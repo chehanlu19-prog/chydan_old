@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-20woopaywoopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Authwoopaywoopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.recon.mapper.BoaResultMapper">
+
+  <resultMap id="boaResultMap" type="com.sunyard.woopay.service.recon.entity.BoaResult">
+                  <id property="id" column="id"/>
+                        <result property="eventId" column="event_id"/>
+                        <result property="processId" column="process_id"/>
+                        <result property="boaDate" column="boa_date"/>
+                        <result property="payTotalAmount" column="pay_total_amount"/>
+                        <result property="payTotalCount" column="pay_total_count"/>
+                        <result property="refundTotalAmount" column="refund_total_amount"/>
+                        <result property="refundTotalCount" column="refund_total_count"/>
+                        <result property="metadata" column="metadata"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+    <select id="pageList" parameterType="com.sunyard.woopay.service.recon.dto.BoaResultDto" resultMap="boaResultMap">
+        SELECT
+        r.id,
+        t.biz_sys_id,
+        r.event_id,
+        r.process_id,
+        r.boa_date,
+        r.pay_total_amount,
+        r.pay_total_count,
+        r.refund_total_amount,
+        r.refund_total_count,
+        r.metadata,
+        r.created_time ,
+        r.updated_time
+
+        FROM
+        boa_result r
+        LEFT JOIN boa_bill_task t on r.process_id = t.id
+        <where>
+            <if test="info.eventId!=null and info.eventId!=''">
+                and r.event_id=#{info.eventId}
+            </if>
+            <if test="info.boaDate!=null">
+                and r.boa_date  BETWEEN #{info.boaDate[0],javaType=String,jdbcType=TIMESTAMP} AND #{info.boaDate[1],javaType=String,jdbcType=TIMESTAMP}
+            </if>
+            <if test="info.bizSysId!=null">
+                and t.biz_sys_id  =#{info.bizSysId}
+            </if>
+
+        </where>
+    </select>
+</mapper>

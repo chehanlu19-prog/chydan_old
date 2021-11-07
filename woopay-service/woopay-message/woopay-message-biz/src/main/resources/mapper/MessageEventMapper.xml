@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.message.mapper.MessageEventMapper">
+
+    <resultMap id="messageEventMap" type="com.sunyard.woopay.service.message.entity.MessageEvent">
+        <id property="eventId" column="event_id"/>
+        <result property="eventName" column="event_name"/>
+        <result property="eventDescription" column="event_description"/>
+        <result property="basicParamId" column="basic_param_id"/>
+        <result property="routeParamId" column="route_param_id"/>
+        <result property="encryptParamId" column="encrypt_param_id"/>
+        <result property="metaData" column="meta_data"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="basicParam" javaType="com.sunyard.woopay.service.message.entity.MessageEventBasicParam">
+            <id property="basicParamId" column="basic_param_id"/>
+            <result property="basicParamName" column="basic_param_name"/>
+            <result property="isRetry" column="is_retry"/>
+            <result property="retryUpperLimit" column="retry_upper_limit"/>
+            <result property="retryRule" column="retry_rule"/>
+            <result property="waitResponse" column="wait_response"/>
+            <result property="isNotify" column="is_notify"/>
+            <result property="nofityUrl" column="nofity_url"/>
+            <result property="metaData" column="b_meta_data"/>
+            <result property="createTime" column="b_create_time"/>
+            <result property="updateTime" column="b_update_time"/>
+        </association>
+        <association property="routeParam" javaType="com.sunyard.woopay.service.message.entity.MessageEventRouteParam">
+            <id property="routeParamId" column="route_param_id"/>
+            <result property="routeParamName" column="route_param_name"/>
+            <result property="routeComponent" column="route_component"/>
+            <result property="routeType" column="route_type"/>
+            <result property="routeDestination" column="route_destination"/>
+            <result property="metaData" column="r_meta_data"/>
+            <result property="createTime" column="r_create_time"/>
+            <result property="updateTime" column="r_update_time"/>
+        </association>
+        <association property="encryptParam" javaType="com.sunyard.woopay.service.message.entity.MessageEventEncryptParam">
+            <id property="encryptParamId" column="encrypt_param_id"/>
+            <result property="encryptParamName" column="encrypt_param_name"/>
+            <result property="encryptType" column="encrypt_type"/>
+            <result property="encryptUrl" column="encrypt_url"/>
+            <result property="metaData" column="e_meta_data"/>
+            <result property="createTime" column="e_create_time"/>
+            <result property="updateTime" column="e_update_time"/>
+        </association>
+    </resultMap>
+
+    <select id="findOneById" parameterType="map" resultMap="messageEventMap">
+      SELECT m.*,b.basic_param_name,b.is_retry,b.retry_upper_limit,b.retry_rule,b.wait_response,b.is_notify,
+        b.nofity_url,b.meta_data b_meta_data,b.create_time b_create_time,b.update_time b_update_time,r.route_param_name,
+        r.route_component,r.route_type,r.route_destination,r.meta_data r_meta_data,r.create_time r_create_time,
+        r.update_time r_update_time,e.encrypt_param_name,e.encrypt_type,e.encrypt_url,e.meta_data e_meta_data,
+        e.create_time e_create_time,e.update_time e_update_time
+      FROM message_event m,message_event_basic_param b,message_event_route_param r,message_event_encrypt_param e
+      WHERE m.basic_param_id=b.basic_param_id AND m.route_param_id=r.route_param_id AND m.encrypt_param_id=e.encrypt_param_id
+          AND m.event_id=#{eventId}
+    </select>
+</mapper>

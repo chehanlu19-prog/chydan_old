@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.recon.mapper.BoaEventMapper">
+
+  <resultMap id="boaEventMap" type="com.sunyard.woopay.service.recon.entity.BoaEvent">
+		<id property="eventId" column="event_id"/>
+		<result property="eventName" column="event_name"/>
+	    <result property="eventType" column="event_type"/>
+		<result property="eventDescription" column="event_description"/>
+		<result property="basicParamId" column="basic_param_id"/>
+		<result property="channelParamId" column="channel_param_id"/>
+		<result property="metadata" column="metadata"/>
+		<result property="createdTime" column="created_time"/>
+		<result property="updatedTime" column="updated_time"/>
+
+	  <association property="boaEventParamChannel" javaType="com.sunyard.woopay.service.recon.entity.BoaEventParamChannel">
+		  <id property="channelParamId" column="channel_param_id"/>
+		  <result property="channelName" column="channel_name"/>
+		  <result property="channelDescription" column="channel_description"/>
+		  <result property="billFormat" column="bill_format"/>
+		  <result property="protocol" column="protocol"/>
+		  <result property="requestUrl" column="request_url"/>
+		  <result property="requestParam" column="request_param"/>
+		  <result property="metadata" column="metadata"/>
+		  <result property="createdTime" column="created_time"/>
+		  <result property="updatedTime" column="updated_time"/>
+	  </association>
+
+  </resultMap>
+
+	<select id="getByEventId" parameterType="map" resultMap="boaEventMap">
+		SELECT e.*, c.*
+		FROM boa_event e, boa_event_param_channel c
+		WHERE e.event_id = #{eventId}
+		  AND e.channel_param_id = c.channel_param_id
+	</select>
+
+	<!--查询对账事件，默认查询所有-->
+	<select id="findBoaEvent" parameterType="map" resultMap="boaEventMap">
+		SELECT
+			e.*, c.*
+		FROM boa_event e, boa_event_param_channel c
+		WHERE e.channel_param_id = c.channel_param_id
+		<if test="eventId != null and eventId != ''">
+			AND e.event_id = #{eventId}
+		</if>
+	</select>
+</mapper>

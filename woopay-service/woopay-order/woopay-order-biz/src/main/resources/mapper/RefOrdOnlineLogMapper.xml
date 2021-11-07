@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.order.mapper.RefOrdOnlineLogMapper">
+
+  <resultMap id="refOrdOnlineLogMap" type="com.sunyard.woopay.service.order.po.RefOrdOnlineLog">
+                  <id property="id" column="id"/>
+                        <result property="bizSysId" column="biz_sys_id"/>
+                        <result property="bizUsrId" column="biz_usr_id"/>
+                        <result property="refOrdId" column="ref_ord_id"/>
+                        <result property="reqRefOrdId" column="req_ref_ord_id"/>
+                        <result property="txnType" column="txn_type"/>
+                        <result property="refAmt" column="ref_amt"/>
+                        <result property="txnStatus" column="txn_status"/>
+                        <result property="orgPayOrdId" column="org_pay_ord_id"/>
+                        <result property="orgReqOrdId" column="org_req_ord_id"/>
+                        <result property="respCode" column="resp_code"/>
+                        <result property="respMsg" column="resp_msg"/>
+                        <result property="acctStatus" column="acct_status"/>
+                        <result property="acctDate" column="acct_date"/>
+                        <result property="acctSeqId" column="acct_seq_id"/>
+                        <result property="source" column="source"/>
+                        <result property="bankDate" column="bank_date"/>
+                        <result property="bankSeqId" column="bank_seq_id"/>
+                        <result property="gateBankId" column="gate_bank_id"/>
+                        <result property="gateChnId" column="gate_chn_id"/>
+                        <result property="crtDate" column="crt_date"/>
+                        <result property="crtTime" column="crt_time"/>
+                        <result property="updTime" column="upd_time"/>
+            </resultMap>
+
+    <resultMap id="refundOrderMap" type="com.sunyard.woopay.service.order.dto.RefundOrderDto">
+        <result property="id" column="id"/>
+        <result property="bizSysId" column="biz_sys_id"/>
+        <result property="bizUsrId" column="biz_usr_id"/>
+        <result property="refOrdId" column="ref_ord_id"/>
+        <result property="reqRefOrdId" column="req_ref_ord_id"/>
+        <result property="txnType" column="txn_type"/>
+        <result property="refAmt" column="ref_amt"/>
+        <result property="txnStatus" column="txn_status"/>
+        <result property="orgPayOrdId" column="org_pay_ord_id"/>
+        <result property="orgReqOrdId" column="org_req_ord_id"/>
+        <result property="respCode" column="resp_code"/>
+        <result property="respMsg" column="resp_msg"/>
+        <result property="acctStatus" column="acct_status"/>
+        <result property="acctDate" column="acct_date"/>
+        <result property="acctSeqId" column="acct_seq_id"/>
+        <result property="source" column="source"/>
+        <result property="bankDate" column="bank_date"/>
+        <result property="bankSeqId" column="bank_seq_id"/>
+        <result property="gateBankId" column="gate_bank_id"/>
+        <result property="gateChnId" column="gate_chn_id"/>
+        <result property="crtDate" column="crt_date"/>
+        <result property="crtTime" column="crt_time"/>
+        <result property="updTime" column="upd_time"/>
+    </resultMap>
+
+    <!--分页查询退款订单对账数据-->
+    <select id="pageQueryRefundOrder" parameterType="map" resultMap="refundOrderMap">
+        SELECT *
+        FROM ref_ord_online_log
+        WHERE crt_date = #{boaDate}
+          AND biz_sys_id = #{bizSysId}
+          AND gate_chn_id = #{gateChnId}
+            limit #{startIndex},#{pageSize}
+    </select>
+
+</mapper>

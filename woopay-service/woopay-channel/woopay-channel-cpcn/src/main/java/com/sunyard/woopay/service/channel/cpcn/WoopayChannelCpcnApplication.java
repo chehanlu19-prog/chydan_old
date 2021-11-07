@@ -1,0 +1,22 @@
+package com.sunyard.woopay.service.channel.cpcn;
+
+import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
+import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
+import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
+import org.springframework.boot.SpringApplication;
+import org.springframework.cloud.client.SpringCloudApplication;
+
+/**
+ * @author Nemo
+ * @description
+ * @createTime 2021/7/1 14:16
+ */
+@EnableWoopaySwagger2
+@SpringCloudApplication
+@EnableWoopayFeignClients
+@EnableWoopayResourceServer
+public class WoopayChannelCpcnApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(WoopayChannelCpcnApplication.class, args);
+    }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.report.mapper.BizSysGateBankInfoMapper">
+
+  <resultMap id="bizSysGateBankInfoMap" type="com.sunyard.woopay.service.report.entity.BizSysGateBankInfo">
+    <id property="id" column="id"/>
+    <result property="bizSysId" column="biz_sys_id"/>
+    <result property="gateBankId" column="gate_bank_id"/>
+    <result property="gateBankName" column="gate_bank_name"/>
+    <result property="bizType" column="biz_type"/>
+    <result property="chnType" column="chn_type"/>
+    <result property="status" column="status"/>
+    <result property="remark" column="remark"/>
+    <result property="crtTime" column="crt_time"/>
+    <result property="updTime" column="upd_time"/>
+  </resultMap>
+</mapper>

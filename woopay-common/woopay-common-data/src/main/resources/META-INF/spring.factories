@@ -1,0 +1,9 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+    com.sunyard.woopay.common.data.cache.RedisTemplateConfig,\
+    com.sunyard.woopay.common.data.cache.RedisCacheManagerConfig,\
+    com.sunyard.woopay.common.data.cache.RedisCacheAutoConfiguration,\
+    com.sunyard.woopay.common.data.tenant.WoopayTenantConfigProperties,\
+    com.sunyard.woopay.common.data.tenant.TenantContextHolderFilter,\
+    com.sunyard.woopay.common.data.tenant.WoopayTenantConfiguration,\
+    com.sunyard.woopay.common.data.mybatis.MybatisPlusConfiguration,\
+    com.sunyard.woopay.common.data.resolver.TenantKeyStrResolver

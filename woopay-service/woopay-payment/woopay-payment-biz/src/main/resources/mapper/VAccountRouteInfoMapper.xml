@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.payment.account.mapper.VAccountRouteInfoMapper">
+
+  <resultMap id="vAccountRouteInfoMap" type="com.sunyard.woopay.service.payment.account.entity.VAccountRouteInfo">
+                  <id property="accountRouteId" column="account_route_id"/>
+                        <result property="accountRouteName" column="account_route_name"/>
+                        <result property="bizSysId" column="biz_sys_id"/>
+                        <result property="accountSysId" column="account_sys_id"/>
+                        <result property="priority" column="priority"/>
+                        <result property="service" column="service"/>
+                        <result property="status" column="status"/>
+                        <result property="metadata" column="metadata"/>
+                        <result property="crtTime" column="crt_time"/>
+                        <result property="updTime" column="upd_time"/>
+            </resultMap>
+
+    <select id="pageListAll" parameterType="com.sunyard.woopay.service.payment.account.entity.VAccountRouteInfo" resultMap="vAccountRouteInfoMap">
+        SELECT
+            `account_route_id`,
+            `account_route_name`,
+            `biz_sys_id`,
+            `account_sys_id`,
+            `priority`,
+            `service`,
+            `status`,
+            `metadata`,
+            `crt_time`,
+            `upd_time`
+        FROM
+            `v_account_route_info`
+        <where>
+            <if test="info.accountRouteId!=null and info.accountRouteId!=''">
+                and account_route_id=#{info.accountRouteId}
+            </if>
+            <if test="info.accountRouteName!=null and info.accountRouteName!=''">
+                and account_route_name like concat(#{info.accountRouteName},'%')
+            </if>
+            <if test="info.status!=null and info.status!=''">
+                and status = #{info.status}
+            </if>
+            <if test="info.accountSysId!=null and info.accountSysId!=''">
+                and account_sys_id = #{info.accountSysId}
+            </if>
+            <if test="info.bizSysId!=null and info.bizSysId!=''">
+                and biz_sys_id = #{info.bizSysId}
+            </if>
+    </where>
+        order by  account_route_id desc
+    </select>
+
+    <select id="getAccountRouteName" parameterType="String" resultType="com.sunyard.woopay.service.payment.account.entity.VAccountRouteInfo">
+        SELECT
+            account_route_id as accountRouteId,
+            account_route_name as accountRouteName
+        FROM
+            v_account_route_info
+        <where>
+            <if test="bizSysId!=null and bizSysId!=''">
+                biz_sys_id=#{bizSysId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getByAccountRouteId" resultType="com.sunyard.woopay.service.payment.account.entity.VAccountRouteInfo" parameterType="String">
+        SELECT
+            `account_route_id`,
+            `account_route_name`,
+            `biz_sys_id`,
+            `account_sys_id`,
+            `priority`,
+            `service`,
+            `status`,
+            `metadata`,
+            `crt_time`,
+            `upd_time`
+        FROM
+            `v_account_route_info`
+        where account_route_id=#{accountRouteId}
+    </select>
+
+    <insert id="saveInfo" parameterType="com.sunyard.woopay.service.payment.account.entity.VAccountRouteInfo">
+        INSERT INTO v_account_route_info
+            ( `account_route_id`, `account_route_name`, `biz_sys_id`, `account_sys_id`, `priority`, `service`, `status`, `metadata`, `crt_time`, `upd_time` )
+        VALUES
+            (#{info.accountRouteId},#{info.accountRouteName},
+             #{info.bizSysId},#{info.accountSysId},
+             #{info.priority},#{info.service},
+             #{info.status},#{info.metadata},
+             #{info.crtTime},#{info.updTime})
+    </insert>
+
+    <update id="updateInfo" parameterType="com.sunyard.woopay.service.payment.account.entity.VAccountRouteInfo">
+        UPDATE v_account_route_info
+        <set>
+            <if test="info.accountRouteName!=null and info.accountRouteName!=''">
+                `account_route_name` = #{info.accountRouteName},
+            </if>
+            <if test="info.bizSysId!=null and info.bizSysId!=''">
+                `biz_sys_id` = #{info.bizSysId},
+            </if>
+            <if test="info.accountSysId!=null and info.accountSysId!=''">
+                `account_sys_id` = #{info.accountSysId},
+            </if>
+            <if test="info.priority!=null and info.priority!=''">
+                `priority` = #{info.priority},
+            </if>
+            <if test="info.service!=null and info.service!=''">
+                `service` = #{info.service},
+            </if>
+            <if test="info.status!=null and info.status!=''">
+                `status` = #{info.status},
+            </if>
+            <if test="info.updTime!=null">
+                `upd_time` = #{info.updTime}
+            </if>
+            <if test="info.metadata!=null and info.metadata!=''">
+                `metadata` = #{info.metadata},
+            </if>
+        </set>
+        WHERE
+            `account_route_id` = #{info.accountRouteId};
+    </update>
+
+    <delete id="deleteByAccRouteId" parameterType="String">
+        DELETE FROM v_account_route_info where account_route_id=#{accountRouteId}
+    </delete>
+
+    <select id="getCount" parameterType="com.sunyard.woopay.service.payment.account.entity.VAccountRouteInfo" resultType="int">
+        SELECT count(account_route_id) FROM v_account_route_info
+        <where>
+            account_route_name=#{info.accountRouteName}
+            <if test="info.accountRouteId!=null and info.accountRouteId!=''">
+                and account_route_id  &lt;&gt; #{info.accountRouteId}
+            </if>
+        </where>
+    </select>
+</mapper>

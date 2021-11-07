@@ -1,0 +1,2 @@
+org.springframework.boot.diagnostics.FailureAnalyzer=\
+com.sunyard.woopay.common.gateway.exception.RouteCheckFailureAnalyzer

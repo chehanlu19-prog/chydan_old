@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.account.mapper.VAcctConsumeLogMapper">
+
+  <resultMap id="vAcctConsumeLogMap" type="com.sunyard.woopay.service.account.entity.VAcctConsumeLog">
+                  <id property="acctConsumeId" column="acct_consume_id"/>
+                        <result property="acctId" column="acct_id"/>
+                        <result property="bizSysId" column="biz_sys_id"/>
+                        <result property="bizUsrId" column="biz_usr_id"/>
+                        <result property="amount" column="amount"/>
+                        <result property="feeAmount" column="fee_amount"/>
+                        <result property="actualAmount" column="actual_amount"/>
+                        <result property="refundCnt" column="refund_cnt"/>
+                        <result property="refundAmount" column="refund_amount"/>
+                        <result property="payBalanceAcctId" column="pay_balance_acct_id"/>
+                        <result property="recvBalanceAcctId" column="recv_balance_acct_id"/>
+                        <result property="refPayBalanceAcctId" column="ref_pay_balance_acct_id"/>
+                        <result property="refRecvBalanceAcctId" column="ref_recv_balance_acct_id"/>
+                        <result property="gateBankId" column="gate_bank_id"/>
+                        <result property="gateChnId" column="gate_chn_id"/>
+                        <result property="srcTransDate" column="src_trans_date"/>
+                        <result property="srcTransId" column="src_trans_id"/>
+                        <result property="backSeqId" column="back_seq_id"/>
+                        <result property="backSeqTime" column="back_seq_time"/>
+                        <result property="extra" column="extra"/>
+                        <result property="status" column="status"/>
+                        <result property="arrivalFlag" column="arrival_flag"/>
+                        <result property="allocationFlag" column="allocation_flag"/>
+                        <result property="confirmFlag" column="confirm_flag"/>
+                        <result property="retryFlag" column="retry_flag"/>
+                        <result property="notifyFlag" column="notify_flag"/>
+                        <result property="refBackData" column="ref_back_data"/>
+                        <result property="refBackId" column="ref_back_id"/>
+                        <result property="errCode" column="err_code"/>
+                        <result property="errMessage" column="err_message"/>
+                        <result property="metadata" column="metadata"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="acctDate" column="acct_date"/>
+            </resultMap>
+
+      <resultMap id="BoaAcctConsumeLogMap" type="com.sunyard.woopay.service.account.dto.BoaAcctConsumeDto">
+            <result property="acctConsumeId" column="acct_consume_id"/>
+            <result property="acctId" column="acct_id"/>
+            <result property="bizSysId" column="biz_sys_id"/>
+            <result property="bizUsrId" column="biz_usr_id"/>
+            <result property="amount" column="amount"/>
+            <result property="feeAmount" column="fee_amount"/>
+            <result property="actualAmount" column="actual_amount"/>
+            <result property="refundCnt" column="refund_cnt"/>
+            <result property="refundAmount" column="refund_amount"/>
+            <result property="payBalanceAcctId" column="pay_balance_acct_id"/>
+            <result property="recvBalanceAcctId" column="recv_balance_acct_id"/>
+            <result property="refPayBalanceAcctId" column="ref_pay_balance_acct_id"/>
+            <result property="refRecvBalanceAcctId" column="ref_recv_balance_acct_id"/>
+            <result property="gateBankId" column="gate_bank_id"/>
+            <result property="gateChnId" column="gate_chn_id"/>
+            <result property="srcTransDate" column="src_trans_date"/>
+            <result property="srcTransId" column="src_trans_id"/>
+            <result property="backSeqId" column="back_seq_id"/>
+            <result property="backSeqTime" column="back_seq_time"/>
+            <result property="extra" column="extra"/>
+            <result property="status" column="status"/>
+            <result property="arrivalFlag" column="arrival_flag"/>
+            <result property="allocationFlag" column="allocation_flag"/>
+            <result property="confirmFlag" column="confirm_flag"/>
+            <result property="retryFlag" column="retry_flag"/>
+            <result property="notifyFlag" column="notify_flag"/>
+            <result property="refBackData" column="ref_back_data"/>
+            <result property="refBackId" column="ref_back_id"/>
+            <result property="acctDate" column="acct_date"/>
+      </resultMap>
+
+      <select id="pageQueryBoaAcctConsume" parameterType="map" resultMap="BoaAcctConsumeLogMap">
+            SELECT
+              acct_consume_id, acct_id, biz_sys_id, biz_usr_id, amount, fee_amount, actual_amount,
+              refund_cnt, refund_amount, pay_balance_acct_id, recv_balance_acct_id, ref_pay_balance_acct_id,
+              ref_recv_balance_acct_id, gate_bank_id, gate_chn_id, src_trans_date, src_trans_id, back_seq_id,
+              back_seq_time, extra, status, arrival_flag, allocation_flag, confirm_flag, retry_flag, notify_flag,
+              ref_back_data, ref_back_id, err_code, err_message, metadata, created_time, updated_time, acct_date
+            FROM v_acct_consume_log
+            WHERE acct_date = #{boaDate}
+            AND biz_sys_id = #{bizSysId}
+            limit #{startIndex},#{pageSize}
+      </select>
+
+      <select id="findAll" parameterType="map" resultMap="vAcctConsumeLogMap">
+            SELECT
+              acct_consume_id, acct_id, biz_sys_id, biz_usr_id, amount, fee_amount, actual_amount,
+              refund_cnt, refund_amount, pay_balance_acct_id, recv_balance_acct_id, ref_pay_balance_acct_id,
+              ref_recv_balance_acct_id, gate_bank_id, gate_chn_id, src_trans_date, src_trans_id, back_seq_id,
+              back_seq_time, extra, status, arrival_flag, allocation_flag, confirm_flag, retry_flag, notify_flag,
+              ref_back_data, ref_back_id, err_code, err_message, metadata, created_time, updated_time, acct_date
+            FROM v_acct_consume_log
+            WHERE arrival_flag = #{arrivalFlag}
+            AND confirm_flag = #{conFirmFlag}
+            AND allocation_flag in ('N', 'W')
+            AND refund_cnt = 0
+            AND fee_amount > 0.00
+      </select>
+
+    <select id="findNotAllocationAll" parameterType="map" resultMap="vAcctConsumeLogMap">
+        SELECT
+            acct_consume_id, acct_id, biz_sys_id, biz_usr_id, amount, fee_amount, actual_amount,
+            refund_cnt, refund_amount, pay_balance_acct_id, recv_balance_acct_id, ref_pay_balance_acct_id,
+            ref_recv_balance_acct_id, gate_bank_id, gate_chn_id, src_trans_date, src_trans_id, back_seq_id,
+            back_seq_time, extra, status, arrival_flag, allocation_flag, confirm_flag, retry_flag, notify_flag,
+            ref_back_data, ref_back_id, err_code, err_message, metadata, created_time, updated_time, acct_date
+        FROM v_acct_consume_log
+        WHERE arrival_flag = #{arrivalFlag}
+        AND confirm_flag = #{conFirmFlag}
+        AND allocation_flag = 'N'
+        AND refund_cnt = 0
+        AND fee_amount > 0.00
+    </select>
+
+      <!--查询未到账记账交易流水，查找记账日期距离现在超过2天的数据-->
+    <!--AND acct_date &lt; curdate()-interval 2 day;-->
+      <select id="findNotArrival" parameterType="map" resultMap="vAcctConsumeLogMap">
+        SELECT
+            acct_consume_id, acct_id, biz_sys_id, biz_usr_id, amount, fee_amount, actual_amount,
+            refund_cnt, refund_amount, pay_balance_acct_id, recv_balance_acct_id, ref_pay_balance_acct_id,
+            ref_recv_balance_acct_id, gate_bank_id, gate_chn_id, src_trans_date, src_trans_id, back_seq_id,
+            back_seq_time, extra, status, arrival_flag, allocation_flag, confirm_flag, retry_flag, notify_flag,
+            ref_back_data, ref_back_id, err_code, err_message, metadata, created_time, updated_time, acct_date
+        FROM v_acct_consume_log
+        WHERE status='S'
+        AND arrival_flag = 'N'
+        AND confirm_flag = 'Y'
+        AND refund_cnt = 0
+        AND fee_amount >= 0.00
+        AND acct_date &lt; #{arrivalDate}
+      </select>
+
+    <update id="updateRefundResult" parameterType="com.sunyard.woopay.service.account.entity.VAcctConsumeLog">
+        update v_acct_consume_log
+        set updated_time = #{updatedTime,jdbcType=TIMESTAMP},
+        refund_cnt = refund_cnt + 1,
+        refund_amount = refund_amount + #{refundAmount,jdbcType=DECIMAL}
+        where acct_consume_id = #{acctConsumeId,jdbcType=VARCHAR}
+    </update>
+
+</mapper>

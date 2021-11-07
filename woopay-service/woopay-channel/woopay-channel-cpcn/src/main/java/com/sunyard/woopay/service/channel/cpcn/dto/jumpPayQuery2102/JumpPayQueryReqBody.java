@@ -1,0 +1,35 @@
+package com.sunyard.woopay.service.channel.cpcn.dto.jumpPayQuery2102;
+
+import com.thoughtworks.xstream.annotations.XStreamAlias;
+import lombok.Data;
+
+/**
+ * @author hwx
+ * @program: woopay
+ * @description: 跳转支付查询参数体
+ */
+@Data
+public class JumpPayQueryReqBody {
+
+	/**
+	 * 机构编号
+	 */
+	@XStreamAlias("InstitutionID")
+	private String institutionID;
+
+	/**
+	 * 支付交易流水号
+	 */
+	@XStreamAlias("PaymentNo")
+	private String paymentNo;
+
+	/**
+	 * 原支付交易时间，格式：
+	 * yyyyMMdd；
+	 * 不上送只支持一年之内的支付交
+	 * 易查询
+	 */
+	@XStreamAlias("SourceTxTime")
+	private String sourceTxTime;
+
+}

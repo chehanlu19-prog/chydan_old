@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.payment.account.mapper.VMerchantApplyDetailMapper">
+
+  <resultMap id="vMerchantApplyDetailMap" type="com.sunyard.woopay.service.payment.entity.VMerchantApplyDetail">
+
+                        <result property="applyId" column="apply_id"/>
+                        <result property="organizationType" column="organization_type"/>
+                        <result property="shortName" column="short_name"/>
+                        <result property="businessLicense" column="business_license"/>
+                        <result property="organizationCert" column="organization_cert"/>
+                        <result property="taxRegistrationCert" column="tax_registration_cert"/>
+                        <result property="settleAcct" column="settle_acct"/>
+                        <result property="legalPersonIdCard" column="legal_person_id_card"/>
+                        <result property="contactIdCard" column="contact_id_card"/>
+                        <result property="legalPersonMobileNumber" column="legal_person_mobile_number"/>
+                        <result property="contactMobileNumber" column="contact_mobile_number"/>
+                        <result property="contactEmail" column="contact_email"/>
+                        <result property="businessInfo" column="business_info"/>
+                        <result property="holdingCompany" column="holding_company"/>
+                        <result property="additionImgs" column="addition_imgs"/>
+                        <result property="additionDesc" column="addition_desc"/>
+                        <result property="password" column="password"/>
+                        <result property="metadata" column="metadata"/>
+            </resultMap>
+      <select id="getByApplyId" resultMap="vMerchantApplyDetailMap" parameterType="String">
+            SELECT
+
+                  `apply_id`,
+                  `organization_type`,
+                  `short_name`,
+                  `business_license`,
+                  `organization_cert`,
+                  `tax_registration_cert`,
+                  `settle_acct`,
+                  `legal_person_id_card`,
+                  `contact_id_card`,
+                  `legal_person_mobile_number`,
+                  `contact_mobile_number`,
+                  `contact_email`,
+                  `business_info`,
+                  `holding_company`,
+                  `addition_imgs`,
+                  `addition_desc`,
+                  `password`,
+                  `metadata`
+            FROM
+                  v_merchant_apply_detail
+            where apply_id=#{applyId}
+      </select>
+</mapper>

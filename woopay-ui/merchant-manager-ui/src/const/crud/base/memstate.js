@@ -1,0 +1,46 @@
+export const tableOption = {
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "column": [
+	  {
+      "type": "input",
+      "label": "ID",
+      "prop": "id",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "ip地址",
+      "prop": "hostName",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "总内存",
+      "prop": "total",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "已用内存",
+      "prop": "used",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "可用内存",
+      "prop": "free",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "已用占比",
+      "prop": "usePer",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "创建时间",
+      "prop": "createTime",
+      "span": 12
+    }  ]
+}

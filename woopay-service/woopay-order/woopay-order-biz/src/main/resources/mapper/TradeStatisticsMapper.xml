@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.order.mapper.TradeStatisticsMapper">
+
+  <resultMap id="tradeStatisticsMap" type="com.sunyard.woopay.service.order.po.TradeStatistics">
+                  <id property="id" column="id"/>
+                        <result property="bizSysId" column="biz_sys_id"/>
+                        <result property="merchantId" column="merchant_id"/>
+                        <result property="tradeDate" column="trade_date"/>
+                        <result property="mchTxnNum" column="mch_txn_num"/>
+                        <result property="mchTxnAmt" column="mch_txn_amt"/>
+                        <result property="mchSuccessNum" column="mch_success_num"/>
+                        <result property="mchSuccessAmt" column="mch_success_amt"/>
+                        <result property="channelSuccessFeeAmt" column="channel_success_fee_amt"/>
+                        <result property="sysSuccessFeeAmt" column="sys_success_fee_amt"/>
+                        <result property="mchSuccessActualAmt" column="mch_success_actual_amt"/>
+	                    <result property="refCnt" column="ref_cnt"/>
+	                    <result property="refAmt" column="ref_amt"/>
+                        <result property="statisticsTime" column="statistics_time"/>
+            </resultMap>
+
+    <select id="pageList" resultMap="tradeStatisticsMap" parameterType="com.sunyard.woopay.service.order.dto.TradeStatisticsDto">
+        SELECT
+        merchant_id,
+        trade_date,
+        sum( mch_txn_num ) AS mch_txn_num,
+        sum( mch_txn_amt ) AS mch_txn_amt,
+        sum( mch_success_num ) AS mch_success_num,
+        sum( mch_success_amt ) AS mch_success_amt,
+        sum( channel_success_fee_amt ) AS channel_success_fee_amt,
+        sum( sys_success_fee_amt ) AS sys_success_fee_amt,
+        sum( mch_success_actual_amt ) AS mch_success_actual_amt
+        FROM
+        trade_statistics
+        <where>
+            <if test="info.bizSysId!=null and info.bizSysId!=''">
+                AND  biz_sys_id=#{info.bizSysId}
+            </if>
+            <if test="info.merchantId!=null and info.merchantId!=''">
+                AND  merchant_id=#{info.merchantId}
+            </if>
+            <if test="info.tradeDate!=null">
+                AND  trade_date BETWEEN #{info.tradeDate[0],javaType=String,jdbcType=TIMESTAMP} AND #{info.tradeDate[1],javaType=String,jdbcType=TIMESTAMP}
+            </if>
+        </where>
+        GROUP BY
+        merchant_id,trade_date
+        ORDER BY trade_date desc
+    </select>
+    <select id="pageListSys" resultMap="tradeStatisticsMap" parameterType="com.sunyard.woopay.service.order.dto.TradeStatisticsDto">
+        SELECT
+        biz_sys_id,
+        trade_date,
+        sum( mch_txn_num ) AS mch_txn_num,
+        sum( mch_txn_amt ) AS mch_txn_amt,
+        sum( mch_success_num ) AS mch_success_num,
+        sum( mch_success_amt ) AS mch_success_amt,
+        sum( channel_success_fee_amt ) AS channel_success_fee_amt,
+        sum( sys_success_fee_amt ) AS sys_success_fee_amt,
+        sum( mch_success_actual_amt ) AS mch_success_actual_amt
+        FROM
+        trade_statistics
+        <where>
+            <if test="info.bizSysId!=null and info.bizSysId!=''">
+                AND  biz_sys_id=#{info.bizSysId}
+            </if>
+            <if test="info.merchantId!=null and info.merchantId!=''">
+                AND  merchant_id=#{info.merchantId}
+            </if>
+            <if test="info.tradeDate!=null">
+                AND  trade_date BETWEEN #{info.tradeDate[0],javaType=String,jdbcType=TIMESTAMP} AND #{info.tradeDate[1],javaType=String,jdbcType=TIMESTAMP}
+            </if>
+        </where>
+        GROUP BY
+        biz_sys_id,trade_date
+        ORDER BY trade_date desc
+    </select>
+
+</mapper>

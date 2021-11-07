@@ -1,0 +1,3 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+    com.sunyard.woopay.common.sentinel.SentinelAutoConfiguration,\
+    com.sunyard.woopay.common.sentinel.handle.GlobalBizExceptionHandler

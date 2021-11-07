@@ -1,0 +1,8 @@
+# 配置 feignclient 的全类名路径， 避免包名不规范无法扫描问题
+com.sunyard.woopay.common.feign.WoopayFeignAutoConfiguration=\
+  com.sunyard.woopay.admin.api.feign.RemoteDataScopeService,\
+  com.sunyard.woopay.admin.api.feign.RemoteLogService,\
+  com.sunyard.woopay.admin.api.feign.RemoteParamService,\
+  com.sunyard.woopay.admin.api.feign.RemoteTenantService,\
+  com.sunyard.woopay.admin.api.feign.RemoteTokenService,\
+  com.sunyard.woopay.admin.api.feign.RemoteUserService

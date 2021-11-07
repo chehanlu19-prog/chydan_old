@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.payment.mapper.BizSysGateBankInfoMapper">
+
+	<resultMap id="bizSysGateBankInfoMap" type="com.sunyard.woopay.service.payment.entity.BizSysGateBankInfo">
+		<id property="id" column="id"/>
+		<result property="bizSysId" column="biz_sys_id"/>
+		<result property="gateBankId" column="gate_bank_id"/>
+		<result property="bizType" column="biz_type"/>
+		<result property="gateBankName" column="gate_bank_name"/>
+		<result property="status" column="status"/>
+		<result property="crtTime" column="crt_time"/>
+		<result property="updTime" column="upd_time"/>
+		<result property="remark" column="remark"/>
+		<result property="chnType" column="chn_type"/>
+	</resultMap>
+	<update id="removeById">
+		update biz_sys_gate_bank_info
+		set status = 'D'
+		where id = #{id}
+	</update>
+	<select id="listAll" resultMap="bizSysGateBankInfoMap"
+			parameterType="com.sunyard.woopay.service.payment.entity.BizSysGateBankInfo">
+		SELECT
+		a.`id`,
+		a.biz_sys_id,
+		a.`gate_bank_id`,
+		a.`biz_type`,
+		a.`gate_bank_name`,
+		a.`status`,
+		a.`crt_time`,
+		a.`upd_time`,
+		a.`remark`,
+		a.`chn_type`
+		FROM biz_sys_gate_bank_info a
+		left join biz_sys_info b on b.biz_sys_id=a.biz_sys_id
+		<where>
+			b.status &lt;&gt; 'D' and a.status &lt;&gt; 'D'
+			<if test="info.bizSysId!=null and info.bizSysId!=''">
+				and a.biz_sys_id=#{info.bizSysId}
+			</if>
+			<if test="info.gateBankId!=null and info.gateBankId!=''">
+				and a.gate_bank_id=#{info.gateBankId}
+			</if>
+			<if test="info.gateBankName!=null and info.gateBankName!=''">
+				and a.gate_bank_name like concat(#{info.gateBankName},'%')
+			</if>
+			<if test="info.status!=null and info.status!=''">
+				and a.status=#{info.status}
+			</if>
+			<if test="info.chnType!=null and info.chnType!=''">
+				and a.chn_type=#{info.chnType}
+			</if>
+			order by a.id desc
+		</where>
+	</select>
+	<select id="getBankName" parameterType="String"
+			resultType="com.sunyard.woopay.service.payment.entity.BizSysGateBankInfo">
+		SELECT
+		gate_bank_id as gateBankId,
+		gate_bank_name as gateBankName
+		FROM
+		biz_sys_gate_bank_info
+		<where>
+			<if test="bizSysId!=null and bizSysId!=''">
+				biz_sys_id=#{bizSysId}
+			</if>
+		</where>
+	</select>
+</mapper>

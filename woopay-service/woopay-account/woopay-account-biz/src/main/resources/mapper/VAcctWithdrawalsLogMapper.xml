@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.account.mapper.VAcctWithdrawalsLogMapper">
+
+  <resultMap id="vWithdrawalsLogMap" type="com.sunyard.woopay.service.account.entity.VAcctWithdrawalsLog">
+                  <id property="withdrawalsId" column="withdrawals_id"/>
+                        <result property="reqWithdrawalsId" column="req_withdrawals_id"/>
+                        <result property="bizSysId" column="biz_sys_id"/>
+                        <result property="bizUsrId" column="biz_usr_id"/>
+                        <result property="balanceAcctId" column="balance_acct_id"/>
+                        <result property="businessType" column="business_type"/>
+                        <result property="amount" column="amount"/>
+                        <result property="feeAmount" column="fee_amount"/>
+                        <result property="businessParams" column="business_params"/>
+                        <result property="status" column="status"/>
+                        <result property="queryFlag" column="query_flag"/>
+                        <result property="notifyFlag" column="notify_flag"/>
+                        <result property="refBackData" column="ref_back_data"/>
+                        <result property="refBackId" column="ref_back_id"/>
+                        <result property="errCode" column="err_code"/>
+                        <result property="errMessage" column="err_message"/>
+                        <result property="metadata" column="metadata"/>
+	                    <result property="txnDate" column="txn_date"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<select id="selectWithdrawalStatisticByDate"  resultType="map" parameterType="java.lang.String">
+		select biz_sys_id as bizSysId,biz_usr_id as merchantId,
+		(select IFNULL(count(withdrawals_id),0) from v_withdrawals_log t1 where txn_date=#{lastDate} and status='S' and business_type='1' and t1.biz_sys_id=t.biz_sys_id  and t1.biz_usr_id=t.biz_usr_id) as withdrawalCnt,
+		(select IFNULL(SUM(amount),0) from v_withdrawals_log t2 where txn_date=#{lastDate} and status='S'  and business_type='1' and t2.biz_sys_id=t.biz_sys_id  and t2.biz_usr_id=t.biz_usr_id) as withdrawalAmt,
+		(select IFNULL(SUM(fee_amount),0) from v_withdrawals_log t3 where txn_date=#{lastDate} and status='S' and business_type='1'  and t3.biz_sys_id=t.biz_sys_id  and t3.biz_usr_id=t.biz_usr_id) as withdrawalFee
+		from v_acct_withdrawals_log t
+		where txn_date = #{lastDate}
+		GROUP BY biz_sys_id , biz_usr_id
+	</select>
+
+    <!--分页查询支付订单对账数据-->
+    <select id="pageQueryWithdrawalsLog" parameterType="map" resultMap="vWithdrawalsLogMap">
+        SELECT
+            *
+        FROM v_acct_withdrawals_log
+        WHERE status NOT IN ('S','F')
+        limit #{startIndex},#{pageSize}
+    </select>
+
+    <!--统计数据-->
+    <select id="countWithdrawalsLog" resultType="java.lang.Integer">
+        SELECT
+            COUNT(0)
+        FROM v_acct_withdrawals_log
+        WHERE status NOT IN ('S','F')
+    </select>
+
+
+</mapper>

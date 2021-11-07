@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.payment.account.mapper.VSettleAcctInfoMapper">
+
+  <resultMap id="vSettleAcctInfoMap" type="com.sunyard.woopay.service.payment.entity.VSettleAcctInfo">
+                  <id property="settleAcctId" column="settle_acct_id"/>
+                        <result property="bizUsrId" column="biz_usr_id"/>
+                        <result property="acctType" column="acct_type"/>
+                        <result property="refSysId" column="ref_sys_id"/>
+                        <result property="refSysUserId" column="ref_sys_user_id"/>
+                        <result property="refSettleAcctId" column="ref_settle_acct_id"/>
+                        <result property="bankAcctType" column="bank_acct_type"/>
+                        <result property="bankCode" column="bank_code"/>
+                        <result property="bankAddressCode" column="bank_address_code"/>
+                        <result property="bankBranchCode" column="bank_branch_code"/>
+                        <result property="bankAcctNo" column="bank_acct_no"/>
+                        <result property="bankAcctName" column="bank_acct_name"/>
+                        <result property="metadata" column="metadata"/>
+                        <result property="status" column="status"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+      <select id="pageList" parameterType="com.sunyard.woopay.service.payment.entity.VSettleAcctInfo" resultMap="vSettleAcctInfoMap">
+            SELECT
+                  `settle_acct_id`,
+                  `biz_usr_id`,
+                  `acct_type`,
+                  `ref_sys_id`,
+                  `ref_sys_user_id`,
+                  `ref_settle_acct_id`,
+                  `bank_acct_type`,
+                  `bank_code`,
+                  `bank_address_code`,
+                  `bank_branch_code`,
+                  `bank_acct_no`,
+                  `bank_acct_name`,
+                  `metadata`,
+                  `status`,
+                  `created_time`,
+                  `updated_time`
+            FROM v_settle_acct_info
+            <where>
+                  <if test="info.status!=null and info.status!=''">
+                        and status=#{info.status}
+                  </if>
+                  <if test="info.acctType!=null and info.acctType!=''">
+                        and acct_type=#{info.acctType}
+                  </if>
+                  <if test="info.bizUsrId!=null and info.bizUsrId!=''">
+                        and biz_usr_id=#{info.bizUsrId}
+                  </if>
+                  <if test="info.refSysUserId!=null and info.refSysUserId!=''">
+                        and ref_sys_user_id=#{info.refSysUserId}
+                  </if>
+                  <if test="info.bankAcctType!=null and info.bankAcctType!=''">
+                        and bank_acct_type=#{info.bankAcctType}
+                  </if>
+            </where>
+      </select>
+</mapper>

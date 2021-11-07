@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+            http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.sunyard</groupId>
+		<artifactId>woopay-exchange</artifactId>
+		<version>1.0.0-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>woopay-exchange-api</artifactId>
+
+	<dependencies>
+		<!--core 工具类-->
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-core</artifactId>
+		</dependency>
+		<!--mybatis plus extension,包含了mybatis plus core-->
+		<dependency>
+			<groupId>com.baomidou</groupId>
+			<artifactId>mybatis-plus-extension</artifactId>
+		</dependency>
+		<!--feign 工具类-->
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-feign</artifactId>
+		</dependency>
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-order-api</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+		<!-- redis处理token相关 -->
+		<dependency>
+			<groupId>redis.clients</groupId>
+			<artifactId>jedis</artifactId>
+			<version>2.1.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>fastjson</artifactId>
+			<version>1.2.7</version>
+		</dependency>
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-security</artifactId>
+		</dependency>
+	</dependencies>
+</project>

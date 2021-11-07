@@ -1,0 +1,24 @@
+package com.sunyard.woopay.credit;
+
+import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
+import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
+import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
+import org.springframework.boot.SpringApplication;
+import org.springframework.cloud.client.SpringCloudApplication;
+import org.springframework.retry.annotation.EnableRetry;
+
+/**
+ * @author pigx archetype
+ *         <p>
+ *         项目启动类
+ */
+@EnableWoopaySwagger2
+@SpringCloudApplication
+@EnableWoopayFeignClients
+@EnableWoopayResourceServer
+@EnableRetry
+public class WoopayCreditApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(WoopayCreditApplication.class, args);
+    }
+}

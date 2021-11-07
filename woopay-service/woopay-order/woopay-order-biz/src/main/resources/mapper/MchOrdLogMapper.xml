@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.order.mapper.MchOrdLogMapper">
+
+  <resultMap id="mchOrdLogMap" type="com.sunyard.woopay.service.order.po.MchOrdLog">
+                  <id property="id" column="id"/>
+                        <result property="mchOrdId" column="mch_ord_id"/>
+                        <result property="bizSysId" column="biz_sys_id"/>
+                        <result property="masterOrdId" column="master_ord_id"/>
+                        <result property="masterReqOrdId" column="master_req_ord_id"/>
+                        <result property="merchantId" column="merchant_id"/>
+                        <result property="bizUsrId" column="biz_usr_id"/>
+                        <result property="ordAmt" column="ord_amt"/>
+	                    <result property="feeType" column="fee_type"/>
+                        <result property="feeAmt" column="fee_amt"/>
+	                    <result property="channelFeeAmt" column="channel_fee_amt"/>
+	                    <result property="platFeeAmt" column="plat_fee_amt"/>
+	                    <result property="mchActualAmt" column="mch_actual_amt"/>
+                        <result property="txnDate" column="txn_date"/>
+                        <result property="txnTime" column="txn_time"/>
+                        <result property="payEndTime" column="pay_end_time"/>
+                        <result property="txnStatus" column="txn_status"/>
+                        <result property="chkStatus" column="chk_status"/>
+                        <result property="chkDate" column="chk_date"/>
+                        <result property="gateBankId" column="gate_bank_id"/>
+                        <result property="gateChnId" column="gate_chn_id"/>
+                        <result property="chnCost" column="chn_cost"/>
+                        <result property="refCnt" column="ref_cnt"/>
+                        <result property="refAmt" column="ref_amt"/>
+                        <result property="settlePayAcct" column="settle_pay_acct"/>
+                        <result property="settleRecvAcct" column="settle_recv_acct"/>
+                        <result property="settleStatus" column="settle_status"/>
+                        <result property="acctStatus" column="acct_status"/>
+                        <result property="remark" column="remark"/>
+                        <result property="respCode" column="resp_code"/>
+                        <result property="respMsg" column="resp_msg"/>
+                        <result property="crtDate" column="crt_date"/>
+                        <result property="crtTime" column="crt_time"/>
+                        <result property="updTime" column="upd_time"/>
+	                    <result property="isNotify" column="is_notify"/>
+	                    <result property="description" column="description"/>
+            </resultMap>
+
+      <select id="selectByTabList" parameterType="com.sunyard.woopay.service.order.po.MchOrdLog" resultType="com.sunyard.woopay.service.order.po.MchOrdLog">
+            select
+            b.id as id,
+            a.biz_sys_id as bizSysId,
+            a.master_ord_id as masterOrdId,
+            b.mch_ord_id as mchOrdId,
+            a.biz_usr_id as bizUsrId,
+            b.merchant_id as merchantId,
+            a.ord_amt as ordAmt,
+		    a.fee_type as feeType,
+            a.fee_amt as feeAmt,
+            a.txn_date as txnDate,
+            a.txn_time as txnTime,
+            a.pay_end_time as payEndTime,
+            a.txn_status as txnStatus,
+            a.gate_bank_id as gateBankId,
+            a.gate_chn_id as gateChnId,
+            a.chn_cost as chnCost,
+            a.ref_cnt as refCnt,
+            a.ref_amt as refAmt,
+            a.acct_status as acctStatus,
+            b.chk_status as chkStatus,
+            a.remark,
+            a.resp_code as respCode,
+            a.resp_msg as respMsg,
+            b.crt_time as crtTime,
+            b.upd_time as updTime
+            from mch_ord_log a
+            left join mch_ord_online_pay_log b
+            on a.mch_ord_id=b.mch_ord_id
+            and a.merchant_id=b.merchant_id
+            and a.biz_sys_id=b.biz_sys_id
+            <where>
+                  <if test="masterOrdId!=null and masterOrdId!=''">
+                        a.master_ord_id=#{masterOrdId}
+                  </if>
+                  <if test="bizSysId!=null and bizSysId!=''">
+                       and  a.biz_sys_id=#{bizSysId}
+                  </if>
+            </where>
+      </select>
+
+	<select id="selectTradeStatisticsByDate"  resultType="map" parameterType="java.lang.String">
+		select biz_sys_id as bizSysId,merchant_id as merchantId,IFNULL(count(id),0) as mchTxnNum ,IFNULL(SUM(ord_amt),0) as mchTxnAmt,
+		(select IFNULL(count(id),0) from mch_ord_log t1 where txn_date=#{lastDate} and txn_status='S' and t1.biz_sys_id=t.biz_sys_id and t1.merchant_id=t.merchant_id) as mchSuccessNum,
+		(select IFNULL(SUM(ord_amt),0) from mch_ord_log t2 where txn_date=#{lastDate} and txn_status='S' and t2.biz_sys_id=t.biz_sys_id and t2.merchant_id=t.merchant_id) as mchSuccessAmt,
+		(select IFNULL(SUM(channel_fee_amt),0) from mch_ord_log t3 where txn_date=#{lastDate} and txn_status='S' and t3.biz_sys_id=t.biz_sys_id and t3.merchant_id=t.merchant_id) as channelSuccessFeeAmt,
+		(select IFNULL(SUM(plat_fee_amt),0) from mch_ord_log t4 where txn_date=#{lastDate} and txn_status='S' and t4.biz_sys_id=t.biz_sys_id and t4.merchant_id=t.merchant_id) as sysSuccessFeeAmt ,
+		(select IFNULL(SUM(mch_actual_amt),0) from mch_ord_log t5 where txn_date=#{lastDate} and txn_status='S' and t5.biz_sys_id=t.biz_sys_id and t5.merchant_id=t.merchant_id) as mchSuccessActualAmt,
+		(select IFNULL(SUM(ref_cnt),0) from mch_ord_log t6 where txn_date=#{lastDate} and txn_status='S' and t6.biz_sys_id=t.biz_sys_id) as refCnt,
+		(select IFNULL(SUM(ref_amt),0) from mch_ord_log t7 where txn_date=#{lastDate} and txn_status='S' and t7.biz_sys_id=t.biz_sys_id) as refAmt
+		from mch_ord_log t
+		where txn_date = #{lastDate}
+		GROUP BY biz_sys_id , merchant_id
+	</select>
+
+
+    <select id="queryMerchants" parameterType="java.lang.String" resultType="java.lang.String">
+        select
+          a.merchant_id
+        from mch_ord_log a
+        where a.biz_sys_id=#{bizSysId}
+        and a.txn_date=#{txnDate}
+        group by a.merchant_id
+    </select>
+
+      <!--统计支付订单对账总记录数-->
+      <select id="countPayOrder" parameterType="map" resultType="java.lang.Integer">
+            SELECT
+              COUNT(m1.id)
+            FROM mch_ord_log m1
+            WHERE m1.txn_date = #{txnDate}
+            AND m1.biz_sys_id = #{bizSysId}
+            AND m1.merchant_id = #{merchantId}
+      </select>
+
+      <!--分页查询支付订单已对账数据-->
+      <select id="pageQueryPayOrder" parameterType="map" resultMap="mchOrdLogMap">
+            SELECT
+              m1.*
+            FROM mch_ord_log m1
+            WHERE m1.txn_date = #{txnDate}
+            AND m1.biz_sys_id = #{bizSysId}
+            AND m1.merchant_id = #{merchantId}
+            limit #{startIndex},#{pageSize}
+      </select>
+
+</mapper>
