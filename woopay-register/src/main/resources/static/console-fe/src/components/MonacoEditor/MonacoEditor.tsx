@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-import * as React from "react";
-import {MONACO_OPTIONS} from "./constant";
-import "./index.scss";
+import * as React from 'react';
+import { MONACO_OPTIONS } from './constant';
+import './index.scss';
 
 interface PropsType {
   dispatch: (obj: Object) => void;

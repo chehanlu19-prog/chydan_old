@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 
-import MonacoEditor from "./MonacoEditor";
+import MonacoEditor from './MonacoEditor';
 
 export default MonacoEditor;
