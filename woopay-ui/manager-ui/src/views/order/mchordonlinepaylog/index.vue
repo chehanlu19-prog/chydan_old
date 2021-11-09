@@ -1,5 +1,5 @@
 <!--
-  -    Copyright (c) 2018-2025, woopay All rights reserved.
+  -    Copyright (c) 2018-2025, epay All rights reserved.
   -
   - Redistribution and use in source and binary forms, with or without
   - modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: epay
   -->
 <template>
     <div class="execution">
@@ -37,12 +37,12 @@
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/order/mchordonlinwoopaylog'
-    import {tableOption} from '@/const/crud/order/mchordonlinwoopaylog'
+    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/order/mchordonlinepaylog'
+    import {tableOption} from '@/const/crud/order/mchordonlinepaylog'
     import {mapGetters} from 'vuex'
 
     export default {
-        name: 'mchordonlinwoopaylog',
+        name: 'mchordonlinepaylog',
         data() {
             return {
                 searchForm: {},
@@ -60,9 +60,9 @@
             ...mapGetters(['permissions']),
             permissionList() {
                 return {
-                    addBtn: this.vaildData(this.permissions.order_mchordonlinwoopaylog_add, false),
-                    delBtn: this.vaildData(this.permissions.order_mchordonlinwoopaylog_del, false),
-                    editBtn: this.vaildData(this.permissions.order_mchordonlinwoopaylog_edit, false)
+                    addBtn: this.vaildData(this.permissions.order_mchordonlinepaylog_add, false),
+                    delBtn: this.vaildData(this.permissions.order_mchordonlinepaylog_del, false),
+                    editBtn: this.vaildData(this.permissions.order_mchordonlinepaylog_edit, false)
                 };
             }
         },

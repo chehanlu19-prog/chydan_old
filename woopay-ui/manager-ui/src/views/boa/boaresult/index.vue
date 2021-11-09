@@ -1,5 +1,5 @@
 <!--
-  -    Copyright (c) 2018-2025, woopay All rights reserved.
+  -    Copyright (c) 2018-2025, epay All rights reserved.
   -
   - Redistribution and use in source and binary forms, with or without
   - modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: epay
   -->
 <template>
     <div class="execution">
@@ -38,19 +38,19 @@
 				</template>
             </avue-crud>
         </basic-container>
-
+	
 		<el-dialog :title="dialogUpdateTitle" :visible.sync="dialogFormVisible" width="80%" @close="handleClose"  >
 			<avue-crud ref="crudDetail"
-				:page.sync="page"
-				:data="tableDataMch"
+				:page.sync="page" 
+				:data="tableDataMch" 
 				:permission="permissionList"
-				:table-loading="tableLoading"
-				:option="tableOptionSonMch"
+				:table-loading="tableLoading" 
+				:option="tableOptionSonMch" 
 				@on-load="getList"
-				@search-change="searchChange"
-				@refresh-change="refreshChange"
+				@search-change="searchChange" 
+				@refresh-change="refreshChange" 
 				@size-change="sizeChange"
-				@current-change="currentChange"
+				@current-change="currentChange" 
 				@row-update="handleUpdate"
 				>
         <template slot-scope="scope" slot="outOrderDataForm">
@@ -75,11 +75,11 @@
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/recon/boaresult'
-    import {tableOption} from '@/const/crud/recon/boaresult'
+    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/boa/boaresult'
+    import {tableOption} from '@/const/crud/boa/boaresult'
     import {mapGetters} from 'vuex'
-	import {tableOption as tableOptionSonMch} from '@/const/crud/recon/boaresultdetail'
-	import {ListTab as fetchListSonMch} from '@/api/recon/boaresultdetail'
+	import {tableOption as tableOptionSonMch} from '@/const/crud/boa/boaresultdetail'
+	import {ListTab as fetchListSonMch} from '@/api/boa/boaresultdetail'
     import vueJsonEditor from "vue-json-editor";
 
     export default {
@@ -175,9 +175,9 @@
             refreshChange() {
                 this.getList(this.page)
             },
-
+			
 			//////////////////////
-
+			
 			handleItem: function(row) {
 				this.getItemList()
 				this.getListSonMch(row)
@@ -195,11 +195,11 @@
 				}).catch(() => {
 					// this.tableLoading=false
 				})
-
+			
 			},
 			getItemList() {
 				this.dialogFormVisible = true
-
+			
 			},
 			handleClose(done) {
 					this.activeName = '1'
@@ -235,7 +235,7 @@
           }
           return result;
         }
-
+			
         }
     }
 </script>

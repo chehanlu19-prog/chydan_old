@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *    Copyright (c) 2018-2025, epay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,14 +12,14 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: woopay
+ * Author: epay
  */
 
 import request from '@/router/axios'
 
 export function fetchList(query) {
   return request({
-    url: '/recon/errorstatistics/page',
+    url: '/boa/errorstatistics/page',
     method: 'get',
     params: query
   })
@@ -27,7 +27,7 @@ export function fetchList(query) {
 
 export function addObj(obj) {
   return request({
-    url: '/recon/errorstatistics',
+    url: '/boa/errorstatistics',
     method: 'post',
     data: obj
   })
@@ -35,21 +35,21 @@ export function addObj(obj) {
 
 export function getObj(id) {
   return request({
-    url: '/recon/errorstatistics/' + id,
+    url: '/boa/errorstatistics/' + id,
     method: 'get'
   })
 }
 
 export function delObj(id) {
   return request({
-    url: '/recon/errorstatistics/' + id,
+    url: '/boa/errorstatistics/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/recon/errorstatistics',
+    url: '/boa/errorstatistics',
     method: 'put',
     data: obj
   })
@@ -57,7 +57,7 @@ export function putObj(obj) {
 
 export function fetchListSta(query) {
   return request({
-    url: '/recon/errorstatistics/selectErrorForm',
+    url: '/boa/errorstatistics/selectErrorForm',
     method: 'get',
     params: query
   })

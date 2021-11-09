@@ -1,5 +1,5 @@
 <!--
-  -    Copyright (c) 2018-2025, woopay All rights reserved.
+  -    Copyright (c) 2018-2025, epay All rights reserved.
   -
   - Redistribution and use in source and binary forms, with or without
   - modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: epay
   -->
 <template>
     <div class="execution">
@@ -119,7 +119,7 @@
     import {tableOption as  tableOptionConsumeDetail} from '@/const/crud/account/vacctconsumedetaillog'
     import {tableOption as  tableOptionChargeeDetail} from '@/const/crud/account/vacctrechargedetaillog'
     import {mapGetters} from 'vuex'
-    import {ListTab as fetchListSonMch} from "@/api/order/mchordonlinwoopaylog";
+    import {ListTab as fetchListSonMch} from "@/api/order/mchordonlinepaylog";
 
     export default {
         name: 'vacctlog',

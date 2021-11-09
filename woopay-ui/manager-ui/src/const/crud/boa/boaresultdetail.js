@@ -46,7 +46,7 @@ export const tableOption = {
         label: 'eventName',
         value: 'eventId'
       },
-      "dicUrl": '/recon/boaevent/getBoaEventName',
+      "dicUrl": '/boa/boaevent/getBoaEventName',
       dicMethod: 'get',
       dicFlag: true,
       "rules": [

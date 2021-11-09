@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *    Copyright (c) 2018-2025, epay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,14 +12,14 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: woopay
+ * Author: epay
  */
 
 import request from '@/router/axios'
 
 export function fetchList(query) {
   return request({
-    url: '/recon/boaresult/page',
+    url: '/boa/boaresult/page',
     method: 'get',
     params: query
   })
@@ -27,7 +27,7 @@ export function fetchList(query) {
 
 export function addObj(obj) {
   return request({
-    url: '/recon/boaresult',
+    url: '/boa/boaresult',
     method: 'post',
     data: obj
   })
@@ -35,21 +35,21 @@ export function addObj(obj) {
 
 export function getObj(id) {
   return request({
-    url: '/recon/boaresult/' + id,
+    url: '/boa/boaresult/' + id,
     method: 'get'
   })
 }
 
 export function delObj(id) {
   return request({
-    url: '/recon/boaresult/' + id,
+    url: '/boa/boaresult/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/recon/boaresult',
+    url: '/boa/boaresult',
     method: 'put',
     data: obj
   })

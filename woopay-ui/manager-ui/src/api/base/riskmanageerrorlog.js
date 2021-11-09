@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *    Copyright (c) 2018-2025, epay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: woopay
+ * Author: epay
  */
 
 import request from '@/router/axios'
@@ -42,14 +42,14 @@ export function getObj(id) {
 
 export function delObj(id) {
   return request({
-    url: '/payment/riskmanageerrorlog/' + id,
+    url: '/base/riskmanageerrorlog/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/payment/riskmanageerrorlog',
+    url: '/base/riskmanageerrorlog',
     method: 'put',
     data: obj
   })

@@ -1,5 +1,5 @@
 <!--
-  -    Copyright (c) 2018-2025, woopay All rights reserved.
+  -    Copyright (c) 2018-2025, epay All rights reserved.
   -
   - Redistribution and use in source and binary forms, with or without
   - modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: epay
   -->
 <template>
     <div class="execution">
@@ -43,7 +43,7 @@
     import {tableOption} from '@/const/crud/base/bizsysmchgateconf'
     import {mapGetters} from 'vuex'
     import {check, getParams} from "@/api/base/bizsysmchchannelconf";
-    import {ListTab as fetchListSonMch} from "@/api/order/mchordonlinwoopaylog";
+    import {ListTab as fetchListSonMch} from "@/api/order/mchordonlinepaylog";
 
     export default {
         name: 'bizsysmchgateconf',
@@ -90,7 +90,7 @@
             getList(page, params) {
 				//筛选空格 处理的话，只需要在每个请求的地方复制一下
 				        params=this.$dealUntils.dealParams(params);//处理参数
-
+				
                 this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,

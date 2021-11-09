@@ -1,5 +1,5 @@
 <!--
-  -    Copyright (c) 2018-2025, woopay All rights reserved.
+  -    Copyright (c) 2018-2025, epay All rights reserved.
   -
   - Redistribution and use in source and binary forms, with or without
   - modification, are permitted provided that the following conditions are met:
@@ -12,24 +12,24 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: epay
   -->
 <template>
 	<div class="execution">
 		<basic-container>
 			<avue-crud ref="crud"
-			 @expand-change="expandChanges"
-			 :page.sync="page"
+			 @expand-change="expandChanges" 
+			 :page.sync="page" 
 			 :data="tableData"
-			 :permission="permissionList"
-			 :table-loading="tableLoading"
-			 :option="tableOption"
+			 :permission="permissionList" 
+			 :table-loading="tableLoading" 
+			 :option="tableOption" 
 			 @on-load="getList"
-			 @search-change="searchChange"
-			 @refresh-change="refreshChange"
+			 @search-change="searchChange" 
+			 @refresh-change="refreshChange" 
 			 @size-change="sizeChange"
-			 @current-change="currentChange"
-			 @row-update="handleUpdate"
+			 @current-change="currentChange" 
+			 @row-update="handleUpdate" 
 			 @row-save="handleSave">
 				<template slot-scope="scope" slot="menu">
 					<el-button type="text" size="small" icon="el-icon-menu" @click="handleItem(scope.row,scope.index)">
@@ -37,17 +37,17 @@
 					</el-button>
 				</template>
 				<template slot="expand" slot-scope="scope">
-					<avue-crud ref="crud"
-						v-model="showBorder"
-						:page.sync="page"
+					<avue-crud ref="crud" 
+						v-model="showBorder" 
+						:page.sync="page" 
 						:data="sonTableData"
-						:permission="permissionList"
-						:table-loading="tableLoading"
+						:permission="permissionList" 
+						:table-loading="tableLoading" 
 						:option="tableOptionSon"
-						@search-change="searchChange"
+						@search-change="searchChange" 
 						@refresh-change="refreshChange"
-						@size-change="sizeChange"
-						@current-change="currentChange"
+						@size-change="sizeChange" 
+						@current-change="currentChange" 
 						@row-update="handleUpdate"
 						@row-save="handleSave">
 					</avue-crud>
@@ -67,25 +67,25 @@
 						</avue-form>
 					</el-tab-pane>
 					<el-tab-pane label="商户列表" name="2" :key="'2'">
-						<avue-crud ref="crud"
-							:page.sync="page"
-							:data="tableDataMch"
+						<avue-crud ref="crud" 
+							:page.sync="page" 
+							:data="tableDataMch" 
 							:permission="permissionList"
-							:table-loading="tableLoading"
-							:option="tableOptionSonMch"
+							:table-loading="tableLoading" 
+							:option="tableOptionSonMch" 
 							@on-load="getList"
-							@search-change="searchChange"
-							@refresh-change="refreshChange"
+							@search-change="searchChange" 
+							@refresh-change="refreshChange" 
 							@size-change="sizeChange"
-							@current-change="currentChange"
-							@row-update="handleUpdate"
+							@current-change="currentChange" 
+							@row-update="handleUpdate" 
 							@row-save="handleSave"
 							style="min-height: 70vh;">
 							<template slot-scope="scope" slot="menu">
 								<el-button type="text" @click="handleItem1(scope.row)">详情
 								</el-button>
-								<el-button type="text"
-									size="small" icon="el-icon-menu"
+								<el-button type="text" 
+									size="small" icon="el-icon-menu"   
 									v-if="permissions.order_refordlog_refund"
 									@click="rowDel(scope.row,scope.index)">订单退款
 								</el-button>
@@ -196,7 +196,7 @@
 	import {
 		ListTab as fetchListSonMch,
 		ListTabDetaik
-	} from '@/api/order/mchordonlinwoopaylog'
+	} from '@/api/order/mchordonlinepaylog'
 	import {
 		tableOption
 	} from '@/const/crud/order/ordlog'
@@ -208,10 +208,10 @@
 	} from '@/const/crud/order/mchordlog'
 	import {
 		tableOption as tableOptionSonMch
-	} from '@/const/crud/order/mchordonlinwoopaylog'
+	} from '@/const/crud/order/mchordonlinepaylog'
 	import {
 		tableOption as tableOptionChnDetail
-	} from '@/const/crud/order/mchordonlinwoopaychnlog'
+	} from '@/const/crud/order/mchordonlinepaychnlog'
 
   import {
     mapGetters, mapState

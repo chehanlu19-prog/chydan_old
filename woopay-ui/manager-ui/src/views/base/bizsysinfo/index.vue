@@ -1,5 +1,5 @@
 <!--
-  -    Copyright (c) 2018-2025, woopay All rights reserved.
+  -    Copyright (c) 2018-2025, epay All rights reserved.
   -
   - Redistribution and use in source and binary forms, with or without
   - modification, are permitted provided that the following conditions are met:
@@ -12,12 +12,12 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: epay
   -->
 <template>
 	<div class="execution">
 		<basic-container>
-
+			
 			<avue-crud ref="crud" :page.sync="page" :data="tableData" :permission="permissionList" :table-loading="tableLoading"
 			 :option="tableOption" :before-open="beforeOpen" @on-load="getList" @search-change="searchChange" @refresh-change="refreshChange"
 			 @size-change="sizeChange" @current-change="currentChange" @row-update="handleUpdate" @row-save="handleSave"
@@ -72,7 +72,7 @@
 				<el-button type="warning" icon="el-icon-download" size="small" plain @click.stop="sequenceDownload()">下载密钥
 				</el-button> -->
 				<!-- <el-button type="button" size="small" icon="el-icon-menu" @click="updateFile()">编 辑
-				</el-button>
+				</el-button> 
 			</div>-->
 		  <el-form
 		    ref="tempData1"
@@ -80,7 +80,7 @@
 		    :model="tempForm1"
 		    label-position="right"
 		    label-width="100px"
-
+			
 		  > <!-- style="width:90%; margin:20px 20px 5px 10px;" -->
 		  <el-row >
 			  <el-col :span='12' :style="selfstyle">
@@ -112,7 +112,7 @@
 			  		</el-form-item>
 			  </el-col>
 			  <el-col :style="selfstyle" :span='12' v-show="tempForm1.signType != 'C'">
-			  		<el-form-item label="业务私钥" prop="bizPriKey" >
+			  		<el-form-item label="业务私钥" prop="bizPriKey" >   
 						<el-input v-model="tempForm1.bizPriKey" disabled />
 			  		</el-form-item>
 			  </el-col>
@@ -121,9 +121,9 @@
 			  		  <el-input v-model="tempForm1.bizPubKey" disabled />
 			  		</el-form-item>
 			  </el-col>
-
-		  </el-row>
-
+			 
+		  </el-row>	
+			
 			</el-form>
 			 <div slot="footer" class="dialog-footer" id="footer" >
 				<!-- <el-button type="primary" @click="updateSubmit('tempData1')">修改</el-button> -->
@@ -142,7 +142,7 @@
 	import {mapGetters} from 'vuex'
   import  {tableOption as tatableFeeOptionSys} from '@/const/crud/order/feebizsysconf'
   import {fetchList as fetchListFee,getObj as getFee,putObj as putFee,addObj as saveFee,checkFee,delObj as delFee} from '@/api/order/feebizsysconf'
-
+	
 	import {fetchList as fetchItemList, addObj as addItemObj, putObj as putItemObj, delObj as delItemObj, putRemake} from '@/api/base/bizsyssecretkeyconf'
 	import {tableOption as tableItemOption} from '@/const/crud/base/bizsyssecretkeyconf'
 	//字典
@@ -172,7 +172,7 @@
 				//路由规则
 				form: {
 					bizSysId: undefined,
-
+					
 				},
 				tableItemOption: tableItemOption,
 				dialogFormVisible: false,
@@ -195,7 +195,7 @@
 				},
 				bizSysName:'',
 				updaterRules:{
-
+					
 				},
 				dialogUpdateFormVisible:false,
 				disabled:true,
@@ -214,11 +214,11 @@
         },
         bizSysId:'',
         bizSysIid:''
-
+				
 			}
 		},
 		mounted(){
-
+			
 		},
 		computed: {
 			...mapGetters(['permissions']),
@@ -244,7 +244,7 @@
 			},
 			updateKey:function(tempData1) {
 					// 确认重新生成密钥
-
+					
 					this.$confirm('是否确认重新生成密钥', '提示', {
 						confirmButtonText: '确定',
 						cancelButtonText: '取消',
@@ -265,7 +265,7 @@
 
 				//筛选空格 处理的话，只需要在每个请求的地方复制一下
 				params=this.$dealUntils.dealParams(params);//处理参数
-
+				
 				this.tableLoading = true
         this.table_Loading=true
 				fetchList(Object.assign({
@@ -294,7 +294,7 @@
 				})
 			},
 			handleUpdate: function(row, index, done, loading) {
-
+				
 				row=this.$dealUntils.dealParams(row);//处理参数
 				putObj(row).then(data => {
 					this.$message.success('修改成功')
@@ -333,7 +333,7 @@
 				window.boxType = type
 				show()
 			},
-
+			
 			/* 签名方式和密钥状态 */
 			handleItem1(row,obj2){
 
@@ -370,9 +370,9 @@
 				element.setAttribute('download', this.bizSysName +"_"+ this.signData)
 				element.style.display = 'none'
 				element.click()
-
+				
 			  },
-
+			
 			//提交和取消
 			/* updateFile() {
 				this.disabled = false
@@ -384,8 +384,8 @@
 				document.getElementById("footer").style.display="none";
 				this.dialogUpdateTitle = '密钥信息详情'
 			}, */
-
-
+			
+			
 			getItemList(bizSysID) {
         // bizSysId: this.bizSysId
 				fetchItemList(Object.assign({
@@ -425,11 +425,11 @@
 				})
 			},
 			itemSizeChange(pageSize) {
-
+				
 				this.getDictItemList()
 			},
 			itemCurrentChange(current) {
-
+				
 				this.getDictItemList()
 			},
 			handleBeforeOpen(done) {
@@ -608,8 +608,8 @@
 
 
 
-
-
+			
+			
 		}
 	}
 </script>
@@ -617,7 +617,7 @@
 	/* 弹框按钮边距 */
 	 .el-dialog__body{
 		padding: 20px 20px 5px 10px !important;
-
+		
 	}
 	.el-dialog__header{
 		border-bottom: 1px solid #f0f0f0;
@@ -632,7 +632,7 @@
 	}
 	 .dialog-footer{
 		display: none;
-	}
+	} 
 	.operating-floor{
 		margin-left: 10px
 	} */

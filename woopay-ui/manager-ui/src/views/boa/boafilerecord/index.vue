@@ -1,5 +1,5 @@
 <!--
-  -    Copyright (c) 2018-2025, woopay All rights reserved.
+  -    Copyright (c) 2018-2025, epay All rights reserved.
   -
   - Redistribution and use in source and binary forms, with or without
   - modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: epay
   -->
 <template>
     <div class="execution">
@@ -42,8 +42,8 @@
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj,downloadFile} from '@/api/recon/boafilerecord'
-    import {tableOption} from '@/const/crud/recon/boafilerecord'
+    import {fetchList, getObj, addObj, putObj, delObj,downloadFile} from '@/api/boa/boafilerecord'
+    import {tableOption} from '@/const/crud/boa/boafilerecord'
     import {mapGetters} from 'vuex'
     import {handleDown} from '@/util/util'
 

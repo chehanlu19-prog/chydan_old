@@ -14,6 +14,6 @@
  * limitations under the License.
  */
 
-import Login from "./Login";
+import Login from './Login';
 
 export default Login;

@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *    Copyright (c) 2018-2025, epay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,14 +12,14 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: woopay
+ * Author: epay
  */
 
 import request from '@/router/axios'
 
 export function fetchList(query) {
   return request({
-    url: '/payment/vpersonapplydetail/page',
+    url: '/base/vpersonapplydetail/page',
     method: 'get',
     params: query
   })
@@ -27,7 +27,7 @@ export function fetchList(query) {
 
 export function addObj(obj) {
   return request({
-    url: '/payment/vpersonapplydetail',
+    url: '/base/vpersonapplydetail',
     method: 'post',
     data: obj
   })
@@ -35,21 +35,21 @@ export function addObj(obj) {
 
 export function getObj(apply_id) {
   return request({
-    url: '/payment/vpersonapplydetail/person/' + apply_id,
+    url: '/base/vpersonapplydetail/person/' + apply_id,
     method: 'get'
   })
 }
 
 export function delObj(id) {
   return request({
-    url: '/payment/vpersonapplydetail/' + id,
+    url: '/base/vpersonapplydetail/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/payment/vpersonapplydetail',
+    url: '/base/vpersonapplydetail',
     method: 'put',
     data: obj
   })
@@ -57,7 +57,7 @@ export function putObj(obj) {
 
 export function formPersonOnlineLog(obj){
   return request({
-    url: '/payment/vpersonapplydetail',
+    url: '/base/vpersonapplydetail',
     method: 'get',
     params:obj
   })

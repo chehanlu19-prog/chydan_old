@@ -50,7 +50,7 @@ export const tableOption = {
         value: 'eventId'
       },
       "search": "true",
-      "dicUrl": '/recon/boaevent/getBoaEventName',
+      "dicUrl": '/boa/boaevent/getBoaEventName',
       dicMethod: 'get',
       dicFlag: true,
       "rules": [
