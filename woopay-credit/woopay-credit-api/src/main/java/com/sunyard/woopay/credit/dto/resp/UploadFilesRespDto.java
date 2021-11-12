@@ -1,8 +1,9 @@
-package com.sunyard.woopay.credit.dto.res;
+package com.sunyard.woopay.credit.dto.resp;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 /**
  *
  * @author hongfu
@@ -11,6 +12,9 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserInfoRes {
-	private String synchronizedStatus;
+public class UploadFilesRespDto {
+	/**
+	 * 媒体文件 ID
+	 */
+	private String mediaId;
 }

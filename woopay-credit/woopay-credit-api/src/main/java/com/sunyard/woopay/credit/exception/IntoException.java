@@ -83,9 +83,6 @@ public class IntoException extends BizException {
 
 	public static final IntoException BIZ_USER_ID_NO_LEGAL = new IntoException("A10010040", "参数用户号格式不正确");
 
-	public static final IntoException BALANCE_ID_NO_DATA = new IntoException("A10010041", "电子账簿编号不能为空");
-
-
 	public IntoException(String code, String msgFormat, Object... args) {
 		super(code, msgFormat, args);
 	}
