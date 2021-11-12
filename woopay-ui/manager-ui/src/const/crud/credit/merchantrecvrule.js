@@ -1,0 +1,46 @@
+export const tableOption = {
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "column": [
+	  {
+      "type": "input",
+      "label": "编号",
+      "prop": "merchantAcctId",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "商户号",
+      "prop": "merchantNo",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "账户系统编号",
+      "prop": "acctSysNo",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "资金方系统编号",
+      "prop": "funderSysNo",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "是否指定当前规则",
+      "prop": "isRecvCurrentRule",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "创建时间",
+      "prop": "crtTime",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "修改时间",
+      "prop": "updTime",
+      "span": 12
+    }  ]
+}
