@@ -1,6 +1,5 @@
 package com.sunyard.woopay.credit;
 
-import com.sunyard.woopay.credit.dto.FileRecordReqDto;
 import com.sunyard.woopay.credit.manager.IntoManager;
 import org.apache.commons.io.IOUtils;
 import org.junit.runner.RunWith;
@@ -24,11 +23,11 @@ public class upload {
 			FileInputStream input = new FileInputStream(file);
 			MultipartFile multipartFile =new MockMultipartFile("file", file.getName(), "text/plain", IOUtils.toByteArray(input));
 
-			FileRecordReqDto FileRecordReqDto = new FileRecordReqDto();
+/*			FileRecordReqDto FileRecordReqDto = new FileRecordReqDto();
 				FileRecordReqDto.setFileName("");
 				FileRecordReqDto.setCreatedUserId("");
 //				FileRecordReqDto.setFile(multipartFile);
-				intoManager.uploadFiles(FileRecordReqDto);
+				intoManager.uploadFiles(FileRecordReqDto);*/
 		}catch (Exception e){
 
 		}

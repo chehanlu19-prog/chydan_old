@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.dto;
+package com.sunyard.woopay.credit.dto.req;
 
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -6,6 +6,7 @@ import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
 /**
  *
  * @author hongfu
@@ -13,7 +14,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel(value = "文件上传请求参数")
-public class FileRecordReqDto implements ApiReqContentDto {
+public class UploadFilesReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="文件名称")
 	private String fileName;
 
