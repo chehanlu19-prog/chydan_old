@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.CoreOrganKeyConfMapper">
+
+  <resultMap id="coreOrganKeyConfMap" type="com.sunyard.woopay.data.entity.CoreOrganKeyConf">
+                  <id property="confId" column="CONF_ID"/>
+                        <result property="organType" column="ORGAN_TYPE"/>
+                        <result property="organId" column="ORGAN_ID"/>
+                        <result property="encryptType" column="ENCRYPT_TYPE"/>
+                        <result property="signType" column="SIGN_TYPE"/>
+                        <result property="organKey" column="ORGAN_KEY"/>
+                        <result property="sysKey" column="SYS_KEY"/>
+                        <result property="extParam" column="EXT_PARAM"/>
+                        <result property="description" column="DESCRIPTION"/>
+                        <result property="createdUserId" column="CREATED_USER_ID"/>
+                        <result property="updatedUserId" column="UPDATED_USER_ID"/>
+                        <result property="deletedFlag" column="DELETED_FLAG"/>
+                        <result property="createdTime" column="CREATED_TIME"/>
+                        <result property="updatedTime" column="UPDATED_TIME"/>
+            </resultMap>
+</mapper>
