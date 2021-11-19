@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.OrderLogRefundMapper">
+
+  <resultMap id="orderLogRefundMap" type="com.sunyard.woopay.data.entity.OrderLogRefund">
+                  <id property="orderId" column="ORDER_ID"/>
+                        <result property="prntOrderId" column="PRNT_ORDER_ID"/>
+                        <result property="outOrderId" column="OUT_ORDER_ID"/>
+                        <result property="reqTime" column="REQ_TIME"/>
+                        <result property="operator" column="OPERATOR"/>
+                        <result property="source" column="SOURCE"/>
+                        <result property="merchantId" column="MERCHANT_ID"/>
+                        <result property="merchantName" column="MERCHANT_NAME"/>
+                        <result property="customerId" column="CUSTOMER_ID"/>
+                        <result property="customerName" column="CUSTOMER_NAME"/>
+                        <result property="funderId" column="FUNDER_ID"/>
+                        <result property="funderName" column="FUNDER_NAME"/>
+                        <result property="galleryId" column="GALLERY_ID"/>
+                        <result property="currency" column="CURRENCY"/>
+                        <result property="orderSumAmt" column="ORDER_SUM_AMT"/>
+                        <result property="orderShRefundAmt" column="ORDER_SH_REFUND_AMT"/>
+                        <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
+                        <result property="orderStatus" column="ORDER_STATUS"/>
+                        <result property="orderStatusDesc" column="ORDER_STATUS_DESC"/>
+                        <result property="respCode" column="RESP_CODE"/>
+                        <result property="respMsg" column="RESP_MSG"/>
+                        <result property="reconStatus" column="RECON_STATUS"/>
+                        <result property="reconDate" column="RECON_DATE"/>
+                        <result property="refundOriOrderId" column="REFUND_ORI_ORDER_ID"/>
+                        <result property="chargeOffStatus" column="CHARGE_OFF_STATUS"/>
+                        <result property="createdTime" column="CREATED_TIME"/>
+                        <result property="updatedTime" column="UPDATED_TIME"/>
+                        <result property="deletedFlag" column="DELETED_FLAG"/>
+                        <result property="remark" column="REMARK"/>
+                        <result property="reserve1" column="RESERVE1"/>
+                        <result property="reserve2" column="RESERVE2"/>
+                        <result property="reserve3" column="RESERVE3"/>
+                        <result property="reserve4" column="RESERVE4"/>
+            </resultMap>
+</mapper>
