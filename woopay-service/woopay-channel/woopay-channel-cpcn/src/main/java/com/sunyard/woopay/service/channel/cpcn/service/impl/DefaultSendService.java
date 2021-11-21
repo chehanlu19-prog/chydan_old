@@ -44,7 +44,7 @@ public class DefaultSendService implements SendService {
         if (ArrayUtil.isEmpty(data)) {
             throw new RuntimeException("通道返回数据格式异常");
         }
-        log.info("======================收到中金系统返回数据:{}", response);
+        log.info("===收到中金系统返回数据:{}", response);
         String respMessage = data[0];
         String respSignaure = data[1];
         String message = signService.decode(respMessage);

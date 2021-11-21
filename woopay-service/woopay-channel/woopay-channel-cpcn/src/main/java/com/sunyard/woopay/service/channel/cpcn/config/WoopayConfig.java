@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.channel.cpcn.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,7 +12,8 @@ import org.springframework.stereotype.Component;
  */
 @Data
 @Component
-@ConfigurationProperties(prefix = "zj-b2c")
+@PropertySource(value = {"classpath:zj-b2c.properties"})
+@ConfigurationProperties
 public class WoopayConfig {
 
     /**
@@ -63,4 +65,20 @@ public class WoopayConfig {
      * 对账单文件解压目录
      */
     private String unzipBillPath;
+
+    @Override
+    public String toString() {
+        return "WoopayConfig{" +
+                "version='" + version + '\'' +
+                ", institutionID='" + institutionID + '\'' +
+                ", myFileName='" + myFileName + '\'' +
+                ", myPassword='" + myPassword + '\'' +
+                ", paymentFileName='" + paymentFileName + '\'' +
+                ", interfaceI='" + interfaceI + '\'' +
+                ", interfaceII='" + interfaceII + '\'' +
+                ", interface4File='" + interface4File + '\'' +
+                ", zipBillPath='" + zipBillPath + '\'' +
+                ", unzipBillPath='" + unzipBillPath + '\'' +
+                '}';
+    }
 }
