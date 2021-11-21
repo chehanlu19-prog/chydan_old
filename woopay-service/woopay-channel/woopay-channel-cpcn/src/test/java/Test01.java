@@ -44,8 +44,7 @@ public class Test01 {
         tx4600Request.setUserType("11");
         tx4600Request.setUserID("001");
         ImageInfo imageInfo = new ImageInfo();
-        imageInfo.setImageType("01");
-        imageInfo.setImageInfo("01");
+        imageInfo.setImageType("10");
         imageInfo.setImageContent("01");
         ArrayList<ImageInfo> imageInfoList =  new ArrayList<>();
         imageInfoList.add(imageInfo);
@@ -53,28 +52,7 @@ public class Test01 {
         log.info("请求参数{}", JSONUtil.toJsonStr(tx4600Request));
         ObjectRequest objectRequest = new ObjectRequest(tx4600Request,url);
         String result = sendService.execute(objectRequest);
-
-        //String plainMessage = XmlUtils.toXml(tx4600Request);
-        //log.info("组装的原始xml报文：{}",plainMessage);
-        //// 生成发送报文
-        //InteractionDto interactionDto = signService.sign(plainMessage);
-        //log.info("生成的发送中金的报文：{}",JSONUtil.toJsonStr(interactionDto));
-        //// 请求中金接口
-        //String response = HttpUtil.post(url, MapUtils.toMap(interactionDto));
-        //// 处理返回数据
-        //String data[] = response.split(",");
-        //if (ArrayUtil.isEmpty(data)) {
-        //    throw new RuntimeException("通道返回数据格式异常");
-        //}
-        //log.info("======================收到中金系统返回数据:{}", response);
-        //String respMessage = data[0];
-        //String respSignaure = data[1];
-        //String message = signService.decode(respMessage);
-        //log.info("返回报文：{}", message);
-        //boolean verifyResult = signService.verify(respMessage, respSignaure);
-        //if (!verifyResult) {
-        //    throw new RuntimeException("返回数据未通过签名验证");
-        //}
+        log.info("应答信息:{}", result);
     }
 
 }
