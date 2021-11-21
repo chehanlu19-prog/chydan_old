@@ -1,8 +1,14 @@
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
-import com.sunyard.woopay.service.channel.cpcn.dto.agQrPayRef2831.ObjectRequest;
-import com.sunyard.woopay.service.channel.cpcn.dto.test.ImageInfo;
-import com.sunyard.woopay.service.channel.cpcn.dto.test.Tx4600Request;
+import com.sunyard.woopay.service.channel.cpcn.dto.PhotoCollect4600.ImageInfo;
+import com.sunyard.woopay.service.channel.cpcn.dto.PhotoCollect4600.PhotoCollectReqBody;
+import com.sunyard.woopay.service.channel.cpcn.dto.PhotoCollect4600.PhotoCollectRequest;
+import com.sunyard.woopay.service.channel.cpcn.dto.cardBind4611.CardBindReqBody;
+import com.sunyard.woopay.service.channel.cpcn.dto.cardBind4611.CardBindRequest;
+import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.Corporation;
+import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.ShareholderPart;
+import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.openAccountReqBody;
+import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.openAccountRequest;
 import com.sunyard.woopay.service.channel.cpcn.service.SendService;
 import com.sunyard.woopay.service.channel.cpcn.service.SignService;
 import lombok.extern.slf4j.Slf4j;
@@ -34,47 +40,64 @@ public class Test01 {
     private SendService sendService;
 
     @Test
-    public void test1() throws Exception {
+    public void test4600() throws Exception {
         //4600-影硬件采集
         String url = "https://test.cpcn.com.cn/Gateway4File/InterfaceII";
-        Tx4600Request tx4600Request = new Tx4600Request();
-        tx4600Request.setInstitutionID("007441");
-        tx4600Request.setTxSN(GUIDGenerator.genGUID());
-        tx4600Request.setBusinessType("10");
-        tx4600Request.setUserType("11");
-        tx4600Request.setUserID("001");
+        PhotoCollectReqBody postReqBody = new PhotoCollectReqBody();
+        postReqBody.setInstitutionID("007441");
+        postReqBody.setTxSN(GUIDGenerator.genGUID());
+        postReqBody.setBusinessType("10");
+        postReqBody.setUserType("11");
+        postReqBody.setUserID("001");
         ImageInfo imageInfo = new ImageInfo();
         imageInfo.setImageType("01");
-        imageInfo.setImageInfo("01");
         imageInfo.setImageContent("01");
         ArrayList<ImageInfo> imageInfoList =  new ArrayList<>();
         imageInfoList.add(imageInfo);
-        tx4600Request.setImageInfoList(imageInfoList);
-        log.info("请求参数{}", JSONUtil.toJsonStr(tx4600Request));
-        ObjectRequest objectRequest = new ObjectRequest(tx4600Request,url);
-        String result = sendService.execute(objectRequest);
+        postReqBody.setImageInfoList(imageInfoList);
+        log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
+        PhotoCollectRequest photoCollectRequest = new PhotoCollectRequest(postReqBody,url);
+        String result = sendService.execute(photoCollectRequest);
 
-        //String plainMessage = XmlUtils.toXml(tx4600Request);
-        //log.info("组装的原始xml报文：{}",plainMessage);
-        //// 生成发送报文
-        //InteractionDto interactionDto = signService.sign(plainMessage);
-        //log.info("生成的发送中金的报文：{}",JSONUtil.toJsonStr(interactionDto));
-        //// 请求中金接口
-        //String response = HttpUtil.post(url, MapUtils.toMap(interactionDto));
-        //// 处理返回数据
-        //String data[] = response.split(",");
-        //if (ArrayUtil.isEmpty(data)) {
-        //    throw new RuntimeException("通道返回数据格式异常");
-        //}
-        //log.info("======================收到中金系统返回数据:{}", response);
-        //String respMessage = data[0];
-        //String respSignaure = data[1];
-        //String message = signService.decode(respMessage);
-        //log.info("返回报文：{}", message);
-        //boolean verifyResult = signService.verify(respMessage, respSignaure);
-        //if (!verifyResult) {
-        //    throw new RuntimeException("返回数据未通过签名验证");
-        //}
+    }
+
+    @Test
+    public void test4601() throws Exception {
+        //4600-影硬件采集
+        String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
+        openAccountReqBody openAccountReqBody = new openAccountReqBody();
+        openAccountReqBody.setInstitutionID("007441");
+        openAccountReqBody.setTxSN(GUIDGenerator.genGUID());
+        openAccountReqBody.setBusinessType("10");
+        openAccountReqBody.setUserType("11");
+        openAccountReqBody.setUserID("001");
+        Corporation corporation = new Corporation();
+        corporation.setConsigneeName("aaa");
+        ShareholderPart shareholderPart = new ShareholderPart();
+        shareholderPart.setShareholderName("aaa");
+        shareholderPart.setShCredentialNumber("11111");
+        ArrayList<ShareholderPart> shareholderPartArrayList =  new ArrayList<>();
+        shareholderPartArrayList.add(shareholderPart);
+        corporation.setShareholderPartsList(shareholderPartArrayList);
+        openAccountReqBody.setCorporation(corporation);
+        log.info("请求参数{}", JSONUtil.toJsonStr(openAccountReqBody));
+        openAccountRequest openAccountRequest = new openAccountRequest(openAccountReqBody,url);
+        String result = sendService.execute(openAccountRequest);
+
+    }
+
+    @Test
+    public void test4611() throws Exception {
+        //4600-影硬件采集
+        String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
+        CardBindReqBody cardBindReqBody = new CardBindReqBody();
+        cardBindReqBody.setInstitutionID("007441");
+        cardBindReqBody.setBindingTxSN(GUIDGenerator.genGUID());
+        cardBindReqBody.setUserID("001");
+        log.info("请求参数{}", JSONUtil.toJsonStr(cardBindReqBody));
+        CardBindRequest cardBindRequest = new CardBindRequest(cardBindReqBody,url);
+        String result = sendService.execute(cardBindRequest);
+
     }
 
 }
