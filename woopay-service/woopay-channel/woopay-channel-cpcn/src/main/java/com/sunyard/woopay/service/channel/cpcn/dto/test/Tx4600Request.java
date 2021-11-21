@@ -27,7 +27,6 @@ public class Tx4600Request {
     private String UserType;
     @XStreamAlias("UserID")
     private String UserID;
-    @XStreamAlias("ImageInfoList")
     private ArrayList<ImageInfo> ImageInfoList;
 
 }

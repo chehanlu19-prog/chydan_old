@@ -138,19 +138,19 @@
         <dependency>
             <groupId>cpcn-payment-api</groupId>
             <artifactId>cpcn-payment-api</artifactId>
-            <version>2.5.4.2</version>
+            <version>2.5.6.5</version>
             <scope>system</scope>
             <!--本地jar的路径,相对或者绝对都可以-->
-            <systemPath>${pom.basedir}/src/main/resources/lib/cpcn-payment-api-2.5.4.2.jar</systemPath>
+            <systemPath>${pom.basedir}/src/main/resources/lib/cpcn-payment-api-2.5.6.5.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>InstitutionTools</groupId>
             <artifactId>InstitutionTools</artifactId>
-            <version>v1.0.0.7-RELEASE</version>
+            <version>v1.0.0.8-RELEASE</version>
             <scope>system</scope>
             <!--本地jar的路径,相对或者绝对都可以-->
-            <systemPath>${pom.basedir}/src/main/resources/lib/InstitutionTools-v1.0.0.7-RELEASE.jar</systemPath>
+            <systemPath>${pom.basedir}/src/main/resources/lib/InstitutionTools-v1.0.0.8-RELEASE.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>PKIBASE</groupId>
