@@ -17,7 +17,7 @@ public class ZjConfig {
     @Autowired
     private WoopayConfig woopayConfig;
 
-    @Bean
+//    @Bean
     public SMSigner pfxSigner() throws Exception {
         return new SMSigner(woopayConfig.getMyFileName(), woopayConfig.getMyPassword());
     }
