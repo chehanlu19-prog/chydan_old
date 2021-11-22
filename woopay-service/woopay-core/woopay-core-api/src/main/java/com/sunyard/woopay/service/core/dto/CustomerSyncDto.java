@@ -22,10 +22,10 @@ public class CustomerSyncDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "客户号", required = true)
     private String customerId;
 
-    @ApiModelProperty(value = "客户姓名")
+    @ApiModelProperty(value = "客户姓名",required = true)
     private String customerName;
 
-    @ApiModelProperty(value = "手机号码")
+    @ApiModelProperty(value = "手机号码",required = true)
     private String phoneNumber;
 
     @ApiModelProperty(value = "客户在woopay小程序的唯一识别号")
@@ -38,6 +38,12 @@ public class CustomerSyncDto implements ApiReqContentDto, Serializable {
     public void validateParam() {
         if(StringUtils.isEmpty(this.customerId)){
             throw new ParamValidateMissException(ApiError.LACK_CUSTOMER_ID);
+        }
+        if(StringUtils.isEmpty(this.customerName)){
+            throw new ParamValidateMissException(ApiError.LACK_PHONE_NAME);
+        }
+        if(StringUtils.isEmpty(this.phoneNumber)){
+            throw new ParamValidateMissException(ApiError.LACK_PHONE_NUMBER);
         }
     }
 }

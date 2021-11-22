@@ -31,6 +31,7 @@ public enum ApiError implements EnumAware {
 	LACK_CUSTOMER_ID("LACK_CUSTOMER_ID","必须输入客户号(customerId)"),
 	LACK_NAME("LACK_NAME","必须输入用户姓名(name)"),
 	LACK_ID_NO("LACK_ID_NO","必须输入用户证件号码(idNo)"),
+	LACK_PHONE_NAME("LACK_PHONE_NAME","必须输入客户名称(phoneName)"),
 	LACK_PHONE_NUMBER("LACK_PHONE_NUMBER","必须输入用户手机号码(phoneNumber)"),
 	LACK_FACE_INFO("LACK_FACE_INFO","必须输入用户人脸信息"),
 	LACK_APPLY_TYPE("LACK_APPLY_TYPE","必须输入交易类型(applyType)"),

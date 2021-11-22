@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import io.swagger.annotations.Api;
@@ -27,6 +28,7 @@ public class CoreCustomerController {
     @Autowired
     private CustomerService customerService;
 
+    @Inner(value = false)
     @SysLog("客户信息同步")
     @ApiOperation("客户信息同步")
     @PostMapping(value = "/sync")
