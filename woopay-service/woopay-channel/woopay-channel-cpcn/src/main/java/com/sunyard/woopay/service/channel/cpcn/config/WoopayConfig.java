@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.channel.cpcn.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Component;
 
 /**
@@ -11,13 +12,26 @@ import org.springframework.stereotype.Component;
  */
 @Data
 @Component
-@ConfigurationProperties(prefix = "zj-b2c")
+@PropertySource(value = {"classpath:zj-b2c.properties"})
+@ConfigurationProperties
 public class WoopayConfig {
 
     /**
-     * 版本
+     * 签名算法
      */
-    private String version;
+    private String signatureAlgorithm;
+
+    /**
+     * 加密类型
+     */
+    private String encryptType;
+
+    private String isDgEnv;
+
+    /**
+     * 我方证书路径
+     */
+    private String myFileName;
 
     /**
      * 机构编号
@@ -25,17 +39,17 @@ public class WoopayConfig {
     private String institutionID;
 
     /**
-     * 机构证书路径
-     */
-    private String myFileName;
-
-    /**
-     * 机构证书密码
+     * 我方证书密钥
      */
     private String myPassword;
 
     /**
-     * 平台公钥证书路径
+     * 证书目录
+     */
+    private String paymentConfigPath;
+
+    /**
+     * 中金证书
      */
     private String paymentFileName;
 
@@ -63,4 +77,19 @@ public class WoopayConfig {
      * 对账单文件解压目录
      */
     private String unzipBillPath;
+
+    @Override
+    public String toString() {
+        return "WoopayConfig{" +
+                ", institutionID='" + institutionID + '\'' +
+                ", myFileName='" + myFileName + '\'' +
+                ", myPassword='" + myPassword + '\'' +
+                ", paymentFileName='" + paymentFileName + '\'' +
+                ", interfaceI='" + interfaceI + '\'' +
+                ", interfaceII='" + interfaceII + '\'' +
+                ", interface4File='" + interface4File + '\'' +
+                ", zipBillPath='" + zipBillPath + '\'' +
+                ", unzipBillPath='" + unzipBillPath + '\'' +
+                '}';
+    }
 }

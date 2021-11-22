@@ -14,6 +14,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>1.61</version>
+        </dependency>
+        <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-channel-api</artifactId>
             <version>1.0.0-SNAPSHOT</version>
@@ -133,19 +138,19 @@
         <dependency>
             <groupId>cpcn-payment-api</groupId>
             <artifactId>cpcn-payment-api</artifactId>
-            <version>2.5.4.2</version>
+            <version>2.5.6.5</version>
             <scope>system</scope>
             <!--本地jar的路径,相对或者绝对都可以-->
-            <systemPath>${pom.basedir}/src/main/resources/lib/cpcn-payment-api-2.5.4.2.jar</systemPath>
+            <systemPath>${pom.basedir}/src/main/resources/lib/cpcn-payment-api-2.5.6.5.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>InstitutionTools</groupId>
             <artifactId>InstitutionTools</artifactId>
-            <version>v1.0.0.7-RELEASE</version>
+            <version>v1.0.0.8-RELEASE</version>
             <scope>system</scope>
             <!--本地jar的路径,相对或者绝对都可以-->
-            <systemPath>${pom.basedir}/src/main/resources/lib/InstitutionTools-v1.0.0.7-RELEASE.jar</systemPath>
+            <systemPath>${pom.basedir}/src/main/resources/lib/InstitutionTools-v1.0.0.8-RELEASE.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>PKIBASE</groupId>
@@ -181,6 +186,11 @@
                     <groupId>org.junit.jupiter</groupId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>log4j</groupId>
+            <artifactId>log4j</artifactId>
+            <version>1.2.15</version>
         </dependency>
     </dependencies>
     <build>
