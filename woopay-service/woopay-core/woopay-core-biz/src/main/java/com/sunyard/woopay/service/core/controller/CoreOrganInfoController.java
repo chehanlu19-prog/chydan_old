@@ -1,0 +1,137 @@
+/*
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ * Neither the name of the pig4cloud.com developer nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ * Author: woopay
+ */
+
+package com.sunyard.woopay.service.core.controller;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+
+/**
+ * 机构信息表
+ *
+ * @author pigx code generator
+ * @date 2021-11-19 14:32:48
+ */
+@RestController
+@AllArgsConstructor
+@RequestMapping("/coreorganinfo" )
+@Api(value = "coreorganinfo", tags = "机构信息表管理")
+public class CoreOrganInfoController {
+
+    private final  CoreOrganInfoService coreOrganInfoService;
+
+    /**
+     * 分页查询
+     * @param page 分页对象
+     * @param coreOrganInfo 机构信息表
+     * @return
+     */
+    @ApiOperation(value = "分页查询", notes = "分页查询")
+    @GetMapping("/page" )
+    @PreAuthorize("@pms.hasPermission('core_coreorganinfo_view')" )
+    public R getCoreOrganInfoPage(Page page, CoreOrganInfo coreOrganInfo) {
+        return R.ok(coreOrganInfoService.pageList(page, coreOrganInfo));
+    }
+
+
+    /**
+     * 通过id查询机构信息表
+     * @param organId id
+     * @return R
+     */
+    @ApiOperation(value = "通过id查询", notes = "通过id查询")
+    @GetMapping("/{organId}" )
+    @PreAuthorize("@pms.hasPermission('core_coreorganinfo_view')" )
+    public R getById(@PathVariable("organId" ) String organId) {
+        return R.ok(coreOrganInfoService.getById(organId));
+    }
+
+    /**
+     * 新增机构信息表
+     * @param coreOrganInfo 机构信息表
+     * @return R
+     */
+    @ApiOperation(value = "新增机构信息表", notes = "新增机构信息表")
+    @SysLog("新增机构信息表" )
+    @PostMapping
+    @PreAuthorize("@pms.hasPermission('core_coreorganinfo_add')" )
+    public R save(@RequestBody CoreOrganInfo coreOrganInfo) {
+        return R.ok(coreOrganInfoService.saveInfo(coreOrganInfo));
+    }
+
+    /**
+     * 修改机构信息表
+     * @param coreOrganInfo 机构信息表
+     * @return R
+     */
+    @ApiOperation(value = "修改机构信息表", notes = "修改机构信息表")
+    @SysLog("修改机构信息表" )
+    @PutMapping
+    @PreAuthorize("@pms.hasPermission('core_coreorganinfo_edit')" )
+    public R updateById(@RequestBody CoreOrganInfo coreOrganInfo) {
+        return R.ok(coreOrganInfoService.updateById(coreOrganInfo));
+    }
+
+    /**
+     * 通过id删除机构信息表
+     * @param organId id
+     * @return R
+     */
+    @ApiOperation(value = "通过id删除机构信息表", notes = "通过id删除机构信息表")
+    @SysLog("通过id删除机构信息表" )
+    @DeleteMapping("/{organId}" )
+    @PreAuthorize("@pms.hasPermission('core_coreorganinfo_del')" )
+    public R removeById(@PathVariable String organId) {
+        return R.ok(coreOrganInfoService.deleteById(organId));
+    }
+
+    @ApiOperation(value = "获取平台信息", notes = "获取平台信息")
+    @SysLog("获取平台信息" )
+    @GetMapping("/info/get")
+    public R getPTDetail(){
+        return R.ok(coreOrganInfoService.getPTDetail());
+    }
+
+    @ApiOperation(value = "修改平台信息", notes = "修改平台信息")
+    @SysLog("修改平台信息" )
+    @PostMapping("/AddOrUpd")
+    public R AddOrUpd(@RequestBody CoreOrganInfo coreOrganInfo){
+        return R.ok(coreOrganInfoService.AddOrUpd(coreOrganInfo));
+    }
+
+
+    /**
+     * 校验平台名称不可重复
+     * @param coreOrganInfo
+     * @return
+     */
+    @PostMapping("/checkName/check")
+    public R checkName(@RequestBody CoreOrganInfo coreOrganInfo){
+        return R.ok(coreOrganInfoService.checkName(coreOrganInfo));
+    }
+
+}
