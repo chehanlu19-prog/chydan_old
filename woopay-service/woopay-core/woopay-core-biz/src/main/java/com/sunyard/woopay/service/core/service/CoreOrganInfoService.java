@@ -17,8 +17,11 @@
 
 package com.sunyard.woopay.service.core.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.service.core.entity.CoreOrganInfo;
+
+import java.util.List;
 
 /**
  * 机构信息表
@@ -28,4 +31,15 @@ import com.sunyard.woopay.service.core.entity.CoreOrganInfo;
  */
 public interface CoreOrganInfoService extends IService<CoreOrganInfo> {
 
+    CoreOrganInfo getPTDetail();
+
+    Boolean AddOrUpd(CoreOrganInfo coreOrganInfo);
+
+    Page<CoreOrganInfo> pageList(Page page,CoreOrganInfo coreOrganInfo);
+
+    Boolean saveInfo(CoreOrganInfo coreOrganInfo);
+
+    Boolean checkName(CoreOrganInfo coreOrganInfo);
+
+    Boolean deleteById(String  id);
 }

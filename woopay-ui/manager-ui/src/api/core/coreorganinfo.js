@@ -54,3 +54,26 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+export function getPTDetail() {
+  return request({
+    url: '/core/coreorganinfo/info/get',
+    method: 'get'
+  })
+}
+
+export function AddOrUpd(obj){
+  return request({
+    url: '/core/coreorganinfo/AddOrUpd',
+    method: 'post',
+    data: obj
+  })
+}
+
+export function checkName(obj) {
+  return request({
+    url: '/core/coreorganinfo/checkName/check',
+    method: 'post',
+    data: obj
+  })
+}

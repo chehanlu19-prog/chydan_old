@@ -7,7 +7,7 @@ export const tableOption = {
   "align": "center",
   "searchMenuSpan": 6,
   "column": [
-	  {
+    {
       "type": "input",
       "label": "订单编号",
       "prop": "orderId",
@@ -109,6 +109,11 @@ export const tableOption = {
       "span": 12
     },	  {
       "type": "input",
+      "label": "订单实付金额",
+      "prop": "payAmt",
+      "span": 12
+    },	  {
+      "type": "input",
       "label": "分期规则编号",
       "prop": "ruleId",
       "span": 12
@@ -201,6 +206,21 @@ export const tableOption = {
       "type": "input",
       "label": "ip及其他设备信息",
       "prop": "devcInfo",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "返回地址",
+      "prop": "returnUrl",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "中断地址",
+      "prop": "quitUrl",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "通知地址",
+      "prop": "notifyUrl",
       "span": 12
     },	  {
       "type": "input",

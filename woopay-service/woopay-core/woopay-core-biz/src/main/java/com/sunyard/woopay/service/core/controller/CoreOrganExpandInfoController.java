@@ -52,7 +52,7 @@ public class CoreOrganExpandInfoController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_view')" )
+//    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_view')" )
     public R getCoreOrganExpandInfoPage(Page page, CoreOrganExpandInfo coreOrganExpandInfo) {
         return R.ok(coreOrganExpandInfoService.page(page, Wrappers.query(coreOrganExpandInfo)));
     }
@@ -65,7 +65,7 @@ public class CoreOrganExpandInfoController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{organExpandId}" )
-    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_view')" )
+//    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_view')" )
     public R getById(@PathVariable("organExpandId" ) String organExpandId) {
         return R.ok(coreOrganExpandInfoService.getById(organExpandId));
     }
@@ -78,7 +78,7 @@ public class CoreOrganExpandInfoController {
     @ApiOperation(value = "新增机构扩展信息表", notes = "新增机构扩展信息表")
     @SysLog("新增机构扩展信息表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_add')" )
+//    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_add')" )
     public R save(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo) {
         return R.ok(coreOrganExpandInfoService.save(coreOrganExpandInfo));
     }
@@ -91,7 +91,7 @@ public class CoreOrganExpandInfoController {
     @ApiOperation(value = "修改机构扩展信息表", notes = "修改机构扩展信息表")
     @SysLog("修改机构扩展信息表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_edit')" )
+//    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_edit')" )
     public R updateById(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo) {
         return R.ok(coreOrganExpandInfoService.updateById(coreOrganExpandInfo));
     }
@@ -104,7 +104,7 @@ public class CoreOrganExpandInfoController {
     @ApiOperation(value = "通过id删除机构扩展信息表", notes = "通过id删除机构扩展信息表")
     @SysLog("通过id删除机构扩展信息表" )
     @DeleteMapping("/{organExpandId}" )
-    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_del')" )
+//    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_del')" )
     public R removeById(@PathVariable String organExpandId) {
         return R.ok(coreOrganExpandInfoService.removeById(organExpandId));
     }

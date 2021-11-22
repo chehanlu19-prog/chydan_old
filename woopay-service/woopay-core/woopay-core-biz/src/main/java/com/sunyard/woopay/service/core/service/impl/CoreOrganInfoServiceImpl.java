@@ -16,11 +16,21 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.core.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 机构信息表
@@ -30,5 +40,66 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, CoreOrganInfo> implements CoreOrganInfoService {
+
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
+
+    @Override
+    public CoreOrganInfo getPTDetail() {
+        QueryWrapper queryWrapper=new QueryWrapper();
+        queryWrapper.eq("type", ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
+        return baseMapper.selectOne(queryWrapper);
+    }
+
+    @Override
+    public Boolean AddOrUpd(CoreOrganInfo coreOrganInfo) {
+       CoreOrganInfo info=getPTDetail();
+       int result=0;
+       if(info!=null){
+           coreOrganInfo.setUpdatedTime(LocalDateTime.now());
+           result=baseMapper.updateById(coreOrganInfo);
+       }else {
+           coreOrganInfo.setOrganId(sequence.nextNo());
+           coreOrganInfo.setUpdatedTime(LocalDateTime.now());
+           coreOrganInfo.setCreatedTime(LocalDateTime.now());
+           result=baseMapper.insert(coreOrganInfo);
+       }
+       return SqlHelper.retBool(result);
+    }
+
+    @Override
+    public Page<CoreOrganInfo> pageList(Page page, CoreOrganInfo coreOrganInfo) {
+
+        return baseMapper.pageList(page,coreOrganInfo);
+    }
+
+    @Override
+    public Boolean saveInfo(CoreOrganInfo coreOrganInfo) {
+        coreOrganInfo.setOrganId(sequence.nextNo());
+        coreOrganInfo.setUniqueId(sequence.nextNo());
+        coreOrganInfo.setCreatedTime(LocalDateTime.now());
+        coreOrganInfo.setUpdatedTime(LocalDateTime.now());
+        coreOrganInfo.setStatus(ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
+        coreOrganInfo.setDeletedFlag("Y");
+        return SqlHelper.retBool(baseMapper.insert(coreOrganInfo));
+    }
+
+    @Override
+    public Boolean checkName(CoreOrganInfo coreOrganInfo) {
+        QueryWrapper queryWrapper=new QueryWrapper();
+        queryWrapper.eq("name",coreOrganInfo.getName());
+
+        return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
+    }
+
+    @Override
+    public Boolean deleteById(String id) {
+        CoreOrganInfo coreOrganInfo=new CoreOrganInfo();
+        coreOrganInfo.setOrganId(id);
+        coreOrganInfo.setDeletedFlag("N");
+        return SqlHelper.retBool(baseMapper.updateById(coreOrganInfo));
+    }
+
 
 }

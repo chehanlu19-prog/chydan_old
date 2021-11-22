@@ -7,7 +7,7 @@ export const tableOption = {
   "align": "center",
   "searchMenuSpan": 6,
   "column": [
-	  {
+    {
       "type": "input",
       "label": "订单编号",
       "prop": "orderId",
@@ -91,6 +91,11 @@ export const tableOption = {
       "type": "input",
       "label": "通道手续费",
       "prop": "galleryFeeAmt",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "退款原因",
+      "prop": "reason",
       "span": 12
     },	  {
       "type": "input",

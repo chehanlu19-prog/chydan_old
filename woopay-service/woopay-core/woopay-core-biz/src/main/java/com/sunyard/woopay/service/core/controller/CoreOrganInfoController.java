@@ -54,7 +54,7 @@ public class CoreOrganInfoController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_coreorganinfo_view')" )
     public R getCoreOrganInfoPage(Page page, CoreOrganInfo coreOrganInfo) {
-        return R.ok(coreOrganInfoService.page(page, Wrappers.query(coreOrganInfo)));
+        return R.ok(coreOrganInfoService.pageList(page, coreOrganInfo));
     }
 
 
@@ -80,7 +80,7 @@ public class CoreOrganInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreorganinfo_add')" )
     public R save(@RequestBody CoreOrganInfo coreOrganInfo) {
-        return R.ok(coreOrganInfoService.save(coreOrganInfo));
+        return R.ok(coreOrganInfoService.saveInfo(coreOrganInfo));
     }
 
     /**
@@ -106,7 +106,32 @@ public class CoreOrganInfoController {
     @DeleteMapping("/{organId}" )
     @PreAuthorize("@pms.hasPermission('core_coreorganinfo_del')" )
     public R removeById(@PathVariable String organId) {
-        return R.ok(coreOrganInfoService.removeById(organId));
+        return R.ok(coreOrganInfoService.deleteById(organId));
+    }
+
+    @ApiOperation(value = "获取平台信息", notes = "获取平台信息")
+    @SysLog("获取平台信息" )
+    @GetMapping("/info/get")
+    public R getPTDetail(){
+        return R.ok(coreOrganInfoService.getPTDetail());
+    }
+
+    @ApiOperation(value = "修改平台信息", notes = "修改平台信息")
+    @SysLog("修改平台信息" )
+    @PostMapping("/AddOrUpd")
+    public R AddOrUpd(@RequestBody CoreOrganInfo coreOrganInfo){
+        return R.ok(coreOrganInfoService.AddOrUpd(coreOrganInfo));
+    }
+
+
+    /**
+     * 校验平台名称不可重复
+     * @param coreOrganInfo
+     * @return
+     */
+    @PostMapping("/checkName/check")
+    public R checkName(@RequestBody CoreOrganInfo coreOrganInfo){
+        return R.ok(coreOrganInfoService.checkName(coreOrganInfo));
     }
 
 }

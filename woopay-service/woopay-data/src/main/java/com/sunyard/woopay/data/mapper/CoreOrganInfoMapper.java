@@ -17,9 +17,11 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.service.core.entity.CoreOrganInfo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 机构信息表
@@ -29,5 +31,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface CoreOrganInfoMapper extends WoopayBaseMapper<CoreOrganInfo> {
+
+    Page<CoreOrganInfo> pageList(Page page,@Param("coreOrganInfo") CoreOrganInfo coreOrganInfo);
 
 }

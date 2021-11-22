@@ -143,6 +143,11 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="订单应付金额")
     private BigDecimal orderPayAmt;
     /**
+     * 订单实付金额
+     */
+    @ApiModelProperty(value="订单实付金额")
+    private BigDecimal payAmt;
+    /**
      * 分期规则编号
      */
     @ApiModelProperty(value="分期规则编号")
@@ -238,6 +243,21 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="ip及其他设备信息")
     private Object devcInfo;
     /**
+     * 返回地址
+     */
+    @ApiModelProperty(value="返回地址")
+    private String returnUrl;
+    /**
+     * 中断地址
+     */
+    @ApiModelProperty(value="中断地址")
+    private String quitUrl;
+    /**
+     * 通知地址
+     */
+    @ApiModelProperty(value="通知地址")
+    private String notifyUrl;
+    /**
      * 额度更新状态
      */
     @ApiModelProperty(value="额度更新状态")
@@ -282,4 +302,4 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="备用4")
     private Object reserve4;
-    }
+}

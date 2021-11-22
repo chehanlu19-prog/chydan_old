@@ -100,7 +100,7 @@ private static final long serialVersionUID = 1L;
      * 创建时间
      */
     @ApiModelProperty(value="创建时间")
-    private String createdTime;
+    private LocalDateTime createdTime;
     /**
      * 更新时间
      */

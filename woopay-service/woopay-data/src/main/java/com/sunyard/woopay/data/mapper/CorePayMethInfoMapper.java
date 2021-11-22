@@ -18,7 +18,7 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.service.core.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

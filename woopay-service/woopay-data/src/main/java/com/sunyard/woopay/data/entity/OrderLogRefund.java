@@ -128,6 +128,11 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="通道手续费")
     private BigDecimal galleryFeeAmt;
     /**
+     * 退款原因
+     */
+    @ApiModelProperty(value="退款原因")
+    private String reason;
+    /**
      * 订单状态
      */
     @ApiModelProperty(value="订单状态")
@@ -207,4 +212,4 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="备用4")
     private Object reserve4;
-    }
+}

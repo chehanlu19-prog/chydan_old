@@ -38,4 +38,20 @@
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
             </resultMap>
+    <select id="pageList"  parameterType="com.sunyard.woopay.data.entity.CoreOrganInfo" resultMap="coreOrganInfoMap">
+        select ORGAN_ID,NAME,TYPE,LEVEL,STAR_LEVEL,UNIQUE_ID,CONTACT_PERSON,CONTACT_PERSON,CONTACT_PERSON_PHONE,STATUS,ACCT_STATUS,DELETED_FLAG,CREATED_TIME,UPDATED_TIME
+        from core_organ_info
+        <where>
+            TYPE &lt;&gt; 'P' and DELETED_FLAG &lt;&gt; 'N'
+            <if test="coreOrganInfo.name!=null and coreOrganInfo.name!=''">
+                and NAME LIKE CONCAT(#{coreOrganInfo.name},'%')
+            </if>
+            <if test="coreOrganInfo.status!=null and coreOrganInfo.status!=''">
+                and status = #{coreOrganInfo.status}
+            </if>
+            <if test="coreOrganInfo.type!=null and coreOrganInfo.type!=''">
+                and TYPE = #{coreOrganInfo.type}
+            </if>
+        </where>
+    </select>
 </mapper>
