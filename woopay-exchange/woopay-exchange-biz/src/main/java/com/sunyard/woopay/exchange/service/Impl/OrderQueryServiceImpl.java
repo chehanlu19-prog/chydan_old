@@ -39,8 +39,8 @@ public class OrderQueryServiceImpl  extends AbstractCommonReqService<OrderQueryR
 	@Override
 	public void bizValidate(ApiReqDto request, OrderQueryReqDto reqContentDto, Map<String, Object> context) {
 		//根据请求订单号或支付订单号查询主订单信息是否存在
-		log.debug("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{},支付订单号{}】" , request.getBizSysId(),reqContentDto.getReqOrdId(),reqContentDto.getPayOrdId());
-		ResponseDto<OrdLog> ordLogResponseDto = orderServiceFeign.selectOrdLog(request.getBizSysId(),reqContentDto.getReqOrdId(),reqContentDto.getPayOrdId());
+		log.debug("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{},支付订单号{}】" , request.getSourceId(),reqContentDto.getReqOrdId(),reqContentDto.getPayOrdId());
+		ResponseDto<OrdLog> ordLogResponseDto = orderServiceFeign.selectOrdLog(request.getSourceId(),reqContentDto.getReqOrdId(),reqContentDto.getPayOrdId());
 		if(ordLogResponseDto == null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
@@ -54,8 +54,8 @@ public class OrderQueryServiceImpl  extends AbstractCommonReqService<OrderQueryR
 		SubOrder subOrder = null;
 		if(StringUtils.isEmpty(reqContentDto.getMchPayOrdId()) && StringUtils.isEmpty(reqContentDto.getMchOrdId())){//如果未传商户请求订单号和商户支付订单号,则查询主单下的所有商户订单信息
 			//根据主订单请求订单号查询商户订单集合
-			log.info("请求订单服务查询商户订单信息数组：【系统编号：{},支付订单号{}】" , request.getBizSysId(),ordLog.getPayOrdId());
-			ResponseDto<List<MchOrdLog>> mchOrdLogListDto = orderServiceFeign.findMchOrdById(request.getBizSysId(),ordLog.getPayOrdId());
+			log.info("请求订单服务查询商户订单信息数组：【系统编号：{},支付订单号{}】" , request.getSourceId(),ordLog.getPayOrdId());
+			ResponseDto<List<MchOrdLog>> mchOrdLogListDto = orderServiceFeign.findMchOrdById(request.getSourceId(),ordLog.getPayOrdId());
 			if(mchOrdLogListDto == null){
 				throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 			}
@@ -68,7 +68,7 @@ public class OrderQueryServiceImpl  extends AbstractCommonReqService<OrderQueryR
 			List<MchOrdOnlinePayLog> mchOrdOnlinePayLogList = new ArrayList<>();
 			for(MchOrdLog mchOrdLog : mchOrdLogList){
 				MchOrdOnlinePayLog mchOrdOnlinePayLog = orderServiceFeign.findMchOnlineById(
-						request.getBizSysId(),mchOrdLog.getMchOrdId(),mchOrdLog.getMerchantId()).getBizContent();
+						request.getSourceId(),mchOrdLog.getMchOrdId(),mchOrdLog.getMerchantId()).getBizContent();
 				if(mchOrdOnlinePayLog == null){
 					throw new OrderPayDealException(OrderPayDealError.MCH_PAY_ORDER_NO_ERROR);
 				}
@@ -78,9 +78,9 @@ public class OrderQueryServiceImpl  extends AbstractCommonReqService<OrderQueryR
 			}
 		}else{
 			//根据商户请求订单号和商户支付订单号查询商户线上支付订单信息
-			log.debug("请求订单服务查询商户线上支付订单信息：【系统编号：{},收款方用户号{},商户请求订单号：{},商户支付订单号{}】" ,request.getBizSysId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId());
+			log.debug("请求订单服务查询商户线上支付订单信息：【系统编号：{},收款方用户号{},商户请求订单号：{},商户支付订单号{}】" ,request.getSourceId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId());
 			ResponseDto<MchOrdOnlinePayLog> mchOrdOnlinePayLogResponseDto = orderServiceFeign.selectMchOrdOnlinePayLogByReqOrPay(
-					request.getBizSysId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId());
+					request.getSourceId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId());
 			if(mchOrdOnlinePayLogResponseDto == null){
 				throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 			}
@@ -89,7 +89,7 @@ public class OrderQueryServiceImpl  extends AbstractCommonReqService<OrderQueryR
 			if(null == mchOrdOnlinePayLog){
 				throw new OrderPayDealException(OrderPayDealError.MCH_PAY_ORDER_NO_ERROR);
 			}
-			ResponseDto<MchOrdLog> mchOrdLogResponseDto = orderServiceFeign.selectMchOrdLog(request.getBizSysId(),mchOrdOnlinePayLog.getMchOrdId(),reqContentDto.getSellerId());
+			ResponseDto<MchOrdLog> mchOrdLogResponseDto = orderServiceFeign.selectMchOrdLog(request.getSourceId(),mchOrdOnlinePayLog.getMchOrdId(),reqContentDto.getSellerId());
 			if(mchOrdLogResponseDto == null){
 				throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 			}

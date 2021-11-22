@@ -27,62 +27,62 @@ import java.util.Map;
  */
 @Slf4j
 @Service("refundOrderQueryService")
-public class RefundOrderQueryServiceImpl  extends AbstractCommonReqService<RefundOrderQueryReqDto> {
+public class RefundOrderQueryServiceImpl extends AbstractCommonReqService<RefundOrderQueryReqDto> {
 
-	@Autowired
-	private WoopayOrderFeign orderServiceFeign;
+    @Autowired
+    private WoopayOrderFeign orderServiceFeign;
 
 
-	@Override
-	public void bizValidate(ApiReqDto request, RefundOrderQueryReqDto reqContentDto, Map<String, Object> context) {
-		//查询退款订单信息
-		log.debug("请求订单服务查询退款订单信息：【系统编号：{},收款方用户号{},请求退款订单号{},退款订单号{}】" , request.getBizSysId(),reqContentDto.getSellerId(),
-				reqContentDto.getReqRefOrdId(),reqContentDto.getRefOrdId());
-		ResponseDto<RefOrdLog> refOrdLogResponseDto = orderServiceFeign.selectRefOrdLog(request.getBizSysId(),reqContentDto.getSellerId(),
-				reqContentDto.getReqRefOrdId(),reqContentDto.getRefOrdId());
-		if(refOrdLogResponseDto == null){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
-		}
-		RefOrdLog refOrdLog = refOrdLogResponseDto.getBizContent();
-		log.debug("收到订单服务返回的退款订单信息：【{}】" , JSONObject.toJSON(refOrdLog));
-		if(null==refOrdLog){
-			throw new OrderPayDealException(OrderPayDealError.REFUND_ORDER_NO_ERROR);
-		}
-		log.debug("请求订单服务查询商户订单信息：【系统编号：{},请求订单号：{},收款方用户号{}】" , request.getBizSysId(),refOrdLog.getOrgReqOrdId(),reqContentDto.getSellerId());
-		ResponseDto<MchOrdLog> mchOrdLogResponseDto = orderServiceFeign.selectMchOrdLog(request.getBizSysId(),refOrdLog.getOrgReqOrdId(),reqContentDto.getSellerId());
-		if(mchOrdLogResponseDto == null){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
-		}
-		MchOrdLog mchOrdLog = mchOrdLogResponseDto.getBizContent();
-		if(mchOrdLog == null){
-			throw new OrderPayDealException(OrderPayDealError.MCH_ORDER_NO_ERROR);
-		}
-		log.debug("收到订单服务返回的商户订单信息【{}】：" ,JSONObject.toJSON(mchOrdLog));
-		context.put("refOrdLog",refOrdLog);
-		context.put("mchOrdLog",mchOrdLog);
-	}
+    @Override
+    public void bizValidate(ApiReqDto request, RefundOrderQueryReqDto reqContentDto, Map<String, Object> context) {
+        //查询退款订单信息
+        log.debug("请求订单服务查询退款订单信息：【系统编号：{},收款方用户号{},请求退款订单号{},退款订单号{}】", request.getSourceId(), reqContentDto.getSellerId(),
+                reqContentDto.getReqRefOrdId(), reqContentDto.getRefOrdId());
+        ResponseDto<RefOrdLog> refOrdLogResponseDto = orderServiceFeign.selectRefOrdLog(request.getSourceId(), reqContentDto.getSellerId(),
+                reqContentDto.getReqRefOrdId(), reqContentDto.getRefOrdId());
+        if (refOrdLogResponseDto == null) {
+            throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+        }
+        RefOrdLog refOrdLog = refOrdLogResponseDto.getBizContent();
+        log.debug("收到订单服务返回的退款订单信息：【{}】", JSONObject.toJSON(refOrdLog));
+        if (null == refOrdLog) {
+            throw new OrderPayDealException(OrderPayDealError.REFUND_ORDER_NO_ERROR);
+        }
+        log.debug("请求订单服务查询商户订单信息：【系统编号：{},请求订单号：{},收款方用户号{}】", request.getSourceId(), refOrdLog.getOrgReqOrdId(), reqContentDto.getSellerId());
+        ResponseDto<MchOrdLog> mchOrdLogResponseDto = orderServiceFeign.selectMchOrdLog(request.getSourceId(), refOrdLog.getOrgReqOrdId(), reqContentDto.getSellerId());
+        if (mchOrdLogResponseDto == null) {
+            throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+        }
+        MchOrdLog mchOrdLog = mchOrdLogResponseDto.getBizContent();
+        if (mchOrdLog == null) {
+            throw new OrderPayDealException(OrderPayDealError.MCH_ORDER_NO_ERROR);
+        }
+        log.debug("收到订单服务返回的商户订单信息【{}】：", JSONObject.toJSON(mchOrdLog));
+        context.put("refOrdLog", refOrdLog);
+        context.put("mchOrdLog", mchOrdLog);
+    }
 
-	@Override
-	public ApiRespDto doBiz(ApiReqDto request, RefundOrderQueryReqDto reqContentDto, Map<String, Object> context) {
-		log.debug("退款订单查询业务正在处理==============================================");
-		RefOrdLog refOrdLog = (RefOrdLog) context.get("refOrdLog");
-		MchOrdLog mchOrdLog = (MchOrdLog) context.get("mchOrdLog");
-		//封装退款信息响应结果
-		RefundOrderQueryRespDto refundOrderQueryRespDto = pageRefundOrderQueryRespDto(refOrdLog,mchOrdLog);
-		return ApiRespDto.success(ResponseDto.successResp(refundOrderQueryRespDto));
-	}
+    @Override
+    public ApiRespDto doBiz(ApiReqDto request, RefundOrderQueryReqDto reqContentDto, Map<String, Object> context) {
+        log.debug("退款订单查询业务正在处理==============================================");
+        RefOrdLog refOrdLog = (RefOrdLog) context.get("refOrdLog");
+        MchOrdLog mchOrdLog = (MchOrdLog) context.get("mchOrdLog");
+        //封装退款信息响应结果
+        RefundOrderQueryRespDto refundOrderQueryRespDto = pageRefundOrderQueryRespDto(refOrdLog, mchOrdLog);
+        return ApiRespDto.success(ResponseDto.successResp(refundOrderQueryRespDto));
+    }
 
-	private RefundOrderQueryRespDto pageRefundOrderQueryRespDto(RefOrdLog refOrdLog,MchOrdLog mchOrdLog) {
-		RefundOrderQueryRespDto refundOrderQueryRespDto = new RefundOrderQueryRespDto();
-		refundOrderQueryRespDto.setReqOrdId(mchOrdLog.getMasterReqOrdId());//主单请求订单号
-		refundOrderQueryRespDto.setPayOrdId(mchOrdLog.getMasterOrdId());//主单支付订单号
-		refundOrderQueryRespDto.setMchOrdId(refOrdLog.getOrgReqOrdId());//商户请求订单号
-		refundOrderQueryRespDto.setMchPayOrdId(refOrdLog.getOrgPayOrdId());//商户支付订单号
-		refundOrderQueryRespDto.setReqRefOrdId(refOrdLog.getReqRefOrdId());//请求退款订单号
-		refundOrderQueryRespDto.setRefOrdId(refOrdLog.getRefOrdId());//退款业务订单号
-		refundOrderQueryRespDto.setCreateTime(refOrdLog.getCrtTime().toString());//退款创建时间
-		refundOrderQueryRespDto.setRefAmt(refOrdLog.getRefAmt());//退款金额
-		refundOrderQueryRespDto.setRefundStatus(refOrdLog.getTxnStatus());//退款状态
-		return refundOrderQueryRespDto;
-	}
+    private RefundOrderQueryRespDto pageRefundOrderQueryRespDto(RefOrdLog refOrdLog, MchOrdLog mchOrdLog) {
+        RefundOrderQueryRespDto refundOrderQueryRespDto = new RefundOrderQueryRespDto();
+        refundOrderQueryRespDto.setReqOrdId(mchOrdLog.getMasterReqOrdId());//主单请求订单号
+        refundOrderQueryRespDto.setPayOrdId(mchOrdLog.getMasterOrdId());//主单支付订单号
+        refundOrderQueryRespDto.setMchOrdId(refOrdLog.getOrgReqOrdId());//商户请求订单号
+        refundOrderQueryRespDto.setMchPayOrdId(refOrdLog.getOrgPayOrdId());//商户支付订单号
+        refundOrderQueryRespDto.setReqRefOrdId(refOrdLog.getReqRefOrdId());//请求退款订单号
+        refundOrderQueryRespDto.setRefOrdId(refOrdLog.getRefOrdId());//退款业务订单号
+        refundOrderQueryRespDto.setCreateTime(refOrdLog.getCrtTime().toString());//退款创建时间
+        refundOrderQueryRespDto.setRefAmt(refOrdLog.getRefAmt());//退款金额
+        refundOrderQueryRespDto.setRefundStatus(refOrdLog.getTxnStatus());//退款状态
+        return refundOrderQueryRespDto;
+    }
 }

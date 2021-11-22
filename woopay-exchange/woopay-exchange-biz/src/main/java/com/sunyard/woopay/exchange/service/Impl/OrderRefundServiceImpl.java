@@ -390,23 +390,23 @@ public class OrderRefundServiceImpl extends AbstractCommonReqService<OrderRefund
 		PublicOrderDto publicOrderDto = new PublicOrderDto();
 		//根据商户请求订单号或商户支付订单号查询商户线上支付订单
 		log.info("=================》请求订单服务查询商户线上支付订单信息：系统编号：{},收款方用户号：{},商户请求订单号：{},商户支付订单号：{}" ,
-				request.getBizSysId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId());
+				request.getSourceId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId());
 		MchOrdOnlinePayLog mchOrdOnlinePayLog = orderServiceFeign.selectMchOrdOnlinePayLogByReqOrPay(
-				request.getBizSysId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId()).getBizContent();
+				request.getSourceId(),reqContentDto.getSellerId(),reqContentDto.getMchOrdId(),reqContentDto.getMchPayOrdId()).getBizContent();
 		publicOrderDto.setMchOrdOnlinePayLog(mchOrdOnlinePayLog);
 		//根据商户订单号查询商户订单流水
 		if(null==mchOrdOnlinePayLog){
 			return publicOrderDto;
 		}
 		log.info("=================》请求订单服务查询商户订单信息：系统编号：{},商户请求订单号：{},,收款方用户号：{}",
-				request.getBizSysId(),mchOrdOnlinePayLog.getMchOrdId(),reqContentDto.getSellerId());
+				request.getSourceId(),mchOrdOnlinePayLog.getMchOrdId(),reqContentDto.getSellerId());
 		MchOrdLog mchOrdLog = orderServiceFeign.selectMchOrdLog(
-		request.getBizSysId(),mchOrdOnlinePayLog.getMchOrdId(),reqContentDto.getSellerId()).getBizContent();
+		request.getSourceId(),mchOrdOnlinePayLog.getMchOrdId(),reqContentDto.getSellerId()).getBizContent();
 		publicOrderDto.setMchOrdLog(mchOrdLog);
 		if(mchOrdLog == null){
 			return publicOrderDto;
 		}
-		OrdLog ordLog = orderServiceFeign.findOneByReq(request.getBizSysId(),mchOrdLog.getMasterReqOrdId()).getBizContent();
+		OrdLog ordLog = orderServiceFeign.findOneByReq(request.getSourceId(),mchOrdLog.getMasterReqOrdId()).getBizContent();
 		publicOrderDto.setOrdLog(ordLog);
 		return publicOrderDto;
 	}

@@ -15,7 +15,7 @@ public enum ApiError implements EnumAware {
 	LACK_VERSION("LACK_VERSION", "必须输入服务版本号(version)"),
 	LACK_BIZ_CONTENT("LACK_BIZ_CONTENT", "必须输入业务参数(bizContent)"),
 	LACK_SIGN("LACK_SIGN", "必须输入签名(sign)"),
-	BIZ_SYS_ID("BIZ_SYS_ID", "必须输入系统编号(bizSysId)"),
+	SOURCE_TYPE("SOURCE_TYPE", "必须输入请求源类型(sourceType)"),
 	ILLEGAL_BIZ_SYS_ID("ILLEGAL_BIZ_SYS_ID","非法的系统编号(bizSysId)"),
 	ILLEGAL_REQ_DATE("ILLEGAL_REQ_DATE", "非法的请求日期(yyyyMMdd)"),
 	ILLEGAL_REQ_TIME("ILLEGAL_REQ_TIME", "非法的请求时间(HHmmss)"),

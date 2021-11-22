@@ -80,7 +80,7 @@ public class WithdrawalServiceImpl extends AbstractCommonReqService<WithdrawalRe
 	private WithdrawalsIssueReqDto pageWithdrawalsIssueReqDto(ApiReqDto request, WithdrawalReqDto reqContentDto) {
 		WithdrawalsIssueReqDto withdrawalsIssueReqDto = new WithdrawalsIssueReqDto();
 		withdrawalsIssueReqDto.setReqWithdrawalsId(reqContentDto.getReqWithdrawalsId());
-		withdrawalsIssueReqDto.setBizSysId(request.getBizSysId());
+		withdrawalsIssueReqDto.setBizSysId(request.getSourceId());
 		withdrawalsIssueReqDto.setBizUsrId(reqContentDto.getBizUsrId());
 		withdrawalsIssueReqDto.setAmount(reqContentDto.getAmount());
 		if(reqContentDto.getFeeAmount().compareTo(BigDecimal.ZERO)==0){
@@ -110,7 +110,7 @@ public class WithdrawalServiceImpl extends AbstractCommonReqService<WithdrawalRe
 	 */
 	private BigDecimal calcFeeAmount(ApiReqDto request, WithdrawalReqDto reqContentDto) {
 		// 查询业务系统提现手续费配置
-		R responseDto = woopayOrderFeign.findFeeBizSysConf(request.getBizSysId(), FeeTypeEnum.WITHDRAWAL.getType(),ParamResolver.getStr("FEE_TYPE"), SecurityConstants.FROM_IN);
+		R responseDto = woopayOrderFeign.findFeeBizSysConf(request.getSourceId(), FeeTypeEnum.WITHDRAWAL.getType(),ParamResolver.getStr("FEE_TYPE"), SecurityConstants.FROM_IN);
 		log.info("提现手续费规则：【{}】", JSONObject.toJSON(responseDto));
 		if(responseDto.getData()!=null){
 			try {

@@ -74,11 +74,11 @@ public class MergeCreateOrderServiceImpl extends AbstractCommonReqService<MergeO
 	@Override
     public void bizValidate(ApiReqDto request, MergeOrderReqDto reqContentDto, Map<String, Object> context) {
 		//校验业务系统信息
-		verifyBizSysId(request.getBizSysId());
+		verifyBizSysId(request.getSourceId());
         // 校验订单业务
-        verifyOrderLog(request.getBizSysId(), reqContentDto.getReqOrdId());
+        verifyOrderLog(request.getSourceId(), reqContentDto.getReqOrdId());
         // 校验业务系统支付方式权限
-        verifyBizSysMchGateConfAuth(request.getBizSysId(),reqContentDto.getSceneInfoDto().getBizType(), reqContentDto.getSceneInfoDto().getAppType(), context);
+        verifyBizSysMchGateConfAuth(request.getSourceId(),reqContentDto.getSceneInfoDto().getBizType(), reqContentDto.getSceneInfoDto().getAppType(), context);
         // 校验个人用户进件结果
 		validateUserAuth(reqContentDto);
     }
@@ -159,7 +159,7 @@ public class MergeCreateOrderServiceImpl extends AbstractCommonReqService<MergeO
 			throw new OrderPayDealException(responseDto.getSubCode(),responseDto.getSubMsg());
         }
 		String token = "";
-		String bizSysId = request.getBizSysId();
+		String bizSysId = request.getSourceId();
 		String reqOrdId = reqContentDto.getReqOrdId();
 		TokenUserInfo tokenUserInfo = createTokenUserInfo(request,reqContentDto,mergeOrderContent.getOrdLogDto());
 		TokenCreateResult result = tokenService.sign(tokenUserInfo);
@@ -209,7 +209,7 @@ public class MergeCreateOrderServiceImpl extends AbstractCommonReqService<MergeO
 
 	private TokenUserInfo createTokenUserInfo(ApiReqDto request, MergeOrderReqDto reqContentDto, OrdLogDto ordLog) {
 		TokenUserInfo tokenUserInfo = new TokenUserInfo();
-		tokenUserInfo.setBizSysId(request.getBizSysId());
+		tokenUserInfo.setBizSysId(request.getSourceId());
 		tokenUserInfo.setUserId(ordLog.getBizUsrId());
 		tokenUserInfo.setDeviceIp(ordLog.getTerminalIp());
 		tokenUserInfo.setCreateTime(DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
@@ -278,7 +278,7 @@ public class MergeCreateOrderServiceImpl extends AbstractCommonReqService<MergeO
     private OrdLogDto buildOrdLog(ApiReqDto request, MergeOrderReqDto reqContentDto) {
         OrdLogDto ordLog = new OrdLogDto();
 //        ordLog.setId(StringUtils.createId());//主键id
-        ordLog.setBizSysId(request.getBizSysId());//系统编号
+        ordLog.setBizSysId(request.getSourceId());//系统编号
         ordLog.setBizUsrId(reqContentDto.getPayerInfoDto().getPayerId());//付款方用户号
 //		ordLog.setPayOrdId();//支付订单号
         ordLog.setReqOrdId(reqContentDto.getReqOrdId());//请求订单号
