@@ -17,8 +17,8 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
 import com.sunyard.woopay.data.mapper.CoreOrganKeyConfMapper;
-import com.sunyard.woopay.service.core.entity.CoreOrganKeyConf;
 import com.sunyard.woopay.service.core.service.CoreOrganKeyConfService;
 import org.springframework.stereotype.Service;
 

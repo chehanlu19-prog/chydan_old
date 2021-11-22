@@ -39,7 +39,6 @@ import java.time.LocalDateTime;
 @ApiModel(value = "客户基本信息表")
 public class CoreCustomerInf extends Model<CoreCustomerInf> {
 private static final long serialVersionUID = 1L;
-
     /**
      * 客户编号
      */
@@ -51,6 +50,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="客户名称")
     private String customerName;
+    /**
+     * 客户在woopay小程序的唯一识别号
+     */
+    @ApiModelProperty(value="客户在woopay小程序的唯一识别号")
+    private String unionId;
     /**
      * 手机号码
      */
@@ -87,6 +91,11 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="实名状态")
     private String realNameStatus;
     /**
+     * 扩展字段
+     */
+    @ApiModelProperty(value="扩展字段")
+    private Object ext;
+    /**
      * 删除标记
      */
     @ApiModelProperty(value="删除标记")
@@ -101,4 +110,4 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
-    }
+}

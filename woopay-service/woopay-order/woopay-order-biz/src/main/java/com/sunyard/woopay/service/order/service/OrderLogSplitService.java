@@ -18,7 +18,7 @@
 package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.order.entity.OrderLogSplit;
+import com.sunyard.woopay.data.entity.OrderLogSplit;
 
 /**
  * 分账流水表

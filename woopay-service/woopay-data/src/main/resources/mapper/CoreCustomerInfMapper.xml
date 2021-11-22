@@ -24,17 +24,19 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.CoreCustomerInfMapper">
 
   <resultMap id="coreCustomerInfMap" type="com.sunyard.woopay.data.entity.CoreCustomerInf">
-                  <id property="customerId" column="CUSTOMER_ID"/>
-                        <result property="customerName" column="CUSTOMER_NAME"/>
-                        <result property="phoneNumber" column="PHONE_NUMBER"/>
-                        <result property="email" column="EMAIL"/>
-                        <result property="password" column="PASSWORD"/>
-                        <result property="idCardInfo" column="ID_CARD_INFO"/>
-                        <result property="faceRecognition" column="FACE_RECOGNITION"/>
-                        <result property="customerStatus" column="CUSTOMER_STATUS"/>
-                        <result property="realNameStatus" column="REAL_NAME_STATUS"/>
-                        <result property="deletedFlag" column="DELETED_FLAG"/>
-                        <result property="createdTime" column="CREATED_TIME"/>
-                        <result property="updatedTime" column="UPDATED_TIME"/>
-            </resultMap>
+      <id property="customerId" column="CUSTOMER_ID"/>
+      <result property="customerName" column="CUSTOMER_NAME"/>
+      <result property="unionId" column="UNION_ID"/>
+      <result property="phoneNumber" column="PHONE_NUMBER"/>
+      <result property="email" column="EMAIL"/>
+      <result property="password" column="PASSWORD"/>
+      <result property="idCardInfo" column="ID_CARD_INFO"/>
+      <result property="faceRecognition" column="FACE_RECOGNITION"/>
+      <result property="customerStatus" column="CUSTOMER_STATUS"/>
+      <result property="realNameStatus" column="REAL_NAME_STATUS"/>
+      <result property="ext" column="EXT"/>
+      <result property="deletedFlag" column="DELETED_FLAG"/>
+      <result property="createdTime" column="CREATED_TIME"/>
+      <result property="updatedTime" column="UPDATED_TIME"/>
+  </resultMap>
 </mapper>

@@ -19,7 +19,7 @@ package com.sunyard.woopay.data.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.service.core.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

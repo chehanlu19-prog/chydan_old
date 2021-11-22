@@ -18,7 +18,7 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
-import com.sunyard.woopay.service.order.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.stereotype.Service;
 

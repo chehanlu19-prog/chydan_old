@@ -18,7 +18,7 @@
 package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.order.entity.OrderLogAdjust;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 
 /**
  * 订单调整记录表
