@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/customer")
 @Api(value = "customer",tags = "客户相关操作")
-public class CustomerController {
+public class CoreCustomerController {
 
     @Autowired
     private CustomerService customerService;

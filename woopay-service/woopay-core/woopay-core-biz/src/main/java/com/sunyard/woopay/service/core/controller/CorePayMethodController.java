@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(value = "/organ")
 @Api(value = "支付方式相关Controller",tags = "/organ")
-public class PayMethodController {
+public class CorePayMethodController {
 
     @Autowired
     private PayMethodService payMethodService;

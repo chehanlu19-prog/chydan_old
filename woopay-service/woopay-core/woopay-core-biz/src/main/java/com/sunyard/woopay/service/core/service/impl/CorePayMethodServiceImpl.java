@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
  * @create: 2021-11-22 15:17
  **/
 @Service
-public class PayMethodServiceImpl implements PayMethodService {
+public class CorePayMethodServiceImpl implements PayMethodService {
     @Override
     public ApiRespDto<PayMethResultDto> queryPayMethods(ApiReqDto<PayMethQueryDto> apiReqDto) {
         return null;

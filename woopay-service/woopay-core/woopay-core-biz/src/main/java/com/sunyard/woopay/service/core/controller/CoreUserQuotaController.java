@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Api(value = "用户授信相关Controller",tags = "/user")
 @RequestMapping(value = "/user/quota")
-public class UserQuotaController {
+public class CoreUserQuotaController {
 
     @Autowired
     private UserQuotaService userQuotaService;

@@ -11,7 +11,7 @@ import com.sunyard.woopay.service.core.service.UserQuotaService;
  * @author: jiaB.Jin
  * @create: 2021-11-22 15:33
  **/
-public class UserQuotaServiceImpl implements UserQuotaService {
+public class CoreUserQuotaServiceImpl implements UserQuotaService {
     @Override
     public ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto) {
         return null;
