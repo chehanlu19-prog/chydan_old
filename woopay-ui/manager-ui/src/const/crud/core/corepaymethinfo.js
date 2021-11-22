@@ -1,0 +1,41 @@
+export const tableOption = {
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "column": [
+	  {
+      "type": "input",
+      "label": "支付方式编号",
+      "prop": "payMethId",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "支付方式名称",
+      "prop": "payMethName",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "状态",
+      "prop": "status",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "删除标记",
+      "prop": "deletedFlag",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "创建时间",
+      "prop": "createdTime",
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "修改时间",
+      "prop": "updatedTime",
+      "span": 12
+    }  ]
+}

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.CoreOrganInfoMapper">
+
+  <resultMap id="coreOrganInfoMap" type="com.sunyard.woopay.data.entity.CoreOrganInfo">
+                  <id property="organId" column="ORGAN_ID"/>
+                        <result property="type" column="TYPE"/>
+                        <result property="name" column="NAME"/>
+                        <result property="level" column="LEVEL"/>
+                        <result property="starLevel" column="STAR_LEVEL"/>
+                        <result property="uniqueId" column="UNIQUE_ID"/>
+                        <result property="contactPerson" column="CONTACT_PERSON"/>
+                        <result property="contactPersonPhone" column="CONTACT_PERSON_PHONE"/>
+                        <result property="status" column="STATUS"/>
+                        <result property="acctStatus" column="ACCT_STATUS"/>
+                        <result property="deletedFlag" column="DELETED_FLAG"/>
+                        <result property="createdTime" column="CREATED_TIME"/>
+                        <result property="updatedTime" column="UPDATED_TIME"/>
+            </resultMap>
+    <select id="pageList"  parameterType="com.sunyard.woopay.data.entity.CoreOrganInfo" resultMap="coreOrganInfoMap">
+        select ORGAN_ID,NAME,TYPE,LEVEL,STAR_LEVEL,UNIQUE_ID,CONTACT_PERSON,CONTACT_PERSON,CONTACT_PERSON_PHONE,STATUS,ACCT_STATUS,DELETED_FLAG,CREATED_TIME,UPDATED_TIME
+        from core_organ_info
+        <where>
+            TYPE &lt;&gt; 'P' and DELETED_FLAG &lt;&gt; 'N'
+            <if test="coreOrganInfo.name!=null and coreOrganInfo.name!=''">
+                and NAME LIKE CONCAT(#{coreOrganInfo.name},'%')
+            </if>
+            <if test="coreOrganInfo.status!=null and coreOrganInfo.status!=''">
+                and status = #{coreOrganInfo.status}
+            </if>
+            <if test="coreOrganInfo.type!=null and coreOrganInfo.type!=''">
+                and TYPE = #{coreOrganInfo.type}
+            </if>
+        </where>
+    </select>
+</mapper>

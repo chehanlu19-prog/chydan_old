@@ -1,0 +1,112 @@
+/*
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ * Neither the name of the pig4cloud.com developer nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ * Author: woopay
+ */
+
+package com.sunyard.woopay.service.core.controller;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.service.core.entity.CorePayMethInfo;
+import com.sunyard.woopay.service.core.service.CorePayMethInfoService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.AllArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+
+/**
+ * 支付方式
+ *
+ * @author pigx code generator
+ * @date 2021-11-19 15:26:50
+ */
+@RestController
+@AllArgsConstructor
+@RequestMapping("/corepaymethinfo" )
+@Api(value = "corepaymethinfo", tags = "支付方式管理")
+public class CorePayMethInfoController {
+
+    private final  CorePayMethInfoService corePayMethInfoService;
+
+    /**
+     * 分页查询
+     * @param page 分页对象
+     * @param corePayMethInfo 支付方式
+     * @return
+     */
+    @ApiOperation(value = "分页查询", notes = "分页查询")
+    @GetMapping("/page" )
+    @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_view')" )
+    public R getCorePayMethInfoPage(Page page, CorePayMethInfo corePayMethInfo) {
+        return R.ok(corePayMethInfoService.page(page, Wrappers.query(corePayMethInfo)));
+    }
+
+
+    /**
+     * 通过id查询支付方式
+     * @param payMethId id
+     * @return R
+     */
+    @ApiOperation(value = "通过id查询", notes = "通过id查询")
+    @GetMapping("/{payMethId}" )
+    @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_view')" )
+    public R getById(@PathVariable("payMethId" ) String payMethId) {
+        return R.ok(corePayMethInfoService.getById(payMethId));
+    }
+
+    /**
+     * 新增支付方式
+     * @param corePayMethInfo 支付方式
+     * @return R
+     */
+    @ApiOperation(value = "新增支付方式", notes = "新增支付方式")
+    @SysLog("新增支付方式" )
+    @PostMapping
+    @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_add')" )
+    public R save(@RequestBody CorePayMethInfo corePayMethInfo) {
+        return R.ok(corePayMethInfoService.save(corePayMethInfo));
+    }
+
+    /**
+     * 修改支付方式
+     * @param corePayMethInfo 支付方式
+     * @return R
+     */
+    @ApiOperation(value = "修改支付方式", notes = "修改支付方式")
+    @SysLog("修改支付方式" )
+    @PutMapping
+    @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_edit')" )
+    public R updateById(@RequestBody CorePayMethInfo corePayMethInfo) {
+        return R.ok(corePayMethInfoService.updateById(corePayMethInfo));
+    }
+
+    /**
+     * 通过id删除支付方式
+     * @param payMethId id
+     * @return R
+     */
+    @ApiOperation(value = "通过id删除支付方式", notes = "通过id删除支付方式")
+    @SysLog("通过id删除支付方式" )
+    @DeleteMapping("/{payMethId}" )
+    @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_del')" )
+    public R removeById(@PathVariable String payMethId) {
+        return R.ok(corePayMethInfoService.removeById(payMethId));
+    }
+
+}
