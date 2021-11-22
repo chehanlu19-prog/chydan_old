@@ -1,6 +1,15 @@
 package com.sunyard.woopay.service.core.controller;
 
+import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.service.core.dto.UserQuotaDto;
+import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
+import com.sunyard.woopay.service.core.service.UserQuotaService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,5 +22,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(value = "用户授信相关Controller",tags = "/user")
 @RequestMapping(value = "/user/quota")
 public class UserQuotaController {
+
+    @Autowired
+    private UserQuotaService userQuotaService;
+
+    @SysLog("用户授信")
+    @ApiOperation("用户授信")
+    @PostMapping("/apply")
+    public ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto){
+        return userQuotaService.apply(apiReqDto);
+    }
 
 }

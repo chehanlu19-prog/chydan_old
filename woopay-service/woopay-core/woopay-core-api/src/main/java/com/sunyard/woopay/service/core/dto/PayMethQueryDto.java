@@ -22,7 +22,7 @@ public class PayMethQueryDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "机构号",required = true)
     private String organId;
 
-    @ApiModelProperty(value = "类型",required = true)
+    @ApiModelProperty(value = "类型(平台-P 商户-M)",required = true)
     private String type;
 
     @ApiModelProperty(value = "客户编号")

@@ -20,7 +20,7 @@ import java.io.Serializable;
 @ApiModel(value = "用户授信Dto")
 public class UserQuotaDto implements ApiReqContentDto, Serializable {
 
-    @ApiModelProperty(value = "申请类型")
+    @ApiModelProperty(value = "申请类型(客户-C 商户-M)")
     private String applyType;
 
     @ApiModelProperty(value = "用户号")

@@ -64,7 +64,7 @@ public class ApiRespDto<T> implements Serializable {
 	 * 应答业务参数
 	 */
 	@ApiModelProperty(value = "应答业务参数")
-	private T data;
+	private T bizContent;
 
 	public static ApiRespDto success(ResponseDto response) {
 		return new ApiRespDto(ApiRespCode.SUCCESS.code(), ApiRespCode.SUCCESS.msg(), response.getSubCode(), response.getSubMsg(), null, response.getBizContent());

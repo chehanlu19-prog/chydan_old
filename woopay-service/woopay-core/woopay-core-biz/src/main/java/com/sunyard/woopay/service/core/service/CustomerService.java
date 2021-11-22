@@ -2,10 +2,8 @@ package com.sunyard.woopay.service.core.service;
 
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
-import com.sunyard.woopay.service.core.dto.CustomerAuthDto;
-import com.sunyard.woopay.service.core.dto.CustomerFaceDto;
-import com.sunyard.woopay.service.core.dto.CustomerQueryDto;
-import com.sunyard.woopay.service.core.dto.CustomerSyncDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.service.core.dto.*;
 
 /**
  * @description: 客户相关Service
@@ -14,11 +12,11 @@ import com.sunyard.woopay.service.core.dto.CustomerSyncDto;
  **/
 public interface CustomerService {
 
-    ApiRespContentDto sync(ApiReqDto<CustomerSyncDto> apiReqDto);
+    ApiRespDto<ApiRespContentDto> sync(ApiReqDto<CustomerSyncDto> apiReqDto);
 
-    ApiRespContentDto auth(ApiReqDto<CustomerAuthDto> apiReqDto);
+    ApiRespDto<ApiRespContentDto> auth(ApiReqDto<CustomerAuthDto> apiReqDto);
 
-    ApiRespContentDto face(ApiReqDto<CustomerFaceDto> apiReqDto);
+    ApiRespDto<ApiRespContentDto> face(ApiReqDto<CustomerFaceDto> apiReqDto);
 
-    ApiRespContentDto query(ApiReqDto<CustomerQueryDto> apiReqDto);
+    ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto);
 }
