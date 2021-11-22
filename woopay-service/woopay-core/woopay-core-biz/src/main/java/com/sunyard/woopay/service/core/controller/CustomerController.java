@@ -3,6 +3,9 @@ package com.sunyard.woopay.service.core.controller;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.service.core.dto.CustomerAuthDto;
+import com.sunyard.woopay.service.core.dto.CustomerFaceDto;
+import com.sunyard.woopay.service.core.dto.CustomerQueryDto;
 import com.sunyard.woopay.service.core.dto.CustomerSyncDto;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import io.swagger.annotations.Api;
@@ -12,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.validation.Valid;
 
 /**
  * @description: 客户相关请求
@@ -31,5 +36,26 @@ public class CustomerController {
     @PostMapping(value = "/sync")
     public ApiRespContentDto sync(@RequestBody ApiReqDto<CustomerSyncDto> apiReqDto){
         return customerService.sync(apiReqDto);
+    }
+
+    @SysLog("客户实名认证")
+    @ApiOperation("客户实名认证")
+    @PostMapping(value = "/auth")
+    public ApiRespContentDto auth(@RequestBody ApiReqDto<CustomerAuthDto> apiReqDto){
+        return customerService.auth(apiReqDto);
+    }
+
+    @SysLog("客户人脸识别")
+    @ApiOperation("客户人脸识别")
+    @PostMapping(value = "/face/recon")
+    public ApiRespContentDto face(@RequestBody ApiReqDto<CustomerFaceDto> apiReqDto){
+        return customerService.face(apiReqDto);
+    }
+
+    @SysLog("查询客户信息")
+    @ApiOperation("查询客户信息")
+    @PostMapping(value = "/query")
+    public ApiRespContentDto query(@RequestBody @Valid ApiReqDto<CustomerQueryDto> apiReqDto){
+        return customerService.query(apiReqDto);
     }
 }

@@ -1,6 +1,9 @@
 package com.sunyard.woopay.service.core.dto;
 
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.ApiError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -33,6 +36,8 @@ public class CustomerSyncDto implements ApiReqContentDto, Serializable {
 
     @Override
     public void validateParam() {
-
+        if(StringUtils.isEmpty(this.customerId)){
+            throw new ParamValidateMissException(ApiError.LACK_CUSTOMER_ID);
+        }
     }
 }
