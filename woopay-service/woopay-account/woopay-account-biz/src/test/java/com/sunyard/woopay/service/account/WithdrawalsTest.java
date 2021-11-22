@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.account;
 
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.service.account.manager.WithdrawalManage;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
