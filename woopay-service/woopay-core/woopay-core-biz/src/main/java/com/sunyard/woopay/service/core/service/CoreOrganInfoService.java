@@ -19,7 +19,7 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.core.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 
 import java.util.List;
 

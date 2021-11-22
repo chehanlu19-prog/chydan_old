@@ -18,7 +18,7 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.core.entity.CoreOrganBizConf;
+import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 
 /**
  * 机构业务配置

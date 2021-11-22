@@ -18,7 +18,7 @@
 package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.order.entity.OrderLogRefund;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 
 /**
  * 退款订单流水表

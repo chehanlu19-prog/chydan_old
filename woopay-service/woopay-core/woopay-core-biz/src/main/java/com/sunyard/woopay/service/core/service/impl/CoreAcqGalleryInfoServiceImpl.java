@@ -17,8 +17,8 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.mapper.CoreAcqGalleryInfoMapper;
-import com.sunyard.woopay.service.core.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import org.springframework.stereotype.Service;
 

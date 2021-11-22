@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.service.core.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;

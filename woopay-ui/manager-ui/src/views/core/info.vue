@@ -51,6 +51,7 @@ export default {
       // this.$toast()
       AddOrUpd(this.obj).then(data => {
         this.$message.success('修改成功')
+        this.$router.push({ path: "/core/info" });
       })
     },
     getForm: function (row) {

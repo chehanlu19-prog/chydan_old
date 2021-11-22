@@ -18,7 +18,7 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.core.entity.CoreSignatoryPayLog;
+import com.sunyard.woopay.data.entity.CoreSignatoryPayLog;
 
 /**
  * 协议支付协议记录表
