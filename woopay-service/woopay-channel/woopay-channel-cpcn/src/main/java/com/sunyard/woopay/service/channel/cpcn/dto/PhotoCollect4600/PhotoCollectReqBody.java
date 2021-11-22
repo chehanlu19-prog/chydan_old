@@ -3,8 +3,6 @@ package com.sunyard.woopay.service.channel.cpcn.dto.PhotoCollect4600;
 import com.thoughtworks.xstream.annotations.XStreamAlias;
 import lombok.Data;
 
-import java.util.ArrayList;
-
 /**
  * @ClassName PhotoCollectBody
  * @PACKAGE_NAME: com.sunyard.woopay.service.channel.cpcn.dto.PhotoCopyCollect4600
@@ -64,6 +62,6 @@ public class PhotoCollectReqBody {
      * 凭证上送银行,当为 40-用信申请凭证时，没有次数限制。
      */
     @XStreamAlias("ImageInfo")
-    private ArrayList<ImageInfo> imageInfoList;
+    private ImageInfo imageInfoList;
 
 }

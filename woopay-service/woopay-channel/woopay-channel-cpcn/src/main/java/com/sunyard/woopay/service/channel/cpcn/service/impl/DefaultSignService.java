@@ -7,6 +7,7 @@ import cpcn.institution.tools.security.SMSigner;
 import cpcn.institution.tools.util.Base64;
 import cpcn.institution.tools.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.bouncycastle.asn1.gm.GMObjectIdentifiers;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -54,7 +55,7 @@ public class DefaultSignService implements SignService {
     public boolean verify(String respMessage, String respSignature){
         byte[] signatureBytes = StringUtil.hex2bytes(respSignature.trim());
         try {
-            Signature signature = Signature.getInstance("SHA1withRSA");
+            Signature signature = Signature.getInstance(GMObjectIdentifiers.sm2sign_with_sm3.getId(), new BouncyCastleProvider());
             Certificate certificate = getCertificate(woopayConfig.getPaymentFileName());
             signature.initVerify(certificate);
             signature.update(Base64.decode(respMessage));
@@ -80,7 +81,6 @@ public class DefaultSignService implements SignService {
             Security.addProvider(new BouncyCastleProvider());
             // 使用BC解析X.509证书
             CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509", "BC");
-            //CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
             in = new FileInputStream(certificatePath);
             Certificate certificate = certificateFactory.generateCertificate(in);
             return certificate;

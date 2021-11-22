@@ -37,7 +37,6 @@ public class Tx4600Request extends TxBaseRequest {
     @XStreamAlias("UserID")
     private String userID;
 
-    @XStreamAlias("ImageInfoList")
     private ArrayList<ImageInfo> imageInfoList;
 
     public Tx4600Request() {

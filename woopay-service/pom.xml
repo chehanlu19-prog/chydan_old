@@ -23,5 +23,7 @@
         <module>woopay-calc</module>
         <module>woopay-report</module>
         <module>woopay-payment</module>
+		<module>woopay-data</module>
+		<module>woopay-core</module>
     </modules>
 </project>
