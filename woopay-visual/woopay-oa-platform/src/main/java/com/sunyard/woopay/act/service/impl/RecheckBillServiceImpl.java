@@ -267,7 +267,7 @@ public class RecheckBillServiceImpl extends ServiceImpl<RecheckBillMapper, Reche
 		apiReqDto.setSignType("RSA2");
 		apiReqDto.setTransCode("0001");
 		apiReqDto.setSign("111");
-		apiReqDto.setBizSysId(refundOrdDto.getBizSysId());
+//		apiReqDto.setBizSysId(refundOrdDto.getBizSysId());
 		apiReqDto.setReqDate(DateUtils.getDateTime("yyyyMMdd"));
 		apiReqDto.setReqTime(DateUtils.getDateTime("HHmmss"));
 		OrderRefundReqDto orderRefundReqDto= JsonUtils.toBean(jsonContent,OrderRefundReqDto.class);
