@@ -67,7 +67,7 @@ public class ApiSignAspect {
 			BizSysSecretKeyConf bizSysSecretKeyConf = null;
 
 			if (apiSecurity.inSign()) {
-				bizSysSecretKeyConf = readPublicKey(apiReqDto.getBizSysId());
+				bizSysSecretKeyConf = readPublicKey(apiReqDto.getSourceId());
 				// 验签
 				validateSign(apiReqDto, apiSecurity.signKey(), bizSysSecretKeyConf.getBizPubKey());
 			}
@@ -75,7 +75,7 @@ public class ApiSignAspect {
 
 			if (apiSecurity.outSign()) {
 				if (bizSysSecretKeyConf == null) {
-					bizSysSecretKeyConf = readPublicKey(apiReqDto.getBizSysId());
+					bizSysSecretKeyConf = readPublicKey(apiReqDto.getSourceId());
 				}
 				// 加签
 				String sign = sign(response, apiSecurity.signKey(), bizSysSecretKeyConf.getOurPriKey());

@@ -70,10 +70,10 @@ public class WakeGeneralOrderServiceImpl extends AbstractCommonReqService<Genera
 	@Override
 	public void bizValidate(ApiReqDto request, GeneralOrderReqDto reqContentDto, Map<String, Object> context) {
 		//校验业务系统信息
-		verifyBizSysId(request.getBizSysId(),reqContentDto,context);
+		verifyBizSysId(request.getSourceId(),reqContentDto,context);
 		//验证请求订单号是否存在
-		log.info("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{}】" , request.getBizSysId(),reqContentDto.getReqOrdId());
-		ResponseDto<OrdLog> responseDto = orderServiceFeign.findOneByReq(request.getBizSysId(),reqContentDto.getReqOrdId());
+		log.info("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{}】" , request.getSourceId(),reqContentDto.getReqOrdId());
+		ResponseDto<OrdLog> responseDto = orderServiceFeign.findOneByReq(request.getSourceId(),reqContentDto.getReqOrdId());
 		if(responseDto == null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
@@ -175,7 +175,7 @@ public class WakeGeneralOrderServiceImpl extends AbstractCommonReqService<Genera
 		TokenUserInfo tokenUserInfo = createTokenUserInfo(request,reqContentDto,context);
 		TokenCreateResult result = tokenService.sign(tokenUserInfo);
 		String token = "";
-		String bizSysId = request.getBizSysId();
+		String bizSysId = request.getSourceId();
 		String reqOrdId = reqContentDto.getReqOrdId();
 		//获取token
 		token = result.getToken();
@@ -229,7 +229,7 @@ public class WakeGeneralOrderServiceImpl extends AbstractCommonReqService<Genera
 
 	private TokenUserInfo createTokenUserInfo(ApiReqDto request,GeneralOrderReqDto reqContentDto,Map<String, Object> context) {
 		TokenUserInfo tokenUserInfo = new TokenUserInfo();
-		tokenUserInfo.setBizSysId(request.getBizSysId());
+		tokenUserInfo.setBizSysId(request.getSourceId());
 		tokenUserInfo.setUserId(reqContentDto.getPayerInfoDto().getPayerId());
 		tokenUserInfo.setDeviceIp(reqContentDto.getSceneInfoDto().getTerninalIp());
 		tokenUserInfo.setCreateTime(context.get("createTime").toString());

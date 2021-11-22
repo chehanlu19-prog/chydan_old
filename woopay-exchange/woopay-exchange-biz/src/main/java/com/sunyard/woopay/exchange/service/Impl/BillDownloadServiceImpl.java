@@ -38,8 +38,8 @@ public class BillDownloadServiceImpl extends AbstractCommonReqService<BillDownlo
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, BillDownloadReqDto reqContentDto, Map<String, Object> context) {
 		//请求对账服务下载相关对账单，返回对账单下载地址链接
-		log.info("请求对账服务,系统编号：{},账单类型：{},对账日期：{}",request.getBizSysId(),reqContentDto.getBillType(),reqContentDto.getBoaDate());
-		ResponseDto responseDto = woopayBoafeign.downloadBill(request.getBizSysId(),reqContentDto.getBillType(),reqContentDto.getBoaDate());
+		log.info("请求对账服务,系统编号：{},账单类型：{},对账日期：{}",request.getSourceId(),reqContentDto.getBillType(),reqContentDto.getBoaDate());
+		ResponseDto responseDto = woopayBoafeign.downloadBill(request.getSourceId(),reqContentDto.getBillType(),reqContentDto.getBoaDate());
 		log.info("对账服务返回的响应结果为：{}", JsonUtils.toJsonString(responseDto));
 		if(responseDto ==null){
 			throw new OrderPayDealException(OrderPayDealError.BOA_SERVICE_ERROR);

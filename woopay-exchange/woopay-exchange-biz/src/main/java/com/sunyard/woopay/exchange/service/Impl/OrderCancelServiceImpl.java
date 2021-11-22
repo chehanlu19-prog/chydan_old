@@ -34,8 +34,8 @@ public class OrderCancelServiceImpl extends AbstractCommonReqService<CancelOrder
 	@Override
 	public void bizValidate(ApiReqDto request, CancelOrderReqDto reqContentDto, Map<String, Object> context) {
 		//校验订单是否存在
-		log.debug("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{}】" , request.getBizSysId(),reqContentDto.getReqOrdId());
-		OrdLog ordLog = orderServiceFeign.findOneByReq(request.getBizSysId(),reqContentDto.getReqOrdId()).getBizContent();
+		log.debug("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{}】" , request.getSourceId(),reqContentDto.getReqOrdId());
+		OrdLog ordLog = orderServiceFeign.findOneByReq(request.getSourceId(),reqContentDto.getReqOrdId()).getBizContent();
 		log.debug("收到订单服务返回的主订单信息：【{}】" , JSONObject.toJSON(ordLog));
 		if(null == ordLog){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_LOG_NO_ERROR);

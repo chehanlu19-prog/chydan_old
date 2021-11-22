@@ -68,11 +68,11 @@ public class WakeMergeOrderServiceImpl extends AbstractCommonReqService<MergeOrd
 	@Override
     public void bizValidate(ApiReqDto request, MergeOrderReqDto reqContentDto, Map<String, Object> context) {
 		//1.校验业务系统信息
-		verifyBizSysId(request.getBizSysId());
+		verifyBizSysId(request.getSourceId());
 		//2.验证请求订单号是否存在并核实订单基本信息
 		validateOrdIsexist(request,reqContentDto,context);
 		//3.校验订单网关业务权限
-		verifyBizSysMchGateConfAuth(request.getBizSysId(),reqContentDto.getSceneInfoDto().getBizType(), reqContentDto.getSceneInfoDto().getAppType(), context);
+		verifyBizSysMchGateConfAuth(request.getSourceId(),reqContentDto.getSceneInfoDto().getBizType(), reqContentDto.getSceneInfoDto().getAppType(), context);
     }
 
 	/**
@@ -97,8 +97,8 @@ public class WakeMergeOrderServiceImpl extends AbstractCommonReqService<MergeOrd
 
 	private void validateOrdIsexist(ApiReqDto request, MergeOrderReqDto reqContentDto,Map<String, Object> context) {
     	//1.查询主订单信息
-		log.debug("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{}】" , request.getBizSysId(),reqContentDto.getReqOrdId());
-		ResponseDto<OrdLog> responseDto = orderServiceFeign.findOneByReq(request.getBizSysId(), reqContentDto.getReqOrdId());
+		log.debug("请求订单服务查询主订单信息：【系统编号：{},请求订单号：{}】" , request.getSourceId(),reqContentDto.getReqOrdId());
+		ResponseDto<OrdLog> responseDto = orderServiceFeign.findOneByReq(request.getSourceId(), reqContentDto.getReqOrdId());
 		if(responseDto == null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
@@ -200,7 +200,7 @@ public class WakeMergeOrderServiceImpl extends AbstractCommonReqService<MergeOrd
 		TokenUserInfo tokenUserInfo = createTokenUserInfo(request,reqContentDto,context);
 		TokenCreateResult result = tokenService.sign(tokenUserInfo);
 		String token = "";
-		String bizSysId = request.getBizSysId();
+		String bizSysId = request.getSourceId();
 		String reqOrdId = reqContentDto.getReqOrdId();
 		//获取token
 		token = result.getToken();
@@ -224,7 +224,7 @@ public class WakeMergeOrderServiceImpl extends AbstractCommonReqService<MergeOrd
 
 	private TokenUserInfo createTokenUserInfo(ApiReqDto request, MergeOrderReqDto reqContentDto, Map<String, Object> context) {
 		TokenUserInfo tokenUserInfo = new TokenUserInfo();
-		tokenUserInfo.setBizSysId(request.getBizSysId());
+		tokenUserInfo.setBizSysId(request.getSourceId());
 		tokenUserInfo.setUserId(reqContentDto.getPayerInfoDto().getPayerId());
 		tokenUserInfo.setDeviceIp(reqContentDto.getSceneInfoDto().getTerninalIp());
 		tokenUserInfo.setCreateTime(context.get("createTime").toString());
