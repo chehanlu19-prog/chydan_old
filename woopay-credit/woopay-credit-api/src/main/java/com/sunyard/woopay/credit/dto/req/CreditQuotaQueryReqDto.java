@@ -1,0 +1,32 @@
+package com.sunyard.woopay.credit.dto.req;
+
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.exception.IntoException;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @Description:用户授信信息查询
+ * @Auther: li.xiang
+ * @create: 2021/11/22
+ */
+@Data
+@ApiModel(value = "用户授信信息查询")
+public class CreditQuotaQueryReqDto implements ApiReqContentDto {
+
+	@ApiModelProperty(value="查询类型")
+	private String queryType;
+
+	@ApiModelProperty(value="用户号")
+	private String userId;
+
+	@ApiModelProperty(value="订单号")
+	private String orderId;
+
+	@Override
+	public void validateParam() {
+		IntoException.isEmpty("查询类型",queryType);
+		IntoException.isEmpty("用户号",userId);
+	}
+}
