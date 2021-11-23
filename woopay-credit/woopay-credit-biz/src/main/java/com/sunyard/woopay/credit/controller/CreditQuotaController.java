@@ -76,7 +76,7 @@ public class CreditQuotaController {
 	@ApiOperation(value = "商户额度授信", notes = "商户额度授信")
 	@PostMapping( value = "/merchant/credit/quota" )
 	public R merchantCreditQuota(@RequestBody MerchantCreditQuotaReqDto req) {
-		log.info("客户额度授信请求参数:{}", JSON.toJSON(req));
+		log.info("商户额度授信请求参数:{}", JSON.toJSON(req));
 		return R.ok(creditQuotaManager.merchantCreditQuota(req));
 	}
 

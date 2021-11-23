@@ -7,7 +7,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * @Description:
+ * @Description:商户额度授信
  * @Auther: li.xiang
  * @create: 2021/11/22
  */
@@ -21,14 +21,17 @@ public class MerchantCreditQuotaReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="商户名称")
 	private String merchantName;
 
-	@ApiModelProperty(value="渠道编号")
-	private String channelId;
+	@ApiModelProperty(value="业务渠道")
+	private String bizChannel;
 
 	@ApiModelProperty(value="资方编号")
 	private String funderId;
 
-	@ApiModelProperty(value="通道编号")
-	private String galleryId;
+	@ApiModelProperty(value="资方名称")
+	private String funderName;
+
+	@ApiModelProperty(value="支付场景")
+	private String payScenes;;
 
 	@ApiModelProperty(value="级别")
 	private String level;
@@ -36,14 +39,6 @@ public class MerchantCreditQuotaReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="星级")
 	private String star_level;
 
-	@ApiModelProperty(value="联系人")
-	private String contact_person;
-
-	@ApiModelProperty(value="联系人手机号")
-	private String contact_person_phone;
-
-	@ApiModelProperty(value="扩展信息")
-	private JSON expand_info;
 	@Override
 	public void validateParam() {
 
