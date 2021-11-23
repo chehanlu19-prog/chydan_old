@@ -1,19 +1,27 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.core.util.StrUtil;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.credit.dto.resp.CustomerCreditQuotaRespDto;
 import com.sunyard.woopay.credit.dto.resp.CustomerOrderRiskRespDto;
-import com.sunyard.woopay.credit.dto.resp.MerchantCreditQuotaRespDto;
+import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
+import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
 /**
- * @Description:
+ * @Description:额度授信相关服务
  * @Auther: li.xiang
  * @create: 2021/11/22
  */
@@ -22,6 +30,11 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class CreditQuotaManager {
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	private final CrUserCreditInfoService crUserCreditInfoService;
 	/**
 	 * 用户授信信息查询
 	 * 1.查询授信信息表
@@ -30,37 +43,30 @@ public class CreditQuotaManager {
 	 */
 	public ResponseDto userCreditQuotaQuery(CreditQuotaQueryReqDto req) {
 		try{
-			//查询授信信息表
-
+			log.info("req:{}",req);
+			//根据客户号或者商户号查询授信信息表
+			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(req.getQueryType(),req.getUserId());
+			log.info("crUserCreditInfo:{}",crUserCreditInfo);
 			CreditQuotaQueryRespDto creditQuotaQueryRespDto = new CreditQuotaQueryRespDto();
+
+			if(crUserCreditInfo==null){
+				return ResponseDto.successResp("F","未查询到该用户的授信记录","");
+			}
+			//todo 调风控接口获取风控结果
+
 			//必须是客户，额度申请必须是通过，比如存在订单号才有值,是-Y,否-N
-			creditQuotaQueryRespDto.setCanStage("Y");
-			creditQuotaQueryRespDto.setDefaultQuota("100");
-			creditQuotaQueryRespDto.setUsableQuota("50");
-			return ResponseDto.successResp(creditQuotaQueryRespDto);
+			if(req.getQueryType().equals("C")&& StrUtil.isNotEmpty(req.getOrderId())
+			&&(crUserCreditInfo.getUsableQuota().compareTo(new BigDecimal(0))==1)){
+				creditQuotaQueryRespDto.setCanStage("Y");
+			}
+			creditQuotaQueryRespDto.setDefaultQuota(crUserCreditInfo.getDefaultQuota().toString());
+			creditQuotaQueryRespDto.setUsableQuota(crUserCreditInfo.getUsableQuota().toString());
+			return ResponseDto.successResp("S","查询成功",creditQuotaQueryRespDto);
 		}catch (Exception e){
 			log.error("用户授信信息查询，发送请求失败！！！", e);
 			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
-
-	/**
-	 * 客户订单风控
-	 * 1.查询授信信息表
-	 * 2.调风控接口（待定）
-	 * 3.返回结果
-	 */
-	public ResponseDto customerOrderRisk(CustomerOrderRiskReqDto req) {
-		try{
-			//查询授信信息表
-
-			return ResponseDto.successResp(new CustomerOrderRiskRespDto());
-		}catch (Exception e){
-			log.error("用户授信信息查询，发送请求失败！！！", e);
-			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
-		}
-	}
-
 
 	/**
 	 * 客户额度授信
@@ -73,11 +79,29 @@ public class CreditQuotaManager {
 	 */
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
-			//查询授信信息表
+			//根据客户号查询授信信息表
+			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo("C",req.getCustomerId());
+			if(creditInfo!=null){
+				return R.failed("","客户已授信");
+			}
+			//新增授信信息
+			CrUserCreditInfo crUserCreditInfo = new CrUserCreditInfo();
+			BeanUtils.copyProperties(req,crUserCreditInfo);
+			crUserCreditInfo.setType("C");
+			crUserCreditInfo.setCreditStatus("00");//待授信
+			crUserCreditInfo.setFreezeQuota(new BigDecimal(0.00));
+			crUserCreditInfo.setOverQuota(new BigDecimal(0.00));
+			crUserCreditInfoService.saveInfo(crUserCreditInfo);
+			//调风控接口授信 todo 接口待定
 
-			CustomerCreditQuotaRespDto customerCreditQuotaRespDto = new CustomerCreditQuotaRespDto();
-			customerCreditQuotaRespDto.setCreditQuota("100");
-			return R.ok(customerCreditQuotaRespDto);
+			//更新授信结果
+			crUserCreditInfo.setCreditTime(LocalDateTime.now());
+			crUserCreditInfo.setCreditStatus("02");//已授信
+			crUserCreditInfo.setDefaultQuota(new BigDecimal(1000));//由风控给出
+			crUserCreditInfo.setUsableQuota(new BigDecimal(1000));
+			crUserCreditInfoService.updateById(crUserCreditInfo);
+			//返回参数
+			return R.ok(crUserCreditInfo);
 		}catch (Exception e){
 			log.error("客户授信额度，发送请求失败！！！", e);
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
@@ -95,14 +119,48 @@ public class CreditQuotaManager {
 	 */
 	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
 		try{
-			//查询授信信息表
+			//根据商户号查询授信信息表
+			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo("M",req.getMerchantId());
+			if(creditInfo!=null){
+				return R.failed("","商户已授信");
+			}
+			//新增授信信息
+			CrUserCreditInfo crUserCreditInfo = new CrUserCreditInfo();
+			BeanUtils.copyProperties(req,crUserCreditInfo);
+			crUserCreditInfo.setType("M");
+			crUserCreditInfo.setCreditStatus("00");//待授信
+			crUserCreditInfo.setFreezeQuota(new BigDecimal(0.00));
+			crUserCreditInfo.setOverQuota(new BigDecimal(0.00));
+			crUserCreditInfoService.saveInfo(crUserCreditInfo);
+			//查库表获取授信结果
 
-			MerchantCreditQuotaRespDto merchantCreditQuotaRespDto = new MerchantCreditQuotaRespDto();
-			merchantCreditQuotaRespDto.setCreditQuota("100");
-			return R.ok(merchantCreditQuotaRespDto);
+			//更新授信结果
+			crUserCreditInfo.setCreditTime(LocalDateTime.now());
+			crUserCreditInfo.setCreditStatus("02");//已授信
+			crUserCreditInfo.setDefaultQuota(new BigDecimal(1000));
+			crUserCreditInfo.setUsableQuota(new BigDecimal(1000));
+			crUserCreditInfoService.updateById(crUserCreditInfo);
+			//返回参数
+			return R.ok(crUserCreditInfo);
 		}catch (Exception e){
 			log.error("商户额度授信，发送请求失败！！！", e);
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
+		}
+	}
+
+	/**
+	 * 客户订单风控
+	 * 1.查询授信信息表
+	 * 2.调风控接口（待定）
+	 * 3.返回结果
+	 */
+	public ResponseDto customerOrderRisk(CustomerOrderRiskReqDto req) {
+		try{
+
+			return ResponseDto.successResp(new CustomerOrderRiskRespDto());
+		}catch (Exception e){
+			log.error("用户授信信息查询，发送请求失败！！！", e);
+			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
 

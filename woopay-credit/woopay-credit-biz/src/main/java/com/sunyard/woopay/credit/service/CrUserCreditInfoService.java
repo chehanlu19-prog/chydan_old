@@ -28,4 +28,17 @@ import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
  */
 public interface CrUserCreditInfoService extends IService<CrUserCreditInfo> {
 
+	/**
+	 *根据用户号查询授信信息
+	 * @param type
+	 * @param userId
+	 * @return
+	 */
+	CrUserCreditInfo queryUserCrInfo(String type, String userId);
+	/**
+	 *新增用户授信信息
+	 * @param crUserCreditInfo
+	 * @return
+	 */
+	Boolean saveInfo(CrUserCreditInfo crUserCreditInfo);
 }

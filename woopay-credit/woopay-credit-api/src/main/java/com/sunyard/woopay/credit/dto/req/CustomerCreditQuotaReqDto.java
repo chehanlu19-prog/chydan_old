@@ -30,14 +30,11 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	@ApiModelProperty(value="会员号")
 	private String vipId;
 
-	@ApiModelProperty(value="渠道编号")
-	private String channelId;
+	@ApiModelProperty(value="业务渠道")
+	private String bizChannel;
 
-	@ApiModelProperty(value="资方编号")
-	private String funderId;
-
-	@ApiModelProperty(value="通道编号")
-	private String galleryId;
+	@ApiModelProperty(value="支付场景")
+	private String payScenes;
 
 	@ApiModelProperty(value="证件类型")
 	private String idCard;
@@ -48,8 +45,8 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	@ApiModelProperty(value="手机号码")
 	private String phoneNumber;
 
-	@ApiModelProperty(value="人脸识别信息")
-	private JSON faceInfo;
+	@ApiModelProperty(value="星级")
+	private String starLevel;
 
 	@ApiModelProperty(value="支付订单号")
 	private String payOrderId;
