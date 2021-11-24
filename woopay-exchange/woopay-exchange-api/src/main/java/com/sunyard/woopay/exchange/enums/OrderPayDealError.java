@@ -91,6 +91,14 @@ public enum OrderPayDealError implements EnumAware {
 	USER_IS_BLACKLIST_ERROR("40001076","该用户存在交易风险隐患！"),
 	ORDER_SCENE_INFO_UPDATE_ERROR("40001077","订单唤醒失败，场景信息更新失败！"),
 
+
+	//woopay新增
+	SOURCE_Id_NO_ERROR("40001078","业务系统信息不存在！"),
+	OUT_ORDER_ID_IS_REPEAT("40001079","外部订单号重复"),
+	ORI_PAY_ORDER_NO_ERROR("40001079","退款原支付订单不存在"),
+
+
+
 	;
 	private String code;
 	private String msg;
