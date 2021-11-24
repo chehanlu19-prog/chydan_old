@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.channel.cpcn.manager;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.XmlUtils;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.response.*;
@@ -13,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import payment.api.tx.foundationaccount.*;
 import payment.api.tx.payroll.Tx4600Request;
-import payment.api.tx.payroll.Tx4600Response;
 
 /**
  * @ClassName OpenAccountManage
@@ -40,7 +40,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:03
      * @param: [copyCollectDto]
      */
-    public ResponseDto<Tx4600Response> photoCopyCollect(PhotoCopyCollectDto copyCollectDto) throws Exception {
+    public R photoCopyCollect(PhotoCopyCollectDto copyCollectDto) throws Exception {
         // 2.创建交易请求对象
         Tx4600Request tx4600Request = new Tx4600Request();
         BeanUtils.copyProperties(copyCollectDto, tx4600Request);
@@ -51,9 +51,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4600ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4600ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4600ResDto.getTx4600Response());
+            return R.ok(tx4600ResDto.getTx4600Response());
         } else {
-            return ResponseDto.failureResp(tx4600ResDto.getCommonResHead().getCode(), tx4600ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4600ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -64,7 +64,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:04
      * @param: [cardBindDto]
      */
-    public ResponseDto<Tx4611Response> cardBind(CardBindDto cardBindDto) throws Exception {
+    public R cardBind(CardBindDto cardBindDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4611Request tx4611Request = new Tx4611Request();
@@ -76,9 +76,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4611ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4611ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4611ResDto.getTx4611Response());
+            return R.ok(tx4611ResDto.getTx4611Response());
         } else {
-            return ResponseDto.failureResp(tx4611ResDto.getCommonResHead().getCode(), tx4611ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4611ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -89,7 +89,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:04
      * @param: [cardBindConfirmDto]
      */
-    public ResponseDto<Tx4613Response> cardBindConfirm(CardBindConfirmDto cardBindConfirmDto) throws Exception {
+    public R cardBindConfirm(CardBindConfirmDto cardBindConfirmDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4613Request tx4613Request = new Tx4613Request();
@@ -101,9 +101,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4613ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4613ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4613ResDto.getTx4613Response());
+            return R.ok(tx4613ResDto.getTx4613Response());
         } else {
-            return ResponseDto.failureResp(tx4613ResDto.getCommonResHead().getCode(), tx4613ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4613ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -115,7 +115,7 @@ public class OpenAccountManage {
      * @param: [request]
      * @return java.lang.Object
      */
-    public ResponseDto<Tx4601Response> openAccount(OpenAccountDto openAccountDto) throws Exception {
+    public R openAccount(OpenAccountDto openAccountDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4601Request tx4601Request = new Tx4601Request();
@@ -127,9 +127,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4601ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4601ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4601ResDto.getTx4601Response());
-        }else {
-            return ResponseDto.failureResp(tx4601ResDto.getCommonResHead().getCode(), tx4601ResDto.getCommonResHead().getMessage());
+            return R.ok(tx4601ResDto.getTx4601Response());
+        } else {
+            return R.failed(tx4601ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -141,7 +141,7 @@ public class OpenAccountManage {
      * @param: [request]
      * @return java.lang.Object
      */
-    public ResponseDto<Tx4616Response> accountOrCardQuery(AccountOrCardQueryDto accountOrCardQueryDto) throws Exception {
+    public R accountOrCardQuery(AccountOrCardQueryDto accountOrCardQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4616Request tx4616Request = new Tx4616Request();
@@ -153,9 +153,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4616ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4616ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4616ResDto.getTx4616Response());
-        }else {
-            return ResponseDto.failureResp(tx4616ResDto.getCommonResHead().getCode(), tx4616ResDto.getCommonResHead().getMessage());
+            return R.ok(tx4616ResDto.getTx4616Response());
+        } else {
+            return R.failed(tx4616ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -167,7 +167,7 @@ public class OpenAccountManage {
      * @param: [request]
      * @return java.lang.Object
      */
-    public ResponseDto<Tx4641Response> recharge(RechargeDto rechargeDto) throws Exception {
+    public R recharge(RechargeDto rechargeDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4641Request tx4641Request = new Tx4641Request();
@@ -179,9 +179,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4641ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4641ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4641ResDto.getTx4641Response());
-        }else {
-            return ResponseDto.failureResp(tx4641ResDto.getCommonResHead().getCode(), tx4641ResDto.getCommonResHead().getMessage());
+            return R.ok(tx4641ResDto.getTx4641Response());
+        } else {
+            return R.failed(tx4641ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -193,7 +193,7 @@ public class OpenAccountManage {
      * @param: [request]
      * @return java.lang.Object
      */
-    public ResponseDto<Tx4643Response> withDrawal(WithDrawalDto withDrawalDto) throws Exception {
+    public R withDrawal(WithDrawalDto withDrawalDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4643Request tx4643Request = new Tx4643Request();
@@ -205,9 +205,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4643ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4643ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4643ResDto.getTx4643Response());
-        }else {
-            return ResponseDto.failureResp(tx4643ResDto.getCommonResHead().getCode(), tx4643ResDto.getCommonResHead().getMessage());
+            return R.ok(tx4643ResDto.getTx4643Response());
+        } else {
+            return R.failed(tx4643ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -219,7 +219,7 @@ public class OpenAccountManage {
      * @param: [request]
      * @return java.lang.Object
      */
-    public ResponseDto<Tx4663Response> rechargeOrWithDrawalQuery(RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) throws Exception {
+    public R rechargeOrWithDrawalQuery(RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4656Request tx4656Request = new Tx4656Request();
@@ -231,9 +231,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4656ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4656ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4656ResDto.getTx4656Response());
-        }else {
-            return ResponseDto.failureResp(tx4656ResDto.getCommonResHead().getCode(), tx4656ResDto.getCommonResHead().getMessage());
+            return R.ok(tx4656ResDto.getTx4656Response());
+        } else {
+            return R.failed(tx4656ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -245,7 +245,7 @@ public class OpenAccountManage {
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4656Request>
      */
-    public ResponseDto<Tx4663Response> balanceFreezeOrUnfreeze(BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) throws Exception {
+    public R balanceFreezeOrUnfreeze(BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4663Request tx4663Request = new Tx4663Request();
@@ -257,9 +257,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4663ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4663ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4663ResDto.getTx4663Response());
-        }else {
-            return ResponseDto.failureResp(tx4663ResDto.getCommonResHead().getCode(), tx4663ResDto.getCommonResHead().getMessage());
+            return R.ok(tx4663ResDto.getTx4663Response());
+        } else {
+            return R.failed(tx4663ResDto.getCommonResHead().getMessage());
         }
     }
 
@@ -271,7 +271,7 @@ public class OpenAccountManage {
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4656Request>
      */
-    public ResponseDto<Tx4664Response> balanceFreezeOrUnfreezeQuery(BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) throws Exception {
+    public R balanceFreezeOrUnfreezeQuery(BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4664Request tx4664Request = new Tx4664Request();
@@ -283,9 +283,9 @@ public class OpenAccountManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4664ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4664ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4664ResDto.getTx4664Response());
-        }else {
-            return ResponseDto.failureResp(tx4664ResDto.getCommonResHead().getCode(), tx4664ResDto.getCommonResHead().getMessage());
+            return R.ok(tx4664ResDto.getTx4664Response());
+        } else {
+            return R.failed(tx4664ResDto.getCommonResHead().getMessage());
         }
     }
 }

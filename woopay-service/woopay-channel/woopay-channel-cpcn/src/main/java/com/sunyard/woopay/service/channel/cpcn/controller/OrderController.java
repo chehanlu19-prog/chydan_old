@@ -1,6 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.controller;
 
-import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.OrderManager;
 import com.sunyard.woopay.service.channel.dto.request.*;
@@ -9,9 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import payment.api.tx.aggregate.*;
-import payment.api.tx.foundationaccount.Tx4695Response;
-import payment.api.tx.statement.Tx1850Response;
 
 /**
  * @ClassName OrderController
@@ -40,7 +37,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/payApi")
-    public ResponseDto<Tx5011Response> payApi(@RequestBody PayApiDto payApiDto) throws Exception {
+    public R payApi(@RequestBody PayApiDto payApiDto) throws Exception {
 
         return orderManager.payApi(payApiDto);
     }
@@ -55,7 +52,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/orderColse")
-    public ResponseDto<Tx5014Response> orderColse(@RequestBody OrderColseDto orderColseDto) throws Exception {
+    public R orderColse(@RequestBody OrderColseDto orderColseDto) throws Exception {
 
         return orderManager.orderColse(orderColseDto);
     }
@@ -70,7 +67,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/quickPaymentConf")
-    public ResponseDto<Tx5015Response> quickPaymentConf(@RequestBody QuickPaymentConfDto quickPaymentConfDto) throws Exception {
+    public R quickPaymentConf(@RequestBody QuickPaymentConfDto quickPaymentConfDto) throws Exception {
 
         return orderManager.quickPaymentConf(quickPaymentConfDto);
     }
@@ -85,7 +82,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/payQuery")
-    public ResponseDto<Tx5016Response> payQuery(@RequestBody PayQueryDto payQueryDto) throws Exception {
+    public R payQuery(@RequestBody PayQueryDto payQueryDto) throws Exception {
 
         return orderManager.payQuery(payQueryDto);
     }
@@ -100,7 +97,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/refund")
-    public ResponseDto<Tx5021Response> refund(@RequestBody RefundDto refundDto) throws Exception {
+    public R refund(@RequestBody RefundDto refundDto) throws Exception {
 
         return orderManager.refund(refundDto);
     }
@@ -115,7 +112,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/refundQuery")
-    public ResponseDto<Tx5026Response> refundQuery(@RequestBody RefundQueryDto refundQueryDto) throws Exception {
+    public R refundQuery(@RequestBody RefundQueryDto refundQueryDto) throws Exception {
 
         return orderManager.refundQuery(refundQueryDto);
     }
@@ -130,7 +127,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/delayAccount")
-    public ResponseDto<Tx5031Response> delayAccount(@RequestBody DelayAccountDto delayAccountDto) throws Exception {
+    public R delayAccount(@RequestBody DelayAccountDto delayAccountDto) throws Exception {
 
         return orderManager.delayAccount(delayAccountDto);
     }
@@ -145,7 +142,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/delayAccountQuery")
-    public ResponseDto<Tx5036Response> delayAccountQuery(@RequestBody DelayAccountQueryDto delayAccountQueryDto) throws Exception {
+    public R delayAccountQuery(@RequestBody DelayAccountQueryDto delayAccountQueryDto) throws Exception {
 
         return orderManager.delayAccountQuery(delayAccountQueryDto);
     }
@@ -160,7 +157,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/userTradePermQuery")
-    public ResponseDto<Tx4695Response> userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto) throws Exception {
+    public R userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto) throws Exception {
 
         return orderManager.userTradePermQuery(userTradePermQueryDto);
     }
@@ -175,7 +172,7 @@ public class OrderController {
      */
     @Inner(value = false)
     @RequestMapping("/statementDownload")
-    public ResponseDto<Tx1850Response> statementDownload(@RequestBody StatementDownloadDto statementDownloadDto) throws Exception {
+    public R statementDownload(@RequestBody StatementDownloadDto statementDownloadDto) throws Exception {
 
         return orderManager.statementDownload(statementDownloadDto);
     }

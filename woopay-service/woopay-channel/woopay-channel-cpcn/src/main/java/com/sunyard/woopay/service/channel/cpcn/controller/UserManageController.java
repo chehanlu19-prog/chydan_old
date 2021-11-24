@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.channel.cpcn.controller;
 
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.UserManage;
 import com.sunyard.woopay.service.channel.dto.request.*;
@@ -46,7 +47,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/signApply")
-    public ResponseDto<Tx7703Response> signApply(@RequestBody SignApplyDto signApplyDto) throws Exception {
+    public R signApply(@RequestBody SignApplyDto signApplyDto) throws Exception {
 
         return userManage.signApply(signApplyDto);
     }
@@ -61,7 +62,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/signStatusQuery")
-    public ResponseDto<Tx7704Response> signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto) throws Exception {
+    public R signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto) throws Exception {
 
         return userManage.signStatusQuery(signStatusQuerySto);
     }
@@ -76,7 +77,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/merchantIntoPiece")
-    public ResponseDto<Tx2734Response> merchantIntoPiece(@RequestBody MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
+    public R merchantIntoPiece(@RequestBody MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
 
         return userManage.merchantIntoPiece(merchantIntoPieceDto);
     }
@@ -91,7 +92,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/merchantIntoPieceQuery")
-    public ResponseDto<Tx2735Response> merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
+    public R merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
 
         return userManage.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
     }
@@ -106,7 +107,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/cardBinQuery")
-    public ResponseDto<Tx2751Response> cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto) throws Exception {
+    public R cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto) throws Exception {
 
         return userManage.cardBinQuery(cardBinQueryDto);
     }
@@ -121,7 +122,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/userInfoQuery")
-    public ResponseDto<Tx4691Response> userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto) throws Exception {
+    public R userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto) throws Exception {
 
         return userManage.userInfoQuery(userInfoQueryDto);
     }
@@ -136,7 +137,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/userAccountQuery")
-    public ResponseDto<Tx4692Response> userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto) throws Exception {
+    public R userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto) throws Exception {
 
         return userManage.userAccountQuery(userAccountQueryDto);
     }
@@ -151,7 +152,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/bankAccountBindQuery")
-    public ResponseDto<Tx4693Response> bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
+    public R bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
 
         return userManage.bankAccountBindQuery(bankAccountBindQueryDto);
     }
@@ -166,7 +167,7 @@ public class UserManageController {
      */
     @Inner(value = false)
     @RequestMapping("/elecReceiptDownload")
-    public ResponseDto<Tx4698Response> elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
+    public R elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
 
         return userManage.elecReceiptDownload(eelecReceiptDownloadDto);
     }
