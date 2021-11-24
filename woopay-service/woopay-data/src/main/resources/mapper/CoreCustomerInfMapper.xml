@@ -39,4 +39,12 @@
       <result property="createdTime" column="CREATED_TIME"/>
       <result property="updatedTime" column="UPDATED_TIME"/>
   </resultMap>
+
+    <select id="queryCustomerInfo" resultType="com.sunyard.woopay.service.core.dto.CustomerResultDto">
+        SELECT CUSTOMER_NAME,PHONE_NUMBER,FACE_RECOGNITION,REAL_NAME_STATUS
+        FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId}
+    </select>
+    <select id="queryIdInfo" resultType="java.lang.String">
+        SELECT ID_CARD_INFO FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId}
+    </select>
 </mapper>

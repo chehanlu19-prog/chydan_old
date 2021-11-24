@@ -14,18 +14,18 @@ public class ApiRespContentDto {
 	/**
 	 * 业务结果
 	 */
-	private boolean result;
+	private String result;
 
 	/**
 	 * 结果描述
 	 */
 	private String resultMsg;
 
-	public boolean isResult() {
+	public String isResult() {
 		return result;
 	}
 
-	public void setResult(boolean result) {
+	public void setResult(String result) {
 		this.result = result;
 	}
 
@@ -37,7 +37,7 @@ public class ApiRespContentDto {
 		this.resultMsg = resultMsg;
 	}
 
-	public ApiRespContentDto(boolean result, String resultMsg) {
+	public ApiRespContentDto(String result, String resultMsg) {
 		this.result = result;
 		this.resultMsg = resultMsg;
 	}

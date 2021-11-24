@@ -17,3 +17,11 @@ spring:
     exclude: org.springframework.cloud.gateway.config.GatewayAutoConfiguration,org.springframework.cloud.gateway.config.GatewayClassPathWarningAutoConfiguration
   profiles:
     active: @profiles.active@
+
+
+#客户实名认证和人脸识别请求
+customerAuthHttp:
+  url: http://139.224.146.139:27000/sunis/serverAction_api
+  appId: woopay@test2.com
+  appKey: fin=pvbhozcq8rwul3694my1sx2t57de
+

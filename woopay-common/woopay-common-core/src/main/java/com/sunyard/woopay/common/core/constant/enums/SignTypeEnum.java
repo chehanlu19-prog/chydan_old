@@ -15,7 +15,7 @@ import java.util.Map;
 public enum SignTypeEnum implements EnumAware{
 
 	RSA("RSA", "RSA"),
-	RSA2("RSA2", "RSA2"),
+	RSA2("token", "token"),
 	MD5("MD5", "MD5"),
 	;
 
