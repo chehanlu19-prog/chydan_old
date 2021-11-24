@@ -1,31 +1,20 @@
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
-import com.sunyard.woopay.service.channel.cpcn.dto.PhotoCollect4600.ImageInfo;
-import com.sunyard.woopay.service.channel.cpcn.dto.PhotoCollect4600.PhotoCollectReqBody;
-import com.sunyard.woopay.service.channel.cpcn.dto.PhotoCollect4600.PhotoCollectRequest;
-import com.sunyard.woopay.service.channel.cpcn.dto.cardBind4611.CardBindReqBody;
-import com.sunyard.woopay.service.channel.cpcn.dto.cardBind4611.CardBindRequest;
-import com.sunyard.woopay.service.channel.cpcn.dto.cardBind4613.CardBindConfReqBody;
-import com.sunyard.woopay.service.channel.cpcn.dto.cardBind4613.CardBindConfRequest;
-import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.Individual;
-import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.Retailer;
-import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.openAccountReqBody;
-import com.sunyard.woopay.service.channel.cpcn.dto.openAccount4601.openAccountRequest;
 import com.sunyard.woopay.service.channel.cpcn.service.SendService;
 import com.sunyard.woopay.service.channel.cpcn.service.SignService;
+import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import payment.api.tx.foundationaccount.Tx4601Request;
+import payment.api.tx.foundationaccount.Tx4611Request;
+import payment.api.tx.foundationaccount.Tx4613Request;
+import payment.api.tx.foundationaccount.Tx4616Request;
 import payment.api.util.GUIDGenerator;
-import sun.misc.BASE64Encoder;
-
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 
 /**
  * @author Nemo
@@ -44,40 +33,43 @@ public class Test01 {
     @Autowired
     private SendService sendService;
 
+    @Autowired
+    private TxnSendService txnSendService;
+
     @Test
     public void test4600() throws Exception {
         //4600-影硬件采集
-        String url = "https://test.cpcn.com.cn/Gateway4File/InterfaceII";
-        PhotoCollectReqBody postReqBody = new PhotoCollectReqBody();
-        postReqBody.setInstitutionID("007441");
-        postReqBody.setTxSN(GUIDGenerator.genGUID());//202111211724180132744288257
-        postReqBody.setBusinessType("10");
-        postReqBody.setUserType("11");
-        postReqBody.setUserID("001");
-        ImageInfo imageInfo = new ImageInfo();
-        imageInfo.setImageType("01");
-        imageInfo.setImageType("10");
-
-        InputStream in = null;
-        byte[] data = null;
-        try {
-            in = new FileInputStream("C:\\Users\\zhix.huang\\Pictures\\aa.png");  //路径
-            data = new byte[in.available()];
-            in.read(data);
-            in.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        // 对字节数组Base64编码
-        BASE64Encoder encoder = new BASE64Encoder();
-        String str = encoder.encode(data).trim().replaceAll("\n", "").replaceAll("\r", "");
-
-        imageInfo.setImageContent(str);
-        postReqBody.setImageInfoList(imageInfo);
-        log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
-        PhotoCollectRequest photoCollectRequest = new PhotoCollectRequest(postReqBody,url);
-        String result = sendService.execute(photoCollectRequest);
-        log.info("应答信息:{}", result);
+        //String url = "https://test.cpcn.com.cn/Gateway4File/InterfaceII";
+        //PhotoCollectReqBody postReqBody = new PhotoCollectReqBody();
+        //postReqBody.setInstitutionID("007441");
+        //postReqBody.setTxSN(GUIDGenerator.genGUID());//202111211724180132744288257
+        //postReqBody.setBusinessType("10");
+        //postReqBody.setUserType("11");
+        //postReqBody.setUserID("001");
+        //ImageInfo imageInfo = new ImageInfo();
+        //imageInfo.setImageType("01");
+        //imageInfo.setImageType("10");
+        //
+        //InputStream in = null;
+        //byte[] data = null;
+        //try {
+        //    in = new FileInputStream("C:\\Users\\zhix.huang\\Pictures\\aa.png");  //路径
+        //    data = new byte[in.available()];
+        //    in.read(data);
+        //    in.close();
+        //} catch (IOException e) {
+        //    e.printStackTrace();
+        //}
+        //// 对字节数组Base64编码
+        //BASE64Encoder encoder = new BASE64Encoder();
+        //String str = encoder.encode(data).trim().replaceAll("\n", "").replaceAll("\r", "");
+        //
+        //imageInfo.setImageContent(str);
+        //postReqBody.setImageInfoList(imageInfo);
+        //log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
+        //PhotoCollectRequest photoCollectRequest = new PhotoCollectRequest(postReqBody,url);
+        //String result = sendService.execute(photoCollectRequest);
+        //log.info("应答信息:{}", result);
     }
 
 
@@ -85,24 +77,31 @@ public class Test01 {
     public void test4611() throws Exception {
         //4600-绑卡
         String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
-        CardBindReqBody cardBindReqBody = new CardBindReqBody();
-        cardBindReqBody.setInstitutionID("007441");
-        cardBindReqBody.setBindingTxSN(GUIDGenerator.genGUID()); //202111221018544625460140819
-        cardBindReqBody.setUserID("001");
-        cardBindReqBody.setAcceptanceConfirmType("1011111");
-        cardBindReqBody.setBankCardType("10");
-        cardBindReqBody.setOperationFlag("10");
-        cardBindReqBody.setBindingWay("10");
-        cardBindReqBody.setBankAccountType("11");
-        cardBindReqBody.setBankAccountName("邮政");
-        cardBindReqBody.setBankAccountNumber("6255861839201749174");
-        cardBindReqBody.setBankPhoneNumber("18362918308");
-        cardBindReqBody.setCredentialType("0");
-        cardBindReqBody.setCredentialNumber("620444199709071914");
-        cardBindReqBody.setBranchName("邮政银行");
-        log.info("请求参数{}", JSONUtil.toJsonStr(cardBindReqBody));
-        CardBindRequest cardBindRequest = new CardBindRequest(cardBindReqBody,url);
-        String result = sendService.execute(cardBindRequest);
+        Tx4611Request tx4611Request = new Tx4611Request();
+        tx4611Request.setInstitutionID("007441");
+        tx4611Request.setBindingTxSN(GUIDGenerator.genGUID()); //202111221600406273980727369
+        tx4611Request.setUserID("a001");
+        tx4611Request.setAcceptanceConfirmType("1011111");
+        tx4611Request.setBankCardType("10");
+        tx4611Request.setOperationFlag("10");
+        tx4611Request.setBindingWay("20");
+        tx4611Request.setBankAccountType("12");
+        tx4611Request.setBankAccountName("100");
+        tx4611Request.setBankID("100");
+        tx4611Request.setBankAccountNumber("6255861839201749110");
+        tx4611Request.setBranchName("邮政银行");
+        tx4611Request.setProvince("33");
+        tx4611Request.setCity("330100");
+        tx4611Request.setValidDate("2210");
+        tx4611Request.setCVN2("110");
+        tx4611Request.setTransferChargeFlag("1");
+        //tx4611Request.setNoticeURL(noticeURL);
+        //tx4611Request.setPageURL(pageURL);
+        tx4611Request.setBankPhoneNumber("18362918308");
+        tx4611Request.setCredentialType("0");
+        tx4611Request.setCredentialNumber("620444199709071914");
+        tx4611Request.process();
+        String result = txnSendService.execute(url,tx4611Request);
 
     }
 
@@ -110,14 +109,29 @@ public class Test01 {
     public void test4613() throws Exception {
         //4613-绑卡确认
         String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
-        CardBindConfReqBody cardBindConfReqBody = new CardBindConfReqBody();
-        cardBindConfReqBody.setInstitutionID("007441");
-        cardBindConfReqBody.setTxSN("202111221018544625460140819");
-        cardBindConfReqBody.setVerifyWay("10");
-        cardBindConfReqBody.setSMSCode("134679");
-        log.info("请求参数{}", JSONUtil.toJsonStr(cardBindConfReqBody));
-        CardBindConfRequest cardBindConfRequest = new CardBindConfRequest(cardBindConfReqBody,url);
-        String result = sendService.execute(cardBindConfRequest);
+        Tx4613Request tx4613Request = new Tx4613Request();
+        tx4613Request.setInstitutionID("007441");
+        tx4613Request.setTxSN("202111221749079635058090649");
+        tx4613Request.setVerifyWay("20");
+        //tx4613Request.setSMSCode("134679");
+        tx4613Request.setAmount("23");
+        tx4613Request.process();
+        String result = txnSendService.execute(url,tx4613Request);
+
+    }
+
+    @Test
+    public void test4616() throws Exception {
+        //4613-开户/绑卡查询
+        String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
+        Tx4616Request tx4616Request = new Tx4616Request();
+        tx4616Request.setInstitutionID("007441");
+        tx4616Request.setSourceTxSN("202111221634370841604510802");
+        tx4616Request.setSourceTxCode("4611");
+        tx4616Request.setOperationFlag("10");
+        tx4616Request.setUserType("12");
+        tx4616Request.process();
+        String result = txnSendService.execute(url,tx4616Request);
 
     }
 
@@ -125,39 +139,108 @@ public class Test01 {
     public void test4601() throws Exception {
         //4600-开户
         String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
-        openAccountReqBody openAccountReqBody = new openAccountReqBody();
-        openAccountReqBody.setInstitutionID("007441");
-        openAccountReqBody.setTxSN(GUIDGenerator.genGUID());
-        openAccountReqBody.setUserID("001");
-        openAccountReqBody.setImageCollectionTxSN("202111221018544625460140819");
-        openAccountReqBody.setBusinessType("10");
-        openAccountReqBody.setUserType("11");
-        openAccountReqBody.setAcceptanceConfirmType("1011111");
-        openAccountReqBody.setAccountLevel("1");
-        Individual individual = new Individual();
-        individual.setPhoneNumber("18362918308");
-        individual.setUserName("张三");
-        individual.setCredentialType("0");
-        individual.setCredentialNumber("620444199709071914");
-        individual.setIndEmail("123@qq.com");
-        individual.setIndAddress("浙江省杭州市锦江区江南大道");
-        Retailer retailer = new Retailer();
-        retailer.setManagerName("张三");
-        retailer.setManagerCredentialNumber("620444199709071914");
-        retailer.setManagerCredentialType("0");
-        retailer.setManagerIssDate("20190809");
-        retailer.setManagerExpiryDate("20991231");
-        retailer.setManagerContactNumber("18362918308");
-        retailer.setRetailerRegNumber("000001");
-        retailer.setRetailerName("张三");
-        retailer.setRetailerFormation("10");
-        openAccountReqBody.setIndividual(individual);
-        openAccountReqBody.setRetailer(retailer);
-        log.info("请求参数{}", JSONUtil.toJsonStr(openAccountReqBody));
-        openAccountRequest openAccountRequest = new openAccountRequest(openAccountReqBody,url);
-        String result = sendService.execute(openAccountRequest);
+        Tx4601Request tx4601Request = new Tx4601Request();
+        tx4601Request.setInstitutionID("007441");
+        tx4601Request.setTxSN(GUIDGenerator.genGUID());
+        tx4601Request.setUserID("a001");
+        //tx4601Request.setParentUserID("");
+        tx4601Request.setUserType("12");
+        tx4601Request.setAcceptanceConfirmType("1011111");
+        tx4601Request.setAccountLevel("1");
+        tx4601Request.setImageCollectionTxSN("202111221713130814205490616");
+        //tx4601Request.setNoticeURL(noticeURL);
+        tx4601Request.setBusinessType("20");
+
+        //tx4601Request.setPhoneNumber("18362918308");
+        //tx4601Request.setUserName("bb");
+        //tx4601Request.setCredentialType("0");
+        //tx4601Request.setCredentialNumber("620444199709071914");
+        //tx4601Request.setIssDate("20190809");
+        //tx4601Request.setExpiryDate("20991231");
+        //tx4601Request.setIndAddress("浙江省杭州滨江区江南大道");
+        //tx4601Request.setIndEmail("123@qq.com");
+        //tx4601Request.setCredentialAddress("浙江省杭州滨江区江南大道");
+        //tx4601Request.setOccupation("1A");
+
+        tx4601Request.setCorporationName("aaaa");
+        tx4601Request.setCorporationShort("aaaa");
+        tx4601Request.setCategoryType("201");
+        tx4601Request.setCorEmail("123@qq.com");
+        tx4601Request.setCorAddress("浙江省杭州滨江区江南大道");
+        tx4601Request.setProvince("33");
+        tx4601Request.setCity("330100");
+        tx4601Request.setDistrict("330108");
+        tx4601Request.setIndustryBelongType("110");
+        tx4601Request.setIndustry("C13");
+        tx4601Request.setScale("03");
+        tx4601Request.setBasicAcctNo("6255861839201749110");
+        tx4601Request.setAuthCapital("1000000");
+        tx4601Request.setBusinessScope("businessScope");
+        tx4601Request.setCorType("01");
+        tx4601Request.setUnifiedSocialCreditCode("55500102MEA291732B");
+        tx4601Request.setAllLicenceIssDate("20190809");
+        tx4601Request.setAllLicenceExpiryDate("20991231");
+        tx4601Request.setLegalPersonName("b001");
+        tx4601Request.setLegalCredentialType("0");
+        tx4601Request.setLegalCredentialNumber("62041119181014");
+        tx4601Request.setLegalPersonIssDate("20190809");
+        tx4601Request.setLegalPersonExpiryDate("20991231");
+        tx4601Request.setLegalPersonContactNumber("18362918309");
+        tx4601Request.setLegalPersonEmail("123@qq.com");
+
+        //tx4601Request.setManagerName("bb");
+        //tx4601Request.setManagerCredentialType("0");
+        //tx4601Request.setManagerCredentialNumber("620444199709071914");
+        //tx4601Request.setManagerIssDate("20190809");
+        //tx4601Request.setManagerExpiryDate("20991231");
+        //tx4601Request.setManagerContactNumber("18362918308");
+        //tx4601Request.setManagerEmail("123@qq.com");
+        //tx4601Request.setManagerCredentialAddress("浙江省杭州滨江区江南大道");
+        //tx4601Request.setManagerOccupation("1A");
+        //tx4601Request.setRetailerRegNumber("000001");
+        //tx4601Request.setRetailerName("bb");
+        //tx4601Request.setRetailerLicenseIssDate("20190809");
+        //tx4601Request.setRetailerLicenseExpiryDate("20991231");
+        //tx4601Request.setRetailerFormation("10");
+        //tx4601Request.setRetailerAddress("http://www.taobao.com/?username=admin&amp;password=cfca");
+        //tx4601Request.setRetailerProvince("33");
+        //tx4601Request.setRetailerCity("330100");
+        //tx4601Request.setRetailerDistrict("330108");
+        //tx4601Request.setRetailerBusinessScope("retailerBusinessScope");
+
+        tx4601Request.setBindingTxSN(GUIDGenerator.genGUID());
+        tx4601Request.setBankID("100");
+        tx4601Request.setBankAccountNumber("6255861839201750110");
+        tx4601Request.setBankPhoneNumber("18362918310");
+        tx4601Request.setBranchName("邮政银行");
+        tx4601Request.setBankProvince("33");
+        tx4601Request.setBankCity("330100");
+
+        tx4601Request.process();
+        String result = txnSendService.execute(url,tx4601Request);
 
     }
+
+    @Before
+    public void setUp() {
+        //创建request和response的Mock
+        //request = new MockHttpServletRequest();
+        //request.setCharacterEncoding("UTF-8");
+        //response = new MockHttpServletResponse();
+    }
+
+    //@Test
+    //public void test0001() throws Exception {
+    //
+    //    request.addParameter("InstitutionID","007441");
+    //    request.addParameter("SourceTxSN","202111221749079635058090649");
+    //    request.addParameter("SourceTxCode","4611");
+    //    request.addParameter("OperationFlag","10");
+    //    request.addParameter("UserType","12");
+    //    ResponseDto<Tx4616Response> tx4616RequestResponseDto = openAccountManage.accountOrCardQuery(request);
+    //}
+
+
 
 
 
