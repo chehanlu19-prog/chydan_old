@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.channel.dto.request;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import payment.api.vo.ImageInfo;
 
 import java.util.ArrayList;
 
