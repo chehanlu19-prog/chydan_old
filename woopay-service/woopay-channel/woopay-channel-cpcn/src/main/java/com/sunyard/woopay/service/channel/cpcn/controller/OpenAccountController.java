@@ -1,6 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.controller;
 
-import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.OpenAccountManage;
 import com.sunyard.woopay.service.channel.dto.request.*;
@@ -9,8 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import payment.api.tx.foundationaccount.*;
-import payment.api.tx.payroll.Tx4600Response;
 
 /**
  * @ClassName depositbank
@@ -39,7 +37,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/photoCopyCollect")
-    public ResponseDto<Tx4600Response> photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) throws Exception {
+    public R photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) throws Exception {
 
         return openAccountManage.photoCopyCollect(copyCollectDto);
     }
@@ -54,7 +52,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/cardBind")
-    public ResponseDto<Tx4611Response> cardBind(@RequestBody CardBindDto cardBindDto) throws Exception {
+    public R cardBind(@RequestBody CardBindDto cardBindDto) throws Exception {
 
         return openAccountManage.cardBind(cardBindDto);
     }
@@ -69,7 +67,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/cardBindConfirm")
-    public ResponseDto<Tx4613Response> cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) throws Exception {
+    public R cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) throws Exception {
 
         return openAccountManage.cardBindConfirm(cardBindConfirmDto);
     }
@@ -84,7 +82,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/openAccount")
-    public ResponseDto<Tx4601Response> openAccount(@RequestBody OpenAccountDto openAccountDto) throws Exception {
+    public R openAccount(@RequestBody OpenAccountDto openAccountDto) throws Exception {
 
         return openAccountManage.openAccount(openAccountDto);
     }
@@ -99,7 +97,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/accountOrCardQuery")
-    public ResponseDto<Tx4616Response> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto) throws Exception {
+    public R accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto) throws Exception {
 
         return openAccountManage.accountOrCardQuery(accountOrCardQueryDto);
     }
@@ -114,7 +112,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/recharge")
-    public ResponseDto<Tx4641Response> recharge(@RequestBody RechargeDto rechargeDto) throws Exception {
+    public R recharge(@RequestBody RechargeDto rechargeDto) throws Exception {
 
         return openAccountManage.recharge(rechargeDto);
     }
@@ -129,7 +127,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/withDrawal")
-    public ResponseDto<Tx4643Response> withDrawal(@RequestBody WithDrawalDto withDrawalDto) throws Exception {
+    public R withDrawal(@RequestBody WithDrawalDto withDrawalDto) throws Exception {
 
         return openAccountManage.withDrawal(withDrawalDto);
     }
@@ -144,7 +142,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/rechargeOrWithDrawalQuery")
-    public ResponseDto<Tx4663Response> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) throws Exception {
+    public R rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) throws Exception {
 
         return openAccountManage.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto);
     }
@@ -159,7 +157,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreeze")
-    public ResponseDto<Tx4663Response> balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) throws Exception {
+    public R balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) throws Exception {
 
         return openAccountManage.balanceFreezeOrUnfreeze(balanceFreezeOrUnfreezeDto);
     }
@@ -174,7 +172,7 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreezeQuery")
-    public ResponseDto<Tx4664Response> balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) throws Exception {
+    public R balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) throws Exception {
 
         return openAccountManage.balanceFreezeOrUnfreezeQuery(balanceFreezeOrUnfreezeQueryDto);
     }

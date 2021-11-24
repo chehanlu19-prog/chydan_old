@@ -77,6 +77,30 @@ public enum ParamValidateError implements EnumAware {
 	BILL_TYPE_NULL_ERROR("40001038", "对账单类型不能为空"),
 	BOA_DATE_NULL_ERROR("40001039", "对账日期不能为空"),
 
+
+	//woopay新增请求参数非空校验异常
+	ORDER_PAY_NO_OUT_ORDER_ID_ERROR("40001040", "外部订单号不能为空"),
+	ORDER_PAY_NO_BIZ_CHANNEL_ERROR("40001041", "业务渠道不能为空"),
+	ORDER_PAY_NO_BIZ_SENCES_ERROR("40001042", "支付场景不能为空"),
+	ORDER_INFO_SUBJECT_NULL_ERROR("40001043", "订单标题不能为空"),
+	ORDER_INFO_MERCHANT_ID_NULL_ERROR("40001044", "商户编号不能为空"),
+	ORDER_INFO_SUM_AMT_NULL_ERROR("40001045", "订单总金额不能为空"),
+	ORDER_INFO_DESCRIPTION_NO_NULL_ERROR("40001046", "商品描述不能为空"),
+	OUT_ORDER_ID_AND_ORDER_ID_ERROR("40001047", "外部订单号和平台订单号不能同时为空"),
+	ORDER_REFUND_NO_SOURCE_ERROR("40001048", "来源不能为空"),
+	ORDER_REFUND_NO_OPERATOR_ID_ERROR("40001049", "操作者编号不能为空"),
+	ORI_OUT_ORDER_ID_AND_ORI_ORDER_ID_ERROR("40001050", "原外部订单号和原平台订单号不能同时为空"),
+	ORDER_REFUND_NO_OUT_RFUND_ORD_Id_ERROR("40001051", "外部退款订单号不能为空"),
+
+	//woopay新增参数非法
+	OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),
+	OVER_TIME_ILL_ERROR("40002012", "支付超时时间{overTime}不合法"),
+	OVER_TIME_LENGTH_ILL_ERROR("40002013", "支付超时时间不能小于5分钟，不能大于1440分钟！"),
+	SUM_AMT_ILL_ERROR("40002014","订单总金额不合法"),
+	SUM_AMT_LESS_ZERO_ERROR("40002015", "订单总金额不能小于等于零"),
+
+
+
 	//请求参数非法性校验
 	ORDER_AMT_LESS_ZERO_ERROR("40002101", "订单金额不能小于等于零"),
 	ORDER_PAY_NO_OVER_TIME_ERROR("40002102", "支付超时时间不能小于5分钟，不能大于1440分钟！"),

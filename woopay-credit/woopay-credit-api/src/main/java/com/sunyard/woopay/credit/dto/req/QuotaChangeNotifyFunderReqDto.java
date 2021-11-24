@@ -6,7 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * @Description:
+ * @Description:额度变更通知资金方
  * @Auther: li.xiang
  * @create: 2021/11/22
  */
