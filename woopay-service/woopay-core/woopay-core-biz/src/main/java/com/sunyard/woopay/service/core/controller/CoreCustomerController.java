@@ -28,17 +28,19 @@ public class CoreCustomerController {
     @Autowired
     private CustomerService customerService;
 
-    @Inner(value = false)
     @SysLog("客户信息同步")
     @ApiOperation("客户信息同步")
     @PostMapping(value = "/sync")
+    @Inner(value = false)
     public ApiRespDto<ApiRespContentDto> sync(@RequestBody ApiReqDto<CustomerSyncDto> apiReqDto){
         return customerService.sync(apiReqDto);
     }
 
+
     @SysLog("客户实名认证")
     @ApiOperation("客户实名认证")
     @PostMapping(value = "/auth")
+    @Inner(value = false)
     public ApiRespDto<ApiRespContentDto> auth(@RequestBody ApiReqDto<CustomerAuthDto> apiReqDto){
         return customerService.auth(apiReqDto);
     }
@@ -46,6 +48,7 @@ public class CoreCustomerController {
     @SysLog("客户人脸识别")
     @ApiOperation("客户人脸识别")
     @PostMapping(value = "/face/recon")
+    @Inner(value = false)
     public ApiRespDto<ApiRespContentDto> face(@RequestBody ApiReqDto<CustomerFaceDto> apiReqDto){
         return customerService.face(apiReqDto);
     }
@@ -53,6 +56,7 @@ public class CoreCustomerController {
     @SysLog("查询客户信息")
     @ApiOperation("查询客户信息")
     @PostMapping(value = "/query")
+    @Inner(value = false)
     public ApiRespDto<CustomerResultDto> query(@RequestBody ApiReqDto<CustomerQueryDto> apiReqDto){
         return customerService.query(apiReqDto);
     }

@@ -23,13 +23,15 @@ public class CustomerAuthDto implements ApiReqContentDto, Serializable {
     private String customerId;
 
     @ApiModelProperty(value = "实名认证信息",required = true)
-    private AuthInfoDto authInfoDto;
+    private AuthInfo authInfo;
 
     @Override
     public void validateParam() {
         if(StringUtils.isEmpty(this.customerId)){
             throw new ParamValidateMissException(ApiError.LACK_CUSTOMER_ID);
         }
-
+        if(this.authInfo ==null){
+            throw new ParamValidateMissException(ApiError.LACK_AUTH_INFO);
+        }
     }
 }

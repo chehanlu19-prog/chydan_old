@@ -17,7 +17,7 @@ import java.io.Serializable;
  **/
 @Data
 @ApiModel(value = "实名认证信息Dto")
-public class AuthInfoDto implements ApiReqContentDto, Serializable {
+public class AuthInfo implements ApiReqContentDto, Serializable {
 
     @ApiModelProperty(value = "姓名",required = true)
     private String name;

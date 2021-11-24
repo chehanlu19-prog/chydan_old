@@ -39,7 +39,8 @@ public enum ApiError implements EnumAware {
 	LACK_FUNDER_ID("LACK_FUNDER_ID","交易类型为商户时，必须输入资方编号(funderId)"),
 	LACK_QUERY_TYPE("LACK_QUERY_TYPE","必须输入查询类型(queryType)"),
 	LACK_ORGAN_ID("LACK_ORGAN_ID","必须输入机构号(organId)"),
-	LACK_TYPE("LACK_TYPE","必须输入类型(type)")
+	LACK_TYPE("LACK_TYPE","必须输入类型(type)"),
+	LACK_AUTH_INFO("LACK_AUTH_INFO","必须输入实名认证信息(authInfo)")
 	;
 	private String code;
 	private String msg;
