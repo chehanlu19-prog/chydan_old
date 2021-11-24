@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.channel.cpcn.manager;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.XmlUtils;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.response.*;
@@ -12,11 +13,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import payment.api.tx.enrollment.Tx7703Request;
-import payment.api.tx.enrollment.Tx7703Response;
 import payment.api.tx.enrollment.Tx7704Request;
-import payment.api.tx.enrollment.Tx7704Response;
-import payment.api.tx.foundationaccount.*;
-import payment.api.tx.gatheringaccredit.*;
+import payment.api.tx.foundationaccount.Tx4691Request;
+import payment.api.tx.foundationaccount.Tx4692Request;
+import payment.api.tx.foundationaccount.Tx4693Request;
+import payment.api.tx.foundationaccount.Tx4698Request;
+import payment.api.tx.gatheringaccredit.Tx2734Request;
+import payment.api.tx.gatheringaccredit.Tx2735Request;
+import payment.api.tx.gatheringaccredit.Tx2751Request;
 
 /**
  * @ClassName UserManage
@@ -37,7 +41,7 @@ public class UserManage {
     private WoopayConfig woopayConfig;
 
 
-    public ResponseDto<Tx7703Response> signApply(SignApplyDto signApplyDto) throws Exception {
+    public R signApply(SignApplyDto signApplyDto) throws Exception {
 
         // 创建交易请求对象
         Tx7703Request tx7703Request = new Tx7703Request();
@@ -49,13 +53,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx7703ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx7703ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx7703ResDto.getTx7703Response());
+            return R.ok(tx7703ResDto.getTx7703Response());
         } else {
-            return ResponseDto.failureResp(tx7703ResDto.getCommonResHead().getCode(), tx7703ResDto.getCommonResHead().getMessage());
+            return R.failed(tx7703ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx7704Response> signStatusQuery(SignStatusQuerySto signStatusQuerySto) throws Exception {
+    public R signStatusQuery(SignStatusQuerySto signStatusQuerySto) throws Exception {
 
         // 创建交易请求对象
         Tx7704Request tx7704Request = new Tx7704Request();
@@ -67,13 +71,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx7704ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx7704ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx7704ResDto.getTx7704Response());
+            return R.ok(tx7704ResDto.getTx7704Response());
         } else {
-            return ResponseDto.failureResp(tx7704ResDto.getCommonResHead().getCode(), tx7704ResDto.getCommonResHead().getMessage());
+            return R.failed(tx7704ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx2734Response> merchantIntoPiece(MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
+    public R merchantIntoPiece(MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx2734Request tx2734Request = new Tx2734Request();
@@ -85,13 +89,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx2734ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx2734ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx2734ResDto.getTx2734Response());
+            return R.ok(tx2734ResDto.getTx2734Response());
         } else {
-            return ResponseDto.failureResp(tx2734ResDto.getCommonResHead().getCode(), tx2734ResDto.getCommonResHead().getMessage());
+            return R.failed(tx2734ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx2735Response> merchantIntoPieceQuery(MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
+    public R merchantIntoPieceQuery(MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
         // 2.创建交易请求对象
         Tx2735Request tx2735Request = new Tx2735Request();
         BeanUtils.copyProperties(merchantIntoPieceQueryDto, tx2735Request);
@@ -102,13 +106,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx2735ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx2735ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx2735ResDto.getTx2735Response());
+            return R.ok(tx2735ResDto.getTx2735Response());
         } else {
-            return ResponseDto.failureResp(tx2735ResDto.getCommonResHead().getCode(), tx2735ResDto.getCommonResHead().getMessage());
+            return R.failed(tx2735ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx2751Response> cardBinQuery(CardBinQueryDto cardBinQueryDto) throws Exception {
+    public R cardBinQuery(CardBinQueryDto cardBinQueryDto) throws Exception {
         // 2.创建交易请求对象
         Tx2751Request tx2751Request = new Tx2751Request();
         BeanUtils.copyProperties(cardBinQueryDto,tx2751Request);
@@ -119,13 +123,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx2751ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx2751ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx2751ResDto.getTx2751Response());
+            return R.ok(tx2751ResDto.getTx2751Response());
         } else {
-            return ResponseDto.failureResp(tx2751ResDto.getCommonResHead().getCode(), tx2751ResDto.getCommonResHead().getMessage());
+            return R.failed(tx2751ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx4691Response> userInfoQuery(UserInfoQueryDto userInfoQueryDto) throws Exception {
+    public R userInfoQuery(UserInfoQueryDto userInfoQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4691Request tx4691Request = new Tx4691Request();
@@ -137,13 +141,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4691ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4691ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4691ResDto.getTx4691Response());
+            return R.ok(tx4691ResDto.getTx4691Response());
         } else {
-            return ResponseDto.failureResp(tx4691ResDto.getCommonResHead().getCode(), tx4691ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4691ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx4692Response> userAccountQuery(UserAccountQueryDto userAccountQueryDto) throws Exception {
+    public R userAccountQuery(UserAccountQueryDto userAccountQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4692Request tx4692Request = new Tx4692Request();
@@ -155,13 +159,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4692ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4692ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4692ResDto.getTx4692Response());
+            return R.ok(tx4692ResDto.getTx4692Response());
         } else {
-            return ResponseDto.failureResp(tx4692ResDto.getCommonResHead().getCode(), tx4692ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4692ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx4693Response> bankAccountBindQuery(BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
+    public R bankAccountBindQuery(BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4693Request tx4693Request = new Tx4693Request();
@@ -173,13 +177,13 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4693ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4693ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4693ResDto.getTx4693Response());
+            return R.ok(tx4693ResDto.getTx4693Response());
         } else {
-            return ResponseDto.failureResp(tx4693ResDto.getCommonResHead().getCode(), tx4693ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4693ResDto.getCommonResHead().getMessage());
         }
     }
 
-    public ResponseDto<Tx4698Response> elecReceiptDownload(EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
+    public R elecReceiptDownload(EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4698Request tx4698Request = new Tx4698Request();
@@ -191,9 +195,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4698ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4698ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return ResponseDto.successResp(tx4698ResDto.getTx4698Response());
+            return R.ok(tx4698ResDto.getTx4698Response());
         } else {
-            return ResponseDto.failureResp(tx4698ResDto.getCommonResHead().getCode(), tx4698ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4698ResDto.getCommonResHead().getMessage());
         }
     }
 }
