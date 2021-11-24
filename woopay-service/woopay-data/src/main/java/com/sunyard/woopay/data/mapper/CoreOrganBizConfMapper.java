@@ -19,7 +19,11 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
+import com.sunyard.woopay.service.core.dto.PayMeth;
+import com.sunyard.woopay.service.core.dto.PayMethResultDto;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * 机构业务配置
@@ -29,5 +33,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface CoreOrganBizConfMapper extends WoopayBaseMapper<CoreOrganBizConf> {
+
+    List<PayMeth> queryPayMeth(String organId);
 
 }

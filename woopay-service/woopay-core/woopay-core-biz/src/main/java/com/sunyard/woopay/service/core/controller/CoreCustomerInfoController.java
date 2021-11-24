@@ -21,9 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
  * @create: 2021-11-22 10:29
  **/
 @RestController
-@RequestMapping("/customer")
+@RequestMapping("/core/customer")
 @Api(value = "customer",tags = "客户相关操作")
-public class CoreCustomerController {
+public class CoreCustomerInfoController {
 
     @Autowired
     private CustomerService customerService;

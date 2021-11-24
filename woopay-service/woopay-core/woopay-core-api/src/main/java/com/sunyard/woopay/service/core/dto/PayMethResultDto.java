@@ -18,13 +18,7 @@ import java.util.List;
 @ApiModel(value = "支付方式结果Dto")
 public class PayMethResultDto extends ApiRespContentDto implements Serializable {
 
-    @ApiModelProperty(value = "支付方式编号")
-    private String payMethId;
-
-    @ApiModelProperty(value = "支付方式名称")
-    private String payMethName;
-
-    @ApiModelProperty(value = "子支付方式列表")
-    private List<PayMethResultDto> subMethList;
+    @ApiModelProperty(value = "支付方式列表")
+    List<PayMeth> payMethList;
 
 }
