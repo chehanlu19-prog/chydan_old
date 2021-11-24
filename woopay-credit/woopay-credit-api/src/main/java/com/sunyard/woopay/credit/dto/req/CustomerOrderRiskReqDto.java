@@ -6,7 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * @Description:
+ * @Description:客户订单风控
  * @Auther: li.xiang
  * @create: 2021/11/22
  */

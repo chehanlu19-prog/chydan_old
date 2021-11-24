@@ -55,7 +55,7 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	private String orderAmout;
 
 	@ApiModelProperty(value="其他信息")
-	private String otherInfo;
+	private JSON otherInfo;
 
 	@Override
 	public void validateParam() {

@@ -2,11 +2,13 @@ package com.sunyard.woopay.credit.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.credit.dto.req.AccessReqDto;
+import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
+import com.sunyard.woopay.credit.dto.resp.AccessRespDto;
 import com.sunyard.woopay.credit.entity.VUsrInfo;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+
 /**
  *
  * @author hongfu
@@ -41,5 +43,11 @@ public interface IntoFeign {
 	 */
 	@GetMapping("/into/queryUserInfo")
 	ResponseDto<VUsrInfo> queryUserInfo(@RequestParam(value = "bizUsrId") String bizUsrId, @RequestParam(value = "usrType") String usrType);
+	/**
+	 * 准入（风控接口）
+	 * @return
+	 */
+	@PostMapping("/secu/v1/bankarg_qry")
+	ResponseDto<AccessRespDto> access(@RequestBody AccessReqDto accessReqDto);
 
 }

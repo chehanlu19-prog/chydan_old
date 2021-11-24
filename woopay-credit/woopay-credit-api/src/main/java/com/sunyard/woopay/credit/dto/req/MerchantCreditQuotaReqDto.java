@@ -39,6 +39,8 @@ public class MerchantCreditQuotaReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="星级")
 	private String star_level;
 
+	@ApiModelProperty(value="拓展信息")
+	private JSON extendInfo;
 	@Override
 	public void validateParam() {
 
