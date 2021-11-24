@@ -18,16 +18,7 @@ public class  ComDeal {
 		}else if("2000".equals(commonResHead.getCode())){
 			responseDto.setCode(RespCode.SUCCESS.getCode());
 			responseDto.setMsg(RespCode.SUCCESS.getMsg());
-//			支付订单查询订单不存在
-		}else if("21020106".equals(commonResHead.getCode())){
-			responseDto.setCode(RespCode.SUCCESS.getCode());
-			responseDto.setMsg(RespCode.SUCCESS.getMsg());
-//			退款订单查询订单不存在
-		}else if("283210".equals(commonResHead.getCode())){
-			responseDto.setCode(RespCode.SUCCESS.getCode());
-			responseDto.setMsg(RespCode.SUCCESS.getMsg());
-		}
-		else {
+		}else {
 			responseDto.setCode(RespCode.FAIL.getCode());
 			responseDto.setMsg(RespCode.FAIL.getMsg());
 			responseDto.setSubCode(commonResHead.getCode());
