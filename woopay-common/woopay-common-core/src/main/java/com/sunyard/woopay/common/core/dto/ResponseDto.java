@@ -61,6 +61,10 @@ public class ResponseDto<T> {
 		return new ResponseDto(RespCode.SUCCESS.code(), RespCode.SUCCESS.msg(), null, null, bizContent);
 	}
 
+	public static ResponseDto successResp(String subCode, String subMsg,Object bizContent) {
+		return new ResponseDto(RespCode.SUCCESS.code(), RespCode.SUCCESS.msg(), subCode, subMsg, bizContent);
+	}
+
 	public static ResponseDto failureResp(String subCode, String subMsg) {
 		return new ResponseDto(RespCode.FAIL.code(), RespCode.FAIL.msg(), subCode, subMsg, null);
 	}

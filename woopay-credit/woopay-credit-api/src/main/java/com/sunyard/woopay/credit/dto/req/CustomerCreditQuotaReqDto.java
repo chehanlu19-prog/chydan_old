@@ -1,0 +1,64 @@
+package com.sunyard.woopay.credit.dto.req;
+
+import cn.hutool.json.JSON;
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @Description:客户额度授信
+ * @Auther: li.xiang
+ * @create: 2021/11/22
+ */
+@Data
+@ApiModel(value = "客户额度授信")
+public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
+
+	@ApiModelProperty(value="客户编号")
+	private String customerId;
+
+	@ApiModelProperty(value="客户姓名")
+	private String customerName;
+
+	@ApiModelProperty(value="商户编号")
+	private String merchantId;
+
+	@ApiModelProperty(value="商户名称")
+	private String merchantName;
+
+	@ApiModelProperty(value="会员号")
+	private String vipId;
+
+	@ApiModelProperty(value="业务渠道")
+	private String bizChannel;
+
+	@ApiModelProperty(value="支付场景")
+	private String payScenes;
+
+	@ApiModelProperty(value="证件类型")
+	private String idCard;
+
+	@ApiModelProperty(value="证件号码")
+	private String idNo;
+
+	@ApiModelProperty(value="手机号码")
+	private String phoneNumber;
+
+	@ApiModelProperty(value="星级")
+	private String starLevel;
+
+	@ApiModelProperty(value="支付订单号")
+	private String payOrderId;
+
+	@ApiModelProperty(value="订单金额")
+	private String orderAmout;
+
+	@ApiModelProperty(value="其他信息")
+	private String otherInfo;
+
+	@Override
+	public void validateParam() {
+
+	}
+}

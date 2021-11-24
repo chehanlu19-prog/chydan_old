@@ -1,0 +1,46 @@
+package com.sunyard.woopay.credit.dto.req;
+
+import cn.hutool.json.JSON;
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @Description:商户额度授信
+ * @Auther: li.xiang
+ * @create: 2021/11/22
+ */
+@Data
+@ApiModel(value = "商户额度授信")
+public class MerchantCreditQuotaReqDto implements ApiReqContentDto {
+
+	@ApiModelProperty(value="商户编号")
+	private String merchantId;
+
+	@ApiModelProperty(value="商户名称")
+	private String merchantName;
+
+	@ApiModelProperty(value="业务渠道")
+	private String bizChannel;
+
+	@ApiModelProperty(value="资方编号")
+	private String funderId;
+
+	@ApiModelProperty(value="资方名称")
+	private String funderName;
+
+	@ApiModelProperty(value="支付场景")
+	private String payScenes;;
+
+	@ApiModelProperty(value="级别")
+	private String level;
+
+	@ApiModelProperty(value="星级")
+	private String star_level;
+
+	@Override
+	public void validateParam() {
+
+	}
+}
