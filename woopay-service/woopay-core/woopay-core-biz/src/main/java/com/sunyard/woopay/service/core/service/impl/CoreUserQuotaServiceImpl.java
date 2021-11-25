@@ -84,13 +84,20 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
                 UserQuotaResultDto quotaResult = new UserQuotaResultDto();
                 quotaResult.setResult("S");
                 quotaResult.setResultMsg("查询成功");
-                JSONObject jsonObject = JSONObject.parseObject(String.valueOf(result.getData()));
-                //可用额度
-                quotaResult.setUsableQuota(jsonObject.get("usableQuota"));
-                //默认额度
-                quotaResult.setDefaultQuota(jsonObject.get("defaultQuota"));
-                //TODO 缺少是否分期
-                return ApiRespDto.success(ResponseDto.successResp(quotaResult));
+                JSONObject jsonObject = (JSONObject) JSONObject.toJSON(result.getData());
+                if(jsonObject.getInteger("code")==0){
+                    JSONObject quotaJson = jsonObject.getJSONObject("data");
+                    //可用额度
+                    quotaResult.setUsableQuota(quotaJson.get("usableQuota"));
+                    //默认额度
+                    quotaResult.setDefaultQuota(quotaJson.get("defaultQuota"));
+                    //TODO 缺少是否分期
+                    return ApiRespDto.success(ResponseDto.successResp(quotaResult));
+                }else if (jsonObject.getInteger("code")==1){
+                    return ApiRespDto.success(ResponseDto.successResp(
+                            new ApiRespContentDto("F",
+                                    "授信失败,"+("C".equals(quotaDto.getApplyType())?"客户已授信":"商户已授信"))));
+                }
             }
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
         }catch (ParamValidateMissException e){
