@@ -99,6 +99,7 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
         if (StringUtils.isEmpty(this.signType)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN_TYPE);
         }
+        
         if (StringUtils.isEmpty(this.sign)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN);
         }

@@ -28,6 +28,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @Description 操作日志切面
@@ -61,9 +65,12 @@ public class ApiSignAspect {
 			// 获取注解参数
 			ApiSign apiSecurity = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(ApiSign.class);
 			ApiReqDto apiReqDto = (ApiReqDto) point.getArgs()[0];
-			log.info("收到接口交易码为：{}的请求参数：{}",apiReqDto.getTransCode(),JSONUtil.toJsonStr(apiReqDto));
-			log.info("开始-》公共参数合法性校验");
+			log.debug("Received request, transCode=[{}], parameters=[{}]", apiReqDto.getTransCode(),JSONUtil.toJsonStr(apiReqDto));
+			log.debug("Start to verify the common parameters, transCode=[{}]", apiReqDto.getTransCode());
 			apiReqDto.validateParam();
+			HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+			request.getHeader("token");
+			log.info("开始-》公共参数合法性校验");
 			BizSysSecretKeyConf bizSysSecretKeyConf = null;
 
 			if (apiSecurity.inSign()) {
