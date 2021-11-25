@@ -1,9 +1,12 @@
 package com.sunyard.woopay.credit.dto.resp;
 
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
 
 /**
  * @Description:用户授信信息查询
@@ -13,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CreditQuotaQueryRespDto {
+public class CreditQuotaQueryRespDto extends ApiRespContentDto implements Serializable {
 	/**
 	 * 授信额度
 	 */

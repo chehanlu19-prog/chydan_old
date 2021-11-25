@@ -1,6 +1,5 @@
 package com.sunyard.woopay.credit.dto.req;
 
-import cn.hutool.json.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -36,9 +35,6 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	@ApiModelProperty(value="支付场景")
 	private String payScenes;
 
-	@ApiModelProperty(value="证件类型")
-	private String idCard;
-
 	@ApiModelProperty(value="证件号码")
 	private String idNo;
 
@@ -48,14 +44,14 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	@ApiModelProperty(value="星级")
 	private String starLevel;
 
-	@ApiModelProperty(value="支付订单号")
-	private String payOrderId;
+	@ApiModelProperty(value="订单号")
+	private String orderId;
 
 	@ApiModelProperty(value="订单金额")
 	private String orderAmout;
 
 	@ApiModelProperty(value="其他信息")
-	private JSON otherInfo;
+	private Object otherInfo;
 
 	@Override
 	public void validateParam() {
