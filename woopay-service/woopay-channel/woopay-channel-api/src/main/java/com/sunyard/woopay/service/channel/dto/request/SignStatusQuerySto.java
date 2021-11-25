@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.channel.dto.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,8 +18,11 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel(value = "用户签约状态查询请求参数")
 public class SignStatusQuerySto {
 
+    @ApiModelProperty(value = "机构编号")
     private String institutionID;
+    @ApiModelProperty(value = "申请流水号")
     private String applyNo;
 }

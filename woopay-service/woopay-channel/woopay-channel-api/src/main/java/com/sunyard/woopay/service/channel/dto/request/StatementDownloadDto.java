@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.channel.dto.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,10 +18,15 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel(value = "对账单下载请求参数")
 public class StatementDownloadDto {
 
+    @ApiModelProperty(value = "机构编号")
     private String institutionID;
+    @ApiModelProperty(value = "对账日期 格式：YYYYMMDD")
     private String billDate;
+    @ApiModelProperty(value = "收款用户 ID")
     private String batchNO;
+    @ApiModelProperty(value = "01-24,批次号可以不填,为空时下载该天的对账文件如:20191213.zip")
     private String payeeUserID;
 }
