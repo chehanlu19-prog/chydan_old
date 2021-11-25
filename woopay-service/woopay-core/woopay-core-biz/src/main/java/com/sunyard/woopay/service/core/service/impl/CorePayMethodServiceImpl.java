@@ -34,7 +34,7 @@ public class CorePayMethodServiceImpl implements PayMethodService {
         try {
             //校验参数
             apiReqDto.validateParam();
-            PayMethQueryDto payMethQueryDto = apiReqDto.getBizContent();
+            PayMethQueryDto payMethQueryDto = apiReqDto.getContent();
             //校验参数
             payMethQueryDto.validateParam();
             //根据机构号查询支付方式

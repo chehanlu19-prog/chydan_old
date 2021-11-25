@@ -51,7 +51,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
         try {
             //校验参数
             apiReqDto.validateParam();
-            UserQuotaDto quotaDto = apiReqDto.getBizContent();
+            UserQuotaDto quotaDto = apiReqDto.getContent();
             quotaDto.validateParam();
             Map<String, Object> reqMap = new HashMap<>();
             R result = null;
