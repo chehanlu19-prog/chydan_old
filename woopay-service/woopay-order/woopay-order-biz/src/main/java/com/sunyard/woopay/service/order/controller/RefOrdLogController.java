@@ -24,7 +24,6 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.exchange.dto.OrderRefundReqDto;
 import com.sunyard.woopay.service.order.manager.OrderManager;
 import com.sunyard.woopay.service.order.po.RefOrdLog;
 import com.sunyard.woopay.service.order.service.RefOrdLogService;
@@ -184,7 +183,7 @@ public class RefOrdLogController {
 	@SysLog("订单退款" )
 	@PostMapping(value = "/orderRefundOrd")
 	@PreAuthorize("@pms.hasPermission('order_refordlog_refund')" )
-	public R orderRefundOrd(@RequestBody ApiReqDto<OrderRefundReqDto> reqDto){
+	public R orderRefundOrd(@RequestBody ApiReqDto reqDto){
 		return R.ok(refOrdLogService.orderRefundOrd(reqDto));
 	}
 

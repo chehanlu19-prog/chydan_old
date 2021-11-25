@@ -22,7 +22,6 @@ import com.sunyard.woopay.act.dto.RecheckBillDto;
 import com.sunyard.woopay.act.dto.RefundOrdDto;
 import com.sunyard.woopay.act.entity.RecheckBill;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.exchange.dto.OrderRefundRespDto;
 
 import java.util.Map;
 
@@ -78,7 +77,7 @@ public interface RecheckBillService extends IService<RecheckBill> {
 	 * @param jsonContent
 	 * @return
 	 */
-	ApiRespDto<OrderRefundRespDto> orderRefound(String jsonContent);
+	ApiRespDto orderRefound(String jsonContent);
 
 	Boolean checkTask(String mchOrdId);
 }

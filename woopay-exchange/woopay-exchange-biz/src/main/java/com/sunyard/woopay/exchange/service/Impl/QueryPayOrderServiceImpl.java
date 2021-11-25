@@ -7,14 +7,11 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.QueryPayOrderRespDto;
-import com.sunyard.woopay.exchange.dto.RefundOrderQueryRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 
 import com.sunyard.woopay.service.order.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
-import com.sunyard.woopay.service.order.po.MchOrdLog;
-import com.sunyard.woopay.service.order.po.RefOrdLog;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

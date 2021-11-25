@@ -40,7 +40,7 @@ private IntoManager intoManager;
 	@PostMapping( value = "/uploadFiles" )
 	public R uploadFiles(@RequestBody ApiReqDto<UploadFilesReqDto> req) {
 		log.info("上传文件请求参数:{}", JSON.toJSON(req));
-		return R.ok(intoManager.uploadFiles(req.getBizContent()));
+		return R.ok(intoManager.uploadFiles(req.getContent()));
 	}
 	/**
 	 * 商户进件申请
@@ -52,7 +52,7 @@ private IntoManager intoManager;
 	@PostMapping( value = "/mchApplications" )
 	public R mchApplications(@RequestBody ApiReqDto<MchApplicationsReqDto> req) {
 		log.info("商户进件请求参数:{}", JSON.toJSON(req));
-		return R.ok(intoManager.mchApplications(req.getBizContent()));
+		return R.ok(intoManager.mchApplications(req.getContent()));
 	}
 
 

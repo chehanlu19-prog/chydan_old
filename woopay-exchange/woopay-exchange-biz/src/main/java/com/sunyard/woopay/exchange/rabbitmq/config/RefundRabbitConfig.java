@@ -41,7 +41,7 @@ public class RefundRabbitConfig {
 	@Value("${order.direct1.queue.durable}")
 	private boolean refundByCoreQueueDurable;
 
-	@Value("${order.direct1.report.key}")
+	@Value("${order.direct1.route.key}")
 	private String refundByCoreRouteKey;
 
 
@@ -83,7 +83,7 @@ public class RefundRabbitConfig {
 	@Value("${order.direct3.queue.durable}")
 	private boolean refundToAcctQueueDurable;
 
-	@Value("${order.direct3.report.key}")
+	@Value("${order.direct3.route.key}")
 	private String refundToAcctRouteKey;
 
 

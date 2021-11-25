@@ -41,10 +41,10 @@ public class ExchangeApiController {
 	 * @return
 	 */
 	//@RiskLog(riskType = RiskManageTypeEnum.BLACKLIST,transType = TransTypeEnum.MergePay,bizSysId = "sourceId",userId = "customerId")
-	//@ApiSign
+	@ApiSign
 	@Inner(value = false)
 	@PostMapping( value = "order/pay/precreate" )
-	public ApiRespDto < PayOrderRespDto > precreatePayOrder( @RequestBody ApiReqDto <PrecreatePayOrderReqDto> reqDto ) {
+	public ApiRespDto <String> precreatePayOrder( @RequestBody ApiReqDto <PrecreatePayOrderReqDto> reqDto ) {
 		return precreatePayOrderService.service( reqDto );
 	}
 
@@ -56,7 +56,7 @@ public class ExchangeApiController {
 	@ApiSign
 	@Inner(value = false)
 	@PostMapping( value = "/order/pay/query" )
-	public ApiRespDto < PayOrderRespDto > queryPayOrder( @RequestBody ApiReqDto <QueryPayOrderReqDto> reqDto ) {
+	public ApiRespDto <String> queryPayOrder( @RequestBody ApiReqDto <QueryPayOrderReqDto> reqDto ) {
 		return queryPayOrderService.service( reqDto );
 	}
 
