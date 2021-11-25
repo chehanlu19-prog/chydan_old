@@ -74,7 +74,7 @@ private static final long serialVersionUID = 1L;
      * 证件信息
      */
     @ApiModelProperty(value="证件信息")
-    private Object idCardInfo;
+    private String idCardInfo;
     /**
      * 人脸识别结果
      */

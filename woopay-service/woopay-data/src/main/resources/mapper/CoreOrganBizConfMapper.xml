@@ -34,5 +34,12 @@
                         <result property="deletedFlag" column="DELETED_FLAG"/>
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="uodatedTime" column="UODATED_TIME"/>
-            </resultMap>
+  </resultMap>
+    <select id="queryPayMeth" resultType="com.sunyard.woopay.service.core.dto.PayMeth">
+        SELECT C2.PAY_METH_ID,C2.PAY_METH_NAME FROM core_organ_biz_conf C1,core_pay_meth_info C2
+        WHERE C1.PAY_METH_ID = C2.PAY_METH_ID
+        AND C1.STATUS='01' AND C1.DELETED_FLAG='Y'
+        AND C2.STATUS='01' AND C2.DELETED_FLAG='Y'
+        AND C1.ORGAN_ID=#{organId}
+    </select>
 </mapper>

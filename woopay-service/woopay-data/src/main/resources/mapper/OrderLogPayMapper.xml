@@ -77,4 +77,7 @@
         <result property="reserve3" column="RESERVE3"/>
         <result property="reserve4" column="RESERVE4"/>
   </resultMap>
+      <select id="queryAmtByOrderId" resultType="java.lang.String">
+            SELECT PAY_AMT FROM order_log_pay WHERE ORDER_ID=#{orderId}
+      </select>
 </mapper>

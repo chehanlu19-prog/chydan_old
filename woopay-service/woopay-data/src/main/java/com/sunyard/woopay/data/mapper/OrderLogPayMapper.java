@@ -30,4 +30,6 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 
+    String queryAmtByOrderId(String orderId);
+
 }
