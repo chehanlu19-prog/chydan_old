@@ -18,4 +18,8 @@ public class CustomerCreditQuotaRespDto {
 	@ApiModelProperty(value = "授信额度")
 	private String creditQuota;
 
+	@ApiModelProperty(value = "授信结果")
+	private String decisionResult;
+
+
 }
