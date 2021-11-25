@@ -5,7 +5,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.exchange.dto.PublicOrderRespDto;
 import com.sunyard.woopay.service.order.dto.CashierReq;
 import com.sunyard.woopay.service.order.dto.CashierResp;
 import com.sunyard.woopay.service.order.dto.PublicOrderDto;
@@ -23,29 +22,29 @@ import java.util.List;
 public interface OrdLogService extends IService<OrdLog> {
 
 
-	ResponseDto<OrdLog> findOrderByReqOrderId(String bizSysId,String reqOrdId);
+    ResponseDto<OrdLog> findOrderByReqOrderId(String bizSysId, String reqOrdId);
 
-	Page<OrdLog> listAll(Page page, QueryWrapper queryWrapper);
+    Page<OrdLog> listAll(Page page, QueryWrapper queryWrapper);
 
-	boolean removeById(String id);
+    boolean removeById(String id);
 
-	ResponseDto<PublicOrderRespDto> updateOrderPayEndTime(PublicOrderDto publicOrderDto);
+    ResponseDto updateOrderPayEndTime(PublicOrderDto publicOrderDto);
 
-	ResponseDto<CashierResp> init(CashierReq cashierReq);
+    ResponseDto<CashierResp> init(CashierReq cashierReq);
 
-    ResponseDto<Integer> updateOrderStatus(String id, String txnStatus,String gateBankId);
+    ResponseDto<Integer> updateOrderStatus(String id, String txnStatus, String gateBankId);
 
 
     ResponseDto<List<MchOrdLog>> findMchOrdById(String masterOrdId);
 
 
-	int insert(OrdLog ordLog);
+    int insert(OrdLog ordLog);
 
-	OrdLog selectOrdLog(String bizSysId, String reqOrdId, String payOrdId);
+    OrdLog selectOrdLog(String bizSysId, String reqOrdId, String payOrdId);
 
     List<OrdLog> selectOrdLogsByTxnStatus(String status);
 
-	OrdLog selectOrdLogByChnReqOrdId(String chnReqPayOrdId);
+    OrdLog selectOrdLogByChnReqOrdId(String chnReqPayOrdId);
 
     int updateOrderSendMessageFlag(OrdLog ordLog);
 

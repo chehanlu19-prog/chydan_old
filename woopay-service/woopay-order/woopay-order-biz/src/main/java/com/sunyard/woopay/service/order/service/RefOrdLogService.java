@@ -21,8 +21,6 @@ package com.sunyard.woopay.service.order.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.exchange.dto.OrderRefundReqDto;
-import com.sunyard.woopay.exchange.dto.OrderRefundRespDto;
 import com.sunyard.woopay.service.order.po.RefOrdLog;
 
 import java.util.List;
@@ -35,23 +33,23 @@ import java.util.List;
  */
 public interface RefOrdLogService extends IService<RefOrdLog> {
 
-    List<RefOrdLog> selectRefOrdLogs(String bizSysId, String bizUsrId,String mchOrdId, String orgPayOrdId,String status);
+    List<RefOrdLog> selectRefOrdLogs(String bizSysId, String bizUsrId, String mchOrdId, String orgPayOrdId, String status);
 
-	RefOrdLog selectRefOrdLog(String bizSysId, String sellerId, String reqRefOrdId, String refOrdId);
+    RefOrdLog selectRefOrdLog(String bizSysId, String sellerId, String reqRefOrdId, String refOrdId);
 
-    ApiRespDto<OrderRefundRespDto> orderRefundOrd(ApiReqDto<OrderRefundReqDto> apiReqDto);
+    ApiRespDto orderRefundOrd(ApiReqDto apiReqDto);
 
-	RefOrdLog selectRefundLogByReqRef(String bizSysId, String reqRefOrdId, String bizUsrId);
+    RefOrdLog selectRefundLogByReqRef(String bizSysId, String reqRefOrdId, String bizUsrId);
 
-	RefOrdLog selectRefOrdLogByRefOrdId(String refOrdId);
+    RefOrdLog selectRefOrdLogByRefOrdId(String refOrdId);
 
     boolean insert(RefOrdLog refOrdLog);
 
-	List<RefOrdLog> queryRefOrdersByStatus(String txnStatus, String acctStatus);
+    List<RefOrdLog> queryRefOrdersByStatus(String txnStatus, String acctStatus);
 
-	List<RefOrdLog> queryRefOrdersByAcctStatus(String acctStatus);
+    List<RefOrdLog> queryRefOrdersByAcctStatus(String acctStatus);
 
-	int countRefundOrder(String bizSysId, String merchantId, String txnDate);
+    int countRefundOrder(String bizSysId, String merchantId, String txnDate);
 
-	List<RefOrdLog> pageQueryRefundOrder(int pageSize, int startIndex, String bizSysId, String merchantId, String txnDate);
+    List<RefOrdLog> pageQueryRefundOrder(int pageSize, int startIndex, String bizSysId, String merchantId, String txnDate);
 }

@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange;
 
+import cn.hutool.core.codec.Base64;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -19,7 +20,7 @@ import java.util.Map;
  */
 public class DownloadBillTest {
 	public static void main(String[] args) throws IOException {
-		String apiUrl = "http://localhost:8083/trade/bill/download";
+		String apiUrl = "http://localhost:8083/exchange/order/pay/precreate";
 		Map<String, Object> request = new HashMap<>();
 
 		//最外层参数值
@@ -37,7 +38,8 @@ public class DownloadBillTest {
 		request.put("bizSysId", "0001");
 		request.put("transCode", "0001");
 		request.put("sign", "0001");
-		request.put("bizContent", bizContent);
+		request.put("bizContent", Base64.encode(bizContent.toString().getBytes()));
+//		request.put("bizContent", bizContent);
 		System.out.println( "请求参数:" + JSONObject.toJSON(request) );
 		String respMsg = HttpTools.doPost(apiUrl, JSON.toJSONString(request));
 		System.out.println( "响应结果:" + respMsg );

@@ -26,7 +26,7 @@ public class RefundOrderTest {
 		bizContent.put("reqRefOrdId","refund00000000000000001");//请求退款订单号
 		bizContent.put( "sellerId" , "147258369" );//收款方用户号
 		bizContent.put( "mchOrdId" , "mch_20210415092633" );//商户订单号
-//		bizContent.put( "mchPayOrdId" , "29027182177157121" );//商户支付订单号
+//		content.put( "mchPayOrdId" , "29027182177157121" );//商户支付订单号
 		bizContent.put( "reason" , "无理由" );//退款原因
 		bizContent.put("refAmt","0.1");//退款金额
 
@@ -37,7 +37,7 @@ public class RefundOrderTest {
 		request.put( "version" , "1.0" );
 		request.put( "bizSysId" , "0001" );
 		request.put( "transCode" , "0001" );
-		request.put( "bizContent" , bizContent );
+		request.put( "content" , bizContent );
 		System.out.println( "请求参数:" + JSONObject.toJSON(request) );
 		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
 		System.out.println( "响应结果:" + respMsg );

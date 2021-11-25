@@ -81,8 +81,14 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
     /**
      * 报文体
      */
-    @ApiModelProperty(value = "报文体", required = true)
-    private T bizContent;
+    @ApiModelProperty(hidden = true)
+    private T content;
+
+    /**
+     * 报文体密文
+     */
+    @ApiModelProperty(value = "报文体密文", required = true)
+    private String bizContent;
 
     @Override
     public void validateParam() {
@@ -107,9 +113,6 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
         }
         if (StringUtils.isEmpty(this.transCode)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN_TRANS_CODE);
-        }
-        if (this.bizContent == null) {
-            throw new ParamValidateMissException(ApiError.LACK_BIZ_CONTENT);
         }
 
         //合法性校验

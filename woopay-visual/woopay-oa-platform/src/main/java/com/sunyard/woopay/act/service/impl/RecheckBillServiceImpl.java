@@ -34,9 +34,6 @@ import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.data.tenant.TenantContextHolder;
 import com.sunyard.woopay.common.security.util.JsonUtils;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
-import com.sunyard.woopay.exchange.dto.OrderRefundReqDto;
-import com.sunyard.woopay.exchange.dto.OrderRefundRespDto;
-import com.sunyard.woopay.exchange.feign.WoopayCoreFeign;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.activiti.engine.IdentityService;
@@ -49,7 +46,6 @@ import org.activiti.engine.impl.pvm.process.ActivityImpl;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,8 +63,6 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 @Slf4j
 public class RecheckBillServiceImpl extends ServiceImpl<RecheckBillMapper, RecheckBill> implements RecheckBillService {
-	@Autowired
-	private WoopayCoreFeign woopayCoreFeign;
 
 	private final TaskService taskService;
 	private final RuntimeService runtimeService;
@@ -223,7 +217,7 @@ public class RecheckBillServiceImpl extends ServiceImpl<RecheckBillMapper, Reche
 		if(("同意").equals(flag)){
 			RecheckBill recheckBill=baseMapper.selectById(id);
 			//调用退款接口
-			ApiRespDto<OrderRefundRespDto> apiRespDto=orderRefound(recheckBill.getContent());
+			ApiRespDto apiRespDto=orderRefound(recheckBill.getContent());
 			log.info("发起退款返回信息{}",apiRespDto.getSubMsg());
 			if (("10000").equals(apiRespDto.getCode())){
 
@@ -258,7 +252,7 @@ public class RecheckBillServiceImpl extends ServiceImpl<RecheckBillMapper, Reche
 	}
 
 	@Override
-	public ApiRespDto<OrderRefundRespDto> orderRefound(String jsonContent) {
+	public ApiRespDto orderRefound(String jsonContent) {
 		RefundOrdDto refundOrdDto = JSONObject.parseObject(jsonContent,RefundOrdDto.class);
 //		JSONObject bizContent=jsonobject.getJSONObject("bizContent");
 //var formData={type:'order',bizContent:'',bizSysId:id,transCode:'0001',"version":"1.0","signType":"RSA2","reqDate":reqDate,"reqTime":reqTime,sign:"111"}
@@ -270,9 +264,10 @@ public class RecheckBillServiceImpl extends ServiceImpl<RecheckBillMapper, Reche
 //		apiReqDto.setBizSysId(refundOrdDto.getBizSysId());
 		apiReqDto.setReqDate(DateUtils.getDateTime("yyyyMMdd"));
 		apiReqDto.setReqTime(DateUtils.getDateTime("HHmmss"));
-		OrderRefundReqDto orderRefundReqDto= JsonUtils.toBean(jsonContent,OrderRefundReqDto.class);
-		apiReqDto.setBizContent(orderRefundReqDto);
-		return woopayCoreFeign.orderRefundOrd(apiReqDto);
+//		OrderRefundReqDto orderRefundReqDto= JsonUtils.toBean(jsonContent,OrderRefundReqDto.class);
+//		apiReqDto.setBizContent(orderRefundReqDto);
+//		return woopayCoreFeign.orderRefundOrd(apiReqDto);
+		return null;
 	}
 
 	@Override

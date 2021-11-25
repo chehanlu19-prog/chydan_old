@@ -40,7 +40,7 @@ public class TradeRabbitConfig {
 	@Value("${order.direct2.queue.durable}")
 	private boolean payResultByChannelQueueDurable;
 
-	@Value("${order.direct2.report.key}")
+	@Value("${order.direct2.route.key}")
 	private String payResultByChannelRouteKey;
 
 	@Bean
@@ -80,7 +80,7 @@ public class TradeRabbitConfig {
 	@Value("${order.direct4.queue.durable}")
 	private boolean payResultByAcctQueueDurable;
 
-	@Value("${order.direct4.report.key}")
+	@Value("${order.direct4.route.key}")
 	private String payResultByAcctRouteKey;
 
 	@Bean

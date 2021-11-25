@@ -22,62 +22,65 @@ import java.io.Serializable;
 @ApiModel(value = "API统一应答格式")
 public class ApiRespDto<T> implements Serializable {
 
-	/**
-	 * 应答码
-	 * <p>
-	 * 10000 接口调用成功，调用结果请参考具体的API文档所对应的业务返回参数
-	 * 20000 服务不可用
-	 * 20001 授权权限不足
-	 * 40001 缺少必选参数
-	 * 40002 非法的参数
-	 * 40004 业务处理失败,对应业务错误码，明细错误码和解决方案请参见具体的API接口文档
-	 * 40006 权限不足
-	 */
-	@ApiModelProperty(value = "应答码")
-	private String code;
+    /**
+     * 应答码
+     * <p>
+     * 10000 接口调用成功，调用结果请参考具体的API文档所对应的业务返回参数
+     * 20000 服务不可用
+     * 20001 授权权限不足
+     * 40001 缺少必选参数
+     * 40002 非法的参数
+     * 40004 业务处理失败,对应业务错误码，明细错误码和解决方案请参见具体的API接口文档
+     * 40006 权限不足
+     */
+    @ApiModelProperty(value = "应答码")
+    private String code;
 
-	/**
-	 * 应答码描述
-	 */
-	@ApiModelProperty(value = "应答码描述")
-	private String msg;
+    /**
+     * 应答码描述
+     */
+    @ApiModelProperty(value = "应答码描述")
+    private String msg;
 
-	/**
-	 * 明细返回码
-	 */
-	@ApiModelProperty(value = "明细返回码")
-	private String subCode;
+    /**
+     * 明细返回码
+     */
+    @ApiModelProperty(value = "明细返回码")
+    private String subCode;
 
-	/**
-	 * 明细返回码描述
-	 */
-	@ApiModelProperty(value = "明细返回码描述")
-	private String subMsg;
+    /**
+     * 明细返回码描述
+     */
+    @ApiModelProperty(value = "明细返回码描述")
+    private String subMsg;
 
-	/**
-	 * 签名
-	 */
-	@ApiModelProperty(value = "签名")
-	private String sign;
+    /**
+     * 签名
+     */
+    @ApiModelProperty(value = "签名")
+    private String sign;
 
-	/**
-	 * 应答业务参数
-	 */
-	@ApiModelProperty(value = "应答业务参数")
-	private T bizContent;
+    /**
+     * 应答业务参数
+     */
+    @ApiModelProperty(value = "应答业务参数", hidden = true)
+    private T content;
 
-	public static ApiRespDto success(ResponseDto response) {
-		return new ApiRespDto(ApiRespCode.SUCCESS.code(), ApiRespCode.SUCCESS.msg(), response.getSubCode(), response.getSubMsg(), null, response.getBizContent());
+    @ApiModelProperty(value = "业务参数密文")
+    private String bizContent;
 
-	}
+    public static ApiRespDto success(ResponseDto response) {
+        return new ApiRespDto(ApiRespCode.SUCCESS.code(), ApiRespCode.SUCCESS.msg(), response.getSubCode(), response.getSubMsg(), null, response.getBizContent(), null);
 
-	public static ApiRespDto fail(ResponseDto response) {
-		return new ApiRespDto(ApiRespCode.FAIL.code(), ApiRespCode.FAIL.msg(), StringUtils.isEmpty(response.getSubCode())?response.getCode():response.getSubCode(), StringUtils.isEmpty(response.getSubMsg())?response.getMsg():response.getSubMsg(), null, response.getBizContent());
-	}
+    }
 
-	public static ApiRespDto ok(ResponseDto response) {
-		return new ApiRespDto(response.getCode(), response.getMsg(), response.getSubCode(), response.getSubMsg(), null, response.getBizContent());
-	}
+    public static ApiRespDto fail(ResponseDto response) {
+        return new ApiRespDto(ApiRespCode.FAIL.code(), ApiRespCode.FAIL.msg(), StringUtils.isEmpty(response.getSubCode()) ? response.getCode() : response.getSubCode(), StringUtils.isEmpty(response.getSubMsg()) ? response.getMsg() : response.getSubMsg(), null, response.getBizContent(), null);
+    }
+
+    public static ApiRespDto ok(ResponseDto response) {
+        return new ApiRespDto(response.getCode(), response.getMsg(), response.getSubCode(), response.getSubMsg(), null, response.getBizContent(), null);
+    }
 
 
 }

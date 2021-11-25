@@ -40,7 +40,7 @@ public class CreditQuotaController {
 	@PostMapping( value = "/user/quota/query" )
 	public ApiRespDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CreditQuotaQueryReqDto> req) {
 		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
-		return ApiRespDto.ok(creditQuotaManager.userCreditQuotaQuery(req.getBizContent()));
+		return ApiRespDto.ok(creditQuotaManager.userCreditQuotaQuery(req.getContent()));
 	}
 	/**
 	 * 客户订单风控
@@ -52,7 +52,7 @@ public class CreditQuotaController {
 	@PostMapping( value = "/customer/order/risk" )
 	public ApiRespDto<CreditQuotaQueryRespDto> customerOrderRisk(@RequestBody ApiReqDto<CustomerOrderRiskReqDto> req) {
 		log.info("客户订单风控请求参数:{}", JSON.toJSON(req));
-		return ApiRespDto.ok(creditQuotaManager.customerOrderRisk(req.getBizContent()));
+		return ApiRespDto.ok(creditQuotaManager.customerOrderRisk(req.getContent()));
 	}
 	/**
 	 * 客户额度授信

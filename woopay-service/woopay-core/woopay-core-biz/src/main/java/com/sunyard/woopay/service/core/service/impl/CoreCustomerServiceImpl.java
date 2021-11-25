@@ -61,7 +61,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         try{
             //校验参数
             apiReqDto.validateParam();
-            CustomerSyncDto syncDto = apiReqDto.getBizContent();
+            CustomerSyncDto syncDto = apiReqDto.getContent();
             //校验参数
             syncDto.validateParam();
             QueryWrapper<CoreCustomerInf> qw = new QueryWrapper<>();
@@ -107,7 +107,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         try{
             //校验参数
             apiReqDto.validateParam();
-            CustomerAuthDto authDto = apiReqDto.getBizContent();
+            CustomerAuthDto authDto = apiReqDto.getContent();
             //校验参数
             authDto.validateParam();
             AuthInfo infoDto = authDto.getAuthInfo();
@@ -168,7 +168,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         try {
             //校验参数
             apiReqDto.validateParam();
-            CustomerFaceDto faceDto = apiReqDto.getBizContent();
+            CustomerFaceDto faceDto = apiReqDto.getContent();
             //检验参数
             faceDto.validateParam();
             String idCardInfo = coreCustomerInfMapper.queryIdInfo(faceDto.getCustomerId());
@@ -224,7 +224,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         try{
             //数据校验
             apiReqDto.validateParam();
-            CustomerQueryDto queryDto = apiReqDto.getBizContent();
+            CustomerQueryDto queryDto = apiReqDto.getContent();
             //数据校验
             queryDto.validateParam();
             //查询信息
