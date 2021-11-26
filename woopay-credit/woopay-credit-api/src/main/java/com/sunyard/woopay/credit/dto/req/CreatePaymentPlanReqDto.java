@@ -55,17 +55,8 @@ public class CreatePaymentPlanReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="放款日期")
 	private String loanDate;
 
-	@ApiModelProperty(value="记账状态")
-	private String acctStatus;
-
 	@ApiModelProperty(value="支付订单编号")
 	private String payOrderNo;
-
-	@ApiModelProperty(value="用途")
-	private String use;
-
-	@ApiModelProperty(value="备用字段")
-	private String remark;
 
 	@Override
 	public void validateParam() {

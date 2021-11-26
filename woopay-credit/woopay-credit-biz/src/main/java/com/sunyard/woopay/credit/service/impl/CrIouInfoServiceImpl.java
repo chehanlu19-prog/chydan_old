@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.credit.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.mapper.CrIouInfoMapper;
@@ -42,5 +43,18 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 	@Override
 	public int makeLoanUpdate(CrIouInfo crIouInfo) {
 		return crIouInfoMapper.makeLoanUpdate(crIouInfo);
+	}
+
+	@Override
+	public int updateIouInfo(CrIouInfo crIouInfo) {
+		return crIouInfoMapper.updateIouInfo(crIouInfo);
+	}
+
+	//根据借据号查询借据信息
+	@Override
+	public CrIouInfo queryIouInfoByIouId(String iouId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("IOU_ID",iouId);
+		return baseMapper.selectOne(queryWrapper);
 	}
 }
