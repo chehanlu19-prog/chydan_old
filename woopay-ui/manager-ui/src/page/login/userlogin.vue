@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import { randomLenNum } from "@/util/util";
+import { randomLenNum } from "@/util";
 import { mapGetters } from "vuex";
 import { getCode } from "@/api/code";
 import Verify from "@/components/verifition/Verify";
@@ -96,7 +96,7 @@ export default {
   },
   methods: {
     showPassword() {
-      this.passwordType == ""
+      this.passwordType === ""
         ? (this.passwordType = "password")
         : (this.passwordType = "");
     },

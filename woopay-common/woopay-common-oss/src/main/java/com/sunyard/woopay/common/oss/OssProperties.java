@@ -75,7 +75,7 @@ public class OssProperties {
 	/**
 	 * 默认的存储桶名称
 	 */
-	private String bucketName = "papers";
+	private String bucketName = "payerp";
 
 	/**
 	 * 最大线程数，默认： 100

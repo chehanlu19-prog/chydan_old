@@ -28,10 +28,8 @@ import com.sunyard.woopay.common.data.datascope.DataScope;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * <p>
@@ -58,7 +56,7 @@ public interface SysUserMapper extends WoopayBaseMapper<SysUser> {
 	 * @param dataScope
 	 * @return list
 	 */
-	IPage<List<UserVO>> getUserVosPage(Page page, @Param("query") UserDTO userDTO, DataScope dataScope);
+	IPage<UserVO> getUserVosPage(Page page, @Param("query") UserDTO userDTO, DataScope dataScope);
 
 	/**
 	 * 通过ID查询用户信息
@@ -67,10 +65,12 @@ public interface SysUserMapper extends WoopayBaseMapper<SysUser> {
 	 */
 	UserVO getUserVoById(Integer id);
 
-	@Select("select username,user_id as sellerId from sys_user")
-	List<Map<String,String>> getSelect();
-
-	@Select("select username,user_id as operator from sys_user")
-	List<Map<String,String>> getSelectRefund();
+	/**
+	 * 查询用户列表
+	 * @param userDTO 查询条件
+	 * @param dataScope 数据权限声明
+	 * @return
+	 */
+	List<UserVO> selectVoListByScope(@Param("query") UserDTO userDTO, DataScope dataScope);
 
 }

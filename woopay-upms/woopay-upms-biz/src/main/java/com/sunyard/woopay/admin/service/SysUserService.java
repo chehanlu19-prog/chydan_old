@@ -22,15 +22,15 @@ package com.sunyard.woopay.admin.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.admin.api.dto.DictPo;
 import com.sunyard.woopay.admin.api.dto.UserDTO;
 import com.sunyard.woopay.admin.api.dto.UserInfo;
 import com.sunyard.woopay.admin.api.entity.SysUser;
+import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.admin.api.vo.UserVO;
 import com.sunyard.woopay.common.core.util.R;
+import org.springframework.validation.BindingResult;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author woopay
@@ -95,7 +95,19 @@ public interface SysUserService extends IService<SysUser> {
 	 */
 	Boolean saveUser(UserDTO userDto);
 
-	List<DictPo> getSelect();
+	/**
+	 * 查询全部的用户
+	 * @param userDTO 查询条件
+	 * @return list
+	 */
+	List<UserExcelVO> listUser(UserDTO userDTO);
 
-	List<Map<String,String>> getSelectRefund();
+	/**
+	 * excel 导入用户
+	 * @param excelVOList excel 列表数据
+	 * @param bindingResult 错误数据
+	 * @return ok fail
+	 */
+	R importUser(List<UserExcelVO> excelVOList, BindingResult bindingResult);
+
 }

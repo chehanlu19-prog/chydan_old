@@ -19,6 +19,8 @@ package com.sunyard.woopay.common.swagger.annotation;
 
 import com.sunyard.woopay.common.swagger.config.GatewaySwaggerAutoConfiguration;
 import com.sunyard.woopay.common.swagger.config.SwaggerAutoConfiguration;
+import com.sunyard.woopay.common.swagger.support.SwaggerProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Import;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
@@ -33,6 +35,7 @@ import java.lang.annotation.*;
 @Documented
 @Inherited
 @EnableSwagger2
+@EnableConfigurationProperties(SwaggerProperties.class)
 @Import({ SwaggerAutoConfiguration.class, GatewaySwaggerAutoConfiguration.class })
 public @interface EnableWoopaySwagger2 {
 

@@ -17,7 +17,9 @@
 
 package com.sunyard.woopay.admin.api.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -42,9 +44,9 @@ public class SysFile extends Model<SysFile> {
 	/**
 	 * 编号
 	 */
-	@TableId
+	@TableId(type = IdType.AUTO)
 	@ApiModelProperty(value = "文件编号")
-	private String id;
+	private Long id;
 
 	/**
 	 * 文件名
@@ -103,11 +105,8 @@ public class SysFile extends Model<SysFile> {
 	/**
 	 * 删除标识：1-删除，0-正常
 	 */
-	@ApiModelProperty(value="删除标记")
-	private String delFlag;
-	/**
-	 * 所属租户
-	 */
-	@ApiModelProperty(value="所属租户",hidden=true)
-	private Integer tenantId;
+	@TableLogic
+	@ApiModelProperty(value = "删除标记,1:已删除,0:正常")
+	private Integer delFlag;
+
 }

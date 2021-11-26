@@ -20,7 +20,6 @@
 package com.sunyard.woopay.admin.mapper;
 
 import com.sunyard.woopay.admin.api.entity.SysMenu;
-import com.sunyard.woopay.admin.api.vo.MenuVO;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -42,7 +41,7 @@ public interface SysMenuMapper extends WoopayBaseMapper<SysMenu> {
 	 * @param roleId 角色ID
 	 * @return
 	 */
-	List<MenuVO> listMenusByRoleId(Integer roleId);
+	List<SysMenu> listMenusByRoleId(Integer roleId);
 
 	/**
 	 * 通过角色ID查询权限

@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import { setTheme } from '@/util/util'
+import { setTheme } from '@/util'
 import { mapGetters } from 'vuex'
 
 export default {

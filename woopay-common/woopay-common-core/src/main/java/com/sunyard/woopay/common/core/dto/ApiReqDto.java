@@ -92,14 +92,17 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
 
     @Override
     public void validateParam() {
-        //非空校验
+        // 版本号不能为空
         if (StringUtils.isEmpty(this.version)) {
             throw new ParamValidateMissException(ApiError.LACK_VERSION);
         }
+        // 签名类型不能为空
         if (StringUtils.isEmpty(this.signType)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN_TYPE);
         }
-        
+        // 签名类型是否非法
+
+        // 签名
         if (StringUtils.isEmpty(this.sign)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN);
         }

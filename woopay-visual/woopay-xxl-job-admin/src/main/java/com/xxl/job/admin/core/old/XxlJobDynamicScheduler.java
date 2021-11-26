@@ -13,7 +13,7 @@
 // import com.xxl.rpc.remoting.invoker.XxlRpcInvokerFactory;
 // import com.xxl.rpc.remoting.invoker.call.CallType;
 // import com.xxl.rpc.remoting.invoker.reference.XxlRpcReferenceBean;
-// import com.xxl.rpc.remoting.invoker.report.LoadBalance;
+// import com.xxl.rpc.remoting.invoker.route.LoadBalance;
 // import com.xxl.rpc.remoting.net.NetEnum;
 // import com.xxl.rpc.remoting.net.impl.servlet.server.ServletServerHandler;
 // import com.xxl.rpc.remoting.provider.XxlRpcProviderFactory;

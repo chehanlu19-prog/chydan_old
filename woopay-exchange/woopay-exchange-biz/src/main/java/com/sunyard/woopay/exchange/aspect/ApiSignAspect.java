@@ -146,7 +146,7 @@ public class ApiSignAspect {
     }
 
     private BizSysSecretKeyConf readPublicKey(String bizSysId) {
-        String redisKey = String.format("%s:%s", CacheConstants.BIZ_SYS_PUBLIC_KEY, bizSysId);
+        String redisKey = String.format("%s:%s", "", bizSysId);
         Object bizSysSecretKeyConf = redisTemplate.opsForValue().get(redisKey);
         if (bizSysSecretKeyConf == null) {
             R<BizSysSecretKeyConf> result = txnBaseFeign.findSecretKey(bizSysId, "B");

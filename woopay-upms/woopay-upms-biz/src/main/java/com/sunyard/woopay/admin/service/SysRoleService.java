@@ -64,6 +64,4 @@ public interface SysRoleService extends IService<SysRole> {
 	 */
 	Boolean updateRoleMenus(RoleVO roleVo);
 
-	List<String> findUserNameByRoleCode(String roleCode);
-
 }

@@ -79,7 +79,7 @@ public class BizSysSecretKeyConfServiceImpl extends ServiceImpl<BizSysSecretKeyC
             throw new RuntimeException("生成RSA2秘钥对出现异常:", e);
         }
         wrapper.set("upd_time", LocalDateTime.now());
-        String redisKey = String.format("%s:%s", CacheConstants.BIZ_SYS_PUBLIC_KEY, bizSysId);
+        String redisKey = String.format("%s:%s", "", bizSysId);
         redisTemplate.delete(redisKey);
         return update(wrapper);
     }

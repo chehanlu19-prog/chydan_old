@@ -15,7 +15,7 @@ public abstract class ExecutorRouter {
 	protected static Logger logger = LoggerFactory.getLogger(ExecutorRouter.class);
 
 	/**
-	 * report address
+	 * route address
 	 * @param addressList
 	 * @return ReturnT.content=address
 	 */

@@ -20,16 +20,14 @@ package com.sunyard.woopay.common.security.component;
 import com.sunyard.woopay.common.security.exception.*;
 import com.sunyard.woopay.common.security.util.WoopaySecurityMessageSourceUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.common.DefaultThrowableAnalyzer;
-import org.springframework.security.oauth2.common.OAuth2AccessToken;
 import org.springframework.security.oauth2.common.exceptions.ClientAuthenticationException;
-import org.springframework.security.oauth2.common.exceptions.InsufficientScopeException;
 import org.springframework.security.oauth2.common.exceptions.InvalidGrantException;
+import org.springframework.security.oauth2.common.exceptions.InvalidTokenException;
 import org.springframework.security.oauth2.common.exceptions.OAuth2Exception;
 import org.springframework.security.oauth2.provider.error.WebResponseExceptionTranslator;
 import org.springframework.security.web.util.ThrowableAnalyzer;
@@ -78,6 +76,13 @@ public class WoopayWebResponseExceptionTranslator implements WebResponseExceptio
 			return handleOAuth2Exception(new MethodNotAllowedException(ase.getMessage(), ase));
 		}
 
+		// 处理不合法的令牌错误 427 返回
+		ase = (InvalidTokenException) throwableAnalyzer.getFirstThrowableOfType(InvalidTokenException.class,
+				causeChain);
+		if (ase != null) {
+			return handleOAuth2Exception(new TokenInvalidException(ase.getMessage(), ase));
+		}
+
 		ase = (OAuth2Exception) throwableAnalyzer.getFirstThrowableOfType(OAuth2Exception.class, causeChain);
 
 		if (ase != null) {
@@ -89,21 +94,12 @@ public class WoopayWebResponseExceptionTranslator implements WebResponseExceptio
 	}
 
 	private ResponseEntity<OAuth2Exception> handleOAuth2Exception(OAuth2Exception e) {
-
 		int status = e.getHttpErrorCode();
-		HttpHeaders headers = new HttpHeaders();
-		headers.set(HttpHeaders.CACHE_CONTROL, "no-store");
-		headers.set(HttpHeaders.PRAGMA, "no-cache");
-		if (status == HttpStatus.UNAUTHORIZED.value() || (e instanceof InsufficientScopeException)) {
-			headers.set(HttpHeaders.WWW_AUTHENTICATE,
-					String.format("%s %s", OAuth2AccessToken.BEARER_TYPE, e.getSummary()));
-		}
-
 		// 客户端异常直接返回客户端,不然无法解析
 		if (e instanceof ClientAuthenticationException) {
-			return new ResponseEntity<>(e, headers, HttpStatus.valueOf(status));
+			return new ResponseEntity<>(e, HttpStatus.valueOf(status));
 		}
-		return new ResponseEntity<>(new WoopayAuth2Exception(e.getMessage(), e.getOAuth2ErrorCode()), headers,
+		return new ResponseEntity<>(new WoopayAuth2Exception(e.getMessage(), e.getOAuth2ErrorCode()),
 				HttpStatus.valueOf(status));
 
 	}

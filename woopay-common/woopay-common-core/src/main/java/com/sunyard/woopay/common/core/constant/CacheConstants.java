@@ -90,15 +90,4 @@ public interface CacheConstants {
 	 */
 	String CLIENT_FLAG = "client_config_flag";
 
-	/**
-	 * 业务系统公钥
-	 */
-	String BIZ_SYS_PUBLIC_KEY = "biz_sys_public_key";
-
-	/**
-	 * 平台私钥
-	 */
-	String PLATE_PRIVATE_KEY = "plate_private_key";
-
-
 }

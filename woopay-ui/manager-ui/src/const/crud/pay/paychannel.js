@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, epay All rights reserved.
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: epay
+ * Author: woopay
  */
 
 export const tableOption = {
@@ -80,6 +80,12 @@ export const tableOption = {
       search: true
     },
     {
+      label: '前端回调地址',
+      prop: 'returnUrl'
+    }, {
+      label: '后端回调域名',
+      prop: 'notifyUrl'
+    }, {
       label: '备注',
       prop: 'remark'
     },

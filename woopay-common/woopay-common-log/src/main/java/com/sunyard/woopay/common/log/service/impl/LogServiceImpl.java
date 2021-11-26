@@ -1,12 +1,9 @@
 package com.sunyard.woopay.common.log.service.impl;
 
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.log.dto.MajorEventLogDto;
+import com.sunyard.woopay.common.log.dto.RiskManageErrorLogDto;
 import com.sunyard.woopay.common.log.service.LogService;
-import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
-import com.sunyard.woopay.service.calc.entity.MajorEventLog;
-import com.sunyard.woopay.service.calc.entity.RiskManageErrorLog;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -21,18 +18,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class LogServiceImpl implements LogService {
 
-	@Autowired
-	private TxnBaseFeign txnBaseFeign;
+//    @Autowired
+//    private TxnBaseFeign txnBaseFeign;
 
-	@Override
-	@Async
-	public void save(MajorEventLog majorEventLog) {
-		txnBaseFeign.saveMajorEventLog(majorEventLog,SecurityConstants.FROM_IN);
-	}
+    @Override
+    @Async
+    public void save(MajorEventLogDto majorEventLog) {
+//		txnBaseFeign.saveMajorEventLog(majorEventLog,SecurityConstants.FROM_IN);
+    }
 
-	@Override
-	@Async
-	public void saveRiskManageErrorLog(RiskManageErrorLog riskManageErrorLog) {
-		txnBaseFeign.saveRiskManageErrorLog(riskManageErrorLog,SecurityConstants.FROM_IN);
-	}
+    @Override
+    @Async
+    public void saveRiskManageErrorLog(RiskManageErrorLogDto riskManageErrorLog) {
+//        txnBaseFeign.saveRiskManageErrorLog(riskManageErrorLog, SecurityConstants.FROM_IN);
+    }
 }

@@ -20,12 +20,13 @@
 package com.sunyard.woopay.admin.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.tree.Tree;
+import cn.hutool.core.lang.tree.TreeNode;
+import cn.hutool.core.lang.tree.TreeUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.admin.api.dto.DeptTree;
 import com.sunyard.woopay.admin.api.entity.SysDept;
 import com.sunyard.woopay.admin.api.entity.SysDeptRelation;
-import com.sunyard.woopay.admin.api.util.TreeUtil;
 import com.sunyard.woopay.admin.mapper.SysDeptMapper;
 import com.sunyard.woopay.admin.service.SysDeptRelationService;
 import com.sunyard.woopay.admin.service.SysDeptService;
@@ -36,7 +37,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -115,7 +118,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
 	 * @return 树
 	 */
 	@Override
-	public List<DeptTree> selectTree() {
+	public List<Tree<Integer>> selectTree() {
 		// 查询全部部门
 		List<SysDept> deptAllList = deptMapper.selectList(Wrappers.emptyWrapper());
 		// 查询数据权限内部门
@@ -123,19 +126,22 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
 				.map(SysDept::getDeptId).collect(Collectors.toList());
 
 		// 权限内部门
-		List<DeptTree> collect = deptAllList.stream().filter(dept -> dept.getDeptId().intValue() != dept.getParentId())
+		List<TreeNode<Integer>> collect = deptAllList.stream()
+				.filter(dept -> dept.getDeptId().intValue() != dept.getParentId())
 				.sorted(Comparator.comparingInt(SysDept::getSort)).map(dept -> {
-					DeptTree node = new DeptTree();
-					node.setId(dept.getDeptId());
-					node.setParentId(dept.getParentId());
-					node.setName(dept.getName());
-
+					TreeNode<Integer> treeNode = new TreeNode();
+					treeNode.setId(dept.getDeptId());
+					treeNode.setParentId(dept.getParentId());
+					treeNode.setName(dept.getName());
+					treeNode.setWeight(dept.getSort());
 					// 有权限不返回标识
-					if (deptOwnIdList.contains(dept.getDeptId())) {
-						node.setIsLock(Boolean.FALSE);
-					}
-					return node;
+					Map<String, Object> extra = new HashMap<>(8);
+					extra.put("isLock", !deptOwnIdList.contains(dept.getDeptId()));
+					extra.put("createTime", dept.getCreateTime());
+					treeNode.setExtra(extra);
+					return treeNode;
 				}).collect(Collectors.toList());
+
 		return TreeUtil.build(collect, 0);
 	}
 

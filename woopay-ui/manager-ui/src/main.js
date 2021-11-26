@@ -9,21 +9,24 @@ import './error' // 日志
 import './cache'//页面缓冲
 import router from './router/router'
 import store from './store'
-import { loadStyle } from './util/util'
+import {loadStyle, downBlobFile} from './util'
+import {validatenull} from './util/validate'
 import * as urls from '@/config/env'
-import { iconfontUrl, iconfontVersion } from '@/config/env'
+import {iconfontUrl, iconfontVersion} from '@/config/env'
 import * as filters from './filters' // 全局filter
 import ElementUI from 'element-ui'
 import 'element-ui/lib/theme-chalk/index.css'
 import './styles/common.scss'
 import AvueFormDesign from '@sscfaith/avue-form-design'
 import basicContainer from './components/basic-container/main'
+
+// 挂载常用全局方法，import 引入
+Vue.prototype.validatenull = validatenull
+Vue.prototype.downBlobFile = downBlobFile
+
 // 插件 json 展示
-import dealUntils from'./util/dealUtils'//引入自定义工具包
-Vue.prototype.$dealUntils=dealUntils//将工具绑定在vue原型上 每次通过$dealUntils调用即可
-
 Vue.use(router)
-
+// 表单设计器
 Vue.use(AvueFormDesign);
 
 window.axios = axios

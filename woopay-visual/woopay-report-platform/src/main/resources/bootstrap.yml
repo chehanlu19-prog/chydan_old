@@ -1,0 +1,15 @@
+server:
+  port: 9095
+
+spring:
+  application:
+    name: @artifactId@
+  cloud:
+    nacos:
+      config:
+        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8000}
+        file-extension: yml
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+  profiles:
+    active: @profiles.active@

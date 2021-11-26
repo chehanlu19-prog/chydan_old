@@ -58,4 +58,9 @@ public class TableEntity {
 	 */
 	private String lowerClassName;
 
+	/**
+	 * 数据库类型 （用于根据数据库个性化）
+	 */
+	private String dbType;
+
 }

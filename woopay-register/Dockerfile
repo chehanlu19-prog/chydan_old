@@ -11,7 +11,7 @@ RUN mkdir -p /woopay-register
 
 WORKDIR /woopay-register
 
-EXPOSE 8848
+EXPOSE 8000
 
 ADD ./target/woopay-register.jar ./
 

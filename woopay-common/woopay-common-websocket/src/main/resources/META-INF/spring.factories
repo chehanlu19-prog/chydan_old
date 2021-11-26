@@ -1,0 +1,4 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.sunyard.woopay.common.websocket.config.WebSocketAutoConfiguration,\
+  com.sunyard.woopay.common.websocket.config.RedisMessageDistributorConfiguration,\
+  com.sunyard.woopay.common.websocket.config.LocalMessageDistributorConfiguration

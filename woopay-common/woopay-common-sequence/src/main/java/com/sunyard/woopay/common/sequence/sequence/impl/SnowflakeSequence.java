@@ -18,7 +18,7 @@ public class SnowflakeSequence implements Sequence {
 	/**
 	 * 开始时间截 (2018-01-01)
 	 */
-	private final long twepoch = 1608281390479L;
+	private final long twepoch = 1514736000000L;
 
 	/**
 	 * 机器id所占的位数
@@ -163,10 +163,4 @@ public class SnowflakeSequence implements Sequence {
 		return String.valueOf(nextValue());
 	}
 
-
-	public static void main(String[] args) {
-		SnowflakeSequence snowflakeSequence = new SnowflakeSequence();
-		snowflakeSequence.nextNo();
-		System.out.println("sn:"+snowflakeSequence.nextNo());
-	}
 }

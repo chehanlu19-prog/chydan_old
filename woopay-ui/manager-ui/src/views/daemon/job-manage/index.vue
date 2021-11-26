@@ -168,7 +168,6 @@
           size: this.page.pageSize
         }, this.queryParams)).then(response => {
           this.tableData = response.data.data.records
-          this.page.pageSize = response.data.data.pageSize
           this.page.total = response.data.data.total
           this.tableLoading = false
         })
