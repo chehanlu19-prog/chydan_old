@@ -8,6 +8,8 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
+import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
@@ -53,32 +55,33 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
             apiReqDto.validateParam();
             UserQuotaDto quotaDto = apiReqDto.getContent();
             quotaDto.validateParam();
-            Map<String, Object> reqMap = new HashMap<>();
             R result = null;
             if ("C".equals(quotaDto.getApplyType())) {
                 //根据用户号查询客户信息
                 CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(quotaDto.getUserId());
                 //证件信息
                 JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
-                reqMap.put("customerId", quotaDto.getUserId());
-                reqMap.put("customerName", idCardJson.get("name"));
-                reqMap.put("idNo", idCardJson.get("idNo"));
-                reqMap.put("phoneNumber", customerInf.getPhoneNumber());
-                reqMap.put("payOrderId", quotaDto.getOrderId());
+                CustomerCreditQuotaReqDto reqDto = new CustomerCreditQuotaReqDto();
+                reqDto.setCustomerId(quotaDto.getUserId());
+                reqDto.setCustomerName(idCardJson.getString("name"));
+                reqDto.setIdNo(idCardJson.getString("idNo"));
+                reqDto.setPhoneNumber(customerInf.getPhoneNumber());
+                reqDto.setOrderId(quotaDto.getOrderId());
                 //根据订单号查询订单金额
                 String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
-                reqMap.put("orderAmout", amt);
-                result = coreFeign.customerCreditQuota(reqMap);
+                reqDto.setOrderAmout(amt);
+                result = coreFeign.customerCreditQuota(reqDto);
             } else if ("M".equals(quotaDto.getApplyType())) {
                 CoreOrganInfo merchantInfo = coreOrganInfoMapper.selectById(quotaDto.getUserId());
-                reqMap.put("merchantId", quotaDto.getUserId());
-                reqMap.put("merchantName", merchantInfo.getName());
-                reqMap.put("level", merchantInfo.getLevel());
-                reqMap.put("starLevel", merchantInfo.getStarLevel());
+                MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
+                reqDto.setMerchantId(quotaDto.getUserId());
+                reqDto.setMerchantName(merchantInfo.getName());
+                reqDto.setLevel(merchantInfo.getLevel());
+                reqDto.setStarLevel(merchantInfo.getStarLevel());
                 CoreOrganInfo funderInfo = coreOrganInfoMapper.selectById(quotaDto.getFunderId());
-                reqMap.put("funderId", quotaDto.getFunderId());
-                reqMap.put("funderName", funderInfo.getName());
-                result = coreFeign.merchantCreditQuota(reqMap);
+                reqDto.setFunderId(quotaDto.getFunderId());
+                reqDto.setFunderName(funderInfo.getName());
+                result = coreFeign.merchantCreditQuota(reqDto);
             }
             if (result != null && result.getCode() == 0) {
                 UserQuotaResultDto quotaResult = new UserQuotaResultDto();
