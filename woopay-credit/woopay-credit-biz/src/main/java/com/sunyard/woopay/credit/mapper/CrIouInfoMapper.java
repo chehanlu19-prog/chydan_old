@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
@@ -29,5 +30,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface CrIouInfoMapper extends WoopayBaseMapper<CrIouInfo> {
+
+	int makeLoanUpdate(CrIouInfo crIouInfo);
 
 }

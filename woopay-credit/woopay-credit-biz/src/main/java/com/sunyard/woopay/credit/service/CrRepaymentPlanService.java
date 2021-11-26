@@ -18,6 +18,7 @@
 package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 
 /**
@@ -28,4 +29,26 @@ import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
  */
 public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
+	/**
+	 *借据还款计划查询
+	 * @return
+	 */
+	CrRepaymentPlan repaymentPlanQuery(RepaymentPlanReqDto reqDto);
+
+	/**
+	 * 生成借据还款计划
+	 * @param crRepaymentPlan
+	 * @return
+	 */
+	int repaymentPlanCreate(CrRepaymentPlan crRepaymentPlan);
+
+	/**
+	 * 订单还款时更新还款计划
+	 */
+	int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan);
+
+	/**
+	 * 更新还款计划
+	 */
+	int updateRepaymenetPlan(CrRepaymentPlan crRepaymentPlan);
 }
