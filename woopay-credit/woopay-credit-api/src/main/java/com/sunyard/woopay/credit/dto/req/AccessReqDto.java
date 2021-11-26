@@ -1,6 +1,5 @@
 package com.sunyard.woopay.credit.dto.req;
 
-import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -12,44 +11,24 @@ import lombok.Data;
  */
 @Data
 @ApiModel
-public class AccessReqDto extends ApiRespContentDto {
-
-	@ApiModelProperty("业务流水号")
-	private String requestNo;
+public class AccessReqDto{
 
 	@ApiModelProperty("渠道编号")
 	private String channelNo;
 
-	@ApiModelProperty("交易类型")
+	@ApiModelProperty(value = "产品编号", required = true)
+	private String prodCode;
+
+	@ApiModelProperty(value = "交易类型", required = true)
 	private String scene;
 
-	@ApiModelProperty("证件号码")
-	private String idNo;
+	@ApiModelProperty(value = "业务流水号", required = true)
+	private String requestNo;
 
-	@ApiModelProperty("客户姓名")
-	private String customerName;
+	@ApiModelProperty(value = "通用数据", required = true)
+	private Object commonData;
 
-	@ApiModelProperty("手机号码")
-	private String mobile;
-
-	@ApiModelProperty("IMEI设备识别码")
-	private String imei;
-
-	@ApiModelProperty("用户IP地址")
-	private String ip;
-
-	@ApiModelProperty("登录时间")
-	private String loginTime;
-
-	@ApiModelProperty("当日密码错误次数")
-	private String passwordErrorNum;
-
-	@ApiModelProperty("当日验证码错误次数")
-	private String msgErrorNum;
-
-	@ApiModelProperty("当日验证码超时次数")
-	private String msgTimeoutNum;
-
-
+	@ApiModelProperty(value = "反欺诈数据")
+	private Object antifraudData;
 
 }
