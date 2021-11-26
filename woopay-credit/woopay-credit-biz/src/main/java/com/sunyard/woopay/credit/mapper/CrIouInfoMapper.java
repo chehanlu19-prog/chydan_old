@@ -33,4 +33,5 @@ public interface CrIouInfoMapper extends WoopayBaseMapper<CrIouInfo> {
 
 	int makeLoanUpdate(CrIouInfo crIouInfo);
 
+	int updateIouInfo(CrIouInfo crIouInfo);
 }

@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -72,5 +73,12 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	@Override
 	public int updateRepaymenetPlan(CrRepaymentPlan crRepaymentPlan) {
 		return crRepaymentPlanMapper.updateRepaymenetPlan(crRepaymentPlan);
+	}
+
+	@Override
+	public CrRepaymentPlan queryRepayPlanById(String repayPlanId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("REPAY_PLAN_ID",repayPlanId);
+		return baseMapper.selectOne(queryWrapper);
 	}
 }

@@ -16,6 +16,7 @@ import java.util.List;
 public class PaymentPlanRespDto extends ApiRespContentDto implements Serializable {
 
 	@ApiModelProperty(value="还款计划列表")
-	private List repayPlanList;
+	private List<RepayPlanListRespDto> repayPlanList;
+
 
 }
