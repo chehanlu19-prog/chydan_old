@@ -44,7 +44,7 @@ public class PrecreatePayOrderReqOrderInfoDto {
 	 * 商品描述
 	 */
 	@ApiModelProperty(value="商品描述")
-	private String description;
+	private Object description;
 
 
 }

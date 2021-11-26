@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * @author zyf
@@ -14,7 +15,7 @@ import java.math.BigDecimal;
  */
 @Data
 @ApiModel(value = "订单信息")
-public class PrecreatePayOrderRespOrderInfoDto {
+public class QueryPayOrderRespOrderInfoDto {
 
 	/**
 	 * 订单标题
@@ -50,13 +51,13 @@ public class PrecreatePayOrderRespOrderInfoDto {
 	 * 商品描述
 	 */
 	@ApiModelProperty(value="商品描述")
-	private String description;
+	private Object description;
 
 	/**
 	 * 商品描述
 	 */
 	@ApiModelProperty(value="商户备用字段")
-	private String merchantRemark;
+	private Object merchantRemark;
 
 	/**
 	 * 订单状态
@@ -68,7 +69,7 @@ public class PrecreatePayOrderRespOrderInfoDto {
 	 * 订单创建时间
 	 */
 	@ApiModelProperty(value="订单创建时间")
-	private String createdTime;
+	private LocalDateTime createdTime;
 
 
 }

@@ -63,10 +63,15 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="请求时间")
     private LocalDateTime reqTime;
     /**
-     * 操作者
+     * 操作者编号
      */
-    @ApiModelProperty(value="操作者")
-    private String operator;
+    @ApiModelProperty(value="操作者编号")
+    private String operatorId;
+    /**
+     * 操作者名称
+     */
+    @ApiModelProperty(value="操作者名称")
+    private String operatorName;
     /**
      * 来源
      */
