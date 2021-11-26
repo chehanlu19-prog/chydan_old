@@ -48,6 +48,11 @@ public class CoreInvokeLog extends Model<CoreInvokeLog> {
     @ApiModelProperty(value="调用编号")
     private String invokeId;
     /**
+     * 用户号
+     */
+    @ApiModelProperty(value = "用户编号")
+    private String customerId;
+    /**
      * 实名认证-01 人脸识别-02
      */
     @ApiModelProperty(value="实名认证-01 人脸识别-02")
@@ -77,6 +82,11 @@ public class CoreInvokeLog extends Model<CoreInvokeLog> {
      */
     @ApiModelProperty(value="创建时间")
     private String  createdTime;
+    /**
+     * 更新时间
+     */
+    @ApiModelProperty(value = "更新时间")
+    private String updatedTime;
     /**
      * 删除标记
      */

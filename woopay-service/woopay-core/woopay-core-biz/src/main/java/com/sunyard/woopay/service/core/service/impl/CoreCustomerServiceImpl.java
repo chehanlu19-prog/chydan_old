@@ -121,6 +121,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
         }
         //获取实名认证请求str
         String reqStr = getAuthReqStr(infoDto);
+        //插入调用实名认证接口记录
+        String invokeId = insertInvokeLog(authDto.getCustomerId(),"01", reqStr);
         try {
             //发送实名认证请求
             String result = HttpTools.doPostForm(url, reqStr);
@@ -129,13 +131,12 @@ public class CoreCustomerServiceImpl implements CustomerService {
             if (respJson.get("data") != null) {
                 data = JSONObject.parseObject(respJson.get("data").toString());
             }
-            //插入调用实名认证接口记录
-            insertInvokeLog("01", "01", reqStr, result,
-                    data != null && Boolean.parseBoolean(data.getString("result")) ? "01" : "00");
             log.info("调用实名认证接口返回:{}", respJson);
             //查询成功
             if ("0000".equals(respJson.get("code"))) {
                 if (Boolean.parseBoolean(data.getString("result"))) {
+                    //调用成功，业务返回成功
+                    updateInvokeLog(invokeId,"01",result,"01");
                     CoreCustomerInf inf = new CoreCustomerInf();
                     inf.setCustomerId(authDto.getCustomerId());
                     //身份信息
@@ -146,13 +147,17 @@ public class CoreCustomerServiceImpl implements CustomerService {
                         return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S", "实名认证成功")));
                     }
                 }
+                //调用成功，业务返回失败
+                updateInvokeLog(invokeId,"01",result,"00");
                 return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "实名认证失败")));
             }
+            //调用成功,业务返回失败
+            updateInvokeLog(invokeId,"01",result,"00");
             return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"), respJson.getString("msg")));
         }catch (Exception e){
             log.error("系统异常:"+e.getMessage());
-            //插入调用实名认证接口记录
-            insertInvokeLog("01", "00", reqStr, null, "00");
+            //更新调用结果为失败
+            updateInvokeLog(invokeId,"00",null,"00");
             return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(), "发送实名认证请求失败"));
         }
     }
@@ -166,9 +171,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
         //faceDto.validateParam();
         //获取请求str
         String reqStr = getFaceReqStr(faceDto);
+        //插入调用实名认证接口记录
+        String invokeId = insertInvokeLog(faceDto.getCustomerId(),"02",reqStr);
         try {
             //拼接请求
-            String reqUrl = url+1+reqStr;
+            String reqUrl = url+reqStr;
             log.info("拼接参数{}",reqUrl);
             //发送人脸识别请求
             String result = HttpTools.sendFace(reqUrl, faceDto.getFaceInfo());
@@ -178,12 +185,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             JSONObject respJson = JSONObject.parseObject(result);
             log.info("调用人脸识别接口返回:{}" , respJson);
             JSONObject data = respJson.getJSONObject("data").getJSONObject("detail");
-            //插入调用实名认证接口记录
-            insertInvokeLog("02","01",reqStr,result,
-                    data!=null&&"1001".equals(data.get("resultCode"))?"01":"00");
             //查询成功
             if("0000".equals(respJson.get("code"))) {
                 if ("1001".equals(data.get("resultCode"))) {
+                    //调用成功，业务返回成功
+                    updateInvokeLog(invokeId,"01",result,"01");
                     CoreCustomerInf inf = new CoreCustomerInf();
                     inf.setCustomerId(faceDto.getCustomerId());
                     //人脸识别结果改为成功
@@ -192,16 +198,20 @@ public class CoreCustomerServiceImpl implements CustomerService {
                         return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S", "人脸识别成功")));
                     }
                 }
+                //调用成功，业务返回失败
+                updateInvokeLog(invokeId,"01",result,"00");
                 return ApiRespDto.success(ResponseDto.successResp(
                         new ApiRespContentDto("F", "人脸识别失败,resultCode="+data.get("resultCode")
                                 +",resultMsg="+data.get("resultMsg"))));
             }
+            //调用成功，业务返回失败
+            updateInvokeLog(invokeId,"01",result,"00");
             return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"),respJson.getString("msg")));
             //参数异常
         } catch (Exception e){
             log.error(e.getMessage());
-            //插入调用实名认证接口记录
-            insertInvokeLog("01", "00", reqStr, null, "00");
+            //调用不成功
+            updateInvokeLog(invokeId,"00",null,"00");
             return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
         }
     }
@@ -272,26 +282,39 @@ public class CoreCustomerServiceImpl implements CustomerService {
     }
     /**
      * 插入调用泛泰接口记录
+     * @param customerId 用户号
      * @param invokeType 调用类型
-     * @param invokeStatus 调用状态
      * @param reqInfo 请求信息
+     */
+    public String insertInvokeLog(String customerId,String invokeType, String reqInfo){
+        CoreInvokeLog invokeLog = new CoreInvokeLog();
+        String id = sequence.nextNo();
+        //主键
+        invokeLog.setInvokeId(id);
+        invokeLog.setCustomerId(customerId);
+        invokeLog.setInvokeType(invokeType);
+        invokeLog.setReqInfo(reqInfo);
+        invokeLog.setDeletedFlag("Y");
+        invokeLog.setCreatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        coreInvokeLogMapper.insert(invokeLog);
+        return id;
+    }
+
+    /**
+     * 更新调用接口记录
+     * @param invokeId 调用id
+     * @param invokeStatus 调用状态
      * @param respInfo 响应信息
      * @param bizStatus 业务状态
      */
-    public void insertInvokeLog(String invokeType,String invokeStatus,String reqInfo,
-                                String respInfo,String bizStatus){
+    public void updateInvokeLog(String invokeId,String invokeStatus,String respInfo,String bizStatus){
         CoreInvokeLog invokeLog = new CoreInvokeLog();
-        //主键
-        invokeLog.setInvokeId(sequence.nextNo());
-        invokeLog.setInvokeType(invokeType);
+        invokeLog.setInvokeId(invokeId);
         invokeLog.setInvokeStatus(invokeStatus);
-        invokeLog.setReqInfo(reqInfo);
         invokeLog.setRespInfo(respInfo);
         invokeLog.setBizStatus(bizStatus);
-        invokeLog.setDeletedFlag("Y");
-
-        invokeLog.setCreatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
-        coreInvokeLogMapper.insert(invokeLog);
+        invokeLog.setUpdatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        coreInvokeLogMapper.updateById(invokeLog);
     }
 
 }
