@@ -58,7 +58,7 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 	@Autowired
 	private RedisServiceImpl redisService;
 
-	@Autowired
+	@Autowired(required = false)
 	private IntoFeign intoFeign;
 
 
@@ -221,6 +221,7 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 		//根据商户号查询商户信息
 		CoreOrganInfo coreOrganInfo = coreOrganInfoMapper.selectById(reqContentDto.getOrderInfoDto().getMerchantId());
 		ordLogPay.setMerchantId(coreOrganInfo.getName());//商户名称
+		ordLogPay.setInAcctNo(reqContentDto.getOrderInfoDto().getInAcctNo());//商户收款账簿号
 
 		if(reqContentDto.getCustomerId() != null){
 			ordLogPay.setCustomerId(reqContentDto.getCustomerId());//客户编号
