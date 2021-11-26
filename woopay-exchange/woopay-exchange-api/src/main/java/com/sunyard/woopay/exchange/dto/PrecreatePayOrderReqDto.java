@@ -168,11 +168,11 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 		}
 		//金额规则校验
 		if(!RegularUtil.regularEx(Regulars.regEx11,orderInfoDto.getSumAmt().toString())){
-			throw new ParamValidateIllegalException(ParamValidateError.SUM_AMT_ILL_ERROR);
+			throw new ParamValidateIllegalException(ParamValidateError.AMT_ILL_ERROR);
 		}
 		//订单总金额>0
 		if(orderInfoDto.getSumAmt() == null || orderInfoDto.getSumAmt().compareTo(BigDecimal.ZERO)<=0){
-			throw new ParamValidateIllegalException(ParamValidateError.SUM_AMT_LESS_ZERO_ERROR);
+			throw new ParamValidateIllegalException(ParamValidateError.AMT_LESS_ZERO_ERROR);
 		}
 
 

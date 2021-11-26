@@ -28,6 +28,14 @@ public class ExchangeApiController {
 	private AbstractCommonReqService precreatePayOrderService;
 
 	@Autowired
+	@Qualifier( value = "orderAdjustService" )
+	private AbstractCommonReqService orderAdjustService;
+
+	@Autowired
+	@Qualifier( value = "orderPayService" )
+	private AbstractCommonReqService orderPayService;
+
+	@Autowired
 	@Qualifier( value = "queryPayOrderService" )
 	private AbstractCommonReqService queryPayOrderService;
 
@@ -43,6 +51,11 @@ public class ExchangeApiController {
 	@Qualifier( value = "queryAcctService" )
 	private AbstractCommonReqService queryAcctService;
 
+	@Autowired
+	@Qualifier( value = "queryBankacctService" )
+	private AbstractCommonReqService queryBankacctService;
+
+
 	/**
 	 * 支付订单预创建
 	 * @param reqDto
@@ -53,6 +66,30 @@ public class ExchangeApiController {
 	@PostMapping( value = "order/pay/precreate" )
 	public ApiRespDto <String> precreatePayOrder( @RequestBody ApiReqDto <PrecreatePayOrderReqDto> reqDto ) {
 		return precreatePayOrderService.service( reqDto );
+	}
+
+	/**
+	 * 支付订单调整
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "order/adjust" )
+	public ApiRespDto <String> orderAdjust( @RequestBody ApiReqDto <OrderAdjustReqDto> reqDto ) {
+		return orderAdjustService.service( reqDto );
+	}
+
+	/**
+	 * 通道订单创建
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "order/pay" )
+	public ApiRespDto <String> orderPay( @RequestBody ApiReqDto <OrderPayReqDto> reqDto ) {
+		return orderPayService.service( reqDto );
 	}
 
 	/**
@@ -101,6 +138,18 @@ public class ExchangeApiController {
 	@PostMapping( value = "/acct/query" )
 	public ApiRespDto <String> queryAcct( @RequestBody ApiReqDto <QueryAcctReqDto> reqDto ) {
 		return queryAcctService.service( reqDto );
+	}
+
+	/**
+	 * 机构绑定银行账户查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/bankacct/query" )
+	public ApiRespDto <String> queryBankacct( @RequestBody ApiReqDto <QueryBankacctReqDto> reqDto ) {
+		return queryBankacctService.service( reqDto );
 	}
 
 
