@@ -31,4 +31,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo> implements CrIouInfoService {
 
+	private CrIouInfoMapper crIouInfoMapper;
+
+	@Override
+	public String iouInfoCreate(CrIouInfo crIouInfo) {
+		baseMapper.insert(crIouInfo);
+		return crIouInfo.getIouId();
+	}
+
+	@Override
+	public int makeLoanUpdate(CrIouInfo crIouInfo) {
+		return crIouInfoMapper.makeLoanUpdate(crIouInfo);
+	}
 }

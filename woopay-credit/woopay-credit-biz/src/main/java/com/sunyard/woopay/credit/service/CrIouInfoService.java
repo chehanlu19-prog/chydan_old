@@ -28,4 +28,8 @@ import com.sunyard.woopay.credit.entity.CrIouInfo;
  */
 public interface CrIouInfoService extends IService<CrIouInfo> {
 
+	String iouInfoCreate(CrIouInfo crIouInfo);
+
+	int makeLoanUpdate(CrIouInfo crIouInfo);
+
 }
