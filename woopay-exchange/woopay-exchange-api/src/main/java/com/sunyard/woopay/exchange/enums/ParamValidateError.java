@@ -91,6 +91,8 @@ public enum ParamValidateError implements EnumAware {
 	ORDER_REFUND_NO_OPERATOR_ID_ERROR("40001049", "操作者编号不能为空"),
 	ORI_OUT_ORDER_ID_AND_ORI_ORDER_ID_ERROR("40001050", "原外部订单号和原平台订单号不能同时为空"),
 	ORDER_REFUND_NO_OUT_RFUND_ORD_Id_ERROR("40001051", "外部退款订单号不能为空"),
+	BLNG_SRC_TP_NO_ERROR("40001052", "所属源类型不能为空"),
+	BLNG_SRC_ID_NO_ERROR("40001053", "所属源编号不能为空"),
 
 	//woopay新增参数非法
 	OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),

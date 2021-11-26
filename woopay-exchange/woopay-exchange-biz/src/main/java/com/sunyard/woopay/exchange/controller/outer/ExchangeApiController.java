@@ -1,10 +1,7 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
-import com.sunyard.woopay.common.core.constant.enums.RiskManageTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.TransTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.log.annotation.RiskLog;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.exchange.dto.*;
@@ -34,13 +31,23 @@ public class ExchangeApiController {
 	@Qualifier( value = "queryPayOrderService" )
 	private AbstractCommonReqService queryPayOrderService;
 
+	@Autowired
+	@Qualifier( value = "refundOrderService" )
+	private AbstractCommonReqService refundOrderService;
+
+	@Autowired
+	@Qualifier( value = "queryRefundOrderService" )
+	private AbstractCommonReqService queryRefundOrderService;
+
+	@Autowired
+	@Qualifier( value = "queryAcctService" )
+	private AbstractCommonReqService queryAcctService;
 
 	/**
 	 * 支付订单预创建
 	 * @param reqDto
 	 * @return
 	 */
-	//@RiskLog(riskType = RiskManageTypeEnum.BLACKLIST,transType = TransTypeEnum.MergePay,bizSysId = "sourceId",userId = "customerId")
 	@ApiSign
 	@Inner(value = false)
 	@PostMapping( value = "order/pay/precreate" )
@@ -60,6 +67,41 @@ public class ExchangeApiController {
 		return queryPayOrderService.service( reqDto );
 	}
 
+	/**
+	 * 订单退款
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/order/refund" )
+	public ApiRespDto < String > refundOrder( @RequestBody ApiReqDto <RefundOrderReqDto> reqDto ) {
+		return refundOrderService.service( reqDto );
+	}
+
+	/**
+	 * 退款订单查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/refund/query" )
+	public ApiRespDto <String> queryRefundOrder( @RequestBody ApiReqDto <QueryRefundOrderReqDto> reqDto ) {
+		return queryRefundOrderService.service( reqDto );
+	}
+
+	/**
+	 * 电子账簿查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/acct/query" )
+	public ApiRespDto <String> queryAcct( @RequestBody ApiReqDto <QueryAcctReqDto> reqDto ) {
+		return queryAcctService.service( reqDto );
+	}
 
 
 
