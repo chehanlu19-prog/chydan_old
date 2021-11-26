@@ -14,7 +14,7 @@ import lombok.Data;
  * @Version : 1.0
  */
 @Data
-@ApiModel(value = "支付订单预创建请求业务参数")
+@ApiModel(value = "支付订单预创建响应业务参数")
 public class PrecreatePayOrderRespDto extends ApiRespContentDto {
 
 	/**
