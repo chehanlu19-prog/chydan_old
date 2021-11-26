@@ -9,6 +9,7 @@ import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.response.*;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
 import com.sunyard.woopay.service.channel.dto.request.*;
+import com.sunyard.woopay.service.channel.dto.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -53,7 +54,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx7703ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx7703ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx7703ResDto.getTx7703Response());
+            SignApplyResDto signApplyResDto = new SignApplyResDto();
+            BeanUtils.copyProperties(tx7703ResDto.getTx7703Response(),signApplyResDto);
+            return R.ok(signApplyResDto);
         } else {
             return R.failed(tx7703ResDto.getCommonResHead().getMessage());
         }
@@ -71,7 +74,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx7704ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx7704ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx7704ResDto.getTx7704Response());
+            SignStatusQueryResSto signStatusQueryResSto = new SignStatusQueryResSto();
+            BeanUtils.copyProperties(tx7704ResDto.getTx7704Response(),signStatusQueryResSto);
+            return R.ok(signStatusQueryResSto);
         } else {
             return R.failed(tx7704ResDto.getCommonResHead().getMessage());
         }
@@ -89,7 +94,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx2734ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx2734ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx2734ResDto.getTx2734Response());
+            MerchantIntoPieceResDto merchantIntoPieceResDto = new MerchantIntoPieceResDto();
+            BeanUtils.copyProperties(tx2734ResDto.getTx2734Response(),merchantIntoPieceResDto);
+            return R.ok(merchantIntoPieceResDto);
         } else {
             return R.failed(tx2734ResDto.getCommonResHead().getMessage());
         }
@@ -106,7 +113,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx2735ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx2735ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx2735ResDto.getTx2735Response());
+            MerchantIntoPieceQueryResDto merchantIntoPieceQueryResDto = new MerchantIntoPieceQueryResDto();
+            BeanUtils.copyProperties(tx2735ResDto.getTx2735Response(),merchantIntoPieceQueryResDto);
+            return R.ok(merchantIntoPieceQueryResDto);
         } else {
             return R.failed(tx2735ResDto.getCommonResHead().getMessage());
         }
@@ -123,7 +132,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx2751ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx2751ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx2751ResDto.getTx2751Response());
+            CardBinQueryResDto cardBinQueryResDto = new CardBinQueryResDto();
+            BeanUtils.copyProperties(tx2751ResDto.getTx2751Response(),cardBinQueryResDto);
+            return R.ok(cardBinQueryResDto);
         } else {
             return R.failed(tx2751ResDto.getCommonResHead().getMessage());
         }
@@ -141,7 +152,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4691ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4691ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx4691ResDto.getTx4691Response());
+            UserInfoQuerResDto userInfoQuerResDto = new UserInfoQuerResDto();
+            BeanUtils.copyProperties(tx4691ResDto.getTx4691Response(),userInfoQuerResDto);
+            return R.ok(userInfoQuerResDto);
         } else {
             return R.failed(tx4691ResDto.getCommonResHead().getMessage());
         }
@@ -159,7 +172,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4692ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4692ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx4692ResDto.getTx4692Response());
+            UserAccountQueryResDto userAccountQueryResDto = new UserAccountQueryResDto();
+            BeanUtils.copyProperties(tx4692ResDto.getTx4692Response(),userAccountQueryResDto);
+            return R.ok(userAccountQueryResDto);
         } else {
             return R.failed(tx4692ResDto.getCommonResHead().getMessage());
         }
@@ -177,7 +192,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4693ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4693ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx4693ResDto.getTx4693Response());
+            BankAccountBindQueryResDto bankAccountBindQueryResDto = new BankAccountBindQueryResDto();
+            BeanUtils.copyProperties(tx4693ResDto.getTx4693Response(),bankAccountBindQueryResDto);
+            return R.ok(bankAccountBindQueryResDto);
         } else {
             return R.failed(tx4693ResDto.getCommonResHead().getMessage());
         }
@@ -195,7 +212,9 @@ public class UserManage {
         log.info("解析应答数据：{}", JSONObject.toJSON(tx4698ResDto));
         ResponseDto responseDto = ComDeal.resDeal(tx4698ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
-            return R.ok(tx4698ResDto.getTx4698Response());
+            EelecReceiptDownloadResDto eelecReceiptDownloadRes = new EelecReceiptDownloadResDto();
+            BeanUtils.copyProperties(tx4698ResDto.getTx4698Response(), eelecReceiptDownloadRes);
+            return R.ok(eelecReceiptDownloadRes);
         } else {
             return R.failed(tx4698ResDto.getCommonResHead().getMessage());
         }

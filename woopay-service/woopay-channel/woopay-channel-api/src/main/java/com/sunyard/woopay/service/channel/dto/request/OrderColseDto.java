@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.channel.dto.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,10 +18,15 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel(value = "订单关闭请求参数")
 public class OrderColseDto {
 
+    @ApiModelProperty(value = "机构编号")
     private String institutionID;
+    @ApiModelProperty(value = "订单关闭交易流水号")
     private String txSN;
+    @ApiModelProperty(value = "原支付交易流水号")
     private String paymentTxSN;
+    @ApiModelProperty(value = "关单类型，10=关单")
     private String closeType;
 }

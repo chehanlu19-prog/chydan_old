@@ -12,6 +12,6 @@ import org.springframework.cloud.openfeign.FeignClient;
  */
 @Qualifier
 @FeignClient(value = "woopay-channel-biz-cpcn")
-public interface ZjB2CServiceFeign extends ChannelFeign{
+public interface CpcnServiceFeign extends ChannelFeign{
 
 }

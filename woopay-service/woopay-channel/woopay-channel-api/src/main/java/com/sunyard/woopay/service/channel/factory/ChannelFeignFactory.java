@@ -34,7 +34,7 @@ public class ChannelFeignFactory {
             case ZJB2B:
                 return channelFeignMap.get("com.sunyard.woopay.service.channel.feign.ZjB2BServiceFeign");
 			case ZJB2C:
-				return channelFeignMap.get("com.sunyard.woopay.service.channel.feign.ZjB2CServiceFeign");
+				return channelFeignMap.get("com.sunyard.woopay.service.channel.feign.CpcnServiceFeign");
             default:
                 return null;
         }
