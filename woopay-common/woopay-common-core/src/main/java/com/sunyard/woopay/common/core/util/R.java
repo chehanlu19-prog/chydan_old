@@ -20,6 +20,7 @@
 package com.sunyard.woopay.common.core.util;
 
 import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
@@ -57,6 +58,29 @@ public class R<T> implements Serializable {
 	@Setter
 	@ApiModelProperty(value = "数据")
 	private T data;
+	/**
+	 * 判断服务是否调用成功
+	 */
+	public boolean isSuccess() {
+		if (code!=CommonConstants.SUCCESS) {
+			return false;
+		} else {
+			return true;
+		}
+	}
+
+	/**
+	 * 明确服务调用失败（业务失败）
+	 *
+	 * @return
+	 */
+	public boolean isFail() {
+		if (code==CommonConstants.FAIL) {
+			return true;
+		} else {
+			return false;
+		}
+	}
 
 	public static <T> R<T> ok() {
 		return restResult(null, CommonConstants.SUCCESS, null);

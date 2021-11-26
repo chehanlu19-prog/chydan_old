@@ -1,22 +1,25 @@
 package com.sunyard.woopay.credit.manager;
 
 import cn.hutool.core.util.StrUtil;
-import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
+import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
+import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
+import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
+import com.sunyard.woopay.credit.dto.resp.AccessRespDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.credit.dto.resp.CustomerCreditQuotaRespDto;
-import com.sunyard.woopay.credit.dto.resp.CustomerOrderRiskRespDto;
+import com.sunyard.woopay.credit.dto.resp.MerchantCreditQuotaRespDto;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.codehaus.jackson.map.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,9 +35,11 @@ import java.time.LocalDateTime;
 @Service
 @AllArgsConstructor
 public class CreditQuotaManager {
+	@Autowired
+	private RiskManager riskManager;
 
 	@Autowired
-	private IntoFeign intoFeign;
+	private FunderManager funderManager;
 
 	private final CrUserCreditInfoService crUserCreditInfoService;
 
@@ -83,50 +88,46 @@ public class CreditQuotaManager {
 	 */
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
-			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
+			String CUST_TYPE = ParamResolver.getStr("");
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
+			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
 			//根据客户号查询授信信息表
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(CUST_TYPE,req.getCustomerId());
-			if(creditInfo!=null){
-				return R.failed("客户已授信");
+			if(creditInfo==null){
+				BeanUtils.copyProperties(req,crUserInfo);
+				saveCrUserInfo(crUserInfo,CUST_TYPE);
+			}else{
+				BeanUtils.copyProperties(creditInfo,crUserInfo);
 			}
-			//新增授信信息
-			CrUserCreditInfo crUserCreditInfo = new CrUserCreditInfo();
-			BeanUtils.copyProperties(req,crUserCreditInfo);
-			crUserCreditInfo.setType(CUST_TYPE);
-			crUserCreditInfo.setCreditStatus(ParamResolver.getStr("WAIT_CREDIT"));//待授信
-			crUserCreditInfo.setFreezeQuota(new BigDecimal(0.00));
-			crUserCreditInfo.setOverQuota(new BigDecimal(0.00));
-			crUserCreditInfoService.saveInfo(crUserCreditInfo);
-			//调风控接口授信 todo 接口待定
+			//调风控接口授信
+			R result = riskManager.access(crUserInfo,req);
+			if(!result.isSuccess()){
+				updateCrUserInfo(crUserInfo,"CREDIT_FAILD",new BigDecimal(0.00));
+				respDto.setDecisionResult("2");//授信失败
+				return R.failed(respDto,result.getMsg());
+			}
 
-			//模拟风控返回参数
-			BigDecimal creditAmt = new BigDecimal(1000);
-			String decisionResult = "1";
+			ObjectMapper oj = new ObjectMapper();
+			AccessRespDto accessRespDto =oj.convertValue(result.getData(),AccessRespDto.class);
+			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
+				updateCrUserInfo(crUserInfo,"CREDIT_FAILD",new BigDecimal(0.00));
+				respDto.setDecisionResult(accessRespDto.getDecisionResult());//1 成功 2 失败 3 人工
+				return R.failed(respDto,"风控准入未通过");
+			}
 
+			//todo 调风控进行评分处理 评分接口及规则待定
+			BigDecimal creditAmt = new BigDecimal(10001);
 
+			respDto.setDecisionResult(accessRespDto.getDecisionResult());//1 成功 2 失败 3 人工
 			respDto.setCreditQuota(creditAmt.toString());
-			respDto.setDecisionResult(decisionResult);
-			if(!decisionResult.equals(decisionResult)){
-				return R.failed(respDto);
-			}
-			//调额度变动通知资金方
-			QuotaNotifyFunderReqDto quotaNotifyFunderReqDto = new QuotaNotifyFunderReqDto();
-			BeanUtils.copyProperties(req,quotaNotifyFunderReqDto);
-			quotaNotifyFunderReqDto.setCreditAmout(creditAmt);
-			R result = quotaNotifyFunder(quotaNotifyFunderReqDto);
-			if(result.getCode()!= CommonConstants.SUCCESS){
-				crUserCreditInfo.setCreditStatus(ParamResolver.getStr("CREDIT_FAILD"));//授信失败
-				return result;
-			}
-			//更新授信结果
-			crUserCreditInfo.setCreditTime(LocalDateTime.now());
-			crUserCreditInfo.setCreditStatus(ParamResolver.getStr("CREDITED"));//已授信
-			crUserCreditInfo.setDefaultQuota(new BigDecimal(1000));//由风控给出
-			crUserCreditInfo.setUsableQuota(new BigDecimal(1000));
-			crUserCreditInfoService.updateById(crUserCreditInfo);
 
-			//返回参数
+			//额度变动通知资金方
+			R result1 = funderManager.quotaNotifyFunder(creditInfo,creditAmt);
+			if(result1.isFail()){
+				updateCrUserInfo(crUserInfo,"FUNDER_FAILD",creditAmt);
+				return R.failed(respDto,"授信成功，通知资金方失败");
+			}
+			updateCrUserInfo(crUserInfo,"CREDITED",creditAmt);
 			return R.ok(respDto);
 		}catch (Exception e){
 			log.error("客户授信额度，发送请求失败！！！", e);
@@ -134,130 +135,68 @@ public class CreditQuotaManager {
 		}
 	}
 	/**
-	 * 调风控接口（准入）
-	 */
-	public ResponseDto access(CrUserCreditInfo crInfo,CustomerCreditQuotaReqDto custReq) {
-		try{
-			AccessReqDto reqDto = new AccessReqDto();
-			//准入
-			reqDto.setChannelNo(custReq.getBizChannel());
-			reqDto.setRequestNo(crInfo.getUserCreditId());
-			reqDto.setScene("0");
-			reqDto.setIdNo(custReq.getIdNo());
-			reqDto.setCustomerName(custReq.getCustomerName());
-			reqDto.setMobile(custReq.getPhoneNumber());
-			/*intoFeign.access(reqDto);*/
-			//todo 调风控接口
-			return ResponseDto.successResp(new CustomerOrderRiskRespDto());
-		}catch (Exception e){
-			log.error("调风控接口（准入），发送请求失败！！！", e);
-			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
-		}
-	}
-
-	/**
 	 * 商户额度授信
 	 * 1.查询授信信息表
 	 * 2.新增授信信息表
-	 * 3.调风控接口
-	 * 4.调资金方接口
-	 * 5.更新风控结果
-	 * 6.调授信额度通知资方服务
-	 * 7.返回结果
+	 * 3.调资金方接口
+	 * 4.更新风控结果
+	 * 5.调授信额度通知资方服务
+	 * 6.返回结果
 	 */
 	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
 		try{
 			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
+			MerchantCreditQuotaRespDto respDto = new MerchantCreditQuotaRespDto();
+			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
 			//根据商户号查询授信信息表
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
-			if(creditInfo!=null){
-				return R.failed("商户已授信");
+			if(creditInfo==null){
+				BeanUtils.copyProperties(req,crUserInfo);
+				saveCrUserInfo(crUserInfo,MCH_TYPE);
+			}else{
+				BeanUtils.copyProperties(creditInfo,crUserInfo);
 			}
-			//新增授信信息
-			CrUserCreditInfo crUserCreditInfo = new CrUserCreditInfo();
-			BeanUtils.copyProperties(req,crUserCreditInfo);
-			crUserCreditInfo.setType(MCH_TYPE);
-			crUserCreditInfo.setCreditStatus(ParamResolver.getStr("WAIT_CREDIT"));//待授信
-			crUserCreditInfo.setFreezeQuota(new BigDecimal(0.00));
-			crUserCreditInfo.setOverQuota(new BigDecimal(0.00));
-			crUserCreditInfoService.saveInfo(crUserCreditInfo);
-			//调风控接口
 
-			//调额度变动通知资金方
-			QuotaNotifyFunderReqDto quotaNotifyFunderReqDto = new QuotaNotifyFunderReqDto();
-			BeanUtils.copyProperties(req,quotaNotifyFunderReqDto);
-			quotaNotifyFunderReqDto.setCreditAmout(new BigDecimal(1000));//此金额由风控给
-			R result =quotaNotifyFunder(quotaNotifyFunderReqDto);
+			//todo 查数据库获取授信金额
+			BigDecimal creditAmt = new BigDecimal(1000);
 
-			if(result.getCode()!= CommonConstants.SUCCESS){
-				crUserCreditInfo.setCreditStatus(ParamResolver.getStr("CREDIT_FAILD"));//授信失败
-				return result;
+			respDto.setDecisionResult("1");//1 成功 2 失败 3 人工
+			respDto.setCreditQuota(creditAmt.toString());
+
+			//额度变动通知资金方
+			R result1 = funderManager.quotaNotifyFunder(crUserInfo,creditAmt);
+			if(result1.isFail()){
+				updateCrUserInfo(creditInfo,"FUNDER_FAILD",creditAmt);
+				return R.failed(respDto,"授信成功，通知资金方失败");
 			}
-			//更新授信结果
-			crUserCreditInfo.setCreditTime(LocalDateTime.now());
-			crUserCreditInfo.setCreditStatus(ParamResolver.getStr("CREDITED"));//已授信
-			crUserCreditInfo.setDefaultQuota(new BigDecimal(1000));
-			crUserCreditInfo.setUsableQuota(new BigDecimal(1000));
-			crUserCreditInfoService.updateById(crUserCreditInfo);
-			//返回参数
-			return R.ok(crUserCreditInfo);
+			updateCrUserInfo(creditInfo,"CREDITED",creditAmt);
+			return R.ok(respDto);
 		}catch (Exception e){
 			log.error("商户额度授信，发送请求失败！！！", e);
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
-
-	/**
-	 * 客户订单风控
-	 * 1.查询授信信息表
-	 * 2.调风控接口（待定）
-	 * 3.返回结果
-	 */
-	public ResponseDto customerOrderRisk(CustomerOrderRiskReqDto req) {
-		try{
-			//todo 调风控接口
-			return ResponseDto.successResp(new CustomerOrderRiskRespDto());
-		}catch (Exception e){
-			log.error("用户授信信息查询，发送请求失败！！！", e);
-			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
-		}
+	//新增授信信息
+	public boolean saveCrUserInfo(CrUserCreditInfo req,String type) {
+		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
+		BeanUtils.copyProperties(req,crUserInfo);
+		crUserInfo.setType(type);
+		crUserInfo.setCreditStatus(ParamResolver.getStr("WAIT_CREDIT"));//待授信
+		crUserInfo.setFreezeQuota(new BigDecimal(0.00));
+		crUserInfo.setOverQuota(new BigDecimal(0.00));
+		crUserCreditInfoService.saveInfo(crUserInfo);
+		return true;
 	}
-
-
-
-	/**
-	 * 授信额度通知资金方
-	 * 1.调资金方接口
-	 * 2.返回结果
-	 */
-	public R quotaNotifyFunder(QuotaNotifyFunderReqDto req) {
-		try{
-			//todo 调资金方接口
-
-			return R.ok();
-		}catch (Exception e){
-			log.error("授信额度通知资金方，发送请求失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
-		}
+	//更新授信信息
+	public boolean updateCrUserInfo(CrUserCreditInfo crUserInfo,String status,BigDecimal creditAmt) {
+		//更新授信结果
+		crUserInfo.setCreditTime(LocalDateTime.now());
+		crUserInfo.setCreditStatus(ParamResolver.getStr(status));//已授信
+		crUserInfo.setDefaultQuota(creditAmt);//由风控给出
+		crUserInfo.setUsableQuota(creditAmt);
+		crUserCreditInfoService.updateById(crUserInfo);
+		return true;
 	}
-
-	/**
-	 * 额度变动通知资金方
-	 * 1.调资金方接口
-	 * 2.返回结果
-	 */
-	public R quotaChangeNotifyFunder(QuotaChangeNotifyFunderReqDto req) {
-		try{
-			//todo 调资金方接口
-
-			return R.ok();
-		}catch (Exception e){
-			log.error("额度变动通知资金方，发送请求失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
-		}
-	}
-
-
 	/**
 	 * 额度变更
 	 */
