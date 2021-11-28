@@ -3,6 +3,7 @@ package com.sunyard.woopay.common.oss.service;
 import cn.hutool.core.io.FileUtil;
 import com.amazonaws.services.s3.model.S3Object;
 import com.sunyard.woopay.common.oss.OssProperties;
+import lombok.AllArgsConstructor;
 import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +21,6 @@ import java.io.InputStream;
  * 基于OSS 的文件存储支持
  */
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class OssService {
 

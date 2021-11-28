@@ -21,12 +21,16 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.oss.service.OssTemplate;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.apache.commons.io.filefilter.FalseFileFilter;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -38,21 +42,31 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @AllArgsConstructor
-@RequestMapping("/coreacqgalleryinfo" )
+@RequestMapping("/coreacqgalleryinfo")
 @Api(value = "coreacqgalleryinfo", tags = "收单通道信息管理")
 public class CoreAcqGalleryInfoController {
 
-    private final  CoreAcqGalleryInfoService coreAcqGalleryInfoService;
+    private final CoreAcqGalleryInfoService coreAcqGalleryInfoService;
+
+    private final OssService ossService;
+
+    @Inner(value = false)
+    @GetMapping("/test")
+    public void test() {
+        boolean result = ossService.upload("testFile", "12312432122134");
+        System.out.println("result:" + result);
+    }
 
     /**
      * 分页查询
-     * @param page 分页对象
+     *
+     * @param page               分页对象
      * @param coreAcqGalleryInfo 收单通道信息
      * @return
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_view')" )
+    @GetMapping("/page")
+    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_view')")
     public R getCoreAcqGalleryInfoPage(Page page, CoreAcqGalleryInfo coreAcqGalleryInfo) {
         return R.ok(coreAcqGalleryInfoService.page(page, Wrappers.query(coreAcqGalleryInfo)));
     }
@@ -60,51 +74,55 @@ public class CoreAcqGalleryInfoController {
 
     /**
      * 通过id查询收单通道信息
+     *
      * @param galleryId id
      * @return R
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
-    @GetMapping("/{galleryId}" )
-    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_view')" )
-    public R getById(@PathVariable("galleryId" ) String galleryId) {
+    @GetMapping("/{galleryId}")
+    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_view')")
+    public R getById(@PathVariable("galleryId") String galleryId) {
         return R.ok(coreAcqGalleryInfoService.getById(galleryId));
     }
 
     /**
      * 新增收单通道信息
+     *
      * @param coreAcqGalleryInfo 收单通道信息
      * @return R
      */
     @ApiOperation(value = "新增收单通道信息", notes = "新增收单通道信息")
-    @SysLog("新增收单通道信息" )
+    @SysLog("新增收单通道信息")
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_add')" )
+    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_add')")
     public R save(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
         return R.ok(coreAcqGalleryInfoService.save(coreAcqGalleryInfo));
     }
 
     /**
      * 修改收单通道信息
+     *
      * @param coreAcqGalleryInfo 收单通道信息
      * @return R
      */
     @ApiOperation(value = "修改收单通道信息", notes = "修改收单通道信息")
-    @SysLog("修改收单通道信息" )
+    @SysLog("修改收单通道信息")
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_edit')" )
+    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_edit')")
     public R updateById(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
         return R.ok(coreAcqGalleryInfoService.updateById(coreAcqGalleryInfo));
     }
 
     /**
      * 通过id删除收单通道信息
+     *
      * @param galleryId id
      * @return R
      */
     @ApiOperation(value = "通过id删除收单通道信息", notes = "通过id删除收单通道信息")
-    @SysLog("通过id删除收单通道信息" )
-    @DeleteMapping("/{galleryId}" )
-    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_del')" )
+    @SysLog("通过id删除收单通道信息")
+    @DeleteMapping("/{galleryId}")
+    @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_del')")
     public R removeById(@PathVariable String galleryId) {
         return R.ok(coreAcqGalleryInfoService.removeById(galleryId));
     }
