@@ -57,6 +57,10 @@ public class CreditQuotaManager {
 			if(crUserCreditInfo==null){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
 			}
+			if(!crUserCreditInfo.getCreditStatus().equals(ParamResolver.getStr("CREDITED"))){
+				return ResponseDto.successResp(new ApiRespContentDto("A10010001","非已授信状态！"));
+			}
+
 			//todo 调风控接口获取风控结果
 
 			//必须是客户，额度申请必须是通过，比如存在订单号才有值,是-Y,否-N
@@ -88,7 +92,7 @@ public class CreditQuotaManager {
 	 */
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
-			String CUST_TYPE = ParamResolver.getStr("");
+			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
 			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
 			//根据客户号查询授信信息表
