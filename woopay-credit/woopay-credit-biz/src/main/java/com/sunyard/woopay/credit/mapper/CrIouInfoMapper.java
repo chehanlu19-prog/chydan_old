@@ -22,6 +22,8 @@ import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * 借据信息表
  *
@@ -34,4 +36,6 @@ public interface CrIouInfoMapper extends WoopayBaseMapper<CrIouInfo> {
 	int makeLoanUpdate(CrIouInfo crIouInfo);
 
 	int updateIouInfo(CrIouInfo crIouInfo);
+
+	List<CrIouInfo> getBillStatus();
 }
