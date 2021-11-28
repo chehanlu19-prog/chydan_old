@@ -3,21 +3,23 @@ package com.sunyard.woopay.service.order;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.cloud.client.SpringCloudApplication;
 
 /**
  * @author pigx archetype
- * <p>
- * 订单服务项目启动类
+ *         <p>
+ *         订单服务项目启动类
  */
 @EnableWoopaySwagger2
 @SpringCloudApplication
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
+@MapperScan(basePackages = {"com.sunyard.woopay.data.mapper"})
 public class WoopayOrderApplication {
-	public static void main(String[] args) {
+    public static void main(String[] args) {
 
-		SpringApplication.run(WoopayOrderApplication.class, args);
-	}
+        SpringApplication.run(WoopayOrderApplication.class, args);
+    }
 }

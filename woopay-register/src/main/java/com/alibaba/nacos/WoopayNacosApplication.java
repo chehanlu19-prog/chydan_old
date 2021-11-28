@@ -55,7 +55,7 @@ public class WoopayNacosApplication {
 		System.setProperty(ConfigConstants.AUTH_ENABLED, "false");
 		System.setProperty(ConfigConstants.LOG_BASEDIR, "logs");
 		System.setProperty(ConfigConstants.LOG_ENABLED, "false");
-		System.setProperty(ConfigConstants.SERVER_PORT,"8000");
+//		System.setProperty(ConfigConstants.SERVER_PORT,"8000");
 		return true;
 	}
 

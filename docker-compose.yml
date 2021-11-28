@@ -49,7 +49,7 @@ services:
     container_name: woopay-register
     image: woopay-register
     ports:
-      - 8000:8000
+      - 8848:8848
 
   woopay-gateway:
     build:
@@ -58,7 +58,7 @@ services:
     container_name: woopay-gateway
     image: woopay-gateway
     ports:
-      - 9999:9999
+      - 7001:7001
 
   woopay-auth:
     build:
