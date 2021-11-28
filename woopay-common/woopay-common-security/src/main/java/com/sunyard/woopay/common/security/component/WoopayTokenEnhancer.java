@@ -18,7 +18,6 @@
 package com.sunyard.woopay.common.security.component;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import org.springframework.security.oauth2.common.DefaultOAuth2AccessToken;
 import org.springframework.security.oauth2.common.OAuth2AccessToken;
 import org.springframework.security.oauth2.provider.OAuth2Authentication;
@@ -45,15 +44,13 @@ public class WoopayTokenEnhancer implements TokenEnhancer {
 	 */
 	@Override
 	public OAuth2AccessToken enhance(OAuth2AccessToken accessToken, OAuth2Authentication authentication) {
-		if (SecurityConstants.CLIENT_CREDENTIALS.equals(authentication.getOAuth2Request().getGrantType())) {
-			return accessToken;
-		}
 
 		final Map<String, Object> additionalInfo = new HashMap<>(8);
-		WoopayUser woopayUser = (WoopayUser) authentication.getUserAuthentication().getPrincipal();
-		additionalInfo.put(SecurityConstants.DETAILS_USER, woopayUser);
+		String clientId = authentication.getOAuth2Request().getClientId();
+		additionalInfo.put(SecurityConstants.CLIENT_ID, clientId);
 		additionalInfo.put(SecurityConstants.DETAILS_LICENSE, SecurityConstants.PIGX_LICENSE);
 		additionalInfo.put(SecurityConstants.ACTIVE, Boolean.TRUE);
+
 		((DefaultOAuth2AccessToken) accessToken).setAdditionalInformation(additionalInfo);
 		return accessToken;
 	}

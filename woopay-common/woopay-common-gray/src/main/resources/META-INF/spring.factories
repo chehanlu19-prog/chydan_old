@@ -1,2 +1,2 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-  com.sunyard.woopay.common.gray.GrayRibbonLoadBalancerConfiguration
+  com.sunyard.woopay.common.gray.GrayLoadBalancerAutoConfiguration

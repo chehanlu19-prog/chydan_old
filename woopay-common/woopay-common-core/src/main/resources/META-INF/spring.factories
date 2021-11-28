@@ -1,0 +1,5 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.sunyard.woopay.common.core.config.JacksonConfig,\
+  com.sunyard.woopay.common.core.config.MessageSourceConfig,\
+  com.sunyard.woopay.common.core.config.RestTemplateConfig,\
+  com.sunyard.woopay.common.core.util.SpringContextHolder

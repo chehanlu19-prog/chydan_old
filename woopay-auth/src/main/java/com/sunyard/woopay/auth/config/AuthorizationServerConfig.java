@@ -22,11 +22,15 @@ package com.sunyard.woopay.auth.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sunyard.woopay.common.security.component.WoopayCommenceAuthExceptionEntryPoint;
 import com.sunyard.woopay.common.security.component.WoopayWebResponseExceptionTranslator;
+import com.sunyard.woopay.common.security.service.WoopayCustomTokenServices;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.core.userdetails.UserDetailsByNameServiceWrapper;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.config.annotation.configurers.ClientDetailsServiceConfigurer;
 import org.springframework.security.oauth2.config.annotation.web.configuration.AuthorizationServerConfigurerAdapter;
@@ -37,6 +41,9 @@ import org.springframework.security.oauth2.provider.ClientDetailsService;
 import org.springframework.security.oauth2.provider.code.AuthorizationCodeServices;
 import org.springframework.security.oauth2.provider.token.TokenEnhancer;
 import org.springframework.security.oauth2.provider.token.TokenStore;
+import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
+
+import java.util.Collections;
 
 /**
  * @author woopay
@@ -76,11 +83,31 @@ public class AuthorizationServerConfig extends AuthorizationServerConfigurerAdap
 
 	@Override
 	public void configure(AuthorizationServerEndpointsConfigurer endpoints) {
-		endpoints.allowedTokenEndpointRequestMethods(HttpMethod.GET, HttpMethod.POST).tokenStore(redisTokenStore)
-				.tokenEnhancer(tokenEnhancer).userDetailsService(woopayUserDetailsService)
+		endpoints.allowedTokenEndpointRequestMethods(HttpMethod.GET, HttpMethod.POST).tokenServices(tokenServices())
+				.tokenStore(redisTokenStore).tokenEnhancer(tokenEnhancer).userDetailsService(woopayUserDetailsService)
 				.authorizationCodeServices(authorizationCodeServices).authenticationManager(authenticationManagerBean)
 				.reuseRefreshTokens(false).pathMapping("/oauth/confirm_access", "/token/confirm_access")
 				.exceptionTranslator(new WoopayWebResponseExceptionTranslator());
+	}
+
+	@Bean
+	public WoopayCustomTokenServices tokenServices() {
+		WoopayCustomTokenServices tokenServices = new WoopayCustomTokenServices();
+		tokenServices.setTokenStore(redisTokenStore);
+		tokenServices.setSupportRefreshToken(true);
+		tokenServices.setReuseRefreshToken(false);
+		tokenServices.setClientDetailsService(woopayClientDetailsServiceImpl);
+		tokenServices.setTokenEnhancer(tokenEnhancer);
+		addUserDetailsService(tokenServices, woopayUserDetailsService);
+		return tokenServices;
+	}
+
+	private void addUserDetailsService(WoopayCustomTokenServices tokenServices, UserDetailsService userDetailsService) {
+		if (userDetailsService != null) {
+			PreAuthenticatedAuthenticationProvider provider = new PreAuthenticatedAuthenticationProvider();
+			provider.setPreAuthenticatedUserDetailsService(new UserDetailsByNameServiceWrapper<>(userDetailsService));
+			tokenServices.setAuthenticationManager(new ProviderManager(Collections.singletonList(provider)));
+		}
 	}
 
 }

@@ -3,13 +3,10 @@ import com.sunyard.woopay.service.channel.cpcn.service.SendService;
 import com.sunyard.woopay.service.channel.cpcn.service.SignService;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import payment.api.tx.foundationaccount.Tx4601Request;
 import payment.api.tx.foundationaccount.Tx4611Request;
 import payment.api.tx.foundationaccount.Tx4613Request;
@@ -23,7 +20,6 @@ import payment.api.util.GUIDGenerator;
  */
 @Slf4j
 @Component
-@RunWith(SpringJUnit4ClassRunner.class)
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class Test01 {
 
@@ -101,7 +97,7 @@ public class Test01 {
         tx4611Request.setCredentialType("0");
         tx4611Request.setCredentialNumber("620444199709071914");
         tx4611Request.process();
-        String result = txnSendService.execute(url,tx4611Request);
+        String result = txnSendService.execute(url, tx4611Request);
 
     }
 
@@ -116,7 +112,7 @@ public class Test01 {
         //tx4613Request.setSMSCode("134679");
         tx4613Request.setAmount("23");
         tx4613Request.process();
-        String result = txnSendService.execute(url,tx4613Request);
+        String result = txnSendService.execute(url, tx4613Request);
 
     }
 
@@ -131,7 +127,7 @@ public class Test01 {
         tx4616Request.setOperationFlag("10");
         tx4616Request.setUserType("12");
         tx4616Request.process();
-        String result = txnSendService.execute(url,tx4616Request);
+        String result = txnSendService.execute(url, tx4616Request);
 
     }
 
@@ -217,11 +213,10 @@ public class Test01 {
         tx4601Request.setBankCity("330100");
 
         tx4601Request.process();
-        String result = txnSendService.execute(url,tx4601Request);
+        String result = txnSendService.execute(url, tx4601Request);
 
     }
 
-    @Before
     public void setUp() {
         //创建request和response的Mock
         //request = new MockHttpServletRequest();
@@ -239,9 +234,6 @@ public class Test01 {
     //    request.addParameter("UserType","12");
     //    ResponseDto<Tx4616Response> tx4616RequestResponseDto = openAccountManage.accountOrCardQuery(request);
     //}
-
-
-
 
 
 }

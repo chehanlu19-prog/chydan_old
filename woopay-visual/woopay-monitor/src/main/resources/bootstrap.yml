@@ -7,7 +7,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8000}
+        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:800}
       config:
         server-addr: ${spring.cloud.nacos.discovery.server-addr}
         file-extension: yml
@@ -15,6 +15,6 @@ spring:
           - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
   profiles:
     active: @profiles.active@
-#  autoconfigure:
-#    exclude: com.sunyard.woopay.common.core.config.JacksonConfig  #排查避免覆盖 Admin Server 内置序列化
+  autoconfigure:
+    exclude: com.sunyard.woopay.common.core.config.JacksonConfig  #排查避免覆盖 Admin Server 内置序列化
 

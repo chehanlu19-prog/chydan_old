@@ -3,7 +3,6 @@ package com.sunyard.woopay.credit.manager;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.MchApplicationsReqDto;
 import com.sunyard.woopay.credit.dto.req.UploadFilesReqDto;
@@ -34,80 +33,80 @@ import java.util.Base64;
 @AllArgsConstructor
 public class IntoManager {
 
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
-	@Autowired
-	private ApplicationApi applicationApi;
-	@Autowired
-	private MessageNotifyFeign messageNotifyFeign;
-	@Autowired
-	private TxnBaseFeign txnBaseFeign;
-	@Autowired
-	private OssService ossService;
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
+    @Autowired
+    private ApplicationApi applicationApi;
+    @Autowired
+    private MessageNotifyFeign messageNotifyFeign;
+    @Autowired
+    private TxnBaseFeign txnBaseFeign;
 
-	/**
-	 * 上传文件
-	 * @param req
-	 * @return
-	 */
-	public R uploadFiles(UploadFilesReqDto req) {
+    /**
+     * 上传文件
+     *
+     * @param req
+     * @return
+     */
+    public R uploadFiles(UploadFilesReqDto req) {
 //		String bucketName = "intoImage"; //上传文件桶名称
 
-		try{
-			String fileString = req.getFileString();
-			byte[] fileDate = Base64.getDecoder().decode(fileString);
-			Integer no = req.getFileName().lastIndexOf(".");
-			if(req.getFileName().lastIndexOf(".")<0){
-				IntoException.noLegal("fileName",req.getFileName());
-			}
-			String fileTyle = req.getFileName().substring(no);
-			InputStream inputStream = new ByteArrayInputStream(fileDate);
+        try {
+            String fileString = req.getFileString();
+            byte[] fileDate = Base64.getDecoder().decode(fileString);
+            Integer no = req.getFileName().lastIndexOf(".");
+            if (req.getFileName().lastIndexOf(".") < 0) {
+                IntoException.noLegal("fileName", req.getFileName());
+            }
+            String fileTyle = req.getFileName().substring(no);
+            InputStream inputStream = new ByteArrayInputStream(fileDate);
 
-			String fileId = sequence.nextNo();
-			Boolean status =  ossService.upload(fileId+fileTyle,inputStream);
+            String fileId = sequence.nextNo();
+//			Boolean status =  ossService.upload(fileId+fileTyle,inputStream);
+            Boolean status = false;
 
-			if (status){
-				SysFile sysFile = new SysFile();
-				sysFile.setId(fileId);
-				sysFile.setFileName(fileId+fileTyle);
-				sysFile.setBucketName(ossService.getDefaultBucket());
-				sysFile.setOriginal(req.getFileName());
-				sysFile.setType(fileTyle);
-				sysFile.setFileSize( new Integer(fileDate.length).longValue());
-				sysFile.setCreateUser(req.getCreatedUserId());
-				sysFile.setCreateTime(LocalDateTime.now());
-				sysFile.setUpdateUser("");
-				sysFile.setUpdateTime(LocalDateTime.now());
-				sysFile.setDelFlag("0");
+            if (status) {
+                SysFile sysFile = new SysFile();
+                sysFile.setId(fileId);
+                sysFile.setFileName(fileId + fileTyle);
+//				sysFile.setBucketName(ossService.getDefaultBucket());
+                sysFile.setOriginal(req.getFileName());
+                sysFile.setType(fileTyle);
+                sysFile.setFileSize(new Integer(fileDate.length).longValue());
+                sysFile.setCreateUser(req.getCreatedUserId());
+                sysFile.setCreateTime(LocalDateTime.now());
+                sysFile.setUpdateUser("");
+                sysFile.setUpdateTime(LocalDateTime.now());
+                sysFile.setDelFlag("0");
 
-				log.info("txnBaseFeign.filerecordSave请求参数:{}", JSON.toJSON(sysFile));
-				Object rest = txnBaseFeign.filerecordSave(sysFile);
-				log.info("txnBaseFeign.filerecordSave响应参数:{}", JSON.toJSON(rest));
-				UploadFilesRespDto uploadFilesRes = new UploadFilesRespDto(fileId);
-				return R.ok(uploadFilesRes);
-			}else {
-				return R.failed(RespCode.FAIL.value(),"上传图片失败");
-			}
-		}catch (Exception e){
-			log.error("上传文件接口，发送请求失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
-		}
-	}
+                log.info("txnBaseFeign.filerecordSave请求参数:{}", JSON.toJSON(sysFile));
+                Object rest = txnBaseFeign.filerecordSave(sysFile);
+                log.info("txnBaseFeign.filerecordSave响应参数:{}", JSON.toJSON(rest));
+                UploadFilesRespDto uploadFilesRes = new UploadFilesRespDto(fileId);
+                return R.ok(uploadFilesRes);
+            } else {
+                return R.failed(RespCode.FAIL.value(), "上传图片失败");
+            }
+        } catch (Exception e) {
+            log.error("上传文件接口，发送请求失败！！！", e);
+            return R.failed(RespCode.FAIL.value(), e.getMessage());
+        }
+    }
 
-	/**
-	 * 二级商户进件
-	 */
-	public R mchApplications(MchApplicationsReqDto req) {
-		try{
-			String applyId = sequence.nextNo();
-			// 同步发起商户进件
-			return null;
-		}catch (Exception e){
-			log.error("二级商户进件，发送请求失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
-		}
-	}
+    /**
+     * 二级商户进件
+     */
+    public R mchApplications(MchApplicationsReqDto req) {
+        try {
+            String applyId = sequence.nextNo();
+            // 同步发起商户进件
+            return null;
+        } catch (Exception e) {
+            log.error("二级商户进件，发送请求失败！！！", e);
+            return R.failed(RespCode.FAIL.value(), e.getMessage());
+        }
+    }
 
 
 }

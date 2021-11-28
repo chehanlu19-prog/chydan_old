@@ -9,8 +9,8 @@
       class="setting__content">
       <div class="setting__header">版权信息</div>
       <div class="setting__body setting__about">
-        <p>Version：epay 3.11.0</p>
-        <p>Copyright: epay ©2018-2025</p>
+        <p>Version：woopay 4.2</p>
+        <p>Copyright: woopay ©2018-2025</p>
       </div>
       <div class="setting__header">设置
         <small>(滑动鼠标下面还有更多设置)</small>
@@ -27,8 +27,10 @@
 </template>
 
 <script>
-import { mapState, mapGetters } from 'vuex'
-import { option, list } from '@/const/setting/'
+import {mapState, mapGetters} from 'vuex'
+import {option, list} from '@/const/setting/'
+import {validatenull} from '@/util/validate'
+
 export default {
   data() {
     return {
@@ -71,7 +73,7 @@ export default {
     },
     init() {
       this.list.forEach(ele => {
-        this.form[ele.key] = this.validatenull(this[ele.key]) ? 'true' : this[ele.key] + ''
+        this.form[ele.key] = validatenull(this[ele.key]) ? 'true' : this[ele.key] + ''
         this.set(ele.key)
       })
     },
@@ -86,11 +88,13 @@ export default {
 <style lang="scss" scoped>
 .setting {
   margin-left: 10px;
+
   &__icon {
-    color:#fff;
+    color: #fff;
     font-size: 20px;
     transform: rotate(90deg);
   }
+
   &__header {
     height: 42px;
     line-height: 42px;
@@ -99,19 +103,23 @@ export default {
     color: #333;
     border-radius: 2px 2px 0 0;
     font-size: 14px;
+
     small {
       margin-left: 8px;
       color: #999;
     }
   }
+
   &__body {
     padding: 10px 15px;
     line-height: 24px;
   }
+
   &__about {
     font-size: 14px;
     line-height: 30px;
   }
+
   &__shade {
     position: fixed;
     display: none;
@@ -123,14 +131,17 @@ export default {
     bottom: 0;
     background-color: rgba(0, 0, 0, 0.3);
     z-index: 2048;
+
     &--show {
       display: block;
     }
   }
+
   &__form {
     width: 230px;
     margin: 0 auto;
   }
+
   &__content {
     box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.1);
     transition: all 0.3s;
@@ -141,6 +152,7 @@ export default {
     top: 0;
     z-index: 2048;
     background-color: #fff;
+
     &--show {
       right: 0;
     }

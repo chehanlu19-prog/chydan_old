@@ -3,17 +3,21 @@
     <basic-container>
       <div class="banner-text">
         <span>
-          欢迎来到业务支付平台
+          <a href="https://avue.top/#/pay" target="_blank">
+            <img src="https://img.shields.io/badge/Avue-2.6.15-green.svg" alt="Build Status">
+          </a>
+          <img src="https://img.shields.io/badge/Spring%20Boot-2.5.2.RELEASE-yellowgreen.svg" alt="Downloads">
+          <img src="https://img.shields.io/badge/Spring%20Cloud-2020.0.3-blue.svg" alt="Coverage Status">
         </span>
         <br>
 
-        <!-- <span>
+        <span>
           <el-collapse v-model="activeNames">
             <el-collapse-item  name="1">
               <div>基于Spring Cloud Gateway</div>
-              <div>基于Spring Cloud Hoxton.SR9</div>
-              <div>基于Spring Boot 2.3.6.RELEASE</div>
-              <div>基于Spring Cloud Alibaba 2.2.3.RELEASE</div>
+              <div>基于Spring Cloud 2020.0.3</div>
+              <div>基于Spring Boot 2.5.2.RELEASE</div>
+              <div>基于Spring Cloud Alibaba 2021</div>
             </el-collapse-item>
             <el-collapse-item  name="2">
               <div>基于Spring Security OAuth实现鉴权体系；</div>
@@ -47,7 +51,7 @@
               <div>扩展ResourceServer完全屏蔽实现细节开发更简单</div>
             </el-collapse-item>
           </el-collapse>
-        </span> -->
+        </span>
       </div>
 
     </basic-container>

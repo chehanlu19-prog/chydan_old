@@ -21,14 +21,16 @@ package com.sunyard.woopay.auth;
 
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * @author woopay
  * @date 2020-02-08 认证授权中心
  */
-@SpringCloudApplication
 @EnableWoopayFeignClients
+@EnableDiscoveryClient
+@SpringBootApplication
 public class WoopayAuthApplication {
 
 	public static void main(String[] args) {

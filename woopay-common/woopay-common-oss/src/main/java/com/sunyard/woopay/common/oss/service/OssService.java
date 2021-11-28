@@ -7,6 +7,7 @@ import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -19,6 +20,7 @@ import java.io.InputStream;
  * 基于OSS 的文件存储支持
  */
 @Slf4j
+@Service
 @RequiredArgsConstructor
 public class OssService {
 

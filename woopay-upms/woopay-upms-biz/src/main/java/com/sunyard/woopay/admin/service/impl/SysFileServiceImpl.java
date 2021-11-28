@@ -16,9 +16,13 @@
  */
 package com.sunyard.woopay.admin.service.impl;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletResponse;
+
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.amazonaws.services.s3.model.S3Object;
@@ -30,19 +34,13 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletResponse;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * 文件管理
@@ -58,10 +56,6 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 	private final OssProperties ossProperties;
 
 	private final OssTemplate minioTemplate;
-
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
 
 	/**
 	 * 上传文件
@@ -113,7 +107,7 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 	@Override
 	@SneakyThrows
 	@Transactional(rollbackFor = Exception.class)
-	public Boolean deleteFile(String id) {
+	public Boolean deleteFile(Long id) {
 		SysFile file = this.getById(id);
 		minioTemplate.removeObject(ossProperties.getBucketName(), file.getFileName());
 		return this.removeById(id);
@@ -126,14 +120,10 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 	 */
 	private void fileLog(MultipartFile file, String fileName) {
 		SysFile sysFile = new SysFile();
-		// 原文件名
-		String original = CharsetUtil.convert(file.getOriginalFilename(), CharsetUtil.CHARSET_ISO_8859_1,
-				CharsetUtil.CHARSET_UTF_8);
-		sysFile.setId(sequence.nextNo());
 		sysFile.setFileName(fileName);
-		sysFile.setOriginal(original);
+		sysFile.setOriginal(file.getOriginalFilename());
 		sysFile.setFileSize(file.getSize());
-		sysFile.setType(FileUtil.extName(original));
+		sysFile.setType(FileUtil.extName(file.getOriginalFilename()));
 		sysFile.setBucketName(ossProperties.getBucketName());
 		sysFile.setCreateUser(SecurityUtils.getUser().getUsername());
 		this.save(sysFile);

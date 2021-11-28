@@ -19,12 +19,11 @@
 
 package com.sunyard.woopay.gateway;
 
-import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.gateway.annotation.EnableWoopayDynamicRoute;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * @author woopay
@@ -32,8 +31,8 @@ import org.springframework.context.annotation.Import;
  */
 @EnableWoopaySwagger2
 @EnableWoopayDynamicRoute
-@SpringCloudApplication
-@Import(SpringContextHolder.class)
+@EnableDiscoveryClient
+@SpringBootApplication
 public class WoopayGatewayApplication {
 
 	public static void main(String[] args) {

@@ -11,11 +11,9 @@ import com.sunyard.woopay.service.channel.feign.ChannelFeign;
 import cpcn.institution.tools.util.Base64;
 import cpcn.institution.tools.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -30,7 +28,6 @@ import java.security.cert.CertificateFactory;
  * @createTime 2021/7/1 10:18
  */
 @Slf4j
-@RunWith(SpringJUnit4ClassRunner.class)
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class ZjTest {
 
@@ -51,7 +48,6 @@ public class ZjTest {
         ChannelFeign channelFeign = channelFeignFactory.getFeign(GateChnTypeEnum.ALIPAY.getCode());
         log.info("");
     }
-
 
 
     public static void main(String[] args) throws Exception {

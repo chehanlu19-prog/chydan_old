@@ -1,5 +1,5 @@
 server:
-  port: 8083
+  port: 8001
 
 spring:
   redis:
@@ -9,7 +9,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8000}
+        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8848}
       config:
         server-addr: ${spring.cloud.nacos.discovery.server-addr}
         file-extension: yml

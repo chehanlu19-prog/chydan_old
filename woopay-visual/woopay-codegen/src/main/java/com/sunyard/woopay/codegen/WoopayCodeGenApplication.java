@@ -17,14 +17,13 @@
 
 package com.sunyard.woopay.codegen;
 
-import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.datasource.annotation.EnableDynamicDataSource;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * @author woopay
@@ -33,9 +32,9 @@ import org.springframework.context.annotation.Import;
 @EnableDynamicDataSource
 @EnableWoopaySwagger2
 @EnableWoopayFeignClients
-@SpringCloudApplication
+@EnableDiscoveryClient
 @EnableWoopayResourceServer
-@Import(SpringContextHolder.class)
+@SpringBootApplication
 public class WoopayCodeGenApplication {
 
 	public static void main(String[] args) {

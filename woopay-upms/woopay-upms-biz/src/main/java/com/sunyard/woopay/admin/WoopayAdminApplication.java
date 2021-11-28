@@ -23,7 +23,8 @@ import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * @author woopay
@@ -32,10 +33,10 @@ import org.springframework.cloud.client.SpringCloudApplication;
  * 用户统一管理系统
  */
 @EnableWoopaySwagger2
-@SpringCloudApplication
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
-
+@EnableDiscoveryClient
+@SpringBootApplication
 public class WoopayAdminApplication {
 
 	public static void main(String[] args) {

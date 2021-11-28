@@ -18,10 +18,12 @@
 package com.sunyard.woopay.act.controller;
 
 import cn.hutool.core.io.IoUtil;
+import com.sunyard.woopay.act.dto.LeaveBillDto;
 import com.sunyard.woopay.act.service.ActTaskService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
+import com.sunyard.woopay.common.xss.core.XssCleanIgnore;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -48,25 +50,16 @@ public class TaskController {
 		return R.ok(actTaskService.getTaskByName(params, SecurityUtils.getUser().getUsername()));
 	}
 
-	@GetMapping("/havedo")
-	public R havedo(@RequestParam Map<String, Object> params) {
-		return R.ok(actTaskService.getHaveTaskByName(params, SecurityUtils.getUser().getUsername()));
-	}
-	@GetMapping("/havesent")
-	public R tosent(@RequestParam Map<String, Object> params) {
-		return R.ok(actTaskService.getSentTaskByName(params, SecurityUtils.getUser().getUsername()));
+	@GetMapping("/{id}")
+	public R getTaskById(@PathVariable String id) {
+		return R.ok(actTaskService.getTaskById(id));
 	}
 
-//	@GetMapping("/{id}")
-//	public R getTaskById(@PathVariable String id) {
-//		return R.ok(actTaskService.getTaskById(id));
-//	}
-
-//	@PostMapping
-//	@XssCleanIgnore
-//	public R submitTask(@RequestBody LeaveBillDto leaveBillDto) {
-//		return R.ok(actTaskService.submitTask(leaveBillDto));
-//	}
+	@PostMapping
+	@XssCleanIgnore
+	public R submitTask(@RequestBody LeaveBillDto leaveBillDto) {
+		return R.ok(actTaskService.submitTask(leaveBillDto));
+	}
 
 	@Inner(value = false)
 	@GetMapping("/view/{id}")

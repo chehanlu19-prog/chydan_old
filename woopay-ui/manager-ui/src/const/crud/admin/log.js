@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, epay All rights reserved.
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,7 +12,7 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: epay
+ * Author: woopay
  */
 export const tableOption = {
   border: true,
@@ -42,10 +42,7 @@ export const tableOption = {
   }, {
     label: '标题',
     prop: 'title'
-  },  {
-    label: '操作员',
-    prop: 'createBy'
-  },{
+  }, {
     label: 'IP地址',
     prop: 'remoteAddr'
   }, {
@@ -62,7 +59,7 @@ export const tableOption = {
     width: 150,
     label: '创建时间',
     prop: 'createTime',
-    type: 'daterange',
+    type: 'datetime',
     format: 'yyyy-MM-dd HH:mm',
     valueFormat: 'yyyy-MM-dd HH:mm:ss',
     search: true,

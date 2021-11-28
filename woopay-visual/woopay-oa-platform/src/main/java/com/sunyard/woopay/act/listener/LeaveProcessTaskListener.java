@@ -22,12 +22,12 @@ import com.sunyard.woopay.admin.api.entity.SysUser;
 import com.sunyard.woopay.admin.api.feign.RemoteUserService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
-import com.sunyard.woopay.common.data.tenant.TenantContextHolder;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
+import com.sunyard.woopay.common.websocket.distribute.MessageDO;
+import com.sunyard.woopay.common.websocket.distribute.RedisMessageDistributor;
 import lombok.extern.slf4j.Slf4j;
 import org.activiti.engine.delegate.DelegateTask;
 import org.activiti.engine.delegate.TaskListener;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,30 +46,31 @@ public class LeaveProcessTaskListener implements TaskListener {
 	 */
 	@Override
 	public void notify(DelegateTask delegateTask) {
-		SimpMessagingTemplate simpMessagingTemplate = SpringContextHolder.getBean(SimpMessagingTemplate.class);
+		RedisMessageDistributor messageDistributor = SpringContextHolder.getBean(RedisMessageDistributor.class);
 		RemoteUserService userService = SpringContextHolder.getBean(RemoteUserService.class);
 
 		R<List<SysUser>> result = userService.ancestorUsers(SecurityUtils.getUser().getUsername());
-//		R<List<SysUser>> result = userService.ancestorUsers("hongfuds");
-		List<String> remindUserList = new ArrayList<>();
+		List<Object> remindUserList = new ArrayList<>();
 
 		if (CollUtil.isEmpty(result.getData())) {
 			log.info("用户 {} 不存在上级,任务单由当前用户审批", SecurityUtils.getUser().getUsername());
 			delegateTask.addCandidateUser(SecurityUtils.getUser().getUsername());
-			remindUserList.add(SecurityUtils.getUser().getUsername());
+			remindUserList.add(SecurityUtils.getUser().getId());
 		}
 		else {
 			List<String> userList = result.getData().stream().map(SysUser::getUsername).collect(Collectors.toList());
+			List<Integer> userIdList = result.getData().stream().map(SysUser::getUserId).collect(Collectors.toList());
 			log.info("当前任务 {}，由 {}处理", delegateTask.getId(), userList);
 			delegateTask.addCandidateUsers(userList);
-			remindUserList.addAll(userList);
+			remindUserList.addAll(userIdList);
 		}
 
-		remindUserList.forEach(user -> {
-			String target = String.format("%s-%s", SecurityUtils.getUser().getUsername(),
-					TenantContextHolder.getTenantId());
-			simpMessagingTemplate.convertAndSendToUser(target, "/remind", delegateTask.getName());
-		});
+		// websocket 发送消息
+		MessageDO messageDO = new MessageDO();
+		messageDO.setNeedBroadcast(Boolean.FALSE);
+		messageDO.setSessionKeys(remindUserList);
+		messageDO.setMessageText(String.format("协同办公 %s 的任务需要您处理", delegateTask.getName()));
+		messageDistributor.distribute(messageDO);
 	}
 
 }

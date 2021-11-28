@@ -2,10 +2,13 @@ package com.sunyard.woopay.auth.service;
 
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.admin.api.entity.SysOauthClientDetails;
+import com.sunyard.woopay.admin.api.feign.RemoteClientDetailsService;
 import com.sunyard.woopay.common.core.constant.CacheConstants;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.KeyStrResolver;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.CacheManager;
@@ -15,13 +18,13 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.serializer.JdkSerializationRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializer;
+import org.springframework.security.authentication.event.LogoutSuccessEvent;
 import org.springframework.security.oauth2.common.OAuth2AccessToken;
 import org.springframework.security.oauth2.common.OAuth2RefreshToken;
 import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.security.oauth2.provider.token.TokenStore;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -45,6 +48,8 @@ public class WoopayTokenDealServiceImpl {
 
 	private final KeyStrResolver keyStrResolver;
 
+	private final RemoteClientDetailsService clientDetailsService;
+
 	/**
 	 * 删除 请求令牌 和 刷新令牌
 	 * @param token 请求令牌
@@ -67,6 +72,9 @@ public class WoopayTokenDealServiceImpl {
 		// 清空 refresh token
 		OAuth2RefreshToken refreshToken = accessToken.getRefreshToken();
 		tokenStore.removeRefreshToken(refreshToken);
+
+		// 发送退出成功事件
+		SpringContextHolder.publishEvent(new LogoutSuccessEvent(auth2Authentication));
 		return R.ok();
 	}
 
@@ -77,20 +85,12 @@ public class WoopayTokenDealServiceImpl {
 	 * @return R
 	 */
 	public R queryTokenByUsername(Page page, String username) {
-		String key = keyStrResolver.extract(
-				SecurityConstants.PIGX_PREFIX + SecurityConstants.OAUTH_PREFIX + "uname_to_access_z:", StrUtil.COLON);
-
-		Object collect = redisTemplate.keys("*:" + username).stream().filter(k -> ((String) k).contains(key))
-				.flatMap(k -> {
-					redisTemplate.setValueSerializer(new JdkSerializationRedisSerializer());
-					return redisTemplate.opsForZSet().range(k, 0, System.currentTimeMillis()).stream();
-				}).collect(Collectors.toList());
-
-		if (collect instanceof List) {
-			List objSet = (List<?>) collect;
-			page.setRecords(objSet);
-			page.setTotal(objSet.size());
-		}
+		List<OAuth2AccessToken> oAuth2AccessTokenList = clientDetailsService
+				.listClientDetails(SecurityConstants.FROM_IN).getData().stream().map(SysOauthClientDetails::getClientId)
+				.flatMap(clientId -> tokenStore.findTokensByClientIdAndUserName(clientId, username).stream()).distinct()
+				.collect(Collectors.toList());
+		page.setRecords(oAuth2AccessTokenList);
+		page.setTotal(oAuth2AccessTokenList.size());
 		return R.ok(page);
 	}
 
@@ -144,7 +144,7 @@ public class WoopayTokenDealServiceImpl {
 		try {
 			cursor.close();
 		}
-		catch (IOException e) {
+		catch (Exception e) {
 			log.error("关闭cursor 失败");
 		}
 		return result;

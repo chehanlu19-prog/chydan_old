@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, epay All rights reserved.
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,10 +12,11 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: epay
+ * Author: woopay
  */
 import request from '@/router/axios'
 import qs from 'qs'
+import store from '@/store'
 
 const scope = 'server'
 
@@ -89,5 +90,41 @@ export const logout = () => {
   return request({
     url: '/auth/token/logout',
     method: 'delete'
+  })
+}
+
+/**
+ * 校验令牌，若有效期小于半小时自动续期
+ * @param refreshLock
+ */
+export const checkToken = (refreshLock, $store) => {
+  const token = store.getters.access_token
+
+  request({
+    url: '/auth/oauth/check_token',
+    headers: {
+      isToken: false,
+      Authorization: 'Basic cGlnOnBpZw=='
+    },
+    method: 'get',
+    params: {token}
+  }).then(response => {
+    const expire = response && response.data && response.data.exp
+    if (expire) {
+      const expiredPeriod = expire * 1000 - new Date().getTime()
+      //小于半小时自动续约
+      if (expiredPeriod <= 30 * 60 * 1000) {
+        if (!refreshLock) {
+          refreshLock = true
+          $store.dispatch('RefreshToken')
+            .catch(() => {
+              clearInterval(this.refreshTime)
+            })
+          refreshLock = false
+        }
+      }
+    }
+  }).catch(error => {
+    console.error(error)
   })
 }

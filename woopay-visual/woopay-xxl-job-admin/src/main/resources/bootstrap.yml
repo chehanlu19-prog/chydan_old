@@ -10,8 +10,13 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8000}
+        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8848}
         metadata:
           management.context-path: ${server.servlet.context-path}/actuator
+      config:
+        server-addr: ${spring.cloud.nacos.discovery.server-addr}
+        file-extension: yml
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
   profiles:
     active: @profiles.active@

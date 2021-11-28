@@ -94,9 +94,4 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRole> impl
 		return roleMenuService.saveRoleMenus(sysRole.getRoleCode(), roleVo.getRoleId(), roleVo.getMenuIds());
 	}
 
-	@Override
-	public List<String> findUserNameByRoleCode(String roleCode) {
-		return null;
-	}
-
 }

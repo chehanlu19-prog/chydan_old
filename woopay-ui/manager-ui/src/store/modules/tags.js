@@ -1,5 +1,5 @@
 import { getStore, setStore } from '@/util/store'
-import { diff } from '@/util/util'
+import { diff } from '@/util'
 import website from '@/const/website'
 
 const isFirstPage = website.isFirstPage

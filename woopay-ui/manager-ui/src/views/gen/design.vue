@@ -10,7 +10,6 @@
 <script>
 import AvueUeditor from "avue-plugin-ueditor";
 import { getForm, postForm } from "@/api/gen/gen";
-import { validatenull } from "@/util/validate";
 
 export default {
   comments: {
@@ -29,7 +28,7 @@ export default {
   methods: {
     handleSubmit(json) {
       let params = this.$route.query;
-      if (validatenull(params)) {
+      if (this.validatenull(params)) {
         return false;
       }
       let result = JSON.stringify(json);
@@ -39,11 +38,11 @@ export default {
     },
     getFormInfo() {
       let params = this.$route.query;
-      if (validatenull(params)) {
+      if (this.validatenull(params)) {
         return false;
       }
       getForm(params.tableName, params.dsName).then((response) => {
-        if (!validatenull(response.data.data)) {
+        if (!this.validatenull(response.data.data)) {
           this.option = JSON.parse(response.data.data);
         }
       });

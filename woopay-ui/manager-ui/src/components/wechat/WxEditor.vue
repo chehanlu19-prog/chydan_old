@@ -111,6 +111,7 @@
         },
         serverUrl: "/mp/wxmaterial/newsImgUpload", // 这里写你要上传的图片服务器地址
         header: {
+          'TENANT-ID': store.getters.userInfo.tenantId,
           Authorization: 'Bearer ' + store.getters.access_token
         } // 有的图片服务器要求请求头需要有token
       }

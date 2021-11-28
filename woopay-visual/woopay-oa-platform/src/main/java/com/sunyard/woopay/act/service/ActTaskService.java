@@ -38,20 +38,6 @@ public interface ActTaskService {
 	 * @return
 	 */
 	IPage getTaskByName(Map<String, Object> params, String name);
-	/**
-	 * 获取用户已办列表
-	 * @param params
-	 * @param name
-	 * @return
-	 */
-	IPage getHaveTaskByName(Map<String, Object> params, String name);
-	/**
-	 * 获取用户已发列表
-	 * @param params
-	 * @param name
-	 * @return
-	 */
-	IPage getSentTaskByName(Map<String, Object> params, String name);
 
 	/**
 	 * 通过任务ID查询任务信息关联申请单信息

@@ -16,14 +16,19 @@
 
 package com.alibaba.nacos.controller;
 
-import com.alibaba.nacos.common.model.RestResult;
-import com.alibaba.nacos.core.auth.ActionTypes;
-import com.alibaba.nacos.core.auth.Secured;
+import com.alibaba.nacos.auth.annotation.Secured;
+import com.alibaba.nacos.auth.common.ActionTypes;
+import com.alibaba.nacos.common.model.RestResultUtils;
 import com.alibaba.nacos.security.nacos.NacosAuthConfig;
 import com.alibaba.nacos.security.nacos.roles.NacosRoleServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Permission operation controller.
@@ -63,7 +68,7 @@ public class PermissionController {
 	@Secured(resource = NacosAuthConfig.CONSOLE_RESOURCE_NAME_PREFIX + "permissions", action = ActionTypes.WRITE)
 	public Object addPermission(@RequestParam String role, @RequestParam String resource, @RequestParam String action) {
 		nacosRoleService.addPermission(role, resource, action);
-		return new RestResult<>(200, "add permission ok!");
+		return RestResultUtils.success("add permission ok!");
 	}
 
 	/**
@@ -78,7 +83,7 @@ public class PermissionController {
 	public Object deletePermission(@RequestParam String role, @RequestParam String resource,
 			@RequestParam String action) {
 		nacosRoleService.deletePermission(role, resource, action);
-		return new RestResult<>(200, "delete permission ok!");
+		return RestResultUtils.success("delete permission ok!");
 	}
 
 }

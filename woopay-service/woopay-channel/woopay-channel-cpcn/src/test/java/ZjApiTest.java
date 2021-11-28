@@ -11,12 +11,10 @@ import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import com.sunyard.woopay.service.channel.dto.*;
 import com.sunyard.woopay.service.channel.feign.ZjB2CServiceFeign;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 import java.math.BigDecimal;
 import java.util.Map;
@@ -27,7 +25,6 @@ import java.util.Map;
  * @date 2021/7/9 11:04
  */
 @Slf4j
-@RunWith(SpringJUnit4ClassRunner.class)
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class ZjApiTest {
     @Autowired
@@ -39,17 +36,17 @@ public class ZjApiTest {
     private Map<String, NotifyService> notifyServiceMap;
 
     @Test
-	public void Tx2811(){
-    	ScanPayReqDto scanPayReqDto = new ScanPayReqDto();
-    	scanPayReqDto.setBizSysId("0001");
-    	scanPayReqDto.setSubject("b2c测试");
-    	scanPayReqDto.setOutTime(10);
-    	scanPayReqDto.setPayOrdId(DateUtils.getDateTime());
-    	scanPayReqDto.setOrdAmt(new BigDecimal("98.99"));
-    	scanPayReqDto.setGateChnId(GateChnTypeEnum.ZJB2C.getCode());
-		ResponseDto<ScanPayRespDto> responseDto = zjB2CServiceFeign.scanCodePay(scanPayReqDto);
-		System.out.println("收到的响应结果为："+ JsonUtils.toJsonString(responseDto));
-	}
+    public void Tx2811() {
+        ScanPayReqDto scanPayReqDto = new ScanPayReqDto();
+        scanPayReqDto.setBizSysId("0001");
+        scanPayReqDto.setSubject("b2c测试");
+        scanPayReqDto.setOutTime(10);
+        scanPayReqDto.setPayOrdId(DateUtils.getDateTime());
+        scanPayReqDto.setOrdAmt(new BigDecimal("98.99"));
+        scanPayReqDto.setGateChnId(GateChnTypeEnum.ZJB2C.getCode());
+        ResponseDto<ScanPayRespDto> responseDto = zjB2CServiceFeign.scanCodePay(scanPayReqDto);
+        System.out.println("收到的响应结果为：" + JsonUtils.toJsonString(responseDto));
+    }
 
 
     @Test
@@ -321,11 +318,11 @@ public class ZjApiTest {
         log.info("收到消息明文:{}", message);
         // 验证签名
         String signatureStr = "1918774CF995C18D9598FCB3482B157C1A9E9C9F6CD6AF104FD0CA74FD335CF39B218206EB36D87074FF2AFCF9C06A1DDB95E4745E4A169779AF0CF52373077EDF142F50F8EA6902966562FDE32CA1AADF648DD08B760A134CAF7F43184A8406BBBBDCA53D554BB4D075841F4DA7E9A7F492A0919EC5DCDB977C93F42D57C5D7";
-        InteractionDto interactionDto=new InteractionDto(message,signatureStr);
+        InteractionDto interactionDto = new InteractionDto(message, signatureStr);
         // 解析报文, 识别交易码
         NotifyRequest notifyRequest = XmlUtils.toBean(message, NotifyRequest.class);
         NotifyService notifyService = notifyServiceMap.get(notifyRequest.getTxCode());
-        if(notifyService == null){
+        if (notifyService == null) {
             throw new RuntimeException("不支持该交易类型");
         }
         notifyService.execute(message);

@@ -32,11 +32,6 @@
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-swagger</artifactId>
         </dependency>
-        <!--文件系统-->
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-common-oss</artifactId>
-        </dependency>
         <!--注册中心客户端-->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -97,10 +92,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-undertow</artifactId>
         </dependency>
-		<dependency>
-			<groupId>com.sunyard</groupId>
-			<artifactId>woopay-common-sequence</artifactId>
-		</dependency>
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-common-sequence</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.drewnoakes</groupId>
             <artifactId>metadata-extractor</artifactId>
@@ -128,27 +123,7 @@
             <groupId>org.springframework.retry</groupId>
             <artifactId>spring-retry</artifactId>
         </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <artifactId>junit-jupiter-api</artifactId>
-                    <groupId>org.junit.jupiter</groupId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.amqp</groupId>
-            <artifactId>spring-amqp</artifactId>
-        </dependency>
-		<dependency>
-			<groupId>org.springframework.amqp</groupId>
-			<artifactId>spring-rabbit</artifactId>
-		</dependency>
-	</dependencies>
+    </dependencies>
     <build>
         <plugins>
             <plugin>

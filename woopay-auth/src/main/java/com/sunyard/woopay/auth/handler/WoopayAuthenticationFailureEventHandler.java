@@ -17,24 +17,26 @@
 
 package com.sunyard.woopay.auth.handler;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
 import com.sunyard.woopay.admin.api.dto.SysLogDTO;
 import com.sunyard.woopay.admin.api.feign.RemoteLogService;
-import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.util.KeyStrResolver;
 import com.sunyard.woopay.common.core.util.WebUtils;
+import com.sunyard.woopay.common.log.util.LogTypeEnum;
 import com.sunyard.woopay.common.log.util.SysLogUtils;
 import com.sunyard.woopay.common.security.handler.AuthenticationFailureHandler;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 /**
  * @author woopay
@@ -46,6 +48,8 @@ import javax.servlet.http.HttpServletResponse;
 public class WoopayAuthenticationFailureEventHandler implements AuthenticationFailureHandler {
 
 	private final RemoteLogService logService;
+
+	private final KeyStrResolver tenantKeyStrResolver;
 
 	/**
 	 * 异步处理，登录失败方法
@@ -63,11 +67,12 @@ public class WoopayAuthenticationFailureEventHandler implements AuthenticationFa
 		String username = authentication.getName();
 		SysLogDTO sysLog = SysLogUtils.getSysLog(request, username);
 		sysLog.setTitle(username + "用户登录");
-		sysLog.setType(CommonConstants.STATUS_LOCK);
+		sysLog.setType(LogTypeEnum.ERROR.getType());
 		sysLog.setParams(username);
 		sysLog.setException(authenticationException.getLocalizedMessage());
 		String header = request.getHeader(HttpHeaders.AUTHORIZATION);
 		sysLog.setServiceId(WebUtils.extractClientId(header).orElse("N/A"));
+		sysLog.setTenantId(Integer.parseInt(tenantKeyStrResolver.key()));
 
 		logService.saveLog(sysLog, SecurityConstants.FROM_IN);
 

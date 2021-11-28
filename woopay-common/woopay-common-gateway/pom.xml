@@ -37,9 +37,10 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-core</artifactId>
 		</dependency>
+		<!--网关 swagger 聚合依赖-->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-gateway-core</artifactId>
+			<artifactId>spring-cloud-gateway-server</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
