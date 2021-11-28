@@ -57,6 +57,10 @@ public class CreditQuotaManager {
 			if(crUserCreditInfo==null){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
 			}
+			if(!crUserCreditInfo.getCreditStatus().equals(ParamResolver.getStr("CREDITED"))){
+				return ResponseDto.successResp(new ApiRespContentDto("A10010001","非已授信状态！"));
+			}
+
 			//todo 调风控接口获取风控结果
 
 			//必须是客户，额度申请必须是通过，比如存在订单号才有值,是-Y,否-N
@@ -88,7 +92,7 @@ public class CreditQuotaManager {
 	 */
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
-			String CUST_TYPE = ParamResolver.getStr("");
+			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
 			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
 			//根据客户号查询授信信息表
@@ -134,48 +138,6 @@ public class CreditQuotaManager {
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
-	/**
-	 * 商户额度授信
-	 * 1.查询授信信息表
-	 * 2.新增授信信息表
-	 * 3.调资金方接口
-	 * 4.更新风控结果
-	 * 5.调授信额度通知资方服务
-	 * 6.返回结果
-	 */
-	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
-		try{
-			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
-			MerchantCreditQuotaRespDto respDto = new MerchantCreditQuotaRespDto();
-			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
-			//根据商户号查询授信信息表
-			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
-			if(creditInfo==null){
-				BeanUtils.copyProperties(req,crUserInfo);
-				saveCrUserInfo(crUserInfo,MCH_TYPE);
-			}else{
-				BeanUtils.copyProperties(creditInfo,crUserInfo);
-			}
-
-			//todo 查数据库获取授信金额
-			BigDecimal creditAmt = new BigDecimal(1000);
-
-			respDto.setDecisionResult("1");//1 成功 2 失败 3 人工
-			respDto.setCreditQuota(creditAmt.toString());
-
-			//额度变动通知资金方
-			R result1 = funderManager.quotaNotifyFunder(crUserInfo,creditAmt);
-			if(result1.isFail()){
-				updateCrUserInfo(creditInfo,"FUNDER_FAILD",creditAmt);
-				return R.failed(respDto,"授信成功，通知资金方失败");
-			}
-			updateCrUserInfo(creditInfo,"CREDITED",creditAmt);
-			return R.ok(respDto);
-		}catch (Exception e){
-			log.error("商户额度授信，发送请求失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
-		}
-	}
 	//新增授信信息
 	public boolean saveCrUserInfo(CrUserCreditInfo req,String type) {
 		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
@@ -197,6 +159,31 @@ public class CreditQuotaManager {
 		crUserCreditInfoService.updateById(crUserInfo);
 		return true;
 	}
+	/**
+	 * 商户额度授信
+	 * 1.查询授信信息表
+	 * 2.返回结果
+	 */
+	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
+		try{
+			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
+			MerchantCreditQuotaRespDto respDto = new MerchantCreditQuotaRespDto();
+			//根据商户号查询授信信息表
+			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
+			if(creditInfo==null){
+				return R.failed("未查询到商户授信信息！");
+			}
+			if(creditInfo.getDefaultQuota()==null){
+				return R.failed("该商户无授信额度！");
+			}
+			respDto.setCreditQuota(creditInfo.getDefaultQuota().toString());
+			return R.ok(respDto);
+		}catch (Exception e){
+			log.error("商户额度授信，发送请求失败！！！", e);
+			return R.failed(RespCode.FAIL.value(),e.getMessage());
+		}
+	}
+
 	/**
 	 * 额度变更
 	 */
