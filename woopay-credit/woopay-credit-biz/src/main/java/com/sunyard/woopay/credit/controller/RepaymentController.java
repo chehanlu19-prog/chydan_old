@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/repayment" )
+@RequestMapping("/credit" )
 @Api(value = "repayment", tags = "还款管理")
 public class RepaymentController {
 	@Autowired
@@ -37,7 +37,7 @@ public class RepaymentController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "借据还款计划查询", notes = "借据还款计划查询")
-	@PostMapping(value = "/plan/query")
+	@PostMapping(value = "/repayment/plan/query")
 	public ApiRespDto<RepaymentPlanReqDto> repaymentPlanQuery (@RequestBody  ApiReqDto<RepaymentPlanReqDto> req) {
 		log.info("借据还款计划查询请求参数:{}", JSON.toJSON(req));
 		return ApiRespDto.ok(repaymentManage.repaymentPlanQuery(req.getContent()));

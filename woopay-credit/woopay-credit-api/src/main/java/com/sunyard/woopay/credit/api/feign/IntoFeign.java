@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
 import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
+import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -36,5 +37,12 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/user/quota/query")
 	R userCreditQuotaQuery(@RequestBody ApiReqDto<CreditQuotaQueryReqDto> req);
+
+	/**
+	 * 借据还款计划查询
+	 * @return
+	 */
+	@PostMapping("/credit/repayment/plan/query")
+	R repaymentPlanQuery(@RequestBody ApiReqDto<RepaymentPlanReqDto> req);
 
 }

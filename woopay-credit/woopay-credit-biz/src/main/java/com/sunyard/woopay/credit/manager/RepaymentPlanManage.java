@@ -3,7 +3,6 @@ package com.sunyard.woopay.credit.manager;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.MapUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.security.util.JsonUtils;
@@ -31,7 +30,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * @description: 还款计划
@@ -65,19 +66,23 @@ public class RepaymentPlanManage {
 			CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
 			crRepaymentPlan = crRepaymentPlanService.repaymentPlanQuery(reqDto);
 
+			//根据订单编号查询借据信息
+			CrIouInfo crIouInfo = crIouInfoService.getIouInfoByOrderId(reqDto.getOrderId());
+
 			PaymentPlanRespDto paymentPlanRespDto = new PaymentPlanRespDto();
 			RepayPlanListRespDto repayPlanListRespDto = new RepayPlanListRespDto();
-			Map<String, Object> map = new HashMap<>();
 
 			//复制bean属性至目标bean
 			BeanUtils.copyProperties(crRepaymentPlan,repayPlanListRespDto);
-			repayPlanListRespDto.setCustomerName("");
-			repayPlanListRespDto.setFunderName("");
-			repayPlanListRespDto.setBorrowDate("");
+			repayPlanListRespDto.setCustomerName(crIouInfo.getCustomerName());
+			repayPlanListRespDto.setFunderName(crIouInfo.getFunderName());
+			repayPlanListRespDto.setBorrowDate(String.valueOf(crIouInfo.getBorrowDate()));
+
+			//逾期天数=当前时间-计划还款日期
+			repayPlanListRespDto.setOverdueDay(String.valueOf(Duration.between(LocalDateTime.now(),crIouInfo.getBorrowDate()).toDays()));
 			//TODO 计算逾期金额
 			//逾期金额*逾期费率*逾期时长
 			//丢到计费公式里面
-			repayPlanListRespDto.setOverdueDay("");
 			repayPlanListRespDto.setOverdueAmt(BigDecimal.valueOf(0.00));
 
 			List repayPlanList = new ArrayList();
@@ -105,7 +110,6 @@ public class RepaymentPlanManage {
 			if(getStageRule == null){
 				return R.failed("分期规则为空，无法生成借据还款计划");
 			}
-
 			//根据规则明细ID查询规则内容
 			CrStageDetailRule crStageDetailRule = new CrStageDetailRule();
 			crStageDetailRule.setRuleDetailId(getStageRule.getRuleDetailId());
@@ -150,7 +154,7 @@ public class RepaymentPlanManage {
 			//计划结束还款日期
 			LocalDateTime planRepayEndTime = borrowDate.plusDays(acctPeriod);
 			crIouInfo.setBorrowDate(borrowDate);
-			//计划还款日期 = 借款日期+14
+			//计划还款日期
 			crIouInfo.setPlanRepayStartTime(planRepayStartTime);
 			crIouInfo.setPlanRepayEndTime(planRepayEndTime);
 			crIouInfo.setCreatedTime(LocalDateTime.now());
@@ -191,9 +195,10 @@ public class RepaymentPlanManage {
 	 */
 	public R repaymentPlanUpdate(UpdatePaymentPlanReqDto reqDto){
 		try {
+			log.info("更新借据还款计划");
 			//根据借据号查询借据信息
 			CrIouInfo getIouInfo = crIouInfoService.queryIouInfoByIouId(reqDto.getIouId());
-			if(getIouInfo == null){
+			if(null == getIouInfo){
 				return R.failed("借据信息不存在");
 			}
 			//根据还款计划编号查询还款计划表
@@ -217,7 +222,7 @@ public class RepaymentPlanManage {
 
 			CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
 			//复制bean属性至目标bean;
-			BeanUtils.copyProperties(reqDto,crRepaymentPlan);
+//			BeanUtils.copyProperties(reqDto,crRepaymentPlan);
 			crRepaymentPlan.setUpdatedTime(LocalDateTime.now());//更新时间
 
 			//当订单类型为还款 则所有还款订单的还款状态为-已退款
@@ -226,13 +231,14 @@ public class RepaymentPlanManage {
 				crIouInfo.setBillStatus("6");//借据状态 -已撤销
 				crIouInfoService.updateIouInfo(crIouInfo);//更新借据表
 
-				//根据借据号修改所有还款订单
+				//根据借据号修改所有还款订单 -已退款
 				crRepaymentPlan.setIouId(reqDto.getIouId());
 				crRepaymentPlan.setRefundOrderId(reqDto.getOrderId());
 				crRepaymentPlan.setRepayStatus("3");//已退款
 				crRepaymentPlanService.refundOrderUpdate(crRepaymentPlan);//更新还款表
 				return R.ok();
 			}
+			crRepaymentPlan.setRepayOrderId(reqDto.getOrderId());
 			crRepaymentPlan.setRepayStatus("2");//还款状态-已还款
 			//逾期金额=实际还款金额-计划还款金额
 			crRepaymentPlan.setOverdueAmt(reqDto.getActualRepayAmt().subtract(planRepayAmt));
@@ -275,8 +281,6 @@ public class RepaymentPlanManage {
 
 			//TODO 向资金方申请放款
 
-			//TODO 向资方推送放款结果
-
 			return R.ok();
 		} catch (Exception e) {
 			log.info("发起放款异常", e);
@@ -291,7 +295,17 @@ public class RepaymentPlanManage {
 	 */
 	public R pollingIouStatus(){
 		try {
+			//查询已放款借据
+			List<CrIouInfo> crIouInfoList = crIouInfoService.getBillStatus();
+			if(crIouInfoList.size()>0){
+				for(int i=0;i<crIouInfoList.size();i++){
+					//TODO 去订单中心查询还款状态
 
+
+				}
+			}else{
+				return R.failed("没有已放款或部分还款的借据！");
+			}
 			return R.ok();
 		} catch (Exception e) {
 			log.info("轮询借据状态异常", e);

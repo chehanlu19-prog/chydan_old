@@ -21,7 +21,10 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.mapper.CrIouInfoMapper;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 借据信息表
@@ -32,6 +35,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo> implements CrIouInfoService {
 
+	@Autowired
 	private CrIouInfoMapper crIouInfoMapper;
 
 	@Override
@@ -54,7 +58,20 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 	@Override
 	public CrIouInfo queryIouInfoByIouId(String iouId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("IOU_ID",iouId);
+		queryWrapper.eq("iou_id",iouId);
 		return baseMapper.selectOne(queryWrapper);
+//		return baseMapper.selectById(iouId);
+	}
+
+	@Override
+	public CrIouInfo getIouInfoByOrderId(String orderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("pay_order_id",orderId);
+		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
+	public List<CrIouInfo> getBillStatus() {
+		return crIouInfoMapper.getBillStatus();
 	}
 }
