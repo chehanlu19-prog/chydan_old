@@ -223,6 +223,16 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="还款源订单号")
     private String repayOriOrderId;
     /**
+     * 借据号
+     */
+    @ApiModelProperty(value="借据号")
+    private String iouId;
+    /**
+     * 还款计划编号
+     */
+    @ApiModelProperty(value="还款计划编号")
+    private String repayPlanId;
+    /**
      * 借据生成处理状态
      */
     @ApiModelProperty(value="借据生成处理状态")
