@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sun.org.apache.xpath.internal.operations.Bool;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 
 /**
@@ -27,5 +28,7 @@ import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
  * @date 2021-11-19 15:26:43
  */
 public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo> {
+
+    Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo);
 
 }

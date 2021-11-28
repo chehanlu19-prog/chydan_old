@@ -1,7 +1,8 @@
-import {isvalidatemobile} from "@/util/validate";
+import {cardid, isvalidatemobile} from "@/util/validate";
 import {checkName} from "@/api/core/coreorganinfo";
 
 var validateName = (rule, value, callback) => {
+  if (window.boxType === 'edit') callback()
   let name = /^[\u4E00-\u9FA5A-Za-z0-9_]+$/
   if (value && (!(name).test(value))) {
     callback(new Error('请输入中文、英文、数字包括下划线'))
@@ -25,12 +26,23 @@ var validateName = (rule, value, callback) => {
 
 
   const validatePhone = (rule, value, callback) => {
+    if (window.boxType === 'edit') callback()
     if (isvalidatemobile(value)[0]) {
       callback(new Error(isvalidatemobile(value)[1]));
     } else {
       callback();
     }
   };
+
+//校验证件号码
+const validateCardid = (rule, value, callback) => {
+  if (cardid(value)[0]) {
+    callback(new Error(cardid(value)[1]));
+  } else {
+    callback();
+  }
+};
+
 
 export const tableOption = {
   "border": true,
@@ -48,7 +60,7 @@ export const tableOption = {
       "label": "编号",
       "prop": "organId",
       "span": 12,
-      display: false
+      display:false
 
     },
     {
@@ -57,13 +69,13 @@ export const tableOption = {
       "prop": "type",
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
-      search:true,
       "rules": [
         {
           required: true,
           message: '请选择类型',
         }
-      ]
+      ],
+      display:false
     },	  {
       "type": "input",
       "label": "名称",
@@ -180,4 +192,873 @@ export const tableOption = {
       "editDisplay": false
     }
     ]
+}
+
+
+export const tableOptionCorporation = {
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "labelWidth":120 ,
+  "searchLabelWidth":100,
+  "column":
+      [
+        {
+          "type": "input",
+          "label": "编号",
+          "prop": "organId",
+          disabled:true,
+          "span": 12
+        },	  {
+        "type": "input",
+        "label": "参数名",
+        "prop": "paramName",
+        display:false,
+        "span": 12
+      },	  {
+        "type": "input",
+        "label": "参数值",
+        "prop": "paramValue",
+        display: false,
+        "span": 12
+      },
+        {
+          "type": "input",
+          "label": "企业名称",
+          "prop": "corporationName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入企业名称',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "客户简称",
+          "prop": "corporationShort",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入客户简称',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "分类类别",
+          "prop": "categoryType",
+          "span": 12,
+          "dicUrl": '/admin/dict/type/category_type',
+          "rules": [
+            {
+              required: true,
+              message: '请请入分类类别',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "企业邮箱",
+          "prop": "corEmail",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入企业邮箱',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "企业地址",
+          "prop": "corAddress",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入企业地址',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "省份",
+          "prop": "retailerProvince",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入省份',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "城市",
+          "prop": "retailerCity",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入城市',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "区县",
+          "prop": "retailerDistrict",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入区县',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "行业代码",
+          "prop": "industryBelongType",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入行业代码',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "通用行业代码",
+          "prop": "industry",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入通用行业代码',
+            }],
+        },
+        {
+          "type": "select",
+          "label": "企业规模",
+          "prop": "scale",
+          "span": 12,
+          dicUrl: "/admin/dict/type/scale",
+          "rules": [
+            {
+              required: true,
+              message: '请选择企业规模',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "企业银行账户",
+          "prop": "basicAcctNo",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入企业银行账户',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "开户许可证核准号",
+          "prop": "approvalNo",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入开户许可证核准号',
+            }],
+        },
+        {
+          "type": "number",
+          "label": "注册资本",
+          "prop": "authCapital",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入注册资本',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "经营范围",
+          "prop": "businessScope",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入经营范围',
+            }],
+        },
+        {
+          "type": "select",
+          "label": "企业类型",
+          "prop": "corType",
+          "span": 12,
+          dicUrl: "/admin/dict/type/cor_type",
+          "rules": [
+            {
+              required: true,
+              message: '请选择企业类型',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "统一社会信息证代码",
+          "prop": "unifiedSocialCreditCode",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入统一社会信息证代码',
+            }],
+        },
+        {
+          "type": "date",
+          "label": "统一社会信息证代码有效期",
+          "prop": "allLicenceExpiryDate",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请选择日期',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "法人姓名",
+          "prop": "legalPersonName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入法人姓名',
+            }],
+        },
+        {
+          "type": "select",
+          "label": "证件类型",
+          "prop": "legalCredentialType",
+          "span": 12,
+          dicUrl: "/admin/dict/type/credential_type",
+          "rules": [
+            {
+              required: true,
+              message: '请选择证件类型',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "证件号码",
+          "prop": "legalCredentialNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请选择证件类型',
+            }],
+        },
+        {
+          "type": "date",
+          "label": "证件发件日期",
+          "prop": "legalPersonIssDate",
+          "span": 12,
+          format: 'yyyy-MM-dd',
+          valueFormat: 'yyyyMMdd',
+          "rules": [
+            {
+              required: true,
+              message: '请选择证件发件日期',
+            }],
+        },
+        {
+          "type": "date",
+          "label": "证件到期日",
+          "prop": "legalPersonExpiryDate",
+          "span": 12,
+          format: 'yyyy-MM-dd',
+          valueFormat: 'yyyyMMdd',
+          "rules": [
+            {
+              required: true,
+              message: '请选择证件到期日',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "手机号",
+          "prop": "legalPersonContactNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入手机号',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "法人邮箱",
+          "prop": "legalPersonEmail",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入法人邮箱',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "法人证件头像面",
+          "prop": "legalPersonFace",
+          formslot:true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传证件头像面',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "法人证件国徽面",
+          "prop": "legalPersonTna",
+          formslot:true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传证件国徽面',
+            }],
+
+        },
+        {
+          "type": "input",
+          "label": "控股股东",
+          "prop": "shareholder",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入控股股东',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "实际控制人",
+          "prop": "controller",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入实际控制人',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "经办人姓名",
+          "prop": "consigneeName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入经办人姓名',
+            }],
+        },
+        {
+          "type": "select",
+          "label": "经办人证件类型",
+          "prop": "consigneeCredentialType",
+          "span": 12,
+          dicUrl: "/admin/dict/type/credential_type",
+          "rules": [
+            {
+              required: true,
+              message: '请选择经办人证件类型',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "经办人证件号码",
+          "prop": "consigneeCredentialNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入经办人证件号码',
+            }],
+        },
+        {
+          "type": "date",
+          "label": "经办人证件开始日期",
+          "prop": "consigneeIssDate",
+          "span": 12,
+          format: 'yyyy-MM-dd',
+          valueFormat: 'yyyyMMdd',
+          "rules": [
+            {
+              required: true,
+              message: '请选择经办人证件开始日期',
+            }],
+        },
+        {
+          "type": "date",
+          "label": "经办人证件结束日期",
+          "prop": "consigneeExpiryDate",
+          "span": 12,
+          format: 'yyyy-MM-dd',
+          valueFormat: 'yyyyMMdd',
+          "rules": [
+            {
+              required: true,
+              message: '请选择经办人证件结束日期',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "经办人手机号码",
+          "prop": "consigneeContactNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入经办人手机号码',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "经办人证件头像面",
+          "prop": "consigneeFace",
+          formslot:true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传经办人证件头像面',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "经办人证件国徽面",
+          "prop": "consigneeTna",
+          formslot:true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传经办人证件国徽面',
+            }],
+
+        },
+        {
+          "type": "input",
+          "label": "实际收益人",
+          "prop": "beneficiary",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入实际收益人',
+            }],
+        },
+      ]
+}
+
+export const tableOptionIndividual ={
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "labelWidth":120 ,
+  "searchLabelWidth":100,
+  column:[
+    {
+      "type": "input",
+      "label": "编号",
+      "prop": "organId",
+      disabled:true,
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "参数名",
+      "prop": "paramName",
+      display:false,
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "参数值",
+      "prop": "paramValue",
+      display: false,
+      "span": 12
+    },
+    {
+      "type": "input",
+      "label": "开户手机号",
+      "prop": "phoneNumber",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入开户手机号',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "用户姓名",
+      "prop": "userName",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入用户姓名',
+        }],
+    },
+    {
+      "type": "select",
+      "label": "证件类型",
+      "prop": "credentialType",
+      "span": 12,
+      "dicUrl": '/admin/dict/type/credential_type',
+      "rules": [
+        {
+          required: true,
+          message: '请选择证件类型',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "证件号码",
+      "prop": "credentialNumber",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入证件号码',
+        }],
+    },
+    {
+      "type": "date",
+      "label": "证件发件日期",
+      "prop": "issDate",
+      "span": 12,
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyyMMdd',
+      "rules": [
+        {
+          required: true,
+          message: '请选择证件发件日期',
+        }],
+    },
+    {
+      "type": "date",
+      "label": "证件到期日",
+      "prop": "expiryDate",
+      "span": 12,
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyyMMdd',
+      "rules": [
+        {
+          required: true,
+          message: '请选择证件到期日',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "联系地址",
+      "prop": "indAddress",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入联系地址',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "身份证地址",
+      "prop": "credentialAddress",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入身份证地址',
+        }],
+    },
+    {
+      "type": "upload",
+      "label": "证件头像面",
+      "prop": "indFace",
+      formslot:true,
+      action: "/admin/sys-file/upload",
+      listType: 'picture-img',
+      span: 24,
+      "rules": [
+        {
+          required: true,
+          message: '请上传证件头像面',
+        }],
+    },
+    {
+      "type": "upload",
+      "label": "证件国徽面",
+      "prop": "indTna",
+      formslot:true,
+      action: "/admin/sys-file/upload",
+      listType: 'picture-img',
+      span: 24,
+      "rules": [
+        {
+          required: true,
+          message: '请上传证件国徽面',
+        }],
+
+    }
+  ]
+}
+
+export const tableOptionRetailer ={
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "labelWidth":140 ,
+  "searchLabelWidth":100,
+  "column": [
+    {
+      "type": "input",
+      "label": "编号",
+      "prop": "organId",
+      disabled:true,
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "参数名",
+      "prop": "paramName",
+      display:false,
+      "span": 12
+    },	  {
+      "type": "input",
+      "label": "参数值",
+      "prop": "paramValue",
+      display: false,
+      "span": 12
+    },
+    {
+      "type": "input",
+      "label": "姓名",
+      "prop": "managerName",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入姓名',
+        }],
+    },
+    {
+      "type": "select",
+      "label": "证件类型",
+      "prop": "managerCredentialType",
+      "span": 12,
+      "dicUrl": '/admin/dict/type/credential_type',
+      "rules": [
+        {
+          required: true,
+          message: '请选择证件类型',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "证件号码",
+      "prop": "managerCredentialNumber",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入证件号码',
+        }],
+    },
+    {
+      "type": "date",
+      "label": "证件发件日期",
+      "prop": "managerIssDate",
+      "span": 12,
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyyMMdd',
+      "rules": [
+        {
+          required: true,
+          message: '请选择证件发件日期',
+        }],
+    },
+    {
+      "type": "date",
+      "label": "证件到期日",
+      "prop": "managerExpiryDate",
+      "span": 12,
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyyMMdd',
+      "rules": [
+        {
+          required: true,
+          message: '请选择证件到期日',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "手机号",
+      "prop": "managerContactNumber",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入手机号',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "个体工商注册号码",
+      "prop": "retailerRegNumber",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入个体工商注册号码',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "个体工商字号",
+      "prop": "retailerName",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入个体工商字号',
+        }],
+    },
+    {
+      "type": "select",
+      "label": "组成形式",
+      "prop": "retailerFormation",
+      "span": 12,
+      "dicUrl": '/admin/dict/type/retailer_formation',
+      "rules": [
+        {
+          required: true,
+          message: '请选择组成形式',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "经营地址",
+      "prop": "retailerAddress",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入经营地址',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "省份",
+      "prop": "retailerProvince",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入省份',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "城市",
+      "prop": "retailerCity",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入城市',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "区县",
+      "prop": "retailerDistrict",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入区县',
+        }],
+    },
+    {
+      "type": "input",
+      "label": "经营者身份证地址",
+      "prop": "managerCredentialAddress",
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请输入经营者身份证地址',
+        }],
+    },
+    {
+      "type": "select",
+      "label": "职业",
+      "prop": "managerOccupation",
+      "span": 12,
+      "dicUrl": '/admin/dict/type/manager_occupation',
+      "rules": [
+        {
+          required: true,
+          message: '请选择职业',
+        }],
+    },
+    {
+      "type": "upload",
+      "label": "证件头像面",
+      "prop": "managerCredentialFace",
+      formslot:true,
+      action: "/admin/sys-file/upload",
+      listType: 'picture-img',
+      span: 24,
+      "rules": [
+        {
+          required: true,
+          message: '请上传证件头像面',
+        }],
+    },
+    {
+      "type": "upload",
+      "label": "证件国徽面",
+      "prop": "managerCredentialTna",
+      formslot:true,
+      action: "/admin/sys-file/upload",
+      listType: 'picture-img',
+      span: 24,
+      "rules": [
+        {
+          required: true,
+          message: '请上传证件国徽面',
+        }],
+
+    }
+  ]
 }

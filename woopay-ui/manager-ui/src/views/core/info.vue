@@ -47,11 +47,11 @@ export default {
     this.init()
   },
   methods: {
-    submit(loading) {
+    submit(loading,done) {
       // this.$toast()
       AddOrUpd(this.obj).then(data => {
         this.$message.success('修改成功')
-        this.$router.push({ path: "/core/info" });
+        done()
       })
     },
     getForm: function (row) {
