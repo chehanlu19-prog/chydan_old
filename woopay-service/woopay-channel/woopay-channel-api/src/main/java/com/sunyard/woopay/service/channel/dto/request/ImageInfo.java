@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.channel.dto.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,9 +17,13 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel(value = "影印件采集请求参数")
 public class ImageInfo {
 
+    @ApiModelProperty(value = "影印件明细")
     private String imageInfo;
+    @ApiModelProperty(value = "影印件类别：")
     private String imageType;
+    @ApiModelProperty(value = "影印件大小不超过1.8MB，图片二进制数据转BASE64编码")
     private String imageContent;
 }

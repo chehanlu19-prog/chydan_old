@@ -33,6 +33,7 @@
         <result property="bizType" column="BIZ_TYPE"/>
         <result property="merchantId" column="MERCHANT_ID"/>
         <result property="merchantName" column="MERCHANT_NAME"/>
+        <result property="inAcctNo" column="IN_ACCT_NO"/>
         <result property="storeId" column="STORE_ID"/>
         <result property="storeName" column="STORE_NAME"/>
         <result property="customerId" column="CUSTOMER_ID"/>

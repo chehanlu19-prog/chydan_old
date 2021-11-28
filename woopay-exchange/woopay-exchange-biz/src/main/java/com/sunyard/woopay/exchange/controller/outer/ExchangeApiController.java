@@ -1,10 +1,7 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
-import com.sunyard.woopay.common.core.constant.enums.RiskManageTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.TransTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.log.annotation.RiskLog;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.exchange.dto.*;
@@ -31,8 +28,32 @@ public class ExchangeApiController {
 	private AbstractCommonReqService precreatePayOrderService;
 
 	@Autowired
+	@Qualifier( value = "orderAdjustService" )
+	private AbstractCommonReqService orderAdjustService;
+
+	@Autowired
+	@Qualifier( value = "orderPayService" )
+	private AbstractCommonReqService orderPayService;
+
+	@Autowired
 	@Qualifier( value = "queryPayOrderService" )
 	private AbstractCommonReqService queryPayOrderService;
+
+	@Autowired
+	@Qualifier( value = "refundOrderService" )
+	private AbstractCommonReqService refundOrderService;
+
+	@Autowired
+	@Qualifier( value = "queryRefundOrderService" )
+	private AbstractCommonReqService queryRefundOrderService;
+
+	@Autowired
+	@Qualifier( value = "queryAcctService" )
+	private AbstractCommonReqService queryAcctService;
+
+	@Autowired
+	@Qualifier( value = "queryBankacctService" )
+	private AbstractCommonReqService queryBankacctService;
 
 
 	/**
@@ -40,12 +61,35 @@ public class ExchangeApiController {
 	 * @param reqDto
 	 * @return
 	 */
-	//@RiskLog(riskType = RiskManageTypeEnum.BLACKLIST,transType = TransTypeEnum.MergePay,bizSysId = "sourceId",userId = "customerId")
 	@ApiSign
 	@Inner(value = false)
 	@PostMapping( value = "order/pay/precreate" )
 	public ApiRespDto <String> precreatePayOrder( @RequestBody ApiReqDto <PrecreatePayOrderReqDto> reqDto ) {
 		return precreatePayOrderService.service( reqDto );
+	}
+
+	/**
+	 * 支付订单调整
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "order/adjust" )
+	public ApiRespDto <String> orderAdjust( @RequestBody ApiReqDto <OrderAdjustReqDto> reqDto ) {
+		return orderAdjustService.service( reqDto );
+	}
+
+	/**
+	 * 通道订单创建
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "order/pay" )
+	public ApiRespDto <String> orderPay( @RequestBody ApiReqDto <OrderPayReqDto> reqDto ) {
+		return orderPayService.service( reqDto );
 	}
 
 	/**
@@ -60,6 +104,53 @@ public class ExchangeApiController {
 		return queryPayOrderService.service( reqDto );
 	}
 
+	/**
+	 * 订单退款
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/order/refund" )
+	public ApiRespDto < String > refundOrder( @RequestBody ApiReqDto <RefundOrderReqDto> reqDto ) {
+		return refundOrderService.service( reqDto );
+	}
+
+	/**
+	 * 退款订单查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/refund/query" )
+	public ApiRespDto <String> queryRefundOrder( @RequestBody ApiReqDto <QueryRefundOrderReqDto> reqDto ) {
+		return queryRefundOrderService.service( reqDto );
+	}
+
+	/**
+	 * 电子账簿查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/acct/query" )
+	public ApiRespDto <String> queryAcct( @RequestBody ApiReqDto <QueryAcctReqDto> reqDto ) {
+		return queryAcctService.service( reqDto );
+	}
+
+	/**
+	 * 机构绑定银行账户查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/bankacct/query" )
+	public ApiRespDto <String> queryBankacct( @RequestBody ApiReqDto <QueryBankacctReqDto> reqDto ) {
+		return queryBankacctService.service( reqDto );
+	}
 
 
 

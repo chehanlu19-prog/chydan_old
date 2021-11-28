@@ -28,4 +28,6 @@ import com.sunyard.woopay.credit.entity.CrStageRule;
  */
 public interface CrStageRuleService extends IService<CrStageRule> {
 
+	CrStageRule getRuleDetailId(CrStageRule crStageRule);
+
 }

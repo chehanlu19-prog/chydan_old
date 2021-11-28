@@ -136,7 +136,7 @@ private static final long serialVersionUID = 1L;
      * 用途
      */
     @ApiModelProperty(value="用途")
-    private String use;
+    private String purpose;
     /**
      * 备用字段
      */

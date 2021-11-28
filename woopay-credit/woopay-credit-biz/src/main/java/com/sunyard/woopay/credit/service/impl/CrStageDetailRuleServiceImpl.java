@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.credit.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.entity.CrStageDetailRule;
 import com.sunyard.woopay.credit.mapper.CrStageDetailRuleMapper;
@@ -31,4 +32,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class CrStageDetailRuleServiceImpl extends ServiceImpl<CrStageDetailRuleMapper, CrStageDetailRule> implements CrStageDetailRuleService {
 
+	@Override
+	public CrStageDetailRule getRuleContent(CrStageDetailRule crStageDetailRule) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("RULE_DETAIL_ID",crStageDetailRule.getRuleDetailId());
+		return baseMapper.selectOne(queryWrapper);
+	}
 }

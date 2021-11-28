@@ -81,7 +81,7 @@ private static final long serialVersionUID = 1L;
      * 通道编号
      */
     @ApiModelProperty(value="通道编号")
-    private String gallaryId;
+    private String galleryId;
     /**
      * 币种
      */

@@ -16,11 +16,15 @@
  */
 package com.sunyard.woopay.credit.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.mapper.CrIouInfoMapper;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 借据信息表
@@ -31,4 +35,43 @@ import org.springframework.stereotype.Service;
 @Service
 public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo> implements CrIouInfoService {
 
+	@Autowired
+	private CrIouInfoMapper crIouInfoMapper;
+
+	@Override
+	public String iouInfoCreate(CrIouInfo crIouInfo) {
+		baseMapper.insert(crIouInfo);
+		return crIouInfo.getIouId();
+	}
+
+	@Override
+	public int makeLoanUpdate(CrIouInfo crIouInfo) {
+		return crIouInfoMapper.makeLoanUpdate(crIouInfo);
+	}
+
+	@Override
+	public int updateIouInfo(CrIouInfo crIouInfo) {
+		return crIouInfoMapper.updateIouInfo(crIouInfo);
+	}
+
+	//根据借据号查询借据信息
+	@Override
+	public CrIouInfo queryIouInfoByIouId(String iouId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("iou_id",iouId);
+		return baseMapper.selectOne(queryWrapper);
+//		return baseMapper.selectById(iouId);
+	}
+
+	@Override
+	public CrIouInfo getIouInfoByOrderId(String orderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("pay_order_id",orderId);
+		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
+	public List<CrIouInfo> getBillStatus() {
+		return crIouInfoMapper.getBillStatus();
+	}
 }
