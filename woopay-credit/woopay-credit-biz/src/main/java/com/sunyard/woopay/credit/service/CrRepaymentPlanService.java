@@ -22,6 +22,8 @@ import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 
+import java.util.List;
+
 /**
  * 还款计划表
  *
@@ -46,15 +48,20 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 	/**
 	 * 订单还款时更新还款计划
 	 */
-	int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan);
+	int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan,String iouId);
 
 	/**
 	 * 更新还款计划
 	 */
-	int updateRepaymenetPlan(CrRepaymentPlan crRepaymentPlan);
+	int updateRepaymentPlan(CrRepaymentPlan crRepaymentPlan,String iouId,String repayPlanId);
 
 	/**
 	 * 根据id查询还款计划
 	 */
 	CrRepaymentPlan queryRepayPlanById(String repayPlanId);
+
+	/**
+	 * 查询还款计划中为-还款中
+	 */
+	List<CrRepaymentPlan> getRepayStatus();
 }

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.api.feign;
 
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
 import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
@@ -43,7 +44,7 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/credit/repayment/plan/query")
-	R repaymentPlanQuery(@RequestBody ApiReqDto<RepaymentPlanReqDto> req);
+	ResponseDto repaymentPlanQuery(@RequestBody ApiReqDto<RepaymentPlanReqDto> req);
 
 
 }
