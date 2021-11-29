@@ -15,6 +15,9 @@ public class RepayPlanListRespDto {
 	@ApiModelProperty(value="借据号")
 	private String iouId;
 
+	@ApiModelProperty(value="还款计划编号")
+	private String repayPlanId;
+
 	@ApiModelProperty(value="支付订单编号")
 	private String payOrderId;
 

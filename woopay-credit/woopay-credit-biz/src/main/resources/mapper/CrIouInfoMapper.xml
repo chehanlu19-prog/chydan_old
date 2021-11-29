@@ -53,10 +53,4 @@
                         <result property="updatedTime" column="UPDATED_TIME"/>
                         <result property="deleteFlag" column="DELETE_FLAG"/>
             </resultMap>
-
-	<!--查询借据为已放款或部分当款的借据-->
-	<select id="getBillStatus" resultType="com.sunyard.woopay.credit.entity.CrIouInfo">
-		select * from cr_iou_info  where bill_status in ("2","4")
-	</select>
-
 </mapper>
