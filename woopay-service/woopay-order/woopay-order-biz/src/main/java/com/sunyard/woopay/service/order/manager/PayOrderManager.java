@@ -8,6 +8,8 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.OrderInfoDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderCreateReqDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +40,10 @@ public class PayOrderManager {
 	 */
 	public R payOrderCreate(PayOrderCreateReqDto reqDto) {
 		try {
-			//创建订单
+			//参数校验
+			reqDto.validateParam();
+			reqDto.getOrderInfo().validateParam();
+
 			OrderLogPay orderLogPay = new OrderLogPay();
 			BeanUtils.copyProperties(reqDto, orderLogPay);
 			//超时时间
@@ -66,5 +71,29 @@ public class PayOrderManager {
 		}
 	}
 
+	/**
+	 * 支付订单创建
+	 * 1.创建订单
+	 * 2.返回创建结果
+	 * @param reqDto
+	 * @return
+	 */
+	public R payOrderQuery(PayOrderQueryReqDto reqDto) {
+		try {
+			if(StringUtils.isEmpty(reqDto.getOrderId())&&StringUtils.isEmpty(reqDto.getOutOrderId())){
+				return  R.failed("订单号和外部订单号不能同时为空！");
+			}
+			PayOrderQueryRespDto respDto = new PayOrderQueryRespDto();
+			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(reqDto.getOrderId(),reqDto.getOutOrderId());
+			if(orderLogPay==null){
+				return  R.failed("未查询到订单信息！");
+			}
+			BeanUtils.copyProperties(orderLogPay,respDto);
+			return R.ok(respDto);
+		} catch (Exception e) {
+			log.error("支付订单创建，发送请求失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+	}
 
 }

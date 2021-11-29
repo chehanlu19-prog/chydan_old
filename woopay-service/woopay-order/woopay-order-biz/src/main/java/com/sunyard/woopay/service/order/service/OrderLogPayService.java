@@ -30,4 +30,6 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	boolean saveInfo(OrderLogPay orderLogPay);
 
+	OrderLogPay queryByOrderId(String orderId,String outOrderId);
+
 }

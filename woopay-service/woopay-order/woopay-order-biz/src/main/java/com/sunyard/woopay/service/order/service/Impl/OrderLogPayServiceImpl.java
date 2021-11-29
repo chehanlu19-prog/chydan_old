@@ -16,11 +16,12 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
-import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -51,5 +52,17 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
 		return super.save(orderLogPay);
+	}
+
+	@Override
+	public OrderLogPay queryByOrderId(String orderId, String outOrderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderId)){
+			queryWrapper.in("order_id",orderId);
+		}
+		if(StringUtils.isNotEmpty(outOrderId)){
+			queryWrapper.in("out_order_id",outOrderId);
+		}
+		return baseMapper.selectOne(queryWrapper);
 	}
 }
