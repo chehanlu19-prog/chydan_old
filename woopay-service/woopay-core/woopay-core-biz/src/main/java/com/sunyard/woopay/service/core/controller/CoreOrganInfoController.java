@@ -134,4 +134,16 @@ public class CoreOrganInfoController {
         return R.ok(coreOrganInfoService.checkName(coreOrganInfo));
     }
 
+	/**
+	 * 获取资方/商户/平台下拉列表数据
+	 *
+	 * @param type type
+	 * @return R
+	 */
+	@SysLog("通过id删除收单通道信息")
+	@GetMapping("/selectDic/{type}")
+	public R selectDic(@PathVariable String type) {
+		return R.ok(coreOrganInfoService.selectDic(type));
+	}
+
 }

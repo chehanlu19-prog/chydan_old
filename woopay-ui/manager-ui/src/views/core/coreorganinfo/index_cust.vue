@@ -328,12 +328,12 @@
           },
 
           handleClickTab(tab) {
-            this.$refs.form2.clearValidate()
-            this.$refs.form2.resetFields()
-            this.$refs.form3.clearValidate()
-            this.$refs.form3.resetFields()
+            // this.$refs.form2.clearValidate()
+            // this.$refs.form2.resetFields()
+            // this.$refs.form3.clearValidate()
+            // this.$refs.form3.resetFields()
             this.$refs.form1.clearValidate()
-            this.$refs.form1.resetFields()
+            // this.$refs.form1.resetFields()
           },
           accountOpen(row) {
             this.dialogFormAccount = true

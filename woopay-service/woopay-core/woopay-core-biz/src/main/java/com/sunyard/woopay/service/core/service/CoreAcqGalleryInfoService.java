@@ -17,8 +17,11 @@
 
 package com.sunyard.woopay.service.core.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
+
+import java.util.List;
 
 /**
  * 收单通道信息
@@ -27,5 +30,16 @@ import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
  * @date 2021-11-19 16:29:27
  */
 public interface CoreAcqGalleryInfoService extends IService<CoreAcqGalleryInfo> {
+	Page<CoreAcqGalleryInfo> pageInfo(Page page,CoreAcqGalleryInfo coreAcqGalleryInfo);
+
+	Boolean saveInfo(CoreAcqGalleryInfo coreAcqGalleryInfo);
+
+	Boolean updateInfo(CoreAcqGalleryInfo coreAcqGalleryInfo);
+
+	Boolean checkName(CoreAcqGalleryInfo coreAcqGalleryInfo);
+
+	Boolean deleteInfo(String  id);
+
+	List<CoreAcqGalleryInfo> selectDic();
 
 }

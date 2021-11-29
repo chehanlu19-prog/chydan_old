@@ -203,7 +203,7 @@ export const tableOptionCorporation = {
   "menuAlign": "center",
   "align": "center",
   "searchMenuSpan": 6,
-  "labelWidth":120 ,
+  "labelWidth":140 ,
   "searchLabelWidth":100,
   "column":
       [

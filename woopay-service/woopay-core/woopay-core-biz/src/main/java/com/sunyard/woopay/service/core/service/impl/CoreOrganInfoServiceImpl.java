@@ -80,8 +80,8 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
         coreOrganInfo.setUniqueId(sequence.nextNo());
         coreOrganInfo.setCreatedTime(LocalDateTime.now());
         coreOrganInfo.setUpdatedTime(LocalDateTime.now());
-        coreOrganInfo.setStatus("00");
-        coreOrganInfo.setDeletedFlag("Y");
+        coreOrganInfo.setStatus(ParamResolver.getStr("CORE_ORGAN_STATUS"));
+        coreOrganInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
         return SqlHelper.retBool(baseMapper.insert(coreOrganInfo));
     }
 
@@ -100,6 +100,13 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
         coreOrganInfo.setDeletedFlag("N");
         return SqlHelper.retBool(baseMapper.updateById(coreOrganInfo));
     }
+
+	@Override
+	public List<CoreOrganInfo> selectDic(String type) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("type",type);
+		return baseMapper.selectList(queryWrapper);
+	}
 
 
 }
