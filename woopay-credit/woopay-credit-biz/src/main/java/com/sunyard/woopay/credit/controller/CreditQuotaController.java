@@ -3,7 +3,9 @@ package com.sunyard.woopay.credit.controller;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
@@ -37,12 +39,25 @@ public class CreditQuotaController {
 	 * @param req
 	 * @return
 	 */
+	@ApiSign
 	@Inner(value = false)
 	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
 	@PostMapping( value = "/user/quota/query" )
 	public ApiRespDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CreditQuotaQueryReqDto> req) {
 		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
 		return ApiRespDto.ok(creditQuotaManager.userCreditQuotaQuery(req.getContent()));
+	}
+	/**
+	 * 用户授信信息查询(内部)
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
+	@PostMapping( value = "/inner/user/quota/query" )
+	public ResponseDto userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req) {
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
+		return creditQuotaManager.userCreditQuotaQuery(req);
 	}
 	/**
 	 * 客户订单风控
@@ -90,9 +105,9 @@ public class CreditQuotaController {
 	@Inner(value = false)
 	@ApiOperation(value = "额度变更", notes = "额度变更")
 	@PostMapping( value = "/change/quota" )
-	public R merchantCreditQuota(@RequestBody QuotaChangeReqDto req) {
+	public R quotaChange(@RequestBody QuotaChangeReqDto req) {
 		log.info("额度变更请求参数:{}", JSON.toJSON(req));
-		return R.ok(creditQuotaManager.quotaChange(req));
+		return creditQuotaManager.quotaChange(req);
 	}
 
 }
