@@ -30,7 +30,4 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan> {
 
-	int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan);
-
-	int updateRepaymenetPlan(CrRepaymentPlan crRepaymentPlan);
 }

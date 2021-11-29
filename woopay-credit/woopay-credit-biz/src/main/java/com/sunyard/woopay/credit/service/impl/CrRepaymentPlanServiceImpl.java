@@ -17,13 +17,17 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 还款计划表
@@ -34,6 +38,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMapper, CrRepaymentPlan> implements CrRepaymentPlanService {
 
+	@Autowired
 	private CrRepaymentPlanMapper crRepaymentPlanMapper;
 	/**
 	 * 借据还款计划查询
@@ -66,13 +71,20 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	 * @return
 	 */
 	@Override
-	public int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan) {
-		return crRepaymentPlanMapper.refundOrderUpdate(crRepaymentPlan);
+	public int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan,String iouId) {
+		UpdateWrapper updateWrapper = new UpdateWrapper();
+		updateWrapper.eq("IOU_ID",iouId);
+		return baseMapper.update(crRepaymentPlan,updateWrapper);
 	}
 
 	@Override
-	public int updateRepaymenetPlan(CrRepaymentPlan crRepaymentPlan) {
-		return crRepaymentPlanMapper.updateRepaymenetPlan(crRepaymentPlan);
+	public int updateRepaymentPlan(CrRepaymentPlan crRepaymentPlan,String iouId,String repayPlanId) {
+
+		UpdateWrapper updateWrapper = new UpdateWrapper();
+		updateWrapper.eq("IOU_ID",iouId);
+		updateWrapper.eq("REPAY_PLAN_ID",repayPlanId);
+		return baseMapper.update(crRepaymentPlan,updateWrapper);
+
 	}
 
 	@Override
@@ -80,5 +92,12 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("REPAY_PLAN_ID",repayPlanId);
 		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
+	public List<CrRepaymentPlan> getRepayStatus() {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("REPAY_STATUS","2");
+		return baseMapper.selectList(queryWrapper);
 	}
 }
