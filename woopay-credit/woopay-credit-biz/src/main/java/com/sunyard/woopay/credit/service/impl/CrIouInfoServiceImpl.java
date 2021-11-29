@@ -63,13 +63,14 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("iou_id",iouId);
 		return baseMapper.selectOne(queryWrapper);
-//		return baseMapper.selectById(iouId);
 	}
 
 	@Override
-	public CrIouInfo getIouInfoByOrderId(String orderId) {
+	public CrIouInfo getIouInfoByOrderId(String orderId,String borrowDate,String customerId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("pay_order_id",orderId);
+		queryWrapper.eq("PAY_ORDER_NO",orderId);
+		queryWrapper.eq("BORROW_DATE",borrowDate);
+		queryWrapper.eq("CUSTOMER_ID",customerId);
 		return baseMapper.selectOne(queryWrapper);
 	}
 }

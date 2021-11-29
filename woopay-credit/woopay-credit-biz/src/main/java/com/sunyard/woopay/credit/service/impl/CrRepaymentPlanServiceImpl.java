@@ -38,21 +38,17 @@ import java.util.List;
 @Service
 public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMapper, CrRepaymentPlan> implements CrRepaymentPlanService {
 
-	@Autowired
-	private CrRepaymentPlanMapper crRepaymentPlanMapper;
 	/**
 	 * 借据还款计划查询
 	 * @param reqDto
 	 * @return
 	 */
 	@Override
-	public CrRepaymentPlan repaymentPlanQuery(RepaymentPlanReqDto reqDto){
+	public List<CrRepaymentPlan> repaymentPlanQuery(RepaymentPlanReqDto reqDto){
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("CUSTOMER_ID",reqDto.getCustomerId());
 		queryWrapper.eq("PAY_ORDER_ID",reqDto.getOrderId());
 		queryWrapper.eq("REPAY_STATUS",reqDto.getRepayStatus());
-		queryWrapper.eq("BORROW_DATE",reqDto.getBorrowDate());
-		return baseMapper.selectOne(queryWrapper);
+		return baseMapper.selectList(queryWrapper);
 	}
 
 	/**
