@@ -17,10 +17,16 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 支付订单流水表
@@ -31,4 +37,19 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, OrderLogPay> implements OrderLogPayService {
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Override
+	public boolean saveInfo(OrderLogPay orderLogPay) {
+		// 生成主键
+		String id = sequence.nextNo();
+		orderLogPay.setOrderId(id);
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setDeletedFlag("N");//未删除标记
+		orderLogPay.setUpdatedTime(currentTime);
+		orderLogPay.setCreatedTime(currentTime);
+		return super.save(orderLogPay);
+	}
 }

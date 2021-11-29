@@ -63,10 +63,13 @@ public class CreditQuotaManager {
 
 			//todo 调风控接口获取风控结果
 
+			respDto.setCanStage("Y");
+
 			//必须是客户，额度申请必须是通过，比如存在订单号才有值,是-Y,否-N
 			if(req.getQueryType().equals(ParamResolver.getStr("CUST_TYPE"))&& StrUtil.isNotEmpty(req.getOrderId())
-			&&(crUserCreditInfo.getUsableQuota().compareTo(new BigDecimal(0))==1)){
-				respDto.setCanStage("Y");
+			&&(crUserCreditInfo.getUsableQuota().compareTo(new BigDecimal(0))==-1)){
+				respDto.setCanStage("N");
+				respDto.setMsg("该用户号【"+req.getOrderId()+"】可用额度为零！");
 			}
 
 			respDto.setUsableQuota(crUserCreditInfo.getUsableQuota().toString());
