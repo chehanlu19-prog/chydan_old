@@ -38,10 +38,10 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-core</artifactId>
 		</dependency>
-		<!--安全模块 -->
+		<!--安全模块-->
 		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-oauth2</artifactId>
+			<groupId>org.springframework.security.oauth.boot</groupId>
+			<artifactId>spring-security-oauth2-autoconfigure</artifactId>
 		</dependency>
 		<!--feign-->
 		<dependency>
@@ -59,10 +59,10 @@
 			<artifactId>spring-data-redis</artifactId>
 		</dependency>
 		<!--upms fegin 调用相关工具类-->
-		<dependency>
-			<groupId>com.sunyard</groupId>
-			<artifactId>woopay-upms-api</artifactId>
-		</dependency>
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-upms-api</artifactId>
+        </dependency>
 		<!-- token 管理 -->
 		<dependency>
 			<groupId>com.auth0</groupId>
@@ -74,5 +74,5 @@
 			<artifactId>fastjson</artifactId>
 			<version>1.2.7</version>
 		</dependency>
-	</dependencies>
+    </dependencies>
 </project>

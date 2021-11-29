@@ -99,12 +99,18 @@ activitiModeler
                   tenantId = JSON.parse(localStorage.getItem('woopay-tenantId')).content
                 }
 
+                var token = ''
+                if (sessionStorage.getItem('woopay-access_token')){
+                  token = JSON.parse(sessionStorage.getItem('woopay-access_token')).content
+                }
+
                 var modelUrl = KISBPM.URL.getModel(modelId);
 
                 $http({method: 'GET',
                     url: modelUrl,
                    headers: {
-                    'TENANT-ID': tenantId
+                     'Authorization': 'Bearer '+token,
+                     'TENANT-ID': tenantId
                    }
                 }).
                     success(function (data, status, headers, config) {

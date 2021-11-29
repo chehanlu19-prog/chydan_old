@@ -25,8 +25,8 @@ export const calcDate = (date1, date2) => {
 /**
  * 日期格式化
  */
-export function dateFormat(date,format) {
-  //let format = 'yyyy-MM-dd hh:mm:ss'
+export function dateFormat(date) {
+  let format = 'yyyy-MM-dd hh:mm:ss'
   if (date !== 'Invalid Date') {
     var o = {
       'M+': date.getMonth() + 1, // month

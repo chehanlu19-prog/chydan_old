@@ -17,13 +17,12 @@
 
 package com.sunyard.woopay.act;
 
-import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * @author woopay
@@ -32,8 +31,8 @@ import org.springframework.context.annotation.Import;
 @EnableWoopaySwagger2
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
-@SpringCloudApplication
-@Import(SpringContextHolder.class)
+@EnableDiscoveryClient
+@SpringBootApplication
 public class WoopayActivitiApplication {
 
 	public static void main(String[] args) {

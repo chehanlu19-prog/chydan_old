@@ -91,13 +91,23 @@ public enum ParamValidateError implements EnumAware {
 	ORDER_REFUND_NO_OPERATOR_ID_ERROR("40001049", "操作者编号不能为空"),
 	ORI_OUT_ORDER_ID_AND_ORI_ORDER_ID_ERROR("40001050", "原外部订单号和原平台订单号不能同时为空"),
 	ORDER_REFUND_NO_OUT_RFUND_ORD_Id_ERROR("40001051", "外部退款订单号不能为空"),
+	BLNG_SRC_TP_NO_ERROR("40001052", "所属源类型不能为空"),
+	BLNG_SRC_ID_NO_ERROR("40001053", "所属源编号不能为空"),
+	CUSTOMER_NO_ERROR("40001054", "客户编号不能为空"),
+	ORDER_NO_ERROR("40001055", "订单编号不能为空"),
+	ADJUST_SOURCE_NO_ERROR("40001056", "调整流水源不能为空"),
+	ADJUST_MKT_ID_NO_ERROR("40001057", "调整流水编号不能为空"),
+	ADJUST_MKT_AMT_NO_ERROR("40001058", "调整流水调整值不能为空"),
+	ADJUST_DRCTN_NO_ERROR("40001059", "调整方向不能为空"),
+	OUT_ACCT_NO_NO_ERROR("40001060", "出账账簿号不能为空"),
+	PAYMETHID_NO_ERROR("40001061", "支付方式编号不能为空"),
 
 	//woopay新增参数非法
 	OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),
 	OVER_TIME_ILL_ERROR("40002012", "支付超时时间{overTime}不合法"),
 	OVER_TIME_LENGTH_ILL_ERROR("40002013", "支付超时时间不能小于5分钟，不能大于1440分钟！"),
-	SUM_AMT_ILL_ERROR("40002014","订单总金额不合法"),
-	SUM_AMT_LESS_ZERO_ERROR("40002015", "订单总金额不能小于等于零"),
+	AMT_ILL_ERROR("40002014","金额不合法"),
+	AMT_LESS_ZERO_ERROR("40002015", "金额不能小于等于零"),
 
 
 

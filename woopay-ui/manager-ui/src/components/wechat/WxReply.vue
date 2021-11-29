@@ -189,6 +189,7 @@
         },
         actionUrl: '/mp/wxmaterial/materialFileUpload',
         headers: {
+          'TENANT-ID': store.getters.userInfo.tenantId,
           Authorization: 'Bearer ' + store.getters.access_token
         }
       }

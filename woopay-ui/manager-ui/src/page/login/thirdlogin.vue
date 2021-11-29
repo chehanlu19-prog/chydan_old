@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import { openWindow } from '@/util/util'
+import { openWindow } from '@/util'
 
 export default {
   name: 'SocialSignin',

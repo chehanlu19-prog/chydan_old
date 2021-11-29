@@ -130,8 +130,6 @@ export function html2Text(val) {
   return div.textContent || div.innerText
 }
 
-// 去除数据空格
 export function toThousandslsFilter(num) {
   return (+num || 0).toString().replace(/^-?\d+/g, m => m.replace(/(?=(?!\b)(\d{3})+$)/g, ','))
 }
-

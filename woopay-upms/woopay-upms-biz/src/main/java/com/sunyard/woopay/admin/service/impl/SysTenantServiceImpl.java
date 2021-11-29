@@ -16,12 +16,9 @@
  */
 package com.sunyard.woopay.admin.service.impl;
 
-import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.admin.api.dto.MenuTree;
 import com.sunyard.woopay.admin.api.entity.*;
-import com.sunyard.woopay.admin.api.util.TreeUtil;
 import com.sunyard.woopay.admin.mapper.SysRoleMenuMapper;
 import com.sunyard.woopay.admin.mapper.SysTenantMapper;
 import com.sunyard.woopay.admin.service.*;
@@ -30,7 +27,6 @@ import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.data.tenant.TenantBroker;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -44,6 +40,8 @@ import java.util.stream.Collectors;
 
 /**
  * 租户
+ *
+ * mybatis-plus 3.4.3.3 特殊处理 https://github.com/baomidou/mybatis-plus/pull/3592
  *
  * @author woopay
  * @date 2019-05-15 15:55:41
@@ -159,8 +157,7 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
 			userRole.setRoleId(role.getRoleId());
 			userRoleService.save(userRole);
 			// 插入新的菜单
-			saveTenantMenu(TreeUtil.buildTree(menuList, CommonConstants.MENU_TREE_ROOT_ID),
-					CommonConstants.MENU_TREE_ROOT_ID);
+			saveTenantMenu(menuList, CommonConstants.MENU_TREE_ROOT_ID, CommonConstants.MENU_TREE_ROOT_ID);
 			List<SysMenu> newMenuList = menuService.list();
 
 			// 查询全部菜单,构造角色菜单关系
@@ -172,16 +169,19 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
 			}).collect(Collectors.toList());
 			roleMenuMapper.insertBatchSomeColumn(roleMenuList);
 			// 插入系统字典
-			dictService.saveBatch(dictList);
+			dictService.saveBatch(dictList.stream().peek(d -> d.setId(null)).collect(Collectors.toList()));
 			// 处理字典项最新关联的字典ID
-			List<SysDictItem> itemList = dictList.stream().flatMap(dict -> dictItemList.stream()
-					.filter(item -> item.getType().equals(dict.getType())).peek(item -> item.setDictId(dict.getId())))
-					.collect(Collectors.toList());
+			List<SysDictItem> itemList = dictList.stream().flatMap(
+					dict -> dictItemList.stream().filter(item -> item.getType().equals(dict.getType())).peek(item -> {
+						item.setDictId(dict.getId());
+						item.setId(null);
+					})).collect(Collectors.toList());
 
 			// 插入客户端
-			clientServices.saveBatch(clientDetailsList);
+			clientServices.saveBatch(clientDetailsList.stream().peek(d -> d.setId(null)).collect(Collectors.toList()));
 			// 插入系统配置
-			paramService.saveBatch(publicParamList);
+			paramService
+					.saveBatch(publicParamList.stream().peek(d -> d.setPublicId(null)).collect(Collectors.toList()));
 			return dictItemService.saveBatch(itemList);
 		}));
 
@@ -189,21 +189,20 @@ public class SysTenantServiceImpl extends ServiceImpl<SysTenantMapper, SysTenant
 
 	/**
 	 * 保存新的租户菜单，维护成新的菜单
-	 * @param nodeList 节点树
-	 * @param parent 上级
+	 * @param menuList 菜单列表
+	 * @param originParentId 原始上级
+	 * @param targetParentId 目标上级
 	 */
-	private void saveTenantMenu(List<MenuTree> nodeList, Integer parent) {
-		for (MenuTree node : nodeList) {
-			SysMenu menu = new SysMenu();
-			BeanUtils.copyProperties(node, menu, "parentId");
-			menu.setParentId(parent);
+	private void saveTenantMenu(List<SysMenu> menuList, Integer originParentId, Integer targetParentId) {
+		menuList.stream().filter(menu -> menu.getParentId().equals(originParentId)).forEach(menu -> {
+			// 保存菜单原始menuId， 方便查询子节点使用
+			Integer originMenuId = menu.getMenuId();
+			menu.setMenuId(null);
+			menu.setParentId(targetParentId);
 			menuService.save(menu);
-			if (CollUtil.isNotEmpty(node.getChildren())) {
-				List<MenuTree> childrenList = node.getChildren().stream().map(treeNode -> (MenuTree) treeNode)
-						.collect(Collectors.toList());
-				saveTenantMenu(childrenList, menu.getMenuId());
-			}
-		}
+			// 查找此节点的子节点，然后子节点的重新插入父节点更改为新的menuId
+			saveTenantMenu(menuList, originMenuId, menu.getMenuId());
+		});
 	}
 
 }

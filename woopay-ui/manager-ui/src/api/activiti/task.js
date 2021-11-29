@@ -1,5 +1,5 @@
 /*
- *    Copyright (c) 2018-2025, epay All rights reserved.
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions are met:
@@ -12,53 +12,37 @@
  * Neither the name of the pig4cloud.com developer nor the names of its
  * contributors may be used to endorse or promote products derived from
  * this software without specific prior written permission.
- * Author: epay
+ * Author: woopay
  */
 
 import request from '@/router/axios'
 
 export function fetchList(query) {
-    return request({
-        url: '/act/task/todo',
-        method: 'get',
-        params: query
-    })
-}
-
-export function fetchListHaveDo(query) {
-    return request({
-        url: '/act/task/havedo',
-        method: 'get',
-        params: query
-    })
-}
-
-export function fetchListHaveSent(query) {
-    return request({
-        url: '/act/task/havesent',
-        method: 'get',
-        params: query
-    })
+  return request({
+    url: '/act/task/todo',
+    method: 'get',
+    params: query
+  })
 }
 
 export function fetchDetail(id) {
-    return request({
-        url: '/act/task/' + id,
-        method: 'get'
-    })
+  return request({
+    url: '/act/task/' + id,
+    method: 'get'
+  })
 }
 
 export function fetchComment(id) {
-    return request({
-        url: '/act/task/comment/' + id,
-        method: 'get'
-    })
+  return request({
+    url: '/act/task/comment/' + id,
+    method: 'get'
+  })
 }
 
 export function doTask(obj) {
-    return request({
-        url: '/act/task',
-        method: 'post',
-        data: obj
-    })
+  return request({
+    url: '/act/task',
+    method: 'post',
+    data: obj
+  })
 }

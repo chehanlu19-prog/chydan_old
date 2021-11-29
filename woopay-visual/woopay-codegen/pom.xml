@@ -14,6 +14,13 @@
 
 	<description>代码生成模块</description>
 
+	<properties>
+		<sqlserver.version>4.0</sqlserver.version>
+		<db2.version>11.5.0.0</db2.version>
+		<oracle.version>12.1.0.1-atlassian-hosted</oracle.version>
+		<configuration.version>1.10</configuration.version>
+	</properties>
+
 	<dependencies>
 		<!--注册中心客户端-->
 		<dependency>
@@ -44,6 +51,29 @@
 			<groupId>mysql</groupId>
 			<artifactId>mysql-connector-java</artifactId>
 		</dependency>
+		<!-- postgresql 驱动 -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+		</dependency>
+		<!-- oracle 驱动 -->
+		<dependency>
+			<groupId>com.oracle</groupId>
+			<artifactId>ojdbc6</artifactId>
+			<version>${oracle.version}</version>
+		</dependency>
+		<!-- sqlserver 驱动 -->
+		<dependency>
+			<groupId>com.microsoft.sqlserver</groupId>
+			<artifactId>sqljdbc4</artifactId>
+			<version>${sqlserver.version}</version>
+		</dependency>
+		<!-- db2 驱动-->
+		<dependency>
+			<groupId>com.ibm.db2</groupId>
+			<artifactId>jcc</artifactId>
+			<version>${db2.version}</version>
+		</dependency>
 		<!-- druid 连接池 -->
 		<dependency>
 			<groupId>com.alibaba</groupId>
@@ -53,6 +83,11 @@
 		<dependency>
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>commons-configuration</groupId>
+			<artifactId>commons-configuration</artifactId>
+			<version>${configuration.version}</version>
 		</dependency>
 		<!--swagger-->
 		<dependency>

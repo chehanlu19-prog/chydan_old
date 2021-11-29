@@ -1,11 +1,9 @@
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import payment.api.tx.payroll.Tx4600Request;
 import payment.api.util.GUIDGenerator;
 import payment.api.vo.ImageInfo;
@@ -18,7 +16,6 @@ import java.util.ArrayList;
  * @createTime 2021/11/21 17:57
  */
 @Slf4j
-@RunWith(SpringJUnit4ClassRunner.class)
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class Tx4600Test {
 

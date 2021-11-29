@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.credit.manager.CreditQuotaManager;
+import com.sunyard.woopay.credit.manager.RiskManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -17,8 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**授信额度管理Controller
- * @Description:
+/**
+ * @Description:授信额度管理Controller
  * @Auther: li.xiang
  * @create: 2021/11/22
  */
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CreditQuotaController {
 
 	private CreditQuotaManager creditQuotaManager;
+	private RiskManager riskManager;
 	/**
 	 * 用户授信信息查询
 	 * @param req
@@ -52,7 +54,7 @@ public class CreditQuotaController {
 	@PostMapping( value = "/customer/order/risk" )
 	public ApiRespDto<CreditQuotaQueryRespDto> customerOrderRisk(@RequestBody ApiReqDto<CustomerOrderRiskReqDto> req) {
 		log.info("客户订单风控请求参数:{}", JSON.toJSON(req));
-		return ApiRespDto.ok(creditQuotaManager.customerOrderRisk(req.getContent()));
+		return ApiRespDto.ok(riskManager.customerOrderRisk(req.getContent()));
 	}
 	/**
 	 * 客户额度授信
@@ -64,7 +66,7 @@ public class CreditQuotaController {
 	@PostMapping( value = "/customer/credit/quota" )
 	public R customerCreditQuota(@RequestBody CustomerCreditQuotaReqDto req) {
 		log.info("客户额度授信请求参数:{}", JSON.toJSON(req));
-		return R.ok(creditQuotaManager.customerCreditQuota(req));
+		return creditQuotaManager.customerCreditQuota(req);
 	}
 
 	/**
@@ -77,33 +79,7 @@ public class CreditQuotaController {
 	@PostMapping( value = "/merchant/credit/quota" )
 	public R merchantCreditQuota(@RequestBody MerchantCreditQuotaReqDto req) {
 		log.info("商户额度授信请求参数:{}", JSON.toJSON(req));
-		return R.ok(creditQuotaManager.merchantCreditQuota(req));
-	}
-
-	/**
-	 * 授信额度通知资金方
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "授信额度通知资金方", notes = "授信额度通知资金方")
-	@PostMapping( value = "/quota/notify/funder" )
-	public R quotaNotifyFunder(@RequestBody QuotaNotifyFunderReqDto req) {
-		log.info("授信额度通知资金方请求参数:{}", JSON.toJSON(req));
-		return R.ok(creditQuotaManager.quotaNotifyFunder(req));
-	}
-
-	/**
-	 * 额度变动通知资金方
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "额度变动通知资金方", notes = "额度变动通知资金方")
-	@PostMapping( value = "/quota/change/notify" )
-	public R quotaChangeNotifyFunder(@RequestBody QuotaChangeNotifyFunderReqDto req) {
-		log.info("额度变动通知资金方请求参数:{}", JSON.toJSON(req));
-		return R.ok(creditQuotaManager.quotaChangeNotifyFunder(req));
+		return creditQuotaManager.merchantCreditQuota(req);
 	}
 
 	/**

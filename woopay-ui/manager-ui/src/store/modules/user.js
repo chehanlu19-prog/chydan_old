@@ -1,7 +1,7 @@
 import {getStore, setStore} from '@/util/store'
 import {isURL, validatenull} from '@/util/validate'
-import {loginByMobile, loginBySocial, loginByUsername,getUserInfo, logout, refreshToken} from '@/api/login'
-import {deepClone, encryption} from '@/util/util'
+import {loginByMobile, loginBySocial, loginByUsername, getUserInfo, logout, refreshToken} from '@/api/login'
+import {deepClone, encryption} from '@/util'
 import webiste from '@/const/website'
 import {resetRouter} from '@/router/router'
 import {getMenu, getTopMenu} from '@/api/admin/menu'
@@ -41,9 +41,6 @@ const user = {
       name: 'menu'
     }) || [],
     menuAll: [],
-    expires_in: getStore({
-      name: 'expires_in'
-    }) || '',
     access_token: getStore({
       name: 'access_token'
     }) || '',
@@ -64,9 +61,6 @@ const user = {
           const data = response.data
           commit('SET_ACCESS_TOKEN', data.access_token)
           commit('SET_REFRESH_TOKEN', data.refresh_token)
-          commit('SET_EXPIRES_IN', data.expires_in)
-          commit('SET_USER_INFO', data.user_info)
-          commit('SET_PERMISSIONS', data.user_info.authorities || [])
           commit('CLEAR_LOCK')
           resolve()
         }).catch(error => {
@@ -81,9 +75,6 @@ const user = {
           const data = response.data
           commit('SET_ACCESS_TOKEN', data.access_token)
           commit('SET_REFRESH_TOKEN', data.refresh_token)
-          commit('SET_EXPIRES_IN', data.expires_in)
-          commit('SET_USER_INFO', data.user_info)
-          commit('SET_PERMISSIONS', data.user_info.authorities || [])
           commit('CLEAR_LOCK')
           resolve()
         }).catch(error => {
@@ -98,9 +89,6 @@ const user = {
           const data = response.data
           commit('SET_ACCESS_TOKEN', data.access_token)
           commit('SET_REFRESH_TOKEN', data.refresh_token)
-          commit('SET_EXPIRES_IN', data.expires_in)
-          commit('SET_USER_INFO', data.user_info)
-          commit('SET_PERMISSIONS', data.user_info.authorities || [])
           commit('CLEAR_LOCK')
           resolve()
         }).catch(error => {
@@ -115,7 +103,6 @@ const user = {
           const data = response.data
           commit('SET_ACCESS_TOKEN', data.access_token)
           commit('SET_REFRESH_TOKEN', data.refresh_token)
-          commit('SET_EXPIRES_IN', data.expires_in)
           commit('CLEAR_LOCK')
           resolve()
         }).catch(error => {
@@ -130,7 +117,7 @@ const user = {
           const data = res.data.data || {}
           commit('SET_USER_INFO', data.sysUser)
           commit('SET_ROLES', data.roles || [])
-          commit('UPDATE_PERMISSIONS', data.permissions || [])
+          commit('SET_PERMISSIONS', data.permissions || [])
           resolve(data)
         }).catch(() => {
           reject()
@@ -147,7 +134,6 @@ const user = {
           commit('SET_USER_INFO', {})
           commit('SET_ACCESS_TOKEN', '')
           commit('SET_REFRESH_TOKEN', '')
-          commit('SET_EXPIRES_IN', '')
           commit('SET_ROLES', [])
           commit('DEL_ALL_TAG')
           commit('CLEAR_LOCK')
@@ -174,6 +160,9 @@ const user = {
     },
     // 获取系统菜单
     GetMenu({commit}, obj) {
+      // 记录用户点击顶部信息，保证刷新的时候不丢失
+      commit('LIKE_TOP_MENUID', obj)
+
       return new Promise(resolve => {
         getMenu(obj.id).then((res) => {
           const data = res.data.data
@@ -203,14 +192,6 @@ const user = {
       setStore({
         name: 'access_token',
         content: state.access_token,
-        type: 'session'
-      })
-    },
-    SET_EXPIRES_IN: (state, expires_in) => {
-      state.expires_in = expires_in
-      setStore({
-        name: 'expires_in',
-        content: state.expires_in,
         type: 'session'
       })
     },
@@ -246,19 +227,6 @@ const user = {
       state.roles = roles
     },
     SET_PERMISSIONS: (state, permissions) => {
-      const list = {}
-      for (let i = 0; i < permissions.length; i++) {
-        list[permissions[i].authority] = true
-      }
-
-      state.permissions = list
-      setStore({
-        name: 'permissions',
-        content: list,
-        type: 'session'
-      })
-    },
-    UPDATE_PERMISSIONS: (state, permissions) => {
       const list = {}
       for (let i = 0; i < permissions.length; i++) {
         list[permissions[i]] = true

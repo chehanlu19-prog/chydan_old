@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.channel.dto.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,11 +17,17 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel(value = "控股人域")
 public class ShareholderPart {
 
+    @ApiModelProperty(value = "控股股东姓名")
     private String shareholderName;
+    @ApiModelProperty(value = "控股股东证件类型")
     private String shCredentialType;
+    @ApiModelProperty(value = "控股股东证件号码")
     private String shCredentialNumber;
+    @ApiModelProperty(value = "控股股东证件发证日")
     private String shPersonIssDate;
+    @ApiModelProperty(value = "控股股东证件有效期")
     private String shPersonExpiryDate;
 }

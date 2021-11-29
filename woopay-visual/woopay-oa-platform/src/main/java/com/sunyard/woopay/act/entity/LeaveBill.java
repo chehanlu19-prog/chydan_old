@@ -22,7 +22,6 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -71,7 +70,6 @@ public class LeaveBill extends Model<LeaveBill> {
 	/**
 	 * 提交时间
 	 */
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern="yyyy-MM-dd HH:mm:ss")
 	private LocalDateTime leaveTime;
 
 	/**
@@ -99,7 +97,7 @@ public class LeaveBill extends Model<LeaveBill> {
 	 * 主键值
 	 */
 	@Override
-	protected Serializable pkVal() {
+	public Serializable pkVal() {
 		return this.leaveId;
 	}
 

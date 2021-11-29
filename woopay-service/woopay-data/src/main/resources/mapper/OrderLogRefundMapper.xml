@@ -28,7 +28,8 @@
         <result property="prntOrderId" column="PRNT_ORDER_ID"/>
         <result property="outOrderId" column="OUT_ORDER_ID"/>
         <result property="reqTime" column="REQ_TIME"/>
-        <result property="operator" column="OPERATOR"/>
+        <result property="operatorId" column="OPERATOR_ID"/>
+        <result property="operatorName" column="OPERATOR_NAME"/>
         <result property="source" column="SOURCE"/>
         <result property="merchantId" column="MERCHANT_ID"/>
         <result property="merchantName" column="MERCHANT_NAME"/>

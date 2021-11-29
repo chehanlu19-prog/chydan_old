@@ -49,5 +49,10 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-feign</artifactId>
 		</dependency>
+		<!-- excel 导入导出 -->
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-excel</artifactId>
+		</dependency>
 	</dependencies>
 </project>

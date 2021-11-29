@@ -88,6 +88,11 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="商户名称")
     private String merchantName;
     /**
+     * 商户收款账簿号
+     */
+    @ApiModelProperty(value="商户收款账簿号")
+    private String inAcctNo;
+    /**
      * 门店编号
      */
     @ApiModelProperty(value="门店编号")

@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.channel.dto.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,35 +17,29 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel(value = "分账结算域")
 public class SplitItem {
 
+    @ApiModelProperty(value = "分账结算交易流水号")
     private String splitTxSN;
+    @ApiModelProperty(value = "分账用户 ID")
     private String splitUserID;
+    @ApiModelProperty(value = "分账账户号码")
     private String splitAccountNumber;
+    @ApiModelProperty(value = "绑定流水号")
     private String splitBindingTxSN;
+    @ApiModelProperty(value = "银行账户类型,11=个人账户,12=企业账户")
     private String splitBankAccountType;
+    @ApiModelProperty(value = "银行 ID")
     private String splitBankID;
+    @ApiModelProperty(value = "账户名称")
     private String splitBankAccountName;
+    @ApiModelProperty(value = "账户号码")
     private String splitBankAccountNumber;
+    @ApiModelProperty(value = "结算金额")
     private String splitAmount;
-    private String splitFrozenAmount;
+    @ApiModelProperty(value = "分账备注")
     private String note;
-    private String splitBusinessType;
-    private String percentage;
-    private String splitAccountType;
-    private String sourceSplitTxSN;
-    private String sourceSplitAmount;
-    private String status;
-    private String responseTime;
-    private String responseCode;
-    private String responseMessage;
-    private String splitPaymentTxSN;
-    private String txSN;
-    private String splitResponseTime;
-    private String receiptContent;
+    @ApiModelProperty(value = "人民银行联行号")
     private String cNAPSCode;
-    private String unfrozenTxSN;
-    private String unfrozenAmount;
-    private String splitPayFee;
-    private String splitFee;
 }

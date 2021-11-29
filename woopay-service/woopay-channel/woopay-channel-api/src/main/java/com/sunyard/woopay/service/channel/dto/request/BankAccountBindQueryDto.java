@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.channel.dto.request;
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,8 +18,11 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@ApiModel(value = "绑定银行账户查询请求参数")
 public class BankAccountBindQueryDto {
 
+    @ApiModelProperty(value = "机构编号")
     private String institutionID;
+    @ApiModelProperty(value = "用户 ID")
     private String userID;
 }

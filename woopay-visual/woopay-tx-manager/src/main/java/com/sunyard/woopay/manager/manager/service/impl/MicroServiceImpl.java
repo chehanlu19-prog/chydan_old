@@ -23,7 +23,6 @@ import com.sunyard.woopay.manager.framework.utils.SocketManager;
 import com.sunyard.woopay.manager.manager.service.MicroService;
 import com.sunyard.woopay.manager.model.TxServer;
 import com.sunyard.woopay.manager.model.TxState;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
@@ -39,7 +38,6 @@ import java.util.regex.Pattern;
 /**
  * @author LCN on 2017/11/11
  */
-@Slf4j
 @Service
 public class MicroServiceImpl implements MicroService {
 
@@ -103,7 +101,6 @@ public class MicroServiceImpl implements MicroService {
 				states.add(state);
 			}
 			catch (Exception e) {
-				log.error("getServer异常信息:", e);
 			}
 
 		}

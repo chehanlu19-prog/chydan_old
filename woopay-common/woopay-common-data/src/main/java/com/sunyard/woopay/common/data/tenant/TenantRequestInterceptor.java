@@ -1,6 +1,7 @@
 package com.sunyard.woopay.common.data.tenant;
 
 import com.sunyard.woopay.common.core.constant.CommonConstants;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;

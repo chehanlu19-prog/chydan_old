@@ -15,9 +15,9 @@
  * The `ngRoute` module provides routing and deeplinking services and directives for angular apps.
  *
  * ## Example
- * See {@link ngRoute.$route#example $report} for an example of configuring and using `ngRoute`.
+ * See {@link ngRoute.$route#example $route} for an example of configuring and using `ngRoute`.
  * 
- * {@installModule report}
+ * {@installModule route}
  *
  * <div doc-module-components="ngRoute"></div>
  */
@@ -35,7 +35,7 @@ var ngRouteModule = angular.module('ngRoute', ['ng']).
  * Used for configuring routes.
  * 
  * ## Example
- * See {@link ngRoute.$route#example $report} for an example of configuring and using `ngRoute`.
+ * See {@link ngRoute.$route#example $route} for an example of configuring and using `ngRoute`.
  *
  * ## Dependencies
  * Requires the {@link ngRoute `ngRoute`} module to be installed.
@@ -53,16 +53,16 @@ function $RouteProvider(){
    * @methodOf ngRoute.$routeProvider
    *
    * @param {string} path Route path (matched against `$location.path`). If `$location.path`
-   *    contains redundant trailing slash or is missing one, the report will still match and the
+   *    contains redundant trailing slash or is missing one, the route will still match and the
    *    `$location.path` will be updated to add or drop the trailing slash to exactly match the
-   *    report definition.
+   *    route definition.
    *
    *      * `path` can contain named groups starting with a colon: e.g. `:name`. All characters up
    *        to the next slash are matched and stored in `$routeParams` under the given `name`
-   *        when the report matches.
+   *        when the route matches.
    *      * `path` can contain named groups starting with a colon and ending with a star:
    *        e.g.`:name*`. All characters are eagerly stored in `$routeParams` under the given `name`
-   *        when the report matches.
+   *        when the route matches.
    *      * `path` can contain optional named groups with a question mark: e.g.`:name?`.
    *
    *    For example, routes like `/color/:color/largecode/:largecode*\/edit` will match
@@ -72,7 +72,7 @@ function $RouteProvider(){
    *      * `largecode: code/with/slashs`.
    *
    *
-   * @param {Object} route Mapping information to be assigned to `$report.current` on report
+   * @param {Object} route Mapping information to be assigned to `$route.current` on route
    *    match.
    *
    *    Object properties:
@@ -89,16 +89,16 @@ function $RouteProvider(){
    *
    *      If `template` is a function, it will be called with the following parameters:
    *
-   *      - `{Array.<Object>}` - report parameters extracted from the current
-   *        `$location.path()` by applying the current report
+   *      - `{Array.<Object>}` - route parameters extracted from the current
+   *        `$location.path()` by applying the current route
    *
    *    - `templateUrl` – `{string=|function()=}` – path or function that returns a path to an html
    *      template that should be used by {@link ngRoute.directive:ngView ngView}.
    *
    *      If `templateUrl` is a function, it will be called with the following parameters:
    *
-   *      - `{Array.<Object>}` - report parameters extracted from the current
-   *        `$location.path()` by applying the current report
+   *      - `{Array.<Object>}` - route parameters extracted from the current
+   *        `$location.path()` by applying the current route
    *
    *    - `resolve` - `{Object.<string, function>=}` - An optional map of dependencies which should
    *      be injected into the controller. If any of these dependencies are promises, the router
@@ -115,23 +115,23 @@ function $RouteProvider(){
    *        Otherwise if function, then it is {@link api/AUTO.$injector#invoke injected}
    *        and the return value is treated as the dependency. If the result is a promise, it is
    *        resolved before its value is injected into the controller. Be aware that
-   *        `ngRoute.$routeParams` will still refer to the previous report within these resolve
-   *        functions.  Use `$report.current.params` to access the new report parameters, instead.
+   *        `ngRoute.$routeParams` will still refer to the previous route within these resolve
+   *        functions.  Use `$route.current.params` to access the new route parameters, instead.
    *
    *    - `redirectTo` – {(string|function())=} – value to update
-   *      {@link ng.$location $location} path with and trigger report redirection.
+   *      {@link ng.$location $location} path with and trigger route redirection.
    *
    *      If `redirectTo` is a function, it will be called with the following parameters:
    *
-   *      - `{Object.<string>}` - report parameters extracted from the current
-   *        `$location.path()` by applying the current report templateUrl.
+   *      - `{Object.<string>}` - route parameters extracted from the current
+   *        `$location.path()` by applying the current route templateUrl.
    *      - `{string}` - current `$location.path()`
    *      - `{Object}` - current `$location.search()`
    *
    *      The custom `redirectTo` function is expected to return a string which will be used
    *      to update `$location.path()` and `$location.search()`.
    *
-   *    - `[reloadOnSearch=true]` - {boolean=} - reload report when only `$location.search()`
+   *    - `[reloadOnSearch=true]` - {boolean=} - reload route when only `$location.search()`
    *      or `$location.hash()` changes.
    *
    *      If the option is set to `false` and url in the browser changes, then
@@ -139,13 +139,13 @@ function $RouteProvider(){
    *
    *    - `[caseInsensitiveMatch=false]` - {boolean=} - match routes without being case sensitive
    *
-   *      If the option is set to `true`, then the particular report can be matched without being
+   *      If the option is set to `true`, then the particular route can be matched without being
    *      case sensitive
    *
    * @returns {Object} self
    *
    * @description
-   * Adds a new report definition to the `$report` service.
+   * Adds a new route definition to the `$route` service.
    */
   this.when = function(path, route) {
     routes[path] = angular.extend(
@@ -216,10 +216,10 @@ function $RouteProvider(){
    * @methodOf ngRoute.$routeProvider
    *
    * @description
-   * Sets report definition that will be used on report change when no other report definition
+   * Sets route definition that will be used on route change when no other route definition
    * is matched.
    *
-   * @param {Object} params Mapping information to be assigned to `$report.current`.
+   * @param {Object} params Mapping information to be assigned to `$route.current`.
    * @returns {Object} self
    */
   this.otherwise = function(params) {
@@ -371,54 +371,54 @@ function $RouteProvider(){
     /**
      * @ngdoc event
      * @name ngRoute.$route#$routeChangeStart
-     * @eventOf ngRoute.$report
+     * @eventOf ngRoute.$route
      * @eventType broadcast on root scope
      * @description
-     * Broadcasted before a report change. At this  point the report services starts
-     * resolving all of the dependencies needed for the report change to occur.
+     * Broadcasted before a route change. At this  point the route services starts
+     * resolving all of the dependencies needed for the route change to occur.
      * Typically this involves fetching the view template as well as any dependencies
-     * defined in `resolve` report property. Once  all of the dependencies are resolved
+     * defined in `resolve` route property. Once  all of the dependencies are resolved
      * `$routeChangeSuccess` is fired.
      *
      * @param {Object} angularEvent Synthetic event object.
-     * @param {Route} next Future report information.
-     * @param {Route} current Current report information.
+     * @param {Route} next Future route information.
+     * @param {Route} current Current route information.
      */
 
     /**
      * @ngdoc event
      * @name ngRoute.$route#$routeChangeSuccess
-     * @eventOf ngRoute.$report
+     * @eventOf ngRoute.$route
      * @eventType broadcast on root scope
      * @description
-     * Broadcasted after a report dependencies are resolved.
+     * Broadcasted after a route dependencies are resolved.
      * {@link ngRoute.directive:ngView ngView} listens for the directive
      * to instantiate the controller and render the view.
      *
      * @param {Object} angularEvent Synthetic event object.
-     * @param {Route} current Current report information.
-     * @param {Route|Undefined} previous Previous report information, or undefined if current is
-     * first report entered.
+     * @param {Route} current Current route information.
+     * @param {Route|Undefined} previous Previous route information, or undefined if current is
+     * first route entered.
      */
 
     /**
      * @ngdoc event
      * @name ngRoute.$route#$routeChangeError
-     * @eventOf ngRoute.$report
+     * @eventOf ngRoute.$route
      * @eventType broadcast on root scope
      * @description
      * Broadcasted if any of the resolve promises are rejected.
      *
      * @param {Object} angularEvent Synthetic event object
-     * @param {Route} current Current report information.
-     * @param {Route} previous Previous report information.
+     * @param {Route} current Current route information.
+     * @param {Route} previous Previous route information.
      * @param {Route} rejection Rejection of the promise. Usually the error of the failed promise.
      */
 
     /**
      * @ngdoc event
      * @name ngRoute.$route#$routeUpdate
-     * @eventOf ngRoute.$report
+     * @eventOf ngRoute.$route
      * @eventType broadcast on root scope
      * @description
      *
@@ -433,10 +433,10 @@ function $RouteProvider(){
           /**
            * @ngdoc method
            * @name ngRoute.$route#reload
-           * @methodOf ngRoute.$report
+           * @methodOf ngRoute.$route
            *
            * @description
-           * Causes `$report` service to reload the current report even if
+           * Causes `$route` service to reload the current route even if
            * {@link ng.$location $location} hasn't changed.
            *
            * As a result of that, {@link ngRoute.directive:ngView ngView}
@@ -456,11 +456,11 @@ function $RouteProvider(){
 
     /**
      * @param on {string} current url
-     * @param route {Object} report regexp to match the url against
+     * @param route {Object} route regexp to match the url against
      * @return {?Object}
      *
      * @description
-     * Check if the report matches the current url.
+     * Check if the route matches the current url.
      *
      * Inspired by match in
      * visionmedia/express/lib/router/router.js.
@@ -546,7 +546,7 @@ function $RouteProvider(){
               return $q.all(locals);
             }
           }).
-          // after report change
+          // after route change
           then(function(locals) {
             if (next == $route.current) {
               if (next) {
@@ -565,10 +565,10 @@ function $RouteProvider(){
 
 
     /**
-     * @returns the current active report, by matching it against the URL
+     * @returns the current active route, by matching it against the URL
      */
     function parseRoute() {
-      // Match a report
+      // Match a route
       var params, match;
       angular.forEach(routes, function(route, path) {
         if (!match && (params = switchRouteMatcher($location.path(), route))) {
@@ -578,7 +578,7 @@ function $RouteProvider(){
           match.$$route = route;
         }
       });
-      // No report matched; fallback to "otherwise" report
+      // No route matched; fallback to "otherwise" route
       return match || routes[null] && inherit(routes[null], {params: {}, pathParams:{}});
     }
 
@@ -612,22 +612,22 @@ ngRouteModule.provider('$routeParams', $RouteParamsProvider);
  * @requires $route
  *
  * @description
- * The `$routeParams` service allows you to retrieve the current set of report parameters.
+ * The `$routeParams` service allows you to retrieve the current set of route parameters.
  *
  * Requires the {@link ngRoute `ngRoute`} module to be installed.
  *
- * The report parameters are a combination of {@link ng.$location `$location`}'s
+ * The route parameters are a combination of {@link ng.$location `$location`}'s
  * {@link ng.$location#methods_search `search()`} and {@link ng.$location#methods_path `path()`}.
- * The `path` parameters are extracted when the {@link ngRoute.$route `$report`} path is matched.
+ * The `path` parameters are extracted when the {@link ngRoute.$route `$route`} path is matched.
  *
  * In case of parameter name collision, `path` params take precedence over `search` params.
  *
  * The service guarantees that the identity of the `$routeParams` object will remain unchanged
- * (but its properties will likely change) even when a report change occurs.
+ * (but its properties will likely change) even when a route change occurs.
  *
- * Note that the `$routeParams` are only updated *after* a report change completes successfully.
- * This means that you cannot rely on `$routeParams` being correct in report resolve functions.
- * Instead you can use `$report.current.params` to access the new report's parameters.
+ * Note that the `$routeParams` are only updated *after* a route change completes successfully.
+ * This means that you cannot rely on `$routeParams` being correct in route resolve functions.
+ * Instead you can use `$route.current.params` to access the new route's parameters.
  *
  * @example
  * <pre>

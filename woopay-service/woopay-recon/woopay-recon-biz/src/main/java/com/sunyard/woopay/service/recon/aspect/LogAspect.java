@@ -65,7 +65,7 @@ public class LogAspect {
 			majorEventLog.setStartTime(LocalDateTime.now());
 			Object obj = point.proceed();
 			majorEventLog.setEndTime(LocalDateTime.now());
-			logService.save(majorEventLog);
+//			logService.save(majorEventLog);
 			return obj;
 		}catch (Exception e){
 			log.error("重要日志记录出现异常了，异常原因：",e);

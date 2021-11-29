@@ -98,7 +98,7 @@ public class RecheckBill extends Model<RecheckBill> {
 	 * 主键值
 	 */
 	@Override
-	protected Serializable pkVal() {
+	public Serializable pkVal() {
 		return this.recheckId;
 	}
 

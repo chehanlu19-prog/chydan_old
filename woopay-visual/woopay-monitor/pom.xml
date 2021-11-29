@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ~
-  ~      Copyright (c) 2018-20woopaywoopay All rights reserved.
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
   ~
   ~  Redistribution and use in source and binary forms, with or without
   ~  modification, are permitted provided that the following conditions are met:
@@ -14,7 +14,7 @@
   ~  Neither the name of the pig4cloud.com developer nor the names of its
   ~  contributors may be used to endorse or promote products derived from
   ~  this software without specific prior written permission.
-  ~  Authwoopaywoopay
+  ~  Author: woopay
   ~
   -->
 
@@ -47,11 +47,6 @@
 			<artifactId>spring-boot-admin-starter-server</artifactId>
 			<version>${spring-boot-admin.version}</version>
 		</dependency>
-		<!--Redis-->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-data-redis-reactive</artifactId>
-		</dependency>
 		<!--注册中心客户端-->
 		<dependency>
 			<groupId>com.alibaba.cloud</groupId>
@@ -66,6 +61,11 @@
 		<dependency>
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-sentinel</artifactId>
+		</dependency>
+		<!--sentinel 依赖-->
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-feign</artifactId>
 		</dependency>
 		<!--web 模块-->
 		<dependency>

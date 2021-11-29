@@ -1,6 +1,5 @@
 package com.sunyard.woopay.exchange.dto;
 
-import com.sunyard.woopay.common.core.constant.enums.TerminalAndAppTypeEnum;
 import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
@@ -48,7 +47,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 	 * ip及其他设备信息
 	 */
 	@ApiModelProperty(value="ip及其他设备信息")
-	private String devcInfo;
+	private Object devcInfo;
 
 	/**
 	 * 返回地址
@@ -90,7 +89,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 	 * 商户备用字段
 	 */
 	@ApiModelProperty(value="商户备用字段")
-	private String merchantRemark;
+	private Object merchantRemark;
 
 	/**
 	 * 场景信息
@@ -169,15 +168,11 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 		}
 		//金额规则校验
 		if(!RegularUtil.regularEx(Regulars.regEx11,orderInfoDto.getSumAmt().toString())){
-			throw new ParamValidateIllegalException(ParamValidateError.SUM_AMT_ILL_ERROR);
+			throw new ParamValidateIllegalException(ParamValidateError.AMT_ILL_ERROR);
 		}
 		//订单总金额>0
 		if(orderInfoDto.getSumAmt() == null || orderInfoDto.getSumAmt().compareTo(BigDecimal.ZERO)<=0){
-			throw new ParamValidateIllegalException(ParamValidateError.SUM_AMT_LESS_ZERO_ERROR);
-		}
-		//订单描述长度
-		if(orderInfoDto.getDescription().length()>255){
-			throw new ParamValidateIllegalException(ParamValidateError.DESCRIPTION_ILL_ERROR);
+			throw new ParamValidateIllegalException(ParamValidateError.AMT_LESS_ZERO_ERROR);
 		}
 
 

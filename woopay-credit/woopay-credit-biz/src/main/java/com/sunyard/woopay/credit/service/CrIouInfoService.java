@@ -20,6 +20,8 @@ package com.sunyard.woopay.credit.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 
+import java.util.List;
+
 /**
  * 借据信息表
  *
@@ -27,5 +29,19 @@ import com.sunyard.woopay.credit.entity.CrIouInfo;
  * @date 2021-11-19 16:52:25
  */
 public interface CrIouInfoService extends IService<CrIouInfo> {
+
+	String iouInfoCreate(CrIouInfo crIouInfo);
+
+	int makeLoanUpdate(CrIouInfo crIouInfo);
+
+	//更新借据
+	int updateIouInfo(CrIouInfo crIouInfo);
+
+	CrIouInfo queryIouInfoByIouId(String iouId);
+
+	CrIouInfo getIouInfoByOrderId(String orderId);
+
+	//查询借据状态
+	List<CrIouInfo> getBillStatus();
 
 }

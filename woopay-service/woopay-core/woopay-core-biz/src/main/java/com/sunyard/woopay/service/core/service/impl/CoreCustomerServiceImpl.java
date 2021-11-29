@@ -11,11 +11,15 @@ import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.HttpTools;
 import com.sunyard.woopay.common.core.util.ImageUtil;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.data.entity.CoreInvokeLog;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
+import com.sunyard.woopay.data.mapper.CoreInvokeLogMapper;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.sunyard.woopay.service.core.dto.*;
@@ -24,6 +28,8 @@ import sun.misc.BASE64Encoder;
 
 import java.io.*;
 import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  * @description: 客户相关ServiceImpl
@@ -52,147 +58,138 @@ public class CoreCustomerServiceImpl implements CustomerService {
     @Value("${customerAuthHttp.appKey}")
     private String appKey;
 
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
     @Autowired
     private CoreCustomerInfMapper coreCustomerInfMapper;
 
+    @Autowired
+    private CoreInvokeLogMapper coreInvokeLogMapper;
+
     @Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
-        try{
-            //校验参数
-            apiReqDto.validateParam();
-            CustomerSyncDto syncDto = apiReqDto.getContent();
-            //校验参数
-            syncDto.validateParam();
-            QueryWrapper<CoreCustomerInf> qw = new QueryWrapper<>();
-            qw.eq("CUSTOMER_ID",syncDto.getCustomerId());
-            int index = coreCustomerInfMapper.selectCount(qw);
-            if(index > 0){
-                return ApiRespDto.success(ResponseDto.successResp(
-                        new ApiRespContentDto("F","同步失败,已存在的客户号")));
-            }
-            CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
-            coreCustomerInf.setCustomerId(syncDto.getCustomerId());
-            coreCustomerInf.setCustomerName(syncDto.getCustomerName());
-            coreCustomerInf.setPhoneNumber(syncDto.getPhoneNumber());
-            coreCustomerInf.setUnionId(syncDto.getUnionId());
-            coreCustomerInf.setExt(syncDto.getExt());
-            //人脸识别默认未通过
-            coreCustomerInf.setFaceRecognition("01");
-            //客户状态
-            coreCustomerInf.setCustomerStatus("01");
-            //实名认证默认未通过
-            coreCustomerInf.setRealNameStatus("01");
-            int result = coreCustomerInfMapper.insert(coreCustomerInf);
-            if(result > 0){
+        //校验参数
+        //apiReqDto.validateParam();
+        CustomerSyncDto syncDto = apiReqDto.getContent();
+        //校验参数
+        //syncDto.validateParam();
+        CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
+        coreCustomerInf.setCustomerId(syncDto.getCustomerId());
+        coreCustomerInf.setCustomerName(syncDto.getCustomerName());
+        coreCustomerInf.setPhoneNumber(syncDto.getPhoneNumber());
+        coreCustomerInf.setUnionId(syncDto.getUnionId());
+        coreCustomerInf.setExt(syncDto.getExt());
+        QueryWrapper<CoreCustomerInf> qw = new QueryWrapper<>();
+        qw.eq("CUSTOMER_ID",syncDto.getCustomerId());
+        int index = coreCustomerInfMapper.selectCount(qw);
+        if(index > 0){
+            //更新客户信息
+            int updateResult = coreCustomerInfMapper.updateById(coreCustomerInf);
+            if(updateResult > 0){
                 return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
             }
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F","同步失败")));
-        //参数不存在异常
-        }catch (ParamValidateMissException e){
-            e.printStackTrace();
-            log.error(e.toString());
-            return ApiRespDto.fail(ResponseDto.failureResp(e.getErrCode(),e.toString()));
-        //其他异常
-        } catch (Exception e){
-            e.printStackTrace();
-            log.error(e.getMessage());
-            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
         }
-
+        //人脸识别默认未通过
+        coreCustomerInf.setFaceRecognition("01");
+        //客户状态
+        coreCustomerInf.setCustomerStatus("01");
+        //实名认证默认未通过
+        coreCustomerInf.setRealNameStatus("01");
+        int result = coreCustomerInfMapper.insert(coreCustomerInf);
+        if(result > 0){
+            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
+        }
+        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F","同步失败")));
     }
 
     @Override
     public ApiRespDto auth(ApiReqDto<CustomerAuthDto> apiReqDto) {
-        try{
-            //校验参数
-            apiReqDto.validateParam();
-            CustomerAuthDto authDto = apiReqDto.getContent();
-            //校验参数
-            authDto.validateParam();
-            AuthInfo infoDto = authDto.getAuthInfo();
+        //校验参数
+        //apiReqDto.validateParam();
+        CustomerAuthDto authDto = apiReqDto.getContent();
+        //校验参数
+        //authDto.validateParam();
+        AuthInfo infoDto = authDto.getAuthInfo();
+        try {
             //校验参数
             infoDto.validateParam();
-            //中文处理
-            String name = infoDto.getName();
-            //签名
-            StringBuilder sb = new StringBuilder("");
-            String sign = sb.append(appKey).append("|").append(appId).append("|1113|{\"pid\":\"")
-                    .append(infoDto.getIdNo()).append("\",\"name\":\"").append(name).append("\",\"mobile\":\"")
-                    .append(infoDto.getPhoneNumber()).append("\"}").toString();
-            log.info("sign:"+sign);
-            //md5加密
-            sign = DigestUtils.md5DigestAsHex(sign.getBytes());
-            sb.delete(0,sb.length());
-            //拼接请求
-            String reqStr = sb.append("appid=").append(appId).append("&api=1113&args={\"pid\":\"")
-                    .append(infoDto.getIdNo()).append("\",\"name\":\"").append(name).append("\",\"mobile\":\"")
-                    .append(infoDto.getPhoneNumber()).append("\"}&sign=").append(sign).toString();
-            log.info("拼接参数:"+reqStr);
+        }catch (ParamValidateMissException e){
+            log.error("参数异常:{}",e.toString());
+            return ApiRespDto.fail(ResponseDto.failureResp(e.getErrCode(),e.toString()));
+        }
+        //获取实名认证请求str
+        String reqStr = getAuthReqStr(infoDto);
+        //插入调用实名认证接口记录
+        String invokeId = insertInvokeLog(authDto.getCustomerId(),"01", reqStr);
+        try {
             //发送实名认证请求
-            JSONObject respJson = JSONObject.parseObject(HttpTools.doPostForm(url,reqStr));
-            log.info("调用实名认证接口返回:"+respJson);
+            String result = HttpTools.doPostForm(url, reqStr);
+            JSONObject respJson = JSONObject.parseObject(result);
+            JSONObject data = null;
+            if (respJson.get("data") != null) {
+                data = JSONObject.parseObject(respJson.get("data").toString());
+            }
+            log.info("调用实名认证接口返回:{}", respJson);
             //查询成功
-            if("0000".equals(respJson.get("code"))){
-                JSONObject data = JSONObject.parseObject(respJson.get("data").toString());
-                if(Boolean.parseBoolean(data.getString("result"))){
+            if ("0000".equals(respJson.get("code"))) {
+                if (Boolean.parseBoolean(data.getString("result"))) {
+                    //调用成功，业务返回成功
+                    updateInvokeLog(invokeId,"01",result,"01");
                     CoreCustomerInf inf = new CoreCustomerInf();
                     inf.setCustomerId(authDto.getCustomerId());
                     //身份信息
                     inf.setIdCardInfo(JSONArray.toJSON(infoDto).toString());
                     //实名认证状态改为成功
                     inf.setRealNameStatus("00");
-                    if(coreCustomerInfMapper.updateById(inf)>0){
-                        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","实名认证成功")));
+                    if (coreCustomerInfMapper.updateById(inf) > 0) {
+                        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S", "实名认证成功")));
                     }
                 }
-                return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F","实名认证失败")));
+                //调用成功，业务返回失败
+                updateInvokeLog(invokeId,"01",result,"00");
+                return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "实名认证失败")));
             }
-            return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"),respJson.getString("msg")));
-
-            //参数不存在异常
-        }catch (ParamValidateMissException e){
-            e.printStackTrace();
-            log.error(e.toString());
-            return ApiRespDto.fail(ResponseDto.failureResp(e.getErrCode(),e.toString()));
-            //其他异常
-        } catch (Exception e){
-            e.printStackTrace();
-            log.error(e.getMessage());
-            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
+            //调用成功,业务返回失败
+            updateInvokeLog(invokeId,"01",result,"00");
+            return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"), respJson.getString("msg")));
+        }catch (Exception e){
+            log.error("系统异常:"+e.getMessage());
+            //更新调用结果为失败
+            updateInvokeLog(invokeId,"00",null,"00");
+            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(), "发送实名认证请求失败"));
         }
     }
 
     @Override
     public ApiRespDto face(ApiReqDto<CustomerFaceDto> apiReqDto) {
+        //校验参数
+        //apiReqDto.validateParam();
+        CustomerFaceDto faceDto = apiReqDto.getContent();
+        //检验参数
+        //faceDto.validateParam();
+        //获取请求str
+        String reqStr = getFaceReqStr(faceDto);
+        //插入调用实名认证接口记录
+        String invokeId = insertInvokeLog(faceDto.getCustomerId(),"02",reqStr);
         try {
-            //校验参数
-            apiReqDto.validateParam();
-            CustomerFaceDto faceDto = apiReqDto.getContent();
-            //检验参数
-            faceDto.validateParam();
-            String idCardInfo = coreCustomerInfMapper.queryIdInfo(faceDto.getCustomerId());
-            JSONObject idCardJson = JSONObject.parseObject(idCardInfo);
-            StringBuilder sb = new StringBuilder("");
-            String args = sb.append("{\"name\":\"").append(idCardJson.get("name")).append("\",\"pid\":\"")
-                    .append(idCardJson.get("idNo")).append("\"}").toString();
-            //签名
-            String sign = appKey+"|"+appId+"|1352|"+args;
-            log.info("sign:"+sign);
-            //md5加密
-            sign = DigestUtils.md5DigestAsHex(sign.getBytes());
-            sb.delete(0,sb.length());
             //拼接请求
-            String reqUrl = sb.append(url).append("?appid=").append(appId).append("&api=1352&args=")
-                    .append(URLEncoder.encode(args)).append("&sign=").append(sign).toString();
-            log.info("拼接参数:"+reqUrl);
+            String reqUrl = url+reqStr;
+            log.info("拼接参数{}",reqUrl);
             //发送人脸识别请求
-            JSONObject respJson = JSONObject.parseObject(HttpTools.sendFace(reqUrl, faceDto.getFaceInfo()));
-            log.info("调用人脸识别接口返回:" + respJson);
+            String result = HttpTools.sendFace(reqUrl, faceDto.getFaceInfo());
+            if(result==null){
+                return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),"发送人脸识别请求失败"));
+            }
+            JSONObject respJson = JSONObject.parseObject(result);
+            log.info("调用人脸识别接口返回:{}" , respJson);
+            JSONObject data = respJson.getJSONObject("data").getJSONObject("detail");
             //查询成功
             if("0000".equals(respJson.get("code"))) {
-                JSONObject data = respJson.getJSONObject("data").getJSONObject("detail");
                 if ("1001".equals(data.get("resultCode"))) {
+                    //调用成功，业务返回成功
+                    updateInvokeLog(invokeId,"01",result,"01");
                     CoreCustomerInf inf = new CoreCustomerInf();
                     inf.setCustomerId(faceDto.getCustomerId());
                     //人脸识别结果改为成功
@@ -201,52 +198,123 @@ public class CoreCustomerServiceImpl implements CustomerService {
                         return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S", "人脸识别成功")));
                     }
                 }
+                //调用成功，业务返回失败
+                updateInvokeLog(invokeId,"01",result,"00");
                 return ApiRespDto.success(ResponseDto.successResp(
                         new ApiRespContentDto("F", "人脸识别失败,resultCode="+data.get("resultCode")
                                 +",resultMsg="+data.get("resultMsg"))));
             }
+            //调用成功，业务返回失败
+            updateInvokeLog(invokeId,"01",result,"00");
             return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"),respJson.getString("msg")));
             //参数异常
-        }catch (ParamValidateMissException e){
-            e.printStackTrace();
-            log.error(e.toString());
-            return ApiRespDto.fail(ResponseDto.failureResp(e.getErrCode(),e.toString()));
-            //其他异常
         } catch (Exception e){
-            e.printStackTrace();
             log.error(e.getMessage());
+            //调用不成功
+            updateInvokeLog(invokeId,"00",null,"00");
             return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
         }
     }
 
     @Override
     public ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto) {
-        try{
-            //数据校验
-            apiReqDto.validateParam();
-            CustomerQueryDto queryDto = apiReqDto.getContent();
-            //数据校验
-            queryDto.validateParam();
-            //查询信息
-            CustomerResultDto resultDto = coreCustomerInfMapper.queryCustomerInfo(queryDto.getCustomerId());
-            if(resultDto!=null){
-                resultDto.setResult("S");
-                resultDto.setResultMsg("查询成功");
-                return ApiRespDto.success(ResponseDto.successResp(resultDto));
-            }
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "人脸识别失败")));
-            //参数不存在异常
-        }catch (ParamValidateMissException e){
-            e.printStackTrace();
-            log.error(e.toString());
-            return ApiRespDto.fail(ResponseDto.failureResp(e.getErrCode(),e.toString()));
-            //其他异常
-        } catch (Exception e){
-            e.printStackTrace();
-            log.error(e.getMessage());
-            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
+        //数据校验
+        //apiReqDto.validateParam();
+        CustomerQueryDto queryDto = apiReqDto.getContent();
+        //数据校验
+        //queryDto.validateParam();
+        //查询信息
+        CustomerResultDto resultDto = coreCustomerInfMapper.queryCustomerInfo(queryDto.getCustomerId());
+        if(resultDto!=null){
+            resultDto.setResult("S");
+            resultDto.setResultMsg("查询成功");
+            return ApiRespDto.success(ResponseDto.successResp(resultDto));
         }
+        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "人脸识别失败")));
     }
 
+
+    /**
+     * 获取实名认证请求str
+     * @param infoDto 身份信息
+     * @return
+     */
+    private String getAuthReqStr(AuthInfo infoDto){
+        //中文处理
+        String name = infoDto.getName();
+        //签名
+        StringBuilder sb = new StringBuilder("");
+        String sign = sb.append(appKey).append("|").append(appId).append("|1113|{\"pid\":\"")
+                .append(infoDto.getIdNo()).append("\",\"name\":\"").append(name).append("\",\"mobile\":\"")
+                .append(infoDto.getPhoneNumber()).append("\"}").toString();
+        log.info("sign:{}", sign);
+        //md5加密
+        sign = DigestUtils.md5DigestAsHex(sign.getBytes());
+        sb.delete(0, sb.length());
+        //拼接请求
+        String reqStr = sb.append("appid=").append(appId).append("&api=1113&args={\"pid\":\"")
+                .append(infoDto.getIdNo()).append("\",\"name\":\"").append(name).append("\",\"mobile\":\"")
+                .append(infoDto.getPhoneNumber()).append("\"}&sign=").append(sign).toString();
+        log.info("拼接参数:{}", reqStr);
+        return reqStr;
+    }
+
+    /**
+     * 获取人脸识别请求str
+     * @param faceDto 人脸信息
+     * @return
+     */
+    private String getFaceReqStr(CustomerFaceDto faceDto){
+        String idCardInfo = coreCustomerInfMapper.queryIdInfo(faceDto.getCustomerId());
+        JSONObject idCardJson = JSONObject.parseObject(idCardInfo);
+        StringBuilder sb = new StringBuilder("");
+        String args = sb.append("{\"name\":\"").append(idCardJson.get("name")).append("\",\"pid\":\"")
+                .append(idCardJson.get("idNo")).append("\"}").toString();
+        //签名
+        String sign = appKey+"|"+appId+"|1352|"+args;
+        log.info("sign:{}",sign);
+        //md5加密
+        sign = DigestUtils.md5DigestAsHex(sign.getBytes());
+        sb.delete(0,sb.length());
+        String reqStr = sb.append("?appid=").append(appId).append("&api=1352&args=")
+                .append(URLEncoder.encode(args)).append("&sign=").append(sign).toString();
+        return reqStr;
+    }
+    /**
+     * 插入调用泛泰接口记录
+     * @param customerId 用户号
+     * @param invokeType 调用类型
+     * @param reqInfo 请求信息
+     */
+    public String insertInvokeLog(String customerId,String invokeType, String reqInfo){
+        CoreInvokeLog invokeLog = new CoreInvokeLog();
+        String id = sequence.nextNo();
+        //主键
+        invokeLog.setInvokeId(id);
+        invokeLog.setCustomerId(customerId);
+        invokeLog.setInvokeType(invokeType);
+        invokeLog.setReqInfo(reqInfo);
+        invokeLog.setDeletedFlag("Y");
+        invokeLog.setCreatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        coreInvokeLogMapper.insert(invokeLog);
+        return id;
+    }
+
+    /**
+     * 更新调用接口记录
+     * @param invokeId 调用id
+     * @param invokeStatus 调用状态
+     * @param respInfo 响应信息
+     * @param bizStatus 业务状态
+     */
+    public void updateInvokeLog(String invokeId,String invokeStatus,String respInfo,String bizStatus){
+        CoreInvokeLog invokeLog = new CoreInvokeLog();
+        invokeLog.setInvokeId(invokeId);
+        invokeLog.setInvokeStatus(invokeStatus);
+        invokeLog.setRespInfo(respInfo);
+        invokeLog.setBizStatus(bizStatus);
+        invokeLog.setUpdatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        coreInvokeLogMapper.updateById(invokeLog);
+    }
 
 }

@@ -1,4 +1,4 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
     com.sunyard.woopay.common.log.LogAutoConfiguration
-org.springframework.context.ApplicationContextInitializer=\
+org.springframework.boot.env.EnvironmentPostProcessor=\
     com.sunyard.woopay.common.log.init.ApplicationLoggerInitializer

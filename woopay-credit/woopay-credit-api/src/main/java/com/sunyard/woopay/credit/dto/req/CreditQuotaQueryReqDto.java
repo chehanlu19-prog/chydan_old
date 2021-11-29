@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
+
 /**
  * @Description:用户授信信息查询
  * @Auther: li.xiang
@@ -15,6 +17,7 @@ import lombok.Data;
 @ApiModel(value = "用户授信信息查询")
 public class CreditQuotaQueryReqDto implements ApiReqContentDto {
 
+	@NotNull(message="查询类型不能为空")
 	@ApiModelProperty(value="查询类型")
 	private String queryType;
 

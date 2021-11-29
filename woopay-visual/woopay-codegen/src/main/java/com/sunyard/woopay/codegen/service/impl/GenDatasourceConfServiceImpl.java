@@ -25,6 +25,8 @@ import com.sunyard.woopay.codegen.entity.GenDatasourceConf;
 import com.sunyard.woopay.codegen.mapper.GenDatasourceConfMapper;
 import com.sunyard.woopay.codegen.service.GenDatasourceConfService;
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
+import com.sunyard.woopay.common.datasource.util.DsConfTypeEnum;
+import com.sunyard.woopay.common.datasource.util.DsJdbcUrlEnum;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jasypt.encryption.StringEncryptor;
@@ -49,7 +51,7 @@ public class GenDatasourceConfServiceImpl extends ServiceImpl<GenDatasourceConfM
 
 	private final StringEncryptor stringEncryptor;
 
-	private final DataSourceCreator dataSourceCreator;
+	private final DataSourceCreator druidDataSourceCreator;
 
 	/**
 	 * 保存数据源并且加密
@@ -121,7 +123,7 @@ public class GenDatasourceConfServiceImpl extends ServiceImpl<GenDatasourceConfM
 		dataSourceProperty.setUrl(conf.getUrl());
 		dataSourceProperty.setUsername(conf.getUsername());
 		dataSourceProperty.setPassword(conf.getPassword());
-		DataSource dataSource = dataSourceCreator.createDataSource(dataSourceProperty);
+		DataSource dataSource = druidDataSourceCreator.createDataSource(dataSourceProperty);
 
 		DynamicRoutingDataSource dynamicRoutingDataSource = SpringContextHolder.getBean(DynamicRoutingDataSource.class);
 		dynamicRoutingDataSource.addDataSource(dataSourceProperty.getPoolName(), dataSource);
@@ -134,8 +136,24 @@ public class GenDatasourceConfServiceImpl extends ServiceImpl<GenDatasourceConfM
 	 */
 	@Override
 	public Boolean checkDataSource(GenDatasourceConf conf) {
-		try (Connection connection = DriverManager.getConnection(conf.getUrl(), conf.getUsername(),
-				conf.getPassword())) {
+		String url;
+		// JDBC 配置形式
+		if (DsConfTypeEnum.JDBC.getType().equals(conf.getConfType())) {
+			url = conf.getUrl();
+		}
+		else if (DsJdbcUrlEnum.MSSQL.getDbName().equals(conf.getDsType())) {
+			// 主机形式 sql server 特殊处理
+			DsJdbcUrlEnum urlEnum = DsJdbcUrlEnum.get(conf.getDsType());
+			url = String.format(urlEnum.getUrl(), conf.getHost(), conf.getInstance(), conf.getPort(), conf.getDsName());
+		}
+		else {
+			DsJdbcUrlEnum urlEnum = DsJdbcUrlEnum.get(conf.getDsType());
+			url = String.format(urlEnum.getUrl(), conf.getHost(), conf.getPort(), conf.getDsName());
+		}
+
+		conf.setUrl(url);
+
+		try (Connection connection = DriverManager.getConnection(url, conf.getUsername(), conf.getPassword())) {
 		}
 		catch (SQLException e) {
 			log.error("数据源配置 {} , 获取链接失败", conf.getName(), e);

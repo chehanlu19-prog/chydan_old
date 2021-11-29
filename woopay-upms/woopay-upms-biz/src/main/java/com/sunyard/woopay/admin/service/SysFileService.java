@@ -52,6 +52,6 @@ public interface SysFileService extends IService<SysFile> {
 	 * @param id
 	 * @return
 	 */
-	Boolean deleteFile(String id);
+	Boolean deleteFile(Long id);
 
 }

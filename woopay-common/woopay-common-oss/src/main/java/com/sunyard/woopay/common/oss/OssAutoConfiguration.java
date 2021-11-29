@@ -18,7 +18,6 @@
 package com.sunyard.woopay.common.oss;
 
 import com.sunyard.woopay.common.oss.http.OssEndpoint;
-import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
 import lombok.AllArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -33,26 +32,22 @@ import org.springframework.context.annotation.Bean;
  * @author 858695266
  */
 @AllArgsConstructor
-@EnableConfigurationProperties({OssProperties.class})
+@EnableConfigurationProperties({ OssProperties.class })
 public class OssAutoConfiguration {
 
-    private final OssProperties properties;
+	private final OssProperties properties;
 
-    @Bean
-    @ConditionalOnMissingBean(OssTemplate.class)
-    @ConditionalOnProperty(name = "oss.enable", havingValue = "true", matchIfMissing = true)
-    public OssTemplate ossTemplate() {
-        return new OssTemplate(properties);
-    }
+	@Bean
+	@ConditionalOnMissingBean(OssTemplate.class)
+	@ConditionalOnProperty(name = "oss.enable", havingValue = "true", matchIfMissing = true)
+	public OssTemplate ossTemplate() {
+		return new OssTemplate(properties);
+	}
 
-    @Bean
-    @ConditionalOnProperty(name = "oss.info", havingValue = "true")
-    public OssEndpoint ossEndpoint(OssTemplate template) {
-        return new OssEndpoint(template);
-    }
+	@Bean
+	@ConditionalOnProperty(name = "oss.info", havingValue = "true")
+	public OssEndpoint ossEndpoint(OssTemplate template) {
+		return new OssEndpoint(template);
+	}
 
-    @Bean
-    public OssService ossService(OssTemplate template) {
-        return new OssService(template, properties);
-    }
 }

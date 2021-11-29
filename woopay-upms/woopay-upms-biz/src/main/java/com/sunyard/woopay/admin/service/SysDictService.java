@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.admin.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.admin.api.entity.SysDict;
 import com.sunyard.woopay.common.core.util.R;
@@ -43,6 +42,10 @@ public interface SysDictService extends IService<SysDict> {
 	 */
 	R updateDict(SysDict sysDict);
 
-	Page listPage(Page page,SysDict sysDict);
+	/**
+	 * 同步缓存 （清空缓存）
+	 * @return R
+	 */
+	R syncDictCache();
 
 }

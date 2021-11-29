@@ -4,7 +4,7 @@
 
 <script>
 import request from '@/router/axios'
-import { getQueryString } from '@/util/util'
+import { getQueryString } from '@/util'
 import { mapGetters } from 'vuex'
 
 export default {

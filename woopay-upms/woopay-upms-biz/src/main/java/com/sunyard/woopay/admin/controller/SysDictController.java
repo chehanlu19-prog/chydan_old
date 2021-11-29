@@ -73,7 +73,7 @@ public class SysDictController {
 	 */
 	@GetMapping("/page")
 	public R<IPage> getDictPage(Page page, SysDict sysDict) {
-		return R.ok(sysDictService.listPage(page, sysDict));
+		return R.ok(sysDictService.page(page, Wrappers.query(sysDict)));
 	}
 
 	/**
@@ -176,6 +176,16 @@ public class SysDictController {
 	@DeleteMapping("/item/{id}")
 	public R removeDictItemById(@PathVariable Integer id) {
 		return sysDictItemService.removeDictItem(id);
+	}
+
+	/**
+	 * 同步缓存字典
+	 * @return R
+	 */
+	@SysLog("同步字典")
+	@PutMapping("/sync")
+	public R sync() {
+		return sysDictService.syncDictCache();
 	}
 
 }

@@ -66,12 +66,12 @@
         </div>
       </el-tooltip>
       <el-tooltip
-
+        v-if="userInfo.avatar"
         effect="dark"
         content="用户头像"
         placement="bottom">
         <img
-          id="thumbnail" src="/img/head.png"
+          id="thumbnail"
           class="top-bar__img">
       </el-tooltip>
       <el-dropdown>
@@ -102,7 +102,7 @@
 </template>
 <script>
 import { mapGetters, mapState } from 'vuex'
-import { fullscreenToggel, handleImg, listenfullscreen } from '@/util/util'
+import { fullscreenToggel, handleImg, listenfullscreen } from '@/util'
 import topLock from './top-lock'
 import topMenu from './top-menu'
 import topTheme from './top-theme'
@@ -146,12 +146,7 @@ export default {
     ])
   },
   created() {
-    // if(this.userInfo.avatar!=null){
-    //   const img = document.getElementById('thumbnail')
-    //   // img.src =require('/img/head.png')
-    if(this.userInfo.avatar!=null){
-      handleImg(this.userInfo.avatar, 'thumbnail')
-    }
+    handleImg(this.userInfo.avatar, 'thumbnail')
   },
   mounted() {
     listenfullscreen(this.setScreen)

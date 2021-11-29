@@ -45,6 +45,7 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 	public CrUserCreditInfo queryUserCrInfo(String type, String userId) {
 		QueryWrapper queryWrapper = new QueryWrapper<>();
 		queryWrapper.in("type",type);
+		queryWrapper.in("deleted_flag","N");
 		if(type.equals("C")){
 			queryWrapper.in("customer_id",userId);
 		}else{
@@ -59,8 +60,8 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 		String id = sequence.nextNo();
 		crUserCreditInfo.setUserCreditId(id);
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		crUserCreditInfo.setStatus("Y");//正常
-		crUserCreditInfo.setDeletedFlag("N");//正常
+		crUserCreditInfo.setStatus("00");//正常
+		crUserCreditInfo.setDeletedFlag("N");//未删除标记
 		crUserCreditInfo.setUpdatedTime(currentTime);
 		crUserCreditInfo.setCreatedTime(currentTime);
 

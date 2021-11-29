@@ -1,5 +1,6 @@
 package com.sunyard.woopay.common.security.component;
 
+import com.sunyard.woopay.common.security.exception.UnauthorizedException;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Primary;
@@ -8,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.oauth2.common.OAuth2AccessToken;
 import org.springframework.security.oauth2.common.exceptions.InvalidTokenException;
 import org.springframework.security.oauth2.provider.OAuth2Authentication;
@@ -44,7 +46,15 @@ public class WoopayLocalResourceServerTokenServices implements ResourceServerTok
 
 		// 根据 username 查询 spring cache 最新的值 并返回
 		WoopayUser woopayUser = (WoopayUser) oAuth2Authentication.getPrincipal();
-		UserDetails userDetails = userDetailsService.loadUserByUsername(woopayUser.getUsername());
+
+		UserDetails userDetails;
+		try {
+			userDetails = userDetailsService.loadUserByUsername(woopayUser.getUsername());
+		}
+		catch (UsernameNotFoundException notFoundException) {
+			throw new UnauthorizedException(String.format("%s username not found", woopayUser.getUsername()),
+					notFoundException);
+		}
 		Authentication userAuthentication = new UsernamePasswordAuthenticationToken(userDetails, "N/A",
 				userDetails.getAuthorities());
 		OAuth2Authentication authentication = new OAuth2Authentication(oAuth2Request, userAuthentication);
