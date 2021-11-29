@@ -39,6 +39,6 @@ public interface CrIouInfoService extends IService<CrIouInfo> {
 
 	CrIouInfo queryIouInfoByIouId(String iouId);
 
-	CrIouInfo getIouInfoByOrderId(String orderId);
+	CrIouInfo getIouInfoByOrderId(String orderId,String borrowDate,String customerId);
 
 }

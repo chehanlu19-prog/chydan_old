@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.manager;
 
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -63,29 +64,36 @@ public class RepaymentPlanManage {
 	 */
 	public ResponseDto repaymentPlanQuery(RepaymentPlanReqDto reqDto){
 		try {
-			CrRepaymentPlan crRepaymentPlan =  crRepaymentPlanService.repaymentPlanQuery(reqDto);
-
-			//根据订单编号查询借据信息
-			CrIouInfo crIouInfo = crIouInfoService.getIouInfoByOrderId(reqDto.getOrderId());
-
-			PaymentPlanRespDto paymentPlanRespDto = new PaymentPlanRespDto();
-			RepayPlanListRespDto repayPlanListRespDto = new RepayPlanListRespDto();
-
-			//复制bean属性至目标bean
-			BeanUtils.copyProperties(crRepaymentPlan,repayPlanListRespDto);
-			repayPlanListRespDto.setCustomerName(crIouInfo.getCustomerName());
-			repayPlanListRespDto.setFunderName(crIouInfo.getFunderName());
-			repayPlanListRespDto.setBorrowDate(String.valueOf(crIouInfo.getBorrowDate()));
-
-			//逾期天数=当前时间-计划还款日期
-			repayPlanListRespDto.setOverdueDay(String.valueOf(Duration.between(LocalDateTime.now(),crIouInfo.getBorrowDate()).toDays()));
-			//TODO 计算逾期金额
-			//逾期金额*逾期费率*逾期时长
-			//丢到计费公式里面
-			repayPlanListRespDto.setOverdueAmt(BigDecimal.valueOf(0.00));
+			//根据订单编号,借款日期,客户编号 查询借据信息
+			CrIouInfo crIouInfo = crIouInfoService.getIouInfoByOrderId(reqDto.getOrderId(),reqDto.getBorrowDate(),reqDto.getCustomerId());
+			if(crIouInfo == null){
+				return ResponseDto.successResp(new ApiRespContentDto("F","该订单编号无对应借据"));
+			}
+			//查询还款计划
+			List<CrRepaymentPlan> crRepaymentPlanList =  crRepaymentPlanService.repaymentPlanQuery(reqDto);
+			if(crRepaymentPlanList == null){
+				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到还款计划"));
+			}
 
 			List repayPlanList = new ArrayList();
-			repayPlanList.add(repayPlanListRespDto);
+			PaymentPlanRespDto paymentPlanRespDto = new PaymentPlanRespDto();
+			for(int i=0; i<crRepaymentPlanList.size(); i++){
+				RepayPlanListRespDto repayPlanListRespDto = new RepayPlanListRespDto();
+				//复制bean属性至目标bean
+				BeanUtils.copyProperties(crRepaymentPlanList.get(i),repayPlanListRespDto);
+
+				repayPlanListRespDto.setCustomerName(crIouInfo.getCustomerName());
+				repayPlanListRespDto.setFunderName(crIouInfo.getFunderName());
+				repayPlanListRespDto.setBorrowDate(String.valueOf(crIouInfo.getBorrowDate()));
+
+				//逾期天数=当前时间-计划还款日期
+				repayPlanListRespDto.setOverdueDay(String.valueOf(Duration.between(crIouInfo.getBorrowDate(), LocalDateTime.now()).toDays()));
+				//TODO 计算逾期金额
+				//逾期金额*逾期费率*逾期时长
+				//丢到计费公式里面
+				repayPlanListRespDto.setOverdueAmt(BigDecimal.valueOf(0.00));
+				repayPlanList.add(repayPlanListRespDto);
+			}
 			paymentPlanRespDto.setRepayPlanList(repayPlanList);
 			paymentPlanRespDto.setResult("S");
 			paymentPlanRespDto.setResultMsg("查询成功");
@@ -138,16 +146,13 @@ public class RepaymentPlanManage {
 			BigDecimal eachPeriodRepayAmt = reqDto.getPayAmount().multiply(BigDecimal.valueOf(1-downPaymentRatio)).divide(BigDecimal.valueOf(numOfPayment)).setScale(2,BigDecimal.ROUND_HALF_DOWN);
 			//首付金额 总付款金额/（每期还款金额*期数）
 //			BigDecimal sumOfAmt = reqDto.getPayAmount().subtract(eachPeriodRepayAmt.multiply(BigDecimal.valueOf(numOfPayment)));
-//			crIouInfo.setRepayAmt(reqDto.getPayAmount().subtract(sumOfAmt));//借款金额
 			crIouInfo.setBorrowAmt(eachPeriodRepayAmt.multiply(BigDecimal.valueOf(numOfPayment)));//借款金额
 			crIouInfo.setRepayAmt(BigDecimal.valueOf(0.00));//还款金额
 			crIouInfo.setRepayNum(BigDecimal.valueOf(numOfPayment));//还款次数
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			Date date = sdf.parse(reqDto.getBorrowDate());
 			//date转LocalDateTime
-			Instant instant = date.toInstant();
-			ZoneId zoneId = ZoneId.systemDefault();
-			LocalDateTime borrowDate = instant.atZone(zoneId).toLocalDateTime();
+			LocalDateTime borrowDate = dateToLocalDateTime(date);
 			//计划开始还款日期
 			LocalDateTime planRepayStartTime = borrowDate.plusDays(acctPeriod % numOfPayment);
 			//计划结束还款日期
@@ -209,9 +214,7 @@ public class RepaymentPlanManage {
 			LocalDateTime planRepayDate = getCrRepaymentPlan.getPlanRepayDate();
 			BigDecimal planRepayAmt = getCrRepaymentPlan.getPlanRepayAmt();
 			//date转LocalDateTime
-			Instant instant = reqDto.getRepayDate().toInstant();
-			ZoneId zoneId = ZoneId.systemDefault();
-			LocalDateTime repayDate = instant.atZone(zoneId).toLocalDateTime();
+			LocalDateTime repayDate = dateToLocalDateTime(reqDto.getRepayDate());
 
 			//借据实体类
 			CrIouInfo crIouInfo = new CrIouInfo();
@@ -245,7 +248,7 @@ public class RepaymentPlanManage {
 			//逾期金额=实际还款金额-计划还款金额
 			crRepaymentPlan.setOverdueAmt(reqDto.getActualRepayAmt().subtract(planRepayAmt));
 			//逾期天数=实际还款日期-计划还款日期
-			crRepaymentPlan.setOverdueDay(Math.toIntExact(Duration.between(repayDate, planRepayDate).toDays()));
+			crRepaymentPlan.setOverdueDay(Math.toIntExact(Duration.between(planRepayDate, repayDate).toDays()));
 			crRepaymentPlanService.updateRepaymentPlan(crRepaymentPlan, reqDto.getIouId(), reqDto.getRepayPlanId());
 
 			//当还款金额等于借款金额时，借据状态为已还款
@@ -328,6 +331,18 @@ public class RepaymentPlanManage {
 			log.info("向资方推送放款结果，发送请求失败",e);
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
+	}
+
+	/**
+	 * 将Date转为LocalDateTime
+	 * @param date
+	 * @return
+	 */
+	public LocalDateTime dateToLocalDateTime(Date date){
+		Instant instant = date.toInstant();
+		ZoneId zoneId = ZoneId.systemDefault();
+		LocalDateTime localDateTime = instant.atZone(zoneId).toLocalDateTime();
+		return localDateTime;
 	}
 
 }
