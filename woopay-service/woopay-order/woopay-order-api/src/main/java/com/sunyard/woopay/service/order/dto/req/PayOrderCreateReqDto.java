@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.order.dto.req;
 
 import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -68,15 +67,14 @@ public class PayOrderCreateReqDto implements BaseReqContentDto {
 
 	@Override
 	public void validateParam() {
-		if(StringUtils.isEmpty(outOrderId)){
-			throw OrderException.OUT_ORDER_ID_NO_DATA;
+		OrderException.isEmpty("外部订单号",outOrderId);
+		OrderException.isEmpty("业务渠道",bizChannel);
+		OrderException.isEmpty("业务场景",bizScenes);
+		if (this.scenesInfo == null) {
+			throw OrderException.SCENES_INFO_NO_DATA;
 		}
-		if(StringUtils.isEmpty(bizChannel)){
-			throw OrderException.BIZ_CHANNEL_NO_DATA;
+		if (this.orderInfo == null) {
+			throw OrderException.ORDER_INFO_NO_DATA;
 		}
-		if(StringUtils.isEmpty(bizScenes)){
-			throw OrderException.BIZ_SCENES_NO_DATA;
-		}
-
 	}
 }

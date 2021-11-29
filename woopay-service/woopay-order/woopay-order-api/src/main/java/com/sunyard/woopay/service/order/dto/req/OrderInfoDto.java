@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.dto.req;
 
 import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -36,6 +37,16 @@ public class OrderInfoDto implements BaseReqContentDto {
 
 	@Override
 	public void validateParam() {
+		OrderException.isEmpty("订单标题",subject);
+		OrderException.isEmpty("商户号",merchantId);
+		OrderException.isEmpty("商户名称",merchantName);
+		OrderException.isEmpty("商户收款账簿号",inAcctNo);
+		if(this.orderSumAmt.compareTo(new BigDecimal(0))<=0){
+			throw OrderException.ORDER_SUN_AMT_ILLEGAL;
+		}
+		if (this.description == null){
+			throw OrderException.DESCRIPTION_NO_DATA;
+		}
 
 	}
 }
