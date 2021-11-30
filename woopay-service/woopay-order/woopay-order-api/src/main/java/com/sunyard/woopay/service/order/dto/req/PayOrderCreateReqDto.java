@@ -11,7 +11,7 @@ import javax.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:支付订单创建DTO
  * @Auther: li.xiang
  * @create: 2021/11/28
  */
@@ -51,14 +51,12 @@ public class PayOrderCreateReqDto implements BaseReqContentDto {
 	@ApiModelProperty("ip及其他设备信息")
 	private Map devcInfo;
 
-	@NotNull(message = "订单信息不能为空")
 	@ApiModelProperty("订单信息")
 	private OrderInfoDto orderInfo;
 
 	@ApiModelProperty("商户备用字段")
 	private Object merchantRemark;
 
-	@NotNull(message = "场景信息不能为空")
 	@ApiModelProperty("场景信息")
 	private Map scenesInfo;
 

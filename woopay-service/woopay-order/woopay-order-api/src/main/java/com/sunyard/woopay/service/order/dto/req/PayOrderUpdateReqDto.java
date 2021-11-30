@@ -10,7 +10,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 /**
- * @Description:
+ * @Description:更新订单信息DTO
  * @Auther: li.xiang
  * @create: 2021/11/29
  */

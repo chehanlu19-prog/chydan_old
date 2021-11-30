@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.OrderLogGalleryMapper">
+
+  <resultMap id="orderLogGalleryMap" type="com.sunyard.woopay.data.entity.OrderLogGallery">
+                  <id property="galleryOrderId" column="GALLERY_ORDER_ID"/>
+                        <result property="orderId" column="ORDER_ID"/>
+                        <result property="orderType" column="ORDER_TYPE"/>
+                        <result property="pyerNo" column="PYER_NO"/>
+                        <result property="pyerId" column="PYER_ID"/>
+                        <result property="pyerName" column="PYER_NAME"/>
+                        <result property="pyeeNo" column="PYEE_NO"/>
+                        <result property="pyeeId" column="PYEE_ID"/>
+                        <result property="pyeeName" column="PYEE_NAME"/>
+                        <result property="amt" column="AMT"/>
+                        <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
+                        <result property="actualAmt" column="ACTUAL_AMT"/>
+                        <result property="trxStatus" column="TRX_STATUS"/>
+                        <result property="respCode" column="RESP_CODE"/>
+                        <result property="respMsg" column="RESP_MSG"/>
+                        <result property="createdTime" column="CREATED_TIME"/>
+                        <result property="updatedTime" column="UPDATED_TIME"/>
+                        <result property="deletedFlag" column="DELETED_FLAG"/>
+                        <result property="remark" column="REMARK"/>
+                        <result property="reserve1" column="RESERVE1"/>
+                        <result property="reserve2" column="RESERVE2"/>
+                        <result property="reserve3" column="RESERVE3"/>
+                        <result property="reserve4" column="RESERVE4"/>
+            </resultMap>
+</mapper>
