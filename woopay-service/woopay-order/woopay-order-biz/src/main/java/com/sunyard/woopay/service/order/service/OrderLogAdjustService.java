@@ -27,5 +27,5 @@ import com.sunyard.woopay.data.entity.OrderLogAdjust;
  * @date 2021-11-19 17:12:44
  */
 public interface OrderLogAdjustService extends IService<OrderLogAdjust> {
-
+	boolean saveInfo(OrderLogAdjust orderLogAdjust);
 }

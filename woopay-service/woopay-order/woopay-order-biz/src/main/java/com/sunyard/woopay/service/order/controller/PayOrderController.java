@@ -6,9 +6,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.service.order.dto.req.PayOrderCreateReqDto;
-import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
-import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
+import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
@@ -22,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * @Description:
+ * @Description:支付订单管理
  * @Auther: li.xiang
  * @create: 2021/11/28
  */
@@ -78,6 +76,48 @@ public class PayOrderController {
 	public R payOrderQuery(@RequestBody PayOrderQueryReqDto req) {
 		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
 		return payOrderManager.payOrderQuery(req);
+	}
+
+	/**
+	 * 创建订单调整表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "创建订单调整表", notes = "创建订单调整表")
+	@PostMapping( value = "/adjust/create" )
+	@ParamVerify
+	public R adjustCreate(@RequestBody AdjustCreateReqDto req) {
+		log.info("创建订单调整表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.adjustCreate(req);
+	}
+
+	/**
+	 * 创建订单支付通道流水表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "创建订单支付通道流水表", notes = "创建订单支付通道流水表")
+	@PostMapping( value = "/gallery/create" )
+	@ParamVerify
+	public R galleryCreate(@RequestBody GalleryCreateReqDto req) {
+		log.info("创建订单支付通道流水表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.galleryCreate(req);
+	}
+
+	/**
+	 * 支付结果通知
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付结果通知", notes = "支付结果通知")
+	@PostMapping( value = "/pay/result/notify" )
+	@ParamVerify
+	public R payResultnNotify(@RequestBody PayResultnNotifyReqDto req) {
+		log.info("支付结果通知请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.payResultnNotify(req);
 	}
 
 }

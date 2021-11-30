@@ -1,8 +1,7 @@
 package com.sunyard.woopay.service.order.feign;
 
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.service.order.dto.req.PayOrderCreateReqDto;
-import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +24,7 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping("/ord/pay/update")
-	R updateById(@RequestBody PayOrderCreateReqDto reqDto);
+	R updateById(@RequestBody PayOrderUpdateReqDto reqDto);
 
 	/**
 	 * 创建支付订单流水表
@@ -41,5 +40,27 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping("/ord/pay/query")
 	R payOrderQuery(@RequestBody PayOrderQueryReqDto reqDto);
+	/**
+	 * 支付结果通知
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/result/notify")
+	R payResultNotify(@RequestBody PayResultnNotifyReqDto reqDto);
+
+	/**
+	 * 创建订单调整记录表
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/adjust/create")
+	R adjustCreate(@RequestBody AdjustCreateReqDto reqDto);
+	/**
+	 * 创建订单支付通道流水表
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/gallery/create")
+	R galleryCreate(@RequestBody GalleryCreateReqDto reqDto);
 
 }
