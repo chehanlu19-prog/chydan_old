@@ -24,15 +24,7 @@ public class RechargeResDto {
     private String txSN;
     @ApiModelProperty(value = "支付金额")
     private String amount;
-    /**
-     * 交易状态；
-     * 10=未支付
-     * 20=处理中
-     * 30=支付成功
-     * 40=支付失败
-     * 50=订单关闭
-     */
-    @ApiModelProperty(value = "交易状态")
+    @ApiModelProperty(value = "交易状态，10=未支付，20=处理中，30=支付成功，40=支付失败，50=订单关闭")
     private String status;
     @ApiModelProperty(value = "支付 URL")
     private String eBankPayURL;
