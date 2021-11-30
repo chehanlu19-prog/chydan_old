@@ -41,6 +41,7 @@
                         <result property="billStatus" column="BILL_STATUS"/>
                         <result property="acctStatus" column="ACCT_STATUS"/>
                         <result property="repayAmt" column="REPAY_AMT"/>
+	  					<result property="repayTotalNum" column="REPAY_TOTAL_NUM"/>
                         <result property="repayNum" column="REPAY_NUM"/>
                         <result property="purpose" column="PURPOSE"/>
                         <result property="remark" column="REMARK"/>

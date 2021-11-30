@@ -64,4 +64,11 @@ public interface IntoFeign {
 	@PostMapping("/cr/inner/user/quota/query")
 	ResponseDto userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req);
 
+	/**
+	 * 发起放款
+	 * @return
+	 */
+	@PostMapping("/credit/make/loan")
+	R makeLoan(@RequestBody MakeLoanReqDto req);
+
 }
