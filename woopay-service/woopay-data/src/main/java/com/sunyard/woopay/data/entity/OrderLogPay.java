@@ -17,15 +17,17 @@
 
 package com.sunyard.woopay.data.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -227,6 +229,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="借据号")
     private String iouId;
+	/**
+	 * 借款总金额
+	 */
+	@ApiModelProperty(value="借款总金额")
+	private BigDecimal iouSumAmt;
     /**
      * 还款计划编号
      */
@@ -245,16 +252,19 @@ private static final long serialVersionUID = 1L;
     /**
      * 商品描述
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="商品描述")
     private Object description;
     /**
      * 商户备用字段
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="商户备用字段")
     private Object merchantRemark;
     /**
      * ip及其他设备信息
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="ip及其他设备信息")
     private Object devcInfo;
     /**
@@ -295,6 +305,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 备注
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="备注")
     private Object remark;
     /**
@@ -315,6 +326,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 备用4
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="备用4")
     private Object reserve4;
 }

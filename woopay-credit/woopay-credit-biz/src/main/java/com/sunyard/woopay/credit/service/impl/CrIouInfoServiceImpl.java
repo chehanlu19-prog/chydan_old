@@ -17,6 +17,7 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.mapper.CrIouInfoMapper;
@@ -45,13 +46,17 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 	}
 
 	@Override
-	public int makeLoanUpdate(CrIouInfo crIouInfo) {
-		return crIouInfoMapper.makeLoanUpdate(crIouInfo);
+	public int makeLoanUpdate(CrIouInfo crIouInfo,String payOrderId) {
+		UpdateWrapper updateWrapper = new UpdateWrapper();
+		updateWrapper.eq("PAY_ORDER_NO",payOrderId);
+		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 
 	@Override
-	public int updateIouInfo(CrIouInfo crIouInfo) {
-		return crIouInfoMapper.updateIouInfo(crIouInfo);
+	public int updateIouInfo(CrIouInfo crIouInfo,String iouId) {
+		UpdateWrapper updateWrapper = new UpdateWrapper();
+		updateWrapper.eq("IOU_ID",iouId);
+		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 
 	//根据借据号查询借据信息
@@ -60,18 +65,14 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("iou_id",iouId);
 		return baseMapper.selectOne(queryWrapper);
-//		return baseMapper.selectById(iouId);
 	}
 
 	@Override
-	public CrIouInfo getIouInfoByOrderId(String orderId) {
+	public CrIouInfo getIouInfoByOrderId(String orderId,String borrowDate,String customerId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("pay_order_id",orderId);
+		queryWrapper.eq("PAY_ORDER_NO",orderId);
+		queryWrapper.eq("BORROW_DATE",borrowDate);
+		queryWrapper.eq("CUSTOMER_ID",customerId);
 		return baseMapper.selectOne(queryWrapper);
-	}
-
-	@Override
-	public List<CrIouInfo> getBillStatus() {
-		return crIouInfoMapper.getBillStatus();
 	}
 }

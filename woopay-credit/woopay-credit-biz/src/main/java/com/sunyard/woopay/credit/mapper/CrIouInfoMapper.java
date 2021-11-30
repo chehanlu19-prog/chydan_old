@@ -33,9 +33,4 @@ import java.util.List;
 @Mapper
 public interface CrIouInfoMapper extends WoopayBaseMapper<CrIouInfo> {
 
-	int makeLoanUpdate(CrIouInfo crIouInfo);
-
-	int updateIouInfo(CrIouInfo crIouInfo);
-
-	List<CrIouInfo> getBillStatus();
 }

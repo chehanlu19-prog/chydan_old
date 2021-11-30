@@ -3,9 +3,11 @@ package com.sunyard.woopay.credit.controller;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.manager.RepaymentPlanManage;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -32,7 +34,7 @@ public class RepaymentController {
 	private RepaymentPlanManage repaymentManage;
 
 	/**
-	 * 借据还款计划查询
+	 * 借据还款计划查询（外部）
 	 * @return
 	 */
 	@Inner(value = false)
@@ -41,6 +43,18 @@ public class RepaymentController {
 	public ApiRespDto<RepaymentPlanReqDto> repaymentPlanQuery (@RequestBody  ApiReqDto<RepaymentPlanReqDto> req) {
 		log.info("借据还款计划查询请求参数:{}", JSON.toJSON(req));
 		return ApiRespDto.ok(repaymentManage.repaymentPlanQuery(req.getContent()));
+	}
+
+	/**
+	 * 借据还款计划查询（内部）
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "借据还款计划查询", notes = "借据还款计划查询")
+	@PostMapping(value = "/repayment/plan/query/Inner")
+	public ResponseDto repaymentPlanQueryInner (@RequestBody RepaymentPlanReqDto req) {
+		log.info("借据还款计划查询请求参数:{}", JSON.toJSON(req));
+		return repaymentManage.repaymentPlanQuery(req);
 	}
 
 	/**

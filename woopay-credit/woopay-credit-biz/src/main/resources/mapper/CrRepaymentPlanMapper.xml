@@ -45,49 +45,6 @@
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
             </resultMap>
-
-
-	<update id="refundOrderUpdate" parameterType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
-		UPDATE CR_REPAYMENT_PLAN
-		<set>
-			<if test="refundOrderId != null">
-				REFUND_ORDER_ID=#{refundOrderId,jdbcType=VARCHAR},
-			</if>
-			<if test="repayStatus != null">
-				REPAY_STATUS=#{repayStatus,jdbcType=VARCHAR}
-			</if>
-			<if test="updatedTime != null">
-				UPDATED_TIME=#{updatedTime,jdbcType=DATETIME}
-			</if>
-		</set>
-		WHERE IOU_ID=#{iouId,jdbcType=VARCHAR}
-	</update>
-
-	<update id="updateRepaymenetPlan" parameterType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
-		UPDATE CR_REPAYMENT_PLAN
-		<set>
-			<if test="repayOrderId != null">
-				REPAY_ORDER_ID=#{repayOrderId,jdbcType=VARCHAR},
-			</if>
-			<if test="overdueDay != null">
-				OVERDUE_DAY_DATE=#{overdueDay,jdbcType=DATE}
-			</if>
-			<if test="overdueAmt != null">
-				OVERDUE_AMT=#{overdueAmt,jdbcType=DECIMAL}
-			</if>
-			<if test="actualRepayDate != null">
-				ACTUAL_REPAY_DATE=#{actualRepayDate,jdbcType=DATE}
-			</if>
-			<if test="repayStatus != null">
-				REPAY_STATUS=#{repayStatus,jdbcType=VARCHAR}
-			</if>
-			<if test="updatedTime != null">
-				UPDATED_TIME=#{updatedTime,jdbcType=DATETIME}
-			</if>
-		</set>
-		WHERE IOU_ID=#{iouId,jdbcType=VARCHAR} and REPAY_PLAN_ID=#{repayPlanId,jdbcType=VARCHAR}
-	</update>
-
 </mapper>
 
 
