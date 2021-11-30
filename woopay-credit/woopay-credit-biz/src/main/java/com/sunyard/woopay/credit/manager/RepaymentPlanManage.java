@@ -67,7 +67,7 @@ public class RepaymentPlanManage {
 			//根据订单编号,借款日期,客户编号 查询借据信息
 			CrIouInfo crIouInfo = crIouInfoService.getIouInfoByOrderId(reqDto.getOrderId(),reqDto.getBorrowDate(),reqDto.getCustomerId());
 			if(crIouInfo == null){
-				return ResponseDto.successResp(new ApiRespContentDto("F","该订单编号无对应借据"));
+				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到借据信息"));
 			}
 			//查询还款计划
 			List<CrRepaymentPlan> crRepaymentPlanList =  crRepaymentPlanService.repaymentPlanQuery(reqDto);
@@ -76,7 +76,6 @@ public class RepaymentPlanManage {
 			}
 
 			List repayPlanList = new ArrayList();
-			PaymentPlanRespDto paymentPlanRespDto = new PaymentPlanRespDto();
 			for(int i=0; i<crRepaymentPlanList.size(); i++){
 				RepayPlanListRespDto repayPlanListRespDto = new RepayPlanListRespDto();
 				//复制bean属性至目标bean
@@ -94,6 +93,7 @@ public class RepaymentPlanManage {
 				repayPlanListRespDto.setOverdueAmt(BigDecimal.valueOf(0.00));
 				repayPlanList.add(repayPlanListRespDto);
 			}
+			PaymentPlanRespDto paymentPlanRespDto = new PaymentPlanRespDto();
 			paymentPlanRespDto.setRepayPlanList(repayPlanList);
 			paymentPlanRespDto.setResult("S");
 			paymentPlanRespDto.setResultMsg("查询成功");
@@ -148,7 +148,8 @@ public class RepaymentPlanManage {
 //			BigDecimal sumOfAmt = reqDto.getPayAmount().subtract(eachPeriodRepayAmt.multiply(BigDecimal.valueOf(numOfPayment)));
 			crIouInfo.setBorrowAmt(eachPeriodRepayAmt.multiply(BigDecimal.valueOf(numOfPayment)));//借款金额
 			crIouInfo.setRepayAmt(BigDecimal.valueOf(0.00));//还款金额
-			crIouInfo.setRepayNum(BigDecimal.valueOf(numOfPayment));//还款次数
+			crIouInfo.setRepayTotalNum(numOfPayment);//还款总期数
+			crIouInfo.setRepayNum(0);//还款次数
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			Date date = sdf.parse(reqDto.getBorrowDate());
 			//date转LocalDateTime
@@ -260,6 +261,7 @@ public class RepaymentPlanManage {
 				crIouInfo.setBillStatus("4");//借据状态-部分还款
 			}
 			crIouInfo.setRepayAmt(repayAmt);//还款金额
+			crIouInfo.setRepayNum(getIouInfo.getRepayNum()+1);//还款次数
 			crIouInfoService.updateIouInfo(crIouInfo,reqDto.getIouId());
 			return R.ok();
 		} catch (Exception e) {
@@ -282,7 +284,8 @@ public class RepaymentPlanManage {
 
 			CrIouInfo crIouInfo = new CrIouInfo();
 			crIouInfo.setBillStatus("1");//借据状态 -放款中
-			crIouInfoService.makeLoanUpdate(crIouInfo);
+			crIouInfo.setUpdatedTime(LocalDateTime.now());
+			crIouInfoService.makeLoanUpdate(crIouInfo,reqDto.getPayOrderID());
 
 			//TODO 向资金方申请放款
 

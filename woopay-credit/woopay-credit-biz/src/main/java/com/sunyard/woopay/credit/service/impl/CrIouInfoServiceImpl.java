@@ -46,8 +46,10 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 	}
 
 	@Override
-	public int makeLoanUpdate(CrIouInfo crIouInfo) {
-		return crIouInfoMapper.makeLoanUpdate(crIouInfo);
+	public int makeLoanUpdate(CrIouInfo crIouInfo,String payOrderId) {
+		UpdateWrapper updateWrapper = new UpdateWrapper();
+		updateWrapper.eq("PAY_ORDER_NO",payOrderId);
+		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 
 	@Override

@@ -32,7 +32,7 @@ public interface CrIouInfoService extends IService<CrIouInfo> {
 
 	String iouInfoCreate(CrIouInfo crIouInfo);
 
-	int makeLoanUpdate(CrIouInfo crIouInfo);
+	int makeLoanUpdate(CrIouInfo crIouInfo,String payOrderId);
 
 	//更新借据
 	int updateIouInfo(CrIouInfo crIouInfo,String iouId);

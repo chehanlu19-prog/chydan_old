@@ -75,7 +75,6 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 
 	@Override
 	public int updateRepaymentPlan(CrRepaymentPlan crRepaymentPlan,String iouId,String repayPlanId) {
-
 		UpdateWrapper updateWrapper = new UpdateWrapper();
 		updateWrapper.eq("IOU_ID",iouId);
 		updateWrapper.eq("REPAY_PLAN_ID",repayPlanId);

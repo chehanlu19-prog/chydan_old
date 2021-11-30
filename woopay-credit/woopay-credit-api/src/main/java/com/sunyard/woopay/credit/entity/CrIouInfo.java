@@ -131,7 +131,12 @@ private static final long serialVersionUID = 1L;
      * 还款次数
      */
     @ApiModelProperty(value="还款次数")
-    private BigDecimal repayNum;
+    private int repayNum;
+	/**
+	 * 还款总期数
+	 */
+	@ApiModelProperty(value="还款总期数")
+	private int repayTotalNum;
     /**
      * 用途
      */
