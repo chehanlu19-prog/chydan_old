@@ -30,32 +30,11 @@ public class QuickPaymentConfResDto {
     private String amount;
     @ApiModelProperty(value = "可用分账金额，单位：分")
     private String availableSplitAmount;
-    /**
-     * 交易状态
-     * 20=处理中
-     * 30=支付成功
-     * 40=支付失败
-     * 50=订单关闭
-     */
-    @ApiModelProperty(value = "交易状态")
+    @ApiModelProperty(value = "交易状态，20=处理中，30=支付成功，40=支付失败，50=订单关闭")
     private String status;
-    /**
-     * 短信验证状态
-     * 15=处理中
-     * 20=验证码超时
-     * 30=验证未通过
-     * 40=验证通过
-     */
-    @ApiModelProperty(value = "短信验证状态")
+    @ApiModelProperty(value = "短信验证状态，15=处理中，20=验证码超时，30=验证未通过，40=验证通过")
     private String verifyStatus;
-    /**
-     * 实际支付银行卡类型：
-     * 10=余额
-     * 20=借记卡
-     * 30=贷记卡
-     * 40=其他
-     */
-    @ApiModelProperty(value = "实际支付银行卡类型")
+    @ApiModelProperty(value = "实际支付银行卡类型，10=余额，20=借记卡，30=贷记卡，40=其他")
     private String actualCardType;
     @ApiModelProperty(value = "失效时间")
     private String expireTime;

@@ -48,12 +48,6 @@ public class RechargeResDto {
     private String responseCode;
     @ApiModelProperty(value = "响应消息")
     private String responseMessage;
-    /**
-     * 实际支付卡类型：
-     * 10=余额
-     * 20=借记卡
-     * 40=未知
-     */
-    @ApiModelProperty(value = "实际支付卡类型")
+    @ApiModelProperty(value = "实际支付卡类型，10=余额，20=借记卡，40=未知")
     private String cardType;
 }

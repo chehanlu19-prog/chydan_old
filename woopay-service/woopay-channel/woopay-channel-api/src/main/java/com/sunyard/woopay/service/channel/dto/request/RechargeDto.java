@@ -52,7 +52,7 @@ public class RechargeDto {
      */
     @ApiModelProperty(value = "快捷绑定流水号")
     private String bindingTxSN;
-    @ApiModelProperty(value = "验短标识")
+    @ApiModelProperty(value = "验短标识，0-不需要(默认)，1-需要")
     private String sMSVerification;
     /**
      * 网银支付方式选择域
@@ -79,7 +79,7 @@ public class RechargeDto {
     @ApiModelProperty(value = "商户 APPID")
     private String merchantAppID;
     /**
-     * 跳转支付选择域
+     * 跳转支付选择域 支付方式：PaymentWay=80 必填
      */
     @ApiModelProperty(value = "跳转前来源,10=App,20=H5,30=公众号,40=小程序")
     private String redirectSource;
@@ -87,11 +87,11 @@ public class RechargeDto {
     private String payWay;
     @ApiModelProperty(value = "支付类型,30=手机网银,31=微信,32=支付宝,33=银联,34=Apple Pay,35=Android Pay")
     private String payType;
-    @ApiModelProperty(value = "发卡行")
+    @ApiModelProperty(value = "发卡行，PayType=30 时必填")
     private String redirectPayBankID;
-    @ApiModelProperty(value = "AppID（商户进件录入）")
+    @ApiModelProperty(value = "AppID（商户进件录入），微信必填，PayType=31支付宝选填（支付宝直连必填）")
     private String subAppID;
-    @ApiModelProperty(value = "用户 ID")
+    @ApiModelProperty(value = "用户 ID，微信：openid，支付宝：buyer_user_id（PayWay=50/51必填）")
     private String subOpenID;
 
     //private String bankCardType;

@@ -37,7 +37,6 @@ public class PayApiResDto {
      * 30=支付成功
      * 40=支付失败
      * 50=订单关闭
-     *
      */
     @ApiModelProperty(value = "支付状态")
     private String status;
@@ -58,8 +57,7 @@ public class PayApiResDto {
     @ApiModelProperty(value = "付款用户 ID")
     private String payerID;
     /**
-     * 实际支付方式为微信，支付时为微信
-     * 的子商户 appid下用户唯一标识
+     * 实际支付方式为微信，支付时为微信的子商户 appid下用户唯一标识
      */
     private String subOpenID;
     /**

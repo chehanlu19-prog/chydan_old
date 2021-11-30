@@ -12,7 +12,8 @@
 
     <artifactId>woopay-exchange-biz</artifactId>
 
-		</dependency>        <dependency>
+		<dependencies>
+		<dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-exchange-api</artifactId>
             <version>1.0.0-SNAPSHOT</version>

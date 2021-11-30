@@ -37,14 +37,7 @@ public class AccountOrCardQueryResDto {
      */
     @ApiModelProperty(value = "状态")
     private String status;
-    /**
-     * 绑卡状态:
-     * 10=已受理
-     * 20=处理中
-     * 30=成功
-     * 40=失败
-     */
-    @ApiModelProperty(value = "绑卡状态")
+    @ApiModelProperty(value = "绑卡状态，10=已受理，20=处理中，30=成功，40=失败")
     private String bindingStatus;
     @ApiModelProperty(value = "银行账户号码")
     private String bankAccountNumber;
@@ -56,13 +49,7 @@ public class AccountOrCardQueryResDto {
     private String availableVeriCount;
     @ApiModelProperty(value = "打款截止日期")
     private String deadLine;
-    /**
-     * 线下转账充值开通状态：
-     * 10=处理中
-     * 20=成功
-     * 30=失败
-     */
-    @ApiModelProperty(value = "线下转账充值开通状态")
+    @ApiModelProperty(value = "线下转账充值开通状态，10=处理中，20=成功，30=失败")
     private String transferChargeStatus;
     @ApiModelProperty(value = "收款用户 ID")
     private String payeeUserID;

@@ -24,14 +24,7 @@ public class RechargeOrWithDrawalQueryResDto {
     private String txSN;
     @ApiModelProperty(value = "金额")
     private String amount;
-    /**
-     * 交易状态
-     * 10=未支付
-     * 20=处理中
-     * 30=成功
-     * 40=失败
-     */
-    @ApiModelProperty(value = "交易状态")
+    @ApiModelProperty(value = "交易状态，10=未支付，20=处理中，30=成功，40=失败")
     private String status;
     @ApiModelProperty(value = "响应时间")
     private String responseTime;
@@ -41,23 +34,11 @@ public class RechargeOrWithDrawalQueryResDto {
     private String responseMessage;
     @ApiModelProperty(value = "绑卡流水号")
     private String bindingTxSN;
-    /**
-     * 提现方式；
-     * 0-接口提现
-     * 1-商户服务系统提现
-     * 2-自动提现
-     */
-    @ApiModelProperty(value = "提现方式")
+    @ApiModelProperty(value = "提现方式，0-接口提现，1-商户服务系统提现，2-自动提现")
     private String withdrawalType;
     @ApiModelProperty(value = "备注")
     private String remark;
-    /**
-     * 实际支付卡类型：
-     * 10=余额
-     * 20=借记卡
-     * 40=未知
-     */
-    @ApiModelProperty(value = "实际支付卡类型")
+    @ApiModelProperty(value = "实际支付卡类型，10=余额，20=借记卡，40=未知")
     private String cardType;
 
 }
