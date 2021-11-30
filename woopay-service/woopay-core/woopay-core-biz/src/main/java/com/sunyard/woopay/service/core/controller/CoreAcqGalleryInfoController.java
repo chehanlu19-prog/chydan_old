@@ -25,7 +25,6 @@ import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -144,7 +143,7 @@ public class CoreAcqGalleryInfoController {
 	 *
 	 * @return R
 	 */
-	@SysLog("通过id删除收单通道信息")
+	@SysLog("获取收单通道下拉列表数据")
 	@GetMapping("/info/selectDic")
 	public R selectDic() {
 		return R.ok(coreAcqGalleryInfoService.selectDic());

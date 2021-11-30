@@ -9,7 +9,7 @@ var validateName = (rule, value, callback) => {
     if(value.length>32){
       callback(new Error("长度不能超过32位！"));
     }else {
-      var data={name:value}
+      var data={galleryName:value}
       checkName(data).then(response =>{
         // if (window.boxType === 'edit') callback()
         const result = response.data.data
@@ -38,8 +38,10 @@ export const tableOption = {
       "label": "通道编号",
       "prop": "galleryId",
       "span": 12,
-      display:false
-    },	  {
+      addDisplay:false,
+      editDisabled:true
+    },
+    {
       "type": "input",
       "label": "通道名称",
       "prop": "galleryName",

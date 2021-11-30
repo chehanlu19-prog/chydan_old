@@ -54,7 +54,7 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 				.eq(coreAcqRoute.getGalleryId()!=null,"gallery_id",coreAcqRoute.getGalleryId())
 				.eq(coreAcqRoute.getFunderId()!=null,"funder_id",coreAcqRoute.getFunderId())
 				.eq(coreAcqRoute.getFlagStatus()!=null,"flag_status",coreAcqRoute.getFlagStatus())
-				.eq("deleted_flag","N");
+				.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
 		return baseMapper.selectPage(page,queryWrapper);
 	}
 
@@ -76,7 +76,7 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 	public Boolean deleteInfo(String id) {
 		CoreAcqRoute coreAcqRoute=new CoreAcqRoute();
 		coreAcqRoute.setGalleryId(id);
-		coreAcqRoute.setDeletedFlag("N");
+		coreAcqRoute.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
 		return SqlHelper.retBool(baseMapper.updateById(coreAcqRoute));
 	}
 }

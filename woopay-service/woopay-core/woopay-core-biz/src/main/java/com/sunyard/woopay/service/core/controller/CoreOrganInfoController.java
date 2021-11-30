@@ -140,10 +140,21 @@ public class CoreOrganInfoController {
 	 * @param type type
 	 * @return R
 	 */
-	@SysLog("通过id删除收单通道信息")
+	@SysLog("获取资方/商户/平台下拉列表数据")
 	@GetMapping("/selectDic/{type}")
 	public R selectDic(@PathVariable String type) {
 		return R.ok(coreOrganInfoService.selectDic(type));
+	}
+
+	/**
+	 * 获取资方/商户/平台下拉列表数据
+	 *
+	 * @return R
+	 */
+	@SysLog("获取机构下拉列表数据")
+	@GetMapping("/all/selectDic")
+	public R selectDicAll() {
+		return R.ok(coreOrganInfoService.selectDicAll());
 	}
 
 }

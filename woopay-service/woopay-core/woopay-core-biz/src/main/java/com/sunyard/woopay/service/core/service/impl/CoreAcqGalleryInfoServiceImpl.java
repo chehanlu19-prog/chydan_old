@@ -52,7 +52,7 @@ public class CoreAcqGalleryInfoServiceImpl extends ServiceImpl<CoreAcqGalleryInf
 		queryWrapper.eq(coreAcqGalleryInfo.getGalleryId()!=null,"gallery_id",coreAcqGalleryInfo.getGalleryId())
 				.like(coreAcqGalleryInfo.getGalleryName()!=null,"gallery_name",coreAcqGalleryInfo.getGalleryName())
 				.eq(coreAcqGalleryInfo.getStatus()!=null,"status",coreAcqGalleryInfo.getStatus())
-				.eq("deleted_flag","N");
+				.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
 		return baseMapper.selectPage(page,queryWrapper);
 	}
 
@@ -86,7 +86,7 @@ public class CoreAcqGalleryInfoServiceImpl extends ServiceImpl<CoreAcqGalleryInf
 	public Boolean deleteInfo(String id) {
 		CoreAcqGalleryInfo coreAcqGalleryInfo=new CoreAcqGalleryInfo();
 		coreAcqGalleryInfo.setGalleryId(id);
-		coreAcqGalleryInfo.setDeletedFlag("N");
+		coreAcqGalleryInfo.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
 		return SqlHelper.retBool(baseMapper.updateById(coreAcqGalleryInfo));
 	}
 

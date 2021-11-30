@@ -97,14 +97,20 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     public Boolean deleteById(String id) {
         CoreOrganInfo coreOrganInfo=new CoreOrganInfo();
         coreOrganInfo.setOrganId(id);
-        coreOrganInfo.setDeletedFlag("N");
+        coreOrganInfo.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
         return SqlHelper.retBool(baseMapper.updateById(coreOrganInfo));
     }
 
 	@Override
 	public List<CoreOrganInfo> selectDic(String type) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq("type",type);
+		queryWrapper.eq(type!=null,"type",type);
+		return baseMapper.selectList(queryWrapper);
+	}
+
+	@Override
+	public List<CoreOrganInfo> selectDicAll() {
+		QueryWrapper queryWrapper=new QueryWrapper();
 		return baseMapper.selectList(queryWrapper);
 	}
 

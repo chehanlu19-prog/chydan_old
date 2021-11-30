@@ -54,3 +54,12 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+
+export function checkName(obj) {
+  return request({
+    url: '/core/corepaymethinfo/checkName/check',
+    method: 'post',
+    data: obj
+  })
+}
