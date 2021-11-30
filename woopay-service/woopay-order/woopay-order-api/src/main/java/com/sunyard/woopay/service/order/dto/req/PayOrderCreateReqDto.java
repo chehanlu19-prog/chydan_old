@@ -7,7 +7,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.constraints.NotNull;
 import java.util.Map;
 
 /**
@@ -20,7 +19,6 @@ import java.util.Map;
 @ApiModel(value = "支付订单创建")
 public class PayOrderCreateReqDto implements BaseReqContentDto {
 
-	@NotNull(message = "外部订单号不能为空")
 	@ApiModelProperty("外部订单号")
 	private String outOrderId;
 
