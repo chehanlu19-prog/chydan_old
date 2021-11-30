@@ -32,7 +32,7 @@ import java.util.Date;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:订单支付相关服务
  * @Auther: li.xiang
  * @create: 2021/11/28
  */
@@ -138,7 +138,7 @@ public class PayOrderManager {
 			}
 			//查询支付订单信息，获取支付总金额
 			OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
-			BigDecimal orderPayAmt = orderLogPay.getOrderSumAmt();
+			BigDecimal orderPayAmt = orderLogPay.getOrderPayAmt();
 			/**
 			 * 遍历订单调整列表，登记订单调整表，并计算实付金额
 			 */
@@ -192,7 +192,7 @@ public class PayOrderManager {
 			if(reqDto.getOrderType().equals("00")){
 				OrderLogPay orderLogPay = new OrderLogPay();
 				orderLogPay.setOrderId(reqDto.getOrderId());
-				orderLogPay.setOrderStatus("2");
+				orderLogPay.setOrderStatus("2");//1 已下单、2 支付中、3 已支付、4 已取消
 				orderLogPayService.updateById(orderLogPay);
 			}else if (reqDto.getOrderType().equals("01")){
 				//todo 更新退款订单为支付中
