@@ -138,7 +138,7 @@ public class PayOrderManager {
 			}
 			//查询支付订单信息，获取支付总金额
 			OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
-			BigDecimal orderPayAmt = orderLogPay.getOrderSumAmt();
+			BigDecimal orderPayAmt = orderLogPay.getOrderPayAmt();
 			/**
 			 * 遍历订单调整列表，登记订单调整表，并计算实付金额
 			 */
