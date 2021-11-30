@@ -1,20 +1,15 @@
 package com.sunyard.woopay.exchange.aspect;
 
-import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.common.core.constant.CacheConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.core.exception.ApiException;
-import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.MapUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.core.util.enums.ApiError;
-import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
-import com.sunyard.woopay.common.security.service.Impl.SignServiceImpl;
+import com.sunyard.woopay.common.security.service.Impl.SignServiceNAImpl;
+import com.sunyard.woopay.common.security.service.SecurityService;
 import com.sunyard.woopay.common.security.service.SignService;
 import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.entity.BizSysSecretKeyConf;
@@ -32,6 +27,8 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 
 /**
  * @Description 操作日志切面
@@ -42,11 +39,8 @@ import javax.servlet.http.HttpServletRequest;
 @Aspect
 @Component
 @Slf4j
-@Import(SignServiceImpl.class)
+@Import(SignServiceNAImpl.class)
 public class ApiSignAspect {
-
-    @Autowired
-    private SignService signService;
 
     @Autowired
     private RedisTemplate redisTemplate;
@@ -56,85 +50,70 @@ public class ApiSignAspect {
 
     @Pointcut("@annotation(com.sunyard.woopay.common.security.annotation.ApiSign)")
     public void takeNotes() {
+
     }
 
     @Around("takeNotes()")
     public Object around(ProceedingJoinPoint point) throws Throwable {
-		ApiRespDto response = new ApiRespDto();
-		try{
-			// 获取注解参数
-			ApiSign apiSecurity = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(ApiSign.class);
-			ApiReqDto apiReqDto = (ApiReqDto) point.getArgs()[0];
-			log.debug("Received request, transCode=[{}], parameters=[{}]", apiReqDto.getTransCode(),JSONUtil.toJsonStr(apiReqDto));
-			log.debug("Start to verify the common parameters, transCode=[{}]", apiReqDto.getTransCode());
-			apiReqDto.validateParam();
-			HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-			request.getHeader("token");
-			log.info("开始-》公共参数合法性校验");
-			BizSysSecretKeyConf bizSysSecretKeyConf = null;
+        // 获取注解参数
+        ApiSign apiSecurity = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(ApiSign.class);
+        // 读取请求参数
+        ApiReqDto apiReqDto = (ApiReqDto) point.getArgs()[0];
+        log.debug("Received request, transCode=[{}], parameters=[{}]", apiReqDto.getTransCode(), JSONUtil.toJsonStr(apiReqDto));
+        log.debug("Start to verify the common parameters, transCode=[{}]", apiReqDto.getTransCode());
+        apiReqDto.validateParam();
+        // 读取content类型
+        Type[] types = ((MethodSignature) point.getSignature()).getMethod().getGenericParameterTypes();
+        Type realContentType = ((ParameterizedType) types[0]).getActualTypeArguments()[0];
 
-			if (apiSecurity.inSign()) {
-				bizSysSecretKeyConf = readPublicKey(apiReqDto.getSourceId());
-				// 验签
-				validateSign(apiReqDto, apiSecurity.signKey(), bizSysSecretKeyConf.getBizPubKey());
-			}
-			response = (ApiRespDto) point.proceed();
-
-			if (apiSecurity.outSign()) {
-				if (bizSysSecretKeyConf == null) {
-					bizSysSecretKeyConf = readPublicKey(apiReqDto.getSourceId());
-				}
-				// 加签
-				String sign = sign(response, apiSecurity.signKey(), bizSysSecretKeyConf.getOurPriKey());
-				response.setSign(sign);
-			}
-		}catch (Exception e) {
-			log.error("业务异常：", e);
-			if (e instanceof OrderPayDealException) {
-				response.setCode(ApiRespCode.DEAL_BIZ_ERROR.code());
-				response.setMsg(ApiRespCode.DEAL_BIZ_ERROR.msg());
-				response.setSubCode(((OrderPayDealException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			}else if(e instanceof ParamValidateMissException) {
-				response.setCode(ApiRespCode.MISS_PARAM.code());
-				response.setMsg(ApiRespCode.MISS_PARAM.msg());
-				response.setSubCode(((ParamValidateMissException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			}else if(e instanceof ParamValidateIllegalException){
-				response.setCode(ApiRespCode.ILLEGAL_PARAM.code());
-				response.setMsg(ApiRespCode.ILLEGAL_PARAM.msg());
-				response.setSubCode(((ParamValidateIllegalException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			}else if(e instanceof ApiException){
-				response.setCode(ApiRespCode.MISS_PARAM.code());
-				response.setMsg(ApiRespCode.MISS_PARAM.msg());
-				response.setSubCode(((ApiException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			}else{
-				log.error("系统错误：", e);
-				response.setCode(ApiRespCode.FAIL.code());
-				response.setMsg(ApiRespCode.FAIL.msg());
-				response.setSubCode("20000999");
-				response.setSubMsg(e.getMessage());
-			}
-		}
+        // 其他需要验证
+        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        request.getHeader("token");
+        log.info("开始-》公共参数合法性校验");
+        BizSysSecretKeyConf bizSysSecretKeyConf = null;
+        SignService signService = SpringContextHolder.getBean("signService" + StringUtils.upperCase(apiReqDto.getSignType()));
+        SecurityService securityService = SpringContextHolder.getBean("securityService" + StringUtils.upperCase(apiReqDto.getSignType()));
+        // 验签
+        if (apiSecurity.inSign()) {
+            // TODO 待补充秘钥信息, 暂支持NA
+            signService.validateSign(MapUtils.toMapString(apiReqDto), null);
+            // 验签通过后解密 TODO 待补充有秘钥的解密
+            String bizContent = securityService.decrypt(apiReqDto.getBizContent(), null);
+            // 转换实体
+            if (StringUtils.isNotEmpty(bizContent)) {
+                apiReqDto.setContent(JSONUtil.toBean(bizContent, realContentType, true));
+            }
+        }
+        ApiRespDto response = (ApiRespDto) point.proceed();
+        if (apiSecurity.outSign()) {
+            // 返回content为null, 跳过加密
+            if (response.getContent() != null) {
+                // 转换格式
+                String plaintext = JSONUtil.toJsonStr(response.getContent());
+                // 得到密文
+                String ciphertext = securityService.encrypt(plaintext, null);
+                response.setBizContent(ciphertext);
+                // 置空context
+                response.setContent(null);
+            }
+            // 执行签名
+            String sign = signService.sign(MapUtils.toMapString(response), null);
+            response.setSign(sign);
+        }
         return response;
     }
 
     /**
      * 生成签名
      *
-     * @param resp
-     * @param signKey
-     * @param ourPriKey
      * @return
      */
-    private String sign(ApiRespDto resp, String signKey, String ourPriKey) {
+    /*private String sign(ApiRespDto resp, String signKey, String ourPriKey) {
         JSONObject response = JSONUtil.parseObj(resp);
         return signService.signResponse(response, signKey, ourPriKey);
-    }
+    }*/
 
-    private void validateSign(ApiReqDto apiReqDto, String signKey, String bizPubKey) {
+    /*private void validateSign(ApiReqDto apiReqDto, String signKey, String bizPubKey) {
         // 获取所有业务参数, 去除空值, 排序, 拼接
         JSONObject request = JSONUtil.parseObj(apiReqDto);
         log.info("请求参数:", request == null ? "参数为空" : request.toString());
@@ -143,8 +122,7 @@ public class ApiSignAspect {
         if (!result) {
             throw new ApiException(ApiError.AUTH_SIGN);
         }
-    }
-
+    }*/
     private BizSysSecretKeyConf readPublicKey(String bizSysId) {
         String redisKey = String.format("%s:%s", "", bizSysId);
         Object bizSysSecretKeyConf = redisTemplate.opsForValue().get(redisKey);
