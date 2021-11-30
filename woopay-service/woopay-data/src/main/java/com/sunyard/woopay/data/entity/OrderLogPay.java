@@ -229,6 +229,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="借据号")
     private String iouId;
+	/**
+	 * 借款总金额
+	 */
+	@ApiModelProperty(value="借款总金额")
+	private BigDecimal iouSumAmt;
     /**
      * 还款计划编号
      */

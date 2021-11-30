@@ -46,7 +46,7 @@ private static final long serialVersionUID = 1L;
      */
     @TableId
     @ApiModelProperty(value="订单调整编号")
-    private String agjustId;
+    private String adjustId;
     /**
      * 所属订单编号
      */
@@ -87,6 +87,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="调整方向")
     private String adjustDrctn;
+	/**
+	 * 出账账簿号
+	 */
+	@ApiModelProperty(value="出账账簿号")
+	private String outAcctNo;
     /**
      * 币种
      */

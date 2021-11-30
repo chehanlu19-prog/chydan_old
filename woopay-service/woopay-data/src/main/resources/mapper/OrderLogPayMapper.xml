@@ -61,6 +61,7 @@
         <result property="payOrderOvertime" column="PAY_ORDER_OVERTIME"/>
         <result property="repayOriOrderId" column="REPAY_ORI_ORDER_ID"/>
         <result property="iouId" column="IOU_ID"/>
+        <result property="iouSumAmt" column="IOU_SUM_AMT"/>
         <result property="repayPlanId" column="REPAY_PLAN_ID"/>
         <result property="iouCreateStatus" column="IOU_CREATE_STATUS"/>
         <result property="chargeOffStatus" column="CHARGE_OFF_STATUS"/>
