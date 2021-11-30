@@ -12,7 +12,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-
+import java.util.List;
 
 
 /**
@@ -86,10 +86,16 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 	private PrecreatePayOrderReqOrderInfoDto orderInfoDto;
 
 	/**
+	 * 商品信息
+	 */
+	@ApiModelProperty(value="商品信息")
+	private List<PrecreatePayOrderReqGoodInfoDto> goodInfoList;
+
+	/**
 	 * 商户备用字段
 	 */
 	@ApiModelProperty(value="商户备用字段")
-	private Object merchantRemark;
+	private PrecreatePayOrderReqMerchantRemarkDto merchantRemark;
 
 	/**
 	 * 场景信息
@@ -125,6 +131,10 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 		//商户编号
 		if(StringUtils.isEmpty(orderInfoDto.getMerchantId())){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_MERCHANT_ID_NULL_ERROR);
+		}
+		//禁用分期标识
+		if(StringUtils.isEmpty(orderInfoDto.getDisableStg())){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_DISABLE_STG_NULL_ERROR);
 		}
 
 		//规则校验
