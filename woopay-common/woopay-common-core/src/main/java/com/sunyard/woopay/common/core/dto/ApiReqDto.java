@@ -1,6 +1,5 @@
 package com.sunyard.woopay.common.core.dto;
 
-import com.sunyard.woopay.common.core.constant.enums.SignTypeEnum;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -100,10 +99,17 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
         if (StringUtils.isEmpty(this.signType)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN_TYPE);
         }
-        // 签名类型是否非法
-
-        // 签名
-        if (StringUtils.isEmpty(this.sign)) {
+        // 签名类型是否非法 TODO 修改为字典判断  增加测试生产环境参数配置
+        if (!(StringUtils.equalsIgnoreCase(this.signType, "RSA") ||
+                StringUtils.equalsIgnoreCase(this.signType, "MD5") ||
+                StringUtils.equalsIgnoreCase(this.signType, "TOKEN") ||
+                StringUtils.equalsIgnoreCase(this.signType, "NA"))) {
+            throw new ParamValidateIllegalException(ApiError.ILLEGAL_SIGN_TYPE);
+        }
+        // RSA/MD5必须有签名 TODO 修改为字典判断
+        if ((StringUtils.equalsIgnoreCase(this.signType, "RSA") ||
+                StringUtils.equalsIgnoreCase(this.signType, "MD5")) &&
+                StringUtils.isEmpty(this.sign)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN);
         }
         if (StringUtils.isEmpty(this.reqDate)) {
@@ -112,30 +118,25 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
         if (StringUtils.isEmpty(this.reqTime)) {
             throw new ParamValidateMissException(ApiError.LACK_REQ_TIME);
         }
+        // 请求源类型必输
         if (StringUtils.isEmpty(this.sourceType)) {
             throw new ParamValidateMissException(ApiError.SOURCE_TYPE);
         }
+        // 请求源类型必须合法 TODO 修改为字典判断
+        if (!(StringUtils.equalsIgnoreCase(this.sourceType, "M") ||
+                StringUtils.equalsIgnoreCase(this.sourceType, "P"))) {
+            throw new ParamValidateIllegalException(ApiError.ILLEGAL_SOURCETYPE);
+        }
+        // 交易码必输 TODO 增加交易码合法性判断
         if (StringUtils.isEmpty(this.transCode)) {
             throw new ParamValidateMissException(ApiError.LACK_SIGN_TRANS_CODE);
         }
-
-        //合法性校验
+        // 合法性校验
         if (!DateUtils.isValidDate(this.reqDate, DateUtils.FORMAT_YYYYMMDD)) {
             throw new ParamValidateIllegalException(ApiError.ILLEGAL_REQ_DATE);
         }
         if (!DateUtils.isValidDate(this.reqTime, DateUtils.STYLE_HHMMSS_24)) {
             throw new ParamValidateIllegalException(ApiError.ILLEGAL_REQ_TIME);
         }
-
-        if (SignTypeEnum.get(this.signType) == null) {
-            throw new ParamValidateIllegalException(ApiError.ILLEGAL_SIGN_TYPE);
-        }
-        if (!SignTypeEnum.RSA2.getCode().equals(this.signType)) {
-            throw new ParamValidateIllegalException(ApiError.SIGNTYPE_ERROR);
-        }
-
-
     }
-
-
 }

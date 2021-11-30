@@ -114,7 +114,8 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 	 * @param userId
 	 */
 	private void validateUserInfo(String userId, String userType) {
-		ResponseDto<VUsrInfo> vUsrInfoResponseDto = intoFeign.queryUserInfo(userId,userType);
+//		ResponseDto<VUsrInfo> vUsrInfoResponseDto = intoFeign.queryUserInfo(userId,userType);
+		ResponseDto<VUsrInfo> vUsrInfoResponseDto = null;
 		if(vUsrInfoResponseDto == null){
 			throw new OrderPayDealException(OrderPayDealError.INTO_SERVICE_ERROR);
 		}
