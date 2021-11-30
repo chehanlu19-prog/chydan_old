@@ -17,6 +17,9 @@ public class MakeLoanReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="支付订单编号")
 	private String payOrderID;
 
+	@ApiModelProperty(value="资方编号")
+	private String funderId;
+
 	@ApiModelProperty(value="放款金额")
 	private BigDecimal loanAmt;
 
