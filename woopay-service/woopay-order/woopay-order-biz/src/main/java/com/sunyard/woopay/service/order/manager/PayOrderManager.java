@@ -32,7 +32,7 @@ import java.util.Date;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:订单支付相关服务
  * @Auther: li.xiang
  * @create: 2021/11/28
  */
@@ -192,7 +192,7 @@ public class PayOrderManager {
 			if(reqDto.getOrderType().equals("00")){
 				OrderLogPay orderLogPay = new OrderLogPay();
 				orderLogPay.setOrderId(reqDto.getOrderId());
-				orderLogPay.setOrderStatus("2");
+				orderLogPay.setOrderStatus("2");//1 已下单、2 支付中、3 已支付、4 已取消
 				orderLogPayService.updateById(orderLogPay);
 			}else if (reqDto.getOrderType().equals("01")){
 				//todo 更新退款订单为支付中
