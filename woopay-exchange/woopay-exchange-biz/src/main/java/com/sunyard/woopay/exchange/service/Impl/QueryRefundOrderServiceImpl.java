@@ -50,7 +50,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 			}
 		}else{
 			Map<String,Object> map = new HashMap<String,Object>();
-			map.put("OutOrderId",reqContentDto.getOutRfndOrdId());
+			map.put("outOrderId",reqContentDto.getOutRfndOrdId());
 			List<OrderLogRefund> orderLogRefundList = orderLogRefundMapper.selectByMap(map);
 			if(orderLogRefundList.size() == 1){
 				orderLogRefund = orderLogRefundList.get(0);

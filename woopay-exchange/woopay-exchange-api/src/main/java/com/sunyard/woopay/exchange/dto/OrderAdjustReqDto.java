@@ -99,6 +99,9 @@ public class OrderAdjustReqDto implements ApiReqContentDto {
 		if( StringUtils.isEmpty(adjustDrctn)){
 			throw new ParamValidateMissException(ParamValidateError.ADJUST_DRCTN_NO_ERROR);
 		}
+		if( adjustSource == "00" && adjustDrctn != "0" || adjustSource == "01" && adjustDrctn != "1" ){
+			throw new ParamValidateMissException(ParamValidateError.ADJUST_SOURCE_AND_ADJUST_DRCTN_ILL);
+		}
 		//出账账簿号
 		if( StringUtils.isEmpty(outAcctNo)){
 			throw new ParamValidateMissException(ParamValidateError.OUT_ACCT_NO_NO_ERROR);
