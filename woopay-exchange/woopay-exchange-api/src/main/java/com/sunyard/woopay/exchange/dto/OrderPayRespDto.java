@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * @Description
+ * @Description 通道订单创建
  * @Author : zyf
  * @Date : 2021/11/26 16:27
  * @Version : 1.0
