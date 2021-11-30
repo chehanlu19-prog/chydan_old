@@ -20,10 +20,9 @@ import java.util.TreeMap;
  * @Version 1.0
  */
 @Slf4j
-@Service
-public class SignServiceImpl implements SignService {
+@Service("signServiceRSA")
+public class SignServiceRSAImpl implements SignService {
 
-    @Override
     public boolean validateSign(JSONObject request, String signKey, String publicKey) {
         String sign = (String) request.get(signKey);
         request.remove(signKey);
@@ -40,8 +39,8 @@ public class SignServiceImpl implements SignService {
             } else if (entry.getValue() instanceof BigDecimal) {
                 map.put((String) entry.getKey(), entry.getValue());
             } else if (entry.getValue() instanceof Integer) {
-				map.put((String) entry.getKey(), entry.getValue());
-			} else if (entry.getValue() instanceof JSONObject) {
+                map.put((String) entry.getKey(), entry.getValue());
+            } else if (entry.getValue() instanceof JSONObject) {
                 String jsonString = getSignData((JSONObject) entry.getValue());
                 if (StringUtils.isEmpty(jsonString)) {
                     continue;
@@ -72,7 +71,6 @@ public class SignServiceImpl implements SignService {
         return joint(treeMap);
     }
 
-    @Override
     public String signResponse(JSONObject response, String signKey, String sysPriKey) {
         response.remove(signKey);
         String signData = this.getSignData(response);
@@ -80,12 +78,15 @@ public class SignServiceImpl implements SignService {
         return RsaUtils.sign(signData, sysPriKey);
     }
 
-    @Override
     public String signRequest(JSONObject request, String signKey, String sysPriKey) {
         request.remove(signKey);
         String signData = this.getSignData(request);
         log.info("生成签名数据:{}", signData);
         return RsaUtils.sign(signData, sysPriKey);
+    }
+
+    public String sign(JSONObject request, String signKey, String sysPriKey) {
+        return null;
     }
 
     private String joint(TreeMap<String, Object> params) {
@@ -105,5 +106,15 @@ public class SignServiceImpl implements SignService {
         }
         s1.deleteCharAt(s1.length() - 1);
         return s1.toString();
+    }
+
+    @Override
+    public boolean validateSign(Map<String, String> parameters, Map<String, String> keys) {
+        return false;
+    }
+
+    @Override
+    public String sign(Map<String, String> parameters, Map<String, String> keys) {
+        return null;
     }
 }

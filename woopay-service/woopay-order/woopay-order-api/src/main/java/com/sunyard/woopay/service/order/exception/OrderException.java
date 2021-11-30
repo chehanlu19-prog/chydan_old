@@ -43,6 +43,8 @@ public class OrderException extends BizException {
 	public static final OrderException ORDER_ID_NO_DATA = new OrderException("O10010004", "订单号不能为空");
 	public static final OrderException SCENES_INFO_NO_DATA = new OrderException("O10010005", "场景信息不能为空");
 	public static final OrderException ORDER_INFO_NO_DATA = new OrderException("O10010006", "订单信息不能为空");
+	public static final OrderException ADJUST_NO_DATA = new OrderException("O10010007", "调整列表不能为空");
+	public static final OrderException AMT_ILLEGAL = new OrderException("O10010008", "金额必须大于0");
 
 	public OrderException(String code, String msgFormat, Object... args) {
 		super(code, msgFormat, args);

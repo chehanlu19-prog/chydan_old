@@ -1,5 +1,6 @@
 package com.sunyard.woopay.common.core.dto;
 
+import com.sunyard.woopay.common.core.exception.BaseException;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import io.swagger.annotations.ApiModel;
@@ -82,5 +83,24 @@ public class ApiRespDto<T> implements Serializable {
         return new ApiRespDto(response.getCode(), response.getMsg(), response.getSubCode(), response.getSubMsg(), null, response.getBizContent(), null);
     }
 
+    public static ApiRespDto fail(String code, String msg, String subCode, String subMsg, String sign) {
+        return new ApiRespDto(code, msg, subCode, subMsg, sign);
+    }
+
+    public static ApiRespDto fail(String code, String msg) {
+        return new ApiRespDto(code, msg, null, null, null);
+    }
+
+    public static ApiRespDto fail(ApiRespCode apiRespCode, BaseException baseException) {
+        return new ApiRespDto(apiRespCode.getCode(), apiRespCode.getMsg(), baseException.getErrCode(), baseException.getMessage(), null);
+    }
+
+    public ApiRespDto(String code, String msg, String subCode, String subMsg, String sign) {
+        this.code = code;
+        this.msg = msg;
+        this.subCode = subCode;
+        this.subMsg = subMsg;
+        this.sign = sign;
+    }
 
 }
