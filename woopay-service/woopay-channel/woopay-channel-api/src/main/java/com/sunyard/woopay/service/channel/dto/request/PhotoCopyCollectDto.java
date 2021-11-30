@@ -34,7 +34,6 @@ public class PhotoCopyCollectDto {
      * 20-薪享付-签约上传身份影印图片
      * 30-信用支付-准入授权影像件
      * 40-信用支付-用信申请凭证
-     *
      */
     @ApiModelProperty(value = "业务类型：")
     private String businessType;

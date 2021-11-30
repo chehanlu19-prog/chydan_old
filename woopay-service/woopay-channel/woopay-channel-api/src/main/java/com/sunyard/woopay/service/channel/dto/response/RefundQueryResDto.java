@@ -36,14 +36,7 @@ public class RefundQueryResDto {
     private String supplementRegion;
     @ApiModelProperty(value = "返还收款用户手续费总金额,单位：分")
     private String returnPayeeUserFee;
-    /**
-     * 退款状态
-     * 10=受理成功
-     * 20=退款成功
-     * 30=退款失败
-     * 40=退票
-     */
-    @ApiModelProperty(value = "退款状态")
+    @ApiModelProperty(value = "退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票")
     private String status;
     @ApiModelProperty(value = "退款时间")
     private String responseTime;

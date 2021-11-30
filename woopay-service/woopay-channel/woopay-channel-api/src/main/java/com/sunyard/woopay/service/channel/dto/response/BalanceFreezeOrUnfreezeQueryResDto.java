@@ -22,13 +22,7 @@ public class BalanceFreezeOrUnfreezeQueryResDto {
 
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    /**
-     * 交易状态：
-     * 20=处理中
-     * 30=成功
-     * 40=失败
-     */
-    @ApiModelProperty(value = "交易状态")
+    @ApiModelProperty(value = "交易状态，20=处理中，30=成功，40=失败")
     private String status;
     @ApiModelProperty(value = "冻结/解冻金额")
     private String amount;

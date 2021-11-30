@@ -34,13 +34,7 @@ public class CardBindConfirmResDto {
      */
     @ApiModelProperty(value = "状态")
     private String status;
-    /**
-     * 线下转账充值开通状态：
-     * 10=处理中
-     * 20=成功
-     * 30=失败
-     */
-    @ApiModelProperty(value = "线下转账充值开通状态")
+    @ApiModelProperty(value = "线下转账充值开通状态，10=处理中，20=成功，30=失败")
     private String transferChargeStatus;
     @ApiModelProperty(value = "响应码")
     private String responseCode;

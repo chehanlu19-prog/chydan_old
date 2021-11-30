@@ -24,13 +24,7 @@ public class BalanceFreezeOrUnfreezeResDto {
     private String remark;
     @ApiModelProperty(value = "金额")
     private String amount;
-    /**
-     * 交易状态：
-     * 20=处理中
-     * 30=成功
-     * 40=失败
-     */
-    @ApiModelProperty(value = "交易状态")
+    @ApiModelProperty(value = "交易状态，20=处理中，30=成功，40=失败")
     private String status;
     @ApiModelProperty(value = "响应代码")
     private String responseCode;
