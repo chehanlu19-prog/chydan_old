@@ -22,6 +22,7 @@ public enum ApiError implements EnumAware {
 	ILLEGAL_REQ_DATE_TIME("ILLEGAL_REQ_DATE_TIME", "请求时间不能小于系统当前时间前10分钟，不能大于系统当前时间以后5分钟"),
 	ILLEGAL_SIGN_TYPE("ILLEGAL_SIGN_TYPE", "非法的签名类型(signType)"),
 	ILLEGAL_VERSION("ILLEGAL_VERSION", "非法的服务版本(version)"),
+	ILLEGAL_SOURCETYPE("ILLEGAL_SOURCETYPE", "非法的请求源类型(sourceType)"),
 	AUTH_SIGN("AUTH_SIGN", "签名验证未通过"),
 	AUTH_CORP_SECRET("AUTH_CORP_SECRET", "企业尚未申请密钥"),
 	SIGNTYPE_ERROR("SIGNTYPE_ERROR","当前只支持RSA2签名方式"),

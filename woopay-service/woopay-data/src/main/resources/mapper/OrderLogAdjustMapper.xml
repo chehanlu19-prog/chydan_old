@@ -24,7 +24,7 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.OrderLogAdjustMapper">
 
   <resultMap id="orderLogAdjustMap" type="com.sunyard.woopay.data.entity.OrderLogAdjust">
-                  <id property="agjustId" column="AGJUST_ID"/>
+                  <id property="adjustId" column="ADJUST_ID"/>
                         <result property="orderId" column="ORDER_ID"/>
                         <result property="adjustSource" column="ADJUST_SOURCE"/>
                         <result property="adjustMktId" column="ADJUST_MKT_ID"/>
@@ -33,6 +33,7 @@
                         <result property="adjustAmt" column="ADJUST_AMT"/>
                         <result property="adjustAcctStatus" column="ADJUST_ACCT_STATUS"/>
                         <result property="adjustDrctn" column="ADJUST_DRCTN"/>
+                        <result property="outAcctNo" column="OUT_ACCT_NO"/>
                         <result property="currency" column="CURRENCY"/>
                         <result property="reconStatus" column="RECON_STATUS"/>
                         <result property="reconDate" column="RECON_DATE"/>

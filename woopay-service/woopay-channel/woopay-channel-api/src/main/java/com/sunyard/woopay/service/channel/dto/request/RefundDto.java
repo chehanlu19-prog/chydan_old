@@ -29,19 +29,19 @@ public class RefundDto {
     private String txSN;
     @ApiModelProperty(value = "原支付交易流水号")
     private String paymentTxSN;
-    @ApiModelProperty(value = "原支付交易时间")
+    @ApiModelProperty(value = "原支付交易时间，格式：yyyyMMdd")
     private String sourceTxTime;
     @ApiModelProperty(value = "退款方式,10=退款到用户账户,20=原路退款")
     private String refundWay;
-    @ApiModelProperty(value = "退款金额")
+    @ApiModelProperty(value = "退款金额，单位：分，不能大于可退款金额")
     private String amount;
-    @ApiModelProperty(value = "撤销金额")
+    @ApiModelProperty(value = "撤销金额，单位：分，不能大于可用分账金额")
     private String cancelAmount;
     @ApiModelProperty(value = "后台通知地址")
     private String noticeURL;
     @ApiModelProperty(value = "备注")
     private String remark;
-    private String orderNo;
     @ApiModelProperty(value = "分账退款结算域")
     private ArrayList<SplitItem> splitItemsList;
+	//private String orderNo;
 }

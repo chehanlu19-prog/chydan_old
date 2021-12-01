@@ -16,6 +16,8 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
@@ -30,5 +32,28 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper, OrderLogRefund> implements OrderLogRefundService {
+
+
+	/**
+	 * 创建订单退款流水表
+	 * @param orderLogRefund
+	 * @return
+	 */
+	@Override
+	public int orderLogRefund(OrderLogRefund orderLogRefund) {
+		return baseMapper.insert(orderLogRefund);
+	}
+
+	/**
+	 * 更新退款订单状态
+	 * @param orderLogRefund
+	 * @return
+	 */
+	@Override
+	public int updateOrderLogRefund(OrderLogRefund orderLogRefund) {
+		UpdateWrapper updateWrapper = new UpdateWrapper();
+		updateWrapper.eq("ORDER_STATUS",orderLogRefund.getOrderStatus());
+		return baseMapper.update(orderLogRefund,updateWrapper);
+	}
 
 }

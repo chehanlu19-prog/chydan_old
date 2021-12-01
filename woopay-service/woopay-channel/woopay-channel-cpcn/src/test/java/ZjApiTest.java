@@ -9,7 +9,7 @@ import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.dto.NotifyRequest;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import com.sunyard.woopay.service.channel.dto.*;
-import com.sunyard.woopay.service.channel.feign.ZjB2CServiceFeign;
+import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +28,7 @@ import java.util.Map;
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class ZjApiTest {
     @Autowired
-    private ZjB2CServiceFeign zjB2CServiceFeign;
+    private CpcnServiceFeign cpcnServiceFeign;
 
 
     @Autowired
@@ -44,7 +44,7 @@ public class ZjApiTest {
         scanPayReqDto.setPayOrdId(DateUtils.getDateTime());
         scanPayReqDto.setOrdAmt(new BigDecimal("98.99"));
         scanPayReqDto.setGateChnId(GateChnTypeEnum.ZJB2C.getCode());
-        ResponseDto<ScanPayRespDto> responseDto = zjB2CServiceFeign.scanCodePay(scanPayReqDto);
+        ResponseDto<ScanPayRespDto> responseDto = cpcnServiceFeign.scanCodePay(scanPayReqDto);
         System.out.println("收到的响应结果为：" + JsonUtils.toJsonString(responseDto));
     }
 
@@ -58,7 +58,7 @@ public class ZjApiTest {
         scanPayReqDto.setPayOrdId(DateUtils.getDateTime());
         scanPayReqDto.setOrdAmt(new BigDecimal("0.01"));
         scanPayReqDto.setGateChnId(GateChnTypeEnum.ZJB2C.getCode());
-        ResponseDto<ScanPayRespDto> responseDto = zjB2CServiceFeign.scanCodePay(scanPayReqDto);
+        ResponseDto<ScanPayRespDto> responseDto = cpcnServiceFeign.scanCodePay(scanPayReqDto);
         System.out.println("收到的响应结果为：" + JsonUtils.toJsonString(responseDto));
         System.out.print(responseDto.getSubMsg());
     }
@@ -109,7 +109,7 @@ public class ZjApiTest {
         toBRefReqDto.setPayOrdId("202108040002");
         toBRefReqDto.setTxnDate("20210804");
         toBRefReqDto.setAppType("");
-        ResponseDto<OrderQueryRespDto> responseDto = zjB2CServiceFeign.orderQuery(toBRefReqDto);
+        ResponseDto<OrderQueryRespDto> responseDto = cpcnServiceFeign.orderQuery(toBRefReqDto);
         System.out.print("返回的信息====================》" + responseDto.getBizContent());
     }
 
@@ -137,7 +137,7 @@ public class ZjApiTest {
         toCPayReqDto.setFeeMode("10");
         toCPayReqDto.setSubject("10");
         toCPayReqDto.setPlatformName("32");
-        ResponseDto responseDto = zjB2CServiceFeign.h5Pay(toCPayReqDto);
+        ResponseDto responseDto = cpcnServiceFeign.h5Pay(toCPayReqDto);
         System.out.print(responseDto.toString());
     }
 
@@ -163,7 +163,7 @@ public class ZjApiTest {
         appPayReqDto.setFeeMode("10");
         appPayReqDto.setSubject("20");
         appPayReqDto.setPlatformName("32");
-        ResponseDto responseDto = zjB2CServiceFeign.appPay(appPayReqDto);
+        ResponseDto responseDto = cpcnServiceFeign.appPay(appPayReqDto);
         System.out.print(responseDto.toString());
     }
 
@@ -190,7 +190,7 @@ public class ZjApiTest {
         pubPayReqDto.setFeeMode("10");
         pubPayReqDto.setSubject("10");
         pubPayReqDto.setPlatformName("31");
-        ResponseDto responseDto = zjB2CServiceFeign.pubPay(pubPayReqDto);
+        ResponseDto responseDto = cpcnServiceFeign.pubPay(pubPayReqDto);
         System.out.print(responseDto.toString());
     }
 
@@ -205,7 +205,7 @@ public class ZjApiTest {
         dto.setRefOrdId("202108040002");
         dto.setPayOrdId("202108040002");
         dto.setTxnDate("20210804");
-        ResponseDto<OrderRefundRespDto> responseDto = zjB2CServiceFeign.refund(dto, SecurityConstants.FROM);
+        ResponseDto<OrderRefundRespDto> responseDto = cpcnServiceFeign.refund(dto, SecurityConstants.FROM);
         System.out.print(responseDto.getSubMsg());
     }
 
@@ -250,7 +250,7 @@ public class ZjApiTest {
         dto.setRefOrdId("202108040002");
 //        dto.setRefOrdId("20210802000001");
 //        dto.setOrgId("202108040001");
-        ResponseDto<OrdRfdQueryRespDto> responseDto = zjB2CServiceFeign.orderRfdQuery(dto, SecurityConstants.FROM);
+        ResponseDto<OrdRfdQueryRespDto> responseDto = cpcnServiceFeign.orderRfdQuery(dto, SecurityConstants.FROM);
         System.out.print(responseDto.getSubMsg());
     }
 
@@ -292,7 +292,7 @@ public class ZjApiTest {
         OrderCloseReqDto orderCloseReqDto = new OrderCloseReqDto();
         orderCloseReqDto.setPayOrdId("202108040003");
         orderCloseReqDto.setAppType("02");
-        ResponseDto<OrderCloseRespDto> responseDto = zjB2CServiceFeign.orderClose(orderCloseReqDto);
+        ResponseDto<OrderCloseRespDto> responseDto = cpcnServiceFeign.orderClose(orderCloseReqDto);
         System.out.println("收到的响应结果为：" + JsonUtils.toJsonString(responseDto));
     }
 

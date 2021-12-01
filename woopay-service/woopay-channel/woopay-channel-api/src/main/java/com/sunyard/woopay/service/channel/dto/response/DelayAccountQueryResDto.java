@@ -27,8 +27,6 @@ public class DelayAccountQueryResDto {
     private String institutionID;
     @ApiModelProperty(value = "延迟分账交易流水号")
     private String txSN;
-    @ApiModelProperty(value = "")
-    private String paymentTxSN;
     @ApiModelProperty(value = "支付总金额，单位：分")
     private String amount;
     @ApiModelProperty(value = "机构编号")
@@ -43,5 +41,7 @@ public class DelayAccountQueryResDto {
     private String responseMessage;
     @ApiModelProperty(value = "分账结算域")
     private ArrayList<SplitItem> sourceSplitItems;
+	//@ApiModelProperty(value = "")
+	//private String paymentTxSN;
 
 }

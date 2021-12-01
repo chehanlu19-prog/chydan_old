@@ -43,7 +43,7 @@ public class SignApplyDto {
     private String immediatelySign;
     @ApiModelProperty(value = "后台通知地址")
     private String noticeURL;
-    @ApiModelProperty(value = "操作类型,（10-签约，20-绑卡并签约）")
+    @ApiModelProperty(value = "操作类型，10-签约(默认)，20-绑卡并签约")
     private String operationType;
     @ApiModelProperty(value = "银行账户绑定流水号")
     private String bindingTxSN;

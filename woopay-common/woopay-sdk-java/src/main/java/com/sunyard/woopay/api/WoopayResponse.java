@@ -1,5 +1,6 @@
 package com.sunyard.woopay.api;
 
+import com.sunyard.woopay.api.util.StringUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -54,4 +55,13 @@ public class WoopayResponse<T> implements Serializable {
      * 应答业务参数
      */
     private T data;
+
+    /**
+     * 密文
+     */
+    private String bizContent;
+
+    boolean isSuccess() {
+        return StringUtil.equals("10000", code);
+    }
 }

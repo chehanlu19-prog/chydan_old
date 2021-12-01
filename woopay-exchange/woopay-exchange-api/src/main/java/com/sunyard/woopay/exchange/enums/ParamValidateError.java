@@ -101,6 +101,10 @@ public enum ParamValidateError implements EnumAware {
 	ADJUST_DRCTN_NO_ERROR("40001059", "调整方向不能为空"),
 	OUT_ACCT_NO_NO_ERROR("40001060", "出账账簿号不能为空"),
 	PAYMETHID_NO_ERROR("40001061", "支付方式编号不能为空"),
+	ACCT_NO_NO_ERROR("40001062", "账簿号不能为空"),
+	BK_ACCT_ID_NO_ERROR("40001063 ", "银行收款账户编号不能为空"),
+	MERCHANT_ID_NO_ERROR("40001064 ", "商户主体号不能为空"),
+	ORDER_INFO_DISABLE_STG_NULL_ERROR("40001065 ", "禁用分期标识不能为空"),
 
 	//woopay新增参数非法
 	OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),
@@ -108,6 +112,8 @@ public enum ParamValidateError implements EnumAware {
 	OVER_TIME_LENGTH_ILL_ERROR("40002013", "支付超时时间不能小于5分钟，不能大于1440分钟！"),
 	AMT_ILL_ERROR("40002014","金额不合法"),
 	AMT_LESS_ZERO_ERROR("40002015", "金额不能小于等于零"),
+	DATE_ILL("20010016", "日期格式不合法"),
+	ADJUST_SOURCE_AND_ADJUST_DRCTN_ILL("20010017", "调整来源和调整方向不符"),
 
 
 

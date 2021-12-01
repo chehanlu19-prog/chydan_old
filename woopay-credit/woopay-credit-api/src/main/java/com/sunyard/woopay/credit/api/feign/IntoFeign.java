@@ -3,10 +3,7 @@ package com.sunyard.woopay.credit.api.feign;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
-import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
-import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -40,11 +37,59 @@ public interface IntoFeign {
 	R userCreditQuotaQuery(@RequestBody ApiReqDto<CreditQuotaQueryReqDto> req);
 
 	/**
-	 * 借据还款计划查询
+	 * 借据还款计划查询(外部）
 	 * @return
 	 */
 	@PostMapping("/credit/repayment/plan/query")
-	ResponseDto repaymentPlanQuery(@RequestBody ApiReqDto<RepaymentPlanReqDto> req);
+	R repaymentPlanQuery(@RequestBody ApiReqDto<RepaymentPlanReqDto> req);
 
+	/**
+	 * 借据还款计划查询(内部）
+	 * @return
+	 */
+	@PostMapping("/credit/repayment/plan/query/inner")
+	ResponseDto repaymentPlanQueryInner(@RequestBody RepaymentPlanReqDto req);
+
+	/**
+	 * 额度变更
+	 * @return
+	 */
+	@PostMapping("/cr/change/quota")
+	R quotaChange(@RequestBody QuotaChangeReqDto req);
+
+	/**
+	 * 用户授信信息查询(内部)
+	 * @return
+	 */
+	@PostMapping("/cr/inner/user/quota/query")
+	ResponseDto userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req);
+
+	/**
+	 * 发起放款
+	 * @return
+	 */
+	@PostMapping("/credit/make/loan")
+	R makeLoan(@RequestBody MakeLoanReqDto req);
+
+	/**
+	 * 更新借据还款计划
+	 * @return
+	 */
+	@PostMapping("/credit/plan/update")
+	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req);
+
+	/**
+	 * 生成借据还款计划
+	 * @return
+	 */
+	@PostMapping("/credit/plan/create")
+	R repaymentPlanCreate(@RequestBody CreatePaymentPlanReqDto req);
+
+	/**
+	 * 向资方推送放款结果
+	 * @return
+	 */
+	@PostMapping("/credit/loanresult/funder/notice")
+	R noticeLoanResultToFunder(@RequestBody NoticeLoanResultToFunderReqDto req);
 
 }

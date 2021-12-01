@@ -1,7 +1,12 @@
 package com.sunyard.woopay.api.config;
 
+import com.sunyard.woopay.api.enums.PaymentError;
+import com.sunyard.woopay.api.exception.ApiException;
+import com.sunyard.woopay.api.util.StringUtil;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import javax.annotation.PostConstruct;
 
 /**
  * @author zhangxin
@@ -18,19 +23,19 @@ public class WoopayConfig {
     private String apiVersion;
 
     /**
-     * 业务系统编号
-     */
-    private String bizSysId;
-
-    /**
-     * 通讯协议
-     */
-    private String protocol;
-
-    /**
      * 签名类型
      */
     private String signType;
+
+    /**
+     * 源类型
+     */
+    private String sourceType;
+
+    /**
+     * 源编号
+     */
+    private String sourceId;
 
     /**
      * 我方公钥
@@ -42,6 +47,11 @@ public class WoopayConfig {
      */
     private String myPrivateKey;
 
+    /**
+     * md5签名key值
+     */
+    private String md5Key;
+
 
     /**
      * 服务方公钥
@@ -52,4 +62,39 @@ public class WoopayConfig {
      * api地址
      */
     private String serviceAddress;
+
+    /**
+     * 加密方式
+     */
+    private String encryptType;
+
+    @PostConstruct
+    void validateParam() {
+        // 版本号不能为空
+        if (StringUtil.isEmpty(this.apiVersion)) {
+            throw new ApiException(PaymentError.LACK_VERSION);
+        }
+        // 签名类型不能为空
+        if (StringUtil.isEmpty(this.signType)) {
+            throw new ApiException(PaymentError.LACK_SIGN_TYPE);
+        }
+        // 签名类型是否非法
+        if (!(StringUtil.equalsIgnoreCase(this.signType, "RSA") ||
+                StringUtil.equalsIgnoreCase(this.signType, "MD5") ||
+                StringUtil.equalsIgnoreCase(this.signType, "NA"))) {
+            throw new ApiException(PaymentError.ILLEGAL_SIGN_TYPE);
+        }
+        // 请求源类型必输
+        if (StringUtil.isEmpty(this.sourceType)) {
+            throw new ApiException(PaymentError.LACK_SOURCE_TYPE);
+        }
+        // 请求源类型必须合法
+        if (!(StringUtil.equalsIgnoreCase(this.sourceType, "M") ||
+                StringUtil.equalsIgnoreCase(this.sourceType, "P"))) {
+            throw new ApiException(PaymentError.ILLEGAL_SOURCE_TYPE);
+        }
+        if (StringUtil.isEmpty(this.serviceAddress)) {
+            throw new ApiException(PaymentError.LACK_SERVICE_ADDRESS);
+        }
+    }
 }

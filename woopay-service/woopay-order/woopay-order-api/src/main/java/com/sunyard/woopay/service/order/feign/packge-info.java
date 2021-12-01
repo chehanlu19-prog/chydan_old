@@ -3,4 +3,4 @@
  * <p>
  * feign client 存放目录，注意 @EnablePigxFeignClients 的扫描范围
  */
-package com.sunyard.woopay.service.order.api.feign;
+package com.sunyard.woopay.service.order.feign;

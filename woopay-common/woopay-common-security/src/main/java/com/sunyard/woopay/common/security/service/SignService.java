@@ -1,7 +1,7 @@
 package com.sunyard.woopay.common.security.service;
 
 
-import cn.hutool.json.JSONObject;
+import java.util.Map;
 
 /**
  * @Description 签名服务
@@ -14,38 +14,18 @@ public interface SignService {
     /**
      * 验证签名
      *
-     * @param request
-     * @param signKey
-     * @param publicKey
+     * @param parameters
+     * @param keys
      * @return
      */
-    boolean validateSign(JSONObject request, String signKey, String publicKey);
-
+    boolean validateSign(Map<String, String> parameters, Map<String, String> keys);
 
     /**
-     * 应答签名
+     * 签名
      *
-     * @param response
-     * @param signKey
+     * @param parameters
+     * @param keys
      * @return
      */
-    /**
-     * 应答签名
-     *
-     * @param response
-     * @param signKey
-     * @param sysPriKey
-     * @return
-     */
-    String signResponse(JSONObject response, String signKey, String sysPriKey);
-
-    /**
-     * 通知签名
-     *
-     * @param request
-     * @param signKey
-     * @param sysPriKey
-     * @return
-     */
-    String signRequest(JSONObject request, String signKey, String sysPriKey);
+    String sign(Map<String, String> parameters, Map<String, String> keys);
 }

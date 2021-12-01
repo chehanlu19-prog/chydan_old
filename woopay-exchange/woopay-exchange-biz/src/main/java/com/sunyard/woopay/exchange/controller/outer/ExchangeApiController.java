@@ -55,6 +55,18 @@ public class ExchangeApiController {
 	@Qualifier( value = "queryBankacctService" )
 	private AbstractCommonReqService queryBankacctService;
 
+	@Autowired
+	@Qualifier( value = "acctWithdrawService" )
+	private AbstractCommonReqService acctWithdrawService;
+
+	@Autowired
+	@Qualifier( value = "queryWithdrawService" )
+	private AbstractCommonReqService queryWithdrawService;
+
+	@Autowired
+	@Qualifier( value = "downloadBillService" )
+	private AbstractCommonReqService downloadBillService;
+
 
 	/**
 	 * 支付订单预创建
@@ -150,6 +162,42 @@ public class ExchangeApiController {
 	@PostMapping( value = "/bankacct/query" )
 	public ApiRespDto <String> queryBankacct( @RequestBody ApiReqDto <QueryBankacctReqDto> reqDto ) {
 		return queryBankacctService.service( reqDto );
+	}
+
+	/**
+	 * 提现
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/acct/withdraw" )
+	public ApiRespDto <String> acctWithdraw( @RequestBody ApiReqDto <AcctWithdrawReqDto> reqDto ) {
+		return acctWithdrawService.service( reqDto );
+	}
+
+	/**
+	 * 提现查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/withdraw/query" )
+	public ApiRespDto <String> queryWithdraw( @RequestBody ApiReqDto <QueryWithdrawReqDto> reqDto ) {
+		return queryWithdrawService.service( reqDto );
+	}
+
+	/**
+	 * 对账单下载
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/bill/download" )
+	public ApiRespDto <String> downloadBill( @RequestBody ApiReqDto <DownloadBillReqDto> reqDto ) {
+		return downloadBillService.service( reqDto );
 	}
 
 

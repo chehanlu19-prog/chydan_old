@@ -1,0 +1,74 @@
+package com.sunyard.woopay.service.order.exception;
+
+import com.sunyard.woopay.common.core.exception.BizException;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * @Description 进件服务异常
+ * @Author : hongfu
+ * @Date : 2021/3/22 9:30
+ * @Version : 1.0
+ */
+public class OrderException extends BizException {
+
+	private static final long serialVersionUID = 1L;
+	private static final Logger log = LoggerFactory.getLogger(OrderException.class);
+
+	public static void isEmpty(String name,String value){
+		if(StringUtils.isEmpty(value)){
+			throw  new OrderException("O10010019", "参数"+name+"不能为空");
+		}
+	}
+
+	public static void isEmpty(String explain,String name,String value){
+		if(StringUtils.isEmpty(value)){
+			throw  new OrderException("O10010019", "参数"+explain+"-"+name+"不能为空");
+		}
+	}
+
+	public static void noLegal(String name,String value){
+		throw  new OrderException("O10010020", "参数"+name+"数据格式不正确");
+	}
+
+	public static void noLegal(String explain,String name,String value){
+		throw  new OrderException("O10010020", "参数"+explain+"-"+name+"数据格式不正确");
+
+	}
+
+	public static final OrderException ORDER_SUN_AMT_ILLEGAL = new OrderException("O10010001", "订单总金额必须大于0");
+	public static final OrderException DESCRIPTION_NO_DATA = new OrderException("O10010002", "商品描述不能为空");
+	public static final OrderException ORDER_ID_NO_DATA = new OrderException("O10010003", "订单号不能为空");
+	public static final OrderException SCENES_INFO_NO_DATA = new OrderException("O10010004", "场景信息不能为空");
+	public static final OrderException ORDER_INFO_NO_DATA = new OrderException("O10010005", "订单信息不能为空");
+	public static final OrderException ADJUST_NO_DATA = new OrderException("O10010006", "调整列表不能为空");
+	public static final OrderException AMT_ILLEGAL = new OrderException("O10010007", "金额必须大于0");
+	public static final OrderException ORDER_PAY_AMT_ILLEGAL = new OrderException("O10010008", "订单应付金额必须大于0");
+
+	public OrderException(String code, String msgFormat, Object... args) {
+		super(code, msgFormat, args);
+	}
+
+	public OrderException() {
+		super();
+	}
+
+	public OrderException(String message) {
+		super(message);
+	}
+
+	public OrderException(String message, Throwable cause) {
+		super(message, cause);
+	}
+
+	public OrderException(Throwable cause) {
+		super(cause);
+	}
+
+	@Override
+	public OrderException print() {
+		log.info("==>BizException, code:" + this.code + ", msg:" + this.msg);
+		return this;
+	}
+}
