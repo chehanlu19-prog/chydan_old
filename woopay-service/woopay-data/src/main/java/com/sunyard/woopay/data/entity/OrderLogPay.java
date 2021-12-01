@@ -250,12 +250,6 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="落款处理状态")
     private String chargeOffStatus;
     /**
-     * 商品描述
-     */
-	@TableField(typeHandler = JacksonTypeHandler.class)
-    @ApiModelProperty(value="商品描述")
-    private Object description;
-    /**
      * 商户备用字段
      */
 	@TableField(typeHandler = JacksonTypeHandler.class)
@@ -329,4 +323,18 @@ private static final long serialVersionUID = 1L;
 	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="备用4")
     private Object reserve4;
+
+	/**
+	 * 商品信息
+	 */
+	@TableField(typeHandler = JacksonTypeHandler.class)
+	@ApiModelProperty(value="商品信息")
+	private Object goodInfoList;
+	/**
+	 * 禁用分期标识
+	 */
+	@ApiModelProperty(value="禁用分期标识")
+	private String disableStg;
+
+
 }

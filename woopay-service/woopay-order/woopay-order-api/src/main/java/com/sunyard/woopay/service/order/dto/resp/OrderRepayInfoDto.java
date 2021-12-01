@@ -40,7 +40,7 @@ public class OrderRepayInfoDto {
 	private String orderStatus;
 
 	@ApiModelProperty(value = "商品信息")
-	private String goodInfoList;
+	private Object goodInfoList;
 
 	@ApiModelProperty(value = "还款计划列表")
 	private List repayPlanList;
