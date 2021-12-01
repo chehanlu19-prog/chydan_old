@@ -90,7 +90,7 @@ public class PayOrderController {
 	@ApiOperation(value = "用户订单列表查询", notes = "用户订单列表查询")
 	@PostMapping( value = "/cust/list/query" )
 	@ParamVerify
-	public R custOrderListQuery(@RequestBody ListQueryReqDto req) {
+	public R custOrderListQuery(@RequestBody QueryReqDto req) {
 		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
 		return payOrderManager.custOrderListQuery(req);
 	}
