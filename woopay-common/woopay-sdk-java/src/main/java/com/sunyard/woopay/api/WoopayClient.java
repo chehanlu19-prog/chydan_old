@@ -10,9 +10,10 @@ public interface WoopayClient {
 
     /**
      * 执行交易
+     *
      * @param content
      * @param <T>
      * @return
      */
-    <T extends WoopayResponseContent> WoopayResponse<T> execute(WoopayRequestContent<T> content);
+    <T extends WoopayResponseContent> WoopayResponse<T> execute(WoopayRequestContent<T> content) throws Exception;
 }

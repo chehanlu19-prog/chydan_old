@@ -1,8 +1,5 @@
 package com.sunyard.woopay.api;
 
-import com.sunyard.woopay.api.enums.PaymentError;
-import com.sunyard.woopay.api.exception.ApiException;
-import com.sunyard.woopay.api.util.StringUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,10 +15,9 @@ import java.io.Serializable;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class WoopayRequest<T extends WoopayRequestContent> implements Validate, Serializable {
+public class WoopayRequest<T extends WoopayRequestContent> implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
 
     /**
      * 版本号
@@ -48,10 +44,16 @@ public class WoopayRequest<T extends WoopayRequestContent> implements Validate, 
      */
     private String reqTime;
 
+
     /**
-     * 业务系统
+     * 源类型
      */
-    private String bizSysId;
+    private String sourceType;
+
+    /**
+     *
+     */
+    private String sourceId;
 
     /**
      * 交易码
@@ -59,34 +61,7 @@ public class WoopayRequest<T extends WoopayRequestContent> implements Validate, 
     private String transCode;
 
     /**
-     * 报文体
+     * 报文体密文
      */
-    private T bizContent;
-
-    @Override
-    public void validateParam() {
-        if (StringUtil.isEmpty(this.transCode)) {
-            throw new ApiException(PaymentError.LACK_SIGN_TRANS_CODE);
-        }
-        if (StringUtil.isEmpty(this.signType)) {
-            throw new ApiException(PaymentError.LACK_SIGN_TYPE);
-        }
-        if (StringUtil.isEmpty(this.version)) {
-            throw new ApiException(PaymentError.LACK_VERSION);
-        }
-        if (StringUtil.isEmpty(this.sign)) {
-            throw new ApiException(PaymentError.LACK_SIGN);
-        }
-        if (this.bizContent == null) {
-            throw new ApiException(PaymentError.LACK_BIZ_CONTENT);
-        }
-        if (StringUtil.getByteLength(this.signType) > 16) {
-            throw new ApiException(PaymentError.ILLEGAL_SIGN_TYPE);
-        }
-        if (StringUtil.getByteLength(this.version) > 32) {
-            throw new ApiException(PaymentError.ILLEGAL_VERSION);
-        }
-    }
-
-
+    private String bizContent;
 }

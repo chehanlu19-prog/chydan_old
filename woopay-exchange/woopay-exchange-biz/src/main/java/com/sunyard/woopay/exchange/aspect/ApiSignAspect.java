@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.aspect;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.util.MapUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
@@ -69,14 +70,16 @@ public class ApiSignAspect {
         // 其他需要验证
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
         request.getHeader("token");
-        log.info("开始-》公共参数合法性校验");
-        BizSysSecretKeyConf bizSysSecretKeyConf = null;
+
         SignService signService = SpringContextHolder.getBean("signService" + StringUtils.upperCase(apiReqDto.getSignType()));
         SecurityService securityService = SpringContextHolder.getBean("securityService" + StringUtils.upperCase(apiReqDto.getSignType()));
         // 验签
         if (apiSecurity.inSign()) {
             // TODO 待补充秘钥信息, 暂支持NA
-            signService.validateSign(MapUtils.toMapString(apiReqDto), null);
+            boolean result = signService.validateSign(MapUtils.toMapString(apiReqDto), null);
+            if (!result) {
+                throw new AuthValidateException("sign error", "The signature verification failed.");
+            }
             // 验签通过后解密 TODO 待补充有秘钥的解密
             String bizContent = securityService.decrypt(apiReqDto.getBizContent(), null);
             // 转换实体
