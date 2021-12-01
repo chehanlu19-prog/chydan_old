@@ -89,6 +89,19 @@ public class StringUtil {
     }
 
     /**
+     * 忽略大小写判断是否相等
+     *
+     * @param str1
+     * @param str2
+     * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:08
+     */
+    public static boolean equalsIgnoreCase(String str1, String str2) {
+        return str1 == null ? str2 == null : str1.equalsIgnoreCase(str2);
+    }
+
+    /**
      * 判断字符串是否以指定开头
      *
      * @param str
