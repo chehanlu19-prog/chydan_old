@@ -1,19 +1,20 @@
 package com.sunyard.woopay.api;
 
 import cn.hutool.http.HttpUtil;
-import cn.hutool.json.JSONNull;
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.config.WoopayConfig;
 import com.sunyard.woopay.api.enums.PaymentError;
 import com.sunyard.woopay.api.exception.ApiException;
-import com.sunyard.woopay.api.tool.SignTool;
+import com.sunyard.woopay.api.tool.SignService;
+import com.sunyard.woopay.api.tool.SignServiceFactory;
 import com.sunyard.woopay.api.util.DateUtil;
-import com.sunyard.woopay.api.util.JsonNewUtils;
+import com.sunyard.woopay.api.util.JsonUtil;
+import com.sunyard.woopay.api.util.MapUtil;
 import com.sunyard.woopay.api.util.StringUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+
+import java.io.UnsupportedEncodingException;
+import java.util.Base64;
 
 /**
  * @author Nemo
@@ -21,52 +22,67 @@ import org.springframework.stereotype.Service;
  * @createTime 2021/3/29 15:09
  */
 @Slf4j
-@Service
 @AllArgsConstructor
 public class DefaultWoopayClient implements WoopayClient {
 
     private final WoopayConfig woopayConfig;
 
     @Override
-    public <T extends WoopayResponseContent> WoopayResponse<T> execute(WoopayRequestContent<T> content) {
+    public <T extends WoopayResponseContent> WoopayResponse<T> execute(WoopayRequestContent<T> content) throws Exception {
         // 组装请求
         WoopayRequest request = pkRequest(content);
-        // 执行签名
-        String sign = SignTool.signRequest(JSONUtil.parseObj(request), "sign", woopayConfig.getMyPrivateKey());
+        // 获取签名处理服务
+        SignService signService = SignServiceFactory.getService(request.getSignType());
+        // 签名
+        String sign = signService.sign(MapUtil.toMapString(request), woopayConfig);
         request.setSign(sign);
-        log.info("请求参数:{}", JsonNewUtils.beanToJsonAsStr(request));
+        log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
         // 执行请求
-        String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + content.getUrl(), JsonNewUtils.beanToJsonAsStr(request));
-        log.info("接收到的响应结果：{}",respStr);
+        String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + content.getUrl(), JsonUtil.beanToJsonAsStr(request));
+        log.info("接收到的响应结果：{}", respStr);
+        if (StringUtil.isEmpty(respStr)) {
+            throw new ApiException(PaymentError.ABNORMAL_TRADING);
+        }
         // 验证签名
-        JSONObject response = JSONUtil.parseObj(respStr);
-        if (!StringUtil.equals(response.get("code").toString(), "10000")) {
-			return JsonNewUtils.jsonStrToBean(respStr,WoopayResponse.class);
+        WoopayResponse response = JsonUtil.jsonStrToBean(respStr, WoopayResponse.class);
+        // 交易失败直接返回
+        if (!response.isSuccess() || StringUtil.isEmpty(response.getSign())) {
+            return response;
         }
-        if (JSONNull.NULL.equals(response.get("sign")) || StringUtil.isEmpty((String) response.get("sign"))) {
-			return JsonNewUtils.jsonStrToBean(respStr,WoopayResponse.class);
-        }
-        boolean validateResult = SignTool.validateSign(response, "sign", woopayConfig.getServicePublicKey());
+        // 交易成功验证签名
+        boolean validateResult = signService.validateSign(MapUtil.toMapString(response), woopayConfig);
         if (!validateResult) {
             throw new ApiException(PaymentError.AUTH_SIGN);
         }
-        WoopayResponse woopayResponse = JSONUtil.toBean(response, WoopayResponse.class);
-        if(!JSONNull.NULL.equals(woopayResponse.getData())){
-			woopayResponse.setData(JSONUtil.toBean((JSONObject) woopayResponse.getData(), content.getResponseClass()));
-		}
-        return woopayResponse;
+        // 签名验证通过解密
+        String ciphertext = response.getBizContent();
+        String plaintext = null;
+        if (StringUtil.isEmpty(woopayConfig.getEncryptType())) {
+            plaintext = ciphertext;
+        } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
+            plaintext = new String(Base64.getDecoder().decode(ciphertext.getBytes("UTF-8")));
+        }
+        // 转换类型
+        response.setData(JsonUtil.jsonStrToBean(plaintext, content.getResponseClass()));
+        return response;
     }
 
 
-    private WoopayRequest pkRequest(WoopayRequestContent content) {
+    private WoopayRequest pkRequest(WoopayRequestContent content) throws UnsupportedEncodingException {
         WoopayRequest request = new WoopayRequest();
         request.setVersion(woopayConfig.getApiVersion());
-        request.setTransCode(content.getTxnCode());
-        request.setBizSysId(woopayConfig.getBizSysId());
         request.setSignType(woopayConfig.getSignType());
         request.setReqDate(DateUtil.getDate());
         request.setReqTime(DateUtil.getTime());
-        request.setBizContent(content);
+        request.setSourceType(woopayConfig.getSourceType());
+        request.setSourceId(woopayConfig.getSourceId());
+        request.setTransCode(content.getTxnCode());
+        String plaintext = JsonUtil.beanToJsonAsStr(content);
+        if (StringUtil.isEmpty(woopayConfig.getEncryptType())) {
+            request.setBizContent(plaintext);
+        } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
+            request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
+        }
         return request;
     }
 }

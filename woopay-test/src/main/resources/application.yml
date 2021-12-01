@@ -40,4 +40,5 @@ serviceAddress: 122.224.86.99:8781
 #serviceAddress: 10.204.74.216:6075
 #serviceAddress: 172.16.0.170:6075
 #serviceAddress: localhost:8083
-signType: RSA2
+signType: NA
+sourceType: M
