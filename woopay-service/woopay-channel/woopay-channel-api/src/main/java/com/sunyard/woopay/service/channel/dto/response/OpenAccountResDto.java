@@ -26,23 +26,9 @@ public class OpenAccountResDto {
     private String txSN;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    /**
-     * 状态:
-     * 10=受理成功
-     * 20=处理中
-     * 30=成功
-     * 40=失败
-     */
-    @ApiModelProperty(value = "状态")
+    @ApiModelProperty(value = "状态，10=受理成功，20=处理中，30=成功，40=失败")
     private String status;
-    /**
-     * 绑卡状态:
-     * 10=已受理
-     * 20=处理中
-     * 30=成功
-     * 40=失败
-     */
-    @ApiModelProperty(value = "绑卡状态")
+    @ApiModelProperty(value = "绑卡状态，10=已受理，20=处理中，30=成功，40=失败")
     private String bindingStatus;
     @ApiModelProperty(value = "电子账户名称")
     private String eAccountName;

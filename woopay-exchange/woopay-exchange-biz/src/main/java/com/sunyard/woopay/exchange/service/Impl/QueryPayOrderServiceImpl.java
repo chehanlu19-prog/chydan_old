@@ -10,9 +10,6 @@ import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-
-
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -51,7 +48,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 			}
 		}else{
 			Map<String,Object> map = new HashMap<String,Object>();
-			map.put("OutOrderId",reqContentDto.getOutOrderId());
+			map.put("outOrderId",reqContentDto.getOutOrderId());
 			List<OrderLogPay> orderLogPayList = orderLogPayMapper.selectByMap(map);
 			if(orderLogPayList.size() == 1){
 				orderLogPay = orderLogPayList.get(0);
@@ -101,9 +98,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		precreatePayOrderRespOrderInfoDto.setOrderStatus(orderLogPay.getOrderStatus());//订单状态
 		precreatePayOrderRespOrderInfoDto.setCreatedTime(orderLogPay.getCreatedTime());//订单创建时间
 		queryPayOrderRespDto.setOrderInfoDto(precreatePayOrderRespOrderInfoDto);
-
-		//去信贷中心查询这笔订单对应的借据号
-		queryPayOrderRespDto.setIouId("");//借据号
+		queryPayOrderRespDto.setIouId(orderLogPay.getIouId());//借据号
 
 		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();//场景信息
 		scenesInfoDto.setStoreId(orderLogPay.getStoreId());//门店编号

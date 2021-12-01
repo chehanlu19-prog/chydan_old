@@ -41,10 +41,10 @@ public class PrecreatePayOrderReqOrderInfoDto {
 	private BigDecimal sumAmt;
 
 	/**
-	 * 商品描述
+	 * 禁用分期标识
 	 */
-	@ApiModelProperty(value="商品描述")
-	private Object description;
+	@ApiModelProperty(value="禁用分期标识")
+	private String disableStg;
 
 
 }

@@ -9,13 +9,16 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:查询订单信息DTO
  * @Auther: li.xiang
  * @create: 2021/11/29
  */
 @Data
 @ApiModel
 public class PayOrderQueryRespDto {
+
+	@ApiModelProperty("订单号")
+	private String orderId;
 
 	@ApiModelProperty("外部订单号")
 	private String outOrderId;

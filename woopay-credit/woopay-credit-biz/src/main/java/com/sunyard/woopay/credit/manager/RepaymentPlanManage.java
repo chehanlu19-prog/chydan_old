@@ -124,6 +124,7 @@ public class RepaymentPlanManage {
 			if(getStageDetailRule == null){
 				return R.failed("分期规则明细为空，无法生成借据还款计划");
 			}
+			//获取分期规则内容
 			Object ruleContent = getStageDetailRule.getRuleContent();
 			String getRuleContent = ruleContent.toString();
 			JSONObject jsonObject = (JSONObject) JsonUtils.toJson(getRuleContent);
@@ -144,8 +145,6 @@ public class RepaymentPlanManage {
 			crIouInfo.setBillStatus("1");//借据状态-已生成
 			//每期还款金额 = 总付款金额*（1-首付比例）/还款期数
 			BigDecimal eachPeriodRepayAmt = reqDto.getPayAmount().multiply(BigDecimal.valueOf(1-downPaymentRatio)).divide(BigDecimal.valueOf(numOfPayment)).setScale(2,BigDecimal.ROUND_HALF_DOWN);
-			//首付金额 总付款金额/（每期还款金额*期数）
-//			BigDecimal sumOfAmt = reqDto.getPayAmount().subtract(eachPeriodRepayAmt.multiply(BigDecimal.valueOf(numOfPayment)));
 			crIouInfo.setBorrowAmt(eachPeriodRepayAmt.multiply(BigDecimal.valueOf(numOfPayment)));//借款金额
 			crIouInfo.setRepayAmt(BigDecimal.valueOf(0.00));//还款金额
 			crIouInfo.setRepayTotalNum(numOfPayment);//还款总期数

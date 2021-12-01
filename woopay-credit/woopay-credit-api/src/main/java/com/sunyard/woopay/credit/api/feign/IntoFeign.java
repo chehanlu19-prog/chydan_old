@@ -71,4 +71,25 @@ public interface IntoFeign {
 	@PostMapping("/credit/make/loan")
 	R makeLoan(@RequestBody MakeLoanReqDto req);
 
+	/**
+	 * 更新借据还款计划
+	 * @return
+	 */
+	@PostMapping("/credit/plan/update")
+	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req);
+
+	/**
+	 * 生成借据还款计划
+	 * @return
+	 */
+	@PostMapping("/credit/plan/create")
+	R repaymentPlanCreate(@RequestBody CreatePaymentPlanReqDto req);
+
+	/**
+	 * 向资方推送放款结果
+	 * @return
+	 */
+	@PostMapping("/credit/loanresult/funder/notice")
+	R noticeLoanResultToFunder(@RequestBody NoticeLoanResultToFunderReqDto req);
+
 }

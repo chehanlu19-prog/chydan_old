@@ -52,7 +52,7 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		//2. 校验外部订单号
 		log.debug("=================》请求订单服务查询主订单信息：【请求源编号：{},外部订单号：{}】", request.getSourceId(), reqContentDto.getOutRfndOrdId());
 		Map<String,Object> map = new HashMap<String,Object>();
-		map.put("OutOrderId",reqContentDto.getOutRfndOrdId());
+		map.put("outOrderId",reqContentDto.getOutRfndOrdId());
 		List<OrderLogRefund> orderLogRefundList = orderLogRefundMapper.selectByMap(map);
 		//外部订单号已存在
 		if (orderLogRefundList.size() != 0) {
@@ -100,7 +100,7 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 			}
 		}else{
 			Map<String,Object> map = new HashMap<String,Object>();
-			map.put("OutOrderId",reqContentDto.getOutOrderId());
+			map.put("outOrderId",reqContentDto.getOutOrderId());
 			List<OrderLogPay> orderLogPayList = orderLogPayMapper.selectByMap(map);
 			if(orderLogPayList.size() == 1){
 				orderLogPay = orderLogPayList.get(0);

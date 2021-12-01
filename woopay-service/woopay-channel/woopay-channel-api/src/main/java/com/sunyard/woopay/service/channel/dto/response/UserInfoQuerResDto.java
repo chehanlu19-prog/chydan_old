@@ -34,14 +34,7 @@ public class UserInfoQuerResDto {
     private String receivableBalance;
     @ApiModelProperty(value = "冻结账户余额")
     private String frozenAmount;
-    /**
-     * 用户类型：
-     * 10=个人用户
-     * 15=个体工商户用户
-     * 20=企业用户
-     * 40=匿名用户
-     */
-    @ApiModelProperty(value = "用户类型")
+    @ApiModelProperty(value = "用户类型，10=个人用户，15=个体工商户用户，20=企业用户，40=匿名用户")
     private String userType;
     @ApiModelProperty(value = "账户状态：10=正常 30=冻结 35=止付")
     private String status;

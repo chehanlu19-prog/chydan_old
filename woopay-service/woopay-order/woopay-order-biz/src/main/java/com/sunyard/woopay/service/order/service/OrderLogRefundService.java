@@ -28,4 +28,9 @@ import com.sunyard.woopay.data.entity.OrderLogRefund;
  */
 public interface OrderLogRefundService extends IService<OrderLogRefund> {
 
+	int orderLogRefund(OrderLogRefund orderLogRefund);
+
+	int updateOrderLogRefund(OrderLogRefund orderLogRefund);
+
+
 }

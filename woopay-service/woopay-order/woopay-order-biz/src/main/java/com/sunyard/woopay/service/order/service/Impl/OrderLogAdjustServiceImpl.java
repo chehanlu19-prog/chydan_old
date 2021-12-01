@@ -17,10 +17,12 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 订单调整记录表
@@ -31,4 +33,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper, OrderLogAdjust> implements OrderLogAdjustService {
 
+	@Override
+	public boolean saveInfo(OrderLogAdjust orderLogAdjust) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogAdjust.setAdjustMktStatus("0");
+		orderLogAdjust.setAdjustAcctStatus("0");
+		orderLogAdjust.setCurrency("CNY");
+		orderLogAdjust.setDeletedFlag("N");//未删除标记
+		orderLogAdjust.setUpdatedTime(currentTime);
+		orderLogAdjust.setCreatedTime(currentTime);
+		return super.save(orderLogAdjust);
+	}
 }

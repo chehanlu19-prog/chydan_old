@@ -25,7 +25,7 @@ public class OpenAccountDto {
 
     @ApiModelProperty(value = "机构编号")
     private String institutionID;
-    @ApiModelProperty(value = "开户请求参数")
+    @ApiModelProperty(value = "开户流水号")
     private String txSN;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
@@ -35,15 +35,14 @@ public class OpenAccountDto {
     private String userType;
     @ApiModelProperty(value = "确权方式")
     private String acceptanceConfirmType;
-    @ApiModelProperty(value = "账户层级")
+    @ApiModelProperty(value = "账户层级,中金账户必填，层级分为1-10 级")
     private String accountLevel;
-    @ApiModelProperty(value = "影印件采集交易流水号")
+    @ApiModelProperty(value = "影印件采集交易流水号(4600 接口中的 TxSN)")
     private String imageCollectionTxSN;
     @ApiModelProperty(value = "后台通知地址")
     private String noticeURL;
-    @ApiModelProperty(value = "业务类型，10=开户，20=开户并绑卡")
+    @ApiModelProperty(value = "业务类型，10=开户(默认)，20=开户并绑卡")
     private String businessType;
-
     /**
      * 个人开户选择域
      */
@@ -51,7 +50,7 @@ public class OpenAccountDto {
     private String phoneNumber;
     @ApiModelProperty(value = "用户姓名")
     private String userName;
-    @ApiModelProperty(value = "证件类型，0-身份证，2-外国护照，")
+    @ApiModelProperty(value = "证件类型，0-身份证，2-外国护照，5-港澳居民来往内地通行证，6-台湾居民来往大陆通行证")
     private String credentialType;
     @ApiModelProperty(value = "证件号码")
     private String credentialNumber;
@@ -65,7 +64,16 @@ public class OpenAccountDto {
     private String indEmail;
     @ApiModelProperty(value = "身份证地址")
     private String credentialAddress;
-    @ApiModelProperty(value = "职业")
+	/**
+	 * 职业：
+	 * 1A=各类专业，技术人员
+	 * 1B=国家机关，党群组织，企事业单位的负责人
+	 * 1C=办事人员和有关人员, D=商业工作人员
+	 * 1E=服务性工作人员, 1F=农林牧渔劳动者
+	 * 1G=生产工作，运输工作和部分体力劳动者
+	 * 1H=不便分类的其他劳动者
+	 */
+	@ApiModelProperty(value = "职业")
     private String occupation;
 
     /**
@@ -107,11 +115,11 @@ public class OpenAccountDto {
     private String allLicenceExpiryDate;
     @ApiModelProperty(value = "法人姓名")
     private String legalPersonName;
-    @ApiModelProperty(value = "法人证件类型")
+    @ApiModelProperty(value = "法人证件类型,0-身份证，2-外国护照，5-港澳居民来往内地通行证，6-台湾居民来往大陆通行证")
     private String legalCredentialType;
     @ApiModelProperty(value = "法人证件号码")
     private String legalCredentialNumber;
-    @ApiModelProperty(value = "法人证件发证日")
+    @ApiModelProperty(value = "法人证件发证日,格式：yyyyMMdd")
     private String legalPersonIssDate;
     @ApiModelProperty(value = "法人证件到期日")
     private String legalPersonExpiryDate;
@@ -149,9 +157,9 @@ public class OpenAccountDto {
     private String managerCredentialType;
     @ApiModelProperty(value = "经营者证件号码")
     private String managerCredentialNumber;
-    @ApiModelProperty(value = "经营者证件发证日")
+    @ApiModelProperty(value = "经营者证件发证日,格式：yyyyMMdd")
     private String managerIssDate;
-    @ApiModelProperty(value = "经营者证件到期日")
+    @ApiModelProperty(value = "经营者证件到期日,格式：yyyyMMdd")
     private String managerExpiryDate;
     @ApiModelProperty(value = "经营者手机号码")
     private String managerContactNumber;
@@ -171,7 +179,17 @@ public class OpenAccountDto {
     private String retailerLicenseExpiryDate;
     @ApiModelProperty(value = "组成形式，10=个人经营，20=家庭经营")
     private String retailerFormation;
-    @ApiModelProperty(value = "经营地址")
+	/**
+	 * 注：银行存管模式必填；常驻信息包括（国家、省、市、县、详细地址 ）
+	 * 若填写地址为网址时，需将以下指定字符做转换，转换规则如下：
+	 * &(逻辑与) &amp;	<(小于) &lt;	>(大于) &gt;
+	 * "(双引号) &quot;	'(单引号) &apos;
+	 * 例如：
+	 * http://www.taobao.com?username=admin&password=cfca
+	 * 需转换成
+	 * http://www.taobao.com?username=admin&amp;password=cfca
+	 */
+	@ApiModelProperty(value = "经营地址")
     private String retailerAddress;
     @ApiModelProperty(value = "省份")
     private String retailerProvince;
