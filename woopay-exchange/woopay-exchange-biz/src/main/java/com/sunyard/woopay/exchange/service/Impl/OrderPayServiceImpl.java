@@ -18,10 +18,7 @@ import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
-import com.sunyard.woopay.service.channel.feign.ChannelFeign;
-import com.sunyard.woopay.service.order.dto.req.GalleryCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
@@ -53,8 +50,8 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 	@Autowired(required = false)
 	private OrderLogPayMapper orderLogPayMapper;
 
-	@Autowired(required = false)
-	private ChannelFeign channelFeign;
+/*	@Autowired(required = false)
+	private ChannelFeign channelFeign;*/
 
 	@Override
 	public void bizValidate(ApiReqDto request , OrderPayReqDto reqContentDto, Map<String, Object> context) {
@@ -70,7 +67,8 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 			freezeRuota(orderLogPay);
 		}
 		//调通道前置发起支付
-		R r  = customerPay(reqContentDto,orderLogPay);
+		/*R r  = customerPay(reqContentDto,orderLogPay);*/
+		R r  = null;
 		//组装返回报文信息
 		PayApiResDto payApiResDto = (PayApiResDto) r.getData();
 		OrderPayRespDto orderPayRespDto = new OrderPayRespDto();
@@ -233,7 +231,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 	/**
 	 * 去支付通道下支付单
 	 */
-	private R customerPay(OrderPayReqDto reqContentDto, OrderLogPay orderLogPay) {
+/*	private R customerPay(OrderPayReqDto reqContentDto, OrderLogPay orderLogPay) {
 		PayApiDto payApiDto = new PayApiDto();
 		//主要参数
 		payApiDto.setInstitutionID("");//机构编号
@@ -290,7 +288,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		return r;
-	}
+	}*/
 
 
 }
