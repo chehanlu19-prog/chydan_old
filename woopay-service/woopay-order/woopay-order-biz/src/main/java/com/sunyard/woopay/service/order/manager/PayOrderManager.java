@@ -190,10 +190,11 @@ public class PayOrderManager {
 			orderLogGallery.setGalleryOrderId(sequence.nextNo());
 			 orderLogGalleryService.saveInfo(orderLogGallery);
 			 //更新支付订单表状态为支付中
+			//00-支付、01-退款、02-充值、03-提现、04分账、05放款
 			if(reqDto.getOrderType().equals("00")){
 				OrderLogPay orderLogPay = new OrderLogPay();
 				orderLogPay.setOrderId(reqDto.getOrderId());
-				orderLogPay.setOrderStatus("2");//1 待支付、2 支付中、3 已支付、4支付失败
+				orderLogPay.setOrderStatus("2");//1 待支付 2 支付中 3 待还款 4 支付失败 5 已取消 6 已完成 7 已逾期
 				orderLogPayService.updateById(orderLogPay);
 			}else if (reqDto.getOrderType().equals("01")){
 				//todo 更新退款订单为支付中
@@ -216,7 +217,7 @@ public class PayOrderManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public R custOrderListQuery(ListQueryReqDto reqDto){
+	public R custOrderListQuery(QueryReqDto reqDto){
 		try {
 			reqDto.validateParam();
 			//分页查询订单信息

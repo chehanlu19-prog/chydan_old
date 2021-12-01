@@ -13,7 +13,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel
-public class ListQueryReqDto implements BaseReqContentDto {
+public class QueryReqDto implements BaseReqContentDto {
 
 	@ApiModelProperty(value ="客户号")
 	private String customerId;

@@ -63,4 +63,12 @@ public interface WoopayOrderFeign {
 	@PostMapping("/ord/gallery/create")
 	R galleryCreate(@RequestBody GalleryCreateReqDto reqDto);
 
+	/**
+	 * 用户订单列表查询
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/cust/list/query")
+	R custOrderListQuery(@RequestBody QueryReqDto reqDto);
+
 }
