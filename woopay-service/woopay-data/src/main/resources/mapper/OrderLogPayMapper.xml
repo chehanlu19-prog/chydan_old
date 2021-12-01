@@ -84,4 +84,8 @@
       <select id="queryAmtByOrderId" resultType="java.lang.String">
             SELECT PAY_AMT FROM order_log_pay WHERE ORDER_ID=#{orderId}
       </select>
+
+	<select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
+		select * from cr_repayment_plan r LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where PAY_ORDER_ID = #{orderId,jdbcType=VARCHAR}
+      </select>
 </mapper>

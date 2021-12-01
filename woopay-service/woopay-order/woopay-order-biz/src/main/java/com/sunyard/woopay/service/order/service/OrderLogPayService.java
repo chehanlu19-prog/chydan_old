@@ -17,8 +17,12 @@
 
 package com.sunyard.woopay.service.order.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.RepayPlan;
+
+import java.util.List;
 
 /**
  * 支付订单流水表
@@ -31,5 +35,9 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 	boolean saveInfo(OrderLogPay orderLogPay);
 
 	OrderLogPay queryByOrderId(String orderId,String outOrderId);
+
+	List<RepayPlan> queryRepayInfo(String orderId);
+
+	IPage<OrderLogPay> pageQuery(String customerId, String orderStatus, int pageNo, int pageSize);
 
 }

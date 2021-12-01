@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
+import com.sunyard.woopay.service.order.manager.NotifyManager;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
@@ -33,6 +34,8 @@ public class PayOrderController {
 	@Autowired
 	private PayOrderManager payOrderManager;
 
+	@Autowired
+	private NotifyManager notifyManager;
 	private final OrderLogPayService orderLogPayService;
 	/**
 	 * 更新支付订单流水表
@@ -79,6 +82,20 @@ public class PayOrderController {
 	}
 
 	/**
+	 * 用户订单列表查询
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "用户订单列表查询", notes = "用户订单列表查询")
+	@PostMapping( value = "/cust/list/query" )
+	@ParamVerify
+	public R custOrderListQuery(@RequestBody ListQueryReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.custOrderListQuery(req);
+	}
+
+	/**
 	 * 创建订单调整表
 	 * @param req
 	 * @return
@@ -117,7 +134,7 @@ public class PayOrderController {
 	@ParamVerify
 	public R payResultnNotify(@RequestBody PayResultnNotifyReqDto req) {
 		log.info("支付结果通知请求参数:{}", JSON.toJSON(req));
-		return payOrderManager.payResultnNotify(req);
+		return notifyManager.payResultnNotify(req);
 	}
 
 }

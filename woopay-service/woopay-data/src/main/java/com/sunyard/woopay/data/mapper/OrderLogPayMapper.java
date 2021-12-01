@@ -19,7 +19,10 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.RepayPlan;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * 支付订单流水表
@@ -31,5 +34,7 @@ import org.apache.ibatis.annotations.Mapper;
 public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 
     String queryAmtByOrderId(String orderId);
+
+	List<RepayPlan> queryRepayInfo(String orderId);
 
 }

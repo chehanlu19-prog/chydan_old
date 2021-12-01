@@ -28,4 +28,6 @@ import com.sunyard.woopay.data.entity.OrderLogAdjust;
  */
 public interface OrderLogAdjustService extends IService<OrderLogAdjust> {
 	boolean saveInfo(OrderLogAdjust orderLogAdjust);
+
+	OrderLogAdjust getByOrderId(String orderId,String adjustSource,String adjustMktId);
 }
