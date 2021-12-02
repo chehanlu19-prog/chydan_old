@@ -1,9 +1,7 @@
 package com.sunyard.woopay.service.channel.cpcn.config;
 
-import com.sunyard.woopay.service.channel.factory.ChannelFeignFactory;
 import cpcn.institution.tools.security.SMSigner;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -22,8 +20,8 @@ public class ZjConfig {
         return new SMSigner(woopayConfig.getMyFileName(), woopayConfig.getMyPassword());
     }
 
-    @Bean
+    /*@Bean
     public ChannelFeignFactory channelFeignFactory(){
         return new ChannelFeignFactory();
-    }
+    }*/
 }
