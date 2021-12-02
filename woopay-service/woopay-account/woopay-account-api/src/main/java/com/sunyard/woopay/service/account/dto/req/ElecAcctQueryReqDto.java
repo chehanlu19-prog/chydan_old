@@ -8,13 +8,13 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 主体账户查询
+ * 电子账户查询
  * @author daoq.c
  * @date 2021-12-01 14:41:04
  */
 @Data
-@ApiModel(value = "主体账户查询请求DTO")
-public class AcctInfoMainQueryReqDto implements Serializable,Validate {
+@ApiModel(value = "电子账户查询请求DTO")
+public class ElecAcctQueryReqDto implements Serializable,Validate {
 
     @ApiModelProperty(value="所属源类型")
     private String blngSrcTp;

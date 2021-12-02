@@ -1,0 +1,59 @@
+package com.sunyard.woopay.service.account.dto.resp;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 电子账簿
+ * @author daoq.c
+ * @date 2021-12-01 14:41:04
+ */
+@Data
+@ApiModel(value = "电子账簿查询响应DTO")
+public class ElecBookRespDto {
+
+    @ApiModelProperty(value="电子账簿")
+    private List<ElecBook> elecBooks;
+
+    @Data
+    public static class ElecBook{
+
+        @ApiModelProperty(value="电子账簿号")
+        private String bookNo;
+
+        @ApiModelProperty(value="电子账簿名称")
+        private String bookName;
+
+        @ApiModelProperty(value="电子账簿类型")
+        private String bookType;
+
+        @ApiModelProperty(value="主体账户号")
+        private String acctNo;
+
+        @ApiModelProperty(value="电子账簿总额")
+        private BigDecimal totalAmt;
+
+        @ApiModelProperty(value="电子账簿冻结余额")
+        private BigDecimal freezeAmt;
+
+        @ApiModelProperty(value="电子账簿可用余额")
+        private BigDecimal usableAmt;
+
+        @ApiModelProperty(value="币种")
+        private String currency;
+
+        @ApiModelProperty(value="电子账簿生效时间")
+        private LocalDateTime effectTime;
+
+        @ApiModelProperty(value="电子账簿失效时间")
+        private LocalDateTime invalidTime;
+
+        @ApiModelProperty(value="电子账簿状态")
+        private String status;
+    }
+}

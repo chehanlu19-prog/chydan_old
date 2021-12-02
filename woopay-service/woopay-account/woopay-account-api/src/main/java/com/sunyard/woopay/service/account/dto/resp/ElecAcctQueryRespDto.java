@@ -8,13 +8,13 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 主体账户查询
+ * 电子账户查询
  * @author daoq.c
  * @date 2021-12-01 14:41:04
  */
 @Data
-@ApiModel(value = "主体账户查询响应DTO")
-public class AcctInfoMainQueryRespDto {
+@ApiModel(value = "电子账户查询响应DTO")
+public class ElecAcctQueryRespDto {
 
     @ApiModelProperty(value="通道编号")
     private String galleryId;
