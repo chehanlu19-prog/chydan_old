@@ -31,25 +31,34 @@
                  @row-update="handleUpdate"
                  @row-save="handleSave"
                  @row-del="handleDel">
-        <template slot="menuLeft">
-          <el-button
-            v-if="permissions.core_corecustomerinf_export"
-            class="filter-item"
-            plain
-            type="primary"
-            size="small"
-            icon="el-icon-download"
-            @click="exportExcel">导出
+        <template slot="menu" slot-scope="scope">
+<!--          <el-button-->
+<!--            v-if="permissions.core_corecustomerinf_export"-->
+<!--            class="filter-item"-->
+<!--            plain-->
+<!--            type="primary"-->
+<!--            size="small"-->
+<!--            icon="el-icon-download"-->
+<!--            @click="exportExcel">导出-->
+<!--          </el-button>-->
+          <el-button type="text" size="small" icon="el-icon-tickets" @click="handleDetail(scope.row,scope.index)">
+            证件详情
           </el-button>
         </template>
       </avue-crud>
     </basic-container>
+
+    <el-dialog title="证件信息" :visible.sync="dialogFormVisible">
+      <avue-form ref="form1" v-model="formData" :table-loading="tableLoading"
+                 :option="tableOptionIdCard"></avue-form>
+
+    </el-dialog>
   </div>
 </template>
 
 <script>
 import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/corecustomerinf'
-import {tableOption} from '@/const/crud/core/corecustomerinf'
+import {tableOption,tableOptionIdCard} from '@/const/crud/core/corecustomerinf'
 import {mapGetters} from 'vuex'
 
 export default {
@@ -64,7 +73,13 @@ export default {
         pageSize: 20 // 每页显示多少条
       },
       tableLoading: false,
-      tableOption: tableOption
+      tableOption: tableOption,
+
+      //扩展
+      tableOptionIdCard:tableOptionIdCard,
+      dialogFormVisible:false,
+      formData:{},
+      obj:{}
     }
   },
   computed: {
@@ -147,7 +162,15 @@ export default {
     //  导出excel
     exportExcel() {
       this.downBlobFile('/core/corecustomerinf/export',this.searchForm, 'corecustomerinf.xlsx')
-    }
+    },
+
+
+    //扩展----------------------------
+    handleDetail(row) {
+      this.dialogFormVisible = true
+      this.formData=JSON.parse(row.idCardInfo)
+      // this.tableOptionExpand.detail = true
+    },
   }
 }
 </script>

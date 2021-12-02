@@ -37,7 +37,7 @@
                   详情
                 </el-button>
                 <el-button type="text" size="small" icon="el-icon-menu" @click="accountOpen(scope.row,scope.index)">
-                  开户
+                  开户信息维护
                 </el-button>
               </template>
             </avue-crud>
