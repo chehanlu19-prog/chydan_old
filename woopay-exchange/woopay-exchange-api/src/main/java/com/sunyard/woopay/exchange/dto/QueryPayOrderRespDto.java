@@ -1,10 +1,11 @@
 package com.sunyard.woopay.exchange.dto;
 
-
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+
+import java.util.ArrayList;
 
 
 /**
@@ -82,6 +83,18 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 */
 	@ApiModelProperty(value="订单信息")
 	private QueryPayOrderRespOrderInfoDto orderInfoDto;
+
+	/**
+	 * 商品信息
+	 */
+	@ApiModelProperty(value="商品信息")
+	private ArrayList<PrecreatePayOrderReqGoodInfoDto> goodInfoList;
+
+	/**
+	 * 商户备用字段
+	 */
+	@ApiModelProperty(value="商户备用字段")
+	private PrecreatePayOrderReqMerchantRemarkDto merchantRemark;
 
 	/**
 	 * 借据号

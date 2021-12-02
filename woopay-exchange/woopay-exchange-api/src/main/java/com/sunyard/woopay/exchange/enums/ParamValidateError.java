@@ -105,6 +105,8 @@ public enum ParamValidateError implements EnumAware {
 	BK_ACCT_ID_NO_ERROR("40001063 ", "银行收款账户编号不能为空"),
 	MERCHANT_ID_NO_ERROR("40001064 ", "商户主体号不能为空"),
 	ORDER_INFO_DISABLE_STG_NULL_ERROR("40001065 ", "禁用分期标识不能为空"),
+	USER_ID_NO_ERROR("40001066 ", "用户id不能为空"),
+	QUERY_TYPE_NO_ERROR("40001067 ", "查询类型不能为空"),
 
 	//woopay新增参数非法
 	OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),

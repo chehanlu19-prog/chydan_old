@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
@@ -43,5 +44,14 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		orderLogAdjust.setUpdatedTime(currentTime);
 		orderLogAdjust.setCreatedTime(currentTime);
 		return super.save(orderLogAdjust);
+	}
+
+	@Override
+	public OrderLogAdjust getByOrderId(String orderId, String adjustSource, String adjustMktId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.in("order_id",orderId);
+		queryWrapper.in("adjust_source",adjustSource);
+		queryWrapper.in("adjust_mkt_id",adjustMktId);
+		return baseMapper.selectOne(queryWrapper);
 	}
 }

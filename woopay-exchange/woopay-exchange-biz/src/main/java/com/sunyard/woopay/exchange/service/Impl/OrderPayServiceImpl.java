@@ -18,9 +18,7 @@ import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
-import com.sunyard.woopay.service.channel.feign.ChannelFeign;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
@@ -52,8 +50,8 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 	@Autowired(required = false)
 	private OrderLogPayMapper orderLogPayMapper;
 
-	@Autowired(required = false)
-	private ChannelFeign channelFeign;
+/*	@Autowired(required = false)
+	private ChannelFeign channelFeign;*/
 
 	@Override
 	public void bizValidate(ApiReqDto request , OrderPayReqDto reqContentDto, Map<String, Object> context) {
@@ -69,7 +67,8 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 			freezeRuota(orderLogPay);
 		}
 		//调通道前置发起支付
-		R r  = customerPay(reqContentDto,orderLogPay);
+		/*R r  = customerPay(reqContentDto,orderLogPay);*/
+		R r  = null;
 		//组装返回报文信息
 		PayApiResDto payApiResDto = (PayApiResDto) r.getData();
 		OrderPayRespDto orderPayRespDto = new OrderPayRespDto();
@@ -84,7 +83,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 			//支付通道下单成功
 			orderPayRespDto.setResult("S");//处理结果
 			orderPayRespDto.setResultMsg(r.getMsg());//结果描述
-			orderPayRespDto.setPrepayId(payApiResDto.getQRAuthCode());//支付指令串
+			orderPayRespDto.setPrepayId(payApiResDto.getEBankPayURL());//支付指令串
 			orderPayRespDto.setReturnUrl(orderLogPay.getReturnUrl());//返回地址
 			orderPayRespDto.setQuitUrl(orderLogPay.getQuitUrl());//中断地址
 		}
@@ -232,7 +231,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 	/**
 	 * 去支付通道下支付单
 	 */
-	private R customerPay(OrderPayReqDto reqContentDto, OrderLogPay orderLogPay) {
+/*	private R customerPay(OrderPayReqDto reqContentDto, OrderLogPay orderLogPay) {
 		PayApiDto payApiDto = new PayApiDto();
 		//主要参数
 		payApiDto.setInstitutionID("");//机构编号
@@ -272,10 +271,24 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 		R r = channelFeign.payApi(payApiDto);
 
 		//去订单中心新增支付订单流水信息
-		// TODO: 2021/11/30
-
+		PayApiResDto payApiResDto = (PayApiResDto) r.getData();
+		GalleryCreateReqDto galleryCreateReqDto = null;
+		galleryCreateReqDto.setOrderId(orderLogPay.getOrderId());//订单号
+		galleryCreateReqDto.setOrderId("00");//订单类别
+		galleryCreateReqDto.setPyerNo(orderLogPay.getCustomerId());//付款方编号
+		galleryCreateReqDto.setPyerId(payApiResDto.getPayerID());//付款方账号
+		galleryCreateReqDto.setPyerName(orderLogPay.getCustomerName());//付款方名称
+		galleryCreateReqDto.setPyeeNo(orderLogPay.getMerchantId());//收款方编号
+		galleryCreateReqDto.setPyeeId(orderLogPay.getInAcctNo());//收款方账号
+		galleryCreateReqDto.setPyeeName(orderLogPay.getMerchantName());//收款方名称
+		galleryCreateReqDto.setAmt(orderLogPay.getPayAmt());//交易金额
+		galleryCreateReqDto.setGalleryFeeAmt(new BigDecimal(payApiResDto.getPayeeUserFee()));//渠道手续费
+		R response = woopayOrderFeign.galleryCreate(galleryCreateReqDto);
+		if(response.getCode() == 1){
+			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+		}
 		return r;
-	}
+	}*/
 
 
 }

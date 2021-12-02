@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * @author zyf
  * @program: woopay
- * @description: 支付订单预创建-订单信息
+ * @description: 支付订单查询-订单信息
  * @date 2021-11-22 11:09:01
  */
 @Data
@@ -48,16 +48,10 @@ public class QueryPayOrderRespOrderInfoDto {
 	private String merchantName;
 
 	/**
-	 * 商品描述
+	 * 禁用分期标识
 	 */
-	@ApiModelProperty(value="商品描述")
-	private Object description;
-
-	/**
-	 * 商品描述
-	 */
-	@ApiModelProperty(value="商户备用字段")
-	private Object merchantRemark;
+	@ApiModelProperty(value="禁用分期标识")
+	private String disableStg;
 
 	/**
 	 * 订单状态
