@@ -31,6 +31,7 @@
         <result property="operatorId" column="OPERATOR_ID"/>
         <result property="operatorName" column="OPERATOR_NAME"/>
         <result property="source" column="SOURCE"/>
+        <result property="notifyUrl" column="NOTIFY_URL"/>
         <result property="merchantId" column="MERCHANT_ID"/>
         <result property="merchantName" column="MERCHANT_NAME"/>
         <result property="customerId" column="CUSTOMER_ID"/>

@@ -5,21 +5,24 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
-import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
-import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
-import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
+import com.sunyard.woopay.exchange.dto.OrderAdjustDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.order.dto.req.AdjustCreateReqDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -33,10 +36,7 @@ import java.util.Map;
 public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjustReqDto> {
 
 	@Autowired(required = false)
-	private OrderLogPayMapper orderLogPayMapper;
-
-	@Autowired(required = false)
-	private OrderLogAdjustMapper orderLogAdjustMapper;
+	private WoopayOrderFeign woopayOrderFeign;
 
 	@Autowired(required = false)
 	private AcctInfoElecBookMapper acctInfoElecBookMapper;
@@ -50,39 +50,36 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	public ApiRespDto doBiz(ApiReqDto request, OrderAdjustReqDto reqContentDto, Map<String, Object> context) {
 		//校验支付订单信息
 		OrderLogPay orderLogPay = validateOrderInfo(reqContentDto);
-		//营销活动时，校验订单调整信息
+		//校验订单调整信息
 		AcctInfoElecBook acctInfoElecBook = new AcctInfoElecBook();
-		if(reqContentDto.getAdjustSource() == "00"){
-			acctInfoElecBook = validateAdjust(reqContentDto);
+		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
+		for(OrderAdjustDto orderAdjustDto : orderAdjustList){
+			//营销活动时，校验订单调整信息
+			if(orderAdjustDto.getAdjustSource() == "00"){
+				validateAdjust(orderAdjustDto,orderLogPay);
+			}
+			//逾期违约金校验出账账簿号为客户编号
+			if(orderAdjustDto.getAdjustSource() == "00"){
+				if(orderAdjustDto.getOutAcctNo() != orderLogPay.getCustomerId()){
+					throw new OrderPayDealException(OrderPayDealError.OUT_ACCT_NO_NO_ERROR);
+				}
+			}
 		}
+
 		//去订单中心记录订单调整信息
-		saveAdjustInfo(reqContentDto);
-		//去订单中心修改订单应付金额
-		saveOrderPayAmt(orderLogPay,reqContentDto);
+		AdjustCreateReqDto reqDto = new AdjustCreateReqDto();
+		BeanUtils.copyProperties(reqContentDto,reqDto);
+		R r = woopayOrderFeign.adjustCreate(reqDto);
 		//生成返回信息
 		OrderAdjustRespDto orderAdjustRespDto = new OrderAdjustRespDto();
-		orderAdjustRespDto.setResult("S");
-		orderAdjustRespDto.setResultMsg("成功下单");
-		return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
-	}
+		if(r.getCode() == 0){
+			orderAdjustRespDto.setResult("S");
+			orderAdjustRespDto.setResultMsg("成功下单");
+			return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
+		}else {
+			return ApiRespDto.fail(ResponseDto.failureResp("F",r.getData().toString()));
+		}
 
-	/**
-	 * 去订单中心修改订单应付金额
-	 */
-	private void saveOrderPayAmt(OrderLogPay orderLogPay, OrderAdjustReqDto reqContentDto) {
-		BigDecimal newOrderPayAmt = orderLogPay.getOrderPayAmt();
-		if(reqContentDto.getAdjustDrctn() == "0"){
-			newOrderPayAmt = orderLogPay.getOrderPayAmt().subtract(reqContentDto.getAdjustAmt());
-		}
-		if(reqContentDto.getAdjustDrctn() == "1"){
-			newOrderPayAmt = orderLogPay.getOrderPayAmt().add(reqContentDto.getAdjustAmt());
-		}
-		orderLogPay.setOrderPayAmt(newOrderPayAmt);
-		int i = orderLogPayMapper.updateById(orderLogPay);
-		if(i != 1){
-			//订单应付金额修改失败
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
-		}
 	}
 
 
@@ -92,9 +89,17 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	private OrderLogPay validateOrderInfo(OrderAdjustReqDto reqContentDto) {
 		//查询订单中心的订单信息，校验订单状态为未支付
 		log.debug("请求订单服务查询支付订单信息：【平台订单号{}】", reqContentDto.getOrderId());
-		OrderLogPay orderLogPay = orderLogPayMapper.selectById(reqContentDto.getOrderId());
-		if (null == orderLogPay) {
+		//查询表中的订单信息
+		OrderLogPay orderLogPay = null;
+		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+		R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+		if(r == null){
+			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+		}else if(r.getCode() != 1){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
+		}else{
+			orderLogPay = (OrderLogPay) r.getData();
 		}
 		if(orderLogPay.getOrderStatus() != "00"){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
@@ -106,9 +111,9 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	/**
 	 * 校验订单调整信息
 	 */
-	private AcctInfoElecBook validateAdjust(OrderAdjustReqDto reqContentDto) {
+	private void validateAdjust(OrderAdjustDto orderAdjustDto,OrderLogPay orderLogPay) {
 		//去账户中心查询营销账簿信息
-		AcctInfoElecBook acctInfoElecBook = acctInfoElecBookMapper.selectById(reqContentDto.getOutAcctNo());
+		AcctInfoElecBook acctInfoElecBook = acctInfoElecBookMapper.selectById(orderAdjustDto.getOutAcctNo());
 		if(acctInfoElecBook == null){
 			//账簿信息不存在
 			throw new OrderPayDealException(OrderPayDealError.OUT_ACCT_NO_NO_ERROR);
@@ -121,35 +126,11 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			//营销账簿状态非正常
 			throw new OrderPayDealException(OrderPayDealError.ACCT_NO_STATUS_ERROR);
 		}
-		return acctInfoElecBook;
-	}
-
-
-	/**
-	 * 保存订单调整信息
-	 */
-	private void saveAdjustInfo(OrderAdjustReqDto reqContentDto) {
-		OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
-		orderLogAdjust.setAdjustId("");//订单调整编号
-		orderLogAdjust.setOrderId(reqContentDto.getOrderId());//所属订单编号
-		orderLogAdjust.setAdjustSource(reqContentDto.getAdjustSource());//调整流水源
-		orderLogAdjust.setAdjustMktId(reqContentDto.getAdjustMktId());//调整流水编号
-		orderLogAdjust.setAdjustMktAmt(reqContentDto.getAdjustMktAmt());//调整流水调整值
-		orderLogAdjust.setAdjustMktStatus("01");//调整流水状态：调整中
-		orderLogAdjust.setAdjustDrctn(reqContentDto.getAdjustDrctn());//调整方向
-		orderLogAdjust.setOutAcctNo(reqContentDto.getOutAcctNo());//出账账簿号
-		orderLogAdjust.setCurrency("CNY");//币种
-		orderLogAdjust.setCreatedTime(LocalDateTime.now());//创建时间
-		//去订单中心新增订单调整信息
-		int i = orderLogAdjustMapper.insert(orderLogAdjust);
-		if(i != 1){
-			//订单调整信息保存失败
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+		if(acctInfoElecBook.getAcctNo() != orderLogPay.getMerchantId() && acctInfoElecBook.getAcctNo() != ""){
+			//该营销账簿既不属于该笔订单的商户，也不属于平台营销户（平台营销账簿取值未写）
+			// TODO: 2021/12/3
+			throw new OrderPayDealException(OrderPayDealError.OUT_ACCT_NO_NO_ERROR);
 		}
 	}
-
-
-
-
 
 }
