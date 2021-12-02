@@ -17,10 +17,17 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 机构业务配置
@@ -31,4 +38,30 @@ import org.springframework.stereotype.Service;
 @Service
 public class CoreOrganBizConfServiceImpl extends ServiceImpl<CoreOrganBizConfMapper, CoreOrganBizConf> implements CoreOrganBizConfService {
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Override
+	public Boolean saveInfo(CoreOrganBizConf coreOrganBizConf) {
+		coreOrganBizConf.setId(sequence.nextNo());
+		coreOrganBizConf.setCreatedTime(LocalDateTime.now());
+		coreOrganBizConf.setUodatedTime(LocalDateTime.now());
+		coreOrganBizConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		return null;
+	}
+
+	@Override
+	public Boolean updateInfo(CoreOrganBizConf coreOrganBizConf) {
+		coreOrganBizConf.setUodatedTime(LocalDateTime.now());
+		return SqlHelper.retBool(baseMapper.updateById(coreOrganBizConf));
+	}
+
+	@Override
+	public Boolean deleteById(String id) {
+		CoreOrganBizConf coreOrganBizConf=new CoreOrganBizConf();
+		coreOrganBizConf.setOrganId(id);
+		coreOrganBizConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+		return SqlHelper.retBool(baseMapper.updateById(coreOrganBizConf));
+	}
 }

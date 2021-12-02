@@ -28,4 +28,10 @@ import com.sunyard.woopay.data.entity.CoreOrganBizConf;
  */
 public interface CoreOrganBizConfService extends IService<CoreOrganBizConf> {
 
+	Boolean saveInfo(CoreOrganBizConf coreOrganBizConf);
+
+	Boolean updateInfo(CoreOrganBizConf coreOrganBizConf);
+
+	Boolean deleteById(String  id);
+
 }

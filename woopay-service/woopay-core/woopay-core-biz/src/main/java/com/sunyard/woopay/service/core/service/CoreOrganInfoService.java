@@ -42,4 +42,8 @@ public interface CoreOrganInfoService extends IService<CoreOrganInfo> {
     Boolean checkName(CoreOrganInfo coreOrganInfo);
 
     Boolean deleteById(String  id);
+
+	List<CoreOrganInfo> selectDic(String type);
+
+	List<CoreOrganInfo> selectDicAll();
 }

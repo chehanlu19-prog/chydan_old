@@ -30,7 +30,8 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel">
+                       @row-del="rowDel"
+                       :before-open="beforeOpen">
             </avue-crud>
         </basic-container>
     </div>
@@ -124,7 +125,11 @@
             },
             refreshChange() {
                 this.getList(this.page)
-            }
+            },
+          beforeOpen(show,type){
+            window.boxType = type
+            show()
+          },
         }
     }
 </script>

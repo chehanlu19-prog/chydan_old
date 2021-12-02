@@ -12,7 +12,7 @@
   - Neither the name of the pig4cloud.com developer nor the names of its
   - contributors may be used to endorse or promote products derived from
   - this software without specific prior written permission.
-  - Author: woopay
+  - Author: woopay·
   -->
 <template>
     <div class="execution">
@@ -30,76 +30,120 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel">
+                       @row-del="rowDel"
+                       :before-open="beforeOpen">
               <template slot-scope="scope" slot="menu">
                 <el-button type="text" size="small" icon="el-icon-menu" @click="handleItem(scope.row,scope.index)">
                   详情
                 </el-button>
+                <el-button type="text" size="small" icon="el-icon-menu" @click="accountOpen(scope.row,scope.index)">
+                  开户信息维护
+                </el-button>
               </template>
             </avue-crud>
         </basic-container>
+      <!---->
       <el-dialog :visible.sync="dialogFormVisible" width="60%" @close="handleClose" type="border-card"
                  class="execution-title">
         <template>
-              <avue-crud ref="crud"
-                         :page.sync="pageEx"
-                         :data="tableDataEx"
-                         :permission="permissionList"
-                         :table-loading="tableLoadingEx"
-                         :option="tableOptionExpand"
-                         @on-load="getListEx"
-                         @search-change="searchChangeEx"
-                         @refresh-change="refreshChangeEx"
-                         @size-change="sizeChangeEx"
-                         @current-change="currentChangeEx"
-                         @row-update="handleUpdateEx"
-                         @row-save="handleSaveEx"
-                         style="min-height: 70vh;">
-<!--                <template slot-scope="scope" slot="menu">-->
-<!--                  <el-button type="text" @click="handleItem1(scope.row)">详情-->
-<!--                  </el-button>-->
-<!--                  <el-button type="text"-->
-<!--                             size="small" icon="el-icon-menu"-->
-<!--                             v-if="permissions.order_refordlog_refund"-->
-<!--                             @click="rowDel(scope.row,scope.index)">订单退款-->
-<!--                  </el-button>-->
-<!--                  &lt;!&ndash;                <el-dropdown-item&ndash;&gt;-->
-<!--                  &lt;!&ndash;                    v-if="permissions.act_leavebill_edit"&ndash;&gt;-->
-<!--                  &lt;!&ndash;                    divided&ndash;&gt;-->
-<!--                  &lt;!&ndash;                    @click.native="handleEdit(scope.row,scope.index)">编辑&ndash;&gt;-->
-<!--                  &lt;!&ndash;                </el-dropdown-item>&ndash;&gt;-->
-<!--                </template>-->
-              </avue-crud>
-        </template>
-<!--        <el-dialog title="商户详情" :visible.sync="dialogVisible" width="50%" center append-to-body>-->
+          <avue-crud ref="crud"
+                     :page.sync="pageEx"
+                     :data="tableDataEx"
+                     :permission="permissionList"
+                     :table-loading="tableLoadingEx"
+                     :option="tableOptionExpand"
+                     @on-load="getListEx"
+                     @search-change="searchChangeEx"
+                     @refresh-change="refreshChangeEx"
+                     @size-change="sizeChangeEx"
+                     @current-change="currentChangeEx"
+                     @row-update="handleUpdateEx"
+                     @row-save="handleSaveEx"
+                     @row-del="rowDelEx"
+                     style="min-height: 70vh;">
+                            <template slot-scope="scope" slot="menu">
+                              <el-button type="text" @click="handleEdit(scope.row)">编辑
+                              </el-button>
 
-<!--          <avue-form ref="form" v-model="chnPayLogData" :table-loading="tableLoading"-->
-<!--                     :option="tableOptionChnDetail">-->
-<!--          </avue-form>-->
-<!--          <template #footer>-->
-<!--					<span class="dialog-footer">-->
-<!--						&lt;!&ndash;				      <el-button @click="dialogVisible = false">取 消</el-button>&ndash;&gt;-->
-<!--						<el-button type="primary" @click="dialogVisible = false">确 定</el-button>-->
-<!--					</span>-->
-<!--          </template>-->
-<!--        </el-dialog>-->
+                            </template>
+          </avue-crud>
+        </template>
       </el-dialog>
+      <!--开户弹窗-->
+      <el-dialog
+        title="开户"
+        :visible.sync="dialogFormAccount"
+        width="60%"
+        :before-close="handleClose1">
+        <el-tabs class="title-s" v-model="activeName" type="card" @tab-click="handleClickTab">
+          <el-tab-pane label="企业开户" name="first" :key="'1'">
+            <avue-form ref="form1" v-model="formDataCorporation" :table-loading="tableLoading" @submit="submitCorporation"
+                       :option="tableOptionCorporation">
+              <!--法人身份证正反面-->
+              <template slot-scope="scope" slot="legalPersonFace">
+                <el-upload :headers="headers"
+                           :show-file-list="false"
+                           :on-success="handleAvatarSuccess5"
+                           class="avatar-uploader"
+                           action="/admin/sys-file/upload"
+                >
+                  <img  id="avatar5" :src="avatarUrl5" class="avatar" />
+                </el-upload>
+              </template>
+              <template slot-scope="scope" slot="legalPersonTna">
+                <el-upload :headers="headers"
+                           :show-file-list="false"
+                           :on-success="handleAvatarSuccess6"
+                           class="avatar-uploader"
+                           action="/admin/sys-file/upload"
+                >
+                  <img  id="avatar6" :src="avatarUrl6" class="avatar" />
+                </el-upload>
+              </template>
+              <!--经办人身份证正反面-->
+              <template slot-scope="scope" slot="consigneeFace">
+                <el-upload :headers="headers"
+                           :show-file-list="false"
+                           :on-success="handleAvatarSuccess7"
+                           class="avatar-uploader"
+                           action="/admin/sys-file/upload"
+                >
+                  <img  id="avatar7" :src="avatarUrl7" class="avatar" />
+                </el-upload>
+              </template>
+              <template slot-scope="scope" slot="consigneeTna">
+                <el-upload :headers="headers"
+                           :show-file-list="false"
+                           :on-success="handleAvatarSuccess8"
+                           class="avatar-uploader"
+                           action="/admin/sys-file/upload"
+                >
+                  <img  id="avatar8" :src="avatarUrl8" class="avatar" />
+                </el-upload>
+              </template>
+            </avue-form>
+          </el-tab-pane>
+        </el-tabs>
+
+      </el-dialog>
+
     </div>
 </template>
 
 <script>
     import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorganinfo'
-    import {tableOption} from '@/const/crud/core/coreorganinfo'
+    import {tableOption, tableOptionCorporation} from '@/const/crud/core/coreorganinfo'
     import {mapGetters} from 'vuex'
 
     import {tableOption as tableOptionExpand} from "@/const/crud/core/coreorganexpandinfo";
     import {fetchList as fetchListEx, getObj as getObjEx, addObj as addObjEx, putObj as putObjEx, delObj as delObjEx} from '@/api/core/coreorganexpandinfo'
+    import store from "@/store";
 
     export default {
         name: 'coreorganinfo',
         data() {
             return {
-                searchForm: {},
+                searchForm: {"type":"Z"},
                 tableData: [],
                 page: {
                     total: 0, // 总页数
@@ -119,7 +163,19 @@
                   currentPage: 1, // 当前页数
                   pageSize: 20 // 每页显示多少条
                 },
-                dialogFormVisible:false
+                dialogFormVisible:false,
+                dialogFormAccount: false,
+              activeName:"first",
+              //企业
+              tableOptionCorporation:tableOptionCorporation,
+              formDataCorporation:{},
+              avatarUrl5:"",
+              avatarUrl6:"",
+              avatarUrl7:"",
+              avatarUrl8:"",
+              headers: {
+                Authorization: "Bearer " + store.getters.access_token,
+              },
             }
         },
         computed: {
@@ -168,6 +224,7 @@
                 });
             },
             handleSave: function (row, done,loading) {
+              row.type="Z"
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()
@@ -190,6 +247,10 @@
             },
             refreshChange() {
                 this.getList(this.page)
+            },
+            beforeOpen(show,type){
+              window.boxType = type
+              show()
             },
 
 
@@ -264,6 +325,61 @@
           },
           handleClose(){
             this.dialogFormVisible = false
+          },
+
+          handleClickTab(tab) {
+            // this.$refs.form2.clearValidate()
+            // this.$refs.form2.resetFields()
+            // this.$refs.form3.clearValidate()
+            // this.$refs.form3.resetFields()
+            this.$refs.form1.clearValidate()
+            // this.$refs.form1.resetFields()
+          },
+          accountOpen(row) {
+            this.dialogFormAccount = true
+            this.formDataCorporation=row
+          },
+          handleClose1(){
+            this.dialogFormAccount = false
+            this.$refs.form1.clearValidate()
+            this.$refs.form1.resetFields()
+          },
+          submitCorporation(loading,done) {
+            var paramValue=JSON.stringify({individual:this.formDataCorporation})
+            var  data={organId:this.formDataCorporation.organId,paramValue:paramValue,paramName:"Retailer"}
+            addObjEx(data).then(data => {
+              this.$message.success('添加成功')
+              this.$refs.form2.restFrom();
+              this.dialogFormAccount=false
+              done()
+              this.getList(this.pageEx)
+            }).catch(() => {
+              loading();
+            });
+
+            done()
+          },
+
+          handleAvatarSuccess5(res, file) {
+            this.avatarUrl5 = URL.createObjectURL(file.raw);
+            this.formDataCorporation.legalPersonFace = res.data;
+          },
+          handleAvatarSuccess6(res, file) {
+            this.avatarUrl6 = URL.createObjectURL(file.raw);
+            this.formDataCorporation.legalPersonTna = res.data;
+          },
+          handleAvatarSuccess7(res, file) {
+            this.avatarUrl7 = URL.createObjectURL(file.raw);
+            this.formDataCorporation.consigneeFace = res.data;
+          },
+          handleAvatarSuccess8(res, file) {
+            this.avatarUrl8 = URL.createObjectURL(file.raw);
+            this.formDataCorporation.consigneeTna = res.data;
+          },
+
+          //详情按钮-列表-编辑
+          handleEdit(row){
+
           }
         },
 

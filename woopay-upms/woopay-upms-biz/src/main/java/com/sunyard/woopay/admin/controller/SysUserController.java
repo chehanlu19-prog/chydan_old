@@ -214,4 +214,9 @@ public class SysUserController {
 		return R.ok(userMapper.selectCountByScope(Wrappers.emptyWrapper(), dataScope));
 	}
 
+	@GetMapping("/userSelect")
+	public R userSelect(){
+		return R.ok(userService.getSelect());
+	}
+
 }

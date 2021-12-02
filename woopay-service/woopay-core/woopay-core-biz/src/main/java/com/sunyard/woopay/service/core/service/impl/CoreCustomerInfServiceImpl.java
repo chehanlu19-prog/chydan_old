@@ -16,6 +16,8 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
@@ -31,4 +33,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class CoreCustomerInfServiceImpl extends ServiceImpl<CoreCustomerInfMapper, CoreCustomerInf> implements CoreCustomerInfService {
 
+	@Override
+	public Page<CoreCustomerInf> pageInfo(Page page,CoreCustomerInf coreCustomerInf) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.like(coreCustomerInf.getCustomerId()!=null,"customer_id",coreCustomerInf.getCustomerId())
+				.like(coreCustomerInf.getCustomerName()!=null,"customer_name",coreCustomerInf.getCustomerName())
+				.eq(coreCustomerInf.getCustomerStatus()!=null,"customer_status",coreCustomerInf.getCustomerStatus())
+				.eq(coreCustomerInf.getRealNameStatus()!=null,"real_name_status",coreCustomerInf.getRealNameStatus())
+				.eq(coreCustomerInf.getFaceRecognition()!=null,"face_recognition",coreCustomerInf.getFaceRecognition()).orderByDesc("customer_id");
+		return baseMapper.selectPage(page,queryWrapper);
+	}
 }

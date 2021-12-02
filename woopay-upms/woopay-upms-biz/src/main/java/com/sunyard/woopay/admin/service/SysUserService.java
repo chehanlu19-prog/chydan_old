@@ -22,6 +22,7 @@ package com.sunyard.woopay.admin.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.admin.api.dto.DictPo;
 import com.sunyard.woopay.admin.api.dto.UserDTO;
 import com.sunyard.woopay.admin.api.dto.UserInfo;
 import com.sunyard.woopay.admin.api.entity.SysUser;
@@ -109,5 +110,7 @@ public interface SysUserService extends IService<SysUser> {
 	 * @return ok fail
 	 */
 	R importUser(List<UserExcelVO> excelVOList, BindingResult bindingResult);
+
+	List<DictPo> getSelect();
 
 }

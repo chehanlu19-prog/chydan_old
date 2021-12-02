@@ -80,7 +80,7 @@ public class CoreOrganExpandInfoController {
     @PostMapping
 //    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_add')" )
     public R save(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo) {
-        return R.ok(coreOrganExpandInfoService.save(coreOrganExpandInfo));
+        return R.ok(coreOrganExpandInfoService.saveInfo(coreOrganExpandInfo));
     }
 
     /**

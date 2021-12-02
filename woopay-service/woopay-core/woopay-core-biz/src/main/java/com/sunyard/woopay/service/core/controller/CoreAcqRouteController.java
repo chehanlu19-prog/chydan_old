@@ -54,7 +54,7 @@ public class CoreAcqRouteController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_view')" )
     public R getCoreAcqRoutePage(Page page, CoreAcqRoute coreAcqRoute) {
-        return R.ok(coreAcqRouteService.page(page, Wrappers.query(coreAcqRoute)));
+        return R.ok(coreAcqRouteService.pageInfo(page, coreAcqRoute));
     }
 
 
@@ -80,7 +80,7 @@ public class CoreAcqRouteController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_add')" )
     public R save(@RequestBody CoreAcqRoute coreAcqRoute) {
-        return R.ok(coreAcqRouteService.save(coreAcqRoute));
+        return R.ok(coreAcqRouteService.saveInfo(coreAcqRoute));
     }
 
     /**
@@ -93,7 +93,7 @@ public class CoreAcqRouteController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_edit')" )
     public R updateById(@RequestBody CoreAcqRoute coreAcqRoute) {
-        return R.ok(coreAcqRouteService.updateById(coreAcqRoute));
+        return R.ok(coreAcqRouteService.updateInfo(coreAcqRoute));
     }
 
     /**
@@ -106,7 +106,7 @@ public class CoreAcqRouteController {
     @DeleteMapping("/{id}" )
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_del')" )
     public R removeById(@PathVariable String id) {
-        return R.ok(coreAcqRouteService.removeById(id));
+        return R.ok(coreAcqRouteService.deleteInfo(id));
     }
 
 }

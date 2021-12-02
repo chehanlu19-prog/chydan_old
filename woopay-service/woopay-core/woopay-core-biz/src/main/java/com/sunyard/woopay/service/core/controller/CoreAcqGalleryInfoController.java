@@ -68,7 +68,7 @@ public class CoreAcqGalleryInfoController {
     @GetMapping("/page")
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_view')")
     public R getCoreAcqGalleryInfoPage(Page page, CoreAcqGalleryInfo coreAcqGalleryInfo) {
-        return R.ok(coreAcqGalleryInfoService.page(page, Wrappers.query(coreAcqGalleryInfo)));
+        return R.ok(coreAcqGalleryInfoService.pageInfo(page, coreAcqGalleryInfo));
     }
 
 
@@ -96,7 +96,7 @@ public class CoreAcqGalleryInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_add')")
     public R save(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
-        return R.ok(coreAcqGalleryInfoService.save(coreAcqGalleryInfo));
+        return R.ok(coreAcqGalleryInfoService.saveInfo(coreAcqGalleryInfo));
     }
 
     /**
@@ -110,7 +110,7 @@ public class CoreAcqGalleryInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_edit')")
     public R updateById(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
-        return R.ok(coreAcqGalleryInfoService.updateById(coreAcqGalleryInfo));
+        return R.ok(coreAcqGalleryInfoService.updateInfo(coreAcqGalleryInfo));
     }
 
     /**
@@ -124,7 +124,29 @@ public class CoreAcqGalleryInfoController {
     @DeleteMapping("/{galleryId}")
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_del')")
     public R removeById(@PathVariable String galleryId) {
-        return R.ok(coreAcqGalleryInfoService.removeById(galleryId));
+        return R.ok(coreAcqGalleryInfoService.deleteInfo(galleryId));
     }
+
+
+	/**
+	 * 校验通道名称不可重复
+	 * @param coreAcqGalleryInfo
+	 * @return
+	 */
+	@PostMapping("/checkName/check")
+	public R checkName(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo){
+		return R.ok(coreAcqGalleryInfoService.checkName(coreAcqGalleryInfo));
+	}
+
+	/**
+	 * 获取收单通道下拉列表数据
+	 *
+	 * @return R
+	 */
+	@SysLog("获取收单通道下拉列表数据")
+	@GetMapping("/info/selectDic")
+	public R selectDic() {
+		return R.ok(coreAcqGalleryInfoService.selectDic());
+	}
 
 }
