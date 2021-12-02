@@ -1,7 +1,7 @@
 package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.service.account.dto.req.AcctInfoMainQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookQueryReqDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,10 +26,10 @@ public interface AccountServiceFeign {
 
     /**
      * 电子账户查询
-     * @param acctInfoMainQueryReqDto
+     * @param elecAcctQueryReqDto
      * @return
      */
     @PostMapping("/acctinfomain/query" )
-    R queryElecBook(@RequestBody AcctInfoMainQueryReqDto acctInfoMainQueryReqDto);
+    R queryElecBook(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto);
 
 }
