@@ -4,7 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.request.DemoRequest;
-import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.api.util.DateUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ class WoopayPayTestApplicationTest {
     @Test
     public void generalPay() throws Exception {
         DemoRequest content = new DemoRequest();
-        String reqOrdId = DateUtils.getDateTime();
+        String reqOrdId = DateUtil.getDate() + DateUtil.getTime();
         content.setReqOrdId(reqOrdId);
 //		content.setBizFeeType("01");//
         content.setPlatName("32");
