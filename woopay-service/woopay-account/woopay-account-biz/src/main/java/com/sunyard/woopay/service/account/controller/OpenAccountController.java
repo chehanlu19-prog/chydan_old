@@ -1,0 +1,122 @@
+/*
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ * Neither the name of the pig4cloud.com developer nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ * Author: woopay
+ */
+
+package com.sunyard.woopay.service.account.controller;
+
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.service.account.dto.req.BindBankCardConfirmReqDto;
+import com.sunyard.woopay.service.account.dto.req.BindBankCardReqDto;
+import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
+import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
+import com.sunyard.woopay.service.account.manager.BindCardManager;
+import com.sunyard.woopay.service.account.manager.ImageFileCollectManager;
+import com.sunyard.woopay.service.account.manager.AccountOpenManager;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.File;
+
+
+/**
+ * 开通账户
+ *
+ * @author daoq.c
+ * @date 2021-11-23 21:23:16
+ */
+@RestController
+@AllArgsConstructor
+@RequestMapping("/open" )
+@Api(value = "OpenAccount", tags = "开通账户")
+public class OpenAccountController {
+
+    @Autowired
+    private BindCardManager bindCardManager;
+
+    @Autowired
+    private AccountOpenManager accountOpenManager;
+
+    @Autowired
+    private ImageFileCollectManager imageFileCollectManager;
+
+    /**
+     * 影印件采集上传
+     * @param imageFileCollectReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "影印件采集上传", notes = "影印件采集上传")
+    @PostMapping("/account/imageFile/upload" )
+    public R imageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto) {
+        return imageFileCollectManager.imageFileCollectHandler(imageFileCollectReqDto);
+    }
+
+    /**
+     * 绑卡
+     * @param bindBankCardReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "绑定银行卡", notes = "绑定银行卡")
+    @PostMapping("/account/bindBankCard" )
+    public R bindBankCard(@RequestBody BindBankCardReqDto bindBankCardReqDto) {
+        return bindCardManager.bindBankCardHandler(bindBankCardReqDto);
+    }
+
+    /**
+     * 绑卡确认
+     * @param bindBankCardConfirmReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "绑定银行卡确认", notes = "绑定银行卡确认")
+    @PostMapping("/account/bindBankCard/confirm" )
+    public R bindBankCardConfirm(@RequestBody BindBankCardConfirmReqDto bindBankCardConfirmReqDto) {
+        return bindCardManager.bindBankCardConfirmHandler(bindBankCardConfirmReqDto);
+    }
+
+    /**
+     * 开户申请
+     * @param openAccountReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "开户申请", notes = "开户申请")
+    @PostMapping("/account/apply" )
+    public R openApply(@RequestBody OpenAccountReqDto openAccountReqDto) {
+        return accountOpenManager.openAccountHandler(openAccountReqDto);
+    }
+
+    /**
+     * 签约申请
+     * @param openAccountReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "签约申请", notes = "签约申请")
+    @PostMapping("/sign/apply" )
+    public R signApply(@RequestBody OpenAccountReqDto openAccountReqDto) {
+        return accountOpenManager.openAccountHandler(openAccountReqDto);
+    }
+
+
+
+}
