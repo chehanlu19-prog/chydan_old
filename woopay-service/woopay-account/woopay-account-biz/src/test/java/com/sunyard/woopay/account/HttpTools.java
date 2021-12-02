@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit;
+package com.sunyard.woopay.account;
 
 
 import org.apache.http.HttpEntity;
