@@ -13,6 +13,12 @@
     <artifactId>woopay-account-biz</artifactId>
 
     <dependencies>
+        <!--通道前置API模块-->
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-channel-api</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
         <!--公共持久层模块-->
         <dependency>
             <groupId>com.sunyard</groupId>
@@ -114,35 +120,39 @@
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-sequence</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-calc-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
+        <!--<dependency>-->
+            <!--<groupId>com.sunyard</groupId>-->
+            <!--<artifactId>woopay-calc-api</artifactId>-->
+            <!--<version>1.0.0-SNAPSHOT</version>-->
+        <!--</dependency>-->
 
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-order-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>com.sunyard</groupId>
-            <artifactId>woopay-message-api</artifactId>
-            <version>1.0.0-SNAPSHOT</version>
-        </dependency>
+        <!--<dependency>-->
+            <!--<groupId>com.sunyard</groupId>-->
+            <!--<artifactId>woopay-order-api</artifactId>-->
+            <!--<version>1.0.0-SNAPSHOT</version>-->
+        <!--</dependency>-->
+        <!--<dependency>-->
+            <!--<groupId>com.sunyard</groupId>-->
+            <!--<artifactId>woopay-message-api</artifactId>-->
+            <!--<version>1.0.0-SNAPSHOT</version>-->
+        <!--</dependency>-->
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <artifactId>junit-jupiter-api</artifactId>
-                    <groupId>org.junit.jupiter</groupId>
-                </exclusion>
-            </exclusions>
+            <!--<exclusions>-->
+                <!--<exclusion>-->
+                    <!--<artifactId>junit-jupiter-api</artifactId>-->
+                    <!--<groupId>org.junit.jupiter</groupId>-->
+                <!--</exclusion>-->
+            <!--</exclusions>-->
         </dependency>
-    </dependencies>
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-swagger</artifactId>
+		</dependency>
+	</dependencies>
     <build>
         <plugins>
             <plugin>

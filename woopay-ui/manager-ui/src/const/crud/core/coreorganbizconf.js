@@ -6,56 +6,152 @@ export const tableOption = {
   "menuAlign": "center",
   "align": "center",
   "searchMenuSpan": 6,
+  "labelWidth":120 ,
+  "searchLabelWidth":100,
   "column": [
 	  {
       "type": "input",
       "label": "编号",
       "prop": "id",
-      "span": 12
-    },	  {
-      "type": "input",
-      "label": "机构编号",
+      "span": 12,
+      addDisplay:false,
+      editDisabled:true
+    },
+    {
+      "type": "select",
+      "label": "机构",
       "prop": "organId",
-      "span": 12
-    },	  {
-      "type": "input",
-      "label": "收单通道编号",
+      "dicUrl": '/core/coreorganinfo/all/selectDic',
+      "span": 12,
+      'props': {
+        label: 'name',
+        value: 'organId'
+      },
+      rules: [
+        {
+          required: true,
+          message: '请选择机构',
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "label": "收单通道",
       "prop": "galleryId",
-      "span": 12
-    },	  {
-      "type": "input",
+      "span": 12,
+      "dicUrl": '/core/coreacqgalleryinfo/info/selectDic',
+      'props': {
+        label: 'galleryName',
+        value: 'galleryId'
+      },
+      search:true,
+      rules: [
+        {
+          required: true,
+          message: '请选择收单通道',
+        }
+      ]
+    },
+    {
+      "type": "select",
       "label": "支付渠道",
       "prop": "bizChannel",
-      "span": 12
-    },	  {
-      "type": "input",
-      "label": "支付方式编号",
+      "dicUrl": '/admin/dict/type/biz_channel',
+      "span": 12,
+      rules: [
+        {
+          required: true,
+          message: '请选择支付渠道',
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "label": "支付方式",
       "prop": "payMethId",
-      "span": 12
-    },	  {
+      "span": 12,
+      "dicUrl": '/core/corepaymethinfo/info/selectDic',
+      'props': {
+        label: 'payMethName',
+        value: 'payMethId'
+      },
+      search:true,
+      rules: [
+        {
+          required: true,
+          message: '请选择收单通道',
+        }
+      ]
+    },
+    {
       "type": "input",
       "label": "优先顺序",
       "prop": "sort",
-      "span": 12
-    },	  {
-      "type": "input",
+      "span": 12,
+      rules: [
+        {
+          required: true,
+          message: '请输入优先顺序',
+        }
+      ]
+    },
+    {
+      "type": "select",
       "label": "状态",
       "prop": "status",
-      "span": 12
-    },	  {
+      "span": 12,
+      "dicUrl": '/admin/dict/type/conf_status',
+
+    },
+    {
       "type": "input",
       "label": "删除标记",
       "prop": "deletedFlag",
-      "span": 12
-    },	  {
-      "type": "input",
+      "span": 12,
+      display:false,
+      hide:true
+    },
+    {
+      "type": "datetime",
       "label": "创建时间",
       "prop": "createdTime",
-      "span": 12
-    },	  {
-      "type": "input",
-      "label": "更新时间",
-      "prop": "uodatedTime",
-      "span": 12
-    }  ]
+      "span": 12,
+      format: 'yyyy-MM-dd HH:mm:ss',
+      valueFormat: 'yyyy-MM-dd HH:mm:ss',
+      "addDisplay": false ,
+      "editDisplay": false
+    },
+    {
+      "type": "datetime",
+      "label": "修改时间",
+      "prop": "updatedTime",
+      "span": 12,
+      format: 'yyyy-MM-dd HH:mm:ss',
+      valueFormat: 'yyyy-MM-dd HH:mm:ss',
+      "addDisplay": false ,
+      "editDisplay": false
+    }
+  ]
+}
+
+
+export const tableOptionSign = {
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "labelWidth":120 ,
+  "searchLabelWidth":100,
+  "column": [
+    {
+
+    },
+    {
+
+    }
+
+  ]
 }

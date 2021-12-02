@@ -45,7 +45,7 @@ export const tableOption = {
     },	  {
       "type": "input",
       "label": "通道编号",
-      "prop": "gallaryId",
+      "prop": "galleryId",
       "span": 12
     },	  {
       "type": "input",

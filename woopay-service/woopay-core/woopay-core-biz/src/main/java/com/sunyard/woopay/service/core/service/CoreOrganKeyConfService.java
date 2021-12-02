@@ -28,4 +28,9 @@ import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
  */
 public interface CoreOrganKeyConfService extends IService<CoreOrganKeyConf> {
 
+	Boolean saveInfo(CoreOrganKeyConf coreOrganKeyConf);
+
+	Boolean updateInfo(CoreOrganKeyConf coreOrganKeyConf);
+
+	Boolean deleteInfo(String  id);
 }

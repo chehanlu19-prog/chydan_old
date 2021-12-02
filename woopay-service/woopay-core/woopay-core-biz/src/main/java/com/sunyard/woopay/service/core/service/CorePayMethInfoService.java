@@ -20,6 +20,8 @@ package com.sunyard.woopay.service.core.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 
+import java.util.List;
+
 /**
  * 支付方式
  *
@@ -27,5 +29,14 @@ import com.sunyard.woopay.data.entity.CorePayMethInfo;
  * @date 2021-11-19 15:26:50
  */
 public interface CorePayMethInfoService extends IService<CorePayMethInfo> {
+	Boolean saveInfo(CorePayMethInfo corePayMethInfo);
+
+	Boolean updateInfo(CorePayMethInfo corePayMethInfo);
+
+	Boolean deleteInfo(String  id);
+
+	Boolean checkName(CorePayMethInfo corePayMethInfo);
+
+	List<CorePayMethInfo> selectDic();
 
 }

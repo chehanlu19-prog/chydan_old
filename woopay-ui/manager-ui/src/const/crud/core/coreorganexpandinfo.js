@@ -5,6 +5,7 @@ export const tableOption = {
   "stripe": true,
   "menuAlign": "center",
   "align": "center",
+  editBtn:false,
   "searchMenuSpan": 6,
   "column": [
 	  {
