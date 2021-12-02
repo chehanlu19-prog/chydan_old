@@ -116,6 +116,7 @@ public enum ParamValidateError implements EnumAware {
 	AMT_LESS_ZERO_ERROR("40002015", "金额不能小于等于零"),
 	DATE_ILL("20010016", "日期格式不合法"),
 	ADJUST_SOURCE_AND_ADJUST_DRCTN_ILL("20010017", "调整来源和调整方向不符"),
+	SUB_LIST_NUM_ERROR("20010018", "子订单数目不符"),
 
 
 

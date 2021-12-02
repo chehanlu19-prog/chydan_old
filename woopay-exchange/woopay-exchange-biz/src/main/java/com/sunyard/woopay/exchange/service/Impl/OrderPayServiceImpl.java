@@ -18,13 +18,17 @@ import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
+import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.dto.req.GalleryCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import payment.api.util.GUIDGenerator;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,8 +54,8 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 	@Autowired(required = false)
 	private OrderLogPayMapper orderLogPayMapper;
 
-/*	@Autowired(required = false)
-	private ChannelFeign channelFeign;*/
+	@Autowired(required = false)
+	private CpcnServiceFeign cpcnServiceFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request , OrderPayReqDto reqContentDto, Map<String, Object> context) {
@@ -220,9 +224,11 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 			throw new OrderPayDealException(OrderPayDealError.CREDIT_SERVICE_ERROR);
 		}
 		//通知订单中心更新额度冻结状态
-		orderLogPay.setQuotaUpdateStatus("00");
-		int i = orderLogPayMapper.updateById(orderLogPay);
-		if(i != 1){
+		PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+		payOrderUpdateReqDto.setQuotaUpdateStatus("00");
+		payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
+		R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+		if(result.getCode() != 0){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 	}
@@ -231,19 +237,19 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 	/**
 	 * 去支付通道下支付单
 	 */
-/*	private R customerPay(OrderPayReqDto reqContentDto, OrderLogPay orderLogPay) {
+	private R customerPay(OrderPayReqDto reqContentDto, OrderLogPay orderLogPay) throws Exception {
 		PayApiDto payApiDto = new PayApiDto();
 		//主要参数
-		payApiDto.setInstitutionID("");//机构编号
-		payApiDto.setTxSN("");//交易流水号
+		payApiDto.setInstitutionID("");//机构编号--由渠道前置设置
+		payApiDto.setTxSN(GUIDGenerator.genGUID());//交易流水号
 		payApiDto.setOrderNo("");//业务订单号
 		payApiDto.setTerminalUserID("");//终端用户 ID
-		payApiDto.setPayerUserID("");//付款用户 ID
-		payApiDto.setPayeeUserID("");//收款用户 ID
-		payApiDto.setPayeeAccountNumber("");//收款用户账号
-		payApiDto.setPaymentWay("");//支付方式
-		payApiDto.setAmount("");//支付金额
-		payApiDto.setExpirePeriod("");//交易失效时间
+		payApiDto.setPayerUserID(orderLogPay.getCustomerId());//付款用户 ID
+		payApiDto.setPayeeUserID(orderLogPay.getMerchantId());//收款用户 ID
+		payApiDto.setPayeeAccountNumber(orderLogPay.getInAcctNo());//收款用户账号
+		payApiDto.setPaymentWay("80");//支付方式--跳转支付
+		payApiDto.setAmount(orderLogPay.getOrderPayAmt().toString());//支付金额
+		payApiDto.setExpirePeriod(orderLogPay.getPayOrderOvertime());//交易失效时间
 		payApiDto.setPageURL("");//回调 URL 地址
 		payApiDto.setGoodsTag("");//订单优惠标记
 		payApiDto.setGoodsName("");//商品名称
@@ -255,7 +261,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 		payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
 		payApiDto.setExtension("");//扩展域
 		//跳转支付参数
-		payApiDto.setPayWay("");//支付方式
+		payApiDto.setPayWay("");//支付方式:45=H5支付 46=APP 支付 47=手机迷你付 48=手机 Pay 50=JSAPI
 		payApiDto.setPayType("");//支付类型
 		payApiDto.setRedirectPayBankID("");//发卡行
 		payApiDto.setLimitPay("");//支付方式限制
@@ -268,7 +274,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 		payApiDto.setRedirectSource("");//跳转前来源
 
 		//调用支付API
-		R r = channelFeign.payApi(payApiDto);
+		R r = cpcnServiceFeign.payApi(payApiDto);
 
 		//去订单中心新增支付订单流水信息
 		PayApiResDto payApiResDto = (PayApiResDto) r.getData();
@@ -288,7 +294,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		return r;
-	}*/
+	}
 
 
 }
