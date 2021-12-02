@@ -1,19 +1,19 @@
 version: '3'
 services:
-  pigx-ui:
+  manager-ui:
     build:
       context: .
     restart: always
-    container_name: pigx-ui
-    image: pigx-ui
+    container_name: manager-ui
+    image: manager-ui
     networks:
-      - pigx_default
-    external_links:
-      - pigx-gateway
+      - woopay_default
+    extra_hosts:
+      - woopay-gateway:106.14.167.185
     ports:
-      - 80:80
+      - 9110:80
 
 # 加入到后端网络， 默认为 pigx_default  | docker network ls   查看
 networks:
-  pigx_default:
+  woopay_default:
     external: true

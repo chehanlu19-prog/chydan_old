@@ -25,14 +25,8 @@ public class BindBankCardConfirmReqDto implements Serializable,Validate {
     @ApiModelProperty(value="通道编号")
     private String galleryId;
 
-    @ApiModelProperty(value="账户类型：00-企业 01-个体")
+    @ApiModelProperty(value="账户类型：01-企业 02-个体")
     private String acctType;
-
-    @ApiModelProperty(value="绑卡流水号")
-    private String bindCardTxSn;
-
-    @ApiModelProperty(value="验证方式")
-    private String verifyWay;
 
     @ApiModelProperty(value="短信验证码")
     private String smsCode;
