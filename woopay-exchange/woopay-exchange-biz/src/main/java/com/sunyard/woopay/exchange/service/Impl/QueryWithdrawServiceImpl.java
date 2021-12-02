@@ -51,7 +51,7 @@ public class QueryWithdrawServiceImpl extends AbstractCommonReqService<QueryWith
 		}
 		OrderLogWithdraw orderLogWithdraw = orderLogWithdrawList.get(0);
 		log.debug("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogWithdraw));
-		//组装支付订单查询返回信息
+		//组装提现订单查询返回信息
 		QueryWithdrawRespDto queryWithdrawRespDto = new QueryWithdrawRespDto();
 		queryWithdrawRespDto.setOutWithdrawId(orderLogWithdraw.getOutOrderId());//外部提现订单号
 		queryWithdrawRespDto.setWithdrawId(orderLogWithdraw.getOrderId());//提现订单号
