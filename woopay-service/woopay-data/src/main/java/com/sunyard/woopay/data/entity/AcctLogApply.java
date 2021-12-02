@@ -52,35 +52,35 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="开户请求编号")
     private String reqAcctApplyId;
     /**
-     * 商户号
+     * 通道编号
      */
-    @ApiModelProperty(value="商户号")
-    private String merchantId;
+    @ApiModelProperty(value="通道编号")
+    private String galleryId;
     /**
-     * 商户名称
+     * 所属源类型
      */
-    @ApiModelProperty(value="商户名称")
-    private String merchantName;
+    @ApiModelProperty(value="所属源类型")
+    private String blngSrcTp;
     /**
-     * 资金方编号
+     * 所属源编号
      */
-    @ApiModelProperty(value="资金方编号")
-    private String funderId;
+    @ApiModelProperty(value="所属源编号")
+    private String blngSrcId;
     /**
-     * 账户系统编号
+     * 所属源名称
      */
-    @ApiModelProperty(value="账户系统编号")
-    private String acctSysId;
+    @ApiModelProperty(value="所属源名称")
+    private String blngSrcName;
     /**
-     * 账户信息
+     * 账户类型
      */
-    @ApiModelProperty(value="账户信息")
-    private Object accountInfo;
+    @ApiModelProperty(value="账户类型")
+    private String acctType;
     /**
-     * 个人银行卡信息
+     * 开户信息
      */
-    @ApiModelProperty(value="个人银行卡信息")
-    private Object bankCardInfo;
+    @ApiModelProperty(value="开户信息")
+    private Object openInfo;
     /**
      * 签约信息
      */
