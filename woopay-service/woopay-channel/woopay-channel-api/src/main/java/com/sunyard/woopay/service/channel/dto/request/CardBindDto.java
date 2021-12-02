@@ -23,11 +23,11 @@ public class CardBindDto {
 
     @ApiModelProperty(value = "机构编号")
     private String institutionID;
-    @ApiModelProperty(value = "机构编号")
-    private String bindingTxSN;
     @ApiModelProperty(value = "银行账户绑定流水号")
-    private String userID;
+    private String bindingTxSN;
     @ApiModelProperty(value = "用户 ID")
+    private String userID;
+    @ApiModelProperty(value = "收款用户 ID")
     private String payeeUserID;
     @ApiModelProperty(value = "确权方式")
     private String acceptanceConfirmType;

@@ -47,26 +47,26 @@ public class OpenAccountDto {
     /**
      * 个人开户选择域
      */
-    @ApiModelProperty(value = "开户手机号码")
-    private String phoneNumber;
-    @ApiModelProperty(value = "用户姓名")
-    private String userName;
-    @ApiModelProperty(value = "证件类型，0-身份证，2-外国护照，")
-    private String credentialType;
-    @ApiModelProperty(value = "证件号码")
-    private String credentialNumber;
-    @ApiModelProperty(value = "证件发证日")
-    private String issDate;
-    @ApiModelProperty(value = "证件到期日")
-    private String expiryDate;
-    @ApiModelProperty(value = "联系地址")
-    private String indAddress;
-    @ApiModelProperty(value = "个人邮箱")
-    private String indEmail;
-    @ApiModelProperty(value = "身份证地址")
-    private String credentialAddress;
-    @ApiModelProperty(value = "职业")
-    private String occupation;
+//    @ApiModelProperty(value = "开户手机号码")
+//    private String phoneNumber;
+//    @ApiModelProperty(value = "用户姓名")
+//    private String userName;
+//    @ApiModelProperty(value = "证件类型，0-身份证，2-外国护照，")
+//    private String credentialType;
+//    @ApiModelProperty(value = "证件号码")
+//    private String credentialNumber;
+//    @ApiModelProperty(value = "证件发证日")
+//    private String issDate;
+//    @ApiModelProperty(value = "证件到期日")
+//    private String expiryDate;
+//    @ApiModelProperty(value = "联系地址")
+//    private String indAddress;
+//    @ApiModelProperty(value = "个人邮箱")
+//    private String indEmail;
+//    @ApiModelProperty(value = "身份证地址")
+//    private String credentialAddress;
+//    @ApiModelProperty(value = "职业")
+//    private String occupation;
 
     /**
      * 企业开户选择域
@@ -143,44 +143,44 @@ public class OpenAccountDto {
     /**
      * 个体户开户域
      */
-    @ApiModelProperty(value = "经营者姓名")
-    private String managerName;
-    @ApiModelProperty(value = "经营者证件类型")
-    private String managerCredentialType;
-    @ApiModelProperty(value = "经营者证件号码")
-    private String managerCredentialNumber;
-    @ApiModelProperty(value = "经营者证件发证日")
-    private String managerIssDate;
-    @ApiModelProperty(value = "经营者证件到期日")
-    private String managerExpiryDate;
-    @ApiModelProperty(value = "经营者手机号码")
-    private String managerContactNumber;
-    @ApiModelProperty(value = "经营者邮箱")
-    private String managerEmail;
-    @ApiModelProperty(value = "经营者身份证地址")
-    private String managerCredentialAddress;
-    @ApiModelProperty(value = "经营者职业")
-    private String managerOccupation;
-    @ApiModelProperty(value = "个体工商注册号码")
-    private String retailerRegNumber;
-    @ApiModelProperty(value = "个体工商字号")
-    private String retailerName;
-    @ApiModelProperty(value = "个体工商执照发证日")
-    private String retailerLicenseIssDate;
-    @ApiModelProperty(value = "个体工商执照到期日")
-    private String retailerLicenseExpiryDate;
-    @ApiModelProperty(value = "组成形式，10=个人经营，20=家庭经营")
-    private String retailerFormation;
-    @ApiModelProperty(value = "经营地址")
-    private String retailerAddress;
-    @ApiModelProperty(value = "省份")
-    private String retailerProvince;
-    @ApiModelProperty(value = "城市")
-    private String retailerCity;
-    @ApiModelProperty(value = "区/县")
-    private String retailerDistrict;
-    @ApiModelProperty(value = "经营范围")
-    private String retailerBusinessScope;
+//    @ApiModelProperty(value = "经营者姓名")
+//    private String managerName;
+//    @ApiModelProperty(value = "经营者证件类型")
+//    private String managerCredentialType;
+//    @ApiModelProperty(value = "经营者证件号码")
+//    private String managerCredentialNumber;
+//    @ApiModelProperty(value = "经营者证件发证日")
+//    private String managerIssDate;
+//    @ApiModelProperty(value = "经营者证件到期日")
+//    private String managerExpiryDate;
+//    @ApiModelProperty(value = "经营者手机号码")
+//    private String managerContactNumber;
+//    @ApiModelProperty(value = "经营者邮箱")
+//    private String managerEmail;
+//    @ApiModelProperty(value = "经营者身份证地址")
+//    private String managerCredentialAddress;
+//    @ApiModelProperty(value = "经营者职业")
+//    private String managerOccupation;
+//    @ApiModelProperty(value = "个体工商注册号码")
+//    private String retailerRegNumber;
+//    @ApiModelProperty(value = "个体工商字号")
+//    private String retailerName;
+//    @ApiModelProperty(value = "个体工商执照发证日")
+//    private String retailerLicenseIssDate;
+//    @ApiModelProperty(value = "个体工商执照到期日")
+//    private String retailerLicenseExpiryDate;
+//    @ApiModelProperty(value = "组成形式，10=个人经营，20=家庭经营")
+//    private String retailerFormation;
+//    @ApiModelProperty(value = "经营地址")
+//    private String retailerAddress;
+//    @ApiModelProperty(value = "省份")
+//    private String retailerProvince;
+//    @ApiModelProperty(value = "城市")
+//    private String retailerCity;
+//    @ApiModelProperty(value = "区/县")
+//    private String retailerDistrict;
+//    @ApiModelProperty(value = "经营范围")
+//    private String retailerBusinessScope;
 
     /**
      * 绑定银行账户域
