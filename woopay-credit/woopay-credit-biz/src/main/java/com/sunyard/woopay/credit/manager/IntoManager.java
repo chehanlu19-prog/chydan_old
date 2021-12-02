@@ -8,7 +8,7 @@ import com.sunyard.woopay.credit.dto.req.MchApplicationsReqDto;
 import com.sunyard.woopay.credit.dto.req.UploadFilesReqDto;
 import com.sunyard.woopay.credit.dto.resp.UploadFilesRespDto;
 import com.sunyard.woopay.credit.exception.IntoException;
-import com.sunyard.woopay.service.account.api.feign.ApplicationApi;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.entity.SysFile;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
@@ -37,7 +37,7 @@ public class IntoManager {
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
     @Autowired
-    private ApplicationApi applicationApi;
+    private AccountServiceFeign accountServiceFeign;
     @Autowired
     private MessageNotifyFeign messageNotifyFeign;
     @Autowired
