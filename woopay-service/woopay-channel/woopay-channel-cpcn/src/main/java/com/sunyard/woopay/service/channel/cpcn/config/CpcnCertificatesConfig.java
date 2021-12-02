@@ -2,12 +2,10 @@ package com.sunyard.woopay.service.channel.cpcn.config;
 
 import cfca.sadk.x509.certificate.X509Cert;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.channel.factory.ChannelFeignFactory;
 import cpcn.institution.tools.security.*;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import javax.annotation.PostConstruct;
