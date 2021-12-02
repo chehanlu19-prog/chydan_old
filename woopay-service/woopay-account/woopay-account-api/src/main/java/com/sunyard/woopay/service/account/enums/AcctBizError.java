@@ -7,7 +7,27 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
  * @DateTime: 2021/4/9 0009 10:34
  * @Description: 错误码
  */
-public enum AcctBusinessError implements EnumAware {
+public enum AcctBizError implements EnumAware {
+
+    OPEN_REPEAT("OPEN_REPEAT", "账户已经完成申请开通"),
+    BUILD_REQUEST_DATA_ERR("BUILD_REQUEST_DATA_ERR", "组装请求参数失败"),
+    OPEN_REQUIRE_ERR("OPEN_REQUIRE_ERR", "开户申请前，请先完成影印件采集、绑定银行卡账户"),
+    REQ_APPLY_ID_REPEAT("REQ_APPLY_ID_REPEAT", "开户申请流水号重复"),
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     PACK_APPLY_PARAMS_ERROR("PACK_APPLY_PARAMS_ERROR", "发送进件请求至外部账户系统，请求数据处理失败"),
     APPLY_REPEAT("APPLY_REPEAT", "重复进件交易"),
@@ -68,7 +88,7 @@ public enum AcctBusinessError implements EnumAware {
     private String code;
     private String msg;
 
-    AcctBusinessError(String code, String name) {
+    AcctBizError(String code, String name) {
         this.code = code;
         this.msg = name;
     }

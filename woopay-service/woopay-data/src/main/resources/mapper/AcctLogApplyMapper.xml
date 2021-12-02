@@ -26,12 +26,12 @@
   <resultMap id="acctLogApplyMap" type="com.sunyard.woopay.data.entity.AcctLogApply">
                   <id property="acctApplyId" column="ACCT_APPLY_ID"/>
                         <result property="reqAcctApplyId" column="REQ_ACCT_APPLY_ID"/>
-                        <result property="merchantId" column="MERCHANT_ID"/>
-                        <result property="merchantName" column="MERCHANT_NAME"/>
-                        <result property="funderId" column="FUNDER_ID"/>
-                        <result property="acctSysId" column="ACCT_SYS_ID"/>
-                        <result property="accountInfo" column="ACCOUNT_INFO"/>
-                        <result property="bankCardInfo" column="BANK_CARD_INFO"/>
+                        <result property="acctType" column="ACCT_TYPE"/>
+                        <result property="galleryId" column="GALLERY_ID"/>
+                        <result property="blngSrcTp" column="BLNG_SRC_TP"/>
+                        <result property="blngSrcId" column="BLNG_SRC_ID"/>
+                        <result property="blngSrcName" column="BLNG_SRC_Name"/>
+                        <result property="openInfo" column="OPEN_INFO"/>
                         <result property="signInfo" column="SIGN_INFO"/>
                         <result property="applyStatus" column="APPLY_STATUS"/>
                         <result property="applyTime" column="APPLY_TIME"/>
