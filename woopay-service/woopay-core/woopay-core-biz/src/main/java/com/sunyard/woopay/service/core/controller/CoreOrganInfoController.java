@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -137,12 +138,12 @@ public class CoreOrganInfoController {
 	/**
 	 * 获取资方/商户/平台下拉列表数据
 	 *
-	 * @param type type
+	 * @param  type
 	 * @return R
 	 */
 	@SysLog("获取资方/商户/平台下拉列表数据")
-	@GetMapping("/selectDic/{type}")
-	public R selectDic(@PathVariable String type) {
+	@GetMapping("/selectDic")
+	public R selectDic(@Param("type") String type) {
 		return R.ok(coreOrganInfoService.selectDic(type));
 	}
 

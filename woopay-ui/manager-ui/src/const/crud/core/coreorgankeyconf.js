@@ -34,7 +34,7 @@ export const tableOption = {
       "label": "机构",
       "prop": "organId",
       "span": 12,
-      "dicUrl": '/core/coreorganinfo/selectDic/{{organType}}',
+      "dicUrl": '/core/coreorganinfo/selectDic?type={{organType}}',
       'props': {
         label: 'name',
         value: 'organId'
@@ -59,6 +59,7 @@ export const tableOption = {
           message: '请选择加密方式',
         }
       ],
+      search: true
     },
     {
       "type": "select",
@@ -72,6 +73,7 @@ export const tableOption = {
           message: '请选择签名类型',
         }
       ],
+      search:true
     },	  {
       "type": "input",
       "label": "机构密钥",
@@ -111,10 +113,6 @@ export const tableOption = {
       addDisplay:false,
       disabled:true,
       "dicUrl": '/admin/user/userSelect',
-      props: {
-        label: 'username',
-        value: 'userId'
-      }
     },
     {
       "type": "select",
@@ -124,10 +122,6 @@ export const tableOption = {
       addDisplay:false,
       disabled:true,
       "dicUrl": '/admin/user/userSelect',
-      props: {
-        label: 'username',
-        value: 'userId'
-      }
     },
     {
       "type": "input",

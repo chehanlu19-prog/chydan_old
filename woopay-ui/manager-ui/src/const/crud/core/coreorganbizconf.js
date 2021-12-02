@@ -120,7 +120,8 @@ export const tableOption = {
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
       "addDisplay": false ,
       "editDisplay": false
-    },	  {
+    },
+    {
       "type": "datetime",
       "label": "修改时间",
       "prop": "updatedTime",
@@ -130,5 +131,27 @@ export const tableOption = {
       "addDisplay": false ,
       "editDisplay": false
     }
+  ]
+}
+
+
+export const tableOptionSign = {
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "labelWidth":120 ,
+  "searchLabelWidth":100,
+  "column": [
+    {
+
+    },
+    {
+
+    }
+
   ]
 }

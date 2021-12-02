@@ -216,7 +216,7 @@ public class SysUserController {
 
 	@GetMapping("/userSelect")
 	public R userSelect(){
-		return R.ok(userService.list());
+		return R.ok(userService.getSelect());
 	}
 
 }

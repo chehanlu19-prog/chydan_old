@@ -21,7 +21,7 @@ export const tableOption = {
       "label": "商户",
       "prop": "merchantId",
       "span": 12,
-      "dicUrl": '/core/coreorganinfo/selectDic/S',
+      "dicUrl": '/core/coreorganinfo/selectDic?type=S',
       'props': {
         label: 'name',
         value: 'organId'
@@ -57,7 +57,7 @@ export const tableOption = {
       "label": "资金方",
       "prop": "funderId",
       "span": 12,
-      "dicUrl": '/core/coreorganinfo/selectDic/Z',
+      "dicUrl": '/core/coreorganinfo/selectDic?type=Z',
       'props': {
         label: 'name',
         value: 'organId'

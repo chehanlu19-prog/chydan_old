@@ -104,7 +104,12 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public List<CoreOrganInfo> selectDic(String type) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(type!=null,"type",type);
+		if(type.equals("")){
+
+		}else {
+			queryWrapper.eq(type!=null,"type",type);
+		}
+
 		return baseMapper.selectList(queryWrapper);
 	}
 

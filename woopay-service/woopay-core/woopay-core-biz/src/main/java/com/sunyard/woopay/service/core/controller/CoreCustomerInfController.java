@@ -54,7 +54,7 @@ public class CoreCustomerInfController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_corecustomerinf_view')" )
     public R getCoreCustomerInfPage(Page page, CoreCustomerInf coreCustomerInf) {
-        return R.ok(coreCustomerInfService.page(page, Wrappers.query(coreCustomerInf)));
+        return R.ok(coreCustomerInfService.pageInfo(page, coreCustomerInf));
     }
 
 

@@ -26,6 +26,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.admin.api.dto.DictPo;
 import com.sunyard.woopay.admin.api.dto.UserDTO;
 import com.sunyard.woopay.admin.api.dto.UserInfo;
 import com.sunyard.woopay.admin.api.entity.*;
@@ -49,10 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -298,6 +296,16 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			return R.failed(errorMessageList);
 		}
 		return R.ok();
+	}
+
+	@Override
+	public List<DictPo> getSelect() {
+		List<SysUser> bizSysGateBankInfos = baseMapper.selectList(null);
+		List<DictPo> dictPoList = new ArrayList<>();
+		bizSysGateBankInfos.forEach(item -> {
+			dictPoList.add(new DictPo(item.getUserId().toString(), item.getUsername()));
+		});
+		return dictPoList;
 	}
 
 	/**
