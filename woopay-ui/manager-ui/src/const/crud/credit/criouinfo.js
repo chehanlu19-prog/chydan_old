@@ -97,10 +97,17 @@ export const tableOption = {
       "label": "还款次数",
       "prop": "repayNum",
       "span": 12
-    },	  {
+    },
+    {
+      "type": "input",
+      "label": "还款总期数",
+      "prop": "repayTotalNum",
+      "span": 12
+    },
+    {
       "type": "input",
       "label": "用途",
-      "prop": "use",
+      "prop": "purpose",
       "span": 12
     },	  {
       "type": "input",

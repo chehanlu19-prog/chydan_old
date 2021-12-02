@@ -16,10 +16,11 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.mapper.OrderLogGalleryMapper;
+import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -36,10 +37,19 @@ public class OrderLogGalleryServiceImpl extends ServiceImpl<OrderLogGalleryMappe
 	@Override
 	public boolean saveInfo(OrderLogGallery orderLogGallery) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogGallery.setTrxStatus("1");//0 待支付 、1 支付中 、2 支付成功、 3 支付失败
+		orderLogGallery.setTrxStatus("2");//1 待支付、2 支付中、3 已支付、4支付失败
 		orderLogGallery.setDeletedFlag("N");//未删除标记
 		orderLogGallery.setUpdatedTime(currentTime);
 		orderLogGallery.setCreatedTime(currentTime);
 		return super.save(orderLogGallery);
+	}
+
+	@Override
+	public boolean updateByOrderInfo(String orderId, String orderType, OrderLogGallery orderLogGallery) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.in("order_id",orderId);
+		queryWrapper.in("order_type",orderType);
+		super.update(orderLogGallery,queryWrapper);
+		return false;
 	}
 }

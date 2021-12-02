@@ -46,6 +46,7 @@
         <result property="orderSumAmt" column="ORDER_SUM_AMT"/>
         <result property="orderPayAmt" column="ORDER_PAY_AMT"/>
         <result property="payAmt" column="PAY_AMT"/>
+	  	<result property="disableStg" column="DISABLE_STG"/>
         <result property="ruleId" column="RULE_ID"/>
         <result property="platFeeAmt" column="PLAT_FEE_AMT"/>
         <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
@@ -65,7 +66,7 @@
         <result property="repayPlanId" column="REPAY_PLAN_ID"/>
         <result property="iouCreateStatus" column="IOU_CREATE_STATUS"/>
         <result property="chargeOffStatus" column="CHARGE_OFF_STATUS"/>
-        <result property="description" column="DESCRIPTION"/>
+        <result property="goodInfoList" column="GOOD_INFO_LIST"/>
         <result property="merchantRemark" column="MERCHANT_REMARK"/>
         <result property="devcInfo" column="DEVC_INFO"/>
         <result property="returnUrl" column="RETURN_URL"/>
@@ -83,5 +84,9 @@
   </resultMap>
       <select id="queryAmtByOrderId" resultType="java.lang.String">
             SELECT PAY_AMT FROM order_log_pay WHERE ORDER_ID=#{orderId}
+      </select>
+
+	<select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
+		select * from cr_repayment_plan r LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where PAY_ORDER_ID = #{orderId,jdbcType=VARCHAR}
       </select>
 </mapper>

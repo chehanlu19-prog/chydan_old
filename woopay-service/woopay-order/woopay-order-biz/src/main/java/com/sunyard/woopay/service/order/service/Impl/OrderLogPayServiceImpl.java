@@ -17,14 +17,18 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 支付订单流水表
@@ -55,4 +59,23 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		return baseMapper.selectOne(queryWrapper);
 	}
+
+	@Override
+	public List<RepayPlan> queryRepayInfo(String orderId) {
+		return baseMapper.queryRepayInfo(orderId);
+	}
+
+	@Override
+	public IPage<OrderLogPay>pageQuery(String customerId, String orderStatus, int pageNo, int pageSize) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("customer_id",customerId);
+		if(StringUtils.isNotEmpty(orderStatus)){
+			queryWrapper.eq("order_status",orderStatus);
+		}
+		queryWrapper.notIn("biz_type","02");//去掉还款的订单
+		queryWrapper.orderByDesc("created_time");
+		IPage<OrderLogPay> orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
+		return orderInfo;
+	}
+
 }

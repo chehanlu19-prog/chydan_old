@@ -39,7 +39,6 @@ public class AdjustDto implements BaseReqContentDto {
 	public void validateParam() {
 		OrderException.isEmpty("调整流水源",adjustSource);
 		OrderException.isEmpty("调整流水号",adjustMktId);
-		OrderException.isEmpty("调整流水调整值",adjustMktAmt);
 		OrderException.isEmpty("调整方向",adjustDrctn);
 		OrderException.isEmpty("出账账簿号",outAcctNo);
 	}

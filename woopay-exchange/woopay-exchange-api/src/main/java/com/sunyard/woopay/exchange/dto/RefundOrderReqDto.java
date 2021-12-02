@@ -55,6 +55,14 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="外部退款订单号")
 	private String outRfndOrdId;
 
+
+	/**
+	 * 通知地址
+	 */
+	@ApiModelProperty(value="通知地址")
+	private String notifyUrl;
+
+
 	/**
 	 * 退款原因
 	 */

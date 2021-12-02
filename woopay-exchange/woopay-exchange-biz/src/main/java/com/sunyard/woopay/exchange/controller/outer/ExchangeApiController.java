@@ -67,6 +67,10 @@ public class ExchangeApiController {
 	@Qualifier( value = "downloadBillService" )
 	private AbstractCommonReqService downloadBillService;
 
+	@Autowired
+	@Qualifier( value = "pagingQueryPayOrderService" )
+	private AbstractCommonReqService pagingQueryPayOrderService;
+
 
 	/**
 	 * 支付订单预创建
@@ -198,6 +202,19 @@ public class ExchangeApiController {
 	@PostMapping( value = "/bill/download" )
 	public ApiRespDto <String> downloadBill( @RequestBody ApiReqDto <DownloadBillReqDto> reqDto ) {
 		return downloadBillService.service( reqDto );
+	}
+
+
+	/**
+	 * 支付订单查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/order/pay/paging/query" )
+	public ApiRespDto <String> pagingQueryPayOrder( @RequestBody ApiReqDto <PagingQueryPayOrderReqDto> reqDto ) {
+		return pagingQueryPayOrderService.service( reqDto );
 	}
 
 

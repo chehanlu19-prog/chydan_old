@@ -8,15 +8,16 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
-import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.RefundOrderReqDto;
+import com.sunyard.woopay.exchange.dto.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -40,9 +41,6 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 
 	@Autowired(required = false)
 	private OrderLogPayMapper orderLogPayMapper;
-
-	@Autowired(required = false)
-	private CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Override
 	public void bizValidate(ApiReqDto request, RefundOrderReqDto reqContentDto, Map<String, Object> context) {
@@ -151,6 +149,7 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		prntOrderLogRefund.setOutOrderId(reqContentDto.getOutRfndOrdId());//外部订单号
 		prntOrderLogRefund.setReqTime(LocalDateTime.now());//请求时间
 		prntOrderLogRefund.setSource(reqContentDto.getSource());//来源
+		prntOrderLogRefund.setNotifyUrl(reqContentDto.getNotifyUrl());//通知地址
 		prntOrderLogRefund.setOperatorId(reqContentDto.getOperatorId());//操作者编号
 		prntOrderLogRefund.setOperatorName(reqContentDto.getOperatorName());//操作者名称
 		prntOrderLogRefund.setMerchantId(orderLogPay.getMerchantId());//商户编号

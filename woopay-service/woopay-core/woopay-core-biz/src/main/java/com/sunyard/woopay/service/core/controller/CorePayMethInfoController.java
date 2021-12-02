@@ -80,7 +80,7 @@ public class CorePayMethInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_add')" )
     public R save(@RequestBody CorePayMethInfo corePayMethInfo) {
-        return R.ok(corePayMethInfoService.save(corePayMethInfo));
+        return R.ok(corePayMethInfoService.saveInfo(corePayMethInfo));
     }
 
     /**
@@ -93,7 +93,7 @@ public class CorePayMethInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_edit')" )
     public R updateById(@RequestBody CorePayMethInfo corePayMethInfo) {
-        return R.ok(corePayMethInfoService.updateById(corePayMethInfo));
+        return R.ok(corePayMethInfoService.updateInfo(corePayMethInfo));
     }
 
     /**
@@ -106,7 +106,28 @@ public class CorePayMethInfoController {
     @DeleteMapping("/{payMethId}" )
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_del')" )
     public R removeById(@PathVariable String payMethId) {
-        return R.ok(corePayMethInfoService.removeById(payMethId));
+        return R.ok(corePayMethInfoService.deleteInfo(payMethId));
     }
 
+	/**
+	 * 校验支付方式名称不可重复
+	 * @param corePayMethInfo
+	 * @return
+	 */
+	@PostMapping("/checkName/check")
+	public R checkName(@RequestBody CorePayMethInfo corePayMethInfo){
+		return R.ok(corePayMethInfoService.checkName(corePayMethInfo));
+	}
+
+
+	/**
+	 * 获取支付方式下拉列表数据
+	 *
+	 * @return R
+	 */
+	@SysLog("获取支付方式下拉列表数据")
+	@GetMapping("/info/selectDic")
+	public R selectDic() {
+		return R.ok(corePayMethInfoService.selectDic());
+	}
 }

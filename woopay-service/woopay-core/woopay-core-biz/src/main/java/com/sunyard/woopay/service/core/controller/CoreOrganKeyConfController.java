@@ -80,7 +80,7 @@ public class CoreOrganKeyConfController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_add')" )
     public R save(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
-        return R.ok(coreOrganKeyConfService.save(coreOrganKeyConf));
+        return R.ok(coreOrganKeyConfService.saveInfo(coreOrganKeyConf));
     }
 
     /**
@@ -93,7 +93,7 @@ public class CoreOrganKeyConfController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_edit')" )
     public R updateById(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
-        return R.ok(coreOrganKeyConfService.updateById(coreOrganKeyConf));
+        return R.ok(coreOrganKeyConfService.updateInfo(coreOrganKeyConf));
     }
 
     /**
@@ -106,7 +106,7 @@ public class CoreOrganKeyConfController {
     @DeleteMapping("/{confId}" )
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_del')" )
     public R removeById(@PathVariable String confId) {
-        return R.ok(coreOrganKeyConfService.removeById(confId));
+        return R.ok(coreOrganKeyConfService.deleteInfo(confId));
     }
 
 }

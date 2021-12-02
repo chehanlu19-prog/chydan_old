@@ -24,8 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -77,6 +77,13 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="来源")
     private String source;
+
+	/**
+	 * 通知地址
+	 */
+	@ApiModelProperty(value="通知地址")
+	private String notifyUrl;
+
     /**
      * 商户编号
      */

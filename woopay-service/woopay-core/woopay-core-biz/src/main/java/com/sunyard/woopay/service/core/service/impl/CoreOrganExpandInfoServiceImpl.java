@@ -17,10 +17,16 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 机构扩展信息表
@@ -30,5 +36,16 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandInfoMapper, CoreOrganExpandInfo> implements CoreOrganExpandInfoService {
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
+    @Override
+    public Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
+        coreOrganExpandInfo.setOrganExpandId(sequence.nextNo());
+        coreOrganExpandInfo.setCreatedTime(LocalDateTime.now());
+        coreOrganExpandInfo.setUpdatedTime(LocalDateTime.now());
+        coreOrganExpandInfo.setDeletedFlag("Y");
+        return SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
+    }
 }

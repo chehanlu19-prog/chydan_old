@@ -42,20 +42,32 @@ export const tableOption = {
       "label": "其他参数（协议参数）",
       "prop": "sgnParam",
       "span": 12
-    },	  {
+    },
+    {
       "type": "input",
       "label": "删除标记",
       "prop": "deletedFlag",
-      "span": 12
-    },	  {
-      "type": "input",
+      "span": 12,
+      display:false,
+      hide:true
+    },
+    {
+      "type": "datetime",
       "label": "创建时间",
       "prop": "createdTime",
-      "span": 12
-    },	  {
-      "type": "input",
-      "label": "更新时间",
+      "span": 12,
+      display: false,
+      format: 'yyyy-MM-dd HH:mm:ss',
+      valueFormat: 'yyyy-MM-dd HH:mm:ss',
+    },
+    {
+      "type": "datetime",
+      "label": "修改时间",
       "prop": "updatedTime",
-      "span": 12
-    }  ]
+      "span": 12,
+      display: false,
+      format: 'yyyy-MM-dd HH:mm:ss',
+      valueFormat: 'yyyy-MM-dd HH:mm:ss',
+    }
+    ]
 }

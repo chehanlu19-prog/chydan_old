@@ -16,11 +16,20 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.mapper.CorePayMethInfoMapper;
 import com.sunyard.woopay.service.core.service.CorePayMethInfoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 支付方式
@@ -31,4 +40,43 @@ import org.springframework.stereotype.Service;
 @Service
 public class CorePayMethInfoServiceImpl extends ServiceImpl<CorePayMethInfoMapper, CorePayMethInfo> implements CorePayMethInfoService {
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Override
+	public Boolean saveInfo(CorePayMethInfo corePayMethInfo) {
+		corePayMethInfo.setPayMethId(sequence.nextNo());
+		corePayMethInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		corePayMethInfo.setCreatedTime(LocalDateTime.now());
+		corePayMethInfo.setUpdatedTime(LocalDateTime.now());
+		return null;
+	}
+
+	@Override
+	public Boolean updateInfo(CorePayMethInfo corePayMethInfo) {
+		corePayMethInfo.setUpdatedTime(LocalDateTime.now());
+		return SqlHelper.retBool(baseMapper.updateById(corePayMethInfo));
+	}
+
+	@Override
+	public Boolean deleteInfo(String id) {
+		CorePayMethInfo corePayMethInfo=new CorePayMethInfo();
+		corePayMethInfo.setPayMethId(id);
+		corePayMethInfo.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+		return  SqlHelper.retBool(baseMapper.updateById(corePayMethInfo));
+	}
+
+	@Override
+	public Boolean checkName(CorePayMethInfo corePayMethInfo) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("pay_meth_name",corePayMethInfo.getPayMethName());
+		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
+	}
+
+	@Override
+	public List<CorePayMethInfo> selectDic() {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		return baseMapper.selectList(queryWrapper);
+	}
 }

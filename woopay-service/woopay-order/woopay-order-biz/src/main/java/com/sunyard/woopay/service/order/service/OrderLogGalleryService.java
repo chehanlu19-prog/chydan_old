@@ -27,6 +27,9 @@ import com.sunyard.woopay.data.entity.OrderLogGallery;
  * @date 2021-11-30 12:08:21
  */
 public interface OrderLogGalleryService extends IService<OrderLogGallery> {
+
 	boolean saveInfo(OrderLogGallery orderLogGallery);
+
+	boolean updateByOrderInfo(String orderId, String orderType, OrderLogGallery orderLogGallery);
 
 }

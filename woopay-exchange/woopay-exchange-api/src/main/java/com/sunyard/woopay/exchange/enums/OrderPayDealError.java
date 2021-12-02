@@ -112,6 +112,7 @@ public enum OrderPayDealError implements EnumAware {
 	ELEC_BOOK_AND_SOURCE_ID_ERROR("40001094","电子账簿信息和所属源不匹配"),
 	ELEC_BOOK_TYPE_ERROR("40001095","电子账簿类型不符"),
 	LOW_USABLED_AMT_ERROR("40001096","电子账簿余额不足"),
+	CREDIT_STATUS_ERROR("40001097","授信状态异常"),
 
 
 
