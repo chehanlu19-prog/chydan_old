@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -14,11 +15,7 @@ import com.sunyard.woopay.common.security.token.service.TokenService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderDataDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderRespDto;
@@ -32,10 +29,12 @@ import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -47,13 +46,6 @@ import java.util.Map;
 @Slf4j
 @Service("precreatePayOrderService")
 public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<PrecreatePayOrderReqDto> {
-
-
-	@Autowired(required = false)
-	private CoreOrganInfoMapper coreOrganInfoMapper;
-
-	@Autowired(required = false)
-	private CoreCustomerInfMapper coreCustomerInfMapper;
 
 	@Autowired
 	private TokenService tokenService;
@@ -73,10 +65,11 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 	@Override
 	public void bizValidate(ApiReqDto request, PrecreatePayOrderReqDto reqContentDto, Map<String, Object> context) {
 		//验证主单请求订单号是否存在
-		log.debug("=================》请求订单服务查询主订单信息：【外部订单号：{}】", reqContentDto.getOutOrderId());
+		log.info("=================》请求订单服务查询主订单信息：【外部订单号：{}】", reqContentDto.getOutOrderId());
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+		log.info("外部订单号查询结果", r);
 		if(r == null ){
 			//查询失败
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
@@ -94,13 +87,14 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, PrecreatePayOrderReqDto reqContentDto, Map<String, Object> context) {
 		//校验商户进件和授信状态
-		CreditQuotaQueryRespDto merchantCreditQuotaQueryRespDto = validateUserInfo(reqContentDto.getOrderInfoDto().getMerchantId(),"M");
+		CreditQuotaQueryRespDto merchantCreditQuotaQueryRespDto = validateUserInfo(reqContentDto.getOrderInfo().getMerchantId(),"M");
 		//生成订单信息
 		log.info("支付订单预创建业务正在处理==============================================");
 		PayOrderCreateReqDto payOrderCreateReqDto = getPayOrderCreateReqDto(reqContentDto,merchantCreditQuotaQueryRespDto);
-		log.debug("=================》请求订单服务创建支付订单信息：{}", JSON.toJSON(payOrderCreateReqDto));
+		log.info("=================》请求订单服务创建支付订单信息：{}", JSON.toJSON(payOrderCreateReqDto));
 		//订单信息存表
 		R r = woopayOrderFeign.payOrderCreate(payOrderCreateReqDto);
+		log.info("订单中心创建结果：",r.toString());
 		if(r == null || r.getCode() != 1){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_DATA_INSERT_ERROR);
 		}
@@ -161,13 +155,29 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 		CreditQuotaQueryReqDto creditQuotaQueryReqDto = new CreditQuotaQueryReqDto();
 		creditQuotaQueryReqDto.setQueryType(userType);
 		creditQuotaQueryReqDto.setUserId(userId);
-		ResponseDto<CreditQuotaQueryRespDto> responseDto = intoFeign.userCreditQuotaQuery(creditQuotaQueryReqDto);
-		CreditQuotaQueryRespDto creditQuotaQueryRespDto = responseDto.getBizContent();
-		if(creditQuotaQueryRespDto == null){
-			//没有额度信息返回，当作没有进件
+		ResponseDto responseDto = intoFeign.userCreditQuotaQuery(creditQuotaQueryReqDto);
+		log.info("=================》请求订单服务创建支付订单信息：{}", responseDto);
+		if(responseDto == null){
+			//查询异常
+			throw new OrderPayDealException(OrderPayDealError.CREDIT_SERVICE_ERROR);
+		}
+		JSONObject jsonObject = (JSONObject) JSONObject.toJSON(responseDto.getBizContent());
+		log.info(jsonObject.getString("result"), jsonObject.getString("resultMsg"));
+		if(jsonObject.getString("result").equals("F")){
+			//未查询到该用户的授信记录，当作未进件处理
 			throw new OrderPayDealException("40001047","用户号为{"+userId+"}，用户类型为{"+userType+"}的用户未进件！");
 		}
+		if(jsonObject.getString("result").equals("A10010001")){
+			//非已授信状态
+			throw new OrderPayDealException(OrderPayDealError.CREDIT_STATUS_ERROR);
+		}
+		CreditQuotaQueryRespDto creditQuotaQueryRespDto = new CreditQuotaQueryRespDto();
+		creditQuotaQueryRespDto.setDefaultQuota(jsonObject.getString("defaultQuota"));
+		creditQuotaQueryRespDto.setUsableQuota(jsonObject.getString("usableQuota"));
+		creditQuotaQueryRespDto.setCanStage(jsonObject.getString("canStage"));
+		creditQuotaQueryRespDto.setMsg(jsonObject.getString("msg"));
 		return creditQuotaQueryRespDto;
+
 	}
 
 	/**
@@ -208,35 +218,31 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 		payOrderCreateReqDto.setQuitUrl(reqContentDto.getQuitUrl());//中断地址
 		payOrderCreateReqDto.setNotifyUrl(reqContentDto.getNotifyUrl());//通知地址
 		payOrderCreateReqDto.setOverTime(reqContentDto.getOverTime());//支付超时时间
-		if(reqContentDto.getCustomerId() != null){
-			payOrderCreateReqDto.setCustomerId(reqContentDto.getCustomerId());//客户编号
-			//根据客户号查询客户名称
-			CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(reqContentDto.getCustomerId());
-			payOrderCreateReqDto.setCustomerId(customerInf.getCustomerName());//客户名称
-		}
+		payOrderCreateReqDto.setCustomerId(reqContentDto.getCustomerId());//客户编号
 		payOrderCreateReqDto.setDevcInfo((Map) reqContentDto.getDevcInfo());//ip及其他设备信息
 
 		//订单信息
 		OrderInfoDto orderInfoDto = new OrderInfoDto();
-		orderInfoDto.setSubject(reqContentDto.getOrderInfoDto().getSubject());//订单标题
-		orderInfoDto.setMerchantId(reqContentDto.getOrderInfoDto().getMerchantId());//商户编号
-		orderInfoDto.setMerchantName(reqContentDto.getOrderInfoDto().getMerchantId());//商户编号
-		//根据商户号查询商户名称
-		CoreOrganInfo coreOrganInfo = coreOrganInfoMapper.selectById(reqContentDto.getOrderInfoDto().getMerchantId());
-		orderInfoDto.setMerchantName(coreOrganInfo.getName());//商户名称
-		orderInfoDto.setOrderSumAmt(reqContentDto.getOrderInfoDto().getSumAmt());//订单总金额
-		orderInfoDto.setInAcctNo(reqContentDto.getOrderInfoDto().getInAcctNo());//商户收款账簿号
+		orderInfoDto.setSubject(reqContentDto.getOrderInfo().getSubject());//订单标题
+		orderInfoDto.setMerchantId(reqContentDto.getOrderInfo().getMerchantId());//商户编号
+		orderInfoDto.setMerchantName(reqContentDto.getOrderInfo().getMerchantId());//商户编号
+
+		orderInfoDto.setOrderSumAmt(reqContentDto.getOrderInfo().getSumAmt());//订单总金额
+		orderInfoDto.setInAcctNo(reqContentDto.getOrderInfo().getInAcctNo());//商户收款账簿号
 		orderInfoDto.setDescription("");//商品描述--由于表结构变更，需修改
 		// TODO: 2021/11/30
 
 		//场景信息
-		payOrderCreateReqDto.setScenesInfo((Map) reqContentDto.getScenesInfoDto());
+		Map<String,Object> map = new HashMap<>();
+		map.put("storeId",reqContentDto.getScenesInfo().getStoreId());
+		map.put("storeName",reqContentDto.getScenesInfo().getStoreName());
+		payOrderCreateReqDto.setScenesInfo(map);
 
 		//支付类型判断(判断全额还是分期，以及生成分期规则编号和订单应付金额)
-		if(reqContentDto.getOrderInfoDto().getDisableStg() == "1"){
+		if(reqContentDto.getOrderInfo().getDisableStg() == "1"){
 			//禁用分期商品，直接置为全额支付
 			payOrderCreateReqDto.setBizType("00");//支付类型
-			orderInfoDto.setOrderPayAmt(reqContentDto.getOrderInfoDto().getSumAmt());//订单应付金额
+			orderInfoDto.setOrderPayAmt(reqContentDto.getOrderInfo().getSumAmt());//订单应付金额
 		}else {
 			//去查询平台的默认分期规则
 			// TODO: 2021/11/30
@@ -247,10 +253,10 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 
 			//判断借款金额和可用额度的大小
 			BigDecimal usableQuota = new BigDecimal(merchantCreditQuotaQueryRespDto.getUsableQuota());
-			if(reqContentDto.getOrderInfoDto().getSumAmt().subtract(orderPayAmt).compareTo(usableQuota) == -1){
+			if(reqContentDto.getOrderInfo().getSumAmt().subtract(orderPayAmt).compareTo(usableQuota) == -1){
 				//商户可用额度不足，置为全额支付
 				payOrderCreateReqDto.setBizType("00");//支付类型
-				orderInfoDto.setOrderPayAmt(reqContentDto.getOrderInfoDto().getSumAmt());//订单应付金额
+				orderInfoDto.setOrderPayAmt(reqContentDto.getOrderInfo().getSumAmt());//订单应付金额
 			}else {
 				//商户可用额度充足，置为分期支付
 				payOrderCreateReqDto.setBizType("01");//支付类型

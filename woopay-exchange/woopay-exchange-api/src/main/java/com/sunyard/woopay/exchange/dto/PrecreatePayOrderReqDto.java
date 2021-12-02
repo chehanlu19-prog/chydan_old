@@ -83,7 +83,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 	 * 订单信息
 	 */
 	@ApiModelProperty(value="订单信息")
-	private PrecreatePayOrderReqOrderInfoDto orderInfoDto;
+	private PrecreatePayOrderReqOrderInfoDto orderInfo;
 
 	/**
 	 * 商品信息
@@ -101,7 +101,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 	 * 场景信息
 	 */
 	@ApiModelProperty(value="场景信息")
-	private ScenesInfoDto scenesInfoDto;
+	private ScenesInfoDto scenesInfo;
 
 
 
@@ -121,19 +121,19 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_BIZ_SENCES_ERROR);
 		}
 		//订单信息
-		if( orderInfoDto == null){
+		if( orderInfo == null){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_NULL_ERROR);
 		}
 		//订单标题
-		if(StringUtils.isEmpty(orderInfoDto.getSubject())){
+		if(StringUtils.isEmpty(orderInfo.getSubject())){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_SUBJECT_NULL_ERROR);
 		}
 		//商户编号
-		if(StringUtils.isEmpty(orderInfoDto.getMerchantId())){
+		if(StringUtils.isEmpty(orderInfo.getMerchantId())){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_MERCHANT_ID_NULL_ERROR);
 		}
 		//禁用分期标识
-		if(StringUtils.isEmpty(orderInfoDto.getDisableStg())){
+		if(StringUtils.isEmpty(orderInfo.getDisableStg())){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_DISABLE_STG_NULL_ERROR);
 		}
 
@@ -173,15 +173,15 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 			throw new ParamValidateIllegalException(ParamValidateError.OVER_TIME_LENGTH_ILL_ERROR);
 		}
 		//订单标题长度限制
-		if(orderInfoDto.getSubject().length()>255){
+		if(orderInfo.getSubject().length()>255){
 			throw new ParamValidateIllegalException(ParamValidateError.SUBJECT_ILL_ERROR);
 		}
 		//金额规则校验
-		if(!RegularUtil.regularEx(Regulars.regEx11,orderInfoDto.getSumAmt().toString())){
+		if(!RegularUtil.regularEx(Regulars.regEx11,orderInfo.getSumAmt().toString())){
 			throw new ParamValidateIllegalException(ParamValidateError.AMT_ILL_ERROR);
 		}
 		//订单总金额>0
-		if(orderInfoDto.getSumAmt() == null || orderInfoDto.getSumAmt().compareTo(BigDecimal.ZERO)<=0){
+		if(orderInfo.getSumAmt() == null || orderInfo.getSumAmt().compareTo(BigDecimal.ZERO)<=0){
 			throw new ParamValidateIllegalException(ParamValidateError.AMT_LESS_ZERO_ERROR);
 		}
 
