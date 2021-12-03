@@ -86,9 +86,6 @@ public class PayOrderQueryRespDto {
 	@ApiModelProperty(value="订单状态备注")
 	private String orderStatusDesc;
 
-	@ApiModelProperty(value="商品描述")
-	private Object description;
-
 	@ApiModelProperty(value="商户备用字段")
 	private Object merchantRemark;
 
