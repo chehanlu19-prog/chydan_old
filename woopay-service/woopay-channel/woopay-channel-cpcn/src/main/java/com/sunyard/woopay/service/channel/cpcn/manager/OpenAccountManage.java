@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -15,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import payment.api.tx.foundationaccount.*;
 import payment.api.tx.payroll.Tx4600Request;
+
+import java.util.ArrayList;
 
 /**
  * @ClassName OpenAccountManage
@@ -45,6 +48,18 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4600Request tx4600Request = new Tx4600Request();
         BeanUtils.copyProperties(copyCollectDto, tx4600Request);
+		ArrayList<ImageInfo> imageInfoList1 = copyCollectDto.getImageInfoList();
+		ArrayList<payment.api.vo.ImageInfo> imageInfoList = new ArrayList<>();
+		for (int i = 0; i <imageInfoList1.size() ; i++) {
+			payment.api.vo.ImageInfo imageInfo = new payment.api.vo.ImageInfo();
+			imageInfo.setImageInfo(imageInfoList1.get(i).getImageInfo());
+			imageInfo.setImageType(imageInfoList1.get(i).getImageType());
+			System.out.println("type===>"+imageInfo.getImageType());
+			imageInfo.setImageContent(imageInfoList1.get(i).getImageContent());
+			imageInfoList.add(imageInfo);
+			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+		}
+		tx4600Request.setImageInfoList(imageInfoList);
         // 3.执行报文处理
         tx4600Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterface4File(), tx4600Request);

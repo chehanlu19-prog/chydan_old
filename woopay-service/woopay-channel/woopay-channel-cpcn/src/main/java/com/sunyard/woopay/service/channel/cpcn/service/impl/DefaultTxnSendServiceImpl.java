@@ -32,6 +32,7 @@ public class DefaultTxnSendServiceImpl implements TxnSendService {
         log.debug("txnCode=[{}],request signature=[{}]", baseRequest.getTxCode(), baseRequest.getRequestSignature());
         // 生成发送报文
         InteractionDto interactionDto = new InteractionDto(baseRequest.getRequestMessage(), baseRequest.getRequestSignature());
+		log.debug("message={}",interactionDto.getMessage());
         String response = HttpUtil.post(url, MapUtils.toMap(interactionDto));
         log.debug("txnCode=[{}],response data=[{}]", baseRequest.getTxCode(), response);
         // 处理返回数据

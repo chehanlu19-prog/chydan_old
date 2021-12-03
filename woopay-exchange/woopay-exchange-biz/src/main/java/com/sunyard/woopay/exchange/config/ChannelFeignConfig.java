@@ -1,7 +1,5 @@
 package com.sunyard.woopay.exchange.config;
 
-import com.sunyard.woopay.service.channel.factory.ChannelFeignFactory;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -13,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class ChannelFeignConfig {
-	@Bean
-	public ChannelFeignFactory channelFeignFactory(){
-		return new ChannelFeignFactory();
-	}
+	//@Bean
+	//public ChannelFeignFactory channelFeignFactory(){
+	//	return new ChannelFeignFactory();
+	//}
 }
