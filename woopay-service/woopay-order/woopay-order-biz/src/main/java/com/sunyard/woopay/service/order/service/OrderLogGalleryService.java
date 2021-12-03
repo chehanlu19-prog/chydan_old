@@ -30,6 +30,6 @@ public interface OrderLogGalleryService extends IService<OrderLogGallery> {
 
 	boolean saveInfo(OrderLogGallery orderLogGallery);
 
-	boolean updateByOrderInfo(String orderId, String orderType, OrderLogGallery orderLogGallery);
+	boolean updateByOrderInfo(OrderLogGallery orderLogGallery);
 
 }

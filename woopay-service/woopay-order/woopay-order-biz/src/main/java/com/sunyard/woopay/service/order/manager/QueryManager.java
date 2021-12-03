@@ -1,0 +1,101 @@
+package com.sunyard.woopay.service.order.manager;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.MakeLoanReqDto;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.channel.dto.request.PayQueryDto;
+import com.sunyard.woopay.service.channel.dto.response.PayQueryResDto;
+import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * @Description:主动查询状态订单信息
+ * @Auther: li.xiang
+ * @create: 2021/12/2
+ */
+@Slf4j
+@Service
+@AllArgsConstructor
+public class QueryManager {
+
+	@Autowired
+	private CpcnServiceFeign cannelFeign;
+
+	@Autowired
+	private NotifyManager notifyManager;
+
+	@Autowired
+	private IntoFeign intoFeign;
+
+	private final OrderLogPayService orderLogPayService;
+	/**
+	 * 主动查询订单的支付结果
+	 * @return
+	 */
+	public void payResultQuery() {
+		//查询订单表中状态为支付中的流水
+		QueryWrapper wrapper = new QueryWrapper();
+		wrapper.eq("order_status","2");
+		List<OrderLogPay> list = orderLogPayService.list();
+		for(OrderLogPay orderLogPay :list){
+			PayQueryDto payQueryDto = new PayQueryDto();
+			payQueryDto.setTxSN(orderLogPay.getOrderId());
+			payQueryDto.setInstitutionID(orderLogPay.getMerchantId());
+			payQueryDto.setSourceTxTime("");
+			R result = cannelFeign.payQuery(payQueryDto);
+			if(result.isFail()){
+				log.info("调通道前置发起订单查询失败，失败原因：{}",result.getMsg());
+			}
+			PayQueryResDto respDto = (PayQueryResDto)result.getData();
+			//调支付结果到账通知
+			PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
+			respDto1.setGalleryPayNo(respDto.getTxSN());
+			respDto1.setOrderId(respDto.getTxSN());
+			respDto1.setPayAmt(new BigDecimal(respDto.getPayAmount()).divide(new BigDecimal(100)));
+			respDto1.setRespCode(respDto.getResponseCode());
+			respDto1.setRespMsg(respDto.getResponseMessage());
+			/**
+			 * 支付状态:
+			 * 10=未支付
+			 * 20=支付处理中
+			 * 30=支付成功
+			 * 40=支付失败
+			 * 50=订单关闭
+			 */
+			if(respDto.getStatus().equals("30")||respDto.getStatus().equals("40")){
+				notifyManager.payResultnNotify(respDto1);
+			}
+
+		}
+	}
+
+	/**
+	 * 发起放款
+	 * @return
+	 */
+	public void makeLoan() {
+
+		OrderLogPay ordPay = new OrderLogPay();
+		//调信贷中心 发起放款
+		MakeLoanReqDto makeLoanReqDto = new MakeLoanReqDto();
+		makeLoanReqDto.setFunderId(ordPay.getFunderId());
+		makeLoanReqDto.setLoanAmt(ordPay.getFunderPayAmt());
+		makeLoanReqDto.setPayOrderID(ordPay.getOrderId());
+		R loanResult =intoFeign.makeLoan(makeLoanReqDto);
+		if(loanResult.isFail()){
+			log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
+		}
+	}
+
+
+}
