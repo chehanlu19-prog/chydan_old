@@ -1,13 +1,11 @@
 package com.sunyard.woopay.exchange.aspect;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
-import com.sunyard.woopay.common.core.util.MapUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.SpringContextHolder;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.service.Impl.SignServiceNAImpl;
 import com.sunyard.woopay.common.security.service.SecurityService;
@@ -76,7 +74,7 @@ public class ApiSignAspect {
         // 验签
         if (apiSecurity.inSign()) {
             // TODO 待补充秘钥信息, 暂支持NA
-            boolean result = signService.validateSign(MapUtils.toMapString(apiReqDto), null);
+            boolean result = signService.validateSign(AnnotationUtils.read(apiReqDto, SignField.class), null);
             if (!result) {
                 throw new AuthValidateException("sign error", "The signature verification failed.");
             }
