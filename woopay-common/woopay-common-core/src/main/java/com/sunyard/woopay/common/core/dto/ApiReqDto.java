@@ -1,5 +1,6 @@
 package com.sunyard.woopay.common.core.dto;
 
+import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -31,12 +32,14 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
     /**
      * 版本号
      */
+    @SignField
     @ApiModelProperty(value = "版本号", example = "0.1", required = true)
     private String version;
 
     /**
      * 签名方式
      */
+    @SignField
     @ApiModelProperty(value = "签名方式", example = "RSA, MD5,TOKEN", required = true)
     private String signType;
 
@@ -49,12 +52,14 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
     /**
      * 请求日期
      */
+    @SignField
     @ApiModelProperty(value = "请求日期", example = "yyyyMMdd", required = true)
     private String reqDate;
 
     /**
      * 请求时间
      */
+    @SignField
     @ApiModelProperty(value = "请求时间", example = "HHmmss", required = true)
     private String reqTime;
 
@@ -62,18 +67,21 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
     /**
      * 源类型
      */
+    @SignField
     @ApiModelProperty(value = "请求源类型", example = "M-商户,P-平台,C-前端", required = true)
     private String sourceType;
 
     /**
      *
      */
+    @SignField
     @ApiModelProperty(value = "请求源编号", example = "M-商户,P-平台")
     private String sourceId;
 
     /**
      * 交易码
      */
+    @SignField
     @ApiModelProperty(value = "交易码", required = true)
     private String transCode;
 
@@ -86,6 +94,7 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
     /**
      * 报文体密文
      */
+    @SignField
     @ApiModelProperty(value = "报文体密文", required = true)
     private String bizContent;
 
