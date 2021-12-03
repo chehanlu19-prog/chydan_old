@@ -57,6 +57,7 @@ public class ImageFileCollectManager {
             log.info("收到影印件上传请求:{}", JSONUtil.toJsonStr(imageFileCollectReq));
             // 请求参数校验
             imageFileCollectReq.validateParam();
+
             // 查询账户开户流程进度
             AcctLogProcess acctLogProcess = acctLogProcessService.getOne(
                     Wrappers.<AcctLogProcess>query().lambda()
@@ -64,43 +65,56 @@ public class ImageFileCollectManager {
                             .eq(AcctLogProcess::getBlngSrcTp, imageFileCollectReq.getBlngSrcTp())
                             .eq(AcctLogProcess::getBlngSrcId, imageFileCollectReq.getBlngSrcId())
                             .eq(AcctLogProcess::getGalleryId, imageFileCollectReq.getGalleryId()));
-            log.info("账户开通流程进度：{}", JSONUtil.toJsonStr(acctLogProcess));
+            log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogProcess));
             if(null == acctLogProcess){
                 // 新增账户开户流程记录
                 acctLogProcess = new AcctLogProcess();
                 BeanUtils.copyProperties(imageFileCollectReq, acctLogProcess);
                 acctLogProcessService.insert(acctLogProcess);
             }
-            ImageFileCollectRespDto imageFileCollectResp = new ImageFileCollectRespDto();
             // 组装影印件上送参数
             PhotoCopyCollectDto photoCopyCollectDto = buildReqParam(imageFileCollectReq, acctLogProcess);
             log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(photoCopyCollectDto));
             // 调用前置通道接口
             R result = executeSendRequest(photoCopyCollectDto);
             log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
-            if(result.getCode() != CommonConstants.SUCCESS){
-                imageFileCollectResp.setResult("F");
-                imageFileCollectResp.setResultMsg(result.getMsg());
-                return R.failed(imageFileCollectResp);
-            }
-            // 解析通道前置回执明细数据
-            PhotoCopyCollectResDto photoCopyCollectResDto = ConvertUtils.convertData(result.getData(), PhotoCopyCollectResDto.class);
-            if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "10")){
-                // 更新开户流程 -> 影印件上传状态、返回交易流水
-                updateAcctLogProcess(acctLogProcess, photoCopyCollectResDto);
-                imageFileCollectResp.setResult("S");
-                imageFileCollectResp.setImagefileTxSn(photoCopyCollectResDto.getTxSN());
-                return R.ok(imageFileCollectResp);
-            } else {
-                imageFileCollectResp.setResult("F");
-                imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
-                return R.failed(imageFileCollectResp);
-            }
+            // 处理回执结果，封装应答
+            return buildResponse(result, acctLogProcess);
+
         } catch (Exception e) {
             log.error("影印件采集上传，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
+
+    /**
+     * 处理回执结果，封装应答
+     * @param result
+     * @param acctLogProcess
+     * @return
+     */
+    private R buildResponse(R result, AcctLogProcess acctLogProcess) {
+        ImageFileCollectRespDto imageFileCollectResp = new ImageFileCollectRespDto();
+        if(result.getCode() != CommonConstants.SUCCESS){
+            imageFileCollectResp.setResult("F");
+            imageFileCollectResp.setResultMsg(result.getMsg());
+            return R.failed(imageFileCollectResp);
+        }
+        // 解析通道前置回执明细数据
+        PhotoCopyCollectResDto photoCopyCollectResDto = ConvertUtils.convertData(result.getData(), PhotoCopyCollectResDto.class);
+        if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "10")){
+            // 更新开户流程 -> 影印件上传状态、返回交易流水
+            updateAcctLogProcess(acctLogProcess, photoCopyCollectResDto);
+            imageFileCollectResp.setResult("S");
+            imageFileCollectResp.setImagefileTxSn(photoCopyCollectResDto.getTxSN());
+            return R.ok(imageFileCollectResp);
+        } else {
+            imageFileCollectResp.setResult("F");
+            imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
+            return R.failed(imageFileCollectResp);
+        }
+    }
+
 
     /**
      * 更新开户进度流程记录
@@ -139,10 +153,8 @@ public class ImageFileCollectManager {
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
             photoCopyCollectDto.setBusinessType("10");
-            if(null != acctLogProcess && !StringUtils.equals("01", acctLogProcess.getImageFileFlag())){
-                // 用户编号，实名用户补充影印件时，必填
-                photoCopyCollectDto.setUserID(acctLogProcess.getBlngSrcId());
-            }
+            photoCopyCollectDto.setUserID(acctLogProcess.getBlngSrcId());
+
             // 影印件采集存放集合
             ArrayList<ImageInfo> imageInfos = new ArrayList<>();
             if(StringUtils.equals("00", reqDto.getAcctType())){
@@ -171,6 +183,7 @@ public class ImageFileCollectManager {
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 
             } else if(StringUtils.equals("01", reqDto.getAcctType())){
+
                 // 个体工商户
                 photoCopyCollectDto.setUserType("13");
                 // 统一社会信用代码证件照
@@ -191,6 +204,7 @@ public class ImageFileCollectManager {
                 photoCopyCollectDto.setImageInfoList(imageInfos);
             }
             return photoCopyCollectDto;
+
         } catch (Exception e) {
             log.error("影印件采集上送请求数据，组装处理失败！！！", e);
             throw new AccountException(AcctBizError.BUILD_REQUEST_DATA_ERR);

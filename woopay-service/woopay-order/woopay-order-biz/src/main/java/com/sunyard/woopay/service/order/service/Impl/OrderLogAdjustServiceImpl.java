@@ -49,9 +49,9 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 	@Override
 	public OrderLogAdjust getByOrderId(String orderId, String adjustSource, String adjustMktId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.in("order_id",orderId);
-		queryWrapper.in("adjust_source",adjustSource);
-		queryWrapper.in("adjust_mkt_id",adjustMktId);
+		queryWrapper.eq("order_id",orderId);
+		queryWrapper.eq("adjust_source",adjustSource);
+		queryWrapper.eq("adjust_mkt_id",adjustMktId);
 		return baseMapper.selectOne(queryWrapper);
 	}
 }

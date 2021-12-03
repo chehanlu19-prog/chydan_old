@@ -95,7 +95,7 @@ public enum OrderPayDealError implements EnumAware {
 	//woopay新增
 	SOURCE_Id_NO_ERROR("40001078","业务系统信息不存在！"),
 	OUT_ORDER_ID_IS_REPEAT("40001079","外部订单号重复"),
-	ORI_PAY_ORDER_NO_ERROR("40001080","退款原支付订单不存在"),
+	ORI_PAY_ORDER_NO_ERROR("40001080","原支付订单不存在"),
 	ORI_PAY_ORDER_REFUNDED_ERROR("40001081","原支付订单已被退款"),
 	NO_SH_REPAY_ORDER_ERROR("40001082","不存在需支付的还款订单信息"),
 	CREDIT_SERVICE_ERROR("40001083","请求信贷中心服务异常！"),
@@ -113,6 +113,7 @@ public enum OrderPayDealError implements EnumAware {
 	ELEC_BOOK_TYPE_ERROR("40001095","电子账簿类型不符"),
 	LOW_USABLED_AMT_ERROR("40001096","电子账簿余额不足"),
 	CREDIT_STATUS_ERROR("40001097","授信状态异常"),
+	ORI_PAY_ORDER_STATUS_ERROR("40001098","原支付订单状态异常"),
 
 
 

@@ -40,6 +40,14 @@ public class ExchangeApiController {
 	private AbstractCommonReqService queryPayOrderService;
 
 	@Autowired
+	@Qualifier( value = "precreateRepayOrderService" )
+	private AbstractCommonReqService precreateRepayOrderService;
+
+	@Autowired
+	@Qualifier( value = "queryRepayOrderService" )
+	private AbstractCommonReqService queryRepayOrderService;
+
+	@Autowired
 	@Qualifier( value = "refundOrderService" )
 	private AbstractCommonReqService refundOrderService;
 
@@ -118,6 +126,30 @@ public class ExchangeApiController {
 	@PostMapping( value = "/order/pay/query" )
 	public ApiRespDto <String> queryPayOrder( @RequestBody ApiReqDto <QueryPayOrderReqDto> reqDto ) {
 		return queryPayOrderService.service( reqDto );
+	}
+
+	/**
+	 * 还款订单预创建
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "order/repayment/precreate" )
+	public ApiRespDto <String> precreateRepayOrder( @RequestBody ApiReqDto <PrecreateRepayOrderReqDto> reqDto ) {
+		return precreateRepayOrderService.service( reqDto );
+	}
+
+	/**
+	 * 还款订单查询
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping( value = "/order/repayment/query" )
+	public ApiRespDto <String> queryRepayOrder( @RequestBody ApiReqDto <QueryRepayOrderReqDto> reqDto ) {
+		return queryRepayOrderService.service( reqDto );
 	}
 
 	/**

@@ -23,7 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
-import com.sunyard.woopay.service.account.dto.req.AcctInfoMainQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.manager.ElecBookManager;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import io.swagger.annotations.Api;
@@ -118,13 +118,13 @@ public class AcctInfoMainController {
 
     /**
      * 查询主体账户
-     * @param acctInfoMainQueryReqDto
+     * @param elecAcctQueryReqDto
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "查询主体账户", notes = "查询主体账户")
     @PostMapping("/query" )
-    public R queryElecBook(@RequestBody AcctInfoMainQueryReqDto acctInfoMainQueryReqDto) {
-        return elecBookManager.queryAcctInfoMain(acctInfoMainQueryReqDto);
+    public R queryElecBook(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto) {
+        return elecBookManager.queryElecAcct(elecAcctQueryReqDto);
     }
 }
