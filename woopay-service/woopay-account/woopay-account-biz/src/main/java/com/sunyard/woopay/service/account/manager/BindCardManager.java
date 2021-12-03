@@ -63,6 +63,7 @@ public class BindCardManager {
                             .eq(AcctLogProcess::getBlngSrcId, bindBankCardConfirmReqDto.getBlngSrcId())
                             .eq(AcctLogProcess::getGalleryId, bindBankCardConfirmReqDto.getGalleryId()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogProcess));
+
             if(null==acctLogProcess || StringUtils.isEmpty(acctLogProcess.getBindCardTxSn())){
                 return R.failed("未查询到绑卡流水号，须先完成绑卡操作！");
             }
