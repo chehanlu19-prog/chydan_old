@@ -41,7 +41,7 @@ public class ElecBookManager {
      * @param reqDto
      * @return
      */
-    public R queryAcctInfoMain(ElecAcctQueryReqDto reqDto){
+    public R queryElecAcct(ElecAcctQueryReqDto reqDto){
         try {
             log.info("收到电子账户查询请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
