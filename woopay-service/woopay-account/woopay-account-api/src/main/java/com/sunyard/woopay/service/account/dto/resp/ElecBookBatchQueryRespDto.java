@@ -9,13 +9,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 电子账簿
+ * 电子账簿查询
  * @author daoq.c
  * @date 2021-12-01 14:41:04
  */
 @Data
 @ApiModel(value = "电子账簿查询响应DTO")
-public class ElecBookRespDto {
+public class ElecBookBatchQueryRespDto {
 
     @ApiModelProperty(value="电子账簿")
     private List<ElecBook> elecBooks;
