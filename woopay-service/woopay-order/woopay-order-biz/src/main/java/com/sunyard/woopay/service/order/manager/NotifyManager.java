@@ -9,10 +9,13 @@ import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
-import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.ElecBookQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
+import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.DelayAccountDto;
 import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
@@ -185,10 +188,10 @@ public class NotifyManager {
 		if(mchResult.getData() ==null){
 			return R.failed("查询商户的账簿信息失败！");
 		}
-		List<ElecBookQueryRespDto.ElecBook> mElecBookList = (List<ElecBookQueryRespDto.ElecBook>)  mchResult.getData();
-		ElecBookQueryRespDto.ElecBook mchAcctElecBook = new ElecBookQueryRespDto.ElecBook();
-		ElecBookQueryRespDto.ElecBook mchRefundElecBook = new ElecBookQueryRespDto.ElecBook();
-		for (ElecBookQueryRespDto.ElecBook elecBook:mElecBookList){
+		List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  mchResult.getData();
+		ElecBookBatchQueryRespDto.ElecBook mchAcctElecBook = new ElecBookBatchQueryRespDto.ElecBook();
+		ElecBookBatchQueryRespDto.ElecBook mchRefundElecBook = new ElecBookBatchQueryRespDto.ElecBook();
+		for (ElecBookBatchQueryRespDto.ElecBook elecBook:mElecBookList){
 			if(elecBook.getBookType().equals("00")){
 				BeanUtils.copyProperties(elecBook,mchAcctElecBook);
 			}else if(elecBook.getBookType().equals("02")){
@@ -264,7 +267,7 @@ public class NotifyManager {
 	 */
 	public R queryElecBook(String blngSrcTp,String blngSrcId,String galleryId,String bookType){
 		//查商户收款户的账簿信息，退款备付金的账簿信息
-		ElecBookQueryReqDto elecReqDto = new ElecBookQueryReqDto();
+		ElecBookBatchQueryReqDto elecReqDto = new ElecBookBatchQueryReqDto();
 		elecReqDto.setBlngSrcTp(blngSrcTp);
 		elecReqDto.setBlngSrcId(blngSrcId);
 		elecReqDto.setGalleryId(galleryId);
@@ -272,8 +275,8 @@ public class NotifyManager {
 		if(acctResult.isFail()){
 			return acctResult;
 		}
-		ElecBookQueryRespDto mElecBookDto = ConvertUtils.convertData(acctResult.getData(),ElecBookQueryRespDto.class);
-		List<ElecBookQueryRespDto.ElecBook>  mElecBookList = mElecBookDto.getElecBooks();
+		ElecBookBatchQueryRespDto mElecBookDto = ConvertUtils.convertData(acctResult.getData(),ElecBookBatchQueryRespDto.class);
+		List<ElecBookBatchQueryRespDto.ElecBook>  mElecBookList = mElecBookDto.getElecBooks();
 		if(mElecBookList.size()<=0){
 			return R.failed("查询商户账簿信息为空！");
 		}
@@ -282,14 +285,14 @@ public class NotifyManager {
 
 	}
 
-	public R platFepeSplit(OrderLogPay ordPay,ElecBookQueryRespDto.ElecBook pyerElecBook,Map coreOrganInfo){
+	public R platFepeSplit(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,Map coreOrganInfo){
 		//查平台手续费收款账簿信息
 		R platResult = queryElecBook(coreOrganInfo.get("type").toString(),coreOrganInfo.get("organId").toString(),ordPay.getGalleryId(),"03");
 		if(platResult.isFail()){
 			return platResult;
 		}
-		List<ElecBookQueryRespDto.ElecBook> pyeeElecBookList = (List<ElecBookQueryRespDto.ElecBook>)  platResult.getData();
-		ElecBookQueryRespDto.ElecBook pyeeElecBook = pyeeElecBookList.get(0);
+		List<ElecBookBatchQueryRespDto.ElecBook> pyeeElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  platResult.getData();
+		ElecBookBatchQueryRespDto.ElecBook pyeeElecBook = pyeeElecBookList.get(0);
 		//登记分账信息表-平台服务费
 		OrderLogSplit platSplit = new OrderLogSplit();
 		platSplit.setSplitId(sequence.nextNo());
@@ -314,7 +317,7 @@ public class NotifyManager {
 		return R.ok(platSplit);
 	}
 
-	public R refuntFeeSplit(OrderLogPay ordPay,ElecBookQueryRespDto.ElecBook pyerElecBook,ElecBookQueryRespDto.ElecBook pyeeElecBook){
+	public R refuntFeeSplit(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,ElecBookBatchQueryRespDto.ElecBook pyeeElecBook){
 		//登记分账信息表-退款备付金
 		OrderLogSplit platSplit = new OrderLogSplit();
 		platSplit.setPyerSrcTp("M");
@@ -341,7 +344,7 @@ public class NotifyManager {
 		return R.ok(platSplit);
 	}
 
-	public R createMktFeeSplit(OrderLogPay ordPay,ElecBookQueryRespDto.ElecBook pyeeElecBook){
+	public R createMktFeeSplit(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook pyeeElecBook){
 		//根据订单号查询订单调整表
 		QueryWrapper wrapper = new QueryWrapper();
 		wrapper.eq("order_id",ordPay.getOrderId());
