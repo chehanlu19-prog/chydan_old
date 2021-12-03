@@ -109,4 +109,16 @@ public class CoreOrganBizConfController {
         return R.ok(coreOrganBizConfService.deleteById(id));
     }
 
+	/**
+	 * 通过id删除机构业务配置
+	 * @param id id
+	 * @return R
+	 */
+	@SysLog("校验配置是否已存在" )
+	@DeleteMapping("/repeat" )
+	@PreAuthorize("@pms.hasPermission('core_coreorganbizconf_del')" )
+	public R checkConfRepeat(@PathVariable String id) {
+		return R.ok(coreOrganBizConfService.deleteById(id));
+	}
+
 }

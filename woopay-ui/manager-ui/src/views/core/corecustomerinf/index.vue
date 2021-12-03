@@ -48,7 +48,7 @@
       </avue-crud>
     </basic-container>
 
-    <el-dialog title="证件信息" :visible.sync="dialogFormVisible">
+    <el-dialog title="证件信息" :visible.sync="dialogFormVisible" @close="handleClose">
       <avue-form ref="form1" v-model="formData" :table-loading="tableLoading"
                  :option="tableOptionIdCard"></avue-form>
 
@@ -170,6 +170,10 @@ export default {
       this.dialogFormVisible = true
       this.formData=JSON.parse(row.idCardInfo)
       // this.tableOptionExpand.detail = true
+    },
+    handleClose(){
+      this.dialogFormVisible = false
+      this.$refs.form1.resetFields()
     },
   }
 }

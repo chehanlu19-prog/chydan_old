@@ -71,12 +71,10 @@
       </el-dialog>
       <!--开户弹窗-->
       <el-dialog
-        title="开户"
+        title="开户信息维护"
         :visible.sync="dialogFormAccount"
         width="60%"
         :before-close="handleClose1">
-        <el-tabs class="title-s" v-model="activeName" type="card" @tab-click="handleClickTab">
-          <el-tab-pane label="企业开户" name="first" :key="'1'">
             <avue-form ref="form1" v-model="formDataCorporation" :table-loading="tableLoading" @submit="submitCorporation"
                        :option="tableOptionCorporation">
               <!--法人身份证正反面-->
@@ -122,8 +120,6 @@
                 </el-upload>
               </template>
             </avue-form>
-          </el-tab-pane>
-        </el-tabs>
 
       </el-dialog>
 
@@ -190,6 +186,7 @@
         },
         methods: {
             getList(page, params) {
+              this.searchForm={"type":"Z"}
                 this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
