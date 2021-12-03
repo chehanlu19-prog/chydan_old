@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.service.core.service.CustomerService;
@@ -32,6 +33,7 @@ public class CoreCustomerInfoController {
     @ApiOperation("客户信息同步")
     @PostMapping(value = "/sync")
     @Inner(value = false)
+	@ApiSign
     public ApiRespDto<ApiRespContentDto> sync(@RequestBody ApiReqDto<CustomerSyncDto> apiReqDto){
         return customerService.sync(apiReqDto);
     }
@@ -41,6 +43,7 @@ public class CoreCustomerInfoController {
     @ApiOperation("客户实名认证")
     @PostMapping(value = "/auth")
     @Inner(value = false)
+	@ApiSign
     public ApiRespDto<ApiRespContentDto> auth(@RequestBody ApiReqDto<CustomerAuthDto> apiReqDto){
         return customerService.auth(apiReqDto);
     }
@@ -49,6 +52,7 @@ public class CoreCustomerInfoController {
     @ApiOperation("客户人脸识别")
     @PostMapping(value = "/face/recon")
     @Inner(value = false)
+	@ApiSign
     public ApiRespDto<ApiRespContentDto> face(@RequestBody ApiReqDto<CustomerFaceDto> apiReqDto){
         return customerService.face(apiReqDto);
     }
@@ -57,6 +61,7 @@ public class CoreCustomerInfoController {
     @ApiOperation("查询客户信息")
     @PostMapping(value = "/query")
     @Inner(value = false)
+	@ApiSign
     public ApiRespDto<CustomerResultDto> query(@RequestBody ApiReqDto<CustomerQueryDto> apiReqDto){
         return customerService.query(apiReqDto);
     }
