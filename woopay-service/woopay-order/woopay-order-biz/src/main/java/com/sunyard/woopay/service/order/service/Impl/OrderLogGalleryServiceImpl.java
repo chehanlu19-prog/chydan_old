@@ -45,11 +45,10 @@ public class OrderLogGalleryServiceImpl extends ServiceImpl<OrderLogGalleryMappe
 	}
 
 	@Override
-	public boolean updateByOrderInfo(String orderId, String orderType, OrderLogGallery orderLogGallery) {
+	public boolean updateByOrderInfo(OrderLogGallery orderLogGallery) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.in("order_id",orderId);
-		queryWrapper.in("order_type",orderType);
-		super.update(orderLogGallery,queryWrapper);
-		return false;
+		queryWrapper.eq("order_id",orderLogGallery.getOrderId());
+		queryWrapper.eq("order_type",orderLogGallery.getOrderType());
+		return super.update(orderLogGallery,queryWrapper);
 	}
 }
