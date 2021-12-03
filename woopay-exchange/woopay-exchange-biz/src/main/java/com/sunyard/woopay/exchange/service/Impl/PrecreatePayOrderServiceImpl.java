@@ -230,7 +230,6 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 
 		orderInfoDto.setOrderSumAmt(reqContentDto.getOrderInfo().getSumAmt());//订单总金额
 		orderInfoDto.setInAcctNo(reqContentDto.getOrderInfo().getInAcctNo());//商户收款账簿号
-		orderInfoDto.setDescription("");//商品描述--由于表结构变更，需修改
 		// TODO: 2021/11/30
 
 		//场景信息
