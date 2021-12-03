@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 public class OAuthKit {
 
 	/**
-	 * mock 请求增加统一请求头
+	 * IgnoreScan 请求增加统一请求头
 	 * @return
 	 */
 	public static RequestPostProcessor token() {
