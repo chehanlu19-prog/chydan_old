@@ -18,22 +18,20 @@
 package com.sunyard.woopay.service.account.controller;
 
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.account.dto.req.BindBankCardConfirmReqDto;
-import com.sunyard.woopay.service.account.dto.req.BindBankCardReqDto;
-import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
-import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
+import com.sunyard.woopay.service.account.dto.req.*;
+import com.sunyard.woopay.service.account.manager.AccountOpenManager;
 import com.sunyard.woopay.service.account.manager.BindCardManager;
 import com.sunyard.woopay.service.account.manager.ImageFileCollectManager;
-import com.sunyard.woopay.service.account.manager.AccountOpenManager;
+import com.sunyard.woopay.service.account.manager.SignApplyManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-
-import java.io.File;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 
 /**
@@ -56,6 +54,9 @@ public class OpenAccountController {
 
     @Autowired
     private ImageFileCollectManager imageFileCollectManager;
+
+    @Autowired
+    private SignApplyManager signApplyManager;
 
     /**
      * 影印件采集上传
@@ -107,14 +108,14 @@ public class OpenAccountController {
 
     /**
      * 签约申请
-     * @param openAccountReqDto
+     * @param userSignApplyReqDto
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "签约申请", notes = "签约申请")
     @PostMapping("/sign/apply" )
-    public R signApply(@RequestBody OpenAccountReqDto openAccountReqDto) {
-        return accountOpenManager.openAccountHandler(openAccountReqDto);
+    public R signApply(@RequestBody UserSignApplyReqDto userSignApplyReqDto) {
+        return signApplyManager.signApplyHandler(userSignApplyReqDto);
     }
 
 

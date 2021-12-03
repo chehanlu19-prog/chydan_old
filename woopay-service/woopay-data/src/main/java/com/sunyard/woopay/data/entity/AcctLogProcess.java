@@ -62,14 +62,14 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="所属源编号")
     private String blngSrcId;
     /**
-     * 账户类型（00-企业，01-个体, 03-个人）
+     * 账户类型（01-企业，02-个体户, 03-个人）
      */
-    @ApiModelProperty(value="账户类型（00-企业，01-个体, 03-个人）")
+    @ApiModelProperty(value="账户类型（01-企业，02-个体户, 03-个人）")
     private String acctType;
     /**
      * 文件采集标识
      */
-    @ApiModelProperty(value="文件采集标识：01-未发起，02-已发起，03-未通过，04已通过")
+    @ApiModelProperty(value="文件采集标识：01-未采集，02-采集中，03-采集成功，04-采集失败")
     private String imageFileFlag;
     /**
      * 文件流水号（通道）
@@ -79,29 +79,27 @@ private static final long serialVersionUID = 1L;
     /**
      * 绑卡标识
      */
-    @ApiModelProperty(value="绑卡标识：01-未发起，02-已发起，03-未通过，04已通过")
+    @ApiModelProperty(value="绑卡标识：01-未绑卡，02-绑卡中，03-绑卡成功，04-绑卡失败")
     private String bindCardFlag;
-
     /**
      * 绑定银行账户流水号（通道）
      */
     @ApiModelProperty(value="绑定银行账户流水号（通道）")
     private String bindCardTxSn;
-
     /**
      * 开户标识
      */
-    @ApiModelProperty(value="开户标识：01-未发起，02-已发起，03-未通过，04已通过")
+    @ApiModelProperty(value="开户标识：01-未开户，02-开户中，03-开户成功，04-开户失败")
     private String openFlag;
     /**
      * 签约标识
      */
-    @ApiModelProperty(value="签约标识：01-未发起，02-已发起，03-未通过，04已通过")
+    @ApiModelProperty(value="签约标识：01-未签约，02-签约中，03-签约成功，04-签约失败")
     private String signFlag;
     /**
      * 进件标识
      */
-    @ApiModelProperty(value="进件标识：01-未发起，02-已发起，03-未通过，04已通过")
+    @ApiModelProperty(value="进件标识：01-未进件，02-进件中，03-进件成功，04-进件失败")
     private String applyFlag;
     /**
      * 账户状态
