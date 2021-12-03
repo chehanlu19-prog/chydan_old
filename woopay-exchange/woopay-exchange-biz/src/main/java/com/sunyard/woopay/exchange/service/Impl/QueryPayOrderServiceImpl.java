@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.exchange.dto.*;
@@ -52,7 +53,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		}else if(r.getCode() != 1){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
 		}else{
-			orderLogPay = (OrderLogPay) r.getData();
+			orderLogPay = ConvertUtils.convertData(r.getData(), OrderLogPay.class);
 		}
 		log.debug("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPay));
 		//组装支付订单查询返回信息

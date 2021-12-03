@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
@@ -113,7 +114,7 @@ public class OrderPayServiceImpl extends AbstractCommonReqService<OrderPayReqDto
 		}else if(r.getCode() != 1){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
 		}else{
-			orderLogPay = (OrderLogPay) r.getData();
+			orderLogPay = ConvertUtils.convertData(r.getData(), OrderLogPay.class);
 		}
 		//校验查询出来的订单信息
 		if(orderLogPay.getOrderStatus() != "00"){

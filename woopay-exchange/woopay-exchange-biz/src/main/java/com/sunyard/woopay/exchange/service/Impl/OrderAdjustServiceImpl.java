@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -99,7 +100,7 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		}else if(r.getCode() != 1){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
 		}else{
-			orderLogPay = (OrderLogPay) r.getData();
+			orderLogPay = ConvertUtils.convertData(r.getData(), OrderLogPay.class);
 		}
 		if(orderLogPay.getOrderStatus() != "00"){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
