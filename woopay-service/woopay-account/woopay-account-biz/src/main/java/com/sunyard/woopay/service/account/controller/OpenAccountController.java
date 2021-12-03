@@ -118,6 +118,16 @@ public class OpenAccountController {
         return signApplyManager.signApplyHandler(userSignApplyReqDto);
     }
 
-
+    /**
+     * TODO 进件申请
+     * @param userSignApplyReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "进件申请", notes = "进件申请")
+    @PostMapping("/intoPiece/apply" )
+    public R intoPiece(@RequestBody UserSignApplyReqDto userSignApplyReqDto) {
+        return signApplyManager.signApplyHandler(userSignApplyReqDto);
+    }
 
 }

@@ -40,6 +40,6 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/acctinfomain/query" )
-    R queryElecBook(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto);
+    R queryElecAcct(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto);
 
 }

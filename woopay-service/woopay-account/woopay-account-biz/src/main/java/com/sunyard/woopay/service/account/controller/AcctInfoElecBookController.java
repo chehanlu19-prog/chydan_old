@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.ElecBookCreateReqDto;
 import com.sunyard.woopay.service.account.manager.ElecBookManager;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import io.swagger.annotations.Api;
@@ -139,4 +140,15 @@ public class AcctInfoElecBookController {
         return elecBookManager.queryByBookNo(bookNo);
     }
 
+    /**
+     * 电子账簿创建
+     * @param elecBookCreateReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "电子账簿创建", notes = "电子账簿创建")
+    @RequestMapping("/create" )
+    public R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
+        return elecBookManager.createElecBook(elecBookCreateReqDto);
+    }
 }
