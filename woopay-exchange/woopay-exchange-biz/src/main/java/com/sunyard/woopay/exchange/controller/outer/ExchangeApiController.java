@@ -1,11 +1,14 @@
 package com.sunyard.woopay.exchange.controller.outer;
 
+import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.manager.PrePayOrderManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @Date : 2021/11/23 17:23
  * @Version : 1.0
  */
+@Slf4j
 @RequestMapping(value = "/exchange/")
 @RestController
 public class ExchangeApiController {
@@ -79,17 +83,19 @@ public class ExchangeApiController {
 	@Qualifier( value = "pagingQueryPayOrderService" )
 	private AbstractCommonReqService pagingQueryPayOrderService;
 
+	@Autowired
+	private PrePayOrderManager prePayOrderManager;
 
 	/**
 	 * 支付订单预创建
 	 * @param reqDto
 	 * @return
 	 */
-	@ApiSign
 	@Inner(value = false)
 	@PostMapping( value = "order/pay/precreate" )
-	public ApiRespDto <String> precreatePayOrder( @RequestBody ApiReqDto <PrecreatePayOrderReqDto> reqDto ) {
-		return precreatePayOrderService.service( reqDto );
+	public ApiRespDto<String> preOrderCreate(@RequestBody ApiReqDto<PrecreatePayOrderReqDto> reqDto ) {
+		log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
+		return prePayOrderManager.preOrderCreate(reqDto,reqDto.getContent());
 	}
 
 	/**
