@@ -5,8 +5,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.ArrayList;
-
 
 /**
  * @Description 支付订单查询
@@ -76,25 +74,25 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 * 客户信息
 	 */
 	@ApiModelProperty(value="客户信息")
-	private CustomerInfoDto customerInfoDto;
+	private CustomerInfoDto customerInfo;
 
 	/**
 	 * 订单信息
 	 */
 	@ApiModelProperty(value="订单信息")
-	private QueryPayOrderRespOrderInfoDto orderInfoDto;
+	private QueryPayOrderRespOrderInfoDto orderInfo;
 
 	/**
 	 * 商品信息
 	 */
 	@ApiModelProperty(value="商品信息")
-	private ArrayList<PrecreatePayOrderReqGoodInfoDto> goodInfoList;
+	private Object goodInfoList;
 
 	/**
 	 * 商户备用字段
 	 */
 	@ApiModelProperty(value="商户备用字段")
-	private PrecreatePayOrderReqMerchantRemarkDto merchantRemark;
+	private Object merchantRemark;
 
 	/**
 	 * 借据号
@@ -106,7 +104,7 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 * 场景信息
 	 */
 	@ApiModelProperty(value="场景信息")
-	private ScenesInfoDto scenesInfoDto;
+	private ScenesInfoDto scenesInfo;
 
 
 }
