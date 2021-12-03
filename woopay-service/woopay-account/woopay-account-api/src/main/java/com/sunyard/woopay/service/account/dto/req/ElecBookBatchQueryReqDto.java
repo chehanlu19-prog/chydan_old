@@ -14,7 +14,7 @@ import java.io.Serializable;
  */
 @Data
 @ApiModel(value = "电子账簿查询请求DTO")
-public class ElecBookQueryReqDto implements Serializable,Validate {
+public class ElecBookBatchQueryReqDto implements Serializable,Validate {
 
     @ApiModelProperty(value="所属源类型")
     private String blngSrcTp;
