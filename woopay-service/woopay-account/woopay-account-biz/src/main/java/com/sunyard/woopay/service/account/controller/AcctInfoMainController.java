@@ -117,12 +117,12 @@ public class AcctInfoMainController {
 
 
     /**
-     * 查询主体账户
+     * 查询电子账户
      * @param elecAcctQueryReqDto
      * @return
      */
     @Inner(value = false)
-    @ApiOperation(value = "查询主体账户", notes = "查询主体账户")
+    @ApiOperation(value = "查询电子账户", notes = "查询电子账户")
     @PostMapping("/query" )
     public R queryElecBook(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto) {
         return elecBookManager.queryElecAcct(elecAcctQueryReqDto);

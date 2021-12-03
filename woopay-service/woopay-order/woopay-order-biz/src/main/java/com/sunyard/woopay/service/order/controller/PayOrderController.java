@@ -82,6 +82,20 @@ public class PayOrderController {
 	}
 
 	/**
+	 * 支付订单查询
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付订单查询", notes = "支付订单查询")
+	@PostMapping( value = "/pay/query/info" )
+	@ParamVerify
+	public R payOrderQueryInfo(@RequestBody PayOrderQueryReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.payOrderQueryInfo(req);
+	}
+
+	/**
 	 * 用户订单列表查询
 	 * @param req
 	 * @return

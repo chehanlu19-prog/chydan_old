@@ -14,18 +14,12 @@ import java.io.Serializable;
  */
 @Data
 @ApiModel(value = "电子账簿查询请求DTO")
-public class ElecBookReqDto implements Serializable,Validate {
+public class ElecBookCreateReqDto implements Serializable,Validate {
 
-    @ApiModelProperty(value="所属源类型")
-    private String blngSrcTp;
+    @ApiModelProperty(value="电子账户号")
+    private String acctNo;
 
-    @ApiModelProperty(value="所属源编号")
-    private String blngSrcId;
-
-    @ApiModelProperty(value="通道编号")
-    private String galleryId;
-
-    @ApiModelProperty(value="电子账簿类型：01-收款账簿，02-退款备付金账簿，03-营销账簿，04-其他账簿")
+    @ApiModelProperty(value="电子账簿类型：01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-其他账簿")
     private String bookType;
 
     @Override

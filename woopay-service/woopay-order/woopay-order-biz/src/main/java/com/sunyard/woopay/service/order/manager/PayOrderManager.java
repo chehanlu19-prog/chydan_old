@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -109,6 +110,34 @@ public class PayOrderManager {
 				return  R.failed("未查询到订单信息！");
 			}
 			BeanUtils.copyProperties(orderLogPay,respDto);
+			return R.ok(respDto);
+		} catch (Exception e) {
+			log.error("查询订单信息，发送请求失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+	}
+
+	/**
+	 * 查询订单信息
+	 * 1.创建订单
+	 * 2.返回创建结果
+	 * @param reqDto
+	 * @return
+	 */
+	public R payOrderQueryInfo(PayOrderQueryReqDto reqDto) {
+		try {
+			if(StringUtils.isEmpty(reqDto.getOrderId())&&StringUtils.isEmpty(reqDto.getOutOrderId())){
+				return  R.failed("订单号和外部订单号不能同时为空！");
+			}
+			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(reqDto.getOrderId(),reqDto.getOutOrderId());
+			PayOrderQueryInfoRespDto respDto = new PayOrderQueryInfoRespDto();
+			BeanUtils.copyProperties(orderLogPay,respDto);
+			respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+			respDto.setUpdatedTime(orderLogPay.getUpdatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+			respDto.setRequestTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+			if(orderLogPay==null){
+				return  R.failed("未查询到订单信息！");
+			}
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.error("查询订单信息，发送请求失败！！！", e);

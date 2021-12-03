@@ -35,9 +35,6 @@ public class OrderInfoDto implements BaseReqContentDto {
 	@ApiModelProperty("商户收款账簿号")
 	private String inAcctNo;
 
-	@ApiModelProperty("描述")
-	private Object description;
-
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("订单标题",subject);
@@ -50,9 +47,5 @@ public class OrderInfoDto implements BaseReqContentDto {
 		if(this.orderPayAmt.compareTo(new BigDecimal(0))<=0){
 			throw OrderException.ORDER_PAY_AMT_ILLEGAL;
 		}
-		if (this.description == null){
-			throw OrderException.DESCRIPTION_NO_DATA;
-		}
-
 	}
 }
