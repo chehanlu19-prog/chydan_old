@@ -1,0 +1,91 @@
+package com.sunyard.woopay.exchange;
+
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.util.DateUtils;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * @Description 支付订单预创建测试
+ * @Author : zyf
+ * @Date : 2021/11/23 18:26
+ * @Version : 1.0
+ */
+public class PrecreatePayOrderTest {
+
+	public static void main( String[] args ) {
+		//公网访问测试环境：
+//		String apiUrl = "http://122.224.86.99:8781/trade/general/firstCreate";
+		//办公网访问测试环境：
+//		String apiUrl = "http://172.16.0.170:8083/trade/general/firstCreate";
+		//本地测试环境
+		String apiUrl = "http://localhost:8001/exchange/order/pay/precreate";
+		Map < String, Object > request = new HashMap <>( );
+
+		//请求报文头
+		request.put( "version" , "1.0" );
+		request.put( "signType" , "RSA2" );
+		request.put( "sign" , "11111" );
+		request.put( "reqDate" , DateUtils.getDate() );
+		request.put( "reqTime" , DateUtils.getTime() );
+		request.put( "sourceType" , "M" );
+		request.put( "sourceId" , "shanghu_0001" );
+		request.put( "transCode" , "2001" );
+
+		//请求报文体
+		Map < String, Object > bizContent = new HashMap <>( );
+		bizContent.put( "outOrderId" , "outOrderId_"+DateUtils.getDateTime() );
+		bizContent.put( "bizChannel" , "00" );
+		bizContent.put( "bizScenes" , "01" );
+
+		Map < String, String > devcInfo = new HashMap <>( );
+		devcInfo.put( "ip" , "www.devcInfo.com" );
+		bizContent.put( "devcInfo" , devcInfo );
+
+		bizContent.put( "returnUrl" , "www.returnUrl.com" );
+		bizContent.put( "quitUrl" , "www.quitUrl.com" );
+		bizContent.put( "notifyUrl" , "www.notifyUrl.com" );
+		bizContent.put( "overTime" , "60" );
+		bizContent.put( "customerId" , "10002" );
+
+		Map < String, String > orderInfoDto = new HashMap <>( );
+		orderInfoDto.put( "subject" , "subject-test" );
+		orderInfoDto.put( "merchantId" , "20000" );
+		orderInfoDto.put( "inAcctNo" , "zhangbu_01" );
+		orderInfoDto.put( "sumAmt" , "100.00" );
+		orderInfoDto.put( "disableStg" , "00" );
+		bizContent.put( "orderInfo" , orderInfoDto );
+
+		Map < String, String > scenesInfoDto = new HashMap <>( );
+		scenesInfoDto.put( "storeId" , "mendian_001" );
+		scenesInfoDto.put( "storeName" , "store001" );
+		bizContent.put( "scenesInfo" , scenesInfoDto );
+
+		//组装后的报文
+		request.put( "content" , bizContent );
+		System.out.println( "请求信息:" + JSON.toJSONString( request ) );
+
+		//发送
+		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
+		System.out.println( "返回消息:" + respMsg );
+		JSONObject respJson = JSON.parseObject( respMsg );
+		// 判断返回码
+		if ( !"10000".equals( respJson.get( "code" ) ) ) {
+			// 查看错误原因
+			return;
+		}
+		// 验证签名
+//		boolean verifyResult = ApiSignTools.verify(respJson);
+//		System.out.println("验签结果:" + verifyResult);
+		// 判断业务结果
+//		JSONObject respBiz = respJson.getJSONObject( "bizContent" );
+//		if ( "S".equals( respBiz.get( "result" ) ) ) {
+//			// 业务成功
+//		}
+
+	}
+
+
+}

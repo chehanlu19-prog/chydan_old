@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.token.dto.TokenCreateResult;
@@ -95,7 +96,7 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 		//订单信息存表
 		R r = woopayOrderFeign.payOrderCreate(payOrderCreateReqDto);
 		log.info("订单中心创建结果：",r.toString());
-		if(r == null || r.getCode() != 1){
+		if(r == null || r.getCode() != 0){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_DATA_INSERT_ERROR);
 		}
 		//查询存入表中的订单信息
@@ -103,10 +104,10 @@ public class PrecreatePayOrderServiceImpl extends AbstractCommonReqService<Precr
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		payOrderQueryReqDto.setOutOrderId(payOrderCreateReqDto.getOutOrderId());
 		R orderQuery = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-		if(r == null || orderQuery.getCode() != 1){
+		if(orderQuery == null || orderQuery.getCode() != 0){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_DATA_INSERT_ERROR);
 		}else {
-			orderLogPay = (OrderLogPay) r.getData();
+			orderLogPay = ConvertUtils.convertData(orderQuery.getData(), OrderLogPay.class);
 		}
 
 		//token处理
