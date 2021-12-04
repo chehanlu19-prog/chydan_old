@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundCreateReqDto;
+import com.sunyard.woopay.service.order.dto.req.OrderRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.manager.OrderRefundManage;
 import io.swagger.annotations.Api;
@@ -25,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/exchange")
+@RequestMapping("/order")
 @Api(value = "ord", tags = " 退款订单管理")
 public class OrderRefundController {
 
@@ -33,17 +34,31 @@ public class OrderRefundController {
 	private OrderRefundManage orderRefundManage;
 
 	/**
-	 * 订单退款创建
+	 * 退款订单创建
 	 * @param req
 	 * @return
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "订单退款创建", notes = "订单退款创建")
-	@PostMapping( value = "/order/refund" )
+	@ApiOperation(value = "发起退款", notes = "发起退款")
+	@PostMapping( value = "/refund/create" )
 	@ParamVerify
-	public R updateById(@RequestBody OrderRefundCreateReqDto req) {
-		log.info("订单退款创建请求参数:{}", JSON.toJSON(req));
+	public R orderRefundCreate(@RequestBody OrderRefundCreateReqDto req) {
+		log.info("订单退款请求参数:{}", JSON.toJSON(req));
 		return R.ok(orderRefundManage.orderRefundCreate(req));
+	}
+
+	/**
+	 * 发起退款
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "发起退款", notes = "发起退款")
+	@PostMapping( value = "/initiate/refund" )
+	@ParamVerify
+	public R orderRefund(@RequestBody OrderRefundReqDto req) {
+		log.info("订单退款请求参数:{}", JSON.toJSON(req));
+		return R.ok(orderRefundManage.orderRefund(req));
 	}
 
 

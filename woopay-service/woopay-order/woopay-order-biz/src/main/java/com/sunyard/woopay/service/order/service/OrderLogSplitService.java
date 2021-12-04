@@ -29,4 +29,11 @@ import com.sunyard.woopay.data.entity.OrderLogSplit;
 public interface OrderLogSplitService extends IService<OrderLogSplit> {
 	boolean saveInfo(OrderLogSplit orderLogSplit);
 
+	/**
+	 * 更新分账结果
+	 * @param orderLogSplit
+	 * @return
+	 */
+	int updateSplitStatus(OrderLogSplit orderLogSplit);
+
 }

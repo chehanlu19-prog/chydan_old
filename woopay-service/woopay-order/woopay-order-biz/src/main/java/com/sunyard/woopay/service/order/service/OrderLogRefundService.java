@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 
 /**
@@ -28,9 +29,11 @@ import com.sunyard.woopay.data.entity.OrderLogRefund;
  */
 public interface OrderLogRefundService extends IService<OrderLogRefund> {
 
-	int orderLogRefund(OrderLogRefund orderLogRefund);
+	boolean saveInfo(OrderLogRefund orderLogRefund);
 
-	int updateOrderLogRefund(OrderLogRefund orderLogRefund);
+	OrderLogRefund queryByOutOrderId(String outOrderId);
+
+	int updateOrderStatus(OrderLogRefund orderLogRefund,String orderStatus);
 
 
 }
