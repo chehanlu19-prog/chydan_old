@@ -48,7 +48,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		// 组装退款订单查询请求参数
 		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
 		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
-		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getRfndOrdId());// TODO
+//		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getRfndOrdId());// TODO
 
 		// 调用查询退款预下单流水接口
 		R result = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
@@ -58,7 +58,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
 		}
 		// 处理回执数据，封装应答
-		return buildBackResponse(result);
+		return buildBackResponse(result, reqContentDto);
 	}
 
 	/**
@@ -66,7 +66,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 	 * @param result
 	 * @return
 	 */
-	private ApiRespDto buildBackResponse(R result){
+	private ApiRespDto buildBackResponse(R result, QueryRefundOrderReqDto reqContentDto){
 		// 解析回执明细数据
 		OrderRefundQueryRespDto orderRefundQueryRespDto = ConvertUtils.convertData(result.getData(), OrderRefundQueryRespDto.class);
 		List<OrderRefundQueryRespDto.RefundDetail> refundDetails = orderRefundQueryRespDto.getRefundDetails();
@@ -79,12 +79,24 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		for(OrderRefundQueryRespDto.RefundDetail refundDetail : refundDetails){
 			if(StringUtils.equals(refundDetail.getPrntOrderId(), "/")){
 				BeanUtils.copyProperties(refundDetail, outRefundOrderRespDto);
+				outRefundOrderRespDto.setCreatedTime(refundDetail.getCreatedTime());
+				outRefundOrderRespDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
+				outRefundOrderRespDto.setRfndOrdId(refundDetail.getOrderId());
+				outRefundOrderRespDto.setApplyAmt(refundDetail.getOrderSumAmt().toString());
+				outRefundOrderRespDto.setRefundedAmt(refundDetail.getOrderShRefundAmt().toString());
+				outRefundOrderRespDto.setResult("S");
 				continue;
 			}
 			QueryRefundOrderDetailInfoDto respOrderInfoDto = new QueryRefundOrderDetailInfoDto();
-			BeanUtils.copyProperties(refundDetail, respOrderInfoDto);
+			respOrderInfoDto.setSubRfndOrdId(refundDetail.getOrderId());
+//			respOrderInfoDto.setOrderId();// TODO
+			respOrderInfoDto.setOrderPayAmt(refundDetail.getOrderSumAmt().toString());
+			respOrderInfoDto.setRefundedAmt(refundDetail.getOrderShRefundAmt().toString());
+			respOrderInfoDto.setRefundStatus(refundDetail.getOrderStatus());
+			respOrderInfoDto.setFinishedTime(refundDetail.getCreatedTime());
 			detailInfoDtos.add(respOrderInfoDto);
 		}
+		outRefundOrderRespDto.setQueryRefundOrderDetailInfoDtos(detailInfoDtos);
 		// 返回应答
 		return ApiRespDto.success(ResponseDto.successResp(outRefundOrderRespDto));
 	}

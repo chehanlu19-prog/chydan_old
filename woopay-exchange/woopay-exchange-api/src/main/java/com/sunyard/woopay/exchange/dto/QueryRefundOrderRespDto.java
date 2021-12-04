@@ -59,7 +59,7 @@ public class QueryRefundOrderRespDto extends ApiRespContentDto {
 	 * 退款订单创建时间
 	 */
 	@ApiModelProperty(value="退款订单创建时间")
-	private LocalDateTime createdTime;
+	private String createdTime;
 
 	/**
 	 * 申请退款金额

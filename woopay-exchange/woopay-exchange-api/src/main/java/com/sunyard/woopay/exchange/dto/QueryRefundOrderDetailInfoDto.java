@@ -26,13 +26,13 @@ public class QueryRefundOrderDetailInfoDto {
 	 * 原支付单订单号
 	 */
 	@ApiModelProperty(value="原支付单订单号")
-	private BigDecimal orderId;
+	private String orderId;
 
 	/**
 	 * 原订单支付金额
 	 */
 	@ApiModelProperty(value="原订单支付金额")
-	private BigDecimal orderPayAmt;
+	private String orderPayAmt;
 
 	/**
 	 * 实际退款金额
