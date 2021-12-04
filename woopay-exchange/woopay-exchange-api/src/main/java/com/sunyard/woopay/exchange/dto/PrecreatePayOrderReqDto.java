@@ -12,7 +12,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 
 /**
@@ -89,13 +88,13 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 	 * 商品信息
 	 */
 	@ApiModelProperty(value="商品信息")
-	private List<PrecreatePayOrderReqGoodInfoDto> goodInfoList;
+	private Object goodInfoList;
 
 	/**
 	 * 商户备用字段
 	 */
 	@ApiModelProperty(value="商户备用字段")
-	private PrecreatePayOrderReqMerchantRemarkDto merchantRemark;
+	private Object merchantRemark;
 
 	/**
 	 * 场景信息
