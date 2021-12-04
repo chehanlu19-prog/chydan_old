@@ -20,6 +20,8 @@ package com.sunyard.woopay.service.order.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 
+import java.util.List;
+
 /**
  * 订单调整记录表
  *
@@ -30,4 +32,6 @@ public interface OrderLogAdjustService extends IService<OrderLogAdjust> {
 	boolean saveInfo(OrderLogAdjust orderLogAdjust);
 
 	OrderLogAdjust getByOrderId(String orderId,String adjustSource,String adjustMktId);
+
+	List<OrderLogAdjust> queryByOrderId(String orderId);
 }

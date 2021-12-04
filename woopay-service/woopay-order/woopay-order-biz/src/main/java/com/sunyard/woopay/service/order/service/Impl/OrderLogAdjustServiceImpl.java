@@ -24,6 +24,7 @@ import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 订单调整记录表
@@ -47,11 +48,18 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 	}
 
 	@Override
+	public List<OrderLogAdjust> queryByOrderId(String orderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("ORDER_ID",orderId);
+		return baseMapper.selectList(queryWrapper);
+	}
+
+	@Override
 	public OrderLogAdjust getByOrderId(String orderId, String adjustSource, String adjustMktId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.in("order_id",orderId);
-		queryWrapper.in("adjust_source",adjustSource);
-		queryWrapper.in("adjust_mkt_id",adjustMktId);
+		queryWrapper.eq("order_id",orderId);
+		queryWrapper.eq("adjust_source",adjustSource);
+		queryWrapper.eq("adjust_mkt_id",adjustMktId);
 		return baseMapper.selectOne(queryWrapper);
 	}
 }

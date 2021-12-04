@@ -35,8 +35,8 @@ public class OrderInfoDto implements BaseReqContentDto {
 	@ApiModelProperty("商户收款账簿号")
 	private String inAcctNo;
 
-	@ApiModelProperty("描述")
-	private Object description;
+	@ApiModelProperty("禁用分期标识")
+	private String disableStg;
 
 	@Override
 	public void validateParam() {
@@ -44,15 +44,12 @@ public class OrderInfoDto implements BaseReqContentDto {
 		OrderException.isEmpty("商户号",merchantId);
 		OrderException.isEmpty("商户名称",merchantName);
 		OrderException.isEmpty("商户收款账簿号",inAcctNo);
+		OrderException.isEmpty("禁用分期标识",disableStg);
 		if(this.orderSumAmt.compareTo(new BigDecimal(0))<=0){
 			throw OrderException.ORDER_SUN_AMT_ILLEGAL;
 		}
 		if(this.orderPayAmt.compareTo(new BigDecimal(0))<=0){
 			throw OrderException.ORDER_PAY_AMT_ILLEGAL;
 		}
-		if (this.description == null){
-			throw OrderException.DESCRIPTION_NO_DATA;
-		}
-
 	}
 }

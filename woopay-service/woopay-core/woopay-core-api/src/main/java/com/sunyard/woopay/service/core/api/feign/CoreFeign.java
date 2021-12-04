@@ -7,14 +7,12 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import java.util.Map;
-
 /**
  * @description: 核心feign
  * @author: jiaB.Jin
  * @create: 2021-11-24 16:09
  **/
-@FeignClient(name = "woopay-credit-biz")
+@FeignClient(name = "woopay-core-biz" , contextId = "1")
 public interface CoreFeign {
 
     @PostMapping( value = "cr/customer/credit/quota" )
@@ -22,6 +20,9 @@ public interface CoreFeign {
 
     @PostMapping( value = "cr/merchant/credit/quota" )
     R merchantCreditQuota(@RequestBody MerchantCreditQuotaReqDto req);
+
+	@PostMapping( value = "/core/plat/info/get" )
+	R getPTDetail();
 
 
 }

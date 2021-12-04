@@ -22,6 +22,8 @@ import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 /**
  * 分账流水表
  *
@@ -31,4 +33,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, OrderLogSplit> implements OrderLogSplitService {
 
+	@Override
+	public boolean saveInfo(OrderLogSplit orderLogSplit) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogSplit.setSplitStatus("0");//0-已登记、1-已分账、2-已记账
+		orderLogSplit.setDeletedFlag("N");//未删除标记
+		orderLogSplit.setUpdatedTime(currentTime);
+		orderLogSplit.setCreatedTime(currentTime);
+		return super.save(orderLogSplit);
+	}
+
+	@Override
+	public int updateSplitStatus(OrderLogSplit orderLogSplit) {
+		return 0;
+	}
 }

@@ -41,6 +41,13 @@ public interface WoopayOrderFeign {
 	@PostMapping("/ord/pay/query")
 	R payOrderQuery(@RequestBody PayOrderQueryReqDto reqDto);
 	/**
+	 * 查询支付订单流水表
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/query/info")
+	R payOrderQueryInfo(@RequestBody PayOrderQueryReqDto reqDto);
+	/**
 	 * 支付结果通知
 	 * @param reqDto
 	 * @return
@@ -70,5 +77,14 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping("/ord/cust/list/query")
 	R custOrderListQuery(@RequestBody QueryReqDto reqDto);
+
+	/**
+	 * 退款订单创建
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/order/refund/create")
+	R orderRefundCreate(@RequestBody OrderRefundCreateReqDto reqDto);
+
 
 }
