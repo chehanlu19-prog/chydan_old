@@ -4,12 +4,10 @@ import cn.hutool.core.date.DatePattern;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.exchange.dto.*;
-import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -41,25 +39,25 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, QueryPayOrderReqDto reqContentDto, Map<String, Object> context) {
-
+		QueryPayOrderRespDto queryPayOrderRespDto = new QueryPayOrderRespDto();
 		//查询支付订单信息
 		log.info("请求订单服务查询支付订单信息：【请求源编号：{},外部订单号{},平台订单号{}】", request.getSourceId(), reqContentDto.getOutOrderId(), reqContentDto.getOrderId());
 		//查询表中的订单信息
-		PayOrderQueryInfoRespDto orderLogPay  = null;
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-		if(r == null){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
-		}else if(r.getCode() != 0){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
-		}else{
-			orderLogPay  = ConvertUtils.convertData(r.getData(),PayOrderQueryInfoRespDto.class);
+		if(r.isFail()){
+			queryPayOrderRespDto.setResult("F");
+			queryPayOrderRespDto.setResultMsg(r.getMsg());
+			return ApiRespDto.success(ResponseDto.successResp(queryPayOrderRespDto));
 		}
+		PayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),PayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的支付订单信息：【{}】", orderLogPay);
 		//组装支付订单查询返回信息
-		QueryPayOrderRespDto queryPayOrderRespDto = pageQueryPayOrderRespDto(orderLogPay);
+		queryPayOrderRespDto = pageQueryPayOrderRespDto(orderLogPay);
+		queryPayOrderRespDto.setResult("S");
+		queryPayOrderRespDto.setResultMsg("查询成功");
 		return ApiRespDto.success(ResponseDto.successResp(queryPayOrderRespDto));
 	}
 
