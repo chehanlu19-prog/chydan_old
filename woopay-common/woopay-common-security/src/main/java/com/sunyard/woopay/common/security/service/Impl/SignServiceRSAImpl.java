@@ -110,7 +110,7 @@ public class SignServiceRSAImpl implements SignService {
     }
 
     @Override
-    public boolean validateSign(Map<String, String> parameters, SignKeys keys) {
+    public boolean validateSign(Map<String, String> parameters, String sign, SignKeys keys) {
         return false;
     }
 

@@ -18,7 +18,7 @@ import java.util.Map;
 public class SignServiceTokenImpl implements SignService {
 
     @Override
-    public boolean validateSign(Map<String, String> parameters, SignKeys keys) {
+    public boolean validateSign(Map<String, String> parameters, String token, SignKeys keys) {
         return false;
     }
 
