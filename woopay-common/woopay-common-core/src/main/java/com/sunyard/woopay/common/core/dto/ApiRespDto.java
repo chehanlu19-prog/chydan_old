@@ -1,5 +1,6 @@
 package com.sunyard.woopay.common.core.dto;
 
+import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.exception.BaseException;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
@@ -34,24 +35,28 @@ public class ApiRespDto<T> implements Serializable {
      * 40004 业务处理失败,对应业务错误码，明细错误码和解决方案请参见具体的API接口文档
      * 40006 权限不足
      */
+    @SignField
     @ApiModelProperty(value = "应答码")
     private String code;
 
     /**
      * 应答码描述
      */
+    @SignField
     @ApiModelProperty(value = "应答码描述")
     private String msg;
 
     /**
      * 明细返回码
      */
+    @SignField
     @ApiModelProperty(value = "明细返回码")
     private String subCode;
 
     /**
      * 明细返回码描述
      */
+    @SignField
     @ApiModelProperty(value = "明细返回码描述")
     private String subMsg;
 
@@ -67,6 +72,7 @@ public class ApiRespDto<T> implements Serializable {
     @ApiModelProperty(value = "应答业务参数", hidden = true)
     private T content;
 
+    @SignField
     @ApiModelProperty(value = "业务参数密文")
     private String bizContent;
 

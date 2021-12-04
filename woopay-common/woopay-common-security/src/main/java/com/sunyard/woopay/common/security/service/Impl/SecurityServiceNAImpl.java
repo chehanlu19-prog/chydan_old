@@ -10,7 +10,7 @@ import java.util.Map;
  * @description base64加解密
  * @createTime 2021/11/30 9:54
  */
-@Service("securityServiceNA")
+@Service("securityService0")
 public class SecurityServiceNAImpl implements SecurityService {
     @Override
     public String encrypt(String plaintext, Map<String, String> keys) throws Exception {

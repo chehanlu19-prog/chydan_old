@@ -1,16 +1,19 @@
-package com.sunyard.woopay.service.core.aspect;
+package com.sunyard.woopay.common.security.aspect;
 
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.annotation.IgnoreScan;
+import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
-import com.sunyard.woopay.common.core.util.MapUtils;
-import com.sunyard.woopay.common.core.util.SpringContextHolder;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
+import com.sunyard.woopay.common.security.dto.SignKeys;
 import com.sunyard.woopay.common.security.service.Impl.SignServiceNAImpl;
 import com.sunyard.woopay.common.security.service.SecurityService;
 import com.sunyard.woopay.common.security.service.SignService;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -34,6 +37,7 @@ import java.lang.reflect.Type;
  * @Date 2019/1/16 23:10
  * @Version 1.0
  */
+@IgnoreScan
 @Aspect
 @Component
 @Slf4j
@@ -65,12 +69,13 @@ public class ApiSignAspect {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
         request.getHeader("token");
 
+        // 读取数据密钥配置
+        String keyConf = queryKeyConf(apiReqDto);
         SignService signService = SpringContextHolder.getBean("signService" + StringUtils.upperCase(apiReqDto.getSignType()));
-        SecurityService securityService = SpringContextHolder.getBean("securityService" + StringUtils.upperCase(apiReqDto.getSignType()));
+        SecurityService securityService = SpringContextHolder.getBean("securityService" + readEncryptType(keyConf));
         // 验签
         if (apiSecurity.inSign()) {
-            // TODO 待补充秘钥信息, 暂支持NA
-            boolean result = signService.validateSign(MapUtils.toMapString(apiReqDto), null);
+            boolean result = signService.validateSign(AnnotationUtils.read(apiReqDto, SignField.class), readKeys(keyConf));
             if (!result) {
                 throw new AuthValidateException("sign error", "The signature verification failed.");
             }
@@ -94,10 +99,55 @@ public class ApiSignAspect {
                 response.setContent(null);
             }
             // 执行签名
-            String sign = signService.sign(MapUtils.toMapString(response), null);
+            String sign = signService.sign(AnnotationUtils.read(response, SignField.class), readKeys(keyConf));
             response.setSign(sign);
         }
         return response;
+    }
+
+    /**
+     * 从配置信息中读取密钥信息
+     *
+     * @param keyConf
+     * @return
+     */
+    private SignKeys readKeys(String keyConf) {
+        JSONObject jsonObject = JSONUtil.parseObj(keyConf);
+        JSONObject organKey = JSONUtil.parseObj(jsonObject.get("organKey"));
+        JSONObject sysKey = JSONUtil.parseObj(jsonObject.get("sysKey"));
+        SignKeys signKeys = new SignKeys();
+        signKeys.setKey((String) organKey.get("key"));
+        signKeys.setOrganPrivateKey((String) organKey.get("organ_pri_key"));
+        signKeys.setOrganPublicKey((String) organKey.get("organ_pub_key"));
+        signKeys.setSysPrivateKey((String) sysKey.get("sys_pri_key"));
+        signKeys.setSysPublicKey((String) sysKey.get("sys_pub_key"));
+        return signKeys;
+    }
+
+    /**
+     * 从配置信息中获取加密方式
+     *
+     * @param keyConf
+     * @return
+     */
+    private String readEncryptType(String keyConf) {
+        JSONObject jsonObject = JSONUtil.parseObj(keyConf);
+        return (String) jsonObject.get("encryptType");
+    }
+
+    /**
+     * 通过源类型、源编号、签名方式查询配置信息
+     *
+     * @param apiReqDto
+     * @return
+     */
+    private String queryKeyConf(ApiReqDto apiReqDto) {
+        CoreFeign coreFeign = SpringContextHolder.getBean(CoreFeign.class);
+        R<String> r = coreFeign.findOneKeyConf(apiReqDto.getSourceType(), apiReqDto.getSourceId(), apiReqDto.getSignType());
+        if (r.isFail()) {
+            throw new AuthValidateException("sign error", "密钥信息不存在");
+        }
+        return r.getData();
     }
 
     /**
@@ -120,21 +170,5 @@ public class ApiSignAspect {
             throw new ApiException(ApiError.AUTH_SIGN);
         }
     }*/
-//    private BizSysSecretKeyConf readPublicKey(String bizSysId) {
-//        String redisKey = String.format("%s:%s", "", bizSysId);
-//        Object bizSysSecretKeyConf = redisTemplate.opsForValue().get(redisKey);
-//        if (bizSysSecretKeyConf == null) {
-//            R<BizSysSecretKeyConf> result = txnBaseFeign.findSecretKey(bizSysId, "B");
-//            if (result.getCode() != 0) {
-//                throw new RuntimeException("业务系统配置信息查询失败");
-//            }
-//            if (result.getData() == null || StringUtils.isEmpty(result.getData().getBizPubKey())) {
-//                throw new RuntimeException("该业务系统未授权访问");
-//            }
-//            bizSysSecretKeyConf = result.getData();
-//            // 调用交易端基础服务模块
-//            redisTemplate.opsForValue().set(redisKey, bizSysSecretKeyConf);
-//        }
-//        return (BizSysSecretKeyConf) bizSysSecretKeyConf;
-//    }
+
 }
