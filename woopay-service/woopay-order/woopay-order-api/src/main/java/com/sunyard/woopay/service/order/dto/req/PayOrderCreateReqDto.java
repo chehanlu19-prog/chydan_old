@@ -52,6 +52,9 @@ public class PayOrderCreateReqDto implements BaseReqContentDto {
 	@ApiModelProperty("订单信息")
 	private OrderInfoDto orderInfo;
 
+	@ApiModelProperty("商品信息")
+	private Object goodInfoList;
+
 	@ApiModelProperty("商户备用字段")
 	private Object merchantRemark;
 

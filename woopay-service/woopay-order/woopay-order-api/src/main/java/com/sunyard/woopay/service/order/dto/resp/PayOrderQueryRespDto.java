@@ -89,6 +89,12 @@ public class PayOrderQueryRespDto {
 	@ApiModelProperty(value="商户备用字段")
 	private Object merchantRemark;
 
+	@ApiModelProperty(value="商品信息")
+	private Object goodInfoList;
+
+	@ApiModelProperty(value="禁用分期标识")
+	private Object disableStg;
+
 	@ApiModelProperty(value="借据号")
 	private String iouId;
 
