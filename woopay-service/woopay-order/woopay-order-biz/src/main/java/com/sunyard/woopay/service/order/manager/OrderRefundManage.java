@@ -77,8 +77,6 @@ public class OrderRefundManage {
 
 	private final OrderLogGalleryService orderLogGalleryService;
 
-	private final PayOrderManager payOrderManager;
-
 	private final NotifyManager notifyManager;
 
 
@@ -117,6 +115,7 @@ public class OrderRefundManage {
 
 			OrderRefundRespDto respDto = new OrderRefundRespDto();
 			respDto.setOrderId(orderId);
+			respDto.setOrderStatus("0");//已受理
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.error("退款订单创建，发送请求失败！！！", e);
@@ -153,40 +152,12 @@ public class OrderRefundManage {
 			//退款已经受理 TODO 发起分账
 			splitRefundAcct(orderLogPay,orderLogRefund);
 
-			//TODO 5.如果是全款付 则从退款备付金里退全款给客户
-			if("00".equals(orderLogPay.getBizType())){
-				return R.ok();
-			}
-
-			//TODO 6.分期支付 新增分账流水 从退款备付金中分收款账户 退资金方 退营销(营销可能多笔)
-
-			//7.记录分账流水表完成后进行退款流水表更新-退款中 进行分账
+			//7.分账完成后进行退款流水表更新-退款中
 			OrderLogRefund updateOrderLogRefund = new OrderLogRefund();
 			updateOrderLogRefund.setOrderId(orderLogRefund.getOrderId());
 			orderLogRefundService.updateOrderStatus(updateOrderLogRefund,"01");
 
-			//TODO 9.调通道前置 进行转账 走中金通道需要创建支付通道流水表 备用金->商户账户、营销账户(内部，不走通道)
-			GalleryCreateReqDto galleryCreateReqDto = new GalleryCreateReqDto();
-			galleryCreateReqDto.setOrderId(orderLogRefund.getOrderId());
-			galleryCreateReqDto.setOrderType("04");//订单类别 -分账
-			galleryCreateReqDto.setPyerNo("");//付款方编号 商户退款备付金账户
-			galleryCreateReqDto.setPyerId("");//付款方账号
-			galleryCreateReqDto.setPyerName("");//付款方名称
-			galleryCreateReqDto.setPyeeNo("");//收款方编号
-			galleryCreateReqDto.setPyeeId("");//收款方账号
-			galleryCreateReqDto.setPyeeName("");//收款方名称
-			payOrderManager.galleryCreate(galleryCreateReqDto);
-
-			//TODO 10.延迟分账
-			DelayAccountDto delayAccountDto = new DelayAccountDto();
-			cpcnServiceFeign.delayAccount(delayAccountDto);
-
 			//TODO 轮询分账结果
-
-			//TODO 11.更新分账结果
-			OrderLogSplit orderLogSplitResult = new OrderLogSplit();
-			orderLogSplitResult.setSplitStatus("");//分账结果
-			orderLogSplitService.updateSplitStatus(orderLogSplitResult);
 
 			//TODO 12.调营销中心进行退款回滚
 
@@ -254,11 +225,21 @@ public class OrderRefundManage {
 				if(elecBook.getBookType().equals("01")){//收款账户
 					BeanUtils.copyProperties(elecBook,mchAcctElecBook);
 				}else if(elecBook.getBookType().equals("02")){//备付金账簿
+					//退款备付金余额不足
+					int flag = orderLogRefund.getOrderSumAmt().compareTo(elecBook.getUsableAmt());
+					if(flag > 1){
+						return R.failed("退款备付金余额不足");
+					}
 					BeanUtils.copyProperties(elecBook,mchRefundElecBook);
 				}
 				else if(elecBook.getBookType().equals("03")){//营销账簿
 					BeanUtils.copyProperties(elecBook,mchMarketElecBook);
 				}
+			}
+
+			//TODO 如果是全款付 则从退款备付金里退全款给客户
+			if("00".equals(orderLogPay.getBizType())){
+				return R.ok();
 			}
 
 			//查询资方收款账户
@@ -332,20 +313,21 @@ public class OrderRefundManage {
 				if(null == elecBookQueryRespDto){
 					return R.failed("根据账簿号查询账户信息为空！");
 				}
-				BigDecimal adjustAmt = adjust.getAdjustAmt();//营销金额
+//				BigDecimal adjustAmt = adjust.getAdjustAmt();//营销金额
 //				String blngSrcTp = elecBookQueryRespDto.getBlngSrcTp;
-//				if("M".equals(blngSrcTp)){
-//					R platMarketResult =platMarketSplit(adjust,orderLogRefund,mchRefundElecBook,elecBookQueryRespDto);
+//				if("P".equals(blngSrcTp)){
+//					R platMarketResult =platMarketSplit(adjust,orderLogRefund,mchRefundElecBook,elecBookQueryRespDto,coreOrganInfo);
 //					OrderLogSplit platMarketSplit = (OrderLogSplit) platMarketResult.getData();
 //					galleryItem.add(notifyManager.reqParam(platMarketSplit));
 //					galleryList.add(platMarketSplit);
 //					bookList.add(platMarketSplit);
 //				}
-
-
-
+//				if("M".equals(blngSrcTp)){
+//					R mchMarketResult =mchMarketSplit(adjust,orderLogRefund,mchRefundElecBook,elecBookQueryRespDto);
+//					OrderLogSplit mchMarketSplit = (OrderLogSplit) mchMarketResult.getData();
+//					bookList.add(mchMarketSplit);
+//				}
 			}
-
 
 			//调通道前置 进行转账
 			DelayAccountDto dto = new DelayAccountDto();
@@ -364,8 +346,12 @@ public class OrderRefundManage {
 				return R.failed("批量更新分账信息失败！");
 			}
 
+			//todo 通知账户中心分账结果
 
-
+			//批量更新分账信息 2-已记账
+			if(!notifyManager.updateBatchSplitInfo(bookList,"2")){
+				return R.failed("批量更新分账信息失败！");
+			}
 
 			return R.ok();
 		} catch (Exception e) {
@@ -459,29 +445,58 @@ public class OrderRefundManage {
 	 * 平台营销分账 TODO
 	 * @return
 	 */
-	public R platMarketSplit(OrderLogAdjust orderLogAdjust,OrderLogRefund orderLogRefund,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,ElecBookQueryRespDto elecBookQueryRespDto ){
+	public R platMarketSplit(OrderLogAdjust orderLogAdjust,OrderLogRefund orderLogRefund,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,ElecBookQueryRespDto elecBookQueryRespDto,Map coreOrganInfo ){
 		//登记分账信息表-平台营销费
 		OrderLogSplit platSplit = new OrderLogSplit();
 		platSplit.setSplitId(sequence.nextNo());
 		platSplit.setPyerSrcTp("M");
 		platSplit.setPyeeSrcTp("P");
 		platSplit.setOrderId(orderLogRefund.getOrderId());//订单号
-		platSplit.setSplitType("06");//00 分平台服务费
+		platSplit.setSplitType("06");//00 分平台营销费
 		platSplit.setSplitAmt(orderLogAdjust.getAdjustAmt());//分账金额
 		platSplit.setPyerId(orderLogRefund.getMerchantId());
 		platSplit.setPyerAcctNo(pyerElecBook.getBookNo());
 		platSplit.setPyerName(orderLogRefund.getMerchantName());
 		platSplit.setPyerNo(pyerElecBook.getAcctNo());//主体账簿号
-//		platSplit.setPyeeId(elecBookQueryRespDto.getBlngSrcId);//平台编号
-//		platSplit.setPyeeAcctNo(elecBookQueryRespDto.getBookNo());
-		platSplit.setPyeeName("");//平台名称
-		platSplit.setPyeeNo("");
+		platSplit.setPyeeId(coreOrganInfo.get("organId").toString());//平台编号
+		platSplit.setPyeeAcctNo(elecBookQueryRespDto.getBookNo());
+		platSplit.setPyeeName(coreOrganInfo.get("name").toString());//平台名称
+		platSplit.setPyeeNo(elecBookQueryRespDto.getBookNo());
 		platSplit.setSplitStatus("0");//0-已登记、1-已分账、2-已记账
 		boolean flag = orderLogSplitService.saveInfo(platSplit);
 		if(!flag){
 			return R.failed("登记失败");
 		}
 		return R.ok(platSplit);
+	}
+
+	/**
+	 * 商户营销分账 TODO
+	 * @return
+	 */
+	public R mchMarketSplit(OrderLogAdjust orderLogAdjust,OrderLogRefund orderLogRefund,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,ElecBookQueryRespDto elecBookQueryRespDto ){
+		//登记分账信息表-商户营销费
+		OrderLogSplit mchMarketSplit = new OrderLogSplit();
+		mchMarketSplit.setSplitId(sequence.nextNo());
+		mchMarketSplit.setPyerSrcTp("M");
+		mchMarketSplit.setPyeeSrcTp("M");
+		mchMarketSplit.setOrderId(orderLogRefund.getOrderId());//订单号
+		mchMarketSplit.setSplitType("07");//07 分商户营销费
+		mchMarketSplit.setSplitAmt(orderLogAdjust.getAdjustAmt());//分账金额
+		mchMarketSplit.setPyerId(orderLogRefund.getMerchantId());
+		mchMarketSplit.setPyerAcctNo(pyerElecBook.getBookNo());
+		mchMarketSplit.setPyerName(orderLogRefund.getMerchantName());
+		mchMarketSplit.setPyerNo(pyerElecBook.getAcctNo());//主体账簿号
+		mchMarketSplit.setPyeeId(orderLogRefund.getMerchantId());//商户编号
+		mchMarketSplit.setPyeeAcctNo(elecBookQueryRespDto.getBookNo());
+		mchMarketSplit.setPyeeName(orderLogRefund.getMerchantName());//商户名称
+		mchMarketSplit.setPyeeNo(elecBookQueryRespDto.getAcctNo());
+		mchMarketSplit.setSplitStatus("0");//0-已登记、1-已分账、2-已记账
+		boolean flag = orderLogSplitService.saveInfo(mchMarketSplit);
+		if(!flag){
+			return R.failed("登记失败");
+		}
+		return R.ok(mchMarketSplit);
 	}
 
 	/**
@@ -558,7 +573,7 @@ public class OrderRefundManage {
 			updatePaymentPlanReqDto.setOrderType("2");//订单类型 -还款
 			updatePaymentPlanReqDto.setOrderId(reqDto.getRfndOrdId());//订单编号
 			updatePaymentPlanReqDto.setRepayDate(new Date());//日期
-			updatePaymentPlanReqDto.setPayOrderId("");//支付订单编号 TODO
+//			updatePaymentPlanReqDto.setPayOrderId("");//支付订单编号 TODO
 			R updateRepaymentPlan = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
 			if(updateRepaymentPlan.isFail()){
 				return R.failed(RespCode.FAIL.value(), "更新借据还款计划失败");

@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import payment.api.tx.TxBaseRequest;
 
+import java.net.URLEncoder;
+
 /**
  * @author Nemo
  * @description TODO
@@ -27,11 +29,14 @@ public class DefaultTxnSendServiceImpl implements TxnSendService {
     public String execute(String url, TxBaseRequest baseRequest) throws Exception {
         // 组装报文
         baseRequest.process();
+		String requestSignature = URLEncoder.encode(baseRequest.getRequestSignature(), "UTF-8");
+		String requestMessage = URLEncoder.encode(baseRequest.getRequestMessage(), "UTF-8");
         log.debug("txnCode=[{}],request plaintext=[{}]", baseRequest.getTxCode(), baseRequest.getRequestPlainText());
-        log.debug("txnCode=[{}],request ciphertext=[{}]", baseRequest.getTxCode(), baseRequest.getRequestMessage());
-        log.debug("txnCode=[{}],request signature=[{}]", baseRequest.getTxCode(), baseRequest.getRequestSignature());
+        log.debug("txnCode=[{}],request message=[{}]", baseRequest.getTxCode(), requestMessage);
+        log.debug("txnCode=[{}],request signature=[{}]", baseRequest.getTxCode(), requestSignature);
         // 生成发送报文
-        InteractionDto interactionDto = new InteractionDto(baseRequest.getRequestMessage(), baseRequest.getRequestSignature());
+        InteractionDto interactionDto = new InteractionDto(requestMessage, requestSignature);
+		log.debug("message={}",interactionDto.getMessage());
         String response = HttpUtil.post(url, MapUtils.toMap(interactionDto));
         log.debug("txnCode=[{}],response data=[{}]", baseRequest.getTxCode(), response);
         // 处理返回数据

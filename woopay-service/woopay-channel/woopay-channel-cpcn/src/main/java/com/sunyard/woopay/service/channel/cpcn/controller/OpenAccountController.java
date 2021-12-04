@@ -37,9 +37,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/photoCopyCollect")
-    public R photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) throws Exception {
-
-        return openAccountManage.photoCopyCollect(copyCollectDto);
+    public R photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) {
+    	try {
+			return openAccountManage.photoCopyCollect(copyCollectDto);
+    	}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+    	}
     }
 
     /**
@@ -52,9 +56,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/cardBind")
-    public R cardBind(@RequestBody CardBindDto cardBindDto) throws Exception {
-
-        return openAccountManage.cardBind(cardBindDto);
+    public R cardBind(@RequestBody CardBindDto cardBindDto) {
+		try {
+			return openAccountManage.cardBind(cardBindDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -67,9 +75,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/cardBindConfirm")
-    public R cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) throws Exception {
-
-        return openAccountManage.cardBindConfirm(cardBindConfirmDto);
+    public R cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) {
+		try {
+			return openAccountManage.cardBindConfirm(cardBindConfirmDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -82,9 +94,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/openAccount")
-    public R openAccount(@RequestBody OpenAccountDto openAccountDto) throws Exception {
-
-        return openAccountManage.openAccount(openAccountDto);
+    public R openAccount(@RequestBody OpenAccountDto openAccountDto) {
+		try {
+			return openAccountManage.openAccount(openAccountDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -97,9 +113,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/accountOrCardQuery")
-    public R accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto) throws Exception {
-
-        return openAccountManage.accountOrCardQuery(accountOrCardQueryDto);
+    public R accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto){
+		try {
+			return openAccountManage.accountOrCardQuery(accountOrCardQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -112,9 +132,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/recharge")
-    public R recharge(@RequestBody RechargeDto rechargeDto) throws Exception {
-
-        return openAccountManage.recharge(rechargeDto);
+    public R recharge(@RequestBody RechargeDto rechargeDto) {
+		try {
+			return openAccountManage.recharge(rechargeDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -127,9 +151,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/withDrawal")
-    public R withDrawal(@RequestBody WithDrawalDto withDrawalDto) throws Exception {
-
-        return openAccountManage.withDrawal(withDrawalDto);
+    public R withDrawal(@RequestBody WithDrawalDto withDrawalDto)  {
+		try {
+			return openAccountManage.withDrawal(withDrawalDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -142,9 +170,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/rechargeOrWithDrawalQuery")
-    public R rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) throws Exception {
-
-        return openAccountManage.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto);
+    public R rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) {
+		try {
+			return openAccountManage.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -157,9 +189,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreeze")
-    public R balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) throws Exception {
-
-        return openAccountManage.balanceFreezeOrUnfreeze(balanceFreezeOrUnfreezeDto);
+    public R balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto)  {
+		try {
+			return openAccountManage.balanceFreezeOrUnfreeze(balanceFreezeOrUnfreezeDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -172,9 +208,13 @@ public class OpenAccountController {
      */
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreezeQuery")
-    public R balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) throws Exception {
-
-        return openAccountManage.balanceFreezeOrUnfreezeQuery(balanceFreezeOrUnfreezeQueryDto);
+    public R balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) {
+		try {
+			return openAccountManage.balanceFreezeOrUnfreezeQuery(balanceFreezeOrUnfreezeQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
 }
