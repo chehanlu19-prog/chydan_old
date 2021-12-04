@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.manager.GalleryOrderManager;
 import com.sunyard.woopay.exchange.manager.PrePayOrderManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import lombok.extern.slf4j.Slf4j;
@@ -86,6 +87,9 @@ public class ExchangeApiController {
     @Autowired
     private PrePayOrderManager prePayOrderManager;
 
+    @Autowired
+	private GalleryOrderManager galleryOrderManager;
+
     /**
      * 支付订单预创建
      *
@@ -113,18 +117,18 @@ public class ExchangeApiController {
         return orderAdjustService.service(reqDto);
     }
 
-    /**
-     * 通道订单创建
-     *
-     * @param reqDto
-     * @return
-     */
-    @ApiSign
-    @Inner(value = false)
-    @PostMapping(value = "order/pay")
-    public ApiRespDto<String> orderPay(@RequestBody ApiReqDto<OrderPayReqDto> reqDto) {
-        return orderPayService.service(reqDto);
-    }
+	/**
+	 * 通道订单创建
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/pay")
+	public ApiRespDto<String> galleryOrderCreate(@RequestBody ApiReqDto<OrderPayReqDto> reqDto) {
+		log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
+		return galleryOrderManager.galleryOrderCreate( reqDto.getContent());
+	}
 
     /**
      * 支付订单查询
