@@ -83,5 +83,5 @@ public class QueryRefundOrderRespDto extends ApiRespContentDto {
 	 * 退款明细信息
 	 */
 	@ApiModelProperty(value="退款明细信息")
-	private List<QueryPayOrderRespOrderInfoDto> orderInfoDtos;
+	private List<QueryRefundOrderDetailInfoDto> queryRefundOrderDetailInfoDtos;
 }
