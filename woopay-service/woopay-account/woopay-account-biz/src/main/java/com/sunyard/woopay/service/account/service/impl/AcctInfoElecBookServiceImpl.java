@@ -24,6 +24,8 @@ import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -37,15 +39,23 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
 
     @Override
     public List<AcctInfoElecBook> findAll(String acctNo, String bookType) {
-        /*Wrapper queryWrapper = Wrappers.<AcctInfoElecBook>query()
-                .lambda()
-                .eq(AcctInfoElecBook::getAcctNo, acctNo)
-                .eq(AcctInfoElecBook::getBookType, bookType);*/
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("acct_no", acctNo);
         if(StringUtils.isNotEmpty(bookType)){
             queryWrapper.eq("book_type", bookType);
         }
         return super.list(queryWrapper);
+    }
+
+    @Override
+    public Boolean insert(AcctInfoElecBook acctInfoElecBook) {
+        acctInfoElecBook.setTotalAmt(BigDecimal.ZERO);
+        acctInfoElecBook.setFreezeAmt(BigDecimal.ZERO);
+        acctInfoElecBook.setUsableAmt(BigDecimal.ZERO);
+        acctInfoElecBook.setStatus("00");
+        LocalDateTime currentTime = LocalDateTime.now();
+        acctInfoElecBook.setCreatedTime(currentTime);
+        acctInfoElecBook.setUpdatedTime(currentTime);
+        return super.save(acctInfoElecBook);
     }
 }

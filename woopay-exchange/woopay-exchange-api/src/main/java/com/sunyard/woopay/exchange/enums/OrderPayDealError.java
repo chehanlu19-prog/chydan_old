@@ -114,6 +114,7 @@ public enum OrderPayDealError implements EnumAware {
 	LOW_USABLED_AMT_ERROR("40001096","电子账簿余额不足"),
 	CREDIT_STATUS_ERROR("40001097","授信状态异常"),
 	ORI_PAY_ORDER_STATUS_ERROR("40001098","原支付订单状态异常"),
+	ORI_PAY_ORDER_STATUS_FAILD("40001099","原支付订单状态未支付成功"),
 
 
 

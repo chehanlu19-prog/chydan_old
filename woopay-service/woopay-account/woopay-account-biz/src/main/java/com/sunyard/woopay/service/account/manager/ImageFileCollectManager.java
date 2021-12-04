@@ -72,9 +72,11 @@ public class ImageFileCollectManager {
                 BeanUtils.copyProperties(imageFileCollectReq, acctLogProcess);
                 acctLogProcessService.insert(acctLogProcess);
             }
+
             // 组装影印件上送参数
             PhotoCopyCollectDto photoCopyCollectDto = buildReqParam(imageFileCollectReq, acctLogProcess);
             log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(photoCopyCollectDto));
+
             // 调用前置通道接口
             R result = executeSendRequest(photoCopyCollectDto);
             log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));

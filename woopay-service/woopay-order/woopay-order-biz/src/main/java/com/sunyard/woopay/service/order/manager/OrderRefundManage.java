@@ -25,6 +25,7 @@ import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.dto.req.*;
+import com.sunyard.woopay.service.order.dto.resp.OrderRefundCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderRefundRespDto;
 import com.sunyard.woopay.service.order.service.*;
 import lombok.AllArgsConstructor;
@@ -111,7 +112,7 @@ public class OrderRefundManage {
 			orderLogRefund.setOrderStatus("0");//订单状态 -已受理
 			orderLogRefundService.saveInfo(orderLogRefund);//创建退款流水表
 
-			OrderRefundRespDto respDto = new OrderRefundRespDto();
+			OrderRefundCreateRespDto respDto = new OrderRefundCreateRespDto();
 			respDto.setOrderId(orderId);
 			respDto.setOrderStatus("0");//已受理
 			return R.ok(respDto);

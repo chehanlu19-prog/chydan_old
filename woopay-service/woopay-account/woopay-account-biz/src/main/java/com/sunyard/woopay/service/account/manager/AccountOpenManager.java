@@ -80,37 +80,47 @@ public class AccountOpenManager {
                 // 校验开户申请记录
                 verifyAcctLogApply(openAccountReqDto, acctLogApply);
             }
-
             // 组装通道前置服务接口参数
             OpenAccountDto openAccountDto = buildOpenAccountReqParam(openAccountReqDto, acctLogApply, acctLogProcess);
             log.info("发送开户请求至通道前置，参数：{}", JSONUtil.toJsonStr(openAccountDto));
 
             // 调用通道前置服务接口
-            OpenAccountRespDto openAccountRespDto = new OpenAccountRespDto();
             R result = sendOpenAccountRequest(openAccountDto);
             log.info("发送开户请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
+            // 处理回执结果，封装应答
+            return buildResponse(result, openAccountReqDto, acctLogApply);
 
-            if(result.getCode() != CommonConstants.SUCCESS){
-                openAccountRespDto.setResult("F");
-                openAccountRespDto.setResultMsg(result.getMsg());
-                return R.failed(openAccountRespDto);
-            }
-            OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
-            if(StringUtils.equals(openAccountResDto.getStatus(), "10")){
-                // 创建商户主体账户数据
-                createAcctMain(openAccountReqDto, openAccountResDto);
-                openAccountRespDto.setResult("S");
-                openAccountRespDto.setApplyId(acctLogApply.getAcctApplyId());
-                return R.ok(openAccountRespDto);
-            } else {
-                openAccountRespDto.setResult("F");
-                openAccountRespDto.setResultMsg(openAccountResDto.getResponseMessage());
-                return R.failed(openAccountRespDto);
-            }
         } catch (Exception e) {
             log.error("影印件采集上传，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
+    }
+
+    /**
+     *
+     * @param result
+     * @param openAccountReqDto
+     * @param acctLogApply
+     * @return
+     */
+    private R buildResponse(R result, OpenAccountReqDto openAccountReqDto, AcctLogApply acctLogApply){
+        OpenAccountRespDto openAccountRespDto = new OpenAccountRespDto();
+        if(result.getCode() != CommonConstants.SUCCESS){
+            openAccountRespDto.setResult("F");
+            openAccountRespDto.setResultMsg(result.getMsg());
+            return R.failed(openAccountRespDto);
+        }
+        OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
+        if(! StringUtils.equals(openAccountResDto.getStatus(), "10")){
+            openAccountRespDto.setResult("F");
+            openAccountRespDto.setResultMsg(openAccountResDto.getResponseMessage());
+            return R.failed(openAccountRespDto);
+        }
+        // 创建商户主体账户数据
+        createAcctMain(openAccountReqDto, openAccountResDto);
+        openAccountRespDto.setResult("S");
+        openAccountRespDto.setApplyId(acctLogApply.getAcctApplyId());
+        return R.ok(openAccountRespDto);
     }
 
     /**

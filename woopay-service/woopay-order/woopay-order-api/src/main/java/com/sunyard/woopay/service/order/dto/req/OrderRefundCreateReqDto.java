@@ -34,6 +34,9 @@ public class OrderRefundCreateReqDto implements BaseReqContentDto {
 	@ApiModelProperty("外部退款订单号")
 	private String outRfndOrdId;
 
+	@ApiModelProperty("退款父订单编号")
+	private String prntOrderId;
+
 	@ApiModelProperty("通知地址")
 	private String notifyUrl;
 

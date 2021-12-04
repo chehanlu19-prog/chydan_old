@@ -49,7 +49,7 @@ public class OrderRefundController {
 	@ParamVerify
 	public R orderRefundCreate(@RequestBody OrderRefundCreateReqDto req) {
 		log.info("订单退款请求参数:{}", JSON.toJSON(req));
-		return R.ok(orderRefundManage.orderRefundCreate(req));
+		return orderRefundManage.orderRefundCreate(req);
 	}
 
 	/**

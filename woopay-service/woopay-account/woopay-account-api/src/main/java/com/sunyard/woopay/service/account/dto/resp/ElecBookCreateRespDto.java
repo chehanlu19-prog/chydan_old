@@ -27,25 +27,4 @@ public class ElecBookCreateRespDto {
 
     @ApiModelProperty(value="电子账簿类型")
     private String bookType;
-
-    @ApiModelProperty(value="电子账簿总额")
-    private BigDecimal totalAmt;
-
-    @ApiModelProperty(value="电子账簿冻结余额")
-    private BigDecimal freezeAmt;
-
-    @ApiModelProperty(value="电子账簿可用余额")
-    private BigDecimal usableAmt;
-
-    @ApiModelProperty(value="币种")
-    private String currency;
-
-    @ApiModelProperty(value="电子账簿生效时间")
-    private LocalDateTime effectTime;
-
-    @ApiModelProperty(value="电子账簿失效时间")
-    private LocalDateTime invalidTime;
-
-    @ApiModelProperty(value="电子账簿状态")
-    private String status;
 }
