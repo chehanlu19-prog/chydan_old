@@ -14,4 +14,7 @@ import lombok.Data;
 public class OrderRefundCreateRespDto {
 		@ApiModelProperty("订单号")
 		private String orderId;
+
+		@ApiModelProperty("退款状态")
+		private String orderStatus;
 }
