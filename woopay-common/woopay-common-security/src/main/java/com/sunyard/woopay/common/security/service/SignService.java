@@ -1,6 +1,8 @@
 package com.sunyard.woopay.common.security.service;
 
 
+import com.sunyard.woopay.common.security.dto.SignKeys;
+
 import java.util.Map;
 
 /**
@@ -18,7 +20,7 @@ public interface SignService {
      * @param keys
      * @return
      */
-    boolean validateSign(Map<String, String> parameters, Map<String, String> keys);
+    boolean validateSign(Map<String, String> parameters, SignKeys keys);
 
     /**
      * 签名
@@ -27,5 +29,9 @@ public interface SignService {
      * @param keys
      * @return
      */
-    String sign(Map<String, String> parameters, Map<String, String> keys);
+    String sign(Map<String, String> parameters, SignKeys keys);
+
+    default String packSignData(Map<String, String> parameters) {
+        return null;
+    }
 }

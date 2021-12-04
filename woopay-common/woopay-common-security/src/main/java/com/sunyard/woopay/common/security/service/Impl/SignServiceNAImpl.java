@@ -1,5 +1,6 @@
 package com.sunyard.woopay.common.security.service.Impl;
 
+import com.sunyard.woopay.common.security.dto.SignKeys;
 import com.sunyard.woopay.common.security.service.SignService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,12 +18,12 @@ import java.util.Map;
 public class SignServiceNAImpl implements SignService {
 
     @Override
-    public boolean validateSign(Map<String, String> parameters, Map<String, String> keys) {
+    public boolean validateSign(Map<String, String> parameters, SignKeys keys) {
         return true;
     }
 
     @Override
-    public String sign(Map<String, String> parameters, Map<String, String> keys) {
+    public String sign(Map<String, String> parameters, SignKeys keys) {
         return null;
     }
 }

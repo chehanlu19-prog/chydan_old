@@ -3,6 +3,7 @@ package com.sunyard.woopay.common.security.service.Impl;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.security.dto.SignKeys;
 import com.sunyard.woopay.common.security.service.SignService;
 import com.sunyard.woopay.common.security.util.RsaUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -109,12 +110,12 @@ public class SignServiceRSAImpl implements SignService {
     }
 
     @Override
-    public boolean validateSign(Map<String, String> parameters, Map<String, String> keys) {
+    public boolean validateSign(Map<String, String> parameters, SignKeys keys) {
         return false;
     }
 
     @Override
-    public String sign(Map<String, String> parameters, Map<String, String> keys) {
+    public String sign(Map<String, String> parameters, SignKeys keys) {
         return null;
     }
 }
