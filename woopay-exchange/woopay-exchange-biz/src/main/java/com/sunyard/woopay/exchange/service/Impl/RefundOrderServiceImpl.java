@@ -115,6 +115,7 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		// 组装退款订单流水数据
 		OrderRefundCreateReqDto orderRefundCreateReqDto = getOrderLogRefund(payOrderQueryRespDto, reqContentDto);
 		log.info("创建退款预下单，请求：{}", JSONUtil.toJsonStr(orderRefundCreateReqDto));
+
 		// 调用退款预下单接口
 		R result = woopayOrderFeign.orderRefundCreate(orderRefundCreateReqDto);
 		log.info("创建退款预下单，回执：{}", JSONUtil.toJsonStr(result));
