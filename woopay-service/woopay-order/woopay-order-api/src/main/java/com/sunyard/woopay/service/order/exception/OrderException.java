@@ -48,6 +48,12 @@ public class OrderException extends BizException {
 	public static final OrderException PAGE_NO_ILLEGAL = new OrderException("O10010009", "查询页数不能为空！");
 	public static final OrderException PAGE_SIZE_ILLEGAL = new OrderException("O10010010", "查询笔数不能为空！");
 
+	public static final OrderException REFUND_PROVISION_BALANCE_NOT_ENOUGH = new OrderException("O10010011", "退款备付金余额不足！");
+	public static final OrderException QUERY_MCH_ELECBOOK_FAIL = new OrderException("O10010012", "查询商户电子账簿失败！");
+	public static final OrderException QUERY_FUNDER_ELECBOOK_FAIL = new OrderException("O10010013", "查询资方电子账簿失败！");
+	public static final OrderException QUERY_PLAT_ELECBOOK_FAIL = new OrderException("O10010014", "查询平台电子账簿失败！");
+
+
 	public OrderException(String code, String msgFormat, Object... args) {
 		super(code, msgFormat, args);
 	}
