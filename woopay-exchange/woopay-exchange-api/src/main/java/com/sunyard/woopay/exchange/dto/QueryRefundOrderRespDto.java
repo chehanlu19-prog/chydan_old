@@ -4,10 +4,9 @@ import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import java.math.BigDecimal;
+
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 
 /**
@@ -66,13 +65,13 @@ public class QueryRefundOrderRespDto extends ApiRespContentDto {
 	 * 申请退款金额
 	 */
 	@ApiModelProperty(value="申请退款金额")
-	private BigDecimal applyAmt;
+	private String applyAmt;
 
 	/**
 	 * 已完成退款金额
 	 */
 	@ApiModelProperty(value="已完成退款金额")
-	private BigDecimal refundedAmt;
+	private String refundedAmt;
 
 	/**
 	 * 订单状态
@@ -84,14 +83,5 @@ public class QueryRefundOrderRespDto extends ApiRespContentDto {
 	 * 退款明细信息
 	 */
 	@ApiModelProperty(value="退款明细信息")
-	private QueryPayOrderRespOrderInfoDto orderInfoDto;
-
-	/**
-	 * 借据号
-	 */
-	@ApiModelProperty(value="借据号")
-	private List<Map<String, Object>> rfndDetailList;
-
-
-
+	private List<QueryPayOrderRespOrderInfoDto> orderInfoDtos;
 }
