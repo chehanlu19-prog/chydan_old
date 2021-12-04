@@ -109,8 +109,6 @@ public class OrderRefundManage {
 			orderLogRefund.setReqTime(LocalDateTime.now());//请求时间
 			orderLogRefund.setOrderShRefundAmt(orderLogPay.getOrderSumAmt());//订单应退金额 -订单总金额
 			orderLogRefund.setOrderStatus("0");//订单状态 -已受理
-			orderLogRefund.setCreatedTime(LocalDateTime.now());
-			orderLogRefund.setDeletedFlag("N");
 			orderLogRefundService.saveInfo(orderLogRefund);//创建退款流水表
 
 			OrderRefundRespDto respDto = new OrderRefundRespDto();
@@ -149,50 +147,48 @@ public class OrderRefundManage {
 			if(orderLogRefund==null){
 				return  R.failed("未查询到退款订单信息！");
 			}
+			//TODO 退款流水创建子订单信息
+			subOrderRefundCreate(reqDto,orderLogRefund,orderLogPay);
+
 			//退款已经受理 TODO 发起分账
 			splitRefundAcct(orderLogPay,orderLogRefund);
 
 			//7.分账完成后进行退款流水表更新-退款中
 			OrderLogRefund updateOrderLogRefund = new OrderLogRefund();
 			updateOrderLogRefund.setOrderId(orderLogRefund.getOrderId());
-			orderLogRefundService.updateOrderStatus(updateOrderLogRefund,"01");
+			orderLogRefundService.updateOrderStatus(updateOrderLogRefund,"1");
 
 			//TODO 轮询分账结果
 
-			//TODO 12.调营销中心进行退款回滚
+			//TODO 调营销中心进行退款回滚
 
-			//TODO 13.客户首付金额原路返回（要先创建一笔支付通道流水号）
+			//TODO 客户首付金额原路返回（要先创建一笔支付通道流水号）
 
-			//TODO 14.查询借据表已经还款金额 资方退回客户已经还款金额（逾期金额不退 发生退款,但是未还款的发生逾期,逾期金额从哪里出？）
-			RepaymentPlanReqDto repaymentPlanReqDto = new RepaymentPlanReqDto();
-			repaymentPlanReqDto.setOrderId(orderLogPay.getOrderId());
-			repaymentPlanReqDto.setCustomerId(orderLogPay.getCustomerId());
-			ResponseDto<List<RepayPlanListRespDto>> responseDto = intoFeign.repaymentPlanQueryInner(repaymentPlanReqDto);
-			if(responseDto == null){
-				throw new OrderPayDealException(OrderPayDealError.CREDIT_SERVICE_ERROR);//借据和还款计划查询失败
-			}
-			List<RepayPlanListRespDto> repaymentPlanList = responseDto.getBizContent();
-			if(repaymentPlanList.size() == 0){
-				throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);//还款订单对应的借据和还款计划不存在
-			}
-			//根据还款计划状态查询已经还款金额
-			for(RepayPlanListRespDto repayPlanListRespDto : repaymentPlanList){
-				//先判断是否存在 发生逾期但是还未还款的还款计划
-				if("0".equals(repayPlanListRespDto.getRepayStatus()) && Integer.parseInt(repayPlanListRespDto.getOverdueDay()) > 0){
-
-				}
-				String repayAmt = repayPlanListRespDto.getPlanRepayAmt();//计划还款金额
-				String payOrderId = repayPlanListRespDto.getPayOrderId();//支付订单编号
-			}
+			//TODO 查询借据表已经还款金额 资方退回客户已经还款金额（逾期金额也退）
 
 			//订单退款返回参数
 			OrderRefundRespDto orderRefundCreateRespDto = new OrderRefundRespDto();
-			return R.ok();
+			return R.ok(orderRefundCreateRespDto);
 		} catch (Exception e) {
-			log.error("退款订单创建，发送请求失败！！！", e);
+			log.error("订单退款，发送请求失败！！！", e);
 			return  R.failed();
 		}
 	}
+
+	/**
+	 * 创建子退款订单流水
+	 * 首付退款子单 资方退款子单 营销退款子单
+	 */
+	 public R subOrderRefundCreate(OrderRefundReqDto reqDto,OrderLogRefund orderLogRefund,OrderLogPay orderLogPay){
+		 try {
+
+
+			 return R.ok();
+		 } catch (Exception e) {
+			 log.error("创建子退款流水订单失败", e);
+			 return R.failed(RespCode.FAIL.value(), e.getMessage());
+		 }
+	 }
 
 
 	/**
@@ -361,21 +357,6 @@ public class OrderRefundManage {
 	}
 
 	/**
-	 * 根据账簿号查询账户信息
-	 * @param bookNo
-	 * @return
-	 */
-	public R queryElecBook(String bookNo){
-
-		R acctResult = accountFeign.queryElecBook(bookNo);
-		ElecBookQueryRespDto elecBookQueryRespDto = ConvertUtils.convertData(acctResult.getData(),ElecBookQueryRespDto.class);
-		if(null == elecBookQueryRespDto){
-			return R.failed("根据账簿号查询账户信息为空！");
-		}
-		return R.ok(elecBookQueryRespDto);
-	}
-
-	/**
 	 * 商户收款户分账
 	 * @param pyerElecBook
 	 * @param pyeeElecBook
@@ -389,8 +370,8 @@ public class OrderRefundManage {
 		mchSplit.setSplitId(sequence.nextNo());
 		mchSplit.setOrderId(orderLogRefund.getOrderId());//订单号
 		mchSplit.setSplitType("04");//04 退商户
-		//计算商户金额 订单实付金额-通道手续费
-		BigDecimal amt = orderLogPay.getPayAmt().subtract(orderLogPay.getGalleryFeeAmt());
+		//计算商户金额 订单实付金额-通道手续费-平台手续费
+		BigDecimal amt = orderLogPay.getOrderPayAmt().subtract(orderLogPay.getGalleryFeeAmt()).subtract(orderLogPay.getPlatFeeAmt());
 		mchSplit.setSplitAmt(amt);//分账金额
 		mchSplit.setPyerId(orderLogRefund.getMerchantId());
 		mchSplit.setPyerAcctNo(pyerElecBook.getBookNo());
@@ -536,10 +517,8 @@ public class OrderRefundManage {
 	 */
 	public R pollingRefundStatus(PollingRefundStatusReqDto reqDto){
 		try {
-
 			OrderLogRefund orderLogRefund = new OrderLogRefund();
-			orderLogRefund.setOrderStatus("00");//退款状态 -受理中
-//			List<OrderLogRefund> orderLogRefundList = orderLogRefundService.
+			orderLogRefund.setOrderStatus("0");//退款状态 -受理中
 
 			return R.ok();
 		} catch (Exception e) {
