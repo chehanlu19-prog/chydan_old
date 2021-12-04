@@ -3,30 +3,36 @@ package com.sunyard.woopay.test;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
+import com.sunyard.woopay.api.config.WoopayConfig;
 import com.sunyard.woopay.api.request.*;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
 
 import java.math.BigDecimal;
 
 @Slf4j
-@SpringBootTest
-class WoopayPayTestApplicationTest {
-    @BeforeEach
-    void setUp() {
-    }
-
-    @AfterEach
-    void tearDown() {
-    }
+//@SpringBootTest
+@RunWith(SpringRunner.class)
+@SpringBootTest(classes = WoopayPayTestApplication.class)
+public class WoopayPayTestApplicationTest {
+    //@BeforeEach
+    //void setUp() {
+    //}
+	//
+    //@AfterEach
+    //void tearDown() {
+    //}
 
     @Autowired
     private WoopayClient woopayClient;
+
+	@Autowired
+	private  WoopayConfig woopayConfig;
 
 	/**
 	 * 订单预创建
@@ -35,18 +41,33 @@ class WoopayPayTestApplicationTest {
 	@Test
 	public void precreatePayOrderTest() throws Exception {
 		PrecreatePayOrderRequest payOrderRequest = new PrecreatePayOrderRequest();
-		payOrderRequest.setOutOrderId("0001");
+		String reqOrdId = DateUtils.getDateTime();
+		payOrderRequest.setOutOrderId(reqOrdId);
 		payOrderRequest.setBizChannel("01");
 		payOrderRequest.setBizScenes("00");
+		payOrderRequest.setDevcInfo("{'ip':'127.0.0.1'}");
+		payOrderRequest.setReturnUrl("http://www.baidu.com");
+		payOrderRequest.setQuitUrl("http://www.baidu.com");
+		payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/wechatTest/notify");
+		payOrderRequest.setOverTime("1440");
 		PrecreatePayOrderRequest.PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderRequest.PrecreatePayOrderReqOrderInfoDto();
 		orderInfoDto.setSubject("订单测试");
 		orderInfoDto.setMerchantId("00001");
-		orderInfoDto.setSumAmt(new BigDecimal(100));
+		orderInfoDto.setSumAmt(new BigDecimal(1000));
 		orderInfoDto.setDisableStg("测试商品");
-		payOrderRequest.setOrderInfoDto(orderInfoDto);
+		payOrderRequest.setOrderInfo(orderInfoDto);
+		payOrderRequest.setMerchantRemark("{'name':'aaa'}");
+		PrecreatePayOrderRequest.ScenesInfoDto scenesInfoDto = new PrecreatePayOrderRequest.ScenesInfoDto();
+		scenesInfoDto.setStoreId("000001");
+		scenesInfoDto.setStoreName("测试门店");
+		payOrderRequest.setScenesInfo(scenesInfoDto);
+		payOrderRequest.validateParam();
 		WoopayResponse response = woopayClient.execute(payOrderRequest);
-		System.out.println("应答数据：" + response);
-		//System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		//WoopayRequest request = pkRequest(payOrderRequest);
+		//String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + payOrderRequest.getUrl(), JsonUtil.beanToJsonAsStr(request));
+		//log.info("接收到的响应结果：{}", respStr);
+		//System.out.println("应答数据：" + response);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 	}
 
 	/**

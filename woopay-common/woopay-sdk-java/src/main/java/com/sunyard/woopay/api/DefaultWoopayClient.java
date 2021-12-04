@@ -1,6 +1,7 @@
 package com.sunyard.woopay.api;
 
 import cn.hutool.http.HttpUtil;
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.config.WoopayConfig;
 import com.sunyard.woopay.api.enums.PaymentError;
 import com.sunyard.woopay.api.exception.ApiException;
@@ -35,8 +36,10 @@ public class DefaultWoopayClient implements WoopayClient {
         SignService signService = SignServiceFactory.getService(request.getSignType());
         // 签名
         String sign = signService.sign(MapUtil.toMapString(request), woopayConfig);
-        request.setSign(sign);
-        log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
+        request.setSign(sign == null?"sign":sign);
+        //log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
+		log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
+		log.info("请求地址：{}", woopayConfig.getServiceAddress() + content.getUrl());
         // 执行请求
         String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + content.getUrl(), JsonUtil.beanToJsonAsStr(request));
         log.info("接收到的响应结果：{}", respStr);
@@ -44,7 +47,8 @@ public class DefaultWoopayClient implements WoopayClient {
             throw new ApiException(PaymentError.ABNORMAL_TRADING);
         }
         // 验证签名
-        WoopayResponse response = JsonUtil.jsonStrToBean(respStr, WoopayResponse.class);
+        //WoopayResponse response = JsonUtil.jsonStrToBean(respStr, WoopayResponse.class);
+        WoopayResponse response = JSONUtil.toBean(respStr, WoopayResponse.class);
         // 交易失败直接返回
         if (!response.isSuccess() || StringUtil.isEmpty(response.getSign())) {
             return response;
