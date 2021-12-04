@@ -175,7 +175,7 @@ public class ExchangeApiController {
      * @param reqDto
      * @return
      */
-//    @ApiSign
+    @ApiSign
     @Inner(value = false)
     @PostMapping(value = "/order/refund")
     public ApiRespDto<String> refundOrder(@RequestBody ApiReqDto<RefundOrderReqDto> reqDto) {
@@ -188,7 +188,7 @@ public class ExchangeApiController {
      * @param reqDto
      * @return
      */
-//    @ApiSign
+    @ApiSign
     @Inner(value = false)
     @PostMapping(value = "/refund/query")
     public ApiRespDto<String> queryRefundOrder(@RequestBody ApiReqDto<QueryRefundOrderReqDto> reqDto) {
