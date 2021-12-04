@@ -233,8 +233,14 @@ public class CoreCustomerServiceImpl implements CustomerService {
         return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "人脸识别失败")));
     }
 
+	@Override
+	public CoreCustomerInf queryById(OrgAndCustNameQueryDto reqDto) {
+		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(reqDto.getCustomerId());
+		return coreCustomerInf;
+	}
 
-    /**
+
+	/**
      * 获取实名认证请求str
      * @param infoDto 身份信息
      * @return
