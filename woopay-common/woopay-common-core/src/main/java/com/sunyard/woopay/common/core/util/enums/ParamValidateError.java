@@ -106,6 +106,8 @@ public enum ParamValidateError implements EnumAware {
 
 
 
+
+
 	;
 	private String code;
 	private String msg;
