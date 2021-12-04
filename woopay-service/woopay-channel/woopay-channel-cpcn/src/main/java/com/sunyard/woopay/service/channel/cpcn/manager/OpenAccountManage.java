@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -15,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import payment.api.tx.foundationaccount.*;
 import payment.api.tx.payroll.Tx4600Request;
+
+import java.util.ArrayList;
 
 /**
  * @ClassName OpenAccountManage
@@ -45,6 +48,16 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4600Request tx4600Request = new Tx4600Request();
         BeanUtils.copyProperties(copyCollectDto, tx4600Request);
+		ArrayList<ImageInfo> imageInfoList1 = copyCollectDto.getImageInfoList();
+		ArrayList<payment.api.vo.ImageInfo> imageInfoList = new ArrayList<>();
+		for (int i = 0; i <imageInfoList1.size() ; i++) {
+			payment.api.vo.ImageInfo imageInfo = new payment.api.vo.ImageInfo();
+			ImageInfo imageInfo1 = imageInfoList1.get(i);
+			BeanUtils.copyProperties(imageInfo1, imageInfo);
+			imageInfoList.add(imageInfo);
+			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+		}
+		tx4600Request.setImageInfoList(imageInfoList);
         // 3.执行报文处理
         tx4600Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterface4File(), tx4600Request);
@@ -127,7 +140,16 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4601Request tx4601Request = new Tx4601Request();
         BeanUtils.copyProperties(openAccountDto, tx4601Request);
-        // 3.执行报文处理
+		ArrayList<ShareholderPart> list = openAccountDto.getShareholderPartsList();
+		ArrayList<payment.api.vo.ShareholderPart> shareholderPartsList = new ArrayList<>();
+		for (int i = 0; i < list.size(); i++) {
+			payment.api.vo.ShareholderPart shareholderPart = new payment.api.vo.ShareholderPart();
+			ShareholderPart shareholderPart1 = list.get(i);
+			BeanUtils.copyProperties(shareholderPart1, shareholderPart);
+			shareholderPartsList.add(shareholderPart);
+		}
+		tx4601Request.setShareholderPartsList(shareholderPartsList);
+		// 3.执行报文处理
         tx4601Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx4601Request);
         Tx4601ResDto tx4601ResDto = XmlUtils.toBean(execute, Tx4601ResDto.class);

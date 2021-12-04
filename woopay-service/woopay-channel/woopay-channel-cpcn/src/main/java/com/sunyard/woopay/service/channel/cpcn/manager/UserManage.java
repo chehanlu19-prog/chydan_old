@@ -23,6 +23,9 @@ import payment.api.tx.gatheringaccredit.Tx2734Request;
 import payment.api.tx.gatheringaccredit.Tx2735Request;
 import payment.api.tx.gatheringaccredit.Tx2751Request;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * @ClassName UserManage
  * @PACKAGE_NAME: com.sunyard.woopay.service.channel.cpcn.manager
@@ -87,7 +90,16 @@ public class UserManage {
         // 2.创建交易请求对象
         Tx2734Request tx2734Request = new Tx2734Request();
         BeanUtils.copyProperties(merchantIntoPieceDto, tx2734Request);
-        // 3.执行报文处理
+		ArrayList<AttachInfo> list = merchantIntoPieceDto.getAttachInfoList();
+		ArrayList<payment.api.vo.AttachInfo> attachInfoList = new ArrayList<>();
+		for (int i = 0; i < list.size(); i++) {
+			payment.api.vo.AttachInfo attachInfo = new payment.api.vo.AttachInfo();
+			AttachInfo attachInfo1 = list.get(i);
+			BeanUtils.copyProperties(attachInfo1, attachInfo);
+			attachInfoList.add(attachInfo);
+		}
+		tx2734Request.setAttachInfoList(attachInfoList);
+		// 3.执行报文处理
         tx2734Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx2734Request);
         Tx2734ResDto tx2734ResDto = XmlUtils.toBean(execute, Tx2734ResDto.class);
@@ -174,7 +186,16 @@ public class UserManage {
         if(responseDto.isSuccess()){
             UserAccountQueryResDto userAccountQueryResDto = new UserAccountQueryResDto();
             BeanUtils.copyProperties(tx4692ResDto.getTx4692Response(),userAccountQueryResDto);
-            return R.ok(userAccountQueryResDto);
+			List<Item> itemList = new ArrayList<>();
+			List<payment.api.vo.Item> list = tx4692ResDto.getTx4692Response().getItemList();
+			for (int i = 0; i < list.size(); i++) {
+				Item item = new Item();
+				payment.api.vo.Item item1 = list.get(i);
+				BeanUtils.copyProperties(item1, item);
+				itemList.add(item);
+			}
+			userAccountQueryResDto.setItemList(itemList);
+			return R.ok(userAccountQueryResDto);
         } else {
             return R.failed(tx4692ResDto.getCommonResHead().getMessage());
         }
@@ -193,8 +214,17 @@ public class UserManage {
         ResponseDto responseDto = ComDeal.resDeal(tx4693ResDto.getCommonResHead());
         if(responseDto.isSuccess()){
             BankAccountBindQueryResDto bankAccountBindQueryResDto = new BankAccountBindQueryResDto();
-            BeanUtils.copyProperties(tx4693ResDto.getTx4693Response(),bankAccountBindQueryResDto);
-            return R.ok(bankAccountBindQueryResDto);
+			ArrayList<BankAccount> bankAccountList = new ArrayList<>();
+			ArrayList<payment.api.vo.BankAccount> list = tx4693ResDto.getTx4693Response().getBankAccountList();
+			for (int i = 0; i < list.size(); i++) {
+				BankAccount bankAccount = new BankAccount();
+				payment.api.vo.BankAccount bankAccount1 = list.get(i);
+				BeanUtils.copyProperties(bankAccount1,bankAccount);
+				bankAccountList.add(bankAccount);
+			}
+			bankAccountBindQueryResDto.setBankAccountList(bankAccountList);
+			bankAccountBindQueryResDto.setUserID(tx4693ResDto.getTx4693Response().getUserID());
+			return R.ok(bankAccountBindQueryResDto);
         } else {
             return R.failed(tx4693ResDto.getCommonResHead().getMessage());
         }

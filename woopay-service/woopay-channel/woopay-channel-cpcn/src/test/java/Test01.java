@@ -1,8 +1,15 @@
+import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
+import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
+import com.sunyard.woopay.service.channel.cpcn.controller.OpenAccountController;
+import com.sunyard.woopay.service.channel.cpcn.manager.OpenAccountManage;
 import com.sunyard.woopay.service.channel.cpcn.service.SendService;
-import com.sunyard.woopay.service.channel.cpcn.service.SignService;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
+import com.sunyard.woopay.service.channel.dto.request.ImageInfo;
+import com.sunyard.woopay.service.channel.dto.request.PhotoCopyCollectDto;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.log4j.Logger;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,7 +18,14 @@ import payment.api.tx.foundationaccount.Tx4601Request;
 import payment.api.tx.foundationaccount.Tx4611Request;
 import payment.api.tx.foundationaccount.Tx4613Request;
 import payment.api.tx.foundationaccount.Tx4616Request;
+import payment.api.tx.payroll.Tx4600Request;
 import payment.api.util.GUIDGenerator;
+import sun.misc.BASE64Encoder;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
 
 /**
  * @author Nemo
@@ -24,7 +38,7 @@ import payment.api.util.GUIDGenerator;
 public class Test01 {
 
     @Autowired
-    private SignService signService;
+    private WoopayConfig woopayConfig;
 
     @Autowired
     private SendService sendService;
@@ -32,41 +46,88 @@ public class Test01 {
     @Autowired
     private TxnSendService txnSendService;
 
+	@Autowired
+    private OpenAccountController openAccountController;
+
+	@Autowired
+    private OpenAccountManage openAccountManage;
+
+	private static final Logger logger = Logger.getLogger("system");
+
     @Test
     public void test4600() throws Exception {
         //4600-影硬件采集
-        //String url = "https://test.cpcn.com.cn/Gateway4File/InterfaceII";
-        //PhotoCollectReqBody postReqBody = new PhotoCollectReqBody();
-        //postReqBody.setInstitutionID("007441");
-        //postReqBody.setTxSN(GUIDGenerator.genGUID());//202111211724180132744288257
-        //postReqBody.setBusinessType("10");
-        //postReqBody.setUserType("11");
-        //postReqBody.setUserID("001");
-        //ImageInfo imageInfo = new ImageInfo();
-        //imageInfo.setImageType("01");
-        //imageInfo.setImageType("10");
-        //
-        //InputStream in = null;
-        //byte[] data = null;
-        //try {
-        //    in = new FileInputStream("C:\\Users\\zhix.huang\\Pictures\\aa.png");  //路径
-        //    data = new byte[in.available()];
-        //    in.read(data);
-        //    in.close();
-        //} catch (IOException e) {
-        //    e.printStackTrace();
-        //}
-        //// 对字节数组Base64编码
-        //BASE64Encoder encoder = new BASE64Encoder();
-        //String str = encoder.encode(data).trim().replaceAll("\n", "").replaceAll("\r", "");
-        //
-        //imageInfo.setImageContent(str);
-        //postReqBody.setImageInfoList(imageInfo);
-        //log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
-        //PhotoCollectRequest photoCollectRequest = new PhotoCollectRequest(postReqBody,url);
-        //String result = sendService.execute(photoCollectRequest);
-        //log.info("应答信息:{}", result);
+        String url = "https://test.cpcn.com.cn/Gateway4File/InterfaceII";
+		PhotoCopyCollectDto postReqBody = new PhotoCopyCollectDto();
+        postReqBody.setInstitutionID("007441");
+        postReqBody.setTxSN(GUIDGenerator.genGUID());//202111211724180132744288257
+        postReqBody.setBusinessType("10");
+        postReqBody.setUserType("11");
+        postReqBody.setUserID("001");
+		ArrayList<ImageInfo> list = new ArrayList<>();
+        ImageInfo imageInfo = new ImageInfo();
+        imageInfo.setImageType("01");
+        imageInfo.setImageType("10");
+        InputStream in = null;
+        byte[] data = null;
+        try {
+            in = new FileInputStream("C:\\Users\\zhix.huang\\Pictures\\aa.png");  //路径
+            data = new byte[in.available()];
+            in.read(data);
+            in.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        // 对字节数组Base64编码
+        BASE64Encoder encoder = new BASE64Encoder();
+        String str = encoder.encode(data).trim().replaceAll("\n", "").replaceAll("\r", "");
+        imageInfo.setImageContent(str);
+		list.add(imageInfo);
+        postReqBody.setImageInfoList(list);
+        log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
+		R r = openAccountController.photoCopyCollect(postReqBody);
+		//R photoCopyCollect = openAccountManage.photoCopyCollect(postReqBody);
+//		String result = sendService.execute(postReqBody);
+        log.info("应答信息:{}", JSONUtil.toJsonStr(r));
     }
+
+	@Test
+	public void test46001() throws Exception {
+		//4600-影硬件采集
+		String url = "https://test.cpcn.com.cn/Gateway4File/InterfaceII";
+		Tx4600Request postReqBody = new Tx4600Request();
+		postReqBody.setInstitutionID("007441");
+		postReqBody.setTxSN(GUIDGenerator.genGUID());//202111211724180132744288257
+		postReqBody.setBusinessType("10");
+		postReqBody.setUserType("11");
+		postReqBody.setUserID("001");
+		//ArrayList<payment.api.vo.ImageInfo> list = new ArrayList<>();
+		//payment.api.vo.ImageInfo imageInfo = new payment.api.vo.ImageInfo();
+		//imageInfo.setImageType("01");
+		//imageInfo.setImageType("10");
+		//InputStream in = null;
+		//byte[] data = null;
+		//try {
+		//	in = new FileInputStream("C:\\Users\\zhix.huang\\Pictures\\b1.png");  //路径
+		//	data = new byte[in.available()];
+		//	in.read(data);
+		//	in.close();
+		//} catch (IOException e) {
+		//	e.printStackTrace();
+		//}
+		//// 对字节数组Base64编码
+		//BASE64Encoder encoder = new BASE64Encoder();
+		//String str = encoder.encode(data).trim().replaceAll("\n", "").replaceAll("\r", "");
+		//imageInfo.setImageContent(str);
+		//list.add(imageInfo);
+		//postReqBody.setImageInfoList(list);
+		log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
+		postReqBody.process();
+		System.out.println(woopayConfig.getInterface4File());
+		//String execute = txnSendService.execute(woopayConfig.getInterface4File(), postReqBody);
+		String execute = txnSendService.execute(url, postReqBody);
+		log.info("应答信息:{}", JSONUtil.toJsonStr(execute));
+	}
 
 
     @Test
@@ -98,7 +159,6 @@ public class Test01 {
         tx4611Request.setCredentialNumber("620444199709071914");
         tx4611Request.process();
         String result = txnSendService.execute(url, tx4611Request);
-
     }
 
     @Test
@@ -107,11 +167,11 @@ public class Test01 {
         String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
         Tx4613Request tx4613Request = new Tx4613Request();
         tx4613Request.setInstitutionID("007441");
-        tx4613Request.setTxSN("202111221749079635058090649");
+        tx4613Request.setTxSN("202112021500337767230402201");
         tx4613Request.setVerifyWay("20");
         //tx4613Request.setSMSCode("134679");
         tx4613Request.setAmount("23");
-        tx4613Request.process();
+//        tx4613Request.process();
         String result = txnSendService.execute(url, tx4613Request);
 
     }
