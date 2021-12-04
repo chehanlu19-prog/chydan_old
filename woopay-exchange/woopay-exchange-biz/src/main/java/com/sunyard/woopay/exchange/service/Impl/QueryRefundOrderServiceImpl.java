@@ -44,20 +44,21 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, QueryRefundOrderReqDto reqContentDto, Map<String, Object> context) {
+
 		// 组装退款订单查询请求参数
 		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
 		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
 		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getRfndOrdId());// TODO
 
 		// 调用查询退款预下单流水接口
-		R result = woopayOrderFeign.payOrderQuery(orderRefundQueryReqDto);
+		R result = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
 		log.info("查询退款预下单流水，回执：{}", JSONUtil.toJsonStr(result));
 
 		if(result.getCode() != CommonConstants.SUCCESS){
 			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
 		}
 		// 处理回执数据，封装应答
-		return buildResponse(result);
+		return buildBackResponse(result);
 	}
 
 	/**
@@ -65,7 +66,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 	 * @param result
 	 * @return
 	 */
-	private ApiRespDto buildResponse(R result){
+	private ApiRespDto buildBackResponse(R result){
 		// 解析回执明细数据
 		OrderRefundQueryRespDto orderRefundQueryRespDto = ConvertUtils.convertData(result.getData(), OrderRefundQueryRespDto.class);
 		List<OrderRefundQueryRespDto.RefundDetail> refundDetails = orderRefundQueryRespDto.getRefundDetails();
