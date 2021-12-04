@@ -7,7 +7,10 @@ import com.sunyard.woopay.common.core.annotation.SignField;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
-import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.AnnotationUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.SpringContextHolder;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.dto.SignKeys;
 import com.sunyard.woopay.common.security.service.Impl.SignServiceNAImpl;
@@ -64,22 +67,24 @@ public class ApiSignAspect {
         // 读取content类型
         Type[] types = ((MethodSignature) point.getSignature()).getMethod().getGenericParameterTypes();
         Type realContentType = ((ParameterizedType) types[0]).getActualTypeArguments()[0];
-
-        // 其他需要验证
-        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-        request.getHeader("token");
-
+        // token方式特殊处理
+        if (StringUtils.equalsIgnoreCase("token", apiReqDto.getSignType())) {
+            // token通过请求头获取
+            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            String token = request.getHeader("token");
+            apiReqDto.setSign(token);
+        }
         // 读取数据密钥配置
         String keyConf = queryKeyConf(apiReqDto);
         SignService signService = SpringContextHolder.getBean("signService" + StringUtils.upperCase(apiReqDto.getSignType()));
         SecurityService securityService = SpringContextHolder.getBean("securityService" + readEncryptType(keyConf));
         // 验签
         if (apiSecurity.inSign()) {
-            boolean result = signService.validateSign(AnnotationUtils.read(apiReqDto, SignField.class), readKeys(keyConf));
+            boolean result = signService.validateSign(AnnotationUtils.read(apiReqDto, SignField.class), apiReqDto.getSign(), readKeys(keyConf));
             if (!result) {
                 throw new AuthValidateException("sign error", "The signature verification failed.");
             }
-            // 验签通过后解密 TODO 待补充有秘钥的解密
+            // 验签通过后解密
             String bizContent = securityService.decrypt(apiReqDto.getBizContent(), null);
             // 转换实体
             if (StringUtils.isNotEmpty(bizContent)) {
