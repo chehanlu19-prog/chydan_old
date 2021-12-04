@@ -54,10 +54,16 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, OrderAdjustReqDto reqContentDto, Map<String, Object> context) {
+		OrderAdjustRespDto orderAdjustRespDto = new OrderAdjustRespDto();
 		//校验支付订单信息
-		PayOrderQueryInfoRespDto orderLogPay = validateOrderInfo(reqContentDto);
+		R result= validateOrderInfo(reqContentDto);
+		if(result.isFail()){
+			orderAdjustRespDto.setResult("F");
+			orderAdjustRespDto.setResultMsg(result.getMsg());
+			return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
+		}
+		PayOrderQueryInfoRespDto orderLogPayDto = (PayOrderQueryInfoRespDto)result.getData();
 		//校验订单调整信息
-		AcctInfoElecBook acctInfoElecBook = new AcctInfoElecBook();
 		List<AdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 		for(AdjustDto adjustDto : orderAdjustList){
 			//营销活动时，校验订单调整信息
@@ -66,8 +72,10 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			}
 			//逾期违约金校验出账账簿号为客户编号
 			if(adjustDto.getAdjustSource().equals("01")){
-				if(!adjustDto.getOutAcctNo().equals(orderLogPay.getCustomerId())){
-					throw new OrderPayDealException(OrderPayDealError.OUT_ACCT_NO_NO_ERROR);
+				if(!adjustDto.getOutAcctNo().equals(orderLogPayDto.getCustomerId())){
+					orderAdjustRespDto.setResult("F");
+					orderAdjustRespDto.setResultMsg("不存在该出账账簿号");
+					return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
 				}
 			}
 		}
@@ -78,9 +86,10 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		reqDto.setAdjustList(reqContentDto.getAdjustList());
 		R r = woopayOrderFeign.adjustCreate(reqDto);
 		//生成返回信息
-		OrderAdjustRespDto orderAdjustRespDto = new OrderAdjustRespDto();
 		if(r.isFail()){
-			return ApiRespDto.fail(ResponseDto.failureResp("F",r.getMsg()));
+			orderAdjustRespDto.setResult("F");
+			orderAdjustRespDto.setResultMsg(r.getMsg());
+			return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
 		}
 		orderAdjustRespDto.setResult("S");
 		orderAdjustRespDto.setResultMsg("已调整");
@@ -92,7 +101,7 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	/**
 	 * 校验支付订单信息
 	 */
-	private PayOrderQueryInfoRespDto validateOrderInfo(OrderAdjustReqDto reqContentDto) {
+	private R validateOrderInfo(OrderAdjustReqDto reqContentDto) {
 		//查询订单中心的订单信息，校验订单状态为未支付
 		log.debug("请求订单服务查询支付订单信息：【平台订单号{}】", reqContentDto.getOrderId());
 		//查询表中的订单信息
@@ -100,14 +109,14 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(r.isFail()){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
+			return r;
 		}
 		PayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
 		if(!orderLogPayRespDto.getOrderStatus().equals("1")){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
+			return R.failed("订单状态异常");
 		}
 		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
-		return orderLogPayRespDto;
+		return R.ok(orderLogPayRespDto);
 	}
 
 	/**
