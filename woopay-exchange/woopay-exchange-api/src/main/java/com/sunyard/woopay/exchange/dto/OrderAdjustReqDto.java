@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
+import com.sunyard.woopay.service.order.dto.req.AdjustDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -31,7 +32,7 @@ public class OrderAdjustReqDto implements ApiReqContentDto {
 	 * 调整列表
 	 */
 	@ApiModelProperty(value="调整列表")
-	private List<OrderAdjustDto> adjustList;
+	private List<AdjustDto> adjustList;
 
 	@Override
 	public void validateParam() {

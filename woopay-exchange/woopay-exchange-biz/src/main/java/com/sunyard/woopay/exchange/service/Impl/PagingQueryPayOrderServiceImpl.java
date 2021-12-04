@@ -5,11 +5,13 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.exchange.dto.PagingQueryPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.PagingQueryPayOrderRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.QueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.QueryRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,14 +40,26 @@ public class PagingQueryPayOrderServiceImpl extends AbstractCommonReqService<Pag
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, PagingQueryPayOrderReqDto reqContentDto, Map<String, Object> context) {
 
+		PagingQueryPayOrderRespDto pagingRespDto = new PagingQueryPayOrderRespDto();
 		QueryReqDto reqDto = new QueryReqDto();
 		BeanUtils.copyProperties(reqContentDto,reqDto);
+		reqDto.setCustomerId(reqContentDto.getUserId());
 		R r = woopayOrderFeign.custOrderListQuery(reqDto);
 		log.debug("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(r));
+		if(r.isFail()){
+			pagingRespDto.setResult("F");
+			pagingRespDto.setResultMsg(r.getMsg());
+			return ApiRespDto.success(ResponseDto.successResp(pagingRespDto));
+		}
 		//组装支付订单查询返回信息
-		PagingQueryPayOrderRespDto pagingQueryPayOrderRespDto = new PagingQueryPayOrderRespDto();
-		pagingQueryPayOrderRespDto = (PagingQueryPayOrderRespDto) r.getData();
-		return ApiRespDto.success(ResponseDto.successResp(pagingQueryPayOrderRespDto));
+		QueryRespDto queryRespDto =ConvertUtils.convertData(r.getData(),QueryRespDto.class);
+		if(queryRespDto.getOrderInfoList().size()<=0){
+			pagingRespDto.setResult("F");
+			pagingRespDto.setResultMsg("查询结果为空");
+			return ApiRespDto.success(ResponseDto.successResp(pagingRespDto));
+		}
+		pagingRespDto.setOrderInfoList(queryRespDto.getOrderInfoList());
+		return ApiRespDto.success(ResponseDto.successResp(pagingRespDto));
 	}
 
 
