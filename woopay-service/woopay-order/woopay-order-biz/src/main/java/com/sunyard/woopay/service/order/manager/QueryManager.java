@@ -1,7 +1,9 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MakeLoanReqDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -11,7 +13,9 @@ import com.sunyard.woopay.service.channel.dto.request.RefundQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.PayQueryResDto;
 import com.sunyard.woopay.service.channel.dto.response.RefundQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
+import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
@@ -20,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -112,7 +117,7 @@ public class QueryManager {
 		//查询退款流水表中为退款中的流水
 		QueryWrapper wrapper = new QueryWrapper();
 		wrapper.eq("order_status","01");
-		List<OrderLogRefund> list = orderLogRefundService.list();
+		List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
 		for(OrderLogRefund orderLogRefund :list){
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(orderLogRefund.getOrderId());
@@ -130,6 +135,34 @@ public class QueryManager {
 
 			}
 
+		}
+	}
+
+	/**
+	 * 退款订单查询
+	 * @return
+	 */
+	public R queryOrderRefund(OrderRefundQueryReqDto reqDto){
+		try {
+			//参数校验
+			QueryWrapper wrapper = new QueryWrapper();
+			wrapper.eq("out_order_id",reqDto.getOutRfndOrdId());
+			List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
+			if(list.isEmpty()){
+				return R.failed("退款订单为创建");
+			}
+			OrderRefundQueryRespDto orderRefundQueryRespDto =new OrderRefundQueryRespDto();
+			List<OrderRefundQueryRespDto.RefundDetail> refundDetailList = new ArrayList<>();
+			for(OrderLogRefund logRefund:list){
+				OrderRefundQueryRespDto.RefundDetail refundDetail = new OrderRefundQueryRespDto.RefundDetail();
+				BeanUtils.copyProperties(logRefund, refundDetail);
+				refundDetailList.add(refundDetail);
+			}
+			orderRefundQueryRespDto.setRefundDetails(refundDetailList);
+			return R.ok(orderRefundQueryRespDto);
+		} catch (Exception e) {
+			log.error("查询退款订单信息，处理异常失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 	}
 

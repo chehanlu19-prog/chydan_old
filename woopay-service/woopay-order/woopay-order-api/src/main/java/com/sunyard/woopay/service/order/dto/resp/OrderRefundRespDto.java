@@ -13,7 +13,10 @@ import lombok.Data;
 @ApiModel(value = "订单退款")
 public class OrderRefundRespDto {
 
-	@ApiModelProperty("外部退款订单号")
+	@ApiModelProperty("退款订单号")
 	private String orderId;
+
+	@ApiModelProperty("退款状态")
+	private String orderStatus;
 
 }
