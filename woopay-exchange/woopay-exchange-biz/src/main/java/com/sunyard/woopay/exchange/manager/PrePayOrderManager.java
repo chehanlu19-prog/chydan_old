@@ -179,6 +179,7 @@ public class PrePayOrderManager {
 		PayOrderCreateReqDto payOrderCreateReqDto = new PayOrderCreateReqDto();
 		BeanUtils.copyProperties(reqContentDto,payOrderCreateReqDto);
 		payOrderCreateReqDto.setDevcInfo((Map) reqContentDto.getDevcInfo());//ip及其他设备信息
+		payOrderCreateReqDto.setCustomerName("王远");//todo 后期需查询并给正确的值
 		//订单信息
 		OrderInfoDto orderInfoDto = new OrderInfoDto();
 		BeanUtils.copyProperties(reqContentDto.getOrderInfo(),orderInfoDto);
