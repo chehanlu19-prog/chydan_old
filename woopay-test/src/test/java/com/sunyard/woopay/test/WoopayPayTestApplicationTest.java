@@ -3,23 +3,19 @@ package com.sunyard.woopay.test;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
-import com.sunyard.woopay.api.request.DemoRequest;
-import com.sunyard.woopay.api.request.PrecreatePayOrderRequest;
+import com.sunyard.woopay.api.request.*;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.math.BigDecimal;
 
 @Slf4j
-@RunWith(SpringRunner.class)
-@SpringBootTest()
+@SpringBootTest
 class WoopayPayTestApplicationTest {
     @BeforeEach
     void setUp() {
@@ -32,8 +28,12 @@ class WoopayPayTestApplicationTest {
     @Autowired
     private WoopayClient woopayClient;
 
+	/**
+	 * 订单预创建
+	 * @throws Exception
+	 */
 	@Test
-	public void PrecreatePayOrderTest() throws Exception {
+	public void precreatePayOrderTest() throws Exception {
 		PrecreatePayOrderRequest payOrderRequest = new PrecreatePayOrderRequest();
 		payOrderRequest.setOutOrderId("0001");
 		payOrderRequest.setBizChannel("01");
@@ -45,8 +45,123 @@ class WoopayPayTestApplicationTest {
 		orderInfoDto.setDisableStg("测试商品");
 		payOrderRequest.setOrderInfoDto(orderInfoDto);
 		WoopayResponse response = woopayClient.execute(payOrderRequest);
+		System.out.println("应答数据：" + response);
+		//System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
+	/**
+	 * 订单查询
+	 * @throws Exception
+	 */
+	@Test
+	public void queryPayOrderRequest() throws Exception {
+		QueryPayOrderRequest queryPayOrderRequest = new QueryPayOrderRequest();
+		queryPayOrderRequest.setOutOrderId("0001");
+		queryPayOrderRequest.setOrderId("00001");
+		WoopayResponse response = woopayClient.execute(queryPayOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 	}
+
+	/**
+	 * 订单退款
+	 * @throws Exception
+	 */
+	@Test
+	public void refundOrderRequest() throws Exception {
+		RefundOrderRequest refundOrderRequest = new RefundOrderRequest();
+		refundOrderRequest.setSource("01");
+		refundOrderRequest.setOperatorId("000001");
+		refundOrderRequest.setOperatorName("aaa");
+		refundOrderRequest.setOrderId("00001");
+		refundOrderRequest.setOutRfndOrdId("00001");
+		WoopayResponse response = woopayClient.execute(refundOrderRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
+	/**
+	 * 订单退款查询
+	 * @throws Exception
+	 */
+	@Test
+	public void queryRefundOrderRequest() throws Exception {
+		QueryRefundOrderRequest queryRefundOrderRequest = new QueryRefundOrderRequest();
+		queryRefundOrderRequest.setRfndOrdId("0001");
+		queryRefundOrderRequest.setOutRfndOrdId("00001");
+		WoopayResponse response = woopayClient.execute(queryRefundOrderRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
+	/**
+	 * 电子账簿查询
+	 * @throws Exception
+	 */
+	@Test
+	public void QueryAcctRequest() throws Exception {
+		QueryAcctRequest queryAcctRequest = new QueryAcctRequest();
+		queryAcctRequest.setBlngSrcId("mch_20210415092633");
+		queryAcctRequest.setBlngSrcTp("M");
+		queryAcctRequest.setType("01");
+		WoopayResponse response = woopayClient.execute(queryAcctRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
+	/**
+	 * 机构绑定银行账户查询
+	 * @throws Exception
+	 */
+	@Test
+	public void queryBankacctRequest() throws Exception {
+		QueryBankacctRequest queryBankacctRequest = new QueryBankacctRequest();
+		queryBankacctRequest.setBlngSrcId("mch_20210415092633");
+		queryBankacctRequest.setBlngSrcTp("M");
+		WoopayResponse response = woopayClient.execute(queryBankacctRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
+	/**
+	 * 机构绑定银行账户查询
+	 * @throws Exception
+	 */
+	@Test
+	public void acctWithdrawRequest() throws Exception {
+		AcctWithdrawRequest acctWithdrawRequest = new AcctWithdrawRequest();
+		acctWithdrawRequest.setBlngSrcId("mch_20210415092633");
+		acctWithdrawRequest.setBlngSrcTp("M");
+		acctWithdrawRequest.setOutWithdrawId("1111");
+		acctWithdrawRequest.setAcctNo("00001");
+		acctWithdrawRequest.setAmt(new BigDecimal(1000));
+		acctWithdrawRequest.setBkAcctId("000001");
+		WoopayResponse response = woopayClient.execute(acctWithdrawRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
+	/**
+	 * 机构绑定银行账户查询
+	 * @throws Exception
+	 */
+	@Test
+	public void queryWithdrawRequest() throws Exception {
+		QueryWithdrawRequest queryWithdrawRequest = new QueryWithdrawRequest();
+		queryWithdrawRequest.setWithdrawId("000001");
+		queryWithdrawRequest.setOutWithdrawId("000001");
+		WoopayResponse response = woopayClient.execute(queryWithdrawRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
+	/**
+	 * 机构绑定银行账户查询
+	 * @throws Exception
+	 */
+	@Test
+	public void downloadBillRequest() throws Exception {
+		DownloadBillRequest downloadBillRequest = new DownloadBillRequest();
+		downloadBillRequest.setMerchantId("000001");
+		downloadBillRequest.setChkDate("20211203");
+//		queryAcctRequest.setAcctNo();
+		WoopayResponse response = woopayClient.execute(downloadBillRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+	}
+
 
 
 

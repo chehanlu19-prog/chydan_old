@@ -171,7 +171,7 @@ public class Test01 {
         tx4613Request.setVerifyWay("20");
         //tx4613Request.setSMSCode("134679");
         tx4613Request.setAmount("23");
-        tx4613Request.process();
+//        tx4613Request.process();
         String result = txnSendService.execute(url, tx4613Request);
 
     }
@@ -186,7 +186,7 @@ public class Test01 {
         tx4616Request.setSourceTxCode("4611");
         tx4616Request.setOperationFlag("10");
         tx4616Request.setUserType("12");
-        //tx4616Request.process();
+        tx4616Request.process();
         String result = txnSendService.execute(url, tx4616Request);
 
     }

@@ -10,7 +10,7 @@ import lombok.Data;
 /**
  * @ClassName QueryWithdrawRequest
  * @PACKAGE_NAME: com.sunyard.woopay.api.request
- * @Description: TODO
+ * @Description: 提现查询
  * @Company: 杭州信雅达科技有限公司
  * @Author: guangw.dang
  * @Date: 2021/12/2 20:09

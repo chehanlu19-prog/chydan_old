@@ -52,10 +52,8 @@ public class OpenAccountManage {
 		ArrayList<payment.api.vo.ImageInfo> imageInfoList = new ArrayList<>();
 		for (int i = 0; i <imageInfoList1.size() ; i++) {
 			payment.api.vo.ImageInfo imageInfo = new payment.api.vo.ImageInfo();
-			imageInfo.setImageInfo(imageInfoList1.get(i).getImageInfo());
-			imageInfo.setImageType(imageInfoList1.get(i).getImageType());
-			System.out.println("type===>"+imageInfo.getImageType());
-			imageInfo.setImageContent(imageInfoList1.get(i).getImageContent());
+			ImageInfo imageInfo1 = imageInfoList1.get(i);
+			BeanUtils.copyProperties(imageInfo1, imageInfo);
 			imageInfoList.add(imageInfo);
 			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 		}
@@ -142,7 +140,16 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4601Request tx4601Request = new Tx4601Request();
         BeanUtils.copyProperties(openAccountDto, tx4601Request);
-        // 3.执行报文处理
+		ArrayList<ShareholderPart> list = openAccountDto.getShareholderPartsList();
+		ArrayList<payment.api.vo.ShareholderPart> shareholderPartsList = new ArrayList<>();
+		for (int i = 0; i < list.size(); i++) {
+			payment.api.vo.ShareholderPart shareholderPart = new payment.api.vo.ShareholderPart();
+			ShareholderPart shareholderPart1 = list.get(i);
+			BeanUtils.copyProperties(shareholderPart1, shareholderPart);
+			shareholderPartsList.add(shareholderPart);
+		}
+		tx4601Request.setShareholderPartsList(shareholderPartsList);
+		// 3.执行报文处理
         tx4601Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx4601Request);
         Tx4601ResDto tx4601ResDto = XmlUtils.toBean(execute, Tx4601ResDto.class);

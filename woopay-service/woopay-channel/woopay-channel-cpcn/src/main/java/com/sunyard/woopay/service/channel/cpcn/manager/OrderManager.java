@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Service;
 import payment.api.tx.aggregate.*;
 import payment.api.tx.foundationaccount.Tx4695Request;
 import payment.api.tx.statement.Tx1850Request;
+
+import java.util.ArrayList;
 
 /**
  * @ClassName OrderManager
@@ -40,6 +43,16 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);
+		ArrayList<SplitItem> list = payApiDto.getSplitItemsList();
+		ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
+		for (int i = 0; i <list.size() ; i++) {
+			payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
+			SplitItem splitItem1 = list.get(i);
+			BeanUtils.copyProperties(splitItem1,splitItem);
+			imageInfoList.add(splitItem);
+			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+		}
+		tx5011Request.setSplitItemsList(imageInfoList);
         // 3.执行报文处理
         tx5011Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5011Request);
@@ -120,6 +133,16 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5021Request tx5021Request = new Tx5021Request();
         BeanUtils.copyProperties(refundDto, tx5021Request);
+		ArrayList<SplitItem> list = refundDto.getSplitItemsList();
+		ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
+		for (int i = 0; i <list.size() ; i++) {
+			payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
+			SplitItem splitItem1 = list.get(i);
+			BeanUtils.copyProperties(splitItem1,splitItem);
+			imageInfoList.add(splitItem);
+			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+		}
+		tx5021Request.setSplitItemsList(imageInfoList);
         // 3.执行报文处理
         tx5021Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5021Request);
@@ -160,6 +183,16 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5031Request tx5031Request = new Tx5031Request();
         BeanUtils.copyProperties(delayAccountDto, tx5031Request);
+		ArrayList<SplitItem> list = delayAccountDto.getSplitItemsList();
+		ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
+		for (int i = 0; i <list.size() ; i++) {
+			payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
+			SplitItem splitItem1 = list.get(i);
+			BeanUtils.copyProperties(splitItem1,splitItem);
+			imageInfoList.add(splitItem);
+			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+		}
+		tx5031Request.setSplitItemsList(imageInfoList);
         // 3.执行报文处理
         tx5031Request.process();
         String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5031Request);
@@ -189,7 +222,16 @@ public class OrderManager {
         if(responseDto.isSuccess()){
             DelayAccountQueryResDto delayAccountQueryResDto = new DelayAccountQueryResDto();
             BeanUtils.copyProperties(tx5036ResDto.getTx5036Response(),delayAccountQueryResDto);
-            return R.ok(delayAccountQueryResDto);
+			ArrayList<SplitItem> sourceSplitItems = new ArrayList<>();
+			ArrayList<payment.api.vo.SplitItem> list = tx5036ResDto.getTx5036Response().getSourceSplitItems();
+			for (int i = 0; i <list.size(); i++) {
+				SplitItem splitItem = new SplitItem();
+				payment.api.vo.SplitItem splitItem1 = list.get(i);
+				BeanUtils.copyProperties(splitItem1, splitItem);
+				sourceSplitItems.add(splitItem);
+			}
+			delayAccountQueryResDto.setSourceSplitItems(sourceSplitItems);
+			return R.ok(delayAccountQueryResDto);
         } else {
             return R.failed(tx5036ResDto.getCommonResHead().getMessage());
         }
@@ -209,7 +251,16 @@ public class OrderManager {
         if(responseDto.isSuccess()){
             UserTradePermQueryResDto userTradePermQueryResDto = new UserTradePermQueryResDto();
             BeanUtils.copyProperties(tx4695ResDto.getTx4695Response(),userTradePermQueryResDto);
-            return R.ok(userTradePermQueryResDto);
+			ArrayList<AuthTypeItem> authTypeItemList = new ArrayList<>();
+			ArrayList<payment.api.vo.AuthTypeItem> list = tx4695ResDto.getTx4695Response().getAuthTypeItemList();
+			for (int i = 0; i < list.size(); i++) {
+				AuthTypeItem authTypeItem = new AuthTypeItem();
+				payment.api.vo.AuthTypeItem authTypeItem1 = list.get(i);
+				BeanUtils.copyProperties(authTypeItem1, authTypeItem);
+				authTypeItemList.add(authTypeItem);
+			}
+			userTradePermQueryResDto.setAuthTypeItemList(authTypeItemList);
+			return R.ok(userTradePermQueryResDto);
         } else {
             return R.failed(tx4695ResDto.getCommonResHead().getMessage());
         }
