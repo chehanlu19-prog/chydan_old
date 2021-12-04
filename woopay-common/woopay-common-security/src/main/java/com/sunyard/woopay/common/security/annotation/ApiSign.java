@@ -20,24 +20,12 @@ public @interface ApiSign {
      *
      * @return
      */
-    boolean inSign() default true;
+    boolean sign() default true;
 
     /**
      * 签名字段
-     * @return
-     */
-    String signKey() default "sign";
-
-    /**
-     * 业务字段
-     * @return
-     */
-    String bizKey() default "bizContent";
-
-    /**
-     * 是否签名
      *
      * @return
      */
-    boolean outSign() default true;
+    String signKey() default "sign";
 }
