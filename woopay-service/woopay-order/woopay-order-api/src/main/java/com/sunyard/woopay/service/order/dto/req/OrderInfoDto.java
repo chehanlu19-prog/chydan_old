@@ -35,12 +35,16 @@ public class OrderInfoDto implements BaseReqContentDto {
 	@ApiModelProperty("商户收款账簿号")
 	private String inAcctNo;
 
+	@ApiModelProperty("禁用分期标识")
+	private String disableStg;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("订单标题",subject);
 		OrderException.isEmpty("商户号",merchantId);
 		OrderException.isEmpty("商户名称",merchantName);
 		OrderException.isEmpty("商户收款账簿号",inAcctNo);
+		OrderException.isEmpty("禁用分期标识",disableStg);
 		if(this.orderSumAmt.compareTo(new BigDecimal(0))<=0){
 			throw OrderException.ORDER_SUN_AMT_ILLEGAL;
 		}
