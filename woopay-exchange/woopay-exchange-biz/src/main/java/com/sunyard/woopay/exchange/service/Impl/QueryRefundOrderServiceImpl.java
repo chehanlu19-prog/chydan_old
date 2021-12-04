@@ -57,6 +57,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		if(result.getCode() != CommonConstants.SUCCESS){
 			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
 		}
+
 		// 处理回执数据，封装应答
 		return buildBackResponse(result, reqContentDto);
 	}
@@ -89,11 +90,11 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 			}
 			QueryRefundOrderDetailInfoDto respOrderInfoDto = new QueryRefundOrderDetailInfoDto();
 			respOrderInfoDto.setSubRfndOrdId(refundDetail.getOrderId());
-//			respOrderInfoDto.setOrderId();// TODO
+			respOrderInfoDto.setOrderId(refundDetail.getRefundOriOrderId());
 			respOrderInfoDto.setOrderPayAmt(refundDetail.getOrderSumAmt().toString());
 			respOrderInfoDto.setRefundedAmt(refundDetail.getOrderShRefundAmt().toString());
 			respOrderInfoDto.setRefundStatus(refundDetail.getOrderStatus());
-			respOrderInfoDto.setFinishedTime(refundDetail.getCreatedTime());
+			respOrderInfoDto.setFinishedTime(refundDetail.getUpdatedTime());
 			detailInfoDtos.add(respOrderInfoDto);
 		}
 		outRefundOrderRespDto.setQueryRefundOrderDetailInfoDtos(detailInfoDtos);

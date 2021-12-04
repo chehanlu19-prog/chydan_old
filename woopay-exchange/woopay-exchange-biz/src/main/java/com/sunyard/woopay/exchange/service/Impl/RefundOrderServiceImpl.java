@@ -1,20 +1,14 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.exchange.dto.QueryRefundOrderDetailInfoDto;
-import com.sunyard.woopay.exchange.dto.QueryRefundOrderRespDto;
 import com.sunyard.woopay.exchange.dto.RefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
@@ -28,11 +22,8 @@ import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -47,91 +38,87 @@ import java.util.Map;
 public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrderReqDto> {
 
 	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
-
-	@Autowired
 	private WoopayOrderFeign woopayOrderFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, RefundOrderReqDto reqContentDto, Map<String, Object> context) {
 
-		// 查询原支付订单流水，校验是否可发起退款
-		PayOrderQueryRespDto payOrderQueryRespDto = queryPayOrder(reqContentDto);
-		context.put("PayOrderQueryRespDto", payOrderQueryRespDto);
+		// 1. 查询原支付订单流水记录
+		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+		R result = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+		log.info("查询到原支付订单流水：{}", JSONUtil.toJsonStr(result));
+		verifyPayOrder(result, context);
 
-		// 查询并校验退款订单流水
-		queryRefundOrder(reqContentDto);
+		// 2. 查询退款订单流水记录
+		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
+		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
+		R result1 = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
+		log.info("查询退款预下单流水，回执：{}", JSONUtil.toJsonStr(result));
+		verifyRefundOrder(result1);
 	}
 
 	/**
-	 * 查询退款订单流水
-	 * @param reqContentDto
+	 * 校验退款订单流水
+	 * @param result
 	 */
-	private void queryRefundOrder(RefundOrderReqDto reqContentDto){
-
-		// 组装查询请求参数
-		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
-		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
-//		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getRfndOrdId());// TODO
-
-		// 调用查询退款预下单流水接口
-		R result = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
-		log.info("查询退款预下单流水，回执：{}", JSONUtil.toJsonStr(result));
+	private void verifyRefundOrder(R result){
 		if(result.getCode() != CommonConstants.SUCCESS){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+			// 未查询到退款订单流水
+			return;
 		}
 		if(null != result.getData()){
-			// 解析回执明细数据
 			OrderRefundQueryRespDto orderRefundQueryRespDto = ConvertUtils.convertData(result.getData(), OrderRefundQueryRespDto.class);
 			List<OrderRefundQueryRespDto.RefundDetail> refundDetails = orderRefundQueryRespDto.getRefundDetails();
-			if(refundDetails.size() > 0){
-				throw new OrderPayDealException(OrderPayDealError.OUT_ORDER_ID_IS_REPEAT);
+			if(refundDetails.size() == 0){
+				return;
+			}
+			for(OrderRefundQueryRespDto.RefundDetail refundDetail : refundDetails){
+				if(StringUtils.equals(refundDetail.getPrntOrderId(), "/")){
+					// 退款采用整笔退款模式，
+					throw new OrderPayDealException(OrderPayDealError.REQ_REF_ORDID_IS_REPEAT_ERROR);
+				}
 			}
 		}
 	}
 
 	/**
-	 * 查询原支付订单流水，并进行业务校验
-	 * @param reqContentDto
+	 * 对原支付订单流水，并进行业务校验
+	 * @param result
+	 * @param context
 	 * @return
 	 */
-	private PayOrderQueryRespDto queryPayOrder(RefundOrderReqDto reqContentDto){
-
-		// 组装查询请求参数
-		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
-
-		// 查询支付订单流水表
-		R result = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-		log.info("查询到原支付订单流水：{}", JSONUtil.toJsonStr(result));
-
+	private void verifyPayOrder(R result, Map<String, Object> context){
 		if(result.getCode() != CommonConstants.SUCCESS){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
-		PayOrderQueryRespDto payOrderQueryRespDto = ConvertUtils.convertData(result.getData(), PayOrderQueryRespDto.class);
+		PayOrderQueryRespDto payOrderQueryRespDto = JSONUtil.toBean(JSONUtil.parseObj(result.getData()), PayOrderQueryRespDto.class);
 		if(null == payOrderQueryRespDto){
 			throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_NO_ERROR);
 		}
-		// TOOD 校验原支付订单流水状态
-		if(!StringUtils.equals(payOrderQueryRespDto.getOrderStatus(), "6") || !StringUtils.equals(payOrderQueryRespDto.getOrderStatus(), "7")){
-			throw new OrderPayDealException("", "未查询到原支付订单流水！");
+		// 1 已下单、2 支付中、3 已支付、 4 已取消、5 已退款 TODO(待添加该状态)
+		if(StringUtils.equals("5", payOrderQueryRespDto.getOrderStatus())){
+			throw new OrderPayDealException(OrderPayDealError.ORDER_HAS_BEEN_REFUND_ERROR);
 		}
-		return payOrderQueryRespDto;
+		if (!StringUtils.equals("3", payOrderQueryRespDto.getOrderStatus())) {
+			throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_STATUS_FAILD);
+		}
+		context.put("PayOrderQueryRespDto", payOrderQueryRespDto);
 	}
 
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, RefundOrderReqDto reqContentDto, Map<String, Object> context) {
+
 		// 取出缓存对象数据
 		PayOrderQueryRespDto payOrderQueryRespDto = (PayOrderQueryRespDto) context.get("PayOrderQueryRespDto");
-
 		// 组装退款订单流水数据
 		OrderRefundCreateReqDto orderRefundCreateReqDto = getOrderLogRefund(payOrderQueryRespDto, reqContentDto);
-		log.info("组装退款预下单流水：{}", JSONUtil.toJsonStr(orderRefundCreateReqDto));
-
+		log.info("创建退款预下单，请求：{}", JSONUtil.toJsonStr(orderRefundCreateReqDto));
 		// 调用退款预下单接口
 		R result = woopayOrderFeign.orderRefundCreate(orderRefundCreateReqDto);
+		log.info("创建退款预下单，回执：{}", JSONUtil.toJsonStr(result));
+
 		if(result.getCode() != CommonConstants.SUCCESS){
 			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
 		}
@@ -145,44 +132,9 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		refundOrderRespDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());//外部退款订单号
 		refundOrderRespDto.setRfndOrdId(orderRefundCreateRespDto.getOrderId());//获取退款的平台订单号，需后续修改
 		refundOrderRespDto.setRfndAmt(payOrderQueryRespDto.getPayAmt().toString());//获取退款的总退款金额，需后续修改
-		refundOrderRespDto.setOrderStatus("0");//订单状态
+		refundOrderRespDto.setOrderStatus(orderRefundCreateRespDto.getOrderStatus());//订单状态
 		return ApiRespDto.success(ResponseDto.successResp(refundOrderRespDto));
 	}
-
-
-	/**
-	 * 校验原支付订单信息及状态
-	 * @param reqContentDto
-	 */
-	/*private OrderLogPay validateOriPayOrders(RefundOrderReqDto reqContentDto) {
-		//查询原支付订单信息
-		log.debug("退款询原支付订单信息：【原平台订单号{},原外部订单号{}】", reqContentDto.getOrderId() , reqContentDto.getOutOrderId());
-		OrderLogPay orderLogPay = new OrderLogPay();
-		if(reqContentDto.getOrderId() != null){
-			orderLogPay = orderLogPayMapper.selectById(reqContentDto.getOrderId());
-			if (null == orderLogPay) {
-				throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_NO_ERROR);
-			}
-		}else{
-			Map<String,Object> map = new HashMap<String,Object>();
-			map.put("outOrderId",reqContentDto.getOutOrderId());
-			List<OrderLogPay> orderLogPayList = orderLogPayMapper.selectByMap(map);
-			if(orderLogPayList.size() == 1){
-				orderLogPay = orderLogPayList.get(0);
-			}else if(orderLogPayList.size() == 0){
-				throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_NO_ERROR);
-			}else {
-				throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
-			}
-		}
-		log.debug("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPay));
-		//校验原支付订单状态
-		if (orderLogPay.getOrderStatus() != "02") {
-			throw new OrderPayDealException(OrderPayDealError.ORDER_LOG_TXN_STATUS_ERROR);
-		}
-		return orderLogPay;
-	}*/
-
 
 	/**
 	 * 封装退款主订单信息
@@ -193,13 +145,19 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 	private OrderRefundCreateReqDto getOrderLogRefund(PayOrderQueryRespDto orderLogPay, RefundOrderReqDto reqContentDto) {
 		//生成退款主订单信息
 		OrderRefundCreateReqDto prntOrderLogRefund = new OrderRefundCreateReqDto();
-		prntOrderLogRefund.setOrderId(sequence.nextNo());
-		prntOrderLogRefund.setOutOrderId(reqContentDto.getOutRfndOrdId());//外部订单号
-//		prntOrderLogRefund.setReqTime(LocalDateTime.now());//请求时间
+		prntOrderLogRefund.setOrderId(orderLogPay.getOrderId());
+		prntOrderLogRefund.setOutOrderId(reqContentDto.getOutOrderId());//外部订单号
+		prntOrderLogRefund.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
 		prntOrderLogRefund.setSource(reqContentDto.getSource());//来源
 		prntOrderLogRefund.setNotifyUrl(reqContentDto.getNotifyUrl());//通知地址
 		prntOrderLogRefund.setOperatorId(reqContentDto.getOperatorId());//操作者编号
 		prntOrderLogRefund.setOperatorName(reqContentDto.getOperatorName());//操作者名称
+		prntOrderLogRefund.setReason(reqContentDto.getReason());//退款原因
+		prntOrderLogRefund.setPrntOrderId("/");
+//		prntOrderLogRefund.setOrderStatus("00");//订单状态
+//		prntOrderLogRefund.setRefundOriOrderId(orderLogPay.getOrderId());//退款源订单号
+//		prntOrderLogRefund.setCreatedTime(LocalDateTime.now());//创建时间
+//		prntOrderLogRefund.setReqTime(LocalDateTime.now());//请求时间
 //		prntOrderLogRefund.setMerchantId(orderLogPay.getMerchantId());//商户编号
 //		prntOrderLogRefund.setMerchantName(orderLogPay.getMerchantName());//商户名称
 //		prntOrderLogRefund.setCustomerId(orderLogPay.getCustomerId());//客户编号
@@ -209,11 +167,6 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 //		prntOrderLogRefund.setGalleryId(orderLogPay.getGalleryId());//支付通道编号
 //		prntOrderLogRefund.setCurrency("CNY");//币种
 //		prntOrderLogRefund.setOrderSumAmt(orderLogPay.getOrderSumAmt());//订单总金额
-		prntOrderLogRefund.setReason(reqContentDto.getReason());//退款原因
-//		prntOrderLogRefund.setOrderStatus("00");//订单状态
-//		prntOrderLogRefund.setRefundOriOrderId(orderLogPay.getOrderId());//退款源订单号
-//		prntOrderLogRefund.setCreatedTime(LocalDateTime.now());//创建时间
-
 		return prntOrderLogRefund;
 	}
 
