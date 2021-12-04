@@ -7,16 +7,20 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.exchange.dto.PagingOrderRepayInfoDto;
 import com.sunyard.woopay.exchange.dto.PagingQueryPayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.PagingQueryPayOrderRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.QueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.OrderRepayInfoDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -58,7 +62,16 @@ public class PagingQueryPayOrderServiceImpl extends AbstractCommonReqService<Pag
 			pagingRespDto.setResultMsg("查询结果为空");
 			return ApiRespDto.success(ResponseDto.successResp(pagingRespDto));
 		}
-		pagingRespDto.setOrderInfoList(queryRespDto.getOrderInfoList());
+
+		List<PagingOrderRepayInfoDto> pagingOrderRepayInfoDtoList = new ArrayList<PagingOrderRepayInfoDto>();
+		for(OrderRepayInfoDto orderRepayInfoDto : queryRespDto.getOrderInfoList()){
+			PagingOrderRepayInfoDto pagingOrderRepayInfoDto = new PagingOrderRepayInfoDto();
+			BeanUtils.copyProperties(orderRepayInfoDto,pagingOrderRepayInfoDto);
+			pagingOrderRepayInfoDto.setPayAmt(String.valueOf(orderRepayInfoDto.getPayAmt()));
+			pagingOrderRepayInfoDto.setPaySumAmt(String.valueOf(orderRepayInfoDto.getPaySumAmt()));
+			pagingOrderRepayInfoDtoList.add(pagingOrderRepayInfoDto);
+		}
+		pagingRespDto.setOrderInfoList(pagingOrderRepayInfoDtoList);
 		return ApiRespDto.success(ResponseDto.successResp(pagingRespDto));
 	}
 
