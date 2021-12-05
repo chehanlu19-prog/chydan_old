@@ -58,7 +58,7 @@ public class PrePayOrderManager {
      * @param reqContentDto
      * @return
      */
-    public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) {
+    public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
         //参数校验
         reqContentDto.validateParam();
 
@@ -173,10 +173,11 @@ public class PrePayOrderManager {
      * @param reqContentDto
      * @return
      */
-    private PayOrderCreateReqDto createPayOrder(PrecreatePayOrderReqDto reqContentDto, CreditQuotaQueryRespDto custCrDto) {
+    private PayOrderCreateReqDto createPayOrder(PrecreatePayOrderReqDto reqContentDto, CreditQuotaQueryRespDto custCrDto) throws Exception {
         PayOrderCreateReqDto payOrderCreateReqDto = new PayOrderCreateReqDto();
         BeanUtils.copyProperties(reqContentDto, payOrderCreateReqDto);
-        payOrderCreateReqDto.setDevcInfo((Map) reqContentDto.getDevcInfo());//ip及其他设备信息
+
+        payOrderCreateReqDto.setDevcInfo(MapUtils.toMap(reqContentDto.getDevcInfo()));//ip及其他设备信息
         payOrderCreateReqDto.setCustomerName("王远");//todo 后期需查询并给正确的值
         //订单信息
         OrderInfoDto orderInfoDto = new OrderInfoDto();

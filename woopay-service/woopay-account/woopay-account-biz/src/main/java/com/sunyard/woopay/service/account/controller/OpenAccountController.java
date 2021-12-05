@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/open" )
-@Api(value = "OpenAccount", tags = "开通账户")
+@Api(value = "open", tags = "开通账户")
 public class OpenAccountController {
 
     @Autowired
