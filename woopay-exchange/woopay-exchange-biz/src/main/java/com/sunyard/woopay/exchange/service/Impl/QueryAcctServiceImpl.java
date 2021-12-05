@@ -3,17 +3,18 @@ package com.sunyard.woopay.exchange.service.Impl;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.data.entity.AcctInfoElecBook;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
-import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
-import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
-import com.sunyard.woopay.exchange.dto.*;
-import com.sunyard.woopay.exchange.enums.OrderPayDealError;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
+import com.sunyard.woopay.exchange.dto.QueryAcctRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,11 +31,7 @@ import java.util.Map;
 public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqDto> {
 
 	@Autowired(required = false)
-	private AcctInfoMainMapper acctInfoMainMapper;
-
-
-	@Autowired(required = false)
-	private AcctInfoElecBookMapper acctInfoElecBookMapper;
+	private AccountServiceFeign accountServiceFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, QueryAcctReqDto reqContentDto, Map<String, Object> context) {
@@ -42,60 +39,62 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, QueryAcctReqDto reqContentDto, Map<String, Object> context) {
-		log.debug("请求查询账户信息：【所属源类型：{},所属源编号{},账簿类型{},账簿号{}】",reqContentDto.getBlngSrcTp(),reqContentDto.getBlngSrcId(),reqContentDto.getType(),reqContentDto.getAcctNo());
-		//查询账户信息表
-		List<AcctInfoMain> acctInfoMainList = new ArrayList<AcctInfoMain>();
-		Map<String,Object> map = new HashMap<>();
-		map.put("blngSrcId",reqContentDto.getBlngSrcId());
-		map.put("blngSrcTp",reqContentDto.getBlngSrcTp());
-		acctInfoMainList = acctInfoMainMapper.selectByMap(map);
-		if(acctInfoMainList == null || acctInfoMainList.size() == 0){
-			//无账户信息
-			throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_MAIN_ERROR);
-		}
-		if(acctInfoMainList.size() > 1){
-			//账户信息异常，一个所属源只能有一个账户
-			throw new OrderPayDealException(OrderPayDealError.ACCT_INFO_MAIN_NUM_ERROR);
-		}
-		AcctInfoMain acctInfoMain = acctInfoMainList.get(0);
+		QueryAcctRespDto queryAcctRespDto = new QueryAcctRespDto();
+		log.info("请求查询账户信息：【所属源类型：{},所属源编号{},账簿类型{},账簿号{}】",reqContentDto.getBlngSrcTp(),reqContentDto.getBlngSrcId(),reqContentDto.getType(),reqContentDto.getAcctNo());
 
-		//查询电子账簿表
-		List<AcctInfoElecBook> acctInfoElecBookList = new ArrayList<AcctInfoElecBook>();
-		Map<String,Object> bookMap = new HashMap<>();
-		bookMap.put("acctNo",acctInfoMain.getAcctNo());
-		bookMap.put("bookType",reqContentDto.getType());
-		bookMap.put("bookNo",reqContentDto.getAcctNo());
-		acctInfoElecBookList = acctInfoElecBookMapper.selectByMap(bookMap);
-		if(acctInfoElecBookList == null || acctInfoElecBookList.size() == 0){
-			//该账户下无账簿信息
-			throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_ELEC_BOOK_ERROR);
-		}
+		//去账户中心查询账簿信息表
+		R result = new R();
+		if(reqContentDto.getAcctNo()==null){
+			//查询特定的账簿号
+			result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo());
+			if(result.isFail()){
+				queryAcctRespDto.setResult("F");
+				queryAcctRespDto.setResultMsg(result.getMsg());
+				return ApiRespDto.success(ResponseDto.successResp(queryAcctRespDto));
+			}
+		}else {
+			//查询该账户下的账簿号
+			ElecBookBatchQueryReqDto elecBookBatchQueryReqDto = new ElecBookBatchQueryReqDto();
+			elecBookBatchQueryReqDto.setBlngSrcTp(reqContentDto.getBlngSrcTp());
+			elecBookBatchQueryReqDto.setBlngSrcId(reqContentDto.getBlngSrcId());
+			// TODO: 2021/12/5
+			elecBookBatchQueryReqDto.setGalleryId("517796156869181440");//通道编号,暂时写死中金的,后续需修改
+			elecBookBatchQueryReqDto.setBookType(reqContentDto.getType());
+			result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto);
+			if(result.isFail()){
+				queryAcctRespDto.setResult("F");
+				queryAcctRespDto.setResultMsg(result.getMsg());
+				return ApiRespDto.success(ResponseDto.successResp(queryAcctRespDto));
+			}
 
-		//组装账户信息列表
+		}
+		ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = ConvertUtils.convertData(result.getData(), ElecBookBatchQueryRespDto.class);
+		List<ElecBookBatchQueryRespDto.ElecBook> elecBooks = elecBookBatchQueryRespDto.getElecBooks();
+		log.info("查询账簿信息结果：【电子账簿信息{}】",elecBooks);
+
+		//组装返回数据
+		queryAcctRespDto.setBlngSrcId(reqContentDto.getBlngSrcId());
+		queryAcctRespDto.setBlngSrcTp(reqContentDto.getBlngSrcTp());
 		List<Map<String,Object>> acctInfo = new ArrayList<Map<String,Object>>();
-		for(AcctInfoElecBook acctInfoElecBook : acctInfoElecBookList){
+		for(ElecBookBatchQueryRespDto.ElecBook elecBook : elecBooks){
 			Map<String,Object> acctInfoMap = new HashMap<>();
-			acctInfoMap.put("acctNo",acctInfoElecBook.getBookNo());//账户号(电子账簿号)
-			acctInfoMap.put("galleryId",acctInfoMain.getGalleryId());//通道编号
-			acctInfoMap.put("type",acctInfoElecBook.getBookType());//账户类型(电子账簿类型)
-			acctInfoMap.put("acctNo",acctInfoElecBook.getBookName());//账户名称(电子账簿名称)
-			acctInfoMap.put("totalAmt",acctInfoElecBook.getTotalAmt());//账户总额
-			acctInfoMap.put("freezeAmt",acctInfoElecBook.getFreezeAmt());//账户冻结余额
-			acctInfoMap.put("usableAmt",acctInfoElecBook.getUsableAmt());//账户可用余额
-			acctInfoMap.put("currency",acctInfoElecBook.getCurrency());//币种
-			acctInfoMap.put("effectTime",acctInfoElecBook.getEffectTime());//账户生效时间
-			acctInfoMap.put("invalidTime",acctInfoElecBook.getInvalidTime());//账户失效时间
-			acctInfoMap.put("status",acctInfoElecBook.getStatus());//账户状态
-			acctInfoMap.put("createdTime",acctInfoElecBook.getCreatedTime());//账户创建时间
+			acctInfoMap.put("acctNo",elecBook.getBookNo());//账户号(电子账簿号)
+			// TODO: 2021/12/5
+			acctInfoMap.put("galleryId","517796156869181440");//通道编号,暂时写死中金的,后续需修改
+			acctInfoMap.put("type",elecBook.getBookType());//账户类型(电子账簿类型)
+			acctInfoMap.put("acctNo",elecBook.getBookName());//账户名称(电子账簿名称)
+			acctInfoMap.put("totalAmt",elecBook.getTotalAmt());//账户总额
+			acctInfoMap.put("freezeAmt",elecBook.getFreezeAmt());//账户冻结余额
+			acctInfoMap.put("usableAmt",elecBook.getUsableAmt());//账户可用余额
+			acctInfoMap.put("currency",elecBook.getCurrency());//币种
+			acctInfoMap.put("effectTime",elecBook.getEffectTime());//账户生效时间
+			acctInfoMap.put("invalidTime",elecBook.getInvalidTime());//账户失效时间
+			acctInfoMap.put("status",elecBook.getStatus());//账户状态
+			acctInfoMap.put("createdTime","");//账户创建时间
 			acctInfo.add(acctInfoMap);
 		}
-
-		//组装返回信息
-		QueryAcctRespDto queryPayOrderRespDto = new QueryAcctRespDto();
-		queryPayOrderRespDto.setBlngSrcId(reqContentDto.getBlngSrcId());
-		queryPayOrderRespDto.setBlngSrcTp(reqContentDto.getBlngSrcTp());
-		queryPayOrderRespDto.setAcctInfo(acctInfo);
-		return ApiRespDto.success(ResponseDto.successResp(queryPayOrderRespDto));
+		queryAcctRespDto.setAcctInfo(acctInfo);
+		return ApiRespDto.success(ResponseDto.successResp(queryAcctRespDto));
 	}
 
 
