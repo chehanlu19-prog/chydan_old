@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
@@ -15,7 +16,6 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
 import com.sunyard.woopay.service.core.service.UserQuotaService;
@@ -24,8 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * @description: 用户授信ServiceImpl
@@ -36,8 +34,8 @@ import java.util.Map;
 @Service
 public class CoreUserQuotaServiceImpl implements UserQuotaService {
 
-    @Resource
-    private CoreFeign coreFeign;
+	@Resource
+	private IntoFeign intoFeign;
 
     @Autowired
     private CoreCustomerInfMapper coreCustomerInfMapper;
@@ -70,7 +68,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
                 //根据订单号查询订单金额
                 String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
                 reqDto.setOrderAmout(amt);
-                result = coreFeign.customerCreditQuota(reqDto);
+                result = intoFeign.customerCreditQuota(reqDto);
             } else if ("M".equals(quotaDto.getApplyType())) {
                 CoreOrganInfo merchantInfo = coreOrganInfoMapper.selectById(quotaDto.getUserId());
                 MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
@@ -81,7 +79,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
                 CoreOrganInfo funderInfo = coreOrganInfoMapper.selectById(quotaDto.getFunderId());
                 reqDto.setFunderId(quotaDto.getFunderId());
                 reqDto.setFunderName(funderInfo.getName());
-                result = coreFeign.merchantCreditQuota(reqDto);
+                result = intoFeign.merchantCreditQuota(reqDto);
             }
             if (result != null && result.getCode() == 0) {
                 UserQuotaResultDto quotaResult = new UserQuotaResultDto();
