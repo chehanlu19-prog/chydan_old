@@ -160,4 +160,7 @@ public interface TxnBaseFeign {
 	 */
 	@PostMapping("/queueerrorlog")
 	R saveQueueErrorLog(@RequestBody QueueErrorLog queueErrorLog, @RequestHeader(SecurityConstants.FROM_IN) String from);
+
+	@PostMapping("/corecalculate/calcufee")
+	R calculateFee();
 }

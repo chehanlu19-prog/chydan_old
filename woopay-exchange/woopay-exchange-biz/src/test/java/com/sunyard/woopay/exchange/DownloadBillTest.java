@@ -34,7 +34,7 @@ public class DownloadBillTest {
         //最外层参数
         request.put("reqDate", DateUtils.getDate());
         request.put("reqTime", DateUtils.getTime());
-        request.put("signType", "NA");
+        request.put("signType", "md5");
         request.put("version", "1.0");
         request.put("bizSysId", "0001");
         request.put("transCode", "0001");
