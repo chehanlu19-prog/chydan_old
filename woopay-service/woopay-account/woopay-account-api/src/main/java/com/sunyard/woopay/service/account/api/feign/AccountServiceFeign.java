@@ -1,8 +1,7 @@
 package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,11 +18,51 @@ import org.springframework.web.bind.annotation.RequestParam;
 public interface AccountServiceFeign {
 
     /**
+     * 影印件采集上传
+     * @param imageFileCollectReqDto
+     * @return
+     */
+    @PostMapping("/open/account/imageFile/upload" )
+    R imageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto);
+
+    /**
+     * 绑定银行卡
+     * @param bindBankCardReqDto
+     * @return
+     */
+    @PostMapping("/open/account/bindBankCard" )
+    R bindBankCard(@RequestBody BindBankCardReqDto bindBankCardReqDto);
+
+    /**
+     * 开户申请
+     * @param openAccountReqDto
+     * @return
+     */
+    @PostMapping("/account/apply" )
+    R openApply(@RequestBody OpenAccountReqDto openAccountReqDto);
+
+    /**
+     * 绑定银行卡确认
+     * @param bindBankCardConfirmReqDto
+     * @return
+     */
+    @PostMapping("/open/account/bindBankCard/confirm" )
+    R bindBankCardConfirm(@RequestBody BindBankCardConfirmReqDto bindBankCardConfirmReqDto);
+
+    /**
+     * 签约申请
+     * @param userSignApplyReqDto
+     * @return
+     */
+    @PostMapping("/open/sign/apply" )
+    R signApply(@RequestBody UserSignApplyReqDto userSignApplyReqDto);
+
+    /**
      * 电子账簿查询
      * @param bookNo
      * @return
      */
-    @RequestMapping("/acctinfoelecbook/query/bookNo" )
+    @RequestMapping("/elec/book/query/bookNo" )
     R queryElecBook(@RequestParam("bookNo") String bookNo);
 
     /**
@@ -31,15 +70,25 @@ public interface AccountServiceFeign {
      * @param elecBookBatchQueryReqDto
      * @return
      */
-    @PostMapping("/acctinfoelecbook/query" )
+    @PostMapping("/elec/book/query" )
     R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto);
+
+    /**
+     * 电子账簿创建
+     * @param elecBookCreateReqDto
+     * @return
+     */
+    @PostMapping("/elec/book/create" )
+    R createElecBook(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto);
 
     /**
      * 电子账户查询
      * @param elecAcctQueryReqDto
      * @return
      */
-    @PostMapping("/acctinfomain/query" )
+    @PostMapping("/elec/acct/query" )
     R queryElecAcct(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto);
+
+
 
 }
