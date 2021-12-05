@@ -21,15 +21,11 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
-import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
-import com.sunyard.woopay.service.account.manager.ElecBookManager;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,9 +43,6 @@ import org.springframework.web.bind.annotation.*;
 public class AcctInfoMainController {
 
     private final  AcctInfoMainService acctInfoMainService;
-
-    @Autowired
-    private ElecBookManager elecBookManager;
 
     /**
      * 分页查询
@@ -113,18 +106,5 @@ public class AcctInfoMainController {
     @PreAuthorize("@pms.hasPermission('account_acctinfomain_del')" )
     public R removeById(@PathVariable String acctNo) {
         return R.ok(acctInfoMainService.removeById(acctNo));
-    }
-
-
-    /**
-     * 查询电子账户
-     * @param elecAcctQueryReqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiOperation(value = "查询电子账户", notes = "查询电子账户")
-    @PostMapping("/query" )
-    public R queryElecBook(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto) {
-        return elecBookManager.queryElecAcct(elecAcctQueryReqDto);
     }
 }
