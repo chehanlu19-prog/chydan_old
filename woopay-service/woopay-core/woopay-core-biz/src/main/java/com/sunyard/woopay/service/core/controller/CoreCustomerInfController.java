@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/corecustomerinf" )
-@Api(value = "corecustomerinf", tags = "客户基本信息表管理")
+@Api(value = "客户基本信息管理", tags = "内部接口-客户基本信息管理")
 public class CoreCustomerInfController {
 
     private final  CoreCustomerInfService coreCustomerInfService;

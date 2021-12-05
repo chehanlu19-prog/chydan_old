@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/coreorganinfo" )
-@Api(value = "coreorganinfo", tags = "机构信息表管理")
+@Api(value = "机构信息表管理", tags = "内部接口-机构信息表管理")
 public class CoreOrganInfoController {
 
     private final  CoreOrganInfoService coreOrganInfoService;
