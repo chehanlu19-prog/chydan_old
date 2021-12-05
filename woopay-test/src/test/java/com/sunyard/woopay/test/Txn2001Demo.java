@@ -7,6 +7,7 @@ import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.enums.BizChannelEnum;
 import com.sunyard.woopay.api.enums.BizScenesEnum;
+import com.sunyard.woopay.api.enums.DisableStgEnum;
 import com.sunyard.woopay.api.request.PrecreatePayOrderRequest;
 import com.sunyard.woopay.api.response.PrecreatePayOrderResponse;
 import com.sunyard.woopay.api.util.StringUtil;
@@ -50,7 +51,7 @@ public class Txn2001Demo {
         orderInfoDto.setInAcctNo("20001");
         orderInfoDto.setSumAmt(new BigDecimal(100));
         // 禁用分期标识
-        orderInfoDto.setDisableStg("0");
+        orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
         payOrderRequest.setOrderInfo(orderInfoDto);
         // 商户备注字段需上传会员及历史消费信息
         payOrderRequest.setMerchantRemark(packMchRemark());

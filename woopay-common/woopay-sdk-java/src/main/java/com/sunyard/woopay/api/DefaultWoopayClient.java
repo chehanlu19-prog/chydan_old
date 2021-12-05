@@ -8,7 +8,6 @@ import com.sunyard.woopay.api.exception.ApiException;
 import com.sunyard.woopay.api.tool.SignService;
 import com.sunyard.woopay.api.tool.SignServiceFactory;
 import com.sunyard.woopay.api.util.DateUtil;
-import com.sunyard.woopay.api.util.JsonUtil;
 import com.sunyard.woopay.api.util.MapUtil;
 import com.sunyard.woopay.api.util.StringUtil;
 import lombok.AllArgsConstructor;
@@ -39,10 +38,10 @@ public class DefaultWoopayClient implements WoopayClient {
         // 签名
         String sign = signService.sign(MapUtil.toMapString(request), woopayConfig);
         request.setSign(sign);
-        log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
+        log.info("请求参数:{}", JSONUtil.toJsonStr(request));
         log.info("请求地址：{}", woopayConfig.getServiceAddress() + content.getUrl());
         // 执行请求
-        String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + content.getUrl(), JsonUtil.beanToJsonAsStr(request));
+        String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + content.getUrl(), JSONUtil.toJsonStr(request));
         log.info("接收到的响应结果：{}", respStr);
         if (StringUtil.isEmpty(respStr)) {
             throw new ApiException(PaymentError.ABNORMAL_TRADING);
@@ -67,7 +66,8 @@ public class DefaultWoopayClient implements WoopayClient {
             plaintext = new String(Base64.getDecoder().decode(ciphertext.getBytes("UTF-8")));
         }
         // 转换类型
-        response.setData(JsonUtil.jsonStrToBean(plaintext, content.getResponseClass()));
+        //response.setData(JsonUtil.jsonStrToBean(plaintext, content.getResponseClass()));
+        response.setData(JSONUtil.toBean(plaintext, content.getResponseClass()));
         return response;
     }
 
@@ -81,7 +81,7 @@ public class DefaultWoopayClient implements WoopayClient {
         request.setSourceType(woopayConfig.getSourceType());
         request.setSourceId(woopayConfig.getSourceId());
         request.setTransCode(content.getTxnCode());
-        String plaintext = JsonUtil.beanToJsonAsStr(content);
+        String plaintext = JSONUtil.toJsonStr(content);
         if (StringUtil.isEmpty(woopayConfig.getEncryptType())) {
             request.setBizContent(plaintext);
         } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
