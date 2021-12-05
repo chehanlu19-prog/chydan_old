@@ -93,5 +93,12 @@ public interface WoopayOrderFeign {
 	@PostMapping("/order/refund/query")
 	R queryOrderRefund(@RequestBody OrderRefundQueryReqDto req);
 
+	/**
+	 * 还款订单创建
+	 * @return
+	 */
+	@PostMapping("/order/payment/create")
+	R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req);
+
 
 }

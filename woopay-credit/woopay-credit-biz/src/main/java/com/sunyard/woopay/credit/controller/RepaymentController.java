@@ -51,7 +51,7 @@ public class RepaymentController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "借据还款计划查询", notes = "借据还款计划查询")
-	@PostMapping(value = "/repayment/plan/query/Inner")
+	@PostMapping(value = "/repayment/plan/query/inner")
 	public ResponseDto repaymentPlanQueryInner (@RequestBody RepaymentPlanReqDto req) {
 		log.info("借据还款计划查询请求参数:{}", JSON.toJSON(req));
 		return repaymentManage.repaymentPlanQuery(req);

@@ -83,6 +83,11 @@ public class IntoException extends BizException {
 
 	public static final IntoException BIZ_USER_ID_NO_LEGAL = new IntoException("A10010040", "参数用户号格式不正确");
 
+	//woopay新增
+	public static final IntoException REPAYMENT_IN_PROGRESS_NO_EXIST = new IntoException("A10010041", "没有还款中的还款计划");
+	public static final IntoException REPAYMENT_NO_EXIST = new IntoException("A10010042", "还款计划不存在");
+	public static final IntoException IOUINFO_NO_EXIST = new IntoException("A10010043", "借据信息不存在");
+
 	public IntoException(String code, String msgFormat, Object... args) {
 		super(code, msgFormat, args);
 	}

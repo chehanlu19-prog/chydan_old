@@ -38,8 +38,7 @@ public class CoreUserQuotaController {
     @SysLog("用户授信")
     @ApiOperation("用户授信")
     @PostMapping("/apply")
-    @ApiSign
-    @Inner(value = false)
+	@ApiSign    @Inner(value = false)
     public ApiRespDto<UserQuotaResultDto> apply(@RequestBody ApiReqDto<UserQuotaDto> apiReqDto) {
         return userQuotaService.apply(apiReqDto);
     }

@@ -35,10 +35,12 @@ public interface CrIouInfoService extends IService<CrIouInfo> {
 	int makeLoanUpdate(CrIouInfo crIouInfo,String payOrderId);
 
 	//更新借据
-	int updateIouInfo(CrIouInfo crIouInfo,String iouId);
+	int updateIouInfo(CrIouInfo crIouInfo,String payOrderId);
 
-	CrIouInfo queryIouInfoByIouId(String iouId);
+	CrIouInfo queryIouInfoByPayOrderId(String payOrderId);
 
 	CrIouInfo getIouInfoByOrderId(String orderId,String borrowDate,String customerId);
+
+	int updateIouInfoStatus(CrIouInfo crIouInfo,String billStatus);
 
 }
