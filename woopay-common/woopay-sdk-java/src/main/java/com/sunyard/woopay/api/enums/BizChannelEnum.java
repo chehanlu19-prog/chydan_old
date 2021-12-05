@@ -12,7 +12,8 @@ public enum BizChannelEnum implements EnumAware {
 
     MCH_APP("00", "商户APP"),
     MCH_MINI_APPS("01", "商户小程序"),
-    PLAT_MINI_APPS("02", "平台小程序");
+    PLAT_MINI_APPS("02", "平台小程序"),
+	WOOPAY_MINI_APPS("03", "woopay小程序");
 
     private String code;
     private String msg;

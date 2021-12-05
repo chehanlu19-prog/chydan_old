@@ -37,7 +37,7 @@ public class PrecreateRepayOrderRequest implements WoopayRequestContent<Precreat
     /**
      * ip及其他设备信息
      */
-    private Object devcInfo;
+    private String devcInfo;
 
     /**
      * 返回地址
