@@ -132,9 +132,15 @@ public class ElecBookManager {
             if(null == acctInfoElecBook){
                 return R.failed("未查询到电子账簿记录！");
             }
+            // 查询电子账户
+            AcctInfoMain acctInfoMain = acctInfoMainService.getById(acctInfoElecBook.getAcctNo());
+            if(null == acctInfoMain){
+                return R.failed("未查询到电子账户记录！");
+            }
             // 解析组装返回数据
             ElecBookQueryRespDto elecBookBatchQueryRespDto = new ElecBookQueryRespDto();
             BeanUtils.copyProperties(acctInfoElecBook, elecBookBatchQueryRespDto);
+            BeanUtils.copyProperties(acctInfoMain, elecBookBatchQueryRespDto);
             return R.ok(elecBookBatchQueryRespDto);
         } catch (Exception e) {
             log.error("查询电子账簿信息，处理异常失败！！！", e);
