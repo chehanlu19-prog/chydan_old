@@ -40,4 +40,10 @@ public class WoopayTokenInfo extends TokenBaseInfo {
      * token 生成时间
      */
     private String createTime;
+
+    public WoopayTokenInfo(String sourceType, String sourceId, String format) {
+        this.sourceType = sourceType;
+        this.sourceId = sourceId;
+        this.createTime = format;
+    }
 }
