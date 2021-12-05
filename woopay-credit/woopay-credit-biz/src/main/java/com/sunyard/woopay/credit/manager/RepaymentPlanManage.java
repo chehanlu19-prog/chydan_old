@@ -70,16 +70,15 @@ public class RepaymentPlanManage {
 		try {
 			CrIouInfo crIouInfo = new CrIouInfo();
 			if(StringUtils.isNotEmpty(reqDto.getOrderId()) || StringUtils.isNotEmpty(reqDto.getBorrowDate()) || StringUtils.isNotEmpty(reqDto.getCustomerId())){
+				//根据订单编号,借款日期,客户编号 查询借据信息
 				crIouInfo = crIouInfoService.getIouInfoByOrderId(reqDto.getOrderId(),reqDto.getBorrowDate(),reqDto.getCustomerId());
 				if(crIouInfo == null){
 					return ResponseDto.successResp(new ApiRespContentDto("F","未查询到借据信息"));
 				}
 			}
-			//根据订单编号,借款日期,客户编号 查询借据信息
-
 			//查询还款计划
 			List<CrRepaymentPlan> crRepaymentPlanList =  crRepaymentPlanService.repaymentPlanQuery(reqDto);
-			if(crRepaymentPlanList == null){
+			if(crRepaymentPlanList.size() < 0){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到还款计划"));
 			}
 
