@@ -1,11 +1,16 @@
 package com.sunyard.woopay.api.request;
 
 import com.sunyard.woopay.api.WoopayRequestContent;
+import com.sunyard.woopay.api.enums.ParamValidateError;
 import com.sunyard.woopay.api.response.PrecreatePayOrderResponse;
+import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
+import com.sunyard.woopay.common.core.constant.regEx.Regulars;
+import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 /**
  * @ClassName PrecreatePayOrderRequest
@@ -67,22 +72,22 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
 	/**
 	 * 订单信息
 	 */
-	private PrecreatePayOrderReqOrderInfoDto orderInfoDto;
+	private PrecreatePayOrderReqOrderInfoDto orderInfo;
 
 	/**
 	 * 商品信息
 	 */
-	private List<PrecreatePayOrderReqGoodInfoDto> goodInfoList;
+	private Object goodInfoList;
 
 	/**
 	 * 商户备用字段
 	 */
-	private PrecreatePayOrderReqMerchantRemarkDto merchantRemark;
+	private Object merchantRemark;
 
 	/**
 	 * 场景信息
 	 */
-	private ScenesInfoDto scenesInfoDto;
+	private ScenesInfoDto scenesInfo;
 
 	@Override
 	public String getTxnCode() {
@@ -101,40 +106,88 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
 
 	@Override
 	public void validateParam() {
+		//必输性校验
+		//外部订单号
+		if(StringUtils.isEmpty(outOrderId)){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_OUT_ORDER_ID_ERROR);
+		}
+		//业务渠道
+		if( StringUtils.isEmpty(bizChannel)){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_BIZ_CHANNEL_ERROR);
+		}
+		//支付场景
+		if( StringUtils.isEmpty(bizScenes)){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_BIZ_SENCES_ERROR);
+		}
+		//订单信息
+		if( orderInfo == null){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_NULL_ERROR);
+		}
+		//订单标题
+		if(StringUtils.isEmpty(orderInfo.getSubject())){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_SUBJECT_NULL_ERROR);
+		}
+		//商户编号
+		if(StringUtils.isEmpty(orderInfo.getMerchantId())){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_MERCHANT_ID_NULL_ERROR);
+		}
+		//禁用分期标识
+		if(StringUtils.isEmpty(orderInfo.getDisableStg())){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_DISABLE_STG_NULL_ERROR);
+		}
 
+		//规则校验
+		//外部订单号只能是字母数字下划线
+		if(!RegularUtil.regularEx(Regulars.regEx2,this.outOrderId) || this.outOrderId.length()>64){
+			throw new ParamValidateIllegalException(ParamValidateError.OUT_ORDER_ID_ILL_ERROR);
+		}
+		//网址正则校验
+		if(!(RegularUtil.regularEx(Regulars.regEx3,this.returnUrl) ||
+				RegularUtil.regularEx(Regulars.regEx12,this.returnUrl) ||
+				RegularUtil.regularEx(Regulars.regEx13,this.returnUrl)  ||
+				RegularUtil.regularEx(Regulars.regEx14,this.returnUrl)) ||
+				this.returnUrl.length()>255){
+			throw new ParamValidateIllegalException(ParamValidateError.RETURNURL_ILL_ERROR);
+		}
+		if(!(RegularUtil.regularEx(Regulars.regEx3,this.notifyUrl) ||
+				RegularUtil.regularEx(Regulars.regEx12,this.notifyUrl) ||
+				RegularUtil.regularEx(Regulars.regEx13,this.notifyUrl) ||
+				RegularUtil.regularEx(Regulars.regEx14,this.notifyUrl)) ||
+				this.notifyUrl.length()>255){
+			throw new ParamValidateIllegalException(ParamValidateError.NOTIFYURL_ILL_ERROR);
+		}
+		if(!(RegularUtil.regularEx(Regulars.regEx3,this.quitUrl) ||
+				RegularUtil.regularEx(Regulars.regEx12,this.quitUrl) ||
+				RegularUtil.regularEx(Regulars.regEx13,this.quitUrl) ||
+				RegularUtil.regularEx(Regulars.regEx14,this.quitUrl)) ||
+				this.quitUrl.length()>255){
+			throw new ParamValidateIllegalException(ParamValidateError.QUITURL_ILL_ERROR);
+		}
+		//支付超时时间只能是非零整数
+		if(StringUtils.isNotEmpty(overTime) && !RegularUtil.regularEx(Regulars.regEx1,overTime)){
+			throw new ParamValidateIllegalException(ParamValidateError.OVER_TIME_ILL_ERROR);
+		}
+		//支付超时时间限制
+		if((StringUtils.isNotEmpty(overTime) && !(Integer.parseInt(overTime)>=5 && Integer.parseInt(overTime)<=1440))){
+			throw new ParamValidateIllegalException(ParamValidateError.OVER_TIME_LENGTH_ILL_ERROR);
+		}
+		//订单标题长度限制
+		if(orderInfo.getSubject().length()>255){
+			throw new ParamValidateIllegalException(ParamValidateError.SUBJECT_ILL_ERROR);
+		}
+		//金额规则校验
+		if(!RegularUtil.regularEx(Regulars.regEx11,orderInfo.getSumAmt().toString())){
+			throw new ParamValidateIllegalException(ParamValidateError.AMT_ILL_ERROR);
+		}
+		//订单总金额>0
+		if(orderInfo.getSumAmt() == null || orderInfo.getSumAmt().compareTo(BigDecimal.ZERO)<=0){
+			throw new ParamValidateIllegalException(ParamValidateError.AMT_LESS_ZERO_ERROR);
+		}
 	}
 
 	@Data
 	public static class PrecreatePayOrderReqOrderInfoDto{
 
-		/**
-		 * 订单标题
-		 */
-		private String subject;
-
-		/**
-		 * 商户编号
-		 */
-		private String merchantId;
-
-		/**
-		 * 收款账簿号
-		 */
-		private String inAcctNo;
-
-		/**
-		 * 订单总金额
-		 */
-		private BigDecimal sumAmt;
-
-		/**
-		 * 禁用分期标识
-		 */
-		private String disableStg;
-	}
-
-	@Data
-	public static class PrecreatePayOrderReqGoodInfoDto {
 		/**
 		 * 订单标题
 		 */
