@@ -88,7 +88,7 @@ public class ExchangeApiController {
     private PrePayOrderManager prePayOrderManager;
 
     @Autowired
-	private GalleryOrderManager galleryOrderManager;
+    private GalleryOrderManager galleryOrderManager;
 
     /**
      * 支付订单预创建
@@ -99,7 +99,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @ApiSign
     @PostMapping(value = "order/pay/precreate")
-    public ApiRespDto<String> preOrderCreate(@RequestBody ApiReqDto<PrecreatePayOrderReqDto> reqDto) {
+    public ApiRespDto<String> preOrderCreate(@RequestBody ApiReqDto<PrecreatePayOrderReqDto> reqDto) throws Exception {
         log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
         return prePayOrderManager.preOrderCreate(reqDto, reqDto.getContent());
     }
@@ -118,18 +118,19 @@ public class ExchangeApiController {
         return orderAdjustService.service(reqDto);
     }
 
-	/**
-	 * 通道订单创建
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "order/pay")
-	public ApiRespDto<String> galleryOrderCreate(@RequestBody ApiReqDto<OrderPayReqDto> reqDto) {
-		log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
-		return galleryOrderManager.galleryOrderCreate( reqDto.getContent());
-	}
+    /**
+     * 通道订单创建
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @Inner(value = false)
+    @PostMapping(value = "order/pay")
+    public ApiRespDto<String> galleryOrderCreate(@RequestBody ApiReqDto<OrderPayReqDto> reqDto) {
+        log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
+        return galleryOrderManager.galleryOrderCreate(reqDto.getContent());
+    }
 
     /**
      * 支付订单查询
