@@ -28,7 +28,7 @@ public class PagingQueryPayOrderDemo {
     public void pagingQueryPayOrderRequest() throws Exception {
 		PagingQueryPayOrderRequest ParameterRequest = new PagingQueryPayOrderRequest();
 		//用户ID
-		ParameterRequest.setUserId("123456789");
+		ParameterRequest.setUserId("10002");
 		//查询类型
 		ParameterRequest.setQueryType(QueryTypeEnum.QUERY_ALL.getCode());
 		//当前页数
