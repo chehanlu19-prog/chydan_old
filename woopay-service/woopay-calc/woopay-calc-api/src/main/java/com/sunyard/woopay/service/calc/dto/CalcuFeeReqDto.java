@@ -10,6 +10,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 /**
  * @author jiy.fang
  * @description
@@ -31,15 +33,12 @@ public class CalcuFeeReqDto implements BaseReqContentDto {
 	private String type;
 
 	@ApiModelProperty(value = "订单应付金额")
-	private String orderPayAmt;
+	private BigDecimal orderPayAmt;
 
 	@ApiModelProperty(value = "拓展字段")
 	private String extentionFied;
 
 	@Override
 	public void validateParam() {
-		if (StringUtils.isEmpty(orderPayAmt)) {
-			throw new ParamValidateMissException(ParamValidateError.AMT_ILL_ERROR);
-		}
 	}
 }

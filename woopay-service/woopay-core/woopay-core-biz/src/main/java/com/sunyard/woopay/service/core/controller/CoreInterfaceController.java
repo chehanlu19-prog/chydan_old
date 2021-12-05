@@ -2,8 +2,8 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.service.core.dto.OrgAndCustNameQueryDto;
 import com.sunyard.woopay.service.core.manager.CoreInterfaceManager;
 import io.swagger.annotations.Api;
@@ -12,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -28,12 +27,13 @@ public class CoreInterfaceController {
 	@Autowired
 	private CoreInterfaceManager coreInterfaceManager;
 
+	@SysLog("查询机构名和客户名")
 	@ApiOperation(value = "查询机构名和客户名")
 	@PostMapping(value = "/queryOrgAndCustName")
 	@Inner(value = false)
 	public R queryOrgAndCustName(@RequestBody OrgAndCustNameQueryDto orgAndCustNameQueryDto) {
 		log.info("查询机构名和客户名 请求参数：{}", JSON.toJSON(orgAndCustNameQueryDto));
-		orgAndCustNameQueryDto.validateParam();
+//		orgAndCustNameQueryDto.validateParam();
 		return coreInterfaceManager.OrgAndCustNameQuery(orgAndCustNameQueryDto);
 	}
 

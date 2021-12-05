@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 /**
  * @author jiy.fang
  * @description
@@ -18,5 +20,5 @@ import lombok.NoArgsConstructor;
 public class CalcuFeeRespDto {
 
 	@ApiModelProperty(value = "手续费金额")
-	private String feeAmt;
+	private BigDecimal feeAmt;
 }
