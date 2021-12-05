@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  **/
 @Slf4j
 @RestController(value = "coreInterface")
-@Api(value = "/coreInterface",tags = "核心接口Controller")
+@Api(value = "/机构&客户名称查询",tags = "内部接口-机构&客户名称查询")
 public class CoreInterfaceController {
 
 	@Autowired

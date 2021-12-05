@@ -37,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/core" )
-@Api(value = "core", tags = "机构信息表管理")
+@Api(value = "机构信息表管理", tags = "内部接口-机构信息表管理")
 public class OrganController {
 
     private final  CoreOrganInfoService coreOrganInfoService;

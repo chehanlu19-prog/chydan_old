@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/coreacqroute" )
-@Api(value = "coreacqroute", tags = "收单路由管理")
+@Api(value = "收单路由管理", tags = "内部接口-收单路由管理")
 public class CoreAcqRouteController {
 
     private final  CoreAcqRouteService coreAcqRouteService;

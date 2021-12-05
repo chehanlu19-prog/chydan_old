@@ -46,7 +46,7 @@ import javax.validation.Valid;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/dict")
-@Api(value = "dict", tags = "字典管理模块")
+@Api(value = "字典管理模块", tags = "内部接口-字典管理模块")
 public class SysDictController {
 
 	private final SysDictService sysDictService;

@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/corepaymethinfo" )
-@Api(value = "corepaymethinfo", tags = "支付方式管理")
+@Api(value = "支付方式管理", tags = "内部接口-支付方式管理")
 public class CorePayMethInfoController {
 
     private final  CorePayMethInfoService corePayMethInfoService;
