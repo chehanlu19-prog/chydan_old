@@ -15,7 +15,7 @@ import lombok.Data;
  **/
 @Data
 @ApiModel
-public class OrgAndCustNameQueryDto implements BaseReqContentDto {
+public class OrgAndCustNameQueryDto {
 
 	@ApiModelProperty(value = "客户号", required = true)
 	private String customerId;
@@ -23,13 +23,4 @@ public class OrgAndCustNameQueryDto implements BaseReqContentDto {
 	@ApiModelProperty(value = "机构号", required = true)
 	private String organId;
 
-	@Override
-	public void validateParam() {
-		if (StringUtils.isEmpty(customerId)) {
-			throw new ParamValidateMissException(ApiError.LACK_CUSTOMER_ID);
-		}
-		if (StringUtils.isEmpty(organId)) {
-			throw new ParamValidateMissException(ApiError.LACK_ORGAN_ID);
-		}
-	}
 }

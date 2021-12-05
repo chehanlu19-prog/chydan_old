@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 /**
  * @author jiy.fang
  * @description
@@ -28,7 +30,7 @@ public class CalculateFeeManage {
 			String rule = "";
 
 			// 根据公式计算
-			String feeAmount = calculateFeeService.calculate(reqDto.getOrderPayAmt(), rule);
+			BigDecimal feeAmount = calculateFeeService.calculate(reqDto.getOrderPayAmt(), rule);
 			CalcuFeeRespDto respDto = new CalcuFeeRespDto();
 			respDto.setFeeAmt(feeAmount);
 

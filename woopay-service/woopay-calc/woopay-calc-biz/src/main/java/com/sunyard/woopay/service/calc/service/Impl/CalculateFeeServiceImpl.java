@@ -9,9 +9,8 @@ import java.math.BigDecimal;
 public class CalculateFeeServiceImpl implements CalculateFeeService {
 
 	@Override
-	public String calculate(String orderPayAmt,String rule) {
-		BigDecimal amount = new BigDecimal(orderPayAmt);
-		BigDecimal feeAmount = amount.multiply(new BigDecimal(0.006));
-		return feeAmount.toPlainString();
+	public BigDecimal calculate(BigDecimal orderPayAmt,String rule) {
+		BigDecimal feeAmount = orderPayAmt.multiply(new BigDecimal(0.006));
+		return feeAmount.setScale(2,BigDecimal.ROUND_HALF_UP);
 	}
 }
