@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import payment.api.tx.TxBaseRequest;
 
 import java.net.URLEncoder;
+import java.util.Map;
 
 /**
  * @author Nemo
@@ -37,7 +38,8 @@ public class DefaultTxnSendServiceImpl implements TxnSendService {
         // 生成发送报文
         InteractionDto interactionDto = new InteractionDto(requestMessage, requestSignature);
 		log.debug("message={}",interactionDto.getMessage());
-        String response = HttpUtil.post(url, MapUtils.toMap(interactionDto));
+		Map<String, Object> map = MapUtils.toMap(interactionDto);
+		String response = HttpUtil.post(url, MapUtils.toMap(interactionDto));
         log.debug("txnCode=[{}],response data=[{}]", baseRequest.getTxCode(), response);
         // 处理返回数据
         String data[] = response.split(",");

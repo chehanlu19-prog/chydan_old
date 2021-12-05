@@ -3,7 +3,6 @@ package com.sunyard.woopay.test;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
-import com.sunyard.woopay.api.config.WoopayConfig;
 import com.sunyard.woopay.api.request.*;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -31,9 +30,6 @@ public class WoopayPayTestApplicationTest {
     @Autowired
     private WoopayClient woopayClient;
 
-	@Autowired
-	private  WoopayConfig woopayConfig;
-
 	/**
 	 * 订单预创建
 	 * @throws Exception
@@ -45,28 +41,25 @@ public class WoopayPayTestApplicationTest {
 		payOrderRequest.setOutOrderId(reqOrdId);
 		payOrderRequest.setBizChannel("01");
 		payOrderRequest.setBizScenes("00");
-		payOrderRequest.setDevcInfo("{'ip':'127.0.0.1'}");
+		payOrderRequest.setDevcInfo("{\"ip\":\"127.0.0.1\"}");
 		payOrderRequest.setReturnUrl("http://www.baidu.com");
 		payOrderRequest.setQuitUrl("http://www.baidu.com");
 		payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/wechatTest/notify");
 		payOrderRequest.setOverTime("1440");
 		PrecreatePayOrderRequest.PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderRequest.PrecreatePayOrderReqOrderInfoDto();
 		orderInfoDto.setSubject("订单测试");
-		orderInfoDto.setMerchantId("00001");
+		orderInfoDto.setMerchantId("mch_"+reqOrdId);
+		orderInfoDto.setInAcctNo("1234567");
 		orderInfoDto.setSumAmt(new BigDecimal(1000));
 		orderInfoDto.setDisableStg("测试商品");
 		payOrderRequest.setOrderInfo(orderInfoDto);
-		payOrderRequest.setMerchantRemark("{'name':'aaa'}");
+		payOrderRequest.setMerchantRemark("{\"version\":\"1.0\"}");
 		PrecreatePayOrderRequest.ScenesInfoDto scenesInfoDto = new PrecreatePayOrderRequest.ScenesInfoDto();
 		scenesInfoDto.setStoreId("000001");
 		scenesInfoDto.setStoreName("测试门店");
 		payOrderRequest.setScenesInfo(scenesInfoDto);
 		payOrderRequest.validateParam();
 		WoopayResponse response = woopayClient.execute(payOrderRequest);
-		//WoopayRequest request = pkRequest(payOrderRequest);
-		//String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + payOrderRequest.getUrl(), JsonUtil.beanToJsonAsStr(request));
-		//log.info("接收到的响应结果：{}", respStr);
-		//System.out.println("应答数据：" + response);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 	}
 
@@ -77,8 +70,8 @@ public class WoopayPayTestApplicationTest {
 	@Test
 	public void queryPayOrderRequest() throws Exception {
 		QueryPayOrderRequest queryPayOrderRequest = new QueryPayOrderRequest();
-		queryPayOrderRequest.setOutOrderId("0001");
-		queryPayOrderRequest.setOrderId("00001");
+		queryPayOrderRequest.setOutOrderId("13482397402349208");
+		queryPayOrderRequest.setOrderId("519283276116918272");
 		WoopayResponse response = woopayClient.execute(queryPayOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 	}
@@ -91,10 +84,13 @@ public class WoopayPayTestApplicationTest {
 	public void refundOrderRequest() throws Exception {
 		RefundOrderRequest refundOrderRequest = new RefundOrderRequest();
 		refundOrderRequest.setSource("01");
-		refundOrderRequest.setOperatorId("000001");
-		refundOrderRequest.setOperatorName("aaa");
-		refundOrderRequest.setOrderId("00001");
-		refundOrderRequest.setOutRfndOrdId("00001");
+		refundOrderRequest.setOperatorId("1000001");
+		refundOrderRequest.setOperatorName("xxxxxxxx");
+		refundOrderRequest.setOrderId("519283276116918272");
+		refundOrderRequest.setOutOrderId("13482397402349208");
+		refundOrderRequest.setOutRfndOrdId("20211204000001");
+		refundOrderRequest.setNotifyUrl("http://www.sunyard.com");
+		refundOrderRequest.setReason("因为想退款，所以就退款");
 		WoopayResponse response = woopayClient.execute(refundOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 	}
@@ -106,8 +102,8 @@ public class WoopayPayTestApplicationTest {
 	@Test
 	public void queryRefundOrderRequest() throws Exception {
 		QueryRefundOrderRequest queryRefundOrderRequest = new QueryRefundOrderRequest();
-		queryRefundOrderRequest.setRfndOrdId("0001");
-		queryRefundOrderRequest.setOutRfndOrdId("00001");
+		queryRefundOrderRequest.setRfndOrdId("519283276116918272");
+		queryRefundOrderRequest.setOutRfndOrdId("20211204000001");
 		WoopayResponse response = woopayClient.execute(queryRefundOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 	}
@@ -140,7 +136,7 @@ public class WoopayPayTestApplicationTest {
 	}
 
 	/**
-	 * 机构绑定银行账户查询
+	 * 提现
 	 * @throws Exception
 	 */
 	@Test
@@ -157,7 +153,7 @@ public class WoopayPayTestApplicationTest {
 	}
 
 	/**
-	 * 机构绑定银行账户查询
+	 * 提现查询
 	 * @throws Exception
 	 */
 	@Test
@@ -170,7 +166,7 @@ public class WoopayPayTestApplicationTest {
 	}
 
 	/**
-	 * 机构绑定银行账户查询
+	 * 对账单下载
 	 * @throws Exception
 	 */
 	@Test
@@ -178,7 +174,7 @@ public class WoopayPayTestApplicationTest {
 		DownloadBillRequest downloadBillRequest = new DownloadBillRequest();
 		downloadBillRequest.setMerchantId("000001");
 		downloadBillRequest.setChkDate("20211203");
-//		queryAcctRequest.setAcctNo();
+		downloadBillRequest.setAcctNo("000001");
 		WoopayResponse response = woopayClient.execute(downloadBillRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 	}
