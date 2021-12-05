@@ -30,6 +30,8 @@ public class DefaultWoopayClient implements WoopayClient {
 
     @Override
     public <T extends WoopayResponseContent> WoopayResponse<T> execute(WoopayRequestContent<T> content) throws Exception {
+        // 校验参数
+        content.validateParam();
         // 组装请求
         WoopayRequest request = pkRequest(content);
         // 获取签名处理服务
@@ -37,20 +39,18 @@ public class DefaultWoopayClient implements WoopayClient {
         // 签名
         String sign = signService.sign(MapUtil.toMapString(request), woopayConfig);
         request.setSign(sign);
-        //log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
-		log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
-		log.info("请求地址：{}", woopayConfig.getServiceAddress() + content.getUrl());
+        log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
+        log.info("请求地址：{}", woopayConfig.getServiceAddress() + content.getUrl());
         // 执行请求
         String respStr = HttpUtil.post(woopayConfig.getServiceAddress() + content.getUrl(), JsonUtil.beanToJsonAsStr(request));
         log.info("接收到的响应结果：{}", respStr);
         if (StringUtil.isEmpty(respStr)) {
             throw new ApiException(PaymentError.ABNORMAL_TRADING);
         }
-        // 验证签名
-        //WoopayResponse response = JsonUtil.jsonStrToBean(respStr, WoopayResponse.class);
         WoopayResponse response = JSONUtil.toBean(respStr, WoopayResponse.class);
         // 交易失败直接返回
-        if (!response.isSuccess() || StringUtil.isEmpty(response.getSign())) {
+        if (!response.isSuccess()) {
+            // 转换类型
             return response;
         }
         // 交易成功验证签名
