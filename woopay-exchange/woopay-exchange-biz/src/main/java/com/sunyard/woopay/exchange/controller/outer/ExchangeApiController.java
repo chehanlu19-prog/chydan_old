@@ -114,6 +114,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "order/adjust")
     public ApiRespDto<String> orderAdjust(@RequestBody ApiReqDto<OrderAdjustReqDto> reqDto) {
+        log.info("支付订单调整请求参数:{}", JSON.toJSON(reqDto));
         return orderAdjustService.service(reqDto);
     }
 
@@ -141,6 +142,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/order/pay/query")
     public ApiRespDto<String> queryPayOrder(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
+        log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
         return queryPayOrderService.service(reqDto);
     }
 
@@ -154,6 +156,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "order/repayment/precreate")
     public ApiRespDto<String> precreateRepayOrder(@RequestBody ApiReqDto<PrecreateRepayOrderReqDto> reqDto) {
+        log.info("还款订单预创建请求参数:{}", JSON.toJSON(reqDto));
         return precreateRepayOrderService.service(reqDto);
     }
 
@@ -167,6 +170,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/order/repayment/query")
     public ApiRespDto<String> queryRepayOrder(@RequestBody ApiReqDto<QueryRepayOrderReqDto> reqDto) {
+        log.info("还款订单查询请求参数:{}", JSON.toJSON(reqDto));
         return queryRepayOrderService.service(reqDto);
     }
 
@@ -180,6 +184,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/order/refund")
     public ApiRespDto<String> refundOrder(@RequestBody ApiReqDto<RefundOrderReqDto> reqDto) {
+        log.info("订单退款请求参数:{}", JSON.toJSON(reqDto));
         return refundOrderService.service(reqDto);
     }
 
@@ -193,6 +198,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/refund/query")
     public ApiRespDto<String> queryRefundOrder(@RequestBody ApiReqDto<QueryRefundOrderReqDto> reqDto) {
+        log.info("退款订单查询，请求参数:{}", JSON.toJSON(reqDto));
         return queryRefundOrderService.service(reqDto);
     }
 
@@ -206,6 +212,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/acct/query")
     public ApiRespDto<String> queryAcct(@RequestBody ApiReqDto<QueryAcctReqDto> reqDto) {
+        log.info("电子账簿查询请求参数:{}", JSON.toJSON(reqDto));
         return queryAcctService.service(reqDto);
     }
 
@@ -219,6 +226,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/bankacct/query")
     public ApiRespDto<String> queryBankacct(@RequestBody ApiReqDto<QueryBankacctReqDto> reqDto) {
+        log.info("机构绑定银行账户查询请求参数:{}", JSON.toJSON(reqDto));
         return queryBankacctService.service(reqDto);
     }
 
@@ -232,6 +240,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/acct/withdraw")
     public ApiRespDto<String> acctWithdraw(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
+        log.info("提现请求参数:{}", JSON.toJSON(reqDto));
         return acctWithdrawService.service(reqDto);
     }
 
@@ -245,6 +254,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/withdraw/query")
     public ApiRespDto<String> queryWithdraw(@RequestBody ApiReqDto<QueryWithdrawReqDto> reqDto) {
+        log.info("提现查询请求参数:{}", JSON.toJSON(reqDto));
         return queryWithdrawService.service(reqDto);
     }
 
@@ -258,6 +268,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/bill/download")
     public ApiRespDto<String> downloadBill(@RequestBody ApiReqDto<DownloadBillReqDto> reqDto) {
+        log.info("对账单下载请求参数:{}", JSON.toJSON(reqDto));
         return downloadBillService.service(reqDto);
     }
 
@@ -272,6 +283,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "/order/pay/paging/query")
     public ApiRespDto<String> pagingQueryPayOrder(@RequestBody ApiReqDto<PagingQueryPayOrderReqDto> reqDto) {
+        log.info("用户订单列表查询请求参数:{}", JSON.toJSON(reqDto));
         return pagingQueryPayOrderService.service(reqDto);
     }
 
