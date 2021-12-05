@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -72,6 +73,10 @@ public class PrePayOrderManager {
         if (crResult.isFail()) {
             return ApiRespDto.fail(crResult.getCode() + "", crResult.getMsg());
         }
+		JSONObject jsonObject = (JSONObject) JSONObject.toJSON(crResult.getData());
+		if(!jsonObject.getString("result").equals("S")){
+			return ApiRespDto.fail(jsonObject.getString("result"),jsonObject.getString("resultMsg"));
+		}
         CreditQuotaQueryRespDto userCreditDto = (CreditQuotaQueryRespDto) crResult.getData();
         log.info("查询商户进件和授信信息结果：{}", userCreditDto);
 
@@ -164,7 +169,7 @@ public class PrePayOrderManager {
      * token的User信息生成
      */
     private WoopayTokenInfo createTokenUserInfo(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto, PayOrderQueryInfoRespDto orderDto) {
-        return new WoopayTokenInfo(reqDto.getSourceType(), reqDto.getSourceId(), orderDto.getOrderId(), (String) reqContentDto.getDevcInfo(), DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
+        return new WoopayTokenInfo(reqDto.getSourceType(), reqDto.getSourceId(), orderDto.getOrderId(), reqContentDto.getDevcInfo().toString(), DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
     }
 
     /**
