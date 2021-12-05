@@ -89,6 +89,18 @@ public class ApiRespDto<T> implements Serializable {
         return new ApiRespDto(response.getCode(), response.getMsg(), response.getSubCode(), response.getSubMsg(), null, response.getBizContent(), null);
     }
 
+    public static ApiRespDto success() {
+        ApiRespDto apiRespDto = new ApiRespDto();
+        apiRespDto.setCode(ApiRespCode.SUCCESS.code());
+        apiRespDto.setMsg(ApiRespCode.SUCCESS.msg());
+        return apiRespDto;
+    }
+
+    public ApiRespDto build(T response) {
+        this.content = response;
+        return this;
+    }
+
     public static ApiRespDto fail(String code, String msg, String subCode, String subMsg, String sign) {
         return new ApiRespDto(code, msg, subCode, subMsg, sign);
     }

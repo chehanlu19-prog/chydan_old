@@ -2,13 +2,15 @@ package com.sunyard.woopay.common.security.token.dto;
 
 import lombok.Data;
 
+import java.io.Serializable;
+
 /**
  * @author xin.zh
  * @description 缓存token信息
  * @createTime 2021/12/4 14:19
  */
 @Data
-public class WoopayTokenCache {
+public class WoopayTokenCache implements Serializable {
 
     /**
      * 源类型
