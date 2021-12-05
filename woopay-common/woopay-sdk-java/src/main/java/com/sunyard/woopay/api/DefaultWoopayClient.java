@@ -36,7 +36,7 @@ public class DefaultWoopayClient implements WoopayClient {
         SignService signService = SignServiceFactory.getService(request.getSignType());
         // 签名
         String sign = signService.sign(MapUtil.toMapString(request), woopayConfig);
-        request.setSign(sign == null?"sign":sign);
+        request.setSign(sign);
         //log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
 		log.info("请求参数:{}", JsonUtil.beanToJsonAsStr(request));
 		log.info("请求地址：{}", woopayConfig.getServiceAddress() + content.getUrl());
