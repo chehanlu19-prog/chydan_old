@@ -15,7 +15,7 @@ import org.springframework.test.context.junit4.SpringRunner;
 @Slf4j
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = WoopayPayTestApplication.class)
-public class RefundOrderTest {
+public class Txn2007Demo {
 
     @Autowired
     private WoopayClient woopayClient;
