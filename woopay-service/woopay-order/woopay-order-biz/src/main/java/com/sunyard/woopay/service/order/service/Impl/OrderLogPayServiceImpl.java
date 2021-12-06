@@ -66,9 +66,12 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public IPage<OrderLogPay>pageQuery(String customerId, String orderStatus, int pageNo, int pageSize) {
+	public IPage<OrderLogPay>pageQuery(String customerId,String merchantId, String orderStatus, int pageNo, int pageSize) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("customer_id",customerId);
+		if(StringUtils.isNotEmpty(merchantId)){
+			queryWrapper.eq("merchant_id",merchantId);
+		}
 		if(StringUtils.isNotEmpty(orderStatus)){
 			queryWrapper.eq("order_status",orderStatus);
 		}

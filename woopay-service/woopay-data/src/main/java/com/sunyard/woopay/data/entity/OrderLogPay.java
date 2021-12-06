@@ -281,6 +281,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="额度更新状态")
     private String quotaUpdateStatus;
+	/**
+	 * 查询次数
+	 */
+	@ApiModelProperty(value="额度更新状态")
+	private String queryNum;
     /**
      * 创建时间
      */

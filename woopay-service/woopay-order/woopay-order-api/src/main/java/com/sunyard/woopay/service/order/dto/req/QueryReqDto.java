@@ -18,6 +18,9 @@ public class QueryReqDto implements BaseReqContentDto {
 	@ApiModelProperty(value ="客户号")
 	private String customerId;
 
+	@ApiModelProperty(value ="商户号")
+	private String merchantId;
+
 	@ApiModelProperty(value ="查询类型")
 	private String queryType;
 

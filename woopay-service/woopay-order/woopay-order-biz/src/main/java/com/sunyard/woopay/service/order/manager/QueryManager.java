@@ -2,7 +2,9 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MakeLoanReqDto;
@@ -41,7 +43,7 @@ public class QueryManager {
 	private CpcnServiceFeign cannelFeign;
 
 	@Autowired
-	private NotifyManager notifyManager;
+	private PayNotifyManager payNotifyManager;
 
 	@Autowired
 	private IntoFeign intoFeign;
@@ -54,21 +56,23 @@ public class QueryManager {
 	 * @return
 	 */
 	public void payResultQuery() {
-		//查询订单表中状态为支付中的流水
+		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
 		QueryWrapper wrapper = new QueryWrapper();
 		wrapper.eq("order_status","2");
-		List<OrderLogPay> list = orderLogPayService.list();
+		List<OrderLogPay> list = orderLogPayService.list(wrapper);
 		for(OrderLogPay orderLogPay :list){
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(orderLogPay.getOrderId());
 			payQueryDto.setInstitutionID(orderLogPay.getMerchantId());
 			payQueryDto.setSourceTxTime("");
+			log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
 			R result = cannelFeign.payQuery(payQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起订单查询失败，失败原因：{}",result.getMsg());
 			}
-			PayQueryResDto respDto = (PayQueryResDto)result.getData();
-			//调支付结果到账通知
+			PayQueryResDto respDto = ConvertUtils.convertData(result.getData(),PayQueryResDto.class);
+			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);
+
 			PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
 			respDto1.setGalleryPayNo(respDto.getTxSN());
 			respDto1.setOrderId(respDto.getTxSN());
@@ -76,15 +80,16 @@ public class QueryManager {
 			respDto1.setRespCode(respDto.getResponseCode());
 			respDto1.setRespMsg(respDto.getResponseMessage());
 			/**
-			 * 支付状态:
-			 * 10=未支付
-			 * 20=支付处理中
-			 * 30=支付成功
-			 * 40=支付失败
-			 * 50=订单关闭
+			 * 支付状态: 10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
 			 */
-			if(respDto.getStatus().equals("30")||respDto.getStatus().equals("40")){
-				notifyManager.payResultnNotify(respDto1);
+			if(respDto.getStatus().equals("30")){
+				respDto1.setOrderStatus("3");
+			}else if(respDto.getStatus().equals("40")){
+				respDto1.setOrderStatus("4");
+			}
+			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
+			if(StringUtils.isNotEmpty(respDto1.getOrderStatus())){
+				payNotifyManager.payResultnNotify(respDto1);
 			}
 
 		}

@@ -248,7 +248,7 @@ public class PayOrderManager {
 			reqDto.validateParam();
 			//分页查询订单信息
 			String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
-			IPage<OrderLogPay> orderInfo  = orderLogPayService.pageQuery(reqDto.getCustomerId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
+			IPage<OrderLogPay> orderInfo  = orderLogPayService.pageQuery(reqDto.getCustomerId(),reqDto.getMerchantId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
 			List<OrderRepayInfoDto> orderInfoList = new ArrayList<>();
 			//遍历列表
 			for(OrderLogPay orderLogPay: orderInfo.getRecords()){
@@ -266,6 +266,7 @@ public class PayOrderManager {
 			//返回参数
 			QueryRespDto respDto = new QueryRespDto();
 			respDto.setOrderInfoList(orderInfoList);
+			log.info("分页查询订单信息:{}",orderInfoList);
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.error("用户订单列表查询失败！", e);
