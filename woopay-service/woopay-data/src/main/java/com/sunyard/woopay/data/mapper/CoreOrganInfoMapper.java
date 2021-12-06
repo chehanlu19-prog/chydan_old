@@ -20,6 +20,7 @@ package com.sunyard.woopay.data.mapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -33,5 +34,7 @@ import org.apache.ibatis.annotations.Param;
 public interface CoreOrganInfoMapper extends WoopayBaseMapper<CoreOrganInfo> {
 
     Page<CoreOrganInfo> pageList(Page page,@Param("coreOrganInfo") CoreOrganInfo coreOrganInfo);
+
+	OrgNameResultDto queryOrgNameById(String organId);
 
 }

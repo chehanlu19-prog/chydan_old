@@ -20,6 +20,7 @@ package com.sunyard.woopay.data.mapper;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.service.core.dto.CustomerResultDto;
+import com.sunyard.woopay.service.core.dto.resp.CustNameResultDto;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
@@ -34,4 +35,6 @@ public interface CoreCustomerInfMapper extends WoopayBaseMapper<CoreCustomerInf>
     CustomerResultDto queryCustomerInfo(String customerId);
 
     String queryIdInfo(String customerId);
+
+    CustNameResultDto queryCustNameById(String customerId);
 }
