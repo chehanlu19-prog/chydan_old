@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.service;
 
+import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import payment.api.tx.TxBaseRequest;
 
 /**
@@ -18,5 +19,5 @@ public interface TxnSendService {
      * @return
      * @throws Exception
      */
-    String execute(String url, TxBaseRequest baseRequest) throws Exception;
+    InteractionDto execute(String url, TxBaseRequest baseRequest) throws Exception;
 }
