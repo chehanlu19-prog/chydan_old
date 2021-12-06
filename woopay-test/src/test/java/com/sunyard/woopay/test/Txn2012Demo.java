@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 @Slf4j
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = WoopayPayTestApplication.class)
-public class AcctWithdrawDemo {
+public class Txn2012Demo {
 
     @Autowired
     private WoopayClient woopayClient;

@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/coresignatorypayapply" )
-@Api(value = "coresignatorypayapply", tags = "协议支付申请记录管理")
+@Api(value = "协议支付申请记录管理", tags = "内部接口-协议支付申请记录管理")
 public class CoreSignatoryPayApplyController {
 
     private final  CoreSignatoryPayApplyService coreSignatoryPayApplyService;

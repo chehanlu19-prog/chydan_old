@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/core/organ/key/conf")
-@Api(value = "core", tags = "机构密钥配置信息")
+@Api(value = "机构密钥配置信息", tags = "内部接口-机构密钥配置信息")
 public class OrganKeyConfController {
 
     @Autowired
