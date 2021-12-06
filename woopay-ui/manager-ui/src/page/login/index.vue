@@ -7,28 +7,28 @@
       <p class="login-tip">{{ website.title }} v 4.2</p>
       <div class="login-border">
         <div class="login-main">
-          <h4 class="login-title">
-            <el-select v-model="active"
-                       class="login-select animated fadeIn"
-                       placeholder="点击请选择租户"
-                       @change="handleCommand">
-              <el-option v-for="tenant in tenantList"
-                         :key="tenant.id"
-                         :label="tenant.name"
-                         :value="tenant.id"></el-option>
-            </el-select>
-          </h4>
+<!--          <h4 class="login-title">-->
+<!--            <el-select v-model="active"-->
+<!--                       class="login-select animated fadeIn"-->
+<!--                       placeholder="点击请选择租户"-->
+<!--                       @change="handleCommand">-->
+<!--              <el-option v-for="tenant in tenantList"-->
+<!--                         :key="tenant.id"-->
+<!--                         :label="tenant.name"-->
+<!--                         :value="tenant.id"></el-option>-->
+<!--            </el-select>-->
+<!--          </h4>-->
           <userLogin v-if="activeName==='user'"/>
           <codeLogin v-else-if="activeName==='code'"/>
           <thirdLogin v-else-if="activeName==='third'"/>
-          <div class="login-menu">
-            <a href="#"
-               @click.stop="activeName='user'">账号密码</a>
-            <a href="#"
-               @click.stop="activeName='code'">手机号登录</a>
-            <a href="#"
-               @click.stop="activeName='third'">第三方登录</a>
-          </div>
+<!--          <div class="login-menu">-->
+<!--            <a href="#"-->
+<!--               @click.stop="activeName='user'">账号密码</a>-->
+<!--            <a href="#"-->
+<!--               @click.stop="activeName='code'">手机号登录</a>-->
+<!--            <a href="#"-->
+<!--               @click.stop="activeName='third'">第三方登录</a>-->
+<!--          </div>-->
         </div>
 
       </div>
