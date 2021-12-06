@@ -45,21 +45,21 @@ public class UserManageController {
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
      */
-    @Inner(value = false)
+    /*@Inner(value = false)
     @RequestMapping("/signApply")
     public R signApply(@RequestBody SignApplyDto signApplyDto) throws Exception {
 
         return userManage.signApply(signApplyDto);
     }
 
-    /**
+    *//**
      * @Method: signStatusQuery
      * @Description: 用户签约状态查询
      * @author: guangw.dang
      * @Date: 2021/11/23 16:57
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/signStatusQuery")
     public R signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto) throws Exception {
@@ -67,14 +67,14 @@ public class UserManageController {
         return userManage.signStatusQuery(signStatusQuerySto);
     }
 
-    /**
+    *//**
      * @Method: merchantIntoPiece
      * @Description: 商户进件
      * @author: guangw.dang
      * @Date: 2021/11/23 16:57
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/merchantIntoPiece")
     public R merchantIntoPiece(@RequestBody MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
@@ -82,14 +82,14 @@ public class UserManageController {
         return userManage.merchantIntoPiece(merchantIntoPieceDto);
     }
 
-    /**
+    *//**
      * @Method: merchantIntoPieceQuery
      * @Description: 商户进件状态查询
      * @author: guangw.dang
      * @Date: 2021/11/23 16:57
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/merchantIntoPieceQuery")
     public R merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
@@ -97,14 +97,14 @@ public class UserManageController {
         return userManage.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
     }
 
-    /**
+    *//**
      * @Method: cardBinQuery
      * @Description: 卡binc查询
      * @author: guangw.dang
      * @Date: 2021/11/23 16:57
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/cardBinQuery")
     public R cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto) throws Exception {
@@ -112,14 +112,14 @@ public class UserManageController {
         return userManage.cardBinQuery(cardBinQueryDto);
     }
 
-    /**
+    *//**
      * @Method: userInfoQuery
      * @Description: 用户信息查询
      * @author: guangw.dang
      * @Date: 2021/11/23 16:57
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/userInfoQuery")
     public R userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto) throws Exception {
@@ -127,14 +127,14 @@ public class UserManageController {
         return userManage.userInfoQuery(userInfoQueryDto);
     }
 
-    /**
+    *//**
      * @Method: userAccountQuery
      * @Description: 用户账户明细查询
      * @author: guangw.dang
      * @Date: 2021/11/23 16:57
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/userAccountQuery")
     public R userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto) throws Exception {
@@ -142,14 +142,14 @@ public class UserManageController {
         return userManage.userAccountQuery(userAccountQueryDto);
     }
 
-    /**
+    *//**
      * @Method: bankAccountBindQuery
      * @Description: 绑定银行账户查询
      * @author: guangw.dang
      * @Date: 2021/11/23 16:57
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/bankAccountBindQuery")
     public R bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
@@ -157,20 +157,20 @@ public class UserManageController {
         return userManage.bankAccountBindQuery(bankAccountBindQueryDto);
     }
 
-    /**
+    *//**
      * @Method: elecReceiptDownload
      * @Description: 电子回单下载
      * @author: guangw.dang
      * @Date: 2021/11/23 19:36
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4698Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/elecReceiptDownload")
     public R elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
 
         return userManage.elecReceiptDownload(eelecReceiptDownloadDto);
-    }
+    }*/
 
 
 

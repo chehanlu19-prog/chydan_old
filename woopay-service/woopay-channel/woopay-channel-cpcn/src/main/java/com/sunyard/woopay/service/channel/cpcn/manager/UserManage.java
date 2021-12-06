@@ -45,7 +45,7 @@ public class UserManage {
     private WoopayConfig woopayConfig;
 
 
-    public R signApply(SignApplyDto signApplyDto) throws Exception {
+    /*public R signApply(SignApplyDto signApplyDto) throws Exception {
 
         // 创建交易请求对象
         Tx7703Request tx7703Request = new Tx7703Request();
@@ -248,5 +248,5 @@ public class UserManage {
         } else {
             return R.failed(tx4698ResDto.getCommonResHead().getMessage());
         }
-    }
+    }*/
 }
