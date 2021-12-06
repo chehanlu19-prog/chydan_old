@@ -5,23 +5,16 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * @description: 退款订单返回实体类
+ * @description:退款订单创建返回Dto
  * @author: ali.lv
- * @create: 2021/11/30 2:02 下午
+ * @create: 2021/12/3 3:56 下午
  **/
 @Data
-@ApiModel(value = "订单退款")
+@ApiModel(value = "退款订单创建")
 public class OrderRefundCreateRespDto {
+		@ApiModelProperty("订单号")
+		private String orderId;
 
-	@ApiModelProperty("外部退款订单号")
-	private String outRfndOrdId;
-
-	@ApiModelProperty("退款订单号")
-	private String rfndOrdId;
-
-	@ApiModelProperty("退款金额")
-	private String rfndAmt;
-
-	@ApiModelProperty("订单状态")
-	private String orderStatus;//00-已受理 01-退款中 02-已退款
+		@ApiModelProperty("退款状态")
+		private String orderStatus;
 }

@@ -21,15 +21,11 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
-import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.manager.ElecBookManager;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,9 +43,6 @@ import org.springframework.web.bind.annotation.*;
 public class AcctInfoElecBookController {
 
     private final  AcctInfoElecBookService acctInfoElecBookService;
-
-    @Autowired
-    private ElecBookManager elecBookManager;
 
     /**
      * 分页查询
@@ -114,29 +107,4 @@ public class AcctInfoElecBookController {
     public R removeById(@PathVariable String bookNo) {
         return R.ok(acctInfoElecBookService.removeById(bookNo));
     }
-
-    /**
-     * 查询电子账簿
-     * @param elecBookBatchQueryReqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiOperation(value = "查询电子账簿", notes = "查询电子账簿")
-    @PostMapping("/query" )
-    public R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto) {
-        return elecBookManager.queryElecBook(elecBookBatchQueryReqDto);
-    }
-
-    /**
-     * 根据账簿号，查询电子账簿
-     * @param bookNo
-     * @return
-     */
-    @Inner(value = false)
-    @ApiOperation(value = "根据账簿号，查询电子账簿", notes = "根据账簿号，查询电子账簿")
-    @RequestMapping("/query/bookNo" )
-    public R queryByBookNo(@RequestParam("bookNo") String bookNo) {
-        return elecBookManager.queryByBookNo(bookNo);
-    }
-
 }

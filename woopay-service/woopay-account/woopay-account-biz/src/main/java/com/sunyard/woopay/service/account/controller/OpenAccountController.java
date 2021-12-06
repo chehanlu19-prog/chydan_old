@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/open" )
-@Api(value = "OpenAccount", tags = "开通账户")
+@Api(value = "open", tags = "开通账户")
 public class OpenAccountController {
 
     @Autowired
@@ -118,6 +118,16 @@ public class OpenAccountController {
         return signApplyManager.signApplyHandler(userSignApplyReqDto);
     }
 
-
+    /**
+     * TODO 进件申请
+     * @param userSignApplyReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "进件申请", notes = "进件申请")
+    @PostMapping("/intoPiece/apply" )
+    public R intoPiece(@RequestBody UserSignApplyReqDto userSignApplyReqDto) {
+        return signApplyManager.signApplyHandler(userSignApplyReqDto);
+    }
 
 }

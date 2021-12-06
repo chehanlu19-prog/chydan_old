@@ -22,6 +22,11 @@
             <artifactId>woopay-calc-api</artifactId>
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-core-api</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
         <!--日志处理-->
         <dependency>
             <groupId>com.sunyard</groupId>
@@ -152,6 +157,11 @@
             <artifactId>woopay-order-api</artifactId>
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-account-api</artifactId>
+			<version>1.0.0-SNAPSHOT</version>
+		</dependency>
         <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-channel-api</artifactId>

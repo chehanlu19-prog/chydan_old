@@ -26,6 +26,7 @@ public class RepaymentPlanReqDto implements ApiReqContentDto {
 
 	@ApiModelProperty(value="还款状态")
 	private String repayStatus;
+
 	@Override
 	public void validateParam() {
 		if(StringUtils.isEmpty(customerId)){

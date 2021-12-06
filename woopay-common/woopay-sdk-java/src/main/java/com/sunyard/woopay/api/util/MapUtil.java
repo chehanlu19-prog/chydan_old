@@ -129,7 +129,7 @@ public class MapUtil {
         for (Field field : declaredFields) {
             field.setAccessible(true);
             Object value = field.get(obj);
-            map.put(field.getName(), (String) value);
+            map.put(String.valueOf(field.getName()), String.valueOf(value));
         }
         return map;
     }

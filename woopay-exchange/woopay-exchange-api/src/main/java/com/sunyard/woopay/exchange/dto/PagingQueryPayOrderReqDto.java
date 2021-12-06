@@ -35,13 +35,13 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 	 * 当前页数
 	 */
 	@ApiModelProperty(value="当前页数")
-	private String pageNo;
+	private int pageNo;
 
 	/**
 	 * 查询笔数
 	 */
 	@ApiModelProperty(value="查询笔数")
-	private String pageSize;
+	private int pageSize;
 
 	@Override
 	public void validateParam() {
@@ -53,6 +53,13 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 		//查询类型
 		if( StringUtils.isEmpty(queryType)){
 			throw new ParamValidateMissException(ParamValidateError.QUERY_TYPE_NO_ERROR);
+		}//当前页数
+		if(pageNo<=0){
+			throw new ParamValidateMissException(ParamValidateError.PAGE_NO_ILL);
+		}
+		//查询笔数
+		if(pageSize<=0){
+			throw new ParamValidateMissException(ParamValidateError.PAGE_SIZE_ILL);
 		}
 	}
 

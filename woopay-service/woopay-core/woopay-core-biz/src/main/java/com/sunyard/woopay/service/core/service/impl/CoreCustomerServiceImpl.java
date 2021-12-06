@@ -31,6 +31,8 @@ import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import static org.apache.commons.lang.StringUtils.isNotBlank;
+
 /**
  * @description: 客户相关ServiceImpl
  * @author: jiaB.Jin
@@ -80,7 +82,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
         coreCustomerInf.setCustomerName(syncDto.getCustomerName());
         coreCustomerInf.setPhoneNumber(syncDto.getPhoneNumber());
         coreCustomerInf.setUnionId(syncDto.getUnionId());
-        coreCustomerInf.setExt(syncDto.getExt());
+		if (isNotBlank(syncDto.getExt())) {
+			coreCustomerInf.setExt(syncDto.getExt());
+		}
         QueryWrapper<CoreCustomerInf> qw = new QueryWrapper<>();
         qw.eq("CUSTOMER_ID",syncDto.getCustomerId());
         int index = coreCustomerInfMapper.selectCount(qw);
@@ -233,8 +237,14 @@ public class CoreCustomerServiceImpl implements CustomerService {
         return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "人脸识别失败")));
     }
 
+	@Override
+	public CoreCustomerInf queryById(OrgAndCustNameQueryDto reqDto) {
+		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(reqDto.getCustomerId());
+		return coreCustomerInf;
+	}
 
-    /**
+
+	/**
      * 获取实名认证请求str
      * @param infoDto 身份信息
      * @return

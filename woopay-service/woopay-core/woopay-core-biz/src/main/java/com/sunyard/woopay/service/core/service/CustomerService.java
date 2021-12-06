@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.service;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.service.core.dto.*;
 
 /**
@@ -19,4 +20,6 @@ public interface CustomerService {
     ApiRespDto<ApiRespContentDto> face(ApiReqDto<CustomerFaceDto> apiReqDto);
 
     ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto);
+
+	CoreCustomerInf queryById(OrgAndCustNameQueryDto reqDto);
 }

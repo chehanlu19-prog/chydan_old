@@ -1,6 +1,9 @@
 package com.sunyard.woopay.common.security.service.Impl;
 
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.security.dto.SignKeys;
 import com.sunyard.woopay.common.security.service.SignService;
+import com.sunyard.woopay.common.security.util.MD5Utils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -17,12 +20,20 @@ import java.util.Map;
 public class SignServiceMD5Impl implements SignService {
 
     @Override
-    public boolean validateSign(Map<String, String> parameters, Map<String, String> keys) {
-        return false;
+    public boolean validateSign(Map<String, String> parameters, String sign, SignKeys keys) {
+        // 根据上送参数+md5密钥值计算签名
+        String ourSign = this.sign(parameters, keys);
+        // 比较签名
+        return StringUtils.equals(ourSign, sign);
     }
 
     @Override
-    public String sign(Map<String, String> parameters, Map<String, String> keys) {
-        return null;
+    public String sign(Map<String, String> parameters, SignKeys keys) {
+        // 加入机构md5密钥
+        parameters.put("key", keys.getKey());
+        // 获取加密字符串
+        String signData = packSignData(parameters);
+        // 生成签名
+        return MD5Utils.MD5(signData);
     }
 }

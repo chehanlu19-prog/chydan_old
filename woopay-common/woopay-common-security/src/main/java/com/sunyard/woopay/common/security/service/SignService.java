@@ -1,7 +1,11 @@
 package com.sunyard.woopay.common.security.service;
 
 
+import com.sunyard.woopay.common.core.util.MapUtils;
+import com.sunyard.woopay.common.security.dto.SignKeys;
+
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * @Description 签名服务
@@ -18,7 +22,7 @@ public interface SignService {
      * @param keys
      * @return
      */
-    boolean validateSign(Map<String, String> parameters, Map<String, String> keys);
+    boolean validateSign(Map<String, String> parameters, String sign, SignKeys keys);
 
     /**
      * 签名
@@ -27,5 +31,22 @@ public interface SignService {
      * @param keys
      * @return
      */
-    String sign(Map<String, String> parameters, Map<String, String> keys);
+    String sign(Map<String, String> parameters, SignKeys keys);
+
+    default String packSignData(Map<String, String> parameters) {
+        // 去空值
+        MapUtils.trim(parameters);
+        // 利用treeMap做ASCII正序排列
+        TreeMap<String, String> treeMap = new TreeMap(parameters);
+        // 拼接参数
+        StringBuilder s1 = new StringBuilder();
+        for (Map.Entry entry : treeMap.entrySet()) {
+            s1.append(entry.getKey()).append("=").append(entry.getValue()).append("&");
+        }
+        if (s1.length() == 0) {
+            return null;
+        }
+        s1.deleteCharAt(s1.length() - 1);
+        return s1.toString();
+    }
 }

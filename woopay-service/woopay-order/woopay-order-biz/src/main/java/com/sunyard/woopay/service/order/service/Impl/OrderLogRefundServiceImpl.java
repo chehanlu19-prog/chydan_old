@@ -19,10 +19,13 @@ package com.sunyard.woopay.service.order.service.Impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 退款订单流水表
@@ -33,26 +36,34 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper, OrderLogRefund> implements OrderLogRefundService {
 
+	@Override
+	public boolean saveInfo(OrderLogRefund orderLogRefund) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogRefund.setDeletedFlag("N");//未删除标记
+		orderLogRefund.setUpdatedTime(currentTime);
+		orderLogRefund.setCreatedTime(currentTime);
+		return super.save(orderLogRefund);
+	}
 
 	/**
 	 * 创建订单退款流水表
-	 * @param orderLogRefund
 	 * @return
 	 */
 	@Override
-	public int orderLogRefund(OrderLogRefund orderLogRefund) {
-		return baseMapper.insert(orderLogRefund);
+	public OrderLogRefund queryByOutOrderId(String outOrderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("OUT_ORDER_ID",outOrderId);
+		return baseMapper.selectOne(queryWrapper);
 	}
 
 	/**
 	 * 更新退款订单状态
-	 * @param orderLogRefund
 	 * @return
 	 */
 	@Override
-	public int updateOrderLogRefund(OrderLogRefund orderLogRefund) {
+	public int updateOrderStatus(OrderLogRefund orderLogRefund,String orderStatus) {
 		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("ORDER_STATUS",orderLogRefund.getOrderStatus());
+		updateWrapper.eq("ORDER_STATUS",orderStatus);
 		return baseMapper.update(orderLogRefund,updateWrapper);
 	}
 

@@ -1,7 +1,7 @@
 package com.sunyard.woopay.exchange.mock;
 
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.mock.IgnoreScan;
+import com.sunyard.woopay.common.core.annotation.IgnoreScan;
 import com.sunyard.woopay.exchange.controller.outer.ExchangeApiController;
 import com.sunyard.woopay.exchange.mock.answer.PrecreateAnswer;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;

@@ -1,6 +1,6 @@
 package com.sunyard.woopay.exchange;
 
-import com.sunyard.woopay.common.core.mock.IgnoreScan;
+import com.sunyard.woopay.common.core.annotation.IgnoreScan;
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;

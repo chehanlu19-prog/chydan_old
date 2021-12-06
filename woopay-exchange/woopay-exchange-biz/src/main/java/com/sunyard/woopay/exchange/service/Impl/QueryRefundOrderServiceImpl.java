@@ -1,5 +1,140 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.dto.QueryRefundOrderDetailInfoDto;
+import com.sunyard.woopay.exchange.dto.QueryRefundOrderReqDto;
+import com.sunyard.woopay.exchange.dto.QueryRefundOrderRespDto;
+import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @Description 退款订单查询
+ * @Author : zyf
+ * @Date : 2021/11/25 10:10
+ * @Version : 1.0
+ */
+@Slf4j
+@Service("queryRefundOrderService")
+public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryRefundOrderReqDto> {
+
+
+	@Autowired
+	private WoopayOrderFeign woopayOrderFeign;
+
+	@Override
+	public void bizValidate(ApiReqDto request, QueryRefundOrderReqDto reqContentDto, Map<String, Object> context) {
+	}
+
+	@Override
+	public ApiRespDto doBiz(ApiReqDto request, QueryRefundOrderReqDto reqContentDto, Map<String, Object> context) {
+
+		// 组装退款订单查询请求参数
+		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
+		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
+//		orderRefundQueryReqDto.setOutRfndOrdId(reqContentDto.getRfndOrdId());// TODO
+
+		// 调用查询退款预下单流水接口
+		R result = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
+		log.info("查询退款预下单流水，回执：{}", JSONUtil.toJsonStr(result));
+
+		if(result.getCode() != CommonConstants.SUCCESS){
+			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
+		}
+
+		// 处理回执数据，封装应答
+		return buildBackResponse(result, reqContentDto);
+	}
+
+	/**
+	 * 解析回执，封装应答
+	 * @param result
+	 * @return
+	 */
+	private ApiRespDto buildBackResponse(R result, QueryRefundOrderReqDto reqContentDto){
+		// 解析回执明细数据
+		OrderRefundQueryRespDto orderRefundQueryRespDto = ConvertUtils.convertData(result.getData(), OrderRefundQueryRespDto.class);
+		List<OrderRefundQueryRespDto.RefundDetail> refundDetails = orderRefundQueryRespDto.getRefundDetails();
+		if(refundDetails.isEmpty()){
+			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
+		}
+		// 处理回执数据，封装应答
+		QueryRefundOrderRespDto outRefundOrderRespDto = new QueryRefundOrderRespDto();
+		List<QueryRefundOrderDetailInfoDto> detailInfoDtos = new ArrayList<>();
+		for(OrderRefundQueryRespDto.RefundDetail refundDetail : refundDetails){
+			if(StringUtils.equals(refundDetail.getPrntOrderId(), "/")){
+				BeanUtils.copyProperties(refundDetail, outRefundOrderRespDto);
+				outRefundOrderRespDto.setCreatedTime(refundDetail.getCreatedTime());
+				outRefundOrderRespDto.setOutRfndOrdId(reqContentDto.getOutRfndOrdId());
+				outRefundOrderRespDto.setRfndOrdId(refundDetail.getOrderId());
+				outRefundOrderRespDto.setApplyAmt(refundDetail.getOrderSumAmt().toString());
+				outRefundOrderRespDto.setRefundedAmt(refundDetail.getOrderShRefundAmt().toString());
+				outRefundOrderRespDto.setResult("S");
+				continue;
+			}
+			QueryRefundOrderDetailInfoDto respOrderInfoDto = new QueryRefundOrderDetailInfoDto();
+			respOrderInfoDto.setSubRfndOrdId(refundDetail.getOrderId());
+			respOrderInfoDto.setOrderId(refundDetail.getRefundOriOrderId());
+			respOrderInfoDto.setOrderPayAmt(refundDetail.getOrderSumAmt().toString());
+			respOrderInfoDto.setRefundedAmt(refundDetail.getOrderShRefundAmt().toString());
+			respOrderInfoDto.setRefundStatus(refundDetail.getOrderStatus());
+			respOrderInfoDto.setFinishedTime(refundDetail.getUpdatedTime());
+			detailInfoDtos.add(respOrderInfoDto);
+		}
+		outRefundOrderRespDto.setQueryRefundOrderDetailInfoDtos(detailInfoDtos);
+		// 返回应答
+		return ApiRespDto.success(ResponseDto.successResp(outRefundOrderRespDto));
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+package com.sunyard.woopay.exchange.service.Impl;
+
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -19,12 +154,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+*/
 /**
  * @Description 退款订单查询
  * @Author : zyf
  * @Date : 2021/11/25 10:10
  * @Version : 1.0
- */
+ *//*
+
 @Slf4j
 @Service("queryRefundOrderService")
 public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryRefundOrderReqDto> {
@@ -74,12 +211,14 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		return ApiRespDto.success(ResponseDto.successResp(queryRefundOrderRespDto));
 	}
 
-	/**
-	 * 组装退款订单查询返回信息
-	 *
-	 * @param orderLogRefund
-	 * @param subOrderLogRefundList
-	 */
+	*/
+/**
+ * 组装退款订单查询返回信息
+ *
+ * @param orderLogRefund
+ * @param subOrderLogRefundList
+ *//*
+
 	private QueryRefundOrderRespDto pageQueryRefundOrderRespDto(OrderLogRefund orderLogRefund,List<OrderLogRefund> subOrderLogRefundList) {
 		QueryRefundOrderRespDto queryRefundOrderRespDto = new QueryRefundOrderRespDto();
 
@@ -123,3 +262,4 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 
 
 }
+*/

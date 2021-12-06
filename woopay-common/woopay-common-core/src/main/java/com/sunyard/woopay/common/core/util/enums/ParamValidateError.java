@@ -36,6 +36,8 @@ public enum ParamValidateError implements EnumAware {
 
 
 	//请求参数非空校验异常
+	ORDER_PAY_NO_OUT_ORDER_ID_ERROR("40001040", "外部订单号不能为空"),
+	OUT_ORDER_ID_AND_ORDER_ID_ERROR("40001047", "外部订单号和平台订单号不能同时为空"),
 	ORDER_PAY_NO_REQ_ORD_ID_ERROR("40001001", "请求订单号不能为空"),
 	ORDER_PAY_NO_RETURN_URL_ERROR("40001002", "返回地址不能为空"),
 	ORDER_PAY_NO_BIZ_TYPE_ERROR("40001003", "业务类型不能为空"),
@@ -48,6 +50,8 @@ public enum ParamValidateError implements EnumAware {
 	ORDER_PAY_NO_SELLER_ID_ERROR("40001010", "收款方用户号不能为空"),
 	ORDER_PAY_NO_PAYER_ID_ERROR("40001011", "付款方用户号不能为空"),
     NO_ALIPAY_USER_ID_ERROR("40001014", "支付宝用户号不能为空"),
+	AMT_ILL_ERROR("40002014","金额不合法"),
+	ACCT_NO_NO_ERROR("40001062", "账簿号不能为空"),
 	ORDER_REF_NO_REQ_REF_ORD_ID_ERROR("40001015", "请求退款单号不能为空"),
 	ORDER_NO_REQ_GUARANT_ORD_ID_ERROR("40001016", "请求确认结算流水号不能为空"),
 	REQ_DATA_ERROR("40001017", "商户请求订单号和商户支付订单号不能同时为空"),
@@ -60,6 +64,16 @@ public enum ParamValidateError implements EnumAware {
 	SUB_ORDER_LIST_NULL_ERROR("40001024", "子订单信息数组{subOrders}不能为空"),
 	SUB_ORDER_INFO_NULL_ERROR("40001025", "子订单信息{subOrderInfoDto}不能为空"),
 	REQ_FEF_AND_REF_ORD_ID_NULL_ERROR("40001026", "请求退款订单号和退款订单号不能同时为空"),
+	ORDER_REFUND_NO_SOURCE_ERROR("40001048", "来源不能为空"),
+	ORDER_REFUND_NO_OPERATOR_ID_ERROR("40001049", "操作者编号不能为空"),
+	ORI_OUT_ORDER_ID_AND_ORI_ORDER_ID_ERROR("40001050", "原外部订单号和原平台订单号不能同时为空"),
+	ORDER_REFUND_NO_OUT_RFUND_ORD_Id_ERROR("40001051", "外部退款订单号不能为空"),
+	BLNG_SRC_TP_NO_ERROR("40001052", "所属源类型不能为空"),
+	BLNG_SRC_ID_NO_ERROR("40001053", "所属源编号不能为空"),
+	AMT_LESS_ZERO_ERROR("40002015", "金额不能小于等于零"),
+	MERCHANT_ID_NO_ERROR("40001064 ", "商户主体号不能为空"),
+	DATE_ILL("20010016", "日期格式不合法"),
+
 
 
 	//请求参数非法性校验
@@ -83,6 +97,8 @@ public enum ParamValidateError implements EnumAware {
 //	APP_TYPE_ILLEGAL("40002010", "应用类型{bizType}非法"),
 //	APP_TYPE_ILLEGAL("40002011", "应用类型{bizType}非法"),
 //	APP_TYPE_ILLEGAL("40002012", "应用类型{bizType}非法"),
+
+
 
 
 

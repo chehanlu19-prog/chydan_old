@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.mapper.CrIouInfoMapper;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
@@ -35,9 +36,6 @@ import java.util.List;
  */
 @Service
 public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo> implements CrIouInfoService {
-
-	@Autowired
-	private CrIouInfoMapper crIouInfoMapper;
 
 	@Override
 	public String iouInfoCreate(CrIouInfo crIouInfo) {
@@ -59,20 +57,39 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 
-	//根据借据号查询借据信息
+	//根据支付订单号查询借据信息
 	@Override
-	public CrIouInfo queryIouInfoByIouId(String iouId) {
+	public CrIouInfo queryIouInfoByPayOrderId(String payOrderId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("iou_id",iouId);
+		queryWrapper.eq("PAY_ORDER_NO",payOrderId);
 		return baseMapper.selectOne(queryWrapper);
 	}
 
 	@Override
-	public CrIouInfo getIouInfoByOrderId(String orderId,String borrowDate,String customerId) {
+	public List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("PAY_ORDER_NO",orderId);
-		queryWrapper.eq("BORROW_DATE",borrowDate);
-		queryWrapper.eq("CUSTOMER_ID",customerId);
-		return baseMapper.selectOne(queryWrapper);
+		if(StringUtils.isNotEmpty(payOrderNo)){
+			queryWrapper.eq("PAY_ORDER_NO",payOrderNo);
+		}
+		if(StringUtils.isNotEmpty(borrowDate)){
+			queryWrapper.eq("BORROW_DATE",borrowDate);
+		}
+		if(StringUtils.isNotEmpty(customerId)){
+			queryWrapper.eq("CUSTOMER_ID",customerId);
+		}
+		return baseMapper.selectList(queryWrapper);
+	}
+
+	/**
+	 * 更新借据状态
+	 * @param crIouInfo
+	 * @param billStatus
+	 * @return
+	 */
+	@Override
+	public int updateIouInfoStatus(CrIouInfo crIouInfo, String billStatus) {
+		UpdateWrapper updateWrapper = new UpdateWrapper();
+		updateWrapper.eq("BILL_STATUS",billStatus);
+		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 }

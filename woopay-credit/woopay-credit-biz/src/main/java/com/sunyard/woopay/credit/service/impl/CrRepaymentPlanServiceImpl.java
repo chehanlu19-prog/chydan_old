@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
@@ -27,6 +28,7 @@ import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -40,14 +42,20 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 
 	/**
 	 * 借据还款计划查询
-	 * @param reqDto
 	 * @return
 	 */
 	@Override
-	public List<CrRepaymentPlan> repaymentPlanQuery(RepaymentPlanReqDto reqDto){
+	public List<CrRepaymentPlan> repaymentPlanQuery(CrRepaymentPlan crRepaymentPlan){
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("PAY_ORDER_ID",reqDto.getOrderId());
-		queryWrapper.eq("REPAY_STATUS",reqDto.getRepayStatus());
+		if(StringUtils.isNotEmpty(crRepaymentPlan.getPayOrderId())){
+			queryWrapper.eq("PAY_ORDER_ID",crRepaymentPlan.getPayOrderId());
+		}
+		if(StringUtils.isNotEmpty(crRepaymentPlan.getRepayStatus())){
+			queryWrapper.eq("REPAY_STATUS",crRepaymentPlan.getRepayStatus());
+		}
+		if(StringUtils.isNotEmpty(crRepaymentPlan.getRepayPlanId())){
+			queryWrapper.eq("REPAY_PLAN_ID",crRepaymentPlan.getRepayPlanId());
+		}
 		return baseMapper.selectList(queryWrapper);
 	}
 
@@ -74,10 +82,14 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
-	public int updateRepaymentPlan(CrRepaymentPlan crRepaymentPlan,String iouId,String repayPlanId) {
+	public int updateRepaymentPlan(CrRepaymentPlan crRepaymentPlan,String payOrderId,String repayPlanId) {
 		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("IOU_ID",iouId);
-		updateWrapper.eq("REPAY_PLAN_ID",repayPlanId);
+		if(StringUtils.isNotEmpty(payOrderId)){
+			updateWrapper.eq("PAY_ORDER_ID",payOrderId);
+		}
+		if(StringUtils.isNotEmpty(repayPlanId)){
+			updateWrapper.eq("REPAY_PLAN_ID",repayPlanId);
+		}
 		return baseMapper.update(crRepaymentPlan,updateWrapper);
 
 	}
@@ -93,6 +105,17 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	public List<CrRepaymentPlan> getRepayStatus() {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("REPAY_STATUS","2");
+		return baseMapper.selectList(queryWrapper);
+	}
+
+	/**
+	 * 查询还款前一日
+	 * @return
+	 */
+	@Override
+	public List<CrRepaymentPlan> queryDayBeforeRepay() {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("REPAY_REMIND_START_TIME", LocalDateTime.now());
 		return baseMapper.selectList(queryWrapper);
 	}
 }

@@ -42,7 +42,7 @@ public class RefundResultNotifyReqDto {
 	private String refundedAmt;
 
 	@ApiModelProperty("订单状态")
-	private String orderStatus;
+	private String orderStatus;//00-已受理 01-退款中 02-已退款 03-部分退款
 
 	@ApiModelProperty("退款明细信息")
 	private List<JSON> rfndDetailList;

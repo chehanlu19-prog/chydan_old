@@ -2,7 +2,6 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -26,7 +25,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -67,10 +65,9 @@ public class PayOrderManager {
 			orderLogPay.setOrderId(id);
 			//超时时间
 			String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
-			Date payEnd = new Date(System.currentTimeMillis() + 1000L * Integer.parseInt(overTime) * 60);
-			String payOrderOvertime = DateUtils.format(payEnd,DateUtils.STYLE_YYYYMMDDHHMMSS_24);
-			log.info("payOrderOvertime:【{}】",payOrderOvertime);
-			orderLogPay.setPayOrderOvertime(payOrderOvertime);//订单超时时间
+			/*Date payEnd = new Date(System.currentTimeMillis() + 1000L * Integer.parseInt(overTime) * 60);
+			String payOrderOvertime = DateUtils.format(payEnd,DateUtils.STYLE_YYYYMMDDHHMMSS_24);*/
+			orderLogPay.setPayOrderOvertime(overTime);//订单超时时间
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
 			OrderInfoDto orderInfo = reqDto.getOrderInfo();
 			orderLogPay.setRequestTime(LocalDateTime.now());//请求时间

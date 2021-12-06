@@ -1,21 +1,30 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MakeLoanReqDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.channel.dto.request.PayQueryDto;
+import com.sunyard.woopay.service.channel.dto.request.RefundQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.PayQueryResDto;
+import com.sunyard.woopay.service.channel.dto.response.RefundQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
+import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,6 +47,8 @@ public class QueryManager {
 	private IntoFeign intoFeign;
 
 	private final OrderLogPayService orderLogPayService;
+
+	private final OrderLogRefundService orderLogRefundService;
 	/**
 	 * 主动查询订单的支付结果
 	 * @return
@@ -96,6 +107,65 @@ public class QueryManager {
 			log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
 		}
 	}
+
+
+	/**
+	 * 查询退款结果
+	 * @return
+	 */
+	public void refundResultQuery() {
+		//查询退款流水表中为退款中的流水
+		QueryWrapper wrapper = new QueryWrapper();
+		wrapper.eq("order_status","01");
+		List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
+		for(OrderLogRefund orderLogRefund :list){
+			RefundQueryDto refundQueryDto = new RefundQueryDto();
+			refundQueryDto.setTxSN(orderLogRefund.getOrderId());
+			refundQueryDto.setInstitutionID(orderLogRefund.getMerchantId());//TODO 机构编号有问题
+			R result = cannelFeign.refundQuery(refundQueryDto);
+			if(result.isFail()){
+				log.info("调通道前置发起退款查询失败，失败原因：{}",result.getMsg());
+			}
+			RefundQueryResDto respDto = (RefundQueryResDto)result.getData();
+			//调退款结果到账通知
+			/**
+			 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
+			 */
+			if(respDto.getStatus().equals("20")||respDto.getStatus().equals("30")){
+
+			}
+
+		}
+	}
+
+	/**
+	 * 退款订单查询
+	 * @return
+	 */
+	public R queryOrderRefund(OrderRefundQueryReqDto reqDto){
+		try {
+			//参数校验
+			QueryWrapper wrapper = new QueryWrapper();
+			wrapper.eq("out_order_id",reqDto.getOutRfndOrdId());
+			List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
+			if(list.isEmpty()){
+				return R.failed("退款订单为创建");
+			}
+			OrderRefundQueryRespDto orderRefundQueryRespDto =new OrderRefundQueryRespDto();
+			List<OrderRefundQueryRespDto.RefundDetail> refundDetailList = new ArrayList<>();
+			for(OrderLogRefund logRefund:list){
+				OrderRefundQueryRespDto.RefundDetail refundDetail = new OrderRefundQueryRespDto.RefundDetail();
+				BeanUtils.copyProperties(logRefund, refundDetail);
+				refundDetailList.add(refundDetail);
+			}
+			orderRefundQueryRespDto.setRefundDetails(refundDetailList);
+			return R.ok(orderRefundQueryRespDto);
+		} catch (Exception e) {
+			log.error("查询退款订单信息，处理异常失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+	}
+
 
 
 }

@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.controller;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
@@ -24,7 +25,7 @@ import javax.annotation.Resource;
  * @create: 2021-11-22 14:03
  **/
 @RestController
-@Api(value = "用户授信相关Controller",tags = "/user")
+@Api(value = "用户授信", tags = "开放接口")
 @RequestMapping(value = "/core/user/quota")
 public class CoreUserQuotaController {
 
@@ -37,8 +38,8 @@ public class CoreUserQuotaController {
     @SysLog("用户授信")
     @ApiOperation("用户授信")
     @PostMapping("/apply")
-    @Inner(value = false)
-    public ApiRespDto<UserQuotaResultDto> apply(@RequestBody ApiReqDto<UserQuotaDto> apiReqDto){
+	@ApiSign    @Inner(value = false)
+    public ApiRespDto<UserQuotaResultDto> apply(@RequestBody ApiReqDto<UserQuotaDto> apiReqDto) {
         return userQuotaService.apply(apiReqDto);
     }
 

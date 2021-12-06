@@ -37,4 +37,11 @@ public interface AcctInfoElecBookService extends IService<AcctInfoElecBook> {
      * @return
      */
     List<AcctInfoElecBook> findAll(String acctNo, String bookType);
+
+    /**
+     * 创建电子账簿
+     * @param acctInfoElecBook
+     * @return
+     */
+    Boolean insert(AcctInfoElecBook acctInfoElecBook);
 }

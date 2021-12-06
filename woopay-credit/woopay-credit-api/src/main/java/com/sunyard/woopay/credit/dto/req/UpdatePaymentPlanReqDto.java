@@ -16,10 +16,13 @@ import java.util.Date;
 public class UpdatePaymentPlanReqDto implements ApiReqContentDto {
 
 	@ApiModelProperty(value="还款计划编号")
-	private String repayPlanId;
+	private String repayPlanId;//当订单为还款的时候必输
 
 	@ApiModelProperty(value="借据号")
 	private String iouId;
+
+	@ApiModelProperty(value="支付订单编号")
+	private String payOrderId;
 
 	@ApiModelProperty(value="订单类型")
 	private String orderType;//1.还款 2.退款
@@ -31,7 +34,7 @@ public class UpdatePaymentPlanReqDto implements ApiReqContentDto {
 	private Date repayDate;
 
 	@ApiModelProperty(value="实际还款金额")
-	private BigDecimal actualRepayAmt;
+	private BigDecimal actualRepayAmt;//当订单为还款时必输
 
 	@Override
 	public void validateParam() {

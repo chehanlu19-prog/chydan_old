@@ -1,7 +1,7 @@
 package com.sunyard.woopay.common.security.token.service;
 
 
-import com.sunyard.woopay.common.security.token.dto.TokenCreateResult;
+import com.sunyard.woopay.common.security.token.dto.TokenBaseInfo;
 import com.sunyard.woopay.common.security.token.dto.TokenInfo;
 import com.sunyard.woopay.common.security.token.dto.TokenUserInfo;
 
@@ -13,22 +13,22 @@ import com.sunyard.woopay.common.security.token.dto.TokenUserInfo;
  */
 public interface TokenService {
 
-	/**
-	 * 使用用户token信息签名
-	 *
-	 * @param tokenUserInfo
-	 * @return
-	 */
-	TokenCreateResult sign(TokenUserInfo tokenUserInfo );
+    /**
+     * 使用用户token信息签名
+     *
+     * @param tokenBaseInfo
+     * @return
+     */
+    String sign(TokenBaseInfo tokenBaseInfo);
 
-	/**
-	 * 验证并更新token
-	 *
-	 * @param tokenInfo
-	 * @return
-	 */
-	TokenUserInfo verify(TokenInfo tokenInfo
-	);
+    /**
+     * 验证并更新token
+     *
+     * @param tokenInfo
+     * @return
+     */
+    TokenUserInfo verify(TokenInfo tokenInfo
+    );
 
 
 }

@@ -34,7 +34,7 @@ public class RefundOrderRespDto extends ApiRespContentDto {
 	 * 退款金额
 	 */
 	@ApiModelProperty(value="退款金额")
-	private BigDecimal rfndAmt;
+	private String rfndAmt;
 
 	/**
 	 * 订单状态

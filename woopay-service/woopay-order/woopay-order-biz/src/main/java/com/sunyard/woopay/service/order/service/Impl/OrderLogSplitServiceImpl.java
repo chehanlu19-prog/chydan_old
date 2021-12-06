@@ -42,4 +42,9 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 		orderLogSplit.setCreatedTime(currentTime);
 		return super.save(orderLogSplit);
 	}
+
+	@Override
+	public int updateSplitStatus(OrderLogSplit orderLogSplit) {
+		return 0;
+	}
 }

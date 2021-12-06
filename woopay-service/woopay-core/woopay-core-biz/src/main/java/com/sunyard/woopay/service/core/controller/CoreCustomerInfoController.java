@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  **/
 @RestController
 @RequestMapping("/core/customer")
-@Api(value = "customer",tags = "客户相关操作")
+@Api(value = "客户相关操作",tags = "开放接口")
 public class CoreCustomerInfoController {
 
     @Autowired
