@@ -38,6 +38,6 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<RepayPlan> queryRepayInfo(String orderId);
 
-	IPage<OrderLogPay> pageQuery(String customerId, String orderStatus, int pageNo, int pageSize);
+	IPage<OrderLogPay> pageQuery(String customerId,String merchantId ,String orderStatus, int pageNo, int pageSize);
 
 }

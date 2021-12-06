@@ -68,7 +68,8 @@
         },
         methods: {
             getList(page, params) {
-                this.tableLoading = true
+              this.searchForm={"organType":"P"}
+              this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
                     size: page.pageSize
