@@ -77,25 +77,25 @@ public class OrderLogSplit extends Model<OrderLogSplit> {
      * 付款方编号
      */
     @ApiModelProperty(value="付款方编号")
-    private String pyerNo;
+    private String pyerId;
 
     /**
      * 付款方账簿号
      */
     @ApiModelProperty(value="付款方账簿号")
-    private String pyerAcctNo;
+    private String pyerBookNo;
 
     /**
      * 付款方账号
      */
     @ApiModelProperty(value="付款方账号")
-    private String pyerId;
+    private String pyerAcctNo;
 
     /**
      * 通道付款方账号
      */
     @ApiModelProperty(value="通道付款方账号")
-    private String galleryPyerId;
+    private String pyerOutAcctNo;
 
     /**
      * 付款方名称
@@ -113,25 +113,25 @@ public class OrderLogSplit extends Model<OrderLogSplit> {
      * 收款方编号
      */
     @ApiModelProperty(value="收款方编号")
-    private String pyeeNo;
+    private String pyeeId;
 
     /**
      * 收款方账簿号
      */
     @ApiModelProperty(value="收款方账簿号")
-    private String pyeeAcctNo;
+    private String pyeeBookNo;
 
     /**
      * 收款方账号
      */
     @ApiModelProperty(value="收款方账号")
-    private String pyeeId;
+    private String pyeeAcctNo;
 
     /**
      * 通道收款方账号
      */
     @ApiModelProperty(value="通道收款方账号")
-    private String galleryPyeeId;
+    private String pyeeOutAcctNo;
 
     /**
      * 收款方名称
