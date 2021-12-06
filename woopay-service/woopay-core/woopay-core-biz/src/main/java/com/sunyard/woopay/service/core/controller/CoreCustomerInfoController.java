@@ -30,7 +30,7 @@ public class CoreCustomerInfoController {
     private CustomerService customerService;
 
     @SysLog("客户信息同步")
-    @ApiOperation("客户信息同步")
+    @ApiOperation("1101-客户信息同步")
     @PostMapping(value = "/sync")
     @Inner(value = false)
 	@ApiSign
@@ -40,7 +40,7 @@ public class CoreCustomerInfoController {
 
 
     @SysLog("客户实名认证")
-    @ApiOperation("客户实名认证")
+    @ApiOperation("1102-客户实名认证")
     @PostMapping(value = "/auth")
     @Inner(value = false)
 	@ApiSign
@@ -49,7 +49,7 @@ public class CoreCustomerInfoController {
     }
 
     @SysLog("客户人脸识别")
-    @ApiOperation("客户人脸识别")
+    @ApiOperation("1103-客户人脸识别")
     @PostMapping(value = "/face/recon")
     @Inner(value = false)
 	@ApiSign
@@ -58,7 +58,7 @@ public class CoreCustomerInfoController {
     }
 
     @SysLog("查询客户信息")
-    @ApiOperation("查询客户信息")
+    @ApiOperation("1106-询客户信息")
     @PostMapping(value = "/query")
     @Inner(value = false)
 	@ApiSign
