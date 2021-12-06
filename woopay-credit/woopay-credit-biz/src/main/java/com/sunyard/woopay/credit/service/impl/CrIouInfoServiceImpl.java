@@ -51,9 +51,9 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 	}
 
 	@Override
-	public int updateIouInfo(CrIouInfo crIouInfo,String payOrderId) {
+	public int updateIouInfo(CrIouInfo crIouInfo,String iouId) {
 		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("PAY_ORDER_NO",payOrderId);
+		updateWrapper.eq("IOU_ID",iouId);
 		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 
@@ -66,10 +66,10 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 	}
 
 	@Override
-	public CrIouInfo getIouInfoByOrderId(String orderId,String borrowDate,String customerId) {
+	public List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
-		if(StringUtils.isNotEmpty(orderId)){
-			queryWrapper.eq("PAY_ORDER_NO",orderId);
+		if(StringUtils.isNotEmpty(payOrderNo)){
+			queryWrapper.eq("PAY_ORDER_NO",payOrderNo);
 		}
 		if(StringUtils.isNotEmpty(borrowDate)){
 			queryWrapper.eq("BORROW_DATE",borrowDate);
@@ -77,7 +77,7 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 		if(StringUtils.isNotEmpty(customerId)){
 			queryWrapper.eq("CUSTOMER_ID",customerId);
 		}
-		return baseMapper.selectOne(queryWrapper);
+		return baseMapper.selectList(queryWrapper);
 	}
 
 	/**
