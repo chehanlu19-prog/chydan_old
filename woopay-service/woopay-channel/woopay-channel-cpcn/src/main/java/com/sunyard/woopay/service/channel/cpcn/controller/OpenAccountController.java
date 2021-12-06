@@ -4,6 +4,8 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.OpenAccountManage;
 import com.sunyard.woopay.service.channel.dto.request.*;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping
+@RequestMapping("/cpcn/openaccount" )
+@Api(value = "OpenAccount", tags = "开户相关接口")
 public class OpenAccountController {
 
     @Autowired
@@ -35,6 +38,7 @@ public class OpenAccountController {
      * @param: [request]
      * @return java.lang.Object
      */
+	@ApiOperation(value = "影印件采集接口", notes = "影印件采集接口")
     @Inner(value = false)
     @RequestMapping("/photoCopyCollect")
     public R photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) {
@@ -54,6 +58,7 @@ public class OpenAccountController {
      * @param: [request]
      * @return java.lang.Object
      */
+	@ApiOperation(value = "绑卡接口", notes = "绑卡接口")
     @Inner(value = false)
     @RequestMapping("/cardBind")
     public R cardBind(@RequestBody CardBindDto cardBindDto) {
@@ -72,7 +77,8 @@ public class OpenAccountController {
      * @Date: 2021/11/23 9:39
      * @param: [request]
      * @return java.lang.Object
-     *//*
+     */
+	@ApiOperation(value = "绑卡确认接口", notes = "绑卡确认接口")
     @Inner(value = false)
     @RequestMapping("/cardBindConfirm")
     public R cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) {
@@ -84,14 +90,15 @@ public class OpenAccountController {
 		}
     }
 
-    *//**
+    /**
      * @Method: openAccount
      * @Description: 开户接口
      * @author: guangw.dang
      * @Date: 2021/11/23 9:39
      * @param: [request]
      * @return java.lang.Object
-     *//*
+     */
+	@ApiOperation(value = "开户接口", notes = "开户接口")
     @Inner(value = false)
     @RequestMapping("/openAccount")
     public R openAccount(@RequestBody OpenAccountDto openAccountDto) {
@@ -103,14 +110,15 @@ public class OpenAccountController {
 		}
     }
 
-    *//**
+    /**
      * @Method: accountOrCardQuery
      * @Description: 开户/绑卡查询
      * @author: guangw.dang
      * @Date: 2021/11/23 10:32
      * @param: [request]
      * @return java.lang.Object
-     *//*
+     */
+	@ApiOperation(value = "户/绑卡查询", notes = "户/绑卡查询")
     @Inner(value = false)
     @RequestMapping("/accountOrCardQuery")
     public R accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto){
@@ -122,14 +130,15 @@ public class OpenAccountController {
 		}
     }
 
-    *//**
+    /**
      * @Method: accountOrCardQuery
      * @Description: 充值
      * @author: guangw.dang
      * @Date: 2021/11/23 10:34
      * @param: [request]
      * @return java.lang.Object
-     *//*
+     */
+	@ApiOperation(value = "充值", notes = "充值")
     @Inner(value = false)
     @RequestMapping("/recharge")
     public R recharge(@RequestBody RechargeDto rechargeDto) {
@@ -141,14 +150,15 @@ public class OpenAccountController {
 		}
     }
 
-    *//**
+    /**
      * @Method: withDrawal
      * @Description: 提现
      * @author: guangw.dang
      * @Date: 2021/11/23 10:45
      * @param: [request]
      * @return java.lang.Object
-     *//*
+     */
+	@ApiOperation(value = "提现", notes = "提现")
     @Inner(value = false)
     @RequestMapping("/withDrawal")
     public R withDrawal(@RequestBody WithDrawalDto withDrawalDto)  {
@@ -160,14 +170,15 @@ public class OpenAccountController {
 		}
     }
 
-    *//**
+    /**
      * @Method: rechargeOrWithDrawalQuery
      * @Description: 充值/提现查询
      * @author: guangw.dang
      * @Date: 2021/11/23 11:14
      * @param: [request]
      * @return java.lang.Object
-     *//*
+     */
+	@ApiOperation(value = "充值/提现查询", notes = "充值/提现查询")
     @Inner(value = false)
     @RequestMapping("/rechargeOrWithDrawalQuery")
     public R rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) {
@@ -179,14 +190,15 @@ public class OpenAccountController {
 		}
     }
 
-    *//**
+    /**
      * @Method: balanceFreezeOrUnfreeze
      * @Description: 余额冻结/解冻
      * @author: guangw.dang
      * @Date: 2021/11/23 11:23
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4656Request>
-     *//*
+     */
+	@ApiOperation(value = "余额冻结/解冻", notes = "余额冻结/解冻")
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreeze")
     public R balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto)  {
@@ -198,14 +210,15 @@ public class OpenAccountController {
 		}
     }
 
-    *//**
+    /**
      * @Method: balanceFreezeOrUnfreeze
      * @Description: 余额冻结/解冻查询
      * @author: guangw.dang
      * @Date: 2021/11/23 11:23
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4656Request>
-     *//*
+     */
+	@ApiOperation(value = "余额冻结/解冻查询", notes = "余额冻结/解冻查询")
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreezeQuery")
     public R balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) {
@@ -215,6 +228,6 @@ public class OpenAccountController {
 			log.info("系统异常", e);
 			return R.failed(e.getMessage());
 		}
-    }*/
+    }
 
 }
