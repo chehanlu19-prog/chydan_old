@@ -68,6 +68,7 @@ export const tableOption = {
       "label": "类型",
       "prop": "type",
       "dicUrl": '/admin/dict/type/core_organ_type',
+      hide: true,
       "span": 12,
       "rules": [
         {
@@ -76,7 +77,21 @@ export const tableOption = {
         }
       ],
       display:false
-    },	  {
+    },
+    {
+      "type": "select",
+      "label": "类型",
+      "prop": "userType",
+      "dicUrl": '/admin/dict/type/core_user_type',
+      "span": 12,
+      "rules": [
+        {
+          required: true,
+          message: '请选择类型',
+        }
+      ],
+    },
+    {
       "type": "input",
       "label": "名称",
       "prop": "name",
@@ -91,7 +106,8 @@ export const tableOption = {
           validator: validateName,
           trigger: 'blur'}
       ]
-    },	  {
+    },
+    {
       "type": "input",
       "label": "级别",
       "prop": "level",
@@ -101,8 +117,11 @@ export const tableOption = {
           required: true,
           message: '请输入级别',
         }
-      ]
-    },	  {
+      ],
+      hide: true,
+      display: false
+    },
+    {
       "type": "input",
       "label": "星级",
       "prop": "starLevel",
@@ -112,7 +131,9 @@ export const tableOption = {
           required: true,
           message: '请输入星级',
         }
-      ]
+      ],
+      hide: true,
+      display: false
     },
     {
       "type": "input",
@@ -155,14 +176,22 @@ export const tableOption = {
       "dicUrl": '/admin/dict/type/core_organ_status',
       search:true,
       "span": 12,
-      addDisplay: false
-    },	  {
+      addDisplay: false,
+      "rules": [
+        {
+          required: true,
+          message: '请输入联系人手机号',
+        }
+      ]
+    },
+    {
       "type": "input",
       "label": "开户状态",
       "prop": "acctStatus",
       "span": 12,
       display: false
-    },	  {
+    },
+    {
       "type": "select",
       "label": "删除标记",
       "prop": "deletedFlag",
@@ -179,7 +208,8 @@ export const tableOption = {
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
       "addDisplay": false ,
-      "editDisplay": false
+      "editDisplay": false,
+      hide: true
     },
     {
       "type": "datetime",
@@ -189,7 +219,8 @@ export const tableOption = {
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
       "addDisplay": false ,
-      "editDisplay": false
+      "editDisplay": false,
+      hide: true
     }
     ]
 }

@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/coreorganbizconf" )
-@Api(value = "coreorganbizconf", tags = "机构业务配置管理")
+@Api(value = "机构业务配置管理", tags = "内部接口-机构业务配置管理")
 public class CoreOrganBizConfController {
 
     private final  CoreOrganBizConfService coreOrganBizConfService;
@@ -108,5 +108,17 @@ public class CoreOrganBizConfController {
     public R removeById(@PathVariable String id) {
         return R.ok(coreOrganBizConfService.deleteById(id));
     }
+
+	/**
+	 * 通过id删除机构业务配置
+	 * @param id id
+	 * @return R
+	 */
+	@SysLog("校验配置是否已存在" )
+	@DeleteMapping("/repeat" )
+	@PreAuthorize("@pms.hasPermission('core_coreorganbizconf_del')" )
+	public R checkConfRepeat(@PathVariable String id) {
+		return R.ok(coreOrganBizConfService.deleteById(id));
+	}
 
 }

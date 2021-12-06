@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/coreorgankeyconf" )
-@Api(value = "coreorgankeyconf", tags = "机构密钥配置表管理")
+@Api(value = "机构密钥配置表管理", tags = "内部接口-机构密钥配置表管理")
 public class CoreOrganKeyConfController {
 
     private final  CoreOrganKeyConfService coreOrganKeyConfService;

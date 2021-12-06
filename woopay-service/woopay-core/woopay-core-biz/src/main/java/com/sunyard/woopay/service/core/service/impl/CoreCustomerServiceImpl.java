@@ -16,6 +16,7 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreInvokeLog;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreInvokeLogMapper;
+import com.sunyard.woopay.service.core.dto.resp.CustNameResultDto;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -238,11 +239,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
     }
 
 	@Override
-	public CoreCustomerInf queryById(OrgAndCustNameQueryDto reqDto) {
-		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(reqDto.getCustomerId());
-		return coreCustomerInf;
+	public CustNameResultDto queryCustNameById(String customerId) {
+		return coreCustomerInfMapper.queryCustNameById(customerId);
 	}
-
 
 	/**
      * 获取实名认证请求str

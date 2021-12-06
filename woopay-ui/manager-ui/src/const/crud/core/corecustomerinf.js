@@ -8,6 +8,7 @@ export const tableOption = {
   "searchMenuSpan": 6,
   "labelWidth":140 ,
   editBtn:false,
+  delBtn:false,
   "searchLabelWidth":100,
   "column": [
     {

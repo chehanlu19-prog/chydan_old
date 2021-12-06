@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -17,6 +18,5 @@ public class PaymentPlanRespDto extends ApiRespContentDto implements Serializabl
 
 	@ApiModelProperty(value="还款计划列表")
 	private List<RepayPlanListRespDto> repayPlanList;
-
 
 }

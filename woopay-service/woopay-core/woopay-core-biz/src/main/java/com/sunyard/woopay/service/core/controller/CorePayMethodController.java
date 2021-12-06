@@ -23,14 +23,14 @@ import org.springframework.web.bind.annotation.RestController;
  **/
 @RestController
 @RequestMapping(value = "/core/organ")
-@Api(value = "支付方式相关Controller",tags = "/organ")
+@Api(value = "支付方式模块",tags = "开放接口")
 public class CorePayMethodController {
 
     @Autowired
     private PayMethodService payMethodService;
 
     @SysLog("支付方式查询")
-    @ApiOperation("支付方式查询")
+    @ApiOperation(value = "1105-支付方式查询")
     @PostMapping(value = "/pay/meth")
     @Inner(value = false)
 	@ApiSign

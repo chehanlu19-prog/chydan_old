@@ -11,6 +11,11 @@ import lombok.Data;
  **/
 @Data
 public class NoticeLoanResultToFunderReqDto implements ApiReqContentDto {
+	@ApiModelProperty(value="借据号")
+	private String orderId;
+
+	@ApiModelProperty(value="支付订单号")
+	private String payOrderId;
 
 	@ApiModelProperty(value="客户编号")
 	private String customerId;

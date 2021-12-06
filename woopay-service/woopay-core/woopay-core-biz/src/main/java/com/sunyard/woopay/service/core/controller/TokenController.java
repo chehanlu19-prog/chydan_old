@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/core/organ/")
-@Api(value = "core", tags = "token处理")
+@Api(value = "token相关", tags = "开放接口")
 public class TokenController {
 
 

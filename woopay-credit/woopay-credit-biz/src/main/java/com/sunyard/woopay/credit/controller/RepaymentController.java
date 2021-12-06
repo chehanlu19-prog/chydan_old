@@ -14,10 +14,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @description:还款计划类
@@ -51,7 +48,7 @@ public class RepaymentController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "借据还款计划查询", notes = "借据还款计划查询")
-	@PostMapping(value = "/repayment/plan/query/Inner")
+	@PostMapping(value = "/repayment/plan/query/inner")
 	public ResponseDto repaymentPlanQueryInner (@RequestBody RepaymentPlanReqDto req) {
 		log.info("借据还款计划查询请求参数:{}", JSON.toJSON(req));
 		return repaymentManage.repaymentPlanQuery(req);
@@ -112,6 +109,14 @@ public class RepaymentController {
 		return R.ok(repaymentManage.noticeLoanResultToFunder(req));
 	}
 
-
-
+	/**
+	 * 根据还款计划编号查询还款计划
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据还款计划编号查询还款计划", notes = "根据还款计划编号查询还款计划")
+	@PostMapping(value = "/repayment/query/repayPlanId")
+	public R queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId) {
+		return repaymentManage.queryRepaymentById(repayPlanId);
+	}
 }

@@ -72,6 +72,7 @@
         <result property="returnUrl" column="RETURN_URL"/>
         <result property="quitUrl" column="QUIT_URL"/>
         <result property="notifyUrl" column="NOTIFY_URL"/>
+        <result property="queryNum" column="QUERY_NUM"/>
         <result property="quotaUpdateStatus" column="QUOTA_UPDATE_STATUS"/>
         <result property="createdTime" column="CREATED_TIME"/>
         <result property="updatedTime" column="UPDATED_TIME"/>

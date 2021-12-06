@@ -61,8 +61,10 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 		Map<String,String> mapSys=new HashMap<String, String>();
 		Map<String,String> mapOrgan=new HashMap<String, String>();
 		try {
-			Map<String, Object> keyOrgan = RsaUtils.generateKeyPair();
+
 			if(coreOrganKeyConf.getSignType().equals("0")){
+				//RSA
+				Map<String, Object> keyOrgan = RsaUtils.generateKeyPair();
 				//机构密钥
 				mapOrgan.put("organ_pri_key",RsaUtils.getPrivateKey(keyOrgan));
 				mapOrgan.put("organ_pub_key",RsaUtils.getPublicKey(keyOrgan));
@@ -75,13 +77,14 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 				//暂时先给扩展参数字段存放密钥信息
 				coreOrganKeyConf.setExtParam(JsonUtils.toJsonString(mapOrgan));
 			}else if(coreOrganKeyConf.getSignType().equals("1")){
-				Map<String, Object> md5Data = RsaUtils.generateKeyPair();
+				//MD5
+				Map<String, Object> md5Data = new HashMap<>();
 				md5Data.put("signType","MD5");
 				md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
 				coreOrganKeyConf.setOrganKey(JsonUtils.toJsonString(md5Data));
 				//暂时先给扩展参数字段存放密钥信息
 				coreOrganKeyConf.setExtParam(JsonUtils.toJsonString(md5Data));
-//				coreOrganKeyConf.setSysKey(md5Data);
+				coreOrganKeyConf.setSysKey(null);
 			}
 
 		} catch (Exception e) {
