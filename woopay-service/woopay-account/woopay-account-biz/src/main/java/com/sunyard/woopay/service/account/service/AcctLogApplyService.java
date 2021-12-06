@@ -28,4 +28,25 @@ import com.sunyard.woopay.data.entity.AcctLogApply;
  */
 public interface AcctLogApplyService extends IService<AcctLogApply> {
 
+    /**
+     * 新增
+     * @param acctLogApply
+     * @return
+     */
+    Boolean insert(AcctLogApply acctLogApply);
+
+    /**
+     * 修改
+     * @param acctLogApply
+     * @return
+     */
+    Boolean update(AcctLogApply acctLogApply);
+
+    /**
+     * 再次提交
+     * @param oldAcctLogApply
+     * @param newAcctLogApply
+     * @return
+     */
+    Boolean againInsert(AcctLogApply oldAcctLogApply, AcctLogApply newAcctLogApply);
 }

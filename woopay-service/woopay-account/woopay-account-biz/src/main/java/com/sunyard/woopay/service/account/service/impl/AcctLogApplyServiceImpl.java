@@ -17,10 +17,16 @@
 package com.sunyard.woopay.service.account.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.data.mapper.AcctLogApplyMapper;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 /**
  * 开户申请表
@@ -31,4 +37,43 @@ import org.springframework.stereotype.Service;
 @Service
 public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, AcctLogApply> implements AcctLogApplyService {
 
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
+
+    @Override
+    public Boolean insert(AcctLogApply acctLogApply) {
+        // 生成主键
+        String id = sequence.nextNo();
+        acctLogApply.setApplyId(id);
+        acctLogApply.setApplyStatus("I");
+        LocalDateTime currentTime = LocalDateTime.now();
+        acctLogApply.setUpdatedTime(currentTime);
+        acctLogApply.setCreatedTime(currentTime);
+        return super.save(acctLogApply);
+    }
+
+    @Override
+    public Boolean update(AcctLogApply acctLogApply) {
+        LocalDateTime currentTime = LocalDateTime.now();
+        acctLogApply.setUpdatedTime(currentTime);
+        return super.updateById(acctLogApply);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean againInsert(AcctLogApply oldAcctLogApply, AcctLogApply newAcctLogApply) {
+        // 伪删除上次申请记录
+        LocalDateTime currentTime = LocalDateTime.now();
+        oldAcctLogApply.setUpdatedTime(currentTime);
+        oldAcctLogApply.setDeletedFlag("1");
+        super.updateById(oldAcctLogApply);
+        // 再次新增申请记录
+        String id = sequence.nextNo();
+        newAcctLogApply.setApplyId(id);
+        newAcctLogApply.setApplyStatus("I");
+        newAcctLogApply.setCreatedTime(currentTime);
+        newAcctLogApply.setUpdatedTime(currentTime);
+        return super.save(newAcctLogApply);
+    }
 }

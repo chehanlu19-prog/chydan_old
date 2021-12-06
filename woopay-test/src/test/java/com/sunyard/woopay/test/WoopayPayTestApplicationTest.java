@@ -100,8 +100,8 @@ public class WoopayPayTestApplicationTest {
     @Test
     public void queryRefundOrderRequest() throws Exception {
         QueryRefundOrderRequest queryRefundOrderRequest = new QueryRefundOrderRequest();
-        queryRefundOrderRequest.setRfndOrdId("519283276116918272");
-        queryRefundOrderRequest.setOutRfndOrdId("20211204000001");
+//        queryRefundOrderRequest.setRfndOrdId("519894323458736128");
+        queryRefundOrderRequest.setOutRfndOrdId("12345678");
         WoopayResponse response = woopayClient.execute(queryRefundOrderRequest);
         System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
     }

@@ -8,13 +8,13 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 开户申请
+ * 资金提现
  * @author daoq.c
  * @date 2021-11-23 20:41:04
  */
 @Data
-@ApiModel(value = "开户申请请求DTO")
-public class DrctnAccountReqDto implements Serializable,Validate {
+@ApiModel(value = "资金提现请求DTO")
+public class AmtWithdrawalAcctReqDto implements Serializable,Validate {
 
     @ApiModelProperty(value="付款电子账簿号")
     private String payElecBookNo;
