@@ -47,4 +47,7 @@
     <select id="queryIdInfo" resultType="java.lang.String">
         SELECT ID_CARD_INFO FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId}
     </select>
+	<select id="queryCustNameById" resultType="com.sunyard.woopay.service.core.dto.resp.CustNameResultDto">
+		SELECT CUSTOMER_ID,CUSTOMER_NAME FROM core_customer_inf where CUSTOMER_ID=#{customerId}
+	</select>
 </mapper>

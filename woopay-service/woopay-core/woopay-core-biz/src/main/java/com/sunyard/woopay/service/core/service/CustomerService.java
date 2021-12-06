@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.service.core.dto.*;
+import com.sunyard.woopay.service.core.dto.resp.CustNameResultDto;
 
 /**
  * @description: 客户相关Service
@@ -21,5 +22,5 @@ public interface CustomerService {
 
     ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto);
 
-	CoreCustomerInf queryById(OrgAndCustNameQueryDto reqDto);
+    CustNameResultDto queryCustNameById(String customerId);
 }
