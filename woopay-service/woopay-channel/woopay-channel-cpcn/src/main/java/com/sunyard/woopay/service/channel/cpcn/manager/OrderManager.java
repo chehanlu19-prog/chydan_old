@@ -39,7 +39,7 @@ public class OrderManager {
     private WoopayConfig woopayConfig;
 
 
-    public R payApi(PayApiDto payApiDto) throws Exception {
+    /*public R payApi(PayApiDto payApiDto) throws Exception {
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);
@@ -284,5 +284,5 @@ public class OrderManager {
         } else {
             return R.failed(tx1850ResDto.getCommonResHead().getMessage());
         }
-    }
+    }*/
 }
