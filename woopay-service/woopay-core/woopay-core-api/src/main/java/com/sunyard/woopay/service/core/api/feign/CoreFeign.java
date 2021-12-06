@@ -31,8 +31,8 @@ public interface CoreFeign {
     R<String> findOneKeyConf(@RequestParam("organType") String organType, @RequestParam("organId") String organId, @RequestParam("signType") String signType);
 
     @PostMapping(value = "/coreInnerInvoke/queryCustNameById")
-	R queryCustNameById(@RequestBody OrgNameQueryDto reqDto);
+	R queryCustNameById(@RequestBody CustNameQueryDto reqDto);
 
 	@PostMapping(value = "/coreInnerInvoke/queryOrgNameById")
-	R queryOrgNameById(@RequestBody CustNameQueryDto reqDto);
+	R queryOrgNameById(@RequestBody OrgNameQueryDto reqDto);
 }
