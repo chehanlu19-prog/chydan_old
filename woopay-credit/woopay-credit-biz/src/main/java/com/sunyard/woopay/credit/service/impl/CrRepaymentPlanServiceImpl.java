@@ -42,20 +42,19 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 
 	/**
 	 * 借据还款计划查询
-	 * @param reqDto
 	 * @return
 	 */
 	@Override
-	public List<CrRepaymentPlan> repaymentPlanQuery(RepaymentPlanReqDto reqDto){
+	public List<CrRepaymentPlan> repaymentPlanQuery(CrRepaymentPlan crRepaymentPlan){
 		QueryWrapper queryWrapper = new QueryWrapper();
-		if(StringUtils.isNotEmpty(reqDto.getOrderId())){
-			queryWrapper.eq("PAY_ORDER_ID",reqDto.getOrderId());
+		if(StringUtils.isNotEmpty(crRepaymentPlan.getPayOrderId())){
+			queryWrapper.eq("PAY_ORDER_ID",crRepaymentPlan.getPayOrderId());
 		}
-		if(StringUtils.isNotEmpty(reqDto.getRepayStatus())){
-			queryWrapper.eq("REPAY_STATUS",reqDto.getRepayStatus());
+		if(StringUtils.isNotEmpty(crRepaymentPlan.getRepayStatus())){
+			queryWrapper.eq("REPAY_STATUS",crRepaymentPlan.getRepayStatus());
 		}
-		if(StringUtils.isNotEmpty(reqDto.getRepayPlanId())){
-			queryWrapper.eq("REPAY_PLAN_ID",reqDto.getRepayPlanId());
+		if(StringUtils.isNotEmpty(crRepaymentPlan.getRepayPlanId())){
+			queryWrapper.eq("REPAY_PLAN_ID",crRepaymentPlan.getRepayPlanId());
 		}
 		return baseMapper.selectList(queryWrapper);
 	}
@@ -76,9 +75,9 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	 * @return
 	 */
 	@Override
-	public int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan,String payOrderId) {
+	public int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan,String iouId) {
 		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("PAY_ORDER_ID",payOrderId);
+		updateWrapper.eq("IOU_ID",iouId);
 		return baseMapper.update(crRepaymentPlan,updateWrapper);
 	}
 

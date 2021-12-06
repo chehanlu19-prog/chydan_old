@@ -36,7 +36,7 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 	 *借据还款计划查询
 	 * @return
 	 */
-	List<CrRepaymentPlan> repaymentPlanQuery(RepaymentPlanReqDto reqDto);
+	List<CrRepaymentPlan> repaymentPlanQuery(CrRepaymentPlan crRepaymentPlan);
 
 	/**
 	 * 生成借据还款计划
@@ -48,7 +48,7 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 	/**
 	 * 订单还款时更新还款计划
 	 */
-	int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan,String payOrderId);
+	int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan,String iouId);
 
 	/**
 	 * 更新还款计划

@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/ord")
+@RequestMapping("/order")
 @Api(value = "ord", tags = " 还款订单管理")
 public class OrderRepaymentController {
 
