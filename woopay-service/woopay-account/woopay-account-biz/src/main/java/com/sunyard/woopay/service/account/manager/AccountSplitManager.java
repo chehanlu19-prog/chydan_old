@@ -1,8 +1,8 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
-import com.sunyard.woopay.service.account.dto.resp.OpenAccountRespDto;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -17,11 +17,11 @@ public class AccountSplitManager {
 
     /**
      * 资金分账
-     * @param openAccountApplyReqDto
+     * @param amtSplitAcctReqDto
      * @return
      */
-    public OpenAccountRespDto postOpenApply(OpenAccountReqDto openAccountApplyReqDto){
-        log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(openAccountApplyReqDto));
+    public R splitAcctTradeAmt(AmtSplitAcctReqDto amtSplitAcctReqDto){
+        log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));
         // 参数校验
 
         // 业务校验
