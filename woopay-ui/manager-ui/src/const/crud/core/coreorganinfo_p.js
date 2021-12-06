@@ -8,6 +8,7 @@ export const tableOption = {
   "searchMenuSpan": 6,
   "labelWidth":120 ,
   "searchLabelWidth":100,
+  "disabled":true,
   "column": [
 	  {
       "type": "input",
