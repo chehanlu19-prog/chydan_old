@@ -3,7 +3,6 @@ package com.sunyard.woopay.exchange.service.Impl;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.exchange.dto.PrecreateRepayOrderReqDto;
@@ -89,7 +88,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 				//原支付订单不存在
 				throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_NO_ERROR);
 			}
-			OrderLogPay orderLogPay = ConvertUtils.convertData(r.getData(), OrderLogPay.class);
+			OrderLogPay orderLogPay = (OrderLogPay) r.getData();
 			if(orderLogPay.getOrderStatus() != "6" && orderLogPay.getOrderStatus() != "7"){
 				//原支付订单状态既非已完成也非已逾期
 				throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_STATUS_ERROR);

@@ -4,8 +4,12 @@ import cn.hutool.core.date.DatePattern;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+<<<<<<< HEAD
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+=======
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
+>>>>>>> e5966f18e604c3c0ddf41db763a80cba3334681b
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -47,10 +51,19 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+<<<<<<< HEAD
+		if(r == null){
+			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+		}else if(r.getCode() != 1){
+			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
+		}else{
+			orderLogPay = (OrderLogPay) r.getData();
+=======
 		if(r.isFail()){
 			queryPayOrderRespDto.setResult("F");
 			queryPayOrderRespDto.setResultMsg(r.getMsg());
 			return ApiRespDto.success(ResponseDto.successResp(queryPayOrderRespDto));
+>>>>>>> e5966f18e604c3c0ddf41db763a80cba3334681b
 		}
 		PayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),PayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的支付订单信息：【{}】", orderLogPay);
