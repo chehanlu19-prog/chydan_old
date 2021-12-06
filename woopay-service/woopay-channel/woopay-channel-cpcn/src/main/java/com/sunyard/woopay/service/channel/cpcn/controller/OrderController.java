@@ -35,21 +35,21 @@ public class OrderController {
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5011Response>
      */
-    @Inner(value = false)
+   /* @Inner(value = false)
     @RequestMapping("/payApi")
     public R payApi(@RequestBody PayApiDto payApiDto) throws Exception {
 
         return orderManager.payApi(payApiDto);
     }
 
-    /**
+    *//**
      * @Method: orderColse
      * @Description: 订单关闭
      * @author: guangw.dang
      * @Date: 2021/11/23 20:23
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5014Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/orderColse")
     public R orderColse(@RequestBody OrderColseDto orderColseDto) throws Exception {
@@ -57,14 +57,14 @@ public class OrderController {
         return orderManager.orderColse(orderColseDto);
     }
 
-    /**
+    *//**
      * @Method: quickPaymentConf
      * @Description: 快捷支付确认（短信验证）
      * @author: guangw.dang
      * @Date: 2021/11/23 20:28
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5015Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/quickPaymentConf")
     public R quickPaymentConf(@RequestBody QuickPaymentConfDto quickPaymentConfDto) throws Exception {
@@ -72,14 +72,14 @@ public class OrderController {
         return orderManager.quickPaymentConf(quickPaymentConfDto);
     }
 
-    /**
+    *//**
      * @Method: PayQuery
      * @Description: 支付查询
      * @author: guangw.dang
      * @Date: 2021/11/23 20:32
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5016Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/payQuery")
     public R payQuery(@RequestBody PayQueryDto payQueryDto) throws Exception {
@@ -87,14 +87,14 @@ public class OrderController {
         return orderManager.payQuery(payQueryDto);
     }
 
-    /**
+    *//**
      * @Method: refund
      * @Description: 退款
      * @author: guangw.dang
      * @Date: 2021/11/23 20:36
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5021Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/refund")
     public R refund(@RequestBody RefundDto refundDto) throws Exception {
@@ -102,14 +102,14 @@ public class OrderController {
         return orderManager.refund(refundDto);
     }
 
-    /**
+    *//**
      * @Method: refundQuery
      * @Description: 退款查询
      * @author: guangw.dang
      * @Date: 2021/11/23 20:39
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5026Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/refundQuery")
     public R refundQuery(@RequestBody RefundQueryDto refundQueryDto) throws Exception {
@@ -117,14 +117,14 @@ public class OrderController {
         return orderManager.refundQuery(refundQueryDto);
     }
 
-    /**
+    *//**
      * @Method: delayAccount
      * @Description: 延迟分账
      * @author: guangw.dang
      * @Date: 2021/11/23 20:44
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5031Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/delayAccount")
     public R delayAccount(@RequestBody DelayAccountDto delayAccountDto) throws Exception {
@@ -132,14 +132,14 @@ public class OrderController {
         return orderManager.delayAccount(delayAccountDto);
     }
 
-    /**
+    *//**
      * @Method: delayAccountQuery
      * @Description: 延迟分账查询
      * @author: guangw.dang
      * @Date: 2021/11/23 20:45
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5031Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/delayAccountQuery")
     public R delayAccountQuery(@RequestBody DelayAccountQueryDto delayAccountQueryDto) throws Exception {
@@ -147,14 +147,14 @@ public class OrderController {
         return orderManager.delayAccountQuery(delayAccountQueryDto);
     }
 
-    /**
+    *//**
      * @Method: userTradePermQuery
      * @Description: 用户交易权限查询
      * @author: guangw.dang
      * @Date: 2021/11/23 20:54
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4695Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/userTradePermQuery")
     public R userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto) throws Exception {
@@ -162,19 +162,19 @@ public class OrderController {
         return orderManager.userTradePermQuery(userTradePermQueryDto);
     }
 
-    /**
+    *//**
      * @Method: statementDownload
      * @Description: 对账单下载
      * @author: guangw.dang
      * @Date: 2021/11/23 21:00
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.statement.Tx1850Response>
-     */
+     *//*
     @Inner(value = false)
     @RequestMapping("/statementDownload")
     public R statementDownload(@RequestBody StatementDownloadDto statementDownloadDto) throws Exception {
 
         return orderManager.statementDownload(statementDownloadDto);
-    }
+    }*/
 
 }
