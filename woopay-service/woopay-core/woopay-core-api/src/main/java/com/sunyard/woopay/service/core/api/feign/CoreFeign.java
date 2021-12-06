@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.api.feign;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
+import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,4 +32,7 @@ public interface CoreFeign {
 
     @PostMapping(value = "/coreInnerInvoke/queryCustNameById")
 	R queryOrgNameById(@RequestBody OrgNameQueryDto reqDto);
+
+	@PostMapping("/coreInnerInvoke/queryCustNameById")
+	R queryCustNameById(@RequestBody CustNameQueryDto reqDto);
 }
