@@ -37,9 +37,10 @@
                         <result property="deletedFlag" column="DELETED_FLAG"/>
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
+	  					<result property="userType" column="USER_TYPE"/>
             </resultMap>
     <select id="pageList"  parameterType="com.sunyard.woopay.data.entity.CoreOrganInfo" resultMap="coreOrganInfoMap">
-        select ORGAN_ID,NAME,TYPE,LEVEL,STAR_LEVEL,UNIQUE_ID,CONTACT_PERSON,CONTACT_PERSON,CONTACT_PERSON_PHONE,STATUS,ACCT_STATUS,DELETED_FLAG,CREATED_TIME,UPDATED_TIME
+        select ORGAN_ID,NAME,TYPE,LEVEL,STAR_LEVEL,UNIQUE_ID,CONTACT_PERSON,CONTACT_PERSON,CONTACT_PERSON_PHONE,STATUS,ACCT_STATUS,DELETED_FLAG,CREATED_TIME,UPDATED_TIME,USER_TYPE
         from core_organ_info
         <where>
             TYPE &lt;&gt; 'P' and DELETED_FLAG &lt;&gt; 'N'
