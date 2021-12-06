@@ -7,6 +7,7 @@ import com.sunyard.woopay.credit.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  *
@@ -91,5 +92,12 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/credit/loanresult/funder/notice")
 	R noticeLoanResultToFunder(@RequestBody NoticeLoanResultToFunderReqDto req);
+
+	/**
+	 * 根据还款计划编号查询还款计划
+	 * @return
+	 */
+	@PostMapping("/credit/repayment/query/repayPlanId")
+	ResponseDto queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
 
 }

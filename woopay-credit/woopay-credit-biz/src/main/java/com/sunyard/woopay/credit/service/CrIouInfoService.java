@@ -39,7 +39,7 @@ public interface CrIouInfoService extends IService<CrIouInfo> {
 
 	CrIouInfo queryIouInfoByPayOrderId(String payOrderId);
 
-	CrIouInfo getIouInfoByOrderId(String orderId,String borrowDate,String customerId);
+	List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId);
 
 	int updateIouInfoStatus(CrIouInfo crIouInfo,String billStatus);
 
