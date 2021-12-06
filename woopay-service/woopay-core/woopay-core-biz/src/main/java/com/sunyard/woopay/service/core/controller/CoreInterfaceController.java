@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -20,14 +21,14 @@ import org.springframework.web.bind.annotation.RestController;
  * @create: 2021-12-04 09:37
  **/
 @Slf4j
-@RestController(value = "coreInterface")
+@RestController
+@RequestMapping(value = "/coreInterface")
 @Api(value = "/机构&客户名称查询",tags = "内部接口-机构&客户名称查询")
 public class CoreInterfaceController {
 
 	@Autowired
 	private CoreInterfaceManager coreInterfaceManager;
 
-	@SysLog("查询机构名和客户名")
 	@ApiOperation(value = "查询机构名和客户名")
 	@PostMapping(value = "/queryOrgAndCustName")
 	@Inner(value = false)
