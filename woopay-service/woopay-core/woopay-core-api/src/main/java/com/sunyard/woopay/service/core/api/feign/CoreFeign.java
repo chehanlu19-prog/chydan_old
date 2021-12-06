@@ -33,6 +33,6 @@ public interface CoreFeign {
     @PostMapping(value = "/coreInnerInvoke/queryCustNameById")
 	R queryOrgNameById(@RequestBody OrgNameQueryDto reqDto);
 
-	@PostMapping("/coreInnerInvoke/queryCustNameById")
+	@PostMapping("/coreInnerInvoke/queryOrgNameById")
 	R queryCustNameById(@RequestBody CustNameQueryDto reqDto);
 }
