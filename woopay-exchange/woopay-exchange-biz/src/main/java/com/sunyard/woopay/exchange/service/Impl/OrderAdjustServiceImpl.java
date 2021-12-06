@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
@@ -104,20 +105,10 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		//查询表中的订单信息
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-<<<<<<< HEAD
-		R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-		if(r == null){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
-		}else if(r.getCode() != 1){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_NO_ERROR);
-		}else{
-			orderLogPay = (OrderLogPay) r.getData();
-=======
 		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		log.info("订单服务查询结果：【{}】", r);
 		if(r.isFail()){
 			return r;
->>>>>>> e5966f18e604c3c0ddf41db763a80cba3334681b
 		}
 		PayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
 		if(!orderLogPayRespDto.getOrderStatus().equals("1")){
