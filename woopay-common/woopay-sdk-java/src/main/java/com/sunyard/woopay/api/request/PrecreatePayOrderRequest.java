@@ -5,6 +5,8 @@ import com.sunyard.woopay.api.response.PrecreatePayOrderResponse;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @ClassName PrecreatePayOrderRequest
@@ -71,12 +73,12 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
     /**
      * 商品信息
      */
-    private String goodInfoList;
+    private List goodInfoList;
 
     /**
      * 商户备用字段
      */
-    private String merchantRemark;
+    private MerchantRemarkDto merchantRemark;
 
     /**
      * 场景信息
@@ -157,4 +159,18 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
          */
         private String storeName;
     }
+
+	@Data
+	public static class MerchantRemarkDto {
+
+		/**
+		 * 用户消费行为信息
+		 */
+		private Map custHstCspInfo;
+
+		/**
+		 * 会员信息
+		 */
+		private Map mbrInfo;
+	}
 }
