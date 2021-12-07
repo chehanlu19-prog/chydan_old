@@ -3,10 +3,6 @@ package com.sunyard.woopay.api.response;
 import com.sunyard.woopay.api.WoopayResponseContent;
 import lombok.Data;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-
 /**
  * @ClassName QueryPayOrderResponse
  * @PACKAGE_NAME: com.sunyard.woopay.api.response
@@ -46,7 +42,7 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 	/**
 	 * ip及其他设备信息
 	 */
-	private Object devcInfo;
+	private String devcInfo;
 
 	/**
 	 * 返回地址
@@ -76,12 +72,12 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 	/**
 	 * 商品信息
 	 */
-	private ArrayList<PrecreatePayOrderReqGoodInfoDto> goodInfoList;
+	private String goodInfoList;
 
 	/**
 	 * 商户备用字段
 	 */
-	private PrecreatePayOrderReqMerchantRemarkDto merchantRemark;
+	private String merchantRemark;
 
 	/**
 	 * 借据号
@@ -115,12 +111,12 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 		/**
 		 * 订单总金额
 		 */
-		private BigDecimal sumAmt;
+		private String sumAmt;
 
 		/**
-		 * 订单应付金额
+		 * 收款账簿号
 		 */
-		private BigDecimal orderPayAmt;
+		private String inAcctNo;
 
 		/**
 		 * 商户编号
@@ -136,55 +132,6 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 		 * 禁用分期标识
 		 */
 		private String disableStg;
-
-		/**
-		 * 订单状态
-		 */
-		private String orderStatus;
-
-		/**
-		 * 订单创建时间
-		 */
-		private LocalDateTime createdTime;
-	}
-	@Data
-	public static class PrecreatePayOrderReqGoodInfoDto{
-		/**
-		 * 品牌名称
-		 */
-		private String mrchntName;
-
-		/**
-		 * 商品名称
-		 */
-		private String goodName;
-
-		/**
-		 * 商品图片
-		 */
-		private String goodImage;
-
-		/**
-		 * 商品描述
-		 */
-		private String goodDesc;
-
-		/**
-		 * 商品价格
-		 */
-		private BigDecimal goodPrice;
-	}
-	@Data
-	public static class PrecreatePayOrderReqMerchantRemarkDto{
-		/**
-		 * 用户消费行为信息
-		 */
-		private Object custHstCspInfo;
-
-		/**
-		 * 会员信息
-		 */
-		private Object mbrInfo;
 	}
 	@Data
 	public static class ScenesInfoDto {
