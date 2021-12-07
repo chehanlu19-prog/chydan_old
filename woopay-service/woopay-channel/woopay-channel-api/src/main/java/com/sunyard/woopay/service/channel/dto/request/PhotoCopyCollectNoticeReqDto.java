@@ -20,8 +20,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "影印件采集结果通知请求参数")
 public class PhotoCopyCollectNoticeReqDto {
 
-	@ApiModelProperty(value = "机构编号")
-	private String institutionID;
 	@ApiModelProperty(value = "原业务流水号")
 	private String sourceTxSN;
 	/**

@@ -40,7 +40,7 @@ public class PayOrderQueryRespDto {
 	private String notifyUrl;
 
 	@ApiModelProperty("ip及其他设备信息")
-	private Object devcInfo;
+	private String devcInfo;
 
 	@ApiModelProperty(value="商户编号")
 	private String merchantId;
@@ -91,7 +91,7 @@ public class PayOrderQueryRespDto {
 	private String goodInfoList;
 
 	@ApiModelProperty(value="禁用分期标识")
-	private Object disableStg;
+	private String disableStg;
 
 	@ApiModelProperty(value="借据号")
 	private String iouId;

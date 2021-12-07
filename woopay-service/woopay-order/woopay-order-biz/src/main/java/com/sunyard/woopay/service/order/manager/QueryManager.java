@@ -2,7 +2,6 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -26,6 +25,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,21 +58,25 @@ public class QueryManager {
 	 */
 	public void payResultQuery() {
 		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
-		QueryWrapper wrapper = new QueryWrapper();
-		wrapper.eq("order_status","2");
-		List<OrderLogPay> list = orderLogPayService.list(wrapper);
-		for(OrderLogPay orderLogPay :list){
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("2", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		for(OrderLogPay orderLogPay :orderList){
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(orderLogPay.getOrderId());
-			payQueryDto.setInstitutionID(orderLogPay.getMerchantId());
 			payQueryDto.setSourceTxTime("");
-			log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
+		/*	log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
 			R result = cannelFeign.payQuery(payQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起订单查询失败，失败原因：{}",result.getMsg());
 			}
 			PayQueryResDto respDto = ConvertUtils.convertData(result.getData(),PayQueryResDto.class);
-			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);
+			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);*/
+
+			//todo 模拟返回参数
+			PayQueryResDto respDto = new PayQueryResDto();
+			respDto.setTxSN(orderLogPay.getOrderId());
+			respDto.setAmount(orderLogPay.getOrderPayAmt().toString());
+			respDto.setStatus("30");
+			respDto.setPayAmount(orderLogPay.getOrderPayAmt().toString());
 
 			PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
 			respDto1.setGalleryPayNo(respDto.getTxSN());
@@ -126,7 +131,6 @@ public class QueryManager {
 		for(OrderLogRefund orderLogRefund :list){
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(orderLogRefund.getOrderId());
-			refundQueryDto.setInstitutionID(orderLogRefund.getMerchantId());//TODO 机构编号有问题
 			R result = cannelFeign.refundQuery(refundQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result.getMsg());

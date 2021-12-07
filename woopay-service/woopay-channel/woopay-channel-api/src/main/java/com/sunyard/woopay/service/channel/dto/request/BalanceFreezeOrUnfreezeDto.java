@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "余额冻结/解冻请求参数")
 public class BalanceFreezeOrUnfreezeDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
     @ApiModelProperty(value = "确权方式")

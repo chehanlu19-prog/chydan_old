@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "开户/绑卡查询请求参数")
 public class AccountOrCardQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "原业务流水号")
     private String sourceTxSN;
     /**

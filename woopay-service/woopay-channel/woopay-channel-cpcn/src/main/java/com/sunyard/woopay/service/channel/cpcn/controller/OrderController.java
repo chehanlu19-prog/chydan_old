@@ -32,13 +32,13 @@ public class OrderController {
 
     /**
      * @Method: payApi
-     * @Description: 交易API
+     * @Description: 支付API
      * @author: guangw.dang
      * @Date: 2021/11/23 20:19
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5011Response>
      */
-	@ApiOperation(value = "交易API", notes = "交易API")
+	@ApiOperation(value = "支付API", notes = "支付API")
     @Inner(value = false)
     @RequestMapping("/payApi")
     public R payApi(@RequestBody PayApiDto payApiDto) throws Exception {
@@ -160,13 +160,13 @@ public class OrderController {
 
     /**
      * @Method: userTradePermQuery
-     * @Description: 用户交易权限查询
+     * @Description: 用户权限开通查询
      * @author: guangw.dang
      * @Date: 2021/11/23 20:54
      * @param: [request]
      * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4695Response>
      */
-	@ApiOperation(value = "用户交易权限查询", notes = "用户交易权限查询")
+	@ApiOperation(value = "用户权限开通查询", notes = "用户权限开通查询")
     @Inner(value = false)
     @RequestMapping("/userTradePermQuery")
     public R userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto) throws Exception {
