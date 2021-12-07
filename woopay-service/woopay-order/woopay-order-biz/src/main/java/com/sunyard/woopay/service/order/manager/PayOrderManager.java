@@ -70,7 +70,7 @@ public class PayOrderManager {
 			orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
 			BeanUtils.copyProperties(orderInfo, orderLogPay);
 			BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
-			orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 已取消
+			orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 支付失败 5 已取消
 			orderLogPay.setOrderStatusDesc("已下单");
 			orderLogPay.setCurrency("CNY");
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
