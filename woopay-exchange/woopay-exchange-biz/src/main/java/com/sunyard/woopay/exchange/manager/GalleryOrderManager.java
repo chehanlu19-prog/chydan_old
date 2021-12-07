@@ -18,6 +18,9 @@ import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
+import com.sunyard.woopay.service.core.dto.resp.CustNameResultDto;
 import com.sunyard.woopay.service.order.dto.req.GalleryCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
@@ -44,6 +47,9 @@ public class GalleryOrderManager {
 	private WoopayOrderFeign woopayOrderFeign;
 
 	@Autowired(required = false)
+	private CoreFeign coreFeign;
+
+	@Autowired(required = false)
 	private IntoFeign intoFeign;
 
 	@Autowired(required = false)
@@ -57,9 +63,24 @@ public class GalleryOrderManager {
 	public ApiRespDto galleryOrderCreate(OrderPayReqDto reqContentDto) {
 		try{
 			reqContentDto.validateParam();
-			//校验订单信息
+			//查询并校验订单信息
 			PayOrderQueryInfoRespDto orderLogPayDto = validateOrderInfo(reqContentDto);
-			//调订单中心进行订单信息更新和生成（分账信息、商户客户额度冻结）
+			//订单表里客户名称不存在，则更新客户名称
+			CustNameResultDto custNameResultDto = new CustNameResultDto();
+			if(orderLogPayDto.getCustomerName()==null || orderLogPayDto.getCustomerName().equals("")){
+				CustNameQueryDto custNameQueryDto = new CustNameQueryDto();
+				custNameQueryDto.setCustomerId(reqContentDto.getCustomer());
+				R r1 = coreFeign.queryCustNameById(custNameQueryDto);
+				if(r1.isSuccess()){
+					custNameResultDto = ConvertUtils.convertData(r1.getData(),CustNameResultDto.class);
+					orderLogPayDto.setCustomerName(custNameResultDto.getCustomerName());
+				}
+			}
+
+			//更新订单表信息
+			PayOrderUpdateReqDto updateReqDto = new PayOrderUpdateReqDto();
+			BeanUtils.copyProperties(orderLogPayDto,updateReqDto);
+			woopayOrderFeign.updateById(updateReqDto);
 			//分期支付时冻结额度信息
 			if(orderLogPayDto.getBizType() == "01"){
 				freezeRuota(orderLogPayDto);
@@ -67,11 +88,12 @@ public class GalleryOrderManager {
 			//调通道前置发起支付
 			R r  = customerPay(orderLogPayDto);
 			//组装返回报文信息
-			PayApiResDto payApiResDto = (PayApiResDto) r.getData();
+			PayApiResDto payApiResDto = new PayApiResDto();
+			BeanUtils.copyProperties(r.getData(),payApiResDto);
 			OrderPayRespDto orderPayRespDto = new OrderPayRespDto();
 			String responseCode = payApiResDto.getResponseCode();
 			String status = payApiResDto.getStatus();//支付状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
-			log.debug("支付通道返回信息:【响应编码{},支付状态{}】", responseCode, status);
+			log.info("支付通道返回信息:【响应编码{},支付状态{}】", responseCode, status);
 			if(r.isFail() || !responseCode.equals("2000") || status.equals("40")|| status.equals("50")){
 				//支付通道下单失败
 				orderPayRespDto.setResult("F");//处理结果
@@ -97,7 +119,7 @@ public class GalleryOrderManager {
 	 */
 	private PayOrderQueryInfoRespDto validateOrderInfo(OrderPayReqDto reqContentDto) {
 		//查询订单中心的订单信息，校验订单状态为未支付
-		log.debug("请求订单服务查询支付订单信息：平台订单号【{}】", reqContentDto.getOrderId());
+		log.info("请求订单服务查询支付订单信息：平台订单号【{}】", reqContentDto.getOrderId());
 		//查询表中的订单信息
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
@@ -106,7 +128,7 @@ public class GalleryOrderManager {
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
-		log.debug("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(respDto));
+		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(respDto));
 		//校验查询出来的订单信息
 		if(!respDto.getOrderStatus().equals("1")){
 			log.info("订单状态非待支付状态");
@@ -114,13 +136,13 @@ public class GalleryOrderManager {
 		}
 		//如果是支付单，则校验商户和客户的额度是否充足；如果是还款单付款，则去信贷中心查询借据和还款计划，确定可以还款
 		if(respDto.getBizType() == "01"){
-			log.debug("进行分期支付，校验分期支付信息");
+			log.info("进行分期支付，校验分期支付信息");
 			respDto = validateStagePayInfo(respDto);
 		}else if(respDto.getBizType() == "02"){
-			log.debug("进行还款，校验还款信息");
+			log.info("进行还款，校验还款信息");
 			/*respDto = validateRepayInfo(respDto);*/
 		}else{
-			log.debug("进行全额支付");
+			log.info("进行全额支付");
 		}
 		return respDto;
 	}
@@ -154,10 +176,6 @@ public class GalleryOrderManager {
 			orderLogPay.setRuleId("");//分期规则编号--置为空
 		}
 		orderLogPay.setOrderStatus("2");//设置订单状态为支付中
-		//更新订单表
-		PayOrderUpdateReqDto updateReqDto = new PayOrderUpdateReqDto();
-		BeanUtils.copyProperties(orderLogPay,updateReqDto);
-		woopayOrderFeign.updateById(updateReqDto);
 		return orderLogPay;
 	}
 
