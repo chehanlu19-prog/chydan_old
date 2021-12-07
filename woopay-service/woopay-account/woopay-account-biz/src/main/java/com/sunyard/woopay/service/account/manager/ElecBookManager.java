@@ -86,8 +86,7 @@ public class ElecBookManager {
             log.info("收到电子账簿查询请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
             reqDto.validateParam();
-
-            // 查询主体账号信息
+            // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
                             .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
@@ -106,8 +105,10 @@ public class ElecBookManager {
             ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = new ElecBookBatchQueryRespDto();
             List<ElecBookBatchQueryRespDto.ElecBook> elecBookList = new ArrayList<>();
             for(AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks){
+                // 查询电子账户
                 ElecBookBatchQueryRespDto.ElecBook elecBook = new ElecBookBatchQueryRespDto.ElecBook();
                 BeanUtils.copyProperties(acctInfoElecBook, elecBook);
+                BeanUtils.copyProperties(acctInfoMain, elecBook);
                 elecBookList.add(elecBook);
             }
             elecBookBatchQueryRespDto.setElecBooks(elecBookList);

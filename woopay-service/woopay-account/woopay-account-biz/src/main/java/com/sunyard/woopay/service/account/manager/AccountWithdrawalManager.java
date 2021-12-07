@@ -1,8 +1,8 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
-import com.sunyard.woopay.service.account.dto.resp.OpenAccountRespDto;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.service.account.dto.req.AmtWithdrawalAcctReqDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -16,12 +16,12 @@ import org.springframework.stereotype.Service;
 public class AccountWithdrawalManager {
 
     /**
-     * 受理资金提现
-     * @param openAccountApplyReqDto
+     * 资金提现
+     * @param amtWithdrawalAcctReqDto
      * @return
      */
-    public OpenAccountRespDto postOpenApply(OpenAccountReqDto openAccountApplyReqDto){
-        log.info("收到资金提现请求:{}", JSONUtil.toJsonStr(openAccountApplyReqDto));
+    public R withdrawalAcctTradeAmt(AmtWithdrawalAcctReqDto amtWithdrawalAcctReqDto){
+        log.info("收到资金提现请求:{}", JSONUtil.toJsonStr(amtWithdrawalAcctReqDto));
         // 参数校验
 
         // 业务校验

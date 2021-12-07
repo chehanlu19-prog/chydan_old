@@ -55,4 +55,8 @@
             </if>
         </where>
     </select>
+
+	<select id="queryOrgNameById" parameterType="java.lang.String" resultType="com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto">
+		select NAME,ORGAN_ID from core_organ_info where ORGAN_ID = #{organId}
+	</select>
 </mapper>

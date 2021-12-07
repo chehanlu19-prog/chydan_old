@@ -45,65 +45,113 @@ private static final long serialVersionUID = 1L;
      */
     @TableId
     @ApiModelProperty(value="编号")
-    private String acctApplyId;
-    /**
-     * 开户请求编号
-     */
-    @ApiModelProperty(value="开户请求编号")
-    private String reqAcctApplyId;
-    /**
-     * 通道编号
-     */
-    @ApiModelProperty(value="通道编号")
-    private String galleryId;
-    /**
-     * 所属源类型
-     */
-    @ApiModelProperty(value="所属源类型")
-    private String blngSrcTp;
+    private String applyId;
+
     /**
      * 所属源编号
      */
     @ApiModelProperty(value="所属源编号")
     private String blngSrcId;
+
     /**
      * 所属源名称
      */
     @ApiModelProperty(value="所属源名称")
     private String blngSrcName;
+
     /**
-     * 账户类型
+     * 所属源类型
      */
-    @ApiModelProperty(value="账户类型")
+    @ApiModelProperty(value="所属源类型")
+    private String blngSrcTp;
+
+    /**
+     * 通道编号
+     */
+    @ApiModelProperty(value="通道编号")
+    private String galleryId;
+
+    /**
+     * 账户类型（00-企业，01-个体）
+     */
+    @ApiModelProperty(value="账户类型（00-企业，01-个体）")
     private String acctType;
+
     /**
-     * 开户信息
+     * 申请类型
      */
-    @ApiModelProperty(value="开户信息")
-    private Object openInfo;
+    @ApiModelProperty(value="申请类型")
+    private String applyType;
+
     /**
-     * 签约信息
+     * 申请数据
      */
-    @ApiModelProperty(value="签约信息")
-    private Object signInfo;
+    @ApiModelProperty(value="申请数据")
+    private Object applyData;
+
+    /**
+     * 通道返回流水号
+     */
+    @ApiModelProperty(value="通道返回流水号")
+    private String galleryBackId;
+
+    /**
+     * 通道返回数据
+     */
+    @ApiModelProperty(value="通道返回数据")
+    private Object galleryBackData;
+
     /**
      * 申请状态
      */
     @ApiModelProperty(value="申请状态")
     private String applyStatus;
-    /**
-     * 申请时间
-     */
-    @ApiModelProperty(value="申请时间")
-    private LocalDateTime applyTime;
+
     /**
      * 创建时间
      */
     @ApiModelProperty(value="创建时间")
     private LocalDateTime createdTime;
+
     /**
      * 修改时间
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
+
+    /**
+     * 删除标记
+     */
+    @ApiModelProperty(value="删除标记：0-未删除 1-已删除")
+    private String deletedFlag;
+
+    /**
+     * 备注
+     */
+    @ApiModelProperty(value="备注")
+    private String remark;
+
+    /**
+     * 备用1
+     */
+    @ApiModelProperty(value="备用1")
+    private String reserve1;
+
+    /**
+     * 备用2
+     */
+    @ApiModelProperty(value="备用2")
+    private String reserve2;
+
+    /**
+     * 备用3
+     */
+    @ApiModelProperty(value="备用3")
+    private String reserve3;
+
+    /**
+     * 备用4
+     */
+    @ApiModelProperty(value="备用4")
+    private String reserve4;
     }
