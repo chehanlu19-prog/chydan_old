@@ -54,6 +54,9 @@
         <result property="funderPayAmt" column="FUNDER_PAY_AMT"/>
         <result property="funderPayStatus" column="FUNDER_PAY_STATUS"/>
         <result property="orderStatus" column="ORDER_STATUS"/>
+        <result property="splitStatus" column="SPLIT_STATUS"/>
+        <result property="loanStatus" column="LOAN_STATUS"/>
+        <result property="repayStatus" column="REPAY_STATUS"/>
         <result property="orderStatusDesc" column="ORDER_STATUS_DESC"/>
         <result property="respCode" column="RESP_CODE"/>
         <result property="respMsg" column="RESP_MSG"/>
@@ -88,5 +91,10 @@
 
 	<select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
 		select * from cr_repayment_plan r LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where PAY_ORDER_ID = #{orderId,jdbcType=VARCHAR}
+      </select>
+
+
+	<select id="queryByOrderStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+            SELECT * FROM order_log_pay WHERE ORDER_STATUS=#{order_status} and DATE_FORMAT(CREATED_TIME,'%Y%m%d') = #{create_time}
       </select>
 </mapper>

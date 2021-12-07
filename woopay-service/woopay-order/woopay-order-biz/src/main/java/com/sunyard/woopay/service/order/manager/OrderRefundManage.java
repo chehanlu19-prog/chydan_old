@@ -347,7 +347,7 @@ public class OrderRefundManage {
 			if(fResult.isFail()){
 				return R.failed("调支付通道延迟分账失败！");
 			}*/
-
+/*
 			//批量更新分账信息 1-已分账
 			if(!splitAcctManage.updateBatchSplitInfo(galleryList,"1")){
 				return R.failed("批量更新分账信息失败！");
@@ -358,7 +358,7 @@ public class OrderRefundManage {
 			//批量更新分账信息 2-已记账
 			if(!splitAcctManage.updateBatchSplitInfo(bookList,"2")){
 				return R.failed("批量更新分账信息失败！");
-			}
+			}*/
 
 			return R.ok();
 		} catch (Exception e) {
@@ -500,11 +500,9 @@ public class OrderRefundManage {
 			//TODO 1.商户退回客户首付金额 2.查询借据表已经还款金额 商户退回客户已经还款金额（逾期金额也退）（支付通道流水表创建）
 			RefundDto refundDto = new RefundDto();
 			refundDto.setNoticeURL(orderLogRefund.getNotifyUrl());
-			refundDto.setInstitutionID("");//机构编号
 			refundDto.setTxSN("");//退款交易流水号
 			refundDto.setPaymentTxSN("");//原支付交易流水号
 			refundDto.setSourceTxTime("");//原支付交易时间,格式：yyyyMMdd
-			refundDto.setRefundWay("20");//退款方式,10=退款到用户账户,20=原路退款
 			refundDto.setAmount("");//退款金额，单位：分，不能大于可退款金额
 			refundDto.setCancelAmount("");//撤销金额
 //			refundDto.setSplitItemsList("");//分账结算域

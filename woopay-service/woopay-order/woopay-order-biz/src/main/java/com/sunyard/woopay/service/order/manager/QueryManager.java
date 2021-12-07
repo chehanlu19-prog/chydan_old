@@ -26,6 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,13 +59,10 @@ public class QueryManager {
 	 */
 	public void payResultQuery() {
 		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
-		QueryWrapper wrapper = new QueryWrapper();
-		wrapper.eq("order_status","2");
-		List<OrderLogPay> list = orderLogPayService.list(wrapper);
-		for(OrderLogPay orderLogPay :list){
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("2", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		for(OrderLogPay orderLogPay :orderList){
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(orderLogPay.getOrderId());
-			payQueryDto.setInstitutionID(orderLogPay.getMerchantId());
 			payQueryDto.setSourceTxTime("");
 			log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
 			R result = cannelFeign.payQuery(payQueryDto);
@@ -126,7 +125,6 @@ public class QueryManager {
 		for(OrderLogRefund orderLogRefund :list){
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(orderLogRefund.getOrderId());
-			refundQueryDto.setInstitutionID(orderLogRefund.getMerchantId());//TODO 机构编号有问题
 			R result = cannelFeign.refundQuery(refundQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result.getMsg());

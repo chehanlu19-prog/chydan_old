@@ -42,6 +42,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setSplitStatus("1");
 		orderLogPay.setDeletedFlag("N");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
@@ -82,6 +83,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		IPage<OrderLogPay> orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
 		return orderInfo.getRecords();
+	}
+
+	@Override
+	public List<OrderLogPay> queryByOrderStatus(String status, String createTime) {
+		return baseMapper.queryByOrderStatus(status,createTime);
 	}
 
 }

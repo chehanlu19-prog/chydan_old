@@ -5,7 +5,6 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
@@ -30,7 +29,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -50,9 +51,6 @@ public class SplitAcctManage {
 	private Sequence sequence;
 
 	@Autowired
-	private IntoFeign intoFeign;
-
-	@Autowired
 	private CpcnServiceFeign cannelFeign;
 
 	@Autowired
@@ -61,6 +59,9 @@ public class SplitAcctManage {
 	@Autowired
 	private CoreFeign coreFeign;
 
+	@Autowired
+	private BookKeepingManage bookKeepingManage;
+
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogAdjustService orderLogAdjustService;
@@ -68,33 +69,98 @@ public class SplitAcctManage {
 
 	/**
 	 * 分账总流程
-	 * @param ordPay
 	 * @return
 	 */
-	@Transactional
-	public R splitAcct(OrderLogPay ordPay){
-		//查询订单表中状态为待分账状态的
-
-		log.info("查平台信息");
-		R coreResult = coreFeign.getPTDetail();
-		if(coreResult.isFail()){
-			return coreResult;
+	public void splitAcct(){
+		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
+		log.info("分账服务开始：");
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("3",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		if(orderList ==null || orderList.size()<=0){
+			log.info("未查询到可分账的订单列表！");
+			return;
 		}
-		if(coreResult.getData() == null){
-			log.info("查询平台信息为空！");
-			return R.failed("查询平台信息为空！");
+		log.info("查平台信息!");
+		R coreResult = coreFeign.getPTDetail();
+		if(coreResult.isFail() || coreResult.getData() == null){
+			log.info("查平台信息失败！");
+			return;
 		}
 		Map coreOrganInfo = (Map) coreResult.getData();
 		//CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
 		log.info("查平台信息出参{}",coreOrganInfo);
 
+		for(OrderLogPay ordPay :orderList){
+			//登记分账流水表
+			R result = splitAcctDetail(ordPay,coreOrganInfo);
+			if(result.isFail()){
+				log.info("登记分账流水表失败,失败原因：{}",result.getMsg());
+				return;
+			}
+			List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");
+			List<OrderLogSplit> bookList = (List<OrderLogSplit>)((Map)result.getData()).get("bookList");
+			log.info("调通道前置 进行余额转账");
+			boolean successFlag = true;
+			for(OrderLogSplit orderLogSplit : galleryList){
+				//更新分账状态为分账中
+				orderLogSplit.setSplitStatus("1");//0-已登记、1-分账中、2-已分账、3-已记账
+				if(!orderLogSplitService.updateById(orderLogSplit)){
+					log.info("分账编号【{}】，更新分账状态为分账中时失败",orderLogSplit.getSplitId());
+					return;
+				}
+				//余额转账
+			/*	R fResult = cannelFeign.payApi(payApiDto(ordPay,orderLogSplit));
+				if(fResult.isFail()){
+					return R.failed("调支付通道延迟分账失败！");
+				}*/
+				//todo 模拟返回 通道转账结果
+				PayApiResDto resDto = new PayApiResDto();
+				resDto.setAmount("100");
+				resDto.setStatus("30");//分账状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
+
+				//更新分账状态
+				if(resDto.getStatus().equals("40")){
+					orderLogSplit.setSplitStatus("4");//0-已登记、1-分账中、2-已分账、3-已记账 4 分账失败
+				}else if(resDto.getStatus().equals("30")){
+					orderLogSplit.setSplitStatus("2");//0-已登记、1-分账中、2-已分账、3-已记账
+				}
+				orderLogSplitService.updateById(orderLogSplit);
+				//如果不是转账成功的状态，则账户中心的分账标识置为否
+				if (!resDto.getStatus().equals("30")){
+					successFlag =false;
+				}
+			}
+			//如果都成功，则调账户中心记账
+			if (successFlag){
+				bookKeepingManage.bookKeeping(bookList,ordPay.getOrderId());
+			}
+		}
+		log.info("分账服务结束：");
+	}
+	public PayApiDto payApiDto(OrderLogPay ordPay,OrderLogSplit orderLogSplit){
+		PayApiDto payApiDto = new PayApiDto();
+		payApiDto.setTxSN(sequence.nextNo());//交易流水号
+		payApiDto.setPayerUserID(orderLogSplit.getPyerId());//付款用户id
+		payApiDto.setPayeeUserID(orderLogSplit.getPyeeId());//收款用户id
+		payApiDto.setPayeeAccountNumber(orderLogSplit.getPyeeOutAcctNo());//收款用户账号
+		payApiDto.setPaymentWay("00");//00=余额支付
+		payApiDto.setNoticeURL("");//后台通知地址
+		payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
+		payApiDto.setAmount(orderLogSplit.getSplitAmt().toString());//分账金额
+		return payApiDto;
+	}
+
+	@Transactional
+	public R splitAcctDetail(OrderLogPay ordPay,Map coreOrganInfo){
+
 		log.info("查询商户的账簿信息 收款账簿+退款备付金账簿");
 		R mchResult = queryElecBook("M",ordPay.getMerchantId(),ordPay.getGalleryId(),"");
 		if(mchResult.isFail()){
+			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
 			return mchResult;
 		}
 		if(mchResult.getData() ==null){
-			return R.failed("查询商户的账簿信息失败！");
+			log.info("查询商户的账簿信息为空！");
+			return R.failed("查询商户的账簿信息为空");
 		}
 		List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  mchResult.getData();
 		log.info("查询商户的账簿信息返回结果：{}",mchResult.getData());
@@ -112,7 +178,7 @@ public class SplitAcctManage {
 		List<OrderLogSplit> galleryList = new ArrayList<>();
 		//账户中心记账列表
 		List<OrderLogSplit> bookList = new ArrayList<>();
-
+		Map splitMap = new HashMap();
 		log.info("平台服务费分账");
 		R platResult =platFepeSplit(ordPay,mchAcctElecBook,coreOrganInfo);
 		if(platResult.isFail()){
@@ -144,44 +210,10 @@ public class SplitAcctManage {
 
 			}
 		}
-		log.info("调通道前置 进行余额转账");
-		for(OrderLogSplit orderLogSplit : galleryList){
-			PayApiDto payApiDto = new PayApiDto();
-			payApiDto.setTxSN(sequence.nextNo());//交易流水号
-			payApiDto.setOrderNo(ordPay.getOrderId());
-			payApiDto.setPayerUserID(orderLogSplit.getPyerId());//付款用户id
-			payApiDto.setPayeeUserID(orderLogSplit.getPyeeId());//收款用户id
-			payApiDto.setPayeeAccountNumber(orderLogSplit.getPyeeOutAcctNo());//收款用户账号
-			payApiDto.setPaymentWay("00");//00=余额支付
-			payApiDto.setNoticeURL("");//后台通知地址
-			payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
-			payApiDto.setAmount(orderLogSplit.getSplitAmt().toString());//分账金额
-		/*	R fResult = cannelFeign.payApi(payApiDto);
-			if(fResult.isFail()){
-				return R.failed("调支付通道延迟分账失败！");
-			}*/
-		}
-
-		//todo 模拟返回 通道转账结果
-		PayApiResDto resDto = new PayApiResDto();
-		resDto.setAmount("100");
-		resDto.setStatus("30");//分账状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
-
-		if(resDto.getStatus().equals("20")){
-			//批量更新分账信息 1-已分账
-			if(!updateBatchSplitInfo(galleryList,"1")){
-				return R.failed("批量更新分账信息失败！");
-			}
-			//todo 通知账户中心分账结果
-
-			//批量更新分账信息 2-已记账
-			if(!updateBatchSplitInfo(bookList,"2")){
-				return R.failed("批量更新分账信息失败！");
-			}
-		}
-		return R.ok();
+		splitMap.put("galleryList",galleryList);
+		splitMap.put("bookList",bookList);
+		return R.ok(splitMap);
 	}
-
 
 	/**
 	 * 调账户中心查询账簿信息
@@ -207,8 +239,6 @@ public class SplitAcctManage {
 		return R.ok(mElecBookList);
 
 	}
-
-
 	/**
 	 * 平台手续费分账
 	 * @param ordPay
@@ -341,24 +371,5 @@ public class SplitAcctManage {
 		}
 		return R.ok(mktSplitList);
 	}
-
-	/**
-	 * 批量更新分账信息状态
-	 * 0-已登记、1-已分账、2-已记账
-	 * @param spList
-	 * @param status
-	 * @return
-	 */
-	public Boolean updateBatchSplitInfo(List<OrderLogSplit> spList,String status){
-		//更新分账结果- 1-已分账
-		List<OrderLogSplit> finallySplit = new ArrayList<>();
-		for (OrderLogSplit orderLogSplit : spList){
-			orderLogSplit.setSplitStatus(status);
-			orderLogSplit.setUpdatedTime(LocalDateTime.now());
-			finallySplit.add(orderLogSplit);
-		}
-		return orderLogSplitService.updateBatchById(finallySplit);
-	}
-
 
 }

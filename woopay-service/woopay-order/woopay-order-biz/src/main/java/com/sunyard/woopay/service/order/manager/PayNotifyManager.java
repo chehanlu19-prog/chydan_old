@@ -44,10 +44,7 @@ public class PayNotifyManager {
 	 * 3.调消息中心，通知商户或者woopay支付结果
 	 * 4.如果支付成功，则调信贷中心，额度冻结
 	 * 5.如果支付失败，则调信贷中心，额度接除冻结
-	 * 6.支付成功则调账户中心分账接口
-	 * 7.登记分账信息表，服务费分账，营销分账，退款备付金分账
-	 * 8.调营销系统，核销营销活动
-	 * 9.调信贷中心，发起放款
+	 * 6.调营销系统，核销营销活动
 	 * @param reqDto
 	 * @return
 	 */
@@ -84,7 +81,10 @@ public class PayNotifyManager {
 	public R updataStatus(PayResultnNotifyReqDto reqDto) {
 		OrderLogPay orderLogPay = new OrderLogPay();
 		orderLogPay.setOrderId(reqDto.getOrderId());
-		orderLogPay.setOrderStatus(reqDto.getOrderStatus());//3 支付成功、4支付失败
+		orderLogPay.setOrderStatus(reqDto.getOrderStatus());//3 待分账、 5 支付失败
+		if(reqDto.getOrderStatus().equals("4")){
+			orderLogPay.setOrderStatus("5");//3 待分账、5 支付失败
+		}
 		orderLogPay.setPayAmt(reqDto.getPayAmt());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		Boolean falg = orderLogPayService.updateById(orderLogPay);
