@@ -94,8 +94,8 @@ public class AccountOpenManager {
                         }
                     } else if(StringUtils.equals(obj.getApplyType(), OpenAcctProcessEnum.BIND_CARD.getCode())){
                         if(StringUtils.equals(obj.getApplyStatus(), "S")){
-                            // 绑定银行账户，通道返回流水号
-                            openAccountDto.setBindingTxSN(obj.getGalleryBackId());
+                            /*// 绑定银行账户，通道返回流水号
+                            openAccountDto.setBindingTxSN(obj.getGalleryBackId());*/
                             break;
                         } else {
                             return R.failed("绑卡申请状态未成功！");
@@ -197,8 +197,6 @@ public class AccountOpenManager {
             OpenAccountDto openAccountDto = new OpenAccountDto();
             openAccountDto.setTxSN(acctLogApply.getApplyId());
             openAccountDto.setUserID(reqDto.getBlngSrcId());
-            openAccountDto.setParentUserID(reqDto.getBlngSrcId());
-            openAccountDto.setAcceptanceConfirmType("10");
             // 账户层级：1级
             openAccountDto.setAccountLevel("1");
             openAccountDto.setBusinessType("10");
@@ -243,16 +241,6 @@ public class AccountOpenManager {
                 // 个体（后续接入）
                 openAccountDto.setUserType("13");
 
-            }
-            // 开户方式为"开户并绑卡"时，上送绑定银行账户域
-            if(StringUtils.equals(reqDto.getOpenType(), "01")){
-                openAccountDto.setBankID(reqDto.getBindBankCardInfo().getBankCode());
-                openAccountDto.setBankAccountNumber(reqDto.getBindBankCardInfo().getBankAcctNo());
-                openAccountDto.setBankPhoneNumber(reqDto.getBindBankCardInfo().getBankPhoneNumber());
-                openAccountDto.setCNAPSCode(reqDto.getBindBankCardInfo().getBankBranchCode());
-                openAccountDto.setBranchName(reqDto.getBindBankCardInfo().getBankBranchName());
-                openAccountDto.setBankProvince(reqDto.getBindBankCardInfo().getProvince());
-                openAccountDto.setBankCity(reqDto.getBindBankCardInfo().getCity());
             }
             return openAccountDto;
 
