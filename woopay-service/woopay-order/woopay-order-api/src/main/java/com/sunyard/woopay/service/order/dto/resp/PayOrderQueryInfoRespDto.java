@@ -225,13 +225,13 @@ public class PayOrderQueryInfoRespDto  {
 	 */
 	@TableField(typeHandler = JacksonTypeHandler.class)
 	@ApiModelProperty(value="商户备用字段")
-	private Object merchantRemark;
+	private String merchantRemark;
 	/**
 	 * ip及其他设备信息
 	 */
 	@TableField(typeHandler = JacksonTypeHandler.class)
 	@ApiModelProperty(value="ip及其他设备信息")
-	private Object devcInfo;
+	private String devcInfo;
 	/**
 	 * 返回地址
 	 */
@@ -272,7 +272,7 @@ public class PayOrderQueryInfoRespDto  {
 	 */
 	@TableField(typeHandler = JacksonTypeHandler.class)
 	@ApiModelProperty(value="备注")
-	private Object remark;
+	private String remark;
 	/**
 	 * 备用1
 	 */
@@ -293,14 +293,14 @@ public class PayOrderQueryInfoRespDto  {
 	 */
 	@TableField(typeHandler = JacksonTypeHandler.class)
 	@ApiModelProperty(value="备用4")
-	private Object reserve4;
+	private String reserve4;
 
 	/**
 	 * 商品信息
 	 */
 	@TableField(typeHandler = JacksonTypeHandler.class)
 	@ApiModelProperty(value="商品信息")
-	private Object goodInfoList;
+	private String goodInfoList;
 	/**
 	 * 禁用分期标识
 	 */

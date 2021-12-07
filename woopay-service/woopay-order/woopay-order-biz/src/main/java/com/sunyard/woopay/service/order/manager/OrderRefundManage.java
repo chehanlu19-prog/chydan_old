@@ -15,9 +15,7 @@ import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
-import com.sunyard.woopay.service.channel.dto.request.DelayAccountDto;
 import com.sunyard.woopay.service.channel.dto.request.RefundDto;
-import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundCreateReqDto;
@@ -77,6 +75,9 @@ public class OrderRefundManage {
 	private final OrderLogGalleryService orderLogGalleryService;
 
 	private final PayNotifyManager payNotifyManager;
+
+	@Autowired
+	private SplitAcctManage splitAcctManage;
 
 
 	/**
@@ -223,7 +224,7 @@ public class OrderRefundManage {
 	public R splitRefundAcct(OrderLogPay orderLogPay,OrderLogRefund orderLogRefund){
 		try {
 			//查询商户的账簿信息 收款账簿+退款备付金账簿+营销账簿
-			R mchResult = payNotifyManager.queryElecBook("M",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
+			R mchResult = splitAcctManage.queryElecBook("M",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
 			if(mchResult.isFail()){
 				return mchResult;
 			}
@@ -251,7 +252,7 @@ public class OrderRefundManage {
 			}
 
 			//查询资方收款账户
-			R funderResult = payNotifyManager.queryElecBook("F",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
+			R funderResult = splitAcctManage.queryElecBook("F",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
 			if(funderResult.isFail()){
 				return funderResult;
 			}
@@ -267,7 +268,7 @@ public class OrderRefundManage {
 			}
 
 			//查询平台账户
-			R platResult = payNotifyManager.queryElecBook("P",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
+			R platResult = splitAcctManage.queryElecBook("P",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
 			if(platResult.isFail()){
 				return platResult;
 			}
@@ -287,8 +288,7 @@ public class OrderRefundManage {
 				return R.ok();
 			}
 
-			//通道延迟分账参数列表
-			ArrayList<SplitItem> galleryItem = new ArrayList<>();
+			//通道余额转账参数列表
 			List<OrderLogSplit> galleryList = new ArrayList<>();
 			//账户中心记账列表
 			List<OrderLogSplit> bookList = new ArrayList<>();
@@ -306,7 +306,6 @@ public class OrderRefundManage {
 				return funderRefundResult;
 			}
 			OrderLogSplit funderSplit = (OrderLogSplit) funderRefundResult.getData();
-			galleryItem.add(payNotifyManager.reqItemParam(funderSplit));
 			galleryList.add(funderSplit);
 			bookList.add(funderSplit);
 
@@ -327,7 +326,6 @@ public class OrderRefundManage {
 				if("P".equals(blngSrcTp)){
 					R platMarketResult =platMarketSplit(adjust,orderLogRefund,mchRefundElecBook,elecBookQueryRespDto);
 					OrderLogSplit platMarketSplit = (OrderLogSplit) platMarketResult.getData();
-					galleryItem.add(payNotifyManager.reqItemParam(platMarketSplit));
 					galleryList.add(platMarketSplit);
 					bookList.add(platMarketSplit);
 				}
@@ -338,7 +336,7 @@ public class OrderRefundManage {
 				}
 			}
 
-			//调通道前置 进行转账
+		/*	//调通道前置 进行转账
 			DelayAccountDto dto = new DelayAccountDto();
 			dto.setNoticeURL(orderLogRefund.getNotifyUrl());
 			dto.setPaymentTxSN(orderLogRefund.getOrderId());//通道支付流水号
@@ -348,17 +346,17 @@ public class OrderRefundManage {
 			R fResult = cpcnServiceFeign.delayAccount(dto);
 			if(fResult.isFail()){
 				return R.failed("调支付通道延迟分账失败！");
-			}
+			}*/
 
 			//批量更新分账信息 1-已分账
-			if(!payNotifyManager.updateBatchSplitInfo(galleryList,"1")){
+			if(!splitAcctManage.updateBatchSplitInfo(galleryList,"1")){
 				return R.failed("批量更新分账信息失败！");
 			}
 
 			//todo 通知账户中心分账结果
 
 			//批量更新分账信息 2-已记账
-			if(!payNotifyManager.updateBatchSplitInfo(bookList,"2")){
+			if(!splitAcctManage.updateBatchSplitInfo(bookList,"2")){
 				return R.failed("批量更新分账信息失败！");
 			}
 

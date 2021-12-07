@@ -52,10 +52,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	public OrderLogPay queryByOrderId(String orderId, String outOrderId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		if(StringUtils.isNotEmpty(orderId)){
-			queryWrapper.in("order_id",orderId);
+			queryWrapper.eq("order_id",orderId);
 		}
 		if(StringUtils.isNotEmpty(outOrderId)){
-			queryWrapper.in("out_order_id",outOrderId);
+			queryWrapper.eq("out_order_id",outOrderId);
 		}
 		return baseMapper.selectOne(queryWrapper);
 	}
@@ -66,7 +66,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public IPage<OrderLogPay>pageQuery(String customerId,String merchantId, String orderStatus, int pageNo, int pageSize) {
+	public List<OrderLogPay> pageQuery(String customerId,String merchantId, String orderStatus, int pageNo, int pageSize) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("customer_id",customerId);
 		if(StringUtils.isNotEmpty(merchantId)){
@@ -77,8 +77,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		queryWrapper.notIn("biz_type","02");//去掉还款的订单
 		queryWrapper.orderByDesc("created_time");
+		if(pageNo==0 && pageSize==0){
+			pageSize = 100;
+		}
 		IPage<OrderLogPay> orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
-		return orderInfo;
+		return orderInfo.getRecords();
 	}
 
 }
