@@ -16,6 +16,9 @@ import java.io.Serializable;
 @ApiModel(value = "资金记账请求DTO")
 public class AmtTradeAcctReqDto implements Serializable,Validate {
 
+    @ApiModelProperty(value="账务类型：01-支付 02-退款 03-分账 04-提现 05-充值")
+    private String acctType;
+
     @ApiModelProperty(value="电子账户号")
     private String acctNo;
 
@@ -28,11 +31,11 @@ public class AmtTradeAcctReqDto implements Serializable,Validate {
     @ApiModelProperty(value="订单编号")
     private String orderId;
 
-    @ApiModelProperty(value="账务类型：01-支付 02-退款")
-    private String acctType;
-
     @ApiModelProperty(value="记账金额")
     private String acctAmt;
+
+    @ApiModelProperty(value="金额类型：01-可用余额 02-冻结余额")
+    private String acctAmtType;
 
     @ApiModelProperty(value="备注")
     private String remark;

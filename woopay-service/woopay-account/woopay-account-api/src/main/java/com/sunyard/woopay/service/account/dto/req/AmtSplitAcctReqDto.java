@@ -6,6 +6,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 资金分账
@@ -16,24 +17,38 @@ import java.io.Serializable;
 @ApiModel(value = "资金分账请求DTO")
 public class AmtSplitAcctReqDto implements Serializable,Validate {
 
-    @ApiModelProperty(value="付款电子账簿号")
-    private String payElecBookNo;
-
-    @ApiModelProperty(value="收款电子账簿号")
-    private String recvElecBookNo;
-
-    @ApiModelProperty(value="分账金额")
-    private String acctAmount;
-
-    @ApiModelProperty(value="订单编号")
+    @ApiModelProperty(value="订单号")
     private String orderId;
 
-    @ApiModelProperty(value="备注")
-    private String remark;
+    @ApiModelProperty(value="分账指令串")
+    private List<SplitInfo> splitInfos;
+
+    @Data
+    public static class SplitInfo{
+
+        @ApiModelProperty(value="分账流水号")
+        private String splitId;
+
+        @ApiModelProperty(value="交易场景")
+        private String trxScenes;
+
+        @ApiModelProperty(value="付款电子账簿号")
+        private String payBookNo;
+
+        @ApiModelProperty(value="收款电子账簿号")
+        private String recvBookNo;
+
+        @ApiModelProperty(value="分账金额")
+        private String splitAmount;
+
+        @ApiModelProperty(value="分账描述")
+        private String description;
+    }
 
     @Override
     public void validateParam() {
-        // TODO 参数校验
-
+        if(splitInfos.size() == 0){
+//            throw new AccountException("");
+        }
     }
 }
