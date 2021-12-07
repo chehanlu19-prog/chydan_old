@@ -42,6 +42,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setSplitStatus("1");
 		orderLogPay.setDeletedFlag("N");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
@@ -73,7 +74,21 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			queryWrapper.eq("merchant_id",merchantId);
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
-			queryWrapper.eq("order_status",orderStatus);
+			if(orderStatus.equals("4")){//待还款
+				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("repay_status","1");//还款状态：待还款
+				queryWrapper.eq("biz_type","01");//分期支付
+			}else if(orderStatus.equals("7")){
+				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("repay_status","3");//还款状态：待还款
+				queryWrapper.eq("biz_type","01");//分期支付
+			}else if(orderStatus.equals("8")){
+				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("repay_status","4");//还款状态：已逾期
+				queryWrapper.eq("biz_type","01");//分期支付
+			}else{
+				queryWrapper.eq("order_status",orderStatus);
+			}
 		}
 		queryWrapper.notIn("biz_type","02");//去掉还款的订单
 		queryWrapper.orderByDesc("created_time");
@@ -82,6 +97,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		IPage<OrderLogPay> orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
 		return orderInfo.getRecords();
+	}
+
+	@Override
+	public List<OrderLogPay> queryByOrderStatus(String status, String createTime) {
+		return baseMapper.queryByOrderStatus(status,createTime);
 	}
 
 }

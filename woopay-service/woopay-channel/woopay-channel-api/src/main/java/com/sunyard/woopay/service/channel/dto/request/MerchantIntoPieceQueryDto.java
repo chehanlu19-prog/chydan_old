@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "商户进件状态查询请求参数")
 public class MerchantIntoPieceQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "申请流水号")
     private String applyNo;
 }

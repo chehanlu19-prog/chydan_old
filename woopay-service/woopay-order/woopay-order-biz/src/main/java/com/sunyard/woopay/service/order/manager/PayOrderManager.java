@@ -69,12 +69,13 @@ public class PayOrderManager {
 			OrderInfoDto orderInfo = reqDto.getOrderInfo();
 			orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
 			BeanUtils.copyProperties(orderInfo, orderLogPay);
-			ScenesInfoDto scenesInfo = new ScenesInfoDto();
-			BeanUtils.copyProperties(scenesInfo, orderLogPay);
-			orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 已取消
+			BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
+			orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 支付失败 5 已取消
 			orderLogPay.setOrderStatusDesc("已下单");
 			orderLogPay.setCurrency("CNY");
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
+			orderLogPay.setLoanStatus("1");//1 待放款 2 放款中 3 已放款 4 已记账
+			orderLogPay.setRepayStatus("1");//1 待还款 2 还款中 3 已还款 4 已逾期
 			orderLogPayService.saveInfo(orderLogPay);
 			PayOrderCreateRespDto respDto = new PayOrderCreateRespDto();
 			respDto.setOrderId(id);
@@ -85,6 +86,13 @@ public class PayOrderManager {
 		}
 	}
 
+	public R payOrderUpdate(PayOrderUpdateReqDto req){
+		req.validateParam();
+		OrderLogPay orderLogPay = new OrderLogPay();
+		BeanUtils.copyProperties(req,orderLogPay);
+		orderLogPay.setUpdatedTime(LocalDateTime.now());
+		return R.ok(orderLogPayService.updateById(orderLogPay));
+	}
 	/**
 	 * 查询订单信息
 	 * @param reqDto

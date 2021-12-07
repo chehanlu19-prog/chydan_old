@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "用户信息查询请求参数")
 public class UserInfoQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
 }
