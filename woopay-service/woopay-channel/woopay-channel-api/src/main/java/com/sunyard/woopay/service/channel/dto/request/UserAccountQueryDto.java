@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "用户账户明细查询请求参数")
 public class UserAccountQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
     @ApiModelProperty(value = "开始日期，格式：yyyyMMdd")

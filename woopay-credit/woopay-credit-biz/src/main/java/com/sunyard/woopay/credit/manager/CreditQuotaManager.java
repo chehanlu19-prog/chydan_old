@@ -51,6 +51,7 @@ public class CreditQuotaManager {
 	 */
 	public ResponseDto userCreditQuotaQuery(CreditQuotaQueryReqDto req) {
 		try{
+			req.validateParam();
 			//根据客户号或者商户号查询授信信息表
 			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(req.getQueryType(),req.getUserId());
 			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
@@ -95,6 +96,7 @@ public class CreditQuotaManager {
 	 */
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
+			req.validateParam();
 			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
 			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
@@ -169,6 +171,7 @@ public class CreditQuotaManager {
 	 */
 	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
 		try{
+			req.validateParam();
 			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
 			MerchantCreditQuotaRespDto respDto = new MerchantCreditQuotaRespDto();
 			//根据商户号查询授信信息表
@@ -192,6 +195,7 @@ public class CreditQuotaManager {
 	 */
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
+			req.validateParam();
 			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
 			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
 			//根据商户号查询授信信息表

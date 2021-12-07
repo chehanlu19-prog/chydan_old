@@ -21,14 +21,10 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "提现请求参数")
 public class WithDrawalDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "交易流水号")
     private String txSN;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    @ApiModelProperty(value = "确权方式")
-    private String acceptanceConfirmType;
     @ApiModelProperty(value = "已绑定银行账户流水号")
     private String bindingTxSN;
     @ApiModelProperty(value = "提现金额")

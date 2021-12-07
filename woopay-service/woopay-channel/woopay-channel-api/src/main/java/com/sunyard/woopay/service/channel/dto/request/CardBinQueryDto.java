@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "卡bin查询请求参数")
 public class CardBinQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "交易流水")
     private String txSN;
     @ApiModelProperty(value = "账号")

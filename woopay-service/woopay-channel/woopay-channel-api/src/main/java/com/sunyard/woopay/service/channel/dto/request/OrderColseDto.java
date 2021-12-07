@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "订单关闭请求参数")
 public class OrderColseDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "订单关闭交易流水号")
     private String txSN;
     @ApiModelProperty(value = "原支付交易流水号")

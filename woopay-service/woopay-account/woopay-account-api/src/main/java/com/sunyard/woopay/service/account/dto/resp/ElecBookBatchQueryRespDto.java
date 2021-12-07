@@ -23,6 +23,27 @@ public class ElecBookBatchQueryRespDto {
     @Data
     public static class ElecBook{
 
+        @ApiModelProperty(value="主体账户号")
+        private String acctNo;
+
+        @ApiModelProperty(value="账户名称")
+        private String acctName;
+
+        @ApiModelProperty(value="账户类型")
+        private String acctType;
+
+        @ApiModelProperty(value="外部通道电子账户号")
+        private String outAcctNo;
+
+        @ApiModelProperty(value="通道编号")
+        private String galleryId;
+
+        @ApiModelProperty(value="所属源类型")
+        private String blngSrcTp;
+
+        @ApiModelProperty(value="所属源编号")
+        private String blngSrcId;
+
         @ApiModelProperty(value="电子账簿号")
         private String bookNo;
 
@@ -31,9 +52,6 @@ public class ElecBookBatchQueryRespDto {
 
         @ApiModelProperty(value="电子账簿类型")
         private String bookType;
-
-        @ApiModelProperty(value="主体账户号")
-        private String acctNo;
 
         @ApiModelProperty(value="电子账簿总额")
         private BigDecimal totalAmt;

@@ -33,6 +33,11 @@ public class PayOrderUpdateReqDto implements BaseReqContentDto {
 	@ApiModelProperty(value="支付类型")
 	private String bizType;
 	/**
+	 * 客户名称
+	 */
+	@ApiModelProperty(value="客户名称")
+	private String customerName;
+	/**
 	 * 商户收款账簿号
 	 */
 	@ApiModelProperty(value="商户收款账簿号")

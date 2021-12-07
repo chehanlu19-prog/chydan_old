@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
@@ -59,6 +58,7 @@ public class OpenAccountManage {
         }
         tx4600Request.setImageInfoList(imageInfoList);
 		tx4600Request.setInstitutionID(woopayConfig.getInstitutionID());
+		//执行报文加签并发送报文
         InteractionDto result = txnSendService.execute(woopayConfig.getInterface4File(), tx4600Request);
         Tx4600Response tx4600ResDto = new Tx4600Response(result.getMessage(), result.getSignature());
         log.info("解析应答数据:Code={}, plaintext={}",tx4600ResDto.getCode(),tx4600ResDto.getResponsePlainText());
@@ -84,9 +84,13 @@ public class OpenAccountManage {
         Tx4611Request tx4611Request = new Tx4611Request();
         BeanUtils.copyProperties(cardBindDto, tx4611Request);
 		tx4611Request.setInstitutionID(woopayConfig.getInstitutionID());
+		//确权方式
+		tx4611Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
+		//转账充值开通标识开通
+		tx4611Request.setTransferChargeFlag("1");
         InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4611Request);
         Tx4611Response tx4611ResDto = new Tx4611Response(result.getMessage(), result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4611ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4611ResDto.getCode(),tx4611ResDto.getResponsePlainText());
         if (CpcnResultTool.isSuccess(tx4611ResDto)) {
             CardBindResDto cardBindResDto = new CardBindResDto();
             BeanUtils.copyProperties(tx4611ResDto, cardBindResDto);
@@ -111,7 +115,7 @@ public class OpenAccountManage {
 		tx4613Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4613Request);
         Tx4613Response tx4613ResDto = new Tx4613Response(result.getMessage(), result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4613ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4613ResDto.getCode(),tx4613ResDto.getResponsePlainText());
         if (CpcnResultTool.isSuccess(tx4613ResDto)) {
             CardBindConfirmResDto cardBindConfirmResDto = new CardBindConfirmResDto();
             BeanUtils.copyProperties(tx4613ResDto, cardBindConfirmResDto);
@@ -144,9 +148,11 @@ public class OpenAccountManage {
         }
         tx4601Request.setShareholderPartsList(shareholderPartsList);
 		tx4601Request.setInstitutionID(woopayConfig.getInstitutionID());
+		//确权方式
+		tx4601Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4601Request);
         Tx4601Response tx4601ResDto = new Tx4601Response(result.getMessage(),result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4601ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4601ResDto.getCode(),tx4601ResDto.getResponsePlainText());
         if (CpcnResultTool.isSuccess(tx4601ResDto)) {
             OpenAccountResDto openAccountResDto = new OpenAccountResDto();
             BeanUtils.copyProperties(tx4601ResDto, openAccountResDto);
@@ -172,7 +178,7 @@ public class OpenAccountManage {
 		tx4616Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4616Request);
         Tx4616Response tx4616ResDto = new Tx4616Response(result.getMessage(),result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4616ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4616ResDto.getCode(),tx4616ResDto.getResponsePlainText());
         if (CpcnResultTool.isSuccess(tx4616ResDto)) {
             AccountOrCardQueryResDto accountOrCardQueryResDto = new AccountOrCardQueryResDto();
             BeanUtils.copyProperties(tx4616ResDto, accountOrCardQueryResDto);
@@ -196,9 +202,13 @@ public class OpenAccountManage {
         Tx4641Request tx4641Request = new Tx4641Request();
         BeanUtils.copyProperties(rechargeDto, tx4641Request);
 		tx4641Request.setInstitutionID(woopayConfig.getInstitutionID());
+		//确权方式
+		tx4641Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
+		//支付方式为网银支付为网银支付
+		tx4641Request.setPaymentWay("20");
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4641Request);
         Tx4641Response tx4641ResDto = new Tx4641Response(result.getMessage(),result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4641ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4641ResDto.getCode(),tx4641ResDto.getResponsePlainText());
         if (CpcnResultTool.isSuccess(tx4641ResDto)) {
             RechargeResDto rechargeResDto = new RechargeResDto();
             BeanUtils.copyProperties(tx4641ResDto, rechargeResDto);
@@ -222,9 +232,11 @@ public class OpenAccountManage {
         Tx4643Request tx4643Request = new Tx4643Request();
         BeanUtils.copyProperties(withDrawalDto, tx4643Request);
 		tx4643Request.setInstitutionID(woopayConfig.getInstitutionID());
+		//确权方式
+		tx4643Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4643Request);
         Tx4643Response tx4643ResDto = new Tx4643Response(result.getMessage(),result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4643ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4643ResDto.getCode(),tx4643ResDto.getResponsePlainText());
         if (CpcnResultTool.isSuccess(tx4643ResDto)) {
             WithDrawalResDto withDrawalResDto = new WithDrawalResDto();
             BeanUtils.copyProperties(tx4643ResDto, withDrawalResDto);
@@ -250,7 +262,7 @@ public class OpenAccountManage {
 		tx4656Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4656Request);
         Tx4656Response tx4656ResDto = new Tx4656Response(result.getMessage(),result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4656ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4656ResDto.getCode(),tx4656ResDto.getResponsePlainText());
 		if (CpcnResultTool.isSuccess(tx4656ResDto)) {
             RechargeOrWithDrawalQueryResDto rechargeOrWithDrawalQueryResDto = new RechargeOrWithDrawalQueryResDto();
             BeanUtils.copyProperties(tx4656ResDto, rechargeOrWithDrawalQueryResDto);
@@ -276,7 +288,7 @@ public class OpenAccountManage {
 		tx4663Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4663Request);
         Tx4663Response tx4663ResDto = new Tx4663Response(result.getMessage(),result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4663ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4663ResDto.getCode(),tx4663ResDto.getResponsePlainText());
 		if (CpcnResultTool.isSuccess(tx4663ResDto)) {
             BalanceFreezeOrUnfreezeResDto balanceFreezeResDto = new BalanceFreezeOrUnfreezeResDto();
             BeanUtils.copyProperties(tx4663ResDto, balanceFreezeResDto);
@@ -302,7 +314,7 @@ public class OpenAccountManage {
 		tx4664Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4664Request);
         Tx4664Response tx4664ResDto = new Tx4664Response(result.getMessage(),result.getSignature());
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4664ResDto));
+		log.info("解析应答数据:Code={}, plaintext={}",tx4664ResDto.getCode(),tx4664ResDto.getResponsePlainText());
 		if (CpcnResultTool.isSuccess(tx4664ResDto)) {
             BalanceFreezeOrUnfreezeQueryResDto balanceFreezeQueryResDto = new BalanceFreezeOrUnfreezeQueryResDto();
             BeanUtils.copyProperties(tx4664ResDto, balanceFreezeQueryResDto);

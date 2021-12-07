@@ -50,7 +50,7 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 * ip及其他设备信息
 	 */
 	@ApiModelProperty(value="ip及其他设备信息")
-	private Object devcInfo;
+	private String devcInfo;
 
 	/**
 	 * 返回地址
@@ -86,13 +86,13 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 * 商品信息
 	 */
 	@ApiModelProperty(value="商品信息")
-	private Object goodInfoList;
+	private String goodInfoList;
 
 	/**
 	 * 商户备用字段
 	 */
 	@ApiModelProperty(value="商户备用字段")
-	private Object merchantRemark;
+	private String merchantRemark;
 
 	/**
 	 * 借据号
