@@ -34,11 +34,5 @@ public class QueryReqDto implements BaseReqContentDto {
 	public void validateParam() {
 		OrderException.isEmpty("客户号",customerId);
 		OrderException.isEmpty("查询类型",queryType);
-/*		if(String.valueOf(pageNo).equals("")){
-			throw OrderException.PAGE_NO_ILLEGAL;
-		}
-		if(String.valueOf(pageSize).equals("")){
-			throw OrderException.PAGE_SIZE_ILLEGAL;
-		}*/
 	}
 }

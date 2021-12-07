@@ -1,6 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -26,7 +26,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @Description:订单支付相关服务
@@ -65,16 +64,13 @@ public class PayOrderManager {
 			orderLogPay.setOrderId(id);
 			//超时时间
 			String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
-			/*Date payEnd = new Date(System.currentTimeMillis() + 1000L * Integer.parseInt(overTime) * 60);
-			String payOrderOvertime = DateUtils.format(payEnd,DateUtils.STYLE_YYYYMMDDHHMMSS_24);*/
 			orderLogPay.setPayOrderOvertime(overTime);//订单超时时间
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
 			OrderInfoDto orderInfo = reqDto.getOrderInfo();
 			orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
 			BeanUtils.copyProperties(orderInfo, orderLogPay);
-			Map<String, String> scenesInfo = reqDto.getScenesInfo();
-			orderLogPay.setStoreId(scenesInfo.get("storeId"));
-			orderLogPay.setStoreName(scenesInfo.get("storeName"));
+			ScenesInfoDto scenesInfo = new ScenesInfoDto();
+			BeanUtils.copyProperties(scenesInfo, orderLogPay);
 			orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 已取消
 			orderLogPay.setOrderStatusDesc("已下单");
 			orderLogPay.setCurrency("CNY");
@@ -91,8 +87,6 @@ public class PayOrderManager {
 
 	/**
 	 * 查询订单信息
-	 * 1.创建订单
-	 * 2.返回创建结果
 	 * @param reqDto
 	 * @return
 	 */
@@ -107,6 +101,11 @@ public class PayOrderManager {
 				return  R.failed("未查询到订单信息！");
 			}
 			BeanUtils.copyProperties(orderLogPay,respDto);
+			respDto.setMerchantRemark(JSONUtil.toJsonStr(orderLogPay.getMerchantRemark()));
+			respDto.setGoodInfoList(JSONUtil.toJsonStr(orderLogPay.getGoodInfoList()));
+			respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
+			respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+			log.info("查询订单信息出参respDto:{}",respDto);
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.error("查询订单信息，发送请求失败！！！", e);
@@ -116,8 +115,6 @@ public class PayOrderManager {
 
 	/**
 	 * 查询订单信息
-	 * 1.创建订单
-	 * 2.返回创建结果
 	 * @param reqDto
 	 * @return
 	 */
@@ -132,6 +129,12 @@ public class PayOrderManager {
 			respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
 			respDto.setUpdatedTime(orderLogPay.getUpdatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
 			respDto.setRequestTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+			respDto.setMerchantRemark(JSONUtil.toJsonStr(orderLogPay.getMerchantRemark()));
+			respDto.setGoodInfoList(JSONUtil.toJsonStr(orderLogPay.getGoodInfoList()));
+			respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
+			respDto.setRemark(JSONUtil.toJsonStr(orderLogPay.getRemark()));
+			respDto.setReserve4(JSONUtil.toJsonStr(orderLogPay.getReserve4()));
+			log.info("查询订单信息出参respDto:{}",respDto);
 			if(orderLogPay==null){
 				return  R.failed("未查询到订单信息！");
 			}
@@ -248,10 +251,10 @@ public class PayOrderManager {
 			reqDto.validateParam();
 			//分页查询订单信息
 			String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
-			IPage<OrderLogPay> orderInfo  = orderLogPayService.pageQuery(reqDto.getCustomerId(),reqDto.getMerchantId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
+			List<OrderLogPay> orderInfo  = orderLogPayService.pageQuery(reqDto.getCustomerId(),reqDto.getMerchantId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
 			List<OrderRepayInfoDto> orderInfoList = new ArrayList<>();
 			//遍历列表
-			for(OrderLogPay orderLogPay: orderInfo.getRecords()){
+			for(OrderLogPay orderLogPay: orderInfo){
 				OrderRepayInfoDto oderRepayDto = new OrderRepayInfoDto();
 				BeanUtils.copyProperties(orderLogPay,oderRepayDto);
 				//支付类型为分期支付时需查询还款计划

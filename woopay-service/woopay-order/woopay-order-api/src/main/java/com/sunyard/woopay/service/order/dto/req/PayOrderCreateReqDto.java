@@ -7,7 +7,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Map;
+import java.util.List;
 
 /**
  * @Description:支付订单创建DTO
@@ -47,19 +47,19 @@ public class PayOrderCreateReqDto implements BaseReqContentDto {
 	private String customerName;
 
 	@ApiModelProperty("ip及其他设备信息")
-	private Map devcInfo;
+	private String devcInfo;
 
 	@ApiModelProperty("订单信息")
 	private OrderInfoDto orderInfo;
 
 	@ApiModelProperty("商品信息")
-	private Object goodInfoList;
+	private List goodInfoList;
 
 	@ApiModelProperty("商户备用字段")
-	private Object merchantRemark;
+	private String merchantRemark;
 
 	@ApiModelProperty("场景信息")
-	private Map scenesInfo;
+	private ScenesInfoDto scenesInfo;
 
 	@ApiModelProperty("支付类型")
 	private String bizType;
@@ -68,12 +68,13 @@ public class PayOrderCreateReqDto implements BaseReqContentDto {
 	public void validateParam() {
 		OrderException.isEmpty("外部订单号",outOrderId);
 		OrderException.isEmpty("业务渠道",bizChannel);
-		OrderException.isEmpty("业务场景",bizScenes);
-		if (this.scenesInfo == null) {
-			throw OrderException.SCENES_INFO_NO_DATA;
-		}
+		OrderException.isEmpty("支付场景",bizScenes);
 		if (this.orderInfo == null) {
 			throw OrderException.ORDER_INFO_NO_DATA;
 		}
+		if (this.scenesInfo == null) {
+			throw OrderException.SCENES_INFO_NO_DATA;
+		}
+
 	}
 }
