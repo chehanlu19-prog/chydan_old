@@ -1,10 +1,16 @@
 package com.sunyard.woopay.service.calc.manager;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.fee.FeeUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.entity.CalcCostRule;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeRespDto;
-import com.sunyard.woopay.service.calc.service.CalculateFeeService;
+import com.sunyard.woopay.service.calc.enums.CalcFeeError;
+import com.sunyard.woopay.service.calc.service.CalcCostRuleService;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,26 +24,35 @@ import java.math.BigDecimal;
  */
 
 @Service
+@AllArgsConstructor
 @Slf4j
 public class CalculateFeeManage {
 
 	@Autowired
-	private CalculateFeeService calculateFeeService;
+	private CalcCostRuleService calcCostRuleService;
 
 	public R calculate(CalcuFeeReqDto reqDto) {
-		try {
-			// 查询对应计费规则
-			String rule = "";
+		reqDto.validateParam();
 
-			// 根据公式计算
-			BigDecimal feeAmount = calculateFeeService.calculate(reqDto.getOrderPayAmt(), rule);
-			CalcuFeeRespDto respDto = new CalcuFeeRespDto();
-			respDto.setFeeAmt(feeAmount);
+		// 查询对应计费规则
+		QueryWrapper<CalcCostRule> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("BLNG_SRC_TYPE", reqDto.getBlingSrcType());
+		queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
+		queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
+		queryWrapper.eq("TYPE", reqDto.getType());
+		CalcCostRule calcCostRule = calcCostRuleService.getOne(queryWrapper);
 
-			return R.ok(respDto, "计费成功");
-		} catch (Exception e) {
-			log.error("计费失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
+		if (calcCostRule == null || StringUtils.isEmpty(calcCostRule.getFormula())) {
+			throw new OrderPayDealException(CalcFeeError.NO_CALC_RULE);
 		}
+
+		// 根据公式计算
+		BigDecimal feeAmount = FeeUtils.getFeeAmt(calcCostRule.getFormula(), reqDto.getOrderPayAmt());
+
+		CalcuFeeRespDto respDto = new CalcuFeeRespDto();
+		respDto.setFeeAmt(feeAmount);
+
+		return R.ok(respDto, "计费成功");
+
 	}
 }
