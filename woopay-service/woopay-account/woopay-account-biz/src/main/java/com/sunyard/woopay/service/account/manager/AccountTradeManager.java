@@ -2,16 +2,21 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.entity.AcctLogTrade;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 
 /**
  * @author daoq.c
@@ -44,16 +49,17 @@ public class AccountTradeManager {
                             .eq(AcctInfoMain::getAcctNo, amtTradeAcctReqDto.getAcctNo()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
             if(null == acctInfoMain){
-                return R.failed("未查询到电子账户记录！");
+                return R.failed("未查询到电子账户！");
             }
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.getOne(
                     Wrappers.<AcctInfoElecBook>query().lambda()
-                            .eq(AcctInfoElecBook::getAcctNo, amtTradeAcctReqDto.getAcctNo())
-                            .eq(AcctInfoElecBook::getBookType, "02"));
+                            .eq(AcctInfoElecBook::getBookNo, amtTradeAcctReqDto.getBookNo()));
             if(null == acctInfoElecBook){
-                return R.failed("未查询到电子账簿记录！");
+                return R.failed("未查询到电子账簿！");
             }
+
+
             // TODO 根据账务类型（支付、退款），更新账户、账簿资金余额，完成更新后，生成记账流水
 
             return null;
@@ -63,4 +69,7 @@ public class AccountTradeManager {
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
+
+
+
 }
