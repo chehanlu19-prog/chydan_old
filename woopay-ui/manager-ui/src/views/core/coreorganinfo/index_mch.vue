@@ -39,6 +39,9 @@
                 <el-button type="text" size="small" icon="el-icon-menu" @click="accountOpen(scope.row,scope.index)">
                   开户信息维护
                 </el-button>
+                <el-button type="text" size="small" icon="el-icon-menu" @click="openAccountOpen(scope.row,scope.index)">
+                  开户
+                </el-button>
               </template>
             </avue-crud>
         </basic-container>
@@ -246,6 +249,7 @@
 
         </avue-form>
       </el-dialog>
+      <OPEN ref="OPEN" />
     </div>
 </template>
 
@@ -253,14 +257,13 @@
 import {fetchList, getObj, addObj, putObj, delObj, AddOrUpd} from '@/api/core/coreorganinfo'
     import {tableOption,tableOptionCorporation,tableOptionIndividual,tableOptionRetailer} from '@/const/crud/core/coreorganinfo'
     import {mapGetters} from 'vuex'
-
     import {tableOption as tableOptionExpand} from "@/const/crud/core/coreorganexpandinfo";
     import {fetchList as fetchListEx, getObj as getObjEx, addObj as addObjEx, putObj as putObjEx, delObj as delObjEx} from '@/api/core/coreorganexpandinfo'
 import store from "@/store";
-
+    import OPEN from '../components/open.vue'
     export default {
         name: 'coreorganinfo',
-      components: {},
+      components: {OPEN},
       data() {
             return {
                 searchForm: {"type":"S"},
@@ -390,11 +393,6 @@ import store from "@/store";
               window.boxType = type
               show()
             },
-
-
-
-
-
             //扩展信息相关
           getListEx(row) {
             var data = {
@@ -454,7 +452,6 @@ import store from "@/store";
           refreshChangeEx() {
             this.getList(this.page)
           },
-
           handleItem: function(row) {
             this.dialogFormVisible = true
             this.getListEx(row)
@@ -474,16 +471,17 @@ import store from "@/store";
 
           },
           accountOpen(row) {
-            if(row.userType=="12"){
+            console.log(row.userType)
+            if(row.userType=="00"){ // 企业
               this.dialogFormCorporation = true
               // this.formDataIndividual=row
               this.formDataCorporation=row
-            }else if(row.userType=="13"){
+            }else if(row.userType=="01"){ // 个体
               this.formDataRetailer=row
               this.dialogFormRetailer = true
+            }else{
+              this.$message.warning('userType:'+row.userType)
             }
-
-
           },
           handleCloseRetailer(){
             this.dialogFormCorporation = false
@@ -491,7 +489,6 @@ import store from "@/store";
             // this.$refs.form2.resetFields()
             this.$refs.form3.clearValidate()
             this.$refs.form3.resetFields()
-
           },
           handleCloseCorporation(){
             this.dialogFormRetailer = false
@@ -530,7 +527,13 @@ import store from "@/store";
           // },
           submitRetailer(loading,done) {
             var paramValue=JSON.stringify({individual:this.formDataRetailer})
-            var  data={organId:this.formDataRetailer.organId,paramValue:paramValue,paramName:"Retailer"}
+            var  data={
+              organId:this.formDataRetailer.organId,
+              paramName:"RetailerCertInfo",
+              paramValue:{
+                ManagerName: ''
+              }
+            }
             addObjEx(data).then(data => {
               this.$message.success('添加成功')
               this.$refs.form2.restFrom();
@@ -543,7 +546,16 @@ import store from "@/store";
 
             done()
           },
-
+          /**
+           * 开户
+           **/
+           openAccountOpen(row){
+            if(row.userType=='00'||row.userType=='01'){
+              this.$refs.OPEN.init(row)
+            }else{
+              this.$message.warning('userType:'+row.userType)
+            }
+          },
           handleAvatarSuccess1(res, file) {
             this.avatarUrl1 = URL.createObjectURL(file.raw);
             this.formDataIndividual.indFace = res.data;
@@ -577,8 +589,5 @@ import store from "@/store";
             this.formDataCorporation.consigneeTna = res.data;
           },
         },
-
-
-
     }
 </script>
