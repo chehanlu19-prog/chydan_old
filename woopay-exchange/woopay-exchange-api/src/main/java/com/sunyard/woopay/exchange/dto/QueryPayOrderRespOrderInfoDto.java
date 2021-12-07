@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 /**
  * @author zyf
  * @program: woopay
@@ -27,10 +29,10 @@ public class QueryPayOrderRespOrderInfoDto {
 	private String sumAmt;
 
 	/**
-	 * 收款账簿号
+	 * 订单应付金额
 	 */
-	@ApiModelProperty(value="收款账簿号")
-	private String inAcctNo;
+	@ApiModelProperty(value="订单应付金额")
+	private String orderPayAmt;
 
 	/**
 	 * 商户编号
@@ -49,6 +51,18 @@ public class QueryPayOrderRespOrderInfoDto {
 	 */
 	@ApiModelProperty(value="禁用分期标识")
 	private String disableStg;
+
+	/**
+	 * 订单状态
+	 */
+	@ApiModelProperty(value="订单状态")
+	private String orderStatus;
+
+	/**
+	 * 订单创建时间
+	 */
+	@ApiModelProperty(value="订单创建时间")
+	private LocalDateTime createdTime;
 
 
 }

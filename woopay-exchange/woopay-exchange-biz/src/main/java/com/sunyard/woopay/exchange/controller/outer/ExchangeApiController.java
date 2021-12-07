@@ -29,8 +29,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class ExchangeApiController {
 
     @Autowired
+    @Qualifier(value = "precreatePayOrderService")
+    private AbstractCommonReqService precreatePayOrderService;
+
+    @Autowired
     @Qualifier(value = "orderAdjustService")
     private AbstractCommonReqService orderAdjustService;
+
+    @Autowired
+    @Qualifier(value = "orderPayService")
+    private AbstractCommonReqService orderPayService;
 
     @Autowired
     @Qualifier(value = "queryPayOrderService")
@@ -120,7 +128,7 @@ public class ExchangeApiController {
     @Inner(value = false)
     @PostMapping(value = "order/pay")
     public ApiRespDto<String> galleryOrderCreate(@RequestBody ApiReqDto<OrderPayReqDto> reqDto) {
-        log.info("通道订单创建请求参数:{}", JSON.toJSON(reqDto));
+        log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
         return galleryOrderManager.galleryOrderCreate(reqDto.getContent());
     }
 

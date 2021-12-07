@@ -26,12 +26,6 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 	private String userId;
 
 	/**
-	 * 商户号
-	 */
-	@ApiModelProperty(value ="商户号")
-	private String merchantId;
-
-	/**
 	 * 查询类型
 	 */
 	@ApiModelProperty(value="查询类型")
