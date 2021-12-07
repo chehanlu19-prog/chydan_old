@@ -23,8 +23,6 @@ import java.util.ArrayList;
 @ApiModel(value = "商户进件请求实体类")
 public class MerchantIntoPieceDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "申请流水号")
     private String applyNo;
     @ApiModelProperty(value = "壹企付产品填写开户时上送的用户 ID")
@@ -37,7 +35,5 @@ public class MerchantIntoPieceDto {
     private String category;
     @ApiModelProperty(value = "客服电话（壹企付企业用户必传）")
     private String servicePhone;
-    @ApiModelProperty(value = "平台名称")
-    private String platformName;
     private ArrayList<AttachInfo> attachInfoList;
 }

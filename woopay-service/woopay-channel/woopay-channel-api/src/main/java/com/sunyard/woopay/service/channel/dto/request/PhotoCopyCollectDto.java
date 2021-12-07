@@ -23,8 +23,6 @@ import java.util.ArrayList;
 @ApiModel(value = "影印件采集请求参数")
 public class PhotoCopyCollectDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "交易流水号")
     private String txSN;
     /**
@@ -35,7 +33,7 @@ public class PhotoCopyCollectDto {
      * 30-信用支付-准入授权影像件
      * 40-信用支付-用信申请凭证
      */
-    @ApiModelProperty(value = "业务类型：")
+    @ApiModelProperty(value = "业务类型")
     private String businessType;
     @ApiModelProperty(value = "用户类型,11=个人,12=企业,13=个体户")
     private String userType;
