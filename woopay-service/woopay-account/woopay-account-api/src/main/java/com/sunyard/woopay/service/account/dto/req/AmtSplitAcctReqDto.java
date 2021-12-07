@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.account.dto.req;
 
 import com.sunyard.woopay.common.core.dto.Validate;
-import com.sunyard.woopay.service.account.dto.data.*;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -9,13 +8,13 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 开户申请
+ * 资金分账
  * @author daoq.c
  * @date 2021-11-23 20:41:04
  */
 @Data
-@ApiModel(value = "开户申请请求DTO")
-public class SplitAccountReqDto implements Serializable,Validate {
+@ApiModel(value = "资金分账请求DTO")
+public class AmtSplitAcctReqDto implements Serializable,Validate {
 
     @ApiModelProperty(value="付款电子账簿号")
     private String payElecBookNo;

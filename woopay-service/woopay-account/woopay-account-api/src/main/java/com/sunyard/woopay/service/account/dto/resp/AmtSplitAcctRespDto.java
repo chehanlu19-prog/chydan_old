@@ -5,13 +5,13 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * 开户申请
+ * 资金分账
  * @author daoq.c
  * @date 2021-11-23 20:41:04
  */
 @Data
-@ApiModel(value = "开户申请响应DTO")
-public class DrctnAccountRespDto {
+@ApiModel(value = "资金分账响应DTO")
+public class AmtSplitAcctRespDto {
 
     @ApiModelProperty(value="记账流水号")
     private String acctId;

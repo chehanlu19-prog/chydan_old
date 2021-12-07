@@ -1,10 +1,11 @@
 package com.sunyard.woopay.credit.dto.req;
 
+import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
+import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 /**
@@ -14,22 +15,27 @@ import java.math.BigDecimal;
  */
 @Data
 @ApiModel
-public class QuotaChangeReqDto {
+public class QuotaChangeReqDto implements BaseReqContentDto {
 
-	@NotNull(message = "商户编号不能为空")
 	@ApiModelProperty("商户编号")
 	private String merchantId;
 
-	@NotNull(message = "客户编号不能为空")
 	@ApiModelProperty("客户编号")
 	private String customerId;
 
-	@NotNull(message = "变更类型不能为空")
 	@ApiModelProperty("变更类型")
 	private String changeType;
 
-	@NotNull(message = "变更金额不能为空")
 	@ApiModelProperty("变更金额")
 	private BigDecimal changeAmout;
 
+	@Override
+	public void validateParam() {
+		IntoException.isEmpty("商户编号",merchantId);
+		IntoException.isEmpty("客户编号",customerId);
+		IntoException.isEmpty("变更类型",changeType);
+		if(this.changeAmout.compareTo(new BigDecimal(0))<=0){
+			throw IntoException.CHANGE_AMT_ILLEGAL;
+		}
+	}
 }

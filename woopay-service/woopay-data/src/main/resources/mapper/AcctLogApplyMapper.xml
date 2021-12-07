@@ -23,19 +23,25 @@
 
 <mapper namespace="com.sunyard.woopay.data.mapper.AcctLogApplyMapper">
 
-  <resultMap id="acctLogApplyMap" type="com.sunyard.woopay.data.entity.AcctLogApply">
-                  <id property="acctApplyId" column="ACCT_APPLY_ID"/>
-                        <result property="reqAcctApplyId" column="REQ_ACCT_APPLY_ID"/>
-                        <result property="acctType" column="ACCT_TYPE"/>
-                        <result property="galleryId" column="GALLERY_ID"/>
-                        <result property="blngSrcTp" column="BLNG_SRC_TP"/>
-                        <result property="blngSrcId" column="BLNG_SRC_ID"/>
-                        <result property="blngSrcName" column="BLNG_SRC_Name"/>
-                        <result property="openInfo" column="OPEN_INFO"/>
-                        <result property="signInfo" column="SIGN_INFO"/>
-                        <result property="applyStatus" column="APPLY_STATUS"/>
-                        <result property="applyTime" column="APPLY_TIME"/>
-                        <result property="createdTime" column="CREATED_TIME"/>
-                        <result property="updatedTime" column="UPDATED_TIME"/>
-            </resultMap>
+    <resultMap id="acctLogApplyMap" type="com.sunyard.woopay.data.entity.AcctLogApply">
+        <id property="applyId" column="APPLY_ID"/>
+        <result property="blngSrcId" column="BLNG_SRC_ID"/>
+        <result property="blngSrcName" column="BLNG_SRC_NAME"/>
+        <result property="blngSrcTp" column="BLNG_SRC_TP"/>
+        <result property="galleryId" column="GALLERY_ID"/>
+        <result property="acctType" column="ACCT_TYPE"/>
+        <result property="applyType" column="APPLY_TYPE"/>
+        <result property="applyData" column="APPLY_DATA"/>
+        <result property="galleryBackId" column="GALLERY_BACK_ID"/>
+        <result property="galleryBackData" column="GALLERY_BACK_DATA"/>
+        <result property="applyStatus" column="APPLY_STATUS"/>
+        <result property="createdTime" column="CREATED_TIME"/>
+        <result property="updatedTime" column="UPDATED_TIME"/>
+        <result property="deletedFlag" column="DELETED_FLAG"/>
+        <result property="remark" column="REMARK"/>
+        <result property="reserve1" column="RESERVE1"/>
+        <result property="reserve2" column="RESERVE2"/>
+        <result property="reserve3" column="RESERVE3"/>
+        <result property="reserve4" column="RESERVE4"/>
+    </resultMap>
 </mapper>

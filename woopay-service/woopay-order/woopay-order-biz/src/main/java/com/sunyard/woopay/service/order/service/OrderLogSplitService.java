@@ -20,6 +20,8 @@ package com.sunyard.woopay.service.order.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 
+import java.util.List;
+
 /**
  * 分账流水表
  *
@@ -31,9 +33,9 @@ public interface OrderLogSplitService extends IService<OrderLogSplit> {
 
 	/**
 	 * 更新分账结果
-	 * @param orderLogSplit
+	 * @param spList
 	 * @return
 	 */
-	int updateSplitStatus(OrderLogSplit orderLogSplit);
+	boolean updateBatchSplitInfo(List<OrderLogSplit> spList, String status);
 
 }

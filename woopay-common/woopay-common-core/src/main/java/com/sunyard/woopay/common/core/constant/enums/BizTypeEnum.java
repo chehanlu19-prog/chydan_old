@@ -2,7 +2,9 @@ package com.sunyard.woopay.common.core.constant.enums;
 
 import com.sunyard.woopay.common.core.util.MapUtils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -38,6 +40,10 @@ public enum BizTypeEnum implements EnumAware{
 
 	public static BizTypeEnum get(String code) {
 		return map.get(code);
+	}
+
+	public static Map<String, BizTypeEnum> getList() {
+		return map;
 	}
 
 	@Override
