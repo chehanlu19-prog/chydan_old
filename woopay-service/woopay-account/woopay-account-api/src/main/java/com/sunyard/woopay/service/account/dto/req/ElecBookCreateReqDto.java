@@ -22,7 +22,7 @@ public class ElecBookCreateReqDto implements Serializable,Validate {
     @ApiModelProperty(value="电子账簿名称")
     private String bookName;
 
-    @ApiModelProperty(value="电子账簿类型：01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-其他账簿")
+    @ApiModelProperty(value="电子账簿类型：01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-营销账簿")
     private String bookType;
 
     @Override
