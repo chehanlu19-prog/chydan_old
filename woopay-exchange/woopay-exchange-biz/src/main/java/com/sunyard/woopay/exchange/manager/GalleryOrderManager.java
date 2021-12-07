@@ -249,18 +249,13 @@ public class GalleryOrderManager {
 	private R customerPay( PayOrderQueryInfoRespDto orderLogPay) throws Exception {
 		PayApiDto payApiDto = new PayApiDto();
 		//主要参数
-		payApiDto.setInstitutionID("");//机构编号--由渠道前置设置
 		//payApiDto.setTxSN(GUIDGenerator.genGUID());//交易流水号
 		payApiDto.setTxSN("");//交易流水号
-		payApiDto.setOrderNo("");//业务订单号
-		payApiDto.setTerminalUserID("");//终端用户 ID
 		payApiDto.setPayerUserID(orderLogPay.getCustomerId());//付款用户 ID
 		payApiDto.setPayeeUserID(orderLogPay.getMerchantId());//收款用户 ID
 		payApiDto.setPayeeAccountNumber(orderLogPay.getInAcctNo());//收款用户账号
 		payApiDto.setPaymentWay("80");//支付方式--跳转支付
 		payApiDto.setAmount(orderLogPay.getOrderPayAmt().toString());//支付金额
-		payApiDto.setExpirePeriod(orderLogPay.getPayOrderOvertime());//交易失效时间
-		payApiDto.setPageURL("");//回调 URL 地址
 		payApiDto.setGoodsTag("");//订单优惠标记
 		payApiDto.setGoodsName("");//商品名称
 		payApiDto.setPlatformName("");//平台名称
@@ -269,7 +264,7 @@ public class GalleryOrderManager {
 		payApiDto.setNoticeURL("");//后台通知地址
 		payApiDto.setRemark("");//备注
 		payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
-		payApiDto.setExtension("");//扩展域
+
 		//跳转支付参数
 		payApiDto.setPayWay("");//支付方式:45=H5支付 46=APP 支付 47=手机迷你付 48=手机 Pay 50=JSAPI
 		payApiDto.setPayType("");//支付类型
