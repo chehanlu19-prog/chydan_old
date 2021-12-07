@@ -23,8 +23,6 @@ import java.util.ArrayList;
 @ApiModel(value = "延迟分账请求参数")
 public class DelayAccountDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "延迟分账交易流水号")
     private String txSN;
     @ApiModelProperty(value = "原支付交易流水号")

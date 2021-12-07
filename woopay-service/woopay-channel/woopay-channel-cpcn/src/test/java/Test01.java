@@ -66,7 +66,6 @@ public class Test01 {
 		CardBindDto cardBindDto = new CardBindDto();
 		cardBindDto.setBindingTxSN(GUIDGenerator.genGUID()); //202111221600406273980727369
 		cardBindDto.setUserID("a001");
-		cardBindDto.setAcceptanceConfirmType("1011111");
 		cardBindDto.setBankCardType("10");
 		cardBindDto.setOperationFlag("10");
 		cardBindDto.setBindingWay("20");
@@ -79,7 +78,6 @@ public class Test01 {
 		cardBindDto.setCity("330100");
 		cardBindDto.setValidDate("2210");
 		cardBindDto.setCVN2("110");
-		cardBindDto.setTransferChargeFlag("1");
         //tx4611Request.setNoticeURL(noticeURL);
         //tx4611Request.setPageURL(pageURL);
 		cardBindDto.setBankPhoneNumber("18362918308");
@@ -94,10 +92,10 @@ public class Test01 {
     public void test4613() throws Exception {
         //4613-绑卡确认
 		CardBindConfirmDto cardBindConfirmDto = new CardBindConfirmDto();
-		cardBindConfirmDto.setTxSN("202112021500337767230402201");
+		cardBindConfirmDto.setTxSN("202112071408441508644381286");
 		cardBindConfirmDto.setVerifyWay("20");
         //tx4613Request.setSMSCode("134679");
-		cardBindConfirmDto.setAmount("23");
+		cardBindConfirmDto.setAmount("11");
 //        tx4613Request.process();
 		log.info("请求参数{}", JSONUtil.toJsonStr(cardBindConfirmDto));
 		String response = HttpUtil.post("http://localhost:9090/cpcn/openaccount/cardBindConfirm", JSONUtil.toJsonStr(cardBindConfirmDto));
@@ -129,22 +127,10 @@ public class Test01 {
 		openAccountDto.setUserID("a001");
         //tx4601Request.setParentUserID("");
 		openAccountDto.setUserType("12");
-		openAccountDto.setAcceptanceConfirmType("1011111");
 		openAccountDto.setAccountLevel("1");
 		openAccountDto.setImageCollectionTxSN("202111221713130814205490616");
         //tx4601Request.setNoticeURL(noticeURL);
 		openAccountDto.setBusinessType("20");
-
-        //tx4601Request.setPhoneNumber("18362918308");
-        //tx4601Request.setUserName("bb");
-        //tx4601Request.setCredentialType("0");
-        //tx4601Request.setCredentialNumber("620444199709071914");
-        //tx4601Request.setIssDate("20190809");
-        //tx4601Request.setExpiryDate("20991231");
-        //tx4601Request.setIndAddress("浙江省杭州滨江区江南大道");
-        //tx4601Request.setIndEmail("123@qq.com");
-        //tx4601Request.setCredentialAddress("浙江省杭州滨江区江南大道");
-        //tx4601Request.setOccupation("1A");
 
 		openAccountDto.setCorporationName("aaaa");
 		openAccountDto.setCorporationShort("aaaa");
@@ -170,33 +156,6 @@ public class Test01 {
 		openAccountDto.setLegalPersonContactNumber("18362918309");
 		openAccountDto.setLegalPersonEmail("123@qq.com");
 
-        //tx4601Request.setManagerName("bb");
-        //tx4601Request.setManagerCredentialType("0");
-        //tx4601Request.setManagerCredentialNumber("620444199709071914");
-        //tx4601Request.setManagerIssDate("20190809");
-        //tx4601Request.setManagerExpiryDate("20991231");
-        //tx4601Request.setManagerContactNumber("18362918308");
-        //tx4601Request.setManagerEmail("123@qq.com");
-        //tx4601Request.setManagerCredentialAddress("浙江省杭州滨江区江南大道");
-        //tx4601Request.setManagerOccupation("1A");
-        //tx4601Request.setRetailerRegNumber("000001");
-        //tx4601Request.setRetailerName("bb");
-        //tx4601Request.setRetailerLicenseIssDate("20190809");
-        //tx4601Request.setRetailerLicenseExpiryDate("20991231");
-        //tx4601Request.setRetailerFormation("10");
-        //tx4601Request.setRetailerAddress("http://www.taobao.com/?username=admin&amp;password=cfca");
-        //tx4601Request.setRetailerProvince("33");
-        //tx4601Request.setRetailerCity("330100");
-        //tx4601Request.setRetailerDistrict("330108");
-        //tx4601Request.setRetailerBusinessScope("retailerBusinessScope");
-
-		openAccountDto.setBindingTxSN(GUIDGenerator.genGUID());
-		openAccountDto.setBankID("100");
-		openAccountDto.setBankAccountNumber("6255861839201750110");
-		openAccountDto.setBankPhoneNumber("18362918310");
-		openAccountDto.setBranchName("邮政银行");
-		openAccountDto.setBankProvince("33");
-		openAccountDto.setBankCity("330100");
 		log.info("请求参数{}", JSONUtil.toJsonStr(openAccountDto));
 		String response = HttpUtil.post("http://localhost:9090/cpcn/openaccount/openAccount", JSONUtil.toJsonStr(openAccountDto));
 		log.info("应答信息:{}", response);

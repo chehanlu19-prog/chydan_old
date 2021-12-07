@@ -23,18 +23,12 @@ import java.util.ArrayList;
 @ApiModel(value = "开户请求参数")
 public class OpenAccountDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "开户流水号")
     private String txSN;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    @ApiModelProperty(value = "归属父级用户 ID")
-    private String parentUserID;
     @ApiModelProperty(value = "用户类型，11=个人用户，12=企业用户，13=个体工商用户")
     private String userType;
-    @ApiModelProperty(value = "确权方式")
-    private String acceptanceConfirmType;
     @ApiModelProperty(value = "账户层级,中金账户必填，层级分为1-10 级")
     private String accountLevel;
     @ApiModelProperty(value = "影印件采集交易流水号(4600 接口中的 TxSN)")
@@ -43,39 +37,6 @@ public class OpenAccountDto {
     private String noticeURL;
     @ApiModelProperty(value = "业务类型，10=开户(默认)，20=开户并绑卡")
     private String businessType;
-    /**
-     * 个人开户选择域
-     */
-    @ApiModelProperty(value = "开户手机号码")
-    private String phoneNumber;
-    @ApiModelProperty(value = "用户姓名")
-    private String userName;
-    @ApiModelProperty(value = "证件类型，0-身份证，2-外国护照，5-港澳居民来往内地通行证，6-台湾居民来往大陆通行证")
-    private String credentialType;
-    @ApiModelProperty(value = "证件号码")
-    private String credentialNumber;
-    @ApiModelProperty(value = "证件发证日")
-    private String issDate;
-    @ApiModelProperty(value = "证件到期日")
-    private String expiryDate;
-    @ApiModelProperty(value = "联系地址")
-    private String indAddress;
-    @ApiModelProperty(value = "个人邮箱")
-    private String indEmail;
-    @ApiModelProperty(value = "身份证地址")
-    private String credentialAddress;
-	/**
-	 * 职业：
-	 * 1A=各类专业，技术人员
-	 * 1B=国家机关，党群组织，企事业单位的负责人
-	 * 1C=办事人员和有关人员, D=商业工作人员
-	 * 1E=服务性工作人员, 1F=农林牧渔劳动者
-	 * 1G=生产工作，运输工作和部分体力劳动者
-	 * 1H=不便分类的其他劳动者
-	 */
-	@ApiModelProperty(value = "职业")
-    private String occupation;
-
     /**
      * 企业开户选择域
      */
@@ -200,23 +161,4 @@ public class OpenAccountDto {
     @ApiModelProperty(value = "经营范围")
     private String retailerBusinessScope;
 
-    /**
-     * 绑定银行账户域
-     */
-    @ApiModelProperty(value = "银行账户绑定流水号")
-    private String bindingTxSN;
-    @ApiModelProperty(value = "绑定银行 ID")
-    private String bankID;
-    @ApiModelProperty(value = "银行账户号码")
-    private String bankAccountNumber;
-    @ApiModelProperty(value = "银行卡预留手机号码")
-    private String bankPhoneNumber;
-    @ApiModelProperty(value = "人民银行联行号")
-    private String cNAPSCode;
-    @ApiModelProperty(value = "分支行名称")
-    private String branchName;
-    @ApiModelProperty(value = "省份")
-    private String bankProvince;
-    @ApiModelProperty(value = "城市")
-    private String bankCity;
 }

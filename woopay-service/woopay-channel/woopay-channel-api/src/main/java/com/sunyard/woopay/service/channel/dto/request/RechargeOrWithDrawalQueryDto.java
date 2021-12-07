@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "提现查询请求参数")
 public class RechargeOrWithDrawalQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "原交易流水号")
     private String sourceTxSN;
     @ApiModelProperty(value = "原业务交易编码")
