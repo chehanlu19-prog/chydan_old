@@ -1,6 +1,5 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
-import cn.hutool.core.date.DatePattern;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -16,8 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Map;
 /**
  * @Description 支付订单查询
@@ -80,13 +77,9 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		QueryPayOrderRespOrderInfoDto queryPayOrderRespOrderInfoDto = new QueryPayOrderRespOrderInfoDto();
 		queryPayOrderRespOrderInfoDto.setSubject(orderLogPay.getSubject());//订单标题
 		queryPayOrderRespOrderInfoDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());//订单总金额
-		queryPayOrderRespOrderInfoDto.setOrderPayAmt(orderLogPay.getOrderPayAmt().toString());//订单应付金额
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识
-		queryPayOrderRespOrderInfoDto.setOrderStatus(orderLogPay.getOrderStatus());//订单状态
-		LocalDateTime createdTime = LocalDateTime.parse(orderLogPay.getCreatedTime(), DateTimeFormatter.ofPattern(DatePattern.NORM_DATETIME_PATTERN));
-		queryPayOrderRespOrderInfoDto.setCreatedTime(createdTime);//订单创建时间
 		queryPayOrderRespDto.setOrderInfo(queryPayOrderRespOrderInfoDto);
 
 		//场景信息
