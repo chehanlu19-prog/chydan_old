@@ -58,6 +58,7 @@ public class ImageFileCollectManager {
             log.info("收到影印件上传请求:{}", JSONUtil.toJsonStr(imageFileCollectReq));
             // 请求参数校验
             imageFileCollectReq.validateParam();
+
             // 查询影印件采集进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
@@ -66,6 +67,7 @@ public class ImageFileCollectManager {
                             .eq(AcctLogApply::getGalleryId, imageFileCollectReq.getGalleryId())
                             .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.IMAGE_COLLECT.getCode()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
+
             if(null == acctLogApply){
                 // 初次提交，新增申请记录
                 acctLogApply = new AcctLogApply();
@@ -185,7 +187,6 @@ public class ImageFileCollectManager {
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 
             } else if(StringUtils.equals("01", reqDto.getAcctType())){
-
                 // 个体工商户
                 photoCopyCollectDto.setUserType("13");
                 // 统一社会信用代码证件照

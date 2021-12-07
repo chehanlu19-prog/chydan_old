@@ -59,6 +59,36 @@ public class AccountTradeManager {
                 return R.failed("未查询到电子账簿！");
             }
 
+            if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "01")){
+                // 支付记账
+
+
+
+
+            } else if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "02")){
+                // 退款记账
+                if(StringUtils.equals(amtTradeAcctReqDto.getAcctAmtType(), "01")){
+
+                } else {
+
+                }
+            } else if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "04")){
+                // 退款记账
+                if(StringUtils.equals(amtTradeAcctReqDto.getAcctAmtType(), "01")){
+
+                } else {
+
+                }
+            } else if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "05")){
+                // 退款记账
+                if(StringUtils.equals(amtTradeAcctReqDto.getAcctAmtType(), "01")){
+
+                } else {
+
+                }
+            } else {
+                return R.failed("记账类型暂不支持，请检查！！！");
+            }
 
             // TODO 根据账务类型（支付、退款），更新账户、账簿资金余额，完成更新后，生成记账流水
 
@@ -69,7 +99,5 @@ public class AccountTradeManager {
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
-
-
 
 }
