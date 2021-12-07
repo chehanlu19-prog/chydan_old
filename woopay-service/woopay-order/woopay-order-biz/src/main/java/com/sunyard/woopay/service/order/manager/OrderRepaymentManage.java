@@ -80,6 +80,7 @@ public class OrderRepaymentManage {
 				String subId = sequence.nextNo();
 				subOrderLogPay.setOrderId(subId);
 				subOrderLogPay.setPrntOrderId(id);//父订单编号
+				subOrderLogPay.setOutOrderId(orderInfoDtoList.get(i).getSubOutOrdId());
 				subOrderLogPay.setPayOrderOvertime(orderLogPay.getPayOrderOvertime());//订单超时时间
 				subOrderLogPay.setRequestTime(LocalDateTime.now());//请求时间
 				subOrderLogPay.setFunderId(orderInfoDtoList.get(i).getFunderId());

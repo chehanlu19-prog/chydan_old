@@ -300,4 +300,5 @@ public interface CpcnServiceFeign {
      */
     @PostMapping("/orderClose")
     ResponseDto<OrderCloseRespDto> orderClose(@RequestBody OrderCloseReqDto orderCloseReqDto);
+
 }
