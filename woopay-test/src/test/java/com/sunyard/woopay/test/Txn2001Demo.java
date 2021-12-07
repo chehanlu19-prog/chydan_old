@@ -1,10 +1,10 @@
 package com.sunyard.woopay.test;
 
-import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
+import com.sunyard.woopay.api.dto.*;
 import com.sunyard.woopay.api.enums.BizChannelEnum;
 import com.sunyard.woopay.api.enums.BizScenesEnum;
 import com.sunyard.woopay.api.enums.DisableStgEnum;
@@ -19,8 +19,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import java.io.UnsupportedEncodingException;
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 
 @Slf4j
 @RunWith(SpringRunner.class)
@@ -45,17 +46,18 @@ public class Txn2001Demo {
         payOrderRequest.setQuitUrl("http://www.baidu.com");
         payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/payResult/notify");
         payOrderRequest.setOverTime("60");
-        PrecreatePayOrderRequest.PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderRequest.PrecreatePayOrderReqOrderInfoDto();
+        PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderReqOrderInfoDto();
         orderInfoDto.setSubject("测试");
         orderInfoDto.setMerchantId("20000");
         orderInfoDto.setInAcctNo("20001");
-        orderInfoDto.setSumAmt(new BigDecimal(100));
+        orderInfoDto.setSumAmt("100");
+        payOrderRequest.setCustomerId("20080808");
         // 禁用分期标识
         orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
         payOrderRequest.setOrderInfo(orderInfoDto);
         // 商户备注字段需上传会员及历史消费信息
         payOrderRequest.setMerchantRemark(packMchRemark());
-        PrecreatePayOrderRequest.ScenesInfoDto scenesInfoDto = new PrecreatePayOrderRequest.ScenesInfoDto();
+        ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
         scenesInfoDto.setStoreId("10001");
         scenesInfoDto.setStoreName("上海路1号店");
         payOrderRequest.setScenesInfo(scenesInfoDto);
@@ -80,9 +82,9 @@ public class Txn2001Demo {
         return (String) jsonObject.get("token");
     }
 
-    private String packGoodInfoList() throws UnsupportedEncodingException {
+    private List packGoodInfoList() throws UnsupportedEncodingException {
         // 商品列表
-        JSONArray goodInfoList = new JSONArray();
+        List goodInfoList = new ArrayList();
         // 商品1
         JSONObject good = new JSONObject();
         // 品牌名称
@@ -109,7 +111,7 @@ public class Txn2001Demo {
         good2.set("goodPrice", "699");
         goodInfoList.add(good);
         goodInfoList.add(good2);
-        return goodInfoList.toString();
+        return goodInfoList;
     }
 
     /**
@@ -117,38 +119,38 @@ public class Txn2001Demo {
      *
      * @return
      */
-    private String packMchRemark() {
+    private MerchantRemarkDto packMchRemark() {
         // 用户消费信息
-        String custHstCspInfo = packCustHstCspInfo();
+        CustHstCspInfo custHstCspInfo = packCustHstCspInfo();
         // 用户会员信息
-        String mbrInfo = packMbrInfo();
-        JSONObject remark = new JSONObject();
-        remark.set("custHstCspInfo", custHstCspInfo);
-        remark.set("mbrInfo", mbrInfo);
-        return remark.toString();
+        MbrInfo mbrInfo = packMbrInfo();
+        MerchantRemarkDto remark = new MerchantRemarkDto();
+        remark.setCustHstCspInfo(custHstCspInfo);
+        remark.setMbrInfo(mbrInfo);
+        return remark;
     }
 
-    private String packMbrInfo() {
-        JSONObject mbrInfo = new JSONObject();
+    private MbrInfo packMbrInfo() {
+        MbrInfo mbrInfo = new MbrInfo();
         // 会员编号
-        mbrInfo.set("mbrId", "20210000001");
+        mbrInfo.setMbrId("20210000001");
         // 会员手机号
-        mbrInfo.set("mbrPhn", "18900000001");
+        mbrInfo.setMbrPhn("18900000001");
         // 会员注册时间
-        mbrInfo.set("mbrRegTime", "20211203 143012");
+        mbrInfo.setMbrRegTime("20211203 143012");
         // 会员最后一次活跃时间
-        mbrInfo.set("mbrLastActTime", "20211204 152811");
-        return mbrInfo.toString();
+        mbrInfo.setMbrLastActTime("20211204 152811");
+        return mbrInfo;
     }
 
-    private String packCustHstCspInfo() {
-        JSONObject info = new JSONObject();
+    private CustHstCspInfo packCustHstCspInfo() {
+        CustHstCspInfo info = new CustHstCspInfo();
         // 客户上次消费时间
-        info.set("lastCspTime", "20211204 132811");
+        info.setLastCspTime("20211204 132811");
         // 客户上次消费方式
-        info.set("lastCspMode", "4");
+        info.setLastCspMode("4");
         // 年消费频次
-        info.set("annCspCnt", "8");
-        return info.toString();
+        info.setAnnCspCnt("8");
+        return info;
     }
 }

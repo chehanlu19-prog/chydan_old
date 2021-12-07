@@ -1,12 +1,11 @@
 package com.sunyard.woopay.api.request;
 
 import com.sunyard.woopay.api.WoopayRequestContent;
+import com.sunyard.woopay.api.dto.*;
 import com.sunyard.woopay.api.response.PrecreatePayOrderResponse;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @ClassName PrecreatePayOrderRequest
@@ -38,7 +37,7 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
     /**
      * ip及其他设备信息
      */
-    private String devcInfo;
+    private DevcInfo devcInfo;
 
     /**
      * 返回地址
@@ -73,7 +72,7 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
     /**
      * 商品信息
      */
-    private List goodInfoList;
+    private List<GoodInfo> goodInfoList;
 
     /**
      * 商户备用字段
@@ -104,73 +103,4 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
     public void validateParam() {
 
     }
-
-    @Data
-    public static class PrecreatePayOrderReqOrderInfoDto {
-
-        /**
-         * 订单标题
-         */
-        private String subject;
-
-        /**
-         * 商户编号
-         */
-        private String merchantId;
-
-        /**
-         * 收款账簿号
-         */
-        private String inAcctNo;
-
-        /**
-         * 订单总金额
-         */
-        private BigDecimal sumAmt;
-
-        /**
-         * 禁用分期标识
-         */
-        private String disableStg;
-    }
-
-    @Data
-    public static class PrecreatePayOrderReqMerchantRemarkDto {
-        /**
-         * 用户消费行为信息
-         */
-        private Object custHstCspInfo;
-
-        /**
-         * 会员信息
-         */
-        private Object mbrInfo;
-    }
-
-    @Data
-    public static class ScenesInfoDto {
-        /**
-         * 门店编号
-         */
-        private String storeId;
-
-        /**
-         * 门店名称
-         */
-        private String storeName;
-    }
-
-	@Data
-	public static class MerchantRemarkDto {
-
-		/**
-		 * 用户消费行为信息
-		 */
-		private Map custHstCspInfo;
-
-		/**
-		 * 会员信息
-		 */
-		private Map mbrInfo;
-	}
 }

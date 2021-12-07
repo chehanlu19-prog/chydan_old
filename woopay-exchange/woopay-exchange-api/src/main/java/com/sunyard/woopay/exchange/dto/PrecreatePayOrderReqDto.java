@@ -38,16 +38,16 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     private String bizChannel;
 
     /**
+     * 设备信息
+     */
+    @ApiModelProperty(value = "设备信息")
+    private DevcInfo devcInfo;
+
+    /**
      * 支付场景
      */
     @ApiModelProperty(value = "支付场景")
     private String bizScenes;
-
-    /**
-     * ip及其他设备信息
-     */
-    @ApiModelProperty(value = "ip及其他设备信息")
-    private String devcInfo;
 
     /**
      * 返回地址
@@ -89,7 +89,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
      * 商品信息
      */
     @ApiModelProperty(value = "商品信息")
-    private List goodInfoList;
+    private List<GoodInfo> goodInfoList;
 
     /**
      * 商户备用字段
@@ -179,12 +179,14 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
         if (!RegularUtil.regularEx(Regulars.regEx11, orderInfo.getSumAmt().toString())) {
             throw new ParamValidateIllegalException(ParamValidateError.AMT_ILL_ERROR);
         }
-        //订单总金额>0
-        if (orderInfo.getSumAmt() == null || orderInfo.getSumAmt().compareTo(BigDecimal.ZERO) <= 0) {
+        // 订单总金额
+        if (StringUtils.isEmpty(orderInfo.getSumAmt())) {
             throw new ParamValidateIllegalException(ParamValidateError.AMT_LESS_ZERO_ERROR);
         }
-
-
+        // 订单
+        if (new BigDecimal(orderInfo.getSumAmt()).compareTo(BigDecimal.ZERO) <= 0) {
+            // TODO 补充校验
+        }
     }
 
 }
