@@ -495,9 +495,14 @@ import store from "@/store";
             this.$refs.form1.clearValidate()
             this.$refs.form1.resetFields()
           },
+          // 企业用户开户信息维护
           submitCorporation(loading,done) {
             var paramValue=JSON.stringify({individual:this.formDataCorporation})
-            var  data={organId:this.formDataCorporation.organId,paramValue:paramValue,paramName:"Retailer"}
+            var  data={
+              organId:this.formDataCorporation.organId,
+              paramName:"Retailer",
+              paramValue:paramValue,
+            }
             addObjEx(data).then(data => {
               this.$message.success('添加成功')
               this.$refs.form2.restFrom();
