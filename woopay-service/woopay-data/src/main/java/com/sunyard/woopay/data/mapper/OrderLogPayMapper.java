@@ -37,4 +37,6 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 
 	List<RepayPlan> queryRepayInfo(String orderId);
 
+	List<OrderLogPay> queryByOrderStatus(String orderStatus,String createTime);
+
 }

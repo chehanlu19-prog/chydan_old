@@ -17,12 +17,14 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 分账流水表
@@ -44,7 +46,16 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 	}
 
 	@Override
-	public int updateSplitStatus(OrderLogSplit orderLogSplit) {
-		return 0;
+	public boolean updateBatchSplitInfo(List<OrderLogSplit> spList, String status) {
+
+		//更新分账结果- 1-已分账
+		List<OrderLogSplit> finallySplit = new ArrayList<>();
+		for (OrderLogSplit orderLogSplit : spList){
+			orderLogSplit.setSplitStatus(status);
+			orderLogSplit.setUpdatedTime(LocalDateTime.now());
+			finallySplit.add(orderLogSplit);
+		}
+		return super.updateBatchById(finallySplit);
 	}
+
 }
