@@ -158,10 +158,6 @@ public class SplitAcctManage {
 			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
 			return mchResult;
 		}
-		if(mchResult.getData() ==null){
-			log.info("查询商户的账簿信息为空！");
-			return R.failed("查询商户的账簿信息为空");
-		}
 		List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  mchResult.getData();
 		log.info("查询商户的账簿信息返回结果：{}",mchResult.getData());
 
@@ -258,7 +254,9 @@ public class SplitAcctManage {
 		platSplit.setSplitId(sequence.nextNo());
 		platSplit.setOrderId(ordPay.getOrderId());//订单号
 		platSplit.setSplitType("00");//00 分平台服务费
-		platSplit.setSplitAmt(ordPay.getPlatFeeAmt());//分账金额
+		//计算平台服务费
+		BigDecimal platFeeAmt = ordPay.getOrderSumAmt().multiply(new BigDecimal(0.8)).multiply(new BigDecimal(100));
+		platSplit.setSplitAmt(platFeeAmt);//分账金额
 		platSplit.setPyerSrcTp("M");
 		platSplit.setPyerId(ordPay.getMerchantId());
 		platSplit.setPyerAcctNo(pyerElecBook.getAcctNo());

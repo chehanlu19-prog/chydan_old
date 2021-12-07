@@ -95,6 +95,6 @@
 
 
 	<select id="queryByOrderStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
-            SELECT * FROM order_log_pay WHERE ORDER_STATUS=#{order_status} and DATE_FORMAT(CREATED_TIME,'%Y%m%d') = #{create_time}
+            SELECT * FROM order_log_pay WHERE ORDER_STATUS=#{arg0} and DATE_FORMAT(CREATED_TIME,'%Y%m%d') = #{arg1}
       </select>
 </mapper>

@@ -8,7 +8,6 @@ import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
 import com.sunyard.woopay.service.order.manager.QueryManager;
-import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -38,7 +37,6 @@ public class PayOrderController {
 
 	@Autowired
 	private PayNotifyManager payNotifyManager;
-	private final OrderLogPayService orderLogPayService;
 	/**
 	 * 更新支付订单流水表
 	 * @param req

@@ -2,7 +2,6 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -64,13 +63,20 @@ public class QueryManager {
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(orderLogPay.getOrderId());
 			payQueryDto.setSourceTxTime("");
-			log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
+		/*	log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
 			R result = cannelFeign.payQuery(payQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起订单查询失败，失败原因：{}",result.getMsg());
 			}
 			PayQueryResDto respDto = ConvertUtils.convertData(result.getData(),PayQueryResDto.class);
-			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);
+			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);*/
+
+			//todo 模拟返回参数
+			PayQueryResDto respDto = new PayQueryResDto();
+			respDto.setTxSN(orderLogPay.getOrderId());
+			respDto.setAmount(orderLogPay.getOrderPayAmt().toString());
+			respDto.setStatus("30");
+			respDto.setPayAmount(orderLogPay.getOrderPayAmt().toString());
 
 			PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
 			respDto1.setGalleryPayNo(respDto.getTxSN());
