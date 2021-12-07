@@ -228,8 +228,6 @@ public class BindCardManager {
         try {
             CardBindDto cardBindDto = new CardBindDto();
             cardBindDto.setBindingTxSN(sequence.nextNo());// 银行账户绑定流水号
-            cardBindDto.setUserID(bindBankCardReqDto.getBlngSrcId());
-            cardBindDto.setAcceptanceConfirmType("10");// 确权方式
             cardBindDto.setBankAccountName(bindBankCardReqDto.getBindBankCardInfo().getName());
             cardBindDto.setBankAccountNumber(bindBankCardReqDto.getBindBankCardInfo().getBankAcctNo());
             cardBindDto.setBankAccountType(bindBankCardReqDto.getAcctType());
