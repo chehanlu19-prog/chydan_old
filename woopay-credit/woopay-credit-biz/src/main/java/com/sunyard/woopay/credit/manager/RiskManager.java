@@ -14,8 +14,6 @@ import com.sunyard.woopay.credit.dto.resp.AccessRespDto;
 import com.sunyard.woopay.credit.dto.resp.CustomerOrderRiskRespDto;
 import com.sunyard.woopay.credit.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -31,14 +29,13 @@ import java.util.*;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class RiskManager {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	@Value("${riskUrl}")
+	@Value("${risk.riskUrl}")
 	private String riskurl;
 
 
