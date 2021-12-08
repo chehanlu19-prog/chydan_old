@@ -42,7 +42,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogPay.setSplitStatus("1");
+		orderLogPay.setSplitStatus("1");//1 待分账 2 分账中 3 已记账
+		orderLogPay.setFunderPayStatus("1");//1 待垫资、2 垫资中  3 已垫资
+		orderLogPay.setRepayStatus("1");//1 待还款 2 还款中 3 已记账 4 已逾期
+		orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 支付失败 5 已取消
 		orderLogPay.setDeletedFlag("N");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
@@ -100,8 +103,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public List<OrderLogPay> queryByOrderStatus(String status, String createTime) {
-		return baseMapper.queryByOrderStatus(status,createTime);
+	public List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus, String createTime) {
+		return baseMapper.queryByOrderStatus(orderStatus,funderPayStatus,splitStatus,createTime);
 	}
 
 }

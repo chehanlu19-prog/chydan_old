@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
@@ -25,8 +26,10 @@ import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.security.util.JsonUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
+import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreAcqGalleryInfoMapper;
+import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.data.BusinessInfo;
@@ -37,11 +40,16 @@ import com.sunyard.woopay.service.core.entity.PhotoCopyPo;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 /**
@@ -71,15 +79,68 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 
     @Override
+	@Transactional(rollbackFor = Exception.class)
     public Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
-        coreOrganExpandInfo.setOrganExpandId(sequence.nextNo());
-        coreOrganExpandInfo.setCreatedTime(LocalDateTime.now());
-        coreOrganExpandInfo.setUpdatedTime(LocalDateTime.now());
-        coreOrganExpandInfo.setDeletedFlag("Y");
-        return SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
-    }
+
+//        coreOrganExpandInfo.setOrganExpandId(sequence.nextNo());
+//        coreOrganExpandInfo.setCreatedTime(LocalDateTime.now());
+//        coreOrganExpandInfo.setUpdatedTime(LocalDateTime.now());
+//        coreOrganExpandInfo.setDeletedFlag("Y");
+		String json=JsonUtils.toJsonString(coreOrganExpandInfo.getParamValue());
+		Boolean flag=true;
+
+		Map<String,Object> paramValue=JsonUtils.toBean(json,Map.class);
+		Set<Map.Entry<String ,Object>> entries=paramValue.entrySet();
+		for(Map.Entry<String ,Object> entry:entries){
+			CoreOrganExpandInfo info=new CoreOrganExpandInfo();
+			info.setOrganExpandId(sequence.nextNo());
+			info.setCreatedTime(LocalDateTime.now());
+			info.setUpdatedTime(LocalDateTime.now());
+			info.setDeletedFlag("Y");
+			info.setOrganId(coreOrganExpandInfo.getOrganId());
+			info.setParamName(entry.getKey());
+			info.setParamValue(JsonUtils.toJsonString(entry.getValue()));
+			if(SqlHelper.retBool(baseMapper.insert(info))){
+				flag=true;
+			}else {
+				flag=false;
+			}
+		}
+		return flag; //SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
 
 
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
+		String json=JsonUtils.toJsonString(coreOrganExpandInfo.getParamValue());
+		Boolean flag=true;
+
+		Map<String,Object> paramValue=JsonUtils.toBean(json,Map.class);
+		Set<Map.Entry<String ,Object>> entries=paramValue.entrySet();
+		for(Map.Entry<String ,Object> entry:entries){
+			CoreOrganExpandInfo info=new CoreOrganExpandInfo();
+			info.setOrganExpandId(sequence.nextNo());
+			info.setCreatedTime(LocalDateTime.now());
+			info.setUpdatedTime(LocalDateTime.now());
+			info.setDeletedFlag("Y");
+			info.setOrganId(coreOrganExpandInfo.getOrganId());
+			info.setParamName(entry.getKey());
+			info.setParamValue(JsonUtils.toJsonString(entry.getValue()));
+			//update语句
+			QueryWrapper queryWrapper=new QueryWrapper();
+			queryWrapper.eq("organ_id",coreOrganExpandInfo.getOrganId());
+			queryWrapper.eq("param_name",entry.getKey());
+
+			if(SqlHelper.retBool(baseMapper.update(info,queryWrapper))){
+				flag=true;
+			}else {
+				flag=false;
+			}
+		}
+		return flag;
+	}
 
 
 	//影印件上传

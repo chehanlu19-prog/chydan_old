@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 
 /**
  * 机构扩展信息表
@@ -28,5 +29,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo> {
 
     Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo);
+
+	Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo);
 
 }
