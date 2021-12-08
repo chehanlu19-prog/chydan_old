@@ -55,10 +55,11 @@ public class BindCardManager {
             log.info("收到绑卡确认请求:{}", JSONUtil.toJsonStr(bindBankCardConfirmReqDto));
             // 请求参数校验
             bindBankCardConfirmReqDto.validateParam();
-            // 查询电子账户是否已经完成绑卡
+
+            // 查询最新一次记录，电子账户是否已经完成绑卡
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
-                            .eq(AcctLogApply::getDeletedFlag, "0")
+                            .eq(AcctLogApply::getDeletedFlag, "0")// 0-正常 1-伪删除
                             .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.BIND_CARD.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, bindBankCardConfirmReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, bindBankCardConfirmReqDto.getBlngSrcId())
@@ -158,6 +159,7 @@ public class BindCardManager {
                             .eq(AcctLogApply::getBlngSrcId, bindBankCardReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, bindBankCardReqDto.getGalleryId()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
+
             if(null == acctLogApply){
                 // 初次提交，新增申请记录
                 acctLogApply = new AcctLogApply();
@@ -165,6 +167,7 @@ public class BindCardManager {
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(bindBankCardReqDto));
                 acctLogApply.setApplyType(OpenAcctProcessEnum.BIND_CARD.getCode());
                 acctLogApplyService.insert(acctLogApply);
+
             } else {
                 // 校验绑卡是否已经完成
                 if(StringUtils.equals(acctLogApply.getApplyStatus(), "S")){
@@ -226,8 +229,10 @@ public class BindCardManager {
      */
     private R sendCardBindRequest(BindBankCardReqDto bindBankCardReqDto) {
         try {
+            // 组装请求参数
             CardBindDto cardBindDto = new CardBindDto();
             cardBindDto.setBindingTxSN(sequence.nextNo());// 银行账户绑定流水号
+            cardBindDto.setUserID(bindBankCardReqDto.getBlngSrcId());
             cardBindDto.setBankAccountName(bindBankCardReqDto.getBindBankCardInfo().getName());
             cardBindDto.setBankAccountNumber(bindBankCardReqDto.getBindBankCardInfo().getBankAcctNo());
             cardBindDto.setBankAccountType(bindBankCardReqDto.getAcctType());
@@ -248,6 +253,7 @@ public class BindCardManager {
             R result = cpcnServiceFeign.cardBind(cardBindDto);
             log.info("发送绑卡请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
             return result;
+
         } catch (Exception e) {
             log.error("发送绑卡请求至通道前置，发送请求失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
