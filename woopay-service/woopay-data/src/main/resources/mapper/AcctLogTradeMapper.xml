@@ -33,6 +33,7 @@
                         <result property="type" column="TYPE"/>
                         <result property="acctDrctn" column="ACCT_DRCTN"/>
                         <result property="acctAmt" column="ACCT_AMT"/>
+                        <result property="acctAmtType" column="ACCT_AMT_TYPE"/>
                         <result property="acctDate" column="ACCT_DATE"/>
                         <result property="currency" column="CURRENCY"/>
                         <result property="createdTime" column="CREATED_TIME"/>

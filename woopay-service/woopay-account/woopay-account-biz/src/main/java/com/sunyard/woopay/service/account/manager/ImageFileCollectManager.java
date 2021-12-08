@@ -3,16 +3,17 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.AcctLogProcess;
+import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.account.dto.resp.ImageFileCollectRespDto;
 import com.sunyard.woopay.service.account.enums.AcctBizError;
 import com.sunyard.woopay.service.account.exception.AccountException;
-import com.sunyard.woopay.service.account.service.AcctLogProcessService;
+import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import com.sunyard.woopay.service.channel.dto.request.ImageInfo;
 import com.sunyard.woopay.service.channel.dto.request.PhotoCopyCollectDto;
 import com.sunyard.woopay.service.channel.dto.response.PhotoCopyCollectResDto;
@@ -45,7 +46,7 @@ public class ImageFileCollectManager {
     private CpcnServiceFeign cpcnServiceFeign;
 
     @Autowired
-    private AcctLogProcessService acctLogProcessService;
+    private AcctLogApplyService acctLogApplyService;
 
     /**
      * 影印件采集上传
@@ -57,31 +58,42 @@ public class ImageFileCollectManager {
             log.info("收到影印件上传请求:{}", JSONUtil.toJsonStr(imageFileCollectReq));
             // 请求参数校验
             imageFileCollectReq.validateParam();
+            // 查询影印件采集进度
+            AcctLogApply acctLogApply = acctLogApplyService.getOne(
+                    Wrappers.<AcctLogApply>query().lambda()
+                            .eq(AcctLogApply::getBlngSrcTp, imageFileCollectReq.getBlngSrcTp())
+                            .eq(AcctLogApply::getBlngSrcId, imageFileCollectReq.getBlngSrcId())
+                            .eq(AcctLogApply::getGalleryId, imageFileCollectReq.getGalleryId())
+                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.IMAGE_COLLECT.getCode()));
+            log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
 
-            // 查询账户开户流程进度
-            AcctLogProcess acctLogProcess = acctLogProcessService.getOne(
-                    Wrappers.<AcctLogProcess>query().lambda()
-                            .eq(AcctLogProcess::getAcctType, imageFileCollectReq.getAcctType())
-                            .eq(AcctLogProcess::getBlngSrcTp, imageFileCollectReq.getBlngSrcTp())
-                            .eq(AcctLogProcess::getBlngSrcId, imageFileCollectReq.getBlngSrcId())
-                            .eq(AcctLogProcess::getGalleryId, imageFileCollectReq.getGalleryId()));
-            log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogProcess));
-            if(null == acctLogProcess){
-                // 新增账户开户流程记录
-                acctLogProcess = new AcctLogProcess();
-                BeanUtils.copyProperties(imageFileCollectReq, acctLogProcess);
-                acctLogProcessService.insert(acctLogProcess);
+            if(null == acctLogApply){
+                // 初次提交，新增申请记录
+                acctLogApply = new AcctLogApply();
+                BeanUtils.copyProperties(imageFileCollectReq, acctLogApply);
+                acctLogApply.setApplyData(JSONUtil.toJsonStr(imageFileCollectReq));
+                acctLogApply.setApplyType(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
+                acctLogApplyService.insert(acctLogApply);
+
+            } else {
+                // 再次提交，先伪删除上次申请记录，再新增本次申请记录
+                AcctLogApply newAcctLogApply = new AcctLogApply();
+                BeanUtils.copyProperties(imageFileCollectReq, newAcctLogApply);
+                newAcctLogApply.setApplyData(JSONUtil.toJsonStr(imageFileCollectReq));
+                newAcctLogApply.setApplyType(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
+                acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
+                acctLogApply = newAcctLogApply;
             }
 
             // 组装影印件上送参数
-            PhotoCopyCollectDto photoCopyCollectDto = buildReqParam(imageFileCollectReq, acctLogProcess);
+            PhotoCopyCollectDto photoCopyCollectDto = buildReqParam(imageFileCollectReq, acctLogApply);
             log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(photoCopyCollectDto));
-
             // 调用前置通道接口
             R result = executeSendRequest(photoCopyCollectDto);
             log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
+
             // 处理回执结果，封装应答
-            return buildResponse(result, acctLogProcess);
+            return buildResponse(result, acctLogApply);
 
         } catch (Exception e) {
             log.error("影印件采集上传，处理异常失败！！！", e);
@@ -92,10 +104,10 @@ public class ImageFileCollectManager {
     /**
      * 处理回执结果，封装应答
      * @param result
-     * @param acctLogProcess
+     * @param acctLogApply
      * @return
      */
-    private R buildResponse(R result, AcctLogProcess acctLogProcess) {
+    private R buildResponse(R result, AcctLogApply acctLogApply) {
         ImageFileCollectRespDto imageFileCollectResp = new ImageFileCollectRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
             imageFileCollectResp.setResult("F");
@@ -106,7 +118,11 @@ public class ImageFileCollectManager {
         PhotoCopyCollectResDto photoCopyCollectResDto = ConvertUtils.convertData(result.getData(), PhotoCopyCollectResDto.class);
         if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "10")){
             // 更新开户流程 -> 影印件上传状态、返回交易流水
-            updateAcctLogProcess(acctLogProcess, photoCopyCollectResDto);
+            acctLogApply.setApplyStatus("S");
+            acctLogApply.setGalleryId(photoCopyCollectResDto.getTxSN());
+            acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(photoCopyCollectResDto));
+            acctLogApplyService.update(acctLogApply);
+
             imageFileCollectResp.setResult("S");
             imageFileCollectResp.setImagefileTxSn(photoCopyCollectResDto.getTxSN());
             return R.ok(imageFileCollectResp);
@@ -115,18 +131,6 @@ public class ImageFileCollectManager {
             imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
             return R.failed(imageFileCollectResp);
         }
-    }
-
-
-    /**
-     * 更新开户进度流程记录
-     * @param acctLogProcess
-     * @param photoCopyCollectResDto
-     */
-    private void updateAcctLogProcess(AcctLogProcess acctLogProcess, PhotoCopyCollectResDto photoCopyCollectResDto) {
-        acctLogProcess.setImageFileFlag("S");
-        acctLogProcess.setImageFileTxSn(photoCopyCollectResDto.getTxSN());
-        acctLogProcessService.update(acctLogProcess);
     }
 
     /**
@@ -149,14 +153,13 @@ public class ImageFileCollectManager {
      * @param reqDto
      * @return
      */
-    private PhotoCopyCollectDto buildReqParam(ImageFileCollectReqDto reqDto, AcctLogProcess acctLogProcess) {
+    private PhotoCopyCollectDto buildReqParam(ImageFileCollectReqDto reqDto, AcctLogApply acctLogApply) {
         try {
             PhotoCopyCollectDto photoCopyCollectDto = new PhotoCopyCollectDto();
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
             photoCopyCollectDto.setBusinessType("10");
-            photoCopyCollectDto.setUserID(acctLogProcess.getBlngSrcId());
-
+            photoCopyCollectDto.setUserID(acctLogApply.getBlngSrcId());
             // 影印件采集存放集合
             ArrayList<ImageInfo> imageInfos = new ArrayList<>();
             if(StringUtils.equals("00", reqDto.getAcctType())){
@@ -185,23 +188,22 @@ public class ImageFileCollectManager {
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 
             } else if(StringUtils.equals("01", reqDto.getAcctType())){
-
                 // 个体工商户
                 photoCopyCollectDto.setUserType("13");
-                // 统一社会信用代码证件照
+                // 工商证件照
                 ImageInfo businessLicenseCopy = new ImageInfo();
                 businessLicenseCopy.setImageType("30");
-                businessLicenseCopy.setImageContent(loadImageFile(reqDto.getBusinessInfo().getCopy()));
+                businessLicenseCopy.setImageContent(loadImageFile(reqDto.getRetailerInfo().getCopy()));
                 imageInfos.add(businessLicenseCopy);
                 // 身份证人像面
                 ImageInfo legalPersonIdCardCopy = new ImageInfo();
                 legalPersonIdCardCopy.setImageType("10");
-                legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
+                legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getOperatorInfo().getCopy()));
                 imageInfos.add(legalPersonIdCardCopy);
                 // 身份证国徽面
                 ImageInfo legalPersonIdCardNational = new ImageInfo();
                 legalPersonIdCardNational.setImageType("11");
-                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
+                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getOperatorInfo().getCopy()));
                 imageInfos.add(legalPersonIdCardNational);
                 photoCopyCollectDto.setImageInfoList(imageInfos);
             }

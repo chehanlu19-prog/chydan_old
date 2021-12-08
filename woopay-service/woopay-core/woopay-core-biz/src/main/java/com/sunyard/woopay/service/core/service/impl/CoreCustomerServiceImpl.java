@@ -7,26 +7,25 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.HttpTools;
-import com.sunyard.woopay.common.core.util.ImageUtil;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreInvokeLog;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreInvokeLogMapper;
+import com.sunyard.woopay.service.core.enums.CoreBizError;
+import com.sunyard.woopay.service.core.dto.*;
+import com.sunyard.woopay.service.core.dto.resp.CustNameResultDto;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import com.sunyard.woopay.service.core.dto.*;
 import org.springframework.util.DigestUtils;
-import sun.misc.BASE64Encoder;
 
-import java.io.*;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -73,10 +72,10 @@ public class CoreCustomerServiceImpl implements CustomerService {
     @Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
         //校验参数
-        //apiReqDto.validateParam();
+        apiReqDto.validateParam();
         CustomerSyncDto syncDto = apiReqDto.getContent();
         //校验参数
-        //syncDto.validateParam();
+        syncDto.validateParam();
         CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
         coreCustomerInf.setCustomerId(syncDto.getCustomerId());
         coreCustomerInf.setCustomerName(syncDto.getCustomerName());
@@ -110,20 +109,24 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto auth(ApiReqDto<CustomerAuthDto> apiReqDto) {
+
         //校验参数
-        //apiReqDto.validateParam();
+        apiReqDto.validateParam();
         CustomerAuthDto authDto = apiReqDto.getContent();
+
         //校验参数
-        //authDto.validateParam();
+        authDto.validateParam();
         AuthInfo infoDto = authDto.getAuthInfo();
-        try {
-            //校验参数
-            infoDto.validateParam();
-        }catch (ParamValidateMissException e){
-            log.error("参数异常:{}",e.toString());
-            return ApiRespDto.fail(ResponseDto.failureResp(e.getErrCode(),e.toString()));
-        }
-        //获取实名认证请求str
+
+		//校验参数
+		infoDto.validateParam();
+
+		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(authDto.getCustomerId());
+		if (coreCustomerInf == null){
+			throw new OrderPayDealException("AUTH_FAIL", "客户信息不存在");
+		}
+
+		//获取实名认证请求str
         String reqStr = getAuthReqStr(infoDto);
         //插入调用实名认证接口记录
         String invokeId = insertInvokeLog(authDto.getCustomerId(),"01", reqStr);
@@ -159,20 +162,29 @@ public class CoreCustomerServiceImpl implements CustomerService {
             updateInvokeLog(invokeId,"01",result,"00");
             return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"), respJson.getString("msg")));
         }catch (Exception e){
-            log.error("系统异常:"+e.getMessage());
+			log.error("系统异常:{}", e.getMessage());
             //更新调用结果为失败
             updateInvokeLog(invokeId,"00",null,"00");
-            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(), "发送实名认证请求失败"));
+			throw new OrderPayDealException(CoreBizError.AUTH_FAIL);
+//            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(), "发送实名认证请求失败"));
         }
     }
 
     @Override
     public ApiRespDto face(ApiReqDto<CustomerFaceDto> apiReqDto) {
         //校验参数
-        //apiReqDto.validateParam();
+        apiReqDto.validateParam();
         CustomerFaceDto faceDto = apiReqDto.getContent();
         //检验参数
-        //faceDto.validateParam();
+        faceDto.validateParam();
+
+        //校验实名认证是否成功
+		QueryWrapper<CoreCustomerInf> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("customer_id", faceDto.getCustomerId());
+		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectOne(queryWrapper);
+		if (coreCustomerInf == null || "01".equals(coreCustomerInf.getRealNameStatus())){
+			throw new OrderPayDealException("AUTH_FAIL", "实名认证未通过，无法进行人脸识别");
+		}
         //获取请求str
         String reqStr = getFaceReqStr(faceDto);
         //插入调用实名认证接口记录
@@ -216,7 +228,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
             log.error(e.getMessage());
             //调用不成功
             updateInvokeLog(invokeId,"00",null,"00");
-            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
+//            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
+			throw new OrderPayDealException(CoreBizError.FACE_AUTH_FAIL);
         }
     }
 
@@ -238,11 +251,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
     }
 
 	@Override
-	public CoreCustomerInf queryById(OrgAndCustNameQueryDto reqDto) {
-		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(reqDto.getCustomerId());
-		return coreCustomerInf;
+	public CustNameResultDto queryCustNameById(String customerId) {
+		return coreCustomerInfMapper.queryCustNameById(customerId);
 	}
-
 
 	/**
      * 获取实名认证请求str

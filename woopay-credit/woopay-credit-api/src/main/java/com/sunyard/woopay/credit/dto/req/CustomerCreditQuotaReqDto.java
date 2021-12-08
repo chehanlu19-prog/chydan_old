@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.dto.req;
 
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -50,11 +51,14 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	@ApiModelProperty(value="订单金额")
 	private String orderAmout;
 
-	@ApiModelProperty(value="其他信息")
+	@ApiModelProperty(value="ip及设备信息")
 	private Object otherInfo;
 
 	@Override
 	public void validateParam() {
-
+		IntoException.isEmpty("客户编号",customerId);
+		IntoException.isEmpty("客户姓名",customerName);
+		IntoException.isEmpty("证件号码",idNo);
+		IntoException.isEmpty("手机号码",phoneNumber);
 	}
 }

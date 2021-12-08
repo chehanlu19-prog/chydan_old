@@ -13,4 +13,5 @@ import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
 public interface UserQuotaService {
 
     ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto);
+
 }

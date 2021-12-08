@@ -19,12 +19,12 @@ package com.sunyard.woopay.service.order.service.Impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
+import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -39,6 +39,13 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	@Override
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogRefund.setRefundStatus("1");//1 未退款、2 退款中、3 已退款 4 退款失败
+		orderLogRefund.setChargeOffStatus("1");//1 未落账、2 落账中、3 已落账
+		orderLogRefund.setReqTime(LocalDateTime.now());
+		orderLogRefund.setNotifyUrl("");
+		orderLogRefund.setOperatorId("");
+		orderLogRefund.setOperatorName("");
+		orderLogRefund.setGalleryFeeAmt(new BigDecimal(0.00));
 		orderLogRefund.setDeletedFlag("N");//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);
 		orderLogRefund.setCreatedTime(currentTime);

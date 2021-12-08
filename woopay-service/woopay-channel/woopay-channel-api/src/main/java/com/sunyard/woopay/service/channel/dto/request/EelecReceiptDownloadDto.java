@@ -23,8 +23,6 @@ public class EelecReceiptDownloadDto {
 
     @ApiModelProperty(value = "交易流水号")
     private String txSN;
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "业务类型，10=充值，20=提现，30=转账，40=支付，41=分账，42=代付")
     private String businessType;
     @ApiModelProperty(value = "业务交易流水号")

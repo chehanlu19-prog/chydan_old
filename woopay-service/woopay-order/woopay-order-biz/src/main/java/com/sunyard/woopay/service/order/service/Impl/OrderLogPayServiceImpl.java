@@ -42,6 +42,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setSplitStatus("1");//1 待分账 2 分账中 3 已记账
+		orderLogPay.setFunderPayStatus("1");//1 待垫资、2 垫资中  3 已垫资
+		orderLogPay.setRepayStatus("1");//1 待还款 2 还款中 3 已记账 4 已逾期
+		orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 支付失败 5 已取消
 		orderLogPay.setDeletedFlag("N");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
@@ -52,10 +56,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	public OrderLogPay queryByOrderId(String orderId, String outOrderId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		if(StringUtils.isNotEmpty(orderId)){
-			queryWrapper.in("order_id",orderId);
+			queryWrapper.eq("order_id",orderId);
 		}
 		if(StringUtils.isNotEmpty(outOrderId)){
-			queryWrapper.in("out_order_id",outOrderId);
+			queryWrapper.eq("out_order_id",outOrderId);
 		}
 		return baseMapper.selectOne(queryWrapper);
 	}
@@ -66,19 +70,41 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public IPage<OrderLogPay>pageQuery(String customerId,String merchantId, String orderStatus, int pageNo, int pageSize) {
+	public List<OrderLogPay> pageQuery(String customerId,String merchantId, String orderStatus, int pageNo, int pageSize) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("customer_id",customerId);
 		if(StringUtils.isNotEmpty(merchantId)){
 			queryWrapper.eq("merchant_id",merchantId);
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
-			queryWrapper.eq("order_status",orderStatus);
+			if(orderStatus.equals("4")){//待还款
+				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("repay_status","1");//还款状态：待还款
+				queryWrapper.eq("biz_type","01");//分期支付
+			}else if(orderStatus.equals("7")){
+				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("repay_status","3");//还款状态：待还款
+				queryWrapper.eq("biz_type","01");//分期支付
+			}else if(orderStatus.equals("8")){
+				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("repay_status","4");//还款状态：已逾期
+				queryWrapper.eq("biz_type","01");//分期支付
+			}else{
+				queryWrapper.eq("order_status",orderStatus);
+			}
 		}
 		queryWrapper.notIn("biz_type","02");//去掉还款的订单
 		queryWrapper.orderByDesc("created_time");
+		if(pageNo==0 && pageSize==0){
+			pageSize = 100;
+		}
 		IPage<OrderLogPay> orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
-		return orderInfo;
+		return orderInfo.getRecords();
+	}
+
+	@Override
+	public List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus, String createTime) {
+		return baseMapper.queryByOrderStatus(orderStatus,funderPayStatus,splitStatus,createTime);
 	}
 
 }

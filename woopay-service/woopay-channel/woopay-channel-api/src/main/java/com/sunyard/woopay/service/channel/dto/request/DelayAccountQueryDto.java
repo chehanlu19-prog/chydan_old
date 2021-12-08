@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "延迟分账查询请求参数")
 public class DelayAccountQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "延迟分账交易流水号")
     private String txSN;
     @ApiModelProperty(value = "原交易编码")

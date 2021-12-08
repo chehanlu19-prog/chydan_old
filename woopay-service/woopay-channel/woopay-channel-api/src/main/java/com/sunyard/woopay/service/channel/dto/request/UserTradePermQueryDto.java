@@ -18,11 +18,9 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "用户交易权限查询请求参数")
+@ApiModel(value = "用户权限开通查询请求参数")
 public class UserTradePermQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
     /**

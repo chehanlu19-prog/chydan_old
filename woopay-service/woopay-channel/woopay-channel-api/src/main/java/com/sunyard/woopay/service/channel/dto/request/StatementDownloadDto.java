@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "对账单下载请求参数")
 public class StatementDownloadDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "对账日期 格式：YYYYMMDD")
     private String billDate;
     @ApiModelProperty(value = "收款用户 ID")

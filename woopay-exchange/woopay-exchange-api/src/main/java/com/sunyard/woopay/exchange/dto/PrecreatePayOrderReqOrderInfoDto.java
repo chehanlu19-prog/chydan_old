@@ -4,8 +4,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
-
 /**
  * @author zyf
  * @program: woopay
@@ -16,35 +14,35 @@ import java.math.BigDecimal;
 @ApiModel(value = "订单信息")
 public class PrecreatePayOrderReqOrderInfoDto {
 
-	/**
-	 * 订单标题
-	 */
-	@ApiModelProperty(value="订单标题")
-	private String subject;
+    /**
+     * 订单标题
+     */
+    @ApiModelProperty(value = "订单标题")
+    private String subject;
 
-	/**
-	 * 商户编号
-	 */
-	@ApiModelProperty(value="商户编号")
-	private String merchantId;
+    /**
+     * 商户编号
+     */
+    @ApiModelProperty(value = "商户编号")
+    private String merchantId;
 
-	/**
-	 * 收款账簿号
-	 */
-	@ApiModelProperty(value="收款账簿号")
-	private String inAcctNo;
+    /**
+     * 收款账簿号
+     */
+    @ApiModelProperty(value = "收款账簿号")
+    private String inAcctNo;
 
-	/**
-	 * 订单总金额
-	 */
-	@ApiModelProperty(value="订单总金额")
-	private BigDecimal sumAmt;
+    /**
+     * 订单总金额
+     */
+    @ApiModelProperty(value = "订单总金额")
+    private String sumAmt;
 
-	/**
-	 * 禁用分期标识
-	 */
-	@ApiModelProperty(value="禁用分期标识")
-	private String disableStg;
+    /**
+     * 禁用分期标识
+     */
+    @ApiModelProperty(value = "禁用分期标识")
+    private String disableStg;
 
 
 }

@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "退款查询请求参数")
 public class RefundQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "退款流水号")
     private String txSN;
 }

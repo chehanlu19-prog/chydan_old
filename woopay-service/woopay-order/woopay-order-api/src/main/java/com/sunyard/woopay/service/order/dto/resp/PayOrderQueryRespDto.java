@@ -5,8 +5,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.Map;
 
 /**
  * @Description:查询订单信息DTO
@@ -42,7 +40,7 @@ public class PayOrderQueryRespDto {
 	private String notifyUrl;
 
 	@ApiModelProperty("ip及其他设备信息")
-	private Map devcInfo;
+	private String devcInfo;
 
 	@ApiModelProperty(value="商户编号")
 	private String merchantId;
@@ -87,13 +85,13 @@ public class PayOrderQueryRespDto {
 	private String orderStatusDesc;
 
 	@ApiModelProperty(value="商户备用字段")
-	private Object merchantRemark;
+	private String merchantRemark;
 
 	@ApiModelProperty(value="商品信息")
-	private Object goodInfoList;
+	private String goodInfoList;
 
 	@ApiModelProperty(value="禁用分期标识")
-	private Object disableStg;
+	private String disableStg;
 
 	@ApiModelProperty(value="借据号")
 	private String iouId;
@@ -102,6 +100,6 @@ public class PayOrderQueryRespDto {
 	private String repayPlanId;
 
 	@ApiModelProperty(value="创建时间")
-	private LocalDateTime createdTime;
+	private String createdTime;
 
 }

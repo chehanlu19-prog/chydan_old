@@ -2,13 +2,12 @@ package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.XmlUtils;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
-import com.sunyard.woopay.service.channel.cpcn.dto.response.*;
+import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
+import com.sunyard.woopay.service.channel.cpcn.tools.CpcnResultTool;
 import com.sunyard.woopay.service.channel.dto.request.*;
 import com.sunyard.woopay.service.channel.dto.response.*;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import payment.api.tx.aggregate.*;
 import payment.api.tx.foundationaccount.Tx4695Request;
+import payment.api.tx.foundationaccount.Tx4695Response;
 import payment.api.tx.statement.Tx1850Request;
+import payment.api.tx.statement.Tx1850Response;
 
 import java.util.ArrayList;
 
@@ -39,7 +40,7 @@ public class OrderManager {
     private WoopayConfig woopayConfig;
 
 
-    /*public R payApi(PayApiDto payApiDto) throws Exception {
+    public R payApi(PayApiDto payApiDto) throws Exception {
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);
@@ -53,18 +54,16 @@ public class OrderManager {
 			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 		}
 		tx5011Request.setSplitItemsList(imageInfoList);
-        // 3.执行报文处理
-        tx5011Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5011Request);
-        Tx5011ResDto tx5011ResDto = XmlUtils.toBean(execute, Tx5011ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5011ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5011ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5011Request.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5011Request);
+        Tx5011Response tx5011ResDto = new Tx5011Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5011ResDto.getCode(),tx5011ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5011ResDto)) {
             PayApiResDto payApiResDto = new PayApiResDto();
-            BeanUtils.copyProperties(tx5011ResDto.getTx5011Response(),payApiResDto);
+            BeanUtils.copyProperties(tx5011ResDto,payApiResDto);
             return R.ok(payApiResDto);
         } else {
-            return R.failed(tx5011ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5011ResDto.getMessage());
         }
     }
 
@@ -73,18 +72,17 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5014Request tx5014Request = new Tx5014Request();
         BeanUtils.copyProperties(orderColseDto, tx5014Request);
-        // 3.执行报文处理
-        tx5014Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5014Request);
-        Tx5014ResDto tx5014ResDto = XmlUtils.toBean(execute, Tx5014ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5014ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5014ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5014Request.setInstitutionID(woopayConfig.getInstitutionID());
+		//发送报文并获取响应信息
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5014Request);
+        Tx5014Response tx5014ResDto = new Tx5014Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5014ResDto.getCode(),tx5014ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5014ResDto)) {
             OrderColseResDto orderColseResDto = new OrderColseResDto();
-            BeanUtils.copyProperties(tx5014ResDto.getTx5014Response(),orderColseResDto);
+            BeanUtils.copyProperties(tx5014ResDto,orderColseResDto);
             return R.ok(orderColseResDto);
         } else {
-            return R.failed(tx5014ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5014ResDto.getMessage());
         }
     }
 
@@ -93,18 +91,16 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5015Request tx5015Request = new Tx5015Request();
         BeanUtils.copyProperties(quickPaymentConfDto, tx5015Request);
-        // 3.执行报文处理
-        tx5015Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5015Request);
-        Tx5015ResDto tx5015ResDto = XmlUtils.toBean(execute, Tx5015ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5015ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5015ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5015Request.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5015Request);
+        Tx5015Response tx5015ResDto = new Tx5015Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5015ResDto.getCode(),tx5015ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5015ResDto)) {
             QuickPaymentConfResDto quickPaymentConfResDto = new QuickPaymentConfResDto();
-            BeanUtils.copyProperties(tx5015ResDto.getTx5015Response(),quickPaymentConfResDto);
+            BeanUtils.copyProperties(tx5015ResDto,quickPaymentConfResDto);
             return R.ok(quickPaymentConfResDto);
         } else {
-            return R.failed(tx5015ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5015ResDto.getMessage());
         }
     }
 
@@ -113,18 +109,16 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5016Request tx5016Request = new Tx5016Request();
         BeanUtils.copyProperties(payQueryDto, tx5016Request);
-        // 3.执行报文处理
-        tx5016Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5016Request);
-        Tx5016ResDto tx5016ResDto = XmlUtils.toBean(execute, Tx5016ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5016ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5016ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5016Request.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5016Request);
+        Tx5016Response tx5016ResDto = new Tx5016Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5016ResDto.getCode(),tx5016ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5016ResDto)) {
             PayQueryResDto payQueryResDto = new PayQueryResDto();
-            BeanUtils.copyProperties(tx5016ResDto.getTx5016Response(),payQueryResDto);
+            BeanUtils.copyProperties(tx5016ResDto,payQueryResDto);
             return R.ok(payQueryResDto);
         } else {
-            return R.failed(tx5016ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5016ResDto.getMessage());
         }
     }
 
@@ -143,18 +137,18 @@ public class OrderManager {
 			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 		}
 		tx5021Request.setSplitItemsList(imageInfoList);
-        // 3.执行报文处理
-        tx5021Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5021Request);
-        Tx5021ResDto tx5021ResDto = XmlUtils.toBean(execute, Tx5021ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5021ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5021ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5021Request.setInstitutionID(woopayConfig.getInstitutionID());
+		//设置退款方式为原路返回,20=原路退款
+		tx5021Request.setRefundWay("20");
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5021Request);
+        Tx5021Response tx5021ResDto = new Tx5021Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5021ResDto.getCode(),tx5021ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5021ResDto)) {
             RefundResDto refundResDto = new RefundResDto();
-            BeanUtils.copyProperties(tx5021ResDto.getTx5021Response(), refundResDto);
+            BeanUtils.copyProperties(tx5021ResDto, refundResDto);
             return R.ok(refundResDto);
         } else {
-            return R.failed(tx5021ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5021ResDto.getMessage());
         }
     }
 
@@ -163,18 +157,16 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5026Request tx5026Request = new Tx5026Request();
         BeanUtils.copyProperties(refundQueryDto, tx5026Request);
-        // 3.执行报文处理
-        tx5026Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5026Request);
-        Tx5026ResDto tx5026ResDto = XmlUtils.toBean(execute, Tx5026ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5026ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5026ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5026Request.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5026Request);
+        Tx5026Response tx5026ResDto = new Tx5026Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5026ResDto.getCode(),tx5026ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5026ResDto)) {
             RefundQueryResDto refundQueryResDto = new RefundQueryResDto();
-            BeanUtils.copyProperties(tx5026ResDto.getTx5026Response(),refundQueryResDto);
+            BeanUtils.copyProperties(tx5026ResDto,refundQueryResDto);
             return R.ok(refundQueryResDto);
         } else {
-            return R.failed(tx5026ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5026ResDto.getMessage());
         }
     }
 
@@ -193,18 +185,16 @@ public class OrderManager {
 			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 		}
 		tx5031Request.setSplitItemsList(imageInfoList);
-        // 3.执行报文处理
-        tx5031Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5031Request);
-        Tx5031ResDto tx5031ResDto = XmlUtils.toBean(execute, Tx5031ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5031ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5031ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5031Request.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5031Request);
+        Tx5031Response tx5031ResDto = new Tx5031Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5031ResDto.getCode(),tx5031ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5031ResDto)) {
             DelayAccountResDto delayAccountResDto = new DelayAccountResDto();
-            BeanUtils.copyProperties(tx5031ResDto.getTx5031Response(),delayAccountResDto);
+            BeanUtils.copyProperties(tx5031ResDto,delayAccountResDto);
             return R.ok(delayAccountResDto);
         } else {
-            return R.failed(tx5031ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5031ResDto.getMessage());
         }
     }
 
@@ -213,17 +203,15 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5036Request tx5036Request = new Tx5036Request();
         BeanUtils.copyProperties(delayAccountQueryDto, tx5036Request);
-        // 3.执行报文处理
-        tx5036Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx5036Request);
-        Tx5036ResDto tx5036ResDto = XmlUtils.toBean(execute, Tx5036ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx5036ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx5036ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx5036Request.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5036Request);
+        Tx5036Response tx5036ResDto = new Tx5036Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx5036ResDto.getCode(),tx5036ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx5036ResDto)) {
             DelayAccountQueryResDto delayAccountQueryResDto = new DelayAccountQueryResDto();
-            BeanUtils.copyProperties(tx5036ResDto.getTx5036Response(),delayAccountQueryResDto);
+            BeanUtils.copyProperties(tx5036ResDto,delayAccountQueryResDto);
 			ArrayList<SplitItem> sourceSplitItems = new ArrayList<>();
-			ArrayList<payment.api.vo.SplitItem> list = tx5036ResDto.getTx5036Response().getSourceSplitItems();
+			ArrayList<payment.api.vo.SplitItem> list = tx5036ResDto.getSourceSplitItems();
 			for (int i = 0; i <list.size(); i++) {
 				SplitItem splitItem = new SplitItem();
 				payment.api.vo.SplitItem splitItem1 = list.get(i);
@@ -233,7 +221,7 @@ public class OrderManager {
 			delayAccountQueryResDto.setSourceSplitItems(sourceSplitItems);
 			return R.ok(delayAccountQueryResDto);
         } else {
-            return R.failed(tx5036ResDto.getCommonResHead().getMessage());
+            return R.failed(tx5036ResDto.getMessage());
         }
     }
 
@@ -242,17 +230,15 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx4695Request tx4695Request = new Tx4695Request();
         BeanUtils.copyProperties(userTradePermQueryDto, tx4695Request);
-        // 3.执行报文处理
-        tx4695Request.process();
-        String execute = txnSendService.execute(woopayConfig.getInterfaceII(), tx4695Request);
-        Tx4695ResDto tx4695ResDto = XmlUtils.toBean(execute, Tx4695ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx4695ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx4695ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		tx4695Request.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4695Request);
+        Tx4695Response tx4695ResDto = new Tx4695Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx4695ResDto.getCode(),tx4695ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx4695ResDto)) {
             UserTradePermQueryResDto userTradePermQueryResDto = new UserTradePermQueryResDto();
-            BeanUtils.copyProperties(tx4695ResDto.getTx4695Response(),userTradePermQueryResDto);
+            BeanUtils.copyProperties(tx4695ResDto,userTradePermQueryResDto);
 			ArrayList<AuthTypeItem> authTypeItemList = new ArrayList<>();
-			ArrayList<payment.api.vo.AuthTypeItem> list = tx4695ResDto.getTx4695Response().getAuthTypeItemList();
+			ArrayList<payment.api.vo.AuthTypeItem> list = tx4695ResDto.getAuthTypeItemList();
 			for (int i = 0; i < list.size(); i++) {
 				AuthTypeItem authTypeItem = new AuthTypeItem();
 				payment.api.vo.AuthTypeItem authTypeItem1 = list.get(i);
@@ -262,7 +248,7 @@ public class OrderManager {
 			userTradePermQueryResDto.setAuthTypeItemList(authTypeItemList);
 			return R.ok(userTradePermQueryResDto);
         } else {
-            return R.failed(tx4695ResDto.getCommonResHead().getMessage());
+            return R.failed(tx4695ResDto.getMessage());
         }
     }
 
@@ -271,18 +257,16 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx1850Request txRequest = new Tx1850Request();
         BeanUtils.copyProperties(statementDownloadDto, txRequest);
-        // 3.执行报文处理
-        txRequest.process();
-        String execute = txnSendService.execute(woopayConfig.getInterface4File(), txRequest);
-        Tx1850ResDto tx1850ResDto = XmlUtils.toBean(execute, Tx1850ResDto.class);
-        log.info("解析应答数据：{}", JSONObject.toJSON(tx1850ResDto));
-        ResponseDto responseDto = ComDeal.resDeal(tx1850ResDto.getCommonResHead());
-        if(responseDto.isSuccess()){
+		txRequest.setInstitutionID(woopayConfig.getInstitutionID());
+		InteractionDto result = txnSendService.execute(woopayConfig.getInterface4File(), txRequest);
+        Tx1850Response tx1850ResDto = new Tx1850Response(result.getMessage(),result.getSignature());
+		log.info("解析应答数据:Code={}, plaintext={}",tx1850ResDto.getCode(),tx1850ResDto.getResponsePlainText());
+		if (CpcnResultTool.isSuccess(tx1850ResDto)) {
             StatementDownloadResDto statementDownloadResDto = new StatementDownloadResDto();
-            BeanUtils.copyProperties(tx1850ResDto.getTx1850Response(),statementDownloadResDto);
+            BeanUtils.copyProperties(tx1850ResDto,statementDownloadResDto);
             return R.ok(statementDownloadResDto);
         } else {
-            return R.failed(tx1850ResDto.getCommonResHead().getMessage());
+            return R.failed(tx1850ResDto.getMessage());
         }
-    }*/
+    }
 }

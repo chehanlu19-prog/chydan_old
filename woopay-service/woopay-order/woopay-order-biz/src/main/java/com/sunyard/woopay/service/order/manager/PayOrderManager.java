@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -26,7 +27,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @Description:订单支付相关服务
@@ -65,17 +65,12 @@ public class PayOrderManager {
 			orderLogPay.setOrderId(id);
 			//超时时间
 			String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
-			/*Date payEnd = new Date(System.currentTimeMillis() + 1000L * Integer.parseInt(overTime) * 60);
-			String payOrderOvertime = DateUtils.format(payEnd,DateUtils.STYLE_YYYYMMDDHHMMSS_24);*/
 			orderLogPay.setPayOrderOvertime(overTime);//订单超时时间
+			orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
 			OrderInfoDto orderInfo = reqDto.getOrderInfo();
-			orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
 			BeanUtils.copyProperties(orderInfo, orderLogPay);
-			Map<String, String> scenesInfo = reqDto.getScenesInfo();
-			orderLogPay.setStoreId(scenesInfo.get("storeId"));
-			orderLogPay.setStoreName(scenesInfo.get("storeName"));
-			orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 已取消
+			BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
 			orderLogPay.setOrderStatusDesc("已下单");
 			orderLogPay.setCurrency("CNY");
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
@@ -89,10 +84,15 @@ public class PayOrderManager {
 		}
 	}
 
+	public R payOrderUpdate(PayOrderUpdateReqDto req){
+		req.validateParam();
+		OrderLogPay orderLogPay = new OrderLogPay();
+		BeanUtils.copyProperties(req,orderLogPay);
+		orderLogPay.setUpdatedTime(LocalDateTime.now());
+		return R.ok(orderLogPayService.updateById(orderLogPay));
+	}
 	/**
 	 * 查询订单信息
-	 * 1.创建订单
-	 * 2.返回创建结果
 	 * @param reqDto
 	 * @return
 	 */
@@ -107,6 +107,11 @@ public class PayOrderManager {
 				return  R.failed("未查询到订单信息！");
 			}
 			BeanUtils.copyProperties(orderLogPay,respDto);
+			respDto.setMerchantRemark(JSONUtil.toJsonStr(orderLogPay.getMerchantRemark()));
+			respDto.setGoodInfoList(JSONUtil.toJsonStr(orderLogPay.getGoodInfoList()));
+			respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
+			respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+			log.info("查询订单信息出参respDto:{}",respDto);
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.error("查询订单信息，发送请求失败！！！", e);
@@ -116,8 +121,6 @@ public class PayOrderManager {
 
 	/**
 	 * 查询订单信息
-	 * 1.创建订单
-	 * 2.返回创建结果
 	 * @param reqDto
 	 * @return
 	 */
@@ -127,17 +130,56 @@ public class PayOrderManager {
 				return  R.failed("订单号和外部订单号不能同时为空！");
 			}
 			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(reqDto.getOrderId(),reqDto.getOutOrderId());
-			PayOrderQueryInfoRespDto respDto = new PayOrderQueryInfoRespDto();
-			BeanUtils.copyProperties(orderLogPay,respDto);
-			respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
-			respDto.setUpdatedTime(orderLogPay.getUpdatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
-			respDto.setRequestTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
 			if(orderLogPay==null){
 				return  R.failed("未查询到订单信息！");
 			}
+			PayOrderQueryInfoRespDto respDto =orderRespDto(orderLogPay);
+			log.info("查询订单信息出参respDto:{}",respDto);
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.error("查询订单信息，发送请求失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+	}
+
+	public PayOrderQueryInfoRespDto orderRespDto(OrderLogPay orderLogPay){
+		PayOrderQueryInfoRespDto respDto = new PayOrderQueryInfoRespDto();
+		BeanUtils.copyProperties(orderLogPay,respDto);
+		respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+		respDto.setUpdatedTime(orderLogPay.getUpdatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+		respDto.setRequestTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+		respDto.setMerchantRemark(JSONUtil.toJsonStr(orderLogPay.getMerchantRemark()));
+		respDto.setGoodInfoList(JSONUtil.toJsonStr(orderLogPay.getGoodInfoList()));
+		respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
+		respDto.setRemark(JSONUtil.toJsonStr(orderLogPay.getRemark()));
+		respDto.setReserve4(JSONUtil.toJsonStr(orderLogPay.getReserve4()));
+		return  respDto;
+	}
+
+	/**
+	 * 查询订单列表
+	 * @return
+	 */
+	public R payOrderQueryBatch(PayOrdQryBatchReqDto reqDto){
+		try {
+			QueryWrapper queryWrapper = new QueryWrapper();
+			if(StringUtils.isNotEmpty(reqDto.getOrderId())){
+				queryWrapper.eq("order_id",reqDto.getOrderId());
+			}
+			if(StringUtils.isNotEmpty(reqDto.getOutOrderId())){
+				queryWrapper.eq("out_order_id",reqDto.getOutOrderId());
+			}
+			if(StringUtils.isNotEmpty(reqDto.getPrntOrderId())){
+				queryWrapper.eq("prnt_order_id",reqDto.getPrntOrderId());
+			}
+			List<OrderLogPay> list = orderLogPayService.list(queryWrapper);
+			List<PayOrderQueryInfoRespDto> respDtos = new ArrayList<>();
+			for(OrderLogPay orderLogPay: list){
+				respDtos.add(orderRespDto(orderLogPay));
+			}
+			return R.ok(respDtos);
+		} catch (Exception e) {
+			log.error("查询订单列表，发送请求失败！！！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 	}
@@ -159,7 +201,7 @@ public class PayOrderManager {
 			}
 			//查询支付订单信息，获取支付总金额
 			OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
-			BigDecimal orderPayAmt = orderLogPay.getOrderPayAmt();
+			BigDecimal payAmt = orderLogPay.getOrderPayAmt();
 			/**
 			 * 遍历订单调整列表，登记订单调整表，并计算实付金额
 			 */
@@ -180,13 +222,14 @@ public class PayOrderManager {
 				orderLogAdjustService.saveInfo(orderLogAdjust);
 				//应付金额 = 总金额 - 调整金额
 				if(adjustDto.getAdjustDrctn().equals("0")){
-					orderPayAmt = orderPayAmt.subtract(adjustDto.getAdjustAmt());
+					payAmt = payAmt.subtract(adjustDto.getAdjustAmt());
 				//应付金额 = 总金额 + 调整金额
 				}else if(adjustDto.getAdjustDrctn().equals("1")){
-					orderPayAmt = orderPayAmt.add(adjustDto.getAdjustAmt());
+					payAmt = payAmt.add(adjustDto.getAdjustAmt());
 				}
 			}
-			orderLogPay.setOrderPayAmt(orderPayAmt);
+			//计算订单实付金额
+			orderLogPay.setPayAmt(payAmt);
 			//更新支付订单表状态
 			orderLogPayService.updateById(orderLogPay);
 			AdjustCreateRespDto adjustCreateRespDto = new AdjustCreateRespDto();
@@ -248,10 +291,10 @@ public class PayOrderManager {
 			reqDto.validateParam();
 			//分页查询订单信息
 			String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
-			IPage<OrderLogPay> orderInfo  = orderLogPayService.pageQuery(reqDto.getCustomerId(),reqDto.getMerchantId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
+			List<OrderLogPay> orderInfo  = orderLogPayService.pageQuery(reqDto.getCustomerId(),reqDto.getMerchantId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
 			List<OrderRepayInfoDto> orderInfoList = new ArrayList<>();
 			//遍历列表
-			for(OrderLogPay orderLogPay: orderInfo.getRecords()){
+			for(OrderLogPay orderLogPay: orderInfo){
 				OrderRepayInfoDto oderRepayDto = new OrderRepayInfoDto();
 				BeanUtils.copyProperties(orderLogPay,oderRepayDto);
 				//支付类型为分期支付时需查询还款计划
