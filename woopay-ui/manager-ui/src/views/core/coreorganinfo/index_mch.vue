@@ -212,7 +212,6 @@
         @submit="submitCorporation"
         :option="tableOptionCorporation"
       >
-
         <!--法人身份证正反面-->
         <template slot-scope="scope" slot="legalPersonFace">
           <el-upload
@@ -310,6 +309,7 @@ import {
   delObj,
   AddOrUpd,
 } from "@/api/core/coreorganinfo";
+import { packageData } from "@/util/util";
 import {
   tableOption,
   tableOptionCorporation,
@@ -583,12 +583,28 @@ export default {
       this.$refs.form1.clearValidate();
       this.$refs.form1.resetFields();
     },
+    // 企业开户信息维护提交
     submitCorporation(loading, done) {
+      // 绑卡信息
+      const BankAccount = {
+          bindingTxSN: '',
+          bankID: '',
+          bankAccountNumber: '',
+          bankPhoneNumber: '',
+          cNAPSCode: '',
+          branchName: '',
+          bankProvince: '',
+          bankCity: '',
+          operationFlag: ''
+        }
+      // 组装数据
       var paramValue = JSON.stringify({ individual: this.formDataCorporation });
       var data = {
         organId: this.formDataCorporation.organId,
-        paramValue: paramValue,
         paramName: "Retailer",
+        paramValue: {
+          BankAccount: packageData(BankAccount,this.formDataCorporation)
+        }
       };
       addObjEx(data)
         .then((data) => {
@@ -645,9 +661,11 @@ export default {
     /**
      * 开户
      **/
-    openAccountOpen(row) {
+    async openAccountOpen(row) {
       if (row.userType == "00" || row.userType == "01") {
+        this.$nextTick().then(() => {
         this.$refs.OPEN.init(row);
+        })
       } else {
         this.$message.warning("userType:" + row.userType);
       }
@@ -689,10 +707,10 @@ export default {
 </script>
 <style lang="less" scoped>
 /deep/.el-dialog__body {
-  background-color: #f1f1f1;
+  /* background-color: #f1f1f1; */
 }
 /deep/.avue-group--arrow {
-  margin-bottom: 20px;
+  /* margin-bottom: 20px; */
   background: #fff;
   padding: 0px 10px;
   border-radius: 6px;
@@ -701,7 +719,7 @@ export default {
     opacity: 0;
   }
   &:last-child {
-    margin-bottom: 40px;
+    /* margin-bottom: 40px; */
   }
 }
 /deep/.el-icon-edit-outline:before {
@@ -711,6 +729,6 @@ export default {
   color: #409eff;
 }
 /deep/.el-dialog__header {
-  min-height: 54px;
+  /* min-height: 54px; */
 }
 </style>

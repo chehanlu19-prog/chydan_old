@@ -709,7 +709,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请上传统⼀社会代码征',
             }],
         },
@@ -723,7 +723,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请上传开户证明',
             }],
 
@@ -738,7 +738,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请上传证件头像面',
             }],
         },
@@ -752,7 +752,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请上传证件国徽面',
             }],
 
@@ -1416,6 +1416,72 @@ export const openAccountCorporationOption = {
   tabsActive:1,
   "group": [
     {
+      //企业开户影印件：CorporationPhoto
+      icon: 'el-icon-edit-outline',
+      label: '企业开户影印件',
+      arrow: false,
+      prop: 'corporationPhoto',
+      column: [
+        {
+          "type": "upload",
+          "label": "统⼀社会代码征",
+          "prop": "unifiedSocialCreditImage",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传统⼀社会代码征',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "开户证明",
+          "prop": "approvalImage",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传开户证明',
+            }],
+
+        },
+        {
+          "type": "upload",
+          "label": "法人证件人像面",
+          "prop": "legalPersonFace",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传证件头像面',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "法人证件国徽面",
+          "prop": "legalPersonTna",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传证件国徽面',
+            }],
+
+        },
+      ]
+    },{
       "label": '绑卡信息',
       "arrow": false,
       "prop": 'bankAccount',
@@ -1755,118 +1821,6 @@ export const openAccountCorporationOption = {
               message: '请选择日期',
             }],
         },
-      //   //法⼈信息：LegalPerson
-      //   {
-      //     "type": "input",
-      //     "label": "法人姓名",
-      //     "prop": "legalPersonName",
-      //     "span": 12,
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请输入法人姓名',
-      //       }],
-      //   },
-      //   {
-      //     "type": "select",
-      //     "label": "证件类型",
-      //     "prop": "legalCredentialType",
-      //     "span": 12,
-      //     dicUrl: "/admin/dict/type/credential_type",
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请选择证件类型',
-      //       }],
-      //   },
-      //   {
-      //     "type": "input",
-      //     "label": "证件号码",
-      //     "prop": "legalCredentialNumber",
-      //     "span": 12,
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请选择证件类型',
-      //       }],
-      //   },
-      //   {
-      //     "type": "date",
-      //     "label": "证件发证日",
-      //     "prop": "legalPersonIssDate",
-      //     "span": 12,
-      //     format: 'yyyy-MM-dd',
-      //     valueFormat: 'yyyyMMdd',
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请选择证件发证日',
-      //       }],
-      //   },
-      //   {
-      //     "type": "date",
-      //     "label": "证件到期日",
-      //     "prop": "legalPersonExpiryDate",
-      //     "span": 12,
-      //     format: 'yyyy-MM-dd',
-      //     valueFormat: 'yyyyMMdd',
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请选择证件到期日',
-      //       }],
-      //   },
-      //   {
-      //     "type": "input",
-      //     "label": "手机号",
-      //     "prop": "legalPersonContactNumber",
-      //     "span": 12,
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请输入手机号',
-      //       }],
-      //   },
-      //   {
-      //     "type": "input",
-      //     "label": "法人邮箱",
-      //     "prop": "legalPersonEmail",
-      //     "span": 12,
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请输入法人邮箱',
-      //       }],
-      //   },
-      //   {
-      //     "type": "input",
-      //     "label": "控股股东",
-      //     "prop": "shareholder",
-      //     "span": 12,
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请输入控股股东',
-      //       }],
-      //   },
-      //   {
-      //     "type": "input",
-      //     "label": "实际控制人",
-      //     "prop": "controller",
-      //     "span": 12,
-      //     "rules": [
-      //       {
-      //         required: true,
-      //         message: '请输入实际控制人',
-      //       }],
-      //   },
-      ]
-    }, {
-      icon: 'el-icon-edit-outline',
-      label: '法人信息',
-      arrow: false,
-      prop: 'legalPerson',
-      column: [
         //法⼈信息：LegalPerson
         {
           "type": "input",
@@ -1971,73 +1925,7 @@ export const openAccountCorporationOption = {
               required: true,
               message: '请输入实际控制人',
             }],
-        },        
-      ]
-    }, {
-      //企业开户影印件：CorporationPhoto
-      icon: 'el-icon-edit-outline',
-      label: '企业开户影印件',
-      arrow: false,
-      prop: 'corporationPhoto',
-      column: [
-        {
-          "type": "upload",
-          "label": "统⼀社会代码征",
-          "prop": "unifiedSocialCreditImage",
-          formslot: true,
-          action: "/admin/sys-file/upload",
-          listType: 'picture-img',
-          span: 24,
-          "rules": [
-            {
-              required: true,
-              message: '请上传统⼀社会代码征',
-            }],
-        },
-        {
-          "type": "upload",
-          "label": "开户证明",
-          "prop": "approvalImage",
-          formslot: true,
-          action: "/admin/sys-file/upload",
-          listType: 'picture-img',
-          span: 24,
-          "rules": [
-            {
-              required: true,
-              message: '请上传开户证明',
-            }],
-
-        },
-        {
-          "type": "upload",
-          "label": "法人证件人像面",
-          "prop": "legalPersonFace",
-          formslot: true,
-          action: "/admin/sys-file/upload",
-          listType: 'picture-img',
-          span: 24,
-          "rules": [
-            {
-              required: true,
-              message: '请上传证件头像面',
-            }],
-        },
-        {
-          "type": "upload",
-          "label": "法人证件国徽面",
-          "prop": "legalPersonTna",
-          formslot: true,
-          action: "/admin/sys-file/upload",
-          listType: 'picture-img',
-          span: 24,
-          "rules": [
-            {
-              required: true,
-              message: '请上传证件国徽面',
-            }],
-
-        },
+        }, 
       ]
     }, 
     // {
