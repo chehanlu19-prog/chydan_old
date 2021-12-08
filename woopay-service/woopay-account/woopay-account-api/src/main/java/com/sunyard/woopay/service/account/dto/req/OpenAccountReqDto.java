@@ -19,12 +19,16 @@ public class OpenAccountReqDto implements Serializable,Validate {
 
     @ApiModelProperty(value="请求申请编号")
     private String reqApplyId;
+
     @ApiModelProperty(value="所属源类型")
     private String blngSrcTp;
+
     @ApiModelProperty(value="所属源编号")
     private String blngSrcId;
+
     @ApiModelProperty(value="通道编号")
     private String galleryId;
+
     @ApiModelProperty(value="账户类型：00-企业 01-个体")
     private String acctType;
 
@@ -33,12 +37,16 @@ public class OpenAccountReqDto implements Serializable,Validate {
      */
     @ApiModelProperty(value="企业信息")
     private CorporationInfo corporationInfo;
+
     @ApiModelProperty(value="营业执照信息")
     private BusinessInfo businessInfo;
+
     @ApiModelProperty(value="经办人信息")
     private ConsigneePersonInfo consigneePersonInfo;
+
     @ApiModelProperty(value="法人信息")
     private LegalPersonInfo legalPersonInfo;
+
     @ApiModelProperty(value="控股人信息")
     private ControlerPersonInfo controlerPersonInfo;
 
@@ -47,6 +55,7 @@ public class OpenAccountReqDto implements Serializable,Validate {
      */
     @ApiModelProperty(value="经营者信息")
     private OperatorInfo operatorInfo;
+
     @ApiModelProperty(value="个体工商信息")
     private RetailerInfo retailerInfo;
 
