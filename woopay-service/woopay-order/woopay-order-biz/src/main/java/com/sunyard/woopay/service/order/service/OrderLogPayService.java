@@ -39,5 +39,5 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> pageQuery(String customerId,String merchantId ,String orderStatus, int pageNo, int pageSize);
 
-	List<OrderLogPay> queryByOrderStatus(String status,String createTime);
+	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus,String createTime);
 }
