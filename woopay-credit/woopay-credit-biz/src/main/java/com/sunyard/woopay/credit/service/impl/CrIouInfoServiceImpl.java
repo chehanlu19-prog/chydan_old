@@ -57,14 +57,6 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 
-	//根据支付订单号查询借据信息
-	@Override
-	public CrIouInfo queryIouInfoByPayOrderId(String payOrderId) {
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("PAY_ORDER_NO",payOrderId);
-		return baseMapper.selectOne(queryWrapper);
-	}
-
 	@Override
 	public List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId) {
 		QueryWrapper queryWrapper = new QueryWrapper();

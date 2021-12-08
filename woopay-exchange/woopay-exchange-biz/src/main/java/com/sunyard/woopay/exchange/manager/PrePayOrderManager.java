@@ -61,8 +61,8 @@ public class PrePayOrderManager {
     @Autowired(required = false)
     private WoopayOrderFeign woopayOrderFeign;
 
-	@Autowired(required = false)
-	private CoreFeign coreFeign;
+    @Autowired(required = false)
+    private CoreFeign coreFeign;
 
     /**
      * 支付订单预创建
@@ -85,32 +85,32 @@ public class PrePayOrderManager {
         if (crResult.isFail()) {
             return ApiRespDto.fail(crResult.getCode() + "", crResult.getMsg());
         }
-		JSONObject jsonObject = (JSONObject) JSONObject.toJSON(crResult.getData());
-		if(!jsonObject.getString("result").equals("S")){
-			return ApiRespDto.fail(jsonObject.getString("result"),jsonObject.getString("resultMsg"));
-		}
+        JSONObject jsonObject = (JSONObject) JSONObject.toJSON(crResult.getData());
+        if (!jsonObject.getString("result").equals("S")) {
+            return ApiRespDto.fail(jsonObject.getString("result"), jsonObject.getString("resultMsg"));
+        }
         CreditQuotaQueryRespDto userCreditDto = (CreditQuotaQueryRespDto) crResult.getData();
         log.info("查询商户进件和授信信息结果：{}", userCreditDto);
 
-		//查询商户名称
-		OrgNameQueryDto orgNameQueryDto = new OrgNameQueryDto();
-		orgNameQueryDto.setOrganId(reqContentDto.getOrderInfo().getMerchantId());
-		R r = coreFeign.queryOrgNameById(orgNameQueryDto);
-		if(r.isFail() || r.getData()==null){
-			return ApiRespDto.fail("","机构信息中不存在该商户信息");
-		}
-		OrgNameResultDto orgNameResultDto  = ConvertUtils.convertData(r.getData(),OrgNameResultDto.class);
+        //查询商户名称
+        OrgNameQueryDto orgNameQueryDto = new OrgNameQueryDto();
+        orgNameQueryDto.setOrganId(reqContentDto.getOrderInfo().getMerchantId());
+        R r = coreFeign.queryOrgNameById(orgNameQueryDto);
+        if (r.isFail() || r.getData() == null) {
+            return ApiRespDto.fail("", "机构信息中不存在该商户信息");
+        }
+        OrgNameResultDto orgNameResultDto = ConvertUtils.convertData(r.getData(), OrgNameResultDto.class);
 
-		//查询客户名称
-		CustNameResultDto custNameResultDto = new CustNameResultDto();
-		if(reqContentDto.getCustomerId()==null || reqContentDto.getCustomerId().equals("")){
-			CustNameQueryDto custNameQueryDto = new CustNameQueryDto();
-			custNameQueryDto.setCustomerId(reqContentDto.getCustomerId());
-			R r1 = coreFeign.queryCustNameById(custNameQueryDto);
-			if(r1.isSuccess()){
-				custNameResultDto  = ConvertUtils.convertData(r1.getData(),CustNameResultDto.class);
-			}
-		}
+        //查询客户名称
+        CustNameResultDto custNameResultDto = new CustNameResultDto();
+        if (reqContentDto.getCustomerId() == null || reqContentDto.getCustomerId().equals("")) {
+            CustNameQueryDto custNameQueryDto = new CustNameQueryDto();
+            custNameQueryDto.setCustomerId(reqContentDto.getCustomerId());
+            R r1 = coreFeign.queryCustNameById(custNameQueryDto);
+            if (r1.isSuccess()) {
+                custNameResultDto = ConvertUtils.convertData(r1.getData(), CustNameResultDto.class);
+            }
+        }
 
         PayOrderCreateReqDto payOrderCreateReqDto = createPayOrder(reqContentDto, userCreditDto, orgNameResultDto, custNameResultDto);
         log.info("创建订单支付流水入参：{}", payOrderCreateReqDto);
@@ -200,7 +200,7 @@ public class PrePayOrderManager {
      * token的User信息生成
      */
     private WoopayTokenInfo createTokenUserInfo(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto, PayOrderQueryInfoRespDto orderDto) {
-        return new WoopayTokenInfo(reqDto.getSourceType(), reqDto.getSourceId(), orderDto.getOrderId(), reqContentDto.getDevcInfo(), DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
+        return new WoopayTokenInfo(reqDto.getSourceType(), reqDto.getSourceId(), orderDto.getOrderId(), JSONUtil.toJsonStr(reqContentDto.getDevcInfo()), DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
     }
 
     /**
@@ -216,19 +216,19 @@ public class PrePayOrderManager {
         //订单信息
         OrderInfoDto orderInfoDto = new OrderInfoDto();
         BeanUtils.copyProperties(reqContentDto.getOrderInfo(), orderInfoDto);
-        orderInfoDto.setOrderSumAmt(reqContentDto.getOrderInfo().getSumAmt());//订单总金额
+        orderInfoDto.setOrderSumAmt(new BigDecimal(reqContentDto.getOrderInfo().getSumAmt()));//订单总金额
 
-		//商户名称和客户名称
-		orderInfoDto.setMerchantName(orgNameResultDto.getName());
-		payOrderCreateReqDto.setCustomerName(custNameResultDto.getCustomerName());
+        //商户名称和客户名称
+        orderInfoDto.setMerchantName(orgNameResultDto.getName());
+        payOrderCreateReqDto.setCustomerName(custNameResultDto.getCustomerName());
 
-		//场景信息
-		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
-		scenesInfoDto.setStoreId(reqContentDto.getScenesInfo().getStoreId());
-		scenesInfoDto.setStoreName(reqContentDto.getScenesInfo().getStoreName());
+        //场景信息
+        ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
+        scenesInfoDto.setStoreId(reqContentDto.getScenesInfo().getStoreId());
+        scenesInfoDto.setStoreName(reqContentDto.getScenesInfo().getStoreName());
         payOrderCreateReqDto.setScenesInfo(scenesInfoDto);
 
-        BigDecimal sumAmt = reqContentDto.getOrderInfo().getSumAmt();
+        BigDecimal sumAmt = new BigDecimal(reqContentDto.getOrderInfo().getSumAmt());
         //支付类型判断(判断全额还是分期，以及生成分期规则编号和订单应付金额)
         if (reqContentDto.getOrderInfo().getDisableStg() == "1") {
             //禁用分期商品，直接置为全额支付
@@ -253,7 +253,7 @@ public class PrePayOrderManager {
             }
         }
         payOrderCreateReqDto.setOrderInfo(orderInfoDto);
-		payOrderCreateReqDto.setGoodInfoList(reqContentDto.getGoodInfoList());
+        payOrderCreateReqDto.setGoodInfoList(reqContentDto.getGoodInfoList());
         payOrderCreateReqDto.setMerchantRemark(JSONUtil.toJsonStr(reqContentDto.getMerchantRemark()));
         log.info("请求订单服务创建支付订单信息：{}", JSON.toJSON(payOrderCreateReqDto));
         return payOrderCreateReqDto;

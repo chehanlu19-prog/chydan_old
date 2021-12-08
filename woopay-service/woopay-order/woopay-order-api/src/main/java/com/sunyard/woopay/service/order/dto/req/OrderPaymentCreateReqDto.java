@@ -46,7 +46,7 @@ public class OrderPaymentCreateReqDto implements BaseReqContentDto {
 	private String customerName;
 
 	@ApiModelProperty("ip及其他设备信息")
-	private Map devcInfo;
+	private String devcInfo;
 
 	@ApiModelProperty("订单信息")
 	private PaymentOrderInfoDto orderInfo;

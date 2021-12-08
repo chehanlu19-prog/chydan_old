@@ -4,8 +4,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.Map;
-
 /**
  * @Description 商户备用字段
  * @Author : zyf
@@ -16,15 +14,15 @@ import java.util.Map;
 @ApiModel(value = "商户备用字段 ")
 public class MerchantRemarkDto {
 
-	/**
-	 * 用户消费行为信息
-	 */
-	@ApiModelProperty(value="用户消费行为信息")
-	private Map custHstCspInfo;
+    /**
+     * 用户消费行为信息
+     */
+    @ApiModelProperty(value = "用户消费行为信息")
+    private CustHstCspInfo custHstCspInfo;
 
-	/**
-	 * 会员信息
-	 */
-	@ApiModelProperty(value="会员信息")
-	private Map mbrInfo;
+    /**
+     * 会员信息
+     */
+    @ApiModelProperty(value = "会员信息")
+    private MbrInfo mbrInfo;
 }

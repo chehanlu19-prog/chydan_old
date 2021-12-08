@@ -58,7 +58,7 @@ public class CoreCustomerInfoController {
     }
 
     @SysLog("查询客户信息")
-    @ApiOperation("1106-询客户信息")
+    @ApiOperation("1106-查询客户信息")
     @PostMapping(value = "/query")
     @Inner(value = false)
 	@ApiSign
