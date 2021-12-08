@@ -586,7 +586,6 @@ export default {
       //   idCardTna : '',
       // }
       // 组装数据
-      // var paramValue = JSON.stringify({ individual: this.formDataCorporation });
       var data = {
         organId: this.formDataCorporation.organId,
         paramName: "Retailer",
@@ -613,21 +612,6 @@ export default {
 
       done();
     },
-    // submitIndividual(loading,done) {
-    //   var paramValue=JSON.stringify({individual:this.formDataIndividual})
-    //   var  data={organId:this.formDataIndividual.organId,paramValue:paramValue,paramName:"Individual"}
-    //   addObjEx(data).then(data => {
-    //     this.$message.success('添加成功')
-    //     this.$refs.form2.restFrom();
-    //     this.dialogFormAccount=false
-    //     done()
-    //     this.getList(this.pageEx)
-    //   }).catch(() => {
-    //     loading();
-    //   });
-    //
-    //   done()
-    // },
     // 个体户开户信息维护提交
     submitRetailer(loading, done) {
        // 绑卡信息
@@ -670,18 +654,18 @@ export default {
          idCardFace: '',
          idCardTna: '',
       }
-      // var paramValue = JSON.stringify({ individual: this.formDataRetailer });
       var data = {
         organId: this.formDataRetailer.organId,
         paramName: "RetailerCertInfo",
         paramValue: {
           // ManagerName : "",
-          BankAccount : packageData(BankAccount,this.formDataCorporation),
-          RetailerCertInfo : packageData(RetailerCertInfo,this.formDataCorporation),
-          RetailerBussInfo : packageData(RetailerBussInfo,this.formDataCorporation),
-          RetailerPhoto : packageData(RetailerPhoto,this.formDataCorporation),
+          BankAccount : packageData(BankAccount,this.formDataRetailer),
+          RetailerCertInfo : packageData(RetailerCertInfo,this.formDataRetailer),
+          RetailerBussInfo : packageData(RetailerBussInfo,this.formDataRetailer),
+          RetailerPhoto : packageData(RetailerPhoto,this.formDataRetailer),
         },
       };
+      // console.log(data)
       addObjEx(data)
         .then((data) => {
           this.$message.success("添加成功");

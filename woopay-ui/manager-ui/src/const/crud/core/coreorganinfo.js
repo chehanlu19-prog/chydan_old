@@ -250,7 +250,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "银⾏账户绑定流⽔号",
-          "prop": "bindingTxSN",
+          "prop": "BindingTxSN",
           "span": 12,
           "rules": [
             {
@@ -261,7 +261,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "绑定银行",
-          "prop": "bankID",
+          "prop": "BankID",
           "span": 12,
           "rules": [
             {
@@ -272,7 +272,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "银⾏账户号码",
-          "prop": "bankAccountNumber",
+          "prop": "BankAccountNumber",
           "span": 12,
           "rules": [
             {
@@ -283,7 +283,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "银⾏卡预留手机号码",
-          "prop": "bankPhoneNumber",
+          "prop": "BankPhoneNumber",
           "span": 12,
           "rules": [
             {
@@ -294,7 +294,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "人民银行联行号",
-          "prop": "cNAPSCode",
+          "prop": "CNAPSCode",
           "span": 12,
           "rules": [
             {
@@ -305,7 +305,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "分支行名称",
-          "prop": "branchName",
+          "prop": "BranchName",
           "span": 12,
           "rules": [
             {
@@ -316,7 +316,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "省份",
-          "prop": "bankProvince",
+          "prop": "BankProvince",
           "span": 12,
           "rules": [
             {
@@ -327,7 +327,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "城市",
-          "prop": "bankCity",
+          "prop": "BankCity",
           "span": 12,
           "rules": [
             {
@@ -337,7 +337,7 @@ export const tableOptionCorporation = {
         },{
           "type": "select",
           "label": "操作标识",
-          "prop": "operationFlag",
+          "prop": "OperationFlag",
           "span": 12,
           "dicUrl": '/admin/dict/type/operation_flag',
           "rules": [
@@ -354,7 +354,7 @@ export const tableOptionCorporation = {
         },{
           "type": "input",
           "label": "用户ID",
-          "prop": "userID",
+          "prop": "UserID",
           display: false,
           "span": 12
         },
@@ -369,27 +369,27 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "编号",
-          "prop": "organId",
+          "prop": "OrganId",
           // disabled: true,
           display: false,
           "span": 12
         }, {
           "type": "input",
           "label": "参数名",
-          "prop": "paramName",
+          "prop": "ParamName",
           display: false,
           "span": 12
         }, {
           "type": "input",
           "label": "参数值",
-          "prop": "paramValue",
+          "prop": "ParamValue",
           display: false,
           "span": 12
         },
         {
           "type": "input",
           "label": "企业名称",
-          "prop": "corporationName",
+          "prop": "CorporationName",
           "span": 12,
           "rules": [
             {
@@ -400,7 +400,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "客户简称",
-          "prop": "corporationShort",
+          "prop": "CorporationShort",
           "span": 12,
           "rules": [
             {
@@ -411,7 +411,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "分类类别",
-          "prop": "categoryType",
+          "prop": "CategoryType",
           "span": 12,
           "dicUrl": '/admin/dict/type/category_type',
           "rules": [
@@ -423,7 +423,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "企业邮箱",
-          "prop": "corEmail",
+          "prop": "CorEmail",
           "span": 12,
           "rules": [
             {
@@ -434,7 +434,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "企业地址",
-          "prop": "corAddress",
+          "prop": "CorAddress",
           "span": 12,
           "rules": [
             {
@@ -445,7 +445,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "省份",
-          "prop": "province",
+          "prop": "Province",
           "span": 12,
           "rules": [
             {
@@ -456,7 +456,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "城市",
-          "prop": "city",
+          "prop": "City",
           "span": 12,
           "rules": [
             {
@@ -467,7 +467,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "区/县",
-          "prop": "district",
+          "prop": "District",
           "span": 12,
           "rules": [
             {
@@ -478,7 +478,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "行业代码",
-          "prop": "industryBelongType",
+          "prop": "IndustryBelongType",
           "span": 12,
           "rules": [
             {
@@ -489,7 +489,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "通用行业代码",
-          "prop": "industry",
+          "prop": "Industry",
           "span": 12,
           "rules": [
             {
@@ -500,7 +500,7 @@ export const tableOptionCorporation = {
         {
           "type": "select",
           "label": "企业规模",
-          "prop": "scale",
+          "prop": "Scale",
           "span": 12,
           dicUrl: "/admin/dict/type/scale",
           "rules": [
@@ -512,7 +512,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "企业银行账户",
-          "prop": "basicAcctNo",
+          "prop": "BasicAcctNo",
           "span": 12,
           "rules": [
             {
@@ -523,7 +523,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "开户许可证核准号",
-          "prop": "approvalNo",
+          "prop": "ApprovalNo",
           "span": 12,
           "rules": [
             {
@@ -534,7 +534,7 @@ export const tableOptionCorporation = {
         {
           "type": "number",
           "label": "注册资本",
-          "prop": "authCapital",
+          "prop": "AuthCapital",
           "span": 12,
           "rules": [
             {
@@ -545,7 +545,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "经营范围",
-          "prop": "businessScope",
+          "prop": "BusinessScope",
           "span": 12,
           "rules": [
             {
@@ -556,7 +556,7 @@ export const tableOptionCorporation = {
         {
           "type": "select",
           "label": "企业类型",
-          "prop": "corType",
+          "prop": "CorType",
           "span": 12,
           dicUrl: "/admin/dict/type/cor_type",
           "rules": [
@@ -568,7 +568,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "统一社会信息证代码",
-          "prop": "unifiedSocialCreditCode",
+          "prop": "UnifiedSocialCreditCode",
           "span": 12,
           "rules": [
             {
@@ -578,13 +578,13 @@ export const tableOptionCorporation = {
         },{
           "type": "date",
           "label": "统⼀社会信息证代码发证⽇",
-          "prop": "allLicenceIssDate",
+          "prop": "AllLicenceIssDate",
           "span": 12,
         },
         {
           "type": "date",
           "label": "统一社会信息证代码有效期",
-          "prop": "allLicenceExpiryDate",
+          "prop": "AllLicenceExpiryDate",
           "span": 12,
           "rules": [
             {
@@ -603,7 +603,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "法人姓名",
-          "prop": "legalPersonName",
+          "prop": "LegalPersonName",
           "span": 12,
           "rules": [
             {
@@ -614,7 +614,7 @@ export const tableOptionCorporation = {
         {
           "type": "select",
           "label": "证件类型",
-          "prop": "legalCredentialType",
+          "prop": "LegalCredentialType",
           "span": 12,
           dicUrl: "/admin/dict/type/credential_type",
           "rules": [
@@ -626,7 +626,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "证件号码",
-          "prop": "legalCredentialNumber",
+          "prop": "LegalCredentialNumber",
           "span": 12,
           "rules": [
             {
@@ -637,7 +637,7 @@ export const tableOptionCorporation = {
         {
           "type": "date",
           "label": "证件发证日",
-          "prop": "legalPersonIssDate",
+          "prop": "LegalPersonIssDate",
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -650,7 +650,7 @@ export const tableOptionCorporation = {
         {
           "type": "date",
           "label": "证件到期日",
-          "prop": "legalPersonExpiryDate",
+          "prop": "LegalPersonExpiryDate",
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -663,7 +663,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "手机号",
-          "prop": "legalPersonContactNumber",
+          "prop": "LegalPersonContactNumber",
           "span": 12,
           "rules": [
             {
@@ -674,7 +674,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "法人邮箱",
-          "prop": "legalPersonEmail",
+          "prop": "LegalPersonEmail",
           "span": 12,
           "rules": [
             {
@@ -685,7 +685,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "控股股东",
-          "prop": "shareholder",
+          "prop": "Shareholder",
           "span": 12,
           "rules": [
             {
@@ -696,7 +696,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "实际控制人",
-          "prop": "controller",
+          "prop": "Controller",
           "span": 12,
           "rules": [
             {
@@ -722,7 +722,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: false,
+              required: true,
               message: '请上传统⼀社会代码征',
             }],
         },
@@ -736,7 +736,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: false,
+              required: true,
               message: '请上传开户证明',
             }],
 
@@ -751,7 +751,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: false,
+              required: true,
               message: '请上传证件头像面',
             }],
         },
@@ -765,7 +765,7 @@ export const tableOptionCorporation = {
           span: 24,
           "rules": [
             {
-              required: false,
+              required: true,
               message: '请上传证件国徽面',
             }],
 
@@ -782,7 +782,7 @@ export const tableOptionCorporation = {
     //     {
     //       "type": "input",
     //       "label": "经办人姓名",
-    //       "prop": "consigneeName",
+    //       "prop": "ConsigneeName",
     //       "span": 12,
     //       "rules": [
     //         {
@@ -793,7 +793,7 @@ export const tableOptionCorporation = {
     //     {
     //       "type": "select",
     //       "label": "经办人证件类型",
-    //       "prop": "consigneeCredentialType",
+    //       "prop": "ConsigneeCredentialType",
     //       "span": 12,
     //       dicUrl: "/admin/dict/type/credential_type",
     //       "rules": [
@@ -805,7 +805,7 @@ export const tableOptionCorporation = {
     //     {
     //       "type": "input",
     //       "label": "经办人证件号码",
-    //       "prop": "consigneeCredentialNumber",
+    //       "prop": "ConsigneeCredentialNumber",
     //       "span": 12,
     //       "rules": [
     //         {
@@ -816,7 +816,7 @@ export const tableOptionCorporation = {
     //     {
     //       "type": "date",
     //       "label": "经办人证件开始日期",
-    //       "prop": "consigneeIssDate",
+    //       "prop": "ConsigneeIssDate",
     //       "span": 12,
     //       format: 'yyyy-MM-dd',
     //       valueFormat: 'yyyyMMdd',
@@ -829,7 +829,7 @@ export const tableOptionCorporation = {
     //     {
     //       "type": "date",
     //       "label": "经办人证件结束日期",
-    //       "prop": "consigneeExpiryDate",
+    //       "prop": "ConsigneeExpiryDate",
     //       "span": 12,
     //       format: 'yyyy-MM-dd',
     //       valueFormat: 'yyyyMMdd',
@@ -842,7 +842,7 @@ export const tableOptionCorporation = {
     //     {
     //       "type": "input",
     //       "label": "经办人手机号码",
-    //       "prop": "consigneeContactNumber",
+    //       "prop": "ConsigneeContactNumber",
     //       "span": 12,
     //       "rules": [
     //         {
@@ -853,7 +853,7 @@ export const tableOptionCorporation = {
     //     {
     //       "type": "input",
     //       "label": "实际收益人",
-    //       "prop": "beneficiary",
+    //       "prop": "Beneficiary",
     //       "span": 12,
     //       "rules": [
     //         {
@@ -1079,7 +1079,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "银⾏账户绑定流⽔号",
-            "prop": "bindingTxSN",
+            "prop": "BindingTxSN",
             "span": 12,
             "rules": [
               {
@@ -1090,7 +1090,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "绑定银行",
-            "prop": "bankID",
+            "prop": "BankID",
             "span": 12,
             "rules": [
               {
@@ -1101,7 +1101,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "银⾏账户号码",
-            "prop": "bankAccountNumber",
+            "prop": "BankAccountNumber",
             "span": 12,
             "rules": [
               {
@@ -1112,7 +1112,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "银⾏账户号码",
-            "prop": "bankPhoneNumber",
+            "prop": "BankPhoneNumber",
             "span": 12,
             "rules": [
               {
@@ -1134,7 +1134,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "分支行名称",
-            "prop": "branchName",
+            "prop": "BranchName",
             "span": 12,
             "rules": [
               {
@@ -1145,7 +1145,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "省份",
-            "prop": "bankProvince",
+            "prop": "BankProvince",
             "span": 12,
             "rules": [
               {
@@ -1156,7 +1156,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "城市",
-            "prop": "bankCity",
+            "prop": "BankCity",
             "span": 12,
             "rules": [
               {
@@ -1166,7 +1166,7 @@ export const tableOptionRetailer = {
           },{
             "type": "select",
             "label": "操作标识",
-            "prop": "operationFlag",
+            "prop": "OperationFlag",
             "span": 12,
             "dicUrl": '/admin/dict/type/operation_flag',
             "rules": [
@@ -1174,6 +1174,18 @@ export const tableOptionRetailer = {
                 required: true,
                 message: '请选择操作标识',
               }],
+          },{
+            "type": "select",
+            "label": "卡类型",
+            "prop": "BankCardType",
+            "span": 12,
+            "dicUrl": '/admin/dict/type/bankcard_type',
+          },{
+            "type": "input",
+            "label": "用户ID",
+            "prop": "UserID",
+            display: false,
+            "span": 12
           },]
       }, {
         "label": '经营者证件信息',
@@ -1204,7 +1216,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "姓名",
-            "prop": "managerName",
+            "prop": "ManagerName",
             "span": 12,
             "rules": [
               {
@@ -1215,7 +1227,7 @@ export const tableOptionRetailer = {
           {
             "type": "select",
             "label": "证件类型",
-            "prop": "managerCredentialType",
+            "prop": "ManagerCredentialType",
             "span": 12,
             "dicUrl": '/admin/dict/type/credential_type',
             "rules": [
@@ -1227,7 +1239,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "证件号码",
-            "prop": "managerCredentialNumber",
+            "prop": "ManagerCredentialNumber",
             "span": 12,
             "rules": [
               {
@@ -1238,7 +1250,7 @@ export const tableOptionRetailer = {
           {
             "type": "date",
             "label": "证件发证日期",
-            "prop": "managerIssDate",
+            "prop": "ManagerIssDate",
             "span": 12,
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyyMMdd',
@@ -1251,7 +1263,7 @@ export const tableOptionRetailer = {
           {
             "type": "date",
             "label": "证件到期日",
-            "prop": "managerExpiryDate",
+            "prop": "ManagerExpiryDate",
             "span": 12,
             format: 'yyyy-MM-dd',
             valueFormat: 'yyyyMMdd',
@@ -1264,7 +1276,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "经营者身份证地址",
-            "prop": "managerCredentialAddress",
+            "prop": "ManagerCredentialAddress",
             "span": 12,
             "rules": [
               {
@@ -1275,7 +1287,7 @@ export const tableOptionRetailer = {
           {
             "type": "select",
             "label": "职业",
-            "prop": "managerOccupation",
+            "prop": "ManagerOccupation",
             "span": 12,
             "dicUrl": '/admin/dict/type/manager_occupation',
             "rules": [
@@ -1288,7 +1300,7 @@ export const tableOptionRetailer = {
       }, {
         "label": '经营者⼯商信息',
         "arrow": false,
-        "prop": 'retailerBussInfo',
+        "prop": 'RetailerRegNumber',
         "icon": 'el-icon-edit-outline',
         "column": [
           {
@@ -1305,7 +1317,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "个体工商字号",
-            "prop": "retailerName",
+            "prop": "RetailerName",
             "span": 12,
             "rules": [
               {
@@ -1316,7 +1328,7 @@ export const tableOptionRetailer = {
           {
             "type": "select",
             "label": "组成形式",
-            "prop": "retailerFormation",
+            "prop": "RetailerFormation",
             "span": 12,
             "dicUrl": '/admin/dict/type/retailer_formation',
             "rules": [
@@ -1328,7 +1340,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "经营地址",
-            "prop": "retailerAddress",
+            "prop": "RetailerAddress",
             "span": 12,
             "rules": [
               {
@@ -1339,7 +1351,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "省份",
-            "prop": "retailerProvince",
+            "prop": "RetailerProvince",
             "span": 12,
             "rules": [
               {
@@ -1350,7 +1362,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "城市",
-            "prop": "retailerCity",
+            "prop": "RetailerCity",
             "span": 12,
             "rules": [
               {
@@ -1361,7 +1373,7 @@ export const tableOptionRetailer = {
           {
             "type": "input",
             "label": "区/县",
-            "prop": "retailerDistrict",
+            "prop": "RetailerDistrict",
             "span": 12,
             "rules": [
               {
@@ -1384,11 +1396,11 @@ export const tableOptionRetailer = {
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
             span: 24,
-            // "rules": [
-            //   {
-            //     required: true,
-            //     message: '请上传营业执照',
-            //   }],
+            "rules": [
+              {
+                required: true,
+                message: '请上传营业执照',
+              }],
           },{
             "type": "upload",
             "label": "身份证人像面",
@@ -1397,11 +1409,11 @@ export const tableOptionRetailer = {
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
             span: 24,
-            // "rules": [
-            //   {
-            //     required: true,
-            //     message: '请上传身份证人像面',
-            //   }],
+            "rules": [
+              {
+                required: true,
+                message: '请上传身份证人像面',
+              }],
           },
           {
             "type": "upload",
@@ -1411,12 +1423,11 @@ export const tableOptionRetailer = {
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
             span: 24,
-            // "rules": [
-            //   {
-            //     required: true,
-            //     message: '请上传身份证国徽面',
-            //   }],
-
+            "rules": [
+              {
+                required: true,
+                message: '请上传身份证国徽面',
+              }],
           }
         ]
       }
