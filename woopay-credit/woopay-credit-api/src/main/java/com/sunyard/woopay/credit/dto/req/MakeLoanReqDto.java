@@ -17,13 +17,13 @@ public class MakeLoanReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="支付订单编号")
 	private String payOrderId;
 
-	/*@ApiModelProperty(value="资方编号")
+	@ApiModelProperty(value="资方编号")
 	private String funderId;
 
 	@ApiModelProperty(value="放款金额")
-	private BigDecimal loanAmt;*/
+	private BigDecimal loanAmt;
 
-	@ApiModelProperty(value="用户id")
+	/*@ApiModelProperty(value="用户id")
 	private String customerId;
 
 	@ApiModelProperty(value="业务渠道")
@@ -48,7 +48,7 @@ public class MakeLoanReqDto implements ApiReqContentDto {
 	private String scenesInfo;
 
 	@ApiModelProperty(value="保留字段")
-	private Object reserved;
+	private Object reserved;*/
 
 
 	@Override

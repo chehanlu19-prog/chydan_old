@@ -223,7 +223,7 @@ public class RefundManage {
 				 BeanUtils.copyProperties(repayLogPay,repayRefund);
 				 repayRefund.setRefundOriOrderId(repayLogPay.getOrderId());
 				 repayRefund.setOrderShRefundAmt(repayLogPay.getPayAmt());
-				 repayAmt = repayAmt.add(new BigDecimal(repayDto.getActualRepayAmt())) ;
+				 repayAmt = repayAmt.add(repayDto.getActualRepayAmt()) ;
 				 refundList.add(repayRefund);
 			 }
 
