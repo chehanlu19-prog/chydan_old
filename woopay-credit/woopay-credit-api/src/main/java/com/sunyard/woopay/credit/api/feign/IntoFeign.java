@@ -105,7 +105,7 @@ public interface IntoFeign {
 	 * @param riskReqDto
 	 * @return
 	 */
-	@PostMapping("/risk")
+	@PostMapping("/credit/risk")
 	R risk(@RequestBody RiskReqDto riskReqDto);
 
 }
