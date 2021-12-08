@@ -32,4 +32,8 @@
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
             </resultMap>
+
+	<insert id="saveImage" parameterType="com.sunyard.woopay.admin.api.entity.SysFile">
+		i
+	</insert>
 </mapper>

@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.sunyard.woopay.admin.api.entity.SysFile;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import org.apache.ibatis.annotations.Mapper;
@@ -30,4 +31,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CoreOrganExpandInfoMapper extends WoopayBaseMapper<CoreOrganExpandInfo> {
 
+	int saveImage(SysFile sysFile);
 }
