@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -48,68 +49,66 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 
     @Override
     public ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto) {
-        try {
-            //校验参数
-            apiReqDto.validateParam();
-            UserQuotaDto quotaDto = apiReqDto.getContent();
-            quotaDto.validateParam();
-            R result = null;
-            if ("C".equals(quotaDto.getApplyType())) {
-                //根据用户号查询客户信息
-                CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(quotaDto.getUserId());
-                //证件信息
-                JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
-                CustomerCreditQuotaReqDto reqDto = new CustomerCreditQuotaReqDto();
-                reqDto.setCustomerId(quotaDto.getUserId());
-                reqDto.setCustomerName(idCardJson.getString("name"));
-                reqDto.setIdNo(idCardJson.getString("idNo"));
-                reqDto.setPhoneNumber(customerInf.getPhoneNumber());
-                reqDto.setOrderId(quotaDto.getOrderId());
-                //根据订单号查询订单金额
-                String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
-                reqDto.setOrderAmout(amt);
-                result = intoFeign.customerCreditQuota(reqDto);
-            } else if ("M".equals(quotaDto.getApplyType())) {
-                CoreOrganInfo merchantInfo = coreOrganInfoMapper.selectById(quotaDto.getUserId());
-                MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
-                reqDto.setMerchantId(quotaDto.getUserId());
-                reqDto.setMerchantName(merchantInfo.getName());
-                reqDto.setLevel(merchantInfo.getLevel());
-                reqDto.setStarLevel(merchantInfo.getStarLevel());
-                CoreOrganInfo funderInfo = coreOrganInfoMapper.selectById(quotaDto.getFunderId());
-                reqDto.setFunderId(quotaDto.getFunderId());
-                reqDto.setFunderName(funderInfo.getName());
-                result = intoFeign.merchantCreditQuota(reqDto);
-            }
-            if (result != null && result.getCode() == 0) {
-                UserQuotaResultDto quotaResult = new UserQuotaResultDto();
-                quotaResult.setResult("S");
-                quotaResult.setResultMsg("查询成功");
-                JSONObject jsonObject = (JSONObject) JSONObject.toJSON(result.getData());
-                if(jsonObject.getInteger("code")==0){
-                    JSONObject quotaJson = jsonObject.getJSONObject("data");
-                    //可用额度
-                    quotaResult.setUsableQuota(quotaJson.get("usableQuota"));
-                    //默认额度
-                    quotaResult.setDefaultQuota(quotaJson.get("defaultQuota"));
-                    //TODO 缺少是否分期
-                    return ApiRespDto.success(ResponseDto.successResp(quotaResult));
-                }else if (jsonObject.getInteger("code")==1){
-                    return ApiRespDto.success(ResponseDto.successResp(
-                            new ApiRespContentDto("F",
-                                    "授信失败,"+("C".equals(quotaDto.getApplyType())?"客户已授信":"商户已授信"))));
-                }
-            }
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
-        }catch (ParamValidateMissException e){
-            e.printStackTrace();
-            log.error(e.toString());
-            return ApiRespDto.fail(ResponseDto.failureResp(e.getErrCode(),e.toString()));
-            //其他异常
-        } catch (Exception e){
-            e.printStackTrace();
-            log.error(e.getMessage());
-            return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),e.getMessage()));
-        }
+		//校验参数
+		apiReqDto.validateParam();
+		UserQuotaDto quotaDto = apiReqDto.getContent();
+		quotaDto.validateParam();
+		R result = null;
+		if ("C".equals(quotaDto.getApplyType())) {
+			//根据用户号查询客户信息
+			CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(quotaDto.getUserId());
+			if (customerInf == null) {
+				throw new OrderPayDealException("FAIL","客户信息不存在");
+			}
+			//证件信息
+			JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
+			if (idCardJson == null) {
+				throw new OrderPayDealException("FAIL","用户证件信息为空");
+			}
+			if ("01".equals(customerInf.getFaceRecognition())) {
+				throw new OrderPayDealException("FAIL", "人脸识别未通过，无法进行用户授信");
+			}
+			CustomerCreditQuotaReqDto reqDto = new CustomerCreditQuotaReqDto();
+			reqDto.setCustomerId(quotaDto.getUserId());
+			reqDto.setCustomerName(idCardJson.getString("name"));
+			reqDto.setIdNo(idCardJson.getString("idNo"));
+			reqDto.setPhoneNumber(customerInf.getPhoneNumber());
+			reqDto.setOrderId(quotaDto.getOrderId());
+			//根据订单号查询订单金额
+			String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
+			reqDto.setOrderAmout(amt);
+			result = intoFeign.customerCreditQuota(reqDto);
+		} else if ("M".equals(quotaDto.getApplyType())) {
+			CoreOrganInfo merchantInfo = coreOrganInfoMapper.selectById(quotaDto.getUserId());
+			MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
+			reqDto.setMerchantId(quotaDto.getUserId());
+			reqDto.setMerchantName(merchantInfo.getName());
+			reqDto.setLevel(merchantInfo.getLevel());
+			reqDto.setStarLevel(merchantInfo.getStarLevel());
+			CoreOrganInfo funderInfo = coreOrganInfoMapper.selectById(quotaDto.getFunderId());
+			reqDto.setFunderId(quotaDto.getFunderId());
+			reqDto.setFunderName(funderInfo.getName());
+			result = intoFeign.merchantCreditQuota(reqDto);
+		}
+		if (result != null && result.getCode() == 0) {
+			UserQuotaResultDto quotaResult = new UserQuotaResultDto();
+			quotaResult.setResult("S");
+			quotaResult.setResultMsg("查询成功");
+			JSONObject jsonObject = (JSONObject) JSONObject.toJSON(result.getData());
+			if(jsonObject.getInteger("code")==0){
+				JSONObject quotaJson = jsonObject.getJSONObject("data");
+				//可用额度
+				quotaResult.setUsableQuota(quotaJson.get("usableQuota"));
+				//默认额度
+				quotaResult.setDefaultQuota(quotaJson.get("defaultQuota"));
+				//TODO 缺少是否分期
+				return ApiRespDto.success(ResponseDto.successResp(quotaResult));
+			}else if (jsonObject.getInteger("code")==1){
+				return ApiRespDto.success(ResponseDto.successResp(
+						new ApiRespContentDto("F",
+								"授信失败,"+("C".equals(quotaDto.getApplyType())?"客户已授信":"商户已授信"))));
+			}
+		}
+		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
     }
 }

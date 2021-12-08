@@ -18,6 +18,8 @@
 package com.sunyard.woopay.service.account.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.entity.AcctInfoElecBook;
+import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
 
 /**
@@ -27,5 +29,14 @@ import com.sunyard.woopay.data.entity.AcctLogTrade;
  * @date 2021-11-23 21:25:41
  */
 public interface AcctLogTradeService extends IService<AcctLogTrade> {
+
+    /**
+     * 记账处理
+     * @param acctLogTrade
+     * @param acctInfoElecBook
+     * @param acctInfoMain
+     * @return
+     */
+    Boolean saveAcctTradeInfo(AcctLogTrade acctLogTrade, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain);
 
 }

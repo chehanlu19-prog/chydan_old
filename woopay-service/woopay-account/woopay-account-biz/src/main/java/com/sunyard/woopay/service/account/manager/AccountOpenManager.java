@@ -55,22 +55,27 @@ public class AccountOpenManager {
             log.info("收到开户申请请求:{}", JSONUtil.toJsonStr(openAccountReqDto));
             // 请求参数校验
             openAccountReqDto.validateParam();
-            // 查询开户进度
+
+            // 查询最新一次开户进度
             List<AcctLogApply> acctLogApplys = acctLogApplyService.list(
                     Wrappers.<AcctLogApply>query().lambda()
+                            .eq(AcctLogApply::getDeletedFlag, "0")
                             .eq(AcctLogApply::getBlngSrcTp, openAccountReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, openAccountReqDto.getBlngSrcId())
-                            .eq(AcctLogApply::getGalleryId, openAccountReqDto.getGalleryId())
-                            .eq(AcctLogApply::getDeletedFlag, "0"));
+                            .eq(AcctLogApply::getGalleryId, openAccountReqDto.getGalleryId()));
             log.info("账户开通流程进度：{}", JSONUtil.toJsonStr(acctLogApplys));
             if(acctLogApplys.size() == 0){
-                return R.failed("请先完成影印件采集和电子账户绑卡操作！");
+                return R.failed("开户申请前，请先完成影印件采集和电子账户绑卡操作！");
             }
+
+            // 获取开户进度枚举值
+            Map<String, OpenAcctProcessEnum> openAcctProcessEnumMap = OpenAcctProcessEnum.getList();
             AcctLogApply acctLogApply = null;
             OpenAccountDto openAccountDto = new OpenAccountDto();
-            Map<String, OpenAcctProcessEnum> openAcctProcessEnumMap = OpenAcctProcessEnum.getList();
-            // 遍历申请流水记录，业务校验，判断是否具备开户条件
+
+            // 遍历开户进度枚举值
             for(OpenAcctProcessEnum map : openAcctProcessEnumMap.values()){
+                Boolean status = false;
                 // 只校验影印件采集、电子账户绑卡、开户申请
                 if(!StringUtils.equals(map.getCode(), OpenAcctProcessEnum.BIND_CARD.getCode())
                         && !StringUtils.equals(map.getCode(), OpenAcctProcessEnum.IMAGE_COLLECT.getCode())
@@ -78,8 +83,9 @@ public class AccountOpenManager {
                     continue;
                 }
                 log.info("执行业务校验，业务类型：{}，业务描述：{} ", map.getCode(), map.getMsg());
-                Boolean status = false;
+                // 遍历开户申请记录，校验对应开户节点，是否已经完成处理操作
                 for(AcctLogApply obj : acctLogApplys){
+                    // 未匹配上，直接跳出执行下一次遍历
                     if(! StringUtils.equals(obj.getApplyType(), map.getCode())){
                         continue;
                     }
@@ -90,30 +96,33 @@ public class AccountOpenManager {
                             openAccountDto.setImageCollectionTxSN(obj.getGalleryBackId());
                             break;
                         } else {
-                            return R.failed("影印件采集申请状态未成功！");
+                            return R.failed("影印件采集申请状态未成功！！！");
                         }
                     } else if(StringUtils.equals(obj.getApplyType(), OpenAcctProcessEnum.BIND_CARD.getCode())){
                         if(StringUtils.equals(obj.getApplyStatus(), "S")){
-                            // 绑定银行账户，通道返回流水号
-                            openAccountDto.setBindingTxSN(obj.getGalleryBackId());
                             break;
                         } else {
-                            return R.failed("绑卡申请状态未成功！");
+                            return R.failed("绑卡申请状态未成功！！！");
                         }
                     } else if(StringUtils.equals(obj.getApplyType(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
                         if(StringUtils.equals(obj.getApplyStatus(), "S")){
-                            return R.failed("开户申请已成功完成操作！");
-                        } else {
+                            // 开户成功
+                            return R.failed("开户申请操作已成功完成！！！");
+                        } else if(StringUtils.equals(obj.getApplyStatus(), "I")){
+                            // 开户中
+                            return R.failed("开户申请操作正在处理中！！！");
+                        } else  {
+                            // 开户失败，可继续进行申请
                             acctLogApply = obj;
                             break;
                         }
                     }
                 }
+                // 影印件采集、绑卡未完成，必须要先去处理
                 if(!status && !StringUtils.equals(map.getCode(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
-                    return R.failed("请务必先完成"+map.getMsg()+"处理操作！");
+                    return R.failed("请务必先完成"+map.getMsg()+"处理操作！！！");
                 }
             }
-            log.info("账户开通申请记录：{}", JSONUtil.toJsonStr(acctLogApply));
             if(null == acctLogApply){
                 // 初次提交申请记录
                 acctLogApply = new AcctLogApply();
@@ -122,6 +131,8 @@ public class AccountOpenManager {
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
                 acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
                 acctLogApplyService.insert(acctLogApply);
+                log.info("初次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(acctLogApply));
+
             } else {
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
                 AcctLogApply newAcctLogApply = new AcctLogApply();
@@ -130,10 +141,12 @@ public class AccountOpenManager {
                 newAcctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
+                log.info("再次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(newAcctLogApply));
             }
             // 组装通道前置服务接口参数
             openAccountDto = buildOpenAccountReqParam(openAccountReqDto, acctLogApply);
             log.info("发送开户请求至通道前置，参数：{}", JSONUtil.toJsonStr(openAccountDto));
+
             // 调用通道前置服务接口
             R result = sendOpenAccountRequest(openAccountDto);
             log.info("发送开户请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
@@ -197,33 +210,32 @@ public class AccountOpenManager {
             OpenAccountDto openAccountDto = new OpenAccountDto();
             openAccountDto.setTxSN(acctLogApply.getApplyId());
             openAccountDto.setUserID(reqDto.getBlngSrcId());
-            openAccountDto.setParentUserID(reqDto.getBlngSrcId());
-            openAccountDto.setAcceptanceConfirmType("10");
             // 账户层级：1级
             openAccountDto.setAccountLevel("1");
             openAccountDto.setBusinessType("10");
             if(StringUtils.equals(reqDto.getAcctType(), "00")){
                 // 企业开户
                 openAccountDto.setUserType("12");
-                // 企业信息域
-                openAccountDto.setCorporationName(reqDto.getBusinessInfo().getCompanyName());
-                openAccountDto.setCorporationShort(reqDto.getBusinessInfo().getShortCompanyName());
-                openAccountDto.setCorType("01");
+                // 企业信息域 CorporationInfo
+                openAccountDto.setCorporationName(reqDto.getCorporationInfo().getCorporationName());
+                openAccountDto.setCorporationShort(reqDto.getCorporationInfo().getCorporationShort());
+                openAccountDto.setCategoryType(reqDto.getCorporationInfo().getCategoryType());
+                openAccountDto.setCorEmail(reqDto.getCorporationInfo().getCorEmail());
+                openAccountDto.setCorAddress(reqDto.getCorporationInfo().getCorAddress());
+                openAccountDto.setProvince(reqDto.getCorporationInfo().getProvince());
+                openAccountDto.setCity(reqDto.getCorporationInfo().getCity());
+                openAccountDto.setDistrict(reqDto.getCorporationInfo().getDistrict());
+                openAccountDto.setIndustryBelongType(reqDto.getCorporationInfo().getIndustryBelongType());
+                openAccountDto.setIndustry(reqDto.getCorporationInfo().getIndustry());
+                openAccountDto.setScale(reqDto.getCorporationInfo().getScale());
+                openAccountDto.setBasicAcctNo(reqDto.getCorporationInfo().getBasicAcctNo());
+                openAccountDto.setApprovalNo(reqDto.getCorporationInfo().getApprovalNo());
+                openAccountDto.setCorType(reqDto.getCorporationInfo().getCorType());
+                // 营业执照信息域 BusinessInfo
                 openAccountDto.setUnifiedSocialCreditCode(reqDto.getBusinessInfo().getNumber());
                 openAccountDto.setAllLicenceIssDate(reqDto.getBusinessInfo().getIssDate());
                 openAccountDto.setAllLicenceExpiryDate(reqDto.getBusinessInfo().getExpiryDate());
-                openAccountDto.setCorEmail(reqDto.getBusinessInfo().getEmail());
-                openAccountDto.setCorAddress(reqDto.getBusinessInfo().getCompanyAddress());
-                openAccountDto.setProvince(reqDto.getBusinessInfo().getProvince());
-                openAccountDto.setCity(reqDto.getBusinessInfo().getCity());
-                openAccountDto.setDistrict(reqDto.getBusinessInfo().getDistrict());
-                openAccountDto.setScale(reqDto.getBusinessInfo().getScale());
-                openAccountDto.setBasicAcctNo(reqDto.getBusinessInfo().getBasicAcctNo());
-                // 行业类别信息域
-                openAccountDto.setCategoryType(reqDto.getIndustryCategoryInfo().getCategoryType());
-                openAccountDto.setIndustryBelongType(reqDto.getIndustryCategoryInfo().getIndustryBelongType());
-                openAccountDto.setIndustry(reqDto.getIndustryCategoryInfo().getIndustry());
-                // 法人信息域
+                // 法人信息域 LegalPersonInfo
                 openAccountDto.setLegalPersonName(reqDto.getLegalPersonInfo().getName());
                 openAccountDto.setLegalCredentialType(reqDto.getLegalPersonInfo().getType());
                 openAccountDto.setLegalCredentialNumber(reqDto.getLegalPersonInfo().getNumber());
@@ -231,28 +243,40 @@ public class AccountOpenManager {
                 openAccountDto.setLegalPersonExpiryDate(reqDto.getLegalPersonInfo().getExpiryDate());
                 openAccountDto.setLegalPersonContactNumber(reqDto.getLegalPersonInfo().getContactNumber());
                 openAccountDto.setLegalPersonEmail(reqDto.getLegalPersonInfo().getEmail());
-                // 经办人信息域
+                // 经办人信息域 ConsigneePersonInfo
                 openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
                 openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
                 openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
                 openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
                 openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
                 openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());
+                // 控股人信息域 ControlerPersonInfo
+                openAccountDto.setShareholder(reqDto.getControlerPersonInfo().getShareholder());
+                openAccountDto.setController(reqDto.getControlerPersonInfo().getController());
+                openAccountDto.setBeneficiary(reqDto.getControlerPersonInfo().getController());
 
             } else if(StringUtils.equals(reqDto.getAcctType(), "01")){
-                // 个体（后续接入）
+                // 个体工商户开户
                 openAccountDto.setUserType("13");
-
-            }
-            // 开户方式为"开户并绑卡"时，上送绑定银行账户域
-            if(StringUtils.equals(reqDto.getOpenType(), "01")){
-                openAccountDto.setBankID(reqDto.getBindBankCardInfo().getBankCode());
-                openAccountDto.setBankAccountNumber(reqDto.getBindBankCardInfo().getBankAcctNo());
-                openAccountDto.setBankPhoneNumber(reqDto.getBindBankCardInfo().getBankPhoneNumber());
-                openAccountDto.setCNAPSCode(reqDto.getBindBankCardInfo().getBankBranchCode());
-                openAccountDto.setBranchName(reqDto.getBindBankCardInfo().getBankBranchName());
-                openAccountDto.setBankProvince(reqDto.getBindBankCardInfo().getProvince());
-                openAccountDto.setBankCity(reqDto.getBindBankCardInfo().getCity());
+                // 个体工商信息域 RetailerInfo
+                openAccountDto.setRetailerRegNumber(reqDto.getRetailerInfo().getRetailerRegNumber());
+                openAccountDto.setRetailerName(reqDto.getRetailerInfo().getRetailerName());
+                openAccountDto.setRetailerLicenseIssDate(reqDto.getRetailerInfo().getRetailerLicenseIssDate());
+                openAccountDto.setRetailerLicenseExpiryDate(reqDto.getRetailerInfo().getRetailerLicenseExpiryDate());
+                openAccountDto.setRetailerAddress(reqDto.getRetailerInfo().getRetailerAddress());
+                openAccountDto.setRetailerProvince(reqDto.getRetailerInfo().getRetailerProvince());
+                openAccountDto.setRetailerDistrict(reqDto.getRetailerInfo().getRetailerDistrict());
+                openAccountDto.setRetailerBusinessScope(reqDto.getRetailerInfo().getRetailerBusinessScope());
+                // 经营者信息域 OperatorInfo
+                openAccountDto.setManagerName(reqDto.getOperatorInfo().getName());
+                openAccountDto.setManagerContactNumber(reqDto.getOperatorInfo().getContactNumber());
+                openAccountDto.setManagerCredentialAddress(reqDto.getOperatorInfo().getCredentialAddress());
+                openAccountDto.setManagerCredentialNumber(reqDto.getOperatorInfo().getCredentialNumber());
+                openAccountDto.setManagerCredentialType(reqDto.getOperatorInfo().getCredentialType());
+                openAccountDto.setManagerEmail(reqDto.getOperatorInfo().getEmail());
+                openAccountDto.setManagerExpiryDate(reqDto.getOperatorInfo().getExpiryDate());
+                openAccountDto.setManagerIssDate(reqDto.getOperatorInfo().getIssDate());
+                openAccountDto.setManagerOccupation(reqDto.getOperatorInfo().getOccupation());
             }
             return openAccountDto;
 

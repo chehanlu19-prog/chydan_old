@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "快捷支付确认（短信验证）请求参数")
 public class QuickPaymentConfDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "支付流水号")
     private String txSN;
     @ApiModelProperty(value = "卡背面三位数字")

@@ -1,9 +1,7 @@
 package com.sunyard.woopay.service.account.dto.req;
 
 import com.sunyard.woopay.common.core.dto.Validate;
-import com.sunyard.woopay.service.account.dto.data.BusinessInfo;
-import com.sunyard.woopay.service.account.dto.data.ContactPersonInfo;
-import com.sunyard.woopay.service.account.dto.data.LegalPersonInfo;
+import com.sunyard.woopay.service.account.dto.data.*;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -31,7 +29,10 @@ public class ImageFileCollectReqDto implements Serializable,Validate {
     @ApiModelProperty(value="开通账户类型：00-企业 01-个体")
     private String acctType;
 
-    @ApiModelProperty(value="企业信息")
+    /**
+     * 企业开户域
+     */
+    @ApiModelProperty(value="营业执照信息")
     private BusinessInfo businessInfo;
 
     @ApiModelProperty(value="法人信息")
@@ -42,6 +43,17 @@ public class ImageFileCollectReqDto implements Serializable,Validate {
 
     @ApiModelProperty(value="基本开户证明")
     private String openProveImageFileCopy;
+
+    /**
+     * 个体户开户域
+     */
+    @ApiModelProperty(value="经营者信息")
+    private OperatorInfo operatorInfo;
+
+    @ApiModelProperty(value="个体工商信息")
+    private RetailerInfo retailerInfo;
+
+
 
     @Override
     public void validateParam() {

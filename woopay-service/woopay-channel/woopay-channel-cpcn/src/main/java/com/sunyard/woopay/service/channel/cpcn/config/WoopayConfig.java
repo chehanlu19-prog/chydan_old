@@ -28,6 +28,11 @@ public class WoopayConfig {
 
     private String isDgEnv;
 
+	/**
+	 * 确权方式
+	 */
+	private String acceptanceConfirmType;
+
     /**
      * 我方证书路径
      */
@@ -90,6 +95,7 @@ public class WoopayConfig {
                 ", interface4File='" + interface4File + '\'' +
                 ", zipBillPath='" + zipBillPath + '\'' +
                 ", unzipBillPath='" + unzipBillPath + '\'' +
+				", acceptanceConfirmType='"+ acceptanceConfirmType + '\'' +
                 '}';
     }
 }

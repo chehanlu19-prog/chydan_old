@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "用户签约申请请求参数")
 public class SignApplyDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "申请流水号")
     private String applyNo;
     @ApiModelProperty(value = "用户 ID")

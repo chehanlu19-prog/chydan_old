@@ -189,6 +189,21 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="订单状态")
     private String orderStatus;
+	/**
+	 * 分账状态
+	 */
+	@ApiModelProperty(value="分账状态")
+	private String splitStatus;
+	/**
+	 * 放款状态
+	 */
+	@ApiModelProperty(value="放款状态")
+	private String loanStatus;
+	/**
+	 * 还款状态
+	 */
+	@ApiModelProperty(value="还款状态")
+	private String repayStatus;
     /**
      * 订单状态备注
      */
@@ -281,11 +296,6 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="额度更新状态")
     private String quotaUpdateStatus;
-	/**
-	 * 查询次数
-	 */
-	@ApiModelProperty(value="额度更新状态")
-	private String queryNum;
     /**
      * 创建时间
      */

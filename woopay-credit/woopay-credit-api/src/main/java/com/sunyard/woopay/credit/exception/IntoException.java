@@ -37,7 +37,7 @@ public class IntoException extends BizException {
 
 	}
 
-	public static final IntoException BIZ_SYS_ID_NO_DATA = new IntoException("A10010001", "业务系统编号不能为空");
+	public static final IntoException CHANGE_AMT_ILLEGAL = new IntoException("A10010001", "变更金额必须大于0");
 	public static final IntoException BIZ_USER_ID_NO_DATA = new IntoException("A10010002", "用户号不能为空");
 	public static final IntoException REF_USR_NAME_NO_DATA = new IntoException("A10010003", "用户名不能为空");
 	public static final IntoException USR_TYPE_NO_DATA = new IntoException("A10010004", "用户类型不能为空");

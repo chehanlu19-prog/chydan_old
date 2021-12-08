@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 支付类型
+ * 账簿类型
  */
 public enum AccTypeEnum implements EnumAware {
 

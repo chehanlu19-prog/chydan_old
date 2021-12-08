@@ -16,22 +16,17 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
-import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
-import com.sunyard.woopay.common.oss.OssProperties;
-import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.util.JsonUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
-import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreAcqGalleryInfoMapper;
-import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.data.BusinessInfo;
@@ -39,9 +34,7 @@ import com.sunyard.woopay.service.account.dto.data.LegalPersonInfo;
 import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.core.entity.PhotoCopyInfo;
 import com.sunyard.woopay.service.core.entity.PhotoCopyPo;
-import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
-import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,8 +42,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
 
 
 /**

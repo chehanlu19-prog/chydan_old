@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.dto.req;
 
 import cn.hutool.json.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -43,6 +44,9 @@ public class MerchantCreditQuotaReqDto implements ApiReqContentDto {
 	private JSON extendInfo;
 	@Override
 	public void validateParam() {
-
+		IntoException.isEmpty("商户编号",merchantId);
+		IntoException.isEmpty("商户名称",merchantName);
+		IntoException.isEmpty("资方编号",funderId);
+		IntoException.isEmpty("资方名称",funderName);
 	}
 }

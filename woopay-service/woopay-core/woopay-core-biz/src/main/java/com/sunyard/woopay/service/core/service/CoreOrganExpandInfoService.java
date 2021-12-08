@@ -18,8 +18,6 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sun.org.apache.xpath.internal.operations.Bool;
-import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 
 /**
  * 机构扩展信息表

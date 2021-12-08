@@ -21,8 +21,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "支付查询请求参数")
 public class PayQueryDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "支付流水号")
     private String txSN;
     @ApiModelProperty(value = "原支付交易时间")
