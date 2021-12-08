@@ -16,14 +16,12 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
-import com.sunyard.woopay.service.core.dto.req.OrganBizConfQueryDto;
 import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -65,14 +63,5 @@ public class CoreOrganBizConfServiceImpl extends ServiceImpl<CoreOrganBizConfMap
 		coreOrganBizConf.setOrganId(id);
 		coreOrganBizConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
 		return SqlHelper.retBool(baseMapper.updateById(coreOrganBizConf));
-	}
-
-	@Override
-	public CoreOrganBizConf queryOrganBizConfByOrgIdAndPayMethId(OrganBizConfQueryDto reqDto) {
-
-		QueryWrapper<CoreOrganBizConf> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("organ_id", reqDto.getOrganId());
-		queryWrapper.eq("pay_meth_id", reqDto.getPayMethId());
-		return baseMapper.selectOne(queryWrapper);
 	}
 }

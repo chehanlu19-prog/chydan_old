@@ -1,17 +1,18 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.data.entity.CoreOrganBizConf;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
+import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
-import com.sunyard.woopay.service.core.dto.req.OrganBizConfQueryDto;
+import com.sunyard.woopay.service.core.dto.resp.AcqRuleResultDto;
 import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
-import com.sunyard.woopay.service.core.dto.resp.OrganBizConfResultDto;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
+import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.AllArgsConstructor;
@@ -34,7 +35,7 @@ public class CoreInnerInvokeManager {
 
 	private final CustomerService customerService;
 
-	private final CoreOrganBizConfService coreOrganBizConfService;
+	private final CoreAcqRouteService coreAcqRouteService;
 
 	public R queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -49,16 +50,19 @@ public class CoreInnerInvokeManager {
 		return R.ok(customerService.queryCustNameById(reqDto.getCustomerId()));
 	}
 
-	public R queryOrganBizConfByOrgIdAndPayMethId(OrganBizConfQueryDto reqDto) {
+	public R queryAcqRouteInfByMerchantId(AcqRuleQueryDto reqDto) {
 		reqDto.validateParam();
 
-		CoreOrganBizConf coreOrganBizConf = coreOrganBizConfService.queryOrganBizConfByOrgIdAndPayMethId(reqDto);
-		if (coreOrganBizConf == null) {
-			throw new OrderPayDealException(CoreBizError.NO_ORGAN_BIZ_CONF);
+		QueryWrapper<CoreAcqRoute> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("MERCHANT_ID", reqDto.getMerchantId());
+		CoreAcqRoute coreAcqRoute = coreAcqRouteService.getOne(queryWrapper);
+		if (coreAcqRoute == null) {
+			throw new OrderPayDealException(CoreBizError.NO_CORE_ACQ_RULE);
 		}
-		OrganBizConfResultDto resultDto = new OrganBizConfResultDto();
-		BeanUtil.copyProperties(coreOrganBizConf,resultDto);
-		return R.ok(resultDto);
 
+		AcqRuleResultDto resultDto = new AcqRuleResultDto();
+		BeanUtil.copyProperties(coreAcqRoute, resultDto);
+
+		return R.ok(resultDto);
 	}
 }
