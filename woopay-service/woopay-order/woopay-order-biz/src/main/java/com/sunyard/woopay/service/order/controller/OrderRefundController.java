@@ -6,7 +6,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
-import com.sunyard.woopay.service.order.dto.req.OrderRefundReqDto;
+import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.manager.RefundManage;
 import com.sunyard.woopay.service.order.manager.QueryManager;
@@ -59,11 +59,11 @@ public class OrderRefundController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "发起退款", notes = "发起退款")
-	@PostMapping( value = "/initiate/refund" )
+	@PostMapping( value = "/invoke/refund" )
 	@ParamVerify
-	public R orderRefund(@RequestBody OrderRefundReqDto req) {
+	public R invokeRefund(@RequestBody InvokeRefundReqDto req) {
 		log.info("订单退款请求参数:{}", JSON.toJSON(req));
-		return R.ok(refundManage.orderRefund(req));
+		return R.ok(refundManage.invokeRefund(req));
 	}
 
 

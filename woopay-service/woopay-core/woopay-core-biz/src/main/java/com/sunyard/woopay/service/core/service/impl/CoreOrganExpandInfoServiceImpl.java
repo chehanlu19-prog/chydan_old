@@ -99,7 +99,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			info.setDeletedFlag("Y");
 			info.setOrganId(coreOrganExpandInfo.getOrganId());
 			info.setParamName(entry.getKey());
-			info.setParamValue(JsonUtils.toJsonString(entry.getValue()));
+			info.setParamValue(entry.getValue());
 			if(SqlHelper.retBool(baseMapper.insert(info))){
 				flag=true;
 			}else {

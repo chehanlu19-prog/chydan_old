@@ -35,7 +35,7 @@ public class CalcuFeeReqDto implements BaseReqContentDto {
 	private String type;
 
 	@ApiModelProperty(value = "订单金额",required = true)
-	private BigDecimal orderPayAmt;
+	private String orderPayAmt;
 
 	@ApiModelProperty(value = "所属通道编号",required = true)
 	private String blngGalleryNo;

@@ -47,10 +47,11 @@ public class CalculateFeeManage {
 		}
 
 		// 根据公式计算
-		BigDecimal feeAmount = FeeUtils.getFeeAmt(calcCostRule.getFormula(), reqDto.getOrderPayAmt());
+		BigDecimal payAmt = new BigDecimal(reqDto.getOrderPayAmt());
+		BigDecimal feeAmount = FeeUtils.getFeeAmt(calcCostRule.getFormula(), payAmt);
 
 		CalcuFeeRespDto respDto = new CalcuFeeRespDto();
-		respDto.setFeeAmt(feeAmount);
+		respDto.setFeeAmt(feeAmount.toPlainString());
 
 		return R.ok(respDto, "计费成功");
 

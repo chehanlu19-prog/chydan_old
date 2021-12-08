@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Data
 @ApiModel(value = "订单退款")
-public class OrderRefundReqDto implements BaseReqContentDto {
+public class InvokeRefundReqDto implements BaseReqContentDto {
 
 	@ApiModelProperty("原支付订单号")
 	private String orderId;
@@ -24,11 +24,17 @@ public class OrderRefundReqDto implements BaseReqContentDto {
 	private String outOrderId;
 
 	@ApiModelProperty("外部退款订单号")
-	private String outRfndOrdId;
+	private String outRefundId;
+
+	@ApiModelProperty("退款来源")
+	private String source;
+
+	@ApiModelProperty("退款原因")
+	private String reason;
 
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("原支付订单号",orderId);
-		OrderException.isEmpty("外部退款订单号",outRfndOrdId);
+		OrderException.isEmpty("外部退款订单号",outRefundId);
 	}
 }

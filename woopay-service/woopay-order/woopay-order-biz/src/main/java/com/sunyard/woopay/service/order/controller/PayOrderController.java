@@ -91,6 +91,19 @@ public class PayOrderController {
 		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
 		return payOrderManager.payOrderQueryInfo(req);
 	}
+	/**
+	 * 查询订单列表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询订单列表", notes = "查询订单列表")
+	@PostMapping( value = "/pay/query/batch" )
+	@ParamVerify
+	public R payOrderQueryBatch(@RequestBody PayOrdQryBatchReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.payOrderQueryBatch(req);
+	}
 
 	/**
 	 * 用户订单列表查询

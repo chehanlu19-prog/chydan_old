@@ -1,10 +1,18 @@
 package com.sunyard.woopay.service.core.manager;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
+import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
+import com.sunyard.woopay.service.core.dto.resp.AcqRuleResultDto;
 import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
+import com.sunyard.woopay.service.core.enums.CoreBizError;
+import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.AllArgsConstructor;
@@ -27,6 +35,8 @@ public class CoreInnerInvokeManager {
 
 	private final CustomerService customerService;
 
+	private final CoreAcqRouteService coreAcqRouteService;
+
 	public R queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
 		if (orgNameResultDto == null || isBlank(orgNameResultDto.getName())) {
@@ -38,5 +48,21 @@ public class CoreInnerInvokeManager {
 
 	public R queryCustNameById(CustNameQueryDto reqDto) {
 		return R.ok(customerService.queryCustNameById(reqDto.getCustomerId()));
+	}
+
+	public R queryAcqRouteInfByMerchantId(AcqRuleQueryDto reqDto) {
+		reqDto.validateParam();
+
+		QueryWrapper<CoreAcqRoute> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("MERCHANT_ID", reqDto.getMerchantId());
+		CoreAcqRoute coreAcqRoute = coreAcqRouteService.getOne(queryWrapper);
+		if (coreAcqRoute == null) {
+			throw new OrderPayDealException(CoreBizError.NO_CORE_ACQ_RULE);
+		}
+
+		AcqRuleResultDto resultDto = new AcqRuleResultDto();
+		BeanUtil.copyProperties(coreAcqRoute, resultDto);
+
+		return R.ok(resultDto);
 	}
 }

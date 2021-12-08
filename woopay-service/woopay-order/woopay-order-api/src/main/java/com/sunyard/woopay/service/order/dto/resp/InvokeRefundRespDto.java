@@ -11,7 +11,7 @@ import lombok.Data;
  **/
 @Data
 @ApiModel(value = "订单退款")
-public class OrderRefundRespDto {
+public class InvokeRefundRespDto {
 
 	@ApiModelProperty("退款订单号")
 	private String orderId;
