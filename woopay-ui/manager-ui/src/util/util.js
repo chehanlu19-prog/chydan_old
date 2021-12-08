@@ -363,3 +363,16 @@ export function getQueryString(url, paraName) {
     return ''
   }
 }
+
+/**
+ * @description: 开户信息提交接口组装数据
+ * @param {object} obj1 目标对象
+ * @param {object} obj2 源对象
+ * @returns {object} 组装后的JSON字符串
+ */
+export function packageData(obj1,obj2){
+  Object.keys(obj1).forEach(key=>{
+    obj1[key] = obj2[key] || ''
+  })
+  return JSON.stringify(obj1)
+}

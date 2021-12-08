@@ -19,7 +19,7 @@
   <div class="app-container calendar-list-container">
     <basic-container>
       <template>
-        <div class="radio1">
+        <div style="margin-bottom:22px">
           <el-radio-group v-model="radio1" @change="radioChange">
             <el-radio-button label="0">查看</el-radio-button>
             <el-radio-button label="1">编辑</el-radio-button>
@@ -103,7 +103,10 @@ export default {
 @import "@/styles/info.scss";
 </style>
 <style lang="scss" scoped>
-.radio1{
-  margin-bottom: 22rpx !important;
-}
+// .radio111{
+//   margin-bottom: 22rpx !important;
+// }
+// /deep/.el-radio-group{
+//   margin-bottom: 22rpx;
+// }
 </style>
