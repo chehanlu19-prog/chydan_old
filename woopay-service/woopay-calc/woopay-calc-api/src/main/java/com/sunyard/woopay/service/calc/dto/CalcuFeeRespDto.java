@@ -20,5 +20,5 @@ import java.math.BigDecimal;
 public class CalcuFeeRespDto {
 
 	@ApiModelProperty(value = "手续费金额")
-	private BigDecimal feeAmt;
+	private String feeAmt;
 }

@@ -33,10 +33,10 @@ public class CorePayMethodServiceImpl implements PayMethodService {
     public ApiRespDto<PayMethResultDto> queryPayMethods(ApiReqDto<PayMethQueryDto> apiReqDto) {
 
         //校验参数
-        // apiReqDto.validateParam();
+         apiReqDto.validateParam();
         PayMethQueryDto payMethQueryDto = apiReqDto.getContent();
         //校验参数
-        //payMethQueryDto.validateParam();
+        payMethQueryDto.validateParam();
         //根据机构号查询支付方式
         List<PayMeth> resultDto = coreOrganBizConfMapper.queryPayMeth(payMethQueryDto.getOrganId());
         if(!resultDto.isEmpty()){
