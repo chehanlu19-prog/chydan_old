@@ -55,7 +55,6 @@
         <result property="funderPayStatus" column="FUNDER_PAY_STATUS"/>
         <result property="orderStatus" column="ORDER_STATUS"/>
         <result property="splitStatus" column="SPLIT_STATUS"/>
-        <result property="loanStatus" column="LOAN_STATUS"/>
         <result property="repayStatus" column="REPAY_STATUS"/>
         <result property="orderStatusDesc" column="ORDER_STATUS_DESC"/>
         <result property="respCode" column="RESP_CODE"/>
@@ -95,6 +94,21 @@
 
 
 	<select id="queryByOrderStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
-            SELECT * FROM order_log_pay WHERE ORDER_STATUS=#{arg0} and DATE_FORMAT(CREATED_TIME,'%Y%m%d') = #{arg1}
+            SELECT * FROM order_log_pay
+		<where>
+			<if test="arg0!=null and arg0!=''">
+				and ORDER_STATUS =#{arg0}
+			</if>
+			<if test="arg1!=null and arg1!=''">
+				and funder_pay_status =#{arg1}
+			</if>
+			<if test="arg2!=null and arg2!=''">
+				and split_status =#{arg2}
+			</if>
+			<if test="arg3!=null and arg3!=''">
+				and DATE_FORMAT(CREATED_TIME,'%Y%m%d') = #{arg3}
+			</if>
+		</where>
+
       </select>
 </mapper>

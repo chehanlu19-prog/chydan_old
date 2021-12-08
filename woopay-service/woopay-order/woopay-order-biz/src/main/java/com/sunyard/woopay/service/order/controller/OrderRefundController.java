@@ -8,7 +8,7 @@ import com.sunyard.woopay.service.order.dto.req.OrderRefundCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
-import com.sunyard.woopay.service.order.manager.OrderRefundManage;
+import com.sunyard.woopay.service.order.manager.RefundManage;
 import com.sunyard.woopay.service.order.manager.QueryManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderRefundController {
 
 	@Autowired
-	private OrderRefundManage orderRefundManage;
+	private RefundManage refundManage;
 
 	@Autowired
 	private QueryManager queryManager;
@@ -49,7 +49,7 @@ public class OrderRefundController {
 	@ParamVerify
 	public R orderRefundCreate(@RequestBody OrderRefundCreateReqDto req) {
 		log.info("订单退款请求参数:{}", JSON.toJSON(req));
-		return orderRefundManage.orderRefundCreate(req);
+		return refundManage.orderRefundCreate(req);
 	}
 
 	/**
@@ -63,7 +63,7 @@ public class OrderRefundController {
 	@ParamVerify
 	public R orderRefund(@RequestBody OrderRefundReqDto req) {
 		log.info("订单退款请求参数:{}", JSON.toJSON(req));
-		return R.ok(orderRefundManage.orderRefund(req));
+		return R.ok(refundManage.orderRefund(req));
 	}
 
 
@@ -78,7 +78,7 @@ public class OrderRefundController {
 	@ParamVerify
 	public R refundResultNotify(@RequestBody RefundResultNotifyReqDto req) {
 		log.info("退款结果通知请求参数:{}", JSON.toJSON(req));
-		return orderRefundManage.refundResultNotify(req);
+		return refundManage.refundResultNotify(req);
 	}
 
 	/**

@@ -88,6 +88,11 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="记账金额")
     private BigDecimal acctAmt;
     /**
+     * 记入余额类型
+     */
+    @ApiModelProperty(value="记入余额类型：01-可用余额 02-冻结余额")
+    private String acctAmtType;
+    /**
      * 记账日期
      */
     @ApiModelProperty(value="记账日期")

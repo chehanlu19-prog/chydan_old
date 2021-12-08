@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.order.manager;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
@@ -14,7 +13,6 @@ import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,11 +24,6 @@ import org.springframework.stereotype.Service;
 @Service
 @AllArgsConstructor
 public class PayNotifyManager {
-
-
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
 
 	@Autowired
 	private IntoFeign intoFeign;
