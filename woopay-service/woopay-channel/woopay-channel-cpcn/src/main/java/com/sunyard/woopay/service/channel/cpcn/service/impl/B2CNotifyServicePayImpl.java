@@ -6,6 +6,7 @@ import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
@@ -15,13 +16,15 @@ import java.util.UUID;
  * @createTime 2021/7/9 13:45
  */
 @Slf4j
-//@Service("2818")
+@Service("2818")
 @Qualifier
 public class B2CNotifyServicePayImpl implements NotifyService {
-	//@Autowired
-	//private EpayOrderFeign orderLogFeign;
-	//@Autowired
-	//private RabbitService rabbitService;
+
+	/*@Autowired
+	private EpayOrderFeign orderLogFeign;
+	@Autowired
+	private RabbitService rabbitService;*/
+
 	@Value("${order.direct.exchange.name}")
 	private String exchangeName;
 
@@ -52,8 +55,7 @@ public class B2CNotifyServicePayImpl implements NotifyService {
 			log.error("中金支付结果通知报文转换异常[{}]",e);
 		}*/
 	}
-/*
-	public void ordResultDeal(OrdLog ordLog,AgPayNotifyReqBody agPayNotifyReqBody){
+	/*public void ordResultDeal(OrdLog ordLog,AgPayNotifyReqBody agPayNotifyReqBody){
 			log.info("开始将需要更新的订单信息存放到队列中............");
 			//组装订单信息更新内容
 			OrderStatusDealDto orderStatusDealDto = pageOrderStatusDealDto(ordLog);
@@ -76,8 +78,7 @@ public class B2CNotifyServicePayImpl implements NotifyService {
 			log.info("信息存放队列成功！");
 			log.info("==》 set info to mq, payOrderId:{}", agPayNotifyReqBody.getPaymentNo());
 			log.info("业务系统为{}的原主订单支付订单号为{}的订单状态已更新为交易成功状态！", agPayNotifyReqBody.getInstitutionID(), agPayNotifyReqBody.getPaymentNo());
-	}
-*/
+	}*/
 
 	/**
 	 * 组装订单信息更新内容
