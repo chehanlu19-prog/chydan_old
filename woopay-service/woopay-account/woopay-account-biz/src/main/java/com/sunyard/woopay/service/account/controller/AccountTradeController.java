@@ -21,7 +21,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
-import com.sunyard.woopay.service.account.dto.req.AmtWithdrawalAcctReqDto;
 import com.sunyard.woopay.service.account.manager.AccountSplitManager;
 import com.sunyard.woopay.service.account.manager.AccountTradeManager;
 import com.sunyard.woopay.service.account.manager.AccountWithdrawalManager;
@@ -62,10 +61,10 @@ public class AccountTradeController {
      * @return
      */
     @Inner(value = false)
-    @ApiOperation(value = "记账交易申请", notes = "记账交易申请")
+    @ApiOperation(value = "记账申请", notes = "记账申请")
     @PostMapping("/trade/record" )
     public R tradeAcctRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
-        return accountTradeManager.recordAcctTradeAmt(amtTradeAcctReqDto);
+        return accountTradeManager.recordAcctHandler(amtTradeAcctReqDto);
     }
 
     /**
@@ -74,22 +73,9 @@ public class AccountTradeController {
      * @return
      */
     @Inner(value = false)
-    @ApiOperation(value = "分账交易申请", notes = "分账交易申请")
+    @ApiOperation(value = "分账申请", notes = "分账申请")
     @PostMapping("/trade/split" )
     public R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
-        return accountSplitManager.splitAcctTradeAmt(amtSplitAcctReqDto);
+        return accountSplitManager.splitAcctHandler(amtSplitAcctReqDto);
     }
-
-    /**
-     * 提现
-     * @param amtWithdrawalAcctReqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiOperation(value = "提现交易申请", notes = "提现交易申请")
-    @PostMapping("/trade/withdrawal" )
-    public R tradeAcctWithdrawal(@RequestBody AmtWithdrawalAcctReqDto amtWithdrawalAcctReqDto) {
-        return accountWithdrawalManager.withdrawalAcctTradeAmt(amtWithdrawalAcctReqDto);
-    }
-
 }

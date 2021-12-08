@@ -46,7 +46,7 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
     private AcctInfoMainMapper acctInfoMainMapper;
 
     /**
-     * 记账交易
+     * 更新账簿余额、新增记账流水
      * @param acctLogTrade
      * @param acctInfoElecBook
      * @param acctInfoMain
@@ -54,7 +54,7 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean incomeAcctTrade(AcctLogTrade acctLogTrade, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
+    public Boolean saveAcctTradeInfo(AcctLogTrade acctLogTrade, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
         LocalDateTime currentTime = LocalDateTime.now();
         acctInfoElecBook.setUpdatedTime(currentTime);
 
@@ -64,15 +64,6 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
         acctLogTrade.setUpdatedTime(currentTime);
 
 
-        return null;
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Boolean outAcctTrade(AcctLogTrade acctLogTrade, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
-        LocalDateTime currentTime = LocalDateTime.now();
-        acctLogTrade.setCreatedTime(currentTime);
-        acctLogTrade.setUpdatedTime(currentTime);
         return null;
     }
 }

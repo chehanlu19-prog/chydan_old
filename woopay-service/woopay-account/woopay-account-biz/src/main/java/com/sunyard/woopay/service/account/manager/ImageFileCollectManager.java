@@ -58,7 +58,6 @@ public class ImageFileCollectManager {
             log.info("收到影印件上传请求:{}", JSONUtil.toJsonStr(imageFileCollectReq));
             // 请求参数校验
             imageFileCollectReq.validateParam();
-
             // 查询影印件采集进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
@@ -75,6 +74,7 @@ public class ImageFileCollectManager {
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(imageFileCollectReq));
                 acctLogApply.setApplyType(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
                 acctLogApplyService.insert(acctLogApply);
+
             } else {
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
                 AcctLogApply newAcctLogApply = new AcctLogApply();
@@ -84,13 +84,14 @@ public class ImageFileCollectManager {
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
             }
+
             // 组装影印件上送参数
             PhotoCopyCollectDto photoCopyCollectDto = buildReqParam(imageFileCollectReq, acctLogApply);
             log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(photoCopyCollectDto));
-
             // 调用前置通道接口
             R result = executeSendRequest(photoCopyCollectDto);
             log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
+
             // 处理回执结果，封装应答
             return buildResponse(result, acctLogApply);
 
@@ -189,20 +190,20 @@ public class ImageFileCollectManager {
             } else if(StringUtils.equals("01", reqDto.getAcctType())){
                 // 个体工商户
                 photoCopyCollectDto.setUserType("13");
-                // 统一社会信用代码证件照
+                // 工商证件照
                 ImageInfo businessLicenseCopy = new ImageInfo();
                 businessLicenseCopy.setImageType("30");
-                businessLicenseCopy.setImageContent(loadImageFile(reqDto.getBusinessInfo().getCopy()));
+                businessLicenseCopy.setImageContent(loadImageFile(reqDto.getRetailerInfo().getCopy()));
                 imageInfos.add(businessLicenseCopy);
                 // 身份证人像面
                 ImageInfo legalPersonIdCardCopy = new ImageInfo();
                 legalPersonIdCardCopy.setImageType("10");
-                legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
+                legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getOperatorInfo().getCopy()));
                 imageInfos.add(legalPersonIdCardCopy);
                 // 身份证国徽面
                 ImageInfo legalPersonIdCardNational = new ImageInfo();
                 legalPersonIdCardNational.setImageType("11");
-                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
+                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getOperatorInfo().getCopy()));
                 imageInfos.add(legalPersonIdCardNational);
                 photoCopyCollectDto.setImageInfoList(imageInfos);
             }
