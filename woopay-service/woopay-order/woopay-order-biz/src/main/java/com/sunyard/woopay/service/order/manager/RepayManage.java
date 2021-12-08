@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,7 +27,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class OrderRepaymentManage {
+public class RepayManage {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")

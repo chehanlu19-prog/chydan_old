@@ -16,7 +16,6 @@ import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.RefundDto;
-import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundCreateReqDto;
@@ -35,7 +34,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * @description: 订单退款
@@ -45,7 +46,7 @@ import java.util.*;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class OrderRefundManage {
+public class RefundManage {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -79,7 +80,7 @@ public class OrderRefundManage {
 	private SplitAcctManage splitAcctManage;
 
 	@Autowired
-	private BookKeepingManage bookKeepingManage;
+	private AccountManage accountManage;
 
 
 	/**
@@ -228,7 +229,7 @@ public class OrderRefundManage {
 		try {
 			log.info("退款分账开始");
 			//查询商户的账簿信息 收款账簿+退款备付金账簿+营销账簿
-			R mchResult = splitAcctManage.queryElecBook("M",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
+			R mchResult = accountManage.queryElecBook("M",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
 			if(mchResult.isFail()){
 				return mchResult;
 			}
@@ -256,7 +257,7 @@ public class OrderRefundManage {
 			}
 
 			//查询资方收款账户
-			R funderResult = splitAcctManage.queryElecBook("F",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
+			R funderResult = accountManage.queryElecBook("F",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
 			if(funderResult.isFail()){
 				return funderResult;
 			}
@@ -272,7 +273,7 @@ public class OrderRefundManage {
 			}
 
 			//查询平台账户
-			R platResult = splitAcctManage.queryElecBook("P",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
+			R platResult = accountManage.queryElecBook("P",orderLogRefund.getMerchantId(),orderLogRefund.getGalleryId(),"");
 			if(platResult.isFail()){
 				return platResult;
 			}

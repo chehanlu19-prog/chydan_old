@@ -9,7 +9,6 @@ import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
@@ -17,7 +16,6 @@ import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
-import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
@@ -36,7 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:支付分账
  * @Auther: li.xiang
  * @create: 2021/12/6
  */
@@ -60,12 +58,11 @@ public class SplitAcctManage {
 	private CoreFeign coreFeign;
 
 	@Autowired
-	private BookKeepingManage bookKeepingManage;
+	private AccountManage accountManage;
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogAdjustService orderLogAdjustService;
-	private final OrderLogGalleryService orderLogGalleryService;
 
 	/**
 	 * 分账总流程
@@ -74,7 +71,7 @@ public class SplitAcctManage {
 	public void splitAcct(){
 		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
 		log.info("分账服务开始：");
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("3",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("3","","1",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		if(orderList ==null || orderList.size()<=0){
 			log.info("未查询到可分账的订单列表！");
 			return;
@@ -90,6 +87,11 @@ public class SplitAcctManage {
 		log.info("查平台信息出参{}",coreOrganInfo);
 
 		for(OrderLogPay ordPay :orderList){
+			ordPay.setSplitStatus("2");
+			if(!orderLogPayService.updateById(ordPay)){
+				log.info("更新订单号：【{}】的订单状态为分账中时，更新失败",ordPay.getOrderId());
+				return;
+			}
 			//登记分账流水表
 			R result = splitAcctDetail(ordPay,coreOrganInfo);
 			if(result.isFail()){
@@ -102,7 +104,7 @@ public class SplitAcctManage {
 			boolean successFlag = true;
 			for(OrderLogSplit orderLogSplit : galleryList){
 				//更新分账状态为分账中
-				orderLogSplit.setSplitStatus("1");//0-已登记、1-分账中、2-已分账、3-已记账
+				orderLogSplit.setSplitStatus("2");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
 				if(!orderLogSplitService.updateById(orderLogSplit)){
 					log.info("分账编号【{}】，更新分账状态为分账中时失败",orderLogSplit.getSplitId());
 					return;
@@ -119,9 +121,9 @@ public class SplitAcctManage {
 
 				//更新分账状态
 				if(resDto.getStatus().equals("40")){
-					orderLogSplit.setSplitStatus("4");//0-已登记、1-分账中、2-已分账、3-已记账 4 分账失败
+					orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
 				}else if(resDto.getStatus().equals("30")){
-					orderLogSplit.setSplitStatus("2");//0-已登记、1-分账中、2-已分账、3-已记账
+					orderLogSplit.setSplitStatus("3");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
 				}
 				orderLogSplitService.updateById(orderLogSplit);
 				//如果不是转账成功的状态，则账户中心的分账标识置为否
@@ -131,7 +133,7 @@ public class SplitAcctManage {
 			}
 			//如果都成功，则调账户中心记账
 			if (successFlag){
-				bookKeepingManage.bookKeeping(bookList,ordPay.getOrderId());
+				accountManage.splitBookKeeping(bookList,ordPay.getOrderId());
 			}
 		}
 		log.info("分账服务结束：");
@@ -153,7 +155,7 @@ public class SplitAcctManage {
 	public R splitAcctDetail(OrderLogPay ordPay,Map coreOrganInfo){
 
 		log.info("查询商户的账簿信息 收款账簿+退款备付金账簿");
-		R mchResult = queryElecBook("M",ordPay.getMerchantId(),ordPay.getGalleryId(),"");
+		R mchResult = accountManage.queryElecBook("M",ordPay.getMerchantId(),ordPay.getGalleryId(),"");
 		if(mchResult.isFail()){
 			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
 			return mchResult;
@@ -212,30 +214,6 @@ public class SplitAcctManage {
 	}
 
 	/**
-	 * 调账户中心查询账簿信息
-	 * @return
-	 */
-	public R queryElecBook(String blngSrcTp,String blngSrcId,String galleryId,String bookType){
-		ElecBookBatchQueryReqDto elecReqDto = new ElecBookBatchQueryReqDto();
-		elecReqDto.setBlngSrcTp(blngSrcTp);
-		elecReqDto.setBlngSrcId(blngSrcId);
-		elecReqDto.setGalleryId(galleryId);
-		elecReqDto.setBookType(bookType);
-		log.info("调账户中心查询账簿信息入参：{}",elecReqDto);
-		R acctResult = accountFeign.queryElecBook(elecReqDto);
-		if(acctResult.isFail()){
-			return acctResult;
-		}
-		ElecBookBatchQueryRespDto mElecBookDto = ConvertUtils.convertData(acctResult.getData(),ElecBookBatchQueryRespDto.class);
-		List<ElecBookBatchQueryRespDto.ElecBook>  mElecBookList = mElecBookDto.getElecBooks();
-		if(mElecBookList.size()<=0){
-			return R.failed("查询商户账簿信息为空！");
-		}
-		log.info("调账户中心查询账簿信息出参：{}",mElecBookDto);
-		return R.ok(mElecBookList);
-
-	}
-	/**
 	 * 平台手续费分账
 	 * @param ordPay
 	 * @param pyerElecBook
@@ -244,7 +222,7 @@ public class SplitAcctManage {
 	 */
 	public R platFepeSplit(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,Map coreOrganInfo){
 		log.info("查平台手续费收款账簿信息");
-		R platResult = queryElecBook(coreOrganInfo.get("type").toString(),coreOrganInfo.get("organId").toString(),ordPay.getGalleryId(),"04");
+		R platResult = accountManage.queryElecBook(coreOrganInfo.get("type").toString(),coreOrganInfo.get("organId").toString(),ordPay.getGalleryId(),"04");
 		if(platResult.isFail()){
 			return platResult;
 		}

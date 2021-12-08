@@ -58,7 +58,7 @@ public class QueryManager {
 	 */
 	public void payResultQuery() {
 		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("2", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("2","","" ,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		for(OrderLogPay orderLogPay :orderList){
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(orderLogPay.getOrderId());
