@@ -587,23 +587,86 @@ export default {
     submitCorporation(loading, done) {
       // 绑卡信息
       const BankAccount = {
-          bindingTxSN: '',
-          bankID: '',
-          bankAccountNumber: '',
-          bankPhoneNumber: '',
-          cNAPSCode: '',
-          branchName: '',
-          bankProvince: '',
-          bankCity: '',
-          operationFlag: ''
+          BindingTxSN: '',
+          BankID: '',
+          BankAccountNumber: '',
+          BankPhoneNumber: '',
+          CNAPSCode: '',
+          BranchName: '',
+          BankProvince: '',
+          BankCity: '',
+          OperationFlag: '',
+          BankCardType: '',
+          UserID: ''
         }
+        // 企业信息
+      const CorporationInfo = {
+          CorporationName: '',
+          CorporationShort: '',
+          CategoryType: '',
+          CorEmail: '',
+          CorAddress: '',
+          Province: '',
+          City: '',
+          District: '',
+          IndustryBelongType: '',
+          Industry: '',
+          Scale: '',
+          BasicAcctNo: '',
+          ApprovalNo: '',
+          AuthCapital: '',
+          BusinessScope: '',
+          CorType: '',
+          UnifiedSocialCreditCode: '',
+          AllLicenceIssDate: '',
+          AllLicenceExpiryDate: '',
+        }
+        //法人信息
+      const LegalPerson = {
+         LegalPersonName: '',
+         LegalCredentialType: '',
+         LegalCredentialNumber: '',
+         LegalPersonIssDate: '',
+         LegalPersonExpiryDate: '',
+         LegalPersonContactNumber: '',
+         LegalPersonEmail: '',
+         Shareholder: '',
+         Controller: '',
+      }
+      //企业开户影印件
+      const CorporationPhoto = {
+         unifiedSocialCreditImage: '',
+         approvalImage: '',
+         idCardFace: '',
+         idCardTna: '',
+      }
+      //经办人信息
+      // const Consignee = {
+      //   ConsigneeName : '',
+      //   ConsigneeCredentialType : '',
+      //   ConsigneeCredentialNumber : '',
+      //   ConsigneeIssDate : '',
+      //   ConsigneeExpiryDate : '',
+      //   ConsigneeContactNumber : '',
+      //   Beneficiary : '',
+      // }
+      //经办人影印件
+      // const ConsigneePhoto = {
+      //   idCardFace : '',
+      //   idCardTna : '',
+      // }
       // 组装数据
-      var paramValue = JSON.stringify({ individual: this.formDataCorporation });
+      // var paramValue = JSON.stringify({ individual: this.formDataCorporation });
       var data = {
         organId: this.formDataCorporation.organId,
         paramName: "Retailer",
         paramValue: {
-          BankAccount: packageData(BankAccount,this.formDataCorporation)
+          BankAccount: packageData(BankAccount,this.formDataCorporation),
+          CorporationInfo: packageData(CorporationInfo,this.formDataCorporation),
+          LegalPerson: packageData(LegalPerson,this.formDataCorporation),
+          CorporationPhoto: packageData(CorporationPhoto,this.formDataCorporation),
+         // Consignee: packageData(Consignee,this.formDataCorporation),
+          // ConsigneePhoto: packageData(ConsigneePhoto,this.formDataCorporation),
         }
       };
       addObjEx(data)
@@ -635,13 +698,58 @@ export default {
     //
     //   done()
     // },
+    // 个体户开户信息维护提交
     submitRetailer(loading, done) {
-      var paramValue = JSON.stringify({ individual: this.formDataRetailer });
+       // 绑卡信息
+      const BankAccount = {
+          BindingTxSN: '',
+          BankID: '',
+          BankAccountNumber: '',
+          BankPhoneNumber: '',
+          CNAPSCode: '',
+          BranchName: '',
+          BankProvince: '',
+          BankCity: '',
+          OperationFlag: '',
+          BankCardType: '',
+          UserID: ''
+        }
+        //经营者证件信息
+        const RetailerCertInfo = {
+          ManagerName : '',
+          ManagerCredentialType : '',
+          ManagerCredentialNumber : '',
+          ManagerIssDate : '',
+          ManagerExpiryDate : '',
+          ManagerCredentialAddress : '',
+          ManagerOccupation : '',
+        }
+        //经营者⼯商信息
+        const RetailerBussInfo = {
+          RetailerRegNumber : '',
+          RetailerName : '',
+          RetailerFormation : '',
+          RetailerAddress : '',
+          RetailerProvince : '',
+          RetailerCity : '',
+          RetailerDistrict : '',
+        }
+        //经营者影印件
+      const RetailerPhoto = {
+         retailerLicenseImg: '',
+         idCardFace: '',
+         idCardTna: '',
+      }
+      // var paramValue = JSON.stringify({ individual: this.formDataRetailer });
       var data = {
         organId: this.formDataRetailer.organId,
         paramName: "RetailerCertInfo",
         paramValue: {
-          ManagerName: "",
+          // ManagerName : "",
+          BankAccount : packageData(BankAccount,this.formDataCorporation),
+          RetailerCertInfo : packageData(RetailerCertInfo,this.formDataCorporation),
+          RetailerBussInfo : packageData(RetailerBussInfo,this.formDataCorporation),
+          RetailerPhoto : packageData(RetailerPhoto,this.formDataCorporation),
         },
       };
       addObjEx(data)

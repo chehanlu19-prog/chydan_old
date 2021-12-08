@@ -282,7 +282,7 @@ export const tableOptionCorporation = {
         },
         {
           "type": "input",
-          "label": "银⾏预留手机号码",
+          "label": "银⾏卡预留手机号码",
           "prop": "bankPhoneNumber",
           "span": 12,
           "rules": [
@@ -345,6 +345,18 @@ export const tableOptionCorporation = {
               required: true,
               message: '请选择操作标识',
             }],
+        },{
+          "type": "select",
+          "label": "卡类型",
+          "prop": "BankCardType",
+          "span": 12,
+          "dicUrl": '/admin/dict/type/bankcard_type',
+        },{
+          "type": "input",
+          "label": "用户ID",
+          "prop": "userID",
+          display: false,
+          "span": 12
         },
       ]
     }, {
@@ -358,7 +370,8 @@ export const tableOptionCorporation = {
           "type": "input",
           "label": "编号",
           "prop": "organId",
-          disabled: false,
+          // disabled: true,
+          display: false,
           "span": 12
         }, {
           "type": "input",
@@ -759,8 +772,8 @@ export const tableOptionCorporation = {
         },
       ]
     }, 
+   //经办⼈信息：Consignee
     // {
-    //   //经办⼈信息：Consignee
     //   icon: 'el-icon-edit-outline',
     //   label: '经办⼈信息',
     //   arrow: false,
@@ -1172,7 +1185,8 @@ export const tableOptionRetailer = {
             "type": "input",
             "label": "编号",
             "prop": "organId",
-            disabled: false,
+            disabled: true,
+            display: false,
             "span": 12
           }, {
             "type": "input",
@@ -1346,13 +1360,13 @@ export const tableOptionRetailer = {
           },
           {
             "type": "input",
-            "label": "区县",
+            "label": "区/县",
             "prop": "retailerDistrict",
             "span": 12,
             "rules": [
               {
                 required: true,
-                message: '请输入区县',
+                message: '请输入区/县',
               }],
           },
         ]
@@ -1370,11 +1384,11 @@ export const tableOptionRetailer = {
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
             span: 24,
-            "rules": [
-              {
-                required: true,
-                message: '请上传营业执照',
-              }],
+            // "rules": [
+            //   {
+            //     required: true,
+            //     message: '请上传营业执照',
+            //   }],
           },{
             "type": "upload",
             "label": "身份证人像面",
@@ -1383,11 +1397,11 @@ export const tableOptionRetailer = {
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
             span: 24,
-            "rules": [
-              {
-                required: true,
-                message: '请上传身份证人像面',
-              }],
+            // "rules": [
+            //   {
+            //     required: true,
+            //     message: '请上传身份证人像面',
+            //   }],
           },
           {
             "type": "upload",
@@ -1397,11 +1411,11 @@ export const tableOptionRetailer = {
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
             span: 24,
-            "rules": [
-              {
-                required: true,
-                message: '请上传身份证国徽面',
-              }],
+            // "rules": [
+            //   {
+            //     required: true,
+            //     message: '请上传身份证国徽面',
+            //   }],
 
           }
         ]
