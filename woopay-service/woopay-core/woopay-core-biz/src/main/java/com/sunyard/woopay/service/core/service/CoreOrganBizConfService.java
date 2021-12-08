@@ -19,7 +19,6 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
-import com.sunyard.woopay.service.core.dto.req.OrganBizConfQueryDto;
 
 /**
  * 机构业务配置
@@ -34,6 +33,4 @@ public interface CoreOrganBizConfService extends IService<CoreOrganBizConf> {
 	Boolean updateInfo(CoreOrganBizConf coreOrganBizConf);
 
 	Boolean deleteById(String  id);
-
-	CoreOrganBizConf queryOrganBizConfByOrgIdAndPayMethId(OrganBizConfQueryDto reqDto);
 }

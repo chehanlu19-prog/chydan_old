@@ -46,17 +46,17 @@ private static final long serialVersionUID = 1L;
      */
     @TableId
     @ApiModelProperty(value="订单编号")
-    private String orderId;
+    private String refundId;
     /**
      * 父订单编号
      */
     @ApiModelProperty(value="父订单编号")
-    private String prntOrderId;
+    private String prntRefundId;
     /**
      * 外部订单编号
      */
     @ApiModelProperty(value="外部订单编号")
-    private String outOrderId;
+    private String outRefundId;
     /**
      * 请求时间
      */
@@ -148,12 +148,12 @@ private static final long serialVersionUID = 1L;
      * 订单状态
      */
     @ApiModelProperty(value="订单状态")
-    private String orderStatus;
+    private String refundStatus;
     /**
      * 订单状态备注
      */
     @ApiModelProperty(value="订单状态备注")
-    private String orderStatusDesc;
+    private String refundStatusDesc;
     /**
      * 返回码
      */

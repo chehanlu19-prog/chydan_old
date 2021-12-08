@@ -10,27 +10,20 @@ import lombok.Data;
 /**
  * @author jiy.fang
  * @description
- * @date 2021/12/8 9:51
+ * @date 2021/12/8 16:11
  */
 
 @Data
-@ApiModel(value = "机构业务查询")
-public class OrganBizConfQueryDto implements Validate {
+@ApiModel(value = "通道编号查询")
+public class AcqRuleQueryDto implements Validate {
 
 	@ApiModelProperty(value = "机构编号",required = true)
-	private String organId;
-
-	@ApiModelProperty(value = "支付方式编号")
-	private String payMethId;
+	private String merchantId;
 
 	@Override
 	public void validateParam() {
-		if (StringUtils.isEmpty(organId)) {
+		if (StringUtils.isEmpty(merchantId)) {
 			throw new ParamValidateMissException("MISS_ORGAN_ID", "机构编号不能为空");
-		}
-
-		if (StringUtils.isEmpty(payMethId)) {
-			throw new ParamValidateMissException("MISS_PAY_METH_ID", "支付方式编号不能为空");
 		}
 	}
 }
