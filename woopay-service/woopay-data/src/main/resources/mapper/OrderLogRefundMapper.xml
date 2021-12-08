@@ -24,9 +24,9 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.OrderLogRefundMapper">
 
   <resultMap id="orderLogRefundMap" type="com.sunyard.woopay.data.entity.OrderLogRefund">
-        <id property="orderId" column="ORDER_ID"/>
-        <result property="prntOrderId" column="PRNT_ORDER_ID"/>
-        <result property="outOrderId" column="OUT_ORDER_ID"/>
+        <id property="refundId" column="REFUND_ID"/>
+        <result property="prntRefundId" column="PRNT_REFUND_ID"/>
+        <result property="outRefundId" column="OUT_REFUND_ID"/>
         <result property="reqTime" column="REQ_TIME"/>
         <result property="operatorId" column="OPERATOR_ID"/>
         <result property="operatorName" column="OPERATOR_NAME"/>
@@ -44,8 +44,8 @@
         <result property="orderShRefundAmt" column="ORDER_SH_REFUND_AMT"/>
         <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
         <result property="reason" column="REASON"/>
-        <result property="orderStatus" column="ORDER_STATUS"/>
-        <result property="orderStatusDesc" column="ORDER_STATUS_DESC"/>
+        <result property="refundStatus" column="REFUND_STATUS"/>
+        <result property="refundStatusDesc" column="REFUND_STATUS_DESC"/>
         <result property="respCode" column="RESP_CODE"/>
         <result property="respMsg" column="RESP_MSG"/>
         <result property="reconStatus" column="RECON_STATUS"/>

@@ -130,7 +130,7 @@ public class QueryManager {
 		List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
 		for(OrderLogRefund orderLogRefund :list){
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
-			refundQueryDto.setTxSN(orderLogRefund.getOrderId());
+			refundQueryDto.setTxSN(orderLogRefund.getRefundId());
 			R result = cannelFeign.refundQuery(refundQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result.getMsg());
