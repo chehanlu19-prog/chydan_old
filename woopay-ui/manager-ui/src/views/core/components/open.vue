@@ -1,6 +1,6 @@
 <template>
     <el-dialog :title="dialogTitle" :visible.sync="openVisible" @close="close">
-        <avue-form ref="form3" v-model="formDataOpenAccount" @submit="handleSubmit" :option="openAccountOption">
+        <avue-form ref="form3" v-model="formDataOpenAccount" @submit="handleSubmit" :option="openAccountOption" @tab-click="handleTabClick">
             <!-- 企业用户 -->
             <!-- 统⼀社会代码征 -->
             <template slot-scope="scope" slot="unifiedSocialCreditImage">
@@ -32,6 +32,30 @@
                     <img :src="legalPersonTnaUrl" class="avatar" />
                 </el-upload>
             </template>
+            <!-- 个体工商户 -->
+            <!-- 个体工商营业执照 -->
+            <template slot-scope="scope" slot="retailerLicenseImg">
+                <el-upload :headers="headers" :show-file-list="false"
+                    :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg')" class="avatar-uploader"
+                    action="/admin/sys-file/upload">
+                    <img :src="retailerLicenseImgUrl" class="avatar" />
+                </el-upload>
+            </template>
+            <!-- 身份证正反面 -->
+            <template slot-scope="scope" slot="managerCredentialFace">
+                <el-upload :headers="headers" :show-file-list="false"
+                    :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialFace')" class="avatar-uploader"
+                    action="/admin/sys-file/upload">
+                    <img :src="managerCredentialFaceUrl" class="avatar" />
+                </el-upload>
+            </template>
+            <template slot-scope="scope" slot="managerCredentialTna">
+                <el-upload :headers="headers" :show-file-list="false"
+                    :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialTna')" class="avatar-uploader"
+                    action="/admin/sys-file/upload">
+                    <img :src="managerCredentialTnaUrl" class="avatar" />
+                </el-upload>
+            </template>
         </avue-form>
     </el-dialog>
 </template>
@@ -57,6 +81,9 @@
                 unifiedSocialCreditImageUrl: '',
                 approvalImageUrl: '',
                 // 个体
+                retailerLicenseImgUrl: '',
+                managerCredentialFaceUrl: '',
+                managerCredentialTnaUrl: '',
             }
         },
         methods: {
@@ -73,15 +100,18 @@
                 }
                 this.openVisible = true
             },
+            // 图片上传
             handleUploadSuccess([res, file], type) {
                 if(res.code==0){
-                    if (this.userType == '00') { // 企业用户
-                        this[`${type}Url`] = URL.createObjectURL(file.raw);
-                        this.openAccountOption[type] = res.data
-                    }
+                    this.openAccountOption[type] = res.data
+                    this[`${type}Url`] = URL.createObjectURL(file.raw);
                 }else{
                     this.$message.warning('图片上传失败:' + res.msg)
                 }
+            },
+            // tab切换
+            handleTabClick(tabs,event){
+                console.log('11',tabs)
             },
             /**
              * 提交按钮

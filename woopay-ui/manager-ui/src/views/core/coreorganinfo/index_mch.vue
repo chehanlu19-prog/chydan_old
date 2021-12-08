@@ -112,94 +112,6 @@
       <!--          </template>-->
       <!--        </el-dialog>-->
     </el-dialog>
-
-    <!--      <el-dialog-->
-    <!--        title="开户"-->
-    <!--        :visible.sync="dialogFormAccount"-->
-    <!--        width="60%"-->
-    <!--        :before-close="handleClose1">-->
-    <!--        <el-tabs class="title-s" v-model="activeName" type="card" @tab-click="handleClickTab">-->
-    <!--          <el-tab-pane label="企业开户" name="first" :key="'1'">-->
-    <!--            <avue-form ref="form1" v-model="formDataCorporation" :table-loading="tableLoading" @submit="submitCorporation"-->
-    <!--                       :option="tableOptionCorporation">-->
-    <!--              &lt;!&ndash;法人身份证正反面&ndash;&gt;-->
-    <!--              <template slot-scope="scope" slot="legalPersonFace">-->
-    <!--                <el-upload :headers="headers"-->
-    <!--                           :show-file-list="false"-->
-    <!--                           :on-success="handleAvatarSuccess5"-->
-    <!--                           class="avatar-uploader"-->
-    <!--                           action="/admin/sys-file/upload"-->
-    <!--                >-->
-    <!--                  <img  id="avatar5" :src="avatarUrl5" class="avatar" />-->
-    <!--                </el-upload>-->
-    <!--              </template>-->
-    <!--              <template slot-scope="scope" slot="legalPersonTna">-->
-    <!--                <el-upload :headers="headers"-->
-    <!--                           :show-file-list="false"-->
-    <!--                           :on-success="handleAvatarSuccess6"-->
-    <!--                           class="avatar-uploader"-->
-    <!--                           action="/admin/sys-file/upload"-->
-    <!--                >-->
-    <!--                  <img  id="avatar6" :src="avatarUrl6" class="avatar" />-->
-    <!--                </el-upload>-->
-    <!--              </template>-->
-    <!--              &lt;!&ndash;经办人身份证正反面&ndash;&gt;-->
-    <!--              <template slot-scope="scope" slot="consigneeFace">-->
-    <!--                <el-upload :headers="headers"-->
-    <!--                           :show-file-list="false"-->
-    <!--                           :on-success="handleAvatarSuccess7"-->
-    <!--                           class="avatar-uploader"-->
-    <!--                           action="/admin/sys-file/upload"-->
-    <!--                >-->
-    <!--                  <img  id="avatar7" :src="avatarUrl7" class="avatar" />-->
-    <!--                </el-upload>-->
-    <!--              </template>-->
-    <!--              <template slot-scope="scope" slot="consigneeTna">-->
-    <!--                <el-upload :headers="headers"-->
-    <!--                           :show-file-list="false"-->
-    <!--                           :on-success="handleAvatarSuccess8"-->
-    <!--                           class="avatar-uploader"-->
-    <!--                           action="/admin/sys-file/upload"-->
-    <!--                >-->
-    <!--                  <img  id="avatar8" :src="avatarUrl8" class="avatar" />-->
-    <!--                </el-upload>-->
-    <!--              </template>-->
-    <!--            </avue-form>-->
-
-    <!--          </el-tab-pane>-->
-    <!--          <el-tab-pane label="个人开户" name="second" :key="'2'">-->
-
-    <!--            <avue-form ref="form2" v-model="formDataIndividual" :table-loading="tableLoading" @submit="submitIndividual"-->
-    <!--                       :option="tableOptionIndividual">-->
-    <!--              <template slot-scope="scope" slot="indFace">-->
-    <!--                  <el-upload :headers="headers"-->
-    <!--                    :show-file-list="false"-->
-    <!--                    :on-success="handleAvatarSuccess1"-->
-    <!--                    class="avatar-uploader"-->
-    <!--                    action="/admin/sys-file/upload"-->
-    <!--                  >-->
-    <!--                    <img  id="avatar1" :src="avatarUrl1" class="avatar" />-->
-    <!--                  </el-upload>-->
-    <!--              </template>-->
-    <!--              <template slot-scope="scope" slot="indTna">-->
-    <!--                <el-upload :headers="headers"-->
-    <!--                           :show-file-list="false"-->
-    <!--                           :on-success="handleAvatarSuccess2"-->
-    <!--                           class="avatar-uploader"-->
-    <!--                           action="/admin/sys-file/upload"-->
-    <!--                >-->
-    <!--                  <img  id="avatar2" :src="avatarUrl2" class="avatar" />-->
-    <!--                </el-upload>-->
-    <!--              </template>-->
-
-    <!--            </avue-form>-->
-    <!--          </el-tab-pane>-->
-    <!--          <el-tab-pane label="个体开户" name="three" :key="'3'">-->
-    <!--          </el-tab-pane>-->
-    <!--        </el-tabs>-->
-
-    <!--      </el-dialog>-->
-
     <el-dialog
       title="企业用户开户信息维护"
       :visible.sync="dialogFormCorporation"
@@ -212,27 +124,42 @@
         @submit="submitCorporation"
         :option="tableOptionCorporation"
       >
+        <!-- 统⼀社会代码征 -->
+        <template slot-scope="scope" slot="unifiedSocialCreditImage">
+          <el-upload :headers="headers" :show-file-list="false"
+              :on-success="(...args) => handleUploadSuccess(args, 'unifiedSocialCreditImage')" class="avatar-uploader"
+              action="/admin/sys-file/upload">
+              <img :src="unifiedSocialCreditImageUrl" class="avatar" />
+          </el-upload>
+        </template>
+        <template slot-scope="scope" slot="approvalImage">
+            <el-upload :headers="headers" :show-file-list="false"
+                :on-success="(...args) => handleUploadSuccess(args, 'approvalImage')" class="avatar-uploader"
+                action="/admin/sys-file/upload">
+                <img :src="approvalImageUrl" class="avatar" />
+            </el-upload>
+        </template>
         <!--法人身份证正反面-->
         <template slot-scope="scope" slot="legalPersonFace">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="handleAvatarSuccess5"
+            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonFace')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar5" :src="avatarUrl5" class="avatar" />
+            <img id="avatar5" :src="legalPersonFaceUrl" class="avatar" />
           </el-upload>
         </template>
         <template slot-scope="scope" slot="legalPersonTna">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="handleAvatarSuccess6"
+            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonTna')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar6" :src="avatarUrl6" class="avatar" />
+            <img id="avatar6" :src="legalPersonTnaUrl" class="avatar" />
           </el-upload>
         </template>
         <!--经办人身份证正反面-->
@@ -240,22 +167,22 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="handleAvatarSuccess7"
+            :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar7" :src="avatarUrl7" class="avatar" />
+            <img id="avatar7" :src="consigneeFaceUrl" class="avatar" />
           </el-upload>
         </template>
         <template slot-scope="scope" slot="consigneeTna">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="handleAvatarSuccess8"
+            :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar8" :src="avatarUrl8" class="avatar" />
+            <img id="avatar8" :src="consigneeTnaUrl" class="avatar" />
           </el-upload>
         </template>
       </avue-form>
@@ -272,26 +199,37 @@
         @submit="submitRetailer"
         :option="tableOptionRetailer"
       >
+        <template slot-scope="scope" slot="retailerLicenseImg">
+          <el-upload
+            :headers="headers"
+            :show-file-list="false"
+            :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg')"
+            class="avatar-uploader"
+            action="/admin/sys-file/upload"
+          >
+            <img :src="retailerLicenseImgUrl" class="avatar" />
+          </el-upload>
+        </template>
         <template slot-scope="scope" slot="managerCredentialFace">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="handleAvatarSuccess3"
+            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialFace')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar3" :src="avatarUrl3" class="avatar" />
+            <img :src="managerCredentialFaceUrl" class="avatar" />
           </el-upload>
         </template>
         <template slot-scope="scope" slot="managerCredentialTna">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="handleAvatarSuccess4"
+            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialTna')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar4" :src="avatarUrl4" class="avatar" />
+            <img :src="managerCredentialTnaUrl" class="avatar" />
           </el-upload>
         </template>
       </avue-form>
@@ -341,7 +279,6 @@ export default {
       },
       tableLoading: false,
       tableOption: tableOption,
-
       //扩展信息
       searchFormEx: {},
       tableDataEx: [],
@@ -353,7 +290,6 @@ export default {
         pageSize: 20, // 每页显示多少条
       },
       dialogFormVisible: false,
-
       dialogFormAccount: false,
       dialogFormRetailer: false,
       dialogFormCorporation: false,
@@ -367,14 +303,17 @@ export default {
       //个体
       tableOptionRetailer: tableOptionRetailer,
       formDataRetailer: {},
-      avatarUrl1: "",
-      avatarUrl2: "",
-      avatarUrl3: "",
-      avatarUrl4: "",
-      avatarUrl5: "",
-      avatarUrl6: "",
-      avatarUrl7: "",
-      avatarUrl8: "",
+      // 企业用户图片
+      unifiedSocialCreditImageUrl: '',
+      approvalImageUrl: '',
+      legalPersonFaceUrl: '',
+      legalPersonTnaUrl: '',
+      consigneeFaceUrl: '',
+      consigneeTnaUrl: '',
+      // 个体工商户图片
+      retailerLicenseImgUrl: '',
+      managerCredentialFaceUrl: '',
+      managerCredentialTnaUrl: '',
       headers: {
         Authorization: "Bearer " + store.getters.access_token,
       },
@@ -547,15 +486,6 @@ export default {
     },
     handleClose() {
       this.dialogFormVisible = false;
-    },
-
-    handleClickTab(tab) {
-      this.$refs.form2.clearValidate();
-      // this.$refs.form2.resetFields()
-      this.$refs.form3.clearValidate();
-      // this.$refs.form3.resetFields()
-      this.$refs.form1.clearValidate();
-      // this.$refs.form1.resetFields()
     },
     accountOpen(row) {
       if (row.userType == "00") {
@@ -778,37 +708,14 @@ export default {
         this.$message.warning("userType:" + row.userType);
       }
     },
-    handleAvatarSuccess1(res, file) {
-      this.avatarUrl1 = URL.createObjectURL(file.raw);
-      this.formDataIndividual.indFace = res.data;
-    },
-    handleAvatarSuccess2(res, file) {
-      this.avatarUrl2 = URL.createObjectURL(file.raw);
-      this.formDataIndividual.tndFace = res.data;
-    },
-    handleAvatarSuccess3(res, file) {
-      this.avatarUrl3 = URL.createObjectURL(file.raw);
-      this.formDataIndividual.managerCredentialFace = res.data;
-    },
-    handleAvatarSuccess4(res, file) {
-      this.avatarUrl4 = URL.createObjectURL(file.raw);
-      this.formDataIndividual.managerCredentialTna = res.data;
-    },
-    handleAvatarSuccess5(res, file) {
-      this.avatarUrl5 = URL.createObjectURL(file.raw);
-      this.formDataCorporation.legalPersonFace = res.data;
-    },
-    handleAvatarSuccess6(res, file) {
-      this.avatarUrl6 = URL.createObjectURL(file.raw);
-      this.formDataCorporation.legalPersonTna = res.data;
-    },
-    handleAvatarSuccess7(res, file) {
-      this.avatarUrl7 = URL.createObjectURL(file.raw);
-      this.formDataCorporation.consigneeFace = res.data;
-    },
-    handleAvatarSuccess8(res, file) {
-      this.avatarUrl8 = URL.createObjectURL(file.raw);
-      this.formDataCorporation.consigneeTna = res.data;
+    // 图片上传
+    handleUploadSuccess([res, file], type) {
+        if(res.code==0){
+            this.openAccountOption[type].imageContent = res.data.id
+            this[`${type}Url`] = URL.createObjectURL(file.raw);
+        }else{
+            this.$message.warning('图片上传失败:' + res.msg)
+        }
     },
   },
 };
