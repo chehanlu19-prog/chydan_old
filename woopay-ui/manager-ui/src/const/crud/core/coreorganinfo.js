@@ -1588,6 +1588,18 @@ export const openAccountCorporationOption = {
               message: '请选择操作标识',
             }],
         },
+        {
+          "type": "select",
+          "label": "卡类型",
+          "prop": "BankCardType",
+          "span": 12,
+          "dicUrl": '/admin/dict/type/bankcard_type',
+          "rules": [
+            {
+              required: true,
+              message: '请选择卡类型',
+            }],
+        },
       ]
     }, {
       icon: 'el-icon-edit-outline',
@@ -2169,35 +2181,47 @@ export const openAccountRetailerOption = {
               required: true,
               message: '请选择操作标识',
             }],
-        },]
+        },
+        {
+          "type": "select",
+          "label": "卡类型",
+          "prop": "BankCardType",
+          "span": 12,
+          "dicUrl": '/admin/dict/type/bankcard_type',
+          "rules": [
+            {
+              required: true,
+              message: '请选择卡类型',
+            }]
+        }]
     }, {
       "label": '经营者证件信息',
       "arrow": false,
       "prop": 'retailerCertInfo',
       "icon": 'el-icon-edit-outline',
       "column": [
+        // {
+        //   "type": "input",
+        //   "label": "编号",
+        //   "prop": "organId",
+        //   disabled: false,
+        //   "span": 12
+        // }, {
+        //   "type": "input",
+        //   "label": "参数名",
+        //   "prop": "paramName",
+        //   display: false,
+        //   "span": 12
+        // }, {
+        //   "type": "input",
+        //   "label": "参数值",
+        //   "prop": "paramValue",
+        //   display: false,
+        //   "span": 12
+        // },
         {
           "type": "input",
-          "label": "编号",
-          "prop": "organId",
-          disabled: false,
-          "span": 12
-        }, {
-          "type": "input",
-          "label": "参数名",
-          "prop": "paramName",
-          display: false,
-          "span": 12
-        }, {
-          "type": "input",
-          "label": "参数值",
-          "prop": "paramValue",
-          display: false,
-          "span": 12
-        },
-        {
-          "type": "input",
-          "label": "姓名",
+          "label": "经营者姓名",
           "prop": "managerName",
           "span": 12,
           "rules": [
@@ -2208,7 +2232,7 @@ export const openAccountRetailerOption = {
         },
         {
           "type": "select",
-          "label": "证件类型",
+          "label": "经营者证件类型",
           "prop": "managerCredentialType",
           "span": 12,
           "dicUrl": '/admin/dict/type/credential_type',
@@ -2220,7 +2244,7 @@ export const openAccountRetailerOption = {
         },
         {
           "type": "input",
-          "label": "证件号码",
+          "label": "经营者证件号码",
           "prop": "managerCredentialNumber",
           "span": 12,
           "rules": [
@@ -2231,7 +2255,7 @@ export const openAccountRetailerOption = {
         },
         {
           "type": "date",
-          "label": "证件发证日期",
+          "label": "经营者证件发证日期",
           "prop": "managerIssDate",
           "span": 12,
           format: 'yyyy-MM-dd',
@@ -2244,7 +2268,7 @@ export const openAccountRetailerOption = {
         },
         {
           "type": "date",
-          "label": "证件到期日",
+          "label": "经营者证件到期日",
           "prop": "managerExpiryDate",
           "span": 12,
           format: 'yyyy-MM-dd',
@@ -2268,7 +2292,7 @@ export const openAccountRetailerOption = {
         },
         {
           "type": "select",
-          "label": "职业",
+          "label": "经营者职业",
           "prop": "managerOccupation",
           "span": 12,
           "dicUrl": '/admin/dict/type/manager_occupation',
@@ -2364,7 +2388,8 @@ export const openAccountRetailerOption = {
             }],
         },
       ]
-    }, {
+    },
+    {
       "label": '经营者影印件',
       "arrow": false,
       "prop": 'retailerPhoto',
@@ -2413,7 +2438,7 @@ export const openAccountRetailerOption = {
 
         }
       ]
-    }
+    },
   ],
   
 }
