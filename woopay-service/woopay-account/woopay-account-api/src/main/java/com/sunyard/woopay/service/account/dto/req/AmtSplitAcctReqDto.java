@@ -44,8 +44,6 @@ public class AmtSplitAcctReqDto implements Serializable,Validate {
 
     @Override
     public void validateParam() {
-        if(splitInfos.size() == 0){
-//            throw new AccountException("");
-        }
+
     }
 }

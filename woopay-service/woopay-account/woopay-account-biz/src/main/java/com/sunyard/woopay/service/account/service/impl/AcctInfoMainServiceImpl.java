@@ -29,7 +29,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * 账户信息表
@@ -67,25 +66,5 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
         acctInfoMain.setCreatedTime(currentTime);
         acctInfoMain.setUpdatedTime(currentTime);
         return super.save(acctInfoMain);
-    }
-
-    @Override
-    public void updatePendAmtIn(List<AcctInfoMain> acctInfoMainList) {
-        baseMapper.updatePendAmtIn(acctInfoMainList);
-    }
-
-    @Override
-    public void updatePendAmtOut(List<AcctInfoMain> acctInfoMainList) {
-        baseMapper.updatePendAmtOut(acctInfoMainList);
-    }
-
-    @Override
-    public void updateUsableAmtIn(List<AcctInfoMain> acctInfoMainList) {
-        baseMapper.updateUsableAmtIn(acctInfoMainList);
-    }
-
-    @Override
-    public void updateUsableAmtOut(List<AcctInfoMain> acctInfoMainList) {
-        baseMapper.updateUsableAmtOut(acctInfoMainList);
     }
 }

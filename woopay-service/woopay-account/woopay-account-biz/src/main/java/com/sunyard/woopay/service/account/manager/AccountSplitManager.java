@@ -8,18 +8,18 @@ import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
-import com.sunyard.woopay.service.account.service.AcctInfoMainService;
-import com.sunyard.woopay.service.account.service.AcctLogTradeService;
+import com.sunyard.woopay.service.account.service.AcctSplitService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -36,10 +36,11 @@ import java.util.stream.Collectors;
 public class AccountSplitManager {
 
     @Autowired
-    private AcctLogTradeService acctLogTradeService;
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
     @Autowired
-    private AcctInfoMainService acctInfoMainService;
+    private AcctSplitService acctSplitService;
 
     @Autowired
     private AcctInfoElecBookService acctInfoElecBookService;
@@ -55,20 +56,25 @@ public class AccountSplitManager {
             AmtSplitAcctRespDto amtSplitAcctRespDto = new AmtSplitAcctRespDto();
             // 参数校验
             amtSplitAcctReqDto.validateParam();
+
             // 存放集合
             List<AcctInfoMain> inMainList = new ArrayList<>();
             List<AcctInfoMain> outMainList = new ArrayList<>();
             List<AcctInfoElecBook> inBookList = new ArrayList<>();
             List<AcctInfoElecBook> outBookList = new ArrayList<>();
             List<AcctLogTrade> acctLogTradeList = new ArrayList<>();
+
             // 遍历分账指令串
             for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
-                // 付款人电子账簿
+                // 1、付款人电子账簿
                 AcctInfoElecBook payElecBook = acctInfoElecBookService.getOne(
                         Wrappers.<AcctInfoElecBook>query().lambda()
                                 .eq(AcctInfoElecBook::getBookNo, splitInfo.getPayBookNo()));
                 if(null == payElecBook){
                     return R.failed("未查询到电子账簿！！！");
+                }
+                if(new BigDecimal(splitInfo.getSplitAmount()).compareTo(payElecBook.getUsableAmt()) == 1){
+                    return R.failed("电子账簿可用余额资金不足，无法进行分账！");
                 }
                 // 电子账簿出账资金
                 payElecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
@@ -82,7 +88,7 @@ public class AccountSplitManager {
                 AcctLogTrade payAcctLogTrade = buildOutAcctLogTrade(splitInfo, payElecBook);
                 acctLogTradeList.add(payAcctLogTrade);
 
-                // 收款人电子账簿
+                // 2、收款人电子账簿
                 AcctInfoElecBook recvElecBook = acctInfoElecBookService.getOne(
                         Wrappers.<AcctInfoElecBook>query().lambda()
                                 .eq(AcctInfoElecBook::getBookNo, splitInfo.getRecvBookNo()));
@@ -98,18 +104,13 @@ public class AccountSplitManager {
                 inAcctInfoMain.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
                 inMainList.add(inAcctInfoMain);
                 // 收款记账流水
-                AcctLogTrade recvAcctLogTrade = buildInAcctLogTrade(splitInfo, payElecBook);
+                AcctLogTrade recvAcctLogTrade = buildInAcctLogTrade(splitInfo, recvElecBook);
                 acctLogTradeList.add(recvAcctLogTrade);
             }
 
             // 更新处理资金分账结果，登记账务流水
-            R result = splitHandler(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
-            if(result.isFail()){
-                log.error("资金分账失败，原因：{}", JSONUtil.toJsonStr(result));
-                amtSplitAcctRespDto.setResult("F");
-                amtSplitAcctRespDto.setResultMsg(result.getMsg());
-                return R.failed(amtSplitAcctRespDto);
-            }
+            acctSplitService.spilt(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
+            // 解析应答明细数据
             List<AmtSplitAcctRespDto.SplitInfo> splitInfos = amtSplitAcctReqDto.getSplitInfos()
                     .stream()
                     .map(obj -> {
@@ -135,14 +136,17 @@ public class AccountSplitManager {
      */
     private AcctLogTrade buildInAcctLogTrade(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook recvElecBook) {
         AcctLogTrade recvAcctLogTrade = new AcctLogTrade();
+        recvAcctLogTrade.setAcctId(sequence.nextNo());
+        recvAcctLogTrade.setCurrency("CNY");
         recvAcctLogTrade.setAcctAmt(new BigDecimal(splitInfo.getSplitAmount()));
         recvAcctLogTrade.setAcctDrctn(AcctDrctnEnum.IN.getCode());
         recvAcctLogTrade.setAcctAmtType(AcctAmtTypeEnum.USABLE.getCode());
-        recvAcctLogTrade.setBookNo(splitInfo.getPayBookNo());
+        recvAcctLogTrade.setBookNo(recvElecBook.getBookNo());
         recvAcctLogTrade.setAcctNo(recvElecBook.getAcctNo());
         recvAcctLogTrade.setTrxScenes(splitInfo.getTrxScenes());
         recvAcctLogTrade.setOrderId(splitInfo.getSplitId());
         recvAcctLogTrade.setType(AcctTradeEnum.SPLIT.getCode());
+        recvAcctLogTrade.setRemark(splitInfo.getDescription());
         return recvAcctLogTrade;
     }
 
@@ -154,40 +158,18 @@ public class AccountSplitManager {
      */
     private AcctLogTrade buildOutAcctLogTrade(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook payElecBook) {
         AcctLogTrade payAcctLogTrade = new AcctLogTrade();
+        payAcctLogTrade.setAcctId(sequence.nextNo());
+        payAcctLogTrade.setCurrency("CNY");
         payAcctLogTrade.setAcctAmt(new BigDecimal(splitInfo.getSplitAmount()));
         payAcctLogTrade.setAcctDrctn(AcctDrctnEnum.OUT.getCode());
         payAcctLogTrade.setAcctAmtType(AcctAmtTypeEnum.USABLE.getCode());
-        payAcctLogTrade.setBookNo(splitInfo.getPayBookNo());
+        payAcctLogTrade.setBookNo(payElecBook.getBookNo());
         payAcctLogTrade.setAcctNo(payElecBook.getAcctNo());
         payAcctLogTrade.setTrxScenes(splitInfo.getTrxScenes());
         payAcctLogTrade.setOrderId(splitInfo.getSplitId());
         payAcctLogTrade.setType(AcctTradeEnum.SPLIT.getCode());
+        payAcctLogTrade.setRemark(splitInfo.getDescription());
         return payAcctLogTrade;
     }
-
-    /**
-     * 处理分账结果，登记账务流水
-     * @param acctLogTradeList
-     * @param inMainList
-     * @param outMainList
-     * @param inBookList
-     * @param outBookList
-     * @return
-     */
-    @Transactional
-    private R splitHandler(List<AcctLogTrade> acctLogTradeList,
-                           List<AcctInfoMain> inMainList, List<AcctInfoMain> outMainList,
-                           List<AcctInfoElecBook> inBookList, List<AcctInfoElecBook> outBookList) {
-        acctInfoElecBookService.updateUsableAmtIn(inBookList);
-        acctInfoElecBookService.updateUsableAmtOut(outBookList);
-        acctInfoMainService.updateUsableAmtIn(inMainList);
-        acctInfoMainService.updateUsableAmtOut(outMainList);
-        Boolean status = acctLogTradeService.insertBatch(acctLogTradeList);
-        if(!status){
-            return R.failed();
-        }
-        return R.ok();
-    }
-
 
 }

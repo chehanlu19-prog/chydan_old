@@ -58,24 +58,4 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
         acctInfoElecBook.setUpdatedTime(currentTime);
         return super.save(acctInfoElecBook);
     }
-
-    @Override
-    public void updatePendAmtIn(List<AcctInfoElecBook> acctInfoElecBookList) {
-        baseMapper.updatePendAmtIn(acctInfoElecBookList);
-    }
-
-    @Override
-    public void updatePendAmtOut(List<AcctInfoElecBook> acctInfoElecBookList) {
-        baseMapper.updatePendAmtOut(acctInfoElecBookList);
-    }
-
-    @Override
-    public void updateUsableAmtIn(List<AcctInfoElecBook> acctInfoElecBookList) {
-        baseMapper.updateUsableAmtIn(acctInfoElecBookList);
-    }
-
-    @Override
-    public void updateUsableAmtOut(List<AcctInfoElecBook> acctInfoElecBookList) {
-        baseMapper.updateUsableAmtOut(acctInfoElecBookList);
-    }
 }
