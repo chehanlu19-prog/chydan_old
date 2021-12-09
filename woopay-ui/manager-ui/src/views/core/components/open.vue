@@ -104,6 +104,7 @@
             handleUploadSuccess([res, file], type) {
                 if(res.code==0){
                     this.openAccountOption[type] = res.data
+                    this.openAccountOption[type].ImageContent = res.data.id
                     this[`${type}Url`] = URL.createObjectURL(file.raw);
                 }else{
                     this.$message.warning('图片上传失败:' + res.msg)
