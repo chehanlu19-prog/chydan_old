@@ -45,7 +45,8 @@
         <!--spring security 、oauth、jwt依赖-->
         <dependency>
             <groupId>com.sunyard</groupId>
-            <artifactId>woopay-common-security</artifactId>
+            <artifactId>woopay-common-sign</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
         </dependency>
         <!--XSS 安全过滤-->
         <dependency>

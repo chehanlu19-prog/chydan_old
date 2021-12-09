@@ -87,7 +87,8 @@ public class PrePayOrderManager {
         CoreAcqRoute coreAcqRoute = queryRouteAndVerify(reqContentDto.getOrderInfo().getMerchantId());
         // 查询商户支付方式
         validatePayMethod(coreAcqRoute.getMerchantId(), coreAcqRoute.getGalleryId());
-        // 验证商户是否存在、开户、开通支付方式、存在授信额度
+        // 查询并验证商户授信状态
+
         log.info("查询商户进件和授信信息!");
         R crResult = getUserCreditInfo(reqContentDto.getOrderInfo().getMerchantId(), "M");
         if (crResult.isFail()) {
@@ -164,7 +165,7 @@ public class PrePayOrderManager {
     }
 
     private void validatePayMethod(String merchantId, String galleryId) {
-        
+
     }
 
     /**
@@ -174,7 +175,6 @@ public class PrePayOrderManager {
      * @return
      */
     private CoreAcqRoute queryRouteAndVerify(String merchantId) {
-        CoreAcqRoute coreAcqRoute = null;
         R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfByMerchantId(AcqRuleQueryDto.build(merchantId));
         if (coreAcqRouteR.isSuccess()) {
             return coreAcqRouteR.getData();
@@ -200,7 +200,7 @@ public class PrePayOrderManager {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_NOT_EXIST);
         }
         // 校验商户状态
-        if (!StringUtils.equals("00", result.getStatus()) || StringUtils.equals("N", result.getDeletedFlag())) {
+        if (!StringUtils.equals("00", result.getStatus())) {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
         }
         // 校验商户开户状态
@@ -328,14 +328,16 @@ public class PrePayOrderManager {
         CreditQuotaQueryReqDto creditQuotaQueryReqDto = new CreditQuotaQueryReqDto();
         creditQuotaQueryReqDto.setQueryType(userType);
         creditQuotaQueryReqDto.setUserId(userId);
-        ResponseDto responseDto = intoFeign.userCreditQuotaQuery(creditQuotaQueryReqDto);
+        ResponseDto<CreditQuotaQueryRespDto> responseDto = intoFeign.userCreditQuotaQuery(creditQuotaQueryReqDto);
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
+        // 查询授信
+        // 判断授信状态
+        // 判断授信额度
         if (responseDto.isFail()) {
             return R.failed(responseDto.getCode(), responseDto.getMsg());
         }
         CreditQuotaQueryRespDto respDto = ConvertUtils.convertData(responseDto.getBizContent(), CreditQuotaQueryRespDto.class);
         return R.ok(respDto);
-
     }
 
 
