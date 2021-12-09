@@ -66,12 +66,13 @@ public class NotifyController {
 		//进行验签
 		NoticeRequest noticeRequest = new NoticeRequest(interactionDto.getMessage(),interactionDto.getSignature());
 		log.info("接收到的报文={}",noticeRequest.getPlainText());
+		Document document = noticeRequest.getDocument();
 		//发送通知
 		NotifyService notifyService = notifyServiceMap.get(noticeRequest.getTxCode());
 		if(notifyService == null){
 			throw new RuntimeException("不支持该交易类型");
 		}
-		notifyService.execute(noticeRequest);
+		notifyService.execute(document);
 		//返回响应信息
 		return sendMessage();
     }
@@ -131,9 +132,6 @@ public class NotifyController {
 		Document document = XmlUtil.createDocument(testPlainText);
 		String txCode = XmlUtil.getNodeText(document, "TxCode");
 		log.info("TxCode={}",txCode);
-
-		String testMsg = "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxSZXNwb25zZT4KPEhlYWQ+CjxDb2RlPjIwMDA8L0NvZGU+CjxNZXNzYWdlPk9LLjwvTWVzc2FnZT4KPC9IZWFkPgo8Qm9keT4KPFVzZXJJRD5iYjwvVXNlcklEPgo8U3RhdHVzPjMwPC9TdGF0dXM+CjxQYXJlbnRVc2VySUQvPgo8QXZhaWxhYmxlVmVyaUNvdW50PjM8L0F2YWlsYWJsZVZlcmlDb3VudD4KPERlYWRMaW5lPjIwMjExMTI1PC9EZWFkTGluZT4KPFBheWVlVXNlcklELz4KPFBheWVlVXNlck5hbWUvPgo8UmVhbEJhbmtJRC8+CjxSZWFsQ2FyZFR5cGUvPgo8UmVzcG9uc2VDb2RlLz4KPFJlc3BvbnNlTWVzc2FnZS8+CjwvQm9keT4KPC9SZXNwb25zZT4=";
-		String testSgn = "3045022100F8DBF8C2264D3624E6E695726189991825DC3B966BC2831E97E56302699497EB02204030B89EB2A8B84BE4C4BEAAE89CB28310BA2FA3B47D30CDF8BC390D7370E8DF";
 
 		//进行验签
 		//TxBaseResponse tx4616ResDto = new Tx4616Response(testMsg,testSgn);
