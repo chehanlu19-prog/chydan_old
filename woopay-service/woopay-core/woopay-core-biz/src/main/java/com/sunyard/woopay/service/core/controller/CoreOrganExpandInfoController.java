@@ -108,4 +108,13 @@ public class CoreOrganExpandInfoController {
         return R.ok(coreOrganExpandInfoService.removeById(organExpandId));
     }
 
+	/**
+	 * 获取开户维护信息
+	 * @param organId
+	 * @return
+	 */
+	@GetMapping("/getOpenWindowData/{organId}")
+	public R getOpenWindowData(@PathVariable String organId){
+		return R.ok(coreOrganExpandInfoService.getOpenWindowData(organId));
+	}
 }

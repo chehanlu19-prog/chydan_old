@@ -9,10 +9,13 @@ public class PhotoCopyInfo {
 	 */
 	private String imageType;
 
+
+	private String imageContent;
+
 	/**
 	 * 主要存放图片id
 	 */
-	private String imageContent;
+	private String imageId;
 
 	/**
 	 * oss桶名

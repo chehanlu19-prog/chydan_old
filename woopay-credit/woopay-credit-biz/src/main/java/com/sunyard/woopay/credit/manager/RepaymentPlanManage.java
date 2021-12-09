@@ -72,7 +72,7 @@ public class RepaymentPlanManage {
 				//根据订单编号/借款日期/客户编号 查询借据信息
 				crIouInfoList = crIouInfoService.IouInfo(reqDto.getOrderId(),reqDto.getBorrowDate(),reqDto.getCustomerId());
 			}
-			if(crIouInfoList.size() < 0){
+			if(crIouInfoList.size() <= 0){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到借据信息"));
 			}
 			List repayPlanList = new ArrayList();
@@ -82,7 +82,7 @@ public class RepaymentPlanManage {
 				crRepaymentPlan.setRepayStatus(reqDto.getRepayStatus());
 				//查询还款计划
 				List<CrRepaymentPlan> crRepaymentPlanList =  crRepaymentPlanService.repaymentPlanQuery(crRepaymentPlan);
-				if(crRepaymentPlanList.size() < 0){
+				if(crRepaymentPlanList.size() <= 0){
 					return ResponseDto.successResp(new ApiRespContentDto("F","未查询到还款计划"));
 				}
 				for(CrRepaymentPlan repaymentPlanlist:crRepaymentPlanList){
@@ -159,6 +159,13 @@ public class RepaymentPlanManage {
 	public R repaymentPlanCreate(CreatePaymentPlanReqDto reqDto){
 		try {
 			log.info("生成借据还款计划开始,根据规则id查询分期规则编号");
+			//根据支付订单编号查询借据是否生成
+			QueryWrapper wrapper = new QueryWrapper();
+			wrapper.eq("pay_order_no",reqDto.getPayOrderNo());
+			CrIouInfo getIouInfo = crIouInfoService.getOne(wrapper);
+			if(null != getIouInfo){
+				return R.failed("该笔订单已经生成借据！");
+			}
 			//根据规则id查询分期规则
 			CrStageRule crStageRule = new CrStageRule();
 			crStageRule.setRuleId(reqDto.getRuleId());
@@ -333,10 +340,11 @@ public class RepaymentPlanManage {
 			crIouInfo.setBillStatus("1");//借据状态 -放款中
 			crIouInfo.setUpdatedTime(LocalDateTime.now());
 
+
 			//TODO 轮询放款状态
 
 			crIouInfo.setBillStatus("2");//借据状态 -已放款
-			crIouInfoService.makeLoanUpdate(crIouInfo,reqDto.getPayOrderID());
+			crIouInfoService.makeLoanUpdate(crIouInfo,reqDto.getPayOrderId());
 			return R.ok();
 		} catch (Exception e) {
 			log.info("发起放款异常", e);

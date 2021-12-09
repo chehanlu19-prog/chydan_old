@@ -127,7 +127,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			info.setDeletedFlag("Y");
 			info.setOrganId(coreOrganExpandInfo.getOrganId());
 			info.setParamName(entry.getKey());
-			info.setParamValue(JsonUtils.toJsonString(entry.getValue()));
+			info.setParamValue(entry.getValue());
 			//update语句
 			QueryWrapper queryWrapper=new QueryWrapper();
 			queryWrapper.eq("organ_id",coreOrganExpandInfo.getOrganId());
@@ -140,6 +140,11 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			}
 		}
 		return flag;
+	}
+
+	@Override
+	public List<Map<String, Object>> getOpenWindowData(String organId) {
+		return 	baseMapper.getOpenWindowData(organId);
 	}
 
 
@@ -179,17 +184,17 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		LegalPersonInfo legalPersonInfo=new LegalPersonInfo();
 		//身份证人像
 		PhotoCopyInfo idCardFace=photoCopyPo.getIdCardFace();
-		legalPersonInfo.setCopy(idCardFace.getImageContent());
+		legalPersonInfo.setCopy(idCardFace.getImageId());
 		//身份证国徽
 		PhotoCopyInfo idCardTna=photoCopyPo.getIdCardTna();
-		legalPersonInfo.setNational(idCardTna.getImageContent());
+		legalPersonInfo.setNational(idCardTna.getImageId());
 		//统一社会代码证
 		PhotoCopyInfo unifiedSocialCreditImage=photoCopyPo.getUnifiedSocialCreditImage();
-		businessInfo.setCopy(unifiedSocialCreditImage.getImageContent());
+		businessInfo.setCopy(unifiedSocialCreditImage.getImageId());
 		if(coreOrganInfo.getUserType().equals(ParamResolver.getStr("ENTERPRISE"))){//企业
 			//开户证明
 			PhotoCopyInfo approvalImage=photoCopyPo.getApprovalImage();
-			dto.setOpenProveImageFileCopy(approvalImage.getImageContent());
+			dto.setOpenProveImageFileCopy(approvalImage.getImageId());
 		}
 		dto.setBusinessInfo(businessInfo);
 		dto.setLegalPersonInfo(legalPersonInfo);

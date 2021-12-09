@@ -54,3 +54,11 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+//【开户】按钮弹窗内的表单数据
+export function getOpenWindowData(organId) {
+  return request({
+    url: '/core/coreorganexpandinfo/getOpenWindowData/' + organId,
+    method: 'get'
+  })
+}

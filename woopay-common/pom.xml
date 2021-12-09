@@ -88,10 +88,9 @@
 		<module>
 			woopay-sdk-java
 		</module>
-	</modules>
-	<packaging>
-		pom
-	</packaging>
+        <module>woopay-common-mq</module>
+    </modules>
+	<packaging>pom</packaging>
 	<parent>
 		<artifactId>
 			woopay
