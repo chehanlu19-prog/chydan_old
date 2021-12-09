@@ -1630,7 +1630,7 @@ export const openAccountCorporationOption = {
     },{
       "label": '绑卡确认',
       "arrow": false,
-      "prop": 'bankAccount',//?文档里没有字段名
+      "prop": 'BindConfirm',//?文档里没有字段名
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
@@ -2021,7 +2021,7 @@ export const openAccountCorporationOption = {
     },{
       "label": '签约入网',
       "arrow": false,
-      "prop": 'bankAccount',//?文档里没有字段名
+      "prop": 'Sign',//?文档里没有字段名
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
@@ -2040,7 +2040,7 @@ export const openAccountCorporationOption = {
     },{
       "label": '进件',
       "arrow": false,
-      "prop": 'bankAccount',//?文档里没有字段名
+      "prop": 'Binding',//?文档里没有字段名
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [

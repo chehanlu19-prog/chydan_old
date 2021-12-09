@@ -92,7 +92,6 @@
                 await getOpenWindowData(row.organId).then(res=>{
                     console.log(res)
                     this.userType = row.userType
-                    formDataOpenAccount
                     if (row.userType == "00") {
                         this.dialogTitle = "企业开户"
                         this.openAccountOption = openAccountCorporationOption
