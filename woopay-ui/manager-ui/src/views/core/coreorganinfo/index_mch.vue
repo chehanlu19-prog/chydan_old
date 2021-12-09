@@ -127,39 +127,39 @@
         <!-- 统⼀社会代码征 -->
         <template slot-scope="scope" slot="unifiedSocialCreditImage">
           <el-upload :headers="headers" :show-file-list="false"
-              :on-success="(...args) => handleUploadSuccess(args, 'unifiedSocialCreditImage','tableOptionCorporation')" class="avatar-uploader"
+              :on-success="(...args) => handleUploadSuccess(args, 'unifiedSocialCreditImage','formDataCorporation')" class="avatar-uploader"
               action="/admin/sys-file/upload">
               <img :src="unifiedSocialCreditImageUrl" class="avatar" />
           </el-upload>
         </template>
         <template slot-scope="scope" slot="approvalImage">
             <el-upload :headers="headers" :show-file-list="false"
-                :on-success="(...args) => handleUploadSuccess(args, 'approvalImage','tableOptionCorporation')" class="avatar-uploader"
+                :on-success="(...args) => handleUploadSuccess(args, 'approvalImage','formDataCorporation')" class="avatar-uploader"
                 action="/admin/sys-file/upload">
                 <img :src="approvalImageUrl" class="avatar" />
             </el-upload>
         </template>
         <!--法人身份证正反面-->
-        <template slot-scope="scope" slot="legalPersonFace">
+        <template slot-scope="scope" slot="idCardFace">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonFace','tableOptionCorporation')"
+            :on-success="(...args) => handleUploadSuccess(args, 'idCardFace','formDataCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar5" :src="legalPersonFaceUrl" class="avatar" />
+            <img id="avatar5" :src="idCardFaceUrl" class="avatar" />
           </el-upload>
         </template>
-        <template slot-scope="scope" slot="legalPersonTna">
+        <template slot-scope="scope" slot="idCardTna">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonTna','tableOptionCorporation')"
+            :on-success="(...args) => handleUploadSuccess(args, 'idCardTna','formDataCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img id="avatar6" :src="legalPersonTnaUrl" class="avatar" />
+            <img id="avatar6" :src="idCardTnaUrl" class="avatar" />
           </el-upload>
         </template>
         <!--经办人身份证正反面-->
@@ -167,7 +167,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace','tableOptionCorporation')"
+            :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace','formDataCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -178,7 +178,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna','tableOptionCorporation')"
+            :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna','formDataCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -203,33 +203,33 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg','tableOptionRetailer')"
+            :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg','formDataRetailer')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
             <img :src="retailerLicenseImgUrl" class="avatar" />
           </el-upload>
         </template>
-        <template slot-scope="scope" slot="managerCredentialFace">
+        <template slot-scope="scope" slot="idCardFace">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialFace','tableOptionRetailer')"
+            :on-success="(...args) => handleUploadSuccess(args, 'idCardFace','formDataRetailer')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img :src="managerCredentialFaceUrl" class="avatar" />
+            <img :src="idCardFaceUrl" class="avatar" />
           </el-upload>
         </template>
-        <template slot-scope="scope" slot="managerCredentialTna">
+        <template slot-scope="scope" slot="idCardTna">
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialTna','tableOptionRetailer')"
+            :on-success="(...args) => handleUploadSuccess(args, 'idCardTna','formDataRetailer')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
-            <img :src="managerCredentialTnaUrl" class="avatar" />
+            <img :src="idCardTnaUrl" class="avatar" />
           </el-upload>
         </template>
       </avue-form>
@@ -306,14 +306,14 @@ export default {
       // 企业用户图片
       unifiedSocialCreditImageUrl: '',
       approvalImageUrl: '',
-      legalPersonFaceUrl: '',
-      legalPersonTnaUrl: '',
+      idCardFaceUrl: '',
+      idCardTnaUrl: '',
       consigneeFaceUrl: '',
       consigneeTnaUrl: '',
       // 个体工商户图片
       retailerLicenseImgUrl: '',
-      managerCredentialFaceUrl: '',
-      managerCredentialTnaUrl: '',
+      idCardFaceUrl: '',
+      idCardTnaUrl: '',
       headers: {
         Authorization: "Bearer " + store.getters.access_token,
       },
@@ -507,11 +507,18 @@ export default {
       // this.$refs.form2.resetFields()
       this.$refs.form3.clearValidate();
       this.$refs.form3.resetFields();
+      this.retailerLicenseImgUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''  
     },
     handleCloseCorporation() {
       this.dialogFormRetailer = false;
       this.$refs.form1.clearValidate();
       this.$refs.form1.resetFields();
+      this.unifiedSocialCreditImageUrl = ''
+      this.approvalImageUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''
     },
     // 企业开户信息维护提交
     submitCorporation(loading, done) {
@@ -693,10 +700,10 @@ export default {
       }
     },
     // 图片上传
-    handleUploadSuccess([res, file], type, option) {
+    handleUploadSuccess([res, file], type, formData) {
         if(res.code==0){
-            this[option][type] = res.data
-            this[option][type].ImageContent = res.data.id
+            this[formData][type] = res.data
+            this[formData][type].ImageContent = res.data.id
             this[`${type}Url`] = URL.createObjectURL(file.raw);
         }else{
             this.$message.warning('图片上传失败:' + res.msg)
