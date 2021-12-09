@@ -18,8 +18,10 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sun.org.apache.xpath.internal.operations.Bool;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 机构扩展信息表
@@ -30,5 +32,9 @@ import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo> {
 
     Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo);
+
+	Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo);
+
+	List<Map<String,Object>> getOpenWindowData(String organId);
 
 }

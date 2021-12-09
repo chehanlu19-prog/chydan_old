@@ -48,10 +48,10 @@ public class Txn2001Demo {
         payOrderRequest.setOverTime("60");
         PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderReqOrderInfoDto();
         orderInfoDto.setSubject("测试");
-        orderInfoDto.setMerchantId("20000");
+        orderInfoDto.setMerchantId("122809647487778816");
         orderInfoDto.setInAcctNo("20001");
         orderInfoDto.setSumAmt("100");
-        payOrderRequest.setCustomerId("20080808");
+        payOrderRequest.setCustomerId("10002");
         // 禁用分期标识
         orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
         payOrderRequest.setOrderInfo(orderInfoDto);
@@ -153,4 +153,6 @@ public class Txn2001Demo {
         info.setAnnCspCnt("8");
         return info;
     }
+
+
 }

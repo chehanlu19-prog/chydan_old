@@ -1,5 +1,8 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.Amount;
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -17,12 +20,15 @@ public class GoodInfo {
     /**
      * 品牌名称
      */
+    @MaxLength(256)
     @ApiModelProperty(value = "品牌名称")
     private String mrchntName;
 
     /**
      * 商品名称
      */
+    @NotNull
+    @MaxLength(256)
     @ApiModelProperty(value = "商品名称")
     private String goodName;
 
@@ -35,12 +41,16 @@ public class GoodInfo {
     /**
      * 商品描述
      */
+    @NotNull
+    @MaxLength(255)
     @ApiModelProperty(value = "商品描述")
     private String goodDesc;
 
     /**
      * 商品价格
      */
+    @NotNull
+    @Amount
     @ApiModelProperty(value = "商品价格")
     private String goodPrice;
 }
