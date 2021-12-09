@@ -137,7 +137,7 @@ public class Txn2001Demo {
         // 会员手机号
         mbrInfo.setMbrPhn("18900000001");
         // 会员注册时间
-        mbrInfo.setMbrRegTime("20211203 143012");
+        mbrInfo.setMbrRegTime("20211203 143013");
         // 会员最后一次活跃时间
         mbrInfo.setMbrLastActTime("20211204 152811");
         return mbrInfo;
@@ -145,6 +145,7 @@ public class Txn2001Demo {
 
     private CustHstCspInfo packCustHstCspInfo() {
         CustHstCspInfo info = new CustHstCspInfo();
+        info.setIsExistHisTrans("1");
         // 客户上次消费时间
         info.setLastCspTime("20211204 132811");
         // 客户上次消费方式

@@ -11,6 +11,11 @@ import lombok.Data;
 public class CustHstCspInfo {
 
     /**
+     * 是否存在历史消费
+     */
+    private String isExistHisTrans;
+
+    /**
      * 上次消费时间
      */
     private String lastCspTime;
