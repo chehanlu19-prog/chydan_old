@@ -1,5 +1,8 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.NotContainChinese;
+import com.sunyard.woopay.common.core.annotation.RangeLength;
+import com.sunyard.woopay.common.core.annotation.RangeValues;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -22,24 +25,28 @@ public class DevcInfo {
     /**
      * 用户IP地址
      */
+    @NotContainChinese
     @ApiModelProperty(value = "用户IP地址")
     private String ip;
 
     /**
      * GPS经度
      */
+    @NotContainChinese
     @ApiModelProperty(value = "GPS经度")
     private String gpsLongitude;
 
     /**
      * GPS纬度
      */
+    @NotContainChinese
     @ApiModelProperty(value = "GPS纬度")
     private String gpsLatitude;
 
     /**
      * 设备操作系统
      */
+    @RangeValues(value = {"0","1","2"})
     @ApiModelProperty(value = "设备操作系统")
     private String deviceType;
 
@@ -52,6 +59,7 @@ public class DevcInfo {
     /**
      * 网络类型
      */
+    @RangeValues(value = {"0","1","2","3","9"})
     @ApiModelProperty(value = "网络类型")
     private String networkType;
 

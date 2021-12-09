@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.Validated;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -17,12 +18,14 @@ public class MerchantRemarkDto {
     /**
      * 用户消费行为信息
      */
+    @Validated
     @ApiModelProperty(value = "用户消费行为信息")
     private CustHstCspInfo custHstCspInfo;
 
     /**
      * 会员信息
      */
+    @Validated
     @ApiModelProperty(value = "会员信息")
     private MbrInfo mbrInfo;
 }

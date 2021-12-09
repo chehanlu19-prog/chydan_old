@@ -1,5 +1,7 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.*;
+import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -16,24 +18,32 @@ public class MbrInfo {
     /**
      * 会员编号
      */
+    @NotNull
+    @MaxLength(64)
+    @NotContainChinese
+    @NotContainSpecialChar
     @ApiModelProperty("会员编号")
     private String mbrId;
 
     /**
      * 会员手机号
      */
+    @MaxLength(32)
+    @Pattern(regexp = Regulars.regEx5)
     @ApiModelProperty("会员手机号")
     private String mbrPhn;
 
     /**
      * 会员注册时间
      */
+    @IsDate(format = "yyyyMMdd HHmmss")
     @ApiModelProperty(value = "会员注册时间：yyyyMMdd HHmmss")
     private String mbrRegTime;
 
     /**
      * 会员最后活跃时间
      */
+    @IsDate(format = "yyyyMMdd HHmmss")
     @ApiModelProperty(value = "会员最后活跃时间：yyyyMMdd HHmmss")
     private String mbrLastActTime;
 }
