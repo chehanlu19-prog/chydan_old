@@ -6,21 +6,27 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.security.token.dto.WoopayTokenCache;
 import com.sunyard.woopay.common.security.token.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.security.token.service.TokenService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderDataDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderRespDto;
 import com.sunyard.woopay.exchange.redis.service.Impl.RedisServiceImpl;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
-import com.sunyard.woopay.service.core.dto.resp.CustNameResultDto;
+import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
 import com.sunyard.woopay.service.order.dto.req.OrderInfoDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderCreateReqDto;
@@ -72,14 +78,16 @@ public class PrePayOrderManager {
      * @return
      */
     public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
-        //参数校验
-        reqContentDto.validateParam();
-
-        log.info("判断外部订单是否重复!");
-        R result = getOrderInfo(reqContentDto);
-        if (result.isSuccess()) {
-            return ApiRespDto.fail("", "外部订单号已存在！请勿重复下单！");
-        }
+        // 参数校验
+        log.info("判断外部订单号是否重复!");
+        validateDuplicate(reqContentDto.getOutOrderId());
+        // 查询商户信息
+        CoreOrganInfo organInfo = queryOrgInfoAndVerify(reqContentDto.getOrderInfo().getMerchantId());
+        // 查询商户路由
+        CoreAcqRoute coreAcqRoute = queryRouteAndVerify(reqContentDto.getOrderInfo().getMerchantId());
+        // 查询商户支付方式
+        validatePayMethod(coreAcqRoute.getMerchantId(), coreAcqRoute.getGalleryId());
+        // 验证商户是否存在、开户、开通支付方式、存在授信额度
         log.info("查询商户进件和授信信息!");
         R crResult = getUserCreditInfo(reqContentDto.getOrderInfo().getMerchantId(), "M");
         if (crResult.isFail()) {
@@ -155,6 +163,65 @@ public class PrePayOrderManager {
         return ApiRespDto.success(ResponseDto.successResp(precreatePayOrderRespDto));
     }
 
+    private void validatePayMethod(String merchantId, String galleryId) {
+        
+    }
+
+    /**
+     * 查询并校验路由信息
+     *
+     * @param merchantId
+     * @return
+     */
+    private CoreAcqRoute queryRouteAndVerify(String merchantId) {
+        CoreAcqRoute coreAcqRoute = null;
+        R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfByMerchantId(AcqRuleQueryDto.build(merchantId));
+        if (coreAcqRouteR.isSuccess()) {
+            return coreAcqRouteR.getData();
+        }
+        // 路由不存在
+        throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ROUTE_NOT_EXIST);
+    }
+
+    /**
+     * 查询并校验商户状态、开户状态
+     *
+     * @param merchantId
+     * @return
+     */
+    private CoreOrganInfo queryOrgInfoAndVerify(String merchantId) {
+        // 查询商户信息
+        R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("M", merchantId));
+        CoreOrganInfo result = null;
+        if (r.isSuccess()) {
+            result = r.getData();
+        }
+        if (result == null) {
+            throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_NOT_EXIST);
+        }
+        // 校验商户状态
+        if (!StringUtils.equals("00", result.getStatus()) || StringUtils.equals("N", result.getDeletedFlag())) {
+            throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
+        }
+        // 校验商户开户状态
+        if (!StringUtils.equals("1", result.getAcctStatus())) {
+            throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ACCT_STATUS_ABNORMAL);
+        }
+        return result;
+    }
+
+    /**
+     * 验证是否重复订单
+     *
+     * @param outOrderId
+     */
+    private void validateDuplicate(String outOrderId) {
+        R result = woopayOrderFeign.payOrderQuery(PayOrderQueryReqDto.build(outOrderId));
+        if (result.isSuccess()) {
+            throw new BusinessProcessFailException(OrderPayDealError.REQ_ORDID_IS_REPEAT);
+        }
+    }
+
     private WoopayTokenCache packWoopayTokenCache(PrecreatePayOrderReqDto content, WoopayTokenInfo tokenInfo, PayOrderQueryInfoRespDto orderDto, String token) {
         WoopayTokenCache cache = BeanUtils.copyProperties(tokenInfo, WoopayTokenCache.class);
         int overTimeMill = TimeUtils.minutesToMilliseconds(Integer.valueOf(content.getOverTime()));
@@ -166,14 +233,6 @@ public class PrePayOrderManager {
         cache.setExpireTime(DateUtils.format(expireTime, DateUtils.STYLE_YYYYMMDDHHMMSS_24));
         cache.setToken(token);
         return cache;
-    }
-
-    public R getOrderInfo(PrecreatePayOrderReqDto reqContentDto) {
-        //验证主单请求订单号是否存在
-        log.info("请求订单服务查询主订单信息：【外部订单号：{}】", reqContentDto.getOutOrderId());
-        PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-        payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
-        return woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
     }
 
     /**

@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.po.CustomerResultDto;
 import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import io.swagger.annotations.Api;

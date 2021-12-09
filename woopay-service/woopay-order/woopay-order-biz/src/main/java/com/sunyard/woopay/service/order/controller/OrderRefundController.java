@@ -4,7 +4,6 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
-import com.sunyard.woopay.service.order.dto.req.OrderRefundCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
@@ -37,21 +36,6 @@ public class OrderRefundController {
 
 	@Autowired
 	private QueryManager queryManager;
-
-	/**
-	 * 退款订单创建
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "发起退款", notes = "发起退款")
-	@PostMapping( value = "/refund/create" )
-	@ParamVerify
-	public R orderRefundCreate(@RequestBody OrderRefundCreateReqDto req) {
-		log.info("订单退款请求参数:{}", JSON.toJSON(req));
-		return refundManage.orderRefundCreate(req);
-	}
-
 	/**
 	 * 发起退款
 	 * @param req
@@ -63,7 +47,7 @@ public class OrderRefundController {
 	@ParamVerify
 	public R invokeRefund(@RequestBody InvokeRefundReqDto req) {
 		log.info("订单退款请求参数:{}", JSON.toJSON(req));
-		return R.ok(refundManage.invokeRefund(req));
+		return refundManage.invokeRefund(req);
 	}
 
 
@@ -92,7 +76,7 @@ public class OrderRefundController {
 	@ParamVerify
 	public R queryOrderRefund(@RequestBody OrderRefundQueryReqDto req) {
 		log.info("退款订单请求参数:{}", JSON.toJSON(req));
-		return queryManager.queryOrderRefund(req);
+		return refundManage.queryOrderRefund(req);
 	}
 
 

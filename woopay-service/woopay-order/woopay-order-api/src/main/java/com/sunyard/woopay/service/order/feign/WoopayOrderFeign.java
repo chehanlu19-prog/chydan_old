@@ -91,8 +91,8 @@ public interface WoopayOrderFeign {
 	 * @param reqDto
 	 * @return
 	 */
-	@PostMapping("/order/refund/create")
-	R orderRefundCreate(@RequestBody OrderRefundCreateReqDto reqDto);
+	@PostMapping("/order/invoke/refund")
+	R invokeRefund(@RequestBody InvokeRefundReqDto reqDto);
 
 	/**
 	 * 退款订单查询
