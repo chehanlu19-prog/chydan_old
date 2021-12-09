@@ -54,6 +54,12 @@ public class OrderPayReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="子支付方式编号")
 	private String subMethId;
 
+	/**
+	 * 用户id
+	 */
+	@ApiModelProperty(value="用户id")
+	private String openId;
+
 
 
 	@Override
