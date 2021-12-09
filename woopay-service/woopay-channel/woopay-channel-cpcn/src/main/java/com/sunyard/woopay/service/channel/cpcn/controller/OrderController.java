@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/cpcn/order")
+@RequestMapping
 @Api(value = "Order", tags = "交易订单相关接口")
 public class OrderController {
 
