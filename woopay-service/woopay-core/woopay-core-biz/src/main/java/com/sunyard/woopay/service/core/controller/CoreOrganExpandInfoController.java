@@ -23,7 +23,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -109,4 +108,13 @@ public class CoreOrganExpandInfoController {
         return R.ok(coreOrganExpandInfoService.removeById(organExpandId));
     }
 
+	/**
+	 * 获取开户维护信息
+	 * @param organId
+	 * @return
+	 */
+	@GetMapping("/getOpenWindowData/{organId}")
+	public R getOpenWindowData(@PathVariable String organId){
+		return R.ok(coreOrganExpandInfoService.getOpenWindowData(organId));
+	}
 }

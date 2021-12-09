@@ -26,7 +26,7 @@ public class ImageFileCollectReqDto implements Serializable,Validate {
     @ApiModelProperty(value="通道编号")
     private String galleryId;
 
-    @ApiModelProperty(value="开通账户类型：01-企业 02-个体")
+    @ApiModelProperty(value="开通账户类型：00-企业 01-个体")
     private String acctType;
 
     /**

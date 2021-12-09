@@ -21,6 +21,9 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 机构扩展信息表
  *
@@ -30,4 +33,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CoreOrganExpandInfoMapper extends WoopayBaseMapper<CoreOrganExpandInfo> {
 
+	List<Map<String,Object>> getOpenWindowData(String organId);
 }
