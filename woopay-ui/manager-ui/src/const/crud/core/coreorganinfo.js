@@ -2582,9 +2582,9 @@ export const openAccountRetailerOption = {
               message: '请上传营业执照',
             }],
         },{
-          "type": "idCardFace",
+          "type": "upload",
           "label": "身份证人像面",
-          "prop": "managerCredentialFace",
+          "prop": "idCardFace",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -2596,9 +2596,9 @@ export const openAccountRetailerOption = {
             }],
         },
         {
-          "type": "idCardTna",
+          "type": "upload",
           "label": "身份证国徽面",
-          "prop": "managerCredentialTna",
+          "prop": "idCardTna",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
