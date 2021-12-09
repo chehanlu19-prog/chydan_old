@@ -6,6 +6,7 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -42,8 +43,8 @@ public class CoreInnerInvokeController {
     @ApiOperation(value = "内部接口-查询机构名称")
     @PostMapping(value = "/coreInnerInvoke/queryOrgInfoByCondition")
     @Inner(false)
-    R<CoreOrganInfo> queryOrgInfoByCondition(@RequestBody OrgNameQueryDto reqDto) {
-        return coreInnerInvokeManager.queryOrgNameById(reqDto);
+    R<CoreOrganInfo> queryOrgInfoByCondition(@RequestBody OrganInfoQueryDto reqDto) {
+        return null;
     }
 
     @ApiOperation(value = "内部接口-查询客户名称")

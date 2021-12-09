@@ -15,14 +15,18 @@ import com.sunyard.woopay.common.security.token.service.TokenService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderDataDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderRespDto;
 import com.sunyard.woopay.exchange.redis.service.Impl.RedisServiceImpl;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
 import com.sunyard.woopay.service.order.dto.req.OrderInfoDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderCreateReqDto;
@@ -78,7 +82,11 @@ public class PrePayOrderManager {
         log.info("判断外部订单号是否重复!");
         validateDuplicate(reqContentDto.getOutOrderId());
         // 查询商户信息
-
+        CoreOrganInfo organInfo = queryOrgInfoAndVerify(reqContentDto.getOrderInfo().getMerchantId());
+        // 查询商户路由
+        CoreAcqRoute coreAcqRoute = queryRouteAndVerify(reqContentDto.getOrderInfo().getMerchantId());
+        // 查询商户支付方式
+        validatePayMethod(coreAcqRoute.getMerchantId(), coreAcqRoute.getGalleryId());
         // 验证商户是否存在、开户、开通支付方式、存在授信额度
         log.info("查询商户进件和授信信息!");
         R crResult = getUserCreditInfo(reqContentDto.getOrderInfo().getMerchantId(), "M");
@@ -153,6 +161,53 @@ public class PrePayOrderManager {
         precreatePayOrderRespDto.setAppId(appId);
         precreatePayOrderRespDto.setUrl(url);
         return ApiRespDto.success(ResponseDto.successResp(precreatePayOrderRespDto));
+    }
+
+    private void validatePayMethod(String merchantId, String galleryId) {
+        
+    }
+
+    /**
+     * 查询并校验路由信息
+     *
+     * @param merchantId
+     * @return
+     */
+    private CoreAcqRoute queryRouteAndVerify(String merchantId) {
+        CoreAcqRoute coreAcqRoute = null;
+        R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfByMerchantId(AcqRuleQueryDto.build(merchantId));
+        if (coreAcqRouteR.isSuccess()) {
+            return coreAcqRouteR.getData();
+        }
+        // 路由不存在
+        throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ROUTE_NOT_EXIST);
+    }
+
+    /**
+     * 查询并校验商户状态、开户状态
+     *
+     * @param merchantId
+     * @return
+     */
+    private CoreOrganInfo queryOrgInfoAndVerify(String merchantId) {
+        // 查询商户信息
+        R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("M", merchantId));
+        CoreOrganInfo result = null;
+        if (r.isSuccess()) {
+            result = r.getData();
+        }
+        if (result == null) {
+            throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_NOT_EXIST);
+        }
+        // 校验商户状态
+        if (!StringUtils.equals("00", result.getStatus()) || StringUtils.equals("N", result.getDeletedFlag())) {
+            throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
+        }
+        // 校验商户开户状态
+        if (!StringUtils.equals("1", result.getAcctStatus())) {
+            throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ACCT_STATUS_ABNORMAL);
+        }
+        return result;
     }
 
     /**
