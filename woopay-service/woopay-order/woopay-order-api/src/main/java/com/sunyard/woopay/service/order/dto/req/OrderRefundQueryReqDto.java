@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.dto.req;
 
 import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -18,10 +19,15 @@ import lombok.extern.slf4j.Slf4j;
 public class OrderRefundQueryReqDto implements BaseReqContentDto {
 
 	@ApiModelProperty("外部退款订单号")
-	private String outRfndOrdId;
+	private String outRefundId;
+
+	@ApiModelProperty("退款订单号")
+	private String refundId;
 
 	@Override
 	public void validateParam() {
-		OrderException.isEmpty("外部退款订单号",outRfndOrdId);
+		if(StringUtils.isEmpty(this.outRefundId) && StringUtils.isEmpty(this.refundId)){
+			throw OrderException.REFUND_OR_OUT_REFUND_NO_DATA;
+		}
 	}
 }

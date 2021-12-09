@@ -39,12 +39,9 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	@Override
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogRefund.setRefundStatus("1");//1 未退款、2 退款中、3 已退款 4 退款失败
+		orderLogRefund.setRefundStatus("1");//1 未退款、2 退款中、3 已退款 4 部分退款 5 退款失败
 		orderLogRefund.setChargeOffStatus("1");//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
-		orderLogRefund.setNotifyUrl("");
-		orderLogRefund.setOperatorId("");
-		orderLogRefund.setOperatorName("");
 		orderLogRefund.setGalleryFeeAmt(new BigDecimal(0.00));
 		orderLogRefund.setDeletedFlag("N");//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);

@@ -27,6 +27,7 @@
         <id property="refundId" column="REFUND_ID"/>
         <result property="prntRefundId" column="PRNT_REFUND_ID"/>
         <result property="outRefundId" column="OUT_REFUND_ID"/>
+        <result property="refundType" column="REFUND_TYPE"/>
         <result property="reqTime" column="REQ_TIME"/>
         <result property="operatorId" column="OPERATOR_ID"/>
         <result property="operatorName" column="OPERATOR_NAME"/>
