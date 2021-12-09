@@ -507,11 +507,18 @@ export default {
       // this.$refs.form2.resetFields()
       this.$refs.form3.clearValidate();
       this.$refs.form3.resetFields();
+      this.retailerLicenseImgUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''  
     },
     handleCloseCorporation() {
       this.dialogFormRetailer = false;
       this.$refs.form1.clearValidate();
       this.$refs.form1.resetFields();
+      this.unifiedSocialCreditImageUrl = ''
+      this.approvalImageUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''
     },
     // 企业开户信息维护提交
     submitCorporation(loading, done) {

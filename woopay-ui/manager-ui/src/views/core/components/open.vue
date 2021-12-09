@@ -145,6 +145,11 @@
             },
             close() {
                 this.$refs.formDataOpenAccount.resetFields()
+                this.unifiedSocialCreditImageUrl = ''
+                this.approvalImageUrl = ''
+                this.idCardFaceUrl = ''
+                this.idCardTnaUrl = ''    
+                this.retailerLicenseImgUrl = ''
                 this.openVisible = false
             }
         }
