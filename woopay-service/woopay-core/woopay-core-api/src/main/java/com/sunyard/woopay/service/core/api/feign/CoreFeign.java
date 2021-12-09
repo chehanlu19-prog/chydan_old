@@ -5,6 +5,7 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,7 +32,7 @@ public interface CoreFeign {
     R queryOrgNameById(@RequestBody OrgNameQueryDto reqDto);
 
     @PostMapping(value = "/coreInnerInvoke/queryOrgInfoByCondition")
-    R<CoreOrganInfo> queryOrgInfoByCondition(@RequestBody OrgNameQueryDto reqDto);
+    R<CoreOrganInfo> queryOrgInfoByCondition(@RequestBody OrganInfoQueryDto reqDto);
 
     @PostMapping(value = "/coreInnerInvoke/queryAcqRouteInfByMerchantId")
     R queryAcqRouteInfByMerchantId(@RequestBody AcqRuleQueryDto reqDto);
