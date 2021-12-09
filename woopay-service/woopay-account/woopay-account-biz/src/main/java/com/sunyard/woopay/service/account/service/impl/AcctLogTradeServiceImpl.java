@@ -17,18 +17,14 @@
 package com.sunyard.woopay.service.account.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.data.entity.AcctInfoElecBook;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
-import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
-import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
 import com.sunyard.woopay.data.mapper.AcctLogTradeMapper;
 import com.sunyard.woopay.service.account.service.AcctLogTradeService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 账户流水表
@@ -39,31 +35,17 @@ import java.time.LocalDateTime;
 @Service
 public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, AcctLogTrade> implements AcctLogTradeService {
 
-    @Autowired
-    private AcctInfoElecBookMapper acctInfoElecBookMapper;
-
-    @Autowired
-    private AcctInfoMainMapper acctInfoMainMapper;
-
-    /**
-     * 更新账簿余额、新增记账流水
-     * @param acctLogTrade
-     * @param acctInfoElecBook
-     * @param acctInfoMain
-     * @return
-     */
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Boolean saveAcctTradeInfo(AcctLogTrade acctLogTrade, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
+    public Boolean insert(AcctLogTrade acctLogTrade) {
+        acctLogTrade.setAcctDate(DateUtils.getDate());
         LocalDateTime currentTime = LocalDateTime.now();
-        acctInfoElecBook.setUpdatedTime(currentTime);
-
-
-
         acctLogTrade.setCreatedTime(currentTime);
         acctLogTrade.setUpdatedTime(currentTime);
+        return super.save(acctLogTrade);
+    }
 
-
-        return null;
+    @Override
+    public Boolean insertBatch(List<AcctLogTrade> acctLogTradeList) {
+        return super.saveBatch(acctLogTradeList);
     }
 }

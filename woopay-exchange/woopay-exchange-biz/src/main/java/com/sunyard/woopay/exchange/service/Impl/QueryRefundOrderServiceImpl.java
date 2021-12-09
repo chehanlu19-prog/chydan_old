@@ -55,7 +55,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		log.info("查询退款预下单流水，回执：{}", JSONUtil.toJsonStr(result));
 
 		if(result.getCode() != CommonConstants.SUCCESS){
-			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
+			return ApiRespDto.fail(ResponseDto.failureResp(result.getCode()+"", result.getMsg()));
 		}
 
 		// 处理回执数据，封装应答
@@ -72,7 +72,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		OrderRefundQueryRespDto orderRefundQueryRespDto = ConvertUtils.convertData(result.getData(), OrderRefundQueryRespDto.class);
 		List<OrderRefundQueryRespDto.RefundDetail> refundDetails = orderRefundQueryRespDto.getRefundDetails();
 		if(refundDetails.isEmpty()){
-			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
+			return ApiRespDto.fail(ResponseDto.failureResp(result.getCode()+"", result.getMsg()));
 		}
 		// 处理回执数据，封装应答
 		QueryRefundOrderRespDto outRefundOrderRespDto = new QueryRefundOrderRespDto();

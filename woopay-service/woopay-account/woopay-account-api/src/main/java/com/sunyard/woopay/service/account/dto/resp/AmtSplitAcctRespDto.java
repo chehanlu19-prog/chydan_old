@@ -23,16 +23,13 @@ public class AmtSplitAcctRespDto {
     private String resultMsg;
 
     @ApiModelProperty(value="分账指令串")
-    private List<AmtSplitAcctReqDto.SplitInfo> splitInfos;
+    private List<AmtSplitAcctRespDto.SplitInfo> splitInfos;
 
     @Data
     public static class SplitInfo{
 
-        @ApiModelProperty(value="记账流水号")
-        private String acctId;
-
         @ApiModelProperty(value="分账流水号")
-        private String orderId;
+        private String splitId;
 
         @ApiModelProperty(value="交易场景")
         private String trxScenes;

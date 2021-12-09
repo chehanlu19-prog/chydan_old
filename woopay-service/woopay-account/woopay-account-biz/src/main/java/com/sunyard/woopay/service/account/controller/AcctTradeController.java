@@ -1,0 +1,78 @@
+/*
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ * Neither the name of the pig4cloud.com developer nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ * Author: woopay
+ */
+
+package com.sunyard.woopay.service.account.controller;
+
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
+import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
+import com.sunyard.woopay.service.account.manager.AccountSplitManager;
+import com.sunyard.woopay.service.account.manager.AccountTradeManager;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+
+/**
+ * 账务交易
+ *
+ * @author daoq.c
+ * @date 2021-11-23 21:25:41
+ */
+@RestController
+@AllArgsConstructor
+@RequestMapping("/trade" )
+@Api(value = "trade", tags = "账务交易")
+public class AcctTradeController {
+
+    @Autowired
+    private AccountSplitManager accountSplitManager;
+
+    @Autowired
+    private AccountTradeManager accountTradeManager;
+
+    /**
+     * 记账
+     * @param amtTradeAcctReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "记账交易", notes = "记账交易")
+    @PostMapping("/acct/record" )
+    public R queryElecBook(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
+        return accountTradeManager.recordAcctHandler(amtTradeAcctReqDto);
+    }
+
+    /**
+     * 分账
+     * @param amtSplitAcctReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "分账交易", notes = "分账交易")
+    @PostMapping("/acct/split" )
+    public R queryElecBook(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
+        return accountSplitManager.splitAcctHandler(amtSplitAcctReqDto);
+    }
+
+}

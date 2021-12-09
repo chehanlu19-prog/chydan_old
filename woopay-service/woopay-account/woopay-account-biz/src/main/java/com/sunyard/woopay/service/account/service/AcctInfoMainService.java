@@ -18,7 +18,10 @@
 package com.sunyard.woopay.service.account.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+
+import java.util.List;
 
 /**
  * 账户信息表
@@ -43,4 +46,29 @@ public interface AcctInfoMainService extends IService<AcctInfoMain> {
      * @return
      */
     Boolean insert(AcctInfoMain acctInfoMain);
+
+    /**
+     * 更新在途余额（入账）
+     * @param acctInfoMainList
+     */
+    void updatePendAmtIn(List<AcctInfoMain> acctInfoMainList);
+
+    /**
+     * 更新在途余额（出账）
+     * @param acctInfoMainList
+     */
+    void updatePendAmtOut(List<AcctInfoMain> acctInfoMainList);
+
+    /**
+     * 更新可用余额（入账）
+     * @param acctInfoMainList
+     */
+    void updateUsableAmtIn(List<AcctInfoMain> acctInfoMainList);
+
+    /**
+     * 更新可用余额（出账）
+     * @param acctInfoMainList
+     * @return
+     */
+    void updateUsableAmtOut(List<AcctInfoMain> acctInfoMainList);
 }

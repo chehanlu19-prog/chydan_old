@@ -17,9 +17,6 @@ import java.util.List;
 @ApiModel(value = "资金分账请求DTO")
 public class AmtSplitAcctReqDto implements Serializable,Validate {
 
-    @ApiModelProperty(value="订单号")
-    private String orderId;
-
     @ApiModelProperty(value="分账指令串")
     private List<SplitInfo> splitInfos;
 

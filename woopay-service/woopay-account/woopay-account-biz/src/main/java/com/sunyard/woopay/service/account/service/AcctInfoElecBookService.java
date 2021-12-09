@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.account.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -44,4 +45,29 @@ public interface AcctInfoElecBookService extends IService<AcctInfoElecBook> {
      * @return
      */
     Boolean insert(AcctInfoElecBook acctInfoElecBook);
+
+    /**
+     * 更新在途余额（入账）
+     * @param acctInfoElecBookList
+     */
+    void updatePendAmtIn(List<AcctInfoElecBook> acctInfoElecBookList);
+
+    /**
+     * 更新在途余额（出账）
+     * @param acctInfoElecBookList
+     */
+    void updatePendAmtOut(List<AcctInfoElecBook> acctInfoElecBookList);
+
+    /**
+     * 更新可用余额（入账）
+     * @param acctInfoElecBookList
+     */
+    void updateUsableAmtIn(List<AcctInfoElecBook> acctInfoElecBookList);
+
+    /**
+     * 更新可用余额（出账）
+     * @param acctInfoElecBookList
+     * @return
+     */
+    void updateUsableAmtOut(List<AcctInfoElecBook> acctInfoElecBookList);
 }
