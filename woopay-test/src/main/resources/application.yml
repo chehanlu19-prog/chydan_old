@@ -1,7 +1,7 @@
 server:
   port: 8003
 apiVersion: 1.0
-#serviceAddress: 106.14.167.185:9100
-serviceAddress: localhost:8001
+serviceAddress: 106.14.167.185:9100
+#serviceAddress: localhost:8001
 signType: NA
 sourceType: M
