@@ -1,6 +1,6 @@
 <template>
     <el-dialog :title="dialogTitle" :visible.sync="openVisible" @close="close">
-        <avue-form ref="form3" v-model="formDataOpenAccount" @submit="handleSubmit" :option="openAccountOption" @tab-click="handleTabClick">
+        <avue-form ref="formDataOpenAccount" v-model="formDataOpenAccount" @submit="handleSubmit" :option="openAccountOption" @tab-click="handleTabClick">
             <!-- 企业用户 -->
             <!-- 统⼀社会代码征 -->
             <template slot-scope="scope" slot="unifiedSocialCreditImage">
@@ -90,7 +90,7 @@
         methods: {
             async init(row) {
                 await getOpenWindowData(row.organId).then(res=>{
-                    console.log(res)
+                    this.resolutionData(res.data.data)
                     this.userType = row.userType
                     if (row.userType == "00") {
                         this.dialogTitle = "企业开户"
@@ -106,9 +106,26 @@
                     console.log(err)
                 })
             },
+            // 解析返回的数据
+            resolutionData(data){
+                if(data.length>0){
+                    data.forEach(item=>{
+                        let items = JSON.parse(item.paramValue)
+                        Object.keys(items).forEach(key=>{
+                            // 缺少解析图片的代码
+                            // 普通数据赋值
+                            if(key=='unifiedSocialCreditImage'||key=='approvalImage'||key=='idCardFace'||key=='idCardTna'||key=='retailerLicenseImgUrl'){
+                                this[`${type}Url`] = items[key].url
+                            }
+                            this.formDataOpenAccount[key] = items[key]
+                        })
+                    })
+                }
+            },
             // 图片上传
             handleUploadSuccess([res, file], type) {
                 if(res.code==0){
+                    console.log(res.data)
                     this.formDataOpenAccount[type] = res.data
                     this.formDataOpenAccount[type].ImageContent = res.data.id
                     this[`${type}Url`] = URL.createObjectURL(file.raw);
@@ -127,6 +144,7 @@
                 console.log(formName, this[formName])
             },
             close() {
+                this.$refs.formDataOpenAccount.resetFields()
                 this.openVisible = false
             }
         }
