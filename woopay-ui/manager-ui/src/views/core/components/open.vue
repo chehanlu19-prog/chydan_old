@@ -115,7 +115,7 @@
                             // 缺少解析图片的代码
                             // 普通数据赋值
                             if(key=='unifiedSocialCreditImage'||key=='approvalImage'||key=='idCardFace'||key=='idCardTna'||key=='retailerLicenseImgUrl'){
-                                this[`${type}Url`] = items[key].url
+                                this[`${key}Url`] = items[key].url
                             }
                             this.formDataOpenAccount[key] = items[key]
                         })
