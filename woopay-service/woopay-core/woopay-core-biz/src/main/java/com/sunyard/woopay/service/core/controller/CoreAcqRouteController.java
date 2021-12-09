@@ -109,4 +109,14 @@ public class CoreAcqRouteController {
         return R.ok(coreAcqRouteService.deleteInfo(id));
     }
 
+	/**
+	 *
+	 * @param coreAcqRoute
+	 * @return
+	 */
+	@PostMapping("/checkRoute")
+	public R checkRoute(@RequestBody CoreAcqRoute coreAcqRoute){
+		return null;
+	}
+
 }

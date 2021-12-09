@@ -694,6 +694,7 @@ export default {
     },
     // 图片上传
     handleUploadSuccess([res, file], type, option) {
+      console.log(file.raw)
         if(res.code==0){
             this[option][type] = res.data
             this[option][type].ImageContent = res.data.id

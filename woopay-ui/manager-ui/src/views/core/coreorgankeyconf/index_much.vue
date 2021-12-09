@@ -38,7 +38,7 @@
 
 <script>
     import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorgankeyconf'
-    import {tableOption} from '@/const/crud/core/coreorgankeyconf'
+    import {tableOption} from '@/const/crud/core/coreorgankeyconf_much'
     import {mapGetters} from 'vuex'
 
     export default {
@@ -103,6 +103,7 @@
                 });
             },
             handleSave: function (row, done,loading) {
+                row.organType="S"
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()
