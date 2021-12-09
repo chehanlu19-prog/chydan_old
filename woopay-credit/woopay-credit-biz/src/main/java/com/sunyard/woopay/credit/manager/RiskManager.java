@@ -50,8 +50,8 @@ public class RiskManager {
 //		String riskUrl = "http://106.14.72.150:8003/sun_allocation_gateway/business/sunccp/5000";
 		JSONObject request = new JSONObject();
 		//报文头
-		request.put("globalSerialNo",riskReqDto.getGlobalSerialNo());
-		request.put("transTime",riskReqDto.getTransTime());
+		request.put("globalSerialNo",sequence.nextNo());
+		request.put("transTime",DateUtils.format(new Date(),"yyyy-MM-dd HH:mm:ss"));
 		//报文体
 		JSONObject data = new JSONObject();
 		data.put("prodCode",riskReqDto.getProdCode());

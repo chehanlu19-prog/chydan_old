@@ -17,12 +17,12 @@ import java.util.List;
 @NoArgsConstructor
 public class RiskInterfaceReqDto {
 
-	@ApiModelProperty("全局流水号")
+	/*@ApiModelProperty("全局流水号")
 	private String globalSerialNo;
 
 	//YYYY-MM-DD hh24:mm:ss
 	@ApiModelProperty("操作时间")
-	private String transTime;
+	private String transTime;*/
 
 	@ApiModelProperty("产品编号")
 	private String prodCode;

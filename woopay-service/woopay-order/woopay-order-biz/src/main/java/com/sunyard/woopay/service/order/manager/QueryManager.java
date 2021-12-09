@@ -111,7 +111,7 @@ public class QueryManager {
 		MakeLoanReqDto makeLoanReqDto = new MakeLoanReqDto();
 		makeLoanReqDto.setFunderId(ordPay.getFunderId());
 		makeLoanReqDto.setLoanAmt(ordPay.getFunderPayAmt());
-		makeLoanReqDto.setPayOrderID(ordPay.getOrderId());
+		makeLoanReqDto.setPayOrderId(ordPay.getOrderId());
 		R loanResult =intoFeign.makeLoan(makeLoanReqDto);
 		if(loanResult.isFail()){
 			log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
@@ -158,7 +158,7 @@ public class QueryManager {
 			wrapper.eq("out_order_id",reqDto.getOutRfndOrdId());
 			List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
 			if(list.isEmpty()){
-				return R.failed("退款订单为创建");
+				return R.failed("退款订单未创建");
 			}
 			OrderRefundQueryRespDto orderRefundQueryRespDto =new OrderRefundQueryRespDto();
 			List<OrderRefundQueryRespDto.RefundDetail> refundDetailList = new ArrayList<>();
