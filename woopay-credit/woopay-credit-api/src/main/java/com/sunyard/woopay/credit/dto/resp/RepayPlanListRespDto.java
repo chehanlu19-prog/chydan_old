@@ -21,6 +21,12 @@ public class RepayPlanListRespDto {
 	@ApiModelProperty(value="支付订单编号")
 	private String payOrderId;
 
+	@ApiModelProperty(value="还款订单编号")
+	private String repayOrderId;
+
+	@ApiModelProperty(value="退款订单编号")
+	private String refundOrderId;
+
 	@ApiModelProperty(value="客户编号")
 	private String customerId;
 
@@ -43,7 +49,7 @@ public class RepayPlanListRespDto {
 	private String planRepayDate;
 
 	@ApiModelProperty(value="计划还款金额")
-	private String planRepayAmt;
+	private BigDecimal planRepayAmt;
 
 	@ApiModelProperty(value="当前期数")
 	private String currentDay;
@@ -58,7 +64,7 @@ public class RepayPlanListRespDto {
 	private String actualRepayDate;
 
 	@ApiModelProperty(value="实际还款金额")
-	private String actualRepayAmt;
+	private BigDecimal actualRepayAmt;
 
 	@ApiModelProperty(value="还款状态")
 	private String repayStatus;

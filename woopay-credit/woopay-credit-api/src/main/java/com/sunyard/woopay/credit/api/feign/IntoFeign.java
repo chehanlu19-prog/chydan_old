@@ -100,4 +100,19 @@ public interface IntoFeign {
 	@PostMapping("/credit/repayment/query/repayPlanId")
 	ResponseDto queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
 
+	/**
+	 * 风控接口
+	 * @param riskReqDto
+	 * @return
+	 */
+	@PostMapping("/credit/risk")
+	R risk(@RequestBody RiskReqDto riskReqDto);
+
+	/**
+	 * 获取分期明细规则
+	 * @return
+	 */
+	@PostMapping("/credit/getRuleContent")
+	R getRuleContent();
+
 }

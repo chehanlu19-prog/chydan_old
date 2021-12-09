@@ -15,25 +15,18 @@ public class BindBankCardInfo {
 
     @ApiModelProperty(value = "开户银行编码")
     private String bankCode;
-
     @ApiModelProperty(value = "开户名称")
     private String name;
-
     @ApiModelProperty(value = "银行账号")
     private String bankAcctNo;
-
     @ApiModelProperty(value = "开户银行联行号")
     private String bankBranchCode;
-
     @ApiModelProperty(value = "开户银行联行名称")
     private String bankBranchName;
-
     @ApiModelProperty(value = "银行卡预留手机号码")
     private String bankPhoneNumber;
-
     @ApiModelProperty(value = "省份")
     private String province;
-
     @ApiModelProperty(value = "城市")
     private String city;
 }

@@ -1,29 +1,26 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.HttpTools;
-import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.security.token.util.JsonUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.dto.req.AccessReqDto;
-import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
-import com.sunyard.woopay.credit.dto.req.CustomerOrderRiskReqDto;
-import com.sunyard.woopay.credit.dto.req.RiskReqDto;
+import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.AccessRespDto;
 import com.sunyard.woopay.credit.dto.resp.CustomerOrderRiskRespDto;
+import com.sunyard.woopay.credit.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @Description:风控相关接口
@@ -32,12 +29,87 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class RiskManager {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
+	@Value("${risk.riskUrl}")
+	private String riskurl;
+
+
+	/**
+	 * 风控
+	 * @param riskReqDto
+	 * @return
+	 * @throws Exception
+	 */
+	public R risk(RiskInterfaceReqDto riskReqDto) throws Exception {
+		String riskUrl = riskurl;
+//		String riskUrl = "http://106.14.72.150:8003/sun_allocation_gateway/business/sunccp/5000";
+		JSONObject request = new JSONObject();
+		//报文头
+		request.put("globalSerialNo",sequence.nextNo());
+		request.put("transTime",DateUtils.format(new Date(),"yyyy-MM-dd HH:mm:ss"));
+		//报文体
+		JSONObject data = new JSONObject();
+		data.put("prodCode",riskReqDto.getProdCode());
+		data.put("scene",riskReqDto.getScene());
+		data.put("requestNo",riskReqDto.getRequestNo());
+		data.put("channelNo",riskReqDto.getChannelNo());
+		//通用数据
+		if(null == riskReqDto.getCommonData()){
+			return R.failed("无通用数据");
+		}
+		JSONObject commonData = JsonUtils.beanToJson(riskReqDto.getCommonData());
+		//贷款数据
+		JSONObject loanData = JsonUtils.beanToJson(riskReqDto.getLoanData());
+		//当日历史贷款数据
+		List historyDataList = new ArrayList();
+		List<HistoryDataDto> list = riskReqDto.getHistoryData();
+		if(list.size() > 0){
+			for(int i=0; i<list.size(); i++){
+				HistoryDataDto historyDataDto  = new HistoryDataDto();
+				BeanUtils.copyProperties(list.get(i),historyDataDto);
+				historyDataList.add(historyDataDto);
+			}
+		}
+		JSONArray historyData = JsonUtils.toJsonArray(historyDataList);
+		//反欺诈数据
+		JSONObject antifraudData = null;
+		String deviceInfo = riskReqDto.getAntifraudData();
+		if(StringUtils.isNotEmpty(deviceInfo)){
+			AntifraudDataDto antifraudDataDto = JSONUtil.toBean(deviceInfo,AntifraudDataDto.class);
+			antifraudData = JsonUtils.beanToJson(antifraudDataDto);
+		}
+		//统计数据
+		JSONObject statData = JsonUtils.beanToJson(riskReqDto.getStatData());
+		//准入数据
+		JSONObject accessData = JsonUtils.beanToJson(riskReqDto.getAccessData());
+		//配偶准入数据
+		JSONObject spouseAccessData = JsonUtils.beanToJson(riskReqDto.getSpouseAccessData());
+		//各产品私有数据
+		JSONObject personalData = JsonUtils.beanToJson(riskReqDto.getPersonalData());
+
+		data.put("commonData",commonData);
+		data.put("loanData",loanData);
+		data.put("historyData",historyData);
+		data.put("antifraudData",antifraudData);
+		data.put("statData",statData);
+		data.put("accessData",accessData);
+		data.put("spouseAccessData",spouseAccessData);
+		data.put("personalData",personalData);
+
+		request.put("data",data);
+
+		String respMsg = HttpTools.doPost(riskUrl, request.toString());
+		JSONObject respJson = JSON.parseObject((String) respMsg);
+		//返回参数
+		RiskInterfaceRespDto riskInterfaceRespDto = respJson.toJavaObject(RiskInterfaceRespDto.class);
+		System.out.println("响应结果:" + respJson);
+		return R.ok(riskInterfaceRespDto);
+	}
 
 	/**
 	 * 调风控接口（准入）

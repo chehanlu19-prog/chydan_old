@@ -27,6 +27,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.amazonaws.services.s3.model.S3Object;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.admin.api.entity.SysFile;
 import com.sunyard.woopay.admin.mapper.SysFileMapper;
 import com.sunyard.woopay.admin.service.SysFileService;
@@ -34,10 +35,13 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -57,6 +61,10 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 
 	private final OssTemplate minioTemplate;
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
 	/**
 	 * 上传文件
 	 * @param file
@@ -73,7 +81,8 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 		try {
 			minioTemplate.putObject(ossProperties.getBucketName(), fileName, file.getInputStream());
 			// 文件管理数据记录,收集管理追踪文件
-			fileLog(file, fileName);
+			Long id=fileLog(file, fileName);
+			resultMap.put("id",String.valueOf(id));
 		}
 		catch (Exception e) {
 			log.error("上传失败", e);
@@ -118,15 +127,23 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 	 * @param file 上传文件格式
 	 * @param fileName 文件名
 	 */
-	private void fileLog(MultipartFile file, String fileName) {
+	private Long fileLog(MultipartFile file, String fileName) {
+		Long id=sequence.nextValue();
 		SysFile sysFile = new SysFile();
 		sysFile.setFileName(fileName);
+		sysFile.setId(id);
 		sysFile.setOriginal(file.getOriginalFilename());
 		sysFile.setFileSize(file.getSize());
 		sysFile.setType(FileUtil.extName(file.getOriginalFilename()));
 		sysFile.setBucketName(ossProperties.getBucketName());
 		sysFile.setCreateUser(SecurityUtils.getUser().getUsername());
-		this.save(sysFile);
+		if(this.save(sysFile)){
+			return id;
+		}else {
+
+			return 1L;
+		}
+
 	}
 
 }

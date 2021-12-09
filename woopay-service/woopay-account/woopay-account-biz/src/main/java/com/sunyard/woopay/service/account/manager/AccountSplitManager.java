@@ -38,7 +38,7 @@ public class AccountSplitManager {
      * @param amtSplitAcctReqDto
      * @return
      */
-    public R splitAcctTradeAmt(AmtSplitAcctReqDto amtSplitAcctReqDto){
+    public R splitAcctHandler(AmtSplitAcctReqDto amtSplitAcctReqDto){
         try {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));
             // 参数校验

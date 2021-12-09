@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -28,7 +27,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class OrderRepaymentManage {
+public class RepayManage {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -80,6 +79,7 @@ public class OrderRepaymentManage {
 				String subId = sequence.nextNo();
 				subOrderLogPay.setOrderId(subId);
 				subOrderLogPay.setPrntOrderId(id);//父订单编号
+				subOrderLogPay.setOutOrderId(orderInfoDtoList.get(i).getSubOutOrdId());
 				subOrderLogPay.setPayOrderOvertime(orderLogPay.getPayOrderOvertime());//订单超时时间
 				subOrderLogPay.setRequestTime(LocalDateTime.now());//请求时间
 				subOrderLogPay.setFunderId(orderInfoDtoList.get(i).getFunderId());
