@@ -3,7 +3,9 @@ package com.sunyard.woopay.exchange.dto;
 import com.sunyard.woopay.common.core.annotation.Validated;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * @Description 商户备用字段
@@ -12,6 +14,8 @@ import lombok.Data;
  * @Version : 1.0
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(value = "商户备用字段 ")
 public class MerchantRemarkDto {
 

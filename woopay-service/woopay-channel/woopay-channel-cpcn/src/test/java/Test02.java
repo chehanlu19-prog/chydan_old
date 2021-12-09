@@ -2,13 +2,19 @@ import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
-import com.sunyard.woopay.service.channel.cpcn.dto.reqtest.Notice4618ReqTest;
+import com.sunyard.woopay.service.channel.cpcn.dto.notice.Notice4618ReqTest;
+import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
+import cpcn.institution.tools.util.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
+import org.w3c.dom.Document;
 
 import java.net.URLEncoder;
+import java.util.Map;
 
 /**
  * @author Nemo
@@ -20,11 +26,15 @@ import java.net.URLEncoder;
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class Test02 {
 
-    @Test
-    public void test4600() throws Exception {
-        //4600-影硬件采集
+	@Autowired
+	@Qualifier
+	private Map<String, NotifyService> notifyServiceMap;
+
+	@Test
+	public void test() throws Exception {
+		//4600-影硬件采集
 		Notice4618ReqTest request = new Notice4618ReqTest();
-		request.setInstitutionID("oo7441");
+		request.setInstitutionID("007441");
 		request.setSourceTxCode("001");
 		request.setBankAccountNumber("1212312");
 		request.setBindingStatus("10");
@@ -33,12 +43,53 @@ public class Test02 {
 		request.process();
 		String requestSignature = URLEncoder.encode(request.getRequestSignature(), "UTF-8");
 		String requestMessage = URLEncoder.encode(request.getRequestMessage(), "UTF-8");
-		InteractionDto interactionDto = new InteractionDto(requestMessage,requestSignature);
 		log.debug("request plaintext={}",request.getRequestPlainText());
-		log.info("请求报文={}",JSONUtil.toJsonStr(interactionDto));
-		String sendMessage = new StringBuffer().append("message=").append(requestMessage).append("&signature=").append(requestSignature).toString();
-		String response = HttpUtil.post("http://localhost:9090/notice/notify", sendMessage);
+		//String sendMessage = new StringBuffer().append("message=").append(requestMessage).append("&signature=").append(requestSignature).toString();
+		InteractionDto interactionDto = new InteractionDto(requestMessage,requestSignature);
+		String response = HttpUtil.post("http://192.168.3.65:9090/notice/notify", JSONUtil.toJsonStr(interactionDto));
 		log.info("应答信息:{}", response);
-    }
+	}
+
+	//测试报文
+	private String testPlainText = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" +
+			"<Request version=\"2.1\">\n" +
+			"<Head>\n" +
+			"<TxCode>4618</TxCode>\n" +
+			"</Head>\n" +
+			"<Body>\n" +
+			"<InstitutionID>oo7441</InstitutionID>\n" +
+			"<SourceTxSN/>\n" +
+			"<SourceTxCode>001</SourceTxCode>\n" +
+			"<UserID/>\n" +
+			"<UserType/>\n" +
+			"<ParentUserID/>\n" +
+			"<Status/>\n" +
+			"<BindingStatus>10</BindingStatus>\n" +
+			"<BankAccountNumber>1212312</BankAccountNumber>\n" +
+			"<EAccountName>asda</EAccountName>\n" +
+			"<EAccountNumber/>\n" +
+			"<TransferChargeStatus/>\n" +
+			"<BindingTxSN/>\n" +
+			"<RejectImageType/>\n" +
+			"<ResponseCode/>\n" +
+			"<ResponseMessage/>\n" +
+			"</Body>\n" +
+			"</Request>";
+
+	@Test
+	public void test01() throws Exception {
+		log.info("接收到的报文={}",testPlainText);
+		Document document = XmlUtil.createDocument(testPlainText);
+		String txCode = XmlUtil.getNodeText(document, "TxCode");
+		log.info("TxCode={}",txCode);
+		//发送通知
+		NotifyService notifyService = notifyServiceMap.get(txCode);
+		if(notifyService == null){
+			throw new RuntimeException("不支持该交易类型");
+		}
+		notifyService.execute(document);
+		//String response = HttpUtil.post("http://192.168.3.65:9090/notice/notify", JSONUtil.toJsonStr(interactionDto));
+		//log.info("应答信息:{}", response);
+	}
 
 }
