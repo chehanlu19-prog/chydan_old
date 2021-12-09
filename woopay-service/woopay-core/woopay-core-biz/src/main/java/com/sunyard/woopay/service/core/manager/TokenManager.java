@@ -1,7 +1,7 @@
 package com.sunyard.woopay.service.core.manager;
 
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.exception.ParamValidateException;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -46,7 +46,7 @@ public class TokenManager {
         String token = tokenService.sign(woopayTokenInfo);
         if (StringUtils.isEmpty(token)) {
             log.error("token生成异常！");
-            throw new ParamValidateException("token生成失败");
+            throw new BusinessProcessFailException("2001", "token生成失败");
         }
         // 存放token
         WoopayTokenCache cache = packWoopayTokenCache(apiReqDto, woopayTokenInfo, token);

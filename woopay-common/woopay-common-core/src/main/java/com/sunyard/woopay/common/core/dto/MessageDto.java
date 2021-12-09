@@ -19,18 +19,18 @@ import java.io.Serializable;
 @ApiModel(value = "统一队列消息对象")
 public class MessageDto implements Serializable {
 
-    @ApiModelProperty(value="消息ID")
+    @ApiModelProperty(value = "消息ID")
     private String messageId;
 
-    @ApiModelProperty(value="消息类型")
+    @ApiModelProperty(value = "消息类型")
     private String messageType;
 
-    @ApiModelProperty(value="消息内容（JSON字符串）")
+    @ApiModelProperty(value = "消息内容（JSON字符串）")
     private String messageData;
 
-    @ApiModelProperty(value="通知次数")
+    @ApiModelProperty(value = "通知次数")
     private int notifyCount;
 
-    @ApiModelProperty(value="创建时间")
+    @ApiModelProperty(value = "创建时间")
     private String createTime;
 }

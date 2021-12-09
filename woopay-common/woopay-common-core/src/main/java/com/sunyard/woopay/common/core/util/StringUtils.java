@@ -4,11 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 /**
- * @Description
- * <ul>
+ * @Description <ul>
  * <li><b>createId</b> - 利用UUID生成唯一编号</li>
  * <li><b>isEmpty</b> - 判断字符串是否为空</li>
  * <li><b>isNotEmpty</b> - 判断字符串是否不为空</li>
@@ -36,71 +37,76 @@ import java.util.UUID;
  */
 public class StringUtils {
 
-   /**
-    * 使用UUID生成序号
-    * @author zhangxin
-    * @date 2018/8/2 16:59
-    * @return java.lang.String
-    */
-    public static String createId(){
-        String result = UUID.randomUUID().toString().replace("-","");
+    /**
+     * 使用UUID生成序号
+     *
+     * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 16:59
+     */
+    public static String createId() {
+        String result = UUID.randomUUID().toString().replace("-", "");
         int len = 32;
-        if(result.length() > len){
-            result = result.substring(0,31);
+        if (result.length() > len) {
+            result = result.substring(0, 31);
         }
         return result;
     }
 
     /**
      * 判断字符串为空
-     * @author zhangxin
-     * @date 2018/8/2 16:59
+     *
      * @param str 需校验的字符串
      * @return boolean 字符串为空返回true
+     * @author zhangxin
+     * @date 2018/8/2 16:59
      */
-    public static boolean isEmpty(final String str){
-    	boolean result = false;
-    	if(null == str){
-    		result = true;
-		}else{
-    		result = org.springframework.util.StringUtils.isEmpty(str);
-		}
+    public static boolean isEmpty(final String str) {
+        boolean result = false;
+        if (null == str) {
+            result = true;
+        } else {
+            result = org.springframework.util.StringUtils.isEmpty(str);
+        }
         return result;
     }
 
     /**
      * 判断字符串不为空
-     * @author zhangxin
-     * @date 2018/8/2 17:00
+     *
      * @param str 被校验字符串
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:00
      */
-    public  static boolean isNotEmpty(final String str){
+    public static boolean isNotEmpty(final String str) {
         return !isEmpty(str);
     }
 
     /**
      * 判断两个字符串是否相等
-     * @author zhangxin
-     * @date 2018/8/2 17:00
+     *
      * @param str1
      * @param str2
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:00
      */
-    public static boolean equals(final String str1, final String str2){
+    public static boolean equals(final String str1, final String str2) {
         return str1 == null ? str2 == null : str1.equals(str2);
     }
 
     /**
      * 判断字符串是否以指定开头
-     * @author zhangxin
-     * @date 2018/8/2 17:01
+     *
      * @param str
      * @param prefix
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:01
      */
-    public static boolean startsWith(final String str, final String prefix){
-        if(str == null || prefix == null){
+    public static boolean startsWith(final String str, final String prefix) {
+        if (str == null || prefix == null) {
             return str == null && prefix == null;
         }
         return str.startsWith(prefix);
@@ -108,13 +114,14 @@ public class StringUtils {
 
     /**
      * 判断字符串是否以指定的结尾
-     * @author zhangxin
-     * @date 2018/8/2 17:01
+     *
      * @param str
      * @param suffix
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:01
      */
-    public static boolean endsWith(final String str, final String suffix){
+    public static boolean endsWith(final String str, final String suffix) {
         if (str == null || suffix == null) {
             return str == null && suffix == null;
         }
@@ -123,10 +130,11 @@ public class StringUtils {
 
     /**
      * 使用默认语言环境的规则将此 String 中的所有字符都转换为大写
-     * @author zhangxin
-     * @date 2018/8/2 17:01
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:01
      */
     public static String upperCase(final String str) {
         if (str == null) {
@@ -137,11 +145,12 @@ public class StringUtils {
 
     /**
      * 使用给定 Locale 的规则将此 String 中的所有字符都转换为大写
-     * @author zhangxin
-     * @date 2018/8/2 17:02
+     *
      * @param str
      * @param locale
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:02
      */
     public static String upperCase(final String str, final Locale locale) {
         if (str == null) {
@@ -152,10 +161,11 @@ public class StringUtils {
 
     /**
      * 使用默认语言环境的规则将此 String 中的所有字符都转换为小写
-     * @author zhangxin
-     * @date 2018/8/2 17:02
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:02
      */
     public static String lowerCase(final String str) {
         if (str == null) {
@@ -166,11 +176,12 @@ public class StringUtils {
 
     /**
      * 使用给定 Locale 的规则将此 String 中的所有字符都转换为小写
-     * @author zhangxin
-     * @date 2018/8/2 17:02
+     *
      * @param str
      * @param locale
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:02
      */
     public static String lowerCase(final String str, final Locale locale) {
         if (str == null) {
@@ -181,10 +192,11 @@ public class StringUtils {
 
     /**
      * 大小写互转
-     * @author zhangxin
-     * @date 2018/8/2 17:02
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:02
      */
     public static String swapCase(final String str) {
         if (StringUtils.isEmpty(str)) {
@@ -195,7 +207,7 @@ public class StringUtils {
             final char ch = buffer[i];
             if (Character.isUpperCase(ch)) {
                 buffer[i] = Character.toLowerCase(ch);
-            }else if (Character.isLowerCase(ch)) {
+            } else if (Character.isLowerCase(ch)) {
                 buffer[i] = Character.toUpperCase(ch);
             }
         }
@@ -204,10 +216,11 @@ public class StringUtils {
 
     /**
      * 首字母转大写
-     * @author zhangxin
-     * @date 2018/8/2 17:03
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:03
      */
     public static String capitalize(final String str) {
         int strLen;
@@ -226,10 +239,11 @@ public class StringUtils {
 
     /**
      * 首字母转小写
-     * @author zhangxin
-     * @date 2018/8/2 17:03
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:03
      */
     public static String uncapitalize(final String str) {
         int strLen;
@@ -248,11 +262,12 @@ public class StringUtils {
 
     /**
      * 匹配计数
-     * @author zhangxin
-     * @date 2018/8/2 17:03
+     *
      * @param str
      * @param sub
      * @return int
+     * @author zhangxin
+     * @date 2018/8/2 17:03
      */
     public static int countMatches(final String str, final String sub) {
         if (isEmpty(str) || isEmpty(sub)) {
@@ -269,10 +284,11 @@ public class StringUtils {
 
     /**
      * 去空
-     * @author zhangxin
-     * @date 2018/8/2 17:04
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:04
      */
     public static String trim(final String str) {
         return str == null ? null : str.trim();
@@ -280,10 +296,11 @@ public class StringUtils {
 
     /**
      * 判断是否字符
-     * @author zhangxin
-     * @date 2018/8/2 17:04
+     *
      * @param str
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:04
      */
     public static boolean isAlpha(final String str) {
         if (isEmpty(str)) {
@@ -300,10 +317,11 @@ public class StringUtils {
 
     /**
      * 判断是否数字
-     * @author zhangxin
-     * @date 2018/8/2 17:04
+     *
      * @param str
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:04
      */
     public static boolean isNumeric(final String str) {
         if (isEmpty(str)) {
@@ -320,10 +338,11 @@ public class StringUtils {
 
     /**
      * 判断是否空白
-     * @author zhangxin
-     * @date 2018/8/2 17:04
+     *
      * @param str
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:04
      */
     public static boolean isWhitespace(final String str) {
         if (str == null) {
@@ -340,10 +359,11 @@ public class StringUtils {
 
     /**
      * 是否Ascii可见字符
-     * @author zhangxin
-     * @date 2018/8/2 17:04
+     *
      * @param str
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:04
      */
     public static boolean isAsciiPrintable(final String str) {
         if (str == null) {
@@ -360,10 +380,11 @@ public class StringUtils {
 
     /**
      * 判断是否Ascii
-     * @author zhangxin
-     * @date 2018/8/2 17:05
+     *
      * @param ch
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:05
      */
     public static boolean isAsciiPrintable(final char ch) {
         return ch >= 32 && ch < 127;
@@ -371,10 +392,11 @@ public class StringUtils {
 
     /**
      * 默认避免为null，字符处理
-     * @author zhangxin
-     * @date 2018/8/2 17:05
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:05
      */
     public static String defaultString(final String str) {
         return str == null ? "" : str;
@@ -382,10 +404,11 @@ public class StringUtils {
 
     /**
      * 翻转字符串
-     * @author zhangxin
-     * @date 2018/8/2 17:05
+     *
      * @param str
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:05
      */
     public static String reverse(final String str) {
         if (str == null) {
@@ -396,11 +419,12 @@ public class StringUtils {
 
     /**
      * 分隔字符串反转
-     * @author zhangxin
-     * @date 2018/8/2 17:06
+     *
      * @param str
      * @param separatorChar
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:06
      */
     public static String reverseDelimited(final String str, final char separatorChar) {
         if (str == null) {
@@ -417,17 +441,18 @@ public class StringUtils {
 
     /**
      * 分隔字符串
-     * @author zhangxin
-     * @date 2018/8/2 17:06
+     *
      * @param str
      * @param separator
      * @return java.lang.String[]
+     * @author zhangxin
+     * @date 2018/8/2 17:06
      */
-    public static String[] split(final String str, final String separator){
-        if (isEmpty(str)){
+    public static String[] split(final String str, final String separator) {
+        if (isEmpty(str)) {
             return null;
         }
-        if (isEmpty(separator)){
+        if (isEmpty(separator)) {
             String[] result = {str};
             return result;
         }
@@ -519,11 +544,12 @@ public class StringUtils {
 
     /**
      * 查找字符在字符串中的位置
-     * @author zhangxin
-     * @date 2018/8/2 17:06
+     *
      * @param str
      * @param searchStr
      * @return int
+     * @author zhangxin
+     * @date 2018/8/2 17:06
      */
     public static int indexOf(String str, String searchStr) {
         return org.apache.commons.lang.StringUtils.indexOf(str, searchStr);
@@ -531,12 +557,13 @@ public class StringUtils {
 
     /**
      * 截取字符串
-     * @author zhangxin
-     * @date 2018/8/2 17:07
+     *
      * @param str
      * @param start
      * @param end
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:07
      */
     public static String substring(String str, int start, int end) {
         return org.apache.commons.lang.StringUtils.substring(str, start, end);
@@ -544,11 +571,12 @@ public class StringUtils {
 
     /**
      * 截取字符串
-     * @author zhangxin
-     * @date 2018/8/2 17:07
+     *
      * @param str
      * @param start
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:07
      */
     public static String substring(String str, int start) {
         return org.apache.commons.lang.StringUtils.substring(str, start);
@@ -556,12 +584,13 @@ public class StringUtils {
 
     /**
      * 字符替换
-     * @author zhangxin
-     * @date 2018/8/2 17:07
+     *
      * @param text
      * @param searchString
      * @param replacement
      * @return java.lang.String
+     * @author zhangxin
+     * @date 2018/8/2 17:07
      */
     public static String replace(String text, String searchString, String replacement) {
         return org.apache.commons.lang.StringUtils.replace(text, searchString, replacement);
@@ -569,11 +598,12 @@ public class StringUtils {
 
     /**
      * 忽略大小写判断是否相等
-     * @author zhangxin
-     * @date 2018/8/2 17:08
+     *
      * @param str1
      * @param str2
      * @return boolean
+     * @author zhangxin
+     * @date 2018/8/2 17:08
      */
     public static boolean equalsIgnoreCase(String str1, String str2) {
         return org.apache.commons.lang.StringUtils.equalsIgnoreCase(str1, str2);
@@ -581,13 +611,14 @@ public class StringUtils {
 
     /**
      * 获取字符串的字节长度
-     * @author zhangxin
-     * @date 2018/9/10 14:27
+     *
      * @param str
      * @return int
+     * @author zhangxin
+     * @date 2018/9/10 14:27
      */
-    public static int getByteLength(String str){
-        if(isEmpty(str)){
+    public static int getByteLength(String str) {
+        if (isEmpty(str)) {
             return 0;
         }
         // 该正则表达式表示双字节字符，用来匹配汉字
@@ -597,13 +628,13 @@ public class StringUtils {
         return str.replaceAll(regex, replaceTo).length();
     }
 
-    public static String getCardSeqId(String num){
+    public static String getCardSeqId(String num) {
         int i = 1;
-        if(num == null || num == ""){
+        if (num == null || num == "") {
             num = String.format("%06d", i);
-        }else {
+        } else {
             int b = Integer.valueOf(num);
-            if (b < 100000){
+            if (b < 100000) {
                 b++;
                 num = String.format("%06d", b);
             }
@@ -611,17 +642,79 @@ public class StringUtils {
         return num;
     }
 
-    public static String getOperSeqId(String num){
+    public static String getOperSeqId(String num) {
         int i = 1;
-        if(num == null || num == ""){
+        if (num == null || num == "") {
             num = String.format("%04d", i);
-        }else {
+        } else {
             int b = Integer.valueOf(num);
-            if (b < 100000){
+            if (b < 100000) {
                 b++;
                 num = String.format("%06d", b);
             }
         }
         return num;
+    }
+
+    /**
+     * 判断字符串中是否包含中文
+     *
+     * @param str 待校验字符串
+     * @return 是否为中文
+     * @warn 不能校验是否为中文标点符号
+     */
+    public static boolean isContainChinese(String str) {
+        Pattern p = Pattern.compile("[\u4e00-\u9fa5]");
+        Matcher m = p.matcher(str);
+        return m.find();
+    }
+
+    /**
+     * 判断是否包含特殊字符
+     *
+     * @param str
+     * @return
+     */
+    public static boolean isContainSpecialChar(String str) {
+        String regEx = "[ __`~!@#$%^&*()+=|{}':;',\\[\\].<>/?~！@#￥%……&*（）——+|{}【】‘；：”“’。，、？]|\n|\r|\t";
+        Pattern p = Pattern.compile(regEx);
+        Matcher m = p.matcher(str);
+        return m.find();
+    }
+
+    /**
+     * 判断是否符合正则要求
+     *
+     * @param str
+     * @return
+     */
+    public static boolean isMeetReg(String str, String regEx) {
+        Pattern p = Pattern.compile(regEx);
+        Matcher m = p.matcher(str);
+        return m.find();
+    }
+
+    /**
+     * 判断字符串是否在长度范围内
+     *
+     * @param param
+     * @param minLength
+     * @param maxLength
+     * @return
+     */
+    public static boolean inLengthRange(String param, int minLength, int maxLength) {
+        return !outLengthRange(param, minLength, maxLength);
+    }
+
+    /**
+     * 判断字符串是否不在长度范围内
+     *
+     * @param param
+     * @param minLength
+     * @param maxLength
+     * @return
+     */
+    public static boolean outLengthRange(String param, int minLength, int maxLength) {
+        return isEmpty(param) || param.length() < minLength || param.length() > maxLength;
     }
 }
