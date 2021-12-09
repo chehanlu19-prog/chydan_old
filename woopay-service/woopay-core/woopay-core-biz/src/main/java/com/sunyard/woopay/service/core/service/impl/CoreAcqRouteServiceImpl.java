@@ -79,4 +79,16 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 		coreAcqRoute.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
 		return SqlHelper.retBool(baseMapper.updateById(coreAcqRoute));
 	}
+
+	@Override
+	public Boolean checkRoute(CoreAcqRoute coreAcqRoute) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq(coreAcqRoute.getGalleryId()!=null,"gallery_id",coreAcqRoute.getGalleryId())
+				.eq(coreAcqRoute.getMerchantId()!=null,"merchant_id",coreAcqRoute.getMerchantId())
+				.eq(coreAcqRoute.getFunderId()!=null,"funder_id",coreAcqRoute.getFunderId())
+				.eq(coreAcqRoute.getFlagStatus()!=null,"flag_status",coreAcqRoute.getFlagStatus())
+				.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
+
+		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
+	}
 }

@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.core.dto;
+package com.sunyard.woopay.data.po;
 
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import io.swagger.annotations.ApiModel;

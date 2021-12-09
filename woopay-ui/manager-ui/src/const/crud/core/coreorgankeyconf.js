@@ -21,7 +21,6 @@ export const tableOption = {
       "prop": "organType",
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
-      cascaderItem: ['organId'],
       "rules": [
         {
           required: true,
@@ -34,7 +33,7 @@ export const tableOption = {
       "label": "机构",
       "prop": "organId",
       "span": 12,
-      "dicUrl": '/core/coreorganinfo/selectDic?type={{organType}}',
+      "dicUrl": '/core/coreorganinfo/selectDic?type=P',
       'props': {
         label: 'name',
         value: 'organId'
@@ -139,7 +138,8 @@ export const tableOption = {
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
       "addDisplay": false ,
-      "editDisplay": false
+      "editDisplay": false,
+      hide: true
     },
     {
       "type": "datetime",
@@ -149,7 +149,8 @@ export const tableOption = {
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
       "addDisplay": false ,
-      "editDisplay": false
+      "editDisplay": false,
+      hide:true
     }
     ]
 }
