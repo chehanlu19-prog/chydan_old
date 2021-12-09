@@ -105,7 +105,14 @@ public interface IntoFeign {
 	 * @param riskReqDto
 	 * @return
 	 */
-	@PostMapping("/risk")
+	@PostMapping("/credit/risk")
 	R risk(@RequestBody RiskReqDto riskReqDto);
+
+	/**
+	 * 获取分期明细规则
+	 * @return
+	 */
+	@PostMapping("/credit/getRuleContent")
+	R getRuleContent();
 
 }

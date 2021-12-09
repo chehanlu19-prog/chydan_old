@@ -1,15 +1,10 @@
 package com.sunyard.woopay.service.channel.feign;
 
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.service.channel.dto.*;
 import com.sunyard.woopay.service.channel.dto.request.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * @author wd
@@ -81,91 +76,91 @@ public interface CpcnServiceFeign {
      * @Method: balanceFreezeOrUnfreeze
      * @Description: 余额冻结/解冻
      */
-    @RequestMapping("/balanceFreezeOrUnfreeze")
+    @PostMapping("/balanceFreezeOrUnfreeze")
     R balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto);
 
     /**
      * @Method: balanceFreezeOrUnfreeze
      * @Description: 余额冻结/解冻查询
      */
-    @RequestMapping("/balanceFreezeOrUnfreezeQuery")
+    @PostMapping("/balanceFreezeOrUnfreezeQuery")
     R balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto);
 
     /**
      * @Method: payApi
      * @Description: 交易API
      */
-    @RequestMapping("/payApi")
+    @PostMapping("/payApi")
     R payApi(@RequestBody PayApiDto payApiDto);
 
     /**
      * @Method: orderColse
      * @Description: 订单关闭
      */
-    @RequestMapping("/orderColse")
+    @PostMapping("/orderColse")
     R orderColse(@RequestBody OrderColseDto orderColseDto);
 
     /**
      * @Method: quickPaymentConf
      * @Description: 快捷支付确认（短信验证）
      */
-    @RequestMapping("/quickPaymentConf")
+    @PostMapping("/quickPaymentConf")
     R quickPaymentConf(@RequestBody QuickPaymentConfDto quickPaymentConfDto);
 
     /**
      * @Method: PayQuery
      * @Description: 支付查询
      */
-    @RequestMapping("/payQuery")
+    @PostMapping("/payQuery")
     R payQuery(@RequestBody PayQueryDto payQueryDto);
 
     /**
      * @Method: refund
      * @Description: 退款
      */
-    @RequestMapping("/refund")
+    @PostMapping("/refund")
     R refund(@RequestBody RefundDto refundDto);
 
     /**
      * @Method: refundQuery
      * @Description: 退款查询
      */
-    @RequestMapping("/refundQuery")
+    @PostMapping("/refundQuery")
     R refundQuery(@RequestBody RefundQueryDto refundQueryDto);
 
     /**
      * @Method: delayAccount
      * @Description: 延迟分账
      */
-    @RequestMapping("/delayAccount")
+    @PostMapping("/delayAccount")
     R delayAccount(@RequestBody DelayAccountDto delayAccountDto);
 
     /**
      * @Method: delayAccountQuery
      * @Description: 延迟分账查询
      */
-    @RequestMapping("/delayAccountQuery")
+    @PostMapping("/delayAccountQuery")
     R delayAccountQuery(@RequestBody DelayAccountQueryDto delayAccountQueryDto);
 
     /**
      * @Method: userTradePermQuery
      * @Description: 用户交易权限查询
      */
-    @RequestMapping("/userTradePermQuery")
+    @PostMapping("/userTradePermQuery")
     R userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto);
 
     /**
      * @Method: statementDownload
      * @Description: 对账单下载
      */
-    @RequestMapping("/statementDownload")
+    @PostMapping("/statementDownload")
     R statementDownload(@RequestBody StatementDownloadDto statementDownloadDto);
 
     /**
      * @Method: signApply
      * @Description: 用户签约申请
      */
-    @RequestMapping("/signApply")
+    @PostMapping("/signApply")
     R signApply(@RequestBody SignApplyDto signApplyDto);
 
     /**
@@ -193,112 +188,36 @@ public interface CpcnServiceFeign {
      * @Method: cardBinQuery
      * @Description: 卡binc查询
      */
-    @RequestMapping("/cardBinQuery")
+    @PostMapping("/cardBinQuery")
     R cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto);
 
     /**
      * @Method: userInfoQuery
      * @Description: 用户信息查询
      */
-    @RequestMapping("/userInfoQuery")
+    @PostMapping("/userInfoQuery")
     R userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto);
 
     /**
      * @Method: userAccountQuery
      * @Description: 用户账户明细查询
      */
-    @RequestMapping("/userAccountQuery")
+    @PostMapping("/userAccountQuery")
     R userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto);
 
     /**
      * @Method: bankAccountBindQuery
      * @Description: 绑定银行账户查询
      */
-    @RequestMapping("/bankAccountBindQuery")
+    @PostMapping("/bankAccountBindQuery")
     R bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto);
 
     /**
      * @Method: elecReceiptDownload
      * @Description: 电子回单下载
      */
-    @RequestMapping("/elecReceiptDownload")
+    @PostMapping("/elecReceiptDownload")
     R elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto);
 
-
-
-
-    /**
-     * 支付宝生活号支付
-     * @param pubPayReqDto
-     * @return
-     */
-    @PostMapping("/pubPay")
-    ResponseDto<PubPayRespDto> pubPay(@RequestBody PubPayReqDto pubPayReqDto);
-
-    /**
-     * 支付宝网页支付
-     * @param h5PayReqDto
-     * @return
-     */
-    @PostMapping("/h5Pay")
-    ResponseDto<H5PayRespDto> h5Pay(@RequestBody H5PayReqDto h5PayReqDto);
-
-    /**
-     * 支付宝App支付
-     * @param appPayReqDto
-     * @return
-     */
-    @PostMapping("/appPay")
-    ResponseDto<AppPayRespDto> appPay(@RequestBody AppPayReqDto appPayReqDto);
-
-    /**
-     * 支付宝网页支付
-     * @param h5PayReqDto
-     * @return
-     */
-    @RequestMapping("/pagePay")
-    ResponseDto<H5PayRespDto> pagePay(@RequestBody H5PayReqDto h5PayReqDto);
-
-    /**
-     * 订单退款
-     * @param orderRefundReqDto
-     * @return
-     */
-    @RequestMapping("/refund")
-    ResponseDto<OrderRefundRespDto> refund(@RequestBody OrderRefundReqDto orderRefundReqDto, @RequestHeader(SecurityConstants.FROM) String from);
-
-    /**
-     * 退款订单查询
-     *
-     * @param ordRefQueryReqDto
-     * @return
-     */
-    @RequestMapping("/ordRfdQuery")
-    ResponseDto<OrdRfdQueryRespDto> orderRfdQuery(@RequestBody OrdRefQueryReqDto ordRefQueryReqDto, @RequestHeader(SecurityConstants.FROM) String from);
-
-    /**
-     * 订单查询
-     *
-     * @param orderQueryReqDto
-     * @return
-     */
-    @RequestMapping("/orderQuery")
-    ResponseDto<OrderQueryRespDto> orderQuery(@RequestBody OrderQueryReqDto orderQueryReqDto);
-
-    /**
-     * 扫码支付
-     * @param scanPayReqDto
-     * @return
-     */
-    @RequestMapping("/scanCodePay")
-    ResponseDto<ScanPayRespDto> scanCodePay(@RequestBody ScanPayReqDto scanPayReqDto);
-
-    /**
-     * 订单关闭
-     * @param orderCloseReqDto
-     * @return
-     */
-    @PostMapping("/orderClose")
-    ResponseDto<OrderCloseRespDto> orderClose(@RequestBody OrderCloseReqDto orderCloseReqDto);
-
+    
 }

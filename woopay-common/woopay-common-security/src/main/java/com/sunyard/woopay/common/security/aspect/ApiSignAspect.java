@@ -136,6 +136,7 @@ public class ApiSignAspect {
         // 转换实体
         if (StringUtils.isNotEmpty(apiReqDto.getBizContent())) {
             apiReqDto.setContent(JSONUtil.toBean(apiReqDto.getBizContent(), realContentType, true));
+            apiReqDto.getContent().validateParam();
         }
     }
 

@@ -33,5 +33,4 @@ public interface CoreOrganBizConfService extends IService<CoreOrganBizConf> {
 	Boolean updateInfo(CoreOrganBizConf coreOrganBizConf);
 
 	Boolean deleteById(String  id);
-
 }

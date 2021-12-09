@@ -9,38 +9,49 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BaseException extends RuntimeException {
-	private String errCode = "UNKNOWN_EXCEPTION";
+    private String errCode = "UNKNOWN_EXCEPTION";
 
-	public BaseException(EnumAware enumAware, Throwable e) {
-		super(enumAware.getMsg(), e);
-		this.errCode = enumAware.getCode();
-	}
+    public BaseException(EnumAware enumAware, Throwable e) {
+        super(enumAware.getMsg(), e);
+        this.errCode = enumAware.getCode();
+    }
 
-	public BaseException(EnumAware enumAware) {
-		super(enumAware.getMsg());
-		this.errCode = enumAware.getCode();
-	}
+    public BaseException(EnumAware enumAware) {
+        super(enumAware.getMsg());
+        this.errCode = enumAware.getCode();
+    }
 
-	public BaseException(String errorCode, String errorMsg) {
-		super(errorMsg);
-		this.errCode = errorCode;
-	}
+    public BaseException(String errorCode, String errorMsg) {
+        super(errorMsg);
+        this.errCode = errorCode;
+    }
 
-	public BaseException(String errorCode, String errorMsg, Throwable e) {
-		super(errorMsg, e);
-		this.errCode = errorCode;
-	}
+    public BaseException(String errorCode, String errorMsg, Throwable e) {
+        super(errorMsg, e);
+        this.errCode = errorCode;
+    }
 
-	public String getErrCode() {
-		return this.errCode;
-	}
+    /**
+     * 描述信息中包含占位符
+     *
+     * @param enumAware
+     * @param value
+     */
+    public BaseException(EnumAware enumAware, String... value) {
+        super(String.format(enumAware.getMsg(), value));
+        this.errCode = enumAware.getCode();
+    }
 
-	public void setErrCode(String errCode) {
-		this.errCode = errCode;
-	}
+    public String getErrCode() {
+        return this.errCode;
+    }
 
-	public void print() {
-		log.error("======>>BaseException, 错误码:{}, 错误信息:{}", this.errCode, this.getMessage());
-	}
+    public void setErrCode(String errCode) {
+        this.errCode = errCode;
+    }
+
+    public void print() {
+        log.error("======>>BaseException, 错误码:{}, 错误信息:{}", this.errCode, this.getMessage());
+    }
 }
 

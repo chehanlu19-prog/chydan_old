@@ -58,7 +58,7 @@ public class QueryManager {
 	 */
 	public void payResultQuery() {
 		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("2", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("2","","" ,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		for(OrderLogPay orderLogPay :orderList){
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(orderLogPay.getOrderId());
@@ -111,7 +111,7 @@ public class QueryManager {
 		MakeLoanReqDto makeLoanReqDto = new MakeLoanReqDto();
 		makeLoanReqDto.setFunderId(ordPay.getFunderId());
 		makeLoanReqDto.setLoanAmt(ordPay.getFunderPayAmt());
-		makeLoanReqDto.setPayOrderID(ordPay.getOrderId());
+		makeLoanReqDto.setPayOrderId(ordPay.getOrderId());
 		R loanResult =intoFeign.makeLoan(makeLoanReqDto);
 		if(loanResult.isFail()){
 			log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
@@ -130,7 +130,7 @@ public class QueryManager {
 		List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
 		for(OrderLogRefund orderLogRefund :list){
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
-			refundQueryDto.setTxSN(orderLogRefund.getOrderId());
+			refundQueryDto.setTxSN(orderLogRefund.getRefundId());
 			R result = cannelFeign.refundQuery(refundQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result.getMsg());
@@ -158,7 +158,7 @@ public class QueryManager {
 			wrapper.eq("out_order_id",reqDto.getOutRfndOrdId());
 			List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
 			if(list.isEmpty()){
-				return R.failed("退款订单为创建");
+				return R.failed("退款订单未创建");
 			}
 			OrderRefundQueryRespDto orderRefundQueryRespDto =new OrderRefundQueryRespDto();
 			List<OrderRefundQueryRespDto.RefundDetail> refundDetailList = new ArrayList<>();

@@ -195,11 +195,6 @@ private static final long serialVersionUID = 1L;
 	@ApiModelProperty(value="分账状态")
 	private String splitStatus;
 	/**
-	 * 放款状态
-	 */
-	@ApiModelProperty(value="放款状态")
-	private String loanStatus;
-	/**
 	 * 还款状态
 	 */
 	@ApiModelProperty(value="还款状态")

@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.channel.cpcn.dto.reqtest;
+package com.sunyard.woopay.service.channel.cpcn.dto.notice;
 
 import lombok.Data;
 import org.w3c.dom.Document;

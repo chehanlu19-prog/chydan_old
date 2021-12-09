@@ -32,4 +32,8 @@
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
             </resultMap>
+
+	<select id="getOpenWindowData" parameterType="String" resultType="Map">
+		select ORGAN_ID as organ,PARAM_NAME as paramName,PARAM_VALUE as paramValue from core_organ_expand_info where ORGAN_ID=#{organId}
+	</select>
 </mapper>

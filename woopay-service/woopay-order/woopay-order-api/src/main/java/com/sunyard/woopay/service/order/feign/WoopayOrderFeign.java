@@ -48,6 +48,14 @@ public interface WoopayOrderFeign {
 	@PostMapping("/ord/pay/query/info")
 	R payOrderQueryInfo(@RequestBody PayOrderQueryReqDto reqDto);
 	/**
+	 * 查询支付订单列表
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/batch")
+	R payOrderQueryBatch(@RequestBody PayOrdQryBatchReqDto reqDto);
+
+	/**
 	 * 支付结果通知
 	 * @param reqDto
 	 * @return
