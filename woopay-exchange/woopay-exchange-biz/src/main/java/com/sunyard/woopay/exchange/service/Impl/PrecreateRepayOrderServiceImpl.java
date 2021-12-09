@@ -113,7 +113,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		OrderPaymentCreateReqDto orderPaymentCreateReqDto = new OrderPaymentCreateReqDto();
 		BeanUtils.copyProperties(reqContentDto,orderPaymentCreateReqDto);
 		try{
-			orderPaymentCreateReqDto.setDevcInfo(MapUtils.toMap(reqContentDto.getDevcInfo()));
+//			orderPaymentCreateReqDto.setDevcInfo(MapUtils.toMap(reqContentDto.getDevcInfo()));
 		}catch (Exception e){}
 		// TODO: 2021/12/5
 		orderPaymentCreateReqDto.setCustomerName("");//客户名称，需后续补充
