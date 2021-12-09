@@ -6,7 +6,9 @@ import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.RangeValues;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 /**
@@ -16,6 +18,8 @@ import lombok.NonNull;
  * @date 2021-11-22 11:09:01
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(value = "订单信息")
 public class PrecreatePayOrderReqOrderInfoDto {
 

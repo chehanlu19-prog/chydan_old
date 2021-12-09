@@ -145,6 +145,7 @@ public class Txn2001Demo {
 
     private CustHstCspInfo packCustHstCspInfo() {
         CustHstCspInfo info = new CustHstCspInfo();
+        info.setIsExistHisTrans("1");
         // 客户上次消费时间
         info.setLastCspTime("20211204 132811");
         // 客户上次消费方式

@@ -5,7 +5,9 @@ import com.sunyard.woopay.common.core.annotation.RangeLength;
 import com.sunyard.woopay.common.core.annotation.RangeValues;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * @author Nemo
@@ -13,6 +15,8 @@ import lombok.Data;
  * @createTime 2021/12/7 20:16
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(value = "设备信息")
 public class DevcInfo {
 
