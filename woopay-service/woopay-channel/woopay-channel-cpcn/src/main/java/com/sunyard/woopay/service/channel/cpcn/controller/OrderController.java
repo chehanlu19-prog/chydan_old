@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/cpcn/order" )
+@RequestMapping("/cpcn/order")
 @Api(value = "Order", tags = "交易订单相关接口")
 public class OrderController {
 
@@ -42,8 +42,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/payApi")
     public R payApi(@RequestBody PayApiDto payApiDto) throws Exception {
-
-        return orderManager.payApi(payApiDto);
+		try {
+			return orderManager.payApi(payApiDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -58,8 +62,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/orderColse")
     public R orderColse(@RequestBody OrderColseDto orderColseDto) throws Exception {
-
-        return orderManager.orderColse(orderColseDto);
+		try {
+			return orderManager.orderColse(orderColseDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -74,8 +82,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/quickPaymentConf")
     public R quickPaymentConf(@RequestBody QuickPaymentConfDto quickPaymentConfDto) throws Exception {
-
-        return orderManager.quickPaymentConf(quickPaymentConfDto);
+		try {
+			return orderManager.quickPaymentConf(quickPaymentConfDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -90,8 +102,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/payQuery")
     public R payQuery(@RequestBody PayQueryDto payQueryDto) throws Exception {
-
-        return orderManager.payQuery(payQueryDto);
+		try {
+			return orderManager.payQuery(payQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -106,8 +122,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/refund")
     public R refund(@RequestBody RefundDto refundDto) throws Exception {
-
-        return orderManager.refund(refundDto);
+		try {
+			return orderManager.refund(refundDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -122,8 +142,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/refundQuery")
     public R refundQuery(@RequestBody RefundQueryDto refundQueryDto) throws Exception {
-
-        return orderManager.refundQuery(refundQueryDto);
+		try {
+			return orderManager.refundQuery(refundQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -138,8 +162,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/delayAccount")
     public R delayAccount(@RequestBody DelayAccountDto delayAccountDto) throws Exception {
-
-        return orderManager.delayAccount(delayAccountDto);
+		try {
+			return orderManager.delayAccount(delayAccountDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -154,8 +182,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/delayAccountQuery")
     public R delayAccountQuery(@RequestBody DelayAccountQueryDto delayAccountQueryDto) throws Exception {
-
-        return orderManager.delayAccountQuery(delayAccountQueryDto);
+		try {
+			return orderManager.delayAccountQuery(delayAccountQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -170,8 +202,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/userTradePermQuery")
     public R userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto) throws Exception {
-
-        return orderManager.userTradePermQuery(userTradePermQueryDto);
+		try {
+			return orderManager.userTradePermQuery(userTradePermQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -186,8 +222,12 @@ public class OrderController {
     @Inner(value = false)
     @RequestMapping("/statementDownload")
     public R statementDownload(@RequestBody StatementDownloadDto statementDownloadDto) throws Exception {
-
-        return orderManager.statementDownload(statementDownloadDto);
+		try {
+			return orderManager.statementDownload(statementDownloadDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
 }

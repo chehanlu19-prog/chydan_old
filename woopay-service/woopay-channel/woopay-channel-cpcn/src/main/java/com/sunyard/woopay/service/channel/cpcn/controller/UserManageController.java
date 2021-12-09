@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/cpcn/usermanage" )
+@RequestMapping("/cpcn/usermanage")
 @Api(value = "UserManage", tags = "用户信息查询，用户签约，用户进件接口")
 public class UserManageController {
 
@@ -42,8 +43,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/signApply")
     public R signApply(@RequestBody SignApplyDto signApplyDto) throws Exception {
-
-        return userManage.signApply(signApplyDto);
+		try {
+			return userManage.signApply(signApplyDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -58,8 +63,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/signStatusQuery")
     public R signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto) throws Exception {
-
-        return userManage.signStatusQuery(signStatusQuerySto);
+		try {
+			return userManage.signStatusQuery(signStatusQuerySto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -74,8 +83,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/merchantIntoPiece")
     public R merchantIntoPiece(@RequestBody MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
-
-        return userManage.merchantIntoPiece(merchantIntoPieceDto);
+		try {
+			return userManage.merchantIntoPiece(merchantIntoPieceDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -90,8 +103,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/merchantIntoPieceQuery")
     public R merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
-
-        return userManage.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
+		try {
+			return userManage.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -106,8 +123,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/cardBinQuery")
     public R cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto) throws Exception {
-
-        return userManage.cardBinQuery(cardBinQueryDto);
+		try {
+			return userManage.cardBinQuery(cardBinQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -122,8 +143,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/userInfoQuery")
     public R userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto) throws Exception {
-
-        return userManage.userInfoQuery(userInfoQueryDto);
+		try {
+			return userManage.userInfoQuery(userInfoQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -138,8 +163,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/userAccountQuery")
     public R userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto) throws Exception {
-
-        return userManage.userAccountQuery(userAccountQueryDto);
+		try {
+			return userManage.userAccountQuery(userAccountQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -154,8 +183,12 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/bankAccountBindQuery")
     public R bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
-
-        return userManage.bankAccountBindQuery(bankAccountBindQueryDto);
+		try {
+			return userManage.bankAccountBindQuery(bankAccountBindQueryDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 
     /**
@@ -170,7 +203,11 @@ public class UserManageController {
     @Inner(value = false)
     @RequestMapping("/elecReceiptDownload")
     public R elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
-
-        return userManage.elecReceiptDownload(eelecReceiptDownloadDto);
+		try {
+			return userManage.elecReceiptDownload(eelecReceiptDownloadDto);
+		}catch (Exception e) {
+			log.info("系统异常", e);
+			return R.failed(e.getMessage());
+		}
     }
 }

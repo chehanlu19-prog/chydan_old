@@ -49,7 +49,7 @@ public class AccOrCardNotifyQueueConfig {
     }
 
     @Bean
-    Binding bindingPayResultByChannelExchangeAndRoute() {
+    Binding accOrCardResultByChannelExchangeAndRoute() {
         return BindingBuilder.bind(accOrCardNotifyQueue()).
                 to(customExchange).with(routeKey).noargs();
     }

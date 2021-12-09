@@ -27,7 +27,7 @@ import payment.api.notice.NoticeRequest;
 @Slf4j
 @Service("4618")
 @Qualifier
-public class CpcnNotifyServiceCardImpl implements NotifyService {
+public class AccOrCardNotifyServiceImpl implements NotifyService {
 
 	@Autowired
 	private RabbitService rabbitService;
