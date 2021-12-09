@@ -6,7 +6,9 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.security.token.dto.WoopayTokenCache;
 import com.sunyard.woopay.common.security.token.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.security.token.service.TokenService;
@@ -72,14 +74,12 @@ public class PrePayOrderManager {
      * @return
      */
     public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
-        //参数校验
-        reqContentDto.validateParam();
+        // 参数校验
+        log.info("判断外部订单号是否重复!");
+        validateDuplicate(reqContentDto.getOutOrderId());
+        // 查询商户信息
 
-        log.info("判断外部订单是否重复!");
-        R result = getOrderInfo(reqContentDto);
-        if (result.isSuccess()) {
-            return ApiRespDto.fail("", "外部订单号已存在！请勿重复下单！");
-        }
+        // 验证商户是否存在、开户、开通支付方式、存在授信额度
         log.info("查询商户进件和授信信息!");
         R crResult = getUserCreditInfo(reqContentDto.getOrderInfo().getMerchantId(), "M");
         if (crResult.isFail()) {
@@ -155,6 +155,18 @@ public class PrePayOrderManager {
         return ApiRespDto.success(ResponseDto.successResp(precreatePayOrderRespDto));
     }
 
+    /**
+     * 验证是否重复订单
+     *
+     * @param outOrderId
+     */
+    private void validateDuplicate(String outOrderId) {
+        R result = woopayOrderFeign.payOrderQuery(PayOrderQueryReqDto.build(outOrderId));
+        if (result.isSuccess()) {
+            throw new BusinessProcessFailException(OrderPayDealError.REQ_ORDID_IS_REPEAT);
+        }
+    }
+
     private WoopayTokenCache packWoopayTokenCache(PrecreatePayOrderReqDto content, WoopayTokenInfo tokenInfo, PayOrderQueryInfoRespDto orderDto, String token) {
         WoopayTokenCache cache = BeanUtils.copyProperties(tokenInfo, WoopayTokenCache.class);
         int overTimeMill = TimeUtils.minutesToMilliseconds(Integer.valueOf(content.getOverTime()));
@@ -166,14 +178,6 @@ public class PrePayOrderManager {
         cache.setExpireTime(DateUtils.format(expireTime, DateUtils.STYLE_YYYYMMDDHHMMSS_24));
         cache.setToken(token);
         return cache;
-    }
-
-    public R getOrderInfo(PrecreatePayOrderReqDto reqContentDto) {
-        //验证主单请求订单号是否存在
-        log.info("请求订单服务查询主订单信息：【外部订单号：{}】", reqContentDto.getOutOrderId());
-        PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-        payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
-        return woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
     }
 
     /**
