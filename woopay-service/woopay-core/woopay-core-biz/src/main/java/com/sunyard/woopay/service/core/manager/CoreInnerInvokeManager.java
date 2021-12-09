@@ -10,7 +10,7 @@ import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
 import com.sunyard.woopay.service.core.dto.resp.AcqRuleResultDto;
-import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
+import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;

@@ -42,7 +42,7 @@ public class Txn2001Demo {
         payOrderRequest.setOutOrderId(StringUtil.createId());
         payOrderRequest.setBizChannel(BizChannelEnum.MCH_APP.getCode());
         payOrderRequest.setBizScenes(BizScenesEnum.ONLINE.getCode());
-        payOrderRequest.setReturnUrl("http://www.baidu.com");
+        payOrderRequest.setReturnUrl("12345");
         payOrderRequest.setQuitUrl("http://www.baidu.com");
         payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/payResult/notify");
         payOrderRequest.setOverTime("60");
