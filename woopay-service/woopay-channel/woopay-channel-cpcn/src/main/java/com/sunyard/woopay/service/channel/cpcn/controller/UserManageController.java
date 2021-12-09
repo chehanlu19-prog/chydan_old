@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/cpcn/usermanage")
+@RequestMapping
 @Api(value = "UserManage", tags = "用户信息查询，用户签约，用户进件接口")
 public class UserManageController {
 

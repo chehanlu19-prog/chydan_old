@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/cpcn/openaccount" )
+@RequestMapping
 @Api(value = "OpenAccount", tags = "开户相关接口")
 public class OpenAccountController {
 
