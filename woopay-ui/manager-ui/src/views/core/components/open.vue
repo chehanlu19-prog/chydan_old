@@ -18,18 +18,18 @@
                 </el-upload>
             </template>
             <!-- 法人身份证正反面 -->
-            <template slot-scope="scope" slot="legalPersonFace">
+            <template slot-scope="scope" slot="idCardFace">
                 <el-upload :headers="headers" :show-file-list="false"
-                    :on-success="(...args) => handleUploadSuccess(args, 'legalPersonFace')" class="avatar-uploader"
+                    :on-success="(...args) => handleUploadSuccess(args, 'idCardFace')" class="avatar-uploader"
                     action="/admin/sys-file/upload">
-                    <img :src="legalPersonFaceUrl" class="avatar" />
+                    <img :src="idCardFaceUrl" class="avatar" />
                 </el-upload>
             </template>
-            <template slot-scope="scope" slot="legalPersonTna">
+            <template slot-scope="scope" slot="idCardTna">
                 <el-upload :headers="headers" :show-file-list="false"
-                    :on-success="(...args) => handleUploadSuccess(args, 'legalPersonTna')" class="avatar-uploader"
+                    :on-success="(...args) => handleUploadSuccess(args, 'idCardTna')" class="avatar-uploader"
                     action="/admin/sys-file/upload">
-                    <img :src="legalPersonTnaUrl" class="avatar" />
+                    <img :src="idCardTnaUrl" class="avatar" />
                 </el-upload>
             </template>
             <!-- 个体工商户 -->
@@ -42,18 +42,18 @@
                 </el-upload>
             </template>
             <!-- 身份证正反面 -->
-            <template slot-scope="scope" slot="managerCredentialFace">
+            <template slot-scope="scope" slot="idCardFace">
                 <el-upload :headers="headers" :show-file-list="false"
-                    :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialFace')" class="avatar-uploader"
+                    :on-success="(...args) => handleUploadSuccess(args, 'idCardFace')" class="avatar-uploader"
                     action="/admin/sys-file/upload">
-                    <img :src="managerCredentialFaceUrl" class="avatar" />
+                    <img :src="idCardFaceUrl" class="avatar" />
                 </el-upload>
             </template>
-            <template slot-scope="scope" slot="managerCredentialTna">
+            <template slot-scope="scope" slot="idCardTna">
                 <el-upload :headers="headers" :show-file-list="false"
-                    :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialTna')" class="avatar-uploader"
+                    :on-success="(...args) => handleUploadSuccess(args, 'idCardTna')" class="avatar-uploader"
                     action="/admin/sys-file/upload">
-                    <img :src="managerCredentialTnaUrl" class="avatar" />
+                    <img :src="idCardTnaUrl" class="avatar" />
                 </el-upload>
             </template>
         </avue-form>
@@ -77,14 +77,14 @@
                     Authorization: "Bearer " + store.getters.access_token,
                 },
                 // 企业
-                legalPersonFaceUrl: '',
-                legalPersonTnaUrl: '',
+                idCardFaceUrl: '',
+                idCardTnaUrl: '',
                 unifiedSocialCreditImageUrl: '',
                 approvalImageUrl: '',
                 // 个体
                 retailerLicenseImgUrl: '',
-                managerCredentialFaceUrl: '',
-                managerCredentialTnaUrl: '',
+                idCardFaceUrl: '',
+                idCardTnaUrl: '',
             }
         },
         methods: {
