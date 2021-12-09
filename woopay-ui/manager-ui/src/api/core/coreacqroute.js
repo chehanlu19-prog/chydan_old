@@ -54,3 +54,12 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+
+export function checkRoute(obj){
+  return request({
+    url:'/core/coreacqroute/checkRoute',
+    methid:'post',
+    data:obj
+  })
+}

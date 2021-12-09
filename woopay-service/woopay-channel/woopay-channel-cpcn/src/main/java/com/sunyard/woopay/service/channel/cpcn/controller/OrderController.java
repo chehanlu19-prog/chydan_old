@@ -15,7 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * @ClassName OrderController
  * @PACKAGE_NAME: com.sunyard.woopay.service.channel.cpcn.controller
- * @Description:  交易订单相关接口
+ * @Description: 交易订单相关接口
+ * @Description: 延迟分账以及查询暂时不涉及
  * @Company: 杭州信雅达科技有限公司
  * @Author: guangw.dang
  * @Date: 2021/11/23 19:37
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
-@RequestMapping("/cpcn/order")
+@RequestMapping
 @Api(value = "Order", tags = "交易订单相关接口")
 public class OrderController {
 

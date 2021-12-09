@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.core.service;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
-import com.sunyard.woopay.service.core.dto.PayMethResultDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
 
 /**
  * @description: 支付方式查询Service

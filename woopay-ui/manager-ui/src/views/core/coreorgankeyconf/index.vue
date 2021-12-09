@@ -103,6 +103,7 @@
                 });
             },
             handleSave: function (row, done,loading) {
+                row.organType="P"
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()

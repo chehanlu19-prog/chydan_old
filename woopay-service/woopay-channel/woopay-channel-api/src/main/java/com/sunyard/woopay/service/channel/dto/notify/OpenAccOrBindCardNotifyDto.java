@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.channel.cpcn.dto.notify;
+package com.sunyard.woopay.service.channel.dto.notify;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "开户/绑卡结果通知实体类")
-public class OpenAccOrBindCardDto {
+public class OpenAccOrBindCardNotifyDto {
 
 	@ApiModelProperty(value = "原业务流水号")
 	private String sourceTxSN;

@@ -178,6 +178,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 	//影印件上传-组装数据
 	public ImageFileCollectReqDto buildImageDto(PhotoCopyPo photoCopyPo,CoreOrganInfo coreOrganInfo){
+		log.info("开始组装影印件上传数据========================");
 		//组装影印上传数据
 		ImageFileCollectReqDto dto=new ImageFileCollectReqDto();
 		BusinessInfo businessInfo=new BusinessInfo();
@@ -199,7 +200,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		dto.setBusinessInfo(businessInfo);
 		dto.setLegalPersonInfo(legalPersonInfo);
 		dto.setAcctType(coreOrganInfo.getUserType());
-
+		log.info("获取默认通道信息========================");
 		//获取通道信息
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.orderByDesc("GALLERY_ID");
@@ -207,7 +208,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		dto.setBlngSrcId(coreOrganInfo.getOrganId());
 		dto.setBlngSrcTp(coreOrganInfo.getType());
 		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
-
+		log.info("影印件上传数据组装完成========================");
 		return dto;
 	}
 

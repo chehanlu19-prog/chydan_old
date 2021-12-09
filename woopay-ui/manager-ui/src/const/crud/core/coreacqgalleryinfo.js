@@ -60,6 +60,7 @@ export const tableOption = {
       "label": "通道序号",
       "prop": "gallerySeqNo",
       "span": 12,
+      value:"1",
       rules: [
         {
           required: true,

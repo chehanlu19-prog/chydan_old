@@ -57,6 +57,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="外部订单编号")
     private String outRefundId;
+	/**
+	 * 退款类型
+	 */
+	@ApiModelProperty(value="退款类型")
+	private String refundType;
     /**
      * 请求时间
      */

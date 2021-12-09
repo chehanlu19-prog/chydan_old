@@ -3,9 +3,9 @@ package com.sunyard.woopay.service.core.service;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.data.po.CustomerResultDto;
 import com.sunyard.woopay.service.core.dto.*;
-import com.sunyard.woopay.service.core.dto.resp.CustNameResultDto;
+import com.sunyard.woopay.data.po.CustNameResultDto;
 
 /**
  * @description: 客户相关Service

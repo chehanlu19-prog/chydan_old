@@ -16,29 +16,65 @@ import java.util.List;
 @ApiModel
 public class OrderRefundQueryRespDto {
 
+	@ApiModelProperty("外部退款订单号")
+	private String outRefundId;
+
+	@ApiModelProperty("退款订单号")
+	private String refundId;
+
+	@ApiModelProperty(value="来源")
+	private String source;
+
+	@ApiModelProperty(value="操作者编号")
+	private String operatorId;
+
+	@ApiModelProperty(value="操作者名称")
+	private String operatorName;
+
+	@ApiModelProperty(value="退款原因")
+	private String reason;
+
+	@ApiModelProperty(value="创建时间")
+	private String createdTime;
+
+	@ApiModelProperty(value="订单总金额")
+	private BigDecimal orderSumAmt;
+
+	@ApiModelProperty(value="订单应退金额")
+	private BigDecimal orderShRefundAmt;
+
+	@ApiModelProperty(value="订单状态")
+	private String refundStatus;
+
 	@ApiModelProperty(value="退款明细")
-	private List<RefundDetail> refundDetails;
+	private List<RefundDetail> rfndDetailList;
 
 	@Data
 	public static class RefundDetail{
 
 		@ApiModelProperty(value="订单编号")
-		private String orderId;
+		private String subRefundId;
 
-		@ApiModelProperty(value="父订单编号")
-		private String prntOrderId;
+		@ApiModelProperty(value="外部订单编号")
+		private String outRefundId;
 
-		@ApiModelProperty(value="来源")
-		private String source;
+		@ApiModelProperty(value="退款类型")
+		private String refundType;
 
-		@ApiModelProperty(value="通知地址")
-		private String notifyUrl;
+		@ApiModelProperty(value="请求时间")
+		private String reqTime;
 
 		@ApiModelProperty(value="操作者编号")
 		private String operatorId;
 
 		@ApiModelProperty(value="操作者名称")
 		private String operatorName;
+
+		@ApiModelProperty(value="来源")
+		private String source;
+
+		@ApiModelProperty(value="通知地址")
+		private String notifyUrl;
 
 		@ApiModelProperty(value="商户编号")
 		private String merchantId;
@@ -77,10 +113,22 @@ public class OrderRefundQueryRespDto {
 		private String reason;
 
 		@ApiModelProperty(value="订单状态")
-		private String orderStatus;
+		private String refundStatus;
 
 		@ApiModelProperty(value="订单状态备注")
-		private String orderStatusDesc;
+		private String refundStatusDesc;
+
+		@ApiModelProperty(value="返回码")
+		private String respCode;
+
+		@ApiModelProperty(value="返回描述")
+		private String respMsg;
+
+		@ApiModelProperty(value="对账状态")
+		private String reconStatus;
+
+		@ApiModelProperty(value="对账日期")
+		private String reconDate;
 
 		@ApiModelProperty(value="退款源订单号")
 		private String refundOriOrderId;
@@ -91,7 +139,7 @@ public class OrderRefundQueryRespDto {
 		@ApiModelProperty(value="创建时间")
 		private String createdTime;
 
-		@ApiModelProperty(value="更新时间")
+		@ApiModelProperty(value="最后更新时间")
 		private String updatedTime;
 
 	}
