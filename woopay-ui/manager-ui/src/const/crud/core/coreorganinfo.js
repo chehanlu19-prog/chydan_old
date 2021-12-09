@@ -744,7 +744,7 @@ export const tableOptionCorporation = {
         {
           "type": "upload",
           "label": "法人证件人像面",
-          "prop": "legalPersonFace",
+          "prop": "idCardFace",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -758,7 +758,7 @@ export const tableOptionCorporation = {
         {
           "type": "upload",
           "label": "法人证件国徽面",
-          "prop": "legalPersonTna",
+          "prop": "idCardTna",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -1404,7 +1404,7 @@ export const tableOptionRetailer = {
           },{
             "type": "upload",
             "label": "身份证人像面",
-            "prop": "managerCredentialFace",
+            "prop": "idCardFace",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
@@ -1418,7 +1418,7 @@ export const tableOptionRetailer = {
           {
             "type": "upload",
             "label": "身份证国徽面",
-            "prop": "managerCredentialTna",
+            "prop": "idCardTna",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',

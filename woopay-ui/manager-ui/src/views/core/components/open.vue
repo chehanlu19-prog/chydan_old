@@ -62,6 +62,7 @@
 
 <script>
     import { openAccountCorporationOption, openAccountRetailerOption } from '@/const/crud/core/coreorganinfo'
+    import { getOpenWindowData } from "@/api/core/coreorganexpandinfo"
     import store from "@/store";
     export default {
         name: 'OPEN',
@@ -87,24 +88,30 @@
             }
         },
         methods: {
-            init(row) {
-                this.userType = row.userType
-                if (row.userType == "00") {
-                    this.dialogTitle = "企业开户"
-                    this.openAccountOption = openAccountCorporationOption
-                } else if (row.userType == "01") {
-                    this.dialogTitle = "个体开户"
-                    this.openAccountOption = openAccountRetailerOption
-                } else {
-                    this.$message.warning('userType:' + row.userType)
-                }
-                this.openVisible = true
+            async init(row) {
+                await getOpenWindowData(row.organId).then(res=>{
+                    console.log(res)
+                    this.userType = row.userType
+                    formDataOpenAccount
+                    if (row.userType == "00") {
+                        this.dialogTitle = "企业开户"
+                        this.openAccountOption = openAccountCorporationOption
+                    } else if (row.userType == "01") {
+                        this.dialogTitle = "个体开户"
+                        this.openAccountOption = openAccountRetailerOption
+                    } else {
+                        this.$message.warning('userType:' + row.userType)
+                    }
+                    this.openVisible = true
+                }).catch((err)=>{
+                    console.log(err)
+                })
             },
             // 图片上传
             handleUploadSuccess([res, file], type) {
                 if(res.code==0){
-                    this.openAccountOption[type] = res.data
-                    this.openAccountOption[type].ImageContent = res.data.id
+                    this.formDataOpenAccount[type] = res.data
+                    this.formDataOpenAccount[type].ImageContent = res.data.id
                     this[`${type}Url`] = URL.createObjectURL(file.raw);
                 }else{
                     this.$message.warning('图片上传失败:' + res.msg)
