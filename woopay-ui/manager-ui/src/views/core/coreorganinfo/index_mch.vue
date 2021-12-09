@@ -127,14 +127,14 @@
         <!-- 统⼀社会代码征 -->
         <template slot-scope="scope" slot="unifiedSocialCreditImage">
           <el-upload :headers="headers" :show-file-list="false"
-              :on-success="(...args) => handleUploadSuccess(args, 'unifiedSocialCreditImage')" class="avatar-uploader"
+              :on-success="(...args) => handleUploadSuccess(args, 'unifiedSocialCreditImage','tableOptionCorporation')" class="avatar-uploader"
               action="/admin/sys-file/upload">
               <img :src="unifiedSocialCreditImageUrl" class="avatar" />
           </el-upload>
         </template>
         <template slot-scope="scope" slot="approvalImage">
             <el-upload :headers="headers" :show-file-list="false"
-                :on-success="(...args) => handleUploadSuccess(args, 'approvalImage')" class="avatar-uploader"
+                :on-success="(...args) => handleUploadSuccess(args, 'approvalImage','tableOptionCorporation')" class="avatar-uploader"
                 action="/admin/sys-file/upload">
                 <img :src="approvalImageUrl" class="avatar" />
             </el-upload>
@@ -144,7 +144,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonFace')"
+            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonFace','tableOptionCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -155,7 +155,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonTna')"
+            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonTna','tableOptionCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -167,7 +167,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace')"
+            :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace','tableOptionCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -178,7 +178,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna')"
+            :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna','tableOptionCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -203,7 +203,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg')"
+            :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg','tableOptionRetailer')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -214,7 +214,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialFace')"
+            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialFace','tableOptionRetailer')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -225,7 +225,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialTna')"
+            :on-success="(...args) => handleUploadSuccess(args, 'managerCredentialTna','tableOptionRetailer')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -693,9 +693,10 @@ export default {
       }
     },
     // 图片上传
-    handleUploadSuccess([res, file], type) {
+    handleUploadSuccess([res, file], type, option) {
         if(res.code==0){
-            this.openAccountOption[type].imageContent = res.data.id
+            this[option][type] = res.data
+            this[option][type].ImageContent = res.data.id
             this[`${type}Url`] = URL.createObjectURL(file.raw);
         }else{
             this.$message.warning('图片上传失败:' + res.msg)
