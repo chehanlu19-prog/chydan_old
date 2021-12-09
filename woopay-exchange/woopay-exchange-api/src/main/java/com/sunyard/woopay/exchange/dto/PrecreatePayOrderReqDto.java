@@ -98,8 +98,8 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     /**
      * 订单信息
      */
-//    @NotNull
-//    @Validated
+    @NotNull
+    @Validated
     @ApiModelProperty(value = "订单信息")
     private PrecreatePayOrderReqOrderInfoDto orderInfo;
 

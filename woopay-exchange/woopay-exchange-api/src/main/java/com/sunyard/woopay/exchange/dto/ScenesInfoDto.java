@@ -4,7 +4,9 @@ import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * @Description 场景信息
@@ -13,6 +15,8 @@ import lombok.Data;
  * @Version : 1.0
  */
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel(value = "场景信息")
 public class ScenesInfoDto {
 
