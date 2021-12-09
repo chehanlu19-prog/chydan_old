@@ -77,7 +77,7 @@ public class ElecBookTest {
         ContactPersonInfo contactPersonInfo = new ContactPersonInfo();
         contactPersonInfo.setCopy("100861");
         contactPersonInfo.setNational("100861");
-        request.setContactPersonInfo(contactPersonInfo);
+//        request.setContactPersonInfo(contactPersonInfo);
 
         LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
         legalPersonInfo.setCopy("100861");

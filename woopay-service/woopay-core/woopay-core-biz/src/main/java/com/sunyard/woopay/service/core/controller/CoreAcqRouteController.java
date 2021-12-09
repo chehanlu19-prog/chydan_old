@@ -110,13 +110,13 @@ public class CoreAcqRouteController {
     }
 
 	/**
-	 *
+	 *	校验是否有已经存在的路由
 	 * @param coreAcqRoute
 	 * @return
 	 */
 	@PostMapping("/checkRoute")
 	public R checkRoute(@RequestBody CoreAcqRoute coreAcqRoute){
-		return null;
+		return R.ok(coreAcqRouteService.checkRoute(coreAcqRoute));
 	}
 
 }

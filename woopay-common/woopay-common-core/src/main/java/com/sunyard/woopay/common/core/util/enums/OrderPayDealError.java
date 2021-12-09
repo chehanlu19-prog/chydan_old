@@ -27,7 +27,7 @@ public enum OrderPayDealError implements EnumAware {
 	UPDATE_ORDER_STATUS_ERROR("40001016", "订单状态更新失败"),
 
 	ORDER_DATA_INSERT_ERROR("40001017", "下单数据入库发生异常"),
-	REQ_ORDID_IS_REPEAT("40001019","请求订单号重复"),
+	REQ_ORDID_IS_REPEAT("REQ_ORDID_IS_REPEAT","请求订单号重复"),
 	PAY_AUTH_QUERY_ERROR("40001020","支付权限查找异常"),
 	PAY_AUTH_QUERY_NO_ERROR("40001021","支付权限不存在"),
 	PAY_CHN_ORD_CREATE_ERROR("40001022","商户线上渠道支付流水创建异常"),

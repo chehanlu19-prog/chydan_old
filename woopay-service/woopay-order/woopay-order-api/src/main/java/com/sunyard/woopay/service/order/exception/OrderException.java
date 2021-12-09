@@ -52,6 +52,8 @@ public class OrderException extends BizException {
 	public static final OrderException QUERY_MCH_ELECBOOK_FAIL = new OrderException("O10010012", "查询商户电子账簿失败！");
 	public static final OrderException QUERY_FUNDER_ELECBOOK_FAIL = new OrderException("O10010013", "查询资方电子账簿失败！");
 	public static final OrderException QUERY_PLAT_ELECBOOK_FAIL = new OrderException("O10010014", "查询平台电子账簿失败！");
+	public static final OrderException ORDER_OR_OUT_ORDER_NO_DATA = new OrderException("O10010015", "订单号和外部订单号不能同时为空！");
+	public static final OrderException REFUND_OR_OUT_REFUND_NO_DATA = new OrderException("O10010015", "退款订单号和外部退款订单号不能同时为空！");
 
 
 	public OrderException(String code, String msgFormat, Object... args) {

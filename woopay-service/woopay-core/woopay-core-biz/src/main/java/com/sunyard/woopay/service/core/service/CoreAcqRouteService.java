@@ -36,4 +36,6 @@ public interface CoreAcqRouteService extends IService<CoreAcqRoute> {
 
 	Boolean deleteInfo(String  id);
 
+	Boolean checkRoute(CoreAcqRoute coreAcqRoute);
+
 }
