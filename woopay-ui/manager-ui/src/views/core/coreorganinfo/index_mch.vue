@@ -144,7 +144,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonFace','idCardFace')"
+            :on-success="(...args) => handleUploadSuccess(args, 'idCardFace','formDataCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
@@ -155,7 +155,7 @@
           <el-upload
             :headers="headers"
             :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'legalPersonTna','idCardTna')"
+            :on-success="(...args) => handleUploadSuccess(args, 'idCardTna','formDataCorporation')"
             class="avatar-uploader"
             action="/admin/sys-file/upload"
           >
