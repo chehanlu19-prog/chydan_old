@@ -1480,7 +1480,7 @@ export const openAccountCorporationOption = {
         {
           "type": "upload",
           "label": "法人证件人像面",
-          "prop": "legalPersonFace",
+          "prop": "idCardFace",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -1494,7 +1494,7 @@ export const openAccountCorporationOption = {
         {
           "type": "upload",
           "label": "法人证件国徽面",
-          "prop": "legalPersonTna",
+          "prop": "idCardTna",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -2252,14 +2252,14 @@ export const openAccountRetailerOption = {
     {
       "label": '绑卡信息',
       "arrow": false,
-      "prop": 'bankAccount',
+      "prop": 'BankAccount',
       "icon": 'el-icon-edit-outline',
       "column": [
         //绑卡信息
         {
           "type": "input",
           "label": "银⾏账户绑定流⽔号",
-          "prop": "bindingTxSN",
+          "prop": "BindingTxSN",
           "span": 12,
           "rules": [
             {
@@ -2270,7 +2270,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "绑定银行",
-          "prop": "bankID",
+          "prop": "BankID",
           "span": 12,
           "rules": [
             {
@@ -2281,7 +2281,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "银⾏账户号码",
-          "prop": "bankAccountNumber",
+          "prop": "BankAccountNumber",
           "span": 12,
           "rules": [
             {
@@ -2292,7 +2292,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "银⾏账户号码",
-          "prop": "bankPhoneNumber",
+          "prop": "BankPhoneNumber",
           "span": 12,
           "rules": [
             {
@@ -2314,7 +2314,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "分支行名称",
-          "prop": "branchName",
+          "prop": "BranchName",
           "span": 12,
           "rules": [
             {
@@ -2325,7 +2325,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "省份",
-          "prop": "bankProvince",
+          "prop": "BankProvince",
           "span": 12,
           "rules": [
             {
@@ -2336,7 +2336,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "城市",
-          "prop": "bankCity",
+          "prop": "BankCity",
           "span": 12,
           "rules": [
             {
@@ -2346,7 +2346,7 @@ export const openAccountRetailerOption = {
         },{
           "type": "select",
           "label": "操作标识",
-          "prop": "operationFlag",
+          "prop": "OperationFlag",
           "span": 12,
           "dicUrl": '/admin/dict/type/operation_flag',
           "rules": [
@@ -2370,7 +2370,7 @@ export const openAccountRetailerOption = {
     }, {
       "label": '经营者证件信息',
       "arrow": false,
-      "prop": 'retailerCertInfo',
+      "prop": 'RetailerCertInfo',
       "icon": 'el-icon-edit-outline',
       "column": [
         // {
@@ -2395,7 +2395,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "经营者姓名",
-          "prop": "managerName",
+          "prop": "ManagerName",
           "span": 12,
           "rules": [
             {
@@ -2406,7 +2406,7 @@ export const openAccountRetailerOption = {
         {
           "type": "select",
           "label": "经营者证件类型",
-          "prop": "managerCredentialType",
+          "prop": "ManagerCredentialType",
           "span": 12,
           "dicUrl": '/admin/dict/type/credential_type',
           "rules": [
@@ -2418,7 +2418,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "经营者证件号码",
-          "prop": "managerCredentialNumber",
+          "prop": "ManagerCredentialNumber",
           "span": 12,
           "rules": [
             {
@@ -2429,7 +2429,7 @@ export const openAccountRetailerOption = {
         {
           "type": "date",
           "label": "经营者证件发证日期",
-          "prop": "managerIssDate",
+          "prop": "ManagerIssDate",
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -2442,7 +2442,7 @@ export const openAccountRetailerOption = {
         {
           "type": "date",
           "label": "经营者证件到期日",
-          "prop": "managerExpiryDate",
+          "prop": "ManagerExpiryDate",
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -2455,7 +2455,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "经营者身份证地址",
-          "prop": "managerCredentialAddress",
+          "prop": "ManagerCredentialAddress",
           "span": 12,
           "rules": [
             {
@@ -2466,7 +2466,7 @@ export const openAccountRetailerOption = {
         {
           "type": "select",
           "label": "经营者职业",
-          "prop": "managerOccupation",
+          "prop": "ManagerOccupation",
           "span": 12,
           "dicUrl": '/admin/dict/type/manager_occupation',
           "rules": [
@@ -2479,13 +2479,13 @@ export const openAccountRetailerOption = {
     }, {
       "label": '经营者⼯商信息',
       "arrow": false,
-      "prop": 'retailerBussInfo',
+      "prop": 'RetailerBussInfo',
       "icon": 'el-icon-edit-outline',
       "column": [
         {
           "type": "input",
           "label": "个体工商注册号码",
-          "prop": "retailerRegNumber",
+          "prop": "RetailerRegNumber",
           "span": 12,
           "rules": [
             {
@@ -2496,7 +2496,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "个体工商字号",
-          "prop": "retailerName",
+          "prop": "RetailerName",
           "span": 12,
           "rules": [
             {
@@ -2507,7 +2507,7 @@ export const openAccountRetailerOption = {
         {
           "type": "select",
           "label": "组成形式",
-          "prop": "retailerFormation",
+          "prop": "RetailerFormation",
           "span": 12,
           "dicUrl": '/admin/dict/type/retailer_formation',
           "rules": [
@@ -2519,7 +2519,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "经营地址",
-          "prop": "retailerAddress",
+          "prop": "RetailerAddress",
           "span": 12,
           "rules": [
             {
@@ -2530,7 +2530,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "省份",
-          "prop": "retailerProvince",
+          "prop": "RetailerProvince",
           "span": 12,
           "rules": [
             {
@@ -2541,7 +2541,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "城市",
-          "prop": "retailerCity",
+          "prop": "RetailerCity",
           "span": 12,
           "rules": [
             {
@@ -2552,7 +2552,7 @@ export const openAccountRetailerOption = {
         {
           "type": "input",
           "label": "区县",
-          "prop": "retailerDistrict",
+          "prop": "RetailerDistrict",
           "span": 12,
           "rules": [
             {
@@ -2565,7 +2565,7 @@ export const openAccountRetailerOption = {
     {
       "label": '经营者影印件',
       "arrow": false,
-      "prop": 'retailerPhoto',
+      "prop": 'RetailerPhoto',
       "icon": 'el-icon-edit-outline',
       "column": [
         {
@@ -2582,7 +2582,7 @@ export const openAccountRetailerOption = {
               message: '请上传营业执照',
             }],
         },{
-          "type": "upload",
+          "type": "idCardFace",
           "label": "身份证人像面",
           "prop": "managerCredentialFace",
           formslot: true,
@@ -2596,7 +2596,7 @@ export const openAccountRetailerOption = {
             }],
         },
         {
-          "type": "upload",
+          "type": "idCardTna",
           "label": "身份证国徽面",
           "prop": "managerCredentialTna",
           formslot: true,
