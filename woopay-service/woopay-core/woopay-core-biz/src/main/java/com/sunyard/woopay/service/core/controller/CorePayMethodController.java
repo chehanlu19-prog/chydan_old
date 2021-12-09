@@ -3,10 +3,10 @@ package com.sunyard.woopay.service.core.controller;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
+import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
  **/
 @RestController
 @RequestMapping(value = "/core/organ")
-@Api(value = "支付方式模块",tags = "开放接口")
+@Api(value = "支付方式模块", tags = "开放接口")
 public class CorePayMethodController {
 
     @Autowired
@@ -33,8 +33,8 @@ public class CorePayMethodController {
     @ApiOperation(value = "1105-支付方式查询")
     @PostMapping(value = "/pay/meth")
     @Inner(value = false)
-	@ApiSign
-    public ApiRespDto<PayMethResultDto> queryPayMethods(@RequestBody ApiReqDto<PayMethQueryDto> apiReqDto){
+    @ApiSign
+    public ApiRespDto<PayMethResultDto> queryPayMethods(@RequestBody ApiReqDto<PayMethQueryDto> apiReqDto) {
         return payMethodService.queryPayMethods(apiReqDto);
     }
 }
