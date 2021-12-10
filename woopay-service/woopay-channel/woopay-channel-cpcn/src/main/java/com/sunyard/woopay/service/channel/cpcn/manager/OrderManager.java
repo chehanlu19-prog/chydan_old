@@ -43,7 +43,7 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);
-        if(payApiDto.getSplitItemsList().size() > 0) {
+        if(payApiDto.getSplitItemsList()!= null && payApiDto.getSplitItemsList().size() > 0) {
 			ArrayList<SplitItem> list = payApiDto.getSplitItemsList();
 			ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
 			for (int i = 0; i < list.size(); i++) {
@@ -128,7 +128,7 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5021Request tx5021Request = new Tx5021Request();
         BeanUtils.copyProperties(refundDto, tx5021Request);
-        if(refundDto.getSplitItemsList().size()>0) {
+        if(refundDto.getSplitItemsList() != null && refundDto.getSplitItemsList().size()>0) {
 			ArrayList<SplitItem> list = refundDto.getSplitItemsList();
 			ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
 			for (int i = 0; i < list.size(); i++) {
@@ -178,7 +178,7 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5031Request tx5031Request = new Tx5031Request();
         BeanUtils.copyProperties(delayAccountDto, tx5031Request);
-		if(delayAccountDto.getSplitItemsList().size()>0) {
+		if(delayAccountDto.getSplitItemsList() != null && delayAccountDto.getSplitItemsList().size()>0) {
 			ArrayList<SplitItem> list = delayAccountDto.getSplitItemsList();
 			ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
 			for (int i = 0; i < list.size(); i++) {
@@ -215,7 +215,7 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5036ResDto)) {
             DelayAccountQueryResDto delayAccountQueryResDto = new DelayAccountQueryResDto();
             BeanUtils.copyProperties(tx5036ResDto,delayAccountQueryResDto);
-			if(tx5036ResDto.getSourceSplitItems().size()>0) {
+			if(tx5036ResDto.getSourceSplitItems() != null && tx5036ResDto.getSourceSplitItems().size()>0) {
 				ArrayList<SplitItem> sourceSplitItems = new ArrayList<>();
 				ArrayList<payment.api.vo.SplitItem> list = tx5036ResDto.getSourceSplitItems();
 				for (int i = 0; i < list.size(); i++) {
@@ -244,7 +244,7 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx4695ResDto)) {
             UserTradePermQueryResDto userTradePermQueryResDto = new UserTradePermQueryResDto();
             BeanUtils.copyProperties(tx4695ResDto,userTradePermQueryResDto);
-			if(tx4695ResDto.getAuthTypeItemList().size()>0) {
+			if(tx4695ResDto.getAuthTypeItemList() != null && tx4695ResDto.getAuthTypeItemList().size()>0) {
 				ArrayList<AuthTypeItem> authTypeItemList = new ArrayList<>();
 				ArrayList<payment.api.vo.AuthTypeItem> list = tx4695ResDto.getAuthTypeItemList();
 				for (int i = 0; i < list.size(); i++) {

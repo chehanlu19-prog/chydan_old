@@ -22,6 +22,11 @@ public class PagingQueryPayOrderRequest implements WoopayRequestContent<PagingQu
 	private String userId;
 
 	/**
+	 * 商户号
+	 */
+	private String merchantId;
+
+	/**
 	 * 查询类型
 	 */
 	private String queryType;
