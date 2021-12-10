@@ -32,10 +32,7 @@ import com.sunyard.woopay.data.mapper.CoreAcqGalleryInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.data.BindBankCardInfo;
-import com.sunyard.woopay.service.account.dto.data.BusinessInfo;
-import com.sunyard.woopay.service.account.dto.data.LegalPersonInfo;
-import com.sunyard.woopay.service.account.dto.data.RetailerInfo;
+import com.sunyard.woopay.service.account.dto.data.*;
 import com.sunyard.woopay.service.account.dto.req.BindBankCardReqDto;
 import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.core.entity.*;
@@ -151,22 +148,28 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 	@Override
 	public R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo) {
 		CoreOrganExpandInfo info = new CoreOrganExpandInfo();
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
+
 		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
 		coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
-//		queryWrapper.eq("organ_expand_id", coreOrganExpandInfo.getOrganExpandId());
-		queryWrapper.eq("param_name", coreOrganExpandInfo.getParamName());
-		info = this.getOne(queryWrapper);
+
+
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
 		//影印件信息
-		if (info != null) {
-			String jsonString = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
+
+		if(coreOrganInfo.getUserType().equals("00")){
+			//企业
+			queryWrapper.eq("param_name", ParamResolver.getStr("CORPORATION_PHOTO"));
+		}else {
+			//个体工商户
+			queryWrapper.eq("param_name", ParamResolver.getStr("RETAILER_PHOTO"));
+		}
+		try {
+			info = this.getOne(queryWrapper);
+			log.info("获取证件信息,{}",JSONUtil.toJsonStr(info));
+			String jsonString = JSONUtil.toJsonStr(info.getParamValue());
 			PhotoCopyPo photoCopyPo = JSONUtil.toBean(jsonString, PhotoCopyPo.class);
-//			if(coreOrganInfo.getUserType().equals("00")){
-//				//企业
-//			}else {
-//				//个体工商户
-//			}
+
 			ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo);
 			R r=accountServiceFeign.imageFileCollect(dto);
 			if(r.isSuccess()){
@@ -178,31 +181,35 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			}else {
 				return r;
 			}
-
-		} else {
-			log.error("影印件采集上传，处理异常失败！！！影印件采集未完成，请重新采集");
-			return R.failed(RespCode.FAIL.value(), "影印件采集未完成，请重新采集");
+		}catch (Exception e){
+			log.error("影印件采集上传，处理异常失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
+
+
+
 	}
 
 	@Override
 	public R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo) {
-		CoreOrganExpandInfo info = new CoreOrganExpandInfo();
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
 		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
 		coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
-		String jsonString = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
-		BankCardPo bankCardPo = JSONUtil.toBean(jsonString, BankCardPo.class);
-		BindBankCardReqDto dto=buildBankCard(bankCardPo,coreOrganInfo);
-		R r=accountServiceFeign.bindBankCard(dto);
-		if(r.isSuccess()){
-			coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.BIND_CARD.getCode());
-			coreOrganInfoMapper.updateById(coreOrganInfo);
-			this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
-			return r;
-		}else {
-			return r;
+		try {
+			BindBankCardReqDto dto=buildBankCard(coreOrganExpandInfo,coreOrganInfo);
+			log.info("绑卡提交数据组装完成========================");
+			R r=accountServiceFeign.bindBankCard(dto);
+			if(r.isSuccess()){
+				coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.BIND_CARD.getCode());
+				coreOrganInfoMapper.updateById(coreOrganInfo);
+//			this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
+				return r;
+			}else {
+				log.error("绑卡处理，处理异常失败！！异常信息{}", r.getMsg());
+				return r;
+			}
+		}catch (Exception e){
+			log.error("绑卡处理，处理异常失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 	}
 
@@ -213,16 +220,19 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         //组装影印上传数据
         ImageFileCollectReqDto dto = new ImageFileCollectReqDto();
         BusinessInfo businessInfo = new BusinessInfo();
-        LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
+
 		RetailerInfo retailerInfo=new RetailerInfo();
-        //身份证人像
-        PhotoCopyInfo idCardFace = photoCopyPo.getIdCardFace();
-        legalPersonInfo.setCopy(idCardFace.getFileName());
-        //身份证国徽
-        PhotoCopyInfo idCardTna = photoCopyPo.getIdCardTna();
-        legalPersonInfo.setNational(idCardTna.getFileName());
+
 
         if (coreOrganInfo.getUserType().equals(ParamResolver.getStr("ENTERPRISE"))) {//企业
+			//法人身份信息
+			LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
+			//身份证人像
+			PhotoCopyInfo idCardFace = photoCopyPo.getIdCardFace();
+			legalPersonInfo.setCopy(idCardFace.getFileName());
+			//身份证国徽
+			PhotoCopyInfo idCardTna = photoCopyPo.getIdCardTna();
+			legalPersonInfo.setNational(idCardTna.getFileName());
             //开户证明
             PhotoCopyInfo approvalImage = photoCopyPo.getApprovalImage();
             dto.setOpenProveImageFileCopy(approvalImage.getFileName());
@@ -230,13 +240,24 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			PhotoCopyInfo unifiedSocialCreditImage = photoCopyPo.getUnifiedSocialCreditImage();
 			businessInfo.setCopy(unifiedSocialCreditImage.getFileName());
 			dto.setBusinessInfo(businessInfo);
+			dto.setLegalPersonInfo(legalPersonInfo);
         }else { //个人
+			//经营者身份信息
+			OperatorInfo operatorInfo=new OperatorInfo();
+			//身份证人像
+			PhotoCopyInfo idCardFace = photoCopyPo.getIdCardFace();
+			operatorInfo.setCopy(idCardFace.getFileName());
+			//身份证国徽
+			PhotoCopyInfo idCardTna = photoCopyPo.getIdCardTna();
+			operatorInfo.setNational(idCardTna.getFileName());
+			//营业执照
 			PhotoCopyInfo retailerLicenseImg = photoCopyPo.getRetailerLicenseImg();
 			retailerInfo.setCopy(retailerLicenseImg.getFileName());
 			dto.setRetailerInfo(retailerInfo);
+			dto.setOperatorInfo(operatorInfo);
 		}
 
-        dto.setLegalPersonInfo(legalPersonInfo);
+
         dto.setAcctType(coreOrganInfo.getUserType());
         log.info("获取默认通道信息========================");
         //获取通道信息
@@ -253,8 +274,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 
 
-	public BindBankCardReqDto buildBankCard(BankCardPo bankCardPo,CoreOrganInfo coreOrganInfo){
-		log.info("银行卡信息，{}",JSONUtil.toJsonStr(bankCardPo));
+	public BindBankCardReqDto buildBankCard(CoreOrganExpandInfo coreOrganExpandInfo,CoreOrganInfo coreOrganInfo){
 		BindBankCardReqDto dto=new BindBankCardReqDto();
 		log.info("获取默认通道信息========================");
 		QueryWrapper queryWrapper = new QueryWrapper();
@@ -262,6 +282,36 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		queryWrapper.orderByDesc("GALLERY_ID");
 		CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoMapper.selectOne(queryWrapper);
 		log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
+
+		CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+		QueryWrapper queryWrapperBank = new QueryWrapper();
+		queryWrapperBank.eq("organ_id", coreOrganExpandInfo.getOrganId());
+		queryWrapperBank.eq("param_name",ParamResolver.getStr("BANK_ACCOUNT"));
+		CoreOrganExpandInfo bank=this.baseMapper.selectOne(queryWrapperBank);
+		BankCardPo bankCardPo=JSONUtil.toBean(JSONUtil.toJsonStr(bank.getParamValue()),BankCardPo.class);
+		log.info("银行卡信息，{}",JSONUtil.toJsonStr(bankCardPo));
+
+		//查询身份信息 企业/个体
+		QueryWrapper queryWrapperIDCard=new QueryWrapper();
+		if (coreOrganInfo.getUserType().equals(ParamResolver.getStr("ENTERPRISE"))) {//企业
+			queryWrapperIDCard.eq("organ_id",coreOrganInfo.getOrganId());
+			queryWrapperIDCard.eq("param_name","LegalPerson");
+			CoreOrganExpandInfo info1=this.baseMapper.selectOne(queryWrapperIDCard);
+			log.info("证件信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(info1.getParamValue())));
+			LegalPersonPo legalPersonPo=JSONUtil.toBean(JSONUtil.toJsonStr(info1.getParamValue()), LegalPersonPo.class);
+			dto.setCredentialType(legalPersonPo.getLegalCredentialType());
+			dto.setCredentialNumber(legalPersonPo.getLegalCredentialNumber());
+		}else { //个体
+
+			queryWrapperIDCard.eq("organ_id",coreOrganInfo.getOrganId());
+			queryWrapperIDCard.eq("param_name","RetailerCertInfo");
+			CoreOrganExpandInfo info2=this.baseMapper.selectOne(queryWrapperIDCard);
+			log.info("证件信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(info2.getParamValue())));
+			RetailerCertPo retailerCertPo=JSONUtil.toBean(JSONUtil.toJsonStr(info2.getParamValue()), RetailerCertPo.class);
+
+			dto.setCredentialType(retailerCertPo.getManagerCredentialType());
+			dto.setCredentialNumber(retailerCertPo.getManagerCredentialNumber());
+		}
 		dto.setBlngSrcId(coreOrganInfo.getOrganId());
 		dto.setBlngSrcTp(coreOrganInfo.getType());
 		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
@@ -279,29 +329,10 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 		bindBankCardInfo.setCity(bankCardPo.getBankCity());
 		bindBankCardInfo.setProvince(bankCardPo.getBankProvince());
-		//查询身份信息 企业/个体
-		QueryWrapper queryWrapperIDCard=new QueryWrapper();
-		if (coreOrganInfo.getUserType().equals(ParamResolver.getStr("ENTERPRISE"))) {//企业
-			queryWrapperIDCard.eq("organ_id",coreOrganInfo.getOrganId());
-			queryWrapperIDCard.eq("param_name","LegalPerson");
-			CoreOrganExpandInfo coreOrganExpandInfo=this.baseMapper.selectOne(queryWrapperIDCard);
-			log.info("证件信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue())));
-			LegalPersonPo legalPersonPo=JSONUtil.toBean(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue()), LegalPersonPo.class);
-			dto.setCredentialType(legalPersonPo.getLegalCredentialType());
-			dto.setCredentialNumber(legalPersonPo.getLegalCredentialNumber());
-		}else { //个体
 
-			queryWrapperIDCard.eq("organ_id",coreOrganInfo.getOrganId());
-			queryWrapperIDCard.eq("param_name","RetailerCertInfo");
-			CoreOrganExpandInfo coreOrganExpandInfo=this.baseMapper.selectOne(queryWrapperIDCard);
-			log.info("证件信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue())));
-			RetailerCertPo retailerCertPo=JSONUtil.toBean(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue()), RetailerCertPo.class);
-
-			dto.setCredentialType(retailerCertPo.getManagerCredentialType());
-			dto.setCredentialNumber(retailerCertPo.getManagerCredentialNumber());
-		}
+		dto.setBindBankCardInfo(bindBankCardInfo);
 		dto.setOperationFlag(bankCardPo.getOperationFlag());
-		log.info("影印件上传数据组装完成========================");
+		log.info("绑卡提交数据组装完成========================");
 		return dto;
 	}
 

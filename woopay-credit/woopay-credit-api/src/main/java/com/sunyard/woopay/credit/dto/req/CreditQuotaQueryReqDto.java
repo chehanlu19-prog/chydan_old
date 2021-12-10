@@ -24,9 +24,6 @@ public class CreditQuotaQueryReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="用户号")
 	private String userId;
 
-	@ApiModelProperty(value="订单号")
-	private String orderId;
-
 	@Override
 	public void validateParam() {
 		IntoException.isEmpty("查询类型",queryType);

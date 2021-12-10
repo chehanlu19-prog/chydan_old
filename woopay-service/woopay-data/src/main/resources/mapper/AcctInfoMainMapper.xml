@@ -30,6 +30,7 @@
                         <result property="galleryId" column="GALLERY_ID"/>
                         <result property="blngSrcTp" column="BLNG_SRC_TP"/>
                         <result property="blngSrcId" column="BLNG_SRC_ID"/>
+                        <result property="outUserId" column="OUT_USER_ID"/>
                         <result property="outAcctNo" column="OUT_ACCT_NO"/>
                         <result property="totalAmt" column="TOTAL_AMT"/>
                         <result property="freezeAmt" column="FREEZE_AMT"/>

@@ -128,16 +128,18 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5021Request tx5021Request = new Tx5021Request();
         BeanUtils.copyProperties(refundDto, tx5021Request);
-		ArrayList<SplitItem> list = refundDto.getSplitItemsList();
-		ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
-		for (int i = 0; i <list.size() ; i++) {
-			payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
-			SplitItem splitItem1 = list.get(i);
-			BeanUtils.copyProperties(splitItem1,splitItem);
-			imageInfoList.add(splitItem);
-			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+        if(refundDto.getSplitItemsList().size()>0) {
+			ArrayList<SplitItem> list = refundDto.getSplitItemsList();
+			ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
+			for (int i = 0; i < list.size(); i++) {
+				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
+				SplitItem splitItem1 = list.get(i);
+				BeanUtils.copyProperties(splitItem1, splitItem);
+				imageInfoList.add(splitItem);
+				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+			}
+			tx5021Request.setSplitItemsList(imageInfoList);
 		}
-		tx5021Request.setSplitItemsList(imageInfoList);
 		tx5021Request.setInstitutionID(woopayConfig.getInstitutionID());
 		//设置退款方式为原路返回,20=原路退款
 		tx5021Request.setRefundWay("20");
@@ -176,16 +178,18 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5031Request tx5031Request = new Tx5031Request();
         BeanUtils.copyProperties(delayAccountDto, tx5031Request);
-		ArrayList<SplitItem> list = delayAccountDto.getSplitItemsList();
-		ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
-		for (int i = 0; i <list.size() ; i++) {
-			payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
-			SplitItem splitItem1 = list.get(i);
-			BeanUtils.copyProperties(splitItem1,splitItem);
-			imageInfoList.add(splitItem);
-			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+		if(delayAccountDto.getSplitItemsList().size()>0) {
+			ArrayList<SplitItem> list = delayAccountDto.getSplitItemsList();
+			ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
+			for (int i = 0; i < list.size(); i++) {
+				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
+				SplitItem splitItem1 = list.get(i);
+				BeanUtils.copyProperties(splitItem1, splitItem);
+				imageInfoList.add(splitItem);
+				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+			}
+			tx5031Request.setSplitItemsList(imageInfoList);
 		}
-		tx5031Request.setSplitItemsList(imageInfoList);
 		tx5031Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5031Request);
         Tx5031Response tx5031ResDto = new Tx5031Response(result.getMessage(),result.getSignature());
@@ -211,15 +215,17 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5036ResDto)) {
             DelayAccountQueryResDto delayAccountQueryResDto = new DelayAccountQueryResDto();
             BeanUtils.copyProperties(tx5036ResDto,delayAccountQueryResDto);
-			ArrayList<SplitItem> sourceSplitItems = new ArrayList<>();
-			ArrayList<payment.api.vo.SplitItem> list = tx5036ResDto.getSourceSplitItems();
-			for (int i = 0; i <list.size(); i++) {
-				SplitItem splitItem = new SplitItem();
-				payment.api.vo.SplitItem splitItem1 = list.get(i);
-				BeanUtils.copyProperties(splitItem1, splitItem);
-				sourceSplitItems.add(splitItem);
+			if(tx5036ResDto.getSourceSplitItems().size()>0) {
+				ArrayList<SplitItem> sourceSplitItems = new ArrayList<>();
+				ArrayList<payment.api.vo.SplitItem> list = tx5036ResDto.getSourceSplitItems();
+				for (int i = 0; i < list.size(); i++) {
+					SplitItem splitItem = new SplitItem();
+					payment.api.vo.SplitItem splitItem1 = list.get(i);
+					BeanUtils.copyProperties(splitItem1, splitItem);
+					sourceSplitItems.add(splitItem);
+				}
+				delayAccountQueryResDto.setSourceSplitItems(sourceSplitItems);
 			}
-			delayAccountQueryResDto.setSourceSplitItems(sourceSplitItems);
 			return R.ok(delayAccountQueryResDto);
         } else {
             return R.failed(tx5036ResDto.getMessage());
@@ -238,15 +244,17 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx4695ResDto)) {
             UserTradePermQueryResDto userTradePermQueryResDto = new UserTradePermQueryResDto();
             BeanUtils.copyProperties(tx4695ResDto,userTradePermQueryResDto);
-			ArrayList<AuthTypeItem> authTypeItemList = new ArrayList<>();
-			ArrayList<payment.api.vo.AuthTypeItem> list = tx4695ResDto.getAuthTypeItemList();
-			for (int i = 0; i < list.size(); i++) {
-				AuthTypeItem authTypeItem = new AuthTypeItem();
-				payment.api.vo.AuthTypeItem authTypeItem1 = list.get(i);
-				BeanUtils.copyProperties(authTypeItem1, authTypeItem);
-				authTypeItemList.add(authTypeItem);
+			if(tx4695ResDto.getAuthTypeItemList().size()>0) {
+				ArrayList<AuthTypeItem> authTypeItemList = new ArrayList<>();
+				ArrayList<payment.api.vo.AuthTypeItem> list = tx4695ResDto.getAuthTypeItemList();
+				for (int i = 0; i < list.size(); i++) {
+					AuthTypeItem authTypeItem = new AuthTypeItem();
+					payment.api.vo.AuthTypeItem authTypeItem1 = list.get(i);
+					BeanUtils.copyProperties(authTypeItem1, authTypeItem);
+					authTypeItemList.add(authTypeItem);
+				}
+				userTradePermQueryResDto.setAuthTypeItemList(authTypeItemList);
 			}
-			userTradePermQueryResDto.setAuthTypeItemList(authTypeItemList);
 			return R.ok(userTradePermQueryResDto);
         } else {
             return R.failed(tx4695ResDto.getMessage());

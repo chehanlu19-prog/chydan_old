@@ -85,6 +85,7 @@
                 retailerLicenseImgUrl: '',
                 idCardFaceUrl: '',
                 idCardTnaUrl: '',
+                tabsActives:0
             }
         },
         methods: {
@@ -94,10 +95,12 @@
                     this.userType = row.userType
                     if (row.userType == "00") {
                         this.dialogTitle = "企业开户"
-                        this.openAccountOption = openAccountCorporationOption
+                        this.openAccountOption = JSON.parse(JSON.stringify(openAccountCorporationOption))
+                        this.changeRule(0,true)
                     } else if (row.userType == "01") {
                         this.dialogTitle = "个体开户"
-                        this.openAccountOption = openAccountRetailerOption
+                        this.openAccountOption = JSON.parse(JSON.stringify(openAccountRetailerOption))
+                        this.changeRule(0,true)
                     } else {
                         this.$message.warning('userType:' + row.userType)
                     }
@@ -133,15 +136,33 @@
                     this.$message.warning('图片上传失败:' + res.msg)
                 }
             },
+            // 启用当前tab的rule，停用其他rule
+            // tab 当前tab的index  isFirst 是否首次
+            changeRule(tab, isFirst){
+                this.openAccountOption.group.forEach((item,index)=>{
+                    item.column.forEach(columnItem=>{
+                        if(isFirst){
+                            columnItem.rulesStore = columnItem.rules
+                        }
+                        if(index==tab){
+                            columnItem.rules = columnItem.rulesStore
+                        }else{
+                            columnItem.rules = []
+                        }
+                    })
+                })
+            },
             // tab切换
             handleTabClick(tabs,event){
-                console.log('11',tabs)
+                this.tabsActives = tabs.index-0
+                this.changeRule(tabs.index,false)
             },
             /**
              * 提交按钮
              **/
-            handleSubmit(formName) {
-                console.log(formName, this[formName])
+            handleSubmit() {
+                console.log(this.tabsActives)
+                // 提交接口
             },
             close() {
                 this.$refs.formDataOpenAccount.resetFields()

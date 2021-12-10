@@ -126,8 +126,21 @@ public class CoreOrganExpandInfoController {
 	 */
 	@Inner(value = false)
 	@PostMapping("/uploadImage")
-	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交")
+	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)")
 	public R uploadImage(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
 		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo);
+	}
+
+
+	/**
+	 * 绑卡提交
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/bindBankCard")
+	@ApiOperation(value = "绑卡提交", notes = "绑卡提交(organId必传)")
+	public R bindBankCard(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		return coreOrganExpandInfoService.bindBankCard(coreOrganExpandInfo);
 	}
 }

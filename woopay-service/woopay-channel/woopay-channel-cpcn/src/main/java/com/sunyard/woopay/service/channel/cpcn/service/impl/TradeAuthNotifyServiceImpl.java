@@ -50,15 +50,17 @@ public class TradeAuthNotifyServiceImpl implements NotifyService {
 		TradeAuthNotifyDto tradeAuthNotifyDto = new TradeAuthNotifyDto();
 		//转为通知发送实体
 		tradeAuthNotifyDto.setUserID(notice4608Request.getUserID());
-		ArrayList<AuthTypeItem> authInfoList = new ArrayList<>();
-		ArrayList<payment.api.vo.AuthTypeItem> list = notice4608Request.getAuthInfoList();
-		for (int i = 0; i < list.size(); i++) {
-			AuthTypeItem authTypeItem = new AuthTypeItem();
-			payment.api.vo.AuthTypeItem authTypeItem1 = list.get(i);
-			BeanUtils.copyProperties(authTypeItem1,authTypeItem);
-			authInfoList.add(authTypeItem);
+		if (notice4608Request.getAuthInfoList().size() > 0) {
+			ArrayList<AuthTypeItem> authInfoList = new ArrayList<>();
+			ArrayList<payment.api.vo.AuthTypeItem> list = notice4608Request.getAuthInfoList();
+			for (int i = 0; i < list.size(); i++) {
+				AuthTypeItem authTypeItem = new AuthTypeItem();
+				payment.api.vo.AuthTypeItem authTypeItem1 = list.get(i);
+				BeanUtils.copyProperties(authTypeItem1, authTypeItem);
+				authInfoList.add(authTypeItem);
+			}
+			tradeAuthNotifyDto.setAuthInfoList(authInfoList);
 		}
-		tradeAuthNotifyDto.setAuthInfoList(authInfoList);
 		String message = JSONUtil.toJsonStr(tradeAuthNotifyDto);
 		//组装队列消息
 		String messageDto = new PageMessageTool().pageMessageDto(message);

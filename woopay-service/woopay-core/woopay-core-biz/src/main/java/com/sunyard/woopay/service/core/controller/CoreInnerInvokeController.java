@@ -2,13 +2,9 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
-import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
-import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
-import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
-import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -19,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @description: 核心接口Controller
@@ -42,8 +40,8 @@ public class CoreInnerInvokeController {
         return coreInnerInvokeManager.queryOrgNameById(reqDto);
     }
 
-    @ApiOperation(value = "内部接口-查询机构名称")
-    @PostMapping(value = "/coreInnerInvoke/queryOrgInfoByCondition")
+    @ApiOperation(value = "内部接口-查询机构信息")
+    @PostMapping(value = "/queryOrgInfoByCondition")
     @Inner(false)
     R<CoreOrganInfo> queryOrgInfoByCondition(@RequestBody OrganInfoQueryDto reqDto) {
         return coreInnerInvokeManager.queryOrgInfoByCondition(reqDto);
@@ -56,7 +54,7 @@ public class CoreInnerInvokeController {
         return coreInnerInvokeManager.queryCustNameById(reqDto);
     }
 
-    @ApiOperation(value = "内部接口-根据机构编号查询")
+    @ApiOperation(value = "内部接口-查询商户路由")
     @PostMapping(value = "/queryAcqRouteInfByMerchantId")
     @Inner(value = false)
     public R<CoreOrganInfo> queryAcqRouteInfByMerchantId(@RequestBody AcqRuleQueryDto reqDto) {
@@ -64,7 +62,9 @@ public class CoreInnerInvokeController {
     }
 
     @ApiOperation(value = "内部接口-支付方式查询")
-	public R<CorePayMethInfo> queryPayMethodsByCondition(@RequestBody AcqRuleQueryDto reqDto) {
+	@PostMapping(value = "/queryPayMethInfoByConditon")
+	@Inner(value = false)
+	public R<List<CorePayMethInfo>> queryPayMethodsByCondition(@RequestBody InnerPayMethInfoQueryDto reqDto) {
 		return coreInnerInvokeManager.queryPayMethodsByCondition(reqDto);
 	}
 }

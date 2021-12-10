@@ -46,7 +46,6 @@ public class CreditQuotaManager {
 	/**
 	 * 用户授信信息查询
 	 * 1.查询授信信息表
-	 * 2.调风控接口（待定）
 	 * 3.返回结果
 	 */
 	public ResponseDto userCreditQuotaQuery(CreditQuotaQueryReqDto req) {
@@ -58,23 +57,16 @@ public class CreditQuotaManager {
 			if(crUserCreditInfo==null){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
 			}
-			if(!crUserCreditInfo.getCreditStatus().equals(ParamResolver.getStr("CREDITED"))){
-				return ResponseDto.successResp(new ApiRespContentDto("A10010001","非已授信状态！"));
-			}
-
-			//todo 调风控接口获取风控结果
-
-			respDto.setCanStage("Y");
-
-			//必须是客户，额度申请必须是通过，比如存在订单号才有值,是-Y,否-N
-			if(req.getQueryType().equals(ParamResolver.getStr("CUST_TYPE"))&& StrUtil.isNotEmpty(req.getOrderId())
-			&&(crUserCreditInfo.getUsableQuota().compareTo(new BigDecimal(0))==-1)){
-				respDto.setCanStage("N");
-				respDto.setMsg("该用户号【"+req.getOrderId()+"】可用额度为零！");
-			}
-
-			respDto.setUsableQuota(crUserCreditInfo.getUsableQuota().toString());
-			respDto.setDefaultQuota(crUserCreditInfo.getDefaultQuota().toString());
+			BeanUtils.copyProperties(crUserCreditInfo,respDto);
+			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
+			respDto.setSpecifyQuota(String.valueOf(crUserCreditInfo.getSpecifyQuota()));
+			respDto.setUsableQuota(String.valueOf(crUserCreditInfo.getUsableQuota()));
+			respDto.setOverQuota(String.valueOf(crUserCreditInfo.getOverQuota()));
+			respDto.setCreditTime(String.valueOf(crUserCreditInfo.getCreditTime()));
+			respDto.setEffectTime(String.valueOf(crUserCreditInfo.getEffectTime()));
+			respDto.setInvalidTime(String.valueOf(crUserCreditInfo.getInvalidTime()));
+			respDto.setCreatedTime(String.valueOf(crUserCreditInfo.getCreatedTime()));
+			respDto.setUpdatedTime(String.valueOf(crUserCreditInfo.getUpdatedTime()));
 			respDto.setResult("S");
 			respDto.setResultMsg("查询成功");
 			return ResponseDto.successResp(respDto);
