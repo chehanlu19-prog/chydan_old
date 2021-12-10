@@ -1649,6 +1649,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "验证方式",
           "prop": "VerifyWay",
+          display: false,
           "dicUrl": '/admin/dict/type/verify_way',
           "span": 12,
           "rules": [
@@ -1660,6 +1661,7 @@ export const openAccountCorporationOption = {
         {
           "type": "input",
           "label": "短信验证码",
+          display: false,
           "prop": "SMSCode",
           "span": 12,
           "rules": [
