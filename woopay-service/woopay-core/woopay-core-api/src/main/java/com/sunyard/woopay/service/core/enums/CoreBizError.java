@@ -7,7 +7,8 @@ public enum CoreBizError implements EnumAware {
 	FACE_AUTH_FAIL("FACE_AUTH_FAIL","人脸识别失败"),
 	NO_ORGAN_BIZ_CONF("NO_ORGAN_BIZ_CONF","机构业务配置信息不存在"),
 	NO_CORE_ACQ_RULE("NO_CORE_ACQ_RULE", "收单路由信息不存在"),
-	NO_CORE_ORGAN_INFO("NO_CORE_ORGAN_INFO","机构信息不存在")
+	NO_CORE_ORGAN_INFO("NO_CORE_ORGAN_INFO","机构信息不存在"),
+	NO_PAY_METH_INFO("NO_PAY_METH_INFO","支付信息配置不存在")
 	;
 
 	private String code;

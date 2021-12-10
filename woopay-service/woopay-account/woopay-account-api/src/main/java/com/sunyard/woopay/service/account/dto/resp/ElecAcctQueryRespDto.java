@@ -40,6 +40,9 @@ public class ElecAcctQueryRespDto {
     @ApiModelProperty(value="账户金额")
     private BigDecimal totalAmt;
 
+    @ApiModelProperty(value="电子账簿在途余额")
+    private BigDecimal pendAmt;
+
     @ApiModelProperty(value="账户冻结余额")
     private BigDecimal freezeAmt;
 

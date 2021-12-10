@@ -1649,12 +1649,12 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "验证方式",
           "prop": "VerifyWay",
-          "dicUrl": '/admin/dict/type/operation_flag',
+          "dicUrl": '/admin/dict/type/verify_way',
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入绑定银行',
+              message: '请输入验证方式',
             }],
         },
         {
