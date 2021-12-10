@@ -34,9 +34,6 @@ public class AmtTradeAcctReqDto implements Serializable,Validate {
     @ApiModelProperty(value="记账金额")
     private String acctAmt;
 
-    @ApiModelProperty(value="金额类型：01-可用余额 02-冻结余额")
-    private String acctAmtType;
-
     @ApiModelProperty(value="备注")
     private String remark;
 
