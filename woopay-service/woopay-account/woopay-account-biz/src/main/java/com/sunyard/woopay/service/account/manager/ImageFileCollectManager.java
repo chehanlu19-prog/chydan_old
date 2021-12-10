@@ -58,9 +58,11 @@ public class ImageFileCollectManager {
             log.info("收到影印件上传请求:{}", JSONUtil.toJsonStr(imageFileCollectReq));
             // 请求参数校验
             imageFileCollectReq.validateParam();
+
             // 查询影印件采集进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
+                            .eq(AcctLogApply::getDeletedFlag, "0")
                             .eq(AcctLogApply::getBlngSrcTp, imageFileCollectReq.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, imageFileCollectReq.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, imageFileCollectReq.getGalleryId())

@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
@@ -22,6 +23,7 @@ import com.sunyard.woopay.service.channel.dto.response.OpenAccountResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,6 +37,10 @@ import java.util.Map;
 @Slf4j
 @Service
 public class AccountOpenManager {
+
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;
@@ -53,9 +59,27 @@ public class AccountOpenManager {
     public R openAccountHandler(OpenAccountReqDto openAccountReqDto){
         try {
             log.info("收到开户申请请求:{}", JSONUtil.toJsonStr(openAccountReqDto));
+            AcctLogApply acctLogApply = null;
+            OpenAccountDto openAccountDto = new OpenAccountDto();
             // 请求参数校验
             openAccountReqDto.validateParam();
-
+            // 查询电子账户
+            AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
+                    Wrappers.<AcctInfoMain>query().lambda()
+                            .eq(AcctInfoMain::getBlngSrcTp, openAccountReqDto.getBlngSrcTp())
+                            .eq(AcctInfoMain::getBlngSrcId, openAccountReqDto.getBlngSrcId())
+                            .eq(AcctInfoMain::getGalleryId, openAccountReqDto.getGalleryId()));
+            if(null != acctInfoMain){
+                if(StringUtils.equals(acctInfoMain.getStatus(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
+                    return R.failed("电子账户已经完成开户申请！！！");
+                }
+            } else {
+                acctInfoMain = new AcctInfoMain();
+                BeanUtils.copyProperties(openAccountReqDto, AcctInfoMain.class);
+                acctInfoMain.setAcctNo(sequence.nextNo());
+                acctInfoMain.setOutUserId(sequence.nextNo());
+                acctInfoMainService.insert(acctInfoMain);
+            }
             // 查询最新一次开户进度
             List<AcctLogApply> acctLogApplys = acctLogApplyService.list(
                     Wrappers.<AcctLogApply>query().lambda()
@@ -67,12 +91,7 @@ public class AccountOpenManager {
             if(acctLogApplys.size() == 0){
                 return R.failed("开户申请前，请先完成影印件采集和电子账户绑卡操作！");
             }
-
-            // 获取开户进度枚举值
             Map<String, OpenAcctProcessEnum> openAcctProcessEnumMap = OpenAcctProcessEnum.getList();
-            AcctLogApply acctLogApply = null;
-            OpenAccountDto openAccountDto = new OpenAccountDto();
-
             // 遍历开户进度枚举值
             for(OpenAcctProcessEnum map : openAcctProcessEnumMap.values()){
                 Boolean status = false;
@@ -123,35 +142,39 @@ public class AccountOpenManager {
                     return R.failed("请务必先完成"+map.getMsg()+"处理操作！！！");
                 }
             }
+
+            // 判断开户申请记录是否已存在
             if(null == acctLogApply){
-                // 初次提交申请记录
                 acctLogApply = new AcctLogApply();
                 acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
                 BeanUtils.copyProperties(openAccountReqDto, acctLogApply);
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
                 acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+                // 初次提交
                 acctLogApplyService.insert(acctLogApply);
                 log.info("初次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(acctLogApply));
 
             } else {
-                // 再次提交，先伪删除上次申请记录，再新增本次申请记录
                 AcctLogApply newAcctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(openAccountReqDto, newAcctLogApply);
                 newAcctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
                 newAcctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+                // 再次提交，伪删除上次提交申请记录
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
                 log.info("再次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(newAcctLogApply));
             }
+
             // 组装通道前置服务接口参数
-            openAccountDto = buildOpenAccountReqParam(openAccountReqDto, acctLogApply);
+            openAccountDto = buildRequestParam(openAccountReqDto, acctInfoMain, acctLogApply);
             log.info("发送开户请求至通道前置，参数：{}", JSONUtil.toJsonStr(openAccountDto));
 
             // 调用通道前置服务接口
             R result = sendOpenAccountRequest(openAccountDto);
             log.info("发送开户请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
+
             // 处理回执结果，封装应答
-            return buildResponse(result, openAccountReqDto, acctLogApply);
+            return buildResponse(result, acctInfoMain, acctLogApply);
 
         } catch (Exception e) {
             log.error("影印件采集上传，处理异常失败！！！", e);
@@ -162,11 +185,11 @@ public class AccountOpenManager {
     /**
      * 处理回执结果，封装应答
      * @param result
-     * @param openAccountReqDto
+     * @param acctInfoMain
      * @param acctLogApply
      * @return
      */
-    private R buildResponse(R result, OpenAccountReqDto openAccountReqDto, AcctLogApply acctLogApply){
+    private R buildResponse(R result, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply){
         OpenAccountRespDto openAccountRespDto = new OpenAccountRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
             openAccountRespDto.setResult("F");
@@ -174,42 +197,33 @@ public class AccountOpenManager {
             return R.failed(openAccountRespDto);
         }
         OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
-        if(! StringUtils.equals(openAccountResDto.getStatus(), "10")){
-            openAccountRespDto.setResult("F");
-            openAccountRespDto.setResultMsg(openAccountResDto.getResponseMessage());
-            return R.failed(openAccountRespDto);
+        if(StringUtils.equals(openAccountResDto.getStatus(), "10")){
+            // 更新电子账户
+            acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
+            acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+            acctInfoMainService.updateById(acctInfoMain);
+            // 业务明细结果
+            openAccountRespDto.setResult("S");
+            openAccountRespDto.setApplyId(acctLogApply.getApplyId());
+            return R.ok(openAccountRespDto);
         }
-        // 创建商户主体账户数据
-        createAcctMain(openAccountReqDto, openAccountResDto);
-        openAccountRespDto.setResult("S");
-        openAccountRespDto.setApplyId(acctLogApply.getApplyId());
-        return R.ok(openAccountRespDto);
+        openAccountRespDto.setResult("F");
+        openAccountRespDto.setResultMsg(openAccountResDto.getResponseMessage());
+        return R.failed(openAccountRespDto);
     }
 
     /**
-     * 创建主体账户
-     * @param openAccountReqDto
-     * @param openAccountResDto
-     * @return
-     */
-    private Boolean createAcctMain(OpenAccountReqDto openAccountReqDto, OpenAccountResDto openAccountResDto) {
-        AcctInfoMain acctInfoMain = new AcctInfoMain();
-        BeanUtils.copyProperties(openAccountReqDto, acctInfoMain);
-        acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
-        return acctInfoMainService.insert(acctInfoMain);
-    }
-
-    /**
-     * 组装绑卡请求参数
+     * 组装开户请求参数
      * @param reqDto
+     * @param acctInfoMain
      * @param acctLogApply
      * @return
      */
-    private OpenAccountDto buildOpenAccountReqParam(OpenAccountReqDto reqDto, AcctLogApply acctLogApply) {
+    private OpenAccountDto buildRequestParam(OpenAccountReqDto reqDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
         try {
             OpenAccountDto openAccountDto = new OpenAccountDto();
             openAccountDto.setTxSN(acctLogApply.getApplyId());
-            openAccountDto.setUserID(reqDto.getBlngSrcId());
+            openAccountDto.setUserID(acctInfoMain.getOutUserId());
             // 账户层级：1级
             openAccountDto.setAccountLevel("1");
             openAccountDto.setBusinessType("10");
