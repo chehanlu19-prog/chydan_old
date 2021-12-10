@@ -6,21 +6,18 @@ import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
-import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
-import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
-import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
-import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
-import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
-import com.sunyard.woopay.service.core.service.CorePayMethInfoService;
-import com.sunyard.woopay.service.core.service.CustomerService;
+import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 import static org.apache.commons.lang.StringUtils.isBlank;
 
@@ -40,7 +37,7 @@ public class CoreInnerInvokeManager {
 
 	private final CoreAcqRouteService coreAcqRouteService;
 
-	private final CorePayMethInfoService corePayMethInfoService;
+	private final CoreOrganBizConfService coreOrganBizConfService;
 
 	public R queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -79,7 +76,13 @@ public class CoreInnerInvokeManager {
 		return R.ok(resultInfo);
 	}
 
-	public R<CorePayMethInfo> queryPayMethodsByCondition(AcqRuleQueryDto reqDto) {
-		return null;
+	public R<List<CorePayMethInfo>> queryPayMethodsByCondition(InnerPayMethInfoQueryDto reqDto) {
+		List<CorePayMethInfo> corePayMethInfoList = coreOrganBizConfService.queryPayMethInfoByCondition(reqDto);
+
+		if (corePayMethInfoList.size() == 0) {
+			throw new OrderPayDealException(CoreBizError.NO_PAY_METH_INFO);
+		}
+
+		return R.ok(corePayMethInfoList);
 	}
 }
