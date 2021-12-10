@@ -1,0 +1,11 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.sunyard.woopay.common.security.component.WoopayTokenEnhancer,\
+  com.sunyard.woopay.common.security.component.WoopaySecurityInnerAspect,\
+  com.sunyard.woopay.common.security.service.WoopayUserDetailsServiceImpl,\
+  com.sunyard.woopay.common.security.service.WoopayClientDetailsServiceImpl,\
+  com.sunyard.woopay.common.security.component.WoopayTokenStoreAutoConfiguration,\
+  com.sunyard.woopay.common.security.component.WoopayTokenStoreCleanSchedule,\
+  com.sunyard.woopay.common.security.listener.AuthenticationFailureEventListener,\
+  com.sunyard.woopay.common.security.listener.AuthenticationSuccessEventListener,\
+  com.sunyard.woopay.common.security.listener.AuthenticationLogoutSuccessEventListener
+

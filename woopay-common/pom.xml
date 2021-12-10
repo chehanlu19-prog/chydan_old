@@ -89,6 +89,7 @@
 			woopay-sdk-java
 		</module>
         <module>woopay-common-mq</module>
+        <module>woopay-common-sign</module>
     </modules>
 	<packaging>pom</packaging>
 	<parent>

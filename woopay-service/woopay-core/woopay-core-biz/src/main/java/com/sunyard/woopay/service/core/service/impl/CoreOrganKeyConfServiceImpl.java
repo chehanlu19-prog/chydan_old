@@ -16,14 +16,14 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
-import com.sunyard.woopay.common.security.util.JsonUtils;
-import com.sunyard.woopay.common.security.util.MD5Utils;
-import com.sunyard.woopay.common.security.util.RsaUtils;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.common.sign.util.MD5Utils;
+import com.sunyard.woopay.common.sign.util.RsaUtils;
 import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
 import com.sunyard.woopay.data.mapper.CoreOrganKeyConfMapper;
 import com.sunyard.woopay.service.core.service.CoreOrganKeyConfService;
@@ -45,73 +45,73 @@ import java.util.Map;
 @Service
 public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMapper, CoreOrganKeyConf> implements CoreOrganKeyConfService {
 
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
-	@Value("${security.api.private-key}")
-	private String privateKey;
+    @Value("${security.api.private-key}")
+    private String privateKey;
 
-	@Value("${security.api.public-key}")
-	private String publicKey;
+    @Value("${security.api.public-key}")
+    private String publicKey;
 
-	@Override
-	public Boolean saveInfo(CoreOrganKeyConf coreOrganKeyConf)  {
-		coreOrganKeyConf.setConfId(sequence.nextNo());
-		Map<String,String> mapSys=new HashMap<String, String>();
-		Map<String,String> mapOrgan=new HashMap<String, String>();
-		try {
+    @Override
+    public Boolean saveInfo(CoreOrganKeyConf coreOrganKeyConf) {
+        coreOrganKeyConf.setConfId(sequence.nextNo());
+        Map<String, String> mapSys = new HashMap<String, String>();
+        Map<String, String> mapOrgan = new HashMap<String, String>();
+        try {
 
-			if(coreOrganKeyConf.getSignType().equals("0")){
-				//RSA
-				Map<String, Object> keyOrgan = RsaUtils.generateKeyPair();
-				//机构密钥
-				mapOrgan.put("organ_pri_key",RsaUtils.getPrivateKey(keyOrgan));
-				mapOrgan.put("organ_pub_key",RsaUtils.getPublicKey(keyOrgan));
-				//系统密钥
-				mapSys.put("sys_pri_key",this.privateKey);
-				mapSys.put("sys_pub_key",this.publicKey);
+            if (coreOrganKeyConf.getSignType().equals("0")) {
+                //RSA
+                Map<String, Object> keyOrgan = RsaUtils.generateKeyPair();
+                //机构密钥
+                mapOrgan.put("organ_pri_key", RsaUtils.getPrivateKey(keyOrgan));
+                mapOrgan.put("organ_pub_key", RsaUtils.getPublicKey(keyOrgan));
+                //系统密钥
+                mapSys.put("sys_pri_key", this.privateKey);
+                mapSys.put("sys_pub_key", this.publicKey);
 
-				coreOrganKeyConf.setSysKey(JsonUtils.toJsonString(mapSys));
-				coreOrganKeyConf.setOrganKey(JsonUtils.toJsonString(mapOrgan));
-				//暂时先给扩展参数字段存放密钥信息
-				coreOrganKeyConf.setExtParam(JsonUtils.toJsonString(mapOrgan));
-			}else if(coreOrganKeyConf.getSignType().equals("1")){
-				//MD5
-				Map<String, Object> md5Data = new HashMap<>();
-				md5Data.put("signType","MD5");
-				md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
-				coreOrganKeyConf.setOrganKey(JsonUtils.toJsonString(md5Data));
-				//暂时先给扩展参数字段存放密钥信息
-				coreOrganKeyConf.setExtParam(JsonUtils.toJsonString(md5Data));
-				coreOrganKeyConf.setSysKey(null);
-			}
+                coreOrganKeyConf.setSysKey(JSONUtil.toJsonStr(mapSys));
+                coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(mapOrgan));
+                //暂时先给扩展参数字段存放密钥信息
+                coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
+            } else if (coreOrganKeyConf.getSignType().equals("1")) {
+                //MD5
+                Map<String, Object> md5Data = new HashMap<>();
+                md5Data.put("signType", "MD5");
+                md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
+                coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
+                //暂时先给扩展参数字段存放密钥信息
+                coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
+                coreOrganKeyConf.setSysKey(null);
+            }
 
-		} catch (Exception e) {
-			throw new RuntimeException("生成秘钥对出现异常:", e);
-		}finally {
+        } catch (Exception e) {
+            throw new RuntimeException("生成秘钥对出现异常:", e);
+        } finally {
 
-		}
-		coreOrganKeyConf.setCreatedTime(LocalDateTime.now());
-		coreOrganKeyConf.setUpdatedTime(LocalDateTime.now());
-		coreOrganKeyConf.setCreatedUserId(SecurityUtils.getUser().getId().toString());
-		coreOrganKeyConf.setUpdatedUserId(SecurityUtils.getUser().getId().toString());
-		coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
-		return SqlHelper.retBool(baseMapper.insert(coreOrganKeyConf));
-	}
+        }
+        coreOrganKeyConf.setCreatedTime(LocalDateTime.now());
+        coreOrganKeyConf.setUpdatedTime(LocalDateTime.now());
+        coreOrganKeyConf.setCreatedUserId(SecurityUtils.getUser().getId().toString());
+        coreOrganKeyConf.setUpdatedUserId(SecurityUtils.getUser().getId().toString());
+        coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+        return SqlHelper.retBool(baseMapper.insert(coreOrganKeyConf));
+    }
 
-	@Override
-	public Boolean updateInfo(CoreOrganKeyConf coreOrganKeyConf) {
-		coreOrganKeyConf.setUpdatedTime(LocalDateTime.now());
-		coreOrganKeyConf.setUpdatedUserId(SecurityUtils.getUser().getId().toString());
-		return SqlHelper.retBool(baseMapper.updateById(coreOrganKeyConf));
-	}
+    @Override
+    public Boolean updateInfo(CoreOrganKeyConf coreOrganKeyConf) {
+        coreOrganKeyConf.setUpdatedTime(LocalDateTime.now());
+        coreOrganKeyConf.setUpdatedUserId(SecurityUtils.getUser().getId().toString());
+        return SqlHelper.retBool(baseMapper.updateById(coreOrganKeyConf));
+    }
 
-	@Override
-	public Boolean deleteInfo(String id) {
-		CoreOrganKeyConf coreOrganKeyConf=new CoreOrganKeyConf();
-		coreOrganKeyConf.setConfId(id);
-		coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
-		return null;
-	}
+    @Override
+    public Boolean deleteInfo(String id) {
+        CoreOrganKeyConf coreOrganKeyConf = new CoreOrganKeyConf();
+        coreOrganKeyConf.setConfId(id);
+        coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+        return null;
+    }
 }

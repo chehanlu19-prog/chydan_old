@@ -16,14 +16,13 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
-import com.sunyard.woopay.common.security.util.JsonUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
@@ -40,7 +39,6 @@ import com.sunyard.woopay.service.core.entity.PhotoCopyPo;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -66,149 +64,148 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
-	@Autowired(required = false)
-	private AccountServiceFeign accountServiceFeign;
+    @Autowired(required = false)
+    private AccountServiceFeign accountServiceFeign;
 
-	@Autowired
-	private CoreOrganInfoMapper coreOrganInfoMapper;
+    @Autowired
+    private CoreOrganInfoMapper coreOrganInfoMapper;
 
-	@Autowired
-	private CoreAcqGalleryInfoMapper coreAcqGalleryInfoMapper;
-
-
+    @Autowired
+    private CoreAcqGalleryInfoMapper coreAcqGalleryInfoMapper;
 
 
     @Override
-	@Transactional(rollbackFor = Exception.class)
+    @Transactional(rollbackFor = Exception.class)
     public Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
 
 //        coreOrganExpandInfo.setOrganExpandId(sequence.nextNo());
 //        coreOrganExpandInfo.setCreatedTime(LocalDateTime.now());
 //        coreOrganExpandInfo.setUpdatedTime(LocalDateTime.now());
 //        coreOrganExpandInfo.setDeletedFlag("Y");
-		String json=JsonUtils.toJsonString(coreOrganExpandInfo.getParamValue());
-		Boolean flag=true;
+        String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
+        Boolean flag = true;
 
-		Map<String,Object> paramValue=JsonUtils.toBean(json,Map.class);
-		Set<Map.Entry<String ,Object>> entries=paramValue.entrySet();
-		for(Map.Entry<String ,Object> entry:entries){
-			CoreOrganExpandInfo info=new CoreOrganExpandInfo();
-			info.setOrganExpandId(sequence.nextNo());
-			info.setCreatedTime(LocalDateTime.now());
-			info.setUpdatedTime(LocalDateTime.now());
-			info.setDeletedFlag("Y");
-			info.setOrganId(coreOrganExpandInfo.getOrganId());
-			info.setParamName(entry.getKey());
-			info.setParamValue(entry.getValue());
-			if(SqlHelper.retBool(baseMapper.insert(info))){
-				flag=true;
-			}else {
-				flag=false;
-			}
-		}
-		return flag; //SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
-
-
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
-		String json=JsonUtils.toJsonString(coreOrganExpandInfo.getParamValue());
-		Boolean flag=true;
-
-		Map<String,Object> paramValue=JsonUtils.toBean(json,Map.class);
-		Set<Map.Entry<String ,Object>> entries=paramValue.entrySet();
-		for(Map.Entry<String ,Object> entry:entries){
-			CoreOrganExpandInfo info=new CoreOrganExpandInfo();
-			info.setOrganExpandId(sequence.nextNo());
-			info.setCreatedTime(LocalDateTime.now());
-			info.setUpdatedTime(LocalDateTime.now());
-			info.setDeletedFlag("Y");
-			info.setOrganId(coreOrganExpandInfo.getOrganId());
-			info.setParamName(entry.getKey());
-			info.setParamValue(entry.getValue());
-			//update语句
-			QueryWrapper queryWrapper=new QueryWrapper();
-			queryWrapper.eq("organ_id",coreOrganExpandInfo.getOrganId());
-			queryWrapper.eq("param_name",entry.getKey());
-
-			if(SqlHelper.retBool(baseMapper.update(info,queryWrapper))){
-				flag=true;
-			}else {
-				flag=false;
-			}
-		}
-		return flag;
-	}
-
-	@Override
-	public List<Map<String, Object>> getOpenWindowData(String organId) {
-		return 	baseMapper.getOpenWindowData(organId);
-	}
+        Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
+        Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
+        for (Map.Entry<String, Object> entry : entries) {
+            CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+            info.setOrganExpandId(sequence.nextNo());
+            info.setCreatedTime(LocalDateTime.now());
+            info.setUpdatedTime(LocalDateTime.now());
+            info.setDeletedFlag("Y");
+            info.setOrganId(coreOrganExpandInfo.getOrganId());
+            info.setParamName(entry.getKey());
+            info.setParamValue(entry.getValue());
+            if (SqlHelper.retBool(baseMapper.insert(info))) {
+                flag = true;
+            } else {
+                flag = false;
+            }
+        }
+        return flag; //SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
 
 
-	//影印件上传
-	public R uploadCorporationImage(CoreOrganExpandInfo coreOrganExpandInfo){
-		CoreOrganExpandInfo info=new CoreOrganExpandInfo();
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq("organ_id",coreOrganExpandInfo.getOrganId());
-		CoreOrganInfo coreOrganInfo=new CoreOrganInfo();
-		coreOrganInfo=coreOrganInfoMapper.selectById(coreOrganInfo.getOrganId());
-		queryWrapper.eq("organ_expand_id",coreOrganExpandInfo.getOrganExpandId());
-		queryWrapper.eq("param_name","CorporationPhoto");
-		info=this.getOne(queryWrapper);
-		//影印件信息
-		if(info!=null){
-			String jsonString=JsonUtils.toJsonString(coreOrganExpandInfo.getParamValue());
-			PhotoCopyPo photoCopyPo=JsonUtils.jsonStrToBean(jsonString,PhotoCopyPo.class);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
+        String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
+        Boolean flag = true;
+
+        Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
+        Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
+        for (Map.Entry<String, Object> entry : entries) {
+            CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+            info.setOrganExpandId(sequence.nextNo());
+            info.setCreatedTime(LocalDateTime.now());
+            info.setUpdatedTime(LocalDateTime.now());
+            info.setDeletedFlag("Y");
+            info.setOrganId(coreOrganExpandInfo.getOrganId());
+            info.setParamName(entry.getKey());
+            info.setParamValue(entry.getValue());
+            //update语句
+            QueryWrapper queryWrapper = new QueryWrapper();
+            queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
+            queryWrapper.eq("param_name", entry.getKey());
+
+            if (SqlHelper.retBool(baseMapper.update(info, queryWrapper))) {
+                flag = true;
+            } else {
+                flag = false;
+            }
+        }
+        return flag;
+    }
+
+    @Override
+    public List<Map<String, Object>> getOpenWindowData(String organId) {
+        return baseMapper.getOpenWindowData(organId);
+    }
+
+
+    //影印件上传
+    public R uploadCorporationImage(CoreOrganExpandInfo coreOrganExpandInfo) {
+        CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
+        CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
+        coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganInfo.getOrganId());
+        queryWrapper.eq("organ_expand_id", coreOrganExpandInfo.getOrganExpandId());
+        queryWrapper.eq("param_name", "CorporationPhoto");
+        info = this.getOne(queryWrapper);
+        //影印件信息
+        if (info != null) {
+            String jsonString = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
+            PhotoCopyPo photoCopyPo = JSONUtil.toBean(jsonString, PhotoCopyPo.class);
 //			if(coreOrganInfo.getUserType().equals("00")){
 //				//企业
 //			}else {
 //				//个体工商户
 //			}
-			ImageFileCollectReqDto dto=buildImageDto(photoCopyPo,coreOrganInfo);
-			return accountServiceFeign.imageFileCollect(dto);
+            ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo);
+            return accountServiceFeign.imageFileCollect(dto);
 
-		}else{
-			log.error("影印件采集上传，处理异常失败！！！影印件采集未完成，请重新采集");
-			return R.failed(RespCode.FAIL.value(), "影印件采集未完成，请重新采集");
-		}
-	}
+        } else {
+            log.error("影印件采集上传，处理异常失败！！！影印件采集未完成，请重新采集");
+            return R.failed(RespCode.FAIL.value(), "影印件采集未完成，请重新采集");
+        }
+    }
 
-	//影印件上传-组装数据
-	public ImageFileCollectReqDto buildImageDto(PhotoCopyPo photoCopyPo,CoreOrganInfo coreOrganInfo){
-		//组装影印上传数据
-		ImageFileCollectReqDto dto=new ImageFileCollectReqDto();
-		BusinessInfo businessInfo=new BusinessInfo();
-		LegalPersonInfo legalPersonInfo=new LegalPersonInfo();
-		//身份证人像
-		PhotoCopyInfo idCardFace=photoCopyPo.getIdCardFace();
-		legalPersonInfo.setCopy(idCardFace.getImageId());
-		//身份证国徽
-		PhotoCopyInfo idCardTna=photoCopyPo.getIdCardTna();
-		legalPersonInfo.setNational(idCardTna.getImageId());
-		//统一社会代码证
-		PhotoCopyInfo unifiedSocialCreditImage=photoCopyPo.getUnifiedSocialCreditImage();
-		businessInfo.setCopy(unifiedSocialCreditImage.getImageId());
-		if(coreOrganInfo.getUserType().equals(ParamResolver.getStr("ENTERPRISE"))){//企业
-			//开户证明
-			PhotoCopyInfo approvalImage=photoCopyPo.getApprovalImage();
-			dto.setOpenProveImageFileCopy(approvalImage.getImageId());
-		}
-		dto.setBusinessInfo(businessInfo);
-		dto.setLegalPersonInfo(legalPersonInfo);
-		dto.setAcctType(coreOrganInfo.getUserType());
-
-		//获取通道信息
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.orderByDesc("GALLERY_ID");
-		CoreAcqGalleryInfo coreAcqGalleryInfo=coreAcqGalleryInfoMapper.selectOne(queryWrapper);
-		dto.setBlngSrcId(coreOrganInfo.getOrganId());
-		dto.setBlngSrcTp(coreOrganInfo.getType());
-		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
-
-		return dto;
-	}
+    //影印件上传-组装数据
+    public ImageFileCollectReqDto buildImageDto(PhotoCopyPo photoCopyPo, CoreOrganInfo coreOrganInfo) {
+        log.info("开始组装影印件上传数据========================");
+        //组装影印上传数据
+        ImageFileCollectReqDto dto = new ImageFileCollectReqDto();
+        BusinessInfo businessInfo = new BusinessInfo();
+        LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
+        //身份证人像
+        PhotoCopyInfo idCardFace = photoCopyPo.getIdCardFace();
+        legalPersonInfo.setCopy(idCardFace.getImageId());
+        //身份证国徽
+        PhotoCopyInfo idCardTna = photoCopyPo.getIdCardTna();
+        legalPersonInfo.setNational(idCardTna.getImageId());
+        //统一社会代码证
+        PhotoCopyInfo unifiedSocialCreditImage = photoCopyPo.getUnifiedSocialCreditImage();
+        businessInfo.setCopy(unifiedSocialCreditImage.getImageId());
+        if (coreOrganInfo.getUserType().equals(ParamResolver.getStr("ENTERPRISE"))) {//企业
+            //开户证明
+            PhotoCopyInfo approvalImage = photoCopyPo.getApprovalImage();
+            dto.setOpenProveImageFileCopy(approvalImage.getImageId());
+        }
+        dto.setBusinessInfo(businessInfo);
+        dto.setLegalPersonInfo(legalPersonInfo);
+        dto.setAcctType(coreOrganInfo.getUserType());
+        log.info("获取默认通道信息========================");
+        //获取通道信息
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.orderByDesc("GALLERY_ID");
+        CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoMapper.selectOne(queryWrapper);
+        dto.setBlngSrcId(coreOrganInfo.getOrganId());
+        dto.setBlngSrcTp(coreOrganInfo.getType());
+        dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
+        log.info("影印件上传数据组装完成========================");
+        return dto;
+    }
 
 }
