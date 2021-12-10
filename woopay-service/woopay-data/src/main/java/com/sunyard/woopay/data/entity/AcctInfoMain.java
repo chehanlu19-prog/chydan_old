@@ -73,6 +73,11 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="所属源编号")
     private String blngSrcId;
     /**
+     * 外部通道用户号
+     */
+    @ApiModelProperty(value="外部通道用户号")
+    private String outUserId;
+    /**
      * 外部通道电子账户号
      */
     @ApiModelProperty(value="外部通道电子账户号")

@@ -16,15 +16,10 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -39,23 +34,8 @@ import java.time.LocalDateTime;
 @Service
 public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, AcctInfoMain> implements AcctInfoMainService {
 
-    @Autowired
-    @Qualifier("snowflakeSequence")
-    private Sequence sequence;
-
-    @Override
-    public AcctInfoMain findOne(String blngSrcTp, String blngSrcId, String galleryId) {
-        Wrapper queryWrapper = Wrappers.<AcctInfoMain>query()
-                .lambda()
-                .eq(AcctInfoMain::getBlngSrcTp, blngSrcTp)
-                .eq(AcctInfoMain::getBlngSrcId, blngSrcId)
-                .eq(AcctInfoMain::getGalleryId, galleryId);
-        return super.getOne(queryWrapper);
-    }
-
     @Override
     public Boolean insert(AcctInfoMain acctInfoMain) {
-        acctInfoMain.setAcctNo(sequence.nextNo());
         acctInfoMain.setFreezeAmt(BigDecimal.ZERO);
         acctInfoMain.setTotalAmt(BigDecimal.ZERO);
         acctInfoMain.setUsableAmt(BigDecimal.ZERO);
