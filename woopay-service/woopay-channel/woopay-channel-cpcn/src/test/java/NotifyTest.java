@@ -1,7 +1,5 @@
-import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
-import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.dto.notice.Notice4618ReqTest;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import cpcn.institution.tools.util.XmlUtil;
@@ -12,6 +10,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
+import payment.api.util.GUIDGenerator;
 
 import java.net.URLEncoder;
 import java.util.Map;
@@ -24,31 +23,61 @@ import java.util.Map;
 @Slf4j
 @Component
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
-public class Test02 {
+public class NotifyTest {
 
 	@Autowired
 	@Qualifier
 	private Map<String, NotifyService> notifyServiceMap;
 
+	/**
+	 * 开户/绑卡结果通知测试
+	 * @throws Exception
+	 */
 	@Test
-	public void test() throws Exception {
-		//4600-影硬件采集
+	public void notice4618ReqTest() throws Exception {
 		Notice4618ReqTest request = new Notice4618ReqTest();
 		request.setInstitutionID("007441");
-		request.setSourceTxCode("001");
-		request.setBankAccountNumber("1212312");
-		request.setBindingStatus("10");
-		request.setEAccountName("asda");
+		request.setSourceTxSN(GUIDGenerator.genGUID());
+		request.setSourceTxCode("4611");
+		request.setUserID("0001");
+		request.setUserType("12");
+		request.setStatus("30");
 		log.info("请求参数{}", JSONUtil.toJsonStr(request));
 		request.process();
 		String requestSignature = URLEncoder.encode(request.getRequestSignature(), "UTF-8");
 		String requestMessage = URLEncoder.encode(request.getRequestMessage(), "UTF-8");
+		log.debug("request Message={}",requestMessage);
 		log.debug("request plaintext={}",request.getRequestPlainText());
-		//String sendMessage = new StringBuffer().append("message=").append(requestMessage).append("&signature=").append(requestSignature).toString();
-		InteractionDto interactionDto = new InteractionDto(requestMessage,requestSignature);
-		String response = HttpUtil.post("http://192.168.3.65:9090/notice/notify", JSONUtil.toJsonStr(interactionDto));
-		log.info("应答信息:{}", response);
+		String requestPlainText = request.getRequestPlainText();
+		Document document = XmlUtil.createDocument(requestPlainText);
+		String txCode = XmlUtil.getNodeText(document, "TxCode");
+		log.info("TxCode={}",txCode);
+		//发送通知
+		NotifyService notifyService = notifyServiceMap.get(txCode);
+		if(notifyService == null){
+			throw new RuntimeException("不支持该交易类型");
+		}
+		notifyService.execute(document);
 	}
+
+	@Test
+	public void test01() throws Exception {
+		log.info("接收到的报文={}",testPlainText);
+		Document document = XmlUtil.createDocument(testPlainText);
+		String txCode = XmlUtil.getNodeText(document, "TxCode");
+		log.info("TxCode={}",txCode);
+		//发送通知
+		NotifyService notifyService = notifyServiceMap.get(txCode);
+		if(notifyService == null){
+			throw new RuntimeException("不支持该交易类型");
+		}
+		notifyService.execute(document);
+		//String response = HttpUtil.post("http://192.168.3.65:9090/notice/notify", JSONUtil.toJsonStr(interactionDto));
+		//log.info("应答信息:{}", response);
+	}
+
+
+
 
 	//测试报文
 	private String testPlainText = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" +
@@ -76,20 +105,5 @@ public class Test02 {
 			"</Body>\n" +
 			"</Request>";
 
-	@Test
-	public void test01() throws Exception {
-		log.info("接收到的报文={}",testPlainText);
-		Document document = XmlUtil.createDocument(testPlainText);
-		String txCode = XmlUtil.getNodeText(document, "TxCode");
-		log.info("TxCode={}",txCode);
-		//发送通知
-		NotifyService notifyService = notifyServiceMap.get(txCode);
-		if(notifyService == null){
-			throw new RuntimeException("不支持该交易类型");
-		}
-		notifyService.execute(document);
-		//String response = HttpUtil.post("http://192.168.3.65:9090/notice/notify", JSONUtil.toJsonStr(interactionDto));
-		//log.info("应答信息:{}", response);
-	}
 
 }
