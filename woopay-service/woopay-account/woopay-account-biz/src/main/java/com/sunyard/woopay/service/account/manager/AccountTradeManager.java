@@ -106,7 +106,6 @@ public class AccountTradeManager {
         // 根据账务类型，进行账簿资金变更
         switch (AcctTradeEnum.get(reqDto.getAcctType())) {
             case PAY:
-                acctLogTrade = buildAcctTradeLog(reqDto);
                 acctTradeService.pay(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
             case REFUND:
