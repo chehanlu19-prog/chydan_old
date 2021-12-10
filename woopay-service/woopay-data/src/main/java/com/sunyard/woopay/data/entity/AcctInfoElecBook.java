@@ -78,6 +78,11 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="电子账簿可用余额")
     private BigDecimal usableAmt;
     /**
+     * 电子账簿在途余额
+     */
+    @ApiModelProperty(value="电子账簿在途余额")
+    private BigDecimal pendAmt;
+    /**
      * 币种
      */
     @ApiModelProperty(value="币种")

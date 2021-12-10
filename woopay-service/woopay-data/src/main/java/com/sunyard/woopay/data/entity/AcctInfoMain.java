@@ -24,8 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -92,6 +92,11 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="账户可用余额")
     private BigDecimal usableAmt;
+    /**
+     * 账户在途余额
+     */
+    @ApiModelProperty(value="账户在途余额")
+    private BigDecimal pendAmt;
     /**
      * 币种
      */

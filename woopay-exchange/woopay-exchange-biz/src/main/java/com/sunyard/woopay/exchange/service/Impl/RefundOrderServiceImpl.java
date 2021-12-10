@@ -152,7 +152,7 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		log.info("创建退款预下单，回执：{}", JSONUtil.toJsonStr(result));
 
 		if(result.getCode() != CommonConstants.SUCCESS){
-			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
+			return ApiRespDto.fail(ResponseDto.failureResp(result.getCode()+"", result.getMsg()));
 		}
 		// 解析退款预下单回执结果
 		OrderRefundCreateRespDto orderRefundCreateRespDto = ConvertUtils.convertData(result.getData(), OrderRefundCreateRespDto.class);
