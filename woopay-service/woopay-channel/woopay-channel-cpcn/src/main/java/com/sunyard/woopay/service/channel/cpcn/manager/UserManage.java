@@ -81,7 +81,7 @@ public class UserManage {
         // 2.创建交易请求对象
         Tx2734Request tx2734Request = new Tx2734Request();
         BeanUtils.copyProperties(merchantIntoPieceDto, tx2734Request);
-		if(merchantIntoPieceDto.getAttachInfoList().size()>0) {
+		if(merchantIntoPieceDto.getAttachInfoList() != null && merchantIntoPieceDto.getAttachInfoList().size()>0) {
 			ArrayList<AttachInfo> list = merchantIntoPieceDto.getAttachInfoList();
 			ArrayList<payment.api.vo.AttachInfo> attachInfoList = new ArrayList<>();
 			for (int i = 0; i < list.size(); i++) {
@@ -169,7 +169,7 @@ public class UserManage {
 		if (CpcnResultTool.isSuccess(tx4692ResDto)) {
             UserAccountQueryResDto userAccountQueryResDto = new UserAccountQueryResDto();
             BeanUtils.copyProperties(tx4692ResDto,userAccountQueryResDto);
-			if(tx4692ResDto.getItemList().size()>0) {
+			if(tx4692ResDto.getItemList() != null && tx4692ResDto.getItemList().size()>0) {
 				List<Item> itemList = new ArrayList<>();
 				List<payment.api.vo.Item> list = tx4692ResDto.getItemList();
 				for (int i = 0; i < list.size(); i++) {
@@ -197,7 +197,7 @@ public class UserManage {
 		log.info("解析应答数据:Code={}, plaintext={}",tx4693ResDto.getCode(),tx4693ResDto.getResponsePlainText());
 		if (CpcnResultTool.isSuccess(tx4693ResDto)) {
 			BankAccountBindQueryResDto bankAccountBindQueryResDto = new BankAccountBindQueryResDto();
-			if(tx4693ResDto.getBankAccountList().size()>0) {
+			if(tx4693ResDto.getBankAccountList() != null && tx4693ResDto.getBankAccountList().size()>0) {
 				ArrayList<BankAccount> bankAccountList = new ArrayList<>();
 				ArrayList<payment.api.vo.BankAccount> list = tx4693ResDto.getBankAccountList();
 				for (int i = 0; i < list.size(); i++) {
