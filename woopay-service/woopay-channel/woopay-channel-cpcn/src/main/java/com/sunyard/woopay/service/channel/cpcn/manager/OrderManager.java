@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
@@ -44,16 +43,18 @@ public class OrderManager {
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);
-		ArrayList<SplitItem> list = payApiDto.getSplitItemsList();
-		ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
-		for (int i = 0; i <list.size() ; i++) {
-			payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
-			SplitItem splitItem1 = list.get(i);
-			BeanUtils.copyProperties(splitItem1,splitItem);
-			imageInfoList.add(splitItem);
-			log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+        if(payApiDto.getSplitItemsList().size() > 0) {
+			ArrayList<SplitItem> list = payApiDto.getSplitItemsList();
+			ArrayList<payment.api.vo.SplitItem> imageInfoList = new ArrayList<>();
+			for (int i = 0; i < list.size(); i++) {
+				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
+				SplitItem splitItem1 = list.get(i);
+				BeanUtils.copyProperties(splitItem1, splitItem);
+				imageInfoList.add(splitItem);
+				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
+			}
+			tx5011Request.setSplitItemsList(imageInfoList);
 		}
-		tx5011Request.setSplitItemsList(imageInfoList);
 		tx5011Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5011Request);
         Tx5011Response tx5011ResDto = new Tx5011Response(result.getMessage(),result.getSignature());
