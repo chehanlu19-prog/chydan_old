@@ -26,16 +26,18 @@ public class Txn3003Demo {
      */
     @Test
     public void pagingQueryPayOrderRequest() throws Exception {
-		PagingQueryPayOrderRequest ParameterRequest = new PagingQueryPayOrderRequest();
+		PagingQueryPayOrderRequest parameterRequest = new PagingQueryPayOrderRequest();
 		//用户ID
-		ParameterRequest.setUserId("10002");
+		parameterRequest.setUserId("10002");
+		//商户号
+		parameterRequest.setMerchantId("122809647487778816");
 		//查询类型
-		ParameterRequest.setQueryType(QueryTypeEnum.QUERY_ALL.getCode());
+		parameterRequest.setQueryType(QueryTypeEnum.QUERY_ALL.getCode());
 		//当前页数
-		ParameterRequest.setPageNo(1);
+		parameterRequest.setPageNo(1);
 		//查询笔数
-		ParameterRequest.setPageSize(100);
-        WoopayResponse response = woopayClient.execute(ParameterRequest);
+		parameterRequest.setPageSize(100);
+        WoopayResponse response = woopayClient.execute(parameterRequest);
         System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
     }
 }
