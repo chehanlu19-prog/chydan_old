@@ -59,6 +59,9 @@ public class ElecBookBatchQueryRespDto {
         @ApiModelProperty(value="电子账簿总额")
         private BigDecimal totalAmt;
 
+        @ApiModelProperty(value="电子账簿在途余额")
+        private BigDecimal pendAmt;
+
         @ApiModelProperty(value="电子账簿冻结余额")
         private BigDecimal freezeAmt;
 

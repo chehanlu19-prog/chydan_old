@@ -4,13 +4,16 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.service.account.dto.data.BusinessInfo;
 import com.sunyard.woopay.service.account.dto.data.ContactPersonInfo;
 import com.sunyard.woopay.service.account.dto.data.LegalPersonInfo;
+import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookCreateReqDto;
 import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
 import org.junit.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -22,9 +25,23 @@ public class ElecBookTest {
 
     @Test
     public void batchQueryBookNo() {
-        String apiUrl = "http://127.0.0.1:9002/elec/query/bookNo";
-        Map < String, String > request = new HashMap <>( );
-        request.put("bookNo", "1111");
+        String apiUrl = "http://127.0.0.1:9002/elec/book/query/batch";
+        BookBatchQueryReqDto request = new BookBatchQueryReqDto();
+        List<BookBatchQueryReqDto.ElecBookReqDto> elecBookReqDtos = new ArrayList<>();
+
+        BookBatchQueryReqDto.ElecBookReqDto elecBookReqDto = new BookBatchQueryReqDto.ElecBookReqDto();
+        elecBookReqDto.setBlngSrcId("122823593850568704");
+        elecBookReqDto.setBlngSrcTp("P");
+        elecBookReqDto.setGalleryId("517796156869181440");
+        elecBookReqDtos.add(elecBookReqDto);
+
+        BookBatchQueryReqDto.ElecBookReqDto elecBookReqDto1 = new BookBatchQueryReqDto.ElecBookReqDto();
+        elecBookReqDto1.setBlngSrcId("20000");
+        elecBookReqDto1.setBlngSrcTp("M");
+        elecBookReqDto1.setGalleryId("517796156869181440");
+        elecBookReqDtos.add(elecBookReqDto1);
+
+        request.setElecBookReqDtos(elecBookReqDtos);
 
         System.out.println( "请求信息:" + JSON.toJSONString( request ) );
         String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );

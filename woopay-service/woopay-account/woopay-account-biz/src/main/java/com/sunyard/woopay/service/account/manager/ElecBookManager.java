@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -91,6 +92,7 @@ public class ElecBookManager {
 
             // 遍历批量查询参数
             for(BookBatchQueryReqDto.ElecBookReqDto elecBookReqDto : bookBatchQueryReqDto.getElecBookReqDtos()){
+                // 1、查询电子账户
                 AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                         Wrappers.<AcctInfoMain>query().lambda()
                                 .eq(AcctInfoMain::getBlngSrcTp, elecBookReqDto.getBlngSrcTp())
@@ -99,7 +101,10 @@ public class ElecBookManager {
                 if(null == acctInfoMain){
                     return R.failed("未查询到电子账户记录！");
                 }
-                // 查询电子账簿
+                if(!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
+                    return R.failed("电子账户状态非正常！");
+                }
+                // 2、查询电子账簿
                 QueryWrapper queryWrapper = new QueryWrapper();
                 queryWrapper.eq("acct_no", acctInfoMain.getAcctNo());
                 if(StringUtils.isNotEmpty(elecBookReqDto.getBookType())){
@@ -110,6 +115,9 @@ public class ElecBookManager {
                     return R.failed("未查询到电子账簿记录！");
                 }
                 for(AcctInfoElecBook acctInfoElecBook : elecBooks){
+                    if(!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
+                        return R.failed("电子账簿状态非正常！");
+                    }
                     // 转换应答DTO
                     BookBatchQueryRespDto.ElecBookRespDto elecBookRespDto = new BookBatchQueryRespDto.ElecBookRespDto();
                     BeanUtils.copyProperties(acctInfoElecBook, elecBookRespDto);
