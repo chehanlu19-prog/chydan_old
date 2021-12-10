@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+import org.springframework.util.StringUtils;
 
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
@@ -213,7 +214,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             }
             //调用成功，业务返回失败
             updateInvokeLog(invokeId,"01",result,"00");
-            return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"),respJson.getString("msg")));
+            return ApiRespDto.success(ResponseDto.successResp( new ApiRespContentDto("F", "msg"+data.get("msg"))));
             //参数异常
         } catch (Exception e){
             log.error(e.getMessage());

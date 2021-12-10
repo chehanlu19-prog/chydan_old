@@ -25,18 +25,15 @@ public class OrganInfoQueryDto implements Validate {
      * 机构类型
      */
     @NotNull
-    @ApiModelProperty(value = "结构类型", required = true)
+    @ApiModelProperty(value = "机构类型", required = true)
     private String type;
 
     @NotNull
     @ApiModelProperty(value = "机构号", required = true)
     private String organId;
 
-	@ApiModelProperty(value = "删除标记")
-	private String deletedFlag;
-
-    public static OrganInfoQueryDto build(String type, String organId, String deletedFlag) {
-		return new OrganInfoQueryDto(type, organId, deletedFlag);
+    public static OrganInfoQueryDto build(String type, String organId) {
+		return new OrganInfoQueryDto(type, organId);
     }
 
 	@Override

@@ -8,11 +8,10 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
-import com.sunyard.woopay.service.core.dto.resp.AcqRuleResultDto;
-import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
@@ -60,7 +59,7 @@ public class CoreInnerInvokeManager {
 
 		QueryWrapper<CoreAcqRoute> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("MERCHANT_ID", reqDto.getMerchantId());
-		queryWrapper.eq("DELETED_FLAG", reqDto.getDeletedFlag());
+		queryWrapper.eq("DELETED_FLAG", "Y");
 		CoreAcqRoute coreAcqRoute = coreAcqRouteService.getOne(queryWrapper);
 		if (coreAcqRoute == null) {
 			throw new OrderPayDealException(CoreBizError.NO_CORE_ACQ_RULE);
