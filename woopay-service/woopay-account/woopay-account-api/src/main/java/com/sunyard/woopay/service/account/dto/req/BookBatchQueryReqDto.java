@@ -34,7 +34,14 @@ public class BookBatchQueryReqDto implements Serializable,Validate {
 
         @ApiModelProperty(value="电子账簿类型")
         private String bookType;
-    }
+
+		public ElecBookReqDto(String blngSrcTp, String blngSrcId, String galleryId, String bookType) {
+			this.blngSrcId = blngSrcTp;
+			this.blngSrcId = blngSrcId;
+			this.galleryId = galleryId;
+			this.bookType = bookType;
+		}
+	}
 
     @Override
     public void validateParam() {
