@@ -130,7 +130,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 		QueryWrapper<CoreOrganInfo> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId());
 		queryWrapper.eq("TYPE", coreOrganInfo.getType());
-		queryWrapper.eq("DELETED_FALG", coreOrganInfo.getDeletedFlag());
+		queryWrapper.eq("DELETED_FLAG", "Y");
 		return baseMapper.selectOne(queryWrapper);
 	}
 

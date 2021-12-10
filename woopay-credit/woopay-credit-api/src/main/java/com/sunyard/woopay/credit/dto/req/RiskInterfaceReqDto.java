@@ -17,13 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 public class RiskInterfaceReqDto {
 
-	/*@ApiModelProperty("全局流水号")
-	private String globalSerialNo;
-
-	//YYYY-MM-DD hh24:mm:ss
-	@ApiModelProperty("操作时间")
-	private String transTime;*/
-
+	//准入产品编号为WoopayAdmit   支用为WoopayDisburse
 	@ApiModelProperty("产品编号")
 	private String prodCode;
 
