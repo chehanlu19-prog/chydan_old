@@ -24,7 +24,7 @@ import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
+import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;

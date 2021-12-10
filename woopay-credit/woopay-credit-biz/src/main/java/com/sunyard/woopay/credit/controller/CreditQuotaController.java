@@ -5,8 +5,8 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.credit.manager.CreditQuotaManager;
@@ -32,82 +32,92 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(value = "cr", tags = " 授信额度管理")
 public class CreditQuotaController {
 
-	private CreditQuotaManager creditQuotaManager;
-	private RiskManager riskManager;
-	/**
-	 * 用户授信信息查询
-	 * @param req
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
-	@PostMapping( value = "/user/quota/query" )
-	public ApiRespDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CreditQuotaQueryReqDto> req) {
-		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
-		return ApiRespDto.ok(creditQuotaManager.userCreditQuotaQuery(req.getContent()));
-	}
-	/**
-	 * 用户授信信息查询(内部)
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
-	@PostMapping( value = "/inner/user/quota/query" )
-	public ResponseDto userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req) {
-		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
-		return creditQuotaManager.userCreditQuotaQuery(req);
-	}
-	/**
-	 * 客户订单风控
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "客户订单风控", notes = "客户订单风控")
-	@PostMapping( value = "/customer/order/risk" )
-	public ApiRespDto<CreditQuotaQueryRespDto> customerOrderRisk(@RequestBody ApiReqDto<CustomerOrderRiskReqDto> req) {
-		log.info("客户订单风控请求参数:{}", JSON.toJSON(req));
-		return ApiRespDto.ok(riskManager.customerOrderRisk(req.getContent()));
-	}
-	/**
-	 * 客户额度授信
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "客户额度授信", notes = "客户额度授信")
-	@PostMapping( value = "/customer/credit/quota" )
-	public R customerCreditQuota(@RequestBody CustomerCreditQuotaReqDto req) {
-		log.info("客户额度授信请求参数:{}", JSON.toJSON(req));
-		return creditQuotaManager.customerCreditQuota(req);
-	}
+    private CreditQuotaManager creditQuotaManager;
+    private RiskManager riskManager;
 
-	/**
-	 * 商户额度授信
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "商户额度授信", notes = "商户额度授信")
-	@PostMapping( value = "/merchant/credit/quota" )
-	public R merchantCreditQuota(@RequestBody MerchantCreditQuotaReqDto req) {
-		log.info("商户额度授信请求参数:{}", JSON.toJSON(req));
-		return creditQuotaManager.merchantCreditQuota(req);
-	}
+    /**
+     * 用户授信信息查询
+     *
+     * @param req
+     * @return
+     */
+    @ApiSign
+    @Inner(value = false)
+    @ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
+    @PostMapping(value = "/user/quota/query")
+    public ApiRespDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CreditQuotaQueryReqDto> req) {
+        log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
+        return ApiRespDto.ok(creditQuotaManager.userCreditQuotaQuery(req.getContent()));
+    }
 
-	/**
-	 * 额度变更
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "额度变更", notes = "额度变更")
-	@PostMapping( value = "/change/quota" )
-	public R quotaChange(@RequestBody QuotaChangeReqDto req) {
-		log.info("额度变更请求参数:{}", JSON.toJSON(req));
-		return creditQuotaManager.quotaChange(req);
-	}
+    /**
+     * 用户授信信息查询(内部)
+     *
+     * @param req
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
+    @PostMapping(value = "/inner/user/quota/query")
+    public ResponseDto userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req) {
+        log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
+        return creditQuotaManager.userCreditQuotaQuery(req);
+    }
+
+    /**
+     * 客户订单风控
+     *
+     * @param req
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "客户订单风控", notes = "客户订单风控")
+    @PostMapping(value = "/customer/order/risk")
+    public ApiRespDto<CreditQuotaQueryRespDto> customerOrderRisk(@RequestBody ApiReqDto<CustomerOrderRiskReqDto> req) {
+        log.info("客户订单风控请求参数:{}", JSON.toJSON(req));
+        return ApiRespDto.ok(riskManager.customerOrderRisk(req.getContent()));
+    }
+
+    /**
+     * 客户额度授信
+     *
+     * @param req
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "客户额度授信", notes = "客户额度授信")
+    @PostMapping(value = "/customer/credit/quota")
+    public R customerCreditQuota(@RequestBody CustomerCreditQuotaReqDto req) {
+        log.info("客户额度授信请求参数:{}", JSON.toJSON(req));
+        return creditQuotaManager.customerCreditQuota(req);
+    }
+
+    /**
+     * 商户额度授信
+     *
+     * @param req
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "商户额度授信", notes = "商户额度授信")
+    @PostMapping(value = "/merchant/credit/quota")
+    public R merchantCreditQuota(@RequestBody MerchantCreditQuotaReqDto req) {
+        log.info("商户额度授信请求参数:{}", JSON.toJSON(req));
+        return creditQuotaManager.merchantCreditQuota(req);
+    }
+
+    /**
+     * 额度变更
+     *
+     * @param req
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "额度变更", notes = "额度变更")
+    @PostMapping(value = "/change/quota")
+    public R quotaChange(@RequestBody QuotaChangeReqDto req) {
+        log.info("额度变更请求参数:{}", JSON.toJSON(req));
+        return creditQuotaManager.quotaChange(req);
+    }
 
 }
