@@ -129,4 +129,10 @@ public interface IntoFeign {
     @PostMapping("/credit/getRuleContent")
     R getRuleContent();
 
+	/**
+	 * 计算分期规则
+	 */
+	@PostMapping("/credit/stage/cacl")
+	R caclStageRule (@RequestBody CaclStageRuleReqDto req);
+
 }

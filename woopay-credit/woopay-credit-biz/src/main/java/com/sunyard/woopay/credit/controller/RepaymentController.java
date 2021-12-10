@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
+import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.RepaymentPlanManage;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -77,17 +78,6 @@ public class RepaymentController {
 	}
 
 	/**
-	 * 发起放款
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "发起放款", notes = "发起放款")
-	@PostMapping(value = "/make/loan")
-	public R makeLoan(@RequestBody MakeLoanReqDto req) {
-		log.info("发起放款请求参数:{}", JSON.toJSON(req));
-		return R.ok(repaymentManage.makeLoan(req));
-	}
-
-	/**
 	 * 轮询借据状态
 	 */
 	@Inner(value = false)
@@ -96,17 +86,6 @@ public class RepaymentController {
 	public R pollingIouStatus() {
 		log.info("轮询借据状态");
 		return R.ok(repaymentManage.pollingIouStatus());
-	}
-
-	/**
-	 * 向资方推送放款结果
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "向资方推送放款结果", notes = "向资方推送放款结果")
-	@PostMapping(value = "/loanresult/funder/notice")
-	public R noticeLoanResultToFunder(@RequestBody NoticeLoanResultToFunderReqDto req) {
-		log.info("发起放款请求参数:{}", JSON.toJSON(req));
-		return R.ok(repaymentManage.noticeLoanResultToFunder(req));
 	}
 
 	/**
