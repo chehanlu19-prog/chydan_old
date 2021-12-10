@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.cloud.client.SpringCloudApplication;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
  * @author pigx archetype
@@ -16,6 +17,7 @@ import org.springframework.cloud.client.SpringCloudApplication;
 @SpringCloudApplication
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
+@EnableTransactionManagement
 @MapperScan(basePackages = {"com.sunyard.woopay.data.mapper"})
 public class WoopayOrderApplication {
     public static void main(String[] args) {
