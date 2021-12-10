@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.StringUtils;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -9,13 +10,11 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookCreateReqDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecAcctQueryRespDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookCreateRespDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
+import com.sunyard.woopay.service.account.dto.resp.*;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import lombok.extern.slf4j.Slf4j;
@@ -72,6 +71,58 @@ public class ElecBookManager {
 
         } catch (Exception e) {
             log.error("查询电子账户，处理异常失败！！！", e);
+            return R.failed(RespCode.FAIL.value(), e.getMessage());
+        }
+    }
+
+    /**
+     * 电子账簿批量查询
+     * @param bookBatchQueryReqDto
+     * @return
+     */
+    public R batchQueryElecBook(BookBatchQueryReqDto bookBatchQueryReqDto){
+        try {
+            log.info("收到电子账簿查询请求:{}", JSONUtil.toJsonStr(bookBatchQueryReqDto));
+            // 存放集合
+            List<BookBatchQueryRespDto.ElecBookRespDto> elecBookRespDtoList = new ArrayList<>();
+            BookBatchQueryRespDto bookBatchQueryRespDto = new BookBatchQueryRespDto();
+            // 参数校验
+            bookBatchQueryReqDto.validateParam();
+
+            // 遍历批量查询参数
+            for(BookBatchQueryReqDto.ElecBookReqDto elecBookReqDto : bookBatchQueryReqDto.getElecBookReqDtos()){
+                AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
+                        Wrappers.<AcctInfoMain>query().lambda()
+                                .eq(AcctInfoMain::getBlngSrcTp, elecBookReqDto.getBlngSrcTp())
+                                .eq(AcctInfoMain::getBlngSrcId, elecBookReqDto.getBlngSrcId())
+                                .eq(AcctInfoMain::getGalleryId, elecBookReqDto.getGalleryId()));
+                if(null == acctInfoMain){
+                    return R.failed("未查询到电子账户记录！");
+                }
+                // 查询电子账簿
+                QueryWrapper queryWrapper = new QueryWrapper();
+                queryWrapper.eq("acct_no", acctInfoMain.getAcctNo());
+                if(StringUtils.isNotEmpty(elecBookReqDto.getBookType())){
+                    queryWrapper.eq("book_type", elecBookReqDto.getBookType());
+                }
+                List<AcctInfoElecBook> elecBooks = acctInfoElecBookService.list(queryWrapper);
+                if(elecBooks.isEmpty()){
+                    return R.failed("未查询到电子账簿记录！");
+                }
+                for(AcctInfoElecBook acctInfoElecBook : elecBooks){
+                    // 转换应答DTO
+                    BookBatchQueryRespDto.ElecBookRespDto elecBookRespDto = new BookBatchQueryRespDto.ElecBookRespDto();
+                    BeanUtils.copyProperties(acctInfoElecBook, elecBookRespDto);
+                    BeanUtils.copyProperties(acctInfoMain, elecBookRespDto);
+                    elecBookRespDtoList.add(elecBookRespDto);
+                }
+            }
+            // 应答返回
+            bookBatchQueryRespDto.setElecBookRespDtos(elecBookRespDtoList);
+            return R.ok(bookBatchQueryRespDto);
+
+        } catch (Exception e) {
+            log.error("查询电子账簿信息，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
