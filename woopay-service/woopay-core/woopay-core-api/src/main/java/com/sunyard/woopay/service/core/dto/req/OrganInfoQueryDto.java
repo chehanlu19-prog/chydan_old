@@ -1,5 +1,8 @@
 package com.sunyard.woopay.service.core.dto.req;
 
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.dto.Validate;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -16,18 +19,25 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "机构名称查询")
-public class OrganInfoQueryDto {
+public class OrganInfoQueryDto implements Validate {
 
     /**
      * 机构类型
      */
-    @ApiModelProperty(value = "结构类型", required = true)
-    private String organType;
+    @NotNull
+    @ApiModelProperty(value = "机构类型", required = true)
+    private String type;
 
+    @NotNull
     @ApiModelProperty(value = "机构号", required = true)
     private String organId;
 
-    public static OrganInfoQueryDto build(String organType, String organId) {
-        return new OrganInfoQueryDto(organType, organId);
+    public static OrganInfoQueryDto build(String type, String organId) {
+		return new OrganInfoQueryDto(type, organId);
     }
+
+	@Override
+	public void validateParam() {
+		ParamValidateUtils.validate(this);
+	}
 }

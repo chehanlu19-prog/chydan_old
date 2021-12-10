@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+import org.springframework.util.StringUtils;
 
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
@@ -72,11 +73,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
-        //校验参数
-        apiReqDto.validateParam();
+
         CustomerSyncDto syncDto = apiReqDto.getContent();
-        //校验参数
-        syncDto.validateParam();
+
         CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
         coreCustomerInf.setCustomerId(syncDto.getCustomerId());
         coreCustomerInf.setCustomerName(syncDto.getCustomerName());
@@ -114,13 +113,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         //校验参数
         apiReqDto.validateParam();
         CustomerAuthDto authDto = apiReqDto.getContent();
-
-        //校验参数
-        authDto.validateParam();
         AuthInfo infoDto = authDto.getAuthInfo();
-
-		//校验参数
-		infoDto.validateParam();
 
 		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(authDto.getCustomerId());
 		if (coreCustomerInf == null){
@@ -157,11 +150,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 }
                 //调用成功，业务返回失败
                 updateInvokeLog(invokeId,"01",result,"00");
-                return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "实名认证失败")));
+                return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", respJson.getString("resultMsg"))));
             }
             //调用成功,业务返回失败
             updateInvokeLog(invokeId,"01",result,"00");
-            return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"), respJson.getString("msg")));
+            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", respJson.getString("msg"))));
         }catch (Exception e){
 			log.error("系统异常:{}", e.getMessage());
             //更新调用结果为失败
@@ -176,8 +169,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
         //校验参数
         apiReqDto.validateParam();
         CustomerFaceDto faceDto = apiReqDto.getContent();
-        //检验参数
-        faceDto.validateParam();
 
         //校验实名认证是否成功
 		QueryWrapper<CoreCustomerInf> queryWrapper = new QueryWrapper<>();
@@ -223,7 +214,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             }
             //调用成功，业务返回失败
             updateInvokeLog(invokeId,"01",result,"00");
-            return ApiRespDto.success(ResponseDto.failureResp(respJson.getString("code"),respJson.getString("msg")));
+            return ApiRespDto.success(ResponseDto.successResp( new ApiRespContentDto("F", "msg"+data.get("msg"))));
             //参数异常
         } catch (Exception e){
             log.error(e.getMessage());

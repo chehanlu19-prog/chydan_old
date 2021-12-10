@@ -41,5 +41,7 @@
         AND C1.STATUS='01' AND C1.DELETED_FLAG='Y'
         AND C2.STATUS='01' AND C2.DELETED_FLAG='Y'
         AND C1.ORGAN_ID=#{organId}
+        AND C1.GALLERY_ID=#{galleryId}
+        AND C1.PAY_CHANNEL=#{payChannel}
     </select>
 </mapper>

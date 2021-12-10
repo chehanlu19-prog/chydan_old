@@ -2,7 +2,9 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrgNameQueryDto;
@@ -44,7 +46,7 @@ public class CoreInnerInvokeController {
     @PostMapping(value = "/coreInnerInvoke/queryOrgInfoByCondition")
     @Inner(false)
     R<CoreOrganInfo> queryOrgInfoByCondition(@RequestBody OrganInfoQueryDto reqDto) {
-        return null;
+        return coreInnerInvokeManager.queryOrgInfoByCondition(reqDto);
     }
 
     @ApiOperation(value = "内部接口-查询客户名称")
@@ -57,7 +59,12 @@ public class CoreInnerInvokeController {
     @ApiOperation(value = "内部接口-根据机构编号查询")
     @PostMapping(value = "/queryAcqRouteInfByMerchantId")
     @Inner(value = false)
-    public R queryAcqRouteInfByMerchantId(@RequestBody AcqRuleQueryDto reqDto) {
+    public R<CoreOrganInfo> queryAcqRouteInfByMerchantId(@RequestBody AcqRuleQueryDto reqDto) {
         return coreInnerInvokeManager.queryAcqRouteInfByMerchantId(reqDto);
     }
+
+    @ApiOperation(value = "内部接口-支付方式查询")
+	public R<CorePayMethInfo> queryPayMethodsByCondition(@RequestBody AcqRuleQueryDto reqDto) {
+		return coreInnerInvokeManager.queryPayMethodsByCondition(reqDto);
+	}
 }
