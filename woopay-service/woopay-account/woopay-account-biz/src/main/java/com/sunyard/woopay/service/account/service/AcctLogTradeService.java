@@ -22,6 +22,8 @@ import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
 
+import java.util.List;
+
 /**
  * 账户流水表
  *
@@ -31,12 +33,17 @@ import com.sunyard.woopay.data.entity.AcctLogTrade;
 public interface AcctLogTradeService extends IService<AcctLogTrade> {
 
     /**
-     * 记账处理
+     * 新增
      * @param acctLogTrade
-     * @param acctInfoElecBook
-     * @param acctInfoMain
      * @return
      */
-    Boolean saveAcctTradeInfo(AcctLogTrade acctLogTrade, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain);
+    Boolean insert(AcctLogTrade acctLogTrade);
+
+    /**
+     * 批量新增
+     * @param acctLogTradeList
+     * @return
+     */
+    Boolean insertBatch(List<AcctLogTrade> acctLogTradeList);
 
 }

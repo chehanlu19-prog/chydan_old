@@ -31,6 +31,7 @@
                         <result property="totalAmt" column="TOTAL_AMT"/>
                         <result property="freezeAmt" column="FREEZE_AMT"/>
                         <result property="usableAmt" column="USABLE_AMT"/>
+                        <result property="pendAmt" column="PEND_AMT"/>
                         <result property="currency" column="CURRENCY"/>
                         <result property="effectTime" column="EFFECT_TIME"/>
                         <result property="invalidTime" column="INVALID_TIME"/>
@@ -40,4 +41,56 @@
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
             </resultMap>
+
+      <!--更新账簿可用余额，进账-->
+      <update id="updateUsableAmtIn" parameterType="java.util.List">
+          <foreach collection="list" item="item" index="index" separator=";" >
+              UPDATE acct_info_elec_book
+              <set>
+                  UPDATED_TIME = now(),
+                  USABLE_AMT = USABLE_AMT + #{item.usableAmt,jdbcType=DECIMAL},
+                  TOTAL_AMT = TOTAL_AMT + #{item.usableAmt,jdbcType=DECIMAL}
+              </set>
+              WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+          </foreach>
+      </update>
+
+      <!--更新账簿在途余额，进账-->
+      <update id="updatePendAmtIn" parameterType="java.util.List">
+          <foreach collection="list" item="item" index="index" separator=";" >
+              UPDATE acct_info_elec_book
+              <set>
+                  UPDATED_TIME = now(),
+                  PEND_AMT = PEND_AMT + #{item.pendAmt,jdbcType=DECIMAL},
+                  TOTAL_AMT = TOTAL_AMT + #{item.pendAmt,jdbcType=DECIMAL}
+              </set>
+              WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+          </foreach>
+      </update>
+
+    <!--更新账簿可用余额，出账-->
+    <update id="updateUsableAmtOut" parameterType="java.util.List">
+        <foreach collection="list" item="item" index="index" separator=";" >
+            UPDATE acct_info_elec_book
+            <set>
+                UPDATED_TIME = now(),
+                USABLE_AMT = USABLE_AMT - #{item.usableAmt,jdbcType=DECIMAL},
+                TOTAL_AMT = TOTAL_AMT - #{item.usableAmt,jdbcType=DECIMAL}
+            </set>
+            WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+        </foreach>
+    </update>
+
+    <!--更新账簿在途余额，出账-->
+    <update id="updatePendAmtOut" parameterType="java.util.List">
+        <foreach collection="list" item="item" index="index" separator=";" >
+            UPDATE acct_info_elec_book
+            <set>
+                UPDATED_TIME = now(),
+                PEND_AMT = PEND_AMT - #{item.pendAmt,jdbcType=DECIMAL},
+                TOTAL_AMT = TOTAL_AMT - #{item.pendAmt,jdbcType=DECIMAL}
+            </set>
+            WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+        </foreach>
+    </update>
 </mapper>

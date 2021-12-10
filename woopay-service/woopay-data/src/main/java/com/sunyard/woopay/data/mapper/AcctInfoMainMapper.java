@@ -18,8 +18,11 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * 账户信息表
@@ -30,4 +33,29 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface AcctInfoMainMapper extends WoopayBaseMapper<AcctInfoMain> {
 
+    /**
+     * 在途余额进账
+     * @param acctInfoMainList
+     */
+    void updatePendAmtIn(List<AcctInfoMain> acctInfoMainList);
+
+    /**
+     * 在途余额出账
+     * @param acctInfoMainList
+     */
+    void updatePendAmtOut(List<AcctInfoMain> acctInfoMainList);
+
+    /**
+     * 可用余额进账
+     * @param acctInfoMainList
+     * @return
+     */
+    int updateUsableAmtIn(List<AcctInfoMain> acctInfoMainList);
+
+    /**
+     * 可用余额出账
+     * @param acctInfoMainList
+     * @return
+     */
+    int updateUsableAmtOut(List<AcctInfoMain> acctInfoMainList);
 }
