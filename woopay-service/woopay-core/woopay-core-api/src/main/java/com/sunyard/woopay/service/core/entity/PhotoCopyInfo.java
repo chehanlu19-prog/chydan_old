@@ -15,7 +15,7 @@ public class PhotoCopyInfo {
 	/**
 	 * 主要存放图片id
 	 */
-	private String imageId;
+	private String id;
 
 	/**
 	 * oss桶名

@@ -62,3 +62,13 @@ export function getOpenWindowData(organId) {
     method: 'get'
   })
 }
+
+
+//影印件采集
+export function uploadImage(data){
+  return request({
+    url: '/core/coreorganexpandinfo/uploadImage',
+    method: 'post',
+    data: data
+  })
+}

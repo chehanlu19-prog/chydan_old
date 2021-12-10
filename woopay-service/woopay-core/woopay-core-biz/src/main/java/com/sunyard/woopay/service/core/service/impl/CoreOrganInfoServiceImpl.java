@@ -83,6 +83,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
         coreOrganInfo.setUpdatedTime(LocalDateTime.now());
         coreOrganInfo.setStatus(ParamResolver.getStr("CORE_ORGAN_STATUS"));
         coreOrganInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		coreOrganInfo.setAcctStatus("00");
         return SqlHelper.retBool(baseMapper.insert(coreOrganInfo));
     }
 

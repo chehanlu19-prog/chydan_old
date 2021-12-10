@@ -25,4 +25,9 @@ public class PhotoCopyPo {
 	 * 身份证国徽面
 	 */
 	private PhotoCopyInfo idCardTna;
+
+	/**
+	 * 个体工商营业执照
+	 */
+	private PhotoCopyInfo retailerLicenseImg;
 }

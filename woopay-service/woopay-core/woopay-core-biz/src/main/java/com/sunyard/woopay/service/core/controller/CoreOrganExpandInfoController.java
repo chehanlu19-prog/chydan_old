@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import io.swagger.annotations.Api;
@@ -116,5 +117,17 @@ public class CoreOrganExpandInfoController {
 	@GetMapping("/getOpenWindowData/{organId}")
 	public R getOpenWindowData(@PathVariable String organId){
 		return R.ok(coreOrganExpandInfoService.getOpenWindowData(organId));
+	}
+
+	/**
+	 * 影印件上传
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/uploadImage")
+	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交")
+	public R uploadImage(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo);
 	}
 }
