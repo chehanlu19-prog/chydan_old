@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * @author xin.zh
  * @program: woopay
- * @description: 初始化消息队列
+ * @description: 初始化消息队列-用户签约
  * @date 2021-03-16 08:59:28
  * @Version 1.0
  */
