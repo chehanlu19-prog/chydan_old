@@ -191,19 +191,26 @@ public class GalleryOrderManager {
 		CreditQuotaQueryReqDto merchantReqDto = new CreditQuotaQueryReqDto();
 		merchantReqDto.setQueryType("M");
 		merchantReqDto.setUserId(orderLogPay.getMerchantId());
-		merchantReqDto.setOrderId(orderLogPay.getOrderId());
 		ResponseDto<CreditQuotaQueryRespDto> merchantRespDto = intoFeign.userCreditQuotaQuery(merchantReqDto);
-		String merchantCanStage = merchantRespDto.getBizContent().getCanStage();
+		if(merchantRespDto.isFail()){
+			throw new OrderPayDealException(OrderPayDealError.CREDIT_STATUS_ERROR);
+		}
+		BigDecimal mUsableQuota = new BigDecimal(merchantRespDto.getBizContent().getUsableQuota());
+
 		//客户额度
 		CreditQuotaQueryReqDto customerReqDto = new CreditQuotaQueryReqDto();
 		customerReqDto.setQueryType("C");
 		customerReqDto.setUserId(orderLogPay.getCustomerId());
-		customerReqDto.setOrderId(orderLogPay.getOrderId());
 		ResponseDto<CreditQuotaQueryRespDto>  customerRespDto = intoFeign.userCreditQuotaQuery(customerReqDto);
-		String customerCanStage = customerRespDto.getBizContent().getCanStage();
+		if(customerRespDto.isFail()){
+			throw new OrderPayDealException(OrderPayDealError.CREDIT_STATUS_ERROR);
+		}
+		BigDecimal cUsableQuota = new BigDecimal(customerRespDto.getBizContent().getUsableQuota());
 
+		//比较借款总金额和额度
+		BigDecimal iouSumAmt = orderLogPay.getIouSumAmt();
 		//处理额度检查结果
-		if(merchantCanStage != "Y" || customerCanStage != "Y"){
+		if(mUsableQuota.compareTo(iouSumAmt)==-1 || cUsableQuota.compareTo(iouSumAmt)==-1){
 			//额度检查不通过，进行全额付款
 			orderLogPay.setBizType("00");//支付类型--置为全额支付
 			orderLogPay.setIouSumAmt(new BigDecimal(0));//借款总金额--置为0
