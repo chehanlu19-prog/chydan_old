@@ -24,7 +24,7 @@ import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.service.core.dto.resp.OrgNameResultDto;
+import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -123,6 +123,15 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public OrgNameResultDto queryOrgNameById(String organId) {
 		return baseMapper.queryOrgNameById(organId);
+	}
+
+	@Override
+	public CoreOrganInfo queryOrgInfo(CoreOrganInfo coreOrganInfo) {
+		QueryWrapper<CoreOrganInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId());
+		queryWrapper.eq("TYPE", coreOrganInfo.getType());
+		queryWrapper.eq("DELETED_FLAG", "Y");
+		return baseMapper.selectOne(queryWrapper);
 	}
 
 

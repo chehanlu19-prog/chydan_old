@@ -2,11 +2,12 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
@@ -14,10 +15,13 @@ import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
-import com.sunyard.woopay.service.account.service.AcctLogTradeService;
+import com.sunyard.woopay.service.account.service.AcctTradeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 
 /**
  * @author daoq.c
@@ -29,13 +33,17 @@ import org.springframework.stereotype.Service;
 public class AccountTradeManager {
 
     @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
+
+    @Autowired
+    private AcctTradeService acctTradeService;
+    @Autowired
+
     private AcctInfoMainService acctInfoMainService;
 
     @Autowired
     private AcctInfoElecBookService acctInfoElecBookService;
-
-    @Autowired
-    private AcctLogTradeService acctLogTradeService;
 
     /**
      * 记账
@@ -80,64 +88,65 @@ public class AccountTradeManager {
             return R.ok(amtTradeAcctRespDto);
 
         } catch (Exception e) {
-            log.error("支付记账，处理异常失败！！！", e);
+            log.error("电子账簿记账，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
 
     /**
      * 执行记账
-     * @param amtTradeAcctReqDto
+     * @param reqDto
      * @param acctInfoElecBook
      * @param acctInfoMain
      * @return
      */
-    private R executeRecordAcct(AmtTradeAcctReqDto amtTradeAcctReqDto, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
-
-        AcctLogTrade acctLogTrade = new AcctLogTrade();
-        if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "01")){
-            // 支付
-            acctLogTrade.setAcctDrctn(AcctDrctnEnum.IN.getCode());
-            acctLogTrade.setAcctAmtType("02");
-            //
-            Boolean status = acctLogTradeService.saveAcctTradeInfo(acctLogTrade, acctInfoElecBook, acctInfoMain);
-            if(!status){
-                return R.failed("");
-            }
-        } else if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "02")){
-            // 退款
-            acctLogTrade.setAcctDrctn(AcctDrctnEnum.OUT.getCode());
-            acctLogTrade.setAcctAmtType("01");
-            //
-            Boolean status = acctLogTradeService.saveAcctTradeInfo(acctLogTrade, acctInfoElecBook, acctInfoMain);
-            if(!status){
-                return R.failed("");
-            }
-        } else if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "04")){
-            // 提现
-            acctLogTrade.setAcctDrctn(AcctDrctnEnum.OUT.getCode());
-            acctLogTrade.setAcctAmtType("01");
-            //
-            Boolean status = acctLogTradeService.saveAcctTradeInfo(acctLogTrade, acctInfoElecBook, acctInfoMain);
-            if(!status){
-                return R.failed("");
-            }
-        } else if(StringUtils.equals(amtTradeAcctReqDto.getAcctType(), "05")){
-            // 充值
-            acctLogTrade.setAcctDrctn(AcctDrctnEnum.IN.getCode());
-            acctLogTrade.setAcctAmtType("01");
-            //
-            Boolean status = acctLogTradeService.saveAcctTradeInfo(acctLogTrade, acctInfoElecBook, acctInfoMain);
-            if(!status){
-                return R.failed("");
-            }
-        } else {
-            return R.failed("记账类型错误，不支持该记账类型交易！！！");
+    private R executeRecordAcct(AmtTradeAcctReqDto reqDto, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
+        // 账务记账流水
+        AcctLogTrade acctLogTrade = buildAcctTradeLog(reqDto);;
+        // 根据账务类型，进行账簿资金变更
+        switch (AcctTradeEnum.get(reqDto.getAcctType())) {
+            case PAY:
+                acctTradeService.pay(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                break;
+            case REFUND:
+                // TODO 校验原记账流水
+                // 校验提现金额，是否大于电子账簿可用余额
+                if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
+                    return R.failed("电子账簿可用余额资金不足，无法进行退款记账！");
+                }
+                acctTradeService.refund(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                break;
+            case WITHDRAWAL:
+                // 校验提现金额，是否大于电子账簿可用余额
+                if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
+                    return R.failed("电子账簿可用余额资金不足，无法进行提现记账！");
+                }
+                acctTradeService.withdrawal(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                break;
+            case RECHARGE:
+                acctTradeService.recharge(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                break;
+            default:
+                return R.failed("记账类型错误，不支持记账交易！！！");
         }
-
         return R.ok(acctLogTrade);
-
     }
 
+    /**
+     * 构建记账流水
+     * @param reqDto
+     * @return
+     */
+    private AcctLogTrade buildAcctTradeLog(AmtTradeAcctReqDto reqDto){
+        // 新增保存记账流水
+        AcctLogTrade acctLogTrade = new AcctLogTrade();
+        BeanUtils.copyProperties(reqDto, acctLogTrade);
+        acctLogTrade.setType(reqDto.getAcctType());
+        acctLogTrade.setAcctId(sequence.nextNo());
+        acctLogTrade.setCurrency("CNY");
+        acctLogTrade.setAcctDate(DateUtils.getDate());
+        acctLogTrade.setAcctAmt(new BigDecimal(reqDto.getAcctAmt()));
+        return acctLogTrade;
+    }
 
 }

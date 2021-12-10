@@ -1,7 +1,9 @@
 package com.sunyard.woopay.service.core.dto;
 
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ApiError;
 import io.swagger.annotations.ApiModel;
@@ -19,12 +21,11 @@ import java.io.Serializable;
 public class CustomerQueryDto implements ApiReqContentDto, Serializable {
 
     @ApiModelProperty(value = "客户号", required = true)
+	@NotNull
     private String customerId;
 
     @Override
     public void validateParam() {
-        if(StringUtils.isEmpty(this.customerId)){
-            throw new ParamValidateMissException(ApiError.LACK_CUSTOMER_ID);
-        }
+		ParamValidateUtils.validate(this);
     }
 }

@@ -17,19 +17,16 @@
 
 package com.sunyard.woopay.service.core.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
-import org.apache.commons.io.filefilter.FalseFileFilter;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -128,25 +125,26 @@ public class CoreAcqGalleryInfoController {
     }
 
 
-	/**
-	 * 校验通道名称不可重复
-	 * @param coreAcqGalleryInfo
-	 * @return
-	 */
-	@PostMapping("/checkName/check")
-	public R checkName(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo){
-		return R.ok(coreAcqGalleryInfoService.checkName(coreAcqGalleryInfo));
-	}
+    /**
+     * 校验通道名称不可重复
+     *
+     * @param coreAcqGalleryInfo
+     * @return
+     */
+    @PostMapping("/checkName/check")
+    public R checkName(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
+        return R.ok(coreAcqGalleryInfoService.checkName(coreAcqGalleryInfo));
+    }
 
-	/**
-	 * 获取收单通道下拉列表数据
-	 *
-	 * @return R
-	 */
-	@SysLog("获取收单通道下拉列表数据")
-	@GetMapping("/info/selectDic")
-	public R selectDic() {
-		return R.ok(coreAcqGalleryInfoService.selectDic());
-	}
+    /**
+     * 获取收单通道下拉列表数据
+     *
+     * @return R
+     */
+    @SysLog("获取收单通道下拉列表数据")
+    @GetMapping("/info/selectDic")
+    public R selectDic() {
+        return R.ok(coreAcqGalleryInfoService.selectDic());
+    }
 
 }

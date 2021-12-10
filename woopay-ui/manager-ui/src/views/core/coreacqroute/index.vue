@@ -38,7 +38,7 @@
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreacqroute'
+    import {fetchList, getObj, addObj, putObj, delObj,checkRoute} from '@/api/core/coreacqroute'
     import {tableOption} from '@/const/crud/core/coreacqroute'
     import {mapGetters} from 'vuex'
 
@@ -103,13 +103,22 @@
                 });
             },
             handleSave: function (row, done,loading) {
-                addObj(row).then(data => {
-                    this.$message.success('添加成功')
+                var data={merchantId:row.merchantId,galleryId:row.galleryId,funderId:row.funderId}
+                checkRoute(data).then(response=>{
+                  if(response.data.data){
+                    this.$message.success('添加失败，已经存在该路由！')
                     done()
-                    this.getList(this.page)
-                }).catch(() => {
-                    loading();
-                });
+                  }else {
+                    addObj(row).then(data => {
+                      this.$message.success('添加成功')
+                      done()
+                      this.getList(this.page)
+                    }).catch(() => {
+                      loading();
+                    });
+                  }
+                })
+
             },
             sizeChange(pageSize){
                 this.page.pageSize = pageSize

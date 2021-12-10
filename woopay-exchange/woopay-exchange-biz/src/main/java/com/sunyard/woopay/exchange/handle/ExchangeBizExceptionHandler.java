@@ -18,6 +18,7 @@
 package com.sunyard.woopay.exchange.handle;
 
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
@@ -86,6 +87,20 @@ public class ExchangeBizExceptionHandler {
      */
     @ExceptionHandler(OrderPayDealException.class)
     public ApiRespDto handleOrderPayDealException(OrderPayDealException e) {
+        ApiRespDto resp = ApiRespDto.fail(ApiRespCode.DEAL_BIZ_ERROR, e);
+        // TODO 签名
+        log.error("业务处理失败 ex={}", e.getMessage());
+        return resp;
+    }
+
+    /**
+     * BusinessProcessFailException
+     *
+     * @param e the e
+     * @return R
+     */
+    @ExceptionHandler(BusinessProcessFailException.class)
+    public ApiRespDto handleBusinessProcessFailException(BusinessProcessFailException e) {
         ApiRespDto resp = ApiRespDto.fail(ApiRespCode.DEAL_BIZ_ERROR, e);
         // TODO 签名
         log.error("业务处理失败 ex={}", e.getMessage());

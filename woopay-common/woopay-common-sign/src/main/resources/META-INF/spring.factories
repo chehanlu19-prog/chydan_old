@@ -1,0 +1,10 @@
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  com.sunyard.woopay.common.sign.service.impl.TokenServiceImpl,\
+  com.sunyard.woopay.common.sign.service.impl.SignServiceTokenImpl,\
+  com.sunyard.woopay.common.sign.service.impl.SignServiceRSAImpl,\
+  com.sunyard.woopay.common.sign.service.impl.SignServiceNAImpl,\
+  com.sunyard.woopay.common.sign.service.impl.SignServiceMD5Impl,\
+  com.sunyard.woopay.common.sign.service.impl.SecurityServiceNAImpl,\
+  com.sunyard.woopay.common.sign.service.impl.SecurityServiceBase64Impl,\
+  com.sunyard.woopay.common.sign.aspect.ApiSignAspect
+

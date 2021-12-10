@@ -56,7 +56,7 @@ public class Test01 {
 		list.add(imageInfo);
 		postReqBody.setImageInfoList(list);
 		log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
-		String response = HttpUtil.post("http://localhost:9090/cpcn/openaccount/photoCopyCollect", JSONUtil.toJsonStr(postReqBody));
+		String response = HttpUtil.post("http://localhost:9090/photoCopyCollect", JSONUtil.toJsonStr(postReqBody));
 		log.info("应答信息:{}", response);
     }
 
@@ -65,26 +65,27 @@ public class Test01 {
         //4600-绑卡
 		CardBindDto cardBindDto = new CardBindDto();
 		cardBindDto.setBindingTxSN(GUIDGenerator.genGUID()); //202111221600406273980727369
-		cardBindDto.setUserID("a001");
+		cardBindDto.setUserID("bindcard001");
 		cardBindDto.setBankCardType("10");
 		cardBindDto.setOperationFlag("10");
 		cardBindDto.setBindingWay("20");
 		cardBindDto.setBankAccountType("12");
 		cardBindDto.setBankAccountName("100");
 		cardBindDto.setBankID("100");
-		cardBindDto.setBankAccountNumber("6255861839201749110");
+		cardBindDto.setBankAccountNumber("6255861839201749130");
 		cardBindDto.setBranchName("邮政银行");
 		cardBindDto.setProvince("33");
 		cardBindDto.setCity("330100");
 		cardBindDto.setValidDate("2210");
 		cardBindDto.setCVN2("110");
+		cardBindDto.setNoticeURL("http://192.168.3.65:9090/notice/notify");
         //tx4611Request.setNoticeURL(noticeURL);
         //tx4611Request.setPageURL(pageURL);
 		cardBindDto.setBankPhoneNumber("18362918308");
 		cardBindDto.setCredentialType("0");
 		cardBindDto.setCredentialNumber("620444199709071914");
 		log.info("请求参数{}", JSONUtil.toJsonStr(cardBindDto));
-		String response = HttpUtil.post("http://localhost:9090/cpcn/openaccount/cardBind", JSONUtil.toJsonStr(cardBindDto));
+		String response = HttpUtil.post("http://localhost:9090/cardBind", JSONUtil.toJsonStr(cardBindDto));
 		log.info("应答信息:{}", response);
     }
 
@@ -92,13 +93,13 @@ public class Test01 {
     public void test4613() throws Exception {
         //4613-绑卡确认
 		CardBindConfirmDto cardBindConfirmDto = new CardBindConfirmDto();
-		cardBindConfirmDto.setTxSN("202112071408441508644381286");
+		cardBindConfirmDto.setTxSN("202112091711179383055492896");
 		cardBindConfirmDto.setVerifyWay("20");
         //tx4613Request.setSMSCode("134679");
-		cardBindConfirmDto.setAmount("11");
+		cardBindConfirmDto.setAmount("12");
 //        tx4613Request.process();
 		log.info("请求参数{}", JSONUtil.toJsonStr(cardBindConfirmDto));
-		String response = HttpUtil.post("http://localhost:9090/cpcn/openaccount/cardBindConfirm", JSONUtil.toJsonStr(cardBindConfirmDto));
+		String response = HttpUtil.post("http://localhost:9090/cardBindConfirm", JSONUtil.toJsonStr(cardBindConfirmDto));
 		log.info("应答信息:{}", response);
 
     }
@@ -113,7 +114,7 @@ public class Test01 {
 		accountOrCardQueryDto.setOperationFlag("10");
 		accountOrCardQueryDto.setUserType("12");
 		log.info("请求参数{}", JSONUtil.toJsonStr(accountOrCardQueryDto));
-		String response = HttpUtil.post("http://localhost:9090/cpcn/openaccount/accountOrCardQuery", JSONUtil.toJsonStr(accountOrCardQueryDto));
+		String response = HttpUtil.post("http://localhost:9090/accountOrCardQuery", JSONUtil.toJsonStr(accountOrCardQueryDto));
 		log.info("应答信息:{}", response);
 
     }
@@ -157,7 +158,7 @@ public class Test01 {
 		openAccountDto.setLegalPersonEmail("123@qq.com");
 
 		log.info("请求参数{}", JSONUtil.toJsonStr(openAccountDto));
-		String response = HttpUtil.post("http://localhost:9090/cpcn/openaccount/openAccount", JSONUtil.toJsonStr(openAccountDto));
+		String response = HttpUtil.post("http://localhost:9090/openAccount", JSONUtil.toJsonStr(openAccountDto));
 		log.info("应答信息:{}", response);
 
     }

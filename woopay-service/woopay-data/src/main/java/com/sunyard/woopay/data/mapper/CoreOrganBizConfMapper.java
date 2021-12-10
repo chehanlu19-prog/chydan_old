@@ -19,8 +19,8 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
-import com.sunyard.woopay.service.core.dto.PayMeth;
-import com.sunyard.woopay.service.core.dto.PayMethResultDto;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.po.PayMeth;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -35,5 +35,7 @@ import java.util.List;
 public interface CoreOrganBizConfMapper extends WoopayBaseMapper<CoreOrganBizConf> {
 
     List<PayMeth> queryPayMeth(String organId);
+
+	List<CorePayMethInfo> queryPayMethByConditon(CoreOrganBizConf coreOrganBizConf);
 
 }

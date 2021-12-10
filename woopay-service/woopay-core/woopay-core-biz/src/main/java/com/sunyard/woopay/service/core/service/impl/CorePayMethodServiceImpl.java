@@ -4,12 +4,10 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
-import com.sunyard.woopay.service.core.dto.PayMeth;
+import com.sunyard.woopay.data.po.PayMeth;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
-import com.sunyard.woopay.service.core.dto.PayMethResultDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,11 +30,8 @@ public class CorePayMethodServiceImpl implements PayMethodService {
     @Override
     public ApiRespDto<PayMethResultDto> queryPayMethods(ApiReqDto<PayMethQueryDto> apiReqDto) {
 
-        //校验参数
-         apiReqDto.validateParam();
         PayMethQueryDto payMethQueryDto = apiReqDto.getContent();
-        //校验参数
-        payMethQueryDto.validateParam();
+
         //根据机构号查询支付方式
         List<PayMeth> resultDto = coreOrganBizConfMapper.queryPayMeth(payMethQueryDto.getOrganId());
         if(!resultDto.isEmpty()){

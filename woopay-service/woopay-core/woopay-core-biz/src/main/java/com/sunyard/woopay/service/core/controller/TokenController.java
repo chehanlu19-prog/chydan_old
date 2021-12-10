@@ -2,8 +2,8 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.security.annotation.ApiSign;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.service.core.dto.TokenApplyReqContent;
 import com.sunyard.woopay.service.core.dto.TokenApplyRespContent;
 import com.sunyard.woopay.service.core.manager.TokenManager;

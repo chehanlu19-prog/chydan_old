@@ -1,9 +1,8 @@
 package com.sunyard.woopay.service.core.dto;
 
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
-import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.core.util.enums.ApiError;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -19,12 +18,15 @@ import java.io.Serializable;
 @Data
 public class CustomerSyncDto implements ApiReqContentDto, Serializable {
 
+	@NotNull
     @ApiModelProperty(value = "客户号", required = true)
     private String customerId;
 
+	@NotNull
     @ApiModelProperty(value = "客户姓名",required = true)
     private String customerName;
 
+    @NotNull
     @ApiModelProperty(value = "手机号码",required = true)
     private String phoneNumber;
 
@@ -36,14 +38,6 @@ public class CustomerSyncDto implements ApiReqContentDto, Serializable {
 
     @Override
     public void validateParam() {
-        if(StringUtils.isEmpty(this.customerId)){
-            throw new ParamValidateMissException(ApiError.LACK_CUSTOMER_ID);
-        }
-        if(StringUtils.isEmpty(this.customerName)){
-            throw new ParamValidateMissException(ApiError.LACK_PHONE_NAME);
-        }
-        if(StringUtils.isEmpty(this.phoneNumber)){
-            throw new ParamValidateMissException(ApiError.LACK_PHONE_NUMBER);
-        }
+		ParamValidateUtils.validate(this);
     }
 }

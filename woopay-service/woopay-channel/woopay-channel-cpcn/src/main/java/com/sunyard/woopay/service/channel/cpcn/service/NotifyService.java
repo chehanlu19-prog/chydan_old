@@ -1,6 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.service;
 
-import payment.api.notice.NoticeRequest;
+import org.w3c.dom.Document;
 
 public interface NotifyService {
 
@@ -8,5 +8,5 @@ public interface NotifyService {
      * 处理报文
      * @param noticeRequest
      */
-    void execute(NoticeRequest noticeRequest) throws Exception;
+    void execute(Document document) throws Exception;
 }

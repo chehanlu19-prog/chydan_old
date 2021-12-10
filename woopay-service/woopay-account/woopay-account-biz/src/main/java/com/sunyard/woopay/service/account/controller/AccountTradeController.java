@@ -23,7 +23,6 @@ import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.manager.AccountSplitManager;
 import com.sunyard.woopay.service.account.manager.AccountTradeManager;
-import com.sunyard.woopay.service.account.manager.AccountWithdrawalManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -51,9 +50,6 @@ public class AccountTradeController {
 
     @Autowired
     private AccountSplitManager accountSplitManager;
-
-    @Autowired
-    private AccountWithdrawalManager accountWithdrawalManager;
 
     /**
      * 记账

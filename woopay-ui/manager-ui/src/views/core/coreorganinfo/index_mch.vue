@@ -306,8 +306,8 @@ export default {
       // 企业用户图片
       unifiedSocialCreditImageUrl: '',
       approvalImageUrl: '',
-      idCardFaceUrl: '',
-      idCardTnaUrl: '',
+      // idCardFaceUrl: '',
+      // idCardTnaUrl: '',
       consigneeFaceUrl: '',
       consigneeTnaUrl: '',
       // 个体工商户图片
@@ -509,7 +509,7 @@ export default {
       this.$refs.form3.resetFields();
       this.retailerLicenseImgUrl = ''
       this.idCardFaceUrl = ''
-      this.idCardTnaUrl = ''  
+      this.idCardTnaUrl = ''
     },
     handleCloseCorporation() {
       this.dialogFormRetailer = false;
@@ -700,6 +700,7 @@ export default {
       }
     },
     // 图片上传
+
     handleUploadSuccess([res, file], type, formData) {
         if(res.code==0){
             this[formData][type] = res.data

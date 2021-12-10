@@ -1,5 +1,6 @@
 package com.sunyard.woopay.credit.manager;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
@@ -8,9 +9,10 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.common.security.util.JsonUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.req.CreatePaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
@@ -183,7 +185,7 @@ public class RepaymentPlanManage {
 			//获取分期规则内容
 			Object ruleContent = getStageDetailRule.getRuleContent();
 			String getRuleContent = ruleContent.toString();
-			JSONObject jsonObject = (JSONObject) JsonUtils.toJson(getRuleContent);
+			JSONObject jsonObject = JSON.parseObject(getRuleContent);
 			//首付比例
 			Double downPaymentRatio = Double.valueOf(jsonObject.getString("downPaymentRatio"));
 			//还款期数
@@ -266,7 +268,7 @@ public class RepaymentPlanManage {
 			wrapper.eq("iou_id",crRepaymentPlanQuery.getIouId());
 			CrIouInfo getIouInfo = crIouInfoService.getOne(wrapper);
 			if(null == getIouInfo){
-				throw IntoException.IOUINFO_NO_EXIST;//借据信息不存在
+				return R.failed("借据信息不存在");
 			}
 			//date转LocalDateTime
 			LocalDateTime repayDate = dateToLocalDateTime(reqDto.getRepayDate());
@@ -325,33 +327,7 @@ public class RepaymentPlanManage {
 		}
 	}
 
-	/**
-	 * 发起放款
-	 * @param reqDto
-	 * @return
-	 */
-	public R makeLoan(MakeLoanReqDto reqDto){
-		try {
-			//TODO 向资金方申请放款
-			CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-			//复制bean属性至目标bean;
-			BeanUtils.copyProperties(reqDto,crRepaymentPlan);
-			CrIouInfo crIouInfo = new CrIouInfo();
-			crIouInfo.setBillStatus("1");//借据状态 -放款中
-			crIouInfo.setUpdatedTime(LocalDateTime.now());
 
-
-			//TODO 轮询放款状态
-
-			crIouInfo.setBillStatus("2");//借据状态 -已放款
-			crIouInfoService.makeLoanUpdate(crIouInfo,reqDto.getPayOrderId());
-			return R.ok();
-		} catch (Exception e) {
-			log.info("发起放款异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
-		}
-
-	}
 
 	/**
 	 * 轮询借据状态
@@ -377,26 +353,6 @@ public class RepaymentPlanManage {
 		} catch (Exception e) {
 			log.info("轮询借据状态异常", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
-		}
-	}
-
-	/**
-	 * 向资方推送放款结果
-	 * @return
-	 */
-	public R noticeLoanResultToFunder(NoticeLoanResultToFunderReqDto req){
-		try {
-			//TODO 向资方推送结果
-
-
-			//更新借据状态
-			CrIouInfo crIouInfo= new CrIouInfo();
-			crIouInfo.setBillStatus(req.getLoanResult());
-			crIouInfoService.updateIouInfoStatus(crIouInfo,req.getLoanResult());
-			return R.ok();
-		} catch (Exception e) {
-			log.info("向资方推送放款结果，发送请求失败",e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
 

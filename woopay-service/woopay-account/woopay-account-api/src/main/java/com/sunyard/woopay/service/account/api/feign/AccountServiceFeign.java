@@ -89,6 +89,19 @@ public interface AccountServiceFeign {
     @PostMapping("/elec/acct/query" )
     R queryElecAcct(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto);
 
+    /**
+     * 记账交易
+     * @param amtTradeAcctReqDto
+     * @return
+     */
+    @PostMapping("/acct/trade/record" )
+    R tradeAcctRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto);
 
-
+    /**
+     * 分账交易
+     * @param amtSplitAcctReqDto
+     * @return
+     */
+    @PostMapping("/acct/trade/split" )
+    R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto);
 }

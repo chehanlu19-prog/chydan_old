@@ -38,4 +38,14 @@ public class CrStageRuleServiceImpl extends ServiceImpl<CrStageRuleMapper, CrSta
 		queryWrapper.eq("RULE_ID",crStageRule.getRuleId());
 		return baseMapper.selectOne(queryWrapper);
 	}
+
+	@Override
+	public CrStageRule queryByRuleSource(String sourceType,String source) {
+		QueryWrapper queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("RULE_SOURCE_TYPE",sourceType);
+		if(sourceType.equals("M")){
+			queryWrapper.eq("RULE_SOURCE",source);
+		}
+		return baseMapper.selectOne(queryWrapper);
+	}
 }
