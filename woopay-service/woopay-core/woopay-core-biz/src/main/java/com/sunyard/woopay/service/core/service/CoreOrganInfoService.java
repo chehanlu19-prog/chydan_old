@@ -49,4 +49,6 @@ public interface CoreOrganInfoService extends IService<CoreOrganInfo> {
 	List<CoreOrganInfo> selectDicAll();
 
 	OrgNameResultDto queryOrgNameById(String organId);
+
+	CoreOrganInfo queryOrgInfo(CoreOrganInfo coreOrganInfo);
 }
