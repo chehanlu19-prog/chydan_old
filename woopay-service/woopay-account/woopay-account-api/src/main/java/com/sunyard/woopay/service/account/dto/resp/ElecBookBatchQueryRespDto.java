@@ -32,6 +32,9 @@ public class ElecBookBatchQueryRespDto {
         @ApiModelProperty(value="账户类型")
         private String acctType;
 
+        @ApiModelProperty(value="外部通道用户号")
+        private String outUserId;
+
         @ApiModelProperty(value="外部通道电子账户号")
         private String outAcctNo;
 
@@ -55,6 +58,9 @@ public class ElecBookBatchQueryRespDto {
 
         @ApiModelProperty(value="电子账簿总额")
         private BigDecimal totalAmt;
+
+        @ApiModelProperty(value="电子账簿在途余额")
+        private BigDecimal pendAmt;
 
         @ApiModelProperty(value="电子账簿冻结余额")
         private BigDecimal freezeAmt;

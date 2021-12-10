@@ -151,13 +151,15 @@ public class BindCardManager {
             log.info("收到绑定银行卡请求:{}", JSONUtil.toJsonStr(bindBankCardReqDto));
             // 请求参数校验
             bindBankCardReqDto.validateParam();
+
             // 查询绑卡进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
-                            .eq(AcctLogApply::getApplyType, "02")
+                            .eq(AcctLogApply::getDeletedFlag, "0")
                             .eq(AcctLogApply::getBlngSrcTp, bindBankCardReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, bindBankCardReqDto.getBlngSrcId())
-                            .eq(AcctLogApply::getGalleryId, bindBankCardReqDto.getGalleryId()));
+                            .eq(AcctLogApply::getGalleryId, bindBankCardReqDto.getGalleryId())
+                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.BIND_CARD.getCode()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
 
             if(null == acctLogApply){
@@ -181,8 +183,10 @@ public class BindCardManager {
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
             }
+
             // 发送绑卡请求至通道前置
             R result = sendCardBindRequest(bindBankCardReqDto);
+
             // 处理回执结果，封装应答
             return buildResponse(result, acctLogApply);
 
