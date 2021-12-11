@@ -8,10 +8,14 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.order.service.*;
+import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogRefundService;
+import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,13 +45,42 @@ public class AccountManage {
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
 	private final OrderLogRefundService orderLogRefundService;
+
+	/**
+	 * 账户中心-资金分账
+	 * @param bookList
+	 * @return
+	 */
+	 public  boolean tradeAcctSplit(List<OrderLogSplit> bookList){
+		 //账户中心-资金分账
+		 AmtSplitAcctReqDto reqDto = new AmtSplitAcctReqDto();
+		 List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
+		 for(OrderLogSplit orderLogSplit : bookList){
+			 AmtSplitAcctReqDto.SplitInfo splitInfo = new AmtSplitAcctReqDto.SplitInfo();
+			 splitInfo.setSplitId(orderLogSplit.getSplitId());
+			 splitInfo.setPayBookNo(orderLogSplit.getPyerBookNo());
+			 splitInfo.setRecvBookNo(orderLogSplit.getPyeeBookNo());
+			 splitInfo.setSplitAmount(orderLogSplit.getSplitAmt().toString());
+			 splitInfo.setTrxScenes("");
+			 splitInfos.add(splitInfo);
+		 }
+		 R result = accountFeign.tradeAcctSplit(reqDto);
+		 if(result.isFail()){
+			 log.info("调账户中心接口，进行资金分账失败！");
+			 return false;
+		 }
+
+	 	return true;
+	}
 	/**
 	 * 支付分账 账户中心记账
 	 * @return
 	 */
 	public void splitBookKeeping(List<OrderLogSplit> bookList,String orderId){
-		//todo 通知账户中心分账结果
 
+		if(!tradeAcctSplit(bookList)){
+			return;
+		}
 		//批量更新分账信息 已记账
 		orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 
@@ -63,8 +96,9 @@ public class AccountManage {
 	 * @return
 	 */
 	public void refundSplitBookKeeping(List<OrderLogSplit> bookList,String refundId){
-		//todo 通知账户中心分账结果
-
+		if(!tradeAcctSplit(bookList)){
+			return;
+		}
 		//批量更新分账信息 已记账
 		orderLogSplitService.updateBatchSplitInfo(bookList,SplitStatusEnum.ACCT_SUCCESS.getCode());
 

@@ -71,10 +71,10 @@ public class PayLoanManager {
 				switch (elecBook.getBookType()) {
 					case "01": //收款账户
 						BeanUtils.copyProperties(elecBook, mchAcctElecBook);
-						continue;
+						break;
 					case "05"://资方账户
 						BeanUtils.copyProperties(elecBook, funderElecBook);
-						continue;
+						break;
 					default:
 				}
 			}
