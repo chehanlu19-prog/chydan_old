@@ -177,13 +177,13 @@ public class PaySplitAcctManage {
 			switch (elecBook.getBookType()) {
 				case "01": //收款账户
 					BeanUtils.copyProperties(elecBook, mchAcctElecBook);
-					continue;
+					break;
 				case "02":
 					BeanUtils.copyProperties(elecBook, mchRefundElecBook);
-					continue;
+					break;
 				case "04":
 					BeanUtils.copyProperties(elecBook, platElecBookList);
-					continue;
+					break;
 				default:
 			}
 		}

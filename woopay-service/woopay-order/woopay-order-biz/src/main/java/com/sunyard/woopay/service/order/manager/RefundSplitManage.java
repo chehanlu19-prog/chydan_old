@@ -96,14 +96,14 @@ public class RefundSplitManage {
 					switch (elecBook.getBookType()) {
 						case "01": //收款账户
 							BeanUtils.copyProperties(elecBook, mchAcctElecBook);
-							continue;
+							break;
 						case "02":
 							//订单总金额>退款备付金金额时，提示退款备付金余额不足
 							if (orderLogRefund.getOrderSumAmt().compareTo(elecBook.getUsableAmt()) > 1) {
 								return R.failed("退款备付金余额不足");
 							}
 							BeanUtils.copyProperties(elecBook, mchRefundElecBook);
-							continue;
+							break;
 						case "05":
 							BeanUtils.copyProperties(elecBook, funderElecBook);
 						default:
