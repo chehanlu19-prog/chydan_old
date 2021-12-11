@@ -4,11 +4,11 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
-import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
+import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.manager.RefundManage;
-import com.sunyard.woopay.service.order.manager.QueryManager;
+import com.sunyard.woopay.service.order.manager.RefundNotifyManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -35,7 +35,7 @@ public class OrderRefundController {
 	private RefundManage refundManage;
 
 	@Autowired
-	private QueryManager queryManager;
+	private RefundNotifyManager refundNotifyManager;
 	/**
 	 * 发起退款
 	 * @param req
@@ -62,7 +62,7 @@ public class OrderRefundController {
 	@ParamVerify
 	public R refundResultNotify(@RequestBody RefundResultNotifyReqDto req) {
 		log.info("退款结果通知请求参数:{}", JSON.toJSON(req));
-		return refundManage.refundResultNotify(req);
+		return refundNotifyManager.refundResultNotify(req);
 	}
 
 	/**

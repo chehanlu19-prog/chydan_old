@@ -1,7 +1,8 @@
 package com.sunyard.woopay.service.order.manager;
 
-import cn.hutool.json.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -12,19 +13,22 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
-import com.sunyard.woopay.data.entity.*;
-import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.channel.dto.request.RefundDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
-import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.resp.InvokeRefundRespDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
-import com.sunyard.woopay.service.order.service.*;
+import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
+import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +41,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -61,15 +64,11 @@ public class RefundManage {
 	private CpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
-	private AccountManage accountManage;
-
-	@Autowired
-	private SplitAcctManage splitAcctManage;
+	private RefundSplitManage refundSplitManage;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogAdjustService orderLogAdjustService;
-	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogGalleryService orderLogGalleryService;
 	/**
 	 * 订单退款
@@ -217,7 +216,8 @@ public class RefundManage {
 	 */
 	public void executeRefund(){
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("refund_status","1");
+		queryWrapper.eq("refund_status", RefundStatusEnum.WAIT_REFUND.getCode());
+		queryWrapper.isNotNull("prnt_refund_id");
 		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.list(queryWrapper);
@@ -229,90 +229,13 @@ public class RefundManage {
 			log.info("退款原订单信息：{}",orderLogPay);
 
 			//退款分账总流程
-			R splitRefundAcct = refundSplitAcct(orderLogPay,orderLogRefund);
+			R splitRefundAcct = refundSplitManage.refundSplitAcct(orderLogPay,orderLogRefund);
 			if(splitRefundAcct.isFail()){
 				log.info("登记退款分账失败！原因：{}",splitRefundAcct.getMsg());
 				return;
 			}
-			//TODO 调营销中心 核销营销
 			//通道退款
 			galleryRefund(orderLogRefund,orderLogPay);
-		}
-	}
-	/**
-	 * 退款分账 总流程
-	 * 退款备付金->商户收款账户
-	 * 退款备付金->资方收款账户
-	 * 退款备付金->商户营销账户
-	 * 平台营销账户->商户收款账户
-	 * @return
-	 */
-	@Transactional
-	public R refundSplitAcct(OrderLogPay orderLogPay,OrderLogRefund orderLogRefund){
-		try {
-			//更新主订单表的状态为-退款中
-			orderLogPayService.updateOrderStatus(orderLogPay,"6");
-			//分账完成后进行退款流水表更新-退款中
-			orderLogRefundService.updateRefundStatus(orderLogRefund,"2");
-			log.info("退款分账开始");
-			//通道余额转账参数列表
-			List<OrderLogSplit> galleryList = new ArrayList<>();
-			//账户中心记账列表
-			List<OrderLogSplit> bookList = new ArrayList<>();
-			if(orderLogRefund.getRefundType().equals("01")){// 00 退支付单 01 退还款单
-				log.info("还款订单无需分账！");
-				return R.ok();
-			}
-			if(orderLogRefund.getRefundType().equals("00")){ //退支付单
-				//查询支付的账簿信息 收款账簿+退款备付金账簿+营销账簿+平台收款账户
-				R mchResult = accountManage.queryElecBook(orderLogPay,"00");
-				if(mchResult.isFail()){
-					return mchResult;
-				}
-				List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
-				BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
-				BookBatchQueryRespDto.ElecBookRespDto mchRefundElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
-				BookBatchQueryRespDto.ElecBookRespDto funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
-				for (BookBatchQueryRespDto.ElecBookRespDto elecBook:mElecBookList) {
-					switch (elecBook.getBookType()) {
-						case "01": //收款账户
-							BeanUtils.copyProperties(elecBook, mchAcctElecBook);
-						case "02":
-							//订单总金额>退款备付金金额时，提示退款备付金余额不足
-							if (orderLogRefund.getOrderSumAmt().compareTo(elecBook.getUsableAmt()) > 1) {
-								return R.failed("退款备付金余额不足");
-							}
-							BeanUtils.copyProperties(elecBook, mchRefundElecBook);
-						case "05":
-							BeanUtils.copyProperties(elecBook, funderElecBook);
-						default:
-					}
-				}
-				//商户收款户分账 生成分账流水 退首次支付金额 退款备付金-》商户收款户
-				OrderLogSplit mchRefund =splitAcctManage.splitCreate("04",orderLogPay.getPayAmt(),orderLogRefund.getRefundId(),mchRefundElecBook,mchAcctElecBook);
-				orderLogSplitService.saveInfo(mchRefund);
-				bookList.add(mchRefund);
-
-				//资方分账 退垫资金额 退款备付金-》资金方账户
-				if(orderLogPay.getFunderPayStatus().equals("3")){ //1 待分账 2 分账中 3 已记账
-					OrderLogSplit funderRefundSplit =splitAcctManage.splitCreate("05",orderLogPay.getFunderPayAmt(),orderLogRefund.getRefundId(),mchRefundElecBook,funderElecBook);
-					orderLogSplitService.saveInfo(funderRefundSplit);
-					galleryList.add(funderRefundSplit);
-					bookList.add(funderRefundSplit);
-				}
-				//通道分账-》余额转账
-				boolean falg = splitAcctManage.gallerySplit(galleryList);
-				//如果都成功，则调账户中心记账
-				if (falg){
-					accountManage.refundSplitBookKeeping(bookList,orderLogRefund.getRefundId());
-				}
-
-			}
-			//TODO 退营销分账 根据订单号查询营销
-			return R.ok();
-		} catch (Exception e) {
-			log.info("退款分账失败");
-			return R.failed(e.getMessage());
 		}
 	}
 	/**
@@ -347,7 +270,7 @@ public class RefundManage {
 			OrderLogGallery orderLogGallery = new OrderLogGallery();
 			orderLogGallery.setGalleryOrderId(sequence.nextNo());
 			orderLogGallery.setOrderId(orderLogRefund.getRefundId());//所属订单编号
-			orderLogGallery.setOrderType("01");//订单类别 01-退款
+			orderLogGallery.setOrderType(OrderTypeEnum.REFUND.getCode());//订单类别 01-退款
 			String oriOrderType = "";
 			if(orderLogRefund.getRefundType().equals("00")){ //退支付单
 				oriOrderType = "00";
@@ -387,52 +310,6 @@ public class RefundManage {
 		wrapper.eq("order_id",orderId);
 		List<OrderLogAdjust> orderLogAdjustList = orderLogAdjustService.list(wrapper);
 		return orderLogAdjustList;
-	}
-
-	/**
-	 * 退款结果通知
-	 * 1.入参校验
-	 * 2.更新退款订单流水表和退款支付通道流水表的订单状态
-	 * 4.如果退款成功，则调信贷中心，额度恢复   TODO 退款失败接着退款直至成功
-	 * 5.调信贷中心，更新还款计划
-	 * 6.更新分账信息表 资方 营销 商户账户
-	 * 7.调营销系统，营销退款回滚
-	 * @param reqDto
-	 * @return
-	 */
-	public R refundResultNotify(RefundResultNotifyReqDto reqDto){
-		try {
-			//TODO 1.根据退款查询接口返回参数
-			//2.更新退款订单流水表状态
-			OrderLogRefund orderLogRefund = new OrderLogRefund();
-			List<JSON> rfndDetailList = reqDto.getRfndDetailList();
-
-			BeanUtils.copyProperties(reqDto, orderLogRefund);
-
-			//更新借据还款计划
-			UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
-			updatePaymentPlanReqDto.setOrderType("2");//订单类型 -还款
-			updatePaymentPlanReqDto.setOrderId(reqDto.getRfndOrdId());//还款/退款订单编号
-			updatePaymentPlanReqDto.setRepayDate(new Date());//日期
-			R updateRepaymentPlan = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
-			if(updateRepaymentPlan.isFail()){
-				return R.failed(RespCode.FAIL.value(), "更新借据还款计划失败");
-			}
-
-			//TODO 恢复额度
-
-
-			//更新分账信息表
-			OrderLogSplit orderLogSplit = new OrderLogSplit();
-			orderLogSplit.setOrderId("");
-			orderLogSplit.setSplitStatus("");//分账状态 -已记账
-			//TODO 调营销系统 营销回退
-
-			return R.ok();
-		} catch (Exception e) {
-			e.printStackTrace();
-			return R.failed();
-		}
 	}
 
 	/**

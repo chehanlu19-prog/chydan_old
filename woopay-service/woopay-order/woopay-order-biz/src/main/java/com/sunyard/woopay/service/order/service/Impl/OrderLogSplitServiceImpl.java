@@ -38,7 +38,6 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 	@Override
 	public boolean saveInfo(OrderLogSplit orderLogSplit) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogSplit.setSplitStatus("1");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
 		orderLogSplit.setDeletedFlag("N");//未删除标记
 		orderLogSplit.setUpdatedTime(currentTime);
 		orderLogSplit.setCreatedTime(currentTime);
@@ -47,8 +46,6 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 
 	@Override
 	public boolean updateBatchSplitInfo(List<OrderLogSplit> spList, String status) {
-
-		//更新分账结果- 1-已分账
 		List<OrderLogSplit> finallySplit = new ArrayList<>();
 		for (OrderLogSplit orderLogSplit : spList){
 			orderLogSplit.setSplitStatus(status);
