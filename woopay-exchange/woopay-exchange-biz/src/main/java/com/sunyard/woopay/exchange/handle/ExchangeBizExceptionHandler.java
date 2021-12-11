@@ -18,10 +18,7 @@
 package com.sunyard.woopay.exchange.handle;
 
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
-import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.exception.*;
 import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -104,6 +101,20 @@ public class ExchangeBizExceptionHandler {
         ApiRespDto resp = ApiRespDto.fail(ApiRespCode.DEAL_BIZ_ERROR, e);
         // TODO 签名
         log.error("业务处理失败 ex={}", e.getMessage());
+        return resp;
+    }
+
+    /**
+     * BusinessProcessFailException
+     *
+     * @param e the e
+     * @return R
+     */
+    @ExceptionHandler(AuthValidateException.class)
+    public ApiRespDto handleAuthValidateException(AuthValidateException e) {
+        ApiRespDto resp = ApiRespDto.fail(ApiRespCode.AUTH_NOT_ENOUGH, e);
+        // TODO 签名
+        log.error("权限不足 ex={}", e.getMessage());
         return resp;
     }
 }

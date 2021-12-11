@@ -33,7 +33,6 @@ import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.ScenesInfoDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,7 +52,6 @@ import java.util.List;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class PrePayOrderManager {
 
     @Autowired
@@ -97,7 +95,7 @@ public class PrePayOrderManager {
         validateDuplicate(reqContentDto.getOutOrderId());
         // 查询商户信息
         CoreOrganInfo organInfo = queryOrgInfoAndVerify(reqContentDto.getOrderInfo().getMerchantId());
-        // 查询商户路由
+        // 查询商户路由  TODO 增加返回资方名称
         CoreAcqRoute coreAcqRoute = queryRouteAndVerify(reqContentDto.getOrderInfo().getMerchantId());
         // 查询商户支付方式
         validatePayMethod(coreAcqRoute.getMerchantId(), coreAcqRoute.getGalleryId());
@@ -108,7 +106,7 @@ public class PrePayOrderManager {
         // 如果输入了客户号可查询客户名称,但是不能做强制校验
         CustNameResultDto custNameResultDto = queryCustName(reqContentDto.getCustomerId());
         // 组装支付订单
-        PayOrderCreateReqDto payOrderCreateReqDto = createPayOrder(reqContentDto, mechartCreditQuota, organInfo, custNameResultDto);
+        PayOrderCreateReqDto payOrderCreateReqDto = createPayOrder(reqContentDto, mechartCreditQuota, organInfo, custNameResultDto, coreAcqRoute);
         log.info("创建订单支付流水入参：{}", payOrderCreateReqDto);
         R createResult = woopayOrderFeign.payOrderCreate(payOrderCreateReqDto);
         if (createResult.isFail()) {
@@ -258,11 +256,11 @@ public class PrePayOrderManager {
      * 支付单流水reqdto
      *
      * @param reqContentDto
+     * @param coreAcqRoute
      * @return
      */
-    private PayOrderCreateReqDto createPayOrder(PrecreatePayOrderReqDto reqContentDto, CreditQuotaQueryRespDto custCrDto, CoreOrganInfo organInfo, CustNameResultDto custNameResultDto) throws Exception {
+    private PayOrderCreateReqDto createPayOrder(PrecreatePayOrderReqDto reqContentDto, CreditQuotaQueryRespDto custCrDto, CoreOrganInfo organInfo, CustNameResultDto custNameResultDto, CoreAcqRoute coreAcqRoute) throws Exception {
         PayOrderCreateReqDto payOrderCreateReqDto = BeanUtils.copyProperties(reqContentDto, PayOrderCreateReqDto.class);
-
         // 订单信息
         OrderInfoDto orderInfoDto = BeanUtils.copyProperties(reqContentDto.getOrderInfo(), OrderInfoDto.class);
         // 处理金额,设置小数位统一格式
@@ -271,6 +269,11 @@ public class PrePayOrderManager {
         orderInfoDto.setMerchantName(organInfo.getName());
         // 客户名称不做强制规定
         payOrderCreateReqDto.setCustomerName(custNameResultDto == null ? null : custNameResultDto.getCustomerName());
+        // 写入资方信息
+        orderInfoDto.setFunderId(coreAcqRoute.getFunderId());
+        // TODO 写入资方名称
+        orderInfoDto.setGalleryId(coreAcqRoute.getGalleryId());
+        // TODO 增加计算服务费和退款备付金
         // 场景信息
         payOrderCreateReqDto.setScenesInfo(ScenesInfoDto.build(reqContentDto.getScenesInfo().getStoreId(), reqContentDto.getScenesInfo().getStoreName()));
         // 判断商户是否禁用分期，未禁用默认分期
