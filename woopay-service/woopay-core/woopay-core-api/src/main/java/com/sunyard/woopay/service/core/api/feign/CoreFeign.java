@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +26,7 @@ public interface CoreFeign {
     R<String> findOneKeyConf(@RequestParam("organType") String organType, @RequestParam("organId") String organId, @RequestParam("signType") String signType);
 
     @PostMapping(value = "/coreInnerInvoke/queryCustNameById")
-    R queryCustNameById(@RequestBody CustNameQueryDto reqDto);
+    R<CustNameResultDto> queryCustNameById(@RequestBody CustNameQueryDto reqDto);
 
     @PostMapping(value = "/coreInnerInvoke/queryOrgNameById")
     R queryOrgNameById(@RequestBody OrgNameQueryDto reqDto);
@@ -36,7 +37,7 @@ public interface CoreFeign {
     @PostMapping(value = "/coreInnerInvoke/queryAcqRouteInfByMerchantId")
     R queryAcqRouteInfByMerchantId(@RequestBody AcqRuleQueryDto reqDto);
 
-	@PostMapping(value = "/coreInnerInvoke/queryPayMethInfoByConditon")
-	R<List<CorePayMethInfo>> queryPayMethodsByCondition(@RequestBody InnerPayMethInfoQueryDto reqDto);
+    @PostMapping(value = "/coreInnerInvoke/queryPayMethInfoByConditon")
+    R<List<CorePayMethInfo>> queryPayMethodsByCondition(@RequestBody InnerPayMethInfoQueryDto reqDto);
 
-	}
+}
