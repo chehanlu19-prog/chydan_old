@@ -36,6 +36,7 @@ import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -43,6 +44,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 /**
  * @Description:
@@ -68,6 +70,19 @@ public class PrePayOrderManager {
 
     @Autowired(required = false)
     private CoreFeign coreFeign;
+
+    /**
+     * 收银台地址
+     */
+    @Value("${woopay.cashier.url}")
+    private String cashierUrl;
+
+    /**
+     * 收银台
+     */
+    @Value("${woopay.appId}")
+    private String appId;
+
 
     /**
      * 支付订单预创建
@@ -122,10 +137,7 @@ public class PrePayOrderManager {
 //        String tokenKey = reqDto.getSourceId() + "|" + orderDto.getOrderId();
         redisService.set(token, cache, cache.getActiveTime());
         //创建data信息
-        String data = createPrecreateOrderData(orderDto, token, userCreditDto);
-        //TODO 收银台地址，woopay的APPID，取值方式未定，需后续修改
-        String cashierUrl = "https://iaopyts12o.feishu.cn/docs/";
-        String appId = "wecat-woopayId";
+        String data = createPrecreateOrderData(orderDto, token, mechartCreditQuota);
         String url = cashierUrl + "?data=" + data;
         //返回成功信息
         PrecreatePayOrderRespDto precreatePayOrderRespDto = new PrecreatePayOrderRespDto();
@@ -226,7 +238,7 @@ public class PrePayOrderManager {
         preDataDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
         preDataDto.setDefaultQuota(userRespDto.getDefaultQuota());//授信额度
         preDataDto.setUsableQuota(userRespDto.getUsableQuota());//可用额度
-//        preDataDto.setCanStage(userRespDto.getCanStage());//是否可分期
+        preDataDto.setCanStage(StringUtils.equals(orderLogPay.getBizType(), "00") ? "N" : "Y");//是否可分期
 //        preDataDto.setMsg(userRespDto.getMsg());//描述
         preDataDto.setToken(token);//token
         //组装data
@@ -261,31 +273,26 @@ public class PrePayOrderManager {
         payOrderCreateReqDto.setCustomerName(custNameResultDto == null ? null : custNameResultDto.getCustomerName());
         // 场景信息
         payOrderCreateReqDto.setScenesInfo(ScenesInfoDto.build(reqContentDto.getScenesInfo().getStoreId(), reqContentDto.getScenesInfo().getStoreName()));
-        // 计算分期
-        R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", organInfo.getOrganId(), orderInfoDto.getOrderSumAmt().toString()));
-
-        BigDecimal sumAmt = new BigDecimal(reqContentDto.getOrderInfo().getSumAmt());
-        // 支付类型判断(判断全额还是分期，以及生成分期规则编号和订单应付金额)
-        if (reqContentDto.getOrderInfo().getDisableStg() == "1") {
-            //禁用分期商品，直接置为全额支付
-            payOrderCreateReqDto.setBizType("00");//支付类型
-            orderInfoDto.setOrderPayAmt(sumAmt);//订单应付金额
+        // 判断商户是否禁用分期，未禁用默认分期
+        if (StringUtils.equals(reqContentDto.getOrderInfo().getDisableStg(), "1")) {
+            // 全额付
+            payOrderCreateReqDto.setBizType("00");
+            orderInfoDto.setOrderPayAmt(orderInfoDto.getOrderSumAmt());
         } else {
-            //TODO 去计费中心计算该分期规则下，订单的应付金额
-            BigDecimal orderPayAmt = sumAmt.divide(new BigDecimal(0.25));
-
-            //判断借款金额和可用额度的大小
-            BigDecimal usableQuota = new BigDecimal(custCrDto.getUsableQuota());
-            if (sumAmt.subtract(orderPayAmt).compareTo(usableQuota) <= 0) {
-                //商户可用额度不足，置为全额支付
-                payOrderCreateReqDto.setBizType("00");//支付类型
-                orderInfoDto.setOrderPayAmt(sumAmt);//订单应付金额
+            // 分期付
+            // 与计算分期信息,必须成功,失败返回系统异常
+            List<CaclStageRuleRespDto.RepayListDto> stageList = calcStageInfo(organInfo, orderInfoDto);
+            // 计算商户额度是否足够
+            boolean canStage = calcCanStage(stageList, custCrDto, orderInfoDto.getOrderSumAmt());
+            if (!canStage) {
+                // 全额付
+                payOrderCreateReqDto.setBizType("00");
+                orderInfoDto.setOrderPayAmt(orderInfoDto.getOrderSumAmt());
             } else {
-                //商户可用额度充足，置为分期支付
-                payOrderCreateReqDto.setBizType("01");//支付类型
-                //payOrderCreateReqDto.setRuleId("");//分期规则编号
-                // TODO: 2021/11/30
-                orderInfoDto.setOrderPayAmt(orderPayAmt);//订单应付金额
+                // 分期
+                payOrderCreateReqDto.setBizType("01");
+                orderInfoDto.setOrderPayAmt(new BigDecimal(stageList.get(0).getPlanRepayAmt()));
+                orderInfoDto.setStageInfo(JSONUtil.toJsonStr(stageList));
             }
         }
         payOrderCreateReqDto.setOrderInfo(orderInfoDto);
@@ -293,6 +300,29 @@ public class PrePayOrderManager {
         payOrderCreateReqDto.setMerchantRemark(JSONUtil.toJsonStr(reqContentDto.getMerchantRemark()));
         log.info("请求订单服务创建支付订单信息：{}", JSON.toJSON(payOrderCreateReqDto));
         return payOrderCreateReqDto;
+    }
+
+    private boolean calcCanStage(List<CaclStageRuleRespDto.RepayListDto> stageList, CreditQuotaQueryRespDto custCrDto, BigDecimal orderSumAmt) {
+        // 首付
+        CaclStageRuleRespDto.RepayListDto repayListDto = stageList.get(0);
+        // 计算分期金额
+        BigDecimal repayAmt = orderSumAmt.subtract(new BigDecimal(repayListDto.getPlanRepayAmt()));
+        // 商户可用额度
+        BigDecimal usableQuota = new BigDecimal(custCrDto.getUsableQuota());
+        return usableQuota.compareTo(repayAmt) > -1;
+    }
+
+    private List<CaclStageRuleRespDto.RepayListDto> calcStageInfo(CoreOrganInfo organInfo, OrderInfoDto orderInfoDto) {
+        // 计算分期
+        R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", organInfo.getOrganId(), orderInfoDto.getOrderSumAmt().toString()));
+        if (caclStageRuleRespDtoR.isFail()) {
+            throw new BusinessProcessFailException(OrderPayDealError.STAGE_CALC_ABNORMAL);
+        }
+        CaclStageRuleRespDto caclStageRuleRespDto = caclStageRuleRespDtoR.getData();
+        if (CollectionUtils.isEmpty(caclStageRuleRespDto.getRepayList())) {
+            throw new BusinessProcessFailException(OrderPayDealError.STAGE_CALC_ABNORMAL);
+        }
+        return caclStageRuleRespDto.getRepayList();
     }
 
 

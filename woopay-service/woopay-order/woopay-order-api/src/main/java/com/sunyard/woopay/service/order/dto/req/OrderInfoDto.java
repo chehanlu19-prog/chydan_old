@@ -38,6 +38,11 @@ public class OrderInfoDto implements BaseReqContentDto {
 	@ApiModelProperty("禁用分期标识")
 	private String disableStg;
 
+	/**
+	 * 分期信息
+	 */
+	private String stageInfo;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("订单标题",subject);
