@@ -3,10 +3,7 @@ package com.sunyard.woopay.api.response;
 import com.sunyard.woopay.api.WoopayResponseContent;
 import lombok.Data;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @ClassName QueryRefundOrderRespDto
@@ -52,17 +49,17 @@ public class QueryRefundOrderRespDto extends WoopayResponseContent {
 	/**
 	 * 退款订单创建时间
 	 */
-	private LocalDateTime createdTime;
+	private String createdTime;
 
 	/**
 	 * 申请退款金额
 	 */
-	private BigDecimal applyAmt;
+	private String applyAmt;
 
 	/**
 	 * 已完成退款金额
 	 */
-	private BigDecimal refundedAmt;
+	private String refundedAmt;
 
 	/**
 	 * 订单状态
@@ -72,52 +69,39 @@ public class QueryRefundOrderRespDto extends WoopayResponseContent {
 	/**
 	 * 退款明细信息
 	 */
-	private QueryPayOrderRespOrderInfoDto orderInfoDto;
+	private List<QueryRefundOrderDetailInfoDto> queryRefundOrderDetailInfoDtos;
 
-	/**
-	 * 借据号
-	 */
-	private List<Map<String, Object>> rfndDetailList;
 	@Data
-	public static class QueryPayOrderRespOrderInfoDto{
-		/**
-		 * 订单标题
-		 */
-		private String subject;
+	public static class QueryRefundOrderDetailInfoDto {
 
 		/**
-		 * 订单总金额
+		 * 子退款单号
 		 */
-		private BigDecimal sumAmt;
+		private String subRfndOrdId;
 
 		/**
-		 * 订单应付金额
+		 * 原支付单订单号
 		 */
-		private BigDecimal orderPayAmt;
+		private String orderId;
 
 		/**
-		 * 商户编号
+		 * 原订单支付金额
 		 */
-		private String merchantId;
+		private String orderPayAmt;
 
 		/**
-		 * 商户名称
+		 * 实际退款金额
 		 */
-		private String merchantName;
+		private String refundedAmt;
 
 		/**
-		 * 禁用分期标识
+		 * 退款状态
 		 */
-		private String disableStg;
+		private String refundStatus;
 
 		/**
-		 * 订单状态
+		 * 退款完成时间
 		 */
-		private String orderStatus;
-
-		/**
-		 * 订单创建时间
-		 */
-		private LocalDateTime createdTime;
+		private String finishedTime;
 	}
 }

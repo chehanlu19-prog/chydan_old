@@ -17,7 +17,6 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
@@ -65,10 +64,12 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	 * @return
 	 */
 	@Override
-	public int updateOrderStatus(OrderLogRefund orderLogRefund,String orderStatus) {
-		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("ORDER_STATUS",orderStatus);
-		return baseMapper.update(orderLogRefund,updateWrapper);
+	public boolean updateRefundStatus(OrderLogRefund orderLogRefund,String orderStatus) {
+		OrderLogRefund ordRefund = new OrderLogRefund();
+		ordRefund.setRefundId(orderLogRefund.getRefundId());
+		ordRefund.setRefundStatus(orderStatus);
+		ordRefund.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordRefund);
 	}
 
 }

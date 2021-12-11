@@ -58,6 +58,14 @@ public interface AccountServiceFeign {
     R signApply(@RequestBody UserSignApplyReqDto userSignApplyReqDto);
 
     /**
+     * 电子账簿批量查询接口
+     * @param bookBatchQueryReqDto
+     * @return
+     */
+    @PostMapping("/elec/book/query/batch" )
+    R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto);
+
+    /**
      * 电子账簿查询
      * @param bookNo
      * @return

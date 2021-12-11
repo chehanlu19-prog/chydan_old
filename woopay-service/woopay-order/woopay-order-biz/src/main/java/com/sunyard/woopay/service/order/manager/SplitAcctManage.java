@@ -9,7 +9,7 @@ import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
+import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
@@ -63,7 +63,6 @@ public class SplitAcctManage {
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogAdjustService orderLogAdjustService;
-
 	/**
 	 * 分账总流程
 	 * @return
@@ -76,67 +75,69 @@ public class SplitAcctManage {
 			log.info("未查询到可分账的订单列表！");
 			return;
 		}
-		log.info("查平台信息!");
-		R coreResult = coreFeign.getPTDetail();
-		if(coreResult.isFail() || coreResult.getData() == null){
-			log.info("查平台信息失败！");
-			return;
-		}
-		Map coreOrganInfo = (Map) coreResult.getData();
-		//CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
-		log.info("查平台信息出参{}",coreOrganInfo);
-
 		for(OrderLogPay ordPay :orderList){
-			ordPay.setSplitStatus("2");
-			if(!orderLogPayService.updateById(ordPay)){
+			if(!orderLogPayService.updateOrderStatus(ordPay,"2")){
 				log.info("更新订单号：【{}】的订单状态为分账中时，更新失败",ordPay.getOrderId());
 				return;
 			}
 			//登记分账流水表
-			R result = splitAcctDetail(ordPay,coreOrganInfo);
+			R result = splitAcctDetail(ordPay);
 			if(result.isFail()){
 				log.info("登记分账流水表失败,失败原因：{}",result.getMsg());
 				return;
 			}
 			List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");
 			List<OrderLogSplit> bookList = (List<OrderLogSplit>)((Map)result.getData()).get("bookList");
-			log.info("调通道前置 进行余额转账");
-			boolean successFlag = true;
-			for(OrderLogSplit orderLogSplit : galleryList){
-				//更新分账状态为分账中
-				orderLogSplit.setSplitStatus("2");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
-				if(!orderLogSplitService.updateById(orderLogSplit)){
-					log.info("分账编号【{}】，更新分账状态为分账中时失败",orderLogSplit.getSplitId());
-					return;
-				}
-				//余额转账
-			/*	R fResult = cannelFeign.payApi(payApiDto(ordPay,orderLogSplit));
-				if(fResult.isFail()){
-					return R.failed("调支付通道延迟分账失败！");
-				}*/
-				//todo 模拟返回 通道转账结果
-				PayApiResDto resDto = new PayApiResDto();
-				resDto.setAmount("100");
-				resDto.setStatus("30");//分账状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
-
-				//更新分账状态
-				if(resDto.getStatus().equals("40")){
-					orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
-				}else if(resDto.getStatus().equals("30")){
-					orderLogSplit.setSplitStatus("3");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
-				}
-				orderLogSplitService.updateById(orderLogSplit);
-				//如果不是转账成功的状态，则账户中心的分账标识置为否
-				if (!resDto.getStatus().equals("30")){
-					successFlag =false;
-				}
-			}
 			//如果都成功，则调账户中心记账
-			if (successFlag){
+			if (gallerySplit(galleryList)){
 				accountManage.splitBookKeeping(bookList,ordPay.getOrderId());
 			}
 		}
 		log.info("分账服务结束：");
+	}
+
+	/**
+	 * 通道分账
+	 * @param galleryList
+	 * @return
+	 */
+	public boolean gallerySplit(List<OrderLogSplit> galleryList){
+		log.info("调通道前置 进行余额转账");
+		boolean successFlag = true;
+		for(OrderLogSplit orderLogSplit : galleryList){
+			//更新分账状态为分账中
+			orderLogSplit.setSplitStatus("2");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
+			if(!orderLogSplitService.updateById(orderLogSplit)){
+				log.info("分账编号【{}】，更新分账状态为分账中时失败",orderLogSplit.getSplitId());
+				successFlag =false;
+				continue;
+			}
+			//余额转账
+			/*	R fResult = cannelFeign.payApi(payApiDto(ordPay,orderLogSplit));
+				if(fResult.isFail()){
+					log.info("调支付通道延迟分账失败！");
+					successFlag =false;
+					continue;
+				}*/
+			//todo 模拟返回 通道转账结果
+			PayApiResDto resDto = new PayApiResDto();
+			resDto.setAmount("100");
+			resDto.setStatus("30");//分账状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
+
+			//更新分账状态
+			if(resDto.getStatus().equals("40")){
+				orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
+			}else if(resDto.getStatus().equals("30")){
+				orderLogSplit.setSplitStatus("3");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
+			}
+			orderLogSplitService.updateById(orderLogSplit);
+			//如果不是转账成功的状态，则账户中心的分账标识置为否
+			if (!resDto.getStatus().equals("30")){
+				successFlag =false;
+			}
+		}
+
+		return successFlag;
 	}
 	public PayApiDto payApiDto(OrderLogPay ordPay,OrderLogSplit orderLogSplit){
 		PayApiDto payApiDto = new PayApiDto();
@@ -151,25 +152,34 @@ public class SplitAcctManage {
 		return payApiDto;
 	}
 
+	/**
+	 * 分账详细流程
+	 * @param ordPay
+	 * @return
+	 */
 	@Transactional
-	public R splitAcctDetail(OrderLogPay ordPay,Map coreOrganInfo){
-
-		log.info("查询商户的账簿信息 收款账簿+退款备付金账簿");
-		R mchResult = accountManage.queryElecBook("M",ordPay.getMerchantId(),ordPay.getGalleryId(),"");
+	public R splitAcctDetail(OrderLogPay ordPay){
+		log.info("查询支付的账簿信息 收款账簿+退款备付金账簿");
+		R mchResult = accountManage.queryElecBook(ordPay,"00");
 		if(mchResult.isFail()){
 			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
 			return mchResult;
 		}
-		List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  mchResult.getData();
+		List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
 		log.info("查询商户的账簿信息返回结果：{}",mchResult.getData());
 
-		ElecBookBatchQueryRespDto.ElecBook mchAcctElecBook = new ElecBookBatchQueryRespDto.ElecBook();
-		ElecBookBatchQueryRespDto.ElecBook mchRefundElecBook = new ElecBookBatchQueryRespDto.ElecBook();
-		for (ElecBookBatchQueryRespDto.ElecBook elecBook:mElecBookList){
-			if(elecBook.getBookType().equals("00")){
-				BeanUtils.copyProperties(elecBook,mchAcctElecBook);
-			}else if(elecBook.getBookType().equals("02")){
-				BeanUtils.copyProperties(elecBook,mchRefundElecBook);
+		BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+		BookBatchQueryRespDto.ElecBookRespDto mchRefundElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+		BookBatchQueryRespDto.ElecBookRespDto platElecBookList = new BookBatchQueryRespDto.ElecBookRespDto();
+		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList){
+			switch (elecBook.getBookType()) {
+				case "01": //收款账户
+					BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+				case "02":
+					BeanUtils.copyProperties(elecBook, mchRefundElecBook);
+				case "04":
+					BeanUtils.copyProperties(elecBook, platElecBookList);
+				default:
 			}
 		}
 		//通道余额转账参数列表
@@ -177,21 +187,22 @@ public class SplitAcctManage {
 		//账户中心记账列表
 		List<OrderLogSplit> bookList = new ArrayList<>();
 		Map splitMap = new HashMap();
+
 		log.info("平台服务费分账");
-		R platResult =platFepeSplit(ordPay,mchAcctElecBook,coreOrganInfo);
-		if(platResult.isFail()){
-			return platResult;
-		}
-		OrderLogSplit platSplit = (OrderLogSplit) platResult.getData();
+		//商户收款户分账 生成分账流水 退首次支付金额 退款备付金-》商户收款户
+		//计算平台服务费
+		BigDecimal platFeeAmt = ordPay.getOrderSumAmt().multiply(new BigDecimal(0.8)).multiply(new BigDecimal(100));
+		OrderLogSplit platSplit =splitCreate("00",platFeeAmt,ordPay.getOrderId(),mchAcctElecBook,platElecBookList);
+		orderLogSplitService.saveInfo(platSplit);
 		galleryList.add(platSplit);
 		bookList.add(platSplit);
 
 		log.info("退款备付金分账");
-		R refundResult =refuntFeeSplit(ordPay,mchAcctElecBook,mchRefundElecBook);
-		if(refundResult.isFail()){
-			return refundResult;
-		}
-		bookList.add((OrderLogSplit) refundResult.getData());
+		//计算退款备付金金额
+		BigDecimal amt = ordPay.getPayAmt().multiply(new BigDecimal(0.5)).multiply(new BigDecimal(100));
+		OrderLogSplit refundSplit =splitCreate("01",amt,ordPay.getOrderId(),mchAcctElecBook,platElecBookList);
+		orderLogSplitService.saveInfo(refundSplit);
+		bookList.add(refundSplit);
 
 		log.info("营销分账");
 		R mktResult = createMktFeeSplit(ordPay,mchAcctElecBook);
@@ -205,7 +216,6 @@ public class SplitAcctManage {
 				if(split.getSplitStatus().equals("0")){//已登记
 					galleryList.add(split);
 				}
-
 			}
 		}
 		splitMap.put("galleryList",galleryList);
@@ -214,83 +224,32 @@ public class SplitAcctManage {
 	}
 
 	/**
-	 * 平台手续费分账
-	 * @param ordPay
-	 * @param pyerElecBook
-	 * @param coreOrganInfo
-	 * @return
-	 */
-	public R platFepeSplit(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,Map coreOrganInfo){
-		log.info("查平台手续费收款账簿信息");
-		R platResult = accountManage.queryElecBook(coreOrganInfo.get("type").toString(),coreOrganInfo.get("organId").toString(),ordPay.getGalleryId(),"04");
-		if(platResult.isFail()){
-			return platResult;
-		}
-		List<ElecBookBatchQueryRespDto.ElecBook> pyeeElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  platResult.getData();
-		ElecBookBatchQueryRespDto.ElecBook pyeeElecBook = pyeeElecBookList.get(0);
-		OrderLogSplit platSplit = new OrderLogSplit();
-		platSplit.setSplitId(sequence.nextNo());
-		platSplit.setOrderId(ordPay.getOrderId());//订单号
-		platSplit.setSplitType("00");//00 分平台服务费
-		//计算平台服务费
-		BigDecimal platFeeAmt = ordPay.getOrderSumAmt().multiply(new BigDecimal(0.8)).multiply(new BigDecimal(100));
-		platSplit.setSplitAmt(platFeeAmt);//分账金额
-		platSplit.setPyerSrcTp("M");
-		platSplit.setPyerId(ordPay.getMerchantId());
-		platSplit.setPyerAcctNo(pyerElecBook.getAcctNo());
-		platSplit.setPyerName(ordPay.getMerchantName());
-		platSplit.setPyerBookNo(pyerElecBook.getBookNo());
-		platSplit.setPyerOutAcctNo("");// todo 出账账簿号
-		platSplit.setPyeeSrcTp("P");
-		platSplit.setPyeeId(coreOrganInfo.get("organId").toString());//平台编号
-		platSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
-		platSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
-		platSplit.setPyeeName(coreOrganInfo.get("name").toString());//平台名称
-		platSplit.setPyeeOutAcctNo("");// todo 出账账簿号
-		platSplit.setSplitStatus("0");//0-已登记、1-已分账、2-已记账
-		//
-		log.info("登记分账信息表-平台服务费入参：{}",platSplit);
-		boolean flag = orderLogSplitService.saveInfo(platSplit);
-		if(!flag){
-			return R.failed("登记分账信息表失败");
-		}
-		return R.ok(platSplit);
-	}
-
-	/**
-	 * 退款备付金分账
-	 * @param ordPay
+	 * 分账登记
 	 * @param pyerElecBook
 	 * @param pyeeElecBook
 	 * @return
 	 */
-	public R refuntFeeSplit(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook pyerElecBook,ElecBookBatchQueryRespDto.ElecBook pyeeElecBook){
-		OrderLogSplit platSplit = new OrderLogSplit();
-		platSplit.setSplitId(sequence.nextNo());
-		platSplit.setOrderId(ordPay.getOrderId());//订单号
-		platSplit.setSplitType("01");//01 退款备付金
-		//计算退款备付金金额
-		BigDecimal amt = ordPay.getPayAmt().multiply(new BigDecimal(0.5)).multiply(new BigDecimal(100));
-		platSplit.setSplitAmt(amt);//分账金额
-		platSplit.setPyerSrcTp("M");
-		platSplit.setPyerId(ordPay.getMerchantId());//商户编号
-		platSplit.setPyerAcctNo(pyerElecBook.getAcctNo());
-		platSplit.setPyerName(ordPay.getMerchantName());
-		platSplit.setPyerBookNo(pyerElecBook.getBookNo());
-		platSplit.setPyerOutAcctNo("");//todo 出账账簿号
-		platSplit.setPyeeSrcTp("M");
-		platSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
-		platSplit.setPyeeName(ordPay.getMerchantName());//商户名称
-		platSplit.setPyeeId(ordPay.getMerchantId());//商户编号
-		platSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
-		platSplit.setPyeeOutAcctNo("");//todo 出账账簿号
-		platSplit.setSplitStatus("01");//0-已登记、1-已分账、2-已记账
-		log.info("登记分账信息表-退款备付金入参：{}",platSplit);
-		boolean flag = orderLogSplitService.saveInfo(platSplit);
-		if(!flag){
-			return R.failed("登记失败");
-		}
-		return R.ok(platSplit);
+	public OrderLogSplit splitCreate(String splitType, BigDecimal splitAmt, String orderId, BookBatchQueryRespDto.ElecBookRespDto pyerElecBook, BookBatchQueryRespDto.ElecBookRespDto pyeeElecBook){
+		//登记分账信息表-商户收款户
+		OrderLogSplit mchSplit = new OrderLogSplit();
+		mchSplit.setSplitId(sequence.nextNo());
+		mchSplit.setOrderId(orderId);//订单号
+		mchSplit.setSplitType(splitType);
+		//商户收款金额= 订单实付金额
+		mchSplit.setSplitAmt(splitAmt);//分账金额
+		mchSplit.setPyerSrcTp(pyerElecBook.getBlngSrcTp());
+		mchSplit.setPyerId(pyerElecBook.getBlngSrcId());
+		mchSplit.setPyerAcctNo(pyerElecBook.getBookNo());
+		mchSplit.setPyerName(pyerElecBook.getAcctName());
+		mchSplit.setPyerBookNo(pyerElecBook.getBookNo());
+		mchSplit.setPyerOutAcctNo(pyerElecBook.getOutAcctNo());
+		mchSplit.setPyeeSrcTp(pyeeElecBook.getBlngSrcTp());
+		mchSplit.setPyeeId(pyeeElecBook.getBlngSrcId());
+		mchSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
+		mchSplit.setPyeeName(pyeeElecBook.getAcctName());
+		mchSplit.setPyeeOutAcctNo(pyeeElecBook.getOutAcctNo());
+		mchSplit.setPyerBookNo(pyerElecBook.getBookNo());
+		return mchSplit;
 	}
 
 	/**
@@ -299,7 +258,7 @@ public class SplitAcctManage {
 	 * @param pyeeElecBook
 	 * @return
 	 */
-	public R createMktFeeSplit(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook pyeeElecBook){
+	public R createMktFeeSplit(OrderLogPay ordPay,BookBatchQueryRespDto.ElecBookRespDto pyeeElecBook){
 		//根据订单号查询订单调整表
 		QueryWrapper wrapper = new QueryWrapper();
 		wrapper.eq("order_id",ordPay.getOrderId());

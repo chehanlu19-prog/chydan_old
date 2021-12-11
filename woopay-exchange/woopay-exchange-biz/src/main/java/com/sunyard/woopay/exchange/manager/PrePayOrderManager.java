@@ -12,7 +12,9 @@ import com.sunyard.woopay.common.sign.dto.WoopayTokenCache;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.CaclStageRuleReqDto;
 import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -260,7 +262,8 @@ public class PrePayOrderManager {
         // 场景信息
         payOrderCreateReqDto.setScenesInfo(ScenesInfoDto.build(reqContentDto.getScenesInfo().getStoreId(), reqContentDto.getScenesInfo().getStoreName()));
         // 计算分期
-//        intoFeign.caclStageRule();
+        R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", organInfo.getOrganId(), orderInfoDto.getOrderSumAmt().toString()));
+
         BigDecimal sumAmt = new BigDecimal(reqContentDto.getOrderInfo().getSumAmt());
         // 支付类型判断(判断全额还是分期，以及生成分期规则编号和订单应付金额)
         if (reqContentDto.getOrderInfo().getDisableStg() == "1") {

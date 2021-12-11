@@ -29,15 +29,6 @@ import com.sunyard.woopay.data.entity.AcctInfoMain;
 public interface AcctInfoMainService extends IService<AcctInfoMain> {
 
     /**
-     * 查询
-     * @param blngSrcTp
-     * @param blngSrcId
-     * @param galleryId
-     * @return
-     */
-    AcctInfoMain findOne(String blngSrcTp, String blngSrcId, String galleryId);
-
-    /**
      * 创建
      * @param acctInfoMain
      * @return

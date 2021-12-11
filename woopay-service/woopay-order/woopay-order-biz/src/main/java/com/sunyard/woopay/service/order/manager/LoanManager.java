@@ -7,7 +7,7 @@ import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CreatePaymentPlanReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
+import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
@@ -59,26 +59,20 @@ public class LoanManager {
 		}
 
 		for(OrderLogPay ordPay :orderList){
-			log.info("查询商户收款户账簿信息");
-			R mchResult = accountManage.queryElecBook("M",ordPay.getMerchantId(),ordPay.getGalleryId(),"01");
-			if(mchResult.isFail()){
-				log.info("查询商户收款户账簿信息失败,失败原因：{}",mchResult.getMsg());
-				return;
+			log.info("查询商户收款户账簿信息+商户对应的资金方账户信息");
+			R mchResult = accountManage.queryElecBook(ordPay);
+			List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
+			BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+			BookBatchQueryRespDto.ElecBookRespDto funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+			for (BookBatchQueryRespDto.ElecBookRespDto elecBook: mElecBookList) {
+				switch (elecBook.getBookType()) {
+					case "01": //收款账户
+						BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+					case "05":
+						BeanUtils.copyProperties(elecBook, funderElecBook);
+					default:
+				}
 			}
-			List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  mchResult.getData();
-			ElecBookBatchQueryRespDto.ElecBook mBook =mElecBookList.get(0);
-			log.info("查询商户收款户账簿信息返回结果：{}",mchResult.getData());
-
-			log.info("查询商户对应的资金方账户信息");
-			R funderResult = accountManage.queryElecBook("F",ordPay.getFunderId(),ordPay.getGalleryId(),"05");
-			if(funderResult.isFail()){
-				log.info("查询商户对应的资金方账户信息失败,失败原因：{}",funderResult.getMsg());
-				return;
-			}
-			List<ElecBookBatchQueryRespDto.ElecBook> fElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  funderResult.getData();
-			ElecBookBatchQueryRespDto.ElecBook fBook =fElecBookList.get(0);
-			log.info("查询商户收款户账簿信息返回结果：{}",funderResult.getData());
-
 			//更新订单表放款状态为：放款中
 			ordPay.setFunderPayStatus("2");//1 待垫资、2 垫资中  3 已垫资
 			if(!orderLogPayService.updateById(ordPay)){
@@ -86,7 +80,7 @@ public class LoanManager {
 				return;
 			}
 			//生成订单通道流水信息
-			OrderLogGallery orderLogGallery = orderLogGalleryDto(ordPay,fBook,mBook);
+			OrderLogGallery orderLogGallery = orderLogGalleryDto(ordPay,mchAcctElecBook,funderElecBook);
 			if(!orderLogGalleryService.saveInfo(orderLogGallery)){
 				log.info("登记通道流水信息失败！");
 				return;
@@ -130,12 +124,11 @@ public class LoanManager {
 		}
 	}
 
-	public OrderLogGallery orderLogGalleryDto(OrderLogPay ordPay,ElecBookBatchQueryRespDto.ElecBook fBook, ElecBookBatchQueryRespDto.ElecBook mBook){
+	public OrderLogGallery orderLogGalleryDto(OrderLogPay ordPay,BookBatchQueryRespDto.ElecBookRespDto fBook, BookBatchQueryRespDto.ElecBookRespDto mBook){
 		//登记通道流水表
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		orderLogGallery.setOrderId(ordPay.getOrderId());
 		orderLogGallery.setOrderType("05");//00-支付、01-退款、02-充值、03-提现、04分账、05放款
-		//orderLogGallery.setTrxStatus("1");//1 待支付、2 支付中、3 已支付、4支付失败
 		orderLogGallery.setGalleryOrderId(sequence.nextNo());
 		orderLogGallery.setPyerId(fBook.getAcctNo());
 		orderLogGallery.setPyerNo(ordPay.getFunderId());

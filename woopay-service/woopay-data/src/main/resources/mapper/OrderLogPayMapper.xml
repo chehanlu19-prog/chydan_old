@@ -106,7 +106,7 @@
 				and split_status =#{arg2}
 			</if>
 			<if test="arg3!=null and arg3!=''">
-				and DATE_FORMAT(CREATED_TIME,'%Y%m%d') = #{arg3}
+				and DATE_FORMAT(CREATED_TIME,'%Y%m%d') >= #{arg3}
 			</if>
 		</where>
 
