@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
@@ -20,8 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -52,7 +51,8 @@ public class QueryManager {
 	 */
 	public void payResultQuery() {
 		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("2","","" ,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAYING.getCode(),"","" );
+
 		for(OrderLogPay orderLogPay :orderList){
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(orderLogPay.getOrderId());
@@ -100,10 +100,12 @@ public class QueryManager {
 	 */
 	public void refundResultQuery() {
 		//查询退款流水表中为退款中的流水
-		QueryWrapper wrapper = new QueryWrapper();
-		wrapper.eq("order_status","01");
-		List<OrderLogRefund> list = orderLogRefundService.list(wrapper);
-		for(OrderLogRefund orderLogRefund :list){
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.in("refund_status","2","4");
+		queryWrapper.isNotNull("prnt_refund_id");
+		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.list(queryWrapper);
+		for(OrderLogRefund orderLogRefund :orderLogRefundList){
+
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(orderLogRefund.getRefundId());
 			R result = cannelFeign.refundQuery(refundQueryDto);

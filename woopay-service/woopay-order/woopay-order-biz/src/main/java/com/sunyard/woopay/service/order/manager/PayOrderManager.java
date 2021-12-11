@@ -2,6 +2,8 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -259,12 +261,10 @@ public class PayOrderManager {
 			orderLogGallery.setGalleryOrderId(sequence.nextNo());
 			 orderLogGalleryService.saveInfo(orderLogGallery);
 			 //更新支付订单表状态为支付中
-			//00-支付、01-退款、02-充值、03-提现、04分账、05放款
-			if(reqDto.getOrderType().equals("00")){
+			if(reqDto.getOrderType().equals(OrderTypeEnum.PAY.getCode())){
 				OrderLogPay orderLogPay = new OrderLogPay();
 				orderLogPay.setOrderId(reqDto.getOrderId());
-				orderLogPay.setOrderStatus("2");//1 待支付 2 支付中 3 待还款 4 支付失败 5 已取消 6 已完成 7 已逾期
-				orderLogPayService.updateById(orderLogPay);
+				orderLogPayService.updateOrderStatus(orderLogPay, OrderStatusEnum.PAYING.getCode());
 			}else if (reqDto.getOrderType().equals("01")){
 				//todo 更新退款订单为支付中
 			}else if (reqDto.getOrderType().equals("03")){

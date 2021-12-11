@@ -51,4 +51,17 @@ public class OrderLogGalleryServiceImpl extends ServiceImpl<OrderLogGalleryMappe
 		queryWrapper.eq("order_type",orderLogGallery.getOrderType());
 		return super.update(orderLogGallery,queryWrapper);
 	}
+
+	/**
+	 * 更新退款订单状态
+	 * @return
+	 */
+	@Override
+	public boolean updateGalleryStatus(OrderLogGallery orderLogGallery, String trxStatus) {
+		OrderLogGallery galleryPay = new OrderLogGallery();
+		galleryPay.setOrderId(orderLogGallery.getGalleryOrderId());
+		galleryPay.setTrxStatus(trxStatus);
+		galleryPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(galleryPay);
+	}
 }
