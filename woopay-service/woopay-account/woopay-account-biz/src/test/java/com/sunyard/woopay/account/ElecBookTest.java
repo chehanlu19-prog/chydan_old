@@ -54,9 +54,13 @@ public class ElecBookTest {
 
     @Test
     public void queryBookNo() {
-        String apiUrl = "http://127.0.0.1:9002/acctinfoelecbook/query/bookNo";
-        Map < String, String > request = new HashMap <>( );
-        request.put("bookNo", "1111");
+        String apiUrl = "http://127.0.0.1:9002/elec/book/query";
+        ElecBookBatchQueryReqDto request = new ElecBookBatchQueryReqDto();
+
+        request.setBlngSrcId("521717730756263936");
+        request.setBlngSrcTp("M");
+        request.setBookType("04");
+//        request.setGalleryId("617796156869181440");
 
         System.out.println( "请求信息:" + JSON.toJSONString( request ) );
         String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );

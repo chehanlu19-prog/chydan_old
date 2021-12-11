@@ -239,18 +239,26 @@ public class BindCardManager {
             cardBindDto.setUserID(bindBankCardReqDto.getBlngSrcId());
             cardBindDto.setBankAccountName(bindBankCardReqDto.getBindBankCardInfo().getName());
             cardBindDto.setBankAccountNumber(bindBankCardReqDto.getBindBankCardInfo().getBankAcctNo());
-            cardBindDto.setBankAccountType(bindBankCardReqDto.getAcctType());
-            cardBindDto.setBankCardType(bindBankCardReqDto.getOperationFlag());
+            cardBindDto.setBankCardType("10");
+            cardBindDto.setOperationFlag(bindBankCardReqDto.getOperationFlag());
             cardBindDto.setBankID(bindBankCardReqDto.getBindBankCardInfo().getBankCode());
             cardBindDto.setBankPhoneNumber(bindBankCardReqDto.getBindBankCardInfo().getBankPhoneNumber());
-            cardBindDto.setBindingWay("0");
+            // 判断绑卡用户类型
+            if(StringUtils.equals(bindBankCardReqDto.getAcctType(), "00")){
+                // 小额打款
+                cardBindDto.setBindingWay("10");
+                cardBindDto.setBankAccountType("11");
+            } else if(StringUtils.equals(bindBankCardReqDto.getAcctType(), "01")){
+                // 短信验证
+                cardBindDto.setBindingWay("20");
+                cardBindDto.setBankAccountType("12");
+            }
             cardBindDto.setBranchName(bindBankCardReqDto.getBindBankCardInfo().getBankBranchName());
             cardBindDto.setCity(bindBankCardReqDto.getBindBankCardInfo().getCity());
             cardBindDto.setProvince(bindBankCardReqDto.getBindBankCardInfo().getProvince());
             cardBindDto.setCNAPSCode(bindBankCardReqDto.getBindBankCardInfo().getBankBranchCode());
             cardBindDto.setCredentialType(bindBankCardReqDto.getCredentialType());
             cardBindDto.setCredentialNumber(bindBankCardReqDto.getCredentialNumber());
-            cardBindDto.setOperationFlag(bindBankCardReqDto.getOperationFlag());
             log.info("发送绑卡请求至通道前置，参数：{}", JSONUtil.toJsonStr(cardBindDto));
 
             // 发送通道前置（中金）

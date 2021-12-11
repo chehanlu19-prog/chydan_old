@@ -19,26 +19,26 @@ public class OpenAccountTest {
 	public void imageFileCollectTest() {
 		String apiUrl = "http://127.0.0.1:9002/open/account/imageFile/upload";
 		ImageFileCollectReqDto request = new ImageFileCollectReqDto();
-		request.setBlngSrcId("20001");
+		request.setBlngSrcId("521717730756263936");
 		request.setBlngSrcTp("M");
-		request.setGalleryId("134234");
-		request.setAcctType("01");
+		request.setGalleryId("517796156869181440");
+		request.setAcctType("00");
 
 		BusinessInfo businessInfo = new BusinessInfo();
-		businessInfo.setCopy("100861");
+		businessInfo.setCopy("e5c93569721b444280595bfdd825893e.jpeg");
 		request.setBusinessInfo(businessInfo);
 
 		ContactPersonInfo contactPersonInfo = new ContactPersonInfo();
-		contactPersonInfo.setCopy("100861");
-		contactPersonInfo.setNational("100861");
+		contactPersonInfo.setCopy("e5c93569721b444280595bfdd825893e.jpeg");
+		contactPersonInfo.setNational("e5c93569721b444280595bfdd825893e.jpeg");
 		request.setContactPersonInfo(contactPersonInfo);
 
 		LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
-		legalPersonInfo.setCopy("100861");
-		legalPersonInfo.setNational("100861");
+		legalPersonInfo.setCopy("e5c93569721b444280595bfdd825893e.jpeg");
+		legalPersonInfo.setNational("e5c93569721b444280595bfdd825893e.jpeg");
 		request.setLegalPersonInfo(legalPersonInfo);
 
-		request.setOpenProveImageFileCopy("100861");
+		request.setOpenProveImageFileCopy("e5c93569721b444280595bfdd825893e.jpeg");
 
 		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
 		System.out.println( "返回消息:" + respMsg );
@@ -53,18 +53,18 @@ public class OpenAccountTest {
 
 	@Test
 	public void bindBankCardTest() {
-		String apiUrl = "http://127.0.0.1:9002/account/bindBankCard";
+		String apiUrl = "http://127.0.0.1:9002/open/account/bindBankCard";
 		BindBankCardReqDto request = new BindBankCardReqDto();
-		request.setBlngSrcId("20001");
+		request.setBlngSrcId("521717730756263936");
 		request.setBlngSrcTp("M");
-		request.setGalleryId("134234");
-		request.setAcctType("01");
+		request.setGalleryId("517796156869181440");
+		request.setAcctType("00");
 
 		BindBankCardInfo bindBankCardInfo = new BindBankCardInfo();
 		bindBankCardInfo.setBankAcctNo("2222222");
 		bindBankCardInfo.setBankBranchCode("222222");
 		bindBankCardInfo.setBankBranchName("测试数据");
-		bindBankCardInfo.setBankCode("11");
+		bindBankCardInfo.setBankCode("110");
 		bindBankCardInfo.setBankPhoneNumber("13988777788");
 		bindBankCardInfo.setCity("22");
 		bindBankCardInfo.setProvince("22");
@@ -72,7 +72,7 @@ public class OpenAccountTest {
 		request.setBindBankCardInfo(bindBankCardInfo);
 
 		request.setCredentialType("0");
-		request.setCredentialNumber("34099999999999999999999");
+		request.setCredentialNumber("340822199409031119");
 		request.setOperationFlag("10");
 
 		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );

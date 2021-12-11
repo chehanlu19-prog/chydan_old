@@ -57,4 +57,35 @@ public class ParamResolver {
 		return null;
 	}
 
+	/**
+	 * 根据key 查询value 配置
+	 * @param key key
+	 * @param defaultVal 默认值
+	 * @return value
+	 */
+	public String getStrByCore(String key, String... defaultVal) {
+		return checkAndGetByCore(key, String.class, defaultVal);
+	}
+
+	private <T> T checkAndGetByCore(String key, Class<T> clazz, T... defaultVal) {
+		/*// 校验入参是否合法
+		if (StrUtil.isBlank(key) || defaultVal.length > 1) {
+			throw new IllegalArgumentException("参数不合法");
+		}
+
+		CoreFeign remoteParamService = SpringContextHolder.getBean(CoreFeign.class);
+
+		String result = remoteParamService.getByKey(key, SecurityConstants.FROM_IN).getData();
+
+		if (StrUtil.isNotBlank(result)) {
+			return Convert.convert(clazz, result);
+		}
+
+		if (defaultVal.length == 1) {
+			return Convert.convert(clazz, defaultVal.clone()[0]);
+
+		}*/
+		return null;
+	}
+
 }

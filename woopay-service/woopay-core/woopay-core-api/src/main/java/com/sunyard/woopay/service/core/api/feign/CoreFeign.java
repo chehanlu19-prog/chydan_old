@@ -1,13 +1,12 @@
 package com.sunyard.woopay.service.core.api.feign;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.service.core.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,6 +17,15 @@ import java.util.List;
  **/
 @FeignClient(name = "woopay-core-biz", contextId = "1")
 public interface CoreFeign {
+
+    /**
+     * 通过key 查询参数配置
+     * @param key key
+     * @param from 声明成内部调用，避免MQ 等无法调用
+     * @return
+     */
+    @GetMapping("/param/publicValue/{key}")
+    R<String> getByKey(@PathVariable("key") String key, @RequestHeader(SecurityConstants.FROM) String from);
 
     @PostMapping(value = "/core/plat/info/get")
     R getPTDetail();
