@@ -11,7 +11,6 @@ import com.sunyard.woopay.credit.entity.CrStageDetailRule;
 import com.sunyard.woopay.credit.entity.CrStageRule;
 import com.sunyard.woopay.credit.service.CrStageDetailRuleService;
 import com.sunyard.woopay.credit.service.CrStageRuleService;
-import com.sunyard.woopay.exchange.token.util.JsonUtils;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

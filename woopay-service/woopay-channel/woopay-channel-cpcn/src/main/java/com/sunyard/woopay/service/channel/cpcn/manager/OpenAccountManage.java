@@ -47,7 +47,7 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4600Request tx4600Request = new Tx4600Request();
         BeanUtils.copyProperties(copyCollectDto, tx4600Request);
-		if(copyCollectDto.getImageInfoList().size()>0) {
+		if(copyCollectDto.getImageInfoList() != null && copyCollectDto.getImageInfoList().size()>0) {
 			ArrayList<ImageInfo> imageInfoList1 = copyCollectDto.getImageInfoList();
 			ArrayList<payment.api.vo.ImageInfo> imageInfoList = new ArrayList<>();
 			for (int i = 0; i < imageInfoList1.size(); i++) {
@@ -140,7 +140,7 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4601Request tx4601Request = new Tx4601Request();
         BeanUtils.copyProperties(openAccountDto, tx4601Request);
-		if(openAccountDto.getShareholderPartsList().size()>0) {
+		if(openAccountDto.getShareholderPartsList() != null && openAccountDto.getShareholderPartsList().size()>0) {
 			ArrayList<ShareholderPart> list = openAccountDto.getShareholderPartsList();
 			ArrayList<payment.api.vo.ShareholderPart> shareholderPartsList = new ArrayList<>();
 			for (int i = 0; i < list.size(); i++) {

@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 
 import java.util.List;
@@ -36,5 +37,9 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 	Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo);
 
 	List<Map<String,Object>> getOpenWindowData(String organId);
+
+	R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo);
+
+	R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo);
 
 }

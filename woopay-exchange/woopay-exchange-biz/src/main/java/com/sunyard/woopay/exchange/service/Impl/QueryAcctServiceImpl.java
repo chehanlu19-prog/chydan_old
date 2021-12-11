@@ -44,7 +44,7 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 
 		//去账户中心查询账簿信息表
 		R result = new R();
-		if(reqContentDto.getAcctNo()==null){
+		if(reqContentDto.getAcctNo()!=null){
 			//查询特定的账簿号
 			result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo());
 			if(result.isFail()){

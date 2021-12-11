@@ -107,4 +107,17 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		return baseMapper.queryByOrderStatus(orderStatus,funderPayStatus,splitStatus,createTime);
 	}
 
+	/**
+	 * 更新退款订单状态
+	 * @return
+	 */
+	@Override
+	public boolean updateOrderStatus(OrderLogPay orderLogPay, String orderStatus) {
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderLogPay.getOrderId());
+		ordPay.setOrderStatus(orderStatus);
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordPay);
+	}
+
 }

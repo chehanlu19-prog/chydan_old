@@ -34,6 +34,6 @@
             </resultMap>
 
 	<select id="getOpenWindowData" parameterType="String" resultType="Map">
-		select ORGAN_ID as organ,PARAM_NAME as paramName,PARAM_VALUE as paramValue from core_organ_expand_info where ORGAN_ID=#{organId}
+		select ORGAN_EXPAND_ID as organExpandId,ORGAN_ID as organId,PARAM_NAME as paramName,PARAM_VALUE as paramValue from core_organ_expand_info where ORGAN_ID=#{organId}
 	</select>
 </mapper>
