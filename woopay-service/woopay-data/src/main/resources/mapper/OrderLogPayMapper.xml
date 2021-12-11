@@ -94,24 +94,4 @@
     <select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
 		select * from cr_repayment_plan r LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where PAY_ORDER_ID = #{orderId,jdbcType=VARCHAR}
       </select>
-
-
-    <select id="queryByOrderStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
-        SELECT * FROM order_log_pay
-        <where>
-            <if test="arg0!=null and arg0!=''">
-                and ORDER_STATUS =#{arg0}
-            </if>
-            <if test="arg1!=null and arg1!=''">
-                and funder_pay_status =#{arg1}
-            </if>
-            <if test="arg2!=null and arg2!=''">
-                and split_status =#{arg2}
-            </if>
-            <if test="arg3!=null and arg3!=''">
-                and DATE_FORMAT(CREATED_TIME,'%Y%m%d') >= #{arg3}
-            </if>
-        </where>
-
-    </select>
 </mapper>

@@ -1,5 +1,9 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -32,7 +36,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class LoanManager {
+public class PayLoanManager {
 
 	@Autowired
 	private IntoFeign intoFeign;
@@ -50,17 +54,16 @@ public class LoanManager {
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
 
-	public void makeLoan(){
+	public void invokeLoan(){
 		log.info("放款服务开始：");
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("3","1","", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		if(orderList ==null || orderList.size()<=0){
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode(),"");
+		if(orderList.isEmpty()){
 			log.info("未查询到可放款的订单列表！");
 			return;
 		}
-
 		for(OrderLogPay ordPay :orderList){
 			log.info("查询商户收款户账簿信息+商户对应的资金方账户信息");
-			R mchResult = accountManage.queryElecBook(ordPay);
+			R mchResult = accountManage.queryLoanElecBook(ordPay);
 			List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
 			BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 			BookBatchQueryRespDto.ElecBookRespDto funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
@@ -68,13 +71,15 @@ public class LoanManager {
 				switch (elecBook.getBookType()) {
 					case "01": //收款账户
 						BeanUtils.copyProperties(elecBook, mchAcctElecBook);
-					case "05":
+						continue;
+					case "05"://资方账户
 						BeanUtils.copyProperties(elecBook, funderElecBook);
+						continue;
 					default:
 				}
 			}
 			//更新订单表放款状态为：放款中
-			ordPay.setFunderPayStatus("2");//1 待垫资、2 垫资中  3 已垫资
+			ordPay.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAYING.getCode());//1 待垫资、2 垫资中  3 已垫资
 			if(!orderLogPayService.updateById(ordPay)){
 				log.info("更新订单号：【{}】的订单状态为放款中时，更新失败",ordPay.getOrderId());
 				return;
@@ -93,9 +98,7 @@ public class LoanManager {
 				return;
 			}
 			//更新通道流水状态为：支付中
-			orderLogGallery.setTrxStatus("2");
-			orderLogGallery.setUpdatedTime(LocalDateTime.now());
-			orderLogGalleryService.updateById(orderLogGallery);
+			orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
 			//调通道发起放款
 			//余额转账
 		/*	R fResult = cannelFeign.payApi(payApiDto(orderLogGallery));
@@ -128,13 +131,13 @@ public class LoanManager {
 		//登记通道流水表
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		orderLogGallery.setOrderId(ordPay.getOrderId());
-		orderLogGallery.setOrderType("05");//00-支付、01-退款、02-充值、03-提现、04分账、05放款
+		orderLogGallery.setOrderType(OrderTypeEnum.LOAN.getCode());//放款
 		orderLogGallery.setGalleryOrderId(sequence.nextNo());
 		orderLogGallery.setPyerId(fBook.getAcctNo());
-		orderLogGallery.setPyerNo(ordPay.getFunderId());
+		orderLogGallery.setPyerNo(fBook.getBlngSrcId());
 		orderLogGallery.setPyerName(fBook.getAcctName());
 		orderLogGallery.setPyeeId(mBook.getAcctNo());
-		orderLogGallery.setPyeeNo(ordPay.getMerchantId());
+		orderLogGallery.setPyeeNo(mBook.getBlngSrcId());
 		orderLogGallery.setPyeeName(mBook.getAcctName());
 		orderLogGallery.setAmt(ordPay.getOrderSumAmt().subtract(ordPay.getOrderPayAmt()));//总金额-应付金额
 		return orderLogGallery;
