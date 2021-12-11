@@ -90,6 +90,7 @@ public class ImageFileCollectManager {
             // 组装影印件上送参数
             PhotoCopyCollectDto photoCopyCollectDto = buildReqParam(imageFileCollectReq, acctLogApply);
             log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(photoCopyCollectDto));
+
             // 调用前置通道接口
             R result = executeSendRequest(photoCopyCollectDto);
             log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
@@ -112,27 +113,40 @@ public class ImageFileCollectManager {
     private R buildResponse(R result, AcctLogApply acctLogApply) {
         ImageFileCollectRespDto imageFileCollectResp = new ImageFileCollectRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
+            acctLogApply.setApplyStatus("S");
+            updateImageCollect(acctLogApply, result);
             imageFileCollectResp.setResult("F");
             imageFileCollectResp.setResultMsg(result.getMsg());
             return R.failed(imageFileCollectResp);
         }
         // 解析通道前置回执明细数据
         PhotoCopyCollectResDto photoCopyCollectResDto = ConvertUtils.convertData(result.getData(), PhotoCopyCollectResDto.class);
-        if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "10")){
+        if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "20")){
             // 更新开户流程 -> 影印件上传状态、返回交易流水
             acctLogApply.setApplyStatus("S");
-            acctLogApply.setGalleryId(photoCopyCollectResDto.getTxSN());
-            acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(photoCopyCollectResDto));
-            acctLogApplyService.update(acctLogApply);
-
+            acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
+            updateImageCollect(acctLogApply, result);
             imageFileCollectResp.setResult("S");
             imageFileCollectResp.setImagefileTxSn(photoCopyCollectResDto.getTxSN());
             return R.ok(imageFileCollectResp);
         } else {
+            acctLogApply.setApplyStatus("F");
+            acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
+            updateImageCollect(acctLogApply, result);
             imageFileCollectResp.setResult("F");
             imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
             return R.failed(imageFileCollectResp);
         }
+    }
+
+    /**
+     * 更新影印件采集结果
+     * @param acctLogApply
+     * @param result
+     */
+    private void updateImageCollect(AcctLogApply acctLogApply, R result){
+        acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
+        acctLogApplyService.update(acctLogApply);
     }
 
     /**
@@ -161,7 +175,7 @@ public class ImageFileCollectManager {
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
             photoCopyCollectDto.setBusinessType("10");
-            photoCopyCollectDto.setUserID(acctLogApply.getBlngSrcId());
+//            photoCopyCollectDto.setUserID(acctLogApply.getBlngSrcId());
             // 影印件采集存放集合
             ArrayList<ImageInfo> imageInfos = new ArrayList<>();
             if(StringUtils.equals("00", reqDto.getAcctType())){
