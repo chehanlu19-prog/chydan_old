@@ -167,4 +167,17 @@ public class CoreOrganExpandInfoController {
     public R signApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
         return coreOrganExpandInfoService.signApply(coreOrganExpandInfo);
     }
+
+
+	/**
+	 * 开户申请
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/account/open")
+	@ApiOperation(value = "开户申请", notes = "开户申请(organId必传)")
+	public R openAccountApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		return coreOrganExpandInfoService.openAccountApply(coreOrganExpandInfo);
+	}
 }

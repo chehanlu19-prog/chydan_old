@@ -524,51 +524,52 @@ export default {
     submitCorporation(loading, done) {
       // 绑卡信息
       const BankAccount = {
-          BindingTxSN: '',
-          BankID: '',
-          BankAccountNumber: '',
-          BankPhoneNumber: '',
-          CNAPSCode: '',
-          BranchName: '',
-          BankProvince: '',
-          BankCity: '',
-          OperationFlag: '',
-          BankCardType: '',
-          UserID: ''
+          bindingTxSN: '',
+          bankID: '',
+          bankAccountNumber: '',
+          bankPhoneNumber: '',
+          cnapsCode: '',
+          branchName: '',
+          bankProvince: '',
+          bankCity: '',
+          operationFlag: '',
+          bankCardType: '',
+          userID: ''
         }
         // 企业信息
       const CorporationInfo = {
-          CorporationName: '',
-          CorporationShort: '',
-          CategoryType: '',
-          CorEmail: '',
-          CorAddress: '',
-          Province: '',
-          City: '',
-          District: '',
-          IndustryBelongType: '',
-          Industry: '',
-          Scale: '',
-          BasicAcctNo: '',
-          ApprovalNo: '',
-          AuthCapital: '',
-          BusinessScope: '',
-          CorType: '',
-          UnifiedSocialCreditCode: '',
-          AllLicenceIssDate: '',
-          AllLicenceExpiryDate: '',
+          corporationName: '',
+          corporationShort: '',
+          csategoryType: '',
+          corEmail: '',
+          corAddress: '',
+          province: '',
+          city: '',
+          district: '',
+          industryBelongType: '',
+          industry: '',
+          scale: '',
+          basicAcctNo: '',
+          approvalNo: '',
+          authCapital: '',
+          businessScope: '',
+          corType: '',
+          categoryType:'',
+          unifiedSocialCreditCode: '',
+          allLicenceIssDate: '',
+          allLicenceExpiryDate: '',
         }
         //法人信息
       const LegalPerson = {
-         LegalPersonName: '',
-         LegalCredentialType: '',
-         LegalCredentialNumber: '',
-         LegalPersonIssDate: '',
-         LegalPersonExpiryDate: '',
-         LegalPersonContactNumber: '',
-         LegalPersonEmail: '',
-         Shareholder: '',
-         Controller: '',
+         legalPersonName: '',
+         legalCredentialType: '',
+         legalCredentialNumber: '',
+         legalPersonIssDate: '',
+         legalPersonExpiryDate: '',
+         legalPersonContactNumber: '',
+         legalPersonEmail: '',
+         shareholder: '',
+         controller: '',
       }
       //企业开户影印件
       const CorporationPhoto = {
@@ -623,37 +624,42 @@ export default {
     submitRetailer(loading, done) {
        // 绑卡信息
       const BankAccount = {
-          BindingTxSN: '',
-          BankID: '',
-          BankAccountNumber: '',
-          BankPhoneNumber: '',
-          CNAPSCode: '',
-          BranchName: '',
-          BankProvince: '',
-          BankCity: '',
-          OperationFlag: '',
-          BankCardType: '',
-          UserID: ''
+          bindingTxSN: '',
+          bankID: '',
+          bankAccountNumber: '',
+          bankPhoneNumber: '',
+          cnapsCode: '',
+          branchName: '',
+          bankProvince: '',
+          bankCity: '',
+          operationFlag: '',
+          bankCardType: '',
+          userID: ''
         }
         //经营者证件信息
         const RetailerCertInfo = {
-          ManagerName : '',
-          ManagerCredentialType : '',
-          ManagerCredentialNumber : '',
-          ManagerIssDate : '',
-          ManagerExpiryDate : '',
-          ManagerCredentialAddress : '',
-          ManagerOccupation : '',
+          managerName : '',
+          managerCredentialType : '',
+          managerCredentialNumber : '',
+          managerIssDate : '',
+          managerExpiryDate : '',
+          managerCredentialAddress : '',
+          managerOccupation : '',
+          managerEmail:'',
+          managerContactNumber:''
         }
         //经营者⼯商信息
         const RetailerBussInfo = {
-          RetailerRegNumber : '',
-          RetailerName : '',
-          RetailerFormation : '',
-          RetailerAddress : '',
-          RetailerProvince : '',
-          RetailerCity : '',
-          RetailerDistrict : '',
+          retailerRegNumber : '',
+          retailerName : '',
+          retailerFormation : '',
+          retailerAddress : '',
+          retailerProvince : '',
+          retailerCity : '',
+          retailerDistrict : '',
+          retailerBusinessScope:'',
+          retailerLicenseIssDate:'',
+          retailerLicenseExpiryDate:''
         }
         //经营者影印件
       const RetailerPhoto = {
@@ -680,9 +686,8 @@ export default {
           this.dialogFormAccount = false;
           done();
           this.getList(this.pageEx);
-        })
-        .catch(() => {
-          loading();
+        }).catch(() => {
+          // loading();
         });
 
       done();
