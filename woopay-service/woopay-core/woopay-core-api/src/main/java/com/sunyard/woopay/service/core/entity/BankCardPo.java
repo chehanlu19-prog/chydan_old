@@ -8,15 +8,15 @@ public class BankCardPo {
 	/**
 	 * 银行卡信息
 	 */
-	private String BankID;
-	private String UserID;
-	private String BankCity;
-	private String CNAPSCode;
-	private String BranchName;
-	private String BindingTxSN;
-	private String BankCardType;
-	private String BankProvince;
-	private String OperationFlag;
-	private String BankPhoneNumber;
-	private String BankAccountNumber;
+	private String bankID;
+	private String userID;
+	private String bankCity;
+	private String cnapsCode;
+	private String branchName;
+	private String bindingTxSN;
+	private String bankCardType;
+	private String bankProvince;
+	private String operationFlag;
+	private String bankPhoneNumber;
+	private String bankAccountNumber;
 }

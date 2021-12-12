@@ -218,17 +218,17 @@ export default {
       // 提交接口
       // 绑卡申请
       const BankAccount = {
-        BindingTxSN: "",
-        BankID: "",
-        BankAccountNumber: "",
-        BankPhoneNumber: "",
-        CNAPSCode: "",
-        BranchName: "",
-        BankProvince: "",
-        BankCity: "",
-        OperationFlag: "",
-        BankCardType: "",
-        UserID: "",
+        bindingTxSN: "",
+        bankID: "",
+        bankAccountNumber: "",
+        bankPhoneNumber: "",
+        cnapsCode: "",
+        branchName: "",
+        bankProvince: "",
+        bankCity: "",
+        operationFlag: "",
+        bankCardType: "",
+        userID: "",
       };
       //企业开户
       // 企业开户影印件
@@ -240,67 +240,72 @@ export default {
       };
       //绑卡确认 BindConfirm是自命名的
       const BindConfirm = {
-        TxSN: "",
-        VerifyWay: "",
-        SMSCode: "",
-        Amount: "",
+        txSN: "",
+        verifyWay: "",
+        smsCode: "",
+        amount: "",
       };
       //开户
       const CorporationInfo = {
-        CorporationName: "",
-        CorporationShort: "",
-        CategoryType: "",
-        CorEmail: "",
-        CorAddress: "",
-        Province: "",
-        City: "",
-        District: "",
-        IndustryBelongType: "",
-        Industry: "",
-        Scale: "",
-        BasicAcctNo: "",
-        ApprovalNo: "",
-        AuthCapital: "",
-        BusinessScope: "",
-        CorType: "",
-        UnifiedSocialCreditCode: "",
-        AllLicenceIssDate: "",
-        AllLicenceExpiryDate: "",
+        corporationName: "",
+        corporationShort: "",
+        categoryType: "",
+        corEmail: "",
+        corAddress: "",
+        province: "",
+        city: "",
+        district: "",
+        industryBelongType: "",
+        industry: "",
+        scale: "",
+        basicAcctNo: "",
+        approvalNo: "",
+        authCapital: "",
+        businessScope: "",
+        corType: "",
+        unifiedSocialCreditCode: "",
+        allLicenceIssDate: "",
+        allLicenceExpiryDate: "",
       };
       //签约入网 Sign是自命名的
       const Sign = {
-        ProtocolNumber: "",
+        protocolNumber: "",
       };
       //进件 Binding 自命名的
       const Binding = {
-        BindingTxSN: "",
-        PayWay: "",
-        Category: "",
-        PayType: "",
-        AppID: "",
-        AuthPath: "",
+        bindingTxSN: "",
+        payWay: "",
+        category: "",
+        payType: "",
+        appID: "",
+        authPath: "",
       };
-      
+
       //个体开户
       //经营者证件信息
       const RetailerCertInfo = {
-        ManagerName: "",
-        ManagerCredentialType: "",
-        ManagerCredentialNumber: "",
-        ManagerIssDate: "",
-        ManagerExpiryDate: "",
-        ManagerCredentialAddress: "",
-        ManagerOccupation: "",
+        managerName: "",
+        managerCredentialType: "",
+        managerCredentialNumber: "",
+        managerIssDate: "",
+        managerExpiryDate: "",
+        managerCredentialAddress: "",
+        managerOccupation: "",
+        managerEmail:'',
+        managerContactNumber:''
       };
       //经营者⼯商信息
       const RetailerBussInfo = {
-        RetailerRegNumber: "",
-        RetailerName: "",
-        RetailerFormation: "",
-        RetailerAddress: "",
-        RetailerProvince: "",
-        RetailerCity: "",
-        RetailerDistrict: "",
+        retailerRegNumber: "",
+        retailerName: "",
+        retailerFormation: "",
+        retailerAddress: "",
+        retailerProvince: "",
+        retailerCity: "",
+        retailerDistrict: "",
+        retailerBusinessScope:'',
+        retailerLicenseIssDate:'',
+        retailerLicenseExpiryDate:''
       };
       //经营者影印件
       const RetailerPhoto = {
@@ -319,7 +324,7 @@ export default {
           CorporationInfo: packageData(CorporationInfo,this.formDataOpenAccount),
           Sign: packageData(Sign, this.formDataOpenAccount),
           Binding: packageData(Binding, this.formDataOpenAccount),
-          
+
           //个体开户
           RetailerCertInfo: packageData( RetailerCertInfo,this.formDataOpenAccount),
           RetailerBussInfo: packageData(RetailerBussInfo,this.formDataOpenAccount),

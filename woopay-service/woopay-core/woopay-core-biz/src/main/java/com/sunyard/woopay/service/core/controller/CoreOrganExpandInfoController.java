@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -126,7 +127,7 @@ public class CoreOrganExpandInfoController {
 	 */
 	@Inner(value = false)
 	@PostMapping("/uploadImage")
-	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)")
+	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)，code=1为成功，其他均为失败")
 	public R uploadImage(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
 		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo);
 	}
@@ -139,11 +140,22 @@ public class CoreOrganExpandInfoController {
 	 */
 	@Inner(value = false)
 	@PostMapping("/bindBankCard")
-	@ApiOperation(value = "绑卡提交", notes = "绑卡提交(organId必传)")
+	@ApiOperation(value = "绑卡提交", notes = "绑卡提交(organId必传)，code=1为成功，其他均为失败")
 	public R bindBankCard(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
 		return coreOrganExpandInfoService.bindBankCard(coreOrganExpandInfo);
 	}
 
+	/**
+	 * 绑卡确认
+	 * @param bindConfirmDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/bindBankCardComfirm")
+	@ApiOperation(value = "绑卡确认", notes = "绑卡确认 返回code=1为成功，其他均为失败")
+	public R bindBankCardComfirm(@RequestBody BindConfirmDto bindConfirmDto){
+		return coreOrganExpandInfoService.bindCardConfirm(bindConfirmDto);
+	}
     /**
      * 签约申请
      * @param coreOrganExpandInfo
@@ -155,4 +167,17 @@ public class CoreOrganExpandInfoController {
     public R signApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
         return coreOrganExpandInfoService.signApply(coreOrganExpandInfo);
     }
+
+
+	/**
+	 * 开户申请
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping("/account/open")
+	@ApiOperation(value = "开户申请", notes = "开户申请(organId必传)")
+	public R openAccountApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		return coreOrganExpandInfoService.openAccountApply(coreOrganExpandInfo);
+	}
 }
