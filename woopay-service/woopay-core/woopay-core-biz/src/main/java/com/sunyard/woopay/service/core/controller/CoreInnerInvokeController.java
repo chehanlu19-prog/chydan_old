@@ -2,8 +2,11 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import io.swagger.annotations.Api;
@@ -36,7 +39,7 @@ public class CoreInnerInvokeController {
     @ApiOperation(value = "内部接口-查询机构名称")
     @PostMapping("/queryOrgNameById")
     @Inner(value = false)
-    public R queryOrgNameById(@RequestBody OrgNameQueryDto reqDto) {
+    public R<OrgNameResultDto> queryOrgNameById(@RequestBody OrgNameQueryDto reqDto) {
         return coreInnerInvokeManager.queryOrgNameById(reqDto);
     }
 
@@ -50,14 +53,14 @@ public class CoreInnerInvokeController {
     @ApiOperation(value = "内部接口-查询客户名称")
     @PostMapping("/queryCustNameById")
     @Inner(value = false)
-    public R queryCustNameById(@RequestBody CustNameQueryDto reqDto) {
+    public R<CustNameResultDto> queryCustNameById(@RequestBody CustNameQueryDto reqDto) {
         return coreInnerInvokeManager.queryCustNameById(reqDto);
     }
 
     @ApiOperation(value = "内部接口-查询商户路由")
     @PostMapping(value = "/queryAcqRouteInfByMerchantId")
     @Inner(value = false)
-    public R<CoreOrganInfo> queryAcqRouteInfByMerchantId(@RequestBody AcqRuleQueryDto reqDto) {
+    public R<CoreAcqRoute> queryAcqRouteInfByMerchantId(@RequestBody AcqRuleQueryDto reqDto) {
         return coreInnerInvokeManager.queryAcqRouteInfByMerchantId(reqDto);
     }
 
