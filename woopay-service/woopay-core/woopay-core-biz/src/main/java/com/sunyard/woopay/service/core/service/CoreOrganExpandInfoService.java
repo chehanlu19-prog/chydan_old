@@ -68,6 +68,7 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 	 */
 	R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo);
 
+
 	/**
 	 * 绑卡确认
 	 * @param bindConfirmDto
@@ -80,5 +81,8 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 	 * @return
 	 */
 	R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo);
+
+	R signApply(CoreOrganExpandInfo coreOrganExpandInfo);
+
 
 }

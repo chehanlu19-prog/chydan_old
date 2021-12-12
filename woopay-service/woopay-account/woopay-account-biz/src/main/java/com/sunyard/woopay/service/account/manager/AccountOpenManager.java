@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBindCardEnum;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -59,10 +60,9 @@ public class AccountOpenManager {
     public R openAccountHandler(OpenAccountReqDto openAccountReqDto){
         try {
             log.info("收到开户申请请求:{}", JSONUtil.toJsonStr(openAccountReqDto));
-            AcctLogApply acctLogApply = null;
-            OpenAccountDto openAccountDto = new OpenAccountDto();
             // 请求参数校验
             openAccountReqDto.validateParam();
+
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
@@ -74,11 +74,7 @@ public class AccountOpenManager {
                     return R.failed("电子账户已经完成开户申请！！！");
                 }
             } else {
-                acctInfoMain = new AcctInfoMain();
-                BeanUtils.copyProperties(openAccountReqDto, AcctInfoMain.class);
-                acctInfoMain.setAcctNo(sequence.nextNo());
-                acctInfoMain.setOutUserId(sequence.nextNo());
-                acctInfoMainService.insert(acctInfoMain);
+                return R.failed("请先完成影印件采集、电子账户绑卡操作！");
             }
             // 查询最新一次开户进度
             List<AcctLogApply> acctLogApplys = acctLogApplyService.list(
@@ -89,10 +85,13 @@ public class AccountOpenManager {
                             .eq(AcctLogApply::getGalleryId, openAccountReqDto.getGalleryId()));
             log.info("账户开通流程进度：{}", JSONUtil.toJsonStr(acctLogApplys));
             if(acctLogApplys.size() == 0){
-                return R.failed("开户申请前，请先完成影印件采集和电子账户绑卡操作！");
+                return R.failed("请先完成影印件采集、电子账户绑卡操作！");
             }
-            Map<String, OpenAcctProcessEnum> openAcctProcessEnumMap = OpenAcctProcessEnum.getList();
+
             // 遍历开户进度枚举值
+            AcctLogApply acctLogApply = null;
+            OpenAccountDto openAccountDto = new OpenAccountDto();
+            Map<String, OpenAcctProcessEnum> openAcctProcessEnumMap = OpenAcctProcessEnum.getList();
             for(OpenAcctProcessEnum map : openAcctProcessEnumMap.values()){
                 Boolean status = false;
                 // 只校验影印件采集、电子账户绑卡、开户申请
@@ -137,36 +136,21 @@ public class AccountOpenManager {
                         }
                     }
                 }
-                // 影印件采集、绑卡未完成，必须要先去处理
                 if(!status && !StringUtils.equals(map.getCode(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
+                    // 影印件采集、绑卡未完成，必须要先去处理
                     return R.failed("请务必先完成"+map.getMsg()+"处理操作！！！");
                 }
             }
-
-            // 判断开户申请记录是否已存在
-            if(null == acctLogApply){
-                acctLogApply = new AcctLogApply();
-                acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
-                BeanUtils.copyProperties(openAccountReqDto, acctLogApply);
-                acctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
-                acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
-                // 初次提交
-                acctLogApplyService.insert(acctLogApply);
-                log.info("初次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(acctLogApply));
-
-            } else {
-                AcctLogApply newAcctLogApply = new AcctLogApply();
-                BeanUtils.copyProperties(openAccountReqDto, newAcctLogApply);
-                newAcctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
-                newAcctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
-                // 再次提交，伪删除上次提交申请记录
-                acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
-                acctLogApply = newAcctLogApply;
-                log.info("再次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(newAcctLogApply));
+            // 登记开户申请流水
+            R record = recordAcctApplyLog(acctLogApply, openAccountReqDto);
+            if(record.isFail()){
+                return record;
             }
+            acctLogApply = (AcctLogApply) record.getData();
+            log.info("登记开户申请流水：{}", JSONUtil.toJsonStr(record));
 
             // 组装通道前置服务接口参数
-            openAccountDto = buildRequestParam(openAccountReqDto, acctInfoMain, acctLogApply);
+            openAccountDto = buildRequestParam(openAccountReqDto, openAccountDto, acctInfoMain, acctLogApply);
             log.info("发送开户请求至通道前置，参数：{}", JSONUtil.toJsonStr(openAccountDto));
 
             // 调用通道前置服务接口
@@ -183,6 +167,44 @@ public class AccountOpenManager {
     }
 
     /**
+     * 登记开户申请流水
+     * @param acctLogApply
+     * @param openAccountReqDto
+     * @return
+     */
+    private R recordAcctApplyLog(AcctLogApply acctLogApply, OpenAccountReqDto openAccountReqDto) {
+        if(null == acctLogApply){
+            // 初次提交
+            acctLogApply = new AcctLogApply();
+            acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+            BeanUtils.copyProperties(openAccountReqDto, acctLogApply);
+            acctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
+            acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+            acctLogApply.setGalleryReqId(sequence.nextNo());
+            Boolean flag = acctLogApplyService.insert(acctLogApply);
+            if(!flag){
+                return R.failed("登记开户申请流水失败！");
+            }
+            log.info("初次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(acctLogApply));
+
+        } else {
+            // 再次提交，伪删除上次提交申请记录
+            AcctLogApply newAcctLogApply = new AcctLogApply();
+            BeanUtils.copyProperties(openAccountReqDto, newAcctLogApply);
+            newAcctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
+            newAcctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+            newAcctLogApply.setGalleryReqId(sequence.nextNo());
+            Boolean flag = acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
+            if(!flag){
+                return R.failed("登记开户申请流水失败！");
+            }
+            acctLogApply = newAcctLogApply;
+            log.info("再次提交，账户开通申请记录：{}", JSONUtil.toJsonStr(newAcctLogApply));
+        }
+        return R.ok(acctLogApply);
+    }
+
+    /**
      * 处理回执结果，封装应答
      * @param result
      * @param acctInfoMain
@@ -194,21 +216,25 @@ public class AccountOpenManager {
         if(result.getCode() != CommonConstants.SUCCESS){
             openAccountRespDto.setResult("F");
             openAccountRespDto.setResultMsg(result.getMsg());
-            return R.failed(openAccountRespDto);
+            acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
+        } else {
+            OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
+            if(StringUtils.equals(openAccountResDto.getStatus(), "10")){
+                acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
+                acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+                acctLogApply.setApplyStatus(AcctBindCardEnum.SUCCESS.getCode());
+                // 业务明细结果
+                openAccountRespDto.setResult("S");
+                openAccountRespDto.setApplyId(acctLogApply.getApplyId());
+            } else {
+                acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
+                openAccountRespDto.setResult("F");
+                openAccountRespDto.setResultMsg(openAccountResDto.getResponseMessage());
+            }
         }
-        OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
-        if(StringUtils.equals(openAccountResDto.getStatus(), "10")){
-            // 更新电子账户
-            acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
-            acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
-            acctInfoMainService.updateById(acctInfoMain);
-            // 业务明细结果
-            openAccountRespDto.setResult("S");
-            openAccountRespDto.setApplyId(acctLogApply.getApplyId());
-            return R.ok(openAccountRespDto);
-        }
-        openAccountRespDto.setResult("F");
-        openAccountRespDto.setResultMsg(openAccountResDto.getResponseMessage());
+        acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
+        acctLogApplyService.update(acctLogApply);
+        acctInfoMainService.updateById(acctInfoMain);
         return R.failed(openAccountRespDto);
     }
 
@@ -219,10 +245,9 @@ public class AccountOpenManager {
      * @param acctLogApply
      * @return
      */
-    private OpenAccountDto buildRequestParam(OpenAccountReqDto reqDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
+    private OpenAccountDto buildRequestParam(OpenAccountReqDto reqDto, OpenAccountDto openAccountDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
         try {
-            OpenAccountDto openAccountDto = new OpenAccountDto();
-            openAccountDto.setTxSN(acctLogApply.getApplyId());
+            openAccountDto.setTxSN(acctLogApply.getGalleryReqId());
             openAccountDto.setUserID(acctInfoMain.getOutUserId());
             // 账户层级：1级
             openAccountDto.setAccountLevel("1");
@@ -257,17 +282,21 @@ public class AccountOpenManager {
                 openAccountDto.setLegalPersonExpiryDate(reqDto.getLegalPersonInfo().getExpiryDate());
                 openAccountDto.setLegalPersonContactNumber(reqDto.getLegalPersonInfo().getContactNumber());
                 openAccountDto.setLegalPersonEmail(reqDto.getLegalPersonInfo().getEmail());
-                // 经办人信息域 ConsigneePersonInfo
-                openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
-                openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
-                openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
-                openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
-                openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
-                openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());
+                // TODO 经办人信息域 ConsigneePersonInfo
+                if(null != reqDto.getConsigneePersonInfo()){
+                    openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
+                    openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
+                    openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
+                    openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
+                    openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
+                    openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());
+                }
                 // 控股人信息域 ControlerPersonInfo
-                openAccountDto.setShareholder(reqDto.getControlerPersonInfo().getShareholder());
-                openAccountDto.setController(reqDto.getControlerPersonInfo().getController());
-                openAccountDto.setBeneficiary(reqDto.getControlerPersonInfo().getController());
+                if(null != reqDto.getControlerPersonInfo()){
+                    openAccountDto.setShareholder(reqDto.getControlerPersonInfo().getShareholder());
+                    openAccountDto.setController(reqDto.getControlerPersonInfo().getController());
+                    openAccountDto.setBeneficiary(reqDto.getControlerPersonInfo().getController());
+                }
 
             } else if(StringUtils.equals(reqDto.getAcctType(), "01")){
                 // 个体工商户开户
@@ -295,7 +324,7 @@ public class AccountOpenManager {
             return openAccountDto;
 
         } catch (Exception e) {
-            log.error("组装开户请求参数，处理失败！！！", e);
+            log.error("开户申请组装请求参数，处理失败！！！", e);
             throw new AccountException(AcctBizError.BUILD_REQUEST_DATA_ERR);
         }
     }

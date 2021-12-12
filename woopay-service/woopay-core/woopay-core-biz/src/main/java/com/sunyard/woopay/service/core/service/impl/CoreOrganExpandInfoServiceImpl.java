@@ -228,7 +228,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			if(coreOrganInfo==null){
 				return R.failed("该商户不存在");
 			}
-			BindBankCardConfirmReqDto bindBankCardConfirmReqDto=buildBankConfirm(coreOrganInfo,bindConfirmDto);
+			BindBankCardConfirmReqDto bindBankCardConfirmReqDto=buildConfirmBank(coreOrganInfo,bindConfirmDto);
 			R r=accountServiceFeign.bindBankCardConfirm(bindBankCardConfirmReqDto);
 			return r;
 		}catch (Exception e){
@@ -366,25 +366,57 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		return dto;
 	}
 
+	@Override
+	public R signApply(CoreOrganExpandInfo coreOrganExpandInfo) {
+		try {
+			// 查询机构信息表
+			CoreOrganInfo coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
+			if(null == coreOrganInfo){
+				return R.failed("查询商户记录不存在！");
+			}
+			// 查询机构扩展信息，获取签约
 
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
+			//影印件信息
+
+			if(coreOrganInfo.getUserType().equals("00")){
+				//企业
+				queryWrapper.eq("param_name", ParamResolver.getStr("CORPORATION_PHOTO"));
+			}else {
+				//个体工商户
+				queryWrapper.eq("param_name", ParamResolver.getStr("RETAILER_PHOTO"));
+			}
+
+
+
+			return null;
+		} catch (Exception e) {
+			log.error("签约申请，处理异常失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+
+
+	}
 	/**
 	 * 绑卡确认-----数据组装
 	 * @param coreOrganInfo
 	 * @param bindConfirmDto
 	 * @return
 	 */
-	public BindBankCardConfirmReqDto  buildBankConfirm(CoreOrganInfo coreOrganInfo, BindConfirmDto bindConfirmDto){
+	public BindBankCardConfirmReqDto buildConfirmBank(CoreOrganInfo coreOrganInfo, BindConfirmDto
+			bindConfirmDto){
 		log.info("绑卡确认========================数据组装开始");
-		BindBankCardConfirmReqDto dto=new BindBankCardConfirmReqDto();
+		BindBankCardConfirmReqDto dto = new BindBankCardConfirmReqDto();
 
 		dto.setBlngSrcTp(coreOrganInfo.getType());
 		dto.setBlngSrcId(coreOrganInfo.getOrganId());
 		dto.setAcctType(coreOrganInfo.getUserType());
 		// 判断绑卡用户类型
-		if(StringUtils.equals(coreOrganInfo.getUserType(), "00")){
+		if (StringUtils.equals(coreOrganInfo.getUserType(), "00")) {
 			// 小额打款
 			dto.setVerifyAmount(bindConfirmDto.getAmount());
-		} else if(StringUtils.equals(coreOrganInfo.getUserType(), "01")){
+		} else if (StringUtils.equals(coreOrganInfo.getUserType(), "01")) {
 			// 短信验证
 			dto.setSmsCode(bindConfirmDto.getSMSCode());
 		}
@@ -400,10 +432,4 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		return dto;
 	}
 
-	public OpenAccountReqDto buildOpenAccount(){
-		OpenAccountReqDto dto=new OpenAccountReqDto();
-
-
-		return  dto;
-	}
 }
