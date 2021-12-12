@@ -77,6 +77,13 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping("/ord/gallery/create")
 	R galleryCreate(@RequestBody GalleryCreateReqDto reqDto);
+	/**
+	 * 更新订单支付通道流水表
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/gallery/update")
+	R galleryLogUpdate(@RequestBody GalleryLogUpdateReqDto reqDto);
 
 	/**
 	 * 用户订单列表查询
@@ -87,7 +94,7 @@ public interface WoopayOrderFeign {
 	R custOrderListQuery(@RequestBody QueryReqDto reqDto);
 
 	/**
-	 * 退款订单创建
+	 * 订单退款
 	 * @param reqDto
 	 * @return
 	 */

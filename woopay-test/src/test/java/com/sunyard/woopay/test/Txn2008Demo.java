@@ -28,7 +28,7 @@ public class Txn2008Demo {
     public void queryRefundOrderRequest() throws Exception {
         QueryRefundOrderRequest queryRefundOrderRequest = new QueryRefundOrderRequest();
 		//平台退款订单号
-        queryRefundOrderRequest.setRfndOrdId("519283276116918272");
+//        queryRefundOrderRequest.setRfndOrdId("519283276116918272");
         //外部退款订单号
         queryRefundOrderRequest.setOutRfndOrdId("20211204000001");
         WoopayResponse response = woopayClient.execute(queryRefundOrderRequest);

@@ -38,7 +38,7 @@ public class BookBatchQueryReqDto implements Serializable,Validate {
         public ElecBookReqDto() {}
 
 		public ElecBookReqDto(String blngSrcTp, String blngSrcId, String galleryId, String bookType) {
-			this.blngSrcId = blngSrcTp;
+			this.blngSrcTp = blngSrcTp;
 			this.blngSrcId = blngSrcId;
 			this.galleryId = galleryId;
 			this.bookType = bookType;

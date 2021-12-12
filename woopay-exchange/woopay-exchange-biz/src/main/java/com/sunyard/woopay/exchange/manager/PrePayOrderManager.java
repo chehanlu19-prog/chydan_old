@@ -81,6 +81,11 @@ public class PrePayOrderManager {
     @Value("${woopay.appId}")
     private String appId;
 
+    @Value("${order.over.time:60}")
+    private String overTime;
+
+
+
 
     /**
      * 支付订单预创建
@@ -214,6 +219,9 @@ public class PrePayOrderManager {
 
     private WoopayTokenCache packWoopayTokenCache(PrecreatePayOrderReqDto content, WoopayTokenInfo tokenInfo, PayOrderQueryInfoRespDto orderDto, String token) {
         WoopayTokenCache cache = BeanUtils.copyProperties(tokenInfo, WoopayTokenCache.class);
+        if (StringUtils.isEmpty(content.getOverTime())) {
+            content.setOverTime(this.overTime);
+        }
         int overTimeMill = TimeUtils.minutesToMilliseconds(Integer.valueOf(content.getOverTime()));
         cache.setActiveTime(overTimeMill);
         // 创建时间转换为日期
@@ -234,6 +242,7 @@ public class PrePayOrderManager {
         preDataDto.setOutOrderId(orderLogPay.getOutOrderId());//外部订单号
         preDataDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
         preDataDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
+		preDataDto.setGalleryId(orderLogPay.getGalleryId());//通道编号
         preDataDto.setDefaultQuota(userRespDto.getDefaultQuota());//授信额度
         preDataDto.setUsableQuota(userRespDto.getUsableQuota());//可用额度
         preDataDto.setCanStage(StringUtils.equals(orderLogPay.getBizType(), "00") ? "N" : "Y");//是否可分期
@@ -301,6 +310,9 @@ public class PrePayOrderManager {
         payOrderCreateReqDto.setOrderInfo(orderInfoDto);
         payOrderCreateReqDto.setGoodInfoList(reqContentDto.getGoodInfoList());
         payOrderCreateReqDto.setMerchantRemark(JSONUtil.toJsonStr(reqContentDto.getMerchantRemark()));
+        if (StringUtils.isEmpty(payOrderCreateReqDto.getOverTime())) {
+            payOrderCreateReqDto.setOverTime(this.overTime);
+        }
         log.info("请求订单服务创建支付订单信息：{}", JSON.toJSON(payOrderCreateReqDto));
         return payOrderCreateReqDto;
     }

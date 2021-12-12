@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
@@ -15,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -63,7 +65,6 @@ public class RefundNotifyManager {
 
 			//TODO 恢复额度
 
-
 			//更新分账信息表
 			OrderLogSplit orderLogSplit = new OrderLogSplit();
 			orderLogSplit.setOrderId("");
@@ -76,5 +77,23 @@ public class RefundNotifyManager {
 			return R.failed();
 		}
 	}
+
+	/**
+	 * 退款成功后恢复额度
+	 * @return
+	 */
+	public void recoverQuota(OrderLogRefund orderLogRefund, BigDecimal amt){
+		QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+		//根据源支付订单号查询信息
+		quotaChangeReqDto.setMerchantId(orderLogRefund.getMerchantId());//商户编号
+		quotaChangeReqDto.setCustomerId(orderLogRefund.getCustomerId());//客户编号
+		quotaChangeReqDto.setChangeType("03");//变更类型 -恢复额度
+		quotaChangeReqDto.setChangeAmout(amt);//变更金额
+		R recoverQuota = intoFeign.quotaChange(quotaChangeReqDto);
+		if(recoverQuota.isFail()){
+			log.info("调信贷中心恢复额度服务失败，失败原因：【{}】",recoverQuota.getMsg());
+		}
+	}
+
 
 }

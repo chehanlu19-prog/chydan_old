@@ -5,6 +5,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 
 /**
  * @Description 支付订单查询
@@ -111,6 +113,12 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 */
 	@ApiModelProperty(value="场景信息")
 	private ScenesInfoDto scenesInfo;
+
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value="分期信息")
+	private List<StageInfoDto> stageInfo;
 
 
 }

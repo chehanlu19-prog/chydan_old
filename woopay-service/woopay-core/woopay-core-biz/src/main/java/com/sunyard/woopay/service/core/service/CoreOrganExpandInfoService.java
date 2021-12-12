@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.core.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 
 import java.util.List;
 import java.util.Map;
@@ -32,16 +33,56 @@ import java.util.Map;
  */
 public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo> {
 
+	/**
+	 * 新增
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
     Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo);
 
+	/**
+	 * 修改
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
 	Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo);
 
+	/**
+	 * 获取开户弹窗数据
+	 * @param organId
+	 * @return
+	 */
 	List<Map<String,Object>> getOpenWindowData(String organId);
 
+	/**
+	 * 影印件采集
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
 	R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo);
 
+	/**
+	 * 绑卡
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
 	R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo);
 
+
+	/**
+	 * 绑卡确认
+	 * @param bindConfirmDto
+	 * @return
+	 */
+	R bindCardConfirm(BindConfirmDto bindConfirmDto);
+
+	/**
+	 * 开户申请
+	 * @return
+	 */
+	R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo);
+
 	R signApply(CoreOrganExpandInfo coreOrganExpandInfo);
+
 
 }
