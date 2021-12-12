@@ -43,7 +43,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
-		R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(r.isFail()){
 			queryPayOrderRespDto.setResult("F");
 			queryPayOrderRespDto.setResultMsg(r.getMsg());

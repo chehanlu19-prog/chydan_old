@@ -234,6 +234,7 @@ public class PrePayOrderManager {
         preDataDto.setOutOrderId(orderLogPay.getOutOrderId());//外部订单号
         preDataDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
         preDataDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
+		preDataDto.setGalleryId(orderLogPay.getGalleryId());//通道编号
         preDataDto.setDefaultQuota(userRespDto.getDefaultQuota());//授信额度
         preDataDto.setUsableQuota(userRespDto.getUsableQuota());//可用额度
         preDataDto.setCanStage(StringUtils.equals(orderLogPay.getBizType(), "00") ? "N" : "Y");//是否可分期
