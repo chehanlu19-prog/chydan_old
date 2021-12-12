@@ -1,5 +1,6 @@
 package com.sunyard.woopay.api;
 
+import com.sunyard.woopay.api.annotation.SignField;
 import com.sunyard.woopay.api.util.StringUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -29,11 +30,13 @@ public class WoopayResponse<T> implements Serializable {
      * 40004 业务处理失败,对应业务错误码，明细错误码和解决方案请参见具体的API接口文档
      * 40006 权限不足
      */
+	@SignField
     private String code;
 
     /**
      * 应答码描述
      */
+	@SignField
     private String msg;
 
     /**
@@ -59,6 +62,7 @@ public class WoopayResponse<T> implements Serializable {
     /**
      * 密文
      */
+	@SignField
     private String bizContent;
 
     boolean isSuccess() {

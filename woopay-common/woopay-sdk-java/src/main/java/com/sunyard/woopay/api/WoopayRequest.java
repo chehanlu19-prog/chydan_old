@@ -1,5 +1,6 @@
 package com.sunyard.woopay.api;
 
+import com.sunyard.woopay.api.annotation.SignField;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -22,11 +23,13 @@ public class WoopayRequest<T extends WoopayRequestContent> implements Serializab
     /**
      * 版本号
      */
+    @SignField
     private String version;
 
     /**
      * 签名方式
      */
+	@SignField
     private String signType;
 
     /**
@@ -37,31 +40,37 @@ public class WoopayRequest<T extends WoopayRequestContent> implements Serializab
     /**
      * 请求日期
      */
+	@SignField
     private String reqDate;
 
     /**
      * 请求时间
      */
+	@SignField
     private String reqTime;
 
 
     /**
      * 源类型
      */
+	@SignField
     private String sourceType;
 
     /**
      *
      */
+	@SignField
     private String sourceId;
 
     /**
      * 交易码
      */
+	@SignField
     private String transCode;
 
     /**
      * 报文体密文
      */
+	@SignField
     private String bizContent;
 }

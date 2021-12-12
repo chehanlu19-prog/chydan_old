@@ -43,7 +43,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:03
      * @param: [copyCollectDto]
      */
-    public R photoCopyCollect(PhotoCopyCollectDto copyCollectDto) throws Exception {
+    public R<PhotoCopyCollectResDto> photoCopyCollect(PhotoCopyCollectDto copyCollectDto) throws Exception {
         // 2.创建交易请求对象
         Tx4600Request tx4600Request = new Tx4600Request();
         BeanUtils.copyProperties(copyCollectDto, tx4600Request);
@@ -80,7 +80,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:04
      * @param: [cardBindDto]
      */
-    public R cardBind(CardBindDto cardBindDto) throws Exception {
+    public R<CardBindResDto> cardBind(CardBindDto cardBindDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4611Request tx4611Request = new Tx4611Request();
@@ -109,7 +109,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:04
      * @param: [cardBindConfirmDto]
      */
-    public R cardBindConfirm(CardBindConfirmDto cardBindConfirmDto) throws Exception {
+    public R<CardBindConfirmResDto> cardBindConfirm(CardBindConfirmDto cardBindConfirmDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4613Request tx4613Request = new Tx4613Request();
@@ -135,7 +135,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:04
      * @param: [request]
      */
-    public R openAccount(OpenAccountDto openAccountDto) throws Exception {
+    public R<OpenAccountResDto> openAccount(OpenAccountDto openAccountDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4601Request tx4601Request = new Tx4601Request();
@@ -174,7 +174,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:17
      * @param: [request]
      */
-    public R accountOrCardQuery(AccountOrCardQueryDto accountOrCardQueryDto) throws Exception {
+    public R<AccountOrCardQueryResDto> accountOrCardQuery(AccountOrCardQueryDto accountOrCardQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4616Request tx4616Request = new Tx4616Request();
@@ -200,7 +200,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:38
      * @param: [request]
      */
-    public R recharge(RechargeDto rechargeDto) throws Exception {
+    public R<RechargeResDto> recharge(RechargeDto rechargeDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4641Request tx4641Request = new Tx4641Request();
@@ -230,7 +230,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 10:45
      * @param: [request]
      */
-    public R withDrawal(WithDrawalDto withDrawalDto) throws Exception {
+    public R<WithDrawalResDto> withDrawal(WithDrawalDto withDrawalDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4643Request tx4643Request = new Tx4643Request();
@@ -258,7 +258,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 11:14
      * @param: [request]
      */
-    public R rechargeOrWithDrawalQuery(RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) throws Exception {
+    public R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4656Request tx4656Request = new Tx4656Request();
@@ -284,7 +284,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 11:23
      * @param: [request]
      */
-    public R balanceFreezeOrUnfreeze(BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) throws Exception {
+    public R<BalanceFreezeOrUnfreezeResDto> balanceFreezeOrUnfreeze(BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4663Request tx4663Request = new Tx4663Request();
@@ -310,7 +310,7 @@ public class OpenAccountManage {
      * @Date: 2021/11/23 11:23
      * @param: [request]
      */
-    public R balanceFreezeOrUnfreezeQuery(BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) throws Exception {
+    public R<BalanceFreezeOrUnfreezeQueryResDto> balanceFreezeOrUnfreezeQuery(BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4664Request tx4664Request = new Tx4664Request();

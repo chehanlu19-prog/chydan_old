@@ -246,8 +246,8 @@ public class PrePayOrderManager {
         preDataDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
         preDataDto.setDefaultQuota(userRespDto.getDefaultQuota());//授信额度
         preDataDto.setUsableQuota(userRespDto.getUsableQuota());//可用额度
-        preDataDto.setCanStage(userRespDto.getCanStage());//是否可分期
-        preDataDto.setMsg(userRespDto.getMsg());//描述
+        //preDataDto.setCanStage(userRespDto.getCanStage());//是否可分期
+        //preDataDto.setMsg(userRespDto.getMsg());//描述
         preDataDto.setToken(token);//token
         //组装data
         String dataTxt = JSON.toJSONString(preDataDto);

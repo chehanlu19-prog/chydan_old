@@ -4,13 +4,13 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.UserManage;
 import com.sunyard.woopay.service.channel.dto.request.*;
+import com.sunyard.woopay.service.channel.dto.response.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -42,7 +42,7 @@ public class UserManageController {
 	@ApiOperation(value = "用户签约申请", notes = "用户签约申请")
     @Inner(value = false)
     @RequestMapping("/signApply")
-    public R signApply(@RequestBody SignApplyDto signApplyDto) throws Exception {
+    public R<SignApplyResDto> signApply(@RequestBody SignApplyDto signApplyDto) throws Exception {
 		try {
 			return userManage.signApply(signApplyDto);
 		}catch (Exception e) {
@@ -62,7 +62,7 @@ public class UserManageController {
 	@ApiOperation(value = "用户签约状态查询", notes = "用户签约状态查询")
     @Inner(value = false)
     @RequestMapping("/signStatusQuery")
-    public R signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto) throws Exception {
+    public R<SignStatusQueryResSto> signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto) throws Exception {
 		try {
 			return userManage.signStatusQuery(signStatusQuerySto);
 		}catch (Exception e) {
@@ -82,7 +82,7 @@ public class UserManageController {
 	@ApiOperation(value = "商户进件", notes = "商户进件")
     @Inner(value = false)
     @RequestMapping("/merchantIntoPiece")
-    public R merchantIntoPiece(@RequestBody MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
+    public R<MerchantIntoPieceResDto> merchantIntoPiece(@RequestBody MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
 		try {
 			return userManage.merchantIntoPiece(merchantIntoPieceDto);
 		}catch (Exception e) {
@@ -102,7 +102,7 @@ public class UserManageController {
 	@ApiOperation(value = "商户进件状态查询", notes = "商户进件状态查询")
     @Inner(value = false)
     @RequestMapping("/merchantIntoPieceQuery")
-    public R merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
+    public R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
 		try {
 			return userManage.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
 		}catch (Exception e) {
@@ -122,7 +122,7 @@ public class UserManageController {
 	@ApiOperation(value = "卡binc查询", notes = "卡binc查询")
     @Inner(value = false)
     @RequestMapping("/cardBinQuery")
-    public R cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto) throws Exception {
+    public R<CardBinQueryResDto> cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto) throws Exception {
 		try {
 			return userManage.cardBinQuery(cardBinQueryDto);
 		}catch (Exception e) {
@@ -142,7 +142,7 @@ public class UserManageController {
 	@ApiOperation(value = "用户信息查询", notes = "用户信息查询")
     @Inner(value = false)
     @RequestMapping("/userInfoQuery")
-    public R userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto) throws Exception {
+    public R<UserInfoQuerResDto> userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto) throws Exception {
 		try {
 			return userManage.userInfoQuery(userInfoQueryDto);
 		}catch (Exception e) {
@@ -162,7 +162,7 @@ public class UserManageController {
 	@ApiOperation(value = "用户账户明细查询", notes = "用户账户明细查询")
     @Inner(value = false)
     @RequestMapping("/userAccountQuery")
-    public R userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto) throws Exception {
+    public R<UserAccountQueryResDto> userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto) throws Exception {
 		try {
 			return userManage.userAccountQuery(userAccountQueryDto);
 		}catch (Exception e) {
@@ -182,7 +182,7 @@ public class UserManageController {
 	@ApiOperation(value = "绑定银行账户查询", notes = "绑定银行账户查询")
     @Inner(value = false)
     @RequestMapping("/bankAccountBindQuery")
-    public R bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
+    public R<BankAccountBindQueryResDto> bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
 		try {
 			return userManage.bankAccountBindQuery(bankAccountBindQueryDto);
 		}catch (Exception e) {
@@ -202,7 +202,7 @@ public class UserManageController {
 	@ApiOperation(value = "电子回单下载", notes = "电子回单下载")
     @Inner(value = false)
     @RequestMapping("/elecReceiptDownload")
-    public R elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
+    public R<EelecReceiptDownloadResDto> elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
 		try {
 			return userManage.elecReceiptDownload(eelecReceiptDownloadDto);
 		}catch (Exception e) {
