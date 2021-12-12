@@ -139,7 +139,7 @@
         name: 'coreorganinfo',
         data() {
             return {
-                searchForm: {"type":"Z"},
+                searchForm: {"type":"F"},
                 tableData: [],
                 page: {
                     total: 0, // 总页数
@@ -186,7 +186,7 @@
         },
         methods: {
             getList(page, params) {
-              this.searchForm={"type":"Z"}
+              this.searchForm={"type":"F"}
                 this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
@@ -221,7 +221,7 @@
                 });
             },
             handleSave: function (row, done,loading) {
-              row.type="Z"
+              row.type="F"
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()

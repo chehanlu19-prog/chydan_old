@@ -270,7 +270,7 @@ export default {
   components: { OPEN },
   data() {
     return {
-      searchForm: { type: "S" },
+      searchForm: { type: "M" },
       tableData: [],
       page: {
         total: 0, // 总页数
@@ -334,7 +334,7 @@ export default {
   },
   methods: {
     getList(page, params) {
-      this.searchForm = { type: "S" };
+      this.searchForm = { type: "M" };
       this.tableLoading = true;
       fetchList(
         Object.assign(
@@ -381,7 +381,7 @@ export default {
         });
     },
     handleSave: function (row, done, loading) {
-      row.type = "S";
+      row.type = "M";
       row.starLevel = "1";
       row.level = "1";
       addObj(row)

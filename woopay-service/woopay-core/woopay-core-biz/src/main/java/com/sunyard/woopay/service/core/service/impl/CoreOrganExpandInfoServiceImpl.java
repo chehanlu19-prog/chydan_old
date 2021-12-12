@@ -20,8 +20,10 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -33,8 +35,11 @@ import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.data.*;
+import com.sunyard.woopay.service.account.dto.req.BindBankCardConfirmReqDto;
 import com.sunyard.woopay.service.account.dto.req.BindBankCardReqDto;
 import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
+import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
+import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 import com.sunyard.woopay.service.core.entity.*;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import lombok.AllArgsConstructor;
@@ -190,6 +195,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 	}
 
+	//绑卡
 	@Override
 	public R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo) {
 		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
@@ -211,6 +217,29 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			log.error("绑卡处理，处理异常失败！！！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
+	}
+
+	//绑卡确认
+	@Override
+	public R bindCardConfirm(BindConfirmDto bindConfirmDto) {
+		try {
+			//查询机构信息
+			CoreOrganInfo coreOrganInfo=coreOrganInfoMapper.selectById(bindConfirmDto.getOrganId());
+			if(coreOrganInfo==null){
+				return R.failed("该商户不存在");
+			}
+			BindBankCardConfirmReqDto bindBankCardConfirmReqDto=buildBankConfirm(coreOrganInfo,bindConfirmDto);
+			R r=accountServiceFeign.bindBankCardConfirm(bindBankCardConfirmReqDto);
+			return r;
+		}catch (Exception e){
+			log.error("绑卡处理，处理异常失败！！异常信息{}", e.getMessage());
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+	}
+
+	@Override
+	public R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo) {
+		return null;
 	}
 
 
@@ -259,12 +288,12 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 
         dto.setAcctType(coreOrganInfo.getUserType());
-        log.info("获取默认通道信息========================");
         //获取通道信息
         QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.last("limit 1");
-        queryWrapper.orderByDesc("GALLERY_ID");
+        queryWrapper.orderByAsc("GALLERY_ID");
         CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoMapper.selectOne(queryWrapper);
+		log.info("获取默认通道信息========================{}",JSONUtil.toJsonStr(coreAcqGalleryInfo));
         dto.setBlngSrcId(coreOrganInfo.getOrganId());
         dto.setBlngSrcTp(coreOrganInfo.getType());
         dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
@@ -274,12 +303,13 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 
 
+	//绑卡----组装数据
 	public BindBankCardReqDto buildBankCard(CoreOrganExpandInfo coreOrganExpandInfo,CoreOrganInfo coreOrganInfo){
 		BindBankCardReqDto dto=new BindBankCardReqDto();
 		log.info("获取默认通道信息========================");
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.last("limit 1");
-		queryWrapper.orderByDesc("GALLERY_ID");
+		queryWrapper.orderByAsc("GALLERY_ID");
 		CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoMapper.selectOne(queryWrapper);
 		log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
 
@@ -337,4 +367,43 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 	}
 
 
+	/**
+	 * 绑卡确认-----数据组装
+	 * @param coreOrganInfo
+	 * @param bindConfirmDto
+	 * @return
+	 */
+	public BindBankCardConfirmReqDto  buildBankConfirm(CoreOrganInfo coreOrganInfo, BindConfirmDto bindConfirmDto){
+		log.info("绑卡确认========================数据组装开始");
+		BindBankCardConfirmReqDto dto=new BindBankCardConfirmReqDto();
+
+		dto.setBlngSrcTp(coreOrganInfo.getType());
+		dto.setBlngSrcId(coreOrganInfo.getOrganId());
+		dto.setAcctType(coreOrganInfo.getUserType());
+		// 判断绑卡用户类型
+		if(StringUtils.equals(coreOrganInfo.getUserType(), "00")){
+			// 小额打款
+			dto.setVerifyAmount(bindConfirmDto.getAmount());
+		} else if(StringUtils.equals(coreOrganInfo.getUserType(), "01")){
+			// 短信验证
+			dto.setSmsCode(bindConfirmDto.getSMSCode());
+		}
+
+		log.info("获取默认通道信息========================");
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.last("limit 1");
+		queryWrapper.orderByAsc("GALLERY_ID");
+		CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoMapper.selectOne(queryWrapper);
+		log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
+		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
+		log.info("绑卡确认========================数据组装完成");
+		return dto;
+	}
+
+	public OpenAccountReqDto buildOpenAccount(){
+		OpenAccountReqDto dto=new OpenAccountReqDto();
+
+
+		return  dto;
+	}
 }
