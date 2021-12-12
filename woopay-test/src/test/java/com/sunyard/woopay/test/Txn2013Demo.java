@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.request.QueryWithdrawRequest;
+import com.sunyard.woopay.api.response.QueryWithdrawResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -31,6 +32,7 @@ public class Txn2013Demo {
         //外部提现订单号
         queryWithdrawRequest.setOutWithdrawId("000001");
         WoopayResponse response = woopayClient.execute(queryWithdrawRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		QueryWithdrawResponse queryWithdrawResponse = (QueryWithdrawResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(queryWithdrawResponse));
     }
 }

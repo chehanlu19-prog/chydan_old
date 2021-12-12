@@ -54,5 +54,16 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 		}
 		return super.updateBatchById(finallySplit);
 	}
-
+	/**
+	 * 更新分账状态
+	 * @return
+	 */
+	@Override
+	public boolean updateSplitStatus(OrderLogSplit orderLogSplit, String splitStatus) {
+		OrderLogSplit ordSplit = new OrderLogSplit();
+		ordSplit.setSplitId(orderLogSplit.getSplitId());
+		ordSplit.setSplitStatus(splitStatus);
+		ordSplit.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordSplit);
+	}
 }

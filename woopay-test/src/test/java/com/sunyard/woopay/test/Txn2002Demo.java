@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.request.QueryPayOrderRequest;
+import com.sunyard.woopay.api.response.QueryPayOrderResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,10 +28,11 @@ public class Txn2002Demo {
     public void queryPayOrderRequest() throws Exception {
         QueryPayOrderRequest queryPayOrderRequest = new QueryPayOrderRequest();
         //外部订单号
-        queryPayOrderRequest.setOutOrderId("13482397402349208");
+        queryPayOrderRequest.setOutOrderId("af9e0df290474c98a511fd41b5fff1d2");
         //平台订单号
-        queryPayOrderRequest.setOrderId("519283276116918272");
+//        queryPayOrderRequest.setOrderId("519283276116918272");
         WoopayResponse response = woopayClient.execute(queryPayOrderRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		QueryPayOrderResponse queryPayOrderResponse = (QueryPayOrderResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(queryPayOrderResponse));
     }
 }

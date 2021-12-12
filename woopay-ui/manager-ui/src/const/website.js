@@ -1,5 +1,5 @@
 export default {
-  title: 'woopay 快速开发框架',
+  title: '拆蛋付管理中心',
   subtitle: 'woopay',
   copyright: 'Copyright © 2021 pig4cloud.com. All rights reserved.',
   isFirstPage: true,// 配置首页不可关闭

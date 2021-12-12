@@ -42,7 +42,7 @@
 
     <select id="queryCustomerInfo" resultType="com.sunyard.woopay.data.po.CustomerResultDto">
         SELECT CUSTOMER_NAME,PHONE_NUMBER,FACE_RECOGNITION,REAL_NAME_STATUS
-        FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId}
+        FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId} AND DELETED_FLAG='0'
     </select>
     <select id="queryIdInfo" resultType="java.lang.String">
         SELECT ID_CARD_INFO FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId}

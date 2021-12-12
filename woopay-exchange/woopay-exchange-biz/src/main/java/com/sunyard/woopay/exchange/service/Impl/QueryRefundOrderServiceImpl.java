@@ -54,8 +54,11 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		R result = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
 		log.info("查询退款预下单流水，回执：{}", JSONUtil.toJsonStr(result));
 
+		QueryRefundOrderRespDto queryRefundOrderRespDto = new QueryRefundOrderRespDto();
 		if(result.getCode() != CommonConstants.SUCCESS){
-			return ApiRespDto.fail(result.getCode()+"", result.getMsg());
+			queryRefundOrderRespDto.setResult("F");
+			queryRefundOrderRespDto.setResultMsg(result.getMsg());
+			return ApiRespDto.success(ResponseDto.successResp(queryRefundOrderRespDto));
 		}
 
 		// 处理回执数据，封装应答

@@ -32,7 +32,7 @@ public interface OrderLogRefundService extends IService<OrderLogRefund> {
 
 	OrderLogRefund queryByOutOrderId(String outOrderId);
 
-	boolean updateRefundStatus(OrderLogRefund orderLogRefund,String refundStatus);
+	boolean updateRefundStatus(String refundId,String refundStatus,String chargeOffStatus);
 
 
 }
