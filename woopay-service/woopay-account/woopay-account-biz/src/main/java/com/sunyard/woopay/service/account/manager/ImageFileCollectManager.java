@@ -23,7 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 
@@ -175,10 +174,10 @@ public class ImageFileCollectManager {
                 businessLicenseCopy.setImageType("20");
                 businessLicenseCopy.setImageContent(loadImageFile(reqDto.getBusinessInfo().getCopy()));
                 imageInfos.add(businessLicenseCopy);
-                // TODO 法人证件照人像面
+                // 法人证件照人像面
                 ImageInfo legalPersonIdCardCopy = new ImageInfo();
                 legalPersonIdCardCopy.setImageType("10");
-                legalPersonIdCardCopy.setImageContent(loadImageFiles(reqDto.getLegalPersonInfo().getCopy()));
+                legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
                 imageInfos.add(legalPersonIdCardCopy);
                 // 法人证件照国徽面
                 ImageInfo legalPersonIdCardNational = new ImageInfo();
@@ -228,30 +227,13 @@ public class ImageFileCollectManager {
      */
     private String loadImageFile(String imageFileId) throws Exception{
         try {
-            /*// 获取文件服务器文件
+            // 获取文件服务器文件
             InputStream inputStream = ossService.loadStream(imageFileId);
             if(null == inputStream){
                 throw new RuntimeException("文件服务器获取影印件文件失败");
-            }*/
+            }
             // BASE64转换处理
-            InputStream in = new FileInputStream("E:\\项目\\03-woopay分期支付项目\\正.jpg");
-            return ImageBase64Converter.convertFileToBase64(in);
-        } catch (Exception e){
-            log.error("获取影印件转换Base64字符串错误：", e);
-            throw new AccountException(AcctBizError.FILESYS_GET_IMG_FAIL);
-        }
-    }
-
-    private String loadImageFiles(String imageFileId) throws Exception{
-        try {
-            /*// 获取文件服务器文件
-            InputStream inputStream = ossService.loadStream(imageFileId);
-            if(null == inputStream){
-                throw new RuntimeException("文件服务器获取影印件文件失败");
-            }*/
-            InputStream in = new FileInputStream("E:\\项目\\03-woopay分期支付项目\\人.jpg");
-            // BASE64转换处理
-            return ImageBase64Converter.convertFileToBase64(in);
+            return ImageBase64Converter.convertFileToBase64(inputStream);
         } catch (Exception e){
             log.error("获取影印件转换Base64字符串错误：", e);
             throw new AccountException(AcctBizError.FILESYS_GET_IMG_FAIL);
