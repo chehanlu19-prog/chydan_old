@@ -94,7 +94,7 @@ public interface WoopayOrderFeign {
 	R custOrderListQuery(@RequestBody QueryReqDto reqDto);
 
 	/**
-	 * 退款订单创建
+	 * 订单退款
 	 * @param reqDto
 	 * @return
 	 */

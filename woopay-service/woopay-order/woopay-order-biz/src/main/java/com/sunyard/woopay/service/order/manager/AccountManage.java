@@ -13,7 +13,6 @@ import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
-import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,7 +42,6 @@ public class AccountManage {
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
-	private final OrderLogRefundService orderLogRefundService;
 
 	/**
 	 * 账户中心-资金分账
@@ -60,15 +58,17 @@ public class AccountManage {
 			 splitInfo.setPayBookNo(orderLogSplit.getPyerBookNo());
 			 splitInfo.setRecvBookNo(orderLogSplit.getPyeeBookNo());
 			 splitInfo.setSplitAmount(orderLogSplit.getSplitAmt().toString());
-			 splitInfo.setTrxScenes("");// todo
+			 splitInfo.setTrxScenes("01");// todo
 			 splitInfos.add(splitInfo);
 		 }
+		 reqDto.setSplitInfos(splitInfos);
+		 log.info("调账户中心接口，进行资金分账入参：{}",reqDto);
 		 R result = accountFeign.tradeAcctSplit(reqDto);
 		 if(result.isFail()){
-			 log.info("调账户中心接口，进行资金分账失败！");
+			 log.info("调账户中心接口，进行资金分账失败！失败原因：{}",result.getMsg());
 			 return false;
 		 }
-
+		 log.info("调账户中心接口，进行资金分账出参：{}",result.getData());
 	 	return true;
 	}
 	/**

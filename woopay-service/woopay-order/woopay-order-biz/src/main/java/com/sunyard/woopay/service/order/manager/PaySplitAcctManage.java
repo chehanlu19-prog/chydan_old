@@ -252,7 +252,7 @@ public class PaySplitAcctManage {
 		mchSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
 		mchSplit.setPyeeName(pyeeElecBook.getAcctName());
 		mchSplit.setPyeeOutAcctNo(pyeeElecBook.getOutAcctNo());
-		mchSplit.setPyerBookNo(pyerElecBook.getBookNo());
+		mchSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
 		mchSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
 		if(mchSplit.getPyeeSrcTp().equals(mchSplit.getPyerSrcTp())){
 			mchSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
