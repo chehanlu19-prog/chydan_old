@@ -97,6 +97,8 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		outRefundOrderRespDto.setRefundedAmt(String.valueOf(refundedAmt));
 		outRefundOrderRespDto.setQueryRefundOrderDetailInfoDtos(detailInfoDtos);
 		// 返回应答
+		outRefundOrderRespDto.setResult("S");
+		outRefundOrderRespDto.setResultMsg("查询成功");
 		return ApiRespDto.success(ResponseDto.successResp(outRefundOrderRespDto));
 	}
 }
