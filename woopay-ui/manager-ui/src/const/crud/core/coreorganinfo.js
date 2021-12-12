@@ -271,8 +271,30 @@ export const tableOptionCorporation = {
         },
         {
           "type": "input",
+          "label": "银行账户名称",
+          "prop": "bankAccountName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入银行账户名称',
+            }],
+        },
+        {
+          "type": "input",
           "label": "银⾏账户号码",
           "prop": "bankAccountNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入绑定银行',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "银行账户名称",
+          "prop": "bankAccountName",
           "span": 12,
           "rules": [
             {
@@ -1100,6 +1122,17 @@ export const tableOptionRetailer = {
           },
           {
             "type": "input",
+            "label": "银行账户名称",
+            "prop": "bankAccountName",
+            "span": 12,
+            "rules": [
+              {
+                required: true,
+                message: '请输入银行账户名称',
+              }],
+          },
+          {
+            "type": "input",
             "label": "银⾏账户号码",
             "prop": "bankAccountNumber",
             "span": 12,
@@ -1594,6 +1627,17 @@ export const openAccountCorporationOption = {
             {
               required: true,
               message: '请输入绑定银行',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "银行账户名称",
+          "prop": "bankAccountName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入银行账户名称',
             }],
         },
         {
@@ -2338,6 +2382,17 @@ export const openAccountRetailerOption = {
             {
               required: true,
               message: '请输入绑定银行',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "银行账户名称",
+          "prop": "bankAccountName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入银行账户名称',
             }],
         },
         {

@@ -370,12 +370,11 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		bindBankCardInfo.setBankCode(bankCardPo.getBankID());
 		bindBankCardInfo.setBankPhoneNumber(bankCardPo.getBankPhoneNumber());
 		bindBankCardInfo.setBankBranchName(bankCardPo.getBranchName());
-		bindBankCardInfo.setBankBranchCode(bankCardPo.getCNAPSCode());
+		bindBankCardInfo.setBankBranchCode(bankCardPo.getCnapsCode());
 		bindBankCardInfo.setBankAcctNo(bankCardPo.getBankAccountNumber());
-
 		bindBankCardInfo.setCity(bankCardPo.getBankCity());
 		bindBankCardInfo.setProvince(bankCardPo.getBankProvince());
-
+		bindBankCardInfo.setName(bankCardPo.getBankAccountName());
 		dto.setBindBankCardInfo(bindBankCardInfo);
 		dto.setOperationFlag(bankCardPo.getOperationFlag());
 		log.info("绑卡提交数据组装完成========================");
@@ -471,8 +470,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			businessInfo.setExpiryDate(corporationPo.getAllLicenceExpiryDate());
 			// 法人信息域 LegalPersonInfo
 			QueryWrapper corporationLP=new QueryWrapper<>();
-			corporationQW.eq("organ_id",coreOrganInfo.getOrganId());
-			corporationQW.eq("param_name","LegalPerson");
+			corporationLP.eq("organ_id",coreOrganInfo.getOrganId());
+			corporationLP.eq("param_name","LegalPerson");
 			CoreOrganExpandInfo infoLegalPerson=this.baseMapper.selectOne(corporationLP);
 			LegalPersonPo legalPersonPo=JSONUtil.toBean(JSONUtil.toJsonStr(infoCorporation.getParamValue()),LegalPersonPo.class);
 			log.info("法人信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(legalPersonPo)));
