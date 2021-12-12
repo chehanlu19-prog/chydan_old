@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.service.Impl;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -83,9 +84,7 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		if (null == payOrderQueryRespDto) {
 			throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_NO_ERROR);
 		}
-		// 1.待支付 2.支付中 3.待分账 4.待还款 5.支付失败 6.已取消 7.已完成 8.已逾期
-		if (StringUtils.equals("1", payOrderQueryRespDto.getOrderStatus()) || StringUtils.equals("2", payOrderQueryRespDto.getOrderStatus()) ||
-				StringUtils.equals("5", payOrderQueryRespDto.getOrderStatus()) || StringUtils.equals("6", payOrderQueryRespDto.getOrderStatus())) {
+		if (!StringUtils.equals(OrderStatusEnum.PAY_SUCCESS.getCode(), payOrderQueryRespDto.getOrderStatus())) {
 			throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_STATUS_FAILD);
 		}
 		context.put("PayOrderQueryRespDto", payOrderQueryRespDto);
