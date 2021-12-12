@@ -32,8 +32,10 @@
         <result property="acctType" column="ACCT_TYPE"/>
         <result property="applyType" column="APPLY_TYPE"/>
         <result property="applyData" column="APPLY_DATA"/>
+        <result property="galleryReqId" column="GALLERY_REQ_ID"/>
         <result property="galleryBackId" column="GALLERY_BACK_ID"/>
         <result property="galleryBackData" column="GALLERY_BACK_DATA"/>
+        <result property="galleryBackOtherData" column="GALLERY_BACK_OTHER_DATA"/>
         <result property="applyStatus" column="APPLY_STATUS"/>
         <result property="createdTime" column="CREATED_TIME"/>
         <result property="updatedTime" column="UPDATED_TIME"/>

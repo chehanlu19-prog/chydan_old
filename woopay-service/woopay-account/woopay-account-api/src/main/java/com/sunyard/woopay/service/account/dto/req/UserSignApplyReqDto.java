@@ -32,6 +32,18 @@ public class UserSignApplyReqDto implements Serializable,Validate {
     @ApiModelProperty(value="协议模板号")
     private String protocolNumber;
 
+    @ApiModelProperty(value = "协议签署人类型,10-企业法人,20-经办人,30-个体工商户自身")
+    private String protocolSignerType;
+
+    @ApiModelProperty(value = "协议签署人手机号")
+    private String protocolSignPhoneNumber;
+
+    @ApiModelProperty(value = "立即签约,10-是,20-否")
+    private String immediatelySign;
+
+    @ApiModelProperty(value="经办人信息")
+    private ConsigneePersonInfo consigneePersonInfo;
+
     @Override
     public void validateParam() {
         // TODO 参数校验

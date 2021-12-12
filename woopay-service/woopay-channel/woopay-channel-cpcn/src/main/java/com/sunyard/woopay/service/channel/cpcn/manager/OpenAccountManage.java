@@ -140,7 +140,7 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4601Request tx4601Request = new Tx4601Request();
         BeanUtils.copyProperties(openAccountDto, tx4601Request);
-		if(openAccountDto.getShareholderPartsList() != null && openAccountDto.getShareholderPartsList().size()>0) {
+		if(openAccountDto.getShareholderPartsList() != null) {
 			ArrayList<ShareholderPart> list = openAccountDto.getShareholderPartsList();
 			ArrayList<payment.api.vo.ShareholderPart> shareholderPartsList = new ArrayList<>();
 			for (int i = 0; i < list.size(); i++) {

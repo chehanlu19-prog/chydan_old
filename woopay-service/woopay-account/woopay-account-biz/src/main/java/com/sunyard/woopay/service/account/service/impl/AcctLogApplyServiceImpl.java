@@ -47,6 +47,7 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         String id = sequence.nextNo();
         acctLogApply.setApplyId(id);
         acctLogApply.setApplyStatus("I");
+        acctLogApply.setDeletedFlag("0");
         LocalDateTime currentTime = LocalDateTime.now();
         acctLogApply.setUpdatedTime(currentTime);
         acctLogApply.setCreatedTime(currentTime);
@@ -72,6 +73,7 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         String id = sequence.nextNo();
         newAcctLogApply.setApplyId(id);
         newAcctLogApply.setApplyStatus("I");
+        newAcctLogApply.setDeletedFlag("0");
         newAcctLogApply.setCreatedTime(currentTime);
         newAcctLogApply.setUpdatedTime(currentTime);
         return super.save(newAcctLogApply);
