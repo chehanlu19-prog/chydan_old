@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.OrderManager;
 import com.sunyard.woopay.service.channel.dto.request.*;
+import com.sunyard.woopay.service.channel.dto.response.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -42,7 +43,7 @@ public class OrderController {
 	@ApiOperation(value = "支付API", notes = "支付API")
     @Inner(value = false)
     @RequestMapping("/payApi")
-    public R payApi(@RequestBody PayApiDto payApiDto) throws Exception {
+    public R<PayApiResDto> payApi(@RequestBody PayApiDto payApiDto) throws Exception {
 		try {
 			return orderManager.payApi(payApiDto);
 		}catch (Exception e) {
@@ -62,7 +63,7 @@ public class OrderController {
 	@ApiOperation(value = "订单关闭", notes = "订单关闭")
     @Inner(value = false)
     @RequestMapping("/orderColse")
-    public R orderColse(@RequestBody OrderColseDto orderColseDto) throws Exception {
+    public R<OrderColseResDto> orderColse(@RequestBody OrderColseDto orderColseDto) throws Exception {
 		try {
 			return orderManager.orderColse(orderColseDto);
 		}catch (Exception e) {
@@ -82,7 +83,7 @@ public class OrderController {
 	@ApiOperation(value = "快捷支付确认（短信验证）", notes = "快捷支付确认（短信验证）")
     @Inner(value = false)
     @RequestMapping("/quickPaymentConf")
-    public R quickPaymentConf(@RequestBody QuickPaymentConfDto quickPaymentConfDto) throws Exception {
+    public R<QuickPaymentConfResDto> quickPaymentConf(@RequestBody QuickPaymentConfDto quickPaymentConfDto) throws Exception {
 		try {
 			return orderManager.quickPaymentConf(quickPaymentConfDto);
 		}catch (Exception e) {
@@ -102,7 +103,7 @@ public class OrderController {
 	@ApiOperation(value = "支付查询", notes = "支付查询")
     @Inner(value = false)
     @RequestMapping("/payQuery")
-    public R payQuery(@RequestBody PayQueryDto payQueryDto) throws Exception {
+    public R<PayQueryResDto> payQuery(@RequestBody PayQueryDto payQueryDto) throws Exception {
 		try {
 			return orderManager.payQuery(payQueryDto);
 		}catch (Exception e) {
@@ -122,7 +123,7 @@ public class OrderController {
 	@ApiOperation(value = "退款", notes = "退款")
     @Inner(value = false)
     @RequestMapping("/refund")
-    public R refund(@RequestBody RefundDto refundDto) throws Exception {
+    public R<RefundResDto> refund(@RequestBody RefundDto refundDto) throws Exception {
 		try {
 			return orderManager.refund(refundDto);
 		}catch (Exception e) {
@@ -142,7 +143,7 @@ public class OrderController {
 	@ApiOperation(value = "退款查询", notes = "退款查询")
     @Inner(value = false)
     @RequestMapping("/refundQuery")
-    public R refundQuery(@RequestBody RefundQueryDto refundQueryDto) throws Exception {
+    public R<RefundQueryResDto> refundQuery(@RequestBody RefundQueryDto refundQueryDto) throws Exception {
 		try {
 			return orderManager.refundQuery(refundQueryDto);
 		}catch (Exception e) {
@@ -162,7 +163,7 @@ public class OrderController {
 	@ApiOperation(value = "延迟分账", notes = "延迟分账")
     @Inner(value = false)
     @RequestMapping("/delayAccount")
-    public R delayAccount(@RequestBody DelayAccountDto delayAccountDto) throws Exception {
+    public R<DelayAccountResDto> delayAccount(@RequestBody DelayAccountDto delayAccountDto) throws Exception {
 		try {
 			return orderManager.delayAccount(delayAccountDto);
 		}catch (Exception e) {
@@ -182,7 +183,7 @@ public class OrderController {
 	@ApiOperation(value = "延迟分账查询", notes = "延迟分账查询")
     @Inner(value = false)
     @RequestMapping("/delayAccountQuery")
-    public R delayAccountQuery(@RequestBody DelayAccountQueryDto delayAccountQueryDto) throws Exception {
+    public R<DelayAccountQueryResDto> delayAccountQuery(@RequestBody DelayAccountQueryDto delayAccountQueryDto) throws Exception {
 		try {
 			return orderManager.delayAccountQuery(delayAccountQueryDto);
 		}catch (Exception e) {
@@ -202,7 +203,7 @@ public class OrderController {
 	@ApiOperation(value = "用户权限开通查询", notes = "用户权限开通查询")
     @Inner(value = false)
     @RequestMapping("/userTradePermQuery")
-    public R userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto) throws Exception {
+    public R<UserTradePermQueryResDto> userTradePermQuery(@RequestBody UserTradePermQueryDto userTradePermQueryDto) throws Exception {
 		try {
 			return orderManager.userTradePermQuery(userTradePermQueryDto);
 		}catch (Exception e) {
@@ -222,7 +223,7 @@ public class OrderController {
 	@ApiOperation(value = "对账单下载", notes = "对账单下载")
     @Inner(value = false)
     @RequestMapping("/statementDownload")
-    public R statementDownload(@RequestBody StatementDownloadDto statementDownloadDto) throws Exception {
+    public R<StatementDownloadResDto> statementDownload(@RequestBody StatementDownloadDto statementDownloadDto) throws Exception {
 		try {
 			return orderManager.statementDownload(statementDownloadDto);
 		}catch (Exception e) {

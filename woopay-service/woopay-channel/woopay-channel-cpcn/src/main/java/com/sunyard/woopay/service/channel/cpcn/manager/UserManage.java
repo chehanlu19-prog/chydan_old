@@ -40,7 +40,7 @@ public class UserManage {
     private WoopayConfig woopayConfig;
 
 
-    public R signApply(SignApplyDto signApplyDto) throws Exception {
+    public R<SignApplyResDto> signApply(SignApplyDto signApplyDto) throws Exception {
 
         // 创建交易请求对象
         Tx7703Request tx7703Request = new Tx7703Request();
@@ -58,7 +58,7 @@ public class UserManage {
         }
     }
 
-    public R signStatusQuery(SignStatusQuerySto signStatusQuerySto) throws Exception {
+    public R<SignStatusQueryResSto> signStatusQuery(SignStatusQuerySto signStatusQuerySto) throws Exception {
 
         // 创建交易请求对象
         Tx7704Request tx7704Request = new Tx7704Request();
@@ -76,7 +76,7 @@ public class UserManage {
         }
     }
 
-    public R merchantIntoPiece(MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
+    public R<MerchantIntoPieceResDto> merchantIntoPiece(MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx2734Request tx2734Request = new Tx2734Request();
@@ -105,7 +105,7 @@ public class UserManage {
         }
     }
 
-    public R merchantIntoPieceQuery(MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
+    public R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
         // 2.创建交易请求对象
         Tx2735Request tx2735Request = new Tx2735Request();
         BeanUtils.copyProperties(merchantIntoPieceQueryDto, tx2735Request);
@@ -122,7 +122,7 @@ public class UserManage {
         }
     }
 
-    public R cardBinQuery(CardBinQueryDto cardBinQueryDto) throws Exception {
+    public R<CardBinQueryResDto> cardBinQuery(CardBinQueryDto cardBinQueryDto) throws Exception {
         // 2.创建交易请求对象
         Tx2751Request tx2751Request = new Tx2751Request();
         BeanUtils.copyProperties(cardBinQueryDto,tx2751Request);
@@ -139,7 +139,7 @@ public class UserManage {
         }
     }
 
-    public R userInfoQuery(UserInfoQueryDto userInfoQueryDto) throws Exception {
+    public R<UserInfoQuerResDto> userInfoQuery(UserInfoQueryDto userInfoQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4691Request tx4691Request = new Tx4691Request();
@@ -157,7 +157,7 @@ public class UserManage {
         }
     }
 
-    public R userAccountQuery(UserAccountQueryDto userAccountQueryDto) throws Exception {
+    public R<UserAccountQueryResDto> userAccountQuery(UserAccountQueryDto userAccountQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4692Request tx4692Request = new Tx4692Request();
@@ -186,7 +186,7 @@ public class UserManage {
         }
     }
 
-    public R bankAccountBindQuery(BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
+    public R<BankAccountBindQueryResDto> bankAccountBindQuery(BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4693Request tx4693Request = new Tx4693Request();
@@ -215,7 +215,7 @@ public class UserManage {
         }
     }
 
-    public R elecReceiptDownload(EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
+    public R<EelecReceiptDownloadResDto> elecReceiptDownload(EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4698Request tx4698Request = new Tx4698Request();

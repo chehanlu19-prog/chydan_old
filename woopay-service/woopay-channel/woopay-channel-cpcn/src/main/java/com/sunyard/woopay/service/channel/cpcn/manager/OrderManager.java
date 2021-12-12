@@ -39,7 +39,7 @@ public class OrderManager {
     private WoopayConfig woopayConfig;
 
 
-    public R payApi(PayApiDto payApiDto) throws Exception {
+    public R<PayApiResDto> payApi(PayApiDto payApiDto) throws Exception {
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
         BeanUtils.copyProperties(payApiDto,tx5011Request);
@@ -68,7 +68,7 @@ public class OrderManager {
         }
     }
 
-    public R orderColse(OrderColseDto orderColseDto) throws Exception {
+    public R<OrderColseResDto> orderColse(OrderColseDto orderColseDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx5014Request tx5014Request = new Tx5014Request();
@@ -87,7 +87,7 @@ public class OrderManager {
         }
     }
 
-    public R quickPaymentConf(QuickPaymentConfDto quickPaymentConfDto) throws Exception {
+    public R<QuickPaymentConfResDto> quickPaymentConf(QuickPaymentConfDto quickPaymentConfDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx5015Request tx5015Request = new Tx5015Request();
@@ -105,7 +105,7 @@ public class OrderManager {
         }
     }
 
-    public R payQuery(PayQueryDto payQueryDto) throws Exception {
+    public R<PayQueryResDto> payQuery(PayQueryDto payQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx5016Request tx5016Request = new Tx5016Request();
@@ -123,7 +123,7 @@ public class OrderManager {
         }
     }
 
-    public R refund(RefundDto refundDto) throws Exception {
+    public R<RefundResDto> refund(RefundDto refundDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx5021Request tx5021Request = new Tx5021Request();
@@ -155,7 +155,7 @@ public class OrderManager {
         }
     }
 
-    public R refundQuery(RefundQueryDto refundQueryDto) throws Exception {
+    public R<RefundQueryResDto> refundQuery(RefundQueryDto refundQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx5026Request tx5026Request = new Tx5026Request();
@@ -173,7 +173,7 @@ public class OrderManager {
         }
     }
 
-    public R delayAccount(DelayAccountDto delayAccountDto) throws Exception {
+    public R<DelayAccountResDto> delayAccount(DelayAccountDto delayAccountDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx5031Request tx5031Request = new Tx5031Request();
@@ -203,7 +203,7 @@ public class OrderManager {
         }
     }
 
-    public R delayAccountQuery(DelayAccountQueryDto delayAccountQueryDto) throws Exception {
+    public R<DelayAccountQueryResDto> delayAccountQuery(DelayAccountQueryDto delayAccountQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx5036Request tx5036Request = new Tx5036Request();
@@ -232,7 +232,7 @@ public class OrderManager {
         }
     }
 
-    public R userTradePermQuery(UserTradePermQueryDto userTradePermQueryDto) throws Exception {
+    public R<UserTradePermQueryResDto> userTradePermQuery(UserTradePermQueryDto userTradePermQueryDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx4695Request tx4695Request = new Tx4695Request();
@@ -261,7 +261,7 @@ public class OrderManager {
         }
     }
 
-    public R statementDownload(StatementDownloadDto statementDownloadDto) throws Exception {
+    public R<StatementDownloadResDto> statementDownload(StatementDownloadDto statementDownloadDto) throws Exception {
 
         // 2.创建交易请求对象
         Tx1850Request txRequest = new Tx1850Request();
