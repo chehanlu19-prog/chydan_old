@@ -20,7 +20,6 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -48,7 +47,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import springfox.documentation.spring.web.json.Json;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -370,7 +368,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		bindBankCardInfo.setBankCode(bankCardPo.getBankID());
 		bindBankCardInfo.setBankPhoneNumber(bankCardPo.getBankPhoneNumber());
 		bindBankCardInfo.setBankBranchName(bankCardPo.getBranchName());
-		bindBankCardInfo.setBankBranchCode(bankCardPo.getCNAPSCode());
+		bindBankCardInfo.setBankBranchCode(bankCardPo.getCnapsCode());
 		bindBankCardInfo.setBankAcctNo(bankCardPo.getBankAccountNumber());
 
 		bindBankCardInfo.setCity(bankCardPo.getBankCity());
@@ -381,40 +379,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		log.info("绑卡提交数据组装完成========================");
 		return dto;
 	}
-}
 
-	@Override
-	public R signApply(CoreOrganExpandInfo coreOrganExpandInfo) {
-		try {
-			// 查询机构信息表
-			CoreOrganInfo coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
-			if(null == coreOrganInfo){
-				return R.failed("查询商户记录不存在！");
-			}
-			// 查询机构扩展信息，获取签约
-
-			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
-			//影印件信息
-
-			if(coreOrganInfo.getUserType().equals("00")){
-				//企业
-				queryWrapper.eq("param_name", ParamResolver.getStr("CORPORATION_PHOTO"));
-			}else {
-				//个体工商户
-				queryWrapper.eq("param_name", ParamResolver.getStr("RETAILER_PHOTO"));
-			}
-
-
-
-			return null;
-		} catch (Exception e) {
-			log.error("签约申请，处理异常失败！！！", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
-		}
-
-
-	}
 	/**
 	 * 绑卡确认-----数据组装
 	 * @param coreOrganInfo
