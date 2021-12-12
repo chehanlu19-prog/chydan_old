@@ -381,6 +381,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		log.info("绑卡提交数据组装完成========================");
 		return dto;
 	}
+}
 
 	@Override
 	public R signApply(CoreOrganExpandInfo coreOrganExpandInfo) {
