@@ -90,7 +90,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			reqDto.setFunderName(funderInfo.getName());
 			result = intoFeign.merchantCreditQuota(reqDto);
 		}
-		if (result != null && result.getCode() == 0) {
+		if (result.isSuccess()) {
 			UserQuotaResultDto quotaResult = new UserQuotaResultDto();
 			quotaResult.setResult("S");
 			quotaResult.setResultMsg("查询成功");
