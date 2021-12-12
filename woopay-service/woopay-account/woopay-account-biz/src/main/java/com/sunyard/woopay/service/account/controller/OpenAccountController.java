@@ -20,10 +20,7 @@ package com.sunyard.woopay.service.account.controller;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.*;
-import com.sunyard.woopay.service.account.manager.AccountOpenManager;
-import com.sunyard.woopay.service.account.manager.BindCardManager;
-import com.sunyard.woopay.service.account.manager.ImageFileCollectManager;
-import com.sunyard.woopay.service.account.manager.SignApplyManager;
+import com.sunyard.woopay.service.account.manager.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -50,13 +47,17 @@ public class OpenAccountController {
     private BindCardManager bindCardManager;
 
     @Autowired
+    private SignApplyManager signApplyManager;
+
+    @Autowired
+    private IncomeApplyManager incomeApplyManager;
+
+    @Autowired
     private AccountOpenManager accountOpenManager;
 
     @Autowired
     private ImageFileCollectManager imageFileCollectManager;
 
-    @Autowired
-    private SignApplyManager signApplyManager;
 
     /**
      * 影印件采集上传
@@ -119,15 +120,15 @@ public class OpenAccountController {
     }
 
     /**
-     * TODO 进件申请
-     * @param userSignApplyReqDto
+     * 进件申请
+     * @param userIncomeApplyReqDto
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "进件申请", notes = "进件申请")
-    @PostMapping("/intoPiece/apply" )
-    public R intoPiece(@RequestBody UserSignApplyReqDto userSignApplyReqDto) {
-        return signApplyManager.signApplyHandler(userSignApplyReqDto);
+    @PostMapping("/income/apply" )
+    public R intoPiece(@RequestBody UserIncomeApplyReqDto userIncomeApplyReqDto) {
+        return incomeApplyManager.incomeApplyHandler(userIncomeApplyReqDto);
     }
 
 }

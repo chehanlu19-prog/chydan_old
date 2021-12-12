@@ -143,4 +143,16 @@ public class CoreOrganExpandInfoController {
 	public R bindBankCard(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
 		return coreOrganExpandInfoService.bindBankCard(coreOrganExpandInfo);
 	}
+
+    /**
+     * 签约申请
+     * @param coreOrganExpandInfo
+     * @return
+     */
+    @Inner(value = false)
+    @PostMapping("/sign/apply")
+    @ApiOperation(value = "签约申请", notes = "签约申请(organId必传)")
+    public R signApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+        return coreOrganExpandInfoService.signApply(coreOrganExpandInfo);
+    }
 }

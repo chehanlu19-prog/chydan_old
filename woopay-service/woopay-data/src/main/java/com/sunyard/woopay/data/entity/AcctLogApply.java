@@ -90,6 +90,12 @@ private static final long serialVersionUID = 1L;
     private Object applyData;
 
     /**
+     * 通道请求流水号
+     */
+    @ApiModelProperty(value="通道请求流水号")
+    private String galleryReqId;
+
+    /**
      * 通道返回流水号
      */
     @ApiModelProperty(value="通道返回流水号")
@@ -100,6 +106,12 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="通道返回数据")
     private Object galleryBackData;
+
+    /**
+     * 通道返回其他数据，存放绑卡确认结果
+     */
+    @ApiModelProperty(value="通道返回其他数据")
+    private Object galleryBackOtherData;
 
     /**
      * 申请状态

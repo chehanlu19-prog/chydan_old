@@ -19,6 +19,12 @@ public class BindBankCardRespDto {
 
     /**
      * 绑卡结果
+     * 00-成功
+     * 01-处理中
+     * 02-待短信验证
+     * 03-待被动打款验证
+     * 04-被动已打款待验证
+     * 99-失败
      */
     @ApiModelProperty(value = "绑卡结果, S-成功 F-失败")
     private String result;
@@ -28,28 +34,4 @@ public class BindBankCardRespDto {
      */
     @ApiModelProperty(value = "绑卡结果描述")
     private String resultMsg;
-
-    /**
-     * 文件流水号
-     */
-    @ApiModelProperty(value = "文件流水号")
-    private String fileId;
-
-    /**
-     * 绑卡成功
-     * @param fileId
-     * @return
-     */
-    public static BindBankCardRespDto ok(String fileId) {
-        return new BindBankCardRespDto("S", "绑卡成功", fileId);
-    }
-
-    /**
-     * 绑卡失败
-     * @return
-     */
-    public static BindBankCardRespDto failed() {
-        return new BindBankCardRespDto("F", "绑卡失败", null);
-    }
-
 }

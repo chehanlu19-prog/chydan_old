@@ -27,7 +27,7 @@ public class Txn2002Demo {
     public void queryPayOrderRequest() throws Exception {
         QueryPayOrderRequest queryPayOrderRequest = new QueryPayOrderRequest();
         //外部订单号
-        queryPayOrderRequest.setOutOrderId("4bd5521de67d417f97cf68bd8000bfce");
+        queryPayOrderRequest.setOutOrderId("af9e0df290474c98a511fd41b5fff1d2");
         //平台订单号
 //        queryPayOrderRequest.setOrderId("519283276116918272");
         WoopayResponse response = woopayClient.execute(queryPayOrderRequest);

@@ -31,6 +31,7 @@ public class Txn2001Demo {
     @Autowired
     private WoopayClient woopayClient;
 
+
     /**
      * 订单预创建
      *
@@ -39,7 +40,10 @@ public class Txn2001Demo {
     @Test
     public void test() throws Exception {
         PrecreatePayOrderRequest payOrderRequest = new PrecreatePayOrderRequest();
-        payOrderRequest.setOutOrderId(StringUtil.createId());
+        // 外部订单号
+        String orderId = StringUtil.createId();
+        log.info("订单号:{}", orderId);
+        payOrderRequest.setOutOrderId(orderId);
         payOrderRequest.setBizChannel(BizChannelEnum.MCH_APP.getCode());
         payOrderRequest.setBizScenes(BizScenesEnum.ONLINE.getCode());
         payOrderRequest.setReturnUrl("http://www.baidu.com");

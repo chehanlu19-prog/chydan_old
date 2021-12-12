@@ -65,10 +65,9 @@ public class DefaultWoopayClient implements WoopayClient {
         if (StringUtil.isEmpty(woopayConfig.getEncryptType())) {
             plaintext = ciphertext;
         } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
-            plaintext = new String(Base64.getDecoder().decode(ciphertext.getBytes("UTF-8")));
-        }
+			plaintext = new String(Base64.getDecoder().decode(ciphertext.getBytes("UTF-8")));
+		}
         // 转换类型
-        //response.setData(JsonUtil.jsonStrToBean(plaintext, content.getResponseClass()));
         response.setData(JSONUtil.toBean(plaintext, content.getResponseClass()));
         return response;
     }
@@ -86,9 +85,9 @@ public class DefaultWoopayClient implements WoopayClient {
         String plaintext = JSONUtil.toJsonStr(content);
         if (StringUtil.isEmpty(woopayConfig.getEncryptType())) {
             request.setBizContent(plaintext);
-        } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
-            request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
-        }
+        }else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
+			request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
+		}
         return request;
     }
 }

@@ -46,7 +46,7 @@ public class CoreBizExceptionHandler {
     public ApiRespDto handleException(Exception e) {
         ApiRespDto resp = ApiRespDto.fail(ApiRespCode.FAIL.getCode(), e.getMessage());
         // TODO 签名
-        log.error("缺少必须参数 ex={}", e);
+        log.error("未知异常 ex={}", e);
         return resp;
     }
 
