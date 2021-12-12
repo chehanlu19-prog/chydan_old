@@ -4,8 +4,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
-
 /**
  * @author zyf
  * @program: woopay
@@ -39,6 +37,12 @@ public class PrecreatePayOrderDataDto {
 	 */
 	@ApiModelProperty(value="商户名称")
 	private String merchantName;
+
+	/**
+	 * 通道编号
+	 */
+	@ApiModelProperty(value="通道编号")
+	private String galleryId;
 
 	/**
 	 * 授信额度
