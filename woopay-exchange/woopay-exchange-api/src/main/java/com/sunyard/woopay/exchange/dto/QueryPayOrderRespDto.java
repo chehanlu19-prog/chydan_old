@@ -47,6 +47,12 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	private String bizScenes;
 
 	/**
+	 * 通道编号
+	 */
+	@ApiModelProperty(value="通道编号")
+	private String galleryId;
+
+	/**
 	 * ip及其他设备信息
 	 */
 	@ApiModelProperty(value="ip及其他设备信息")
