@@ -3,22 +3,24 @@ package com.sunyard.woopay.exchange.service.Impl;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.data.entity.AcctInfoElecBook;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.OrderLogWithdraw;
-import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
-import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
-import com.sunyard.woopay.data.mapper.OrderLogWithdrawMapper;
 import com.sunyard.woopay.exchange.dto.AcctWithdrawReqDto;
+import com.sunyard.woopay.exchange.dto.AcctWithdrawRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,13 +35,10 @@ import java.util.Map;
 public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdrawReqDto> {
 
 	@Autowired(required = false)
-	private AcctInfoMainMapper acctInfoMainMapper;
+	private AccountServiceFeign accountServiceFeign;
 
 	@Autowired(required = false)
-	private AcctInfoElecBookMapper acctInfoElecBookMapper;
-
-	@Autowired(required = false)
-	private OrderLogWithdrawMapper orderLogWithdrawMapper;
+	private CoreFeign coreFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, AcctWithdrawReqDto reqContentDto, Map<String, Object> context) {
@@ -48,52 +47,66 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
 
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, AcctWithdrawReqDto reqContentDto, Map<String, Object> context) {
+		AcctWithdrawRespDto acctWithdrawRespDto = new AcctWithdrawRespDto();
 		//查询账户信息表
 		log.debug("请求查询账户信息表：【所属源类型：{},所属源编号{}】",reqContentDto.getBlngSrcTp(),reqContentDto.getBlngSrcId());
-		List<AcctInfoMain> acctInfoMainList = new ArrayList<AcctInfoMain>();
-		Map<String,Object> map = new HashMap<>();
-		map.put("blngSrcId",reqContentDto.getBlngSrcId());
-		map.put("blngSrcTp",reqContentDto.getBlngSrcTp());
-		acctInfoMainList = acctInfoMainMapper.selectByMap(map);
-		if(acctInfoMainList == null || acctInfoMainList.size() == 0){
-			//无账户信息
-			throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_MAIN_ERROR);
+		ElecBookBatchQueryReqDto elecBookBatchQueryReqDto = new ElecBookBatchQueryReqDto();
+		elecBookBatchQueryReqDto.setBlngSrcTp(reqContentDto.getBlngSrcTp());
+		elecBookBatchQueryReqDto.setBlngSrcId(reqContentDto.getBlngSrcId());
+		String galleryId = null;
+		//查询该所属源所用渠道
+		if(reqContentDto.getBlngSrcTp().equals("M")){
+			R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfByMerchantId(AcqRuleQueryDto.build(reqContentDto.getBlngSrcId()));
+			if (coreAcqRouteR.isSuccess()) {
+				galleryId = coreAcqRouteR.getData().getGalleryId();
+			}else{
+				return ApiRespDto.fail("","该所属源对应的通道信息不存在");
+			}
+		}else{
+			return ApiRespDto.fail("","不支持该类型的机构提现");
 		}
-		if(acctInfoMainList.size() > 1){
-			//账户信息异常，一个所属源只能有一个账户
-			throw new OrderPayDealException(OrderPayDealError.ACCT_INFO_MAIN_NUM_ERROR);
+		elecBookBatchQueryReqDto.setGalleryId(galleryId);//通道编号
+		elecBookBatchQueryReqDto.setBookType("01");//提现只查收款账簿
+		R result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto);
+		if(result.isFail()){
+			return ApiRespDto.fail(result.getCode()+"",result.getMsg());
 		}
-		AcctInfoMain acctInfoMain = acctInfoMainList.get(0);
-		if(acctInfoMain.getStatus() != "00"){
+		ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = ConvertUtils.convertData(result.getData(),ElecBookBatchQueryRespDto.class);
+		List<ElecBookBatchQueryRespDto.ElecBook> elecBooks = elecBookBatchQueryRespDto.getElecBooks();
+		ElecBookBatchQueryRespDto.ElecBook withdrawElecBook = new ElecBookBatchQueryRespDto.ElecBook();
+		if(elecBooks.size()==1){
+			//只查询到一个收款户
+			if(!elecBooks.get(0).getBookNo().equals(reqContentDto.getAcctNo())){
+				throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_ELEC_BOOK_ERROR);
+			}else {
+				withdrawElecBook = elecBooks.get(0);
+			}
+		}
+		if(elecBooks.size()!=1){
+			String flg = "F";
+			for(ElecBookBatchQueryRespDto.ElecBook elecBook : elecBooks){
+				if(elecBook.getBookNo().equals(reqContentDto.getAcctNo())){
+					flg = "T";
+					withdrawElecBook = elecBook;
+				}
+			}
+			if(flg.equals("F")){
+				//查到的收款账簿列表中，不存在所要提现的账簿
+				throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_ELEC_BOOK_ERROR);
+			}
+		}
+		if(withdrawElecBook.getStatus() != "00"){
 			//账户状态异常
 			throw new OrderPayDealException(OrderPayDealError.ACCT_NO_STATUS_ERROR);
 		}
-
-		//查询电子账簿表
-		AcctInfoElecBook acctInfoElecBook = acctInfoElecBookMapper.selectById(reqContentDto.getAcctNo());
-		if(acctInfoElecBook == null){
-			//账簿信息不存在
-			throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_ELEC_BOOK_ERROR);
-		}
-		if(acctInfoElecBook.getAcctNo() != acctInfoMain.getAcctNo()){
-			//该账簿不属于该所属源
-			throw new OrderPayDealException(OrderPayDealError.ELEC_BOOK_AND_SOURCE_ID_ERROR);
-		}
-		if(acctInfoElecBook.getBookType() != "01"){
-			//该账簿不是收款户
-			throw new OrderPayDealException(OrderPayDealError.ELEC_BOOK_TYPE_ERROR);
-		}
-		if(acctInfoElecBook.getStatus() != "00"){
-			//账簿状态异常
-			throw new OrderPayDealException(OrderPayDealError.ACCT_NO_STATUS_ERROR);
-		}
-		if(acctInfoElecBook.getUsableAmt().compareTo(reqContentDto.getAmt()) == -1){
+		if(withdrawElecBook.getUsableAmt().compareTo(reqContentDto.getAmt()) == -1){
 			//收款账簿可用余额小于提现金额
 			throw new OrderPayDealException(OrderPayDealError.LOW_USABLED_AMT_ERROR);
 		}
 
+
 		//去订单中心生成提现订单
-		saveAcctWithdraw(acctInfoElecBook,reqContentDto);
+		saveAcctWithdraw(withdrawElecBook,reqContentDto);
 
 		//调通道前置接口去提现
 		// TODO: 2021/12/1  
@@ -102,7 +115,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
 	}
 
 	//在订单中心生成提现订单
-	private void saveAcctWithdraw(AcctInfoElecBook acctInfoElecBook, AcctWithdrawReqDto reqContentDto) {
+	private void saveAcctWithdraw(ElecBookBatchQueryRespDto.ElecBook withdrawElecBook, AcctWithdrawReqDto reqContentDto) {
 		OrderLogWithdraw orderLogWithdraw = new OrderLogWithdraw();
 		orderLogWithdraw.setOrderId("");//订单编号
 		orderLogWithdraw.setOutOrderId(reqContentDto.getOutWithdrawId());//外部订单编号
@@ -116,11 +129,8 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
 		orderLogWithdraw.setCurrency("CNY");//币种
 		orderLogWithdraw.setOrderStatus("00");//订单状态-已受理
 		orderLogWithdraw.setCreatedTime(LocalDateTime.now());//创建时间
-		int i = orderLogWithdrawMapper.insert(orderLogWithdraw);
-		if(i != 1){
-			//订单中心生成提现订单失败
-			throw new OrderPayDealException(OrderPayDealError.ORDER_DATA_INSERT_ERROR);
-		}
+		//调用订单中心提现订单创建接口
+		// TODO: 2021/12/8
 	}
 
 
