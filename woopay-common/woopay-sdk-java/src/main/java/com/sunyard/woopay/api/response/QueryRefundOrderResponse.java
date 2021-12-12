@@ -15,7 +15,7 @@ import java.util.List;
  * @Version: V1.0
  */
 @Data
-public class QueryRefundOrderRespDto extends WoopayResponseContent {
+public class QueryRefundOrderResponse extends WoopayResponseContent {
 	/**
 	 * 外部退款订单号
 	 */

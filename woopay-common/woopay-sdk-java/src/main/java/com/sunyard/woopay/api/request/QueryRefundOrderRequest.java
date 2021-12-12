@@ -1,7 +1,7 @@
 package com.sunyard.woopay.api.request;
 
 import com.sunyard.woopay.api.WoopayRequestContent;
-import com.sunyard.woopay.api.response.QueryRefundOrderRespDto;
+import com.sunyard.woopay.api.response.QueryRefundOrderResponse;
 import lombok.Data;
 
 /**
@@ -14,7 +14,7 @@ import lombok.Data;
  * @Version: V1.0
  */
 @Data
-public class QueryRefundOrderRequest implements WoopayRequestContent<QueryRefundOrderRespDto> {
+public class QueryRefundOrderRequest implements WoopayRequestContent<QueryRefundOrderResponse> {
 
     /**
      * 外部退款订单号
@@ -41,7 +41,7 @@ public class QueryRefundOrderRequest implements WoopayRequestContent<QueryRefund
     }
 
     @Override
-    public Class<QueryRefundOrderRespDto> getResponseClass() {
-        return QueryRefundOrderRespDto.class;
+    public Class<QueryRefundOrderResponse> getResponseClass() {
+        return QueryRefundOrderResponse.class;
     }
 }

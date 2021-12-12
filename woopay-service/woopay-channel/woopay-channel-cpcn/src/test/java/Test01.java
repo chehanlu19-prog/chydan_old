@@ -109,7 +109,7 @@ public class Test01 {
         //4613-开户/绑卡查询
         String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
 		AccountOrCardQueryDto accountOrCardQueryDto = new AccountOrCardQueryDto();
-		accountOrCardQueryDto.setSourceTxSN("202111221634370841604510802");
+		accountOrCardQueryDto.setSourceTxSN("202112091711179383055492896");
 		accountOrCardQueryDto.setSourceTxCode("4611");
 		accountOrCardQueryDto.setOperationFlag("10");
 		accountOrCardQueryDto.setUserType("12");
@@ -124,6 +124,7 @@ public class Test01 {
         //4600-开户
         String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
 		OpenAccountDto openAccountDto = new OpenAccountDto();
+		//
 		openAccountDto.setTxSN(GUIDGenerator.genGUID());
 		openAccountDto.setUserID("a001");
         //tx4601Request.setParentUserID("");
