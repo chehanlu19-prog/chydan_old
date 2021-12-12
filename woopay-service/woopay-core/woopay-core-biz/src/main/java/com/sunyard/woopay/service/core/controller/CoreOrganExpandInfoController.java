@@ -23,10 +23,14 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+import com.sunyard.woopay.service.core.dto.IncomeApplyInfoDto;
+import com.sunyard.woopay.service.core.dto.SignApplyInfoDto;
+import com.sunyard.woopay.service.core.manager.OpenSignManager;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -41,6 +45,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/coreorganexpandinfo" )
 @Api(value = "机构扩展信息表管理", tags = "内部接口-机构扩展信息表管理")
 public class CoreOrganExpandInfoController {
+
+    @Autowired
+    private OpenSignManager openSignManager;
 
     private final  CoreOrganExpandInfoService coreOrganExpandInfoService;
 
@@ -146,13 +153,25 @@ public class CoreOrganExpandInfoController {
 
     /**
      * 签约申请
-     * @param coreOrganExpandInfo
+     * @param signApplyInfoDto
      * @return
      */
     @Inner(value = false)
     @PostMapping("/sign/apply")
     @ApiOperation(value = "签约申请", notes = "签约申请(organId必传)")
-    public R signApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
-        return coreOrganExpandInfoService.signApply(coreOrganExpandInfo);
+    public R signApply(@RequestBody SignApplyInfoDto signApplyInfoDto){
+        return openSignManager.signApply(signApplyInfoDto);
+    }
+
+    /**
+     * 进件申请
+     * @param incomeApplyInfoDto
+     * @return
+     */
+    @Inner(value = false)
+    @PostMapping("/income/apply")
+    @ApiOperation(value = "进件申请", notes = "进件申请(organId必传)")
+    public R incomeApply(@RequestBody IncomeApplyInfoDto incomeApplyInfoDto){
+        return openSignManager.incomeApply(incomeApplyInfoDto);
     }
 }
