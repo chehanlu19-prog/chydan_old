@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.request.DownloadBillRequest;
+import com.sunyard.woopay.api.response.DownloadBillResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -33,6 +34,7 @@ public class Txn2015Demo {
         //账簿号
         downloadBillRequest.setAcctNo("000001");
         WoopayResponse response = woopayClient.execute(downloadBillRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		DownloadBillResponse downloadBillResponse = (DownloadBillResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(downloadBillResponse));
     }
 }

@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.request.QueryRefundOrderRequest;
+import com.sunyard.woopay.api.response.QueryRefundOrderResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -31,6 +32,7 @@ public class Txn2008Demo {
         //外部退款订单号
         queryRefundOrderRequest.setOutRfndOrdId("20211204000001");
         WoopayResponse response = woopayClient.execute(queryRefundOrderRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		QueryRefundOrderResponse queryRefundOrderResponse = (QueryRefundOrderResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(queryRefundOrderResponse));
     }
 }

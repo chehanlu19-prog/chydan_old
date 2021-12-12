@@ -5,6 +5,7 @@ import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.enums.QueryTypeEnum;
 import com.sunyard.woopay.api.request.PagingQueryPayOrderRequest;
+import com.sunyard.woopay.api.response.PagingQueryPayOrderResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -38,6 +39,7 @@ public class Txn3003Demo {
 		//查询笔数
 		parameterRequest.setPageSize(100);
         WoopayResponse response = woopayClient.execute(parameterRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		PagingQueryPayOrderResponse pagingQueryPayOrderResponse = (PagingQueryPayOrderResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(pagingQueryPayOrderResponse));
     }
 }

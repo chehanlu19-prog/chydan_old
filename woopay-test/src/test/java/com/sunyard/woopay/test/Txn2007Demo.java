@@ -5,6 +5,7 @@ import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.enums.SourceEnum;
 import com.sunyard.woopay.api.request.RefundOrderRequest;
+import com.sunyard.woopay.api.response.RefundOrderResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -44,6 +45,7 @@ public class Txn2007Demo {
         //退款原因
         refundOrderRequest.setReason("因为想退款，所以就退款");
         WoopayResponse response = woopayClient.execute(refundOrderRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		RefundOrderResponse refundOrderResponse = (RefundOrderResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(refundOrderResponse));
     }
 }
