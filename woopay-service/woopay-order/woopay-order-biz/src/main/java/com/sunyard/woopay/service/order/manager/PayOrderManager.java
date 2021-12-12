@@ -2,8 +2,6 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -260,16 +258,12 @@ public class PayOrderManager {
 			// 生成主键
 			orderLogGallery.setGalleryOrderId(sequence.nextNo());
 			 orderLogGalleryService.saveInfo(orderLogGallery);
-			 //更新支付订单表状态为支付中
+		/*	 //更新支付订单表状态为支付中
 			if(reqDto.getOrderType().equals(OrderTypeEnum.PAY.getCode())){
 				OrderLogPay orderLogPay = new OrderLogPay();
 				orderLogPay.setOrderId(reqDto.getOrderId());
 				orderLogPayService.updateOrderStatus(orderLogPay, OrderStatusEnum.PAYING.getCode());
-			}else if (reqDto.getOrderType().equals("01")){
-				//todo 更新退款订单为支付中
-			}else if (reqDto.getOrderType().equals("03")){
-				//todo 更新提现订单为支付中
-			}
+			}*/
 			//返回结果
 			GalleryCreateRespDto respDto = new GalleryCreateRespDto();
 			respDto.setGalleryOrderId(orderLogGallery.getGalleryOrderId());
@@ -279,6 +273,16 @@ public class PayOrderManager {
 			log.error("登记订单支付通道流水表失败！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
+	}
+
+	public R galleryLogUpdate(GalleryLogUpdateReqDto reqDto){
+		OrderLogGallery orderLogGallery = new OrderLogGallery();
+		BeanUtils.copyProperties(reqDto,orderLogGallery);
+		orderLogGallery.setUpdatedTime(LocalDateTime.now());
+		if(!orderLogGalleryService.updateById(orderLogGallery)){
+			R.failed("更新通道流水表信息失败！");
+		}
+		return R.ok();
 	}
 
 	/**

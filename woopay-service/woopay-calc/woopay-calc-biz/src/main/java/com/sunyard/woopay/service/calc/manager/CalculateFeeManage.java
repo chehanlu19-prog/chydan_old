@@ -32,7 +32,7 @@ public class CalculateFeeManage {
 	private CalcCostRuleService calcCostRuleService;
 
 	public R calculate(CalcuFeeReqDto reqDto) {
-		reqDto.validateParam();
+//		reqDto.validateParam();
 
 		// 查询对应计费规则
 		QueryWrapper<CalcCostRule> queryWrapper = new QueryWrapper<>();
@@ -40,10 +40,11 @@ public class CalculateFeeManage {
 		queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
 		queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
 		queryWrapper.eq("TYPE", reqDto.getType());
+		queryWrapper.eq("DELETED_FLAG", "0");
 		CalcCostRule calcCostRule = calcCostRuleService.getOne(queryWrapper);
 
 		if (calcCostRule == null || StringUtils.isEmpty(calcCostRule.getFormula())) {
-			throw new OrderPayDealException(CalcFeeError.NO_CALC_RULE);
+			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
 		}
 
 		// 根据公式计算

@@ -5,6 +5,7 @@ import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.enums.SourceEnum;
 import com.sunyard.woopay.api.request.RefundOrderRequest;
+import com.sunyard.woopay.api.response.RefundOrderResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -34,9 +35,9 @@ public class Txn2007Demo {
         //操作者名称
         refundOrderRequest.setOperatorName("xxxxxxxx");
         //原支付订单号
-        refundOrderRequest.setOrderId("519283276116918272");
+        refundOrderRequest.setOrderId("522407758453014528");
         //原外部支付订单号
-        refundOrderRequest.setOutOrderId("13482397402349208");
+//        refundOrderRequest.setOutOrderId("13482397402349208");
         //外部退款订单号
         refundOrderRequest.setOutRfndOrdId("20211204000001");
         //通知地址
@@ -44,6 +45,7 @@ public class Txn2007Demo {
         //退款原因
         refundOrderRequest.setReason("因为想退款，所以就退款");
         WoopayResponse response = woopayClient.execute(refundOrderRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		RefundOrderResponse refundOrderResponse = (RefundOrderResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(refundOrderResponse));
     }
 }

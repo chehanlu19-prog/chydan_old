@@ -5,7 +5,6 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
@@ -14,7 +13,6 @@ import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
-import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +42,6 @@ public class AccountManage {
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
-	private final OrderLogRefundService orderLogRefundService;
 
 	/**
 	 * 账户中心-资金分账
@@ -61,15 +58,17 @@ public class AccountManage {
 			 splitInfo.setPayBookNo(orderLogSplit.getPyerBookNo());
 			 splitInfo.setRecvBookNo(orderLogSplit.getPyeeBookNo());
 			 splitInfo.setSplitAmount(orderLogSplit.getSplitAmt().toString());
-			 splitInfo.setTrxScenes("");
+			 splitInfo.setTrxScenes("01");// todo
 			 splitInfos.add(splitInfo);
 		 }
+		 reqDto.setSplitInfos(splitInfos);
+		 log.info("调账户中心接口，进行资金分账入参：{}",reqDto);
 		 R result = accountFeign.tradeAcctSplit(reqDto);
 		 if(result.isFail()){
-			 log.info("调账户中心接口，进行资金分账失败！");
+			 log.info("调账户中心接口，进行资金分账失败！失败原因：{}",result.getMsg());
 			 return false;
 		 }
-
+		 log.info("调账户中心接口，进行资金分账出参：{}",result.getData());
 	 	return true;
 	}
 	/**
@@ -90,24 +89,6 @@ public class AccountManage {
 		orderLogPay.setOrderId(orderId);
 		orderLogPay.setUpdatedTime(LocalDateTime.now());
 		orderLogPayService.updateById(orderLogPay);
-	}
-	/**
-	 * 退款分账 账户中心记账
-	 * @return
-	 */
-	public void refundSplitBookKeeping(List<OrderLogSplit> bookList,String refundId){
-		if(!tradeAcctSplit(bookList)){
-			return;
-		}
-		//批量更新分账信息 已记账
-		orderLogSplitService.updateBatchSplitInfo(bookList,SplitStatusEnum.ACCT_SUCCESS.getCode());
-
-		//更新退款订单表的落账处理状态为：已记账
-		OrderLogRefund orderLogRefund = new OrderLogRefund();
-		orderLogRefund.setChargeOffStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-		orderLogRefund.setRefundId(refundId);
-		orderLogRefund.setUpdatedTime(LocalDateTime.now());
-		orderLogRefundService.updateById(orderLogRefund);
 	}
 	/**
 	 * 放款 账户中心记账

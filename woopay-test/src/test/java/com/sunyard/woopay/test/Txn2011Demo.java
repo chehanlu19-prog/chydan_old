@@ -3,7 +3,9 @@ package com.sunyard.woopay.test;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
+import com.sunyard.woopay.api.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.api.request.QueryBankacctRequest;
+import com.sunyard.woopay.api.response.QueryBankacctResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,8 +31,9 @@ public class Txn2011Demo {
         //所属源编号 商户号/平台编号/资方编号
         queryBankacctRequest.setBlngSrcId("mch_20210415092633");
         //所属源类型
-        queryBankacctRequest.setBlngSrcTp("M");
+        queryBankacctRequest.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());
         WoopayResponse response = woopayClient.execute(queryBankacctRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		QueryBankacctResponse queryBankacctResponse = (QueryBankacctResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(queryBankacctResponse));
     }
 }

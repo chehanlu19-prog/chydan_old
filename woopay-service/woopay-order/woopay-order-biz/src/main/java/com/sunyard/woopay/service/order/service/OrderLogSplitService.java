@@ -38,4 +38,5 @@ public interface OrderLogSplitService extends IService<OrderLogSplit> {
 	 */
 	boolean updateBatchSplitInfo(List<OrderLogSplit> spList, String status);
 
+	boolean updateSplitStatus(OrderLogSplit orderLogSplit, String splitStatus);
 }
