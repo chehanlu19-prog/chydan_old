@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.service.impl;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -100,6 +101,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         coreCustomerInf.setCustomerStatus("01");
         //实名认证默认未通过
         coreCustomerInf.setRealNameStatus("01");
+		coreCustomerInf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         int result = coreCustomerInfMapper.insert(coreCustomerInf);
         if(result > 0){
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
@@ -150,7 +152,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 }
                 //调用成功，业务返回失败
                 updateInvokeLog(invokeId,"01",result,"00");
-                return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", respJson.getString("resultMsg"))));
+                return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", data.getString("resultMsg"))));
             }
             //调用成功,业务返回失败
             updateInvokeLog(invokeId,"01",result,"00");
@@ -166,8 +168,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto face(ApiReqDto<CustomerFaceDto> apiReqDto) {
-        //校验参数
-        apiReqDto.validateParam();
         CustomerFaceDto faceDto = apiReqDto.getContent();
 
         //校验实名认证是否成功
@@ -214,7 +214,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             }
             //调用成功，业务返回失败
             updateInvokeLog(invokeId,"01",result,"00");
-            return ApiRespDto.success(ResponseDto.successResp( new ApiRespContentDto("F", "msg"+data.get("msg"))));
+            return ApiRespDto.success(ResponseDto.successResp( new ApiRespContentDto("F", respJson.getString("msg"))));
             //参数异常
         } catch (Exception e){
             log.error(e.getMessage());
@@ -239,7 +239,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             resultDto.setResultMsg("查询成功");
             return ApiRespDto.success(ResponseDto.successResp(resultDto));
         }
-        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "人脸识别失败")));
+        return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户信息查询失败")));
     }
 
 	@Override
@@ -280,6 +280,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
     private String getFaceReqStr(CustomerFaceDto faceDto){
         String idCardInfo = coreCustomerInfMapper.queryIdInfo(faceDto.getCustomerId());
         JSONObject idCardJson = JSONObject.parseObject(idCardInfo);
+		if (null == idCardJson){
+			throw new OrderPayDealException(CoreBizError.NO_ID_INFO);
+		}
         StringBuilder sb = new StringBuilder("");
         String args = sb.append("{\"name\":\"").append(idCardJson.get("name")).append("\",\"pid\":\"")
                 .append(idCardJson.get("idNo")).append("\"}").toString();
@@ -307,7 +310,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         invokeLog.setCustomerId(customerId);
         invokeLog.setInvokeType(invokeType);
         invokeLog.setReqInfo(reqInfo);
-        invokeLog.setDeletedFlag("Y");
+        invokeLog.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         invokeLog.setCreatedTime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         coreInvokeLogMapper.insert(invokeLog);
         return id;

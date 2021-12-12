@@ -114,39 +114,27 @@ public class ImageFileCollectManager {
         ImageFileCollectRespDto imageFileCollectResp = new ImageFileCollectRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
             acctLogApply.setApplyStatus("S");
-            updateImageCollect(acctLogApply, result);
             imageFileCollectResp.setResult("F");
             imageFileCollectResp.setResultMsg(result.getMsg());
-            return R.failed(imageFileCollectResp);
-        }
-        // 解析通道前置回执明细数据
-        PhotoCopyCollectResDto photoCopyCollectResDto = ConvertUtils.convertData(result.getData(), PhotoCopyCollectResDto.class);
-        if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "20")){
-            // 更新开户流程 -> 影印件上传状态、返回交易流水
-            acctLogApply.setApplyStatus("S");
-            acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
-            updateImageCollect(acctLogApply, result);
-            imageFileCollectResp.setResult("S");
-            imageFileCollectResp.setImagefileTxSn(photoCopyCollectResDto.getTxSN());
-            return R.ok(imageFileCollectResp);
         } else {
-            acctLogApply.setApplyStatus("F");
-            acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
-            updateImageCollect(acctLogApply, result);
-            imageFileCollectResp.setResult("F");
-            imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
-            return R.failed(imageFileCollectResp);
+            // 解析通道前置回执明细数据
+            PhotoCopyCollectResDto photoCopyCollectResDto = ConvertUtils.convertData(result.getData(), PhotoCopyCollectResDto.class);
+            if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "20")){
+                // 更新开户流程 -> 影印件上传状态、返回交易流水
+                acctLogApply.setApplyStatus("S");
+                acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
+                imageFileCollectResp.setResult("S");
+                imageFileCollectResp.setImagefileTxSn(photoCopyCollectResDto.getTxSN());
+            } else {
+                acctLogApply.setApplyStatus("F");
+                imageFileCollectResp.setResult("F");
+                imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
+            }
+//            acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
         }
-    }
-
-    /**
-     * 更新影印件采集结果
-     * @param acctLogApply
-     * @param result
-     */
-    private void updateImageCollect(AcctLogApply acctLogApply, R result){
         acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
         acctLogApplyService.update(acctLogApply);
+        return R.ok(imageFileCollectResp);
     }
 
     /**
