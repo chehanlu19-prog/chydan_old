@@ -31,7 +31,7 @@ public class CalculateFeeManage {
 	@Autowired
 	private CalcCostRuleService calcCostRuleService;
 
-	public R calculate(CalcuFeeReqDto reqDto) {
+	public R<String> calculate(CalcuFeeReqDto reqDto) {
 //		reqDto.validateParam();
 
 		// 查询对应计费规则
@@ -40,6 +40,7 @@ public class CalculateFeeManage {
 		queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
 		queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
 		queryWrapper.eq("TYPE", reqDto.getType());
+		queryWrapper.eq("STATUS", "00");
 		queryWrapper.eq("DELETED_FLAG", "0");
 		CalcCostRule calcCostRule = calcCostRuleService.getOne(queryWrapper);
 
@@ -51,10 +52,7 @@ public class CalculateFeeManage {
 		BigDecimal payAmt = new BigDecimal(reqDto.getOrderPayAmt());
 		BigDecimal feeAmount = FeeUtils.getFeeAmt(calcCostRule.getFormula(), payAmt);
 
-		CalcuFeeRespDto respDto = new CalcuFeeRespDto();
-		respDto.setFeeAmt(feeAmount.toPlainString());
-
-		return R.ok(respDto, "计费成功");
+		return R.ok(feeAmount.toPlainString(), "计费成功");
 
 	}
 }
