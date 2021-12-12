@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -16,10 +17,10 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreInvokeLog;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreInvokeLogMapper;
-import com.sunyard.woopay.data.po.CustomerResultDto;
-import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.data.po.CustomerResultDto;
+import com.sunyard.woopay.service.core.dto.*;
+import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +28,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
-import org.springframework.util.StringUtils;
 
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
@@ -186,8 +186,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             String reqUrl = url+reqStr;
             log.info("拼接参数{}",reqUrl);
             //发送人脸识别请求
-            String result = HttpTools.sendFace(reqUrl, faceDto.getFaceInfo());
-            if(result==null){
+//            String result = HttpTools.sendFace(reqUrl, faceDto.getFaceInfo());
+			JSONObject jsonObject = new JSONObject();
+			jsonObject.put("image", faceDto.getFaceInfo());
+			String result = HttpUtil.post(reqUrl, jsonObject.toJSONString());
+			if(result==null){
                 return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),"发送人脸识别请求失败"));
             }
             JSONObject respJson = JSONObject.parseObject(result);
