@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.manager;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
@@ -165,7 +166,7 @@ public class GalleryOrderManager {
         PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
         log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(respDto));
         //校验查询出来的订单信息
-        if(!respDto.getOrderStatus().equals("1")){
+        if(!respDto.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
             log.info("订单状态非待支付状态");
             throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
         }
@@ -217,7 +218,7 @@ public class GalleryOrderManager {
             orderLogPay.setOrderPayAmt(orderLogPay.getOrderSumAmt());//应付总金额--置为订单总金额
             orderLogPay.setRuleId("");//分期规则编号--置为空
         }
-        orderLogPay.setOrderStatus("2");//设置订单状态为支付中
+        orderLogPay.setOrderStatus(OrderStatusEnum.PAYING.getCode());//设置订单状态为支付中
         return orderLogPay;
     }
 
