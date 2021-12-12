@@ -23,10 +23,15 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+import com.sunyard.woopay.service.core.dto.BindConfirmDto;
+import com.sunyard.woopay.service.core.dto.IncomeApplyInfoDto;
+import com.sunyard.woopay.service.core.dto.SignApplyInfoDto;
+import com.sunyard.woopay.service.core.manager.OpenSignManager;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 
