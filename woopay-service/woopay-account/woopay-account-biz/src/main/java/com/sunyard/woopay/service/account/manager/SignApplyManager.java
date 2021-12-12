@@ -9,10 +9,13 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.dto.req.UserSignApplyReqDto;
 import com.sunyard.woopay.service.account.dto.resp.UserSignApplyRespDto;
+import com.sunyard.woopay.service.account.enums.AcctBizError;
+import com.sunyard.woopay.service.account.exception.AccountException;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import com.sunyard.woopay.service.channel.dto.request.SignApplyDto;
@@ -22,6 +25,7 @@ import com.sunyard.woopay.service.channel.dto.response.SignStatusQueryResSto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
@@ -32,6 +36,10 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class SignApplyManager {
+
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;
@@ -65,19 +73,14 @@ public class SignApplyManager {
             // 查询签约进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
+                            .eq(AcctLogApply::getDeletedFlag, "0")
                             .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.SIGN_APPLY.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, userSignApplyReqDto.getGalleryId()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
-            if(null == acctLogApply){
-                // 初次提交，新增申请记录
-                acctLogApply = new AcctLogApply();
-                BeanUtils.copyProperties(userSignApplyReqDto, acctLogApply);
-                acctLogApply.setApplyData(JSONUtil.toJsonStr(userSignApplyReqDto));
-                acctLogApply.setApplyType(OpenAcctProcessEnum.SIGN_APPLY.getCode());
-                acctLogApplyService.insert(acctLogApply);
-            } else {
+
+            if(null != acctLogApply){
                 if(StringUtils.equals(acctLogApply.getApplyStatus(), "S")){
                     return R.failed("电子账户已经完成签约申请操作！");
                 }
@@ -86,21 +89,33 @@ public class SignApplyManager {
                 BeanUtils.copyProperties(userSignApplyReqDto, newAcctLogApply);
                 newAcctLogApply.setApplyData(JSONUtil.toJsonStr(userSignApplyReqDto));
                 newAcctLogApply.setApplyType(OpenAcctProcessEnum.SIGN_APPLY.getCode());
+                newAcctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
+
+            } else {
+                // 初次提交，新增申请记录
+                acctLogApply = new AcctLogApply();
+                BeanUtils.copyProperties(userSignApplyReqDto, acctLogApply);
+                acctLogApply.setApplyData(JSONUtil.toJsonStr(userSignApplyReqDto));
+                acctLogApply.setApplyType(OpenAcctProcessEnum.SIGN_APPLY.getCode());
+                acctLogApply.setGalleryReqId(sequence.nextNo());
+                acctLogApplyService.insert(acctLogApply);
             }
+
             // 组装通道请求参数
-            SignApplyDto signApplyDto = buildSignApplyReqParam(userSignApplyReqDto);
-            log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(signApplyDto));
+            SignApplyDto signApplyDto = buildSignApplyReqParam(userSignApplyReqDto,acctInfoMain,acctLogApply);
+            log.info("发送签约申请请求至通道前置，参数：{}", JSONUtil.toJsonStr(signApplyDto));
+
             // 调用通道前置接口
             R result = cpcnServiceFeign.signApply(signApplyDto);
-            log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
+            log.info("发送签约申请请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
 
             // 处理回执结果，封装应答
             return buildResponse(result, acctLogApply);
 
         } catch (Exception e) {
-            log.error("影印件采集上传，处理异常失败！！！", e);
+            log.error("签约申请，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
@@ -114,24 +129,27 @@ public class SignApplyManager {
     private R buildResponse(R result, AcctLogApply acctLogApply){
         UserSignApplyRespDto userSignApplyRespDto = new UserSignApplyRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
+            acctLogApply.setApplyStatus("F");
             userSignApplyRespDto.setResult("F");
             userSignApplyRespDto.setResultMsg(result.getMsg());
-            return R.failed(userSignApplyRespDto);
+        } else {
+            // 解析通道回执明细数据
+            SignApplyResDto signApplyResDto = ConvertUtils.convertData(result.getData(), SignApplyResDto.class);
+            if(StringUtils.equals(signApplyResDto.getStatus(), "10")){
+                // TODO 受理成功
+                acctLogApply.setApplyStatus("A");
+                acctLogApply.setGalleryBackId(signApplyResDto.getApplyNo());
+                userSignApplyRespDto.setResult("S");
+            } else {
+                acctLogApply.setApplyStatus("F");
+                userSignApplyRespDto.setResult("F");
+                userSignApplyRespDto.setResultMsg(result.getMsg());
+            }
         }
-        // 解析通道回执明细数据
-        SignApplyResDto signApplyResDto = ConvertUtils.convertData(result.getData(), SignApplyResDto.class);
-        if(StringUtils.equals(signApplyResDto.getStatus(), "10")){
-            acctLogApply.setApplyStatus("A");// TODO 受理成功
-            acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(signApplyResDto));
-            acctLogApply.setGalleryBackId(signApplyResDto.getApplyNo());
-            // 更新签约结果
-            acctLogApplyService.update(acctLogApply);
-            userSignApplyRespDto.setResult("S");
-            return R.ok(userSignApplyRespDto);
-        }
-        userSignApplyRespDto.setResult("F");
-        userSignApplyRespDto.setResultMsg(result.getMsg());
-        return R.failed(userSignApplyRespDto);
+        // 更新签约结果
+        acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
+        acctLogApplyService.update(acctLogApply);
+        return R.ok(userSignApplyRespDto);
     }
 
     /**
@@ -139,12 +157,28 @@ public class SignApplyManager {
      * @param reqDto
      * @return
      */
-    private SignApplyDto buildSignApplyReqParam(UserSignApplyReqDto reqDto) {
-        SignApplyDto signApplyDto = new SignApplyDto();
-        BeanUtils.copyProperties(reqDto, signApplyDto);
-        signApplyDto.setUserID(reqDto.getBlngSrcId());
-        signApplyDto.setProtocolNumber(reqDto.getProtocolNumber());
-        return signApplyDto;
+    private SignApplyDto buildSignApplyReqParam(UserSignApplyReqDto reqDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
+        try {
+            SignApplyDto signApplyDto = new SignApplyDto();
+            BeanUtils.copyProperties(reqDto, signApplyDto);
+            signApplyDto.setApplyNo(acctLogApply.getGalleryReqId());
+            signApplyDto.setUserID(acctInfoMain.getOutUserId());
+            signApplyDto.setProtocolNumber(reqDto.getProtocolNumber());
+            signApplyDto.setOperationType("10");
+            signApplyDto.setImmediatelySign(reqDto.getImmediatelySign());
+
+            String protocolSignerType = reqDto.getProtocolSignerType();
+            if(StringUtils.equals(protocolSignerType, "20")){
+                signApplyDto.setAgentName(reqDto.getConsigneePersonInfo().getName());
+                signApplyDto.setAgentPhoneNumber(reqDto.getConsigneePersonInfo().getContactNumber());
+                signApplyDto.setAgentIDNumber(reqDto.getConsigneePersonInfo().getNumber());
+            }
+            signApplyDto.setProtocolSignerType(protocolSignerType);
+            return signApplyDto;
+        } catch (Exception e) {
+            log.error("签约入网请求数据，组装处理失败！！！", e);
+            throw new AccountException(AcctBizError.BUILD_REQUEST_DATA_ERR);
+        }
     }
 
     /**

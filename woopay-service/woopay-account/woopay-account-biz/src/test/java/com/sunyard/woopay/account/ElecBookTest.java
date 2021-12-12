@@ -86,11 +86,11 @@ public class ElecBookTest {
 
     @Test
     public void createBook() {
-        String apiUrl = "http://127.0.0.1:9002/acctinfoelecbook/create";
+        String apiUrl = "http://127.0.0.1:9002/elec/book/create";
         ElecBookCreateReqDto request = new ElecBookCreateReqDto();
-        request.setAcctNo("20210001");
-        request.setBookName("飒飒水");
-        request.setBookType("05");
+        request.setAcctNo("522357605184569344");
+        request.setBookName("营销账簿");
+        request.setBookType("03");
 
         System.out.println( "请求信息:" + JSON.toJSONString( request ) );
         String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
@@ -98,32 +98,5 @@ public class ElecBookTest {
 
     }
 
-    @Test
-    public void accountApply() {
-        String apiUrl = "http://127.0.0.1:9002/open/account/apply";
-        OpenAccountReqDto request = new OpenAccountReqDto();
-        request.setBlngSrcId("20000");
-        request.setBlngSrcTp("M");
-        request.setGalleryId("517796156869181440");
-        request.setAcctType("01");
-
-        BusinessInfo businessInfo = new BusinessInfo();
-        businessInfo.setCopy("100861");
-        request.setBusinessInfo(businessInfo);
-
-        ContactPersonInfo contactPersonInfo = new ContactPersonInfo();
-        contactPersonInfo.setCopy("100861");
-        contactPersonInfo.setNational("100861");
-
-        LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
-        legalPersonInfo.setCopy("100861");
-        legalPersonInfo.setNational("100861");
-        request.setLegalPersonInfo(legalPersonInfo);
-
-        System.out.println( "请求信息:" + JSON.toJSONString( request ) );
-        String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
-        System.out.println( "返回消息:" + respMsg );
-
-    }
 
 }

@@ -42,4 +42,6 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 
 	R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo);
 
+	R signApply(CoreOrganExpandInfo coreOrganExpandInfo);
+
 }

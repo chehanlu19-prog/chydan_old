@@ -23,10 +23,4 @@ public class BindBankCardConfirmRespDto {
     @ApiModelProperty(value = "绑卡确认结果描述")
     private String resultMsg;
 
-    @ApiModelProperty(value="剩余可验证次数")
-    private String availableVeriCount;
-
-    @ApiModelProperty(value="打款截止日期")
-    private String deadLine;
-
 }
