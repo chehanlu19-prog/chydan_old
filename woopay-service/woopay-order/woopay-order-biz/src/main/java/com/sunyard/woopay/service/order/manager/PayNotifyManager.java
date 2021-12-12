@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
@@ -52,7 +53,7 @@ public class PayNotifyManager {
 				return upResult;
 			}
 			OrderLogPay ordPay = (OrderLogPay)upResult.getData();
-			Boolean successFlag = reqDto.getOrderStatus().equals("3") ? true:false;
+			Boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
 
 			log.info("调信贷中心扣除额度");
 			creditQuotaChange(ordPay,successFlag);
@@ -74,10 +75,7 @@ public class PayNotifyManager {
 	public R updataStatus(PayResultnNotifyReqDto reqDto) {
 		OrderLogPay orderLogPay = new OrderLogPay();
 		orderLogPay.setOrderId(reqDto.getOrderId());
-		orderLogPay.setOrderStatus(reqDto.getOrderStatus());//3 待分账、 5 支付失败
-		if(reqDto.getOrderStatus().equals("4")){
-			orderLogPay.setOrderStatus("5");//3 待分账、5 支付失败
-		}
+		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
 		orderLogPay.setPayAmt(reqDto.getPayAmt());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		Boolean falg = orderLogPayService.updateById(orderLogPay);
@@ -123,5 +121,7 @@ public class PayNotifyManager {
 		}
 		log.info("调信贷中心扣除额度出参:{}",result);
 	}
+
+
 
 }

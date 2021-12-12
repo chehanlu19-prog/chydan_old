@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -38,7 +39,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	@Override
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogRefund.setRefundStatus("1");//1 未退款、2 退款中、3 已退款 4 部分退款 5 退款失败
+		orderLogRefund.setRefundStatus(RefundStatusEnum.WAIT_REFUND.getCode());//1 未退款
 		orderLogRefund.setChargeOffStatus("1");//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
 		orderLogRefund.setGalleryFeeAmt(new BigDecimal(0.00));
@@ -64,10 +65,10 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	 * @return
 	 */
 	@Override
-	public boolean updateRefundStatus(OrderLogRefund orderLogRefund,String orderStatus) {
+	public boolean updateRefundStatus(OrderLogRefund orderLogRefund,String refundStatus) {
 		OrderLogRefund ordRefund = new OrderLogRefund();
 		ordRefund.setRefundId(orderLogRefund.getRefundId());
-		ordRefund.setRefundStatus(orderStatus);
+		ordRefund.setRefundStatus(refundStatus);
 		ordRefund.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordRefund);
 	}

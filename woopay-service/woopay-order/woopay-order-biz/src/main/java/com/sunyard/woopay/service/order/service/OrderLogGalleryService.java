@@ -32,4 +32,6 @@ public interface OrderLogGalleryService extends IService<OrderLogGallery> {
 
 	boolean updateByOrderInfo(OrderLogGallery orderLogGallery);
 
+	boolean updateGalleryStatus(OrderLogGallery orderLogGallery, String trxStatus);
+
 }

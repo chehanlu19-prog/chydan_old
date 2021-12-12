@@ -1,7 +1,12 @@
 server:
   port: 8003
 apiVersion: 1.0
-#serviceAddress: 106.14.167.185:9100
-serviceAddress: localhost:8001
-signType: NA
+serviceAddress: 106.14.167.185:9100
+#serviceAddress: localhost:8001
+# 签名类型
+signType: MD5
 sourceType: M
+# 加密方式
+encryptType: base64
+sourceId: 521717730756263936
+md5Key: cdd96f8a413c1b95de56f81d4af351a5

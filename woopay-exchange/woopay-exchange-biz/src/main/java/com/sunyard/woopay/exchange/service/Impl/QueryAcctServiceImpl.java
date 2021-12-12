@@ -5,12 +5,15 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.exchange.dto.QueryAcctReqDto;
 import com.sunyard.woopay.exchange.dto.QueryAcctRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +36,9 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 	@Autowired(required = false)
 	private AccountServiceFeign accountServiceFeign;
 
+	@Autowired(required = false)
+	private CoreFeign coreFeign;
+
 	@Override
 	public void bizValidate(ApiReqDto request, QueryAcctReqDto reqContentDto, Map<String, Object> context) {
 	}
@@ -42,23 +48,25 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 		QueryAcctRespDto queryAcctRespDto = new QueryAcctRespDto();
 		log.info("请求查询账户信息：【所属源类型：{},所属源编号{},账簿类型{},账簿号{}】",reqContentDto.getBlngSrcTp(),reqContentDto.getBlngSrcId(),reqContentDto.getType(),reqContentDto.getAcctNo());
 
+		String galleryId = null;
+		//当查询者为商户时，查询该所属源所用渠道
+		if(reqContentDto.getBlngSrcTp().equals("M")){
+			R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfByMerchantId(AcqRuleQueryDto.build(reqContentDto.getBlngSrcId()));
+			if (coreAcqRouteR.isSuccess()) {
+				galleryId = coreAcqRouteR.getData().getGalleryId();
+			}else {
+				return ApiRespDto.fail("","该所属源对应的通道信息不存在");
+			}
+		}
+
 		//去账户中心查询账簿信息表
 		R result = new R();
-		if(reqContentDto.getAcctNo()!=null){
-			//查询特定的账簿号
-			result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo());
-			if(result.isFail()){
-				queryAcctRespDto.setResult("F");
-				queryAcctRespDto.setResultMsg(result.getMsg());
-				return ApiRespDto.success(ResponseDto.successResp(queryAcctRespDto));
-			}
-		}else {
+		if(reqContentDto.getAcctNo()==null || reqContentDto.getAcctNo().equals("")){
 			//查询该账户下的账簿号
 			ElecBookBatchQueryReqDto elecBookBatchQueryReqDto = new ElecBookBatchQueryReqDto();
 			elecBookBatchQueryReqDto.setBlngSrcTp(reqContentDto.getBlngSrcTp());
 			elecBookBatchQueryReqDto.setBlngSrcId(reqContentDto.getBlngSrcId());
-			// TODO: 2021/12/5
-			elecBookBatchQueryReqDto.setGalleryId("517796156869181440");//通道编号,暂时写死中金的,后续需修改
+			elecBookBatchQueryReqDto.setGalleryId(galleryId);
 			elecBookBatchQueryReqDto.setBookType(reqContentDto.getType());
 			result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto);
 			if(result.isFail()){
@@ -66,7 +74,14 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 				queryAcctRespDto.setResultMsg(result.getMsg());
 				return ApiRespDto.success(ResponseDto.successResp(queryAcctRespDto));
 			}
-
+		}else {
+			//查询特定的账簿号
+			result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo());
+			if(result.isFail()){
+				queryAcctRespDto.setResult("F");
+				queryAcctRespDto.setResultMsg(result.getMsg());
+				return ApiRespDto.success(ResponseDto.successResp(queryAcctRespDto));
+			}
 		}
 		ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = ConvertUtils.convertData(result.getData(), ElecBookBatchQueryRespDto.class);
 		List<ElecBookBatchQueryRespDto.ElecBook> elecBooks = elecBookBatchQueryRespDto.getElecBooks();
@@ -79,10 +94,9 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 		for(ElecBookBatchQueryRespDto.ElecBook elecBook : elecBooks){
 			Map<String,Object> acctInfoMap = new HashMap<>();
 			acctInfoMap.put("acctNo",elecBook.getBookNo());//账户号(电子账簿号)
-			// TODO: 2021/12/5
-			acctInfoMap.put("galleryId","517796156869181440");//通道编号,暂时写死中金的,后续需修改
+			acctInfoMap.put("galleryId",galleryId);//通道编号
 			acctInfoMap.put("type",elecBook.getBookType());//账户类型(电子账簿类型)
-			acctInfoMap.put("acctNo",elecBook.getBookName());//账户名称(电子账簿名称)
+			acctInfoMap.put("name",elecBook.getBookName());//账户名称(电子账簿名称)
 			acctInfoMap.put("totalAmt",elecBook.getTotalAmt());//账户总额
 			acctInfoMap.put("freezeAmt",elecBook.getFreezeAmt());//账户冻结余额
 			acctInfoMap.put("usableAmt",elecBook.getUsableAmt());//账户可用余额

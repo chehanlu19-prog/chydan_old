@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.OpenAccountManage;
 import com.sunyard.woopay.service.channel.dto.request.*;
+import com.sunyard.woopay.service.channel.dto.response.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +42,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "影印件采集接口", notes = "影印件采集接口")
     @Inner(value = false)
     @RequestMapping("/photoCopyCollect")
-    public R photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) {
+    public R<PhotoCopyCollectResDto> photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) {
     	try {
 			return openAccountManage.photoCopyCollect(copyCollectDto);
     	}catch (Exception e) {
@@ -61,7 +62,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "绑卡接口", notes = "绑卡接口")
     @Inner(value = false)
     @RequestMapping("/cardBind")
-    public R cardBind(@RequestBody CardBindDto cardBindDto) {
+    public R<CardBindResDto> cardBind(@RequestBody CardBindDto cardBindDto) {
 		try {
 			return openAccountManage.cardBind(cardBindDto);
 		}catch (Exception e) {
@@ -81,7 +82,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "绑卡确认接口", notes = "绑卡确认接口")
     @Inner(value = false)
     @RequestMapping("/cardBindConfirm")
-    public R cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) {
+    public R<CardBindConfirmResDto> cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) {
 		try {
 			return openAccountManage.cardBindConfirm(cardBindConfirmDto);
 		}catch (Exception e) {
@@ -101,7 +102,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "开户接口", notes = "开户接口")
     @Inner(value = false)
     @RequestMapping("/openAccount")
-    public R openAccount(@RequestBody OpenAccountDto openAccountDto) {
+    public R<OpenAccountResDto> openAccount(@RequestBody OpenAccountDto openAccountDto) {
 		try {
 			return openAccountManage.openAccount(openAccountDto);
 		}catch (Exception e) {
@@ -121,7 +122,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "户/绑卡查询", notes = "户/绑卡查询")
     @Inner(value = false)
     @RequestMapping("/accountOrCardQuery")
-    public R accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto){
+    public R<AccountOrCardQueryResDto> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto){
 		try {
 			return openAccountManage.accountOrCardQuery(accountOrCardQueryDto);
 		}catch (Exception e) {
@@ -141,7 +142,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "充值", notes = "充值")
     @Inner(value = false)
     @RequestMapping("/recharge")
-    public R recharge(@RequestBody RechargeDto rechargeDto) {
+    public R<RechargeResDto> recharge(@RequestBody RechargeDto rechargeDto) {
 		try {
 			return openAccountManage.recharge(rechargeDto);
 		}catch (Exception e) {
@@ -161,7 +162,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "提现", notes = "提现")
     @Inner(value = false)
     @RequestMapping("/withDrawal")
-    public R withDrawal(@RequestBody WithDrawalDto withDrawalDto)  {
+    public R<WithDrawalResDto> withDrawal(@RequestBody WithDrawalDto withDrawalDto)  {
 		try {
 			return openAccountManage.withDrawal(withDrawalDto);
 		}catch (Exception e) {
@@ -181,7 +182,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "充值/提现查询", notes = "充值/提现查询")
     @Inner(value = false)
     @RequestMapping("/rechargeOrWithDrawalQuery")
-    public R rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) {
+    public R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) {
 		try {
 			return openAccountManage.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto);
 		}catch (Exception e) {
@@ -201,7 +202,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "余额冻结/解冻", notes = "余额冻结/解冻")
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreeze")
-    public R balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto)  {
+    public R<BalanceFreezeOrUnfreezeResDto> balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto)  {
 		try {
 			return openAccountManage.balanceFreezeOrUnfreeze(balanceFreezeOrUnfreezeDto);
 		}catch (Exception e) {
@@ -221,7 +222,7 @@ public class OpenAccountController {
 	@ApiOperation(value = "余额冻结/解冻查询", notes = "余额冻结/解冻查询")
     @Inner(value = false)
     @RequestMapping("/balanceFreezeOrUnfreezeQuery")
-    public R balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) {
+    public R<BalanceFreezeOrUnfreezeQueryResDto> balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) {
 		try {
 			return openAccountManage.balanceFreezeOrUnfreezeQuery(balanceFreezeOrUnfreezeQueryDto);
 		}catch (Exception e) {

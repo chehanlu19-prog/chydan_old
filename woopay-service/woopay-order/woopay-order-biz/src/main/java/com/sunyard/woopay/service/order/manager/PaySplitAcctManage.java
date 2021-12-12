@@ -1,6 +1,9 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -26,8 +29,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,7 +42,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class SplitAcctManage {
+public class PaySplitAcctManage {
 
 
 	@Autowired
@@ -70,14 +71,15 @@ public class SplitAcctManage {
 	public void splitAcct(){
 		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
 		log.info("分账服务开始：");
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus("3","","1",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(),"","1");
 		if(orderList ==null || orderList.size()<=0){
 			log.info("未查询到可分账的订单列表！");
 			return;
 		}
 		for(OrderLogPay ordPay :orderList){
-			if(!orderLogPayService.updateOrderStatus(ordPay,"2")){
-				log.info("更新订单号：【{}】的订单状态为分账中时，更新失败",ordPay.getOrderId());
+			ordPay.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
+			if(!orderLogPayService.updateById(ordPay)){
+				log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
 				return;
 			}
 			//登记分账流水表
@@ -106,7 +108,7 @@ public class SplitAcctManage {
 		boolean successFlag = true;
 		for(OrderLogSplit orderLogSplit : galleryList){
 			//更新分账状态为分账中
-			orderLogSplit.setSplitStatus("2");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
+			orderLogSplit.setSplitStatus(SplitStatusEnum.SPLITING.getCode());//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
 			if(!orderLogSplitService.updateById(orderLogSplit)){
 				log.info("分账编号【{}】，更新分账状态为分账中时失败",orderLogSplit.getSplitId());
 				successFlag =false;
@@ -160,7 +162,7 @@ public class SplitAcctManage {
 	@Transactional
 	public R splitAcctDetail(OrderLogPay ordPay){
 		log.info("查询支付的账簿信息 收款账簿+退款备付金账簿");
-		R mchResult = accountManage.queryElecBook(ordPay,"00");
+		R mchResult = accountManage.queryElecBook(ordPay, OrderTypeEnum.PAY.getCode());
 		if(mchResult.isFail()){
 			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
 			return mchResult;
@@ -175,10 +177,13 @@ public class SplitAcctManage {
 			switch (elecBook.getBookType()) {
 				case "01": //收款账户
 					BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+					break;
 				case "02":
 					BeanUtils.copyProperties(elecBook, mchRefundElecBook);
+					break;
 				case "04":
 					BeanUtils.copyProperties(elecBook, platElecBookList);
+					break;
 				default:
 			}
 		}
@@ -213,7 +218,7 @@ public class SplitAcctManage {
 		if(list !=null && list.size()>0){
 			bookList.addAll(list);
 			for (OrderLogSplit split : list){
-				if(split.getSplitStatus().equals("0")){//已登记
+				if(split.getSplitStatus().equals(SplitStatusEnum.WAIT_SPLIT.getCode())){//已登记
 					galleryList.add(split);
 				}
 			}
@@ -249,6 +254,10 @@ public class SplitAcctManage {
 		mchSplit.setPyeeName(pyeeElecBook.getAcctName());
 		mchSplit.setPyeeOutAcctNo(pyeeElecBook.getOutAcctNo());
 		mchSplit.setPyerBookNo(pyerElecBook.getBookNo());
+		mchSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
+		if(mchSplit.getPyeeSrcTp().equals(mchSplit.getPyerSrcTp())){
+			mchSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
+		}
 		return mchSplit;
 	}
 
@@ -288,15 +297,15 @@ public class SplitAcctManage {
 			mktSplit.setPyerAcctNo(respDto.getAcctNo());
 			mktSplit.setPyerName(respDto.getAcctName());
 			mktSplit.setPyerOutAcctNo(respDto.getOutAcctNo());
-			mktSplit.setPyeeSrcTp("M");
-			mktSplit.setPyeeId(ordPay.getMerchantId());
+			mktSplit.setPyeeSrcTp(pyeeElecBook.getBlngSrcTp());
+			mktSplit.setPyeeId(pyeeElecBook.getBlngSrcId());
 			mktSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
-			mktSplit.setPyeeName("");//todo 账户名称
+			mktSplit.setPyeeName(pyeeElecBook.getAcctName());
 			mktSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
-			mktSplit.setPyeeOutAcctNo("");//todo 出账账簿号
-			mktSplit.setSplitStatus("0");
+			mktSplit.setPyeeOutAcctNo(pyeeElecBook.getOutAcctNo());
+			mktSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
 			if(mktSplit.getPyeeSrcTp().equals(mktSplit.getPyerSrcTp())){
-				mktSplit.setSplitStatus("1");//0-已登记、1-已分账、2-已记账
+				mktSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
 			}
 			log.info("登记分账信息表-营销分账实体参数：{}",mktSplit);
 			if(!orderLogSplitService.saveInfo(mktSplit)){

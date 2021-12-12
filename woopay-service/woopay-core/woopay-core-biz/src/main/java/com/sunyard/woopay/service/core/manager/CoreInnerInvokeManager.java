@@ -4,6 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
@@ -59,7 +60,7 @@ public class CoreInnerInvokeManager {
 		queryWrapper.eq("DELETED_FLAG", "Y");
 		CoreAcqRoute coreAcqRoute = coreAcqRouteService.getOne(queryWrapper);
 		if (coreAcqRoute == null) {
-			throw new OrderPayDealException(CoreBizError.NO_CORE_ACQ_RULE);
+			return R.failed(CoreBizError.NO_CORE_ACQ_RULE);
 		}
 
 		return R.ok(coreAcqRoute);
@@ -70,7 +71,7 @@ public class CoreInnerInvokeManager {
 		BeanUtil.copyProperties(reqDto, coreOrganInfo);
 		CoreOrganInfo resultInfo=coreOrganInfoService.queryOrgInfo(coreOrganInfo);
 		if (resultInfo == null) {
-			throw new OrderPayDealException(CoreBizError.NO_ORGAN_BIZ_CONF);
+			return R.failed("机构信息不存在");
 		}
 
 		return R.ok(resultInfo);
@@ -80,7 +81,7 @@ public class CoreInnerInvokeManager {
 		List<CorePayMethInfo> corePayMethInfoList = coreOrganBizConfService.queryPayMethInfoByCondition(reqDto);
 
 		if (corePayMethInfoList.size() == 0) {
-			throw new OrderPayDealException(CoreBizError.NO_PAY_METH_INFO);
+			return R.failed("支付信息配置不存在");
 		}
 
 		return R.ok(corePayMethInfoList);

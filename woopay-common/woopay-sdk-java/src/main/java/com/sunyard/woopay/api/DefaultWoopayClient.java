@@ -2,13 +2,14 @@ package com.sunyard.woopay.api;
 
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.api.annotation.SignField;
 import com.sunyard.woopay.api.config.WoopayConfig;
 import com.sunyard.woopay.api.enums.PaymentError;
 import com.sunyard.woopay.api.exception.ApiException;
 import com.sunyard.woopay.api.tool.SignService;
 import com.sunyard.woopay.api.tool.SignServiceFactory;
+import com.sunyard.woopay.api.util.AnnotationUtils;
 import com.sunyard.woopay.api.util.DateUtil;
-import com.sunyard.woopay.api.util.MapUtil;
 import com.sunyard.woopay.api.util.StringUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,8 +37,9 @@ public class DefaultWoopayClient implements WoopayClient {
         // 获取签名处理服务
         SignService signService = SignServiceFactory.getService(request.getSignType());
         // 签名
-        String sign = signService.sign(MapUtil.toMapString(request), woopayConfig);
+        String sign = signService.sign(AnnotationUtils.read(request, SignField.class), woopayConfig);
         request.setSign(sign);
+		log.info("SDK签名:{}", sign);
         log.info("请求参数:{}", JSONUtil.toJsonStr(request));
         log.info("请求地址：{}", woopayConfig.getServiceAddress() + content.getUrl());
         // 执行请求
@@ -53,7 +55,7 @@ public class DefaultWoopayClient implements WoopayClient {
             return response;
         }
         // 交易成功验证签名
-        boolean validateResult = signService.validateSign(MapUtil.toMapString(response), woopayConfig);
+        boolean validateResult = signService.validateSign(AnnotationUtils.read(response, SignField.class),response.getSign(), woopayConfig);
         if (!validateResult) {
             throw new ApiException(PaymentError.AUTH_SIGN);
         }
@@ -63,10 +65,9 @@ public class DefaultWoopayClient implements WoopayClient {
         if (StringUtil.isEmpty(woopayConfig.getEncryptType())) {
             plaintext = ciphertext;
         } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
-            plaintext = new String(Base64.getDecoder().decode(ciphertext.getBytes("UTF-8")));
-        }
+			plaintext = new String(Base64.getDecoder().decode(ciphertext.getBytes("UTF-8")));
+		}
         // 转换类型
-        //response.setData(JsonUtil.jsonStrToBean(plaintext, content.getResponseClass()));
         response.setData(JSONUtil.toBean(plaintext, content.getResponseClass()));
         return response;
     }
@@ -84,9 +85,9 @@ public class DefaultWoopayClient implements WoopayClient {
         String plaintext = JSONUtil.toJsonStr(content);
         if (StringUtil.isEmpty(woopayConfig.getEncryptType())) {
             request.setBizContent(plaintext);
-        } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
-            request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
-        }
+        }else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
+			request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
+		}
         return request;
     }
 }

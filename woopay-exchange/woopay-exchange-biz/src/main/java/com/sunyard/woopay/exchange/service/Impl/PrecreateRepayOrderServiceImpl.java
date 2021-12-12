@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
@@ -75,14 +76,14 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
             }
             PayOrderQueryInfoRespDto payOrderQueryInfoRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
             log.info("原支付订单查询结果：【原支付订单：{}】", payOrderQueryInfoRespDto);
-            if (!payOrderQueryInfoRespDto.getOrderStatus().equals("3") && !payOrderQueryInfoRespDto.getOrderStatus().equals("7")) {
+            if (!payOrderQueryInfoRespDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())) {
                 //原支付订单状态既非待还款也非已逾期
                 String msg = "原支付订单状态为非可还款状态，原支付订单号：" + subRrecreateRepayOrderInfo.getOriOrderId();
                 return ApiRespDto.fail("40001098", msg);
             }
 
             //校验订单中的还款子单信息
-        /*	RepaymentPlanReqDto repaymentPlanReqDto = new RepaymentPlanReqDto();
+        	/*RepaymentPlanReqDto repaymentPlanReqDto = new RepaymentPlanReqDto();
 			repaymentPlanReqDto.setRepayPlanId(subRrecreateRepayOrderInfo.getRepayPlanId());
 			ResponseDto responseDto = intoFeign.repaymentPlanQueryInner(repaymentPlanReqDto);
 			if(responseDto.isFail()){

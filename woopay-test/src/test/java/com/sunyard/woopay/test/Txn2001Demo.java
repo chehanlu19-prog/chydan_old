@@ -42,13 +42,13 @@ public class Txn2001Demo {
         payOrderRequest.setOutOrderId(StringUtil.createId());
         payOrderRequest.setBizChannel(BizChannelEnum.MCH_APP.getCode());
         payOrderRequest.setBizScenes(BizScenesEnum.ONLINE.getCode());
-        payOrderRequest.setReturnUrl("12345");
+        payOrderRequest.setReturnUrl("http://www.baidu.com");
         payOrderRequest.setQuitUrl("http://www.baidu.com");
         payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/payResult/notify");
         payOrderRequest.setOverTime("60");
         PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderReqOrderInfoDto();
         orderInfoDto.setSubject("测试");
-        orderInfoDto.setMerchantId("122809647487778816");
+        orderInfoDto.setMerchantId("9999");
         orderInfoDto.setInAcctNo("20001");
         orderInfoDto.setSumAmt("100");
         payOrderRequest.setCustomerId("10002");
