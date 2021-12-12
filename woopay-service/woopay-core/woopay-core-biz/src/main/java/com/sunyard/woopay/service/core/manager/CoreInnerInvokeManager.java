@@ -2,18 +2,20 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
-import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.*;
+import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
+import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -40,7 +42,7 @@ public class CoreInnerInvokeManager {
 
 	private final CoreOrganBizConfService coreOrganBizConfService;
 
-	public R queryOrgNameById(OrgNameQueryDto reqDto) {
+	public R<OrgNameResultDto> queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
 		if (orgNameResultDto == null || isBlank(orgNameResultDto.getName())) {
 			R.failed(RespCode.FAIL.value(), "机构不存在或机构名为空");
@@ -49,18 +51,18 @@ public class CoreInnerInvokeManager {
 	}
 
 
-	public R queryCustNameById(CustNameQueryDto reqDto) {
+	public R<CustNameResultDto> queryCustNameById(CustNameQueryDto reqDto) {
 		return R.ok(customerService.queryCustNameById(reqDto.getCustomerId()));
 	}
 
-	public R queryAcqRouteInfByMerchantId(AcqRuleQueryDto reqDto) {
+	public R<CoreAcqRoute> queryAcqRouteInfByMerchantId(AcqRuleQueryDto reqDto) {
 
 		QueryWrapper<CoreAcqRoute> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("MERCHANT_ID", reqDto.getMerchantId());
-		queryWrapper.eq("DELETED_FLAG", "Y");
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		CoreAcqRoute coreAcqRoute = coreAcqRouteService.getOne(queryWrapper);
 		if (coreAcqRoute == null) {
-			return R.failed(CoreBizError.NO_CORE_ACQ_RULE);
+			return R.failed(CoreBizError.NO_CORE_ACQ_RULE.getMsg());
 		}
 
 		return R.ok(coreAcqRoute);
