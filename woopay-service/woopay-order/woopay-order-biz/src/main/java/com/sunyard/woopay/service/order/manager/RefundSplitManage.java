@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -69,10 +69,6 @@ public class RefundSplitManage {
 	@Transactional
 	public R refundSplitAcct(OrderLogPay orderLogPay, OrderLogRefund orderLogRefund) {
 		try {
-			//更新主订单表的状态为-退款中
-			orderLogPayService.updateOrderStatus(orderLogPay, "6");
-			//分账完成后进行子退款流水表更新-退款中
-			orderLogRefundService.updateRefundStatus(orderLogRefund, RefundStatusEnum.REFUNDING.getCode());
 			log.info("退款分账开始");
 			//通道余额转账参数列表
 			List<OrderLogSplit> galleryList = new ArrayList<>();
@@ -122,12 +118,16 @@ public class RefundSplitManage {
 					bookList.add(funderRefundSplit);
 				}
 				//通道分账-》余额转账
-				boolean falg = paySplitAcctManage.gallerySplit(galleryList);
-				//如果都成功，则调账户中心记账
-				if (falg) {
-					accountManage.refundSplitBookKeeping(bookList, orderLogRefund.getRefundId());
+				if (!paySplitAcctManage.gallerySplit(galleryList)) {
+					return R.failed("通道的余额转账失败！");
 				}
+				if(accountManage.tradeAcctSplit(bookList)){
+					//批量更新分账信息 已记账
+					orderLogSplitService.updateBatchSplitInfo(bookList,SplitStatusEnum.ACCT_SUCCESS.getCode());
 
+					//更新退款订单表的落账处理状态为：已记账
+					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode());
+				}
 			}
 			//TODO 退营销分账 根据订单号查询营销
 

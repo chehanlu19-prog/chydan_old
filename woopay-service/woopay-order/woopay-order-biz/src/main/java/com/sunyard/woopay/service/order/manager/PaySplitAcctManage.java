@@ -108,8 +108,7 @@ public class PaySplitAcctManage {
 		boolean successFlag = true;
 		for(OrderLogSplit orderLogSplit : galleryList){
 			//更新分账状态为分账中
-			orderLogSplit.setSplitStatus(SplitStatusEnum.SPLITING.getCode());//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
-			if(!orderLogSplitService.updateById(orderLogSplit)){
+			if(!orderLogSplitService.updateSplitStatus(orderLogSplit,SplitStatusEnum.SPLITING.getCode())){
 				log.info("分账编号【{}】，更新分账状态为分账中时失败",orderLogSplit.getSplitId());
 				successFlag =false;
 				continue;

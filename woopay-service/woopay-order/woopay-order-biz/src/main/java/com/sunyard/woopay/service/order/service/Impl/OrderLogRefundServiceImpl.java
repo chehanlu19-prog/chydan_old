@@ -65,10 +65,11 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	 * @return
 	 */
 	@Override
-	public boolean updateRefundStatus(OrderLogRefund orderLogRefund,String refundStatus) {
+	public boolean updateRefundStatus(String refundId,String refundStatus,String chargeOffStatus) {
 		OrderLogRefund ordRefund = new OrderLogRefund();
-		ordRefund.setRefundId(orderLogRefund.getRefundId());
+		ordRefund.setRefundId(refundId);
 		ordRefund.setRefundStatus(refundStatus);
+		ordRefund.setChargeOffStatus(chargeOffStatus);
 		ordRefund.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordRefund);
 	}
