@@ -146,29 +146,32 @@ public class ElecBookManager {
             // 参数校验
             reqDto.validateParam();
             // 查询电子账户
-            AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
+            List<AcctInfoMain> acctInfoMainList = acctInfoMainService.list(
                     Wrappers.<AcctInfoMain>query().lambda()
                             .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
                             .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
-                            .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
-            log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
-            if(null == acctInfoMain){
+                            .eq(StringUtils.isNotEmpty(reqDto.getGalleryId()), AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
+            log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMainList));
+            if(acctInfoMainList.size() <= 0){
                 return R.failed("未查询到电子账户记录！");
             }
             // 查询电子账簿
-            List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.findAll(acctInfoMain.getAcctNo(), reqDto.getBookType());
-            if(acctInfoElecBooks.isEmpty()){
-                return R.failed("未查询到电子账簿记录！");
-            }
-            // 解析组装返回数据
             ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = new ElecBookBatchQueryRespDto();
             List<ElecBookBatchQueryRespDto.ElecBook> elecBookList = new ArrayList<>();
-            for(AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks){
-                // 查询电子账户
-                ElecBookBatchQueryRespDto.ElecBook elecBook = new ElecBookBatchQueryRespDto.ElecBook();
-                BeanUtils.copyProperties(acctInfoElecBook, elecBook);
-                BeanUtils.copyProperties(acctInfoMain, elecBook);
-                elecBookList.add(elecBook);
+            for (AcctInfoMain acctInfoMain : acctInfoMainList) {
+                // 查询电子账簿
+                List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.findAll(acctInfoMain.getAcctNo(), reqDto.getBookType());
+                if(acctInfoElecBooks.isEmpty()){
+                    return R.failed("未查询到电子账簿记录！");
+                }
+                // 解析组装返回数据
+                for(AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks){
+                    // 查询电子账户
+                    ElecBookBatchQueryRespDto.ElecBook elecBook = new ElecBookBatchQueryRespDto.ElecBook();
+                    BeanUtils.copyProperties(acctInfoElecBook, elecBook);
+                    BeanUtils.copyProperties(acctInfoMain, elecBook);
+                    elecBookList.add(elecBook);
+                }
             }
             elecBookBatchQueryRespDto.setElecBooks(elecBookList);
             return R.ok(elecBookBatchQueryRespDto);

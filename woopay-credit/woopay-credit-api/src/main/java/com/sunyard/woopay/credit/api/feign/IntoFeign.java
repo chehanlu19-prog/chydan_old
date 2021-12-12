@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -129,10 +130,10 @@ public interface IntoFeign {
     @PostMapping("/credit/getRuleContent")
     R getRuleContent();
 
-	/**
-	 * 计算分期规则
-	 */
-	@PostMapping("/credit/stage/cacl")
-	R caclStageRule (@RequestBody CaclStageRuleReqDto req);
+    /**
+     * 计算分期规则
+     */
+    @PostMapping("/credit/stage/cacl")
+    R<CaclStageRuleRespDto> caclStageRule(@RequestBody CaclStageRuleReqDto req);
 
 }

@@ -26,6 +26,21 @@ public class OrderInfoDto implements BaseReqContentDto {
 	@ApiModelProperty("商户名称")
 	private String merchantName;
 
+	/**
+	 * 资方编号
+	 */
+	private String funderId;
+
+	/**
+	 * 资方名称
+	 */
+	private String funderName;
+
+	/**
+	 * 通道编号
+	 */
+	private String galleryId;
+
 	@ApiModelProperty("订单总金额")
 	private BigDecimal orderSumAmt;
 
@@ -37,6 +52,11 @@ public class OrderInfoDto implements BaseReqContentDto {
 
 	@ApiModelProperty("禁用分期标识")
 	private String disableStg;
+
+	/**
+	 * 分期信息
+	 */
+	private String stageInfo;
 
 	@Override
 	public void validateParam() {

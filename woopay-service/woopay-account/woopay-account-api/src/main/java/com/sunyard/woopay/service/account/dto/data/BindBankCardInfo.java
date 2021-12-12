@@ -13,15 +13,15 @@ import lombok.Data;
 @ApiModel(value = "绑定银行卡账户信息")
 public class BindBankCardInfo {
 
-    @ApiModelProperty(value = "开户银行编码")
+    @ApiModelProperty(value = "绑定银行 ID")
     private String bankCode;
-    @ApiModelProperty(value = "开户名称")
+    @ApiModelProperty(value = "银行账户名称")
     private String name;
-    @ApiModelProperty(value = "银行账号")
+    @ApiModelProperty(value = "银行账户号")
     private String bankAcctNo;
-    @ApiModelProperty(value = "开户银行联行号")
+    @ApiModelProperty(value = "人民银行联行号")
     private String bankBranchCode;
-    @ApiModelProperty(value = "开户银行联行名称")
+    @ApiModelProperty(value = "分支行名称")
     private String bankBranchName;
     @ApiModelProperty(value = "银行卡预留手机号码")
     private String bankPhoneNumber;

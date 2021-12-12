@@ -1,7 +1,9 @@
 package com.sunyard.woopay.credit.dto.resp;
 
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -11,24 +13,33 @@ import java.util.List;
  * @create: 2021/12/9 8:01 下午
  **/
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class CaclStageRuleRespDto {
 
-	@ApiModelProperty(value = "处理结果")
-	private List<RepayListDto> repayList;
+    @ApiModelProperty(value = "处理结果")
+    private List<RepayListDto> repayList;
 
-	@Data
-	public static class RepayListDto{
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class RepayListDto {
 
-		/**
-		 * 00 首付 01还款
-		 */
-		@ApiModelProperty(value = "状态")
-		private String repayType;
+        @ApiModelProperty(value = "期数")
+        private String stagePhase;
 
-		@ApiModelProperty(value = "金额")
-		private String payAmt;
+        @ApiModelProperty(value = "计划还款金额")
+        private String planRepayAmt;
 
-		@ApiModelProperty(value = "日期")
-		private String repayDate;
-	}
+        @ApiModelProperty(value = "计划还款日期:yyyyMMdd")
+        private String planRepayDate;
+    }
+
+    public static RepayListDto build(String stagePhase, String planRepayAmt, String planRepayDate) {
+        return new RepayListDto(stagePhase, planRepayAmt, planRepayDate);
+    }
+
+    public static CaclStageRuleRespDto build(List<RepayListDto> repayList) {
+        return new CaclStageRuleRespDto(repayList);
+    }
 }

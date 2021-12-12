@@ -20,6 +20,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
@@ -28,6 +31,8 @@ import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -42,10 +47,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogPay.setSplitStatus("1");//1 待分账 2 分账中 3 已记账
-		orderLogPay.setFunderPayStatus("1");//1 待垫资、2 垫资中  3 已垫资
+		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
+		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus("1");//1 待还款 2 还款中 3 已记账 4 已逾期
-		orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 支付失败 5 已取消
+		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
 		orderLogPay.setDeletedFlag("N");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
@@ -78,15 +83,15 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
 			if(orderStatus.equals("4")){//待还款
-				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
 				queryWrapper.eq("repay_status","1");//还款状态：待还款
 				queryWrapper.eq("biz_type","01");//分期支付
 			}else if(orderStatus.equals("7")){
-				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
 				queryWrapper.eq("repay_status","3");//还款状态：待还款
 				queryWrapper.eq("biz_type","01");//分期支付
 			}else if(orderStatus.equals("8")){
-				queryWrapper.eq("order_status","3");//订单状态:已完成
+				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
 				queryWrapper.eq("repay_status","4");//还款状态：已逾期
 				queryWrapper.eq("biz_type","01");//分期支付
 			}else{
@@ -103,8 +108,20 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus, String createTime) {
-		return baseMapper.queryByOrderStatus(orderStatus,funderPayStatus,splitStatus,createTime);
+	public List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderStatus)){
+			queryWrapper.eq("order_status",orderStatus);
+		}
+		if(StringUtils.isNotEmpty(funderPayStatus)){
+			queryWrapper.eq("funder_pay_status",funderPayStatus);
+		}
+		if(StringUtils.isNotEmpty(splitStatus)){
+			queryWrapper.eq("split_status",splitStatus);
+		}
+		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		return super.list(queryWrapper);
 	}
 
 	/**

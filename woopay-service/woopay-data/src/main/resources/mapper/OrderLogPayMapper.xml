@@ -23,7 +23,7 @@
 
 <mapper namespace="com.sunyard.woopay.data.mapper.OrderLogPayMapper">
 
-  <resultMap id="orderLogPayMap" type="com.sunyard.woopay.data.entity.OrderLogPay">
+    <resultMap id="orderLogPayMap" type="com.sunyard.woopay.data.entity.OrderLogPay">
         <id property="orderId" column="ORDER_ID"/>
         <result property="prntOrderId" column="PRNT_ORDER_ID"/>
         <result property="outOrderId" column="OUT_ORDER_ID"/>
@@ -46,7 +46,7 @@
         <result property="orderSumAmt" column="ORDER_SUM_AMT"/>
         <result property="orderPayAmt" column="ORDER_PAY_AMT"/>
         <result property="payAmt" column="PAY_AMT"/>
-	  	<result property="disableStg" column="DISABLE_STG"/>
+        <result property="disableStg" column="DISABLE_STG"/>
         <result property="ruleId" column="RULE_ID"/>
         <result property="platFeeAmt" column="PLAT_FEE_AMT"/>
         <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
@@ -83,32 +83,15 @@
         <result property="reserve2" column="RESERVE2"/>
         <result property="reserve3" column="RESERVE3"/>
         <result property="reserve4" column="RESERVE4"/>
-  </resultMap>
-      <select id="queryAmtByOrderId" resultType="java.lang.String">
+        <result property="orderSumAjustAmt" column="ORDER_SUM_AJUST_AMT"/>
+        <result property="orderPayAjustAmt" column="ORDER_PAY_AJUST_AMT"/>
+        <result property="stageInfo" column="STAGE_INFO"/>
+    </resultMap>
+    <select id="queryAmtByOrderId" resultType="java.lang.String">
             SELECT PAY_AMT FROM order_log_pay WHERE ORDER_ID=#{orderId}
       </select>
 
-	<select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
+    <select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
 		select * from cr_repayment_plan r LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where PAY_ORDER_ID = #{orderId,jdbcType=VARCHAR}
-      </select>
-
-
-	<select id="queryByOrderStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
-            SELECT * FROM order_log_pay
-		<where>
-			<if test="arg0!=null and arg0!=''">
-				and ORDER_STATUS =#{arg0}
-			</if>
-			<if test="arg1!=null and arg1!=''">
-				and funder_pay_status =#{arg1}
-			</if>
-			<if test="arg2!=null and arg2!=''">
-				and split_status =#{arg2}
-			</if>
-			<if test="arg3!=null and arg3!=''">
-				and DATE_FORMAT(CREATED_TIME,'%Y%m%d') >= #{arg3}
-			</if>
-		</where>
-
       </select>
 </mapper>
