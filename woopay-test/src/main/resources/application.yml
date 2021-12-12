@@ -7,7 +7,9 @@ serviceAddress: 106.14.167.185:9100
 signType: MD5
 sourceType: M
 # 加密方式
+encryptType: base64
+sourceId: 521717730756263936
 #encryptType: base64
 encryptType:
-sourceId: 9999
+#sourceId: 9999
 md5Key: cdd96f8a413c1b95de56f81d4af351a5

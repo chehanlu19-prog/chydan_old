@@ -35,9 +35,9 @@ public class Txn2007Demo {
         //操作者名称
         refundOrderRequest.setOperatorName("xxxxxxxx");
         //原支付订单号
-        refundOrderRequest.setOrderId("519283276116918272");
+        refundOrderRequest.setOrderId("522407758453014528");
         //原外部支付订单号
-        refundOrderRequest.setOutOrderId("13482397402349208");
+//        refundOrderRequest.setOutOrderId("13482397402349208");
         //外部退款订单号
         refundOrderRequest.setOutRfndOrdId("20211204000001");
         //通知地址
