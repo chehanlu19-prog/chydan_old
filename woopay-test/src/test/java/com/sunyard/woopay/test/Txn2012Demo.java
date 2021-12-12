@@ -5,6 +5,7 @@ import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.api.request.AcctWithdrawRequest;
+import com.sunyard.woopay.api.response.AcctWithdrawResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -30,7 +31,7 @@ public class Txn2012Demo {
     public void acctWithdrawRequest() throws Exception {
         AcctWithdrawRequest acctWithdrawRequest = new AcctWithdrawRequest();
 		//所属源编号
-        acctWithdrawRequest.setBlngSrcId("mch_20210415092633");
+        acctWithdrawRequest.setBlngSrcId("9999");
         //所属源类型
         acctWithdrawRequest.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());
 		//外部提现订单号
@@ -42,6 +43,7 @@ public class Txn2012Demo {
 		//银行收款账户编号
         acctWithdrawRequest.setBkAcctId("000001");
         WoopayResponse response = woopayClient.execute(acctWithdrawRequest);
-        System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
+		AcctWithdrawResponse acctWithdrawResponse = (AcctWithdrawResponse) response.getData();
+		log.info("应答数据:[{}]", JSONUtil.toJsonStr(acctWithdrawResponse));
     }
 }
