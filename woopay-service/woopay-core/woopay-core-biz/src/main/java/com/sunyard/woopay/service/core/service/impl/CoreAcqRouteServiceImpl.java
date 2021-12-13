@@ -55,6 +55,8 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 				.eq(coreAcqRoute.getFunderId()!=null,"funder_id",coreAcqRoute.getFunderId())
 				.eq(coreAcqRoute.getFlagStatus()!=null,"flag_status",coreAcqRoute.getFlagStatus())
 				.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
+		queryWrapper.orderByDesc("id");
+
 		return baseMapper.selectPage(page,queryWrapper);
 	}
 

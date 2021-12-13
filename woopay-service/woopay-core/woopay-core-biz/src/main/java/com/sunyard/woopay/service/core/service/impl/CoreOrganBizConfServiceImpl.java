@@ -17,9 +17,10 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
@@ -56,7 +57,7 @@ public class CoreOrganBizConfServiceImpl extends ServiceImpl<CoreOrganBizConfMap
 		coreOrganBizConf.setCreatedTime(LocalDateTime.now());
 		coreOrganBizConf.setUodatedTime(LocalDateTime.now());
 		coreOrganBizConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
-		return null;
+		return SqlHelper.retBool(baseMapper.insert(coreOrganBizConf));
 	}
 
 	@Override
@@ -79,5 +80,18 @@ public class CoreOrganBizConfServiceImpl extends ServiceImpl<CoreOrganBizConfMap
 		BeanUtil.copyProperties(reqDto, coreOrganBizConf);
 		List<CorePayMethInfo> corePayMethInfoList = coreOrganBizConfMapper.queryPayMethByConditon(coreOrganBizConf);
 		return corePayMethInfoList;
+	}
+
+	@Override
+	public Page<CoreOrganBizConf> pageList(Page page, CoreOrganBizConf coreOrganBizConf) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq(coreOrganBizConf.getOrganId()!=null,"organ_id",coreOrganBizConf.getOrganId())
+				.eq(coreOrganBizConf.getGalleryId()!=null,"gallery_id",coreOrganBizConf.getGalleryId())
+				.eq(coreOrganBizConf.getPayChannel()!=null,"pay_channel",coreOrganBizConf.getPayChannel())
+				.eq(coreOrganBizConf.getPayMethId()!=null,"pay_meth_id",coreOrganBizConf.getPayMethId())
+				.eq(coreOrganBizConf.getStatus()!=null,"status",coreOrganBizConf.getStatus())
+				.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
+		queryWrapper.orderByDesc("id");
+		return baseMapper.selectPage(page,queryWrapper);
 	}
 }

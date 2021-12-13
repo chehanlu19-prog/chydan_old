@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -38,6 +39,7 @@ import com.sunyard.woopay.service.account.dto.req.BindBankCardConfirmReqDto;
 import com.sunyard.woopay.service.account.dto.req.BindBankCardReqDto;
 import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
+import com.sunyard.woopay.service.account.dto.resp.*;
 import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 import com.sunyard.woopay.service.core.entity.*;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
@@ -169,27 +171,31 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		}
 		try {
 			info = this.getOne(queryWrapper);
-			log.info("获取证件信息,{}",JSONUtil.toJsonStr(info));
+			log.info("影印件采集信息,{}",JSONUtil.toJsonStr(info));
 			String jsonString = JSONUtil.toJsonStr(info.getParamValue());
 			PhotoCopyPo photoCopyPo = JSONUtil.toBean(jsonString, PhotoCopyPo.class);
 
 			ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo);
 			R r=accountServiceFeign.imageFileCollect(dto);
-			if(r.isSuccess()){
-				coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
-				coreOrganInfoMapper.updateById(coreOrganInfo);
-
-				this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
-				return r;
-			}else {
-				return r;
+			log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
+			ImageFileCollectRespDto respDto = ConvertUtils.convertData(r.getData(), ImageFileCollectRespDto.class);
+			if(r.isFail()){
+				log.error("影印件采集失败，原因：{}", JSONUtil.toJsonStr(dto));
+				return R.failed(respDto.getResultMsg());
+			} else {
+				if(StringUtils.equals(respDto.getResult(), "S")){
+					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
+					coreOrganInfoMapper.updateById(coreOrganInfo);
+//					this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
+					return R.ok("影印件采集成功！");
+				} else {
+					return R.failed(respDto.getResultMsg());
+				}
 			}
 		}catch (Exception e){
 			log.error("影印件采集上传，处理异常失败！！！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
-
-
 
 	}
 
@@ -202,14 +208,22 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			BindBankCardReqDto dto=buildBankCard(coreOrganExpandInfo,coreOrganInfo);
 			log.info("绑卡提交数据组装完成========================");
 			R r=accountServiceFeign.bindBankCard(dto);
-			if(r.isSuccess()){
-				coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.BIND_CARD.getCode());
-				coreOrganInfoMapper.updateById(coreOrganInfo);
-//			this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
-				return r;
-			}else {
-				log.error("绑卡处理，处理异常失败！！异常信息{}", r.getMsg());
-				return r;
+			log.info("绑卡提交，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
+			BindBankCardRespDto respDto = ConvertUtils.convertData(r.getData(), BindBankCardRespDto.class);
+			if(r.isFail()){
+				log.error("绑卡提交失败，原因：{}", JSONUtil.toJsonStr(dto));
+				return R.failed(r.getMsg());
+			} else {
+//				UserSignApplyRespDto respDto = ConvertUtils.convertData(r.getData(), UserSignApplyRespDto.class);
+				if(StringUtils.equals(respDto.getResult(), "S")){
+					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.BIND_CARD.getCode());
+					coreOrganInfoMapper.updateById(coreOrganInfo);
+
+//					this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
+					return R.ok("绑卡提交成功！");
+				} else {
+					return R.failed(respDto.getResultMsg());
+				}
 			}
 		}catch (Exception e){
 			log.error("绑卡处理，处理异常失败！！！", e);
@@ -228,7 +242,19 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			}
 			BindBankCardConfirmReqDto bindBankCardConfirmReqDto=buildConfirmBank(coreOrganInfo,bindConfirmDto);
 			R r=accountServiceFeign.bindBankCardConfirm(bindBankCardConfirmReqDto);
-			return r;
+			log.info("绑卡确认请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(bindBankCardConfirmReqDto));
+			BindBankCardConfirmRespDto respDto = ConvertUtils.convertData(r.getData(), BindBankCardConfirmRespDto.class);
+			if(r.isFail()){
+				log.error("绑卡确认败，原因：{}", JSONUtil.toJsonStr(bindBankCardConfirmReqDto));
+				return R.failed(r.getMsg());
+			} else {
+//				UserSignApplyRespDto respDto = ConvertUtils.convertData(r.getData(), UserSignApplyRespDto.class);
+				if(StringUtils.equals(respDto.getResult(), "S")){
+					return R.ok("绑卡确认成功！");
+				} else {
+					return R.failed(respDto.getResultMsg());
+				}
+			}
 		}catch (Exception e){
 			log.error("绑卡处理，处理异常失败！！异常信息{}", e.getMessage());
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
@@ -248,8 +274,25 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
 			coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
 			OpenAccountReqDto dto=buildOpenAccount(coreOrganInfo);
+			if(null == coreOrganInfo){
+				return R.failed("未查询到商户记录！");
+			}
 			R r=accountServiceFeign.openApply(dto);
-			return r;
+			log.info("开户申请请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
+			OpenAccountRespDto respDto = ConvertUtils.convertData(r.getData(), OpenAccountRespDto.class);
+			if(r.isFail()){
+				log.error("开户申请失败，原因：{}", JSONUtil.toJsonStr(dto));
+				return R.failed(respDto.getResultMsg());
+			} else {
+
+				if(StringUtils.equals(respDto.getResult(), "S")){
+					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+					coreOrganInfoMapper.updateById(coreOrganInfo);
+					return R.ok("开户申请成功！");
+				} else {
+					return R.failed(respDto.getResultMsg());
+				}
+			}
 		} catch (Exception e) {
 			log.error("开户申请，处理异常失败！！！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());

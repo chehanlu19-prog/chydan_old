@@ -54,7 +54,7 @@ public class CoreOrganBizConfController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_coreorganbizconf_view')" )
     public R getCoreOrganBizConfPage(Page page, CoreOrganBizConf coreOrganBizConf) {
-        return R.ok(coreOrganBizConfService.page(page, Wrappers.query(coreOrganBizConf)));
+        return R.ok(coreOrganBizConfService.pageList(page, coreOrganBizConf));
     }
 
 
