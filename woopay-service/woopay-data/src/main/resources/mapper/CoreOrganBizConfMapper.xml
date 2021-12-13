@@ -27,7 +27,7 @@
                   <id property="id" column="ID"/>
                         <result property="organId" column="ORGAN_ID"/>
                         <result property="galleryId" column="GALLERY_ID"/>
-                        <result property="bizChannel" column="BIZ_CHANNEL"/>
+                        <result property="payChannel" column="PAY_CHANNEL"/>
                         <result property="payMethId" column="PAY_METH_ID"/>
                         <result property="sort" column="SORT"/>
                         <result property="status" column="STATUS"/>
@@ -35,23 +35,18 @@
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="uodatedTime" column="UODATED_TIME"/>
   </resultMap>
-    <select id="queryPayMeth" resultType="com.sunyard.woopay.data.po.PayMeth">
+    <select id="queryPayMeth" resultType="com.sunyard.woopay.data.entity.CorePayMethInfo" >
         SELECT C2.PAY_METH_ID,C2.PAY_METH_NAME FROM core_organ_biz_conf C1,core_pay_meth_info C2
         WHERE C1.PAY_METH_ID = C2.PAY_METH_ID
         AND C1.STATUS='01' AND C1.DELETED_FLAG='0'
         AND C2.STATUS='01' AND C2.DELETED_FLAG='0'
         AND C1.ORGAN_ID=#{organId}
-        AND C1.GALLERY_ID=#{galleryId}
-        AND C1.PAY_CHANNEL=#{payChannel}
-    </select>
-
-	<select id="queryPayMethByConditon" parameterType="com.sunyard.woopay.data.entity.CoreOrganBizConf" resultType="com.sunyard.woopay.data.entity.CorePayMethInfo">
-		SELECT C2.PAY_METH_ID,C2.PAY_METH_NAME,C1.SORT,C1.STATUS FROM core_organ_biz_conf C1,core_pay_meth_info C2
-        WHERE C1.PAY_METH_ID = C2.PAY_METH_ID
-        AND C1.STATUS='01' AND C1.DELETED_FLAG='0'
-        AND C2.STATUS='01' AND C2.DELETED_FLAG='0'
-        AND C1.ORGAN_ID=#{organId}
-        AND C1.GALLERY_ID=#{galleryId}
+        <if test="galleryId != null and galleryId != ''">
+			AND C1.GALLERY_ID=#{galleryId}
+		</if>
+		<if test="payChannel != null and payChannel != ''">
+			AND C1.PAY_CHANNEL=#{payChannel}
+		</if>
 		ORDER BY C1.SORT ASC
-	</select>
+    </select>
 </mapper>
