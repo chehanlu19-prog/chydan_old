@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.dto.req;
 
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -16,26 +17,19 @@ import java.util.Date;
 public class UpdatePaymentPlanReqDto implements ApiReqContentDto {
 
 	@ApiModelProperty(value="还款计划编号")
-	private String repayPlanId;//当订单为还款的时候必输
+	private String repayPlanId;
 
-	@ApiModelProperty(value="支付订单编号")
-	private String payOrderId;//退款时必输
-
-	@ApiModelProperty(value="订单类型")
-	private String orderType;//1.还款 2.退款
-
-	@ApiModelProperty(value="订单编号")
+	@ApiModelProperty(value="还款订单编号")
 	private String orderId;
 
-	@ApiModelProperty(value="实际还款日期")
-	private Date repayDate;
-
 	@ApiModelProperty(value="实际还款金额")
-	private BigDecimal actualRepayAmt;//当订单为还款时必输
+	private BigDecimal actualRepayAmt;
 
 	@Override
 	public void validateParam() {
-
+		IntoException.isEmpty("还款计划编号",repayPlanId);
+		IntoException.isEmpty("还款订单编号",orderId);
+		IntoException.isEmpty("实际还款金额", String.valueOf(actualRepayAmt));
 
 	}
 }
