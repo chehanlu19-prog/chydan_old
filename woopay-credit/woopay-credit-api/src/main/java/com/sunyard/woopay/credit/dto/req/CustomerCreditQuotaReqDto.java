@@ -55,7 +55,7 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	private String orderId;
 
 	@ApiModelProperty(value="订单金额")
-	private String orderAmount;
+	private String orderAmout;
 
 	@ApiModelProperty("币种")
 	private String currency;
