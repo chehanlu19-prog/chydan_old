@@ -1,5 +1,6 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -92,7 +93,7 @@ public class CreditQuotaManager {
 			String CUST_TYPE = CreditStatusEnum.CUST_TYPE.getCode();
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
 			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
-			BigDecimal usedQuota = new BigDecimal(0.00);
+			BigDecimal usedQuota = new BigDecimal(0.00);//已用额度
 			//根据客户号查询授信信息表
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(CUST_TYPE,req.getCustomerId());
 			if(creditInfo==null){
@@ -103,7 +104,7 @@ public class CreditQuotaManager {
 				usedQuota = creditInfo.getDefaultQuota().subtract(creditInfo.getUsableQuota());
 			}
 			//更新授信状态为授信中
-			updateCrUserInfo(crUserInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),creditInfo.getUsableQuota());
+			updateCrUserInfo(crUserInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 			//风控
 			RiskInterfaceReqDto riskInterfaceReqDto = new RiskInterfaceReqDto();
 			riskInterfaceReqDto.setProdCode("WoopayAdmit");
@@ -112,7 +113,7 @@ public class CreditQuotaManager {
 			CommonDateDto commonDateDto = new CommonDateDto();
 			commonDateDto.setCustomerName(req.getCustomerName());
 			commonDateDto.setIdNo(req.getIdNo());
-			commonDateDto.setIdType("0");//身份证
+			commonDateDto.setIdType(req.getIdType());//身份证
 			commonDateDto.setMobile(req.getPhoneNumber());
 			riskInterfaceReqDto.setCommonData(commonDateDto);
 			riskInterfaceReqDto.setAntifraudData(req.getOtherInfo());
@@ -129,9 +130,8 @@ public class CreditQuotaManager {
 				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed(respDto,"风控准入未通过");
 			}
-			//todo 调风控进行评分处理 评分接口及规则待定
-			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());
-			BigDecimal usableAmt = creditAmt.subtract(usedQuota);
+			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度
+			BigDecimal usableAmt = creditAmt.subtract(usedQuota);//可用额度
 			//更新授信结果 -已授信
 			updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDITED.getCode(),creditAmt,usableAmt);
 
@@ -147,7 +147,6 @@ public class CreditQuotaManager {
 			}
 			usableAmt = new BigDecimal(custInComeRespDto.getDefaultQuota()).subtract(usedQuota);
 			updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(custInComeRespDto.getDefaultQuota()),usableAmt);
-
 			respDto.setUsableAmt(String.valueOf(usableAmt));
 			return R.ok(respDto);
 		}catch (Exception e){
@@ -329,12 +328,40 @@ public class CreditQuotaManager {
 
 	/**
 	 *客户借款申请
-	 * @param req
+	 * @param reqDto
 	 * @return
 	 */
-	public R makeLoan(CustBorrowApplyReqDto req) {
-
-		return R.ok();
+	public R makeLoan(CustBorrowApplyReqDto reqDto) {
+		try {
+			//参数校验
+			reqDto.validateParam();
+			CustBorrowApply custBorrowApply = new CustBorrowApply();
+			BeanUtils.copyProperties(reqDto,custBorrowApply);
+			String deviceInfo = reqDto.getDevcInfo();
+			if(null != deviceInfo){
+				AntifraudDataDto antifraudDataDto = JSONUtil.toBean(deviceInfo,AntifraudDataDto.class);
+				custBorrowApply.setDevcInfo(antifraudDataDto);
+			}
+			//todo 对接资方
+			ResultRespDto resultRespDto = funderManager.custBorrowApply(custBorrowApply);
+			if("F".equals(resultRespDto.getResult())){
+				return R.failed("客户借款申请失败");
+			}
+			//冻结额度
+			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
+			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
+			quotaChangeReqDto.setChangeType("00");
+			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getBorrowAmt()));
+			R result = quotaChange(quotaChangeReqDto);
+			if(result.isFail()){
+				return R.failed("客户借款申请成功后冻结额度失败");
+			}
+			return R.ok();
+		} catch (Exception e) {
+			log.info("向资方申请放款异常", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
 	}
 
-	}
+}

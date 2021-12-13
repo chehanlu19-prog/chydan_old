@@ -31,56 +31,6 @@ public class FunderController {
 	private FunderManager funderManager;
 
 	/**
-	 * 客户借款申请
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "客户借款申请", notes = "客户借款申请")
-	@PostMapping(value = "/customer/borrow/apply")
-	public R makeLoan(@RequestBody CustBorrowApplyReqDto req) {
-		log.info("发起放款请求参数:{}", JSON.toJSON(req));
-		return R.ok(funderManager.makeLoan(req));
-	}
-
-	/**
-	 * 放款通知
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "放款通知", notes = "放款通知")
-	@PostMapping(value = "/customer/loan/notify")
-	public R loanNotify(@RequestBody CustLoanNotifyReqDto req) {
-		log.info("放款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(funderManager.loanNotify(req));
-	}
-
-	/**
-	 * 退款通知
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "退款通知", notes = "退款通知")
-	@PostMapping(value = "/refund/notify")
-	public R refundNotify(@RequestBody RefundNotifyReqDto req) {
-		log.info("退款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(funderManager.refundNotify(req));
-	}
-
-	/**
-	 * 客户退款申请
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
-	@PostMapping(value = "/customer/refund/apply")
-	public R custRefundApply(@RequestBody CustRefundApplyReqDto req) {
-		log.info("商户退款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(funderManager.custRefundApply(req));
-	}
-
-	/**
 	 * 商户进件
 	 */
 	@Inner(value = false)
