@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.core.dto;
 
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotContainChinese;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
@@ -22,6 +24,8 @@ public class CustomerQueryDto implements ApiReqContentDto, Serializable {
 
     @ApiModelProperty(value = "客户号", required = true)
 	@NotNull
+	@MaxLength(value = 64)
+	@NotContainChinese
     private String customerId;
 
     @Override
