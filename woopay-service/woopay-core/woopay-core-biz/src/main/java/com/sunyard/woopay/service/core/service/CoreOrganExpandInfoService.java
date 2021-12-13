@@ -82,7 +82,5 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 	 */
 	R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo);
 
-	R signApply(CoreOrganExpandInfo coreOrganExpandInfo);
-
 
 }

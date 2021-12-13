@@ -24,7 +24,7 @@ public class StatementDownloadDto {
     @ApiModelProperty(value = "对账日期 格式：YYYYMMDD")
     private String billDate;
     @ApiModelProperty(value = "收款用户 ID")
-    private String batchNO;
+	private String payeeUserID;
     @ApiModelProperty(value = "01-24,批次号可以不填,为空时下载该天的对账文件如:20191213.zip")
-    private String payeeUserID;
+	private String batchNO;
 }

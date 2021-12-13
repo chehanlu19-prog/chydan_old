@@ -9,7 +9,6 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
 
 /**
  * @author zyf
@@ -49,7 +48,7 @@ public class PrecreatePayOrderReqOrderInfoDto {
     /**
      * 订单总金额
      */
-    @NonNull
+    @NotNull
     @MaxLength(32)
     @Amount
     @ApiModelProperty(value = "订单总金额")

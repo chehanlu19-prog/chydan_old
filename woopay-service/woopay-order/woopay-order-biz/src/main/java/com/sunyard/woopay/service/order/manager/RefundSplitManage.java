@@ -121,13 +121,14 @@ public class RefundSplitManage {
 				if (!paySplitAcctManage.gallerySplit(galleryList)) {
 					return R.failed("通道的余额转账失败！");
 				}
-				if(accountManage.tradeAcctSplit(bookList)){
-					//批量更新分账信息 已记账
-					orderLogSplitService.updateBatchSplitInfo(bookList,SplitStatusEnum.ACCT_SUCCESS.getCode());
-
-					//更新退款订单表的落账处理状态为：已记账
-					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode());
+				if(!accountManage.tradeAcctSplit(bookList)){
+					return R.failed("调账户中心-资金分账失败！");
 				}
+				//批量更新分账信息 已记账
+				orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
+
+				//更新退款订单表的落账处理状态为：已记账
+				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode());
 			}
 			//TODO 退营销分账 根据订单号查询营销
 

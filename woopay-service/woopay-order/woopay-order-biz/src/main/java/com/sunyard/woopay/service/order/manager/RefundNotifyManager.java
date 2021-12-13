@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -81,13 +82,13 @@ public class RefundNotifyManager {
 	 * 退款成功后恢复额度
 	 * @return
 	 */
-	public void recoverQuota(OrderLogRefund orderLogRefund){
+	public void recoverQuota(OrderLogRefund orderLogRefund, BigDecimal amt){
 		QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
 		//根据源支付订单号查询信息
 		quotaChangeReqDto.setMerchantId(orderLogRefund.getMerchantId());//商户编号
 		quotaChangeReqDto.setCustomerId(orderLogRefund.getCustomerId());//客户编号
 		quotaChangeReqDto.setChangeType("03");//变更类型 -恢复额度
-		quotaChangeReqDto.setChangeAmout(orderLogRefund.getOrderShRefundAmt());//变更金额
+		quotaChangeReqDto.setChangeAmout(amt);//变更金额
 		R recoverQuota = intoFeign.quotaChange(quotaChangeReqDto);
 		if(recoverQuota.isFail()){
 			log.info("调信贷中心恢复额度服务失败，失败原因：【{}】",recoverQuota.getMsg());

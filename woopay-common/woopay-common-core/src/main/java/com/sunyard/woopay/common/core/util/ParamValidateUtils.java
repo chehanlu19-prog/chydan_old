@@ -203,19 +203,16 @@ public class ParamValidateUtils {
         if (value == null) {
             return;
         }
-        BigDecimal amt = null;
-        try {
-            if (value instanceof String) {
-                amt = new BigDecimal((String) value);
+        if (value instanceof String) {
+            boolean isAmt = RegularUtil.regularEx(Regulars.regEx11, (String) value);
+            if (!isAmt) {
+                throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_NOT_AMT, name);
             }
-            if (value instanceof BigDecimal) {
-                amt = (BigDecimal) value;
+        } else if (value instanceof BigDecimal) {
+            BigDecimal amt = (BigDecimal) value;
+            if (amt == null || amt.scale() > 2) {
+                throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_NOT_AMT, name);
             }
-        } catch (Exception e) {
-            log.error("非法的数字字符:", e);
-        }
-        if (amt == null || amt.scale() > 2) {
-            throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_NOT_AMT, name);
         }
     }
 

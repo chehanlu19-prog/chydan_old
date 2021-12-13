@@ -263,7 +263,7 @@ public class RefundManage {
 			//更新主订单表的状态为-退款成功
 			orderLogPayService.updateOrderStatus(orderLogPay, OrderStatusEnum.REFUND_SUCCESS.getCode());
 			//额度恢复
-			refundNotifyManager.recoverQuota(orderLogRefund);
+			refundNotifyManager.recoverQuota(orderLogRefund,orderLogPay.getFunderPayAmt());
 		}
 	}
 	/**
@@ -296,9 +296,9 @@ public class RefundManage {
 
 			//更新通道流水为支付成功、支付失败
 			if(resDto.getStatus().equals("3")){
-				orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
+				orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
 			}else if(resDto.getStatus().equals("4")){
-				orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
+				orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAY_FAILD.getCode());
 
 			}
 			return R.ok(resDto);
@@ -329,6 +329,7 @@ public class RefundManage {
 			queryWrapper.eq("order_type",oriOrderType );//00-支付 06-还款
 			queryWrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
 			OrderLogGallery oriOrdGallery = orderLogGalleryService.getOne(queryWrapper);
+			log.info("oriOrdGallery:{}",oriOrdGallery);
 			orderLogGallery.setPyerNo(oriOrdGallery.getPyeeNo());//付款方编号
 			orderLogGallery.setPyerId(oriOrdGallery.getPyeeId());//付款方账号
 			orderLogGallery.setPyerName(oriOrdGallery.getPyeeName());//付款方名称

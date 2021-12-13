@@ -1,15 +1,17 @@
 server:
   port: 8003
 apiVersion: 1.0
+#服务端地址
 serviceAddress: 106.14.167.185:9100
 #serviceAddress: localhost:8001
 # 签名类型
 signType: MD5
 sourceType: M
 # 加密方式
+#encryptType:
 encryptType: base64
+#商户编号
 sourceId: 521717730756263936
-#encryptType: base64
-encryptType:
 #sourceId: 9999
+#ND5加密秘钥
 md5Key: cdd96f8a413c1b95de56f81d4af351a5
