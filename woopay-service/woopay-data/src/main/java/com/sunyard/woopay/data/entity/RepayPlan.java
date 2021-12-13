@@ -17,7 +17,6 @@
 
 package com.sunyard.woopay.data.entity;
 
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModel;
@@ -44,7 +43,6 @@ private static final long serialVersionUID = 1L;
     /**
      * 编号
      */
-    @TableId
     @ApiModelProperty(value="编号")
     private String repayPlanId;
     /**

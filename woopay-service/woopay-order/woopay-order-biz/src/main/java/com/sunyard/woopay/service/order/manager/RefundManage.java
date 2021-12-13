@@ -267,7 +267,7 @@ public class RefundManage {
 		}
 	}
 	/**
-	 * TODO 统一退款
+	 * 中金退款
 	 * @return
 	 */
 	public R galleryRefund(OrderLogRefund orderLogRefund,OrderLogPay orderLogPay){

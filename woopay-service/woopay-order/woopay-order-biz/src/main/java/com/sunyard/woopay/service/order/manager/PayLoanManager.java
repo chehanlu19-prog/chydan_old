@@ -111,7 +111,7 @@ public class PayLoanManager {
 			resDto.setAmount("100");
 			resDto.setStatus("30");//放款状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
 
-			//更新分账状态 根据返回的结果，更新状态为3 支付成功或 4 支付失败
+			//更新通道流水状态 根据返回的结果，更新状态为3 支付成功或 4 支付失败
 			if(resDto.getStatus().equals("40")){
 				orderLogGallery.setTrxStatus("4");
 			}else if(resDto.getStatus().equals("30")){
@@ -124,6 +124,7 @@ public class PayLoanManager {
 			if (resDto.getStatus().equals("30")){
 				accountManage.loanBookKeeping(orderLogGallery);
 			}
+			// todo 通知信贷中心放款成功
 		}
 	}
 
@@ -133,10 +134,10 @@ public class PayLoanManager {
 		orderLogGallery.setOrderId(ordPay.getOrderId());
 		orderLogGallery.setOrderType(OrderTypeEnum.LOAN.getCode());//放款
 		orderLogGallery.setGalleryOrderId(sequence.nextNo());
-		orderLogGallery.setPyerId(fBook.getAcctNo());
+		orderLogGallery.setPyerId(fBook.getOutUserId());
 		orderLogGallery.setPyerNo(fBook.getBlngSrcId());
 		orderLogGallery.setPyerName(fBook.getAcctName());
-		orderLogGallery.setPyeeId(mBook.getAcctNo());
+		orderLogGallery.setPyeeId(mBook.getOutUserId());
 		orderLogGallery.setPyeeNo(mBook.getBlngSrcId());
 		orderLogGallery.setPyeeName(mBook.getAcctName());
 		orderLogGallery.setAmt(ordPay.getOrderSumAmt().subtract(ordPay.getOrderPayAmt()));//总金额-应付金额
