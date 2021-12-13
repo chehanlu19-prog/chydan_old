@@ -20,8 +20,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "开户响应参数")
 public class OpenAccountResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "开户流水号")
     private String txSN;
     @ApiModelProperty(value = "用户 ID")

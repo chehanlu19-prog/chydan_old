@@ -20,8 +20,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "用户签约状态查询响应参数")
 public class SignStatusQueryResSto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "申请流水号")
     private String applyNo;
     @ApiModelProperty(value = "签约状态，10=未签约，20=已签约")

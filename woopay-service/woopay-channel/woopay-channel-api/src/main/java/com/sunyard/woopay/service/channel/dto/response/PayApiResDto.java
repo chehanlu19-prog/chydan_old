@@ -20,15 +20,13 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "交易API响应参数")
 public class PayApiResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "统一订单号")
     private String orderNo;
     @ApiModelProperty(value = "支付流水号")
     private String txSN;
-    @ApiModelProperty(value = "支付金额，单位：分")
+    @ApiModelProperty(value = "支付金额，单位：元")
     private String amount;
-    @ApiModelProperty(value = "可用分账金额，单位：分")
+    @ApiModelProperty(value = "可用分账金额，单位：元")
     private String availableSplitAmount;
     /**
      * 支付状态:
@@ -42,9 +40,9 @@ public class PayApiResDto {
     private String status;
     @ApiModelProperty(value = "用信申请 URL")
     private String creditPayURL;
-    @ApiModelProperty(value = "收款用户手续费总金额,单位:分")
+    @ApiModelProperty(value = "收款用户手续费总金额,单位：元")
     private String payeeUserFee;
-    @ApiModelProperty(value = "付款人手续费总金额,单位:分")
+    @ApiModelProperty(value = "付款人手续费总金额,单位：元")
     private String payerUserFee;
     @ApiModelProperty(value = "支付 URL")
     private String eBankPayURL;
@@ -73,7 +71,7 @@ public class PayApiResDto {
     private String udID;
     @ApiModelProperty(value = "支付回单流水号")
     private String bankTraceNo;
-    @ApiModelProperty(value = "付款人实际支付金额，单位：分")
+    @ApiModelProperty(value = "付款人实际支付金额，单位：元")
     private String payAmount;
     @ApiModelProperty(value = "支付结果补充域（json 字符串）")
     private String supplementRegion;
@@ -83,7 +81,4 @@ public class PayApiResDto {
     private String responseCode;
     @ApiModelProperty(value = "响应消息")
     private String responseMessage;
-
-    private String expireTime;
-    private String traceNo;
 }

@@ -219,12 +219,20 @@ public class AccountOpenManager {
             acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
         } else {
             OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
-            if(StringUtils.equals(openAccountResDto.getStatus(), "10")){
+            // 状态，10=受理成功，20=处理中，30=成功，40=失败
+            if(StringUtils.equals(openAccountResDto.getStatus(), "30")){
                 acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
                 acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctBindCardEnum.SUCCESS.getCode());
                 // 业务明细结果
                 openAccountRespDto.setResult("S");
+                openAccountRespDto.setApplyId(acctLogApply.getApplyId());
+            } else if(StringUtils.equals(openAccountResDto.getStatus(), "10") || StringUtils.equals(openAccountResDto.getStatus(), "20")){
+                acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
+                acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+                acctLogApply.setApplyStatus(AcctBindCardEnum.PROCESS.getCode());
+                // 业务明细结果
+                openAccountRespDto.setResult("P");
                 openAccountRespDto.setApplyId(acctLogApply.getApplyId());
             } else {
                 acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());

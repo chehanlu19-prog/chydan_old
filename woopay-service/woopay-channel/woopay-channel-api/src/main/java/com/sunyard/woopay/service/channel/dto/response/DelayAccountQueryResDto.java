@@ -23,17 +23,15 @@ import java.util.ArrayList;
 @ApiModel(value = "延迟分账查询响应参数")
 public class DelayAccountQueryResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "延迟分账交易流水号")
     private String txSN;
-    @ApiModelProperty(value = "支付总金额，单位：分")
+    @ApiModelProperty(value = "支付总金额，单位：元")
     private String amount;
-    @ApiModelProperty(value = "机构编号")
+    @ApiModelProperty(value = "可用分账金额，单位：元")
     private String availableSplitAmount;
     @ApiModelProperty(value = "分账状态:10=处理中 20=成功 30=失败")
     private String status;
-    @ApiModelProperty(value = "收款用户手续费总金额，单位：分")
+    @ApiModelProperty(value = "收款用户手续费总金额，单位：元")
     private String sumPayeeFee;
     @ApiModelProperty(value = "分账响应代码")
     private String responseCode;
@@ -41,7 +39,5 @@ public class DelayAccountQueryResDto {
     private String responseMessage;
     @ApiModelProperty(value = "分账结算域")
     private ArrayList<SplitItem> sourceSplitItems;
-	//@ApiModelProperty(value = "")
-	//private String paymentTxSN;
 
 }

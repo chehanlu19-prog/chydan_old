@@ -22,8 +22,6 @@ import java.util.List;
 @ApiModel(value = "用户账户明细查询响应参数")
 public class UserAccountQueryResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
     @ApiModelProperty(value = "姓名")

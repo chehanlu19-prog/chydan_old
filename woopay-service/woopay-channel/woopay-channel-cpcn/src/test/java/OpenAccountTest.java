@@ -30,7 +30,7 @@ public class OpenAccountTest {
 		//开户交易流水号
 		openAccountDto.setTxSN(GUIDGenerator.genGUID());
 		//用户ID
-		openAccountDto.setUserID("bindcard001");
+		openAccountDto.setUserID("user001");
 		//用户类型
 		openAccountDto.setUserType("12");
 		//账户层级:
@@ -83,7 +83,6 @@ public class OpenAccountTest {
 		openAccountDto.setLegalPersonContactNumber("18362918300");
 		//法人邮箱
 		openAccountDto.setLegalPersonEmail("123@qq.com");
-
 		log.info("请求参数{}", JSONUtil.toJsonStr(openAccountDto));
 		String response = HttpUtil.post("http://localhost:9090/openAccount", JSONUtil.toJsonStr(openAccountDto));
 		log.info("应答信息:{}", response);

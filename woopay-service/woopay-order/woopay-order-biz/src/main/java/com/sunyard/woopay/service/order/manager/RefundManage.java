@@ -236,7 +236,7 @@ public class RefundManage {
 			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
 			log.info("退款原订单信息：{}",orderLogPay);
 			//更新主订单表的状态为-退款中
-			orderLogPayService.updateOrderStatus(orderLogPay, OrderStatusEnum.REFUNDING.getCode());
+			orderLogPayService.updateOrderStatus(orderLogPay.getOrderId(), OrderStatusEnum.REFUNDING.getCode());
 			//分账完成后进行子退款流水表更新-退款中
 			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), RefundStatusEnum.REFUNDING.getCode(), SplitStatusEnum.SPLITING.getCode());
 			//退款分账总流程
@@ -261,13 +261,13 @@ public class RefundManage {
 			//更新退款订单状态为-退款成功
 			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), RefundStatusEnum.REFUND_SUCCESS.getCode(), SplitStatusEnum.SPLITING.getCode());
 			//更新主订单表的状态为-退款成功
-			orderLogPayService.updateOrderStatus(orderLogPay, OrderStatusEnum.REFUND_SUCCESS.getCode());
+			orderLogPayService.updateOrderStatus(orderLogPay.getOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode());
 			//额度恢复
 			refundNotifyManager.recoverQuota(orderLogRefund,orderLogPay.getFunderPayAmt());
 		}
 	}
 	/**
-	 * TODO 统一退款
+	 * 中金退款
 	 * @return
 	 */
 	public R galleryRefund(OrderLogRefund orderLogRefund,OrderLogPay orderLogPay){

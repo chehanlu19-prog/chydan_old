@@ -18,6 +18,9 @@ public class UpdatePaymentPlanReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="还款计划编号")
 	private String repayPlanId;//当订单为还款的时候必输
 
+	@ApiModelProperty(value="支付订单编号")
+	private String payOrderId;//退款时必输
+
 	@ApiModelProperty(value="订单类型")
 	private String orderType;//1.还款 2.退款
 

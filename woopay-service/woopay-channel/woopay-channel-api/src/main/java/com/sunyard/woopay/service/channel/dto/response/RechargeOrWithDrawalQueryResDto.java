@@ -22,7 +22,7 @@ public class RechargeOrWithDrawalQueryResDto {
 
     @ApiModelProperty(value = "原交易流水号")
     private String txSN;
-    @ApiModelProperty(value = "金额")
+    @ApiModelProperty(value = "金额 单位：元")
     private String amount;
     @ApiModelProperty(value = "交易状态，10=未支付，20=处理中，30=成功，40=失败")
     private String status;
