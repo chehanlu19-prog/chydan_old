@@ -153,6 +153,7 @@ public class PayOrderManager {
 		respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
 		respDto.setRemark(JSONUtil.toJsonStr(orderLogPay.getRemark()));
 		respDto.setReserve4(JSONUtil.toJsonStr(orderLogPay.getReserve4()));
+		respDto.setStageInfo(JSONUtil.toJsonStr(orderLogPay.getStageInfo()));
 		return  respDto;
 	}
 
