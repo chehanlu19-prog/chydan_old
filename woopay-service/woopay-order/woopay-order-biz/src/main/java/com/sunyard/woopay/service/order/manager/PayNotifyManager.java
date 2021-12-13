@@ -77,6 +77,7 @@ public class PayNotifyManager {
 		orderLogPay.setOrderId(reqDto.getOrderId());
 		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
 		orderLogPay.setPayAmt(reqDto.getPayAmt());
+		orderLogPay.setGalleryFeeAmt(reqDto.getGalleryFeeAmt());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		Boolean falg = orderLogPayService.updateById(orderLogPay);
 		if(!falg){
@@ -121,7 +122,5 @@ public class PayNotifyManager {
 		}
 		log.info("调信贷中心扣除额度出参:{}",result);
 	}
-
-
 
 }

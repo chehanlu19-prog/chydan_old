@@ -634,7 +634,8 @@ export default {
           bankCity: '',
           operationFlag: '',
           bankCardType: '',
-          userID: ''
+          userID: '',
+        bankAccountName:''
         }
         //经营者证件信息
         const RetailerCertInfo = {

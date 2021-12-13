@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 
 /**
  * @description: 用户授信ServiceImpl
@@ -53,6 +54,10 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		apiReqDto.validateParam();
 		UserQuotaDto quotaDto = apiReqDto.getContent();
 		quotaDto.validateParam();
+
+		//根据订单号查询订单金额
+		String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
+
 		R result = null;
 		if ("C".equals(quotaDto.getApplyType())) {
 			//根据用户号查询客户信息
@@ -74,8 +79,6 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			reqDto.setIdNo(idCardJson.getString("idNo"));
 			reqDto.setPhoneNumber(customerInf.getPhoneNumber());
 			reqDto.setOrderId(quotaDto.getOrderId());
-			//根据订单号查询订单金额
-			String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
 			reqDto.setOrderAmout(amt);
 			result = intoFeign.customerCreditQuota(reqDto);
 		} else if ("M".equals(quotaDto.getApplyType())) {
@@ -90,25 +93,36 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			reqDto.setFunderName(funderInfo.getName());
 			result = intoFeign.merchantCreditQuota(reqDto);
 		}
-		if (result != null && result.getCode() == 0) {
+		if (result.isSuccess()) {
 			UserQuotaResultDto quotaResult = new UserQuotaResultDto();
 			quotaResult.setResult("S");
 			quotaResult.setResultMsg("查询成功");
-			JSONObject jsonObject = (JSONObject) JSONObject.toJSON(result.getData());
-			if(jsonObject.getInteger("code")==0){
-				JSONObject quotaJson = jsonObject.getJSONObject("data");
-				//可用额度
-				quotaResult.setUsableQuota(quotaJson.get("usableQuota"));
-				//默认额度
-				quotaResult.setDefaultQuota(quotaJson.get("defaultQuota"));
-				//TODO 缺少是否分期
-				return ApiRespDto.success(ResponseDto.successResp(quotaResult));
-			}else if (jsonObject.getInteger("code")==1){
-				return ApiRespDto.success(ResponseDto.successResp(
-						new ApiRespContentDto("F",
-								"授信失败,"+("C".equals(quotaDto.getApplyType())?"客户已授信":"商户已授信"))));
-			}
+			JSONObject quotaJson = (JSONObject) JSONObject.toJSON(result.getData());
+			//可用额度
+			quotaResult.setUsableQuota(quotaJson.getString("usableQuota"));
+			//默认额度
+			quotaResult.setDefaultQuota(quotaJson.getString("defaultQuota"));
+			//是否分期
+			String iscanStage = iscanStage(quotaJson.getString("usableQuota"), amt);
+			quotaResult.setCanStage(iscanStage);
+			return ApiRespDto.success(ResponseDto.successResp(quotaResult));
+
+		} else if (result.isFail()) {
+			return ApiRespDto.success(ResponseDto.successResp(
+					new ApiRespContentDto("F",
+							"授信失败," + ("C".equals(quotaDto.getApplyType()) ? "客户已授信" : "商户已授信"))));
 		}
 		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
     }
+
+	private String iscanStage(String usableQuota, String amt) {
+		if (amt == null) {
+			return "Y";
+		}
+		BigDecimal bigUsableQuota = new BigDecimal(usableQuota);
+		if (bigUsableQuota.compareTo(new BigDecimal(amt)) >= 0) {
+			return "Y";
+		}
+		return "N";
+	}
 }

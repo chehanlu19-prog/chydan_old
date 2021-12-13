@@ -307,6 +307,12 @@ public class PayOrderQueryInfoRespDto  {
 	@ApiModelProperty(value="禁用分期标识")
 	private String disableStg;
 
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value="分期信息")
+	private String stageInfo;
+
 
 }
 

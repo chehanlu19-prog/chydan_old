@@ -150,6 +150,12 @@ public class GalleryOrderManager {
         PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
         log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(respDto));
 
+		//更新实付金额信息
+		BigDecimal payAmt = new BigDecimal(0);
+		if(respDto.getPayAmt()==null){
+			respDto.setPayAmt(respDto.getOrderPayAmt());
+		}
+
 		//更新订单表里的客户信息
 		respDto.setCustomerId(reqContentDto.getCustomer());
 		CustNameResultDto custNameResultDto = new CustNameResultDto();
@@ -205,13 +211,19 @@ public class GalleryOrderManager {
         BigDecimal cUsableQuota = new BigDecimal(customerRespDto.getBizContent().getUsableQuota());
 
         //比较借款总金额和额度
-        BigDecimal iouSumAmt = orderLogPay.getIouSumAmt();
+		BigDecimal iouSumAmt = new BigDecimal(0);
+		if(orderLogPay.getIouSumAmt()==null){
+			iouSumAmt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt());
+		}else {
+			iouSumAmt = orderLogPay.getIouSumAmt();
+		}
         //处理额度检查结果
         if(mUsableQuota.compareTo(iouSumAmt)==-1 || cUsableQuota.compareTo(iouSumAmt)==-1){
             //额度检查不通过，进行全额付款
             orderLogPay.setBizType("00");//支付类型--置为全额支付
             orderLogPay.setIouSumAmt(new BigDecimal(0));//借款总金额--置为0
-            orderLogPay.setOrderPayAmt(orderLogPay.getOrderSumAmt());//应付总金额--置为订单总金额
+            orderLogPay.setOrderPayAmt(orderLogPay.getOrderSumAmt());//应付金额--置为订单总金额
+            orderLogPay.setPayAmt(orderLogPay.getOrderSumAmt());//实付金额--置为订单总金额
             orderLogPay.setRuleId("");//分期规则编号--置为空
         }
         orderLogPay.setOrderStatus(OrderStatusEnum.PAYING.getCode());//设置订单状态为支付中
@@ -367,7 +379,7 @@ public class GalleryOrderManager {
 			// TODO: 2021/12/12
 			payApiDto.setClientIP("www.test123.com");//用户ip测试数据
 
-            //设置AppId，直接查询本地数据即可
+            //设置AppId，直接查询本地数据
 			// TODO: 2021/12/12
             payApiDto.setSubAppID("1111111111");//AppID(商户进件录入)微信必填PayType=31、支付宝选填（支付宝直连必填）
         }else{

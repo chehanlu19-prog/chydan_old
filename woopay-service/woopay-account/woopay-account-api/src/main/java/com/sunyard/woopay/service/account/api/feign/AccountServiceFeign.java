@@ -38,7 +38,7 @@ public interface AccountServiceFeign {
      * @param openAccountReqDto
      * @return
      */
-    @PostMapping("/account/apply" )
+    @PostMapping("/open/account/apply" )
     R openApply(@RequestBody OpenAccountReqDto openAccountReqDto);
 
     /**
