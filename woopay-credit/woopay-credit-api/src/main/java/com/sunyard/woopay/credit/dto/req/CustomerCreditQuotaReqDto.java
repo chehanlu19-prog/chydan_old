@@ -52,7 +52,7 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	private String orderAmout;
 
 	@ApiModelProperty(value="ip及设备信息")
-	private Object otherInfo;
+	private String otherInfo;
 
 	@Override
 	public void validateParam() {

@@ -17,11 +17,11 @@ import java.io.Serializable;
 public class UserQuotaResultDto extends ApiRespContentDto implements Serializable {
 
     @ApiModelProperty(value = "授信额度(两位小数)")
-    private Object defaultQuota;
+    private String defaultQuota;
 
     @ApiModelProperty(value = "可用额度(两位小数)")
-    private Object usableQuota;
+    private String usableQuota;
 
     @ApiModelProperty(value = "是否可分期(是-Y,否-N)")
-    private Object canStage;
+    private String canStage;
 }
