@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.manager;
 
-import cn.hutool.core.util.StrUtil;
+import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -89,9 +90,10 @@ public class CreditQuotaManager {
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
 			req.validateParam();
-			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
+			String CUST_TYPE = CreditStatusEnum.CUST_TYPE.getCode();
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
 			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
+			BigDecimal usedQuota = new BigDecimal(0.00);
 			//根据客户号查询授信信息表
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(CUST_TYPE,req.getCustomerId());
 			if(creditInfo==null){
@@ -99,7 +101,11 @@ public class CreditQuotaManager {
 				saveCrUserInfo(crUserInfo,CUST_TYPE);
 			}else{
 				BeanUtils.copyProperties(creditInfo,crUserInfo);
+				usedQuota = creditInfo.getDefaultQuota().subtract(creditInfo.getUsableQuota());
 			}
+			//更新授信状态为授信中
+			updateCrUserInfo(crUserInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),creditInfo.getUsableQuota());
+			//风控
 			RiskInterfaceReqDto riskInterfaceReqDto = new RiskInterfaceReqDto();
 			riskInterfaceReqDto.setProdCode("WoopayAdmit");
 			riskInterfaceReqDto.setScene("0");
@@ -114,30 +120,36 @@ public class CreditQuotaManager {
 			//调风控接口授信
 			RiskInterfaceRespDto result = riskManager.risk(riskInterfaceReqDto);
 			if(result == null || !result.getRecode().equals("00000000")){
-				updateCrUserInfo(crUserInfo,"CREDIT_FAILD",new BigDecimal(0.00));
-				respDto.setDecisionResult("2");//授信失败
+				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed(respDto);
 			}
 			//返回参数
 			ObjectMapper oj = new ObjectMapper();
 			AccessRespDto accessRespDto =oj.convertValue(result.getData(),AccessRespDto.class);
 			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
-				updateCrUserInfo(crUserInfo,"CREDIT_FAILD",new BigDecimal(0.00));
-				respDto.setDecisionResult(accessRespDto.getDecisionResult());//1 成功 2 失败 3 人工
+				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed(respDto,"风控准入未通过");
 			}
-			//todo 调风控进行评分处理 评分接口及规则待定
-			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());
 
-			respDto.setDecisionResult(accessRespDto.getDecisionResult());//1 成功 2 失败 3 人工
-			respDto.setCreditQuota(creditAmt.toString());
-			//额度变动通知资金方
-//			R result1 = funderManager.quotaNotifyFunder(creditInfo,creditAmt);
-//			if(result1.isFail()){
-//				updateCrUserInfo(crUserInfo,"FUNDER_FAILD",creditAmt);
-//				return R.failed(respDto,"授信成功，通知资金方失败");
-//			}
-			updateCrUserInfo(crUserInfo,"CREDITED",creditAmt);
+			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());
+			BigDecimal usableAmt = creditAmt.subtract(usedQuota);
+			//更新授信结果 -已授信
+			updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDITED.getCode(),creditAmt,usableAmt);
+
+			//客户进件（资方）
+			CustomerInCome customerInCome = new CustomerInCome();
+			BeanUtils.copyProperties(req,crUserInfo);
+			customerInCome.setName(req.getCustomerName());
+			customerInCome.setApplyQuota(String.valueOf(creditAmt));
+			CustInComeRespDto custInComeRespDto = funderManager.customerIncome(customerInCome);
+			if("F".equals(custInComeRespDto.getResult())){
+				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+				return R.failed(respDto,"授信成功，通知资金方失败");
+			}
+			usableAmt = new BigDecimal(custInComeRespDto.getDefaultQuota()).subtract(usedQuota);
+			updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(custInComeRespDto.getDefaultQuota()),usableAmt);
+
+			respDto.setUsableAmt(String.valueOf(usableAmt));
 			return R.ok(respDto);
 		}catch (Exception e){
 			log.error("客户授信额度，发送请求失败！！！", e);
@@ -150,7 +162,7 @@ public class CreditQuotaManager {
 		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
 		BeanUtils.copyProperties(req,crUserInfo);
 		crUserInfo.setType(type);
-		crUserInfo.setCreditStatus(ParamResolver.getStr("WAIT_CREDIT"));//待授信
+		crUserInfo.setCreditStatus(CreditStatusEnum.WAIT_CREDIT.getCode());//待授信
 		crUserInfo.setFreezeQuota(new BigDecimal(0.00));
 		crUserInfo.setOverQuota(new BigDecimal(0.00));
 		crUserCreditInfoService.saveInfo(crUserInfo);
@@ -158,12 +170,12 @@ public class CreditQuotaManager {
 	}
 
 	//更新授信信息
-	public boolean updateCrUserInfo(CrUserCreditInfo crUserInfo,String status,BigDecimal creditAmt) {
+	public boolean updateCrUserInfo(CrUserCreditInfo crUserInfo,String status,BigDecimal defaultAmt,BigDecimal usableAmt) {
 		//更新授信结果
 		crUserInfo.setCreditTime(LocalDateTime.now());
-		crUserInfo.setCreditStatus(ParamResolver.getStr(status));//已授信
-		crUserInfo.setDefaultQuota(creditAmt);//由风控给出
-		crUserInfo.setUsableQuota(creditAmt);
+		crUserInfo.setCreditStatus(status);//已授信
+		crUserInfo.setDefaultQuota(defaultAmt);//由风控或资方给出
+		crUserInfo.setUsableQuota(usableAmt);
 		crUserCreditInfoService.updateById(crUserInfo);
 		return true;
 	}
@@ -175,7 +187,7 @@ public class CreditQuotaManager {
 	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
 		try{
 			req.validateParam();
-			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
+			String MCH_TYPE = CreditStatusEnum.MCH_TYPE.getCode();
 			MerchantCreditQuotaRespDto respDto = new MerchantCreditQuotaRespDto();
 			//根据商户号查询授信信息表
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
@@ -199,8 +211,8 @@ public class CreditQuotaManager {
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
 			req.validateParam();
-			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
-			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
+			String MCH_TYPE = CreditStatusEnum.MCH_TYPE.getCode();
+			String CUST_TYPE = CreditStatusEnum.CUST_TYPE.getCode();
 			//根据商户号查询授信信息表
 			CrUserCreditInfo mchCreditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
 			if(mchCreditInfo==null){

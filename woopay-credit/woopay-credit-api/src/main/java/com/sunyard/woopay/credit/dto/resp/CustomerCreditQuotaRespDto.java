@@ -15,11 +15,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CustomerCreditQuotaRespDto {
 
-	@ApiModelProperty(value = "授信额度")
-	private String creditQuota;
+	@ApiModelProperty(value = "可用额度")
+	private String usableAmt;
 
-	@ApiModelProperty(value = "授信结果")
-	private String decisionResult;
+//	@ApiModelProperty(value = "授信结果")
+//	private String decisionResult;
 
 
 }
