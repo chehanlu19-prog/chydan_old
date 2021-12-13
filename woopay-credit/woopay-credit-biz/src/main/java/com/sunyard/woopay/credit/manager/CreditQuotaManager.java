@@ -293,6 +293,9 @@ public class CreditQuotaManager {
 	 */
 	public R deductQuota(BigDecimal deductAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
+			if(mchCreditInfo.getFreezeQuota().subtract(deductAmt).compareTo(BigDecimal.ZERO)<0){
+				return R.failed("扣除额度大于冻结额度！");
+			}
 			//商户冻结额度=原冻结额度-扣除额度
 			mchCreditInfo.setFreezeQuota(mchCreditInfo.getFreezeQuota().subtract(deductAmt));
 			crUserCreditInfoService.updateById(mchCreditInfo);
@@ -323,4 +326,15 @@ public class CreditQuotaManager {
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
-}
+
+	/**
+	 *客户借款申请
+	 * @param req
+	 * @return
+	 */
+	public R makeLoan(CustBorrowApplyReqDto req) {
+
+		return R.ok();
+	}
+
+	}

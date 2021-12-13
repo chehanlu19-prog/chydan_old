@@ -90,7 +90,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
 				queryWrapper.eq("repay_status",RepayStatusEnum.OVERDUE.getCode());//还款状态：已逾期
 				queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());//分期支付
-			}else{
+			}else{//待支付
 				queryWrapper.eq("order_status",orderStatus);
 			}
 		}
