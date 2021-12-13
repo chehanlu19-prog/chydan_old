@@ -77,7 +77,7 @@ public class CoreOrganBizConfServiceImpl extends ServiceImpl<CoreOrganBizConfMap
 	public List<CorePayMethInfo> queryPayMethInfoByCondition(InnerPayMethInfoQueryDto reqDto) {
 		CoreOrganBizConf coreOrganBizConf = new CoreOrganBizConf();
 		BeanUtil.copyProperties(reqDto, coreOrganBizConf);
-		List<CorePayMethInfo> corePayMethInfoList = coreOrganBizConfMapper.queryPayMethByConditon(coreOrganBizConf);
+		List<CorePayMethInfo> corePayMethInfoList = coreOrganBizConfMapper.queryPayMeth(coreOrganBizConf);
 		return corePayMethInfoList;
 	}
 }

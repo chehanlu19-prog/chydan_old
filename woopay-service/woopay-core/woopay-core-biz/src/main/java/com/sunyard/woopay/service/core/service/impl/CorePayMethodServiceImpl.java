@@ -1,9 +1,12 @@
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.data.entity.CoreOrganBizConf;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.po.PayMeth;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
@@ -33,7 +36,9 @@ public class CorePayMethodServiceImpl implements PayMethodService {
         PayMethQueryDto payMethQueryDto = apiReqDto.getContent();
 
         //根据机构号查询支付方式
-        List<PayMeth> resultDto = coreOrganBizConfMapper.queryPayMeth(payMethQueryDto.getOrganId());
+		CoreOrganBizConf coreOrganBizConf = new CoreOrganBizConf();
+		BeanUtil.copyProperties(payMethQueryDto, coreOrganBizConf);
+		List<CorePayMethInfo> resultDto = coreOrganBizConfMapper.queryPayMeth(coreOrganBizConf);
         if(!resultDto.isEmpty()){
             PayMethResultDto payMethResultDto = new PayMethResultDto();
             payMethResultDto.setResult("S");
