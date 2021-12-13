@@ -24,6 +24,6 @@ public class BankAccountBindQueryResDto {
 
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    @ApiModelProperty(value = "机构编号")
+    @ApiModelProperty(value = "银卡账户列表，出现0…n 次")
     private ArrayList<BankAccount> BankAccountList;
 }

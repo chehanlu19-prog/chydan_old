@@ -24,7 +24,7 @@ public class BalanceFreezeOrUnfreezeQueryResDto {
     private String userID;
     @ApiModelProperty(value = "交易状态，20=处理中，30=成功，40=失败")
     private String status;
-    @ApiModelProperty(value = "冻结/解冻金额")
+    @ApiModelProperty(value = "冻结/解冻金额 单位：元")
     private String amount;
     @ApiModelProperty(value = "原冻结流水号")
     private String freezeTxSN;

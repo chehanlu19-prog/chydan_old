@@ -37,13 +37,13 @@ public class Item {
      */
     @ApiModelProperty(value = "收支标识")
     private String operation;
-    @ApiModelProperty(value = "发生额")
+    @ApiModelProperty(value = "发生额 单位：元")
     private long amount;
-    @ApiModelProperty(value = "期末在途余额")
+    @ApiModelProperty(value = "期末在途余额 单位：元")
     private String receivable;
-    @ApiModelProperty(value = "冻结余额")
+    @ApiModelProperty(value = "冻结余额 单位：元")
     private String frozen;
-    @ApiModelProperty(value = "期末可用余额")
+    @ApiModelProperty(value = "期末可用余额 单位：元")
     private String balance;
     @ApiModelProperty(value = "备注")
     private String remark;

@@ -22,7 +22,7 @@ public class ImageInfo {
 
     @ApiModelProperty(value = "影印件明细")
     private String imageInfo;
-    @ApiModelProperty(value = "影印件类别：")
+    @ApiModelProperty(value = "影印件类别")
     private String imageType;
     @ApiModelProperty(value = "影印件大小不超过1.8MB，图片二进制数据转BASE64编码")
     private String imageContent;

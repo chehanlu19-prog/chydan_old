@@ -24,15 +24,13 @@ public class UserInfoQuerResDto {
     private String userName;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    @ApiModelProperty(value = "归属父级用户 ID")
-    private String parentUserID;
-    @ApiModelProperty(value = "可用账户余额")
+    @ApiModelProperty(value = "可用账户余额 单位：元")
     private String balance;
-    @ApiModelProperty(value = "到账余额")
+    @ApiModelProperty(value = "到账余额 单位：元")
     private String receivedBalance;
-    @ApiModelProperty(value = "在途余额")
+    @ApiModelProperty(value = "在途余额 单位：元")
     private String receivableBalance;
-    @ApiModelProperty(value = "冻结账户余额")
+    @ApiModelProperty(value = "冻结账户余额 单位：元")
     private String frozenAmount;
     @ApiModelProperty(value = "用户类型，10=个人用户，15=个体工商户用户，20=企业用户，40=匿名用户")
     private String userType;

@@ -18,7 +18,7 @@ import java.util.UUID;
 
 /**
  * @author Nemo
- * @description 通道测试
+ * @description 开户/绑卡结果通知测试
  * @createTime 2021/7/1 10:18
  */
 @Slf4j
