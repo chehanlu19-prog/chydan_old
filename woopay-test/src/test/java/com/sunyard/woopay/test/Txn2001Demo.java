@@ -66,6 +66,7 @@ public class Txn2001Demo {
         scenesInfoDto.setStoreName("上海路1号店");
         payOrderRequest.setScenesInfo(scenesInfoDto);
         // 商品列表字段
+
         payOrderRequest.setGoodInfoList(packGoodInfoList());
         WoopayResponse response = woopayClient.execute(payOrderRequest);
         System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
