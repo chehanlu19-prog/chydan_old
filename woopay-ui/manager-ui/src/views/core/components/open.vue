@@ -355,16 +355,19 @@ export default {
     /**
      * 提交按钮
      **/
-    async handleSubmit() {
+    handleSubmit(form,done) {
       console.log(this.tabsActives)
       // 提交接口
-      await this.formatData(this.tabsActives).submitUrl(this.formatData(this.tabsActives).data)
+      this.formatData(this.tabsActives).submitUrl(this.formatData(this.tabsActives).data)
         .then((res) => {
           if(res.data.code == '1'){
             this.$message.success("成功");
           } else {
             this.$message.warning("失败:" + res.data.msg);
           }
+        })
+        .finally(()=>{
+          done()
         })
         .catch((err) => {
           console.log(err);
