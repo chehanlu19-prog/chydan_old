@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
@@ -50,13 +51,13 @@ public class RefundNotifyManager {
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("refund_id",reqDto.getRefundId());
 			OrderLogRefund orderLogRefund =orderLogRefundService.getOne(queryWrapper);
-			if(reqDto.getOrderStatus().equals("3")){
+			//更新退款订单状态
+			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), reqDto.getOrderStatus(), "");
+			//
+			if(reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode())){
 				//更新主订单表的状态为-退款成功
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode());
 			}
-			//更新退款订单状态
-			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), reqDto.getOrderStatus(), "");
-
 		/*	//更新借据还款计划
 			UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
 			updatePaymentPlanReqDto.setOrderType(OrderTypeEnum.REPAY.getCode());//订单类型 -还款
