@@ -67,6 +67,7 @@ public class DefaultWoopayClient implements WoopayClient {
         } else if (StringUtil.equalsIgnoreCase("base64", woopayConfig.getEncryptType())) {
 			plaintext = new String(Base64.getDecoder().decode(ciphertext.getBytes("UTF-8")));
 		}
+		log.info("解密后的应答数据:{}", plaintext);
         // 转换类型
         response.setData(JSONUtil.toBean(plaintext, content.getResponseClass()));
         return response;
