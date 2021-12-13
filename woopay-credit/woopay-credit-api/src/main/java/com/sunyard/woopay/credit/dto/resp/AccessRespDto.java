@@ -12,15 +12,6 @@ import lombok.Data;
 @Data
 @ApiModel
 public class AccessRespDto {
-	@ApiModelProperty("业务流水号")
-	private String requestNo;
-
-	@ApiModelProperty("渠道编号")
-	private String channelNo;
-
-	@ApiModelProperty("交易类型")
-	private String scene;
-
 	@ApiModelProperty("决策结果")
 	private String decisionResult;
 
@@ -32,5 +23,17 @@ public class AccessRespDto {
 
 	@ApiModelProperty("三级拒绝原因代码")
 	private String riskDecisionNote3;
+
+	@ApiModelProperty("建议授信额度")
+	private String adviseAmount;
+
+	@ApiModelProperty("建议利率")
+	private String adviseRate;
+
+	@ApiModelProperty("状态信息")
+	private String statusMsg;
+
+	@ApiModelProperty("交易类型")
+	private String scene;
 
 }

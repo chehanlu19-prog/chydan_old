@@ -153,6 +153,7 @@ public class PayOrderManager {
 		respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
 		respDto.setRemark(JSONUtil.toJsonStr(orderLogPay.getRemark()));
 		respDto.setReserve4(JSONUtil.toJsonStr(orderLogPay.getReserve4()));
+		respDto.setStageInfo(JSONUtil.toJsonStr(orderLogPay.getStageInfo()));
 		return  respDto;
 	}
 
@@ -258,12 +259,6 @@ public class PayOrderManager {
 			// 生成主键
 			orderLogGallery.setGalleryOrderId(sequence.nextNo());
 			 orderLogGalleryService.saveInfo(orderLogGallery);
-		/*	 //更新支付订单表状态为支付中
-			if(reqDto.getOrderType().equals(OrderTypeEnum.PAY.getCode())){
-				OrderLogPay orderLogPay = new OrderLogPay();
-				orderLogPay.setOrderId(reqDto.getOrderId());
-				orderLogPayService.updateOrderStatus(orderLogPay, OrderStatusEnum.PAYING.getCode());
-			}*/
 			//返回结果
 			GalleryCreateRespDto respDto = new GalleryCreateRespDto();
 			respDto.setGalleryOrderId(orderLogGallery.getGalleryOrderId());
@@ -295,25 +290,39 @@ public class PayOrderManager {
 			reqDto.validateParam();
 			//分页查询订单信息
 			String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
-			List<OrderLogPay> orderInfo  = orderLogPayService.pageQuery(reqDto.getCustomerId(),reqDto.getMerchantId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
-			List<OrderRepayInfoDto> orderInfoList = new ArrayList<>();
-			//遍历列表
-			for(OrderLogPay orderLogPay: orderInfo){
+			List<OrderLogPay> orderList  = orderLogPayService.pageQuery(reqDto.getCustomerId(),reqDto.getMerchantId(),orderStatus,reqDto.getPageNo(),reqDto.getPageSize());
+			if(orderList.isEmpty()){
+				return R.failed("未查询到订单信息！");
+			}
+			List list = new ArrayList();
+			for(OrderLogPay orderLogPay: orderList){
+				list.add(orderLogPay.getOrderId());
+			}
+			//查询还款计划列表
+			List<RepayPlan> repayList= orderLogPayService.queryRepayInfo(list);
+			//组返回参数
+			List<OrderRepayInfoDto> orderRepayList = new ArrayList<>();
+			//遍历订单信息
+			for(OrderLogPay orderLogPay: orderList){
 				OrderRepayInfoDto oderRepayDto = new OrderRepayInfoDto();
 				BeanUtils.copyProperties(orderLogPay,oderRepayDto);
-				//支付类型为分期支付时需查询还款计划
-				if(orderLogPay.getBizType().equals("01")){
-					List<RepayPlan> repayList= orderLogPayService.queryRepayInfo(orderLogPay.getOrderId());
-					if(repayList.size()>0){
-						oderRepayDto.setRepayPlanList(repayList);
+				if(!repayList.isEmpty()){
+					List repayPlanList = new ArrayList();
+					//遍历还款计划
+					for(RepayPlan repayPlan: repayList){
+						//把该笔订单下的还款计划列表加到该订单下
+						if(orderLogPay.getOrderId().equals(repayPlan.getPayOrderId())){
+							repayPlanList.add(repayPlan);
+						}
 					}
+					oderRepayDto.setRepayPlanList(repayPlanList);
 				}
-				orderInfoList.add(oderRepayDto);
+				orderRepayList.add(oderRepayDto);
 			}
 			//返回参数
 			QueryRespDto respDto = new QueryRespDto();
-			respDto.setOrderInfoList(orderInfoList);
-			log.info("分页查询订单信息:{}",orderInfoList);
+			respDto.setOrderInfoList(orderRepayList);
+			log.info("分页查询订单信息:{}",respDto);
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.error("用户订单列表查询失败！", e);

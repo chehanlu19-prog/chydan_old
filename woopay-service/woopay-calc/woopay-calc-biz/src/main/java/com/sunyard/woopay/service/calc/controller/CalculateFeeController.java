@@ -26,7 +26,7 @@ public class CalculateFeeController {
 	@ApiOperation(value = "计费接口",notes = "计费")
 	@PostMapping("/calcfee")
 	@Inner(value = false)
-	public R calclateFee(@RequestBody CalcuFeeReqDto calcuFeeReqDto) {
+	public R<String> calclateFee(@RequestBody CalcuFeeReqDto calcuFeeReqDto) {
 		log.info("计费接口入参：{}", JSON.toJSONString(calcuFeeReqDto));
 		return calculateFeeManage.calculate(calcuFeeReqDto);
 	}

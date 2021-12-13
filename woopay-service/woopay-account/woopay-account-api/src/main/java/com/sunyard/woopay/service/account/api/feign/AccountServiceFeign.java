@@ -38,7 +38,7 @@ public interface AccountServiceFeign {
      * @param openAccountReqDto
      * @return
      */
-    @PostMapping("/account/apply" )
+    @PostMapping("/open/account/apply" )
     R openApply(@RequestBody OpenAccountReqDto openAccountReqDto);
 
     /**
@@ -56,6 +56,14 @@ public interface AccountServiceFeign {
      */
     @PostMapping("/open/sign/apply" )
     R signApply(@RequestBody UserSignApplyReqDto userSignApplyReqDto);
+
+    /**
+     * 进件申请
+     * @param userIncomeApplyReqDto
+     * @return
+     */
+    @PostMapping("/open/income/apply" )
+    R incomeApply(@RequestBody UserIncomeApplyReqDto userIncomeApplyReqDto);
 
     /**
      * 电子账簿批量查询接口

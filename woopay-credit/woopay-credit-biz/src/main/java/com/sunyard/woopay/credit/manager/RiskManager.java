@@ -44,7 +44,8 @@ public class RiskManager {
 	 * @return
 	 * @throws Exception
 	 */
-	public R risk(RiskInterfaceReqDto riskReqDto) throws Exception {
+	public RiskInterfaceRespDto risk(RiskInterfaceReqDto riskReqDto) throws Exception {
+		RiskInterfaceRespDto riskInterfaceRespDto = new RiskInterfaceRespDto();
 		try{
 			JSONObject request = new JSONObject();
 			//报文头
@@ -58,7 +59,7 @@ public class RiskManager {
 			data.put("channelNo",riskReqDto.getChannelNo());
 			//通用数据
 			if(null == riskReqDto.getCommonData()){
-				return R.failed("无通用数据");
+				return riskInterfaceRespDto;
 			}
 			JSONObject commonData = ( JSONObject )JSON.toJSON(riskReqDto.getCommonData());
 			//贷款数据
@@ -66,7 +67,7 @@ public class RiskManager {
 			//当日历史贷款数据
 			List historyDataList = new ArrayList();
 			List<HistoryDataDto> list = riskReqDto.getHistoryData();
-			if(list.size() > 0){
+			if(null!=list && list.size() > 0){
 				for(int i=0; i<list.size(); i++){
 					HistoryDataDto historyDataDto  = new HistoryDataDto();
 					BeanUtils.copyProperties(list.get(i),historyDataDto);
@@ -77,7 +78,7 @@ public class RiskManager {
 			//反欺诈数据
 			JSONObject antifraudData = null;
 			String deviceInfo = riskReqDto.getAntifraudData();
-			if(StringUtils.isNotEmpty(deviceInfo)){
+			if(null != deviceInfo){
 				AntifraudDataDto antifraudDataDto = JSONUtil.toBean(deviceInfo,AntifraudDataDto.class);
 				antifraudData = ( JSONObject )JSON.toJSON(antifraudDataDto);
 			}
@@ -104,13 +105,15 @@ public class RiskManager {
 			String respMsg = HttpTools.doPost(riskurl, request.toString());
 			JSONObject respJson = JSON.parseObject((String) respMsg);
 			//返回参数
-			RiskInterfaceRespDto riskInterfaceRespDto = respJson.toJavaObject(RiskInterfaceRespDto.class);
+			riskInterfaceRespDto = respJson.toJavaObject(RiskInterfaceRespDto.class);
+			if(!riskInterfaceRespDto.getRecode().equals("00000000")){
+				return null;
+			}
 			System.out.println("响应结果:" + respJson);
-			return R.ok(riskInterfaceRespDto);
 		}catch(Exception e){
 			log.error("调风控接口，发送请求失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
+		return riskInterfaceRespDto;
 	}
 
 	/**

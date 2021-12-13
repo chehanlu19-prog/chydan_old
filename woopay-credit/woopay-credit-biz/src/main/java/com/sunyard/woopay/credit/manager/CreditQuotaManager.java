@@ -1,26 +1,21 @@
 package com.sunyard.woopay.credit.manager;
 
-import cn.hutool.core.util.StrUtil;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
-import com.sunyard.woopay.credit.dto.req.CreditQuotaQueryReqDto;
-import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
-import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
-import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
-import com.sunyard.woopay.credit.dto.resp.AccessRespDto;
-import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.credit.dto.resp.CustomerCreditQuotaRespDto;
-import com.sunyard.woopay.credit.dto.resp.MerchantCreditQuotaRespDto;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -42,6 +37,10 @@ public class CreditQuotaManager {
 	private FunderManager funderManager;
 
 	private final CrUserCreditInfoService crUserCreditInfoService;
+
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
 
 	/**
 	 * 用户授信信息查询
@@ -100,14 +99,25 @@ public class CreditQuotaManager {
 			}else{
 				BeanUtils.copyProperties(creditInfo,crUserInfo);
 			}
+			RiskInterfaceReqDto riskInterfaceReqDto = new RiskInterfaceReqDto();
+			riskInterfaceReqDto.setProdCode("WoopayAdmit");
+			riskInterfaceReqDto.setScene("0");
+			riskInterfaceReqDto.setRequestNo(sequence.nextNo());
+			CommonDateDto commonDateDto = new CommonDateDto();
+			commonDateDto.setCustomerName(req.getCustomerName());
+			commonDateDto.setIdNo(req.getIdNo());
+			commonDateDto.setIdType("0");//身份证
+			commonDateDto.setMobile(req.getPhoneNumber());
+			riskInterfaceReqDto.setCommonData(commonDateDto);
+			riskInterfaceReqDto.setAntifraudData(req.getOtherInfo());
 			//调风控接口授信
-			R result = riskManager.access(crUserInfo,req);
-			if(!result.isSuccess()){
+			RiskInterfaceRespDto result = riskManager.risk(riskInterfaceReqDto);
+			if(result == null || !result.getRecode().equals("00000000")){
 				updateCrUserInfo(crUserInfo,"CREDIT_FAILD",new BigDecimal(0.00));
 				respDto.setDecisionResult("2");//授信失败
-				return R.failed(respDto,result.getMsg());
+				return R.failed(respDto);
 			}
-
+			//返回参数
 			ObjectMapper oj = new ObjectMapper();
 			AccessRespDto accessRespDto =oj.convertValue(result.getData(),AccessRespDto.class);
 			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
@@ -115,19 +125,17 @@ public class CreditQuotaManager {
 				respDto.setDecisionResult(accessRespDto.getDecisionResult());//1 成功 2 失败 3 人工
 				return R.failed(respDto,"风控准入未通过");
 			}
-
 			//todo 调风控进行评分处理 评分接口及规则待定
-			BigDecimal creditAmt = new BigDecimal(10001);
+			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());
 
 			respDto.setDecisionResult(accessRespDto.getDecisionResult());//1 成功 2 失败 3 人工
 			respDto.setCreditQuota(creditAmt.toString());
-
 			//额度变动通知资金方
-			R result1 = funderManager.quotaNotifyFunder(creditInfo,creditAmt);
-			if(result1.isFail()){
-				updateCrUserInfo(crUserInfo,"FUNDER_FAILD",creditAmt);
-				return R.failed(respDto,"授信成功，通知资金方失败");
-			}
+//			R result1 = funderManager.quotaNotifyFunder(creditInfo,creditAmt);
+//			if(result1.isFail()){
+//				updateCrUserInfo(crUserInfo,"FUNDER_FAILD",creditAmt);
+//				return R.failed(respDto,"授信成功，通知资金方失败");
+//			}
 			updateCrUserInfo(crUserInfo,"CREDITED",creditAmt);
 			return R.ok(respDto);
 		}catch (Exception e){
@@ -135,6 +143,7 @@ public class CreditQuotaManager {
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
+
 	//新增授信信息
 	public boolean saveCrUserInfo(CrUserCreditInfo req,String type) {
 		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
@@ -146,11 +155,12 @@ public class CreditQuotaManager {
 		crUserCreditInfoService.saveInfo(crUserInfo);
 		return true;
 	}
+
 	//更新授信信息
 	public boolean updateCrUserInfo(CrUserCreditInfo crUserInfo,String status,BigDecimal creditAmt) {
 		//更新授信结果
 		crUserInfo.setCreditTime(LocalDateTime.now());
-		crUserInfo.setCreditStatus(ParamResolver.getStr(status));//已授信
+		crUserInfo.setCreditStatus("03");//已授信
 		crUserInfo.setDefaultQuota(creditAmt);//由风控给出
 		crUserInfo.setUsableQuota(creditAmt);
 		crUserCreditInfoService.updateById(crUserInfo);

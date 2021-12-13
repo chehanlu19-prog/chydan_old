@@ -24,7 +24,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
+
 import java.time.LocalDateTime;
 
 /**
@@ -60,7 +60,7 @@ private static final long serialVersionUID = 1L;
      * 支付渠道
      */
     @ApiModelProperty(value="支付渠道")
-    private String bizChannel;
+    private String payChannel;
     /**
      * 支付方式编号
      */

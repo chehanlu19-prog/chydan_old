@@ -229,6 +229,7 @@ export default {
         operationFlag: "",
         bankCardType: "",
         userID: "",
+        bankAccountName:""
       };
       //企业开户
       // 企业开户影印件

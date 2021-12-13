@@ -34,8 +34,6 @@ import java.util.List;
 @Mapper
 public interface CoreOrganBizConfMapper extends WoopayBaseMapper<CoreOrganBizConf> {
 
-    List<PayMeth> queryPayMeth(String organId);
-
-	List<CorePayMethInfo> queryPayMethByConditon(CoreOrganBizConf coreOrganBizConf);
+    List<CorePayMethInfo> queryPayMeth(CoreOrganBizConf coreOrganBizConf);
 
 }

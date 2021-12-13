@@ -35,11 +35,11 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	OrderLogPay queryByOrderId(String orderId,String outOrderId);
 
-	List<RepayPlan> queryRepayInfo(String orderId);
+	List<RepayPlan> queryRepayInfo(List orderIdList);
 
 	List<OrderLogPay> pageQuery(String customerId,String merchantId ,String orderStatus, int pageNo, int pageSize);
 
 	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus);
 
-	public boolean updateOrderStatus(OrderLogPay orderLogPay, String orderStatus);
+	public boolean updateOrderStatus(String orderId, String orderStatus);
 }
