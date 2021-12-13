@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
@@ -38,7 +39,14 @@ public class OrderManager {
     @Autowired
     private WoopayConfig woopayConfig;
 
-
+	/**
+	 * @Method: payApi
+	 * @Description: 支付API
+	 * @author: guangw.dang
+	 * @Date: 2021/12/13 10:33
+	 * @param: [payApiDto]
+	 * @return com.sunyard.woopay.common.core.util.R<com.sunyard.woopay.service.channel.dto.response.PayApiResDto>
+	 */
     public R<PayApiResDto> payApi(PayApiDto payApiDto) throws Exception {
         // 2.创建交易请求对象
         Tx5011Request tx5011Request = new Tx5011Request();
@@ -50,11 +58,18 @@ public class OrderManager {
 				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
 				SplitItem splitItem1 = list.get(i);
 				BeanUtils.copyProperties(splitItem1, splitItem);
+				if(splitItem1.getSplitAmount() != null){
+					String reqSplitAmount = NumberUtils.centToYuanAsString(splitItem1.getSplitAmount());
+					splitItem.setSplitAmount(reqSplitAmount);
+				}
 				imageInfoList.add(splitItem);
 				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 			}
 			tx5011Request.setSplitItemsList(imageInfoList);
 		}
+        //交易金额元转为分
+		String reqAmount = NumberUtils.yuanToCentString(payApiDto.getAmount());
+        tx5011Request.setAmount(reqAmount);
 		tx5011Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5011Request);
         Tx5011Response tx5011ResDto = new Tx5011Response(result.getMessage(),result.getSignature());
@@ -62,12 +77,41 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5011ResDto)) {
             PayApiResDto payApiResDto = new PayApiResDto();
             BeanUtils.copyProperties(tx5011ResDto,payApiResDto);
-            return R.ok(payApiResDto);
+            //交易金额分转为元
+			if(tx5011ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx5011ResDto.getAmount());
+				payApiResDto.setAmount(resAmount);
+			}
+			if(tx5011ResDto.getAvailableSplitAmount() != null){
+				String resAvailableSplitAmount = NumberUtils.centToYuanAsString(tx5011ResDto.getAvailableSplitAmount());
+				payApiResDto.setAvailableSplitAmount(resAvailableSplitAmount);
+			}
+			if(tx5011ResDto.getPayeeUserFee() != null){
+				String resPayeeUserFee = NumberUtils.centToYuanAsString(tx5011ResDto.getPayeeUserFee());
+				payApiResDto.setPayeeUserFee(resPayeeUserFee);
+			}
+			if(tx5011ResDto.getPayerUserFee() != null){
+				String resPayerUserFee = NumberUtils.centToYuanAsString(tx5011ResDto.getPayerUserFee());
+				payApiResDto.setPayerUserFee(resPayerUserFee);
+			}
+			if(tx5011ResDto.getPayAmount() != null){
+				String resPayAmount = NumberUtils.centToYuanAsString(tx5011ResDto.getPayAmount());
+				payApiResDto.setPayAmount(resPayAmount);
+			}
+			return R.ok(payApiResDto);
         } else {
             return R.failed(tx5011ResDto.getMessage());
         }
     }
 
+	/**
+	 * @Method: orderColse
+	 * @Description: 订单关闭
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:23
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5014Response>
+	 */
     public R<OrderColseResDto> orderColse(OrderColseDto orderColseDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -87,6 +131,14 @@ public class OrderManager {
         }
     }
 
+	/**
+	 * @Method: quickPaymentConf
+	 * @Description: 快捷支付确认（短信验证）
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:28
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5015Response>
+	 */
     public R<QuickPaymentConfResDto> quickPaymentConf(QuickPaymentConfDto quickPaymentConfDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -99,12 +151,28 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5015ResDto)) {
             QuickPaymentConfResDto quickPaymentConfResDto = new QuickPaymentConfResDto();
             BeanUtils.copyProperties(tx5015ResDto,quickPaymentConfResDto);
-            return R.ok(quickPaymentConfResDto);
+            if(tx5015ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx5015ResDto.getAmount());
+				quickPaymentConfResDto.setAmount(resAmount);
+			}
+			if(tx5015ResDto.getAmount() != null){
+				String availableSplitAmount = NumberUtils.centToYuanAsString(tx5015ResDto.getAvailableSplitAmount());
+				quickPaymentConfResDto.setAvailableSplitAmount(availableSplitAmount);
+			}
+			return R.ok(quickPaymentConfResDto);
         } else {
             return R.failed(tx5015ResDto.getMessage());
         }
     }
 
+	/**
+	 * @Method: PayQuery
+	 * @Description: 支付查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:32
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5016Response>
+	 */
     public R<PayQueryResDto> payQuery(PayQueryDto payQueryDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -117,12 +185,40 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5016ResDto)) {
             PayQueryResDto payQueryResDto = new PayQueryResDto();
             BeanUtils.copyProperties(tx5016ResDto,payQueryResDto);
+			if(tx5016ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx5016ResDto.getAmount());
+				payQueryResDto.setAmount(resAmount);
+			}
+			if(tx5016ResDto.getAvailableSplitAmount() != null){
+				String availableSplitAmount = NumberUtils.centToYuanAsString(tx5016ResDto.getAvailableSplitAmount());
+				payQueryResDto.setAvailableSplitAmount(availableSplitAmount);
+			}
+			if(tx5016ResDto.getPayeeUserFee() != null){
+				String payeeUserFee = NumberUtils.centToYuanAsString(tx5016ResDto.getPayeeUserFee());
+				payQueryResDto.setPayeeUserFee(payeeUserFee);
+			}
+			if(tx5016ResDto.getPayerUserFee() != null){
+				String payerUserFee = NumberUtils.centToYuanAsString(tx5016ResDto.getPayerUserFee());
+				payQueryResDto.setPayerUserFee(payerUserFee);
+			}
+			if(tx5016ResDto.getPayAmount() != null){
+				String PayAmount = NumberUtils.centToYuanAsString(tx5016ResDto.getPayAmount());
+				payQueryResDto.setPayAmount(PayAmount);
+			}
             return R.ok(payQueryResDto);
         } else {
             return R.failed(tx5016ResDto.getMessage());
         }
     }
 
+	/**
+	 * @Method: refund
+	 * @Description: 退款
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:36
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5021Response>
+	 */
     public R<RefundResDto> refund(RefundDto refundDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -135,12 +231,24 @@ public class OrderManager {
 				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
 				SplitItem splitItem1 = list.get(i);
 				BeanUtils.copyProperties(splitItem1, splitItem);
+				if(splitItem1.getSplitAmount() != null){
+					String splitAmount = NumberUtils.centToYuanAsString(splitItem1.getSplitAmount());
+					splitItem.setSplitAmount(splitAmount);
+				}
 				imageInfoList.add(splitItem);
 				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 			}
 			tx5021Request.setSplitItemsList(imageInfoList);
 		}
 		tx5021Request.setInstitutionID(woopayConfig.getInstitutionID());
+        if(refundDto.getAmount() != null){
+			String reqAmount = NumberUtils.yuanToCentString(refundDto.getAmount());
+			tx5021Request.setAmount(reqAmount);
+		}
+		if(refundDto.getCancelAmount() != null) {
+			String cancelAmount = NumberUtils.yuanToCentString(refundDto.getCancelAmount());
+			tx5021Request.setCancelAmount(cancelAmount);
+		}
 		//设置退款方式为原路返回,20=原路退款
 		tx5021Request.setRefundWay("20");
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5021Request);
@@ -149,12 +257,32 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5021ResDto)) {
             RefundResDto refundResDto = new RefundResDto();
             BeanUtils.copyProperties(tx5021ResDto, refundResDto);
+            if(tx5021ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx5021ResDto.getAmount());
+				refundResDto.setAmount(resAmount);
+			}
+			if(tx5021ResDto.getCancelAmount() != null){
+				String resCancelAmount = NumberUtils.centToYuanAsString(tx5021ResDto.getCancelAmount());
+				refundResDto.setCancelAmount(resCancelAmount);
+			}
+			if(tx5021ResDto.getReturnPayeeUserFee() != null){
+				String resReturnPayeeUserFee = NumberUtils.centToYuanAsString(tx5021ResDto.getReturnPayeeUserFee());
+				refundResDto.setReturnPayeeUserFee(resReturnPayeeUserFee);
+			}
             return R.ok(refundResDto);
         } else {
             return R.failed(tx5021ResDto.getMessage());
         }
     }
 
+	/**
+	 * @Method: refundQuery
+	 * @Description: 退款查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:39
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5026Response>
+	 */
     public R<RefundQueryResDto> refundQuery(RefundQueryDto refundQueryDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -167,12 +295,32 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5026ResDto)) {
             RefundQueryResDto refundQueryResDto = new RefundQueryResDto();
             BeanUtils.copyProperties(tx5026ResDto,refundQueryResDto);
+			if(tx5026ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx5026ResDto.getAmount());
+				refundQueryResDto.setAmount(resAmount);
+			}
+			if(tx5026ResDto.getCancelAmount() != null){
+				String resCancelAmount = NumberUtils.centToYuanAsString(tx5026ResDto.getCancelAmount());
+				refundQueryResDto.setCancelAmount(resCancelAmount);
+			}
+			if(tx5026ResDto.getReturnPayeeUserFee() != null){
+				String resReturnPayeeUserFee = NumberUtils.centToYuanAsString(tx5026ResDto.getReturnPayeeUserFee());
+				refundQueryResDto.setReturnPayeeUserFee(resReturnPayeeUserFee);
+			}
             return R.ok(refundQueryResDto);
         } else {
             return R.failed(tx5026ResDto.getMessage());
         }
     }
 
+	/**
+	 * @Method: delayAccount
+	 * @Description: 延迟分账
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:44
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5031Response>
+	 */
     public R<DelayAccountResDto> delayAccount(DelayAccountDto delayAccountDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -185,6 +333,10 @@ public class OrderManager {
 				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
 				SplitItem splitItem1 = list.get(i);
 				BeanUtils.copyProperties(splitItem1, splitItem);
+				if(splitItem1.getSplitAmount() != null){
+					String reqSplitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
+					splitItem.setSplitAmount(reqSplitAmount);
+				}
 				imageInfoList.add(splitItem);
 				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 			}
@@ -197,12 +349,32 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5031ResDto)) {
             DelayAccountResDto delayAccountResDto = new DelayAccountResDto();
             BeanUtils.copyProperties(tx5031ResDto,delayAccountResDto);
+            if(tx5031ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx5031ResDto.getAmount());
+				delayAccountResDto.setAmount(resAmount);
+			}
+			if(tx5031ResDto.getAvailableSplitAmount() != null){
+				String resAvailableSplitAmount = NumberUtils.centToYuanAsString(tx5031ResDto.getAvailableSplitAmount());
+				delayAccountResDto.setAvailableSplitAmount(resAvailableSplitAmount);
+			}
+			if(tx5031ResDto.getSumPayeeFee() != null){
+				String resSumPayeeFee = NumberUtils.centToYuanAsString(tx5031ResDto.getSumPayeeFee());
+				delayAccountResDto.setSumPayeeFee(resSumPayeeFee);
+			}
             return R.ok(delayAccountResDto);
         } else {
             return R.failed(tx5031ResDto.getMessage());
         }
     }
 
+	/**
+	 * @Method: delayAccountQuery
+	 * @Description: 延迟分账查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:45
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.aggregate.Tx5031Response>
+	 */
     public R<DelayAccountQueryResDto> delayAccountQuery(DelayAccountQueryDto delayAccountQueryDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -215,6 +387,18 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5036ResDto)) {
             DelayAccountQueryResDto delayAccountQueryResDto = new DelayAccountQueryResDto();
             BeanUtils.copyProperties(tx5036ResDto,delayAccountQueryResDto);
+			if(tx5036ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx5036ResDto.getAmount());
+				delayAccountQueryResDto.setAmount(resAmount);
+			}
+			if(tx5036ResDto.getAvailableSplitAmount() != null){
+				String resAvailableSplitAmount = NumberUtils.centToYuanAsString(tx5036ResDto.getAvailableSplitAmount());
+				delayAccountQueryResDto.setAvailableSplitAmount(resAvailableSplitAmount);
+			}
+			if(tx5036ResDto.getSumPayeeFee() != null){
+				String resSumPayeeFee = NumberUtils.centToYuanAsString(tx5036ResDto.getSumPayeeFee());
+				delayAccountQueryResDto.setSumPayeeFee(resSumPayeeFee);
+			}
 			if(tx5036ResDto.getSourceSplitItems() != null && tx5036ResDto.getSourceSplitItems().size()>0) {
 				ArrayList<SplitItem> sourceSplitItems = new ArrayList<>();
 				ArrayList<payment.api.vo.SplitItem> list = tx5036ResDto.getSourceSplitItems();
@@ -222,6 +406,10 @@ public class OrderManager {
 					SplitItem splitItem = new SplitItem();
 					payment.api.vo.SplitItem splitItem1 = list.get(i);
 					BeanUtils.copyProperties(splitItem1, splitItem);
+					if(splitItem1.getSplitAmount() != null){
+						String reqSplitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
+						splitItem.setSplitAmount(reqSplitAmount);
+					}
 					sourceSplitItems.add(splitItem);
 				}
 				delayAccountQueryResDto.setSourceSplitItems(sourceSplitItems);
@@ -232,6 +420,14 @@ public class OrderManager {
         }
     }
 
+	/**
+	 * @Method: userTradePermQuery
+	 * @Description: 用户权限开通查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 20:54
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4695Response>
+	 */
     public R<UserTradePermQueryResDto> userTradePermQuery(UserTradePermQueryDto userTradePermQueryDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -261,6 +457,14 @@ public class OrderManager {
         }
     }
 
+	/**
+	 * @Method: statementDownload
+	 * @Description: 对账单下载
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 21:00
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.statement.Tx1850Response>
+	 */
     public R<StatementDownloadResDto> statementDownload(StatementDownloadDto statementDownloadDto) throws Exception {
 
         // 2.创建交易请求对象

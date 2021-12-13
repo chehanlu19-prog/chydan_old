@@ -20,8 +20,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "卡bin查询响应参数")
 public class CardBinQueryResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "交易流水")
     private String txSN;
     @ApiModelProperty(value = "查询结果：10=未知 20=查询成功")

@@ -20,15 +20,13 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "快捷支付确认（短信验证）响应参数")
 public class QuickPaymentConfResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "支付流水号")
     private String txSN;
     @ApiModelProperty(value = "统一订单号")
     private String orderNo;
-    @ApiModelProperty(value = "支付金额，单位：分")
+    @ApiModelProperty(value = "支付金额，单位：元")
     private String amount;
-    @ApiModelProperty(value = "可用分账金额，单位：分")
+    @ApiModelProperty(value = "可用分账金额，单位：元")
     private String availableSplitAmount;
     @ApiModelProperty(value = "交易状态，20=处理中，30=支付成功，40=支付失败，50=订单关闭")
     private String status;

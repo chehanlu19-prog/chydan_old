@@ -22,7 +22,7 @@ public class BalanceFreezeOrUnfreezeResDto {
 
     @ApiModelProperty(value = "备注")
     private String remark;
-    @ApiModelProperty(value = "金额")
+    @ApiModelProperty(value = "金额 单位：元")
     private String amount;
     @ApiModelProperty(value = "交易状态，20=处理中，30=成功，40=失败")
     private String status;

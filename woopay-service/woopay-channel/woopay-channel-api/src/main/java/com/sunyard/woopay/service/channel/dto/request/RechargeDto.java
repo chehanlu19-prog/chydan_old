@@ -25,7 +25,7 @@ public class RechargeDto {
     private String txSN;
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    @ApiModelProperty(value = "交易金额")
+    @ApiModelProperty(value = "交易金额 单位：元")
     private String amount;
     @ApiModelProperty(value = "交易失效时间")
     private String expirePeriod;

@@ -27,6 +27,6 @@ public class CardBindConfirmDto {
     private String verifyWay;
     @ApiModelProperty(value = "短信验证码")
     private String sMSCode;
-    @ApiModelProperty(value = "打款金额")
+    @ApiModelProperty(value = "打款金额 单位：元")
     private String amount;
 }
