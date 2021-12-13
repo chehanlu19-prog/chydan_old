@@ -327,6 +327,23 @@ public class RepaymentPlanManage {
 		}
 	}
 
+	/**
+	 * 退款时更新还款计划
+	 * @param payOrderId 支付订单编号
+	 * @param refundOrderId 还款订单编号
+	 * @return
+	 */
+	public R updateRepaymentRefund(String payOrderId,String refundOrderId){
+		try {
+			//根据支付订单编号
+
+			return R.ok();
+		} catch (Exception e) {
+			e.printStackTrace();
+			return R.failed();
+		}
+	}
+
 
 
 	/**

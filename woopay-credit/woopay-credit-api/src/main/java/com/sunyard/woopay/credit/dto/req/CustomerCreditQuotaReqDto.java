@@ -36,11 +36,17 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	@ApiModelProperty(value="支付场景")
 	private String payScenes;
 
+	@ApiModelProperty(value="证件类型")
+	private String idType;
+
 	@ApiModelProperty(value="证件号码")
 	private String idNo;
 
 	@ApiModelProperty(value="手机号码")
 	private String phoneNumber;
+
+	@ApiModelProperty(value="地址")
+	private String addr;
 
 	@ApiModelProperty(value="星级")
 	private String starLevel;
@@ -49,7 +55,10 @@ public class CustomerCreditQuotaReqDto implements ApiReqContentDto{
 	private String orderId;
 
 	@ApiModelProperty(value="订单金额")
-	private String orderAmout;
+	private String orderAmount;
+
+	@ApiModelProperty("币种")
+	private String currency;
 
 	@ApiModelProperty(value="ip及设备信息")
 	private String otherInfo;

@@ -26,7 +26,6 @@ public class RiskController {
 	@Inner(value = false)
 	@RequestMapping("/risk")
 	public R risk(@RequestBody RiskInterfaceReqDto riskReqDto){
-		RiskInterfaceRespDto riskInterfaceRespDto = new RiskInterfaceRespDto();
 		try {
 			return R.ok(riskManage.risk(riskReqDto));
 		} catch (Exception e) {
