@@ -148,7 +148,7 @@ public class GalleryOrderManager {
         //如果是支付单，则校验商户和客户的额度是否充足；如果是还款单付款，则去信贷中心查询借据和还款计划，确定可以还款
         if(respDto.getBizType().equals("01")){
             log.info("进行分期支付，冻结额度信息");
-            //freezeRuota(respDto);
+            freezeRuota(respDto);
         }else if(respDto.getBizType().equals("02")){
             log.info("进行还款，校验还款信息");
             respDto = validateRepayInfo(respDto);
@@ -167,7 +167,7 @@ public class GalleryOrderManager {
         quotaChangeReqDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
         quotaChangeReqDto.setCustomerId(orderLogPay.getCustomerId());//客户编号
         quotaChangeReqDto.setChangeType("00");//变更类型-冻结
-        quotaChangeReqDto.setChangeAmout(orderLogPay.getIouSumAmt());//变更金额
+        quotaChangeReqDto.setChangeAmout(orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt()));//变更金额
         R result = intoFeign.quotaChange(quotaChangeReqDto);
         if(result.isFail()){
             throw new OrderPayDealException(OrderPayDealError.CREDIT_SERVICE_ERROR);
