@@ -119,7 +119,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
 		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(authDto.getCustomerId());
 		if (coreCustomerInf == null){
-			throw new OrderPayDealException("AUTH_FAIL", "客户信息不存在");
+			return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户信息不存在")));
 		}
 
 		//获取实名认证请求str
@@ -175,7 +175,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 		queryWrapper.eq("customer_id", faceDto.getCustomerId());
 		CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectOne(queryWrapper);
 		if (coreCustomerInf == null || "01".equals(coreCustomerInf.getRealNameStatus())){
-			throw new OrderPayDealException("AUTH_FAIL", "实名认证未通过，无法进行人脸识别");
+			return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "实名认证未通过，无法进行人脸识别")));
 		}
         //获取请求str
         String reqStr = getFaceReqStr(faceDto);

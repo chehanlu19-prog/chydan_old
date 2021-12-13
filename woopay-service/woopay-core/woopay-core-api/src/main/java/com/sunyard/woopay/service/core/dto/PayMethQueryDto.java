@@ -26,11 +26,9 @@ public class PayMethQueryDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "类型(平台-P 商户-M)",required = true)
     private String type;
 
-	@NotNull
 	@ApiModelProperty(value = "收单通道编号",required = true)
 	private String galleryId;
 
-	@NotNull
 	@ApiModelProperty(value = "支付渠道", required = true)
 	private String payChannel;
 
