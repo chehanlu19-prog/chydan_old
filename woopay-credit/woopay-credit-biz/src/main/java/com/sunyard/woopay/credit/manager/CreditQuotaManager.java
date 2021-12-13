@@ -1,6 +1,5 @@
 package com.sunyard.woopay.credit.manager;
 
-import cn.hutool.core.util.StrUtil;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -161,7 +160,7 @@ public class CreditQuotaManager {
 	public boolean updateCrUserInfo(CrUserCreditInfo crUserInfo,String status,BigDecimal creditAmt) {
 		//更新授信结果
 		crUserInfo.setCreditTime(LocalDateTime.now());
-		crUserInfo.setCreditStatus(ParamResolver.getStr(status));//已授信
+		crUserInfo.setCreditStatus("03");//已授信
 		crUserInfo.setDefaultQuota(creditAmt);//由风控给出
 		crUserInfo.setUsableQuota(creditAmt);
 		crUserCreditInfoService.updateById(crUserInfo);

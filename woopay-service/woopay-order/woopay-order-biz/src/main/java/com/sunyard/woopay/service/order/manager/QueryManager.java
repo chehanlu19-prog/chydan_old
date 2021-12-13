@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
-import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -13,6 +13,7 @@ import com.sunyard.woopay.service.channel.dto.response.PayQueryResDto;
 import com.sunyard.woopay.service.channel.dto.response.RefundQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
+import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
@@ -21,6 +22,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -38,6 +42,9 @@ public class QueryManager {
 
 	@Autowired
 	private PayNotifyManager payNotifyManager;
+
+	@Autowired
+	private RefundNotifyManager refundNotifyManager;
 
 	@Autowired
 	private IntoFeign intoFeign;
@@ -101,26 +108,39 @@ public class QueryManager {
 	public void refundResultQuery() {
 		//查询退款流水表中为退款中的流水
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.in("refund_status","2","4");
-		queryWrapper.isNotNull("prnt_refund_id");
+		queryWrapper.eq("refund_status", RefundStatusEnum.REFUNDING.getCode());
+		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.list(queryWrapper);
 		for(OrderLogRefund orderLogRefund :orderLogRefundList){
-
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(orderLogRefund.getRefundId());
-			R result = cannelFeign.refundQuery(refundQueryDto);
+	/*		R result = cannelFeign.refundQuery(refundQueryDto);
 			if(result.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result.getMsg());
 			}
-			RefundQueryResDto respDto = (RefundQueryResDto)result.getData();
+			RefundQueryResDto respDto = (RefundQueryResDto)result.getData();*/
 			//调退款结果到账通知
+
+			//模拟返回查询结果
+			RefundQueryResDto respDto = new RefundQueryResDto();
+			respDto.setStatus("3");
+			respDto.setTxSN(orderLogRefund.getRefundId());
+
 			/**
 			 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
 			 */
-			if(respDto.getStatus().equals("20")||respDto.getStatus().equals("30")){
-
+			RefundResultNotifyReqDto respDto1 = new RefundResultNotifyReqDto();
+			if(respDto.getStatus().equals("20")){
+				respDto1.setOrderStatus("3");
+			}else if(respDto.getStatus().equals("30")){
+				respDto1.setOrderStatus("4");
 			}
-
+			respDto1.setRefundId(respDto.getTxSN());
+			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
+			if(StringUtils.isNotEmpty(respDto1.getOrderStatus())){
+				refundNotifyManager.refundResultNotify(respDto1);
+			}
 		}
 	}
 

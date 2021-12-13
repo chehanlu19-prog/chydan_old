@@ -129,9 +129,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	 * @return
 	 */
 	@Override
-	public boolean updateOrderStatus(OrderLogPay orderLogPay, String orderStatus) {
+	public boolean updateOrderStatus(String orderId, String orderStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
-		ordPay.setOrderId(orderLogPay.getOrderId());
+		ordPay.setOrderId(orderId);
 		ordPay.setOrderStatus(orderStatus);
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);
