@@ -130,7 +130,7 @@ public class CreditQuotaManager {
 				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed(respDto,"风控准入未通过");
 			}
-
+			//todo 调风控进行评分处理 评分接口及规则待定
 			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());
 			BigDecimal usableAmt = creditAmt.subtract(usedQuota);
 			//更新授信结果 -已授信
@@ -162,7 +162,7 @@ public class CreditQuotaManager {
 		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
 		BeanUtils.copyProperties(req,crUserInfo);
 		crUserInfo.setType(type);
-		crUserInfo.setCreditStatus(CreditStatusEnum.WAIT_CREDIT.getCode());//待授信
+		crUserInfo.setCreditStatus(ParamResolver.getStr("WAIT_CREDIT"));//待授信
 		crUserInfo.setFreezeQuota(new BigDecimal(0.00));
 		crUserInfo.setOverQuota(new BigDecimal(0.00));
 		crUserCreditInfoService.saveInfo(crUserInfo);
@@ -187,7 +187,7 @@ public class CreditQuotaManager {
 	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
 		try{
 			req.validateParam();
-			String MCH_TYPE = CreditStatusEnum.MCH_TYPE.getCode();
+			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
 			MerchantCreditQuotaRespDto respDto = new MerchantCreditQuotaRespDto();
 			//根据商户号查询授信信息表
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
@@ -211,8 +211,8 @@ public class CreditQuotaManager {
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
 			req.validateParam();
-			String MCH_TYPE = CreditStatusEnum.MCH_TYPE.getCode();
-			String CUST_TYPE = CreditStatusEnum.CUST_TYPE.getCode();
+			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
+			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
 			//根据商户号查询授信信息表
 			CrUserCreditInfo mchCreditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
 			if(mchCreditInfo==null){

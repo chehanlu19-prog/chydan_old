@@ -71,7 +71,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		CustomerInfoDto customerInfoDto = new CustomerInfoDto();
 		customerInfoDto.setCustomerId(orderLogPay.getCustomerId());//客户编号
 		customerInfoDto.setCustomerName(orderLogPay.getCustomerName());//客户名称
-		queryPayOrderRespDto.setCustomerInfo(customerInfoDto);
+		queryPayOrderRespDto.setCustomerInfoDto(customerInfoDto);
 
 		//订单信息
 		QueryPayOrderRespOrderInfoDto queryPayOrderRespOrderInfoDto = new QueryPayOrderRespOrderInfoDto();
@@ -80,13 +80,13 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识
-		queryPayOrderRespDto.setOrderInfo(queryPayOrderRespOrderInfoDto);
+		queryPayOrderRespDto.setOrderInfoDto(queryPayOrderRespOrderInfoDto);
 
 		//场景信息
 		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
 		scenesInfoDto.setStoreId(orderLogPay.getStoreId());//门店编号
 		scenesInfoDto.setStoreName(orderLogPay.getStoreName());//门店名称
-		queryPayOrderRespDto.setScenesInfo(scenesInfoDto);
+		queryPayOrderRespDto.setScenesInfoDto(scenesInfoDto);
 
 		return queryPayOrderRespDto;
 	}

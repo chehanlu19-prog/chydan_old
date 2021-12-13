@@ -143,9 +143,9 @@ public class PaySplitAcctManage {
 	public PayApiDto payApiDto(OrderLogPay ordPay,OrderLogSplit orderLogSplit){
 		PayApiDto payApiDto = new PayApiDto();
 		payApiDto.setTxSN(sequence.nextNo());//交易流水号
-		payApiDto.setPayerUserID(orderLogSplit.getPyerId());//付款用户id
-		payApiDto.setPayeeUserID(orderLogSplit.getPyeeId());//收款用户id
-		payApiDto.setPayeeAccountNumber(orderLogSplit.getPyeeOutAcctNo());//收款用户账号
+		payApiDto.setPayerUserID(orderLogSplit.getPyerOutAcctNo());//付款用户id
+		payApiDto.setPayeeUserID(orderLogSplit.getPyeeOutAcctNo());//收款用户id
+		payApiDto.setPayeeAccountNumber("");//收款用户账号
 		payApiDto.setPaymentWay("00");//00=余额支付
 		payApiDto.setNoticeURL("");//后台通知地址
 		payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
@@ -234,30 +234,29 @@ public class PaySplitAcctManage {
 	 * @return
 	 */
 	public OrderLogSplit splitCreate(String splitType, BigDecimal splitAmt, String orderId, BookBatchQueryRespDto.ElecBookRespDto pyerElecBook, BookBatchQueryRespDto.ElecBookRespDto pyeeElecBook){
-		//登记分账信息表-商户收款户
-		OrderLogSplit mchSplit = new OrderLogSplit();
-		mchSplit.setSplitId(sequence.nextNo());
-		mchSplit.setOrderId(orderId);//订单号
-		mchSplit.setSplitType(splitType);
-		//商户收款金额= 订单实付金额
-		mchSplit.setSplitAmt(splitAmt);//分账金额
-		mchSplit.setPyerSrcTp(pyerElecBook.getBlngSrcTp());
-		mchSplit.setPyerId(pyerElecBook.getBlngSrcId());
-		mchSplit.setPyerAcctNo(pyerElecBook.getBookNo());
-		mchSplit.setPyerName(pyerElecBook.getAcctName());
-		mchSplit.setPyerBookNo(pyerElecBook.getBookNo());
-		mchSplit.setPyerOutAcctNo(pyerElecBook.getOutAcctNo());
-		mchSplit.setPyeeSrcTp(pyeeElecBook.getBlngSrcTp());
-		mchSplit.setPyeeId(pyeeElecBook.getBlngSrcId());
-		mchSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
-		mchSplit.setPyeeName(pyeeElecBook.getAcctName());
-		mchSplit.setPyeeOutAcctNo(pyeeElecBook.getOutAcctNo());
-		mchSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
-		mchSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
-		if(mchSplit.getPyeeSrcTp().equals(mchSplit.getPyerSrcTp())){
-			mchSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
+		//登记分账信息表
+		OrderLogSplit orderLogSplit = new OrderLogSplit();
+		orderLogSplit.setSplitId(sequence.nextNo());
+		orderLogSplit.setOrderId(orderId);//订单号
+		orderLogSplit.setSplitType(splitType);
+		orderLogSplit.setSplitAmt(splitAmt);//分账金额
+		orderLogSplit.setPyerSrcTp(pyerElecBook.getBlngSrcTp());
+		orderLogSplit.setPyerId(pyerElecBook.getBlngSrcId());
+		orderLogSplit.setPyerAcctNo(pyerElecBook.getBookNo());
+		orderLogSplit.setPyerName(pyerElecBook.getAcctName());
+		orderLogSplit.setPyerBookNo(pyerElecBook.getBookNo());
+		orderLogSplit.setPyerOutAcctNo(pyerElecBook.getOutUserId());
+		orderLogSplit.setPyeeSrcTp(pyeeElecBook.getBlngSrcTp());
+		orderLogSplit.setPyeeId(pyeeElecBook.getBlngSrcId());
+		orderLogSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
+		orderLogSplit.setPyeeName(pyeeElecBook.getAcctName());
+		orderLogSplit.setPyeeOutAcctNo(pyeeElecBook.getOutUserId());
+		orderLogSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
+		orderLogSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
+		if(orderLogSplit.getPyeeSrcTp().equals(orderLogSplit.getPyerSrcTp())){
+			orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
 		}
-		return mchSplit;
+		return orderLogSplit;
 	}
 
 	/**
@@ -295,13 +294,13 @@ public class PaySplitAcctManage {
 			mktSplit.setPyerBookNo(respDto.getBookNo());
 			mktSplit.setPyerAcctNo(respDto.getAcctNo());
 			mktSplit.setPyerName(respDto.getAcctName());
-			mktSplit.setPyerOutAcctNo(respDto.getOutAcctNo());
+			mktSplit.setPyerOutAcctNo(respDto.getOutUserId());
 			mktSplit.setPyeeSrcTp(pyeeElecBook.getBlngSrcTp());
 			mktSplit.setPyeeId(pyeeElecBook.getBlngSrcId());
 			mktSplit.setPyeeAcctNo(pyeeElecBook.getAcctNo());
 			mktSplit.setPyeeName(pyeeElecBook.getAcctName());
 			mktSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
-			mktSplit.setPyeeOutAcctNo(pyeeElecBook.getOutAcctNo());
+			mktSplit.setPyeeOutAcctNo(pyeeElecBook.getOutUserId());
 			mktSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
 			if(mktSplit.getPyeeSrcTp().equals(mktSplit.getPyerSrcTp())){
 				mktSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账

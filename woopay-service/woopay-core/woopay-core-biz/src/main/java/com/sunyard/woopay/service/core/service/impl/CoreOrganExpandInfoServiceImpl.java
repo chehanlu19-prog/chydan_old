@@ -370,10 +370,9 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		bindBankCardInfo.setBankBranchName(bankCardPo.getBranchName());
 		bindBankCardInfo.setBankBranchCode(bankCardPo.getCnapsCode());
 		bindBankCardInfo.setBankAcctNo(bankCardPo.getBankAccountNumber());
-
 		bindBankCardInfo.setCity(bankCardPo.getBankCity());
 		bindBankCardInfo.setProvince(bankCardPo.getBankProvince());
-
+		bindBankCardInfo.setName(bankCardPo.getBankAccountName());
 		dto.setBindBankCardInfo(bindBankCardInfo);
 		dto.setOperationFlag(bankCardPo.getOperationFlag());
 		log.info("绑卡提交数据组装完成========================");
@@ -418,6 +417,15 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 	public OpenAccountReqDto buildOpenAccount(CoreOrganInfo coreOrganInfo){
 		log.info("开户申请========================数据组装开始");
 		OpenAccountReqDto dto=new OpenAccountReqDto();
+		log.info("获取默认通道信息========================");
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.last("limit 1");
+		queryWrapper.orderByAsc("GALLERY_ID");
+		CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoMapper.selectOne(queryWrapper);
+		log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
+		dto.setBlngSrcId(coreOrganInfo.getOrganId());
+		dto.setBlngSrcTp(coreOrganInfo.getType());
+		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
 		if(StringUtils.equals(coreOrganInfo.getUserType(), "00")){
 			// 企业开户
 			dto.setAcctType(coreOrganInfo.getUserType());
@@ -437,8 +445,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			businessInfo.setExpiryDate(corporationPo.getAllLicenceExpiryDate());
 			// 法人信息域 LegalPersonInfo
 			QueryWrapper corporationLP=new QueryWrapper<>();
-			corporationQW.eq("organ_id",coreOrganInfo.getOrganId());
-			corporationQW.eq("param_name","LegalPerson");
+			corporationLP.eq("organ_id",coreOrganInfo.getOrganId());
+			corporationLP.eq("param_name","LegalPerson");
 			CoreOrganExpandInfo infoLegalPerson=this.baseMapper.selectOne(corporationLP);
 			LegalPersonPo legalPersonPo=JSONUtil.toBean(JSONUtil.toJsonStr(infoCorporation.getParamValue()),LegalPersonPo.class);
 			log.info("法人信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(legalPersonPo)));

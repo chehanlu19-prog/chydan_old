@@ -3,6 +3,8 @@ package com.sunyard.woopay.api.response;
 import com.sunyard.woopay.api.WoopayResponseContent;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @ClassName QueryPayOrderResponse
  * @PACKAGE_NAME: com.sunyard.woopay.api.response
@@ -88,6 +90,30 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 	 * 场景信息
 	 */
 	private ScenesInfoDto scenesInfoDto;
+
+	/**
+	 * 分期信息
+	 */
+	private List<StageInfoDto> stageInfoDtos;
+
+	@Data
+	public static class StageInfoDto {
+
+		/**
+		 * 期数
+		 */
+		private String stagePhase;
+
+		/**
+		 * 计划还款金额
+		 */
+		private String planRepayAmt;
+
+		/**
+		 * 计划还款日期
+		 */
+		private String planRepayDate;
+	}
 
 	@Data
 	public static class CustomerInfoDto{
