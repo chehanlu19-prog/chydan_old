@@ -230,7 +230,52 @@ export default {
           }
           submitUrl = uploadImage
           break;
-      
+        case 1:
+          // 绑卡申请
+          data = {
+            createdTime: this.formDataOpenAccount.createdTime,
+            deletedFlag: this.formDataOpenAccount.deletedFlag,
+            organExpandId: this.formDataOpenAccount.organExpandId,
+            organId: this.formDataOpenAccount.organId,
+            paramName: this.formDataOpenAccount.paramName,
+            paramValue: this.formDataOpenAccount.paramValue,
+            updatedTime: this.formDataOpenAccount.updatedTime,
+          }
+          submitUrl = bindBankCard
+          break;
+        case 2:
+          // 绑卡确认
+          data = {
+            amount: this.formDataOpenAccount.amount,
+            organId: this.formDataOpenAccount.organId,
+            smscode: this.formDataOpenAccount.smscode, 
+          }
+          submitUrl = bindBankCardComfirm
+          break;
+         case 4:
+          // 签约入网
+          data = {
+            immediatelySign: this.formDataOpenAccount.immediatelySign,
+            organId: this.formDataOpenAccount.organId,
+            protocolNumber: this.formDataOpenAccount.protocolNumber, 
+            protocolSignPhoneNumber: this.formDataOpenAccount.protocolSignPhoneNumber, 
+            protocolSignerType: this.formDataOpenAccount.protocolSignerType, 
+          }
+          submitUrl = signApply
+          break;
+        case 5:
+          // 进件
+          data = {
+            appId: this.formDataOpenAccount.appId,
+            authPath: this.formDataOpenAccount.authPath,
+            category: this.formDataOpenAccount.category, 
+            organId: this.formDataOpenAccount.organId, 
+            payType: this.formDataOpenAccount.payType, 
+            payWay: this.formDataOpenAccount.payWay, 
+            servicePhone: this.formDataOpenAccount.servicePhone, 
+          }
+          submitUrl = incomeApply
+          break;
         default:
           break;
       }

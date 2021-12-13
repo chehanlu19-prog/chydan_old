@@ -1536,7 +1536,7 @@ export const openAccountCorporationOption = {
     {
       //企业开户影印件：CorporationPhoto
       icon: 'el-icon-edit-outline',
-      label: '企业开户影印件',
+      label: '影印件采集',
       arrow: false,
       prop: 'CorporationPhoto',
       column: [
@@ -1600,7 +1600,7 @@ export const openAccountCorporationOption = {
         },
       ]
     },{
-      "label": '绑卡申请',
+      "label": '绑卡提交',
       "arrow": false,
       "prop": 'BankAccount',
       "colors":"#F7BA2A",
@@ -1733,7 +1733,7 @@ export const openAccountCorporationOption = {
     },{
       "label": '绑卡确认',
       "arrow": false,
-      "prop": 'BindConfirm',//?文档里没有字段名
+      "prop": 'BindConfirm',
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
@@ -1788,7 +1788,7 @@ export const openAccountCorporationOption = {
       ]
     }, {
       icon: 'el-icon-edit-outline',
-      label: '企业信息',
+      label: '开户',
       arrow: false,
       prop: 'CorporationInfo',
       column: [
@@ -2125,7 +2125,7 @@ export const openAccountCorporationOption = {
         },
       ]
     },{
-      "label": '签约入网',
+      "label": '签约',
       "arrow": false,
       "prop": 'Sign',//?文档里没有字段名
       "colors":"#F7BA2A",
@@ -2154,6 +2154,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "协议模板编号",
           "prop": "bindingTxSN",
+          disabled:true,
           "span": 12,
           "rules": [
             {
@@ -2656,7 +2657,7 @@ export const openAccountRetailerOption = {
         },
         {
           "type": "date",
-          "label": "",
+          "label": "工商执照发证日",
           "prop": "retailerLicenseIssDate",
           "span": 12,
           format: 'yyyy-MM-dd',

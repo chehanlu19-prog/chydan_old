@@ -72,3 +72,49 @@ export function uploadImage(data){
     data: data
   })
 }
+
+//绑卡申请
+export function bindBankCard(data){
+  return request({
+    url: '/coreorganexpandinfo/bindBankCard',
+    method: 'post',
+    data: data
+  })
+}
+//绑卡确认
+export function bindBankCardComfirm(data){
+  return request({
+    url: '/coreorganexpandinfo/bindBankCardComfirm',
+    method: 'post',
+    data: data
+  })
+}
+
+//企业信息
+
+//签约入网
+export function signApply(data){
+  return request({
+    url: '/coreorganexpandinfo/sign/apply',
+    method: 'post',
+    data: data
+  })
+}
+//进件
+export function incomeApply(data){
+  return request({
+    url: '/coreorganexpandinfo/income/apply',
+    method: 'post',
+    data: data
+  })
+}
+
+
+
+
+
+//经营者证件信息
+
+//经营者工商信息
+
+//经营者影印件
