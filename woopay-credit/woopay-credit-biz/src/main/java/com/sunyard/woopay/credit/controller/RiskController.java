@@ -3,6 +3,7 @@ package com.sunyard.woopay.credit.controller;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.RiskInterfaceReqDto;
+import com.sunyard.woopay.credit.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.credit.manager.RiskManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,11 +26,12 @@ public class RiskController {
 	@Inner(value = false)
 	@RequestMapping("/risk")
 	public R risk(@RequestBody RiskInterfaceReqDto riskReqDto){
+		RiskInterfaceRespDto riskInterfaceRespDto = new RiskInterfaceRespDto();
 		try {
-			return riskManage.risk(riskReqDto);
+			return R.ok(riskManage.risk(riskReqDto));
 		} catch (Exception e) {
-			e.printStackTrace();
-			return R.failed();
+			log.info("调风控失败");
+			return R.failed("调风控失败");
 		}
 	}
 }
