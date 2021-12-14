@@ -1,11 +1,13 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
@@ -15,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 /**
  * @Description 支付订单查询
@@ -88,8 +91,13 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		scenesInfoDto.setStoreName(orderLogPay.getStoreName());//门店名称
 		queryPayOrderRespDto.setScenesInfoDto(scenesInfoDto);
 
+		//分期信息
+		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
+			List<StageInfoDto> stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), StageInfoDto.class);
+			queryPayOrderRespDto.setStageInfoDtos(stageInfoDtos);
+		}
+
 		return queryPayOrderRespDto;
 	}
-
 
 }

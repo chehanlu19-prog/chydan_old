@@ -197,12 +197,17 @@ public class OpenAccountTest {
 	public void signApply() {
 		String apiUrl = "http://127.0.0.1:9002/open/sign/apply";
 		UserSignApplyReqDto request = new UserSignApplyReqDto();
-		request.setBlngSrcId("619172773667405826");
-		request.setBlngSrcTp("P");
+		request.setBlngSrcId("619172773667405825");
+		request.setBlngSrcTp("M");
 		request.setGalleryId("517796156869181440");
 		request.setAcctType("00");
-		request.setProtocolNumber("12222");
-		request.setProtocolSignerType("10");
+		request.setProtocolNumber("000110");
+		request.setProtocolSignerType("20");
+		ConsigneePersonInfo consigneePersonInfo = new ConsigneePersonInfo();
+		consigneePersonInfo.setName("牛啊");
+		consigneePersonInfo.setNumber("340822199409021116");
+		consigneePersonInfo.setContactNumber("17316904060");
+		request.setConsigneePersonInfo(consigneePersonInfo);
 		request.setProtocolSignPhoneNumber("17316904060");
 		request.setImmediatelySign("10");
 
