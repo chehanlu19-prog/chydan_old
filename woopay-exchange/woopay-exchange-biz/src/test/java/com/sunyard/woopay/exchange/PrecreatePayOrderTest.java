@@ -3,8 +3,14 @@ package com.sunyard.woopay.exchange;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.exchange.dto.CustHstCspInfo;
+import com.sunyard.woopay.exchange.dto.GoodInfo;
+import com.sunyard.woopay.exchange.dto.MbrInfo;
+import com.sunyard.woopay.exchange.dto.MerchantRemarkDto;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,7 +32,7 @@ public class PrecreatePayOrderTest {
 
 		//请求报文头
 		request.put( "version" , "1.0" );
-		request.put( "signType" , "RSA2" );
+		request.put( "signType" , "NA" );
 		request.put( "sign" , "11111" );
 		request.put( "reqDate" , DateUtils.getDate() );
 		request.put( "reqTime" , DateUtils.getTime() );
@@ -41,22 +47,57 @@ public class PrecreatePayOrderTest {
 		bizContent.put( "bizScenes" , "01" );
 
 		Map < String, String > devcInfo = new HashMap <>( );
+		devcInfo.put( "imei" , "111222" );
 		devcInfo.put( "ip" , "www.devcInfo.com" );
-		bizContent.put( "devcInfo" , devcInfo );
+		devcInfo.put( "gpsLongitude" , "N30" );
+		devcInfo.put( "gpsLatitude" , "E80" );
+		devcInfo.put( "deviceType" , "2" );
+		devcInfo.put( "deviceName" , "手机" );
+		devcInfo.put("networkType", "0" );
+		bizContent.put( "devcInfo" , devcInfo);
 
 		bizContent.put( "returnUrl" , "www.returnUrl.com" );
 		bizContent.put( "quitUrl" , "www.quitUrl.com" );
 		bizContent.put( "notifyUrl" , "www.notifyUrl.com" );
 		bizContent.put( "overTime" , "60" );
-		bizContent.put( "customerId" , "10002" );
 
 		Map < String, String > orderInfoDto = new HashMap <>( );
 		orderInfoDto.put( "subject" , "subject-test" );
-		orderInfoDto.put( "merchantId" , "20000" );
+		orderInfoDto.put( "merchantId" , "9999" );
 		orderInfoDto.put( "inAcctNo" , "zhangbu_01" );
-		orderInfoDto.put( "sumAmt" , "100.00" );
-		orderInfoDto.put( "disableStg" , "00" );
+		orderInfoDto.put( "sumAmt" , "400.00" );
+		orderInfoDto.put( "disableStg" , "0" );
 		bizContent.put( "orderInfo" , orderInfoDto );
+
+		List<GoodInfo> goodInfoList = new ArrayList<>();
+		GoodInfo goodInfo = new GoodInfo();
+		goodInfo.setMrchntName("10");
+		goodInfo.setGoodName("商品一");
+		goodInfo.setGoodDesc("描述一");
+		goodInfo.setGoodPrice("300.00");
+		goodInfoList.add(goodInfo);
+		GoodInfo goodInfo1 = new GoodInfo();
+		goodInfo1.setMrchntName("品牌二");
+		goodInfo1.setGoodName("商品二");
+		goodInfo1.setGoodDesc("描述二");
+		goodInfo1.setGoodPrice("100.00");
+		goodInfoList.add(goodInfo1);
+		bizContent.put( "goodInfoList" , goodInfoList );
+
+		MerchantRemarkDto merchantRemarkDto = new MerchantRemarkDto();
+		CustHstCspInfo custHstCspInfo = new CustHstCspInfo();
+		custHstCspInfo.setIsExistHisTrans("0");
+		custHstCspInfo.setLastCspTime("20201010 100000");
+		custHstCspInfo.setLastCspMode("1");
+		custHstCspInfo.setAnnCspCnt("5");
+		merchantRemarkDto.setCustHstCspInfo(custHstCspInfo);
+		MbrInfo mbrInfo = new MbrInfo();
+		mbrInfo.setMbrId("mbrId_00001");
+		mbrInfo.setMbrPhn("13988888888");
+		mbrInfo.setMbrRegTime("20211201 120000");
+		mbrInfo.setMbrLastActTime("20211201 120000");
+		merchantRemarkDto.setMbrInfo(mbrInfo);
+		bizContent.put("merchantRemark",merchantRemarkDto);
 
 		Map < String, String > scenesInfoDto = new HashMap <>( );
 		scenesInfoDto.put( "storeId" , "mendian_001" );

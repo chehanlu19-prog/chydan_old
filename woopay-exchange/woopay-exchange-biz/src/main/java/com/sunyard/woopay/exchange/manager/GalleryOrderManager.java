@@ -17,6 +17,7 @@ import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.GoodInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
@@ -36,10 +37,11 @@ import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -55,7 +57,6 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class GalleryOrderManager {
 
     @Autowired
@@ -76,6 +77,15 @@ public class GalleryOrderManager {
 
     @Autowired(required = false)
     private AccountServiceFeign accountServiceFeign;
+
+	//商户APPID
+	@Value("${woopay.appId}")
+	private String appId;
+
+	//平台名称
+	@Value("${woopay.platformName}")
+	private String platformName;
+
 
 
     /**
@@ -170,7 +180,7 @@ public class GalleryOrderManager {
         quotaChangeReqDto.setChangeAmout(orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt()));//变更金额
         R result = intoFeign.quotaChange(quotaChangeReqDto);
         if(result.isFail()){
-            throw new OrderPayDealException(OrderPayDealError.CREDIT_SERVICE_ERROR);
+            throw new OrderPayDealException(OrderPayDealError.FREEZE_RUOTA_ERROR);
         }
         //通知订单中心更新额度冻结状态
         PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
@@ -233,7 +243,7 @@ public class GalleryOrderManager {
         payApiDto.setPayerUserID(orderLogPay.getCustomerId());//付款用户 ID
         payApiDto.setAmount(String.valueOf(orderLogPay.getOrderPayAmt()));//支付金额
 		payApiDto.setGoodsTag("");//订单优惠标记
-        payApiDto.setPlatformName("31");//平台名称
+        payApiDto.setPlatformName(platformName);//平台名称
         payApiDto.setHasSubsequentSplit("");//是否有后续分账，1-否(默认)，2-是
         payApiDto.setNoticeURL("");//后台通知地址
         payApiDto.setRemark("");//备注
@@ -299,20 +309,23 @@ public class GalleryOrderManager {
             }
 
             //用户ip，使用订单中IP及其他设备信息里的IP地址
-            /*if(orderLogPay.getDevcInfo()==null || orderLogPay.getDevcInfo().equals("")){
-                return R.failed("订单中的IP及其他设备信息不全！");
+            if(orderLogPay.getDevcInfo()==null || orderLogPay.getDevcInfo().equals("")){
+				throw new OrderPayDealException(OrderPayDealError.NO_IP_ERROR);
             }
-            DevcInfo devcInfo = ConvertUtils.convertData(JSONObject.parseObject(orderLogPay.getDevcInfo()),DevcInfo.class);
-            if(devcInfo.getIp()==null || devcInfo.getIp().equals("")){
-                return R.failed("订单中的IP地址信息不全！");
+			String devcInfoStr = StringEscapeUtils.unescapeJava(orderLogPay.getDevcInfo());
+			if (devcInfoStr.startsWith("\"")) {
+				devcInfoStr = devcInfoStr.substring(1, devcInfoStr.length());
+			}
+			if (devcInfoStr.endsWith("\"")) {
+				devcInfoStr = devcInfoStr.substring(0, devcInfoStr.length() - 1);
+			}
+            DevcInfo devcInfo = ConvertUtils.convertData(JSONObject.parseObject(devcInfoStr),DevcInfo.class);
+			if(devcInfo.getIp()==null || devcInfo.getIp().equals("")){
+				throw new OrderPayDealException(OrderPayDealError.NO_IP_ERROR);
             }
-            payApiDto.setClientIP(devcInfo.getIp());*/
-			// TODO: 2021/12/12
-			payApiDto.setClientIP("www.test123.com");//用户ip测试数据
+            payApiDto.setClientIP(devcInfo.getIp());
 
-            //设置AppId，直接查询本地数据即可
-			// TODO: 2021/12/12
-            payApiDto.setSubAppID("wecat-woopayId");//AppID微信必填PayType=31、支付宝选填（支付宝直连必填）
+            payApiDto.setSubAppID(appId);//AppID微信必填PayType=31、支付宝选填（支付宝直连必填）
         }else{
             //支付方式为余额支付
             payApiDto.setPaymentWay("00");//支付方式--00=余额支付，10=快捷支付，80-跳转支付
@@ -327,6 +340,7 @@ public class GalleryOrderManager {
         //调用中金通道下单
         log.info("通道下单输入信息：【{}】", payApiDto);
         R r = cpcnServiceFeign.payApi(payApiDto);
+
 		if(r.isFail() || r.getData()==null || r.getData().equals("")){
 			orderPayRespDto.setResult("F");//处理结果
 			orderPayRespDto.setResultMsg(r.getMsg());//结果描述

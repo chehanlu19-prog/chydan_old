@@ -1,6 +1,6 @@
 package com.sunyard.woopay.service.core.dto;
 
-import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
@@ -19,16 +19,20 @@ import java.io.Serializable;
 public class CustomerSyncDto implements ApiReqContentDto, Serializable {
 
 	@NotNull
+	@NotContainChinese
+	@MaxLength(value = 64)
     @ApiModelProperty(value = "客户号", required = true)
     private String customerId;
 
 	@NotNull
+	@MaxLength(value = 256)
     @ApiModelProperty(value = "客户姓名",required = true)
     private String customerName;
 
-    @NotNull
-    @ApiModelProperty(value = "手机号码",required = true)
-    private String phoneNumber;
+	@NotNull
+	@MaxLength(value = 11)
+	@ApiModelProperty(value = "手机号码", required = true)
+	private String phoneNumber;
 
     @ApiModelProperty(value = "客户在woopay小程序的唯一识别号")
     private String unionId;
