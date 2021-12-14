@@ -38,8 +38,10 @@ public interface SysDeptService extends IService<SysDept> {
 	/**
 	 * 查询部门树菜单
 	 * @return 树
+     * @param organType
+     * @param organId
 	 */
-	List<Tree<Integer>> selectTree();
+	List<Tree<Integer>> selectTree(String organType, String organId);
 
 	/**
 	 * 添加信息部门

@@ -14,13 +14,14 @@ export const tableOption = {
       "span": 12,
       display:false
     },
-
     {
       "type": "select",
       "label": "类型",
       "prop": "organType",
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
+      disabled: true,
+      value: 'P',
       "rules": [
         {
           required: true,
