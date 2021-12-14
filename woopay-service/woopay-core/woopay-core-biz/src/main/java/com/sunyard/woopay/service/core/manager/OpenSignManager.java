@@ -150,7 +150,7 @@ public class OpenSignManager {
             // 2、查询收单通道，暂不支持多通道
             QueryWrapper queryWrapper = new QueryWrapper();
             queryWrapper.last("limit 1");
-            queryWrapper.orderByDesc("GALLERY_ID");
+            queryWrapper.orderByAsc("GALLERY_ID");
             CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoService.getOne(queryWrapper);
             log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
             if(null == coreAcqGalleryInfo){

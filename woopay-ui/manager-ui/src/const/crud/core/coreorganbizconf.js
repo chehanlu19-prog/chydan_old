@@ -8,8 +8,6 @@ export const tableOption = {
   "searchMenuSpan": 6,
   "labelWidth":120 ,
   "searchLabelWidth":100,
-  "labelWidth": 120,
-  "searchLabelWidth": 100,
   "column": [
     {
       "type": "select",
@@ -45,10 +43,6 @@ export const tableOption = {
           message: '请选择机构',
         }
       ]
-      rules: [{
-        required: true,
-        message: '请选择机构',
-      }]
     },
     {
       "type": "select",
@@ -68,11 +62,7 @@ export const tableOption = {
           message: '请选择收单通道',
         }
       ]
-      search: true,
-      rules: [{
-        required: true,
-        message: '请选择收单通道',
-      }]
+
     },
     {
       "type": "select",
@@ -87,7 +77,6 @@ export const tableOption = {
           message: '请选择支付渠道',
         }
       ]
-      "span": 12
     },
     {
       "type": "select",
@@ -116,21 +105,6 @@ export const tableOption = {
           message: '请输入优先顺序',
         }
       ]
-      type: 'select',
-      dicData: [{
-        label: '1',
-        value: 1
-      }, {
-        label: '2',
-        value: 2
-      }, {
-        label: '3',
-        value: 3
-      }],
-      rules: [{
-        required: true,
-        message: '请输入优先顺序',
-      }]
     },
     {
       "type": "select",
@@ -147,8 +121,6 @@ export const tableOption = {
       "span": 12,
       display:false,
       hide:true
-      display: false,
-      hide: true
     },
     {
       "type": "datetime",
@@ -158,7 +130,6 @@ export const tableOption = {
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
       "addDisplay": false ,
-      "addDisplay": false,
       "editDisplay": false
     },
     {
@@ -168,7 +139,6 @@ export const tableOption = {
       "span": 12,
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
-      "addDisplay": false ,
       "addDisplay": false,
       "editDisplay": false
     }
@@ -176,26 +146,25 @@ export const tableOption = {
 }
 
 
-export const tableOptionSign = {
-  "border": true,
-  "index": true,
-  "indexLabel": "序号",
-  "stripe": true,
-  "menuAlign": "center",
-  "align": "center",
-  "searchMenuSpan": 6,
-  "labelWidth":120 ,
-  "searchLabelWidth":100,
-  "column": [
-    {
-  "labelWidth": 120,
-  "searchLabelWidth": 100,
-  "column": [{
-
-    },
-    {
-
-    }
-
-  ]
-}
+// export const tableOptionSign = {
+//   "border": true,
+//   "index": true,
+//   "indexLabel": "序号",
+//   "stripe": true,
+//   "menuAlign": "center",
+//   "align": "center",
+//   "searchMenuSpan": 6,
+//   "labelWidth":120 ,
+//   "searchLabelWidth":100,
+//   "column": [
+//     {
+//   "labelWidth": 120,
+//   "searchLabelWidth": 100,
+//   "column": [{
+//
+//     },
+//     {
+//
+//     }
+//
+//   ]

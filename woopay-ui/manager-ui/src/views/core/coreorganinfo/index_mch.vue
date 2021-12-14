@@ -303,6 +303,7 @@ handleClose() {
             await this.resolutionData(res.data.data,'formDataCorporation');
             // 经办人证件类型默认身份证
             this.formDataCorporation.consigneeCredentialType = "0"
+            this.formDataCorporation.unifiedSocialCreditCode=row.uniqueId
           } else if (row.userType == "01") {
             // 个体
             this.formDataRetailer = row;
@@ -312,7 +313,7 @@ handleClose() {
             this.formDataRetailer.retailerRegNumber = row.uniqueId
             this.formDataRetailer.managerCredentialType = "0"
             this.dialogFormRetailer = true;
-          } 
+          }
         })
         .catch((err) => {
           console.log(err);
@@ -399,6 +400,7 @@ handleClose() {
           categoryType:'',
           organId: '',
           allLicenceExpiryDate: '',
+        unifiedSocialCreditCode:'',
         }
         //法人信息
       const LegalPerson = {
@@ -446,7 +448,7 @@ handleClose() {
       };
       addObjEx(data)
         .then((data) => {
-          if(data.data.code == "1"){
+          if(data.code == "0"){
             this.$message.success("添加成功");
             this.$refs.form2.restFrom();
             this.dialogFormCorporation = false;

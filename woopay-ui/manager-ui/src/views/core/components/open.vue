@@ -183,7 +183,7 @@ export default {
           }
           // 给一些默认值
           // 微信进件的模板编号默认
-          this.formDataOpenAccount.protocolNumber = "000099"
+          this.formDataOpenAccount.protocolNumber = "000110"
           this.formDataOpenAccount.organId = row.organId;
           this.openVisible = true;
           this.changeRule(0, true);
@@ -296,7 +296,7 @@ export default {
             data = {
               organId: this.formDataOpenAccount.organId,
               protocolNumber: this.formDataOpenAccount.protocolNumber,
-              
+              protocolSignerType:this.formDataOpenAccount.protocolSignType
             };
             submitUrl = signApply;
             break;

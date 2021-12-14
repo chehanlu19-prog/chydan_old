@@ -527,7 +527,7 @@ export const tableOptionCorporation = {
               required: true,
               message: '请选择城市',
             }],
-            
+
         }
       ]
     }, {
@@ -642,7 +642,7 @@ export const tableOptionCorporation = {
             {
               required: true,
               message: '请选择城市',
-            }],     
+            }],
         },
         {
           "type": "select",
@@ -742,7 +742,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "统一社会信息证代码",
-          "prop": "uniqueId",
+          "prop": "unifiedSocialCreditCode",
           "span": 12,
           "rules": [
             {
@@ -755,6 +755,8 @@ export const tableOptionCorporation = {
           "label": "统一社会信息证代码有效期",
           "prop": "allLicenceExpiryDate",
           "span": 12,
+          valueFormat: "yyyyMMdd",
+          format: "yyyy-MM-dd",
           "pickerOptions": pickerOptionsAfterIncludeTodayExtra,
           "rules": [
             {
@@ -1291,7 +1293,7 @@ export const tableOptionRetailer = {
                 return res.data;//返回字典的层级结构
               },
           },
-          
+
           {
           "type": "select",
           "label": "城市",
@@ -1304,9 +1306,9 @@ export const tableOptionRetailer = {
               required: true,
               message: '请选择城市',
             }],
-            
+
         },]
-      }, 
+      },
       {
         "label": '经营者⼯商信息',
         "arrow": false,
@@ -1439,7 +1441,7 @@ export const tableOptionRetailer = {
                 message: '请选择区/县',
               }],
           },
-        
+
         ]
       },{
         "label": '经营者证件信息',
@@ -1731,6 +1733,7 @@ export const openAccountCorporationOption = {
           "label": "人民银行联行号",
           "prop": "cnapsCode",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
@@ -1987,7 +1990,7 @@ export const openAccountCorporationOption = {
             {
               required: true,
               message: '请选择城市',
-            }],     
+            }],
         },
         {
           "type": "select",
@@ -2059,6 +2062,7 @@ export const openAccountCorporationOption = {
           "label": "开户许可证核准号",
           "prop": "approvalNo",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
@@ -2118,6 +2122,7 @@ export const openAccountCorporationOption = {
           "type": "date",
           "label": "统⼀社会信息证代码发证⽇",
           disabled: true,
+          display: false,
           "prop": "allLicenceIssDate",
           "span": 12,
         },
@@ -2126,6 +2131,8 @@ export const openAccountCorporationOption = {
           "label": "统一社会信息证代码有效期",
           "prop": "allLicenceExpiryDate",
           disabled: true,
+          valueFormat: "yyyyMMdd",
+          format: "yyyy-MM-dd",
           "span": 12,
           "rules": [
             {
@@ -2228,6 +2235,7 @@ export const openAccountCorporationOption = {
           "label": "控股股东",
           "prop": "shareholder",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
@@ -2240,6 +2248,7 @@ export const openAccountCorporationOption = {
           "label": "实际控制人",
           "prop": "controller",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
