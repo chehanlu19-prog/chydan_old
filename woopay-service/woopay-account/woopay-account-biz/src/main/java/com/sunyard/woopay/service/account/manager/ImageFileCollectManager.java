@@ -155,6 +155,7 @@ public class ImageFileCollectManager {
     /**
      * 组装影印件上送参数
      * @param reqDto
+     * @param acctLogApply
      * @return
      */
     private PhotoCopyCollectDto buildReqParam(ImageFileCollectReqDto reqDto, AcctLogApply acctLogApply) {
@@ -164,6 +165,7 @@ public class ImageFileCollectManager {
             photoCopyCollectDto.setTxSN(sequence.nextNo());
             photoCopyCollectDto.setBusinessType("10");
 //            photoCopyCollectDto.setUserID(acctLogApply.getBlngSrcId());
+
             // 影印件采集存放集合
             ArrayList<ImageInfo> imageInfos = new ArrayList<>();
             if(StringUtils.equals("00", reqDto.getAcctType())){
@@ -174,6 +176,7 @@ public class ImageFileCollectManager {
                 businessLicenseCopy.setImageType("20");
                 businessLicenseCopy.setImageContent(loadImageFile(reqDto.getBusinessInfo().getCopy()));
                 imageInfos.add(businessLicenseCopy);
+
                 // 法人证件照人像面
                 ImageInfo legalPersonIdCardCopy = new ImageInfo();
                 legalPersonIdCardCopy.setImageType("10");
@@ -184,11 +187,24 @@ public class ImageFileCollectManager {
                 legalPersonIdCardNational.setImageType("11");
                 legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
                 imageInfos.add(legalPersonIdCardNational);
+
                 // 基本开户证明
                 ImageInfo openProveImageFileCopy = new ImageInfo();
                 openProveImageFileCopy.setImageType("21");
                 openProveImageFileCopy.setImageContent(loadImageFile(reqDto.getOpenProveImageFileCopy()));
                 imageInfos.add(openProveImageFileCopy);
+
+                // 经办人证件照人像面
+                ImageInfo consigneePersonInfoCopy = new ImageInfo();
+                consigneePersonInfoCopy.setImageType("13");
+                consigneePersonInfoCopy.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getCopy()));
+                imageInfos.add(legalPersonIdCardCopy);
+                // 经办人证件照国徽面
+                ImageInfo consigneePersonInfoNational = new ImageInfo();
+                consigneePersonInfoNational.setImageType("14");
+                consigneePersonInfoNational.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getCopy()));
+                imageInfos.add(legalPersonIdCardNational);
+
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 
             } else if(StringUtils.equals("01", reqDto.getAcctType())){
@@ -199,6 +215,7 @@ public class ImageFileCollectManager {
                 businessLicenseCopy.setImageType("30");
                 businessLicenseCopy.setImageContent(loadImageFile(reqDto.getRetailerInfo().getCopy()));
                 imageInfos.add(businessLicenseCopy);
+
                 // 身份证人像面
                 ImageInfo legalPersonIdCardCopy = new ImageInfo();
                 legalPersonIdCardCopy.setImageType("10");
