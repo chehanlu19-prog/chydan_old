@@ -112,6 +112,6 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
         CoreOrganKeyConf coreOrganKeyConf = new CoreOrganKeyConf();
         coreOrganKeyConf.setConfId(id);
         coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
-        return null;
+        return SqlHelper.retBool(baseMapper.updateById(coreOrganKeyConf));
     }
 }
