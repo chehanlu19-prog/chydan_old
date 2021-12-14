@@ -153,6 +153,7 @@ public class CreditQuotaManager {
 			}
 			//授信额度小于已使用额度 授信失败
 			if(usableAmt.compareTo(creditAmt) == 1){
+				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed("授信失败，授信额度小于已使用额度");
 			}
 			updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,usableAmt);
