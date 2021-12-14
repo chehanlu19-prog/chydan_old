@@ -67,6 +67,7 @@ public class OrderManager {
 			}
 			tx5011Request.setSplitItemsList(imageInfoList);
 		}
+		tx5011Request.setPayeeAccountNumber("");
         //交易金额元转为分
 		String reqAmount = NumberUtils.yuanToCentString(payApiDto.getAmount());
         tx5011Request.setAmount(reqAmount);

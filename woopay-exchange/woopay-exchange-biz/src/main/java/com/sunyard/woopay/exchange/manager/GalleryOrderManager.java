@@ -271,8 +271,8 @@ public class GalleryOrderManager {
 			return orderPayRespDto;
         }
         ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(res.getData(),ElecAcctQueryRespDto.class);
-        payApiDto.setPayeeUserID(elecAcctQueryRespDto.getBlngSrcId());//收款用户 ID
-        payApiDto.setPayeeAccountNumber(elecAcctQueryRespDto.getOutAcctNo());//收款用户账号
+        payApiDto.setPayeeUserID(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
+//        payApiDto.setPayeeAccountNumber(elecAcctQueryRespDto.getOutAcctNo());//收款用户账号
 
         //区分支付方式
         if(reqContentDto.getPayMethId().equals("01")){

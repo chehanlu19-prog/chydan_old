@@ -53,8 +53,8 @@ public class GalleryCreateReqDto implements BaseReqContentDto {
 		OrderException.isEmpty("订单类别",orderType);
 		OrderException.isEmpty("付款方编号",pyerNo);
 		OrderException.isEmpty("付款方名称",pyerName);
-		OrderException.isEmpty("收款方编号",pyeeNo);
-		OrderException.isEmpty("收款方账号",pyeeId);
+		/*OrderException.isEmpty("收款方编号",pyeeNo);
+		OrderException.isEmpty("收款方账号",pyeeId);*/
 		OrderException.isEmpty("收款方名称",pyeeName);
 		if(amt.compareTo(new BigDecimal(0))<=0){
 			throw OrderException.AMT_ILLEGAL;
