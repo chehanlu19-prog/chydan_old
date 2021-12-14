@@ -2,26 +2,32 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.AcctPayTypeEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
+import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.data.ConsigneePersonInfo;
 import com.sunyard.woopay.service.account.dto.req.UserIncomeApplyReqDto;
 import com.sunyard.woopay.service.account.dto.req.UserSignApplyReqDto;
 import com.sunyard.woopay.service.account.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.core.dto.IncomeApplyInfoDto;
 import com.sunyard.woopay.service.core.dto.SignApplyInfoDto;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
+import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author daoq.c
@@ -32,11 +38,17 @@ import java.util.List;
 @Service
 public class OpenSignManager {
 
+    @Value("${woopay.appId}")
+    private String appId;
+
     @Autowired
     private AccountServiceFeign accountServiceFeign;
 
     @Autowired
     private CoreOrganInfoService coreOrganInfoService;
+
+    @Autowired
+    private CoreOrganExpandInfoService coreOrganExpandInfoService;
 
     @Autowired
     private CoreAcqGalleryInfoService coreAcqGalleryInfoService;
@@ -99,13 +111,21 @@ public class OpenSignManager {
         userSignApplyReqDto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
         userSignApplyReqDto.setAcctType(coreOrganInfo.getUserType());
         userSignApplyReqDto.setProtocolNumber(signApplyInfoDto.getProtocolNumber());
-        userSignApplyReqDto.setImmediatelySign(signApplyInfoDto.getImmediatelySign());
         userSignApplyReqDto.setProtocolSignerType(signApplyInfoDto.getProtocolSignerType());
         userSignApplyReqDto.setProtocolSignPhoneNumber(signApplyInfoDto.getProtocolSignPhoneNumber());
         // 协议签署人类型为经办人时，需要传送
         if(StringUtils.equals(signApplyInfoDto.getProtocolSignerType(), "20")){
             // 经办人信息域，从机构扩展信息取
-//            userSignApplyReqDto.setConsigneePersonInfo();
+            QueryWrapper queryWrapperIDCard=new QueryWrapper();
+            queryWrapperIDCard.eq("organ_id",coreOrganInfo.getOrganId());
+            queryWrapperIDCard.eq("param_name","CorporationInfo");
+            CoreOrganExpandInfo coreOrganExpandInfo = coreOrganExpandInfoService.getOne(queryWrapperIDCard);
+            if(null == coreOrganExpandInfo){
+                throw new RuntimeException("经办人信息查询失败！");
+            }
+            log.info("证件信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue())));
+            ConsigneePersonInfo consigneePersonInfo = JSONUtil.toBean(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue()), ConsigneePersonInfo.class);
+            userSignApplyReqDto.setConsigneePersonInfo(consigneePersonInfo);
         }
         return userSignApplyReqDto;
     }
@@ -135,7 +155,6 @@ public class OpenSignManager {
             // 3、组装请求参数
             UserIncomeApplyReqDto userIncomeApplyReqDto = buildIncomeInfo(coreOrganInfo, coreAcqGalleryInfo, incomeApplyInfoDto);
             log.info("商户进件申请，调用账户中心，参数：{}", JSONUtil.toJsonStr(userIncomeApplyReqDto));
-
             // 4、调用账户中心-商户进件申请接口
             R result = accountServiceFeign.incomeApply(userIncomeApplyReqDto);
             log.info("商户进件申请，调用账户中心，回执：{}", JSONUtil.toJsonStr(result));
@@ -168,18 +187,22 @@ public class OpenSignManager {
         userIncomeApplyReqDto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
         userIncomeApplyReqDto.setBlngSrcId(coreOrganInfo.getOrganId());
         userIncomeApplyReqDto.setBlngSrcTp(coreOrganInfo.getType());
-        userIncomeApplyReqDto.setPayWay(incomeApplyInfoDto.getPayWay());
+        userIncomeApplyReqDto.setPayWay("10");
         userIncomeApplyReqDto.setAcctType(coreOrganInfo.getUserType());
         userIncomeApplyReqDto.setServicePhone(incomeApplyInfoDto.getServicePhone());
         userIncomeApplyReqDto.setCategory(incomeApplyInfoDto.getCategory());
 
         // 开通支付方式集合
         List<UserIncomeApplyReqDto.AttachPayInfo> attachPayInfoList = new ArrayList<>();
-        UserIncomeApplyReqDto.AttachPayInfo attachPayInfo = new UserIncomeApplyReqDto.AttachPayInfo();
-        attachPayInfo.setPayType(incomeApplyInfoDto.getPayType());
-        attachPayInfo.setAuthPath(incomeApplyInfoDto.getAuthPath());
-        attachPayInfo.setAppID(incomeApplyInfoDto.getAppId());
-        attachPayInfoList.add(attachPayInfo);
+        Map<String, AcctPayTypeEnum> acctPayTypeEnumMap =  AcctPayTypeEnum.getList();
+        for(AcctPayTypeEnum map : acctPayTypeEnumMap.values()){
+            UserIncomeApplyReqDto.AttachPayInfo attachPayInfo = new UserIncomeApplyReqDto.AttachPayInfo();
+            attachPayInfo.setPayType(map.getCode());
+//            attachPayInfo.setAuthPath(incomeApplyInfoDto.getAuthPath());
+            attachPayInfo.setAppID(appId);
+            attachPayInfoList.add(attachPayInfo);
+        }
+
         userIncomeApplyReqDto.setAttachPayInfoList(attachPayInfoList);
         return userIncomeApplyReqDto;
     }
