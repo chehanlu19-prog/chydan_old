@@ -18,11 +18,11 @@ package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -45,23 +45,20 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 	@Override
 	public CrUserCreditInfo queryUserCrInfo(String type, String userId) {
 		QueryWrapper queryWrapper = new QueryWrapper<>();
-		queryWrapper.in("type",type);
-		queryWrapper.in("deleted_flag","N");
+		queryWrapper.eq("type",type);
+		queryWrapper.eq("deleted_flag","N");
 		if(type.equals("C")){
-			queryWrapper.in("customer_id",userId);
+			queryWrapper.eq("customer_id",userId);
 		}else{
-			queryWrapper.in("merchant_id",userId);
+			queryWrapper.eq("merchant_id",userId);
 		}
 		return baseMapper.selectOne(queryWrapper);
 	}
 
 	@Override
 	public Boolean saveInfo(CrUserCreditInfo crUserCreditInfo) {
-		// 生成主键
-		String id = sequence.nextNo();
-		crUserCreditInfo.setUserCreditId(id);
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		crUserCreditInfo.setStatus("00");//正常
+		crUserCreditInfo.setStatus(CreditStatusEnum.WAIT_CREDIT.getCode());//正常
 		crUserCreditInfo.setDeletedFlag("N");//未删除标记
 		crUserCreditInfo.setUpdatedTime(currentTime);
 		crUserCreditInfo.setCreatedTime(currentTime);

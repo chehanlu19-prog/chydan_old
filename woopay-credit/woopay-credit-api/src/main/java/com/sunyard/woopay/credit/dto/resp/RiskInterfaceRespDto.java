@@ -37,35 +37,5 @@ public class RiskInterfaceRespDto {
 	private String signData;
 
 	@ApiModelProperty("业务数据")
-	private DataDto data;
-
-	@Data
-	public static class DataDto{
-		@ApiModelProperty("决策结果")
-		private String decisionResult;
-
-		@ApiModelProperty("一级拒绝原因代码")
-		private String riskDecisionNote1;
-
-		@ApiModelProperty("二级拒绝原因代码")
-		private String riskDecisionNote2;
-
-		@ApiModelProperty("三级拒绝原因代码")
-		private String riskDecisionNote3;
-
-		@ApiModelProperty("建议授信额度")
-		private String adviseAmount;
-
-		@ApiModelProperty("建议利率")
-		private String adviseRate;
-
-		@ApiModelProperty("状态信息")
-		private String statusMsg;
-
-		@ApiModelProperty("交易类型")
-		private String scene;
-	}
-
-
-
+	private AccessRespDto data;
 }
