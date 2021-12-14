@@ -23,10 +23,10 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.service.core.service.CorePayMethInfoService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -54,7 +54,8 @@ public class CorePayMethInfoController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_view')" )
     public R getCorePayMethInfoPage(Page page, CorePayMethInfo corePayMethInfo) {
-        return R.ok(corePayMethInfoService.page(page, Wrappers.query(corePayMethInfo)));
+		corePayMethInfo.setDeletedFlag("0");
+        return R.ok(corePayMethInfoService.page(page, Wrappers.query(corePayMethInfo).eq("deleted_flag","0").orderByDesc("created_time")));
     }
 
 

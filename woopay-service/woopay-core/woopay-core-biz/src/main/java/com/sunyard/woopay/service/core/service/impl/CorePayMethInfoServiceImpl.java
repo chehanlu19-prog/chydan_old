@@ -50,7 +50,7 @@ public class CorePayMethInfoServiceImpl extends ServiceImpl<CorePayMethInfoMappe
 		corePayMethInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 		corePayMethInfo.setCreatedTime(LocalDateTime.now());
 		corePayMethInfo.setUpdatedTime(LocalDateTime.now());
-		return null;
+		return SqlHelper.retBool(baseMapper.insert(corePayMethInfo));
 	}
 
 	@Override
@@ -63,7 +63,7 @@ public class CorePayMethInfoServiceImpl extends ServiceImpl<CorePayMethInfoMappe
 	public Boolean deleteInfo(String id) {
 		CorePayMethInfo corePayMethInfo=new CorePayMethInfo();
 		corePayMethInfo.setPayMethId(id);
-		corePayMethInfo.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+		corePayMethInfo.setDeletedFlag("1");
 		return  SqlHelper.retBool(baseMapper.updateById(corePayMethInfo));
 	}
 
