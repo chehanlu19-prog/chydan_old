@@ -575,6 +575,7 @@ export default {
         consigneeName : '',
         consigneeCredentialType : '',
         consigneeCredentialNumber : '',
+        consigneeIssDate: '',
         consigneeExpiryDate : '',
         consigneeContactNumber : '',
       }

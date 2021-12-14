@@ -1,6 +1,6 @@
 import { cardid, isvalidatemobile } from "@/util/validate";
 import { checkName } from "@/api/core/coreorganinfo";
-import { pickerOptionsAfterIncludeTodayExtra } from '@/util/pickerOptions'
+import { pickerOptionsBeforeIncludeToday,pickerOptionsAfterIncludeTodayExtra } from '@/util/pickerOptions'
 
 var validateName = (rule, value, callback) => {
   if (window.boxType === 'edit') callback()
@@ -619,6 +619,7 @@ export const tableOptionCorporation = {
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
+          pickerOptions: pickerOptionsBeforeIncludeToday,
           "rules": [
             {
               required: true,
@@ -706,11 +707,26 @@ export const tableOptionCorporation = {
         },
         {
           "type": "date",
+          "label": "证件发证日",
+          "prop": "consigneeIssDate",
+          "span": 12,
+          format: 'yyyy-MM-dd',
+          valueFormat: 'yyyyMMdd',
+          pickerOptions: pickerOptionsBeforeIncludeToday,
+          "rules": [
+            {
+              required: true,
+              message: '请选择证件发证日',
+            }],
+        },
+        {
+          "type": "date",
           "label": "证件有效期",
           "prop": "consigneeExpiryDate",
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
+          "pickerOptions": pickerOptionsAfterIncludeTodayExtra,
           "rules": [
             {
               required: true,
@@ -2010,9 +2026,11 @@ export const openAccountCorporationOption = {
       "icon": 'el-icon-edit-outline',
       "column": [
         {
-          "type": "input",
+          "type": "select",
           "label": "协议模板编号",
           "prop": "protocolNumber",
+          "dicUrl": '/admin/dict/type/sign_template',
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2077,18 +2095,6 @@ export const openAccountCorporationOption = {
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
-        {
-          "type": "input",
-          "label": "协议模板编号",
-          "prop": "bindingTxSN",
-          disabled:true,
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入协议模板编号',
-            }],
-        },
         {
           "type": "select",
           "label": "行业类别",
@@ -2541,9 +2547,11 @@ export const openAccountRetailerOption = {
       "icon": 'el-icon-edit-outline',
       "column": [
         {
-          "type": "input",
+          "type": "select",
           "label": "协议模板编号",
           "prop": "protocolNumber",
+          "dicUrl": '/admin/dict/type/sign_template',
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2608,19 +2616,6 @@ export const openAccountRetailerOption = {
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
-        {
-          "type": "select",
-          "label": "协议模板编号",
-          "prop": "bindingTxSN",
-          "dicUrl": '/admin/dict/type/sign_template',
-          disabled: true,
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请选择协议模板编号',
-            }],
-        },
         {
           "type": "select",
           "label": "行业类别",

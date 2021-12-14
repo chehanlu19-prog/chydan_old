@@ -168,7 +168,7 @@ export default {
     async init(row) {
       await getOpenWindowData(row.organId)
         .then((res) => {
-          this.resolutionData(res.data.data);
+          this.resolutionData(res.data.data,row);
           this.userType = row.userType;
           if (row.userType == "00") {
             this.dialogTitle = "企业开户";
@@ -181,22 +181,17 @@ export default {
             this.openAccountOption = JSON.parse(
               JSON.stringify(openAccountRetailerOption)
             );
-            // 给一些默认值
-            // 微信进件的模板编号默认
-            this.formDataOpenAccount.bindingTxSN = "000099"
             this.changeRule(0, true);
           } else {
             this.$message.warning("userType:" + row.userType);
           }
-          this.formDataOpenAccount.organId = row.organId;
-          this.openVisible = true;
         })
         .catch((err) => {
           console.log(err);
         });
     },
     // 解析返回的数据
-    resolutionData(data) {
+    resolutionData(data,row) {
       if (data.length > 0) {
         data.forEach((item) => {
           let items = JSON.parse(item.paramValue);
@@ -216,6 +211,11 @@ export default {
           });
         });
       }
+      // 给一些默认值
+      // 微信进件的模板编号默认
+      this.formDataOpenAccount.protocolNumber = "000099"
+      this.formDataOpenAccount.organId = row.organId;
+      this.openVisible = true;
     },
     // 图片上传
     handleUploadSuccess([res, file], type) {
