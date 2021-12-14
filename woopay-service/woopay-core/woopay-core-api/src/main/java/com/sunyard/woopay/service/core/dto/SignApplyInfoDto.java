@@ -34,9 +34,9 @@ public class SignApplyInfoDto {
     @ApiModelProperty(value = "协议签署人手机号")
     private String protocolSignPhoneNumber;
 
-    @NotNull
+    /*@NotNull
     @ApiModelProperty(value = "立即签约,10-是,20-否")
-    private String immediatelySign;
+    private String immediatelySign;*/
 
     /*@ApiModelProperty(value="经办人信息")
     private ConsigneePersonInfo consigneePersonInfo;*/
