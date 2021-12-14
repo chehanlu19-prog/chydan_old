@@ -251,6 +251,7 @@ export const tableOptionCorporation = {
           "type": "input",
           "label": "银⾏账户绑定流⽔号",
           "prop": "bindingTxSN",
+          display:false,
           "span": 12,
           "rules": [
             {
@@ -1102,6 +1103,7 @@ export const tableOptionRetailer = {
             "type": "input",
             "label": "银⾏账户绑定流⽔号",
             "prop": "bindingTxSN",
+            display:false,
             "span": 12,
             "rules": [
               {
@@ -1611,6 +1613,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "银⾏账户绑定流⽔号",
           "prop": "bindingTxSN",
+          display:false,
           "span": 12,
           "rules": [
             {
@@ -1797,6 +1800,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "编号",
           "prop": "organId",
+          disabled:true,
           disabled: false,
           "span": 12
         }, {
@@ -2144,7 +2148,7 @@ export const openAccountCorporationOption = {
         },
       ]
     },{
-      "label": '进件',
+      "label": '微信进件',
       "arrow": false,
       "prop": 'Binding',//?文档里没有字段名
       "colors":"#F7BA2A",
@@ -2357,7 +2361,7 @@ export const openAccountRetailerOption = {
   "labelWidth": 140,
   "group": [
     {
-      "label": '绑卡信息',
+      "label": '绑卡提交',
       "arrow": false,
       "prop": 'BankAccount',
       "icon": 'el-icon-edit-outline',
@@ -2367,6 +2371,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "银⾏账户绑定流⽔号",
           "prop": "bindingTxSN",
+          display:false,
           "span": 12,
           "rules": [
             {
