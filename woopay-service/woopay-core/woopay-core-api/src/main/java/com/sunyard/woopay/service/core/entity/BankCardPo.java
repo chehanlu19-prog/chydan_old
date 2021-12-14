@@ -22,7 +22,7 @@ public class BankCardPo {
 	private String cnapsCode;
 	private String branchName;
 
-	@ApiModelProperty(value = "卡类型10=借记账户20=贷记账户")
+	@ApiModelProperty(value = "绑定银行流水")
 	private String bindingTxSN;
 
 	@ApiModelProperty(value = "卡类型10=借记账户20=贷记账户")

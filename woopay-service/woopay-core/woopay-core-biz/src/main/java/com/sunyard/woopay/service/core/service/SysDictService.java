@@ -20,6 +20,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.admin.api.entity.SysDict;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.DictPo;
+import io.lettuce.core.dynamic.annotation.Param;
+
+import java.awt.*;
+import java.util.List;
 
 /**
  * 字典表
@@ -37,5 +42,21 @@ public interface SysDictService extends IService<SysDict> {
 	R updateDict(SysDict sysDict);
 
 	Page listPage(Page page, SysDict sysDict);
+
+	List<DictPo> selectProvince();
+
+	List<DictPo> selectCity(String provinceId);
+
+	List<DictPo> selectAreas(String cityId);
+
+	List<DictPo> selectBankCode();
+
+	List<DictPo> selectCategory();
+
+	List<DictPo> selectIndustry();
+
+	List<DictPo> selectIndustryBelong();
+
+	List<DictPo> selectIndustryIncome();
 
 }

@@ -53,6 +53,7 @@ public class CoreAcqGalleryInfoServiceImpl extends ServiceImpl<CoreAcqGalleryInf
 				.like(coreAcqGalleryInfo.getGalleryName()!=null,"gallery_name",coreAcqGalleryInfo.getGalleryName())
 				.eq(coreAcqGalleryInfo.getStatus()!=null,"status",coreAcqGalleryInfo.getStatus())
 				.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
+		queryWrapper.orderByDesc("gallery_id");
 		return baseMapper.selectPage(page,queryWrapper);
 	}
 

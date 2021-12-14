@@ -22,10 +22,13 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.admin.api.entity.SysDict;
 import com.sunyard.woopay.common.core.constant.enums.DictTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.DictPo;
 import com.sunyard.woopay.data.mapper.SysDictMapper;
 import com.sunyard.woopay.service.core.service.SysDictService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 字典表
@@ -58,6 +61,46 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
 		queryWrapper.like(sysDict.getType()!=null,"type",sysDict.getType())
 				.eq(sysDict.getSystem()!=null,"system",sysDict.getSystem());
 		return baseMapper.selectPage(page,queryWrapper);
+	}
+
+	@Override
+	public List<DictPo> selectProvince() {
+		return baseMapper.selectProvince();
+	}
+
+	@Override
+	public List<DictPo> selectCity(String provinceId) {
+		return baseMapper.selectCity(provinceId);
+	}
+
+	@Override
+	public List<DictPo> selectAreas(String cityId) {
+		return baseMapper.selectAreas(cityId);
+	}
+
+	@Override
+	public List<DictPo> selectBankCode() {
+		return baseMapper.selectBankCode(null);
+	}
+
+	@Override
+	public List<DictPo> selectCategory() {
+		return baseMapper.selectCategory(null);
+	}
+
+	@Override
+	public List<DictPo> selectIndustry() {
+		return baseMapper.selectIndustry(null);
+	}
+
+	@Override
+	public List<DictPo> selectIndustryBelong() {
+		return baseMapper.selectIndustryBelong(null);
+	}
+
+	@Override
+	public List<DictPo> selectIndustryIncome() {
+		return baseMapper.selectIndustryIncome(null);
 	}
 
 }
