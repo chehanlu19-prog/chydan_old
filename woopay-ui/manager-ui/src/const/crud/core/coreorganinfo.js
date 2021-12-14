@@ -463,7 +463,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "search": "true",
           "cascaderIndex": 1,
-          "dicUrl": "/core//coredict/dictAreas?cityId={{city}}",
+          "dicUrl": "/core/coredict/dictAreas?cityId={{city}}",
           "rules": [
             {
               required: true,
