@@ -46,7 +46,7 @@ public class OpenAccountTest {
 		corporationInfo.setCorEmail("daoq.c@sunyard.com");
 		corporationInfo.setCorporationName("中山东路一");
 		corporationInfo.setCorporationShort("中山东路一");
-		corporationInfo.setCorType("01");
+//		corporationInfo.setCorType("01");
 		corporationInfo.setDistrict("330108");
 		corporationInfo.setIndustry("173");
 		corporationInfo.setIndustryBelongType("122");
@@ -122,7 +122,7 @@ public class OpenAccountTest {
 
 		request.setCredentialType("0");
 		request.setCredentialNumber("412824199867065532");
-		request.setOperationFlag("10");
+//		request.setOperationFlag("10");
 
 		/*request.setCredentialType("0");
 		request.setCredentialNumber("620444199709071914");
@@ -174,7 +174,7 @@ public class OpenAccountTest {
 		ContactPersonInfo contactPersonInfo = new ContactPersonInfo();
 		contactPersonInfo.setCopy("e5c93569721b444280595bfdd825893e.jpeg");
 		contactPersonInfo.setNational("e5c93569721b444280595bfdd825893e.jpeg");
-		request.setContactPersonInfo(contactPersonInfo);
+//		request.setContactPersonInfo(contactPersonInfo);
 
 		LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
 		legalPersonInfo.setCopy("e5c93569721b444280595bfdd825893e.jpeg");
@@ -209,7 +209,7 @@ public class OpenAccountTest {
 		consigneePersonInfo.setContactNumber("17316904060");
 		request.setConsigneePersonInfo(consigneePersonInfo);
 		request.setProtocolSignPhoneNumber("17316904060");
-		request.setImmediatelySign("10");
+//		request.setImmediatelySign("10");
 
 		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
 		System.out.println( "返回消息:" + respMsg );
