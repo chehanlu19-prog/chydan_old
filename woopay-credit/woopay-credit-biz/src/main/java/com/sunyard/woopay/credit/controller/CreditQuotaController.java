@@ -166,16 +166,29 @@ public class CreditQuotaController {
 	}
 
 	/**
-	 * 退款通知
+	 * 客户退款通知
 	 * @param req
 	 * @return
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "退款通知", notes = "退款通知")
-	@PostMapping(value = "/refund/notify")
-	public R refundNotify(@RequestBody RefundNotifyReqDto req) {
-		log.info("退款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(notifyManager.refundNotify(req));
+	@ApiOperation(value = "客户退款通知", notes = "客户退款通知")
+	@PostMapping(value = "/customer/refund/notify")
+	public R custRefundNotify(@RequestBody RefundNotifyReqDto req) {
+		log.info("客户退款通知请求参数:{}", JSON.toJSON(req));
+		return R.ok(notifyManager.custRefundNotify(req));
+	}
+
+	/**
+	 * 商户退款通知
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
+	@PostMapping(value = "/merchant/refund/notify")
+	public R mchRefundNotify(@RequestBody RefundNotifyReqDto req) {
+		log.info("商户退款通知通知请求参数:{}", JSON.toJSON(req));
+		return R.ok(notifyManager.mchRefundNotify(req));
 	}
 
 	/**
