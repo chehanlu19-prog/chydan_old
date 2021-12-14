@@ -129,6 +129,8 @@ public class CreditQuotaController {
 
 	/**
 	 * 客户借款申请
+	 * @param req
+	 * @return
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "客户借款申请", notes = "客户借款申请")
@@ -172,7 +174,7 @@ public class CreditQuotaController {
 	@Inner(value = false)
 	@ApiOperation(value = "客户退款通知", notes = "客户退款通知")
 	@PostMapping(value = "/customer/refund/notify")
-	public R custRefundNotify(@RequestBody RefundNotifyReqDto req) {
+	public R custRefundNotify(@RequestBody CustRefundNotifyReqDto req) {
 		log.info("客户退款通知请求参数:{}", JSON.toJSON(req));
 		return R.ok(notifyManager.custRefundNotify(req));
 	}
@@ -185,22 +187,8 @@ public class CreditQuotaController {
 	@Inner(value = false)
 	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
 	@PostMapping(value = "/merchant/refund/notify")
-	public R mchRefundNotify(@RequestBody RefundNotifyReqDto req) {
+	public R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req) {
 		log.info("商户退款通知通知请求参数:{}", JSON.toJSON(req));
 		return R.ok(notifyManager.mchRefundNotify(req));
 	}
-
-	/**
-	 * 客户还款通知
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "客户还款通知", notes = "客户还款通知")
-	@PostMapping(value = "/customer/repay/notify")
-	public R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req) {
-		log.info("客户还款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(notifyManager.custRepaymentNotify(req));
-	}
-
 }

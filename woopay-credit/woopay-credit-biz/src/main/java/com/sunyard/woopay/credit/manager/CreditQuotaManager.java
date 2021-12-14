@@ -214,7 +214,7 @@ public class CreditQuotaManager {
 	public R merchantCreditQuota(MerchantCreditQuotaReqDto req) {
 		try{
 			req.validateParam();
-			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
+			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
 			MerchantCreditQuotaRespDto respDto = new MerchantCreditQuotaRespDto();
 			//根据商户号查询授信信息表
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
@@ -238,8 +238,8 @@ public class CreditQuotaManager {
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
 			req.validateParam();
-			String MCH_TYPE = ParamResolver.getStr("MCH_TYPE");
-			String CUST_TYPE = ParamResolver.getStr("CUST_TYPE");
+			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
+			String CUST_TYPE = UserTypeEnum.CUST_TYPE.getCode();
 			//根据商户号查询授信信息表
 			CrUserCreditInfo mchCreditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
 			if(mchCreditInfo==null){
@@ -366,11 +366,6 @@ public class CreditQuotaManager {
 			reqDto.validateParam();
 			CustBorrowApply custBorrowApply = new CustBorrowApply();
 			BeanUtils.copyProperties(reqDto,custBorrowApply);
-			String deviceInfo = reqDto.getDevcInfo();
-			if(null != deviceInfo){
-				AntifraudDataDto antifraudDataDto = JSONUtil.toBean(deviceInfo,AntifraudDataDto.class);
-				custBorrowApply.setDevcInfo(antifraudDataDto);
-			}
 			//todo 对接资方
 			ResultRespDto resultRespDto = funderManager.custBorrowApply(custBorrowApply);
 			if("F".equals(resultRespDto.getResult())){

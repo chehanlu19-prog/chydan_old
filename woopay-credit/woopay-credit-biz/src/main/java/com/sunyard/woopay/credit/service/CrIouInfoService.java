@@ -30,15 +30,8 @@ import java.util.List;
  */
 public interface CrIouInfoService extends IService<CrIouInfo> {
 
-	String iouInfoCreate(CrIouInfo crIouInfo);
-
-	int makeLoanUpdate(CrIouInfo crIouInfo,String payOrderId);
-
 	//更新借据
 	int updateIouInfo(CrIouInfo crIouInfo,String payOrderId);
 
 	List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId);
-
-	int updateIouInfoStatus(CrIouInfo crIouInfo,String billStatus);
-
 }
