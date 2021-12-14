@@ -24,7 +24,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.hibernate.validator.constraints.Length;
 
+import javax.validation.constraints.Pattern;
 import java.time.LocalDateTime;
 
 /**
@@ -70,6 +72,7 @@ private static final long serialVersionUID = 1L;
      * 唯一识别号
      */
     @ApiModelProperty(value="唯一识别号")
+	@Length(max = 32, message = "唯一识别号只能为32位")
     private String uniqueId;
     /**
      * 联系人
@@ -80,6 +83,8 @@ private static final long serialVersionUID = 1L;
      * 联系人手机号
      */
     @ApiModelProperty(value="联系人手机号")
+	@Length(min = 11, max = 11, message = "手机号只能为11位")
+	@Pattern(regexp = "^[1][3,4,5,6,7,8,9][0-9]{9}$", message = "手机号格式有误")
     private String contactPersonPhone;
     /**
      * 状态
