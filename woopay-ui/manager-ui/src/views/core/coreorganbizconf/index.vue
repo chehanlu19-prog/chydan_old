@@ -23,6 +23,8 @@
                        :permission="permissionList"
                        :table-loading="tableLoading"
                        :option="tableOption"
+                       :before-open="beforeOpen"
+                       v-model="form"
                        @on-load="getList"
                        @search-change="searchChange"
                        @refresh-change="refreshChange"
@@ -45,6 +47,7 @@
         name: 'coreorganbizconf',
         data() {
             return {
+              form:{},
                 searchForm: {},
                 tableData: [],
                 page: {
@@ -67,6 +70,17 @@
             }
         },
         methods: {
+          beforeOpen(done,type){
+            console.log(type,"type")
+            console.log(this.form,"op")
+            if(type=="edit"){
+              done();
+            }else{
+              this.form.bizChannel="小程序";
+              this.$set(this.form)
+               done();
+            }
+          },
             getList(page, params) {
                 this.tableLoading = true
                 fetchList(Object.assign({

@@ -22,12 +22,23 @@ import payment.api.util.GUIDGenerator;
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class SignApplyQueryTest {
 
-	@Test
-	public void signApplyQueryTest() throws Exception {
+//	@Test
+//	public void signApplyQueryTest() throws Exception {
+//		//7703-用户签约
+//		SignStatusQuerySto signStatusQuerySto = new SignStatusQuerySto();
+//		//申请流水号
+//		signStatusQuerySto.setApplyNo("523099193154207744");
+//		log.info("请求参数{}", JSONUtil.toJsonStr(signStatusQuerySto));
+//		String response = HttpUtil.post("http://localhost:9090/signStatusQuery", JSONUtil.toJsonStr(signStatusQuerySto));
+//		log.info("应答信息:{}", response);
+//	}
+
+
+	public static void main(String[] args) {
 		//7703-用户签约
 		SignStatusQuerySto signStatusQuerySto = new SignStatusQuerySto();
 		//申请流水号
-		signStatusQuerySto.setApplyNo(GUIDGenerator.genGUID());
+		signStatusQuerySto.setApplyNo("523101059145531392");
 		log.info("请求参数{}", JSONUtil.toJsonStr(signStatusQuerySto));
 		String response = HttpUtil.post("http://localhost:9090/signStatusQuery", JSONUtil.toJsonStr(signStatusQuerySto));
 		log.info("应答信息:{}", response);

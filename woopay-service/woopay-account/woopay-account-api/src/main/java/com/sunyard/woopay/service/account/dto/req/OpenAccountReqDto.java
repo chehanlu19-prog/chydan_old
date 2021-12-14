@@ -47,8 +47,8 @@ public class OpenAccountReqDto implements Serializable,Validate {
     @ApiModelProperty(value="法人信息")
     private LegalPersonInfo legalPersonInfo;
 
-    @ApiModelProperty(value="控股人信息")
-    private ControlerPersonInfo controlerPersonInfo;
+    /*@ApiModelProperty(value="控股人信息")
+    private ControlerPersonInfo controlerPersonInfo;*/
 
     /**
      *个体户开户域

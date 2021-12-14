@@ -37,8 +37,8 @@ public class CorporationInfo {
     private String scale;
     @ApiModelProperty(value = "企业银行账户")
     private String basicAcctNo;
-    @ApiModelProperty(value = "开户许可证核准号")
-    private String approvalNo;
-    @ApiModelProperty(value = "企业类型，01=企业单位，02=民办非企业单位")
-    private String corType;
+    /*@ApiModelProperty(value = "开户许可证核准号")
+    private String approvalNo;*/
+    /*@ApiModelProperty(value = "企业类型，01=企业单位，02=民办非企业单位")
+    private String corType;*/
 }

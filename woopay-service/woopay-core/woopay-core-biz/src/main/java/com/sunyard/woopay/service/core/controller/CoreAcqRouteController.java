@@ -23,10 +23,11 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -36,6 +37,7 @@ import org.springframework.web.bind.annotation.*;
  * @author pigx code generator
  * @date 2021-11-19 16:30:57
  */
+@Slf4j
 @RestController
 @AllArgsConstructor
 @RequestMapping("/coreacqroute" )
@@ -54,7 +56,7 @@ public class CoreAcqRouteController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_view')" )
     public R getCoreAcqRoutePage(Page page, CoreAcqRoute coreAcqRoute) {
-        return R.ok(coreAcqRouteService.pageInfo(page, coreAcqRoute));
+        return R.ok(coreAcqRouteService.page(page, Wrappers.query(coreAcqRoute).eq("deleted_flag","0").orderByDesc("created_time")));
     }
 
 
@@ -80,6 +82,7 @@ public class CoreAcqRouteController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_add')" )
     public R save(@RequestBody CoreAcqRoute coreAcqRoute) {
+		log.info("新增收单路由请求参数：{}", coreAcqRoute);
         return R.ok(coreAcqRouteService.saveInfo(coreAcqRoute));
     }
 

@@ -245,7 +245,7 @@ import {
   addObj,
   putObj,
   delObj,
-  AddOrUpd,
+  AddOrUpd
 } from "@/api/core/coreorganinfo";
 import { packageData } from "@/util/util";
 import {
@@ -262,6 +262,7 @@ import {
   addObj as addObjEx,
   putObj as putObjEx,
   delObj as delObjEx,
+  getOpenWindowData
 } from "@/api/core/coreorganexpandinfo";
 import store from "@/store";
 import OPEN from "../components/open.vue";
@@ -487,18 +488,59 @@ export default {
     handleClose() {
       this.dialogFormVisible = false;
     },
-    accountOpen(row) {
-      if (row.userType == "00") {
-        // 企业
-        this.dialogFormCorporation = true;
-        // this.formDataIndividual=row
-        this.formDataCorporation = row;
-      } else if (row.userType == "01") {
-        // 个体
-        this.formDataRetailer = row;
-        this.dialogFormRetailer = true;
-      } else {
-        this.$message.warning("userType:" + row.userType);
+    async accountOpen(row) {
+      if (row.userType == "00" || row.userType == "01"){
+        await getOpenWindowData(row.organId).then(async (res) => {
+          if (row.userType == "00") {
+            // 企业
+            this.dialogFormCorporation = true;
+            // this.formDataIndividual=row
+            this.formDataCorporation = row;
+            // 给一些默认值
+            await this.resolutionData(res.data.data,'formDataCorporation');
+            // 经办人证件类型默认身份证
+            this.formDataCorporation.consigneeCredentialType = "0"
+          } else if (row.userType == "01") {
+            // 个体
+            this.formDataRetailer = row;
+            // 给一些默认值
+            await this.resolutionData(res.data.data,'formDataRetailer');
+            // 统一社会信用代码值读取基础信息中的唯一识别号
+            this.formDataRetailer.retailerRegNumber = row.uniqueId
+            this.formDataRetailer.managerCredentialType = "0"
+            this.dialogFormRetailer = true;
+          } 
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+      }else{
+        this.$message.warning("当前是脏数据：userType:" + row.userType);
+      }
+    },
+    // 解析返回的数据
+    resolutionData(data,formType) {
+      console.log(this[formType])
+      if (data.length > 0) {
+        data.forEach((item) => {
+          let items = JSON.parse(item.paramValue);
+          Object.keys(items).forEach((key) => {
+            // 缺少解析图片的代码
+            // 普通数据赋值
+            if (
+              key == "unifiedSocialCreditImage" ||
+              key == "approvalImage" ||
+              key == "consigneeFace" ||
+              key == "consigneeTna" ||
+              key == "idCardFace" ||
+              key == "idCardTna" ||
+              key == "retailerLicenseImg"
+            ) {
+              this[`${key}Url`] = items[key].url;
+            }
+            this[formType][key] = items[key];
+          });
+        });
       }
     },
     handleCloseRetailer() {
@@ -519,22 +561,20 @@ export default {
       this.approvalImageUrl = ''
       this.idCardFaceUrl = ''
       this.idCardTnaUrl = ''
+      this.consigneeFaceUrl = ''
+      this.consigneeTnaUrl = ''
     },
     // 企业开户信息维护提交
     submitCorporation(loading, done) {
       // 绑卡信息
       const BankAccount = {
-          bindingTxSN: '',
-          bankID: '',
           bankAccountNumber: '',
-          bankPhoneNumber: '',
-          cnapsCode: '',
+          bankAccountName: '',
+          bankID: '',
           branchName: '',
+          bankPhoneNumber: '',
           bankProvince: '',
-          bankCity: '',
-          operationFlag: '',
-          bankCardType: '',
-          userID: ''
+          bankCity: ''
         }
         // 企业信息
       const CorporationInfo = {
@@ -550,13 +590,11 @@ export default {
           industry: '',
           scale: '',
           basicAcctNo: '',
-          approvalNo: '',
           authCapital: '',
           businessScope: '',
           corType: '',
           categoryType:'',
-          unifiedSocialCreditCode: '',
-          allLicenceIssDate: '',
+          organId: '',
           allLicenceExpiryDate: '',
         }
         //法人信息
@@ -568,8 +606,20 @@ export default {
          legalPersonExpiryDate: '',
          legalPersonContactNumber: '',
          legalPersonEmail: '',
-         shareholder: '',
-         controller: '',
+      }
+      //经办人信息
+      const Consignee = {
+        consigneeName : '',
+        consigneeCredentialType : '',
+        consigneeCredentialNumber : '',
+        consigneeIssDate: '',
+        consigneeExpiryDate : '',
+        consigneeContactNumber : '',
+      }
+       //经办人影印件
+      const ConsigneePhoto = {
+        consigneeFace : '',
+        consigneeTna : '',
       }
       //企业开户影印件
       const CorporationPhoto = {
@@ -578,21 +628,6 @@ export default {
          idCardFace: '',
          idCardTna: '',
       }
-      //经办人信息
-      // const Consignee = {
-      //   ConsigneeName : '',
-      //   ConsigneeCredentialType : '',
-      //   ConsigneeCredentialNumber : '',
-      //   ConsigneeIssDate : '',
-      //   ConsigneeExpiryDate : '',
-      //   ConsigneeContactNumber : '',
-      //   Beneficiary : '',
-      // }
-      //经办人影印件
-      // const ConsigneePhoto = {
-      //   idCardFace : '',
-      //   idCardTna : '',
-      // }
       // 组装数据
       var data = {
         organId: this.formDataCorporation.organId,
@@ -602,8 +637,8 @@ export default {
           CorporationInfo: packageData(CorporationInfo,this.formDataCorporation),
           LegalPerson: packageData(LegalPerson,this.formDataCorporation),
           CorporationPhoto: packageData(CorporationPhoto,this.formDataCorporation),
-         // Consignee: packageData(Consignee,this.formDataCorporation),
-          // ConsigneePhoto: packageData(ConsigneePhoto,this.formDataCorporation),
+          Consignee: packageData(Consignee,this.formDataCorporation),
+          ConsigneePhoto: packageData(ConsigneePhoto,this.formDataCorporation),
         }
       };
       addObjEx(data)
