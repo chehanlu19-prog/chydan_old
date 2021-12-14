@@ -85,7 +85,7 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     public List<AcctLogApply> queryByApplyStatus(String applyStatus, String deleteFlag) {
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("apply_status",applyStatus);
-        queryWrapper.eq("delete_flag",deleteFlag);
+        queryWrapper.eq("deleted_flag",deleteFlag);
         return super.list(queryWrapper);
     }
 }
