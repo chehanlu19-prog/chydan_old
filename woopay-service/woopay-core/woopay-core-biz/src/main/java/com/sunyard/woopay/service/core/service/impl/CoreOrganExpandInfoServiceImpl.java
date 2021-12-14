@@ -377,6 +377,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		log.info("获取默认通道信息========================{}",JSONUtil.toJsonStr(coreAcqGalleryInfo));
         dto.setBlngSrcId(coreOrganInfo.getOrganId());
         dto.setBlngSrcTp(coreOrganInfo.getType());
+		dto.setBlngSrcName(coreOrganInfo.getName());
         dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
         log.info("影印件上传数据组装完成========================");
         return dto;
@@ -426,6 +427,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		dto.setBlngSrcId(coreOrganInfo.getOrganId());
 		dto.setBlngSrcTp(coreOrganInfo.getType());
 		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
+		dto.setBlngSrcName(coreOrganInfo.getName());
 
 		dto.setAcctType(coreOrganInfo.getUserType());
 
@@ -459,6 +461,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 		dto.setBlngSrcTp(coreOrganInfo.getType());
 		dto.setBlngSrcId(coreOrganInfo.getOrganId());
+		dto.setBlngSrcName(coreOrganInfo.getName());
 		dto.setAcctType(coreOrganInfo.getUserType());
 		// 判断绑卡用户类型
 		if (StringUtils.equals(coreOrganInfo.getUserType(), "00")) {
@@ -492,6 +495,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
 		dto.setBlngSrcId(coreOrganInfo.getOrganId());
 		dto.setBlngSrcTp(coreOrganInfo.getType());
+		dto.setBlngSrcName(coreOrganInfo.getName());
 		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
 		if(StringUtils.equals(coreOrganInfo.getUserType(), "00")){
 			// 企业开户
