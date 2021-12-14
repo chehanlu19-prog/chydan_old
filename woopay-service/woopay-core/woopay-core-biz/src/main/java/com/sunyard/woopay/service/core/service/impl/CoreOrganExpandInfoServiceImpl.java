@@ -339,11 +339,18 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			businessInfo.setCopy(unifiedSocialCreditImage.getFileName());
 			//经办人身份证
 			QueryWrapper qwConsignee=new QueryWrapper();
-			qwConsignee.eq("param_name", "CorporationPhoto");
+			qwConsignee.eq("param_name", "ConsigneePhoto");
 			qwConsignee.eq("organ_id",coreOrganInfo.getOrganId());
+			CoreOrganExpandInfo ConsigneePhoto=this.getOne(qwConsignee);
+			String jsonString = JSONUtil.toJsonStr(ConsigneePhoto.getParamValue());
+			PhotoCopyPo consigneePhoto= JSONUtil.toBean(jsonString, PhotoCopyPo.class);
+			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
+			consigneePersonInfo.setCopy(photoCopyPo.getConsigneeFace().getFileName());
+			consigneePersonInfo.setNational(photoCopyPo.getConsigneeTna().getFileName());
 
 			dto.setBusinessInfo(businessInfo);
 			dto.setLegalPersonInfo(legalPersonInfo);
+			dto.setConsigneePersonInfo(consigneePersonInfo);
         }else { //个人
 			//经营者身份信息
 			OperatorInfo operatorInfo=new OperatorInfo();
