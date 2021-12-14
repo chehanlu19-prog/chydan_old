@@ -11,7 +11,7 @@ import java.util.Map;
 public enum CreditStatusEnum implements EnumAware {
 
     MCH_TYPE("M", "商户"),
-    CUST_TYPE("P", "客户"),
+    CUST_TYPE("C", "客户"),
     FREEZE("00", "冻结"),
 	DISMISS("01", "解除冻结"),
     DEDUCT("02", "扣除"),
