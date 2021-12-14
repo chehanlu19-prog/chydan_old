@@ -185,7 +185,7 @@ public class ImageFileCollectManager {
                 // 法人证件照国徽面
                 ImageInfo legalPersonIdCardNational = new ImageInfo();
                 legalPersonIdCardNational.setImageType("11");
-                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
+                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getNational()));
                 imageInfos.add(legalPersonIdCardNational);
 
                 // 基本开户证明
@@ -202,7 +202,7 @@ public class ImageFileCollectManager {
                 // 经办人证件照国徽面
                 ImageInfo consigneePersonInfoNational = new ImageInfo();
                 consigneePersonInfoNational.setImageType("14");
-                consigneePersonInfoNational.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getCopy()));
+                consigneePersonInfoNational.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getNational()));
                 imageInfos.add(legalPersonIdCardNational);
 
                 photoCopyCollectDto.setImageInfoList(imageInfos);
@@ -224,7 +224,7 @@ public class ImageFileCollectManager {
                 // 身份证国徽面
                 ImageInfo legalPersonIdCardNational = new ImageInfo();
                 legalPersonIdCardNational.setImageType("11");
-                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getOperatorInfo().getCopy()));
+                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getOperatorInfo().getNational()));
                 imageInfos.add(legalPersonIdCardNational);
                 photoCopyCollectDto.setImageInfoList(imageInfos);
             }
