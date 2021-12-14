@@ -30,7 +30,7 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel">
+                       @row-del="rowDel"  v-model="form">
             </avue-crud>
         </basic-container>
     </div>
@@ -53,7 +53,10 @@
                     pageSize: 20 // 每页显示多少条
                 },
                 tableLoading: false,
-                tableOption: tableOption
+                tableOption: tableOption,
+                form:{
+                  ruleType:'01'
+                }
             }
         },
         computed: {
