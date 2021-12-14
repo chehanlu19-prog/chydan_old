@@ -11,14 +11,6 @@ export const tableOption = {
   "labelWidth": 120,
   "searchLabelWidth": 100,
   "column": [
-	  {
-      "type": "input",
-      "label": "编号",
-      "prop": "id",
-      "span": 12,
-      addDisplay:false,
-      editDisabled:true
-    },
     {
       "type": "select",
       "label": "机构类型",
