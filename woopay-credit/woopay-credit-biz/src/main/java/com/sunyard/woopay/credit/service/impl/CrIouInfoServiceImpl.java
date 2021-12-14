@@ -51,9 +51,9 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 	}
 
 	@Override
-	public int updateIouInfo(CrIouInfo crIouInfo,String iouId) {
+	public int updateIouInfo(CrIouInfo crIouInfo,String payOrderId) {
 		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("IOU_ID",iouId);
+		updateWrapper.eq("pay_order_no",payOrderId);
 		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 

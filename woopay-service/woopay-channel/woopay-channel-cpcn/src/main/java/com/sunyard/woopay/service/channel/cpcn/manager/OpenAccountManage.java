@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
@@ -114,6 +115,8 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4613Request tx4613Request = new Tx4613Request();
         BeanUtils.copyProperties(cardBindConfirmDto, tx4613Request);
+		String reqAmount = NumberUtils.yuanToCentString(cardBindConfirmDto.getAmount());
+		tx4613Request.setAmount(reqAmount);
 		tx4613Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4613Request);
         Tx4613Response tx4613ResDto = new Tx4613Response(result.getMessage(), result.getSignature());
@@ -205,6 +208,10 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4641Request tx4641Request = new Tx4641Request();
         BeanUtils.copyProperties(rechargeDto, tx4641Request);
+        //交易金额元转为分
+		String reqAmount = NumberUtils.yuanToCentString(rechargeDto.getAmount());
+		tx4641Request.setAmount(reqAmount);
+		//机构编号
 		tx4641Request.setInstitutionID(woopayConfig.getInstitutionID());
 		//确权方式
 		tx4641Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
@@ -216,6 +223,11 @@ public class OpenAccountManage {
         if (CpcnResultTool.isSuccess(tx4641ResDto)) {
             RechargeResDto rechargeResDto = new RechargeResDto();
             BeanUtils.copyProperties(tx4641ResDto, rechargeResDto);
+            //交易金额分转为元
+			if(tx4641ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx4641ResDto.getAmount());
+				rechargeResDto.setAmount(resAmount);
+			}
             return R.ok(rechargeResDto);
         } else {
             return R.failed(tx4641ResDto.getMessage());
@@ -235,6 +247,10 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4643Request tx4643Request = new Tx4643Request();
         BeanUtils.copyProperties(withDrawalDto, tx4643Request);
+        //提现金额元转为分
+        String reqAmount = NumberUtils.yuanToCentString(withDrawalDto.getAmount());
+        tx4643Request.setAmount(reqAmount);
+        //机构编号
 		tx4643Request.setInstitutionID(woopayConfig.getInstitutionID());
 		//确权方式
 		tx4643Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
@@ -244,6 +260,11 @@ public class OpenAccountManage {
         if (CpcnResultTool.isSuccess(tx4643ResDto)) {
             WithDrawalResDto withDrawalResDto = new WithDrawalResDto();
             BeanUtils.copyProperties(tx4643ResDto, withDrawalResDto);
+			//提现金额分转为元
+			if(tx4643ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx4643ResDto.getAmount());
+				withDrawalResDto.setAmount(resAmount);
+			}
             return R.ok(withDrawalResDto);
         } else {
             return R.failed(tx4643ResDto.getMessage());
@@ -270,7 +291,11 @@ public class OpenAccountManage {
 		if (CpcnResultTool.isSuccess(tx4656ResDto)) {
             RechargeOrWithDrawalQueryResDto rechargeOrWithDrawalQueryResDto = new RechargeOrWithDrawalQueryResDto();
             BeanUtils.copyProperties(tx4656ResDto, rechargeOrWithDrawalQueryResDto);
-            return R.ok(rechargeOrWithDrawalQueryResDto);
+            if(tx4656ResDto.getAmount() != null){
+				String resAmount = NumberUtils.centToYuanAsString(tx4656ResDto.getAmount());
+				rechargeOrWithDrawalQueryResDto.setAmount(resAmount);
+			}
+			return R.ok(rechargeOrWithDrawalQueryResDto);
         } else {
             return R.failed(tx4656ResDto.getMessage());
         }
@@ -289,6 +314,10 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4663Request tx4663Request = new Tx4663Request();
         BeanUtils.copyProperties(balanceFreezeOrUnfreezeDto, tx4663Request);
+        //交易金额元转为分
+		String reqAmount = NumberUtils.yuanToCentString(balanceFreezeOrUnfreezeDto.getAmount());
+		tx4663Request.setAmount(reqAmount);
+		//机构编号
 		tx4663Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4663Request);
         Tx4663Response tx4663ResDto = new Tx4663Response(result.getMessage(),result.getSignature());
@@ -296,6 +325,11 @@ public class OpenAccountManage {
 		if (CpcnResultTool.isSuccess(tx4663ResDto)) {
             BalanceFreezeOrUnfreezeResDto balanceFreezeResDto = new BalanceFreezeOrUnfreezeResDto();
             BeanUtils.copyProperties(tx4663ResDto, balanceFreezeResDto);
+			//交易金额分转为元
+			if(tx4663ResDto.getAmount() != null){
+				String resAmount = NumberUtils.yuanToCentString(tx4663ResDto.getAmount());
+				balanceFreezeResDto.setAmount(resAmount);
+			}
             return R.ok(balanceFreezeResDto);
         } else {
             return R.failed(tx4663ResDto.getMessage());
@@ -322,6 +356,11 @@ public class OpenAccountManage {
 		if (CpcnResultTool.isSuccess(tx4664ResDto)) {
             BalanceFreezeOrUnfreezeQueryResDto balanceFreezeQueryResDto = new BalanceFreezeOrUnfreezeQueryResDto();
             BeanUtils.copyProperties(tx4664ResDto, balanceFreezeQueryResDto);
+			//交易金额分转为元
+			if(tx4664ResDto.getAmount() != null){
+				String resAmount = NumberUtils.yuanToCentString(tx4664ResDto.getAmount());
+				balanceFreezeQueryResDto.setAmount(resAmount);
+			}
             return R.ok(balanceFreezeQueryResDto);
         } else {
             return R.failed(tx4664ResDto.getMessage());

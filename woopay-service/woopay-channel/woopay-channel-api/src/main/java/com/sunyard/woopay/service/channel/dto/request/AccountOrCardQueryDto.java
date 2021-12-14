@@ -26,9 +26,7 @@ public class AccountOrCardQueryDto {
     /**
      * 原业务交易编码：
      * 4601=开户
-     * 4602=壹企付用户产品开通
      * 4611=绑卡
-     * 4605=终端用户开用户账户
      */
     @ApiModelProperty(value = "原业务交易编码")
     private String sourceTxCode;

@@ -49,7 +49,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 类型
      */
-    @ApiModelProperty(value="类型")
+    @ApiModelProperty(value="类型 M-商户 P-平台 F-资方")
     private String type;
     /**
      * 名称
@@ -89,12 +89,12 @@ private static final long serialVersionUID = 1L;
     /**
      * 开户状态
      */
-    @ApiModelProperty(value="开户状态")
+    @ApiModelProperty(value="开户状态 0-未开户，1-已开户")
     private String acctStatus;
     /**
      * 删除标记
      */
-    @ApiModelProperty(value="删除标记")
+    @ApiModelProperty(value="删除标记 0-未删除，1-删除")
     private String deletedFlag;
     /**
      * 创建时间
@@ -108,8 +108,8 @@ private static final long serialVersionUID = 1L;
     private LocalDateTime updatedTime;
 
 	/**
-	 * 开户状态
+	 * 用户类型
 	 */
-	@ApiModelProperty(value="开户状态")
+	@ApiModelProperty(value="用户类型：13-个体工商户 12-企业用户")
 	private String userType;
     }

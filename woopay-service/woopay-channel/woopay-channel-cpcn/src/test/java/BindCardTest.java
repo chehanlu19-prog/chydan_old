@@ -30,7 +30,7 @@ public class BindCardTest {
 		//绑卡流水号
 		cardBindDto.setBindingTxSN(GUIDGenerator.genGUID());
 		//用户ID
-		cardBindDto.setUserID("bindcard001");
+		cardBindDto.setUserID("user001");
 		//卡类型
 		cardBindDto.setBankCardType("10");
 		//操作标识:10=绑卡
@@ -46,7 +46,7 @@ public class BindCardTest {
 		//账户类型：
 		cardBindDto.setBankAccountType("12");
 		//银行账户名
-		cardBindDto.setBankAccountName("100");
+		cardBindDto.setBankAccountName("峡谷电风扇");
 		//银行账户号
 		cardBindDto.setBankAccountNumber("6255861839201749110");
 		//银行卡预留手机号
@@ -68,11 +68,12 @@ public class BindCardTest {
 	public void test4613() throws Exception {
 		//4613-绑卡确认
 		CardBindConfirmDto cardBindConfirmDto = new CardBindConfirmDto();
+		//银行账户绑定流水号
 		cardBindConfirmDto.setTxSN("202112121203393001124866286");
+		//验证方式，10=短信验证，20=小额打款验证
 		cardBindConfirmDto.setVerifyWay("20");
-		//tx4613Request.setSMSCode("134679");
+		//打款金额，单位：元
 		cardBindConfirmDto.setAmount("3");
-//        tx4613Request.process();
 		log.info("请求参数{}", JSONUtil.toJsonStr(cardBindConfirmDto));
 		String response = HttpUtil.post("http://localhost:9090/cardBindConfirm", JSONUtil.toJsonStr(cardBindConfirmDto));
 		log.info("应答信息:{}", response);

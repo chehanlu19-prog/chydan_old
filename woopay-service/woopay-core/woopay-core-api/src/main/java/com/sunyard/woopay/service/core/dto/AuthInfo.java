@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.core.dto;
 
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotContainChinese;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
@@ -23,10 +25,12 @@ public class AuthInfo implements ApiReqContentDto, Serializable {
     private String name;
 
 	@NotNull
+	@NotContainChinese
     @ApiModelProperty(value = "证件号码",required = true)
     private String idNo;
 
 	@NotNull
+	@MaxLength(value = 11)
     @ApiModelProperty(value = "手机号码",required = true)
     private String phoneNumber;
 

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.channel.cpcn.manager;
 
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
@@ -18,6 +19,7 @@ import payment.api.tx.enrollment.Tx7704Response;
 import payment.api.tx.foundationaccount.*;
 import payment.api.tx.gatheringaccredit.*;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,7 +41,14 @@ public class UserManage {
     @Autowired
     private WoopayConfig woopayConfig;
 
-
+	/**
+	 * @Method: signApply
+	 * @Description: 用户签约申请
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<SignApplyResDto> signApply(SignApplyDto signApplyDto) throws Exception {
 
         // 创建交易请求对象
@@ -58,6 +67,14 @@ public class UserManage {
         }
     }
 
+	/**
+	 * @Method: signStatusQuery
+	 * @Description: 用户签约状态查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<SignStatusQueryResSto> signStatusQuery(SignStatusQuerySto signStatusQuerySto) throws Exception {
 
         // 创建交易请求对象
@@ -76,6 +93,14 @@ public class UserManage {
         }
     }
 
+	/**
+	 * @Method: merchantIntoPiece
+	 * @Description: 商户进件
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<MerchantIntoPieceResDto> merchantIntoPiece(MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -105,6 +130,14 @@ public class UserManage {
         }
     }
 
+	/**
+	 * @Method: merchantIntoPieceQuery
+	 * @Description: 商户进件状态查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
         // 2.创建交易请求对象
         Tx2735Request tx2735Request = new Tx2735Request();
@@ -122,6 +155,14 @@ public class UserManage {
         }
     }
 
+	/**
+	 * @Method: cardBinQuery
+	 * @Description: 卡binc查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<CardBinQueryResDto> cardBinQuery(CardBinQueryDto cardBinQueryDto) throws Exception {
         // 2.创建交易请求对象
         Tx2751Request tx2751Request = new Tx2751Request();
@@ -139,6 +180,14 @@ public class UserManage {
         }
     }
 
+	/**
+	 * @Method: userInfoQuery
+	 * @Description: 用户信息查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<UserInfoQuerResDto> userInfoQuery(UserInfoQueryDto userInfoQueryDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -151,12 +200,36 @@ public class UserManage {
 		if (CpcnResultTool.isSuccess(tx4691ResDto)) {
             UserInfoQuerResDto userInfoQuerResDto = new UserInfoQuerResDto();
             BeanUtils.copyProperties(tx4691ResDto,userInfoQuerResDto);
+            if(tx4691ResDto.getBalance() != null){
+				String resBalance = NumberUtils.centToYuanAsString(tx4691ResDto.getBalance());
+				userInfoQuerResDto.setBalance(resBalance);
+			}
+			if(tx4691ResDto.getReceivedBalance() != null){
+				String resReceivedBalance = NumberUtils.centToYuanAsString(tx4691ResDto.getReceivedBalance());
+				userInfoQuerResDto.setReceivedBalance(resReceivedBalance);
+			}
+			if(tx4691ResDto.getReceivableBalance() != null){
+				String resReceivableBalance = NumberUtils.centToYuanAsString(tx4691ResDto.getReceivableBalance());
+				userInfoQuerResDto.setReceivableBalance(resReceivableBalance);
+			}
+			if(tx4691ResDto.getFrozenAmount() != null){
+				String resFrozenAmount = NumberUtils.centToYuanAsString(tx4691ResDto.getFrozenAmount());
+				userInfoQuerResDto.setFrozenAmount(resFrozenAmount);
+			}
             return R.ok(userInfoQuerResDto);
         } else {
             return R.failed(tx4691ResDto.getMessage());
         }
     }
 
+	/**
+	 * @Method: userAccountQuery
+	 * @Description: 用户账户明细查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<UserAccountQueryResDto> userAccountQuery(UserAccountQueryDto userAccountQueryDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -176,6 +249,20 @@ public class UserManage {
 					Item item = new Item();
 					payment.api.vo.Item item1 = list.get(i);
 					BeanUtils.copyProperties(item1, item);
+					BigDecimal resAmount = NumberUtils.centToYuan(item1.getAmount());
+					item.setAmount(resAmount.longValue());
+					if(item1.getReceivable() != null){
+						String resReceivable = NumberUtils.centToYuanAsString(item1.getReceivable());
+						item.setReceivable(resReceivable);
+					}
+					if(item1.getFrozen() != null){
+						String resFrozen = NumberUtils.centToYuanAsString(item1.getFrozen());
+						item.setFrozen(resFrozen);
+					}
+					if(item1.getBalance() != null){
+						String resBalance = NumberUtils.centToYuanAsString(item1.getBalance());
+						item.setBalance(resBalance);
+					}
 					itemList.add(item);
 				}
 				userAccountQueryResDto.setItemList(itemList);
@@ -186,6 +273,14 @@ public class UserManage {
         }
     }
 
+	/**
+	 * @Method: bankAccountBindQuery
+	 * @Description: 绑定银行账户查询
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 16:57
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.enrollment.Tx7703Response>
+	 */
     public R<BankAccountBindQueryResDto> bankAccountBindQuery(BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
 
         // 2.创建交易请求对象
@@ -215,6 +310,14 @@ public class UserManage {
         }
     }
 
+	/**
+	 * @Method: elecReceiptDownload
+	 * @Description: 电子回单下载
+	 * @author: guangw.dang
+	 * @Date: 2021/11/23 19:36
+	 * @param: [request]
+	 * @return com.sunyard.woopay.common.core.dto.ResponseDto<payment.api.tx.foundationaccount.Tx4698Response>
+	 */
     public R<EelecReceiptDownloadResDto> elecReceiptDownload(EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
 
         // 2.创建交易请求对象

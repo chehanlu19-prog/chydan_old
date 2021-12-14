@@ -27,7 +27,7 @@ public class WithDrawalDto {
     private String userID;
     @ApiModelProperty(value = "已绑定银行账户流水号")
     private String bindingTxSN;
-    @ApiModelProperty(value = "提现金额")
+    @ApiModelProperty(value = "提现金额 单位：元")
     private String amount;
     @ApiModelProperty(value = "到账类型，10：T+1(下一个工作日到),20:D0")
     private String arrivalType;

@@ -37,7 +37,7 @@ public class PayApiDto {
 	 */
 	@ApiModelProperty(value = "支付方式")
     private String paymentWay;
-    @ApiModelProperty(value = "支付金额")
+    @ApiModelProperty(value = "支付金额 单位：元")
     private String amount;
     @ApiModelProperty(value = "订单优惠标记(使用代金券或立减优惠功能必填)")
     private String goodsTag;
