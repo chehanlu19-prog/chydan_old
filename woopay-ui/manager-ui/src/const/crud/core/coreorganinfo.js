@@ -240,27 +240,38 @@ export const tableOptionCorporation = {
   "searchLabelWidth": 100,
   "group": [
     {
-      "label": '绑卡信息',
+      "label": '银行账户信息',
       "arrow": false,
       "prop": 'bankAccount',
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
-        //绑卡信息
+        //银行账户信息
         {
           "type": "input",
-          "label": "银⾏账户绑定流⽔号",
-          "prop": "bindingTxSN",
+          "label": "账户号码",
+          "prop": "bankAccountNumber",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入银⾏账户绑定流⽔号',
+              message: '请输入账户号码',
             }],
         },
         {
           "type": "input",
-          "label": "绑定银行",
+          "label": "账户名称",
+          "prop": "bankAccountName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入账户名称',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "开户银行",
           "prop": "bankID",
           "span": 12,
           "rules": [
@@ -271,68 +282,24 @@ export const tableOptionCorporation = {
         },
         {
           "type": "input",
-          "label": "银行账户名称",
-          "prop": "bankAccountName",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入银行账户名称',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "银⾏账户号码",
-          "prop": "bankAccountNumber",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入绑定银行',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "银行账户名称",
-          "prop": "bankAccountName",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入绑定银行',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "银⾏卡预留手机号码",
-          "prop": "bankPhoneNumber",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入银⾏预留手机号码',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "人民银行联行号",
-          "prop": "cnapsCode",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入人民银行联行号',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "分支行名称",
+          "label": "支行名称",
           "prop": "branchName",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入分支行名称',
+              message: '请输入支行名称',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "预留手机",
+          "prop": "bankPhoneNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入预留手机',
             }],
         },
         {
@@ -356,38 +323,15 @@ export const tableOptionCorporation = {
               required: true,
               message: '请输入城市',
             }],
-        },{
-          "type": "select",
-          "label": "操作标识",
-          "prop": "operationFlag",
-          "span": 12,
-          "dicUrl": '/admin/dict/type/operation_flag',
-          "rules": [
-            {
-              required: true,
-              message: '请选择操作标识',
-            }],
-        },{
-          "type": "select",
-          "label": "卡类型",
-          "prop": "bankCardType",
-          "span": 12,
-          "dicUrl": '/admin/dict/type/bankcard_type',
-        },{
-          "type": "input",
-          "label": "用户ID",
-          "prop": "userID",
-          display: false,
-          "span": 12
-        },
+        }
       ]
     }, {
       icon: 'el-icon-edit-outline',
-      label: '企业信息',
+      label: '企业基本信息',
       arrow: false,
       prop: 'corporationInfo',
       column: [
-        //企业信息：CorporationInfo
+        //企业基本信息：CorporationInfo
         {
           "type": "input",
           "label": "编号",
@@ -410,13 +354,13 @@ export const tableOptionCorporation = {
         },
         {
           "type": "input",
-          "label": "企业名称",
+          "label": "名称",
           "prop": "corporationName",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入企业名称',
+              message: '请输入名称',
             }],
         },
         {
@@ -431,7 +375,7 @@ export const tableOptionCorporation = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "分类类别",
           "prop": "categoryType",
           "span": 12,
@@ -439,33 +383,33 @@ export const tableOptionCorporation = {
           "rules": [
             {
               required: true,
-              message: '请请入分类类别',
+              message: '请选择分类类别',
             }],
         },
         {
           "type": "input",
-          "label": "企业邮箱",
+          "label": "邮箱",
           "prop": "corEmail",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入企业邮箱',
+              message: '请输入邮箱',
             }],
         },
         {
           "type": "input",
-          "label": "企业地址",
+          "label": "地址",
           "prop": "corAddress",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入企业地址',
+              message: '请输入地址',
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "省份",
           "prop": "province",
           "span": 12,
@@ -476,7 +420,7 @@ export const tableOptionCorporation = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "城市",
           "prop": "city",
           "span": 12,
@@ -487,7 +431,7 @@ export const tableOptionCorporation = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "区/县",
           "prop": "district",
           "span": 12,
@@ -498,7 +442,7 @@ export const tableOptionCorporation = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "行业代码",
           "prop": "industryBelongType",
           "span": 12,
@@ -509,7 +453,7 @@ export const tableOptionCorporation = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "通用行业代码",
           "prop": "industry",
           "span": 12,
@@ -521,46 +465,35 @@ export const tableOptionCorporation = {
         },
         {
           "type": "select",
-          "label": "企业规模",
+          "label": "规模",
           "prop": "scale",
           "span": 12,
           dicUrl: "/admin/dict/type/scale",
           "rules": [
             {
               required: true,
-              message: '请选择企业规模',
+              message: '请选择规模',
             }],
         },
         {
           "type": "input",
-          "label": "企业银行账户",
+          "label": "银行账户",
           "prop": "basicAcctNo",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入企业银行账户',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "开户许可证核准号",
-          "prop": "approvalNo",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入开户许可证核准号',
+              message: '请输入银行账户',
             }],
         },
         {
           "type": "number",
-          "label": "注册资本",
+          "label": "注册资本（万元）",
           "prop": "authCapital",
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入注册资本',
             }],
         },
@@ -571,7 +504,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入经营范围',
             }],
         },
@@ -590,18 +523,13 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "统一社会信息证代码",
-          "prop": "unifiedSocialCreditCode",
+          "prop": "organId",
           "span": 12,
           "rules": [
             {
               required: true,
               message: '请输入统一社会信息证代码',
             }],
-        },{
-          "type": "date",
-          "label": "统⼀社会信息证代码发证⽇",
-          "prop": "allLicenceIssDate",
-          "span": 12,
         },
         {
           "type": "date",
