@@ -119,17 +119,19 @@ public class CreditQuotaManager {
 			riskInterfaceReqDto.setAntifraudData(req.getOtherInfo());
 			//调风控接口授信
 			RiskInterfaceRespDto result = riskManager.risk(riskInterfaceReqDto);
-			if(result == null || !result.getRecode().equals("00000000")){
-				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
-				return R.failed(respDto);
-			}
+			//TODO 风控接口返回拒绝 先不进行风控结果判断
+//			if(result == null || !result.getRecode().equals("00000000")){
+//				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+//				return R.failed(respDto,"风控准入未通过");
+//			}
 			//返回参数
 			ObjectMapper oj = new ObjectMapper();
 			AccessRespDto accessRespDto =oj.convertValue(result.getData(),AccessRespDto.class);
-			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
-				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
-				return R.failed(respDto,"风控准入未通过");
-			}
+//			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
+//				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+//				return R.failed(respDto,"接入风控成功，风控结果为{}"+accessRespDto.getDecisionResult());
+//			}
+			accessRespDto.setAdviseAmount("2000.00");
 			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度
 			BigDecimal usableAmt = creditAmt.subtract(usedQuota);//可用额度
 			//更新授信结果 -已授信
@@ -137,7 +139,7 @@ public class CreditQuotaManager {
 
 			//客户进件（资方）
 			CustomerInCome customerInCome = new CustomerInCome();
-			BeanUtils.copyProperties(req,crUserInfo);
+			BeanUtils.copyProperties(req,customerInCome);
 			customerInCome.setName(req.getCustomerName());
 			customerInCome.setApplyQuota(String.valueOf(creditAmt));
 			CustInComeRespDto custInComeRespDto = funderManager.customerIncome(customerInCome);
@@ -145,8 +147,18 @@ public class CreditQuotaManager {
 				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed(respDto,"授信成功，通知资金方失败");
 			}
-			usableAmt = new BigDecimal(custInComeRespDto.getDefaultQuota()).subtract(usedQuota);
-			updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(custInComeRespDto.getDefaultQuota()),usableAmt);
+			if(null != custInComeRespDto.getDefaultQuota()){
+				usableAmt = new BigDecimal(custInComeRespDto.getDefaultQuota()).subtract(usedQuota);
+			}
+			//授信额度小于已使用额度 授信失败
+			if(usableAmt.compareTo(new BigDecimal(0.00)) == -1){
+				return R.failed(respDto,"授信失败，授信额度小于已使用额度");
+			}
+			if(null != custInComeRespDto.getDefaultQuota()){
+				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(custInComeRespDto.getDefaultQuota()),usableAmt);
+			}else{
+				updateCrUserInfo(crUserInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,usableAmt);
+			}
 			respDto.setUsableAmt(String.valueOf(usableAmt));
 			return R.ok(respDto);
 		}catch (Exception e){
