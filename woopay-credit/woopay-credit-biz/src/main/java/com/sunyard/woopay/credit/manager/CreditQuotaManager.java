@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -359,7 +360,7 @@ public class CreditQuotaManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public R makeLoan(CustBorrowApplyReqDto reqDto) {
+	public R borrowApply(CustBorrowApplyReqDto reqDto) {
 		try {
 			//参数校验
 			reqDto.validateParam();
@@ -379,7 +380,7 @@ public class CreditQuotaManager {
 			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
 			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
 			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
-			quotaChangeReqDto.setChangeType("00");
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
 			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getBorrowAmt()));
 			R result = quotaChange(quotaChangeReqDto);
 			if(result.isFail()){

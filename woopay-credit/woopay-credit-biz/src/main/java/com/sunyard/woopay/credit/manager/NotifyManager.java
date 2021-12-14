@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -64,7 +65,7 @@ public class NotifyManager {
 			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
 			quotaChangeReqDto.setCustomerId(crIouInfo.getCustomerId());
 			quotaChangeReqDto.setMerchantId(crIouInfo.getMerchantId());
-			quotaChangeReqDto.setChangeType("02");
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.DEDUCT.getCode());
 			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
 			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 			if(result.isFail()){
