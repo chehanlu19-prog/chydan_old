@@ -116,7 +116,6 @@ public class CreditQuotaController {
 
     /**
      * 额度变更
-     *
      * @param req
      * @return
      */
@@ -134,9 +133,9 @@ public class CreditQuotaController {
 	@Inner(value = false)
 	@ApiOperation(value = "客户借款申请", notes = "客户借款申请")
 	@PostMapping(value = "/customer/borrow/apply")
-	public R makeLoan(@RequestBody CustBorrowApplyReqDto req) {
+	public R borrowApply(@RequestBody CustBorrowApplyReqDto req) {
 		log.info("客户借款申请请求参数:{}", JSON.toJSON(req));
-		return R.ok(creditQuotaManager.makeLoan(req));
+		return R.ok(creditQuotaManager.borrowApply(req));
 	}
 
 	/**
@@ -146,7 +145,7 @@ public class CreditQuotaController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "放款通知", notes = "放款通知")
-	@PostMapping(value = "/customer/loan/notify")
+	@PostMapping(value = "/loan/notify")
 	public R loanNotify(@RequestBody CustLoanNotifyReqDto req) {
 		log.info("放款通知请求参数:{}", JSON.toJSON(req));
 		return R.ok(notifyManager.loanNotify(req));
@@ -198,7 +197,7 @@ public class CreditQuotaController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "客户还款通知", notes = "客户还款通知")
-	@PostMapping(value = "/customer/repayment/notify")
+	@PostMapping(value = "/customer/repay/notify")
 	public R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req) {
 		log.info("客户还款通知请求参数:{}", JSON.toJSON(req));
 		return R.ok(notifyManager.custRepaymentNotify(req));

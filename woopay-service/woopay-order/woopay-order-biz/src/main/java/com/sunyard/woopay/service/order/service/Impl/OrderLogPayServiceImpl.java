@@ -111,6 +111,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(funderPayStatus)){
 			queryWrapper.eq("funder_pay_status",funderPayStatus);
+			queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());
 		}
 		if(StringUtils.isNotEmpty(splitStatus)){
 			queryWrapper.eq("split_status",splitStatus);

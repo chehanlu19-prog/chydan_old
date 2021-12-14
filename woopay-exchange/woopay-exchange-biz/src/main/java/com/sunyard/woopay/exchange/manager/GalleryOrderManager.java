@@ -272,7 +272,6 @@ public class GalleryOrderManager {
         }
         ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(res.getData(),ElecAcctQueryRespDto.class);
         payApiDto.setPayeeUserID(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
-//        payApiDto.setPayeeAccountNumber(elecAcctQueryRespDto.getOutAcctNo());//收款用户账号
 
         //区分支付方式
         if(reqContentDto.getPayMethId().equals("01")){
@@ -347,7 +346,7 @@ public class GalleryOrderManager {
 			return orderPayRespDto;
 		}
 		PayApiResDto payApiResDto = ConvertUtils.convertData(r.getData(),PayApiResDto.class);
-		log.info("支付通道返回信息:【响应编码{},支付状态{}】",r.getCode(), payApiResDto.getStatus());
+		log.info("支付通道返回信息:{}",r);
 		//下单结果能明确是下单成功或下单失败时，更新下单结果
 		//10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
 		String orderStatus = null;
@@ -365,8 +364,12 @@ public class GalleryOrderManager {
 			payResultnNotifyReqDto.setOrderId(orderLogPay.getOrderId());
 			payResultnNotifyReqDto.setGalleryPayNo(payApiDto.getTxSN());
 			payResultnNotifyReqDto.setOrderStatus(orderStatus);
-			payResultnNotifyReqDto.setPayAmt(new BigDecimal(payApiResDto.getPayAmount()));
-			payResultnNotifyReqDto.setGalleryFeeAmt(new BigDecimal(payApiResDto.getPayeeUserFee()));
+			if(payApiResDto.getPayAmount()!=null && payApiResDto.getPayAmount()!=""){
+				payResultnNotifyReqDto.setPayAmt(new BigDecimal(payApiResDto.getPayAmount()));
+			}
+			if(payApiResDto.getPayeeUserFee()!=null && payApiResDto.getPayeeUserFee()!=""){
+				payResultnNotifyReqDto.setGalleryFeeAmt(new BigDecimal(payApiResDto.getPayeeUserFee()));
+			}
 			payResultnNotifyReqDto.setRespCode(payApiResDto.getResponseCode());
 			payResultnNotifyReqDto.setRespMsg(payApiResDto.getResponseMessage());
 			woopayOrderFeign.payResultNotify(payResultnNotifyReqDto);
@@ -375,10 +378,10 @@ public class GalleryOrderManager {
 		//组装返回报文信息
 		if(payApiResDto.getStatus().equals("40") || payApiResDto.getStatus().equals("50")){
 			orderPayRespDto.setResult("F");//处理结果
-			orderPayRespDto.setResultMsg(r.getMsg());//结果描述
+			orderPayRespDto.setResultMsg(payApiResDto.getResponseMessage());//结果描述
 		}else {
 			orderPayRespDto.setResult("S");//处理结果
-			orderPayRespDto.setResultMsg(r.getMsg());//结果描述
+			orderPayRespDto.setResultMsg(payApiResDto.getResponseMessage());//结果描述
 			orderPayRespDto.setPrepayId(payApiResDto.getEBankPayURL());//支付指令串
 			orderPayRespDto.setReturnUrl(orderLogPay.getReturnUrl());//返回地址
 			orderPayRespDto.setQuitUrl(orderLogPay.getQuitUrl());//中断地址

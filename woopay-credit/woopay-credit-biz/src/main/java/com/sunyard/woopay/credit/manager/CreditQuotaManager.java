@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -149,13 +150,12 @@ public class CreditQuotaManager {
 			//计算可用额度
 			if(StringUtils.isNotEmpty(custInComeRespDto.getDefaultQuota())){
 				usableAmt = new BigDecimal(custInComeRespDto.getDefaultQuota()).subtract(usedQuota);
-				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(custInComeRespDto.getDefaultQuota()),usableAmt);
-			}else{
-				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,usableAmt);
+				creditAmt = new BigDecimal(custInComeRespDto.getDefaultQuota());
 			}
+			updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,usableAmt);
 			//返回参数
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
-			respDto.setUsableAmt(String.valueOf(usableAmt));
+			respDto.setUsableAmt(String.valueOf(creditAmt));
 			return R.ok(respDto);
 		}catch (Exception e){
 			log.error("客户授信额度，发送请求失败！！！", e);
@@ -360,7 +360,7 @@ public class CreditQuotaManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public R makeLoan(CustBorrowApplyReqDto reqDto) {
+	public R borrowApply(CustBorrowApplyReqDto reqDto) {
 		try {
 			//参数校验
 			reqDto.validateParam();
@@ -380,7 +380,7 @@ public class CreditQuotaManager {
 			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
 			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
 			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
-			quotaChangeReqDto.setChangeType("00");
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
 			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getBorrowAmt()));
 			R result = quotaChange(quotaChangeReqDto);
 			if(result.isFail()){

@@ -34,8 +34,8 @@ public class ElecAcctQueryRespDto {
     @ApiModelProperty(value="账户类型")
     private String acctType;
 
-    @ApiModelProperty(value="外部通道用户号")
-    private String outUserId;
+	@ApiModelProperty(value="外部用户ID")
+	private String outUserId;
 
     @ApiModelProperty(value="外部通道电子账户号")
     private String outAcctNo;

@@ -67,43 +67,47 @@ public interface IntoFeign {
 
     /**
      * 用户授信信息查询(内部)
-     *
      * @return
      */
     @PostMapping("/cr/inner/user/quota/query")
     ResponseDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req);
 
-    /**
-     * 发起放款
-     *
-     * @return
-     */
-    @PostMapping("/credit/make/loan")
-    R makeLoan(@RequestBody MakeLoanReqDto req);
-
-    /**
-     * 更新借据还款计划
-     *
-     * @return
-     */
-    @PostMapping("/credit/plan/update")
-    R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req);
-
-    /**
-     * 生成借据还款计划
-     *
-     * @return
-     */
-    @PostMapping("/credit/plan/create")
-    R repaymentPlanCreate(@RequestBody CreatePaymentPlanReqDto req);
-
-    /**
-     * 向资方推送放款结果
-     *
-     * @return
-     */
-    @PostMapping("/credit/loanresult/funder/notice")
-    R noticeLoanResultToFunder(@RequestBody NoticeLoanResultToFunderReqDto req);
+	/**
+	 * 客户借款申请
+	 * @return
+	 */
+	@PostMapping("/cr/customer/borrow/apply")
+	R borrowApply(@RequestBody CustBorrowApplyReqDto req);
+	/**
+	 * 支付结果通知
+	 * @return
+	 */
+	@PostMapping("/cr/pay/result/notify")
+	R payNotify(@RequestBody PayNotifyReqDto req);
+	/**
+	 * 放款通知
+	 * @return
+	 */
+	@PostMapping("/cr/loan/notify")
+	R loanNotify(@RequestBody CustLoanNotifyReqDto req);
+	/**
+	 * 客户退款申请
+	 * @return
+	 */
+	@PostMapping("/cr/customer/refund/apply")
+	R custRefundApply(@RequestBody CustRefundApplyReqDto req);
+	/**
+	 * 客户退款通知
+	 * @return
+	 */
+	@PostMapping("/cr/customer/refund/notify")
+	R custRefundNotify(@RequestBody RefundNotifyReqDto req);
+	/**
+	 * 客户还款通知
+	 * @return
+	 */
+	@PostMapping("/cr/customer/repay/notify")
+	R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req);
 
     /**
      * 根据还款计划编号查询还款计划
@@ -135,5 +139,6 @@ public interface IntoFeign {
      */
     @PostMapping("/credit/stage/cacl")
     R<CaclStageRuleRespDto> caclStageRule(@RequestBody CaclStageRuleReqDto req);
+
 
 }
