@@ -24,7 +24,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
+
 import java.time.LocalDateTime;
 
 /**
@@ -49,7 +49,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 机构类型
      */
-    @ApiModelProperty(value="机构类型")
+    @ApiModelProperty(value="机构类型 M-商户 P-平台 F-资方")
     private String organType;
     /**
      * 机构编号
@@ -59,12 +59,12 @@ private static final long serialVersionUID = 1L;
     /**
      * 加密方式
      */
-    @ApiModelProperty(value="加密方式")
+    @ApiModelProperty(value="加密方式 0-不加密 1-MD5")
     private String encryptType;
     /**
      * 签名类型
      */
-    @ApiModelProperty(value="签名类型")
+    @ApiModelProperty(value="签名类型 RSA/MD5/NA")
     private String signType;
     /**
      * 机构密钥
@@ -99,7 +99,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 删除标记
      */
-    @ApiModelProperty(value="删除标记")
+    @ApiModelProperty(value="删除标记 0-未删除 1-删除")
     private String deletedFlag;
     /**
      * 创建时间
