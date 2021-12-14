@@ -21,7 +21,11 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.admin.api.entity.SysDict;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.entity.DictPo;
+import io.lettuce.core.dynamic.annotation.Param;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * <p>
@@ -33,5 +37,19 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface SysDictMapper extends WoopayBaseMapper<SysDict> {
+	List<DictPo> selectProvince();
 
+	List<DictPo> selectCity(@Param("provinceId")String provinceId);
+
+	List<DictPo> selectAreas(@Param("cityId")String cityId);
+
+	List<DictPo> selectBankCode(@Param("bankName")String bankName);
+
+	List<DictPo> selectCategory(@Param("categoryName")String categoryName);
+
+	List<DictPo> selectIndustry(@Param("industryName")String industryName);
+
+	List<DictPo> selectIndustryBelong(@Param("industryName")String industryName);
+
+	List<DictPo> selectIndustryIncome(@Param("industryName")String industryName);
 }

@@ -85,7 +85,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     @Override
     public Boolean saveInfo(CoreOrganInfo coreOrganInfo) {
         coreOrganInfo.setOrganId(sequence.nextNo());
-        coreOrganInfo.setUniqueId(sequence.nextNo());
+//        coreOrganInfo.setUniqueId(sequence.nextNo());
         coreOrganInfo.setCreatedTime(LocalDateTime.now());
         coreOrganInfo.setUpdatedTime(LocalDateTime.now());
         coreOrganInfo.setStatus(ParamResolver.getStr("CORE_ORGAN_STATUS"));
