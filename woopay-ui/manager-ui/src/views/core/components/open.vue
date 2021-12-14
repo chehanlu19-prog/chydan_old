@@ -144,6 +144,26 @@ export default {
       tabsActives: 0,
     };
   },
+  watch: {
+    // 协议签署人类型
+    'formDataOpenAccount.protocolSignType': {
+      handler(nVal) {
+        if(this.tabsActives==4){
+          if (nVal == '20') { // 法人
+            console.log(this.openAccountOption.group[this.tabsActives].column[2])
+            this.openAccountOption.group[this.tabsActives].column[2].display = true
+            this.openAccountOption.group[this.tabsActives].column[3].display = true
+            this.openAccountOption.group[this.tabsActives].column[4].display = true
+          } else {
+            this.openAccountOption.group[this.tabsActives].column[2].display = false
+            this.openAccountOption.group[this.tabsActives].column[3].display = false
+            this.openAccountOption.group[this.tabsActives].column[4].display = false
+          }
+        }
+      },
+      // immediate: true
+    }
+  },
   methods: {
     async init(row) {
       await getOpenWindowData(row.organId)
@@ -266,7 +286,7 @@ export default {
             submitUrl = accountOpen;
             break;
           case 4:
-            // 签约入网
+            // 协议签署
             data = {
               organId: this.formDataOpenAccount.organId,
               protocolNumber: this.formDataOpenAccount.protocolNumber,

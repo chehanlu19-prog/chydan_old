@@ -1,5 +1,6 @@
 import { cardid, isvalidatemobile } from "@/util/validate";
 import { checkName } from "@/api/core/coreorganinfo";
+import { pickerOptionsAfterIncludeTodayExtra } from '@/util/pickerOptions'
 
 var validateName = (rule, value, callback) => {
   if (window.boxType === 'edit') callback()
@@ -523,7 +524,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "统一社会信息证代码",
-          "prop": "organId",
+          "prop": "uniqueId",
           "span": 12,
           "rules": [
             {
@@ -536,6 +537,7 @@ export const tableOptionCorporation = {
           "label": "统一社会信息证代码有效期",
           "prop": "allLicenceExpiryDate",
           "span": 12,
+          "pickerOptions": pickerOptionsAfterIncludeTodayExtra,
           "rules": [
             {
               required: true,
@@ -552,13 +554,13 @@ export const tableOptionCorporation = {
         //法⼈信息：LegalPerson
         {
           "type": "input",
-          "label": "法人姓名",
+          "label": "姓名",
           "prop": "legalPersonName",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入法人姓名',
+              message: '请输入姓名',
             }],
         },
         {
@@ -581,7 +583,7 @@ export const tableOptionCorporation = {
           "rules": [
             {
               required: true,
-              message: '请选择证件类型',
+              message: '请输入证件号码',
             }],
         },
         {
@@ -604,6 +606,7 @@ export const tableOptionCorporation = {
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
+          "pickerOptions": pickerOptionsAfterIncludeTodayExtra,
           "rules": [
             {
               required: true,
@@ -623,38 +626,121 @@ export const tableOptionCorporation = {
         },
         {
           "type": "input",
-          "label": "法人邮箱",
+          "label": "邮箱",
           "prop": "legalPersonEmail",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入法人邮箱',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "控股股东",
-          "prop": "shareholder",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入控股股东',
-            }],
-        },
-        {
-          "type": "input",
-          "label": "实际控制人",
-          "prop": "controller",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入实际控制人',
+              message: '请输入邮箱',
             }],
         },
       ]
+    },
+    {
+      icon: 'el-icon-edit-outline',
+      label: '经办⼈信息',
+      arrow: false,
+      prop: 'consignee',
+      column: [
+         //经办⼈信息：consignee
+        {
+          "type": "input",
+          "label": "姓名",
+          "prop": "consigneeName",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入姓名',
+            }],
+        },
+        {
+          "type": "select",
+          "label": "证件类型",
+          "prop": "consigneeCredentialType",
+          "span": 12,
+          dicUrl: "/admin/dict/type/credential_type",
+          "rules": [
+            {
+              required: true,
+              message: '请选择证件类型',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "证件号码",
+          "prop": "consigneeCredentialNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入证件号码',
+            }],
+        },
+        {
+          "type": "date",
+          "label": "证件有效期",
+          "prop": "consigneeExpiryDate",
+          "span": 12,
+          format: 'yyyy-MM-dd',
+          valueFormat: 'yyyyMMdd',
+          "rules": [
+            {
+              required: true,
+              message: '请选择证件有效期',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "手机号码",
+          "prop": "consigneeContactNumber",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入手机号码',
+            }],
+        }
+      ]
+    },
+    {
+      icon: 'el-icon-edit-outline',
+      label: '经办⼈影印件',
+      arrow: false,
+      prop: 'consigneePhoto',
+      column: [
+        //经办⼈影印件：ConsigneePhoto
+        {
+          "type": "upload",
+          "label": "证件人像面",
+          "prop": "consigneeFace",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传证件人像面',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "经办人证件国徽面",
+          "prop": "consigneeTna",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传经办人证件国徽面',
+            }
+          ]
+        }
+      ],
     }, {
       //企业开户影印件：CorporationPhoto
       icon: 'el-icon-edit-outline',
@@ -664,7 +750,7 @@ export const tableOptionCorporation = {
       column: [
         {
           "type": "upload",
-          "label": "统⼀社会代码征",
+          "label": "统⼀社会代码证",
           "prop": "unifiedSocialCreditImage",
           formslot: true,
           action: "/admin/sys-file/upload",
@@ -673,7 +759,7 @@ export const tableOptionCorporation = {
           "rules": [
             {
               required: true,
-              message: '请上传统⼀社会代码征',
+              message: '请上传统⼀社会代码证',
             }],
         },
         {
@@ -722,134 +808,6 @@ export const tableOptionCorporation = {
         },
       ]
     },
-   //经办⼈信息：Consignee
-    // {
-    //   icon: 'el-icon-edit-outline',
-    //   label: '经办⼈信息',
-    //   arrow: false,
-    //   prop: 'consignee',
-    //   column: [
-    //     {
-    //       "type": "input",
-    //       "label": "经办人姓名",
-    //       "prop": "ConsigneeName",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入经办人姓名',
-    //         }],
-    //     },
-    //     {
-    //       "type": "select",
-    //       "label": "经办人证件类型",
-    //       "prop": "ConsigneeCredentialType",
-    //       "span": 12,
-    //       dicUrl: "/admin/dict/type/credential_type",
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请选择经办人证件类型',
-    //         }],
-    //     },
-    //     {
-    //       "type": "input",
-    //       "label": "经办人证件号码",
-    //       "prop": "ConsigneeCredentialNumber",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入经办人证件号码',
-    //         }],
-    //     },
-    //     {
-    //       "type": "date",
-    //       "label": "经办人证件开始日期",
-    //       "prop": "ConsigneeIssDate",
-    //       "span": 12,
-    //       format: 'yyyy-MM-dd',
-    //       valueFormat: 'yyyyMMdd',
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请选择经办人证件开始日期',
-    //         }],
-    //     },
-    //     {
-    //       "type": "date",
-    //       "label": "经办人证件结束日期",
-    //       "prop": "ConsigneeExpiryDate",
-    //       "span": 12,
-    //       format: 'yyyy-MM-dd',
-    //       valueFormat: 'yyyyMMdd',
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请选择经办人证件结束日期',
-    //         }],
-    //     },
-    //     {
-    //       "type": "input",
-    //       "label": "经办人手机号码",
-    //       "prop": "ConsigneeContactNumber",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入经办人手机号码',
-    //         }],
-    //     },
-    //     {
-    //       "type": "input",
-    //       "label": "实际收益人",
-    //       "prop": "Beneficiary",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入实际收益人',
-    //         }],
-    //     },
-    //   ]
-    // }, {
-    //   icon: 'el-icon-edit-outline',
-    //   label: '经办⼈影印件',
-    //   arrow: false,
-    //   prop: 'consigneePhoto',
-    //   column: [
-    //     //经办⼈影印件：ConsigneePhoto
-    //     {
-    //       "type": "upload",
-    //       "label": "经办人证件人像面",
-    //       "prop": "consigneeFace",
-    //       formslot: true,
-    //       action: "/admin/sys-file/upload",
-    //       listType: 'picture-img',
-    //       span: 24,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请上传经办人证件人像面',
-    //         }],
-    //     },
-    //     {
-    //       "type": "upload",
-    //       "label": "经办人证件国徽面",
-    //       "prop": "consigneeTna",
-    //       formslot: true,
-    //       action: "/admin/sys-file/upload",
-    //       listType: 'picture-img',
-    //       span: 24,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请上传经办人证件国徽面',
-    //         }
-    //       ]
-    //     }
-    //   ],
-    // },
 ],
     }
 
@@ -1020,7 +978,7 @@ export const tableOptionRetailer = {
     "searchLabelWidth": 100,
     "group": [
       {
-        "label": '绑卡信息',
+        "label": '银行账户信息',
         "arrow": false,
         "prop": 'bankAccount',
         "icon": 'el-icon-edit-outline',
@@ -1028,80 +986,57 @@ export const tableOptionRetailer = {
           //绑卡信息
           {
             "type": "input",
-            "label": "银⾏账户绑定流⽔号",
-            "prop": "bindingTxSN",
-            display:false,
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入银⾏账户绑定流⽔号',
-              }],
-          },
-          {
-            "type": "input",
-            "label": "绑定银行",
-            "prop": "bankID",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入绑定银行',
-              }],
-          },
-          {
-            "type": "input",
-            "label": "银行账户名称",
-            "prop": "bankAccountName",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入银行账户名称',
-              }],
-          },
-          {
-            "type": "input",
-            "label": "银⾏账户号码",
+            "label": "账户号码",
             "prop": "bankAccountNumber",
             "span": 12,
             "rules": [
               {
                 required: true,
-                message: '请输入绑定银行',
+                message: '请输入账户号码',
               }],
           },
           {
             "type": "input",
-            "label": "银⾏账户号码",
-            "prop": "bankPhoneNumber",
+            "label": "账户名称",
+            "prop": "bankAccountName",
             "span": 12,
             "rules": [
               {
                 required: true,
-                message: '请输入银⾏账户号码',
+                message: '请输入账户名称',
               }],
           },
           {
             "type": "input",
-            "label": "人民银行联行号",
-            "prop": "cnapsCode",
+            "label": "开户银行",
+            "prop": "bankID",
             "span": 12,
             "rules": [
               {
                 required: true,
-                message: '请输入人民银行联行号',
+                message: '请输入开户银行',
               }],
           },
           {
             "type": "input",
-            "label": "分支行名称",
+            "label": "支行名称",
             "prop": "branchName",
             "span": 12,
             "rules": [
               {
                 required: true,
-                message: '请输入分支行名称',
+                message: '请输入支行名称',
+              }],
+          },
+          {
+            "type": "input",
+            "label": "预留手机",
+            "prop": "bankPhoneNumber",
+            "span": 12,
+            "rules": [
+              {
+                required: true,
+                message: '请输入预留手机',
               }],
           },
           {
@@ -1125,163 +1060,9 @@ export const tableOptionRetailer = {
                 required: true,
                 message: '请输入城市',
               }],
-          },{
-            "type": "select",
-            "label": "操作标识",
-            "prop": "operationFlag",
-            "span": 12,
-            "dicUrl": '/admin/dict/type/operation_flag',
-            "rules": [
-              {
-                required: true,
-                message: '请选择操作标识',
-              }],
-          },{
-            "type": "select",
-            "label": "卡类型",
-            "prop": "bankCardType",
-            "span": 12,
-            "dicUrl": '/admin/dict/type/bankcard_type',
-          },{
-            "type": "input",
-            "label": "用户ID",
-            "prop": "userID",
-            display: false,
-            "span": 12
-          },]
-      }, {
-        "label": '经营者证件信息',
-        "arrow": false,
-        "prop": 'retailerCertInfo',
-        "icon": 'el-icon-edit-outline',
-        "column": [
-          {
-            "type": "input",
-            "label": "编号",
-            "prop": "organId",
-            disabled: true,
-            display: false,
-            "span": 12
-          }, {
-            "type": "input",
-            "label": "参数名",
-            "prop": "paramName",
-            display: false,
-            "span": 12
-          }, {
-            "type": "input",
-            "label": "参数值",
-            "prop": "paramValue",
-            display: false,
-            "span": 12
-          },
-          {
-            "type": "input",
-            "label": "姓名",
-            "prop": "managerName",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入姓名',
-              }],
-          },
-          {
-            "type": "input",
-            "label": "邮箱",
-            "prop": "managerEmail",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入邮箱',
-              }],
-          },
-          {
-            "type": "input",
-            "label": "手机号",
-            "prop": "managerContactNumber",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入手机号',
-              }],
-          },
-          {
-            "type": "select",
-            "label": "证件类型",
-            "prop": "managerCredentialType",
-            "span": 12,
-            "dicUrl": '/admin/dict/type/credential_type',
-            "rules": [
-              {
-                required: true,
-                message: '请选择证件类型',
-              }],
-          },
-          {
-            "type": "input",
-            "label": "证件号码",
-            "prop": "managerCredentialNumber",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入证件号码',
-              }],
-          },
-          {
-            "type": "date",
-            "label": "证件发证日期",
-            "prop": "managerIssDate",
-            "span": 12,
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyyMMdd',
-            "rules": [
-              {
-                required: true,
-                message: '请选择证件发件日期',
-              }],
-          },
-          {
-            "type": "date",
-            "label": "证件到期日",
-            "prop": "managerExpiryDate",
-            "span": 12,
-            format: 'yyyy-MM-dd',
-            valueFormat: 'yyyyMMdd',
-            "rules": [
-              {
-                required: true,
-                message: '请选择证件到期日',
-              }],
-          },
-          {
-            "type": "input",
-            "label": "经营者身份证地址",
-            "prop": "managerCredentialAddress",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入经营者身份证地址',
-              }],
-          },
-          {
-            "type": "select",
-            "label": "职业",
-            "prop": "managerOccupation",
-            "span": 12,
-            "dicUrl": '/admin/dict/type/manager_occupation',
-            "rules": [
-              {
-                required: true,
-                message: '请选择职业',
-              }],
-          },
-        ]
-      }, {
+          }]
+      }, 
+      {
         "label": '经营者⼯商信息',
         "arrow": false,
         "prop": 'RetailerRegNumber',
@@ -1289,13 +1070,13 @@ export const tableOptionRetailer = {
         "column": [
           {
             "type": "input",
-            "label": "个体工商注册号码",
+            "label": "统一社会信用代码",
             "prop": "retailerRegNumber",
             "span": 12,
             "rules": [
               {
                 required: true,
-                message: '请输入个体工商注册号码',
+                message: '请输入统一社会信用代码',
               }],
           },
           {
@@ -1316,7 +1097,7 @@ export const tableOptionRetailer = {
             "span": 12,
             "rules": [
               {
-                required: true,
+                required: false,
                 message: '请输入工商经营范围',
               }],
           },
@@ -1365,7 +1146,7 @@ export const tableOptionRetailer = {
             "span": 12,
             "rules": [
               {
-                required: true,
+                required: false,
                 message: '请输入经营地址',
               }],
           },
@@ -1376,7 +1157,7 @@ export const tableOptionRetailer = {
             "span": 12,
             "rules": [
               {
-                required: true,
+                required: false,
                 message: '请输入省份',
               }],
           },
@@ -1387,7 +1168,7 @@ export const tableOptionRetailer = {
             "span": 12,
             "rules": [
               {
-                required: true,
+                required: false,
                 message: '请输入城市',
               }],
           },
@@ -1398,12 +1179,103 @@ export const tableOptionRetailer = {
             "span": 12,
             "rules": [
               {
-                required: true,
+                required: false,
                 message: '请输入区/县',
               }],
           },
         ]
-      }, {
+      },{
+        "label": '经营者证件信息',
+        "arrow": false,
+        "prop": 'retailerCertInfo',
+        "icon": 'el-icon-edit-outline',
+        "column": [
+          {
+            "type": "input",
+            "label": "姓名",
+            "prop": "managerName",
+            "span": 12,
+            "rules": [
+              {
+                required: true,
+                message: '请输入姓名',
+              }],
+          },
+          {
+            "type": "select",
+            "label": "证件类型",
+            "prop": "managerCredentialType",
+            "span": 12,
+            "dicUrl": '/admin/dict/type/credential_type',
+            disabled: true,
+            "rules": [
+              {
+                required: true,
+                message: '请选择证件类型'
+              }],
+          },
+          {
+            "type": "input",
+            "label": "证件号码",
+            "prop": "managerCredentialNumber",
+            "span": 12,
+            "rules": [
+              {
+                required: true,
+                message: '请输入证件号码',
+              }],
+          },
+          {
+            "type": "date",
+            "label": "证件发证日期",
+            "prop": "managerIssDate",
+            "span": 12,
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyyMMdd',
+            "rules": [
+              {
+                required: true,
+                message: '请选择证件发件日期',
+              }],
+          },
+          {
+            "type": "date",
+            "label": "证件到期日",
+            "prop": "managerExpiryDate",
+            "span": 12,
+            format: 'yyyy-MM-dd',
+            valueFormat: 'yyyyMMdd',
+            "rules": [
+              {
+                required: true,
+                message: '请选择证件到期日',
+              }],
+          },
+          {
+            "type": "input",
+            "label": "邮箱",
+            "prop": "managerEmail",
+            "span": 12,
+            "rules": [
+              {
+                required: true,
+                message: '请输入邮箱',
+              }],
+          },
+          {
+            "type": "input",
+            "label": "手机号",
+            "prop": "managerContactNumber",
+            "span": 12,
+            "rules": [
+              {
+                required: true,
+                message: '请输入手机号',
+              }],
+          },
+        ]
+      },
+      {
         "label": '经营者影印件',
         "arrow": false,
         "prop": 'retailerPhoto',
@@ -2055,8 +1927,9 @@ export const openAccountCorporationOption = {
             }],
         },
       ]
-    },{
-      "label": '签约',
+    },
+    {
+      "label": '协议签署',
       "arrow": false,
       "prop": 'Sign',//?文档里没有字段名
       "colors":"#F7BA2A",
@@ -2073,6 +1946,54 @@ export const openAccountCorporationOption = {
               message: '请输入协议模板编号',
             }],
         },
+        {
+          "type": "select",
+          "label": "协议签署人类型",
+          "prop": "protocolSignType",
+          "dicUrl": "/admin/dict/type/pay_way",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请选择协议签署人类型',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "经办人手机号",
+          "prop": "consigneeContactNumber",
+          "span": 12,
+          "display": false,
+          "rules": [
+            {
+              required: false,
+              message: '请输入经办人手机号',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "经办人姓名",
+          "prop": "consigneeName",
+          "span": 12,
+          "display": false,
+          "rules": [
+            {
+              required: false,
+              message: '请输入经办人姓名',
+            }],
+        },
+        {
+          "type": "input",
+          "label": "经办人证件号码",
+          "prop": "consigneeCredentialNumber",
+          "span": 12,
+          "display": false,
+          "rules": [
+            {
+              required: false,
+              message: '请输入经办人身份证号',
+            }],
+        }
       ]
     },{
       "label": '微信进件',
@@ -2095,26 +2016,28 @@ export const openAccountCorporationOption = {
         },
         {
           "type": "select",
-          "label": "支付方式",
-          "prop": "payWay",
-          "dicUrl": "/admin/dict/type/pay_way",
-          "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请选择支付方式',
-            }],
-        },{
-          "type": "input",
           "label": "行业类别",
           "prop": "category",
           "span": 12,
+          "dicUrl": "/admin/dict/type/pay_type",
           "rules": [
             {
               required: true,
               message: '请输入行业类别',
             }],
-        },{
+        },
+        {
+          "type": "input",
+          "label": "客服电话",
+          "prop": "category",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请输入客服电话',
+            }],
+        },
+        {
           "type": "select",
           "label": "支付类别",
           "prop": "payType",
@@ -2125,7 +2048,8 @@ export const openAccountCorporationOption = {
               required: true,
               message: '请选择支付类别',
             }],
-        },{
+        },
+        {
           "type": "input",
           "label": "AppID",
           "prop": "appID",
@@ -2135,7 +2059,8 @@ export const openAccountCorporationOption = {
               required: true,
               message: '请输入AppID',
             }],
-        },{
+        },
+        {
           "type": "input",
           "label": "AuthPath",
           "prop": "authPath",
@@ -2149,135 +2074,6 @@ export const openAccountCorporationOption = {
 
       ]
     },
-
-    // {
-    //   //经办⼈信息：Consignee
-    //   icon: 'el-icon-edit-outline',
-    //   label: '经办⼈信息',
-    //   arrow: false,
-    //   prop: 'consignee',
-    //   column: [
-    //     {
-    //       "type": "input",
-    //       "label": "经办人姓名",
-    //       "prop": "consigneeName",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入经办人姓名',
-    //         }],
-    //     },
-    //     {
-    //       "type": "select",
-    //       "label": "经办人证件类型",
-    //       "prop": "consigneeCredentialType",
-    //       "span": 12,
-    //       dicUrl: "/admin/dict/type/credential_type",
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请选择经办人证件类型',
-    //         }],
-    //     },
-    //     {
-    //       "type": "input",
-    //       "label": "经办人证件号码",
-    //       "prop": "consigneeCredentialNumber",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入经办人证件号码',
-    //         }],
-    //     },
-    //     {
-    //       "type": "date",
-    //       "label": "经办人证件开始日期",
-    //       "prop": "consigneeIssDate",
-    //       "span": 12,
-    //       format: 'yyyy-MM-dd',
-    //       valueFormat: 'yyyyMMdd',
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请选择经办人证件开始日期',
-    //         }],
-    //     },
-    //     {
-    //       "type": "date",
-    //       "label": "经办人证件结束日期",
-    //       "prop": "consigneeExpiryDate",
-    //       "span": 12,
-    //       format: 'yyyy-MM-dd',
-    //       valueFormat: 'yyyyMMdd',
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请选择经办人证件结束日期',
-    //         }],
-    //     },
-    //     {
-    //       "type": "input",
-    //       "label": "经办人手机号码",
-    //       "prop": "consigneeContactNumber",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入经办人手机号码',
-    //         }],
-    //     },
-    //     {
-    //       "type": "input",
-    //       "label": "实际收益人",
-    //       "prop": "beneficiary",
-    //       "span": 12,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请输入实际收益人',
-    //         }],
-    //     },
-    //   ]
-    // }, {
-    //   icon: 'el-icon-edit-outline',
-    //   label: '经办⼈影印件',
-    //   arrow: false,
-    //   prop: 'consigneePhoto',
-    //   column: [
-    //     //经办⼈影印件：ConsigneePhoto
-    //     {
-    //       "type": "upload",
-    //       "label": "经办人证件人像面",
-    //       "prop": "consigneeFace",
-    //       formslot: true,
-    //       action: "/admin/sys-file/upload",
-    //       listType: 'picture-img',
-    //       span: 24,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请上传经办人证件人像面',
-    //         }],
-    //     },
-    //     {
-    //       "type": "upload",
-    //       "label": "经办人证件国徽面",
-    //       "prop": "consigneeTna",
-    //       formslot: true,
-    //       action: "/admin/sys-file/upload",
-    //       listType: 'picture-img',
-    //       span: 24,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请上传经办人证件国徽面',
-    //         }
-    //       ]
-    //     }
-    //   ],
-    // },
 ],
 }
 
