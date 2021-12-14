@@ -65,7 +65,7 @@ public class CoreAcqRouteController {
      * @param id id
      * @return R
      */
-    @ApiOperation(value = "通过id查询", notes = "通过id查询")
+    @ApiOperation(value = "通过id查询", notes = "通过id查询 ")
     @GetMapping("/{id}" )
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_view')" )
     public R getById(@PathVariable("id" ) String id) {
