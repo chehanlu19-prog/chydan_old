@@ -643,14 +643,18 @@ export default {
       };
       addObjEx(data)
         .then((data) => {
-          this.$message.success("添加成功");
-          this.$refs.form2.restFrom();
-          this.dialogFormAccount = false;
-          done();
-          this.getList(this.pageEx);
+          if(data.data.code == "1"){
+            this.$message.success("添加成功");
+            this.$refs.form2.restFrom();
+            this.dialogFormCorporation = false;
+            done();
+            this.getList(this.pageEx);
+          }else{
+            this.$message.warning("失败:" + data.data.msg);
+          }
         })
         .catch(() => {
-          loading();
+          // loading();
         });
 
       done();
@@ -717,11 +721,15 @@ export default {
       // console.log(data)
       addObjEx(data)
         .then((data) => {
-          this.$message.success("添加成功");
-          this.$refs.form2.restFrom();
-          this.dialogFormAccount = false;
-          done();
-          this.getList(this.pageEx);
+          if(data.data.code == "1"){
+            this.dialogFormRetailer = false
+            this.$message.success("添加成功");
+            this.$refs.form3.restFrom();
+            done();
+            this.getList(this.pageEx);
+          }else{
+            this.$message.warning("失败:" + data.data.msg);
+          }
         }).catch(() => {
           // loading();
         });
