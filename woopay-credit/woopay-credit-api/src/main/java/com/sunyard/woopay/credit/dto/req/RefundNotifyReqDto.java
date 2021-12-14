@@ -19,6 +19,9 @@ public class RefundNotifyReqDto implements ApiReqContentDto {
 	@ApiModelProperty("支付交易流水")
 	private String galleryOrderId;
 
+	@ApiModelProperty("退款订单编号")
+	private String refundOrderId;
+
 	@ApiModelProperty("退款金额")
 	private String refundAmt;
 

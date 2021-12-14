@@ -1,15 +1,12 @@
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
@@ -28,8 +25,6 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-
-import static com.sunyard.woopay.common.core.util.StringUtils.isEmpty;
 
 /**
  * @description: 用户授信ServiceImpl
@@ -114,6 +109,13 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			quotaResult.setDefaultQuota(quotaJson.getString("defaultQuota"));
 			//是否分期
 			String iscanStage = iscanStage(quotaJson.getString("usableQuota"), orderLogPay);
+			if ("N".equals(iscanStage)) {
+				OrderLogPay updatePo = new OrderLogPay();
+				BeanUtil.copyProperties(orderLogPay, updatePo);
+				updatePo.setOrderPayAmt(orderLogPay.getOrderSumAmt());
+				updatePo.setBizType("00");
+				orderLogPayMapper.updateById(updatePo);
+			}
 			quotaResult.setCanStage(iscanStage);
 			return ApiRespDto.success(ResponseDto.successResp(quotaResult));
 
@@ -130,14 +132,12 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			return "Y";
 		}
 		BigDecimal bigUsableQuota = new BigDecimal(usableQuota);
-
-		// 每一期分期金额计算
-
 		// 需要授信额度
-
-//		if (bigUsableQuota.compareTo(new BigDecimal(orderLogPay)) >= 0) {
-//			return "Y";
-//		}
+		// TODO 营销金额需要减掉
+		BigDecimal needQuato = orderLogPay.getOrderSumAmt().divide(orderLogPay.getOrderPayAmt());
+		if (bigUsableQuota.compareTo(needQuato) >= 0) {
+			return "Y";
+		}
 		return "N";
 	}
 }

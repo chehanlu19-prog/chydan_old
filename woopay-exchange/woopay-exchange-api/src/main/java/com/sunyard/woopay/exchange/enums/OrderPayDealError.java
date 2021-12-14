@@ -115,6 +115,8 @@ public enum OrderPayDealError implements EnumAware {
 	CREDIT_STATUS_ERROR("40001097","授信状态异常"),
 	ORI_PAY_ORDER_STATUS_ERROR("40001098","原支付订单状态异常"),
 	ORI_PAY_ORDER_STATUS_FAILD("40001099","原支付订单状态未支付成功"),
+	NO_IP_ERROR("40001100","ip信息不存在"),
+	FREEZE_RUOTA_ERROR("40001101","额度冻结失败"),
 
 
 
