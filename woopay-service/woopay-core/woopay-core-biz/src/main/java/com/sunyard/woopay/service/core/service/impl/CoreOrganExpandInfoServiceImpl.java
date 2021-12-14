@@ -90,25 +90,33 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 //        coreOrganExpandInfo.setDeletedFlag("Y");
         String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
         Boolean flag = true;
+		if(getOpenWindowData(coreOrganExpandInfo.getOrganId()).size()==0){
+			//机构扩展表没有维护开户所需数据做新增
+			Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
+			Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
+			for (Map.Entry<String, Object> entry : entries) {
+				CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+				info.setOrganExpandId(sequence.nextNo());
+				info.setCreatedTime(LocalDateTime.now());
+				info.setUpdatedTime(LocalDateTime.now());
+				info.setDeletedFlag("Y");
+				info.setOrganId(coreOrganExpandInfo.getOrganId());
+				info.setParamName(entry.getKey());
+				info.setParamValue(entry.getValue());
+				if (SqlHelper.retBool(baseMapper.insert(info))) {
+					flag = true;
+				} else {
+					flag = false;
+				}
+			}
 
-        Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
-        Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
-        for (Map.Entry<String, Object> entry : entries) {
-            CoreOrganExpandInfo info = new CoreOrganExpandInfo();
-            info.setOrganExpandId(sequence.nextNo());
-            info.setCreatedTime(LocalDateTime.now());
-            info.setUpdatedTime(LocalDateTime.now());
-            info.setDeletedFlag("Y");
-            info.setOrganId(coreOrganExpandInfo.getOrganId());
-            info.setParamName(entry.getKey());
-            info.setParamValue(entry.getValue());
-            if (SqlHelper.retBool(baseMapper.insert(info))) {
-                flag = true;
-            } else {
-                flag = false;
-            }
-        }
-        return flag; //SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
+			return flag; //SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
+		}else{
+			//机构扩展表有维护开户所需数据做修改
+			return updataInfo(coreOrganExpandInfo);
+		}
+
+
 
 
     }
@@ -123,11 +131,11 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
         for (Map.Entry<String, Object> entry : entries) {
             CoreOrganExpandInfo info = new CoreOrganExpandInfo();
-            info.setOrganExpandId(sequence.nextNo());
-            info.setCreatedTime(LocalDateTime.now());
+//            info.setOrganExpandId(sequence.nextNo());
+//            info.setCreatedTime(LocalDateTime.now());
             info.setUpdatedTime(LocalDateTime.now());
-            info.setDeletedFlag("Y");
-            info.setOrganId(coreOrganExpandInfo.getOrganId());
+//            info.setDeletedFlag("Y");
+//            info.setOrganId(coreOrganExpandInfo.getOrganId());
             info.setParamName(entry.getKey());
             info.setParamValue(entry.getValue());
             //update语句

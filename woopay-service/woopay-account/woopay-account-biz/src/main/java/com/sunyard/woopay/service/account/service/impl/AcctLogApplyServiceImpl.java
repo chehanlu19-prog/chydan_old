@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 开户申请表
@@ -77,5 +79,13 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         newAcctLogApply.setCreatedTime(currentTime);
         newAcctLogApply.setUpdatedTime(currentTime);
         return super.save(newAcctLogApply);
+    }
+
+    @Override
+    public List<AcctLogApply> queryByApplyStatus(String applyStatus, String deleteFlag) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("apply_status",applyStatus);
+        queryWrapper.eq("delete_flag",deleteFlag);
+        return super.list(queryWrapper);
     }
 }

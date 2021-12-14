@@ -93,7 +93,6 @@ public class BindCardManager {
      * @return
      */
     private R buildBindCardConfirmResponse(R result, AcctLogApply acctLogApply) {
-
         BindBankCardConfirmRespDto bindBankCardConfirmRespDto = new BindBankCardConfirmRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
             bindBankCardConfirmRespDto.setResult("F");
@@ -324,7 +323,7 @@ public class BindCardManager {
             cardBindDto.setBankAccountName(bindBankCardReqDto.getBindBankCardInfo().getName());
             cardBindDto.setBankAccountNumber(bindBankCardReqDto.getBindBankCardInfo().getBankAcctNo());
             cardBindDto.setBankCardType("10");
-            cardBindDto.setOperationFlag(bindBankCardReqDto.getOperationFlag());
+            cardBindDto.setOperationFlag("10");
             cardBindDto.setBankID(bindBankCardReqDto.getBindBankCardInfo().getBankCode());
             cardBindDto.setBankPhoneNumber(bindBankCardReqDto.getBindBankCardInfo().getBankPhoneNumber());
 
