@@ -251,7 +251,7 @@ public class RepaymentPlanManage {
 	}
 
 	/**
-	 * 更新还款计划
+	 * 还款时更新还款计划
 	 * @param reqDto
 	 * @return
 	 */

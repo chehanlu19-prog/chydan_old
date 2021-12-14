@@ -19,6 +19,12 @@ public class CustLoanNotifyReqDto implements ApiReqContentDto {
 	@ApiModelProperty("支付交易流水")
 	private String galleryOrderId;
 
+	@ApiModelProperty("商户号")
+	private String merchantId;
+
+	@ApiModelProperty("客户号")
+	private String customerId;
+
 	@ApiModelProperty("放款金额")
 	private String loanAmt;
 
@@ -27,5 +33,7 @@ public class CustLoanNotifyReqDto implements ApiReqContentDto {
 		IntoException.isEmpty("订单号",orderId);
 		IntoException.isEmpty("支付交易流水",galleryOrderId);
 		IntoException.isEmpty("放款金额",loanAmt);
+		IntoException.isEmpty("商户号",merchantId);
+		IntoException.isEmpty("客户号",customerId);
 	}
 }

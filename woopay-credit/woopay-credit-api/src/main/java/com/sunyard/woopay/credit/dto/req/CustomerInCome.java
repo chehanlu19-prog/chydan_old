@@ -49,7 +49,7 @@ public class CustomerInCome implements ApiReqContentDto {
 	public void validateParam() {
 		IntoException.isEmpty("客户id",customerId);
 		IntoException.isEmpty("客户姓名",name);
-		IntoException.isEmpty("证件类型",idType);
+//		IntoException.isEmpty("证件类型",idType);
 		IntoException.isEmpty("证件号码",idNo);
 		IntoException.isEmpty("联系电话",phoneNumber);
 		IntoException.isEmpty("评估额度",applyQuota);
