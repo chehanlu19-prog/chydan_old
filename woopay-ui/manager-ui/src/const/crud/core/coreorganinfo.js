@@ -1477,7 +1477,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "银⾏账户绑定流⽔号",
           "prop": "bindingTxSN",
-          "disabled": "true",
+          disabled: true,
           display:false,
           "span": 12,
           "rules": [
@@ -1490,7 +1490,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "绑定银行",
           "prop": "bankID",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1502,7 +1502,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "银行账户名称",
           "prop": "bankAccountName",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1514,7 +1514,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "银⾏账户号码",
           "prop": "bankAccountNumber",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1526,7 +1526,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "银⾏预留手机号码",
           "prop": "bankPhoneNumber",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1538,7 +1538,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "人民银行联行号",
           "prop": "cnapsCode",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1550,7 +1550,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "分支行名称",
           "prop": "branchName",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1562,7 +1562,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "省份",
           "prop": "bankProvince",
-          "disabled": "true",
+          disabled: true,
           "search": "true",
           "editDisabled": true,
           "dicUrl": "/core/coredict/dictProvince",
@@ -1581,7 +1581,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "城市",
           "prop": "bankCity",
-          "disabled": "true",
+          disabled: true,
           "cascaderIndex": 0,
           "dicUrl": "/core/coredict/dictCity?provinceId={{bankProvince}}",
           "span": 12,
@@ -1595,7 +1595,7 @@ export const openAccountCorporationOption = {
           "label": "操作标识",
           display:false,
           "prop": "operationFlag",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "dicUrl": '/admin/dict/type/operation_flag',
           "rules": [
@@ -1608,7 +1608,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "卡类型",
           "prop": "bankCardType",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           display:false,
           "dicUrl": '/admin/dict/type/bankcard_type',
@@ -1756,7 +1756,7 @@ export const openAccountCorporationOption = {
         {
           "type": "input",
           "label": "企业地址",
-          "disabled": "true",
+          disabled: true,
           "prop": "corAddress",
           "span": 12,
           "rules": [
@@ -1769,7 +1769,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "省份",
           "prop": "province",
-          "disabled": "true",
+          disabled: true,
           "search": "true",
           "editDisabled": true,
           "dicUrl": "/core/coredict/dictProvince",
@@ -1788,7 +1788,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "城市",
           "prop": "city",
-          "disabled": "true",
+          disabled: true,
           "cascaderIndex": 0,
           "dicUrl": "/core/coredict/dictCity?provinceId={{province}}",
           "span": 12,
@@ -1802,7 +1802,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "区/县",
           "prop": "district",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "search": "true",
           "cascaderIndex": 1,
@@ -1817,7 +1817,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "行业代码",
           "prop": "industryBelongType",
-          "disabled": "true",
+          disabled: true,
           "dicUrl": "/core/coredict/selectIndustryBelong",
           "span": 12,
           "rules": [
@@ -1830,7 +1830,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "通用行业代码",
           "prop": "industry",
-          "disabled": "true",
+          disabled: true,
           "dicUrl": "/core/coredict/selectIndustry",
           "span": 12,
           "rules": [
@@ -1843,7 +1843,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "企业规模",
           "prop": "scale",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           dicUrl: "/admin/dict/type/scale",
           "rules": [
@@ -1856,7 +1856,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "企业银行账户",
           "prop": "basicAcctNo",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1868,7 +1868,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "开户许可证核准号",
           "prop": "approvalNo",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1880,7 +1880,7 @@ export const openAccountCorporationOption = {
           "type": "number",
           "label": "注册资本",
           "prop": "authCapital",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1892,7 +1892,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "经营范围",
           "prop": "businessScope",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1904,7 +1904,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "企业类型",
           "prop": "corType",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           dicUrl: "/admin/dict/type/cor_type",
           "rules": [
@@ -1917,7 +1917,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "统一社会信息证代码",
           "prop": "unifiedSocialCreditCode",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1927,7 +1927,7 @@ export const openAccountCorporationOption = {
         },{
           "type": "date",
           "label": "统⼀社会信息证代码发证⽇",
-          "disabled": "true",
+          disabled: true,
           "prop": "allLicenceIssDate",
           "span": 12,
         },
@@ -1935,7 +1935,7 @@ export const openAccountCorporationOption = {
           "type": "date",
           "label": "统一社会信息证代码有效期",
           "prop": "allLicenceExpiryDate",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1948,7 +1948,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "法人姓名",
           "prop": "legalPersonName",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1960,7 +1960,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "证件类型",
           "prop": "legalCredentialType",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           dicUrl: "/admin/dict/type/credential_type",
           "rules": [
@@ -1973,7 +1973,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "证件号码",
           "prop": "legalCredentialNumber",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -1985,7 +1985,7 @@ export const openAccountCorporationOption = {
           "type": "date",
           "label": "证件发证日",
           "prop": "legalPersonIssDate",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -1999,7 +1999,7 @@ export const openAccountCorporationOption = {
           "type": "date",
           "label": "证件到期日",
           "prop": "legalPersonExpiryDate",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -2013,7 +2013,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "手机号",
           "prop": "legalPersonContactNumber",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2025,7 +2025,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "法人邮箱",
           "prop": "legalPersonEmail",
-          "disabled": "true",
+           disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2037,7 +2037,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "控股股东",
           "prop": "shareholder",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2049,7 +2049,7 @@ export const openAccountCorporationOption = {
           "type": "input",
           "label": "实际控制人",
           "prop": "controller",
-          "disabled": "true",
+          disabled: true,
           "span": 12,
           "rules": [
             {
