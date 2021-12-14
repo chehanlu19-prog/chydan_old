@@ -30,7 +30,7 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel"  v-model="form">
+                       @row-del="rowDel"  v-model="form" :before-open="beforeOpen">
             </avue-crud>
         </basic-container>
     </div>
@@ -70,13 +70,23 @@
             }
         },
         methods: {
+          beforeOpen(done,type){
+            this.form.ruleType='01'
+            done();
+          },
             getList(page, params) {
                 this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
                     size: page.pageSize
                 }, params, this.searchForm )).then(response => {
-                    this.tableData = response.data.data.records
+                    let arr = [...response.data.data.records];
+                    for(let item of arr){
+                        item.acctPeriod = JSON.parse(item.ruleContent).acctPeriod;
+                        item.numOfPayment = JSON.parse(item.ruleContent).numOfPayment;
+                        item.downPaymentRatio = JSON.parse(item.ruleContent).downPaymentRatio
+                    }
+                    this.tableData=arr
                     this.page.total = response.data.data.total
                     this.tableLoading = false
                 }).catch(() => {
@@ -96,7 +106,13 @@
                 })
             },
             handleUpdate: function (row, index, done,loading) {
-                putObj(row).then(data => {
+              let params = {...row};
+              params.ruleContent=JSON.stringify({
+                acctPeriod:row.acctPeriod,
+                numOfPayment:row.numOfPayment,
+                downPaymentRatio:row.downPaymentRatio,
+              })
+                putObj(params).then(data => {
                     this.$message.success('修改成功')
                     done()
                     this.getList(this.page)
@@ -105,7 +121,13 @@
                 });
             },
             handleSave: function (row, done,loading) {
-                addObj(row).then(data => {
+               let params = {...row};
+               params.ruleContent=JSON.stringify({
+                 acctPeriod:row.acctPeriod,
+                 numOfPayment:row.numOfPayment,
+                 downPaymentRatio:row.downPaymentRatio,
+               })
+                addObj(params).then(data => {
                     this.$message.success('添加成功')
                     done()
                     this.getList(this.page)

@@ -1,3 +1,21 @@
+const validateNum = (rule, value, callback) => {
+  if (window.boxType === 'edit') callback()
+  if(!(/(^[1-9]\d*$)/.test(value))){
+    callback(new Error('请输入正整数！'))
+  }else{
+    callback()
+  }
+};
+
+const validateDownPaymentRatio = (rule, value, callback) => {
+  if (window.boxType === 'edit') callback()
+  if(value>=0 && value<=1){
+    callback()
+  }else{
+    callback(new Error('请输入0-1之间的小数！'))
+  }
+};
+
 export const tableOption = {
   "border": true,
   "index": true,
@@ -14,6 +32,7 @@ export const tableOption = {
       "span": 12,
       showColumn:true,
       addDisplay:false,
+      editDisplay: false
     },	  {
       type: 'select',
       "label": "规则类型",
@@ -47,6 +66,10 @@ export const tableOption = {
         {
           required: true,
           message: '请输入首付比例',
+        },
+        {
+          validator: validateDownPaymentRatio,
+          trigger: 'blur'
         }
       ]
     },  {
@@ -58,6 +81,10 @@ export const tableOption = {
         {
           required: true,
           message: '请输入还款期数',
+        },
+        {
+          validator: validateNum,
+          trigger: 'blur'
         }
       ]
     },  {
@@ -69,6 +96,10 @@ export const tableOption = {
         {
           required: true,
           message: '请输入还款账期',
+        },
+        {
+          validator: validateNum,
+          trigger: 'blur'
         }
       ]
     },	  {
@@ -83,6 +114,7 @@ export const tableOption = {
       "span": 12,
       showColumn:true,
       addDisplay:false,
+      editDisplay: false
     },	  {
       "type": "input",
       "label": "最后更新人",
@@ -90,6 +122,7 @@ export const tableOption = {
       "span": 12,
       showColumn:true,
       addDisplay:false,
+      editDisplay: false
     },	 /* {
       "type": "input",
       "label": "删除标记",
@@ -102,6 +135,7 @@ export const tableOption = {
       "span": 12,
       showColumn:true,
       addDisplay:false,
+      editDisplay: false
     },	  {
       "type": "input",
       "label": "更新时间",
@@ -109,5 +143,6 @@ export const tableOption = {
       "span": 12,
       showColumn:true,
       addDisplay:false,
+      editDisplay: false
     }  ]
 }
