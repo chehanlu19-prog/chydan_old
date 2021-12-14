@@ -118,7 +118,7 @@ public class OpenSignManager {
             // 经办人信息域，从机构扩展信息取
             QueryWrapper queryWrapperIDCard=new QueryWrapper();
             queryWrapperIDCard.eq("organ_id",coreOrganInfo.getOrganId());
-            queryWrapperIDCard.eq("param_name","CorporationInfo");
+            queryWrapperIDCard.eq("param_name","Consignee");
             CoreOrganExpandInfo coreOrganExpandInfo = coreOrganExpandInfoService.getOne(queryWrapperIDCard);
             if(null == coreOrganExpandInfo){
                 throw new RuntimeException("经办人信息查询失败！");
