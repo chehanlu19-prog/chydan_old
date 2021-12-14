@@ -85,7 +85,7 @@ export const tableOption = {
     {
       "type": "select",
       "label": "支付渠道",
-      "prop": "bizChannel",
+      "prop": "payChannel",
       editDisabled: true,
       "dicUrl": '/admin/dict/type/biz_channel',
       "span": 12,
@@ -107,13 +107,6 @@ export const tableOption = {
         label: 'payMethName',
         value: 'payMethId'
       },
-      search:true,
-      rules: [
-        {
-          required: true,
-          message: '请选择收单通道',
-        }
-      ]
       search: true,
       rules: [{
         required: true,
@@ -179,7 +172,7 @@ export const tableOption = {
     {
       "type": "datetime",
       "label": "修改时间",
-      "prop": "updatedTime",
+      "prop": "uodatedTime",
       "span": 12,
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',

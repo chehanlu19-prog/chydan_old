@@ -76,7 +76,8 @@
             if(type=="edit"){
               done();
             }else{
-              this.form.bizChannel="小程序";
+              this.form.payChannel="miniapp";
+               this.form.$payChannel="小程序";
               this.$set(this.form)
                done();
             }
