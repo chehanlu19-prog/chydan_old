@@ -5,6 +5,8 @@ import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @description:放款通知
  * @author: ali.lv
@@ -22,11 +24,38 @@ public class CustLoanNotifyReqDto implements ApiReqContentDto {
 	@ApiModelProperty("商户号")
 	private String merchantId;
 
+	@ApiModelProperty(value="商户名称")
+	private String merchantName;
+
 	@ApiModelProperty("客户号")
 	private String customerId;
 
+	@ApiModelProperty(value="客户名称")
+	private String customerName;
+
+	@ApiModelProperty(value="资方编号")
+	private String funderId;
+
+	@ApiModelProperty(value="资方名称")
+	private String funderName;
+
+	@ApiModelProperty(value="收单通道编号")
+	private String galleryId;
+
+	@ApiModelProperty(value="收单通道名称")
+	private String galleryName;
+
+	@ApiModelProperty(value="借款日期")
+	private String borrowDate;
+
 	@ApiModelProperty("放款金额")
 	private String loanAmt;
+
+	@ApiModelProperty(value="币种")
+	private String currency;
+
+	@ApiModelProperty(value = "分期结果")
+	private List<RepayListDto> repayList;
 
 	@Override
 	public void validateParam() {
