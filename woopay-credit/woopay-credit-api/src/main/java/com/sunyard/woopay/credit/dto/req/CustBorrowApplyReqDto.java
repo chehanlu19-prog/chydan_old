@@ -31,7 +31,7 @@ public class CustBorrowApplyReqDto implements ApiReqContentDto {
 	private String bizScenes;
 
 	@ApiModelProperty(value="ip及其他设备信息")
-	private String devcInfo;
+	private AntifraudDataDto devcInfo;
 
 	@ApiModelProperty(value="订单信息")
 	private OrderInfoDto orderInfo;

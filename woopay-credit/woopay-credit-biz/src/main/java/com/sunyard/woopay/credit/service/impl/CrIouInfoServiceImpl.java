@@ -36,20 +36,6 @@ import java.util.List;
  */
 @Service
 public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo> implements CrIouInfoService {
-
-	@Override
-	public String iouInfoCreate(CrIouInfo crIouInfo) {
-		baseMapper.insert(crIouInfo);
-		return crIouInfo.getIouId();
-	}
-
-	@Override
-	public int makeLoanUpdate(CrIouInfo crIouInfo,String payOrderId) {
-		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("PAY_ORDER_NO",payOrderId);
-		return baseMapper.update(crIouInfo,updateWrapper);
-	}
-
 	@Override
 	public int updateIouInfo(CrIouInfo crIouInfo,String payOrderId) {
 		UpdateWrapper updateWrapper = new UpdateWrapper();
@@ -70,18 +56,5 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 			queryWrapper.eq("CUSTOMER_ID",customerId);
 		}
 		return baseMapper.selectList(queryWrapper);
-	}
-
-	/**
-	 * 更新借据状态
-	 * @param crIouInfo
-	 * @param billStatus
-	 * @return
-	 */
-	@Override
-	public int updateIouInfoStatus(CrIouInfo crIouInfo, String billStatus) {
-		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("BILL_STATUS",billStatus);
-		return baseMapper.update(crIouInfo,updateWrapper);
 	}
 }
