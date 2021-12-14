@@ -1683,7 +1683,6 @@ export const openAccountCorporationOption = {
       icon: 'el-icon-edit-outline',
       label: '开户',
       arrow: false,
-      disabled: true,
       prop: 'CorporationInfo',
       column: [
         //企业信息：CorporationInfo
@@ -1808,7 +1807,6 @@ export const openAccountCorporationOption = {
           "prop": "district",
           disabled: true,
           "span": 12,
-          "search": "true",
           "cascaderIndex": 1,
           "dicUrl": "/core//coredict/dictAreas?cityId={{city}}",
           "rules": [
@@ -2274,6 +2272,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "账户号码",
           "prop": "bankAccountNumber",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2285,6 +2284,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "账户名称",
           "prop": "bankAccountName",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2296,6 +2296,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "开户银行",
           "prop": "bankID",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2307,6 +2308,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "支行名称",
           "prop": "branchName",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2318,6 +2320,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "预留手机",
           "prop": "bankPhoneNumber",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2326,21 +2329,30 @@ export const openAccountRetailerOption = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "省份",
           "prop": "bankProvince",
+          disabled: true,
+          "dicUrl": "/core/coredict/dictProvince",
           "span": 12,
-          "rules": [
-            {
-              required: true,
-              message: '请输入省份',
-            }],
+            "rules": [
+              {
+                required: true,
+                message: '请选择省份',
+              }],
+              cascaderItem: ['bankCity'],//联动的子级
+              dicFormatter: (res) => {
+                return res.data;//返回字典的层级结构
+              },
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "城市",
           "prop": "bankCity",
+          disabled: true,
           "span": 12,
+          "cascaderIndex": 0,
+          "dicUrl": "/core/coredict/dictCity?provinceId={{bankProvince}}",
           "rules": [
             {
               required: true,
@@ -2376,6 +2388,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "统一社会信用代码",
           "prop": "retailerRegNumber",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2387,6 +2400,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "个体工商字号",
           "prop": "retailerName",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2398,6 +2412,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "工商经营范围",
           "prop": "retailerBusinessScope",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2409,6 +2424,7 @@ export const openAccountRetailerOption = {
           "type": "date",
           "label": "工商执照发证日",
           "prop": "retailerLicenseIssDate",
+          disabled: true,
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -2422,6 +2438,7 @@ export const openAccountRetailerOption = {
           "type": "date",
           "label": "工商执照到期日",
           "prop": "retailerLicenseExpiryDate",
+          disabled: true,
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -2435,6 +2452,7 @@ export const openAccountRetailerOption = {
           "type": "select",
           "label": "组成形式",
           "prop": "retailerFormation",
+          disabled: true,
           "span": 12,
           "dicUrl": '/admin/dict/type/retailer_formation',
           "rules": [
@@ -2447,6 +2465,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "经营地址",
           "prop": "retailerAddress",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2455,32 +2474,46 @@ export const openAccountRetailerOption = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "省份",
           "prop": "retailerProvince",
+          disabled: true,
+          "search": "true",
+          "editDisabled": true,
+          "dicUrl": "/core/coredict/dictProvince",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入省份',
+              message: '请选择省份',
             }],
+            cascaderItem: ['city', 'district'],//联动的子级
+            dicFormatter: (res) => {
+              return res.data;//返回字典的层级结构
+            },
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "城市",
           "prop": "retailerCity",
           "span": 12,
+          disabled: true,
+          "cascaderIndex": 0,
+          "dicUrl": "/core/coredict/dictCity?provinceId={{retailerProvince}}",
           "rules": [
             {
               required: true,
-              message: '请输入城市',
+              message: '请选择城市',
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "区县",
           "prop": "retailerDistrict",
           "span": 12,
+          disabled: true,
+          "cascaderIndex": 1,
+          "dicUrl": "/core//coredict/dictAreas?cityId={{retailerCity}}",
           "rules": [
             {
               required: true,
@@ -2511,6 +2544,7 @@ export const openAccountRetailerOption = {
           "label": "经营者姓名",
           "prop": "managerName",
           "span": 12,
+          disabled: true,
           "rules": [
             {
               required: true,
@@ -2522,6 +2556,7 @@ export const openAccountRetailerOption = {
           "label": "经营者证件类型",
           "prop": "managerCredentialType",
           "span": 12,
+          disabled: true,
           "dicUrl": '/admin/dict/type/credential_type',
           "rules": [
             {
@@ -2533,6 +2568,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "经营者证件号码",
           "prop": "managerCredentialNumber",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2544,6 +2580,7 @@ export const openAccountRetailerOption = {
           "type": "date",
           "label": "经营者证件发证日期",
           "prop": "managerIssDate",
+          disabled: true,
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -2557,6 +2594,7 @@ export const openAccountRetailerOption = {
           "type": "date",
           "label": "经营者证件到期日",
           "prop": "managerExpiryDate",
+          disabled: true,
           "span": 12,
           format: 'yyyy-MM-dd',
           valueFormat: 'yyyyMMdd',
@@ -2570,6 +2608,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "邮箱",
           "prop": "managerEmail",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2581,6 +2620,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "手机号",
           "prop": "managerContactNumber",
+          disabled: true,
           "span": 12,
           "rules": [
             {
@@ -2614,7 +2654,7 @@ export const openAccountRetailerOption = {
           "type": "select",
           "label": "协议签署人类型",
           "prop": "protocolSignType",
-          "dicUrl": "/admin/dict/type/pay_way",
+          "dicUrl": "/admin/dict/type/sign_protocol_type",
           "span": 12,
           "rules": [
             {
@@ -2626,6 +2666,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "经办人手机号",
           "prop": "consigneeContactNumber",
+          disabled: true,
           "span": 12,
           "display": false,
           "rules": [
@@ -2638,6 +2679,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "经办人姓名",
           "prop": "consigneeName",
+          disabled: true,
           "span": 12,
           "display": false,
           "rules": [
@@ -2650,6 +2692,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "经办人证件号码",
           "prop": "consigneeCredentialNumber",
+          disabled: true,
           "span": 12,
           "display": false,
           "rules": [
@@ -2672,7 +2715,7 @@ export const openAccountRetailerOption = {
           "label": "行业类别",
           "prop": "category",
           "span": 12,
-          "dicUrl": "/admin/dict/type/pay_type",
+          "dicUrl": "/core/coredict/selectIndustryIncome",
           "rules": [
             {
               required: true,
@@ -2694,6 +2737,7 @@ export const openAccountRetailerOption = {
           "type": "select",
           "label": "支付类别",
           "prop": "payType",
+          display:false,
           "dicUrl": "/admin/dict/type/pay_type",
           "span": 12,
           "rules": [
@@ -2706,6 +2750,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "AppID",
           "prop": "appID",
+          display:false,
           "span": 12,
           "rules": [
             {
@@ -2717,6 +2762,7 @@ export const openAccountRetailerOption = {
           "type": "input",
           "label": "AuthPath",
           "prop": "authPath",
+          display:false,
           "span": 12,
           "rules": [
             {
