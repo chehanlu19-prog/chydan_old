@@ -288,7 +288,257 @@ export default {
       this.getListEx(row);
       // this.tableOptionExpand.detail = true
     },
-    /**
+handleClose() {
+      this.dialogFormVisible = false;
+    },
+    async accountOpen(row) {
+      if (row.userType == "00" || row.userType == "01"){
+        await getOpenWindowData(row.organId).then(async (res) => {
+          if (row.userType == "00") {
+            // 企业
+            this.dialogFormCorporation = true;
+            // this.formDataIndividual=row
+            this.formDataCorporation = row;
+            // 给一些默认值
+            await this.resolutionData(res.data.data,'formDataCorporation');
+            // 经办人证件类型默认身份证
+            this.formDataCorporation.consigneeCredentialType = "0"
+          } else if (row.userType == "01") {
+            // 个体
+            this.formDataRetailer = row;
+            // 给一些默认值
+            await this.resolutionData(res.data.data,'formDataRetailer');
+            // 统一社会信用代码值读取基础信息中的唯一识别号
+            this.formDataRetailer.retailerRegNumber = row.uniqueId
+            this.formDataRetailer.managerCredentialType = "0"
+            this.dialogFormRetailer = true;
+          } 
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+      }else{
+        this.$message.warning("当前是脏数据：userType:" + row.userType);
+      }
+    },
+    // 解析返回的数据
+    resolutionData(data,formType) {
+      console.log(this[formType])
+      if (data.length > 0) {
+        data.forEach((item) => {
+          let items = JSON.parse(item.paramValue);
+          Object.keys(items).forEach((key) => {
+            // 缺少解析图片的代码
+            // 普通数据赋值
+            if (
+              key == "unifiedSocialCreditImage" ||
+              key == "approvalImage" ||
+              key == "consigneeFace" ||
+              key == "consigneeTna" ||
+              key == "idCardFace" ||
+              key == "idCardTna" ||
+              key == "retailerLicenseImg"
+            ) {
+              this[`${key}Url`] = items[key].url;
+            }
+            this[formType][key] = items[key];
+          });
+        });
+      }
+    },
+    handleCloseRetailer() {
+      this.dialogFormCorporation = false;
+      // this.$refs.form2.clearValidate()
+      // this.$refs.form2.resetFields()
+      this.$refs.form3.clearValidate();
+      this.$refs.form3.resetFields();
+      this.retailerLicenseImgUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''
+    },
+    handleCloseCorporation() {
+      this.dialogFormRetailer = false;
+      this.$refs.form1.clearValidate();
+      this.$refs.form1.resetFields();
+      this.unifiedSocialCreditImageUrl = ''
+      this.approvalImageUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''
+      this.consigneeFaceUrl = ''
+      this.consigneeTnaUrl = ''
+    },
+    // 企业开户信息维护提交
+    submitCorporation(loading, done) {
+      // 绑卡信息
+      const BankAccount = {
+          bankAccountNumber: '',
+          bankAccountName: '',
+          bankID: '',
+          branchName: '',
+          bankPhoneNumber: '',
+          bankProvince: '',
+          bankCity: ''
+        }
+        // 企业信息
+      const CorporationInfo = {
+          corporationName: '',
+          corporationShort: '',
+          csategoryType: '',
+          corEmail: '',
+          corAddress: '',
+          province: '',
+          city: '',
+          district: '',
+          industryBelongType: '',
+          industry: '',
+          scale: '',
+          basicAcctNo: '',
+          authCapital: '',
+          businessScope: '',
+          corType: '',
+          categoryType:'',
+          organId: '',
+          allLicenceExpiryDate: '',
+        }
+        //法人信息
+      const LegalPerson = {
+         legalPersonName: '',
+         legalCredentialType: '',
+         legalCredentialNumber: '',
+         legalPersonIssDate: '',
+         legalPersonExpiryDate: '',
+         legalPersonContactNumber: '',
+         legalPersonEmail: '',
+      }
+      //经办人信息
+      const Consignee = {
+        consigneeName : '',
+        consigneeCredentialType : '',
+        consigneeCredentialNumber : '',
+        consigneeIssDate: '',
+        consigneeExpiryDate : '',
+        consigneeContactNumber : '',
+      }
+       //经办人影印件
+      const ConsigneePhoto = {
+        consigneeFace : '',
+        consigneeTna : '',
+      }
+      //企业开户影印件
+      const CorporationPhoto = {
+         unifiedSocialCreditImage: '',
+         approvalImage: '',
+         idCardFace: '',
+         idCardTna: '',
+      }
+      // 组装数据
+      var data = {
+        organId: this.formDataCorporation.organId,
+        paramName: "Retailer",
+        paramValue: {
+          BankAccount: packageData(BankAccount,this.formDataCorporation),
+          CorporationInfo: packageData(CorporationInfo,this.formDataCorporation),
+          LegalPerson: packageData(LegalPerson,this.formDataCorporation),
+          CorporationPhoto: packageData(CorporationPhoto,this.formDataCorporation),
+          Consignee: packageData(Consignee,this.formDataCorporation),
+          ConsigneePhoto: packageData(ConsigneePhoto,this.formDataCorporation),
+        }
+      };
+      addObjEx(data)
+        .then((data) => {
+          if(data.data.code == "1"){
+            this.$message.success("添加成功");
+            this.$refs.form2.restFrom();
+            this.dialogFormCorporation = false;
+            done();
+            this.getList(this.pageEx);
+          }else{
+            this.$message.warning("失败:" + data.data.msg);
+          }
+        })
+        .catch(() => {
+          // loading();
+        });
+
+      done();
+    },
+    // 个体户开户信息维护提交
+    submitRetailer(loading, done) {
+       // 绑卡信息
+      const BankAccount = {
+          bindingTxSN: '',
+          bankID: '',
+          bankAccountNumber: '',
+          bankPhoneNumber: '',
+          cnapsCode: '',
+          branchName: '',
+          bankProvince: '',
+          bankCity: '',
+          operationFlag: '',
+          bankCardType: '',
+          userID: '',
+        bankAccountName:''
+        }
+        //经营者证件信息
+        const RetailerCertInfo = {
+          managerName : '',
+          managerCredentialType : '',
+          managerCredentialNumber : '',
+          managerIssDate : '',
+          managerExpiryDate : '',
+          managerCredentialAddress : '',
+          managerOccupation : '',
+          managerEmail:'',
+          managerContactNumber:''
+        }
+        //经营者⼯商信息
+        const RetailerBussInfo = {
+          retailerRegNumber : '',
+          retailerName : '',
+          retailerFormation : '',
+          retailerAddress : '',
+          retailerProvince : '',
+          retailerCity : '',
+          retailerDistrict : '',
+          retailerBusinessScope:'',
+          retailerLicenseIssDate:'',
+          retailerLicenseExpiryDate:''
+        }
+        //经营者影印件
+      const RetailerPhoto = {
+         retailerLicenseImg: '',
+         idCardFace: '',
+         idCardTna: '',
+      }
+      var data = {
+        organId: this.formDataRetailer.organId,
+        paramName: "RetailerCertInfo",
+        paramValue: {
+          // ManagerName : "",
+          BankAccount : packageData(BankAccount,this.formDataRetailer),
+          RetailerCertInfo : packageData(RetailerCertInfo,this.formDataRetailer),
+          RetailerBussInfo : packageData(RetailerBussInfo,this.formDataRetailer),
+          RetailerPhoto : packageData(RetailerPhoto,this.formDataRetailer),
+        },
+      };
+      // console.log(data)
+      addObjEx(data)
+        .then((data) => {
+          if(data.data.code == "1"){
+            this.dialogFormRetailer = false
+            this.$message.success("添加成功");
+            this.$refs.form3.restFrom();
+            done();
+            this.getList(this.pageEx);
+          }else{
+            this.$message.warning("失败:" + data.data.msg);
+          }
+        }).catch(() => {
+          // loading();
+        });
+
+      done();
+    },    /**
      * 开户信息维护、开户
      **/
     async dialogOpen(row,type) {
