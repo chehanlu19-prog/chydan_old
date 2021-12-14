@@ -55,18 +55,6 @@ export const tableOption = {
           validator: validateName,
           trigger: 'blur'}
       ]
-    },	  {
-      "type": "input",
-      "label": "通道序号",
-      "prop": "gallerySeqNo",
-      "span": 12,
-      value:"1",
-      rules: [
-        {
-          required: true,
-          message: '请输入通道序号',
-        }
-      ]
     },
     {
       "type": "select",
@@ -80,18 +68,6 @@ export const tableOption = {
         {
           required: true,
           message: '请选择通道状态',
-        }
-      ]
-    },
-    {
-      "type": "input",
-      "label": "通道参数",
-      "prop": "galleryParam",
-      "span": 12,
-      rules: [
-        {
-          required: true,
-          message: '请输入通道参数',
         }
       ]
     },

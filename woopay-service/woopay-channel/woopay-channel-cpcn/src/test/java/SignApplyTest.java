@@ -29,7 +29,7 @@ public class SignApplyTest {
 		//申请流水号
 		signApplyDto.setApplyNo(GUIDGenerator.genGUID());
 		//用户 ID
-		signApplyDto.setUserID("001");
+		signApplyDto.setUserID("user001");
 		//协议模板编号
 		signApplyDto.setProtocolNumber("00001");
 		//协议签署人类型

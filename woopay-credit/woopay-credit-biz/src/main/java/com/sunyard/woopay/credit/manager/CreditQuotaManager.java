@@ -89,7 +89,7 @@ public class CreditQuotaManager {
 	 */
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
-			req.validateParam();
+ 			req.validateParam();
 			String CUST_TYPE = CreditStatusEnum.CUST_TYPE.getCode();
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
 			CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
