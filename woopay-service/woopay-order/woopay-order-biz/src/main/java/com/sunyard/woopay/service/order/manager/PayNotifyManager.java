@@ -1,9 +1,9 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
@@ -55,8 +55,12 @@ public class PayNotifyManager {
 			OrderLogPay ordPay = (OrderLogPay)upResult.getData();
 			Boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
 
-			log.info("调信贷中心扣除额度");
-			creditQuotaChange(ordPay,successFlag);
+			/*//分期支付则通知信贷中心支付完成
+			if(ordPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+				log.info("调信贷中心扣除额度");
+				creditQuotaChange(ordPay,successFlag);
+			}*/
+
 			//todo 调消息中心，通知商户或者woopay支付结果
 
 			return R.ok();
@@ -77,6 +81,7 @@ public class PayNotifyManager {
 		orderLogPay.setOrderId(reqDto.getOrderId());
 		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
 		orderLogPay.setPayAmt(reqDto.getPayAmt());
+		orderLogPay.setGalleryFeeAmt(reqDto.getGalleryFeeAmt());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		Boolean falg = orderLogPayService.updateById(orderLogPay);
 		if(!falg){
@@ -109,11 +114,11 @@ public class PayNotifyManager {
 	 */
 	public void creditQuotaChange(OrderLogPay ordPay,Boolean successFlag) {
 		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
-		changeReqDto.setChangeAmout(ordPay.getPayAmt());
+		changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
 		changeReqDto.setCustomerId(ordPay.getCustomerId());
 		changeReqDto.setMerchantId(ordPay.getMerchantId());
-		String status = successFlag ? "DEDUCT":"DISMISS";
-		changeReqDto.setChangeType(ParamResolver.getStr(status));
+		String status = successFlag ? QuotaChangeEnum.DEDUCT.getCode():QuotaChangeEnum.DISMISS.getCode();
+		changeReqDto.setChangeType(status);
 		log.info("调信贷中心扣除额度入参:{}",changeReqDto);
 		R result = intoFeign.quotaChange(changeReqDto);
 		if(result.isFail()){
@@ -121,7 +126,5 @@ public class PayNotifyManager {
 		}
 		log.info("调信贷中心扣除额度出参:{}",result);
 	}
-
-
 
 }

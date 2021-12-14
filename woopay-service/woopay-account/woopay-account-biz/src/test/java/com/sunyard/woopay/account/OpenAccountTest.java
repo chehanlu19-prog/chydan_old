@@ -19,8 +19,8 @@ public class OpenAccountTest {
 	public void accountApply() {
 		String apiUrl = "http://127.0.0.1:9002/open/account/apply";
 		OpenAccountReqDto request = new OpenAccountReqDto();
-		request.setBlngSrcId("2899999999");
-		request.setBlngSrcTp("M");
+		request.setBlngSrcId("619172773667405826");
+		request.setBlngSrcTp("P");
 		request.setGalleryId("517796156869181440");
 		request.setAcctType("00");
 
@@ -44,8 +44,8 @@ public class OpenAccountTest {
 		corporationInfo.setCity("330100");
 		corporationInfo.setCorAddress("11111111");
 		corporationInfo.setCorEmail("daoq.c@sunyard.com");
-		corporationInfo.setCorporationName("大兄弟的企业");
-		corporationInfo.setCorporationShort("大兄弟的企业");
+		corporationInfo.setCorporationName("中山东路一");
+		corporationInfo.setCorporationShort("中山东路一");
 		corporationInfo.setCorType("01");
 		corporationInfo.setDistrict("330108");
 		corporationInfo.setIndustry("173");
@@ -56,11 +56,11 @@ public class OpenAccountTest {
 
 		BusinessInfo businessInfo = new BusinessInfo();
 		businessInfo.setCompanyAddress("ccccccccccccc");
-		businessInfo.setCompanyName("大兄弟的企业");
+		businessInfo.setCompanyName("中山东路一");
 		businessInfo.setExpiryDate("20211211");
 		businessInfo.setIssDate("20211211");
-		businessInfo.setNumber("111111111111111138");
-		businessInfo.setShortCompanyName("cccccccccccc");
+		businessInfo.setNumber("91340121MA2NR21E20");
+		businessInfo.setShortCompanyName("中山东路一");
 		request.setBusinessInfo(businessInfo);
 
 		LegalPersonInfo legalPersonInfo = new LegalPersonInfo();
@@ -68,9 +68,9 @@ public class OpenAccountTest {
 		legalPersonInfo.setEmail("daoq.c@sunyard.com");
 		legalPersonInfo.setIssDate("20150116");
 		legalPersonInfo.setExpiryDate("20250116");
-		legalPersonInfo.setName("八寨沟");
+		legalPersonInfo.setName("中山东路一");
 		legalPersonInfo.setType("0");
-		legalPersonInfo.setNumber("412824199810055532");
+		legalPersonInfo.setNumber("110101199003075250");
 		request.setLegalPersonInfo(legalPersonInfo);
 
 		/*ConsigneePersonInfo consigneePersonInfo = new ConsigneePersonInfo();
@@ -96,8 +96,8 @@ public class OpenAccountTest {
 	public void bindBankCardTest() {
 		String apiUrl = "http://127.0.0.1:9002/open/account/bindBankCard";
 		BindBankCardReqDto request = new BindBankCardReqDto();
-		request.setBlngSrcId("2899999999");
-		request.setBlngSrcTp("M");
+		request.setBlngSrcId("619172773667405826");
+		request.setBlngSrcTp("P");
 		request.setGalleryId("517796156869181440");
 		request.setAcctType("00");
 
@@ -117,11 +117,11 @@ public class OpenAccountTest {
 		bindBankCardInfo.setBankPhoneNumber("15555648352");
 		bindBankCardInfo.setProvince("33");
 		bindBankCardInfo.setCity("330100");
-		bindBankCardInfo.setName("八寨沟");
+		bindBankCardInfo.setName("中山东路一");
 		request.setBindBankCardInfo(bindBankCardInfo);
 
 		request.setCredentialType("0");
-		request.setCredentialNumber("412824199810055532");
+		request.setCredentialNumber("412824199867065532");
 		request.setOperationFlag("10");
 
 		/*request.setCredentialType("0");
@@ -142,11 +142,11 @@ public class OpenAccountTest {
 	public void bindBankConfirm() {
 		String apiUrl = "http://127.0.0.1:9002/open/account/bindBankCard/confirm";
 		BindBankCardConfirmReqDto request = new BindBankCardConfirmReqDto();
-		request.setBlngSrcId("2899999999");
-		request.setBlngSrcTp("M");
+		request.setBlngSrcId("619172773667405826");
+		request.setBlngSrcTp("P");
 		request.setGalleryId("517796156869181440");
 		request.setAcctType("00");
-		request.setVerifyAmount("22");
+		request.setVerifyAmount("18");
 
 		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
 		System.out.println( "返回消息:" + respMsg );
@@ -162,8 +162,8 @@ public class OpenAccountTest {
 	public void imageFileCollectTest() {
 		String apiUrl = "http://127.0.0.1:9002/open/account/imageFile/upload";
 		ImageFileCollectReqDto request = new ImageFileCollectReqDto();
-		request.setBlngSrcId("2899999999");
-		request.setBlngSrcTp("M");
+		request.setBlngSrcId("619172773667405826");
+		request.setBlngSrcTp("P");
 		request.setGalleryId("517796156869181440");
 		request.setAcctType("00");
 
@@ -197,12 +197,17 @@ public class OpenAccountTest {
 	public void signApply() {
 		String apiUrl = "http://127.0.0.1:9002/open/sign/apply";
 		UserSignApplyReqDto request = new UserSignApplyReqDto();
-		request.setBlngSrcId("188489999");
+		request.setBlngSrcId("619172773667405825");
 		request.setBlngSrcTp("M");
 		request.setGalleryId("517796156869181440");
 		request.setAcctType("00");
-		request.setProtocolNumber("12222");
-		request.setProtocolSignerType("10");
+		request.setProtocolNumber("000110");
+		request.setProtocolSignerType("20");
+		ConsigneePersonInfo consigneePersonInfo = new ConsigneePersonInfo();
+		consigneePersonInfo.setName("牛啊");
+		consigneePersonInfo.setNumber("340822199409021116");
+		consigneePersonInfo.setContactNumber("17316904060");
+		request.setConsigneePersonInfo(consigneePersonInfo);
 		request.setProtocolSignPhoneNumber("17316904060");
 		request.setImmediatelySign("10");
 

@@ -38,8 +38,8 @@ public class ImageFileCollectReqDto implements Serializable,Validate {
     @ApiModelProperty(value="法人信息")
     private LegalPersonInfo legalPersonInfo;
 
-    @ApiModelProperty(value="联系人信息")
-    private ContactPersonInfo contactPersonInfo;
+    @ApiModelProperty(value="经办人信息")
+    private ConsigneePersonInfo consigneePersonInfo;
 
     @ApiModelProperty(value="基本开户证明")
     private String openProveImageFileCopy;

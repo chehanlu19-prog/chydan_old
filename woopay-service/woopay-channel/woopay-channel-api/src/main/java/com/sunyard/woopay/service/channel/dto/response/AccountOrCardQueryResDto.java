@@ -22,8 +22,6 @@ public class AccountOrCardQueryResDto {
 
     @ApiModelProperty(value = "用户 ID")
     private String userID;
-    @ApiModelProperty(value = "归属父级用户 ID")
-    private String parentUserID;
     /**
      * 状态:
      * 10=已受理

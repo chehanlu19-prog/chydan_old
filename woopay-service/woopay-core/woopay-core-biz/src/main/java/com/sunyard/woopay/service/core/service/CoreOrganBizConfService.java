@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.core.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
@@ -39,4 +40,6 @@ public interface CoreOrganBizConfService extends IService<CoreOrganBizConf> {
 	Boolean deleteById(String  id);
 
 	List<CorePayMethInfo> queryPayMethInfoByCondition(InnerPayMethInfoQueryDto reqDto);
+
+	Page<CoreOrganBizConf> pageList(Page page, CoreOrganBizConf coreOrganBizConf);
 }

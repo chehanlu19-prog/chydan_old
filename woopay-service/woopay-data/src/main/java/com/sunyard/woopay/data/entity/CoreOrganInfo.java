@@ -24,7 +24,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.hibernate.validator.constraints.Length;
 
+import javax.validation.constraints.Pattern;
 import java.time.LocalDateTime;
 
 /**
@@ -49,7 +51,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 类型
      */
-    @ApiModelProperty(value="类型")
+    @ApiModelProperty(value="类型 M-商户 P-平台 F-资方")
     private String type;
     /**
      * 名称
@@ -70,6 +72,7 @@ private static final long serialVersionUID = 1L;
      * 唯一识别号
      */
     @ApiModelProperty(value="唯一识别号")
+	@Length(max = 32, message = "唯一识别号只能为32位")
     private String uniqueId;
     /**
      * 联系人
@@ -80,6 +83,8 @@ private static final long serialVersionUID = 1L;
      * 联系人手机号
      */
     @ApiModelProperty(value="联系人手机号")
+	@Length(min = 11, max = 11, message = "手机号只能为11位")
+	@Pattern(regexp = "^[1][3,4,5,6,7,8,9][0-9]{9}$", message = "手机号格式有误")
     private String contactPersonPhone;
     /**
      * 状态
@@ -89,12 +94,12 @@ private static final long serialVersionUID = 1L;
     /**
      * 开户状态
      */
-    @ApiModelProperty(value="开户状态")
+    @ApiModelProperty(value="开户状态 0-未开户，1-已开户")
     private String acctStatus;
     /**
      * 删除标记
      */
-    @ApiModelProperty(value="删除标记")
+    @ApiModelProperty(value="删除标记 0-未删除，1-删除")
     private String deletedFlag;
     /**
      * 创建时间
@@ -108,8 +113,8 @@ private static final long serialVersionUID = 1L;
     private LocalDateTime updatedTime;
 
 	/**
-	 * 开户状态
+	 * 用户类型
 	 */
-	@ApiModelProperty(value="开户状态")
+	@ApiModelProperty(value="用户类型：13-个体工商户 12-企业用户")
 	private String userType;
     }

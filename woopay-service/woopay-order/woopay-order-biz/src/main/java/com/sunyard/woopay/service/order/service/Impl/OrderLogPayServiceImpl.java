@@ -20,9 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
@@ -49,7 +47,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
 		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
-		orderLogPay.setRepayStatus("1");//1 待还款 2 还款中 3 已记账 4 已逾期
+		orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());//1 待还款 2 还款中 3 已记账 4 已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
 		orderLogPay.setDeletedFlag("N");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
@@ -70,8 +68,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public List<RepayPlan> queryRepayInfo(String orderId) {
-		return baseMapper.queryRepayInfo(orderId);
+	public List<RepayPlan> queryRepayInfo(List orderIdList) {
+		return baseMapper.queryRepayInfo(orderIdList);
 	}
 
 	@Override
@@ -84,21 +82,19 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if(StringUtils.isNotEmpty(orderStatus)){
 			if(orderStatus.equals("4")){//待还款
 				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-				queryWrapper.eq("repay_status","1");//还款状态：待还款
-				queryWrapper.eq("biz_type","01");//分期支付
-			}else if(orderStatus.equals("7")){
+				queryWrapper.eq("repay_status", RepayStatusEnum.WAIT_REPAY.getCode());//还款状态：待还款
+				queryWrapper.eq("biz_type", BizTypeEnum.STAGE.getCode());//分期支付
+			}else if(orderStatus.equals("7")){//已完成
 				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-				queryWrapper.eq("repay_status","3");//还款状态：待还款
-				queryWrapper.eq("biz_type","01");//分期支付
-			}else if(orderStatus.equals("8")){
+			}else if(orderStatus.equals("8")){//已逾期
 				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-				queryWrapper.eq("repay_status","4");//还款状态：已逾期
-				queryWrapper.eq("biz_type","01");//分期支付
-			}else{
+				queryWrapper.eq("repay_status",RepayStatusEnum.OVERDUE.getCode());//还款状态：已逾期
+				queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());//分期支付
+			}else{//待支付
 				queryWrapper.eq("order_status",orderStatus);
 			}
 		}
-		queryWrapper.notIn("biz_type","02");//去掉还款的订单
+		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
 		queryWrapper.orderByDesc("created_time");
 		if(pageNo==0 && pageSize==0){
 			pageSize = 100;
@@ -115,6 +111,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(funderPayStatus)){
 			queryWrapper.eq("funder_pay_status",funderPayStatus);
+			queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());
 		}
 		if(StringUtils.isNotEmpty(splitStatus)){
 			queryWrapper.eq("split_status",splitStatus);
@@ -129,9 +126,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	 * @return
 	 */
 	@Override
-	public boolean updateOrderStatus(OrderLogPay orderLogPay, String orderStatus) {
+	public boolean updateOrderStatus(String orderId, String orderStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
-		ordPay.setOrderId(orderLogPay.getOrderId());
+		ordPay.setOrderId(orderId);
 		ordPay.setOrderStatus(orderStatus);
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);

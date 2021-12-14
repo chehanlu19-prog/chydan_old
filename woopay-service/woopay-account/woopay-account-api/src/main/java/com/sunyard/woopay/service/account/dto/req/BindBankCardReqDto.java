@@ -32,8 +32,8 @@ public class BindBankCardReqDto implements Serializable,Validate {
     @ApiModelProperty(value="账户类型：00-企业，01-个体户")
     private String acctType;
 
-    @ApiModelProperty(value="操作标识，10=绑卡，20=解绑，30=升级")
-    private String operationFlag;
+    /*@ApiModelProperty(value="操作标识，10=绑卡，20=解绑，30=升级")
+    private String operationFlag;*/
 
     @ApiModelProperty(value="绑定银行账户信息")
     private BindBankCardInfo bindBankCardInfo;

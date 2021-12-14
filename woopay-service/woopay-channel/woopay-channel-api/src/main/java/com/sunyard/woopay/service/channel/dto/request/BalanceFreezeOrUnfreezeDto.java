@@ -33,7 +33,7 @@ public class BalanceFreezeOrUnfreezeDto {
     private String freezeTxSN;
     @ApiModelProperty(value = "原支付订单号")
     private String sourceTxSN;
-    @ApiModelProperty(value = "金额")
+    @ApiModelProperty(value = "金额 单位：元")
     private String amount;
     @ApiModelProperty(value = "备注")
     private String remark;

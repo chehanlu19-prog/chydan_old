@@ -1,11 +1,13 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
@@ -15,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 /**
  * @Description 支付订单查询
@@ -71,7 +74,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		CustomerInfoDto customerInfoDto = new CustomerInfoDto();
 		customerInfoDto.setCustomerId(orderLogPay.getCustomerId());//客户编号
 		customerInfoDto.setCustomerName(orderLogPay.getCustomerName());//客户名称
-		queryPayOrderRespDto.setCustomerInfo(customerInfoDto);
+		queryPayOrderRespDto.setCustomerInfoDto(customerInfoDto);
 
 		//订单信息
 		QueryPayOrderRespOrderInfoDto queryPayOrderRespOrderInfoDto = new QueryPayOrderRespOrderInfoDto();
@@ -80,16 +83,21 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识
-		queryPayOrderRespDto.setOrderInfo(queryPayOrderRespOrderInfoDto);
+		queryPayOrderRespDto.setOrderInfoDto(queryPayOrderRespOrderInfoDto);
 
 		//场景信息
 		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
 		scenesInfoDto.setStoreId(orderLogPay.getStoreId());//门店编号
 		scenesInfoDto.setStoreName(orderLogPay.getStoreName());//门店名称
-		queryPayOrderRespDto.setScenesInfo(scenesInfoDto);
+		queryPayOrderRespDto.setScenesInfoDto(scenesInfoDto);
+
+		//分期信息
+		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
+			List<StageInfoDto> stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), StageInfoDto.class);
+			queryPayOrderRespDto.setStageInfoDtos(stageInfoDtos);
+		}
 
 		return queryPayOrderRespDto;
 	}
-
 
 }

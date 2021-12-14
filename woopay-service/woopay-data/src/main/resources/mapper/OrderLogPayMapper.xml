@@ -92,6 +92,10 @@
       </select>
 
     <select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
-		select * from cr_repayment_plan r LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where PAY_ORDER_ID = #{orderId,jdbcType=VARCHAR}
+		select * from cr_repayment_plan r
+		LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where r.PAY_ORDER_ID in
+		<foreach collection="list" item="item" index="index" open="(" close=")" separator=",">
+			#{item}
+		</foreach>
       </select>
 </mapper>

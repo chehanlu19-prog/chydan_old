@@ -36,7 +36,7 @@ public class SplitItem {
     private String splitBankAccountName;
     @ApiModelProperty(value = "账户号码")
     private String splitBankAccountNumber;
-    @ApiModelProperty(value = "结算金额")
+    @ApiModelProperty(value = "结算金额 单位：元")
     private String splitAmount;
     @ApiModelProperty(value = "分账备注")
     private String note;

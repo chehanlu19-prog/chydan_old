@@ -35,6 +35,6 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 
     String queryAmtByOrderId(String orderId);
 
-	List<RepayPlan> queryRepayInfo(String orderId);
+	List<RepayPlan> queryRepayInfo(List orderIdList);
 
 }

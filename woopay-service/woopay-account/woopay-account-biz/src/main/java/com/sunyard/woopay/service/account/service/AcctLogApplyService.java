@@ -20,6 +20,8 @@ package com.sunyard.woopay.service.account.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 
+import java.util.List;
+
 /**
  * 开户申请表
  *
@@ -49,4 +51,12 @@ public interface AcctLogApplyService extends IService<AcctLogApply> {
      * @return
      */
     Boolean againInsert(AcctLogApply oldAcctLogApply, AcctLogApply newAcctLogApply);
+
+    /**
+     * 查询
+     * @param applyStatus
+     * @param deleteFlag
+     * @return
+     */
+    List<AcctLogApply> queryByApplyStatus(String applyStatus, String deleteFlag);
 }

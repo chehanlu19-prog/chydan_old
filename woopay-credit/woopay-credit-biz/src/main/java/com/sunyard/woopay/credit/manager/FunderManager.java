@@ -2,19 +2,17 @@ package com.sunyard.woopay.credit.manager;
 
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
-import com.sunyard.woopay.credit.dto.req.QuotaChangeNotifyFunderReqDto;
-import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
+import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.resp.CustInComeRespDto;
+import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
-
 /**
- * @Description:
- * @Auther: li.xiang
- * @create: 2021/11/26
+ * @Description:资方
+ * @Auther: ali.lv
+ * @create: 2021/12/09
  */
 @Slf4j
 @Service
@@ -22,35 +20,138 @@ import java.math.BigDecimal;
 public class FunderManager {
 
 	/**
-	 * 授信额度通知资金方
-	 * 1.调资金方接口
-	 * 2.返回结果
+	 * 客户进件
+	 * @return
 	 */
-	public R quotaNotifyFunder(CrUserCreditInfo req, BigDecimal creditAmt) {
-		try{
-			//todo 调资金方接口
+	public CustInComeRespDto customerIncome(CustomerInCome req){
+		try {
+			//参数校验
+			req.validateParam();
+			//todo 资方
+			CustInComeRespDto custInComeRespDto = new CustInComeRespDto();
+			custInComeRespDto.setDefaultQuota("2000.00");
+			custInComeRespDto.setResult("S");
+			custInComeRespDto.setResultMsg("成功");
+			return custInComeRespDto;
+		} catch (Exception e) {
+			log.info("用户进件失败",e);
+			return null;
+		}
+	}
+
+	/**
+	 * 客户借款申请
+	 * @param reqDto
+	 * @return
+	 */
+	public ResultRespDto custBorrowApply(CustBorrowApply reqDto){
+		ResultRespDto resultRespDto = new ResultRespDto();
+		try {
+			resultRespDto.setResult("S");
+			resultRespDto.setResultMsg("成功");
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return resultRespDto;
+	}
+
+	/**
+	 * 放款通知
+	 * @param reqDto
+	 * @return
+	 */
+	public ResultRespDto loanNotify(CustLoanNotify reqDto){
+		ResultRespDto resultRespDto = new ResultRespDto();
+		try {
+			resultRespDto.setResult("S");
+			resultRespDto.setResultMsg("成功");
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return resultRespDto;
+	}
+
+	/**
+	 * 客户退款通知
+	 * @param reqDto
+	 * @return
+	 */
+	public ResultRespDto custRefundNotify(CustRefundNotify reqDto){
+		ResultRespDto resultRespDto = new ResultRespDto();
+		try {
+			resultRespDto.setResult("S");
+			resultRespDto.setResultMsg("成功");
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return resultRespDto;
+	}
+
+	/**
+	 * 客户退款通知
+	 * @param reqDto
+	 * @return
+	 */
+	public ResultRespDto mchRefundNotify(MchRefundNotify reqDto){
+		ResultRespDto resultRespDto = new ResultRespDto();
+		try {
+			resultRespDto.setResult("S");
+			resultRespDto.setResultMsg("成功");
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return resultRespDto;
+	}
+
+	/**
+	 * 客户退款申请
+	 * @param reqDto
+	 * @return
+	 */
+	public ResultRespDto custRefundApply(CustRefundApply reqDto){
+		ResultRespDto resultRespDto = new ResultRespDto();
+		try {
+			resultRespDto.setResult("S");
+			resultRespDto.setResultMsg("成功");
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return resultRespDto;
+	}
+
+	/**
+	 * 商户进件
+	 * @return
+	 */
+	public R merchantIncome(MerchantIncomeReqDto req){
+		try {
+			//参数校验
+			req.validateParam();
 
 			return R.ok();
-		}catch (Exception e){
-			log.error("授信额度通知资金方，发送请求失败！！！", e);
+		} catch (Exception e) {
+			log.info("商户进件失败",e);
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
 
-
 	/**
-	 * 额度变动通知资金方
-	 * 1.调资金方接口
-	 * 2.返回结果
+	 * 客户还款
+	 * @return
 	 */
-	public R quotaChangeNotifyFunder(QuotaChangeNotifyFunderReqDto req) {
-		try{
-			//todo 调资金方接口
+	public R custRepaymentNotify(CustRepaymentNotifyReqDto reqDto){
+		try {
+			//参数校验
+			reqDto.validateParam();
 
 			return R.ok();
-		}catch (Exception e){
-			log.error("额度变动通知资金方，发送请求失败！！！", e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
+		} catch (Exception e) {
+			log.info("客户还款通知异常", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 	}
 }

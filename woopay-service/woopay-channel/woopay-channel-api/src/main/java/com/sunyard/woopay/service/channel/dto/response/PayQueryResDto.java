@@ -20,15 +20,13 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "支付查询响应参数")
 public class PayQueryResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "订单号")
     private String orderNo;
     @ApiModelProperty(value = "支付流水号")
     private String txSN;
-    @ApiModelProperty(value = "支付金额，单位：分")
+    @ApiModelProperty(value = "支付金额，单位：元")
     private String amount;
-    @ApiModelProperty(value = "可用分账金额，单位：分")
+    @ApiModelProperty(value = "可用分账金额，单位：元")
     private String availableSplitAmount;
     /**
      * 支付状态:
@@ -50,9 +48,9 @@ public class PayQueryResDto {
      */
     @ApiModelProperty(value = "支付方式")
     private String paymentWay;
-    @ApiModelProperty(value = "收款用户手续费总金额,单位:分")
+    @ApiModelProperty(value = "收款用户手续费总金额,单位：元")
     private String payeeUserFee;
-    @ApiModelProperty(value = "付款人手续费总金额,单位:分")
+    @ApiModelProperty(value = "付款人手续费总金额,单位：元")
     private String payerUserFee;
     @ApiModelProperty(value = "聚合支付类型,10=微信,20=支付宝,30=银联,40=聚合码")
     private String qRPaymentType;
@@ -111,7 +109,7 @@ public class PayQueryResDto {
     private String udID;
     @ApiModelProperty(value = "用信申请 URL")
     private String creditPayURL;
-    @ApiModelProperty(value = "付款人实际支付金额，单位：分")
+    @ApiModelProperty(value = "付款人实际支付金额，单位：元")
     private String payAmount;
     @ApiModelProperty(value = "支付结果补充域（json 字符串）")
     private String supplementRegion;

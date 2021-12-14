@@ -10,11 +10,13 @@ import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.credit.manager.CreditQuotaManager;
+import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.RiskManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,8 +34,14 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(value = "cr", tags = " 授信额度管理")
 public class CreditQuotaController {
 
+	@Autowired
     private CreditQuotaManager creditQuotaManager;
+
+	@Autowired
     private RiskManager riskManager;
+
+    @Autowired
+	private NotifyManager notifyManager;
 
     /**
      * 用户授信信息查询
@@ -108,7 +116,6 @@ public class CreditQuotaController {
 
     /**
      * 额度变更
-     *
      * @param req
      * @return
      */
@@ -119,5 +126,81 @@ public class CreditQuotaController {
         log.info("额度变更请求参数:{}", JSON.toJSON(req));
         return creditQuotaManager.quotaChange(req);
     }
+
+	/**
+	 * 客户借款申请
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户借款申请", notes = "客户借款申请")
+	@PostMapping(value = "/customer/borrow/apply")
+	public R borrowApply(@RequestBody CustBorrowApplyReqDto req) {
+		log.info("客户借款申请请求参数:{}", JSON.toJSON(req));
+		return R.ok(creditQuotaManager.borrowApply(req));
+	}
+
+	/**
+	 * 放款通知
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "放款通知", notes = "放款通知")
+	@PostMapping(value = "/loan/notify")
+	public R loanNotify(@RequestBody CustLoanNotifyReqDto req) {
+		log.info("放款通知请求参数:{}", JSON.toJSON(req));
+		return R.ok(notifyManager.loanNotify(req));
+	}
+
+	/**
+	 * 客户退款申请
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
+	@PostMapping(value = "/customer/refund/apply")
+	public R custRefundApply(@RequestBody CustRefundApplyReqDto req) {
+		log.info("商户退款通知请求参数:{}", JSON.toJSON(req));
+		return R.ok(notifyManager.custRefundApply(req));
+	}
+
+	/**
+	 * 客户退款通知
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户退款通知", notes = "客户退款通知")
+	@PostMapping(value = "/customer/refund/notify")
+	public R custRefundNotify(@RequestBody RefundNotifyReqDto req) {
+		log.info("客户退款通知请求参数:{}", JSON.toJSON(req));
+		return R.ok(notifyManager.custRefundNotify(req));
+	}
+
+	/**
+	 * 商户退款通知
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
+	@PostMapping(value = "/merchant/refund/notify")
+	public R mchRefundNotify(@RequestBody RefundNotifyReqDto req) {
+		log.info("商户退款通知通知请求参数:{}", JSON.toJSON(req));
+		return R.ok(notifyManager.mchRefundNotify(req));
+	}
+
+	/**
+	 * 客户还款通知
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户还款通知", notes = "客户还款通知")
+	@PostMapping(value = "/customer/repay/notify")
+	public R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req) {
+		log.info("客户还款通知请求参数:{}", JSON.toJSON(req));
+		return R.ok(notifyManager.custRepaymentNotify(req));
+	}
 
 }

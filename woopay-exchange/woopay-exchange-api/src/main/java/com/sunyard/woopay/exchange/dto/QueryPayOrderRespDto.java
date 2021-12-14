@@ -82,13 +82,13 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 * 客户信息
 	 */
 	@ApiModelProperty(value="客户信息")
-	private CustomerInfoDto customerInfo;
+	private CustomerInfoDto customerInfoDto;
 
 	/**
 	 * 订单信息
 	 */
 	@ApiModelProperty(value="订单信息")
-	private QueryPayOrderRespOrderInfoDto orderInfo;
+	private QueryPayOrderRespOrderInfoDto orderInfoDto;
 
 	/**
 	 * 商品信息
@@ -112,13 +112,13 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 * 场景信息
 	 */
 	@ApiModelProperty(value="场景信息")
-	private ScenesInfoDto scenesInfo;
+	private ScenesInfoDto scenesInfoDto;
 
 	/**
 	 * 分期信息
 	 */
 	@ApiModelProperty(value="分期信息")
-	private List<StageInfoDto> stageInfo;
+	private List<StageInfoDto> stageInfoDtos;
 
 
 }

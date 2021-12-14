@@ -219,12 +219,20 @@ public class AccountOpenManager {
             acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
         } else {
             OpenAccountResDto openAccountResDto = ConvertUtils.convertData(result.getData(), OpenAccountResDto.class);
-            if(StringUtils.equals(openAccountResDto.getStatus(), "10")){
+            // 状态，10=受理成功，20=处理中，30=成功，40=失败
+            if(StringUtils.equals(openAccountResDto.getStatus(), "30")){
                 acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
                 acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctBindCardEnum.SUCCESS.getCode());
                 // 业务明细结果
                 openAccountRespDto.setResult("S");
+                openAccountRespDto.setApplyId(acctLogApply.getApplyId());
+            } else if(StringUtils.equals(openAccountResDto.getStatus(), "10") || StringUtils.equals(openAccountResDto.getStatus(), "20")){
+                acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
+                acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+                acctLogApply.setApplyStatus(AcctBindCardEnum.PROCESS.getCode());
+                // 业务明细结果
+                openAccountRespDto.setResult("P");
                 openAccountRespDto.setApplyId(acctLogApply.getApplyId());
             } else {
                 acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
@@ -268,8 +276,8 @@ public class AccountOpenManager {
                 openAccountDto.setIndustry(reqDto.getCorporationInfo().getIndustry());
                 openAccountDto.setScale(reqDto.getCorporationInfo().getScale());
                 openAccountDto.setBasicAcctNo(reqDto.getCorporationInfo().getBasicAcctNo());
-                openAccountDto.setApprovalNo(reqDto.getCorporationInfo().getApprovalNo());
-                openAccountDto.setCorType(reqDto.getCorporationInfo().getCorType());
+//                openAccountDto.setApprovalNo(reqDto.getCorporationInfo().getApprovalNo());
+                openAccountDto.setCorType("01");
                 // 营业执照信息域 BusinessInfo
                 openAccountDto.setUnifiedSocialCreditCode(reqDto.getBusinessInfo().getNumber());
                 openAccountDto.setAllLicenceIssDate(reqDto.getBusinessInfo().getIssDate());
@@ -282,21 +290,20 @@ public class AccountOpenManager {
                 openAccountDto.setLegalPersonExpiryDate(reqDto.getLegalPersonInfo().getExpiryDate());
                 openAccountDto.setLegalPersonContactNumber(reqDto.getLegalPersonInfo().getContactNumber());
                 openAccountDto.setLegalPersonEmail(reqDto.getLegalPersonInfo().getEmail());
-                // TODO 经办人信息域 ConsigneePersonInfo
-                if(null != reqDto.getConsigneePersonInfo()){
-                    openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
-                    openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
-                    openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
-                    openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
-                    openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
-                    openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());
-                }
+                // 经办人信息域 ConsigneePersonInfo
+                openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
+                openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
+                openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
+                openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
+                openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
+                openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());
+
                 // 控股人信息域 ControlerPersonInfo
-                if(null != reqDto.getControlerPersonInfo()){
+                /*if(null != reqDto.getControlerPersonInfo()){
                     openAccountDto.setShareholder(reqDto.getControlerPersonInfo().getShareholder());
                     openAccountDto.setController(reqDto.getControlerPersonInfo().getController());
                     openAccountDto.setBeneficiary(reqDto.getControlerPersonInfo().getController());
-                }
+                }*/
 
             } else if(StringUtils.equals(reqDto.getAcctType(), "01")){
                 // 个体工商户开户

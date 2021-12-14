@@ -136,8 +136,8 @@ public class SignApplyManager {
             // 解析通道回执明细数据
             SignApplyResDto signApplyResDto = ConvertUtils.convertData(result.getData(), SignApplyResDto.class);
             if(StringUtils.equals(signApplyResDto.getStatus(), "10")){
-                // TODO 受理成功
-                acctLogApply.setApplyStatus("A");
+                // 受理成功
+                acctLogApply.setApplyStatus("S");
                 acctLogApply.setGalleryBackId(signApplyResDto.getApplyNo());
                 userSignApplyRespDto.setResult("S");
             } else {
@@ -165,7 +165,7 @@ public class SignApplyManager {
             signApplyDto.setUserID(acctInfoMain.getOutUserId());
             signApplyDto.setProtocolNumber(reqDto.getProtocolNumber());
             signApplyDto.setOperationType("10");
-            signApplyDto.setImmediatelySign(reqDto.getImmediatelySign());
+            signApplyDto.setImmediatelySign("10");
 
             String protocolSignerType = reqDto.getProtocolSignerType();
             if(StringUtils.equals(protocolSignerType, "20")){

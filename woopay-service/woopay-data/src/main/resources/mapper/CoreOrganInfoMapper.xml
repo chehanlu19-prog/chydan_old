@@ -54,6 +54,7 @@
                 and TYPE = #{coreOrganInfo.type}
             </if>
         </where>
+		order by ORGAN_ID desc
     </select>
 
 	<select id="queryOrgNameById" parameterType="java.lang.String" resultType="com.sunyard.woopay.data.po.OrgNameResultDto">

@@ -20,8 +20,6 @@ import lombok.NoArgsConstructor;
 @ApiModel(value = "用户签约申请响应参数")
 public class SignApplyResDto {
 
-    @ApiModelProperty(value = "机构编号")
-    private String institutionID;
     @ApiModelProperty(value = "申请流水号")
     private String applyNo;
     @ApiModelProperty(value = "受理状态，10=受理成功，20=受理失败")

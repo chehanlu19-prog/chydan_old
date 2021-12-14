@@ -30,4 +30,14 @@ public class PhotoCopyPo {
 	 * 个体工商营业执照
 	 */
 	private PhotoCopyInfo retailerLicenseImg;
+
+	/**
+	 * 身份证人像面
+	 */
+	private PhotoCopyInfo consigneeFace;
+
+	/**
+	 * 身份证国徽面
+	 */
+	private PhotoCopyInfo consigneeTna;
 }
