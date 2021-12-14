@@ -92,11 +92,11 @@ public class PayLoanManager {
 			}
 			//调信贷中心 生成借据还款计划
 			CreatePaymentPlanReqDto reqDto = repaymentPlanCreateDto(ordPay);
-			R loanResult =intoFeign.repaymentPlanCreate(reqDto);
+			/*R loanResult =intoFeign.repaymentPlanCreate(reqDto);
 			if(loanResult.isFail()){
 				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
 				return;
-			}
+			}*/
 			//更新通道流水状态为：支付中
 			orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
 			//调通道发起放款
