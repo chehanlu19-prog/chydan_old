@@ -110,7 +110,15 @@ import {
   openAccountCorporationOption,
   openAccountRetailerOption,
 } from "@/const/crud/core/coreorganinfo";
-import { getOpenWindowData, uploadImage } from "@/api/core/coreorganexpandinfo";
+import {
+  getOpenWindowData,
+  uploadImage,
+  bindBankCard,
+  bindBankCardComfirm,
+  accountOpen,
+  signApply,
+  incomeApply
+} from "@/api/core/coreorganexpandinfo";
 import store from "@/store";
 export default {
   name: "OPEN",
@@ -157,7 +165,7 @@ export default {
           } else {
             this.$message.warning("userType:" + row.userType);
           }
-          this.formDataOpenAccount.organId = row.organId
+          this.formDataOpenAccount.organId = row.organId;
           this.openVisible = true;
         })
         .catch((err) => {
@@ -177,7 +185,7 @@ export default {
               key == "approvalImage" ||
               key == "idCardFace" ||
               key == "idCardTna" ||
-              key == "retailerLicenseImgUrl"
+              key == "retailerLicenseImg"
             ) {
               this[`${key}Url`] = items[key].url;
             }
@@ -219,21 +227,74 @@ export default {
       this.changeRule(tabs.index, false);
     },
     // 组装数据
-    formatData(tabsActives){
-      let data = {}
-      let submitUrl = ''
-      switch (tabsActives) {
-        case 0:
-          // 影印件
-          data = {
-            organId: this.formDataOpenAccount.organId
-          }
-          submitUrl = uploadImage
-          break;
-      
-        default:
-          break;
+    formatData(tabsActives) {
+      let data = {};
+      let submitUrl = "";
+      if (this.userType == "00") {
+        //企业开户
+        switch (tabsActives) {
+          case 0:
+            // 影印件
+            data = {
+              organId: this.formDataOpenAccount.organId,
+            };
+            submitUrl = uploadImage;
+            console.log("影印件");
+            break;
+          case 1:
+            // 绑卡提交
+            data = {
+              organId: this.formDataOpenAccount.organId,
+            };
+            submitUrl = bindBankCard;
+            console.log("绑卡提交");
+            break;
+          case 2:
+            // 绑卡确认
+            data = {
+              amount: this.formDataOpenAccount.amount,
+              organId: this.formDataOpenAccount.organId,
+              // smscode: this.formDataOpenAccount.smscode,//个体
+            };
+            submitUrl = bindBankCardComfirm;
+            break;
+          case 3:
+            // 开户
+            data = {
+              organId: this.formDataOpenAccount.organId,
+            };
+            submitUrl = accountOpen;
+            break;
+          case 4:
+            // 签约入网
+            data = {
+              organId: this.formDataOpenAccount.organId,
+              protocolNumber: this.formDataOpenAccount.protocolNumber,
+            };
+            submitUrl = signApply;
+            break;
+          case 5:
+            // 进件
+            data = {
+              appId: this.formDataOpenAccount.appId,
+              authPath: this.formDataOpenAccount.authPath,
+              category: this.formDataOpenAccount.category,
+              organId: this.formDataOpenAccount.organId,
+              payType: this.formDataOpenAccount.payType,
+              payWay: this.formDataOpenAccount.payWay,
+              servicePhone: this.formDataOpenAccount.servicePhone,
+            };
+            submitUrl = incomeApply;
+            break;
+          default:
+            break;
+        }
+      } else {
+        //个体开户
+        switch (tabsActives) {
+        }
       }
+
       // 绑卡申请
       const BankAccount = {
         bindingTxSN: "",
@@ -247,7 +308,7 @@ export default {
         operationFlag: "",
         bankCardType: "",
         userID: "",
-        bankAccountName:""
+        bankAccountName: "",
       };
       //企业开户
       // 企业开户影印件
@@ -310,8 +371,8 @@ export default {
         managerExpiryDate: "",
         managerCredentialAddress: "",
         managerOccupation: "",
-        managerEmail:'',
-        managerContactNumber:''
+        managerEmail: "",
+        managerContactNumber: "",
       };
       //经营者⼯商信息
       const RetailerBussInfo = {
@@ -322,9 +383,9 @@ export default {
         retailerProvince: "",
         retailerCity: "",
         retailerDistrict: "",
-        retailerBusinessScope:'',
-        retailerLicenseIssDate:'',
-        retailerLicenseExpiryDate:''
+        retailerBusinessScope: "",
+        retailerLicenseIssDate: "",
+        retailerLicenseExpiryDate: "",
       };
       //经营者影印件
       const RetailerPhoto = {
@@ -350,24 +411,25 @@ export default {
       //     RetailerPhoto: packageData(RetailerPhoto, this.formDataOpenAccount),
       //   }
       // };
-      return {data, submitUrl}
+      return { data, submitUrl };
     },
     /**
      * 提交按钮
      **/
-    handleSubmit(form,done) {
-      console.log(this.tabsActives)
+    handleSubmit(form, done) {
+      console.log(this.tabsActives);
       // 提交接口
-      this.formatData(this.tabsActives).submitUrl(this.formatData(this.tabsActives).data)
+      this.formatData(this.tabsActives)
+        .submitUrl(this.formatData(this.tabsActives).data)
         .then((res) => {
-          if(res.data.code == '1'){
+          if (res.data.code == "1") {
             this.$message.success("成功");
           } else {
             this.$message.warning("失败:" + res.data.msg);
           }
         })
-        .finally(()=>{
-          done()
+        .finally(() => {
+          done();
         })
         .catch((err) => {
           console.log(err);
