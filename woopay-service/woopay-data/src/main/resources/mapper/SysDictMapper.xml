@@ -32,4 +32,76 @@
 		<result property="remarks" column="remarks"/>
 		<result property="delFlag" column="del_flag"/>
 	</resultMap>
+
+	<select id="selectProvince" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+		select province_id as value ,province_name as label from core_addr_province
+	</select>
+
+	<select id="selectCity" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+		select city_id as value ,city_name as label from core_addr_city
+		<where>
+			<if test="provinceId!=null and provinceId!=''">
+				and province_id=#{provinceId}
+			</if>
+		</where>
+	</select>
+
+	<select id="selectAreas" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+		select areas_id as value ,areas_name as label from core_addr_areas
+		<where>
+			<if test="cityId!=null and cityId!=''">
+				and city_id=#{cityId}
+			</if>
+		</where>
+	</select>
+
+	<select id="selectBankCode" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+
+		select bank_id as value,bank_name as label from core_open_bank_code
+		<where>
+			<if test="bankName!=null and bankName!=''">
+				and bank_name like concat(#{bankName},'%')
+			</if>
+		</where>
+	</select>
+
+	<select id="selectCategory" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+
+		select category_id as value,category_name as label from core_open_category
+		<where>
+			<if test="categoryName!=null and categoryName!=''">
+				and category_name like concat(#{categoryName},'%')
+			</if>
+		</where>
+	</select>
+
+	<select id="selectIndustry" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+
+		select industry_id as value,industry_name as label from core_open_industry
+		<where>
+			<if test="industryName!=null and industryName!=''">
+				and industry_name like concat(#{industryName},'%')
+			</if>
+		</where>
+	</select>
+
+	<select id="selectIndustryBelong" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+
+		select industry_id as value,industry_name as label from core_open_industry_belong
+		<where>
+			<if test="industryName!=null and industryName!=''">
+				and industry_name like concat(#{industryName},'%')
+			</if>
+		</where>
+	</select>
+
+	<select id="selectIndustryIncome" resultType="com.sunyard.woopay.data.entity.DictPo" parameterType="String">
+
+		select industry_id as value,industry_name as label from core_open_industry_income
+		<where>
+			<if test="industryName!=null and industryName!=''">
+				and industry_name like concat(#{industryName},'%')
+			</if>
+		</where>
+	</select>
 </mapper>

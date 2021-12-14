@@ -19,16 +19,12 @@
 
 package com.sunyard.woopay.service.core.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.admin.api.entity.SysDict;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.core.service.SysDictService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -45,68 +41,68 @@ import javax.validation.Valid;
  */
 @RestController
 @AllArgsConstructor
-@RequestMapping("/dict")
-@Api(value = "字典管理模块", tags = "内部接口-字典管理模块")
+@RequestMapping("/coredict")
+@Api(value = "核心字典管理", tags = "内部接口-核心字典管理模块")
 public class SysDictController {
 
 	private final SysDictService sysDictService;
 
-	/**
-	 * 通过ID查询字典信息
-	 * @param id ID
-	 * @return 字典信息
-	 */
+
+
+	@ApiOperation(value = "省份字典", notes = "省份字典")
+	@GetMapping("/dictProvince")
 	@Inner(value = false)
-	@GetMapping("/{id}")
-	public R getById(@PathVariable Integer id) {
-		return R.ok(sysDictService.getById(id));
+	public R selectProvince(){
+		return R.ok(sysDictService.selectProvince());
 	}
 
-	/**
-	 * 分页查询字典信息
-	 * @param page 分页对象
-	 * @return 分页对象
-	 */
-	@GetMapping("/page")
-	public R<IPage> getDictPage(Page page, SysDict sysDict) {
-		return R.ok(sysDictService.listPage(page, sysDict));
+	@ApiOperation(value = "城市字典", notes = "城市字典")
+	@GetMapping("/dictCity")
+	@Inner(value = false)
+	public R selectCity(@RequestParam("provinceId") String provinceId){
+		return R.ok(sysDictService.selectCity(provinceId));
 	}
 
-	/**
-	 * 添加字典
-	 * @param sysDict 字典信息
-	 * @return success、false
-	 */
-	@SysLog("添加字典")
-	@PostMapping
-	@PreAuthorize("@pms.hasPermission('sys_dict_add')")
-	public R save(@Valid @RequestBody SysDict sysDict) {
-		return R.ok(sysDictService.save(sysDict));
-	}
-
-	/**
-	 * 删除字典，并且清除字典缓存
-	 * @param id ID
-	 * @return R
-	 */
-	@SysLog("删除字典")
-	@DeleteMapping("/{id}")
-	@PreAuthorize("@pms.hasPermission('sys_dict_del')")
-	public R removeById(@PathVariable Integer id) {
-		return R.ok(sysDictService.removeById(id));
-	}
-
-	/**
-	 * 修改字典
-	 * @param sysDict 字典信息
-	 * @return success/false
-	 */
-	@PutMapping
-	@SysLog("修改字典")
-	@PreAuthorize("@pms.hasPermission('sys_dict_edit')")
-	public R updateById(@Valid @RequestBody SysDict sysDict) {
-		return sysDictService.updateDict(sysDict);
+	@ApiOperation(value = "区/县字典", notes = "区/县字典")
+	@GetMapping("/dictAreas")
+	@Inner(value = false)
+	public R selectAreas(@RequestParam("cityId") String cityId){
+		return R.ok(sysDictService.selectAreas(cityId));
 	}
 
 
+	@ApiOperation(value = "银行编码(绑定银行id)字典", notes = "银行编码(绑定银行id)字典")
+	@GetMapping("/selectBankCode")
+	@Inner(value = false)
+	public R selectBankCode(){
+		return R.ok(sysDictService.selectBankCode());
+	}
+
+	@ApiOperation(value = "分类类别字典", notes = "分类类别字典")
+	@GetMapping("/selectCategory")
+	@Inner(value = false)
+	public R selectCity(){
+		return R.ok(sysDictService.selectCategory());
+	}
+
+	@ApiOperation(value = "通用行业代码字典", notes = "通用行业代码字典")
+	@GetMapping("/selectIndustry")
+	@Inner(value = false)
+	public R selectAreas(){
+		return R.ok(sysDictService.selectIndustry());
+	}
+
+	@ApiOperation(value = "行业代码字典", notes = "行业代码字典")
+	@GetMapping("/selectIndustryBelong")
+	@Inner(value = false)
+	public R selectIndustryBelong(){
+		return R.ok(sysDictService.selectIndustryBelong());
+	}
+
+	@ApiOperation(value = "通用行业代码字典---微信进件时的下拉框", notes = "通用行业代码字典---微信进件时的下拉框")
+	@GetMapping("/selectIndustryIncome")
+	@Inner(value = false)
+	public R selectIndustryIncome(){
+		return R.ok(sysDictService.selectIndustryIncome());
+	}
 }

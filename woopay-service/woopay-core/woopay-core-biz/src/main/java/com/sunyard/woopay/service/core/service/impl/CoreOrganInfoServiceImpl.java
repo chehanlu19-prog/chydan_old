@@ -72,14 +72,20 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 
     @Override
     public Page<CoreOrganInfo> pageList(Page page, CoreOrganInfo coreOrganInfo) {
-
-        return baseMapper.pageList(page,coreOrganInfo);
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.likeLeft(coreOrganInfo.getName()!=null,"name",coreOrganInfo.getName())
+				.eq(coreOrganInfo.getType()!=null,"type",coreOrganInfo.getType())
+				.eq(coreOrganInfo.getStatus()!=null,"status",coreOrganInfo.getStatus());
+		queryWrapper.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
+		queryWrapper.ne("type",ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
+		queryWrapper.orderByDesc("organ_id");
+        return baseMapper.selectPage(page,queryWrapper);
     }
 
     @Override
     public Boolean saveInfo(CoreOrganInfo coreOrganInfo) {
         coreOrganInfo.setOrganId(sequence.nextNo());
-        coreOrganInfo.setUniqueId(sequence.nextNo());
+//        coreOrganInfo.setUniqueId(sequence.nextNo());
         coreOrganInfo.setCreatedTime(LocalDateTime.now());
         coreOrganInfo.setUpdatedTime(LocalDateTime.now());
         coreOrganInfo.setStatus(ParamResolver.getStr("CORE_ORGAN_STATUS"));
