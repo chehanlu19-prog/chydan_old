@@ -181,6 +181,9 @@ export default {
             this.openAccountOption = JSON.parse(
               JSON.stringify(openAccountRetailerOption)
             );
+            // 给一些默认值
+            // 微信进件的模板编号默认
+            this.formDataOpenAccount.bindingTxSN = "000099"
             this.changeRule(0, true);
           } else {
             this.$message.warning("userType:" + row.userType);
