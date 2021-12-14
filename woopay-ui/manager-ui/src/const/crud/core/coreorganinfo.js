@@ -2154,7 +2154,7 @@ export const openAccountCorporationOption = {
         {
           "type": "input",
           "label": "客服电话",
-          "prop": "category",
+          "prop": "servicePhone",
           "span": 12,
           "rules": [
             {

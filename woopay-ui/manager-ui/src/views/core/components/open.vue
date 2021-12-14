@@ -279,8 +279,8 @@ export default {
           case 2:
             // 绑卡确认
             data = {
-              amount: this.formDataOpenAccount.amount,
               organId: this.formDataOpenAccount.organId,
+              amount: this.formDataOpenAccount.amount,
               // smscode: this.formDataOpenAccount.smscode,//个体
             };
             submitUrl = bindBankCardComfirm;
@@ -297,19 +297,21 @@ export default {
             data = {
               organId: this.formDataOpenAccount.organId,
               protocolNumber: this.formDataOpenAccount.protocolNumber,
+              
             };
             submitUrl = signApply;
             break;
           case 5:
             // 进件
             data = {
-              appId: this.formDataOpenAccount.appId,
-              authPath: this.formDataOpenAccount.authPath,
-              category: this.formDataOpenAccount.category,
               organId: this.formDataOpenAccount.organId,
-              payType: this.formDataOpenAccount.payType,
-              payWay: this.formDataOpenAccount.payWay,
+              category: this.formDataOpenAccount.category,
               servicePhone: this.formDataOpenAccount.servicePhone,
+              // appId: this.formDataOpenAccount.appId,
+              // authPath: this.formDataOpenAccount.authPath,
+              // category: this.formDataOpenAccount.category,
+              // payType: this.formDataOpenAccount.payType,
+              // payWay: this.formDataOpenAccount.payWay,
             };
             submitUrl = incomeApply;
             break;
