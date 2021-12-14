@@ -30,9 +30,34 @@
           v-model="obj"
           @submit="submit"
           @on-load="getForm"
-        ></avue-form>
+        >
+        <template slot-scope="scope" slot="menuForm">
+          <el-button
+            type="primary"
+            plain
+            size="small"
+            icon="el-icon-menu"
+            @click="dialogOpen('PROTECT')"
+          >
+            开户信息维护
+          </el-button>
+          <el-button
+            type="primary"
+            plain 
+            size="small"
+            icon="el-icon-menu"
+            @click="dialogOpen('OPEN')"
+          >
+            开户
+          </el-button>
+        </template>     
+      </avue-form>
       </template>
     </basic-container>
+    <!-- 开户信息维护组件 -->
+    <PROTECT ref="PROTECT" />
+    <!-- 开户组件 -->
+    <OPEN ref="OPEN" />
   </div>
 </template>
 
@@ -45,8 +70,10 @@ import store from "@/store";
 import { getStore, setStore } from "@/util/store";
 import { isValidateNoneMobile } from "@/util/validate";
 import { editInfo } from "@/api/admin/user";
-
+import PROTECT from "./components/protect.vue";
+import OPEN from "./components/open.vue";
 export default {
+  components: { PROTECT, OPEN },
   data() {
     return {
       detail: this.detail,
@@ -91,8 +118,22 @@ export default {
         if (data!=null) {
           this.obj = data
           this.deepObj = JSON.parse(JSON.stringify(data))
+          console.log(this.deepObj)
         }
       });
+    },
+    /**
+     * 开户信息维护、开户
+     **/
+     async dialogOpen(type) {
+       console.log(this.deepObj.userType)
+      if (this.deepObj.userType == "00") {
+        this.$nextTick().then(() => {
+          this.$refs[type].init(this.deepObj);
+        })
+      } else {
+        this.$message.warning("userType:" + this.deepObj.userType);
+      }
     },
   },
   computed: {
