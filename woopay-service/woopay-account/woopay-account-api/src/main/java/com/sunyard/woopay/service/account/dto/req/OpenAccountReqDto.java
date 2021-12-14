@@ -26,6 +26,9 @@ public class OpenAccountReqDto implements Serializable,Validate {
     @ApiModelProperty(value="所属源编号")
     private String blngSrcId;
 
+    @ApiModelProperty(value="所属源名称")
+    private String blngSrcName;
+
     @ApiModelProperty(value="通道编号")
     private String galleryId;
 
