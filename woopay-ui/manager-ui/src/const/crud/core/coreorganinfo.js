@@ -228,6 +228,8 @@ export const tableOption = {
   ]
 }
 
+
+
 //企业用户开户信息维护
 export const tableOptionCorporation = {
   "border": true,
@@ -304,26 +306,36 @@ export const tableOptionCorporation = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "省份",
           "prop": "bankProvince",
+          "search": "true",
+          "editDisabled": true,
+          "dicUrl": "/core/coredict/dictProvince",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入省份',
+              message: '请选择省份',
             }],
+            cascaderItem: ['bankCity'],//联动的子级
+            dicFormatter: (res) => {
+              return res.data;//返回字典的层级结构
+            },
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "城市",
           "prop": "bankCity",
+          "cascaderIndex": 0,
+          "dicUrl": "/core/coredict/dictCity?provinceId={{bankProvince}}",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入城市',
+              message: '请选择城市',
             }],
+            
         }
       ]
     }, {
@@ -380,7 +392,7 @@ export const tableOptionCorporation = {
           "label": "分类类别",
           "prop": "categoryType",
           "span": 12,
-          "dicUrl": '/admin/dict/type/category_type',
+          "dicUrl": '/core/coredict/selectCategory',
           "rules": [
             {
               required: true,
@@ -413,39 +425,52 @@ export const tableOptionCorporation = {
           "type": "select",
           "label": "省份",
           "prop": "province",
+          "search": "true",
+          "editDisabled": true,
+          "dicUrl": "/core/coredict/dictProvince",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入省份',
+              message: '请选择省份',
             }],
+            cascaderItem: ['city', 'district'],//联动的子级
+            dicFormatter: (res) => {
+              return res.data;//返回字典的层级结构
+            },
         },
         {
           "type": "select",
           "label": "城市",
           "prop": "city",
+          "cascaderIndex": 0,
+          "dicUrl": "/core/coredict/dictCity?provinceId={{province}}",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入城市',
-            }],
+              message: '请选择城市',
+            }],     
         },
         {
           "type": "select",
           "label": "区/县",
           "prop": "district",
           "span": 12,
+          "search": "true",
+          "cascaderIndex": 1,
+          "dicUrl": "/core//coredict/dictAreas?cityId={{city}}",
           "rules": [
             {
               required: true,
-              message: '请输入区县',
+              message: '请选择区/县',
             }],
         },
         {
           "type": "select",
           "label": "行业代码",
           "prop": "industryBelongType",
+          "dicUrl": "/core/coredict/selectIndustryBelong",
           "span": 12,
           "rules": [
             {
@@ -457,6 +482,7 @@ export const tableOptionCorporation = {
           "type": "select",
           "label": "通用行业代码",
           "prop": "industry",
+          "dicUrl": "/core/coredict/selectIndustry",
           "span": 12,
           "rules": [
             {
@@ -1040,27 +1066,38 @@ export const tableOptionRetailer = {
               }],
           },
           {
-            "type": "input",
+            "type": "select",
             "label": "省份",
             "prop": "bankProvince",
+            "search": "true",
+            "editDisabled": true,
+            "dicUrl": "/core/coredict/dictProvince",
             "span": 12,
             "rules": [
               {
                 required: true,
-                message: '请输入省份',
+                message: '请选择省份',
               }],
+              cascaderItem: ['bankCity'],//联动的子级
+              dicFormatter: (res) => {
+                return res.data;//返回字典的层级结构
+              },
           },
+          
           {
-            "type": "input",
-            "label": "城市",
-            "prop": "bankCity",
-            "span": 12,
-            "rules": [
-              {
-                required: true,
-                message: '请输入城市',
-              }],
-          }]
+          "type": "select",
+          "label": "城市",
+          "prop": "bankCity",
+          "cascaderIndex": 0,
+          "dicUrl": "/core/coredict/dictCity?provinceId={{bankProvince}}",
+          "span": 12,
+          "rules": [
+            {
+              required: true,
+              message: '请选择城市',
+            }],
+            
+        },]
       }, 
       {
         "label": '经营者⼯商信息',
@@ -1151,38 +1188,50 @@ export const tableOptionRetailer = {
               }],
           },
           {
-            "type": "input",
+            "type": "select",
             "label": "省份",
             "prop": "retailerProvince",
+            "search": "true",
+          "editDisabled": true,
+          "dicUrl": "/core/coredict/dictProvince",
             "span": 12,
             "rules": [
               {
                 required: false,
                 message: '请输入省份',
               }],
+              cascaderItem: ['retailerCity', 'retailerDistrict'],//联动的子级
+              dicFormatter: (res) => {
+                return res.data;//返回字典的层级结构
+              },
           },
           {
-            "type": "input",
+            "type": "select",
             "label": "城市",
             "prop": "retailerCity",
+            "cascaderIndex": 0,
+            "dicUrl": "/core/coredict/dictCity?provinceId={{retailerProvince}}",
             "span": 12,
             "rules": [
               {
                 required: false,
                 message: '请输入城市',
               }],
-          },
-          {
-            "type": "input",
+          },{
+            "type": "select",
             "label": "区/县",
             "prop": "retailerDistrict",
             "span": 12,
+            "search": "true",
+            "cascaderIndex": 1,
+            "dicUrl": "/core//coredict/dictAreas?cityId={{retailerCity}}",
             "rules": [
               {
-                required: false,
-                message: '请输入区/县',
+                required: true,
+                message: '请选择区/县',
               }],
           },
+        
         ]
       },{
         "label": '经营者证件信息',
@@ -1487,29 +1536,39 @@ export const openAccountCorporationOption = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "省份",
           "prop": "bankProvince",
+          "search": "true",
+          "editDisabled": true,
+          "dicUrl": "/core/coredict/dictProvince",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入省份',
+              message: '请选择省份',
             }],
+            cascaderItem: ['bankCity'],//联动的子级
+            dicFormatter: (res) => {
+              return res.data;//返回字典的层级结构
+            },
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "城市",
           "prop": "bankCity",
+          "cascaderIndex": 0,
+          "dicUrl": "/core/coredict/dictCity?provinceId={{bankProvince}}",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入城市',
+              message: '请选择城市',
             }],
         },{
           "type": "select",
           "label": "操作标识",
+          display:false,
           "prop": "operationFlag",
           "span": 12,
           "dicUrl": '/admin/dict/type/operation_flag',
@@ -1524,6 +1583,7 @@ export const openAccountCorporationOption = {
           "label": "卡类型",
           "prop": "bankCardType",
           "span": 12,
+          display:false,
           "dicUrl": '/admin/dict/type/bankcard_type',
           "rules": [
             {
@@ -1638,15 +1698,15 @@ export const openAccountCorporationOption = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "分类类别",
           "prop": "categoryType",
           "span": 12,
-          "dicUrl": '/admin/dict/type/category_type',
+          "dicUrl": '/core/coredict/selectCategory',
           "rules": [
             {
               required: true,
-              message: '请请入分类类别',
+              message: '请选择分类类别',
             }],
         },
         {
@@ -1672,58 +1732,72 @@ export const openAccountCorporationOption = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "省份",
           "prop": "province",
+          "search": "true",
+          "editDisabled": true,
+          "dicUrl": "/core/coredict/dictProvince",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入省份',
+              message: '请选择省份',
             }],
+            cascaderItem: ['city', 'district'],//联动的子级
+            dicFormatter: (res) => {
+              return res.data;//返回字典的层级结构
+            },
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "城市",
           "prop": "city",
+          "cascaderIndex": 0,
+          "dicUrl": "/core/coredict/dictCity?provinceId={{province}}",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入城市',
-            }],
+              message: '请选择城市',
+            }],     
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "区/县",
           "prop": "district",
           "span": 12,
+          "search": "true",
+          "cascaderIndex": 1,
+          "dicUrl": "/core//coredict/dictAreas?cityId={{city}}",
           "rules": [
             {
               required: true,
-              message: '请输入区县',
+              message: '请选择区/县',
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "行业代码",
           "prop": "industryBelongType",
+          "dicUrl": "/core/coredict/selectIndustryBelong",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入行业代码',
+              message: '请选择行业代码',
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "通用行业代码",
           "prop": "industry",
+          "dicUrl": "/core/coredict/selectIndustry",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入通用行业代码',
+              message: '请选择通用行业代码',
             }],
         },
         {
@@ -1950,7 +2024,7 @@ export const openAccountCorporationOption = {
           "type": "select",
           "label": "协议签署人类型",
           "prop": "protocolSignType",
-          "dicUrl": "/admin/dict/type/pay_way",
+          "dicUrl": "/admin/dict/type/sign_type",
           "span": 12,
           "rules": [
             {
@@ -2019,7 +2093,7 @@ export const openAccountCorporationOption = {
           "label": "行业类别",
           "prop": "category",
           "span": 12,
-          "dicUrl": "/admin/dict/type/pay_type",
+          "dicUrl": "/core/coredict/selectIndustryIncome",
           "rules": [
             {
               required: true,
