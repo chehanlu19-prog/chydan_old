@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * @description: 生成借据还款计划
@@ -15,9 +15,6 @@ import java.math.BigDecimal;
 @Data
 @ApiModel("生成借据还款计划")
 public class CreatePaymentPlanReqDto implements ApiReqContentDto {
-
-	@ApiModelProperty(value="分期规则编号")
-	private String ruleId;
 
 	@ApiModelProperty(value="客户编号")
 	private String customerId;
@@ -46,17 +43,17 @@ public class CreatePaymentPlanReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="借款日期")
 	private String borrowDate;
 
-	@ApiModelProperty(value="付款金额")
-	private BigDecimal payAmount;
+	@ApiModelProperty(value="借款金额")
+	private String borrowAmt;
 
 	@ApiModelProperty(value="币种")
 	private String currency;
 
-	@ApiModelProperty(value="放款日期")
-	private String loanDate;
-
 	@ApiModelProperty(value="支付订单编号")
 	private String payOrderNo;
+
+	@ApiModelProperty(value = "分期结果")
+	private List<RepayListDto> repayList;
 
 	@Override
 	public void validateParam() {

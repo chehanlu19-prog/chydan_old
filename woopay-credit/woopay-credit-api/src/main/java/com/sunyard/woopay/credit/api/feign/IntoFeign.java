@@ -101,13 +101,20 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/customer/refund/notify")
-	R custRefundNotify(@RequestBody RefundNotifyReqDto req);
+	R custRefundNotify(@RequestBody CustRefundNotifyReqDto req);
 	/**
 	 * 客户还款通知
 	 * @return
 	 */
 	@PostMapping("/cr/customer/repay/notify")
 	R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req);
+
+	/**
+	 * 商户还款通知
+	 * @return
+	 */
+	@PostMapping("/cr/merchant/repay/notify")
+	R mchRepaymentNotify(@RequestBody MchRefundNotifyReqDto req);
 
     /**
      * 根据还款计划编号查询还款计划
@@ -117,14 +124,6 @@ public interface IntoFeign {
     @PostMapping("/credit/repayment/query/repayPlanId")
     ResponseDto queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
 
-    /**
-     * 风控接口
-     *
-     * @param riskReqDto
-     * @return
-     */
-    @PostMapping("/credit/risk")
-    R risk(@RequestBody RiskReqDto riskReqDto);
 
     /**
      * 获取分期明细规则
@@ -139,6 +138,5 @@ public interface IntoFeign {
      */
     @PostMapping("/credit/stage/cacl")
     R<CaclStageRuleRespDto> caclStageRule(@RequestBody CaclStageRuleReqDto req);
-
 
 }
