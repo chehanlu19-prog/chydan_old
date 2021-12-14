@@ -18,6 +18,7 @@ import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -48,6 +49,7 @@ public class QueryManager {
     /**
      * 查询开户申请结果
      */
+    @Scheduled(fixedRate = 6000)
     public void applyResultQuery() {
         List<AcctLogApply> acctLogApplyList = acctLogApplyService.queryByApplyStatus("I","0");
         for(AcctLogApply acctLogApply : acctLogApplyList){

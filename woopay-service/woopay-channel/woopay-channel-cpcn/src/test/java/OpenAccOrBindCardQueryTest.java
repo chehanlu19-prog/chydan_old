@@ -21,15 +21,32 @@ import org.springframework.stereotype.Component;
 @SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class OpenAccOrBindCardQueryTest {
 
-	@Test
+	/*@Test
 	public void test4616() throws Exception {
 		//4613-开户/绑卡查询
 		String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
 		AccountOrCardQueryDto accountOrCardQueryDto = new AccountOrCardQueryDto();
 		//原业务流水号
-		accountOrCardQueryDto.setSourceTxSN("202112131005146582171845208");
+		accountOrCardQueryDto.setSourceTxSN("522718503682179072");
 		//原业务交易编码 4601=开户 4611=绑卡
-		accountOrCardQueryDto.setSourceTxCode("4601");
+		accountOrCardQueryDto.setSourceTxCode("4611");
+		//操作标识,10:绑卡,20:解绑,30:升级
+		accountOrCardQueryDto.setOperationFlag("10");
+		//用户类型,11:个人用户,12:企业用户,13:个体工商
+		accountOrCardQueryDto.setUserType("12");
+		log.info("请求参数{}", JSONUtil.toJsonStr(accountOrCardQueryDto));
+		String response = HttpUtil.post("http://localhost:9090/accountOrCardQuery", JSONUtil.toJsonStr(accountOrCardQueryDto));
+		log.info("应答信息:{}", response);
+	}*/
+
+	public static void main(String[] args) {
+		//4613-开户/绑卡查询
+		String url = "https://test.cpcn.com.cn/Gateway/InterfaceII";
+		AccountOrCardQueryDto accountOrCardQueryDto = new AccountOrCardQueryDto();
+		//原业务流水号
+		accountOrCardQueryDto.setSourceTxSN("522718503682179072");
+		//原业务交易编码 4601=开户 4611=绑卡
+		accountOrCardQueryDto.setSourceTxCode("4611");
 		//操作标识,10:绑卡,20:解绑,30:升级
 		accountOrCardQueryDto.setOperationFlag("10");
 		//用户类型,11:个人用户,12:企业用户,13:个体工商
