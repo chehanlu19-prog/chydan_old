@@ -139,11 +139,15 @@ export const tableOption = {
     },
     {
       "type": "input",
-      "label": "唯一识别号",
+      "label": "统一社会信用代码",
       "prop": "uniqueId",
       "span": 12,
-      display: false
-
+      "rules": [
+        {
+          required: true,
+          message: '请输入统一社会信用代码',
+        }
+      ],
     },
     {
       "type": "input",
