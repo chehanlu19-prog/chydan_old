@@ -154,7 +154,9 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
     @Override
     public List<Map<String, Object>> getOpenWindowData(String organId) {
-        return baseMapper.getOpenWindowData(organId);
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq(organId!=null,"organ_id",organId);
+        return baseMapper.selectList(queryWrapper);
     }
 
 	//影印件上传
@@ -345,8 +347,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			String jsonString = JSONUtil.toJsonStr(ConsigneePhoto.getParamValue());
 			PhotoCopyPo consigneePhoto= JSONUtil.toBean(jsonString, PhotoCopyPo.class);
 			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
-			consigneePersonInfo.setCopy(photoCopyPo.getConsigneeFace().getFileName());
-			consigneePersonInfo.setNational(photoCopyPo.getConsigneeTna().getFileName());
+			consigneePersonInfo.setCopy(consigneePhoto.getConsigneeFace().getFileName());
+			consigneePersonInfo.setNational(consigneePhoto.getConsigneeTna().getFileName());
 
 			dto.setBusinessInfo(businessInfo);
 			dto.setLegalPersonInfo(legalPersonInfo);
