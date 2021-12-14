@@ -9,19 +9,12 @@ export const tableOption = {
   "labelWidth":100 ,
   "searchLabelWidth":100,
   "column": [
-	  {
-      "type": "input",
-      "label": "收单路由编号",
-      "prop": "id",
-      "span": 12,
-      display:false
-    },
     {
       "type": "select",
       "label": "商户",
       "prop": "merchantId",
       "span": 12,
-      "dicUrl": '/core/coreorganinfo/selectDic?type=S',
+      "dicUrl": '/core/coreorganinfo/selectDic?type=M',
       'props': {
         label: 'name',
         value: 'organId'
@@ -57,7 +50,7 @@ export const tableOption = {
       "label": "资金方",
       "prop": "funderId",
       "span": 12,
-      "dicUrl": '/core/coreorganinfo/selectDic?type=Z',
+      "dicUrl": '/core/coreorganinfo/selectDic?type=F',
       'props': {
         label: 'name',
         value: 'organId'
@@ -67,20 +60,6 @@ export const tableOption = {
         {
           required: true,
           message: '请选择资金方',
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "label": "标识状态",
-      "prop": "flagStatus",
-      "span": 12,
-      "dicUrl": '/admin/dict/type/flag_status',
-      search: true,
-      rules: [
-        {
-          required: true,
-          message: '请选择状态',
         }
       ]
     },

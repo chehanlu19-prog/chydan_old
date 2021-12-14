@@ -30,7 +30,6 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel"
                        :before-open="beforeOpen">
             </avue-crud>
         </basic-container>
@@ -60,9 +59,10 @@
         computed: {
             ...mapGetters(['permissions']),
             permissionList() {
+
                 return {
                     addBtn: this.vaildData(this.permissions.core_coreacqgalleryinfo_add, false),
-                    delBtn: this.vaildData(this.permissions.core_coreacqgalleryinfo_del, false),
+                    delBtn: false,
                     editBtn: this.vaildData(this.permissions.core_coreacqgalleryinfo_edit, false)
                 };
             }
