@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.AcctPayTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -87,6 +88,8 @@ public class OpenSignManager {
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
                 if(StringUtils.equals(respDto.getResult(), "S")){
+                    coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.SIGN_APPLY.getCode());
+                    coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("签约入网成功！");
                 } else {
                     return R.failed(respDto.getResultMsg());
@@ -109,6 +112,7 @@ public class OpenSignManager {
         userSignApplyReqDto.setBlngSrcId(coreOrganInfo.getOrganId());
         userSignApplyReqDto.setBlngSrcTp(coreOrganInfo.getType());
         userSignApplyReqDto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
+        userSignApplyReqDto.setBlngSrcName(coreOrganInfo.getName());
         userSignApplyReqDto.setAcctType(coreOrganInfo.getUserType());
         userSignApplyReqDto.setProtocolNumber(signApplyInfoDto.getProtocolNumber());
         userSignApplyReqDto.setProtocolSignerType(signApplyInfoDto.getProtocolSignerType());
@@ -164,6 +168,8 @@ public class OpenSignManager {
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
                 if(StringUtils.equals(respDto.getResult(), "S")){
+                    coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode());
+                    coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("商户进件受理成功！");
                 } else {
                     return R.failed(respDto.getResultMsg());
@@ -187,11 +193,11 @@ public class OpenSignManager {
         userIncomeApplyReqDto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
         userIncomeApplyReqDto.setBlngSrcId(coreOrganInfo.getOrganId());
         userIncomeApplyReqDto.setBlngSrcTp(coreOrganInfo.getType());
+        userIncomeApplyReqDto.setBlngSrcName(coreOrganInfo.getName());
         userIncomeApplyReqDto.setPayWay("10");
         userIncomeApplyReqDto.setAcctType(coreOrganInfo.getUserType());
         userIncomeApplyReqDto.setServicePhone(incomeApplyInfoDto.getServicePhone());
         userIncomeApplyReqDto.setCategory(incomeApplyInfoDto.getCategory());
-
         // 开通支付方式集合
         List<UserIncomeApplyReqDto.AttachPayInfo> attachPayInfoList = new ArrayList<>();
         Map<String, AcctPayTypeEnum> acctPayTypeEnumMap =  AcctPayTypeEnum.getList();
@@ -202,7 +208,6 @@ public class OpenSignManager {
             attachPayInfo.setAppID(appId);
             attachPayInfoList.add(attachPayInfo);
         }
-
         userIncomeApplyReqDto.setAttachPayInfoList(attachPayInfoList);
         return userIncomeApplyReqDto;
     }
