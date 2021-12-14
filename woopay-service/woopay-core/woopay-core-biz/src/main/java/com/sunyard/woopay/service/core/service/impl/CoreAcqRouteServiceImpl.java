@@ -22,10 +22,8 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.mapper.CoreAcqRouteMapper;
-
 import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -54,7 +52,8 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 				.eq(coreAcqRoute.getGalleryId()!=null,"gallery_id",coreAcqRoute.getGalleryId())
 				.eq(coreAcqRoute.getFunderId()!=null,"funder_id",coreAcqRoute.getFunderId())
 				.eq(coreAcqRoute.getFlagStatus()!=null,"flag_status",coreAcqRoute.getFlagStatus())
-				.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
+				.eq(true,"deleted_flag",ParamResolver.getStr("DELETE_FLAG"))
+				.orderByDesc("created_time");
 		return baseMapper.selectPage(page,queryWrapper);
 	}
 
@@ -75,8 +74,8 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 	@Override
 	public Boolean deleteInfo(String id) {
 		CoreAcqRoute coreAcqRoute=new CoreAcqRoute();
-		coreAcqRoute.setGalleryId(id);
-		coreAcqRoute.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+		coreAcqRoute.setId(id);
+		coreAcqRoute.setDeletedFlag("1");
 		return SqlHelper.retBool(baseMapper.updateById(coreAcqRoute));
 	}
 

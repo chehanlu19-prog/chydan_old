@@ -72,3 +72,44 @@ export function uploadImage(data){
     data: data
   })
 }
+
+//绑卡提交(organId必传)
+export function bindBankCard(data){
+  return request({
+    url: '/core/coreorganexpandinfo/bindBankCard',
+    method: 'post',
+    data: data
+  })
+}
+//绑卡确认
+export function bindBankCardComfirm(data){
+  return request({
+    url: '/core/coreorganexpandinfo/bindBankCardComfirm',
+    method: 'post',
+    data: data
+  })
+}
+//开户(organId必传)
+export function accountOpen(data){
+  return request({
+    url: '/core/coreorganexpandinfo/account/open',
+    method: 'post',
+    data: data
+  })
+}
+//签约入网
+export function signApply(data){
+  return request({
+    url: '/core/coreorganexpandinfo/sign/apply',
+    method: 'post',
+    data: data
+  })
+}
+//微信进件
+export function incomeApply(data){
+  return request({
+    url: '/core/coreorganexpandinfo/income/apply',
+    method: 'post',
+    data: data
+  })
+}

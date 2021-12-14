@@ -51,6 +51,12 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="机构编号")
     private String organId;
+
+	/**
+	 * 机构类型
+	 */
+	@ApiModelProperty(value = "机构类型")
+	private String organType;
     /**
      * 收单通道编号
      */
