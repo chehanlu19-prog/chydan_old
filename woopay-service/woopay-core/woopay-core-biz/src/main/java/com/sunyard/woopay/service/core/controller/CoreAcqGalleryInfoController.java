@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -65,7 +66,7 @@ public class CoreAcqGalleryInfoController {
     @GetMapping("/page")
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_view')")
     public R getCoreAcqGalleryInfoPage(Page page, CoreAcqGalleryInfo coreAcqGalleryInfo) {
-        return R.ok(coreAcqGalleryInfoService.pageInfo(page, coreAcqGalleryInfo));
+		return R.ok(coreAcqGalleryInfoService.page(page, Wrappers.query(coreAcqGalleryInfo).eq("deleted_flag","0").orderByDesc("created_time")));
     }
 
 
