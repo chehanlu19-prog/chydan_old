@@ -166,32 +166,39 @@ export default {
   },
   methods: {
     async init(row) {
-      await getOpenWindowData(row.organId)
-        .then((res) => {
-          this.resolutionData(res.data.data,row);
+      if (row.userType == "00" || row.userType == "01"){
+        await getOpenWindowData(row.organId)
+        .then(async (res) => {
+          await this.resolutionData(res.data.data);
           this.userType = row.userType;
           if (row.userType == "00") {
             this.dialogTitle = "企业开户";
             this.openAccountOption = JSON.parse(
               JSON.stringify(openAccountCorporationOption)
             );
-            this.changeRule(0, true);
           } else if (row.userType == "01") {
             this.dialogTitle = "个体开户";
             this.openAccountOption = JSON.parse(
               JSON.stringify(openAccountRetailerOption)
             );
-            this.changeRule(0, true);
-          } else {
-            this.$message.warning("userType:" + row.userType);
           }
+          // 给一些默认值
+          // 微信进件的模板编号默认
+          this.formDataOpenAccount.protocolNumber = "000099"
+          this.formDataOpenAccount.organId = row.organId;
+          this.openVisible = true;
+          this.changeRule(0, true);
         })
         .catch((err) => {
           console.log(err);
         });
+      }else{
+        this.$message.warning("当前是脏数据：userType:" + row.userType);
+        return false
+      }
     },
     // 解析返回的数据
-    resolutionData(data,row) {
+    resolutionData(data) {
       if (data.length > 0) {
         data.forEach((item) => {
           let items = JSON.parse(item.paramValue);
@@ -201,6 +208,8 @@ export default {
             if (
               key == "unifiedSocialCreditImage" ||
               key == "approvalImage" ||
+              key == "consigneeFace" ||
+              key == "consigneeTna" ||
               key == "idCardFace" ||
               key == "idCardTna" ||
               key == "retailerLicenseImg"
@@ -211,11 +220,6 @@ export default {
           });
         });
       }
-      // 给一些默认值
-      // 微信进件的模板编号默认
-      this.formDataOpenAccount.protocolNumber = "000099"
-      this.formDataOpenAccount.organId = row.organId;
-      this.openVisible = true;
     },
     // 图片上传
     handleUploadSuccess([res, file], type) {
