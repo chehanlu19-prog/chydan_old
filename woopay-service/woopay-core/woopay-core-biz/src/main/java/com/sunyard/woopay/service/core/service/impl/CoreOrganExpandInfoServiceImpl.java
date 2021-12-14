@@ -491,12 +491,12 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			corporationLP.eq("organ_id",coreOrganInfo.getOrganId());
 			corporationLP.eq("param_name","LegalPerson");
 			CoreOrganExpandInfo infoLegalPerson=this.baseMapper.selectOne(corporationLP);
-			LegalPersonPo legalPersonPo=JSONUtil.toBean(JSONUtil.toJsonStr(infoCorporation.getParamValue()),LegalPersonPo.class);
+			LegalPersonPo legalPersonPo=JSONUtil.toBean(JSONUtil.toJsonStr(infoLegalPerson.getParamValue()),LegalPersonPo.class);
 			log.info("法人信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(legalPersonPo)));
 			LegalPersonInfo legalPersonInfo=new LegalPersonInfo();
 			legalPersonInfo.setName(legalPersonPo.getLegalPersonName());
 			legalPersonInfo.setNumber(legalPersonPo.getLegalCredentialNumber());
-			legalPersonInfo.setType(legalPersonPo.getLegalCredentialType());
+				legalPersonInfo.setType(legalPersonPo.getLegalCredentialType());
 			legalPersonInfo.setIssDate(legalPersonPo.getLegalPersonIssDate());
 			legalPersonInfo.setExpiryDate(legalPersonPo.getLegalPersonExpiryDate());
 			legalPersonInfo.setContactNumber(legalPersonPo.getLegalPersonContactNumber());
