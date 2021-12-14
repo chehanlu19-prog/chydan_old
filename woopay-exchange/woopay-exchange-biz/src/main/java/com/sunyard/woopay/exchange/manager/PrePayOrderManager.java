@@ -272,7 +272,9 @@ public class PrePayOrderManager {
     private PayOrderCreateReqDto createPayOrder(PrecreatePayOrderReqDto reqContentDto, CreditQuotaQueryRespDto custCrDto, CoreOrganInfo organInfo, CustNameResultDto custNameResultDto, CoreAcqRoute coreAcqRoute) throws Exception {
         PayOrderCreateReqDto payOrderCreateReqDto = BeanUtils.copyProperties(reqContentDto, PayOrderCreateReqDto.class);
 		//ip及设备信息
-		payOrderCreateReqDto.setDevcInfo(JSONObject.toJSONString(reqContentDto.getDevcInfo()));
+		if(reqContentDto.getDevcInfo() != null){
+			payOrderCreateReqDto.setDevcInfo(JSONObject.toJSONString(reqContentDto.getDevcInfo()));
+		}
         // 订单信息
         OrderInfoDto orderInfoDto = BeanUtils.copyProperties(reqContentDto.getOrderInfo(), OrderInfoDto.class);
         // 处理金额,设置小数位统一格式
