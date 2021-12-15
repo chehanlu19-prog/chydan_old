@@ -31,8 +31,6 @@ public class QuotaChangeReqDto implements BaseReqContentDto {
 
 	@Override
 	public void validateParam() {
-		IntoException.isEmpty("商户编号",merchantId);
-		IntoException.isEmpty("客户编号",customerId);
 		IntoException.isEmpty("变更类型",changeType);
 		if(this.changeAmout.compareTo(new BigDecimal(0))<=0){
 			throw IntoException.CHANGE_AMT_ILLEGAL;
