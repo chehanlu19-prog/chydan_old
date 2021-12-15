@@ -62,6 +62,57 @@
         </template>
       </avue-crud>
     </basic-container>
+    <!-- 详情 -->
+    <el-dialog
+      :visible.sync="dialogFormVisible"
+      width="60%"
+      @close="handleClose"
+      type="border-card"
+      class="execution-title"
+    >
+      <template>
+        <avue-crud
+          ref="crud"
+          :page.sync="pageEx"
+          :data="tableDataEx"
+          :permission="permissionList"
+          :table-loading="tableLoadingEx"
+          :option="tableOptionExpand"
+          @on-load="getListEx"
+          @search-change="searchChangeEx"
+          @refresh-change="refreshChangeEx"
+          @size-change="sizeChangeEx"
+          @current-change="currentChangeEx"
+          @row-update="handleUpdateEx"
+          @row-save="handleSaveEx"
+          @row-del="rowDelEx"
+          style="min-height: 70vh"
+        >
+          <!--                <template slot-scope="scope" slot="menu">-->
+          <!--                  <el-button type="text" @click="handleItem1(scope.row)">详情-->
+          <!--                  </el-button>-->
+
+          <!--                  &lt;!&ndash;                <el-dropdown-item&ndash;&gt;-->
+          <!--                  &lt;!&ndash;                    v-if="permissions.act_leavebill_edit"&ndash;&gt;-->
+          <!--                  &lt;!&ndash;                    divided&ndash;&gt;-->
+          <!--                  &lt;!&ndash;                    @click.native="handleEdit(scope.row,scope.index)">编辑&ndash;&gt;-->
+          <!--                  &lt;!&ndash;                </el-dropdown-item>&ndash;&gt;-->
+          <!--                </template>-->
+        </avue-crud>
+      </template>
+      <!--        <el-dialog title="商户详情" :visible.sync="dialogVisible" width="50%" center append-to-body>-->
+
+      <!--          <avue-form ref="form" v-model="chnPayLogData" :table-loading="tableLoading"-->
+      <!--                     :option="tableOptionChnDetail">-->
+      <!--          </avue-form>-->
+      <!--          <template #footer>-->
+      <!--					<span class="dialog-footer">-->
+      <!--						&lt;!&ndash;				      <el-button @click="dialogVisible = false">取 消</el-button>&ndash;&gt;-->
+      <!--						<el-button type="primary" @click="dialogVisible = false">确 定</el-button>-->
+      <!--					</span>-->
+      <!--          </template>-->
+      <!--        </el-dialog>-->
+    </el-dialog>
     <!-- 开户信息维护组件 -->
     <PROTECT ref="PROTECT" />
     <!-- 开户组件 -->
@@ -283,10 +334,15 @@ export default {
     refreshChangeEx() {
       this.getList(this.page);
     },
+    // 打开详情
     handleItem: function (row) {
       this.dialogFormVisible = true;
       this.getListEx(row);
       // this.tableOptionExpand.detail = true
+    },
+    // 关闭详情
+    handleClose() {
+      this.dialogFormVisible = false;
     },
     /**
      * 开户信息维护、开户
