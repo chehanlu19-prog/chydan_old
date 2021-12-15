@@ -113,7 +113,7 @@ public class ImageFileCollectManager {
     private R buildResponse(R result, AcctLogApply acctLogApply) {
         ImageFileCollectRespDto imageFileCollectResp = new ImageFileCollectRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
-            acctLogApply.setApplyStatus("S");
+            acctLogApply.setApplyStatus("F");
             imageFileCollectResp.setResult("F");
             imageFileCollectResp.setResultMsg(result.getMsg());
         } else {
@@ -194,7 +194,7 @@ public class ImageFileCollectManager {
                 openProveImageFileCopy.setImageContent(loadImageFile(reqDto.getOpenProveImageFileCopy()));
                 imageInfos.add(openProveImageFileCopy);
 
-                // 经办人证件照人像面
+                /*// 经办人证件照人像面
                 ImageInfo consigneePersonInfoCopy = new ImageInfo();
                 consigneePersonInfoCopy.setImageType("13");
                 consigneePersonInfoCopy.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getCopy()));
@@ -203,7 +203,7 @@ public class ImageFileCollectManager {
                 ImageInfo consigneePersonInfoNational = new ImageInfo();
                 consigneePersonInfoNational.setImageType("14");
                 consigneePersonInfoNational.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getNational()));
-                imageInfos.add(legalPersonIdCardNational);
+                imageInfos.add(consigneePersonInfoNational);*/
 
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 
