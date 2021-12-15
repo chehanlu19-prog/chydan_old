@@ -50,7 +50,7 @@ export const pickerOptionsAfterIncludeTodayExtra = {
   shortcuts: [{
     text: '长期',
     onClick(picker) {
-      picker.$emit('pick', new Date('9999-12-31'))
+      picker.$emit('pick', new Date('2099-12-31'))
     }
   }],
   disabledDate(time) {

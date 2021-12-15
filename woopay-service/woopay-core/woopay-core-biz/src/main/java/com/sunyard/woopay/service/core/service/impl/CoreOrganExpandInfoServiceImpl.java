@@ -82,18 +82,19 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
+	public R saveInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
 
 //        coreOrganExpandInfo.setOrganExpandId(sequence.nextNo());
 //        coreOrganExpandInfo.setCreatedTime(LocalDateTime.now());
 //        coreOrganExpandInfo.setUpdatedTime(LocalDateTime.now());
 //        coreOrganExpandInfo.setDeletedFlag("Y");
 		String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
+		Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
+		Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
 		Boolean flag = true;
 		if(getOpenWindowData(coreOrganExpandInfo.getOrganId()).size()==0){
 			//机构扩展表没有维护开户所需数据做新增
-			Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
-			Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
+
 			for (Map.Entry<String, Object> entry : entries) {
 				CoreOrganExpandInfo info = new CoreOrganExpandInfo();
 				info.setOrganExpandId(sequence.nextNo());
@@ -103,54 +104,34 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				info.setOrganId(coreOrganExpandInfo.getOrganId());
 				info.setParamName(entry.getKey());
 				info.setParamValue(entry.getValue());
-				if (SqlHelper.retBool(baseMapper.insert(info))) {
-					flag = true;
-				} else {
-					flag = false;
+				if (!SqlHelper.retBool(baseMapper.insert(info))) {
+					return R.failed("开户信息维护失败");
 				}
 			}
-
-			return flag; //SqlHelper.retBool(baseMapper.insert(coreOrganExpandInfo));
 		}else{
-			//机构扩展表有维护开户所需数据做修改
-			return updataInfo(coreOrganExpandInfo);
-		}
-
-
-
-
-	}
-
-	@Override
-	@Transactional(rollbackFor = Exception.class)
-	public Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo) {
-		String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
-		Boolean flag = true;
-
-		Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
-		Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
-		for (Map.Entry<String, Object> entry : entries) {
-			CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+			for (Map.Entry<String, Object> entry : entries) {
+				CoreOrganExpandInfo info = new CoreOrganExpandInfo();
 //            info.setOrganExpandId(sequence.nextNo());
 //            info.setCreatedTime(LocalDateTime.now());
-			info.setUpdatedTime(LocalDateTime.now());
+				info.setUpdatedTime(LocalDateTime.now());
 //            info.setDeletedFlag("Y");
 //            info.setOrganId(coreOrganExpandInfo.getOrganId());
-			info.setParamName(entry.getKey());
-			info.setParamValue(entry.getValue());
-			//update语句
-			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
-			queryWrapper.eq("param_name", entry.getKey());
+				info.setParamName(entry.getKey());
+				info.setParamValue(entry.getValue());
+				//update语句
+				QueryWrapper queryWrapper = new QueryWrapper();
+				queryWrapper.eq("organ_id", coreOrganExpandInfo.getOrganId());
+				queryWrapper.eq("param_name", entry.getKey());
 
-			if (SqlHelper.retBool(baseMapper.update(info, queryWrapper))) {
-				flag = true;
-			} else {
-				flag = false;
+				if (!SqlHelper.retBool(baseMapper.update(info, queryWrapper))) {
+					return R.failed("开户信息维护失败");
+				}
 			}
 		}
-		return flag;
+		return R.ok(null,"开户信息维护成功");
+
 	}
+
 
 	@Override
 	public List<Map<String, Object>> getOpenWindowData(String organId) {
