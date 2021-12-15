@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.service.sendFunder.enums;
+package com.sunyard.woopay.credit.sendFunder.enums;
 
 /**
  * @Description

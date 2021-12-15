@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.service.sendFunder;
+package com.sunyard.woopay.credit.sendFunder;
 
 /**
  * @Description:

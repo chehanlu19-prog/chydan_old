@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.service.sendFunder.util;
+package com.sunyard.woopay.credit.sendFunder.util;
 
 import java.util.ArrayList;
 import java.util.List;

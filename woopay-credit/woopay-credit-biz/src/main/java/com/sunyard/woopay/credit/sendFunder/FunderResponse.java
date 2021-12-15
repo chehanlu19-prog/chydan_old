@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.service.sendFunder;
+package com.sunyard.woopay.credit.sendFunder;
 
 import com.alibaba.csp.sentinel.util.StringUtil;
 import com.sunyard.woopay.common.core.annotation.SignField;

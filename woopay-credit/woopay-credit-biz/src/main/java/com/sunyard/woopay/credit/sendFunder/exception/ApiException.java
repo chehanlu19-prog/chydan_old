@@ -1,7 +1,7 @@
-package com.sunyard.woopay.credit.service.sendFunder.exception;
+package com.sunyard.woopay.credit.sendFunder.exception;
 
 
-import com.sunyard.woopay.credit.service.sendFunder.enums.EnumAware;
+import com.sunyard.woopay.credit.sendFunder.enums.EnumAware;
 
 /**
  * @author Thud
