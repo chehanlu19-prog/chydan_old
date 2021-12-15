@@ -192,11 +192,12 @@ export const tableOption = {
       ]
     },
     {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
-      display: false
+      display:false
     },
     {
       "type": "select",
@@ -383,9 +384,10 @@ export const tableOptionCust = {
       ]
     },
     {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
       display: false
     },

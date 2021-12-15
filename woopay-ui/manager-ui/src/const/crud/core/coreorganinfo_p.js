@@ -63,9 +63,10 @@ export const tableOption = {
       "dicUrl": '/admin/dict/type/core_organ_status',
       "span": 12
     },	  {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
       disabled:true,
       "span": 12
     },	  {
