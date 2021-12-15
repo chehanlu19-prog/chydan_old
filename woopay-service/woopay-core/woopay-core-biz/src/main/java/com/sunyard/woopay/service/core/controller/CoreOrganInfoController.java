@@ -143,6 +143,7 @@ public class CoreOrganInfoController {
 	 */
 	@SysLog("获取资方/商户/平台下拉列表数据")
 	@GetMapping("/selectDic")
+	@ApiOperation(value = "获取机构下拉列表数据-资方/商户使用，通过机构类型分别获取", notes = "获取机构下拉列表数据-资方/商户使用，通过机构类型分别获取")
 	public R selectDic(@Param("type") String type) {
 		return R.ok(coreOrganInfoService.selectDic(type));
 	}
@@ -154,6 +155,7 @@ public class CoreOrganInfoController {
 	 */
 	@SysLog("获取机构下拉列表数据")
 	@GetMapping("/all/selectDic")
+	@ApiOperation(value = "获取机构下拉列表数据-平台使用", notes = "获取机构下拉列表数据-平台使用")
 	public R selectDicAll() {
 		return R.ok(coreOrganInfoService.selectDicAll());
 	}

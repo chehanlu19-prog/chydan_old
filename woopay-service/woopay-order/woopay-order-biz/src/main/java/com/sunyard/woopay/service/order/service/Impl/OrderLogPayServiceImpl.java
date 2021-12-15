@@ -149,8 +149,14 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOutOrderId())){
 			queryWrapper.like("out_order_id",queryOrderLogPayReqDto.getOutOrderId());
 		}
-		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",queryOrderLogPayReqDto.getAfterDate());
-		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",queryOrderLogPayReqDto.getBeforeDate());
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getAfterDate()) && queryOrderLogPayReqDto.getAfterDate().length()>=10){
+			String afterDate = queryOrderLogPayReqDto.getAfterDate().substring(0,10);
+			queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",afterDate);
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getBeforeDate()) && queryOrderLogPayReqDto.getBeforeDate().length()>=10){
+			String beforeDate = queryOrderLogPayReqDto.getBeforeDate().substring(0,10);
+			queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",beforeDate);
+		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getMerchantId())){
 			queryWrapper.like("merchant_id",queryOrderLogPayReqDto.getMerchantId());
 		}
@@ -161,7 +167,6 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			queryWrapper.eq("order_status",queryOrderLogPayReqDto.getOrderStatus());
 		}
 		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
-		queryWrapper.orderByDesc("order_id");//根据订单号倒序排序
 		IPage<OrderLogPay> orderInfo = super.page(page, queryWrapper);
 		List<OrderLogPay> list = orderInfo.getRecords();
 		return list;

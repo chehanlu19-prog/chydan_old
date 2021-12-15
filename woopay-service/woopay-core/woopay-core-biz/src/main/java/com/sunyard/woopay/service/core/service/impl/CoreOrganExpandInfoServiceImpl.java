@@ -322,28 +322,28 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			PhotoCopyInfo unifiedSocialCreditImage = photoCopyPo.getUnifiedSocialCreditImage();
 			businessInfo.setCopy(unifiedSocialCreditImage.getFileName());
 			//经办人身份证
-			QueryWrapper qwConsignee=new QueryWrapper();
-			qwConsignee.eq("param_name", "ConsigneePhoto");
-			qwConsignee.eq("organ_id",coreOrganInfo.getOrganId());
-			CoreOrganExpandInfo ConsigneePhoto=this.getOne(qwConsignee);
-			String jsonString = JSONUtil.toJsonStr(ConsigneePhoto.getParamValue());
-			PhotoCopyPo consigneePhoto= JSONUtil.toBean(jsonString, PhotoCopyPo.class);
-			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
-			consigneePersonInfo.setCopy(consigneePhoto.getConsigneeFace().getFileName());
-			consigneePersonInfo.setNational(consigneePhoto.getConsigneeTna().getFileName());
+//			QueryWrapper qwConsignee=new QueryWrapper();
+//			qwConsignee.eq("param_name", "ConsigneePhoto");
+//			qwConsignee.eq("organ_id",coreOrganInfo.getOrganId());
+//			CoreOrganExpandInfo ConsigneePhoto=this.getOne(qwConsignee);
+//			String jsonString = JSONUtil.toJsonStr(ConsigneePhoto.getParamValue());
+//			PhotoCopyPo consigneePhoto= JSONUtil.toBean(jsonString, PhotoCopyPo.class);
+//			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
+//			consigneePersonInfo.setCopy(consigneePhoto.getConsigneeFace().getFileName());
+//			consigneePersonInfo.setNational(consigneePhoto.getConsigneeTna().getFileName());
 
 			dto.setBusinessInfo(businessInfo);
 			dto.setLegalPersonInfo(legalPersonInfo);
-			dto.setConsigneePersonInfo(consigneePersonInfo);
+//			dto.setConsigneePersonInfo(consigneePersonInfo);
 		}else { //个人
 			//经营者身份信息
 			OperatorInfo operatorInfo=new OperatorInfo();
 			//身份证人像
-			PhotoCopyInfo idCardFace = photoCopyPo.getIdCardFace();
-			operatorInfo.setCopy(idCardFace.getFileName());
+			PhotoCopyInfo retaidCardFace = photoCopyPo.getRetailerIdCardFace();
+			operatorInfo.setCopy(retaidCardFace.getFileName());
 			//身份证国徽
-			PhotoCopyInfo idCardTna = photoCopyPo.getIdCardTna();
-			operatorInfo.setNational(idCardTna.getFileName());
+			PhotoCopyInfo retaIdCardTna = photoCopyPo.getRetailerIdCardTna();
+			operatorInfo.setNational(retaIdCardTna.getFileName());
 			//营业执照
 			PhotoCopyInfo retailerLicenseImg = photoCopyPo.getRetailerLicenseImg();
 			retailerInfo.setCopy(retailerLicenseImg.getFileName());
