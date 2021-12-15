@@ -19,7 +19,7 @@ import request from '@/router/axios'
 
 export function fetchList(query) {
   return request({
-    url: '/data/acctinfomain/page',
+    url: '/account/acctinfomain/page',
     method: 'get',
     params: query
   })
@@ -27,7 +27,7 @@ export function fetchList(query) {
 
 export function addObj(obj) {
   return request({
-    url: '/data/acctinfomain',
+    url: '/account/acctinfomain',
     method: 'post',
     data: obj
   })
@@ -35,21 +35,21 @@ export function addObj(obj) {
 
 export function getObj(id) {
   return request({
-    url: '/data/acctinfomain/' + id,
+    url: '/account/acctinfomain/' + id,
     method: 'get'
   })
 }
 
 export function delObj(id) {
   return request({
-    url: '/data/acctinfomain/' + id,
+    url: '/account/acctinfomain/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/data/acctinfomain',
+    url: '/account/acctinfomain',
     method: 'put',
     data: obj
   })
