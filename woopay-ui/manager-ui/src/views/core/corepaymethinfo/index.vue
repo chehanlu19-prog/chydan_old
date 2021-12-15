@@ -103,6 +103,7 @@
             },
             handleSave: function (row, done,loading) {
                 addObj(row).then(data => {
+                  console.log(data,"data")
                     this.$message.success('添加成功')
                     done()
                     this.getList(this.page)

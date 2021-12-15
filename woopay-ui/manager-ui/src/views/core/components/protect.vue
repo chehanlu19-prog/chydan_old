@@ -136,6 +136,7 @@
               // 给一些默认值
               // 经办人证件类型默认身份证
               this.formDataProtectAccount.consigneeCredentialType = "0"
+              this.formDataProtectAccount.unifiedSocialCreditCode = row.uniqueId
             } else if (row.userType == "01") {
               this.dialogTitle = "个人工商体开户信息维护"
               // 个体
@@ -227,6 +228,7 @@
               categoryType: '',
               organId: '',
               allLicenceExpiryDate: '',
+              unifiedSocialCreditCode:'',
             }
             //法人信息
             const LegalPerson = {
@@ -402,4 +404,3 @@
     /* min-height: 54px; */
   }
   </style>
-  

@@ -60,6 +60,7 @@ public class SignApplyManager {
             log.info("收到签约申请请求:{}", JSONUtil.toJsonStr(userSignApplyReqDto));
             // 校验请求参数
             userSignApplyReqDto.validateParam();
+
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
@@ -70,6 +71,19 @@ public class SignApplyManager {
             if(null == acctInfoMain){
                 return R.failed("未查询到电子账户记录！");
             }
+
+            // 校验开户状态，开户完成才能进行签约
+            AcctLogApply acctLogApply1 = acctLogApplyService.getOne(
+                    Wrappers.<AcctLogApply>query().lambda()
+                            .eq(AcctLogApply::getDeletedFlag, "0")
+                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.OPEN_APPLY.getCode())
+                            .eq(AcctLogApply::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
+                            .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
+                            .eq(AcctLogApply::getGalleryId, userSignApplyReqDto.getGalleryId()));
+            if(null==acctLogApply1 || !StringUtils.equals(acctLogApply1.getApplyStatus(), "S")){
+                return R.failed("电子账户未完成开户申请，请先完成开户！");
+            }
+
             // 查询签约进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
@@ -79,7 +93,6 @@ public class SignApplyManager {
                             .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, userSignApplyReqDto.getGalleryId()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
-
             if(null != acctLogApply){
                 if(StringUtils.equals(acctLogApply.getApplyStatus(), "S")){
                     return R.failed("电子账户已经完成签约申请操作！");

@@ -8,7 +8,6 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.CreatePaymentPlanReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
@@ -25,7 +24,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -91,12 +89,12 @@ public class PayLoanManager {
 				return;
 			}
 			//调信贷中心 生成借据还款计划
-			CreatePaymentPlanReqDto reqDto = repaymentPlanCreateDto(ordPay);
-			R loanResult =intoFeign.repaymentPlanCreate(reqDto);
+			/*CreatePaymentPlanReqDto reqDto = repaymentPlanCreateDto(ordPay);*/
+			/*R loanResult =intoFeign.repaymentPlanCreate(reqDto);
 			if(loanResult.isFail()){
 				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
 				return;
-			}
+			}*/
 			//更新通道流水状态为：支付中
 			orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
 			//调通道发起放款
@@ -144,7 +142,7 @@ public class PayLoanManager {
 		return orderLogGallery;
 	}
 
-	public CreatePaymentPlanReqDto repaymentPlanCreateDto(OrderLogPay ordPay){
+/*	public CreatePaymentPlanReqDto repaymentPlanCreateDto(OrderLogPay ordPay){
 		CreatePaymentPlanReqDto reqDto = new CreatePaymentPlanReqDto();
 		BeanUtils.copyProperties(ordPay,reqDto);
 		reqDto.setGalleryName("");
@@ -153,7 +151,7 @@ public class PayLoanManager {
 		reqDto.setLoanDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		reqDto.setBorrowDate(ordPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		return reqDto;
-	}
+	}*/
 
 	public PayApiDto payApiDto(OrderLogGallery orderLogGallery){
 		PayApiDto payApiDto = new PayApiDto();

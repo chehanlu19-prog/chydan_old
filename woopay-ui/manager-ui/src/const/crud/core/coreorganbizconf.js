@@ -18,7 +18,7 @@ export const tableOption = {
       change: ({value,column}) => {
 
                     console.log('值改变',value)
-                    console.log('值改变',column)
+                    
                   },
       "rules": [
         {
@@ -37,6 +37,7 @@ export const tableOption = {
         label: 'name',
         value: 'organId'
       },
+
       rules: [{
         required: true,
         message: '请选择机构',
@@ -62,9 +63,15 @@ export const tableOption = {
     {
       "type": "select",
       "label": "支付渠道",
-      "prop": "bizChannel",
+      "prop": "payChannel",
       editDisabled: true,
       "dicUrl": '/admin/dict/type/biz_channel',
+      rules: [
+        {
+          required: true,
+          message: '请选择支付渠道',
+        }
+      ],
       "span": 12
     },
     {
@@ -84,7 +91,6 @@ export const tableOption = {
       }]
     },
     {
-      "type": "input",
       "label": "优先顺序",
       "prop": "sort",
       "span": 12,
@@ -133,7 +139,7 @@ export const tableOption = {
     {
       "type": "datetime",
       "label": "修改时间",
-      "prop": "updatedTime",
+      "prop": "uodatedTime",
       "span": 12,
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
@@ -142,6 +148,7 @@ export const tableOption = {
     }
   ]
 }
+
 
 
 export const tableOptionSign = {

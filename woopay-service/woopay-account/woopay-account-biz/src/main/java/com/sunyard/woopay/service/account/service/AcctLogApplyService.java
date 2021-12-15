@@ -54,9 +54,7 @@ public interface AcctLogApplyService extends IService<AcctLogApply> {
 
     /**
      * 查询
-     * @param applyStatus
-     * @param deleteFlag
      * @return
      */
-    List<AcctLogApply> queryByApplyStatus(String applyStatus, String deleteFlag);
+    List<AcctLogApply> queryByNotFinishApplyStatus();
 }

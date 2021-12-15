@@ -125,7 +125,7 @@ public class AccountOpenManager {
                     } else if(StringUtils.equals(obj.getApplyType(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
                         if(StringUtils.equals(obj.getApplyStatus(), "S")){
                             // 开户成功
-                            return R.failed("开户申请操作已成功完成！！！");
+                            return R.ok("开户申请操作已成功完成！！！");
                         } else if(StringUtils.equals(obj.getApplyStatus(), "I")){
                             // 开户中
                             return R.failed("开户申请操作正在处理中！！！");
@@ -291,12 +291,12 @@ public class AccountOpenManager {
                 openAccountDto.setLegalPersonContactNumber(reqDto.getLegalPersonInfo().getContactNumber());
                 openAccountDto.setLegalPersonEmail(reqDto.getLegalPersonInfo().getEmail());
                 // 经办人信息域 ConsigneePersonInfo
-                openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
+                /*openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
                 openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
                 openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
                 openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
                 openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
-                openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());
+                openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());*/
 
                 // 控股人信息域 ControlerPersonInfo
                 /*if(null != reqDto.getControlerPersonInfo()){
