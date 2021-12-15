@@ -2569,13 +2569,13 @@ export const openAccountRetailerOption = {
       "column": [
         {
           "type": "input",
-          "label": "打款金额",
-          "prop": "amount",
+          "label": "短信验证码",
+          "prop": "smscode",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入打款金额',
+              message: '请输入短信验证码',
             }],
         },
       ]

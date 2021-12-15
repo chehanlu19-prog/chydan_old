@@ -264,8 +264,6 @@ export default {
     formatData(tabsActives) {
       let data = {};
       let submitUrl = "";
-      if (this.userType == "00") {
-        //企业开户
         switch (tabsActives) {
           case 0:
             // 影印件
@@ -285,11 +283,17 @@ export default {
             break;
           case 2:
             // 绑卡确认
-            data = {
-              organId: this.formDataOpenAccount.organId,
-              amount: this.formDataOpenAccount.amount,
-              // smscode: this.formDataOpenAccount.smscode,//个体
-            };
+            if (this.userType == "00") {
+              data = {
+                organId: this.formDataOpenAccount.organId,
+                amount: this.formDataOpenAccount.amount,
+              };
+            }else{
+              data = {
+                organId: this.formDataOpenAccount.organId,
+                smscode: this.formDataOpenAccount.smscode,
+              };
+            }
             submitUrl = bindBankCardComfirm;
             break;
           case 3:
@@ -325,11 +329,6 @@ export default {
           default:
             break;
         }
-      } else {
-        //个体开户
-        switch (tabsActives) {
-        }
-      }
 
       // 绑卡申请
       const BankAccount = {
