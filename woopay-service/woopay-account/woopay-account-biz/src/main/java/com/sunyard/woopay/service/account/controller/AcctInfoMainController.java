@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -53,8 +54,8 @@ public class AcctInfoMainController {
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('account_acctinfomain_view')" )
-    public R getAcctInfoMainPage(Page page, AcctInfoMain acctInfoMain) {
-        return R.ok(acctInfoMainService.page(page, Wrappers.query(acctInfoMain)));
+    public R getAcctInfoMainPage(Page page, AcctInfoMainBookDto acctInfoMain) {
+        return R.ok(acctInfoMainService.pageInfo(page, acctInfoMain));
     }
 
     /**

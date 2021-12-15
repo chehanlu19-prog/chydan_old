@@ -17,8 +17,10 @@
 
 package com.sunyard.woopay.service.account.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 
 /**
  * 账户信息表
@@ -34,4 +36,6 @@ public interface AcctInfoMainService extends IService<AcctInfoMain> {
      * @return
      */
     Boolean insert(AcctInfoMain acctInfoMain);
+
+	Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
 }

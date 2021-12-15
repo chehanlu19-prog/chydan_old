@@ -2,9 +2,9 @@ package com.sunyard.woopay.credit.dto.req;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.sunyard.woopay.credit.dto.resp.CustInComeRespDto;
 import com.sunyard.woopay.credit.exception.IntoException;
 import com.sunyard.woopay.credit.sendFunder.FunderRequestContent;
-import com.sunyard.woopay.credit.sendFunder.response.PrecreatePayOrderResponse;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -16,7 +16,7 @@ import lombok.Data;
  **/
 @Data
 @ApiModel(value = "客户进件")
-public class CustomerInCome implements FunderRequestContent<PrecreatePayOrderResponse> {
+public class CustomerInCome implements FunderRequestContent<CustInComeRespDto> {
 
 	@ApiModelProperty("客户id")
 	private String customerId;
@@ -57,7 +57,7 @@ public class CustomerInCome implements FunderRequestContent<PrecreatePayOrderRes
 	}
 
 	@Override
-	public Class<PrecreatePayOrderResponse> getResponseClass() {
+	public Class<CustInComeRespDto> getResponseClass() {
 		return null;
 	}
 
