@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.credit.service.impl;
 
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
@@ -61,8 +60,6 @@ public class CrStageDetailRuleServiceImpl extends ServiceImpl<CrStageDetailRuleM
 	@Override
 	public Boolean saveRule(CrStageDetailRule crStageDetailRule) {
 		crStageDetailRule.setRuleDetailId(sequence.nextNo());
-		crStageDetailRule.setUpdatedUserId(crStageDetailRule.getCreatedUserId());
-		crStageDetailRule.setRuleContent(JSONUtil.toJsonStr(crStageDetailRule.getRuleContent()));
 		crStageDetailRule.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 		crStageDetailRule.setCreatedTime(LocalDateTime.now());
 		crStageDetailRule.setUpdatedTime(LocalDateTime.now());
