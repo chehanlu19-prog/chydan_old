@@ -6,6 +6,8 @@ export const tableOption = {
   "menuAlign": "center",
   "align": "center",
   "searchMenuSpan": 6,
+  "labelWidth":120 ,
+  "searchLabelWidth":100,
   "labelWidth": 120,
   "searchLabelWidth": 100,
   "column": [
@@ -37,6 +39,12 @@ export const tableOption = {
         label: 'name',
         value: 'organId'
       },
+      rules: [
+        {
+          required: true,
+          message: '请选择机构',
+        }
+      ]
       rules: [{
         required: true,
         message: '请选择机构',
@@ -53,6 +61,13 @@ export const tableOption = {
         label: 'galleryName',
         value: 'galleryId'
       },
+      search:true,
+      rules: [
+        {
+          required: true,
+          message: '请选择收单通道',
+        }
+      ]
       search: true,
       rules: [{
         required: true,
@@ -62,9 +77,16 @@ export const tableOption = {
     {
       "type": "select",
       "label": "支付渠道",
-      "prop": "bizChannel",
+      "prop": "payChannel",
       editDisabled: true,
       "dicUrl": '/admin/dict/type/biz_channel',
+      "span": 12,
+      rules: [
+        {
+          required: true,
+          message: '请选择支付渠道',
+        }
+      ]
       "span": 12
     },
     {
@@ -88,6 +110,12 @@ export const tableOption = {
       "label": "优先顺序",
       "prop": "sort",
       "span": 12,
+      rules: [
+        {
+          required: true,
+          message: '请输入优先顺序',
+        }
+      ]
       type: 'select',
       dicData: [{
         label: '1',
@@ -117,6 +145,8 @@ export const tableOption = {
       "label": "删除标记",
       "prop": "deletedFlag",
       "span": 12,
+      display:false,
+      hide:true
       display: false,
       hide: true
     },
@@ -127,16 +157,18 @@ export const tableOption = {
       "span": 12,
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
+      "addDisplay": false ,
       "addDisplay": false,
       "editDisplay": false
     },
     {
       "type": "datetime",
       "label": "修改时间",
-      "prop": "updatedTime",
+      "prop": "uodatedTime",
       "span": 12,
       format: 'yyyy-MM-dd HH:mm:ss',
       valueFormat: 'yyyy-MM-dd HH:mm:ss',
+      "addDisplay": false ,
       "addDisplay": false,
       "editDisplay": false
     }
@@ -152,6 +184,10 @@ export const tableOptionSign = {
   "menuAlign": "center",
   "align": "center",
   "searchMenuSpan": 6,
+  "labelWidth":120 ,
+  "searchLabelWidth":100,
+  "column": [
+    {
   "labelWidth": 120,
   "searchLabelWidth": 100,
   "column": [{

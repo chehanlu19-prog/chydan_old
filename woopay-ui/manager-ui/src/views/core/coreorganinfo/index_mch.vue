@@ -47,7 +47,7 @@
             type="text"
             size="small"
             icon="el-icon-menu"
-            @click="accountOpen(scope.row, scope.index)"
+            @click="dialogOpen(scope.row, 'PROTECT')"
           >
             开户信息维护
           </el-button>
@@ -55,185 +55,16 @@
             type="text"
             size="small"
             icon="el-icon-menu"
-            @click="openAccountOpen(scope.row, scope.index)"
+            @click="dialogOpen(scope.row, 'OPEN')"
           >
             开户
           </el-button>
         </template>
       </avue-crud>
     </basic-container>
-    <el-dialog
-      :visible.sync="dialogFormVisible"
-      width="60%"
-      @close="handleClose"
-      type="border-card"
-      class="execution-title"
-    >
-      <template>
-        <avue-crud
-          ref="crud"
-          :page.sync="pageEx"
-          :data="tableDataEx"
-          :permission="permissionList"
-          :table-loading="tableLoadingEx"
-          :option="tableOptionExpand"
-          @on-load="getListEx"
-          @search-change="searchChangeEx"
-          @refresh-change="refreshChangeEx"
-          @size-change="sizeChangeEx"
-          @current-change="currentChangeEx"
-          @row-update="handleUpdateEx"
-          @row-save="handleSaveEx"
-          @row-del="rowDelEx"
-          style="min-height: 70vh"
-        >
-          <!--                <template slot-scope="scope" slot="menu">-->
-          <!--                  <el-button type="text" @click="handleItem1(scope.row)">详情-->
-          <!--                  </el-button>-->
-
-          <!--                  &lt;!&ndash;                <el-dropdown-item&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                    v-if="permissions.act_leavebill_edit"&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                    divided&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                    @click.native="handleEdit(scope.row,scope.index)">编辑&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                </el-dropdown-item>&ndash;&gt;-->
-          <!--                </template>-->
-        </avue-crud>
-      </template>
-      <!--        <el-dialog title="商户详情" :visible.sync="dialogVisible" width="50%" center append-to-body>-->
-
-      <!--          <avue-form ref="form" v-model="chnPayLogData" :table-loading="tableLoading"-->
-      <!--                     :option="tableOptionChnDetail">-->
-      <!--          </avue-form>-->
-      <!--          <template #footer>-->
-      <!--					<span class="dialog-footer">-->
-      <!--						&lt;!&ndash;				      <el-button @click="dialogVisible = false">取 消</el-button>&ndash;&gt;-->
-      <!--						<el-button type="primary" @click="dialogVisible = false">确 定</el-button>-->
-      <!--					</span>-->
-      <!--          </template>-->
-      <!--        </el-dialog>-->
-    </el-dialog>
-    <el-dialog
-      title="企业用户开户信息维护"
-      :visible.sync="dialogFormCorporation"
-      @close="handleCloseCorporation"
-    >
-      <avue-form
-        ref="form1"
-        v-model="formDataCorporation"
-        :table-loading="tableLoading"
-        @submit="submitCorporation"
-        :option="tableOptionCorporation"
-      >
-        <!-- 统⼀社会代码征 -->
-        <template slot-scope="scope" slot="unifiedSocialCreditImage">
-          <el-upload :headers="headers" :show-file-list="false"
-              :on-success="(...args) => handleUploadSuccess(args, 'unifiedSocialCreditImage','formDataCorporation')" class="avatar-uploader"
-              action="/admin/sys-file/upload">
-              <img :src="unifiedSocialCreditImageUrl" class="avatar" />
-          </el-upload>
-        </template>
-        <template slot-scope="scope" slot="approvalImage">
-            <el-upload :headers="headers" :show-file-list="false"
-                :on-success="(...args) => handleUploadSuccess(args, 'approvalImage','formDataCorporation')" class="avatar-uploader"
-                action="/admin/sys-file/upload">
-                <img :src="approvalImageUrl" class="avatar" />
-            </el-upload>
-        </template>
-        <!--法人身份证正反面-->
-        <template slot-scope="scope" slot="idCardFace">
-          <el-upload
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'idCardFace','formDataCorporation')"
-            class="avatar-uploader"
-            action="/admin/sys-file/upload"
-          >
-            <img id="avatar5" :src="idCardFaceUrl" class="avatar" />
-          </el-upload>
-        </template>
-        <template slot-scope="scope" slot="idCardTna">
-          <el-upload
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'idCardTna','formDataCorporation')"
-            class="avatar-uploader"
-            action="/admin/sys-file/upload"
-          >
-            <img id="avatar6" :src="idCardTnaUrl" class="avatar" />
-          </el-upload>
-        </template>
-        <!--经办人身份证正反面-->
-        <template slot-scope="scope" slot="consigneeFace">
-          <el-upload
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace','formDataCorporation')"
-            class="avatar-uploader"
-            action="/admin/sys-file/upload"
-          >
-            <img id="avatar7" :src="consigneeFaceUrl" class="avatar" />
-          </el-upload>
-        </template>
-        <template slot-scope="scope" slot="consigneeTna">
-          <el-upload
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna','formDataCorporation')"
-            class="avatar-uploader"
-            action="/admin/sys-file/upload"
-          >
-            <img id="avatar8" :src="consigneeTnaUrl" class="avatar" />
-          </el-upload>
-        </template>
-      </avue-form>
-    </el-dialog>
-    <el-dialog
-      title="个人工商体开户信息维护"
-      :visible.sync="dialogFormRetailer"
-      @close="handleCloseRetailer"
-    >
-      <avue-form
-        ref="form3"
-        v-model="formDataRetailer"
-        :table-loading="tableLoading"
-        @submit="submitRetailer"
-        :option="tableOptionRetailer"
-      >
-        <template slot-scope="scope" slot="retailerLicenseImg">
-          <el-upload
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg','formDataRetailer')"
-            class="avatar-uploader"
-            action="/admin/sys-file/upload"
-          >
-            <img :src="retailerLicenseImgUrl" class="avatar" />
-          </el-upload>
-        </template>
-        <template slot-scope="scope" slot="idCardFace">
-          <el-upload
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'idCardFace','formDataRetailer')"
-            class="avatar-uploader"
-            action="/admin/sys-file/upload"
-          >
-            <img :src="idCardFaceUrl" class="avatar" />
-          </el-upload>
-        </template>
-        <template slot-scope="scope" slot="idCardTna">
-          <el-upload
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="(...args) => handleUploadSuccess(args, 'idCardTna','formDataRetailer')"
-            class="avatar-uploader"
-            action="/admin/sys-file/upload"
-          >
-            <img :src="idCardTnaUrl" class="avatar" />
-          </el-upload>
-        </template>
-      </avue-form>
-    </el-dialog>
+    <!-- 开户信息维护组件 -->
+    <PROTECT ref="PROTECT" />
+    <!-- 开户组件 -->
     <OPEN ref="OPEN" />
   </div>
 </template>
@@ -250,8 +81,6 @@ import {
 import { packageData } from "@/util/util";
 import {
   tableOption,
-  tableOptionCorporation,
-  tableOptionIndividual,
   tableOptionRetailer,
 } from "@/const/crud/core/coreorganinfo";
 import { mapGetters } from "vuex";
@@ -265,10 +94,11 @@ import {
   getOpenWindowData
 } from "@/api/core/coreorganexpandinfo";
 import store from "@/store";
+import PROTECT from "../components/protect.vue";
 import OPEN from "../components/open.vue";
 export default {
   name: "coreorganinfo",
-  components: { OPEN },
+  components: { PROTECT, OPEN },
   data() {
     return {
       searchForm: { type: "M" },
@@ -291,33 +121,6 @@ export default {
         pageSize: 20, // 每页显示多少条
       },
       dialogFormVisible: false,
-      dialogFormAccount: false,
-      dialogFormRetailer: false,
-      dialogFormCorporation: false,
-      activeName: "first",
-      //企业
-      tableOptionCorporation: tableOptionCorporation,
-      formDataCorporation: {},
-      //个人
-      tableOptionIndividual: tableOptionIndividual,
-      formDataIndividual: {},
-      //个体
-      tableOptionRetailer: tableOptionRetailer,
-      formDataRetailer: {},
-      // 企业用户图片
-      unifiedSocialCreditImageUrl: '',
-      approvalImageUrl: '',
-      // idCardFaceUrl: '',
-      // idCardTnaUrl: '',
-      consigneeFaceUrl: '',
-      consigneeTnaUrl: '',
-      // 个体工商户图片
-      retailerLicenseImgUrl: '',
-      idCardFaceUrl: '',
-      idCardTnaUrl: '',
-      headers: {
-        Authorization: "Bearer " + store.getters.access_token,
-      },
     };
   },
   computed: {
@@ -485,7 +288,7 @@ export default {
       this.getListEx(row);
       // this.tableOptionExpand.detail = true
     },
-    handleClose() {
+handleClose() {
       this.dialogFormVisible = false;
     },
     async accountOpen(row) {
@@ -735,57 +538,18 @@ export default {
         });
 
       done();
-    },
-    /**
-     * 开户
+    },    /**
+     * 开户信息维护、开户
      **/
-    async openAccountOpen(row) {
+    async dialogOpen(row,type) {
       if (row.userType == "00" || row.userType == "01") {
         this.$nextTick().then(() => {
-        this.$refs.OPEN.init(row);
+        this.$refs[type].init(row);
         })
       } else {
         this.$message.warning("userType:" + row.userType);
       }
     },
-    // 图片上传
-
-    handleUploadSuccess([res, file], type, formData) {
-        if(res.code==0){
-            this[formData][type] = res.data
-            this[formData][type].ImageContent = res.data.id
-            this[`${type}Url`] = URL.createObjectURL(file.raw);
-        }else{
-            this.$message.warning('图片上传失败:' + res.msg)
-        }
-    },
   },
 };
 </script>
-<style lang="less" scoped>
-/deep/.el-dialog__body {
-  /* background-color: #f1f1f1; */
-}
-/deep/.avue-group--arrow {
-  /* margin-bottom: 20px; */
-  background: #fff;
-  padding: 0px 10px;
-  border-radius: 6px;
-  &:first-child {
-    margin-bottom: 0px;
-    opacity: 0;
-  }
-  &:last-child {
-    /* margin-bottom: 40px; */
-  }
-}
-/deep/.el-icon-edit-outline:before {
-  color: #409eff;
-}
-/deep/.avue-group__title {
-  color: #409eff;
-}
-/deep/.el-dialog__header {
-  /* min-height: 54px; */
-}
-</style>

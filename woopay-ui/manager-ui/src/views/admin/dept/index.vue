@@ -18,6 +18,8 @@
         default-expand-all
         :tree-props="{children: 'children'}">
         <el-table-column prop="name" label="部门名称" :show-overflow-tooltip="true"></el-table-column>
+		<el-table-column prop="organType" label="机构类型"></el-table-column>
+		<el-table-column prop="organId" label="机构名称"></el-table-column>
         <el-table-column prop="weight" label="排序" align="center"></el-table-column>
         <el-table-column prop="createTime" label="创建时间" align="center"></el-table-column>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">

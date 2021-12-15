@@ -17,30 +17,19 @@
 <template>
     <div class="execution">
         <basic-container>
-            <avue-crud ref="crud"
-                       :page.sync="page"
-                       :data="tableData"
-                       :permission="permissionList"
-                       :table-loading="tableLoading"
-                       :option="tableOption"
-                       @on-load="getList"
-                       @search-change="searchChange"
-                       @refresh-change="refreshChange"
-                       @size-change="sizeChange"
-                       @current-change="currentChange"
-                       @row-update="handleUpdate"
-                       @row-save="handleSave"
-                       @row-del="rowDel">
+            <avue-crud ref="crud" :page.sync="page" :data="tableData" :permission="permissionList"
+                :table-loading="tableLoading" :option="tableOption" @on-load="getList" @search-change="searchChange"
+                @refresh-change="refreshChange" @size-change="sizeChange" @current-change="currentChange"
+                @row-update="handleUpdate" @row-save="handleSave" @row-del="rowDel">
             </avue-crud>
         </basic-container>
     </div>
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorgankeyconf'
-    import {tableOption} from '@/const/crud/core/coreorgankeyconf'
-    import {mapGetters} from 'vuex'
-
+    import { fetchList, getObj, addObj, putObj, delObj } from '@/api/core/coreorgankeyconf'
+    import { tableOption } from '@/const/crud/core/coreorgankeyconf'
+    import { mapGetters } from 'vuex'
     export default {
         name: 'coreorgankeyconf',
         data() {
@@ -68,17 +57,17 @@
         },
         methods: {
             getList(page, params) {
-              this.searchForm={"organType":"P"}
-              this.tableLoading = true
+                this.searchForm = { "organType": "P" }
+                this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
                     size: page.pageSize
-                }, params, this.searchForm )).then(response => {
+                }, params, this.searchForm)).then(response => {
                     this.tableData = response.data.data.records
                     this.page.total = response.data.data.total
                     this.tableLoading = false
                 }).catch(() => {
-                    this.tableLoading=false
+                    this.tableLoading = false
                 })
             },
             rowDel: function (row, index) {
@@ -93,7 +82,7 @@
                     this.getList(this.page)
                 })
             },
-            handleUpdate: function (row, index, done,loading) {
+            handleUpdate: function (row, index, done, loading) {
                 putObj(row).then(data => {
                     this.$message.success('修改成功')
                     done()
@@ -102,8 +91,8 @@
                     loading();
                 });
             },
-            handleSave: function (row, done,loading) {
-                row.organType="P"
+            handleSave: function (row, done, loading) {
+                row.organType = "P"
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()
@@ -112,10 +101,10 @@
                     loading();
                 });
             },
-            sizeChange(pageSize){
+            sizeChange(pageSize) {
                 this.page.pageSize = pageSize
             },
-            currentChange(current){
+            currentChange(current) {
                 this.page.currentPage = current
             },
             searchChange(form, done) {
@@ -126,7 +115,7 @@
             },
             refreshChange() {
                 this.getList(this.page)
-            }
+            },
         }
     }
 </script>

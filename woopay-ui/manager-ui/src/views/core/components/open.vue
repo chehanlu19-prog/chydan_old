@@ -150,7 +150,6 @@ export default {
       handler(nVal) {
         if(this.tabsActives==4){
           if (nVal == '20') { // 法人
-            console.log(this.openAccountOption.group[this.tabsActives].column[2])
             this.openAccountOption.group[this.tabsActives].column[2].display = true
             this.openAccountOption.group[this.tabsActives].column[3].display = true
             this.openAccountOption.group[this.tabsActives].column[4].display = true

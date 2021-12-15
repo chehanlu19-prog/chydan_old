@@ -90,4 +90,9 @@ public class SysDept extends Model<SysDept> {
 	@ApiModelProperty(value = "删除标记,1:已删除,0:正常")
 	private String delFlag;
 
+	private String organType;
+
+	private String organId;
+
+	private String organName;
 }

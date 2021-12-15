@@ -15,372 +15,213 @@
   - Author: woopay·
   -->
 <template>
-    <div class="execution">
-        <basic-container>
-            <avue-crud ref="crud"
-                       :page.sync="page"
-                       :data="tableData"
-                       :permission="permissionList"
-                       :table-loading="tableLoading"
-                       :option="tableOption"
-                       @on-load="getList"
-                       @search-change="searchChange"
-                       @refresh-change="refreshChange"
-                       @size-change="sizeChange"
-                       @current-change="currentChange"
-                       @row-update="handleUpdate"
-                       @row-save="handleSave"
-                       @row-del="rowDel"
-                       :before-open="beforeOpen">
-              <template slot-scope="scope" slot="menu">
-                <el-button type="text" size="small" icon="el-icon-menu" @click="handleItem(scope.row,scope.index)">
-                  详情
-                </el-button>
-                <el-button type="text" size="small" icon="el-icon-menu" @click="accountOpen(scope.row,scope.index)">
-                  开户信息维护
-                </el-button>
-              </template>
-            </avue-crud>
-        </basic-container>
-      <!---->
-      <el-dialog :visible.sync="dialogFormVisible" width="60%" @close="handleClose" type="border-card"
-                 class="execution-title">
-        <template>
-          <avue-crud ref="crud"
-                     :page.sync="pageEx"
-                     :data="tableDataEx"
-                     :permission="permissionList"
-                     :table-loading="tableLoadingEx"
-                     :option="tableOptionExpand"
-                     @on-load="getListEx"
-                     @search-change="searchChangeEx"
-                     @refresh-change="refreshChangeEx"
-                     @size-change="sizeChangeEx"
-                     @current-change="currentChangeEx"
-                     @row-update="handleUpdateEx"
-                     @row-save="handleSaveEx"
-                     @row-del="rowDelEx"
-                     style="min-height: 70vh;">
-                            <template slot-scope="scope" slot="menu">
-                              <el-button type="text" @click="handleEdit(scope.row)">编辑
-                              </el-button>
-
-                            </template>
-          </avue-crud>
+  <div class="execution">
+    <basic-container>
+      <avue-crud ref="crud" :page.sync="page" :data="tableData" :permission="permissionList"
+        :table-loading="tableLoading" :option="tableOption" @on-load="getList" @search-change="searchChange"
+        @refresh-change="refreshChange" @size-change="sizeChange" @current-change="currentChange"
+        @row-update="handleUpdate" @row-save="handleSave" @row-del="rowDel" :before-open="beforeOpen">
+        <template slot-scope="scope" slot="menu">
+          <el-button type="text" size="small" icon="el-icon-menu" @click="dialogOpen(scope.row, 'PROTECT')">
+            开户信息维护
+          </el-button>
+          <el-button type="text" size="small" icon="el-icon-menu" @click="dialogOpen(scope.row, 'OPEN')">
+            开户
+          </el-button>
         </template>
-      </el-dialog>
-      <!--开户弹窗-->
-      <el-dialog
-        title="开户信息维护"
-        :visible.sync="dialogFormAccount"
-        width="60%"
-        :before-close="handleClose1">
-            <avue-form ref="form1" v-model="formDataCorporation" :table-loading="tableLoading" @submit="submitCorporation"
-                       :option="tableOptionCorporation">
-              <!--法人身份证正反面-->
-              <template slot-scope="scope" slot="legalPersonFace">
-                <el-upload :headers="headers"
-                           :show-file-list="false"
-                           :on-success="handleAvatarSuccess5"
-                           class="avatar-uploader"
-                           action="/admin/sys-file/upload"
-                >
-                  <img  id="avatar5" :src="avatarUrl5" class="avatar" />
-                </el-upload>
-              </template>
-              <template slot-scope="scope" slot="legalPersonTna">
-                <el-upload :headers="headers"
-                           :show-file-list="false"
-                           :on-success="handleAvatarSuccess6"
-                           class="avatar-uploader"
-                           action="/admin/sys-file/upload"
-                >
-                  <img  id="avatar6" :src="avatarUrl6" class="avatar" />
-                </el-upload>
-              </template>
-              <!--经办人身份证正反面-->
-              <template slot-scope="scope" slot="consigneeFace">
-                <el-upload :headers="headers"
-                           :show-file-list="false"
-                           :on-success="handleAvatarSuccess7"
-                           class="avatar-uploader"
-                           action="/admin/sys-file/upload"
-                >
-                  <img  id="avatar7" :src="avatarUrl7" class="avatar" />
-                </el-upload>
-              </template>
-              <template slot-scope="scope" slot="consigneeTna">
-                <el-upload :headers="headers"
-                           :show-file-list="false"
-                           :on-success="handleAvatarSuccess8"
-                           class="avatar-uploader"
-                           action="/admin/sys-file/upload"
-                >
-                  <img  id="avatar8" :src="avatarUrl8" class="avatar" />
-                </el-upload>
-              </template>
-            </avue-form>
-
-      </el-dialog>
-
-    </div>
+      </avue-crud>
+    </basic-container>
+    <!-- 开户信息维护组件 -->
+    <PROTECT ref="PROTECT" />
+    <!-- 开户组件 -->
+    <OPEN ref="OPEN" />
+  </div>
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorganinfo'
-    import {tableOption, tableOptionCorporation} from '@/const/crud/core/coreorganinfo'
-    import {mapGetters} from 'vuex'
-
-    import {tableOption as tableOptionExpand} from "@/const/crud/core/coreorganexpandinfo";
-    import {fetchList as fetchListEx, getObj as getObjEx, addObj as addObjEx, putObj as putObjEx, delObj as delObjEx} from '@/api/core/coreorganexpandinfo'
-    import store from "@/store";
-
-    export default {
-        name: 'coreorganinfo',
-        data() {
-            return {
-                searchForm: {"type":"F"},
-                tableData: [],
-                page: {
-                    total: 0, // 总页数
-                    currentPage: 1, // 当前页数
-                    pageSize: 20 // 每页显示多少条
-                },
-                tableLoading: false,
-                tableOption: tableOption,
-
-                //扩展信息
-                searchFormEx: {},
-                tableDataEx: [],
-                tableOptionExpand:tableOptionExpand,
-                tableLoadingEx:false,
-                pageEx: {
-                  total: 0, // 总页数
-                  currentPage: 1, // 当前页数
-                  pageSize: 20 // 每页显示多少条
-                },
-                dialogFormVisible:false,
-                dialogFormAccount: false,
-              activeName:"first",
-              //企业
-              tableOptionCorporation:tableOptionCorporation,
-              formDataCorporation:{},
-              avatarUrl5:"",
-              avatarUrl6:"",
-              avatarUrl7:"",
-              avatarUrl8:"",
-              headers: {
-                Authorization: "Bearer " + store.getters.access_token,
-              },
-            }
+  import { fetchList, getObj, addObj, putObj, delObj } from '@/api/core/coreorganinfo'
+  import { tableOptionCust } from '@/const/crud/core/coreorganinfo'
+  import { mapGetters } from 'vuex'
+  import { tableOption as tableOptionExpand } from "@/const/crud/core/coreorganexpandinfo";
+  import { fetchList as fetchListEx, getObj as getObjEx, addObj as addObjEx, putObj as putObjEx, delObj as delObjEx } from '@/api/core/coreorganexpandinfo'
+  import store from "@/store";
+  import PROTECT from "../components/protect.vue";
+  import OPEN from "../components/open.vue";
+  export default {
+    name: 'coreorganinfo',
+    components: { PROTECT, OPEN },
+    data() {
+      return {
+        searchForm: { "type": "F" },
+        tableData: [],
+        page: {
+          total: 0, // 总页数
+          currentPage: 1, // 当前页数
+          pageSize: 20 // 每页显示多少条
         },
-        computed: {
-            ...mapGetters(['permissions']),
-            permissionList() {
-                return {
-                    addBtn: this.vaildData(this.permissions.core_coreorganinfo_add, false),
-                    delBtn: this.vaildData(this.permissions.core_coreorganinfo_del, false),
-                    editBtn: this.vaildData(this.permissions.core_coreorganinfo_edit, false)
-                };
-            }
+        tableLoading: false,
+        tableOption: tableOptionCust,
+        //扩展信息
+        searchFormEx: {},
+        tableDataEx: [],
+        tableOptionExpand: tableOptionExpand,
+        tableLoadingEx: false,
+        pageEx: {
+          total: 0, // 总页数
+          currentPage: 1, // 当前页数
+          pageSize: 20 // 每页显示多少条
         },
-        methods: {
-            getList(page, params) {
-              this.searchForm={"type":"F"}
-                this.tableLoading = true
-                fetchList(Object.assign({
-                    current: page.currentPage,
-                    size: page.pageSize
-                }, params, this.searchForm )).then(response => {
-                    this.tableData = response.data.data.records
-                    this.page.total = response.data.data.total
-                    this.tableLoading = false
-                }).catch(() => {
-                    this.tableLoading=false
-                })
-            },
-            rowDel: function (row, index) {
-                this.$confirm('是否确认删除', '提示', {
-                    confirmButtonText: '确定',
-                    cancelButtonText: '取消',
-                    type: 'warning'
-                }).then(function () {
-                    return delObj(row.organId)
-                }).then(data => {
-                    this.$message.success('删除成功')
-                    this.getList(this.page)
-                })
-            },
-            handleUpdate: function (row, index, done,loading) {
-                putObj(row).then(data => {
-                    this.$message.success('修改成功')
-                    done()
-                    this.getList(this.page)
-                }).catch(() => {
-                    loading();
-                });
-            },
-            handleSave: function (row, done,loading) {
-              row.type="F"
-                addObj(row).then(data => {
-                    this.$message.success('添加成功')
-                    done()
-                    this.getList(this.page)
-                }).catch(() => {
-                    loading();
-                });
-            },
-            sizeChange(pageSize){
-                this.page.pageSize = pageSize
-            },
-            currentChange(current){
-                this.page.currentPage = current
-            },
-            searchChange(form, done) {
-                this.searchForm = form
-                this.page.currentPage = 1
-                this.getList(this.page, form)
-                done()
-            },
-            refreshChange() {
-                this.getList(this.page)
-            },
-            beforeOpen(show,type){
-              window.boxType = type
-              show()
-            },
+      }
+    },
+    computed: {
+      ...mapGetters(['permissions']),
+      permissionList() {
+        return {
+          addBtn: this.vaildData(this.permissions.core_coreorganinfo_add, false),
+          delBtn: this.vaildData(this.permissions.core_coreorganinfo_del, false),
+          editBtn: this.vaildData(this.permissions.core_coreorganinfo_edit, false)
+        };
+      }
+    },
+    methods: {
+      getList(page, params) {
+        this.searchForm = { "type": "F" }
+        this.tableLoading = true
+        fetchList(Object.assign({
+          current: page.currentPage,
+          size: page.pageSize
+        }, params, this.searchForm)).then(response => {
+          this.tableData = response.data.data.records
+          this.page.total = response.data.data.total
+          this.tableLoading = false
+        }).catch(() => {
+          this.tableLoading = false
+        })
+      },
+      rowDel: function (row, index) {
+        this.$confirm('是否确认删除', '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(function () {
+          return delObj(row.organId)
+        }).then(data => {
+          this.$message.success('删除成功')
+          this.getList(this.page)
+        })
+      },
+      handleUpdate: function (row, index, done, loading) {
+        putObj(row).then(data => {
+          this.$message.success('修改成功')
+          done()
+          this.getList(this.page)
+        }).catch(() => {
+          loading();
+        });
+      },
+      handleSave: function (row, done, loading) {
+        row.type = "F"
+        addObj(row).then(data => {
+          this.$message.success('添加成功')
+          done()
+          this.getList(this.page)
+        }).catch(() => {
+          loading();
+        });
+      },
+      sizeChange(pageSize) {
+        this.page.pageSize = pageSize
+      },
+      currentChange(current) {
+        this.page.currentPage = current
+      },
+      searchChange(form, done) {
+        this.searchForm = form
+        this.page.currentPage = 1
+        this.getList(this.page, form)
+        done()
+      },
+      refreshChange() {
+        this.getList(this.page)
+      },
+      beforeOpen(show, type) {
+        window.boxType = type
+        show()
+      },
+      //扩展信息相关
+      getListEx(row) {
+        var data = {
+          organId: row.organId
+        }
+        this.tableLoadingEx = true
+        fetchListEx(Object.assign(data)).then(response => {
+          this.tableDataEx = response.data.data.records
+          this.tableLoadingEx = false
+        }).catch(() => {
+          this.tableLoadingEx = false
+        })
+
+      },
+      rowDelEx: function (row, index) {
+        this.$confirm('是否确认删除ID为' + row.organExpandId, '提示', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(function () {
+          return delObjEx(row.organExpandId)
+        }).then(data => {
+          this.$message.success('删除成功')
+          this.getList(this.pageEx)
+        })
+      },
+      handleUpdateEx: function (row, index, done, loading) {
+        putObjEx(row).then(data => {
+          this.$message.success('修改成功')
+          done()
+          this.getListEx(this.pageEx)
+        }).catch(() => {
+          loading();
+        });
+      },
+      handleSaveEx: function (row, done, loading) {
+        addObjEx(row).then(data => {
+          this.$message.success('添加成功')
+          done()
+          this.getList(this.pageEx)
+        }).catch(() => {
+          loading();
+        });
+      },
+      sizeChangeEx(pageSize) {
+        this.pageEx.pageSize = pageSize
+      },
+      currentChangeEx(current) {
+        this.page.currentPage = current
+      },
+      searchChangeEx(form, done) {
+        this.searchFormEx = form
+        this.pageEx.currentPage = 1
+        this.getListEx(this.pageEx, form)
+        done()
+      },
+      refreshChangeEx() {
+        this.getList(this.page)
+      },
+      /**
+       * 开户信息维护、开户
+       **/
+      async dialogOpen(row, type) {
+        if (row.userType == "00") {
+          this.$nextTick().then(() => {
+            this.$refs[type].init(row);
+          })
+        } else {
+          this.$message.warning("userType:" + row.userType);
+        }
+      },
+    },
 
 
 
-
-
-
-            //扩展信息相关
-          getListEx(row) {
-            var data = {
-              organId: row.organId
-            }
-            this.tableLoadingEx = true
-            fetchListEx(Object.assign(data)).then(response => {
-              this.tableDataEx = response.data.data.records
-              this.tableLoadingEx = false
-            }).catch(() => {
-              this.tableLoadingEx=false
-            })
-
-          },
-          rowDelEx: function (row, index) {
-            this.$confirm('是否确认删除ID为' + row.organExpandId, '提示', {
-              confirmButtonText: '确定',
-              cancelButtonText: '取消',
-              type: 'warning'
-            }).then(function () {
-              return delObjEx(row.organExpandId)
-            }).then(data => {
-              this.$message.success('删除成功')
-              this.getList(this.pageEx)
-            })
-          },
-          handleUpdateEx: function (row, index, done,loading) {
-            putObjEx(row).then(data => {
-              this.$message.success('修改成功')
-              done()
-              this.getListEx(this.pageEx)
-            }).catch(() => {
-              loading();
-            });
-          },
-          handleSaveEx: function (row, done,loading) {
-            addObjEx(row).then(data => {
-              this.$message.success('添加成功')
-              done()
-              this.getList(this.pageEx)
-            }).catch(() => {
-              loading();
-            });
-          },
-          sizeChangeEx(pageSize){
-            this.pageEx.pageSize = pageSize
-          },
-          currentChangeEx(current){
-            this.page.currentPage = current
-          },
-          searchChangeEx(form, done) {
-            this.searchFormEx = form
-            this.pageEx.currentPage = 1
-            this.getListEx(this.pageEx, form)
-            done()
-          },
-          refreshChangeEx() {
-            this.getList(this.page)
-          },
-
-          handleItem: function(row) {
-            this.dialogFormVisible = true
-            this.getListEx(row)
-            // this.tableOptionExpand.detail = true
-          },
-          handleClose(){
-            this.dialogFormVisible = false
-          },
-
-          handleClickTab(tab) {
-            // this.$refs.form2.clearValidate()
-            // this.$refs.form2.resetFields()
-            // this.$refs.form3.clearValidate()
-            // this.$refs.form3.resetFields()
-            this.$refs.form1.clearValidate()
-            // this.$refs.form1.resetFields()
-          },
-          accountOpen(row) {
-            this.dialogFormAccount = true
-            this.formDataCorporation=row
-          },
-          handleClose1(){
-            this.dialogFormAccount = false
-            this.$refs.form1.clearValidate()
-            this.$refs.form1.resetFields()
-          },
-          submitCorporation(loading,done) {
-            var paramValue=JSON.stringify({individual:this.formDataCorporation})
-            var  data={organId:this.formDataCorporation.organId,paramValue:paramValue,paramName:"Retailer"}
-            addObjEx(data).then(data => {
-              this.$message.success('添加成功')
-              this.$refs.form2.restFrom();
-              this.dialogFormAccount=false
-              done()
-              this.getList(this.pageEx)
-            }).catch(() => {
-              loading();
-            });
-
-            done()
-          },
-
-          handleAvatarSuccess5(res, file) {
-            this.avatarUrl5 = URL.createObjectURL(file.raw);
-            this.formDataCorporation.legalPersonFace = res.data;
-          },
-          handleAvatarSuccess6(res, file) {
-            this.avatarUrl6 = URL.createObjectURL(file.raw);
-            this.formDataCorporation.legalPersonTna = res.data;
-          },
-          handleAvatarSuccess7(res, file) {
-            this.avatarUrl7 = URL.createObjectURL(file.raw);
-            this.formDataCorporation.consigneeFace = res.data;
-          },
-          handleAvatarSuccess8(res, file) {
-            this.avatarUrl8 = URL.createObjectURL(file.raw);
-            this.formDataCorporation.consigneeTna = res.data;
-          },
-
-          //详情按钮-列表-编辑
-          handleEdit(row){
-
-          }
-        },
-
-
-
-    }
+  }
 </script>
