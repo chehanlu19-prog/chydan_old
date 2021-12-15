@@ -150,6 +150,9 @@ public class CreditQuotaManager {
 			BeanUtils.copyProperties(req,customerInCome);
 			customerInCome.setName(req.getCustomerName());
 			customerInCome.setApplyQuota(String.valueOf(creditAmt));
+			if(StringUtils.isEmpty(req.getCurrency())){
+				customerInCome.setCurrency("CNY");
+			}
 			customerInCome.setIdType("0");
 			log.info("调资方客户进件入参：{}",customerInCome);
 			CustInComeRespDto custInComeRespDto = funderManager.customerIncome(customerInCome);
@@ -388,8 +391,10 @@ public class CreditQuotaManager {
 			//参数校验
 			reqDto.validateParam();
 			CustBorrowApply custBorrowApply = new CustBorrowApply();
+			if(StringUtils.isEmpty(reqDto.getCurrency())){
+				custBorrowApply.setCurrency("CNY");
+			}
 			BeanUtils.copyProperties(reqDto,custBorrowApply);
-			//todo 对接资方
 			ResultRespDto resultRespDto = funderManager.custBorrowApply(custBorrowApply);
 			if("F".equals(resultRespDto.getResult())){
 				return R.failed("客户借款申请失败");

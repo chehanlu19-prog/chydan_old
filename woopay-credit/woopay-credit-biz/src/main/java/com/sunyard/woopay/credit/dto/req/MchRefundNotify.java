@@ -2,6 +2,8 @@ package com.sunyard.woopay.credit.dto.req;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
+import com.sunyard.woopay.credit.sendFunder.FunderRequestContent;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -11,7 +13,7 @@ import lombok.Data;
  * @create: 2021/12/9 7:14 下午
  **/
 @Data
-public class MchRefundNotify  /*implements FunderRequestContent<ResultRespDto>*/ {
+public class MchRefundNotify implements FunderRequestContent<ResultRespDto> {
 
 	@ApiModelProperty("订单号")
 	private String orderId;
@@ -53,7 +55,7 @@ public class MchRefundNotify  /*implements FunderRequestContent<ResultRespDto>*/
 	@ApiModelProperty("保留字段")
 	private Object reserved;
 
-	/*@Override
+	@Override
 	public String getTxnCode() {
 		return "4006";
 	}
@@ -67,20 +69,4 @@ public class MchRefundNotify  /*implements FunderRequestContent<ResultRespDto>*/
 	public Class<ResultRespDto> getResponseClass() {
 		return null;
 	}
-
-	@Override
-	public void validateParam() {
-		IntoException.isEmpty("订单号",orderId);
-		IntoException.isEmpty("商户ID",merchantId);
-		IntoException.isEmpty("客户id",customerId);
-		IntoException.isEmpty("支付交易流水",galleryOrderId);
-		IntoException.isEmpty("放款金额",loanAmt);
-		IntoException.isEmpty("放款时间",transTime);
-		IntoException.isEmpty("币种",currency);
-		IntoException.isEmpty("已还款金额",repayAmt);
-		IntoException.isEmpty("已还款次数",repayNum);
-		IntoException.isEmpty("逾期金额",overdueAmt);
-		IntoException.isEmpty("退款金额",refundAmt);
-		IntoException.isEmpty("退款时间",refundTime);
-	}*/
 }
