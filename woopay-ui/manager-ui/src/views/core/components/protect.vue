@@ -337,7 +337,7 @@
       handleSubmit(form, done) {
         addObjEx(this.formatData())
           .then((data) => {
-            if (data.data.code == "1") {
+            if (data.data.code == "0") {
               this.$message.success("添加成功");
               this.close()
               done();

@@ -93,4 +93,10 @@
             WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
         </foreach>
     </update>
+
+	<select id="pageInfoBook" resultType="com.sunyard.woopay.data.uidto.AcctInfoMainBookDto" parameterType="String">
+		select 	BOOK_NO, BOOK_NAME, BOOK_TYPE, ACCT_NO, TOTAL_AMT, USABLE_AMT, PEND_AMT, FREEZE_AMT,
+                CURRENCY, EFFECT_TIME, INVALID_TIME, STATUS, DELETED_FLAG, UPDATED_FLAG, CREATED_TIME,UPDATED_TIME
+		from acct_info_elec_book where ACCT_NO=#{acctNo}
+	</select>
 </mapper>
