@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
+import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
@@ -58,11 +59,17 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 	@Override
 	public Boolean saveInfo(CrUserCreditInfo crUserCreditInfo) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		crUserCreditInfo.setStatus(CreditStatusEnum.WAIT_CREDIT.getCode());//正常
-		crUserCreditInfo.setDeletedFlag("N");//未删除标记
+		crUserCreditInfo.setUserCreditId(sequence.nextNo());
+		//正常
+		crUserCreditInfo.setStatus("00");
+		//删除标记
+		crUserCreditInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		//修改时间
 		crUserCreditInfo.setUpdatedTime(currentTime);
+		//创建时间
 		crUserCreditInfo.setCreatedTime(currentTime);
-
+		//授信状态
+		crUserCreditInfo.setCreditStatus(CreditStatusEnum.WAIT_CREDIT.getCode());
 		return super.save(crUserCreditInfo);
 	}
 

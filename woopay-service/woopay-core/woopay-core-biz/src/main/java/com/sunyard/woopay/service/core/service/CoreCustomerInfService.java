@@ -21,6 +21,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 
+import java.util.List;
+
 /**
  * 客户基本信息表
  *
@@ -30,4 +32,7 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 public interface CoreCustomerInfService extends IService<CoreCustomerInf> {
 
 	Page<CoreCustomerInf> pageInfo(Page page,CoreCustomerInf coreCustomerInf);
+
+	List<CoreCustomerInf> selectDicAll();
+
 }

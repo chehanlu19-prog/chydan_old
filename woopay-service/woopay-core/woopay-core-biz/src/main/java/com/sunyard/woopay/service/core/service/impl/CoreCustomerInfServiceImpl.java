@@ -24,6 +24,8 @@ import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * 客户基本信息表
  *
@@ -43,4 +45,10 @@ public class CoreCustomerInfServiceImpl extends ServiceImpl<CoreCustomerInfMappe
 				.eq(coreCustomerInf.getFaceRecognition()!=null,"face_recognition",coreCustomerInf.getFaceRecognition()).orderByDesc("customer_id");
 		return baseMapper.selectPage(page,queryWrapper);
 	}
+
+    @Override
+    public List<CoreCustomerInf> selectDicAll() {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		return baseMapper.selectList(queryWrapper);
+    }
 }
