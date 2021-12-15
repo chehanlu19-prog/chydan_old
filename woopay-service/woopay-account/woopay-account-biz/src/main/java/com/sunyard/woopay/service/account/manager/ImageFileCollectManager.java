@@ -194,7 +194,7 @@ public class ImageFileCollectManager {
                 openProveImageFileCopy.setImageContent(loadImageFile(reqDto.getOpenProveImageFileCopy()));
                 imageInfos.add(openProveImageFileCopy);
 
-                // 经办人证件照人像面
+                /*// 经办人证件照人像面
                 ImageInfo consigneePersonInfoCopy = new ImageInfo();
                 consigneePersonInfoCopy.setImageType("13");
                 consigneePersonInfoCopy.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getCopy()));
@@ -203,7 +203,7 @@ public class ImageFileCollectManager {
                 ImageInfo consigneePersonInfoNational = new ImageInfo();
                 consigneePersonInfoNational.setImageType("14");
                 consigneePersonInfoNational.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getNational()));
-                imageInfos.add(consigneePersonInfoNational);
+                imageInfos.add(consigneePersonInfoNational);*/
 
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 

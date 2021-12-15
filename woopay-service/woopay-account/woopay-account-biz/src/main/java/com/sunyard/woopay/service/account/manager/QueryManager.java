@@ -45,13 +45,12 @@ public class QueryManager {
     @Autowired
     private AcctInfoMainService acctInfoMainService;
 
-
     /**
      * 查询开户申请结果
      */
-    @Scheduled(fixedRate = 6000)
+    @Scheduled(fixedRate = 300000)
     public void applyResultQuery() {
-        List<AcctLogApply> acctLogApplyList = acctLogApplyService.queryByApplyStatus("I","0");
+        List<AcctLogApply> acctLogApplyList = acctLogApplyService.queryByNotFinishApplyStatus();
         for(AcctLogApply acctLogApply : acctLogApplyList){
             try {
                 switch (OpenAcctProcessEnum.get(acctLogApply.getApplyType())) {
