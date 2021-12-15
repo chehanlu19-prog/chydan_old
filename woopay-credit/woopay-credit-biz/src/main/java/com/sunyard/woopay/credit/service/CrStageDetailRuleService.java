@@ -18,7 +18,6 @@
 package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.credit.dto.req.CrStageDetailRuleDto;
 import com.sunyard.woopay.credit.entity.CrStageDetailRule;
 
 import java.util.List;
@@ -35,6 +34,6 @@ public interface CrStageDetailRuleService extends IService<CrStageDetailRule> {
 
 	List<CrStageDetailRule> selectDicAll();
 
-	Boolean saveRule(CrStageDetailRuleDto crStageDetailRule);
+	Boolean saveRule(CrStageDetailRule crStageDetailRule);
 
 }

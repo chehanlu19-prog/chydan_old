@@ -80,7 +80,7 @@ public class CrStageDetailRuleController {
     @SysLog("新增分期规则明细表" )
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_add')" )
-    public R save(@RequestBody CrStageDetailRuleDto crStageDetailRule) {
+    public R save(@RequestBody CrStageDetailRule crStageDetailRule) {
         return R.ok(crStageDetailRuleService.saveRule(crStageDetailRule));
     }
 
