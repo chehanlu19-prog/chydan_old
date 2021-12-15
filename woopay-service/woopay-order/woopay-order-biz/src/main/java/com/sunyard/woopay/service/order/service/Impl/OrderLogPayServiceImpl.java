@@ -26,6 +26,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
+import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.stereotype.Service;
 
@@ -141,7 +142,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	 * @return
 	 */
 	@Override
-	public List<OrderLogPay> queryOrderLogPayPage(Page page,QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
+	public QueryOrderLogPayRespDto queryOrderLogPayPage(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOrderId())){
 			queryWrapper.like("order_id",queryOrderLogPayReqDto.getOrderId());
@@ -151,11 +152,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getAfterDate()) && queryOrderLogPayReqDto.getAfterDate().length()>=10){
 			String afterDate = queryOrderLogPayReqDto.getAfterDate().substring(0,10);
-			queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",afterDate);
+			queryWrapper.ge("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",afterDate);
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getBeforeDate()) && queryOrderLogPayReqDto.getBeforeDate().length()>=10){
 			String beforeDate = queryOrderLogPayReqDto.getBeforeDate().substring(0,10);
-			queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",beforeDate);
+			queryWrapper.le("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",beforeDate);
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getMerchantId())){
 			queryWrapper.like("merchant_id",queryOrderLogPayReqDto.getMerchantId());
@@ -169,6 +170,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
 		IPage<OrderLogPay> orderInfo = super.page(page, queryWrapper);
 		List<OrderLogPay> list = orderInfo.getRecords();
-		return list;
+		QueryOrderLogPayRespDto queryOrderLogPayRespDto = new QueryOrderLogPayRespDto();
+		queryOrderLogPayRespDto.setList(list);
+		queryOrderLogPayRespDto.setNum(orderInfo.getTotal());
+		return queryOrderLogPayRespDto;
 	}
 }

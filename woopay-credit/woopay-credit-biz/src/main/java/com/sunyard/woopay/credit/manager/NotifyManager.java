@@ -68,6 +68,9 @@ public class NotifyManager {
 			log.info("生成借据及还款计划");
 			CreatePaymentPlanReqDto createPaymentPlanReqDto = new CreatePaymentPlanReqDto();
 			BeanUtils.copyProperties(reqDto,createPaymentPlanReqDto);
+			if(StringUtils.isEmpty(reqDto.getCurrency())){
+				createPaymentPlanReqDto.setCurrency("CNY");
+			}
 			createPaymentPlanReqDto.setPayOrderNo(reqDto.getOrderId());
 			createPaymentPlanReqDto.setBorrowAmt(reqDto.getLoanAmt());
 			Boolean repaymentPlanCreate = repaymentPlanManage.repaymentPlanCreate(createPaymentPlanReqDto);

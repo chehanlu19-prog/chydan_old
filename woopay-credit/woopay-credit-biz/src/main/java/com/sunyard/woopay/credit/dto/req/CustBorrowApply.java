@@ -1,5 +1,7 @@
 package com.sunyard.woopay.credit.dto.req;
 
+import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
+import com.sunyard.woopay.credit.sendFunder.FunderRequestContent;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -9,10 +11,13 @@ import lombok.Data;
  * @create: 2021/11/22 3:11 下午
  **/
 @Data
-public class CustBorrowApply /*implements FunderRequestContent<ResultRespDto>*/ {
+public class CustBorrowApply implements FunderRequestContent<ResultRespDto> {
 
 	@ApiModelProperty(value="用户id")
 	private String customerId;
+
+	@ApiModelProperty(value="订单号")
+	private String orderId;
 
 	@ApiModelProperty(value="业务渠道")
 	private String bizChannel;
@@ -38,7 +43,7 @@ public class CustBorrowApply /*implements FunderRequestContent<ResultRespDto>*/ 
 	@ApiModelProperty(value="保留字段")
 	private Object reserved;
 
-	/*@Override
+	@Override
 	public String getTxnCode() {
 		return "4003";
 	}
@@ -52,18 +57,4 @@ public class CustBorrowApply /*implements FunderRequestContent<ResultRespDto>*/ 
 	public Class<ResultRespDto> getResponseClass() {
 		return null;
 	}
-
-
-	@Override
-	public void validateParam() {
-		IntoException.isEmpty("客户id",customerId);
-		IntoException.isEmpty("业务渠道",bizChannel);
-		IntoException.isEmpty("业务场景",bizScenes);
-		IntoException.isEmpty("订单标题",orderInfo.getSubject());
-		IntoException.isEmpty("商户ID",orderInfo.getMerchantId());
-		IntoException.isEmpty("订单总金额",orderInfo.getSumAmt());
-		IntoException.isEmpty("订单创建时间",orderInfo.getCreatedTime());
-		IntoException.isEmpty("借款金额", String.valueOf(borrowAmt));
-		IntoException.isEmpty("币种",currency);
-	}*/
 }
