@@ -189,7 +189,7 @@ export const tableOptionSign = {
   "column": [
     {
   "labelWidth": 120,
-  "searchLabelWidth": 100,
+  "searchLabelWidth": 1000,
   "column": [{
 
     },
