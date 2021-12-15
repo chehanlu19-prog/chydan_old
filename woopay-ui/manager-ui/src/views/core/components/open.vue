@@ -105,7 +105,7 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img v-if="idCardTnaUrl" :src="retailerIdCardTnaUrl" class="avatar" />
+          <img v-if="retailerIdCardTnaUrl" :src="retailerIdCardTnaUrl" class="avatar" />
           <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
