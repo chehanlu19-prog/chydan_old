@@ -144,7 +144,8 @@ public class CoreAcqGalleryInfoController {
      */
     @SysLog("获取收单通道下拉列表数据")
     @GetMapping("/info/selectDic")
-    public R selectDic() {
+	@ApiOperation(value = "获取收单通道下拉列表数据", notes = "获取收单通道下拉列表数据")
+	public R selectDic() {
         return R.ok(coreAcqGalleryInfoService.selectDic());
     }
 

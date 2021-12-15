@@ -40,6 +40,8 @@ import java.util.List;
 @ApiModel(value = "账户信息表")
 public class AcctInfoMainBookDto  {
 private static final long serialVersionUID = 1L;
+	@ApiModelProperty(value="unid作为区分前端父子级的id")
+	private String unid;
 
     /**
      * 账户号
