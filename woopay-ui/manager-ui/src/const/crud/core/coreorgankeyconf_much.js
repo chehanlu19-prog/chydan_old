@@ -19,6 +19,8 @@ export const tableOption = {
       "type": "select",
       "label": "类型",
       "prop": "organType",
+      disabled: true,
+      value: 'M',
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
       "rules": [
@@ -33,6 +35,8 @@ export const tableOption = {
       "label": "机构",
       "prop": "organId",
       "span": 12,
+      disabled: true,
+      value: '619172773667405826',
       "dicUrl": '/core/coreorganinfo/selectDic?type=S',
       'props': {
         label: 'name',
@@ -65,6 +69,8 @@ export const tableOption = {
       "label": "签名类型",
       "prop": "signType",
       "span": 12,
+      disabled: true,
+      value: '1',
       "dicUrl": '/admin/dict/type/sign_type',
       "rules": [
         {
@@ -78,6 +84,7 @@ export const tableOption = {
       "label": "机构密钥",
       "prop": "organKey",
       "span": 12,
+      display:false,
       addDisplay:false,
       hide:true
 
@@ -94,6 +101,7 @@ export const tableOption = {
       "label": "扩展参数",
       "prop": "extParam",
       "span": 12,
+      display:false,
       addDisplay:false,
       hide:true
 

@@ -44,7 +44,7 @@ const validateCardid = (rule, value, callback) => {
   }
 };
 
-// 商户基本信息
+
 export const tableOption = {
   "border": true,
   "index": true,
@@ -232,194 +232,6 @@ export const tableOption = {
   ]
 }
 
-// 资方信息
-export const tableOptionCust = {
-  "border": true,
-  "index": true,
-  "indexLabel": "序号",
-  "stripe": true,
-  "menuAlign": "center",
-  "align": "center",
-  "searchMenuSpan": 6,
-  "labelWidth": 120,
-  "searchLabelWidth": 100,
-  "column": [
-    {
-      "type": "input",
-      "label": "编号",
-      "prop": "organId",
-      "span": 12,
-      display: false
-    },
-    {
-      "type": "select",
-      "label": "类型",
-      "prop": "type",
-      "dicUrl": '/admin/dict/type/core_organ_type',
-      hide: true,
-      "span": 12,
-      "rules": [
-        {
-          required: true,
-          message: '请选择类型',
-        }
-      ],
-      display: false
-    },
-    {
-      "type": "select",
-      "label": "类型",
-      "prop": "userType",
-      value: '00',
-      "dicUrl": '/admin/dict/type/core_user_type',
-      "span": 12,
-      "rules": [
-        {
-          required: true,
-          message: '请选择类型',
-        }
-      ],
-      disabled: true
-    },
-    {
-      "type": "input",
-      "label": "名称",
-      "prop": "name",
-      "span": 12,
-      search: true,
-      "rules": [
-        {
-          required: true,
-          message: '请输入名称',
-        },
-        {
-          validator: validateName,
-          trigger: 'blur'
-        }
-      ]
-    },
-    {
-      "type": "input",
-      "label": "级别",
-      "prop": "level",
-      "span": 12,
-      "rules": [
-        {
-          required: true,
-          message: '请输入级别',
-        }
-      ],
-      hide: true,
-      display: false
-    },
-    {
-      "type": "input",
-      "label": "星级",
-      "prop": "starLevel",
-      "span": 12,
-      "rules": [
-        {
-          required: true,
-          message: '请输入星级',
-        }
-      ],
-      hide: true,
-      display: false
-    },
-    {
-      "type": "input",
-      "label": "统一社会信用代码",
-      "prop": "uniqueId",
-      "span": 12,
-      "rules": [
-        {
-          required: true,
-          message: '请输入统一社会信用代码',
-        }
-      ],
-    },
-    {
-      "type": "input",
-      "label": "联系人",
-      "prop": "contactPerson",
-      "span": 12,
-      "rules": [
-        {
-          required: true,
-          message: '请输入联系人',
-        }
-      ]
-    }, {
-      "type": "input",
-      "label": "联系人手机号",
-      "prop": "contactPersonPhone",
-      "span": 12,
-      "rules": [
-        {
-          required: true,
-          message: '请输入联系人手机号',
-        },
-        {
-          validator: validatePhone,
-          trigger: 'blur'
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "label": "状态",
-      "prop": "status",
-      "dicUrl": '/admin/dict/type/core_organ_status',
-      search: true,
-      "span": 12,
-      addDisplay: false,
-      "rules": [
-        {
-          required: true,
-          message: '请输入联系人手机号',
-        }
-      ]
-    },
-    {
-      "type": "input",
-      "label": "开户状态",
-      "prop": "acctStatus",
-      "span": 12,
-      display: false
-    },
-    {
-      "type": "select",
-      "label": "删除标记",
-      "prop": "deletedFlag",
-      "dicUrl": '/admin/dict/type/deleted_flag',
-      "span": 12,
-      display: false,
-      hide: true
-    },
-    {
-      "type": "datetime",
-      "label": "创建时间",
-      "prop": "createdTime",
-      "span": 12,
-      format: 'yyyy-MM-dd HH:mm:ss',
-      valueFormat: 'yyyy-MM-dd HH:mm:ss',
-      "addDisplay": false,
-      "editDisplay": false,
-      hide: true
-    },
-    {
-      "type": "datetime",
-      "label": "更新时间",
-      "prop": "updatedTime",
-      "span": 12,
-      format: 'yyyy-MM-dd HH:mm:ss',
-      valueFormat: 'yyyy-MM-dd HH:mm:ss',
-      "addDisplay": false,
-      "editDisplay": false,
-      hide: true
-    }
-  ]
-}
 
 
 //企业用户开户信息维护
@@ -2261,7 +2073,7 @@ export const openAccountCorporationOption = {
           "label": "协议模板编号",
           "prop": "protocolNumber",
           "dicUrl": '/admin/dict/type/sign_template',
-          disabled: true,
+          disabled: false,
           "span": 12,
           "rules": [
             {
@@ -2830,7 +2642,7 @@ export const openAccountRetailerOption = {
           "label": "协议模板编号",
           "prop": "protocolNumber",
           "dicUrl": '/admin/dict/type/sign_template',
-          disabled: true,
+          disabled: false,
           "span": 12,
           "rules": [
             {
