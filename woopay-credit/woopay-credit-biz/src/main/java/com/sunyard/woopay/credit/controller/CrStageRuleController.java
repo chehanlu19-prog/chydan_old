@@ -80,7 +80,7 @@ public class CrStageRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagerule_add')" )
     public R save(@RequestBody CrStageRule crStageRule) {
-        return R.ok(crStageRuleService.save(crStageRule));
+        return R.ok(crStageRuleService.saveRule(crStageRule));
     }
 
     /**

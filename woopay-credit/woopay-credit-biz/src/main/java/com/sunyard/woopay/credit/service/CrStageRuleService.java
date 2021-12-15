@@ -32,4 +32,6 @@ public interface CrStageRuleService extends IService<CrStageRule> {
 
 	CrStageRule queryByRuleSource(String sourceType,String source);
 
+    Boolean saveRule(CrStageRule crStageRule);
+
 }

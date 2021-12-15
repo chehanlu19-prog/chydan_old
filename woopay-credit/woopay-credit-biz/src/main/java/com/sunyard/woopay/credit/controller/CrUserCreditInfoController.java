@@ -80,7 +80,7 @@ public class CrUserCreditInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crusercreditinfo_add')" )
     public R save(@RequestBody CrUserCreditInfo crUserCreditInfo) {
-        return R.ok(crUserCreditInfoService.save(crUserCreditInfo));
+        return R.ok(crUserCreditInfoService.saveInfo(crUserCreditInfo));
     }
 
     /**
