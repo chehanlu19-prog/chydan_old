@@ -44,7 +44,7 @@ public class ExchangeBizExceptionHandler {
     public ApiRespDto handleException(Exception e) {
         ApiRespDto resp = ApiRespDto.fail(ApiRespCode.FAIL.getCode(), e.getMessage());
         // TODO 签名
-        log.error("缺少必须参数 ex={}", e);
+        log.error("未知错误 ex={}", e);
         return resp;
     }
 

@@ -55,8 +55,8 @@ public class ApiSignAspect {
         ApiSign apiSecurity = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(ApiSign.class);
         // 读取请求参数
         ApiReqDto apiReqDto = (ApiReqDto) point.getArgs()[0];
-        log.debug("Received request, transCode=[{}], parameters=[{}]", apiReqDto.getTransCode(), JSONUtil.toJsonStr(apiReqDto));
-        log.debug("Start to verify the common parameters, transCode=[{}]", apiReqDto.getTransCode());
+        log.info("Received request, transCode=[{}], parameters=[{}]", apiReqDto.getTransCode(), JSONUtil.toJsonStr(apiReqDto));
+        log.info("Start to verify the common parameters, transCode=[{}]", apiReqDto.getTransCode());
         apiReqDto.validateParam();
         // 读取content类型
         Type[] types = ((MethodSignature) point.getSignature()).getMethod().getGenericParameterTypes();
