@@ -1,6 +1,6 @@
-package com.sunyard.woopay.credit.service.sendFunder;
+package com.sunyard.woopay.credit.sendFunder;
 
-import com.sunyard.woopay.credit.service.sendFunder.util.Validate;
+import com.sunyard.woopay.credit.sendFunder.util.Validate;
 
 /**
  * @Description 统一请求业务数据基类

@@ -1,4 +1,4 @@
-package com.sunyard.woopay.credit.service.sendFunder.util;
+package com.sunyard.woopay.credit.sendFunder.util;
 
 /**
  * @Description 参数校验接口

@@ -1,6 +1,6 @@
-package com.sunyard.woopay.credit.service.sendFunder.response;
+package com.sunyard.woopay.credit.sendFunder.response;
 
-import com.sunyard.woopay.credit.service.sendFunder.FunderResponseContent;
+import com.sunyard.woopay.credit.sendFunder.FunderResponseContent;
 import lombok.Data;
 
 /**
