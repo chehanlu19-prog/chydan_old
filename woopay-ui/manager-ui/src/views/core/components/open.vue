@@ -20,7 +20,9 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="unifiedSocialCreditImageUrl" class="avatar" />
+          <img v-if="unifiedSocialCreditImageUrl" :src="unifiedSocialCreditImageUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline
+          avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="approvalImage">
@@ -32,7 +34,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="approvalImageUrl" class="avatar" />
+          <img v-if="approvalImageUrl" :src="approvalImageUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 法人身份证正反面 -->
@@ -45,7 +48,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardFaceUrl" class="avatar" />
+          <img v-if="idCardFaceUrl" :src="idCardFaceUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="idCardTna">
@@ -57,7 +61,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardTnaUrl" class="avatar" />
+          <img v-if="idCardTnaUrl" :src="idCardTnaUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 个体工商户 -->
@@ -73,7 +78,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="retailerLicenseImgUrl" class="avatar" />
+          <img v-if="retailerLicenseImgUrl" :src="retailerLicenseImgUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 身份证正反面 -->
@@ -86,7 +92,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardFaceUrl" class="avatar" />
+          <img v-if="idCardFaceUrl" :src="idCardFaceUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="idCardTna">
@@ -98,7 +105,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardTnaUrl" class="avatar" />
+          <img v-if="idCardTnaUrl" :src="idCardTnaUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
     </avue-form>

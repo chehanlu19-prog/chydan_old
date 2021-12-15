@@ -24,7 +24,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
+
 import java.time.LocalDateTime;
 
 /**
@@ -79,7 +79,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 删除标记
      */
-    @ApiModelProperty(value="删除标记")
+    @ApiModelProperty(value="删除标记 0-未删除 1-删除")
     private String deletedFlag;
     /**
      * 创建时间

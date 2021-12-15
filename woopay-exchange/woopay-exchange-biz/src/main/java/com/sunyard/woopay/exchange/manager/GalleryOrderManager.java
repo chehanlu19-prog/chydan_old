@@ -146,7 +146,7 @@ public class GalleryOrderManager {
 		}
 
         //校验查询出来的订单信息
-		if(reqContentDto.getPayAmt().compareTo(respDto.getOrderPayAmt())!=0){
+		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getOrderPayAmt())!=0){
 			log.info("支付金额和订单应付金额不符");
 			throw new OrderPayDealException(OrderPayDealError.ORDER_PAY_AMT_ERROR);
 		}

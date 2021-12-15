@@ -24,8 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -50,7 +50,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 类型
      */
-    @ApiModelProperty(value="类型")
+    @ApiModelProperty(value="类型 C-客户 M-商户")
     private String type;
     /**
      * 客户号

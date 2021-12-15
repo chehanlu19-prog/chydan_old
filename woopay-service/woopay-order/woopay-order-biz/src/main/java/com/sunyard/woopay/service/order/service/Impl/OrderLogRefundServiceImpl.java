@@ -17,15 +17,20 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
+import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRefundReqDto;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 退款订单流水表
@@ -72,6 +77,43 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		ordRefund.setChargeOffStatus(chargeOffStatus);
 		ordRefund.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordRefund);
+	}
+
+	/**
+	 * 前端查询退款订单流水表
+	 * @return
+	 */
+	@Override
+	public List<OrderLogRefund> queryOrderLogRefundPage(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getPrntRefundId())){//父订单号存在时，查询子订单信息
+			queryWrapper.eq("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
+		}else{//父订单号不存在时，查询主订单信息
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getRefundId())){
+				queryWrapper.like("refund_id",queryOrderLogRefundReqDto.getRefundId());
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getOutRefundId())){
+				queryWrapper.like("out_refund_id",queryOrderLogRefundReqDto.getOutRefundId());
+			}
+			queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",queryOrderLogRefundReqDto.getAfterDate());
+			queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",queryOrderLogRefundReqDto.getBeforeDate());
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getMerchantId())){
+				queryWrapper.like("merchant_id",queryOrderLogRefundReqDto.getMerchantId());
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getMerchantName())){
+				queryWrapper.like("merchant_name",queryOrderLogRefundReqDto.getMerchantName());
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getRefundStatus())){
+				queryWrapper.eq("refund_status",queryOrderLogRefundReqDto.getRefundStatus());
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getRefundOriOrderId())){
+				queryWrapper.like("refund_ori_order_id",queryOrderLogRefundReqDto.getRefundOriOrderId());
+			}
+		}
+		queryWrapper.orderByDesc("refund_id");//根据订单号倒序排序
+		IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
+		List<OrderLogRefund> list = orderInfo.getRecords();
+		return list;
 	}
 
 }

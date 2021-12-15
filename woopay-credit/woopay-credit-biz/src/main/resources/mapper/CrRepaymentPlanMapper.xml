@@ -32,6 +32,7 @@
                         <result property="customerId" column="CUSTOMER_ID"/>
                         <result property="funderId" column="FUNDER_ID"/>
                         <result property="galleryId" column="GALLERY_ID"/>
+	   					<result property="galleryOrderId" column="GALLERY_ORDER_ID"/>
                         <result property="currency" column="CURRENCY"/>
                         <result property="planRepayDate" column="PLAN_REPAY_DATE"/>
                         <result property="planRepayAmt" column="PLAN_REPAY_AMT"/>

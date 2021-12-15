@@ -18,7 +18,7 @@ export const tableOption = {
       change: ({value,column}) => {
 
                     console.log('值改变',value)
-                    console.log('值改变',column)
+                    
                   },
       "rules": [
         {
