@@ -83,29 +83,29 @@
         </el-upload>
       </template>
       <!-- 身份证正反面 -->
-      <template slot-scope="scope" slot="idCardFace">
+      <template slot-scope="scope" slot="retailerIdCardFace">
         <el-upload
           :headers="headers"
           :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'idCardFace')"
+          :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardFace')"
           class="avatar-uploader"
           action="/admin/sys-file/upload"
           disabled
         >
-          <img v-if="idCardFaceUrl" :src="idCardFaceUrl" class="avatar" />
+          <img v-if="retailerIdCardFaceUrl" :src="retailerIdCardFaceUrl" class="avatar" />
           <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
-      <template slot-scope="scope" slot="idCardTna">
+      <template slot-scope="scope" slot="retailerIdCardTna">
         <el-upload
           :headers="headers"
           :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'idCardTna')"
+          :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardTna')"
           class="avatar-uploader"
           action="/admin/sys-file/upload"
           disabled
         >
-          <img v-if="idCardTnaUrl" :src="idCardTnaUrl" class="avatar" />
+          <img v-if="idCardTnaUrl" :src="retailerIdCardTnaUrl" class="avatar" />
           <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
@@ -141,14 +141,14 @@ export default {
         Authorization: "Bearer " + store.getters.access_token,
       },
       // 企业
-      idCardFaceUrl: "",
-      idCardTnaUrl: "",
       unifiedSocialCreditImageUrl: "",
       approvalImageUrl: "",
-      // 个体
-      retailerLicenseImgUrl: "",
       idCardFaceUrl: "",
       idCardTnaUrl: "",
+      // 个体
+      retailerLicenseImgUrl: "",
+      retailerIdCardFaceUrl: '',
+      retailerIdCardTnaUrl: '',
       tabsActives: 0,
     };
   },
@@ -180,14 +180,10 @@ export default {
           this.userType = row.userType;
           if (row.userType == "00") {
             this.dialogTitle = "企业开户";
-            this.openAccountOption = JSON.parse(
-              JSON.stringify(openAccountCorporationOption)
-            );
+            this.openAccountOption = openAccountCorporationOption
           } else if (row.userType == "01") {
             this.dialogTitle = "个体开户";
-            this.openAccountOption = JSON.parse(
-              JSON.stringify(openAccountRetailerOption)
-            );
+            this.openAccountOption = openAccountRetailerOption
           }
           // 给一些默认值
           // 微信进件的模板编号默认
@@ -215,11 +211,11 @@ export default {
             if (
               key == "unifiedSocialCreditImage" ||
               key == "approvalImage" ||
-              key == "consigneeFace" ||
-              key == "consigneeTna" ||
               key == "idCardFace" ||
               key == "idCardTna" ||
-              key == "retailerLicenseImg"
+              key == "retailerLicenseImg" ||
+              key == "retailerIdCardFace" ||
+              key == "retailerIdCardTna"
             ) {
               this[`${key}Url`] = items[key].url;
             }
@@ -472,11 +468,13 @@ export default {
     },
     close() {
       this.$refs.formDataOpenAccount.resetFields();
-      this.unifiedSocialCreditImageUrl = "";
-      this.approvalImageUrl = "";
-      this.idCardFaceUrl = "";
-      this.idCardTnaUrl = "";
-      this.retailerLicenseImgUrl = "";
+      this.unifiedSocialCreditImageUrl = ''
+      this.approvalImageUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''
+      this.retailerLicenseImgUrl = ''
+      this.retailerIdCardFaceUrl = ''
+      this.retailerIdCardTnaUrl = ''
       this.openVisible = false;
     },
   },

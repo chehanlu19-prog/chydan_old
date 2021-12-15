@@ -4,7 +4,7 @@
       :option="protectAccountOption">
       <!-- 企业用户 -->
       <!--经办人身份证正反面-->
-      <template slot-scope="scope" slot="consigneeFace">
+      <!-- <template slot-scope="scope" slot="consigneeFace">
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace')"
           class="avatar-uploader" action="/admin/sys-file/upload">
@@ -19,7 +19,7 @@
           <img v-if="consigneeTnaUrl" :src="consigneeTnaUrl" class="avatar" />
           <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
-      </template>
+      </template> -->
       <!-- 统⼀社会代码征 -->
       <template slot-scope="scope" slot="unifiedSocialCreditImage">
         <el-upload :headers="headers" :show-file-list="false"
@@ -57,9 +57,9 @@
       <!-- 个体工商户 -->
       <!-- 个体工商营业执照 -->
       <template slot-scope="scope" slot="retailerLicenseImg">
-        <el-upload :headers="headers" :show-file-list="false" :on-success="
-            (...args) => handleUploadSuccess(args, 'retailerLicenseImg')
-          " class="avatar-uploader" action="/admin/sys-file/upload" disabled>
+        <el-upload :headers="headers" :show-file-list="false"
+          :on-success="(...args) => handleUploadSuccess(args, 'retailerLicenseImg')"
+          class="avatar-uploader" action="/admin/sys-file/upload">
           <img v-if="retailerLicenseImgUrl" :src="retailerLicenseImgUrl" class="avatar" />
           <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
@@ -68,7 +68,7 @@
       <template slot-scope="scope" slot="retailerIdCardFace">
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardFace')" class="avatar-uploader"
-          action="/admin/sys-file/upload" disabled>
+          action="/admin/sys-file/upload">
           <img v-if="retailerIdCardFaceUrl" :src="retailerIdCardFaceUrl" class="avatar" />
           <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
@@ -76,7 +76,7 @@
       <template slot-scope="scope" slot="retailerIdCardTna">
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardTna')" class="avatar-uploader"
-          action="/admin/sys-file/upload" disabled>
+          action="/admin/sys-file/upload">
           <img v-if="retailerIdCardTnaUrl" :src="retailerIdCardTnaUrl" class="avatar" />
           <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
@@ -163,11 +163,11 @@
             Object.keys(items).forEach((key) => {
               // 缺少解析图片的代码
               // 普通数据赋值
+              // key == "consigneeFace" ||
+              // key == "consigneeTna" ||
               if (
                 key == "unifiedSocialCreditImage" ||
                 key == "approvalImage" ||
-                key == "consigneeFace" ||
-                key == "consigneeTna" ||
                 key == "idCardFace" ||
                 key == "idCardTna" ||
                 key == 'retailerIdCardFace' ||
@@ -250,10 +250,10 @@
               consigneeContactNumber: '',
             }
             //经办人影印件
-            const ConsigneePhoto = {
-              consigneeFace: '',
-              consigneeTna: '',
-            }
+            // const ConsigneePhoto = {
+            //   consigneeFace: '',
+            //   consigneeTna: '',
+            // }
             //企业开户影印件
             const CorporationPhoto = {
               unifiedSocialCreditImage: '',
@@ -271,7 +271,7 @@
                 LegalPerson: packageData(LegalPerson, this.formDataProtectAccount),
                 CorporationPhoto: packageData(CorporationPhoto, this.formDataProtectAccount),
                 Consignee: packageData(Consignee, this.formDataProtectAccount),
-                ConsigneePhoto: packageData(ConsigneePhoto, this.formDataProtectAccount),
+                // ConsigneePhoto: packageData(ConsigneePhoto, this.formDataProtectAccount),
               }
             };
             break;
