@@ -152,11 +152,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getAfterDate()) && queryOrderLogPayReqDto.getAfterDate().length()>=10){
 			String afterDate = queryOrderLogPayReqDto.getAfterDate().substring(0,10);
-			queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",afterDate);
+			queryWrapper.ge("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",afterDate);
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getBeforeDate()) && queryOrderLogPayReqDto.getBeforeDate().length()>=10){
 			String beforeDate = queryOrderLogPayReqDto.getBeforeDate().substring(0,10);
-			queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",beforeDate);
+			queryWrapper.le("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",beforeDate);
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getMerchantId())){
 			queryWrapper.like("merchant_id",queryOrderLogPayReqDto.getMerchantId());
