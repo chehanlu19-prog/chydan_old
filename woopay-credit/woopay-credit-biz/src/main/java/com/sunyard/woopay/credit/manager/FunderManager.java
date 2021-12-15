@@ -1,10 +1,13 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CustInComeRespDto;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
+import com.sunyard.woopay.credit.service.sendFunder.FunderClient;
+import com.sunyard.woopay.credit.service.sendFunder.FunderResponse;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,7 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class FunderManager {
 
+	private final FunderClient funderClient;
 	/**
 	 * 客户进件
 	 * @return
@@ -28,6 +32,8 @@ public class FunderManager {
 			//参数校验
 			req.validateParam();
 			//todo 资方
+			FunderResponse response = funderClient.funderExecute(req);
+			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			CustInComeRespDto custInComeRespDto = new CustInComeRespDto();
 			custInComeRespDto.setDefaultQuota("2000.00");
 			custInComeRespDto.setResult("S");
