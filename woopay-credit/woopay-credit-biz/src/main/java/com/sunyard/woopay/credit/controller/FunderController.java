@@ -5,7 +5,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.CustRepaymentNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.CustomerInCome;
-import com.sunyard.woopay.credit.dto.req.MerchantIncomeReqDto;
+import com.sunyard.woopay.credit.dto.req.MerchantIncome;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -38,7 +38,7 @@ public class FunderController {
 	@Inner(value = false)
 	@ApiOperation(value = "商户进件", notes = "商户进件")
 	@PostMapping(value = "/merchant/incoming/apply")
-	public R merchantIncome(@RequestBody MerchantIncomeReqDto req) {
+	public R merchantIncome(@RequestBody MerchantIncome req) {
 		log.info("用户进件请求参数:{}", JSON.toJSON(req));
 		return R.ok(funderManager.merchantIncome(req));
 	}
@@ -47,13 +47,12 @@ public class FunderController {
 	 * 客户进件
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "客户进件", notes = "客户进件")
+	@ApiOperation(value = "客户进件", notes = "商户进件")
 	@PostMapping(value = "/customer/incoming/apply")
 	public R customerIncome(@RequestBody CustomerInCome req) {
 		log.info("用户进件请求参数:{}", JSON.toJSON(req));
 		return R.ok(funderManager.customerIncome(req));
 	}
-
 
 	/**
 	 * 客户还款
