@@ -3,19 +3,38 @@
     <avue-form ref="formDataProtectAccount" v-model="formDataProtectAccount" @submit="handleSubmit"
       :option="protectAccountOption">
       <!-- 企业用户 -->
+      <!--经办人身份证正反面-->
+      <template slot-scope="scope" slot="consigneeFace">
+        <el-upload :headers="headers" :show-file-list="false"
+          :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace')"
+          class="avatar-uploader" action="/admin/sys-file/upload">
+          <img v-if="consigneeFaceUrl" :src="consigneeFaceUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
+        </el-upload>
+      </template>
+      <template slot-scope="scope" slot="consigneeTna">
+        <el-upload :headers="headers" :show-file-list="false"
+          :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna')"
+          class="avatar-uploader" action="/admin/sys-file/upload">
+          <img v-if="consigneeTnaUrl" :src="consigneeTnaUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
+        </el-upload>
+      </template>
       <!-- 统⼀社会代码征 -->
       <template slot-scope="scope" slot="unifiedSocialCreditImage">
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'unifiedSocialCreditImage')"
           class="avatar-uploader" action="/admin/sys-file/upload">
-          <img :src="unifiedSocialCreditImageUrl" class="avatar" />
+          <img v-if="unifiedSocialCreditImageUrl" :src="unifiedSocialCreditImageUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="approvalImage">
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'approvalImage')"
           class="avatar-uploader" action="/admin/sys-file/upload">
-          <img :src="approvalImageUrl" class="avatar" />
+          <img v-if="approvalImageUrl" :src="approvalImageUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
       <!--法人身份证正反面-->
@@ -23,29 +42,16 @@
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'idCardFace')"
           class="avatar-uploader" action="/admin/sys-file/upload">
-          <img id="avatar5" :src="idCardFaceUrl" class="avatar" />
+          <img v-if="idCardFaceUrl" :src="idCardFaceUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="idCardTna">
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'idCardTna')"
           class="avatar-uploader" action="/admin/sys-file/upload">
-          <img id="avatar6" :src="idCardTnaUrl" class="avatar" />
-        </el-upload>
-      </template>
-      <!--经办人身份证正反面-->
-      <template slot-scope="scope" slot="consigneeFace">
-        <el-upload :headers="headers" :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'consigneeFace')"
-          class="avatar-uploader" action="/admin/sys-file/upload">
-          <img id="avatar7" :src="consigneeFaceUrl" class="avatar" />
-        </el-upload>
-      </template>
-      <template slot-scope="scope" slot="consigneeTna">
-        <el-upload :headers="headers" :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'consigneeTna')"
-          class="avatar-uploader" action="/admin/sys-file/upload">
-          <img id="avatar8" :src="consigneeTnaUrl" class="avatar" />
+          <img v-if="idCardTnaUrl" :src="idCardTnaUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 个体工商户 -->
@@ -54,7 +60,8 @@
         <el-upload :headers="headers" :show-file-list="false" :on-success="
             (...args) => handleUploadSuccess(args, 'retailerLicenseImg')
           " class="avatar-uploader" action="/admin/sys-file/upload" disabled>
-          <img :src="retailerLicenseImgUrl" class="avatar" />
+          <img v-if="retailerLicenseImgUrl" :src="retailerLicenseImgUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 身份证正反面 -->
@@ -62,14 +69,16 @@
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'idCardFace')" class="avatar-uploader"
           action="/admin/sys-file/upload" disabled>
-          <img :src="idCardFaceUrl" class="avatar" />
+          <img v-if="idCardFaceUrl" :src="idCardFaceUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="idCardTna">
         <el-upload :headers="headers" :show-file-list="false"
           :on-success="(...args) => handleUploadSuccess(args, 'idCardTna')" class="avatar-uploader"
           action="/admin/sys-file/upload" disabled>
-          <img :src="idCardTnaUrl" class="avatar" />
+          <img v-if="idCardTnaUrl" :src="idCardTnaUrl" class="avatar" />
+          <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
     </avue-form>
@@ -351,6 +360,7 @@
         done();
       },
       close() {
+        console.log(363)
         this.$refs.formDataProtectAccount.resetFields();
         this.$refs.formDataProtectAccount.clearValidate()
         this.retailerLicenseImgUrl = ''

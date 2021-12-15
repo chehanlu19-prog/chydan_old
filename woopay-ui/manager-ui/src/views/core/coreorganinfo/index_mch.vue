@@ -39,14 +39,6 @@
             type="text"
             size="small"
             icon="el-icon-menu"
-            @click="handleItem(scope.row, scope.index)"
-          >
-            详情
-          </el-button>
-          <el-button
-            type="text"
-            size="small"
-            icon="el-icon-menu"
             @click="dialogOpen(scope.row, 'PROTECT')"
           >
             开户信息维护
@@ -62,57 +54,6 @@
         </template>
       </avue-crud>
     </basic-container>
-    <!-- 详情 -->
-    <el-dialog
-      :visible.sync="dialogFormVisible"
-      width="60%"
-      @close="handleClose"
-      type="border-card"
-      class="execution-title"
-    >
-      <template>
-        <avue-crud
-          ref="crud"
-          :page.sync="pageEx"
-          :data="tableDataEx"
-          :permission="permissionList"
-          :table-loading="tableLoadingEx"
-          :option="tableOptionExpand"
-          @on-load="getListEx"
-          @search-change="searchChangeEx"
-          @refresh-change="refreshChangeEx"
-          @size-change="sizeChangeEx"
-          @current-change="currentChangeEx"
-          @row-update="handleUpdateEx"
-          @row-save="handleSaveEx"
-          @row-del="rowDelEx"
-          style="min-height: 70vh"
-        >
-          <!--                <template slot-scope="scope" slot="menu">-->
-          <!--                  <el-button type="text" @click="handleItem1(scope.row)">详情-->
-          <!--                  </el-button>-->
-
-          <!--                  &lt;!&ndash;                <el-dropdown-item&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                    v-if="permissions.act_leavebill_edit"&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                    divided&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                    @click.native="handleEdit(scope.row,scope.index)">编辑&ndash;&gt;-->
-          <!--                  &lt;!&ndash;                </el-dropdown-item>&ndash;&gt;-->
-          <!--                </template>-->
-        </avue-crud>
-      </template>
-      <!--        <el-dialog title="商户详情" :visible.sync="dialogVisible" width="50%" center append-to-body>-->
-
-      <!--          <avue-form ref="form" v-model="chnPayLogData" :table-loading="tableLoading"-->
-      <!--                     :option="tableOptionChnDetail">-->
-      <!--          </avue-form>-->
-      <!--          <template #footer>-->
-      <!--					<span class="dialog-footer">-->
-      <!--						&lt;!&ndash;				      <el-button @click="dialogVisible = false">取 消</el-button>&ndash;&gt;-->
-      <!--						<el-button type="primary" @click="dialogVisible = false">确 定</el-button>-->
-      <!--					</span>-->
-      <!--          </template>-->
-      <!--        </el-dialog>-->
-    </el-dialog>
     <!-- 开户信息维护组件 -->
     <PROTECT ref="PROTECT" />
     <!-- 开户组件 -->
@@ -165,13 +106,6 @@ export default {
       searchFormEx: {},
       tableDataEx: [],
       tableOptionExpand: tableOptionExpand,
-      tableLoadingEx: false,
-      pageEx: {
-        total: 0, // 总页数
-        currentPage: 1, // 当前页数
-        pageSize: 20, // 每页显示多少条
-      },
-      dialogFormVisible: false,
     };
   },
   computed: {
@@ -267,82 +201,6 @@ export default {
     beforeOpen(show, type) {
       window.boxType = type;
       show();
-    },
-    //扩展信息相关
-    getListEx(row) {
-      var data = {
-        organId: row.organId,
-      };
-      this.tableLoadingEx = true;
-      fetchListEx(Object.assign(data))
-        .then((response) => {
-          this.tableDataEx = response.data.data.records;
-          this.tableLoadingEx = false;
-        })
-        .catch(() => {
-          this.tableLoadingEx = false;
-        });
-    },
-    rowDelEx: function (row, index) {
-      this.$confirm("是否确认删除ID为" + row.organExpandId, "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-        type: "warning",
-      })
-        .then(function () {
-          return delObjEx(row.organExpandId);
-        })
-        .then((data) => {
-          this.$message.success("删除成功");
-          this.getList(this.pageEx);
-        });
-    },
-    handleUpdateEx: function (row, index, done, loading) {
-      putObjEx(row)
-        .then((data) => {
-          this.$message.success("修改成功");
-          done();
-          this.getListEx(this.pageEx);
-        })
-        .catch(() => {
-          loading();
-        });
-    },
-    handleSaveEx: function (row, done, loading) {
-      addObjEx(row)
-        .then((data) => {
-          this.$message.success("添加成功");
-          done();
-          this.getList(this.pageEx);
-        })
-        .catch(() => {
-          loading();
-        });
-    },
-    sizeChangeEx(pageSize) {
-      this.pageEx.pageSize = pageSize;
-    },
-    currentChangeEx(current) {
-      this.page.currentPage = current;
-    },
-    searchChangeEx(form, done) {
-      this.searchFormEx = form;
-      this.pageEx.currentPage = 1;
-      this.getListEx(this.pageEx, form);
-      done();
-    },
-    refreshChangeEx() {
-      this.getList(this.page);
-    },
-    // 打开详情
-    handleItem: function (row) {
-      this.dialogFormVisible = true;
-      this.getListEx(row);
-      // this.tableOptionExpand.detail = true
-    },
-    // 关闭详情
-    handleClose() {
-      this.dialogFormVisible = false;
     },
     /**
      * 开户信息维护、开户
