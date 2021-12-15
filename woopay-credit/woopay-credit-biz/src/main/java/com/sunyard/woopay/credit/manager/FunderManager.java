@@ -32,8 +32,8 @@ public class FunderManager {
 			//参数校验
 			req.validateParam();
 			//todo 资方
-			FunderResponse response = funderClient.funderExecute(req);
-			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
+//			FunderResponse response = funderClient.funderExecute(req);
+//			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			CustInComeRespDto custInComeRespDto = new CustInComeRespDto();
 			custInComeRespDto.setDefaultQuota("2000.00");
 			custInComeRespDto.setResult("S");
