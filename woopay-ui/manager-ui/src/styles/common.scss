@@ -62,3 +62,20 @@ a {
   text-align: center;
   font-size: 18px;
 }
+
+.avue-dialog .el-dialog,.el-dialog{
+  border-radius: 8px;
+  .el-dialog__title{
+    border-radius: 2px;
+    padding: 0 6px 2px;
+    background-image: linear-gradient(
+      to bottom,
+      rgba(255, 0, 0, 0) 50%,
+      rgba(64, 158, 255, 0.3) 75%,
+      rgba(64, 158, 255, 0.7) 100%
+    );
+  }
+  .avue-dialog__footer{
+    border-radius: 0 0 8px 8px;
+  }
+}
