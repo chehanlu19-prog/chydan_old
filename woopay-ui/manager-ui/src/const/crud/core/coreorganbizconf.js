@@ -11,7 +11,7 @@ export const tableOption = {
   "column": [
     {
       "type": "select",
-      "label": "机构类型22",
+      "label": "机构类型",
       "prop": "organType",
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
