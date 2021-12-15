@@ -1,6 +1,5 @@
 package com.sunyard.woopay.credit.manager;
 
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
@@ -11,12 +10,13 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
+import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +44,9 @@ public class CreditQuotaManager {
 	private final CrUserCreditInfoService crUserCreditInfoService;
 
 	@Autowired
+	private WoopayOrderFeign woopayOrderFeign;
+
+	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
@@ -60,6 +63,16 @@ public class CreditQuotaManager {
 			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
 			if(crUserCreditInfo==null){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
+			}
+			if(StringUtils.isNotEmpty(req.getOrderId()) && UserTypeEnum.CUST_TYPE.getCode().equals(req.getQueryType())){
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(req.getOrderId());
+				payOrderUpdateReqDto.setCustomerId(crUserCreditInfo.getCustomerId());
+				payOrderUpdateReqDto.setCustomerName(crUserCreditInfo.getCustomerName());
+				R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+				if(result.isFail()){
+					return ResponseDto.failureResp(RespCode.FAIL.value(),"用户授信查询，更新订单信息失败！");
+				}
 			}
 			BeanUtils.copyProperties(crUserCreditInfo,respDto);
 			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
@@ -241,14 +254,20 @@ public class CreditQuotaManager {
 			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
 			String CUST_TYPE = UserTypeEnum.CUST_TYPE.getCode();
 			//根据商户号查询授信信息表
-			CrUserCreditInfo mchCreditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
-			if(mchCreditInfo==null){
-				return R.failed("未查询到商户授信信息");
+			CrUserCreditInfo mchCreditInfo = null;
+			if(StringUtils.isNotEmpty(req.getMerchantId())){
+				mchCreditInfo =crUserCreditInfoService.queryUserCrInfo(MCH_TYPE,req.getMerchantId());
+				if(mchCreditInfo==null){
+					return R.failed("未查询到商户授信信息");
+				}
 			}
-			//根据客户号查询授信信息表
-			CrUserCreditInfo custCreditInfo =crUserCreditInfoService.queryUserCrInfo(CUST_TYPE,req.getCustomerId());
-			if(custCreditInfo==null){
-				return R.failed("未查询到客户授信信息");
+			CrUserCreditInfo custCreditInfo = null;
+			if(StringUtils.isNotEmpty(req.getCustomerId())){
+				//根据客户号查询授信信息表
+				custCreditInfo =crUserCreditInfoService.queryUserCrInfo(CUST_TYPE,req.getCustomerId());
+				if(custCreditInfo==null){
+					return R.failed("未查询到客户授信信息");
+				}
 			}
 			switch (req.getChangeType()) {
 				case "00":
@@ -342,12 +361,16 @@ public class CreditQuotaManager {
 	 */
 	public R recoverQuota(BigDecimal recoverAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
-			//商户可用额度=原可用额度+恢复额度
-			mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().add(recoverAmt));
-			crUserCreditInfoService.updateById(mchCreditInfo);
-			//客户可用额度=原可用额度+恢复额度
-			custCreditInfo.setUsableQuota(custCreditInfo.getUsableQuota().add(recoverAmt));
-			crUserCreditInfoService.updateById(custCreditInfo);
+			if(null != mchCreditInfo){
+				//商户可用额度=原可用额度+恢复额度
+				mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().add(recoverAmt));
+				crUserCreditInfoService.updateById(mchCreditInfo);
+			}
+			if(null != custCreditInfo){
+				//客户可用额度=原可用额度+恢复额度
+				custCreditInfo.setUsableQuota(custCreditInfo.getUsableQuota().add(recoverAmt));
+				crUserCreditInfoService.updateById(custCreditInfo);
+			}
 			return R.ok();
 		}catch (Exception e){
 			log.error("冻结额度失败！！！", e);

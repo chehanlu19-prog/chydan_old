@@ -21,12 +21,13 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.credit.dto.req.CrStageDetailRuleDto;
 import com.sunyard.woopay.credit.entity.CrStageDetailRule;
 import com.sunyard.woopay.credit.service.CrStageDetailRuleService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -80,7 +81,7 @@ public class CrStageDetailRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_add')" )
     public R save(@RequestBody CrStageDetailRule crStageDetailRule) {
-        return R.ok(crStageDetailRuleService.save(crStageDetailRule));
+        return R.ok(crStageDetailRuleService.saveRule(crStageDetailRule));
     }
 
     /**
@@ -108,5 +109,15 @@ public class CrStageDetailRuleController {
     public R removeById(@PathVariable String ruleDetailId) {
         return R.ok(crStageDetailRuleService.removeById(ruleDetailId));
     }
+
+	/**
+	 * 获取规则明细下拉列表数据
+	 * @return R
+	 */
+	@SysLog("获取规则明细下拉列表数据")
+	@GetMapping("/all/selectDic")
+	public R selectDicAll() {
+		return R.ok(crStageDetailRuleService.selectDicAll());
+	}
 
 }
