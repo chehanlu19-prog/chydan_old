@@ -65,19 +65,19 @@
         </el-upload>
       </template>
       <!-- 身份证正反面 -->
-      <template slot-scope="scope" slot="idCardFace">
+      <template slot-scope="scope" slot="retailerIdCardFace">
         <el-upload :headers="headers" :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'idCardFace')" class="avatar-uploader"
+          :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardFace')" class="avatar-uploader"
           action="/admin/sys-file/upload" disabled>
-          <img v-if="idCardFaceUrl" :src="idCardFaceUrl" class="avatar" />
+          <img v-if="retailerIdCardFaceUrl" :src="retailerIdCardFaceUrl" class="avatar" />
           <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
-      <template slot-scope="scope" slot="idCardTna">
+      <template slot-scope="scope" slot="retailerIdCardTna">
         <el-upload :headers="headers" :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'idCardTna')" class="avatar-uploader"
+          :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardTna')" class="avatar-uploader"
           action="/admin/sys-file/upload" disabled>
-          <img v-if="idCardTnaUrl" :src="idCardTnaUrl" class="avatar" />
+          <img v-if="retailerIdCardTnaUrl" :src="retailerIdCardTnaUrl" class="avatar" />
           <i v-else class="el-icon-plus avatar-uploader-icon" />
         </el-upload>
       </template>
@@ -111,14 +111,14 @@
         // 企业用户图片
         unifiedSocialCreditImageUrl: '',
         approvalImageUrl: '',
-        // idCardFaceUrl: '',
-        // idCardTnaUrl: '',
+        idCardFaceUrl: '',
+        idCardTnaUrl: '',
         consigneeFaceUrl: '',
         consigneeTnaUrl: '',
         // 个体工商户图片
         retailerLicenseImgUrl: '',
-        idCardFaceUrl: '',
-        idCardTnaUrl: '',
+        retailerIdCardFaceUrl: '',
+        retailerIdCardTnaUrl: '',
       };
     },
     methods: {
@@ -169,6 +169,8 @@
                 key == "consigneeTna" ||
                 key == "idCardFace" ||
                 key == "idCardTna" ||
+                key == 'retailerIdCardFace' ||
+                key == 'retailerIdCardTna' ||
                 key == "retailerLicenseImg"
               ) {
                 this[`${key}Url`] = items[key].url;
@@ -315,8 +317,8 @@
             //经营者影印件
             const RetailerPhoto = {
               retailerLicenseImg: '',
-              idCardFace: '',
-              idCardTna: '',
+              retailerIdCardFace: '',
+              retailerIdCardTna: '',
             }
             data = {
               organId: this.formDataProtectAccount.organId,
@@ -359,13 +361,15 @@
       close() {
         this.$refs.formDataProtectAccount.resetFields();
         this.$refs.formDataProtectAccount.clearValidate()
-        this.retailerLicenseImgUrl = ''
         this.unifiedSocialCreditImageUrl = ''
         this.approvalImageUrl = ''
         this.idCardFaceUrl = ''
         this.idCardTnaUrl = ''
         this.consigneeFaceUrl = ''
         this.consigneeTnaUrl = ''
+        this.retailerLicenseImgUrl = ''
+        this.retailerIdCardFaceUrl = ''
+        this.retailerIdCardTnaUrl = ''
         this.protectVisible = false;
       },
     },

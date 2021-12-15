@@ -1558,7 +1558,7 @@ export const tableOptionRetailer = {
           },{
             "type": "upload",
             "label": "身份证人像面",
-            "prop": "idCardFace",
+            "prop": "retailerIdCardFace",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
@@ -1572,7 +1572,7 @@ export const tableOptionRetailer = {
           {
             "type": "upload",
             "label": "身份证国徽面",
-            "prop": "idCardTna",
+            "prop": "retailerIdCardTna",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
@@ -2427,7 +2427,7 @@ export const openAccountRetailerOption = {
         },{
           "type": "upload",
           "label": "身份证人像面",
-          "prop": "idCardFace",
+          "prop": "retailerIdCardFace",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -2441,7 +2441,7 @@ export const openAccountRetailerOption = {
         {
           "type": "upload",
           "label": "身份证国徽面",
-          "prop": "idCardTna",
+          "prop": "retailerIdCardTna",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
