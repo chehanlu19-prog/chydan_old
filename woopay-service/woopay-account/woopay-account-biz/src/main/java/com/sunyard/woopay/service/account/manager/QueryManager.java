@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -91,7 +92,7 @@ public class QueryManager {
                 accountOrCardQueryDto.setUserType("13");
             }
             // 调用开户申请查询接口
-            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto);
+            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询开户申请结果：{}", JSONUtil.toJsonStr(result));
 
             if(result.isFail()){
@@ -129,7 +130,7 @@ public class QueryManager {
                 accountOrCardQueryDto.setUserType("13");
             }
             // 查询通道前置
-            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto);
+            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询绑卡结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
                 log.error("调用通道前置中心，查询绑卡结果失败，原因：{}", JSONUtil.toJsonStr(result));
@@ -157,7 +158,7 @@ public class QueryManager {
         try {
             SignStatusQuerySto signStatusQuerySto = new SignStatusQuerySto();
             signStatusQuerySto.setApplyNo(acctLogApply.getGalleryReqId());
-            R<SignStatusQueryResSto> result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto);
+            R<SignStatusQueryResSto> result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询签约入网申请结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
                 log.error("调用通道前置中心，查询签约入网申请结果失败，原因：{}", result.getMsg());
@@ -182,7 +183,7 @@ public class QueryManager {
         try {
             MerchantIntoPieceQueryDto merchantIntoPieceQueryDto = new MerchantIntoPieceQueryDto();
             merchantIntoPieceQueryDto.setApplyNo(acctLogApply.getGalleryReqId());
-            R<MerchantIntoPieceQueryResDto> result = cpcnServiceFeign.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
+            R<MerchantIntoPieceQueryResDto> result = cpcnServiceFeign.merchantIntoPieceQuery(merchantIntoPieceQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，商户进件结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
                 log.info("调用通道前置中心，商户进件结果失败，原因：{}", result.getMsg());

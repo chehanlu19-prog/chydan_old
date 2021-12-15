@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.dto.req.UserIncomeApplyReqDto;
@@ -21,6 +22,7 @@ import com.sunyard.woopay.service.channel.dto.response.MerchantIntoPieceResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -33,6 +35,10 @@ import java.util.ArrayList;
 @Slf4j
 @Service
 public class IncomeApplyManager {
+
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;
@@ -82,12 +88,14 @@ public class IncomeApplyManager {
                 BeanUtils.copyProperties(userIncomeApplyReqDto, newAcctLogApply);
                 newAcctLogApply.setApplyData(JSONUtil.toJsonStr(userIncomeApplyReqDto));
                 newAcctLogApply.setApplyType(OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode());
+                newAcctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
             } else {
                 // 初次提交，新增申请记录
                 acctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(userIncomeApplyReqDto, acctLogApply);
+                acctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(userIncomeApplyReqDto));
                 acctLogApply.setApplyType(OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode());
                 acctLogApplyService.insert(acctLogApply);
