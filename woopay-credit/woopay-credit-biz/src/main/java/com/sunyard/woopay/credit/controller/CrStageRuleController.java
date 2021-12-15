@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.entity.CrStageRule;
 import com.sunyard.woopay.credit.service.CrStageRuleService;
 import io.swagger.annotations.Api;
@@ -72,16 +73,23 @@ public class CrStageRuleController {
 
     /**
      * 新增分期规则表
-     * @param crStageRule 分期规则表
-     * @return R
-     */
-    @ApiOperation(value = "新增分期规则表", notes = "新增分期规则表")
-    @SysLog("新增分期规则表" )
-    @PostMapping
-    @PreAuthorize("@pms.hasPermission('credit_crstagerule_add')" )
-    public R save(@RequestBody CrStageRule crStageRule) {
-        return R.ok(crStageRuleService.saveRule(crStageRule));
-    }
+    // * @param crStageRule 分期规则表
+    // * @return R
+    // */
+    //@ApiOperation(value = "新增分期规则表", notes = "新增分期规则表")
+    //@SysLog("新增分期规则表" )
+    //@PostMapping
+    //@PreAuthorize("@pms.hasPermission('credit_crstagerule_add')" )
+    //public R save(@RequestBody CrStageRule crStageRule) {
+    //    return R.ok(crStageRuleService.saveRule(crStageRule));
+    //}
+
+	@SysLog("新增分期规则表" )
+	@Inner(value = false)
+	@PostMapping("/addrule" )
+	public R saveRule(@RequestBody CrStageRule crStageRule) {
+		return R.ok(crStageRuleService.saveRule(crStageRule));
+	}
 
     /**
      * 修改分期规则表
