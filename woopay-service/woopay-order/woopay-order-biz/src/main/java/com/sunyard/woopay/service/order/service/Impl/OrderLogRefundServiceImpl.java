@@ -95,8 +95,14 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getOutRefundId())){
 				queryWrapper.like("out_refund_id",queryOrderLogRefundReqDto.getOutRefundId());
 			}
-			queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",queryOrderLogRefundReqDto.getAfterDate());
-			queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",queryOrderLogRefundReqDto.getBeforeDate());
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getAfterDate()) && queryOrderLogRefundReqDto.getAfterDate().length()>=10){
+				String afterDate = queryOrderLogRefundReqDto.getAfterDate().substring(0,10);
+				queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",afterDate);
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getBeforeDate()) && queryOrderLogRefundReqDto.getBeforeDate().length()>=10){
+				String beforeDate = queryOrderLogRefundReqDto.getBeforeDate().substring(0,10);
+				queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",beforeDate);
+			}
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getMerchantId())){
 				queryWrapper.like("merchant_id",queryOrderLogRefundReqDto.getMerchantId());
 			}
@@ -110,7 +116,6 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 				queryWrapper.like("refund_ori_order_id",queryOrderLogRefundReqDto.getRefundOriOrderId());
 			}
 		}
-		queryWrapper.orderByDesc("refund_id");//根据订单号倒序排序
 		IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
 		List<OrderLogRefund> list = orderInfo.getRecords();
 		return list;
