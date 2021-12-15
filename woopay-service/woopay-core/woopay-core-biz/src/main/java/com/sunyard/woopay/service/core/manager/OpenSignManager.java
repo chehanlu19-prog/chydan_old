@@ -18,6 +18,7 @@ import com.sunyard.woopay.service.account.dto.req.UserSignApplyReqDto;
 import com.sunyard.woopay.service.account.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.core.dto.IncomeApplyInfoDto;
 import com.sunyard.woopay.service.core.dto.SignApplyInfoDto;
+import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
@@ -128,7 +129,11 @@ public class OpenSignManager {
                 throw new RuntimeException("经办人信息查询失败！");
             }
             log.info("证件信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue())));
-            ConsigneePersonInfo consigneePersonInfo = JSONUtil.toBean(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue()), ConsigneePersonInfo.class);
+            ConsigneePo consigneePo = JSONUtil.toBean(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue()), ConsigneePo.class);
+            ConsigneePersonInfo consigneePersonInfo = new ConsigneePersonInfo();
+            consigneePersonInfo.setContactNumber(consigneePo.getConsigneeContactNumber());
+            consigneePersonInfo.setName(consigneePo.getConsigneeName());
+            consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumbe());
             userSignApplyReqDto.setConsigneePersonInfo(consigneePersonInfo);
         }
         return userSignApplyReqDto;

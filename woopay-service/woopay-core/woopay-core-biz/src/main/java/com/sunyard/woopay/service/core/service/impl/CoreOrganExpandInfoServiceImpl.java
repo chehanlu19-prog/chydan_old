@@ -353,7 +353,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 			dto.setBusinessInfo(businessInfo);
 			dto.setLegalPersonInfo(legalPersonInfo);
-//			dto.setConsigneePersonInfo(consigneePersonInfo);
+			dto.setConsigneePersonInfo(consigneePersonInfo);
 		}else { //个人
 			//经营者身份信息
 			OperatorInfo operatorInfo=new OperatorInfo();

@@ -14,5 +14,7 @@ WORKDIR /woopay-channel-cpcn
 EXPOSE 9090
 
 ADD ./woopay-channel-cpcn.jar ./
+ADD ./paytest_gm.cer ./
+ADD ./test_gm.sm2 ./
 
 CMD sleep 60;java $JAVA_OPTS -jar woopay-channel-cpcn.jar
