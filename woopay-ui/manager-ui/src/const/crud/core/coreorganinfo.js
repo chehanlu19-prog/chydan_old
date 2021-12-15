@@ -44,7 +44,7 @@ const validateCardid = (rule, value, callback) => {
   }
 };
 
-// 商户基本信息
+
 export const tableOption = {
   "border": true,
   "index": true,
@@ -192,11 +192,12 @@ export const tableOption = {
       ]
     },
     {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
-      display: false
+      display:false
     },
     {
       "type": "select",
@@ -232,7 +233,7 @@ export const tableOption = {
   ]
 }
 
-// 资方信息
+
 export const tableOptionCust = {
   "border": true,
   "index": true,
@@ -250,6 +251,7 @@ export const tableOptionCust = {
       "prop": "organId",
       "span": 12,
       display: false
+
     },
     {
       "type": "select",
@@ -270,16 +272,17 @@ export const tableOptionCust = {
       "type": "select",
       "label": "类型",
       "prop": "userType",
-      value: '00',
       "dicUrl": '/admin/dict/type/core_user_type',
       "span": 12,
+      value: '00',
+      disabled: true,
       "rules": [
         {
           required: true,
           message: '请选择类型',
         }
       ],
-      disabled: true
+      
     },
     {
       "type": "input",
@@ -381,9 +384,10 @@ export const tableOptionCust = {
       ]
     },
     {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
       display: false
     },
@@ -1556,7 +1560,7 @@ export const tableOptionRetailer = {
           },{
             "type": "upload",
             "label": "身份证人像面",
-            "prop": "idCardFace",
+            "prop": "retailerIdCardFace",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
@@ -1570,7 +1574,7 @@ export const tableOptionRetailer = {
           {
             "type": "upload",
             "label": "身份证国徽面",
-            "prop": "idCardTna",
+            "prop": "retailerIdCardTna",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
@@ -2270,7 +2274,7 @@ export const openAccountCorporationOption = {
           "label": "协议模板编号",
           "prop": "protocolNumber",
           "dicUrl": '/admin/dict/type/sign_template',
-          disabled: true,
+          disabled: false,
           "span": 12,
           "rules": [
             {
@@ -2432,7 +2436,7 @@ export const openAccountRetailerOption = {
         },{
           "type": "upload",
           "label": "身份证人像面",
-          "prop": "idCardFace",
+          "prop": "retailerIdCardFace",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -2446,7 +2450,7 @@ export const openAccountRetailerOption = {
         {
           "type": "upload",
           "label": "身份证国徽面",
-          "prop": "idCardTna",
+          "prop": "retailerIdCardTna",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -2839,7 +2843,7 @@ export const openAccountRetailerOption = {
           "label": "协议模板编号",
           "prop": "protocolNumber",
           "dicUrl": '/admin/dict/type/sign_template',
-          disabled: true,
+          disabled: false,
           "span": 12,
           "rules": [
             {

@@ -22,7 +22,7 @@
                        :data="tableData"
                        :permission="permissionList"
                        :table-loading="tableLoading"
-                       :option="tableOption"
+                       :option="tableOptionEX"
                        @on-load="getList"
                        @search-change="searchChange"
                        @refresh-change="refreshChange"
@@ -38,7 +38,7 @@
 
 <script>
     import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorgankeyconf'
-    import {tableOption} from '@/const/crud/core/coreorgankeyconf_much'
+    import {tableOptionEX} from '@/const/crud/core/coreorgankeyconf_much'
     import {mapGetters} from 'vuex'
 
     export default {
@@ -53,7 +53,7 @@
                     pageSize: 20 // 每页显示多少条
                 },
                 tableLoading: false,
-                tableOption: tableOption
+                tableOptionEX: tableOptionEX
             }
         },
         computed: {
