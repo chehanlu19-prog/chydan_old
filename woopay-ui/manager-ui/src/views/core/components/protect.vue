@@ -103,7 +103,7 @@
         protectVisible: false,
         dialogTitle: "",
         userType: "",
-        protectAccountOption: "",
+        protectAccountOption: {},
         formDataProtectAccount: {},
         headers: {
           Authorization: "Bearer " + store.getters.access_token,
@@ -124,6 +124,7 @@
     methods: {
       async init(row) {
         if (row.userType == "00" || row.userType == "01") {
+          await this.$nextTick()
           await getOpenWindowData(row.organId).then(async (res) => {
             this.userType = row.userType
             this.formDataProtectAccount = row;
@@ -131,18 +132,14 @@
             if (row.userType == "00") {
               this.dialogTitle = "企业用户开户信息维护"
               // 企业
-              this.protectAccountOption = JSON.parse(
-                JSON.stringify(tableOptionCorporation)
-              );
+              this.protectAccountOption = tableOptionCorporation
               // 给一些默认值
               // 经办人证件类型默认身份证
               this.formDataProtectAccount.consigneeCredentialType = "0"
             } else if (row.userType == "01") {
               this.dialogTitle = "个人工商体开户信息维护"
               // 个体
-              this.protectAccountOption = JSON.parse(
-                JSON.stringify(tableOptionRetailer)
-              );
+              this.protectAccountOption = tableOptionRetailer
               // 给一些默认值
               // 统一社会信用代码值读取基础信息中的唯一识别号
               this.formDataProtectAccount.retailerRegNumber = row.uniqueId
@@ -360,7 +357,6 @@
         done();
       },
       close() {
-        console.log(363)
         this.$refs.formDataProtectAccount.resetFields();
         this.$refs.formDataProtectAccount.clearValidate()
         this.retailerLicenseImgUrl = ''
