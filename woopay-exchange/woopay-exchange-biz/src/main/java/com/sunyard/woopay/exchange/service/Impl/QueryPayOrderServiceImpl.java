@@ -44,8 +44,12 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		log.info("请求订单服务查询支付订单信息：【请求源编号：{},外部订单号{},平台订单号{}】", request.getSourceId(), reqContentDto.getOutOrderId(), reqContentDto.getOrderId());
 		//查询表中的订单信息
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+		//当平台订单号不为空时，优先按照平台订单号进行查询
+		if(reqContentDto.getOrderId()!=null && reqContentDto.getOrderId()!=""){
+			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+		}else{
+			payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+		}
 		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(r.isFail()){
 			queryPayOrderRespDto.setResult("F");
