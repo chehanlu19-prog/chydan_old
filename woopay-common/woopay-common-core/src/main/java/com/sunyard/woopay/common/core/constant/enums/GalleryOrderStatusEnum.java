@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 分账状态枚举
+ * 通道支付状态枚举
  */
 public enum GalleryOrderStatusEnum implements EnumAware {
 

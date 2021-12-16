@@ -126,7 +126,7 @@ public class QueryManager {
 			RefundQueryResDto respDto = new RefundQueryResDto();
 			respDto.setStatus("3");
 			respDto.setTxSN(orderLogRefund.getRefundId());
-
+			respDto.setResponseTime(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			/**
 			 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
 			 */
@@ -136,11 +136,13 @@ public class QueryManager {
 			}else if(respDto.getStatus().equals("30")){
 				respDto1.setOrderStatus("4");
 			}
+
 			respDto1.setRefundId(respDto.getTxSN());
+			respDto1.setResponseTime(respDto.getResponseTime());
+			respDto1.setResponseCode(respDto.getResponseCode());
+			respDto1.setResponseMessage(respDto.getResponseMessage());
 			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
-			if(StringUtils.isNotEmpty(respDto1.getOrderStatus())){
-				refundNotifyManager.refundResultNotify(respDto1);
-			}
+			refundNotifyManager.refundResultNotify(respDto1);
 		}
 	}
 
