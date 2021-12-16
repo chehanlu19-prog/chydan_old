@@ -61,8 +61,10 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 
     @Override
     public Page<CrIouInfo> queryPage(Page page, CrIouInfoReqDto crIouInfo) {
-		crIouInfo.setStartBorrowDate(crIouInfo.getBorrowDate()[0]);
-		crIouInfo.setEndBorrowDate(crIouInfo.getBorrowDate()[1]);
+		if(crIouInfo.getBorrowDate() != null && crIouInfo.getBorrowDate().length>0) {
+			crIouInfo.setStartBorrowDate(crIouInfo.getBorrowDate()[0]);
+			crIouInfo.setEndBorrowDate(crIouInfo.getBorrowDate()[1]);
+		}
         return baseMapper.queryPage(page, crIouInfo);
     }
 }

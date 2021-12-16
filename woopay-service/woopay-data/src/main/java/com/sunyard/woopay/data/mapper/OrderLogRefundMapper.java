@@ -17,9 +17,12 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
+import com.sunyard.woopay.data.po.QueryRefundReqDto;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 退款订单流水表
@@ -29,5 +32,10 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface OrderLogRefundMapper extends WoopayBaseMapper<OrderLogRefund> {
+
+
+	//前端查询主订单
+	Page<OrderLogRefund> queryPage(@Param("page") Page page, @Param("query") QueryRefundReqDto queryRefundReqDto);
+
 
 }

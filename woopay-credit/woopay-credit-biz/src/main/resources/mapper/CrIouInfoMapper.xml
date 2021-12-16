@@ -63,6 +63,9 @@
 			<if test="crIouInfo.merchantName!=null and !(crIouInfo.merchantName).equals('')">
 				and MERCHANT_NAME = #{crIouInfo.merchantName}
 			</if>
+			<if test="crIouInfo.merchantId!=null and !(crIouInfo.merchantId).equals('')">
+				and MERCHANT_ID = #{crIouInfo.merchantId}
+			</if>
 			<if test="crIouInfo.funderName!=null and !(crIouInfo.funderName).equals('')">
 				and FUNDER_NAME = #{crIouInfo.funderName}
 			</if>

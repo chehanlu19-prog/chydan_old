@@ -1,14 +1,7 @@
 <template>
   <div class="mod-config">
     <basic-container>
-      <!-- <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
-        <el-form-item>
-          <el-button v-if="permissions.data_acctinfomain_add" icon="el-icon-plus" type="primary"
-            @click="addOrUpdateHandle()">新增</el-button>
-          <el-button v-if="permissions.data_acctinfomain_export" icon="el-icon-download" type="primary" plain
-            @click="exportExcel()">导出</el-button>
-        </el-form-item>
-      </el-form> -->
+
       <el-form :inline="true" :model="formInline" class="demo-form-inline" ref="formInline">
         <el-row :gutter="20">
           <el-col :span="5">
@@ -17,11 +10,7 @@
                 <el-option v-for="(item,index) in blngSrcTpData" :key="index" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
-              <!-- /admin/dict/type/core_organ_type -->
-              <!-- <el-select v-model="formInline.blngSrcTp" clearable>
-                <el-option label="1" value="1"></el-option>
-                <el-option label="2" value="2"></el-option>
-              </el-select> -->
+
             </el-form-item>
           </el-col>
           <el-col :span="5">
@@ -30,8 +19,7 @@
                 <el-option v-for="(item,index) in acctNoData" :key="index" :label="item.name" :value="item.organId">
                 </el-option>
               </el-select>
-              <!-- blngSrcTpData -->
-              <!-- <el-input v-model="formInline.name" clearable></el-input> -->
+
             </el-form-item>
           </el-col>
           <el-col :span="5">
@@ -40,10 +28,7 @@
                 <el-option v-for="(item,index) in statusData" :key="index" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
-              <!-- <el-select v-model="formInline.status" clearable>
-                <el-option label="1" value="1"></el-option>
-                <el-option label="2" value="2"></el-option>
-              </el-select> -->
+
             </el-form-item>
           </el-col>
           <el-col :span="5">
@@ -73,21 +58,12 @@
           </el-table-column>
           <el-table-column prop="acctNo" header-align="center" align="center" label="账户号">
           </el-table-column>
+          <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
+          </el-table-column>
           <!-- 使用字典 -->
           <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
             label="通道名称">
-            <!-- <template slot-scope="scope"> -->
-            <!-- galleryName -->
-            <!-- {{galleryData.find(item=>{
-             return  (item.galleryId==scope.row.galleryId)
-           })}} -->
-            <!-- {{galleryData.find(item=>item.galleryId==scope.row.galleryId)}} -->
-            <!-- {{scope.row.tag}}} -->
-            <!-- <div>
 
-          </div> -->
-            <!-- {{const a=galleryData.find(item=>item.galleryId==scope.row.galleryId)}} -->
-            <!-- </template> -->
           </el-table-column>
           <!-- 暂时没有 -->
           <!--  <el-table-column prop="acctName" header-align="center" align="center" label="通道用户号">
@@ -104,8 +80,11 @@
           <el-table-column prop="status" header-align="center" align="center" label="账户状态" :formatter="stuatusFormat">
           </el-table-column>
 
-          <el-table-column header-align="center" align="center" label="操作" fixed="right" width="100">
+          <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
+              <!-- {{scope.row}} -->
+              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children" @click="openChildren(scope.row)">开通电子账簿
+              </el-button>
               <el-button type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row)">详情
               </el-button>
               <!-- <el-button type="text" size="small" icon="el-icon-delete"
@@ -122,8 +101,20 @@
         </el-pagination>
       </div>
       <!-- 弹窗, 新增 / 修改 -->
-      <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
+      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatusData" :ismain="ismain" :booktypeData="booktypeData" :acctypeData="acctypeData" :statusData="statusData" :blngSrcTpData="blngSrcTpData" :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
     </basic-container>
+    <el-dialog
+      title="开通电子账簿"
+      :close-on-click-modal="false"
+      :visible.sync="dialogVisible"
+      width="40%"
+      >
+      <span slot="footer" class="dialog-footer">
+          <el-button @click="dialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
+        </span>
+      </el-dialog>
+
   </div>
 </template>
 
@@ -148,11 +139,13 @@
   export default {
     data() {
       return {
+        ismain:true,
         dataForm: {
           key: ''
         },
         statusData:[],
         blngSrcTpData: [],
+        accbookstatusData:[],
         searchForm: {},
         dataList: [],
         pageIndex: 1,
@@ -161,13 +154,16 @@
         dataListLoading: false,
         galleryData: [],
         acctNoData: [],
+        acctypeData:[],
+        booktypeData:[],
         addOrUpdateVisible: false,
 
         formInline: {
           blngSrcId: '',
           status: '',
           blngSrcTp: ''
-        }
+        },
+        dialogVisible:false,
       }
     },
     components: {
@@ -181,6 +177,10 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      openChildren(row){
+        //开通电子账簿
+        this.dialogVisible=true;
+      },
       getDict() {
         remote('core_organ_type').then(response => {
           const code = response.data.code
@@ -189,11 +189,34 @@
             this.blngSrcTpData = _data
           }
         })
+        remote('acct_book_status').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data = response.data.data
+            this.accbookstatusData = _data
+          }
+        })
         remote('open_type').then(response => {
           const code = response.data.code
           if (code === 0) {
             const _data0 = response.data.data
             this.statusData = _data0
+          }
+        })
+        //账户类型
+        remote('acct_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data0 = response.data.data
+            this.acctypeData = _data0
+          }
+        })
+        //子账户类型
+        remote('book_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data0 = response.data.data
+            this.booktypeData = _data0
           }
         })
 
@@ -262,15 +285,16 @@
       },
       // 新增 / 修改
       addOrUpdateHandle(row) {
-        console.log(row,"row")
         // const id=row.bookNo?row.bookNo:row.bookNo
         this.addOrUpdateVisible = true
         this.$nextTick(() => {
           if(row.bookNo){
-            console.log("1")
+            //子单
+            this.ismain=false;
              this.$refs.addOrUpdate.inits(row.bookNo)
           }else{
-             console.log("2")
+             //主单
+             this.ismain=true;
              this.$refs.addOrUpdate.init(row.acctNo)
           }
 
