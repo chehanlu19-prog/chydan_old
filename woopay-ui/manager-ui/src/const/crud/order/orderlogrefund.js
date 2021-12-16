@@ -78,7 +78,7 @@ export const tableOption = {
       "prop": "refundStatus",
       "span": 12,
       search:true,
-      'dicUrl': '/admin/dict/type/order_status',
+      'dicUrl': '/admin/dict/type/refund_status',
     }, /* {
       "type": "input",
       "label": "商户编号",
