@@ -36,10 +36,16 @@ export const tableOption = {
   "column": [
 	  {
       "type": "input",
-      "label": "支付方式编号",
+      "label": "支付方式",
       "prop": "payMethId",
       "span": 12,
-      addDisplay:false,
+      addDisplay:true,
+      "rules": [
+        {
+          required: true,
+          message: '请输入支付方式',
+        }
+      ],
       editDisabled:true
     },
     {

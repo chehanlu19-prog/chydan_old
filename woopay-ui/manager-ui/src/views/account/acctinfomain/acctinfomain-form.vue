@@ -162,7 +162,7 @@
 
         </el-row>
       </div>
-
+     
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="visible = false">关闭</el-button>
@@ -216,7 +216,7 @@
           galleryName: ''
         },
         dataRule: {
-
+         
         }
       }
     },
