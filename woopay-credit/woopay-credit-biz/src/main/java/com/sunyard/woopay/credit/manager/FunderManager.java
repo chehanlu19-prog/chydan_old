@@ -1,5 +1,6 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -31,13 +32,13 @@ public class FunderManager {
 		try {
 			//参数校验
 			req.validateParam();
-			//todo 资方
-//			FunderResponse response = funderClient.funderExecute(req);
-//			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
-			CustInComeRespDto custInComeRespDto = new CustInComeRespDto();
-			custInComeRespDto.setDefaultQuota("2000.00");
-			custInComeRespDto.setResult("S");
-			custInComeRespDto.setResultMsg("成功");
+			FunderResponse response = funderClient.funderExecute(req);
+			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
+			if(!"10000".equals(response.getCode())){
+				log.info("用户进件调用资方接口失败");
+				return null;
+			}
+			CustInComeRespDto custInComeRespDto =  JSONUtil.toBean((JSONObject) response.getData(),CustInComeRespDto.class);
 			return custInComeRespDto;
 		} catch (Exception e) {
 			log.info("用户进件失败",e);
@@ -47,28 +48,36 @@ public class FunderManager {
 
 	/**
 	 * 客户借款申请
-	 * @param reqDto
+	 * @param req
 	 * @return
 	 */
-	public ResultRespDto custBorrowApply(CustBorrowApply reqDto){
-		ResultRespDto resultRespDto = new ResultRespDto();
+	public ResultRespDto custBorrowApply(CustBorrowApply req){
 		try {
-			resultRespDto.setResult("S");
-			resultRespDto.setResultMsg("成功");
+			req.validateParam();
+			FunderResponse response = funderClient.funderExecute(req);
+			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
+			if(!"10000".equals(response.getCode())){
+				log.info("客户借款申请调用资方接口失败");
+				return null;
+			}
+			ResultRespDto resultRespDto =  JSONUtil.toBean((JSONObject) response.getData(),ResultRespDto.class);
+			return resultRespDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.info("客户借款申请失败",e);
+			return null;
 		}
-		return resultRespDto;
 	}
 
 	/**
 	 * 放款通知
-	 * @param reqDto
+	 * @param req
 	 * @return
 	 */
-	public ResultRespDto loanNotify(CustLoanNotify reqDto){
+	public ResultRespDto loanNotify(CustLoanNotify req){
 		ResultRespDto resultRespDto = new ResultRespDto();
 		try {
+			FunderResponse response = funderClient.funderExecute(req);
+			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			resultRespDto.setResult("S");
 			resultRespDto.setResultMsg("成功");
 
@@ -80,15 +89,16 @@ public class FunderManager {
 
 	/**
 	 * 客户退款通知
-	 * @param reqDto
+	 * @param req
 	 * @return
 	 */
-	public ResultRespDto custRefundNotify(CustRefundNotify reqDto){
+	public ResultRespDto custRefundNotify(CustRefundNotify req){
 		ResultRespDto resultRespDto = new ResultRespDto();
 		try {
+			FunderResponse response = funderClient.funderExecute(req);
+			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			resultRespDto.setResult("S");
 			resultRespDto.setResultMsg("成功");
-
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -96,13 +106,15 @@ public class FunderManager {
 	}
 
 	/**
-	 * 客户退款通知
-	 * @param reqDto
+	 * 商户退款通知
+	 * @param req
 	 * @return
 	 */
-	public ResultRespDto mchRefundNotify(MchRefundNotify reqDto){
+	public ResultRespDto mchRefundNotify(MchRefundNotify req){
 		ResultRespDto resultRespDto = new ResultRespDto();
 		try {
+			FunderResponse response = funderClient.funderExecute(req);
+			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			resultRespDto.setResult("S");
 			resultRespDto.setResultMsg("成功");
 
@@ -114,12 +126,14 @@ public class FunderManager {
 
 	/**
 	 * 客户退款申请
-	 * @param reqDto
+	 * @param req
 	 * @return
 	 */
-	public ResultRespDto custRefundApply(CustRefundApply reqDto){
+	public ResultRespDto custRefundApply(CustRefundApply req){
 		ResultRespDto resultRespDto = new ResultRespDto();
 		try {
+			FunderResponse response = funderClient.funderExecute(req);
+			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			resultRespDto.setResult("S");
 			resultRespDto.setResultMsg("成功");
 
@@ -133,7 +147,7 @@ public class FunderManager {
 	 * 商户进件
 	 * @return
 	 */
-	public R merchantIncome(MerchantIncomeReqDto req){
+	public R merchantIncome(MerchantIncome req){
 		try {
 			//参数校验
 			req.validateParam();

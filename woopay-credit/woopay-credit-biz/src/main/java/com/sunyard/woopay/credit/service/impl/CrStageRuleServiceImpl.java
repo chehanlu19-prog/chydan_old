@@ -66,7 +66,6 @@ public class CrStageRuleServiceImpl extends ServiceImpl<CrStageRuleMapper, CrSta
 		crStageRule.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 		crStageRule.setCreatedTime(LocalDateTime.now());
 		crStageRule.setUpdatedTime(LocalDateTime.now());
-		crStageRule.setUpdatedUserId(crStageRule.getCreatedUserId());
 		return SqlHelper.retBool(baseMapper.insert(crStageRule));
     }
 }

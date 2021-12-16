@@ -216,48 +216,20 @@ export default {
           .catch((err) => {
             console.log(err);
           });
-      } else {
-        this.$message.warning("当前是脏数据：userType:" + row.userType);
-      }
-    },
-    // 解析返回的数据
-    resolutionData(data) {
-      if (data.length > 0) {
-        data.forEach((item) => {
-          let items = JSON.parse(item.paramValue);
-          Object.keys(items).forEach((key) => {
-            // 缺少解析图片的代码
-            // 普通数据赋值
-            // key == "consigneeFace" ||
-            // key == "consigneeTna" ||
-            if (
-              key == "unifiedSocialCreditImage" ||
-              key == "approvalImage" ||
-              key == "idCardFace" ||
-              key == "idCardTna" ||
-              key == "retailerIdCardFace" ||
-              key == "retailerIdCardTna" ||
-              key == "retailerLicenseImg"
-            ) {
-              this[`${key}Url`] = items[key].url;
-            }
-            this.formDataProtectAccount[key] = items[key];
-          });
-        });
-      }
-    },
-    // 图片上传
-    handleUploadSuccess([res, file], type) {
-      if (res.code == 0) {
-        console.log(res.data);
-        this.formDataProtectAccount[type] = res.data;
-        this.formDataProtectAccount[type].ImageContent = res.data.id;
-        this[`${type}Url`] = URL.createObjectURL(file.raw);
-      } else {
-        this.$message.warning("图片上传失败:" + res.msg);
-      }
-    },
-    //限制用户上传的图片格式和大小
+        }
+      },
+      // 图片上传
+      handleUploadSuccess([res, file], type) {
+        if (res.code == 0) {
+          console.log(res.data);
+          this.formDataProtectAccount[type] = res.data;
+          this.formDataProtectAccount[type].ImageContent = res.data.id;
+          this[`${type}Url`] = URL.createObjectURL(file.raw);
+        } else {
+          this.$message.warning("图片上传失败:" + res.msg);
+        }
+      },
+       //限制用户上传的图片格式和大小
     beforeAvatarUpload(file) {
       var testmsg = file.name.substring(file.name.lastIndexOf(".") + 1).toUpperCase();
       const isJPG = testmsg === "JPG"||testmsg === "BMP"||testmsg === "PNG";
@@ -273,6 +245,182 @@ export default {
       }
       return isJPG && isLt2M;
     },
+      // 组装数据
+      formatData() {
+        let BankAccount = {}
+        let data = {}
+        switch (this.userType) {
+          case '00':
+            // 绑卡信息
+            BankAccount = {
+              bankAccountNumber: '',
+              bankAccountName: '',
+              bankID: '',
+              branchName: '',
+              bankPhoneNumber: '',
+              bankProvince: '',
+              bankCity: ''
+            }
+            // 企业信息
+            const CorporationInfo = {
+              corporationName: '',
+              corporationShort: '',
+              csategoryType: '',
+              corEmail: '',
+              corAddress: '',
+              province: '',
+              city: '',
+              district: '',
+              industryBelongType: '',
+              industry: '',
+              scale: '',
+              basicAcctNo: '',
+              authCapital: '',
+              businessScope: '',
+              corType: '',
+              categoryType: '',
+              organId: '',
+              allLicenceExpiryDate: '',
+              unifiedSocialCreditCode:'',
+            }
+            //法人信息
+            const LegalPerson = {
+              legalPersonName: '',
+              legalCredentialType: '',
+              legalCredentialNumber: '',
+              legalPersonIssDate: '',
+              legalPersonExpiryDate: '',
+              legalPersonContactNumber: '',
+              legalPersonEmail: '',
+            }
+            //经办人信息
+            const Consignee = {
+              consigneeName: '',
+              consigneeCredentialType: '',
+              consigneeCredentialNumber: '',
+              consigneeIssDate: '',
+              consigneeExpiryDate: '',
+              consigneeContactNumber: '',
+            }
+            //经办人影印件
+            // const ConsigneePhoto = {
+            //   consigneeFace: '',
+            //   consigneeTna: '',
+            // }
+            //企业开户影印件
+            const CorporationPhoto = {
+              unifiedSocialCreditImage: '',
+              approvalImage: '',
+              idCardFace: '',
+              idCardTna: '',
+            }
+            // 组装数据
+            data = {
+              organId: this.formDataProtectAccount.organId,
+              paramName: "Retailer",
+              paramValue: {
+                BankAccount: packageData(BankAccount, this.formDataProtectAccount),
+                CorporationInfo: packageData(CorporationInfo, this.formDataProtectAccount),
+                LegalPerson: packageData(LegalPerson, this.formDataProtectAccount),
+                CorporationPhoto: packageData(CorporationPhoto, this.formDataProtectAccount),
+                Consignee: packageData(Consignee, this.formDataProtectAccount),
+                // ConsigneePhoto: packageData(ConsigneePhoto, this.formDataProtectAccount),
+              }
+            };
+            break;
+          case '01':
+            // 绑卡信息
+            BankAccount = {
+              bindingTxSN: '',
+              bankID: '',
+              bankAccountNumber: '',
+              bankPhoneNumber: '',
+              cnapsCode: '',
+              branchName: '',
+              bankProvince: '',
+              bankCity: '',
+              operationFlag: '',
+              bankCardType: '',
+              userID: '',
+              bankAccountName: ''
+            }
+            //经营者证件信息
+            const RetailerCertInfo = {
+              managerName: '',
+              managerCredentialType: '',
+              managerCredentialNumber: '',
+              managerIssDate: '',
+              managerExpiryDate: '',
+              managerCredentialAddress: '',
+              managerOccupation: '',
+              managerEmail: '',
+              managerContactNumber: ''
+            }
+            //经营者⼯商信息
+            const RetailerBussInfo = {
+              retailerRegNumber: '',
+              retailerName: '',
+              retailerFormation: '',
+              retailerAddress: '',
+              retailerProvince: '',
+              retailerCity: '',
+              retailerDistrict: '',
+              retailerBusinessScope: '',
+              retailerLicenseIssDate: '',
+              retailerLicenseExpiryDate: ''
+            }
+            //经营者影印件
+            const RetailerPhoto = {
+              retailerLicenseImg: '',
+              retailerIdCardFace: '',
+              retailerIdCardTna: '',
+            }
+            data = {
+              organId: this.formDataProtectAccount.organId,
+              paramName: "RetailerCertInfo",
+              paramValue: {
+                // ManagerName : "",
+                BankAccount: packageData(BankAccount, this.formDataProtectAccount),
+                RetailerCertInfo: packageData(RetailerCertInfo, this.formDataProtectAccount),
+                RetailerBussInfo: packageData(RetailerBussInfo, this.formDataProtectAccount),
+                RetailerPhoto: packageData(RetailerPhoto, this.formDataProtectAccount),
+              },
+            }
+            break
+          default:
+            break;
+        }
+        return data
+      },
+      /**
+       * 提交按钮
+       **/
+      handleSubmit(form, done) {
+        addObjEx(this.formatData())
+          .then((data) => {
+            if (data.data.code == "0") {
+              this.$message.success("添加成功");
+              this.close()
+              done();
+              this.getList(this.pageEx);
+            } else {
+              this.$message.warning("失败:" + data.data.msg);
+            }
+            this.formDataProtectAccount[key] = items[key];
+          });
+    },
+    // 图片上传
+    handleUploadSuccess([res, file], type) {
+      if (res.code == 0) {
+        console.log(res.data);
+        this.formDataProtectAccount[type] = res.data;
+        this.formDataProtectAccount[type].ImageContent = res.data.id;
+        this[`${type}Url`] = URL.createObjectURL(file.raw);
+      } else {
+        this.$message.warning("图片上传失败:" + res.msg);
+      }
+    },
+   
     // 组装数据
     formatData() {
       let BankAccount = {};

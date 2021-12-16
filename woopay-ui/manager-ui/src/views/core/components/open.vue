@@ -453,7 +453,7 @@ export default {
       this.formatData(this.tabsActives)
         .submitUrl(this.formatData(this.tabsActives).data)
         .then((res) => {
-          if (res.data.code == "1") {
+          if (res.data.code == "0") {
             this.$message.success("成功");
           } else {
             this.$message.warning("失败:" + res.data.msg);
