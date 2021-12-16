@@ -34,6 +34,9 @@
 		<result column="uupdate_time" property="updateTime"/>
 		<result column="lock_flag" property="lockFlag"/>
 		<result column="udel_flag" property="delFlag"/>
+		<result column="organ_type" property="organType"/>
+		<result column="organ_id" property="organId"/>
+		<result column="organ_name" property="organName"/>
 		<result column="dept_id" property="deptId"/>
 		<result column="tenant_id" property="tenantId"/>
 		<result column="dept_name" property="deptName"/>
@@ -58,7 +61,13 @@
 		<result column="udel_flag" property="delFlag"/>
 		<result column="dept_id" property="deptId"/>
 		<result column="tenant_id" property="tenantId"/>
+		<result column="tenant_id" property="tenantId"/>
+		<result column="tenant_id" property="tenantId"/>
+		<result column="tenant_id" property="tenantId"/>
 		<result column="dept_name" property="deptName"/>
+		<result column="organ_type" property="organType"/>
+		<result column="organ_id" property="organId"/>
+		<result column="organ_name" property="organName"/>
 		<collection property="roleList" ofType="com.sunyard.woopay.admin.api.entity.SysRole">
 			<id column="role_id" property="roleId"/>
 			<result column="role_name" property="roleName"/>
@@ -154,6 +163,9 @@
 		u.del_flag,
 		u.lock_flag,
 		u.tenant_id,
+		u.organ_id,
+		u.organ_type,
+		u.organ_name,
 		 d.name  dept_name
 		FROM
 		sys_user  u

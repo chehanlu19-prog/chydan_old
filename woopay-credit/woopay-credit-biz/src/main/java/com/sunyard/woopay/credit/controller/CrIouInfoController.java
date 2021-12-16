@@ -17,16 +17,16 @@
 
 package com.sunyard.woopay.credit.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.credit.dto.req.CrIouInfoReqDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -53,8 +53,8 @@ public class CrIouInfoController {
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_view')" )
-    public R getCrIouInfoPage(Page page, CrIouInfo crIouInfo) {
-        return R.ok(crIouInfoService.page(page, Wrappers.query(crIouInfo)));
+    public R getCrIouInfoPage(Page page, CrIouInfoReqDto crIouInfo) {
+        return R.ok(crIouInfoService.queryPage(page, crIouInfo));
     }
 
 

@@ -137,4 +137,9 @@ public class UserVO implements Serializable {
 	@ApiModelProperty(value = "拥有的角色列表")
 	private List<SysRole> roleList;
 
+	private String organId;
+
+	private String organName;
+
+	private String organType;
 }

@@ -74,17 +74,21 @@ public class FunderManager {
 	 * @return
 	 */
 	public ResultRespDto loanNotify(CustLoanNotify req){
-		ResultRespDto resultRespDto = new ResultRespDto();
 		try {
+			req.validateParam();
 			FunderResponse response = funderClient.funderExecute(req);
 			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
-			resultRespDto.setResult("S");
-			resultRespDto.setResultMsg("成功");
-
+			if(!"10000".equals(response.getCode())){
+				log.info("放款通知调用资方接口失败");
+				return null;
+			}
+			ResultRespDto resultRespDto =  JSONUtil.toBean((JSONObject) response.getData(),ResultRespDto.class);
+			return resultRespDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.info("放款通知资方失败",e);
+			return null;
 		}
-		return resultRespDto;
+
 	}
 
 	/**

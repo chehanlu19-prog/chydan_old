@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.dto.req;
+package com.sunyard.woopay.data.po;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel
-public class QueryOrderLogRefundReqDto {
+public class QueryRefundReqDto {
 
 
 	/**
@@ -24,22 +24,17 @@ public class QueryOrderLogRefundReqDto {
 	@ApiModelProperty(value = "订单编号")
 	private String refundId;
 	/**
-	 * 父订单编号
-	 */
-	@ApiModelProperty(value="父订单编号")
-	private String prntRefundId;
-	/**
 	 * 外部订单编号
 	 */
 	@ApiModelProperty(value = "外部订单编号")
 	private String outRefundId;
 	/**
-	 * 交易日期范围（最小值,yyyy-MM-dd HH:mm:ss）
+	 * 交易日期范围（最小值,yyyy-MM-dd）
 	 */
 	@ApiModelProperty(value = "交易日期最小值")
 	private String afterDate;
 	/**
-	 * 交易日期范围（最大值,yyyy-MM-dd HH:mm:ss）
+	 * 交易日期范围（最大值,yyyy-MM-dd）
 	 */
 	@ApiModelProperty(value = "交易日期最大值")
 	private String beforeDate;

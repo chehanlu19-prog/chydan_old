@@ -1,86 +1,197 @@
 <template>
-  <el-dialog
-    :title="!dataForm.id ? '新增' : '修改'"
-    :close-on-click-modal="false"
-    :visible.sync="visible">
-    <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="80px">
-    <el-form-item label="账户名称" prop="acctName">
-      <el-input v-model="dataForm.acctName" placeholder="账户名称"></el-input>
-    </el-form-item>
-    <el-form-item label="账户类型（00-企业，01-个体, 03-个人）" prop="acctType">
-      <el-input v-model="dataForm.acctType" placeholder="账户类型（00-企业，01-个体, 03-个人）"></el-input>
-    </el-form-item>
-    <el-form-item label="所属源编号" prop="blngSrcId">
-      <el-input v-model="dataForm.blngSrcId" placeholder="所属源编号"></el-input>
-    </el-form-item>
-    <el-form-item label="所属源类型" prop="blngSrcTp">
-      <el-input v-model="dataForm.blngSrcTp" placeholder="所属源类型"></el-input>
-    </el-form-item>
-    <el-form-item label="通道编号" prop="galleryId">
-      <el-input v-model="dataForm.galleryId" placeholder="通道编号"></el-input>
-    </el-form-item>
-    <el-form-item label="外部用户ID" prop="outUserId">
-      <el-input v-model="dataForm.outUserId" placeholder="外部用户ID"></el-input>
-    </el-form-item>
-    <el-form-item label="外部通道电子账户号" prop="outAcctNo">
-      <el-input v-model="dataForm.outAcctNo" placeholder="外部通道电子账户号"></el-input>
-    </el-form-item>
-    <el-form-item label="账户金额" prop="totalAmt">
-      <el-input v-model="dataForm.totalAmt" placeholder="账户金额"></el-input>
-    </el-form-item>
-    <el-form-item label="账户可用余额" prop="usableAmt">
-      <el-input v-model="dataForm.usableAmt" placeholder="账户可用余额"></el-input>
-    </el-form-item>
-    <el-form-item label="账户在途余额" prop="pendAmt">
-      <el-input v-model="dataForm.pendAmt" placeholder="账户在途余额"></el-input>
-    </el-form-item>
-    <el-form-item label="账户冻结余额" prop="freezeAmt">
-      <el-input v-model="dataForm.freezeAmt" placeholder="账户冻结余额"></el-input>
-    </el-form-item>
-    <el-form-item label="币种" prop="currency">
-      <el-input v-model="dataForm.currency" placeholder="币种"></el-input>
-    </el-form-item>
-    <el-form-item label="账户生效时间" prop="effectTime">
-      <el-input v-model="dataForm.effectTime" placeholder="账户生效时间"></el-input>
-    </el-form-item>
-    <el-form-item label="账户失效时间" prop="invalidTime">
-      <el-input v-model="dataForm.invalidTime" placeholder="账户失效时间"></el-input>
-    </el-form-item>
-    <el-form-item label="账户状态" prop="status">
-      <el-input v-model="dataForm.status" placeholder="账户状态"></el-input>
-    </el-form-item>
-    <el-form-item label="删除标记" prop="deletedFlag">
-      <el-input v-model="dataForm.deletedFlag" placeholder="删除标记"></el-input>
-    </el-form-item>
-    <el-form-item label="更新标识" prop="updatedFlag">
-      <el-input v-model="dataForm.updatedFlag" placeholder="更新标识"></el-input>
-    </el-form-item>
-    <el-form-item label="可透支余额" prop="overQuota">
-      <el-input v-model="dataForm.overQuota" placeholder="可透支余额"></el-input>
-    </el-form-item>
-    <el-form-item label="创建时间" prop="createdTime">
-      <el-input v-model="dataForm.createdTime" placeholder="创建时间"></el-input>
-    </el-form-item>
-    <el-form-item label="修改时间" prop="updatedTime">
-      <el-input v-model="dataForm.updatedTime" placeholder="修改时间"></el-input>
-    </el-form-item>
+  <el-dialog :title="ismain==true?'主单详情':'子单详情'" :close-on-click-modal="false" :visible.sync="visible">
+    <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()"
+      label-width="100px">
+      <el-row :gutter="20" v-if="ismain==true">
+        <el-col :span="12">
+          <el-form-item label="账户名称" prop="acctName">
+            <el-input v-model="dataForm.acctName"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="账户类型" prop="acctType">
+            <el-input v-model="dataForm.acctType"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20" v-if="ismain==false">
+        <el-col :span="12">
+          <el-form-item label="账簿名称" prop="bookName">
+            <el-input v-model="dataForm.bookName"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="账簿类型" prop="bookType">
+            <el-input v-model="dataForm.bookType"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="机构编号" prop="blngSrcId">
+            <el-input v-model="dataForm.blngSrcId"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="机构名称" prop="blngSrcName">
+            <el-input v-model="dataForm.blngSrcName"></el-input>
+          </el-form-item>
+        </el-col>
+
+      </el-row>
+      <el-row :gutter="20" v-if="ismain==true">
+        <el-col :span="12">
+          <el-form-item label="机构类型" prop="blngSrcTp">
+            <el-input v-model="dataForm.blngSrcTp"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="通道名称" prop="galleryName">
+            <el-input v-model="dataForm.galleryName"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20" v-if="ismain==true">
+        <el-col :span="12">
+          <el-form-item label="通道编号" prop="galleryId">
+            <el-input v-model="dataForm.galleryId"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="外部用户ID" prop="outUserId">
+            <el-input v-model="dataForm.outUserId"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12" v-if="ismain==true">
+          <el-form-item label="外部通道电子账户号" prop="outAcctNo">
+            <el-input v-model="dataForm.outAcctNo"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12" v-if="ismain==false">
+          <el-form-item label="子账户号" prop="bookNo">
+            <el-input v-model="dataForm.bookNo"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item :label="ismain==true?'账户金额':'账簿总额'" prop="totalAmt">
+            <el-input v-model="dataForm.totalAmt"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item :label="ismain==true?'可用余额':'账簿可用余额'" prop="usableAmt">
+            <el-input v-model="dataForm.usableAmt"></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="在途余额" prop="pendAmt">
+            <el-input v-model="dataForm.pendAmt"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <div v-if="ismain==false">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item :label="ismain==true?'冻结余额':'账簿冻结余额'" prop="freezeAmt">
+              <el-input v-model="dataForm.freezeAmt"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="币种" prop="currency">
+              <el-input v-model="dataForm.currency"></el-input>
+            </el-form-item>
+
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="生效时间" prop="effectTime">
+              <el-input v-model="dataForm.effectTime"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="失效时间" prop="invalidTime">
+              <el-input v-model="dataForm.invalidTime"></el-input>
+            </el-form-item>
+
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item :label="ismain==true?'账户状态':'账簿状态'" prop="status">
+              <el-input v-model="dataForm.status"></el-input>
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+      </div>
+      <div v-if="ismain==true">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item :label="ismain==true?'冻结余额':'账簿冻结余额'" prop="freezeAmt">
+              <el-input v-model="dataForm.freezeAmt"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="币种" prop="currency">
+              <el-input v-model="dataForm.currency"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+           <el-form-item label="生效时间" prop="effectTime">
+             <el-input v-model="dataForm.effectTime"></el-input>
+           </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="失效时间" prop="invalidTime">
+              <el-input v-model="dataForm.invalidTime"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :span="12">
+           <el-form-item :label="ismain==true?'账户状态':'账簿状态'" prop="status">
+             <el-input v-model="dataForm.status"></el-input>
+           </el-form-item>
+          </el-col>
+
+        </el-row>
+      </div>
+     
     </el-form>
     <span slot="footer" class="dialog-footer">
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" @click="dataFormSubmit()" v-if="canSubmit">确定</el-button>
+      <el-button @click="visible = false">关闭</el-button>
     </span>
   </el-dialog>
 </template>
 
 <script>
-    import {getObj, addObj, putObj} from '@/api/account/acctinfomain'
+  import {
+    getObj,
+    addObj,
+    putObj
+  } from '@/api/account/acctinfomain'
+  import {
+    getObjs
+  } from '@/api/account/acctinfoelecbook'
 
-    export default {
-    data () {
+  export default {
+    props: ['ismain', 'statusData', 'accbookstatusData', 'booktypeData', 'blngSrcTpData', 'galleryData', 'acctNoData',
+      'acctypeData'
+    ],
+    data() {
       return {
         visible: false,
         canSubmit: false,
         dataForm: {
+          bookName: '',
+          bookType: '',
+          blngSrcName: '',
           acctNo: 0,
           acctName: '',
           acctType: '',
@@ -101,74 +212,16 @@
           updatedFlag: '',
           overQuota: '',
           createdTime: '',
-          updatedTime: ''
+          updatedTime: '',
+          galleryName: ''
         },
         dataRule: {
-          acctName: [
-            { required: true, message: '账户名称不能为空', trigger: 'blur' }
-          ],
-          acctType: [
-            { required: true, message: '账户类型（00-企业，01-个体, 03-个人）不能为空', trigger: 'blur' }
-          ],
-          blngSrcId: [
-            { required: true, message: '所属源编号不能为空', trigger: 'blur' }
-          ],
-          blngSrcTp: [
-            { required: true, message: '所属源类型不能为空', trigger: 'blur' }
-          ],
-          galleryId: [
-            { required: true, message: '通道编号不能为空', trigger: 'blur' }
-          ],
-          outUserId: [
-            { required: true, message: '外部用户ID不能为空', trigger: 'blur' }
-          ],
-          outAcctNo: [
-            { required: true, message: '外部通道电子账户号不能为空', trigger: 'blur' }
-          ],
-          totalAmt: [
-            { required: true, message: '账户金额不能为空', trigger: 'blur' }
-          ],
-          usableAmt: [
-            { required: true, message: '账户可用余额不能为空', trigger: 'blur' }
-          ],
-          pendAmt: [
-            { required: true, message: '账户在途余额不能为空', trigger: 'blur' }
-          ],
-          freezeAmt: [
-            { required: true, message: '账户冻结余额不能为空', trigger: 'blur' }
-          ],
-          currency: [
-            { required: true, message: '币种不能为空', trigger: 'blur' }
-          ],
-          effectTime: [
-            { required: true, message: '账户生效时间不能为空', trigger: 'blur' }
-          ],
-          invalidTime: [
-            { required: true, message: '账户失效时间不能为空', trigger: 'blur' }
-          ],
-          status: [
-            { required: true, message: '账户状态不能为空', trigger: 'blur' }
-          ],
-          deletedFlag: [
-            { required: true, message: '删除标记不能为空', trigger: 'blur' }
-          ],
-          updatedFlag: [
-            { required: true, message: '更新标识不能为空', trigger: 'blur' }
-          ],
-          overQuota: [
-            { required: true, message: '可透支余额不能为空', trigger: 'blur' }
-          ],
-          createdTime: [
-            { required: true, message: '创建时间不能为空', trigger: 'blur' }
-          ],
-          updatedTime: [
-            { required: true, message: '修改时间不能为空', trigger: 'blur' }
-          ]
+         
         }
       }
     },
     methods: {
-      init (id) {
+      init(id) {
         this.dataForm.acctNo = id || 0;
         this.visible = true;
         this.canSubmit = true;
@@ -176,32 +229,79 @@
           this.$refs['dataForm'].resetFields()
           if (this.dataForm.acctNo) {
             getObj(this.dataForm.acctNo).then(response => {
-                this.dataForm = response.data.data
+              this.dataForm = response.data.data;
+
+              this.changeLabel(this.dataForm)
             })
           }
         })
       },
+      changeLabel(paras) {
+        //机构类型
+        if (paras.blngSrcTp) {
+          let a = this.blngSrcTpData.find(item => item.value == paras.blngSrcTp)
+          a ? paras.blngSrcTp = a.label : paras.blngSrcTp = ''
+        }
+        //账户状态
+        if (paras.status) {
+          if (this.ismain == true) {
+            let a = this.statusData.find(item => item.value == paras.status)
+            a ? paras.status = a.label : paras.status = ''
+          } else {
+
+            let a = this.accbookstatusData.find(item => item.value == paras.status)
+            a ? paras.status = a.label : paras.status = ''
+          }
+
+        }
+        //账户类型
+        if (paras.acctType) {
+          let a = this.acctypeData.find(item => item.value == paras.acctType)
+          a ? paras.acctType = a.label : paras.acctType = ''
+        }
+        //子账户类型
+        if (paras.bookType) {
+          let a = this.booktypeData.find(item => item.value == paras.bookType)
+          a ? paras.bookType = a.label : paras.bookType = ''
+        }
+        //机构名称
+        let b = this.acctNoData.find(item => item.organId == paras.blngSrcId)
+        b ? paras.blngSrcName = b.name : paras.blngSrcName = '';
+        let c = this.galleryData.find(item => item.galleryId == paras.galleryId)
+        c ? paras.galleryName = c.galleryName : paras.galleryName = ''
+      },
+      inits(id) {
+        this.visible = true;
+        this.canSubmit = true;
+        this.$nextTick(() => {
+          this.$refs['dataForm'].resetFields()
+          getObjs(id).then(response => {
+            this.dataForm = response.data.data
+            this.changeLabel(this.dataForm)
+          })
+        })
+      },
       // 表单提交
-      dataFormSubmit () {
+      dataFormSubmit() {
         this.$refs['dataForm'].validate((valid) => {
           if (valid) {
             this.canSubmit = false;
             if (this.dataForm.acctNo) {
-                putObj(this.dataForm).then(data => {
-                    this.$notify.success('修改成功')
-                    this.visible = false
-                    this.$emit('refreshDataList')
-                }).catch(() => {
-                    this.canSubmit = true;
-                });
+              putObj(this.dataForm).then(data => {
+                this.$notify.success('修改成功')
+                this.visible = false
+                this.$emit('refreshDataList')
+              }).catch(() => {
+                this.canSubmit = true;
+              });
             } else {
-                addObj(this.dataForm).then(data => {
-                    this.$notify.success('添加成功')
-                    this.visible = false
-                    this.$emit('refreshDataList')
-                }).catch(() => {
-                    this.canSubmit = true;
-                });
+              addObj(this.dataForm).then(data => {
+                this.$notify.success('添加成功')
+                this.visible = false
+                this.$emit('refreshDataList')
+              }).catch(() => {
+                this.canSubmit = true;
+              });
             }
           }
         })

@@ -114,7 +114,8 @@ export const tableOption = {
       "span": 12,
       showColumn:true,
       addDisplay:false,
-      editDisplay: false
+      editDisplay: false,
+      "dicUrl": '/admin/user/userSelect',
     },	  {
       "type": "input",
       "label": "最后更新人",
@@ -122,7 +123,8 @@ export const tableOption = {
       "span": 12,
       showColumn:true,
       addDisplay:false,
-      editDisplay: false
+      editDisplay: false,
+      "dicUrl": '/admin/user/userSelect',
     },	 /* {
       "type": "input",
       "label": "删除标记",

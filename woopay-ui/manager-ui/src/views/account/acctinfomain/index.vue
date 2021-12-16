@@ -1,240 +1,313 @@
 <template>
   <div class="mod-config">
     <basic-container>
-      <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
-        <el-form-item>
-          <el-button v-if="permissions.data_acctinfomain_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>
-          <el-button v-if="permissions.data_acctinfomain_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>
-        </el-form-item>
+
+      <el-form :inline="true" :model="formInline" class="demo-form-inline" ref="formInline">
+        <el-row :gutter="20">
+          <el-col :span="5">
+            <el-form-item label="机构类型" prop="blngSrcTp">
+              <el-select v-model="formInline.blngSrcTp">
+                <el-option v-for="(item,index) in blngSrcTpData" :key="index" :label="item.label" :value="item.value">
+                </el-option>
+              </el-select>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="5">
+            <el-form-item label="机构名称" prop="blngSrcId">
+              <el-select v-model="formInline.blngSrcId">
+                <el-option v-for="(item,index) in acctNoData" :key="index" :label="item.name" :value="item.organId">
+                </el-option>
+              </el-select>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="5">
+            <el-form-item label="账户状态" prop="status">
+              <el-select v-model="formInline.status">
+                <el-option v-for="(item,index) in statusData" :key="index" :label="item.label" :value="item.value">
+                </el-option>
+              </el-select>
+
+            </el-form-item>
+          </el-col>
+          <el-col :span="5">
+            <el-form-item>
+              <el-button type="primary" @click="getDataList">查询</el-button>
+              <el-button @click="resetForm">清空</el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+
+
       </el-form>
 
       <div class="avue-crud">
-        <el-table
-                :data="dataList"
-                border
-                v-loading="dataListLoading">
-                      <el-table-column
-                    prop="acctNo"
-                    header-align="center"
-                    align="center"
-                    label="账户号">
-            </el-table-column>
-                      <el-table-column
-                    prop="acctName"
-                    header-align="center"
-                    align="center"
-                    label="账户名称">
-            </el-table-column>
-                      <el-table-column
-                    prop="acctType"
-                    header-align="center"
-                    align="center"
-                    label="账户类型（00-企业，01-个体, 03-个人）">
-            </el-table-column>
-                      <el-table-column
-                    prop="blngSrcId"
-                    header-align="center"
-                    align="center"
-                    label="所属源编号">
-            </el-table-column>
-                      <el-table-column
-                    prop="blngSrcTp"
-                    header-align="center"
-                    align="center"
-                    label="所属源类型">
-            </el-table-column>
-                      <el-table-column
-                    prop="galleryId"
-                    header-align="center"
-                    align="center"
-                    label="通道编号">
-            </el-table-column>
-                      <el-table-column
-                    prop="outUserId"
-                    header-align="center"
-                    align="center"
-                    label="外部用户ID">
-            </el-table-column>
-                      <el-table-column
-                    prop="outAcctNo"
-                    header-align="center"
-                    align="center"
-                    label="外部通道电子账户号">
-            </el-table-column>
-                      <el-table-column
-                    prop="totalAmt"
-                    header-align="center"
-                    align="center"
-                    label="账户金额">
-            </el-table-column>
-                      <el-table-column
-                    prop="usableAmt"
-                    header-align="center"
-                    align="center"
-                    label="账户可用余额">
-            </el-table-column>
-                      <el-table-column
-                    prop="pendAmt"
-                    header-align="center"
-                    align="center"
-                    label="账户在途余额">
-            </el-table-column>
-                      <el-table-column
-                    prop="freezeAmt"
-                    header-align="center"
-                    align="center"
-                    label="账户冻结余额">
-            </el-table-column>
-                      <el-table-column
-                    prop="currency"
-                    header-align="center"
-                    align="center"
-                    label="币种">
-            </el-table-column>
-                      <el-table-column
-                    prop="effectTime"
-                    header-align="center"
-                    align="center"
-                    label="账户生效时间">
-            </el-table-column>
-                      <el-table-column
-                    prop="invalidTime"
-                    header-align="center"
-                    align="center"
-                    label="账户失效时间">
-            </el-table-column>
-                      <el-table-column
-                    prop="status"
-                    header-align="center"
-                    align="center"
-                    label="账户状态">
-            </el-table-column>
-                      <el-table-column
-                    prop="deletedFlag"
-                    header-align="center"
-                    align="center"
-                    label="删除标记">
-            </el-table-column>
-                      <el-table-column
-                    prop="updatedFlag"
-                    header-align="center"
-                    align="center"
-                    label="更新标识">
-            </el-table-column>
-                      <el-table-column
-                    prop="overQuota"
-                    header-align="center"
-                    align="center"
-                    label="可透支余额">
-            </el-table-column>
-                      <el-table-column
-                    prop="createdTime"
-                    header-align="center"
-                    align="center"
-                    label="创建时间">
-            </el-table-column>
-                      <el-table-column
-                    prop="updatedTime"
-                    header-align="center"
-                    align="center"
-                    label="修改时间">
-            </el-table-column>
-                    <el-table-column
-                  header-align="center"
-                  align="center"
-                  label="操作">
+        <el-table :data="dataList" border row-key="unid" v-loading="dataListLoading"
+          :tree-props="{children: 'children', hasChildren: 'hasChildren'}">
+          <el-table-column type="index" width="50" label="序号" align="center">
+          </el-table-column>
+          <el-table-column prop="blngSrcTp" header-align="center" align="center" label="机构类型"
+            :formatter="blngSrcTpFormat">
+          </el-table-column>
+          <el-table-column prop="blngSrcId" header-align="center" align="center" label="机构编号">
+          </el-table-column>
+          <!-- 晚点给字典 -->
+          <el-table-column prop="acctNo" header-align="center" align="center" :formatter="acctNoFormat" label="机构名称">
+          </el-table-column>
+          <el-table-column prop="acctNo" header-align="center" align="center" label="账户号">
+          </el-table-column>
+          <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
+          </el-table-column>
+          <!-- 使用字典 -->
+          <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
+            label="通道名称">
+
+          </el-table-column>
+          <!-- 暂时没有 -->
+          <!--  <el-table-column prop="acctName" header-align="center" align="center" label="通道用户号">
+          </el-table-column> -->
+
+          <el-table-column prop="totalAmt" header-align="center" align="center" label="总金额">
+          </el-table-column>
+          <el-table-column prop="usableAmt" header-align="center" align="center" label="可用余额">
+          </el-table-column>
+          <el-table-column prop="pendAmt" header-align="center" align="center" label="在途余额">
+          </el-table-column>
+
+
+          <el-table-column prop="status" header-align="center" align="center" label="账户状态" :formatter="stuatusFormat">
+          </el-table-column>
+
+          <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
-              <el-button v-if="permissions.data_acctinfomain_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.acctNo)">修改</el-button>
-              <el-button v-if="permissions.data_acctinfomain_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.acctNo)">删除</el-button>
+              <!-- {{scope.row}} -->
+              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children" @click="openChildren(scope.row)">开通电子账簿
+              </el-button>
+              <el-button type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row)">详情
+              </el-button>
+              <!-- <el-button type="text" size="small" icon="el-icon-delete"
+                @click="deleteHandle(scope.row.acctNo)">删除</el-button> -->
             </template>
           </el-table-column>
         </el-table>
       </div>
 
       <div class="avue-crud__pagination">
-        <el-pagination
-                @size-change="sizeChangeHandle"
-                @current-change="currentChangeHandle"
-                :current-page="pageIndex"
-                :page-sizes="[10, 20, 50, 100]"
-                :page-size="pageSize"
-                :total="totalPage"
-                background
-                layout="total, sizes, prev, pager, next, jumper">
+        <el-pagination @size-change="sizeChangeHandle" @current-change="currentChangeHandle" :current-page="pageIndex"
+          :page-sizes="[10, 20, 50, 100]" :page-size="pageSize" :total="totalPage" background
+          layout="total, sizes, prev, pager, next, jumper">
         </el-pagination>
       </div>
       <!-- 弹窗, 新增 / 修改 -->
-      <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
+      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatusData" :ismain="ismain" :booktypeData="booktypeData" :acctypeData="acctypeData" :statusData="statusData" :blngSrcTpData="blngSrcTpData" :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
     </basic-container>
+    <el-dialog
+      title="开通电子账簿"
+      :close-on-click-modal="false"
+      :visible.sync="dialogVisible"
+      width="40%"
+      >
+      <span slot="footer" class="dialog-footer">
+          <el-button @click="dialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
+        </span>
+      </el-dialog>
+
   </div>
 </template>
 
 <script>
-  import {fetchList, delObj} from '@/api/account/acctinfomain'
+  import {
+    fetchList,
+    delObj
+  } from '@/api/account/acctinfomain'
+  import {
+    remote
+  } from '@/api/admin/dict'
+  import {
+    getPTSelectDic
+  } from '@/api/core/coreorganinfo'
+  import {
+    getList
+  } from '@/api/core/coreacqgalleryinfo'
   import TableForm from './acctinfomain-form'
-  import {mapGetters} from 'vuex'
+  import {
+    mapGetters
+  } from 'vuex'
   export default {
-    data () {
+    data() {
       return {
+        ismain:true,
         dataForm: {
           key: ''
         },
+        statusData:[],
+        blngSrcTpData: [],
+        accbookstatusData:[],
         searchForm: {},
         dataList: [],
         pageIndex: 1,
         pageSize: 10,
         totalPage: 0,
         dataListLoading: false,
-        addOrUpdateVisible: false
+        galleryData: [],
+        acctNoData: [],
+        acctypeData:[],
+        booktypeData:[],
+        addOrUpdateVisible: false,
+
+        formInline: {
+          blngSrcId: '',
+          status: '',
+          blngSrcTp: ''
+        },
+        dialogVisible:false,
       }
     },
     components: {
       TableForm
     },
-    created () {
-      this.getDataList()
+    created() {
+      this.getDataList();
+      this.getDict();
     },
     computed: {
       ...mapGetters(['permissions'])
     },
     methods: {
+      openChildren(row){
+        //开通电子账簿
+        this.dialogVisible=true;
+      },
+      getDict() {
+        remote('core_organ_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data = response.data.data
+            this.blngSrcTpData = _data
+          }
+        })
+        remote('acct_book_status').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data = response.data.data
+            this.accbookstatusData = _data
+          }
+        })
+        remote('open_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data0 = response.data.data
+            this.statusData = _data0
+          }
+        })
+        //账户类型
+        remote('acct_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data0 = response.data.data
+            this.acctypeData = _data0
+          }
+        })
+        //子账户类型
+        remote('book_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data0 = response.data.data
+            this.booktypeData = _data0
+          }
+        })
+
+        getPTSelectDic({
+          type: ''
+        }).then(res => {
+          const _data1= res.data.data;
+          this.acctNoData = _data1;
+
+        })
+
+        getList().then(res => {
+          const _data2=res.data.data
+          this.galleryData = _data2
+
+        })
+      },
+      blngSrcTpFormat(row, column) {
+        let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
+        return a ? a.label : ''
+      },
+      galleryIdFormat(row, column) {
+        let a1 = this.galleryData.find(item => item.galleryId == row.galleryId)
+        return a1 ? a1.galleryName : ''
+      },
+      acctNoFormat(row, column) {
+        let a2 = this.acctNoData.find(item => item.organId == row.blngSrcId)
+        return a2 ? a2.name : ''
+      },
+      stuatusFormat(row, column) {
+        let a3 = this.statusData.find(item => item.value == row.status)
+        return a3 ? a3.label : ''
+      },
+      onSubmit() {
+        this.getDataList();
+
+      },
+      resetForm() {
+        this.$refs.formInline.resetFields();
+        this.getDataList();
+      },
+
       // 获取数据列表
-      getDataList () {
+      getDataList() {
         this.dataListLoading = true
         fetchList(Object.assign({
           current: this.pageIndex,
           size: this.pageSize
-        })).then(response => {
+        }, this.formInline)).then(response => {
+          this.dataListLoading = false
           this.dataList = response.data.data.records
           this.totalPage = response.data.data.total
         })
-        this.dataListLoading = false
+
       },
       // 每页数
-      sizeChangeHandle (val) {
+      sizeChangeHandle(val) {
         this.pageSize = val
         this.pageIndex = 1
         this.getDataList()
       },
       // 当前页
-      currentChangeHandle (val) {
+      currentChangeHandle(val) {
         this.pageIndex = val
         this.getDataList()
       },
       // 新增 / 修改
-      addOrUpdateHandle (id) {
+      addOrUpdateHandle(row) {
+        // const id=row.bookNo?row.bookNo:row.bookNo
         this.addOrUpdateVisible = true
         this.$nextTick(() => {
-          this.$refs.addOrUpdate.init(id)
+          if(row.bookNo){
+            //子单
+            this.ismain=false;
+             this.$refs.addOrUpdate.inits(row.bookNo)
+          }else{
+             //主单
+             this.ismain=true;
+             this.$refs.addOrUpdate.init(row.acctNo)
+          }
+
+
         })
       },
       // 删除
-      deleteHandle (id) {
+      deleteHandle(id) {
         this.$confirm('是否确认删除ID为' + id, '提示', {
           confirmButtonText: '确定',
           cancelButtonText: '取消',
           type: 'warning'
-        }).then(function () {
+        }).then(function() {
           return delObj(id)
         }).then(data => {
           this.$message.success('删除成功')
@@ -243,7 +316,7 @@
       },
       //  导出excel
       exportExcel() {
-        this.downBlobFile('/data/acctinfomain/export', this.searchForm,'acctinfomain.xlsx')
+        this.downBlobFile('/data/acctinfomain/export', this.searchForm, 'acctinfomain.xlsx')
       }
     }
   }

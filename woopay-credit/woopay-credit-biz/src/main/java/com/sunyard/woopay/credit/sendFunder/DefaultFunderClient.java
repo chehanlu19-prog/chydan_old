@@ -45,7 +45,10 @@ public class DefaultFunderClient implements FunderClient {
 		signKeys.setKey(funderConfig.getMd5Key());
 		SignService signService = new SignServiceMD5Impl();
 		// 生成签名
+
+		log.info("data:{}",AnnotationUtils.read(request, SignField.class));
 		String sign = signService.sign(AnnotationUtils.read(request, SignField.class),signKeys);
+		log.info("sign:{}",sign);
 		// 签名
 		request.setSign(sign);
 		log.info("MD5签名:{}", sign);

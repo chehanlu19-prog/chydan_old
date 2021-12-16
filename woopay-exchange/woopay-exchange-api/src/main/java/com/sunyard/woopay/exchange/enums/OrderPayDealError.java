@@ -13,7 +13,7 @@ public enum OrderPayDealError implements EnumAware {
 	//业务异常
 	NO_ORDER_DATA_ERROR("40001001", "请求订单数据不存在"),
 	DIF_ORDER_AMT_ERROR("40001002", "请求订单总金额与原订单总金额不一致"),
-	ORDER_STATUS_ERROR("40001003", "订单状态异常"),
+	ORDER_STATUS_ERROR("40001003", "当前订单状态非待支付状态，不能发起支付"),
 	ORDER_END_PAY_TIME_ERROR("40001004", "订单已超时"),
 	ORDER_APP_TYPE_ERROR("40001005", "订单应用类型不一致"),
 	ORDER_SUB_DIFF_ERROR("40001006", "请求子单数量不一致"),

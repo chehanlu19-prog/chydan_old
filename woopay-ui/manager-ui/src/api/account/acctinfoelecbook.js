@@ -33,9 +33,9 @@ export function addObj(obj) {
   })
 }
 
-export function getObj(id) {
+export function getObjs(id) {
   return request({
-    url: '/data/acctinfoelecbook/' + id,
+    url: '/account/acctinfoelecbook/' + id,
     method: 'get'
   })
 }

@@ -40,18 +40,7 @@ public class FunderController {
 	@PostMapping(value = "/merchant/incoming/apply")
 	public R merchantIncome(@RequestBody MerchantIncome req) {
 		log.info("用户进件请求参数:{}", JSON.toJSON(req));
-		return R.ok(funderManager.merchantIncome(req));
-	}
-
-	/**
-	 * 客户进件
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "客户进件", notes = "商户进件")
-	@PostMapping(value = "/customer/incoming/apply")
-	public R customerIncome(@RequestBody CustomerInCome req) {
-		log.info("用户进件请求参数:{}", JSON.toJSON(req));
-		return R.ok(funderManager.customerIncome(req));
+		return funderManager.merchantIncome(req);
 	}
 
 	/**
@@ -64,6 +53,6 @@ public class FunderController {
 	@PostMapping(value = "/customer/repayment/notify")
 	public R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req) {
 		log.info("客户还款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(funderManager.custRepaymentNotify(req));
+		return funderManager.custRepaymentNotify(req);
 	}
 }

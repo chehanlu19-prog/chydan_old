@@ -17,12 +17,12 @@
 
 package com.sunyard.woopay.credit.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.credit.dto.req.CrIouInfoReqDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
-import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import org.apache.ibatis.annotations.Mapper;
-
-import java.util.List;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 借据信息表
@@ -32,5 +32,7 @@ import java.util.List;
  */
 @Mapper
 public interface CrIouInfoMapper extends WoopayBaseMapper<CrIouInfo> {
+
+    Page<CrIouInfo> queryPage(@Param("page") Page page, @Param("crIouInfo") CrIouInfoReqDto crIouInfo);
 
 }

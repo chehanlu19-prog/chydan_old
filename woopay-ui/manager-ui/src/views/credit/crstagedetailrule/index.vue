@@ -39,7 +39,7 @@
 <script>
     import {fetchList, getObj, addObj, putObj, delObj} from '@/api/credit/crstagedetailrule'
     import {tableOption} from '@/const/crud/credit/crstagedetailrule'
-    import {mapGetters} from 'vuex'
+    import {mapGetters,mapState} from 'vuex'
 
     export default {
         name: 'crstagedetailrule',
@@ -67,7 +67,10 @@
                     delBtn: this.vaildData(this.permissions.credit_crstagedetailrule_del, false),
                     editBtn: this.vaildData(this.permissions.credit_crstagedetailrule_edit, false)
                 };
-            }
+            },
+          ...mapState({
+            userInfo: (state) => state.user.userInfo,
+          }),
         },
         methods: {
           beforeOpen(done,type){
@@ -112,6 +115,7 @@
                 numOfPayment:row.numOfPayment,
                 downPaymentRatio:row.downPaymentRatio,
               })
+              params.updatedUserId = this.userInfo.userId;
                 putObj(params).then(data => {
                     this.$message.success('修改成功')
                     done()
@@ -127,6 +131,8 @@
                  numOfPayment:row.numOfPayment,
                  downPaymentRatio:row.downPaymentRatio,
                })
+                params.createdUserId = this.userInfo.userId;
+                params.updatedUserId = this.userInfo.userId;
                 addObj(params).then(data => {
                     this.$message.success('添加成功')
                     done()
