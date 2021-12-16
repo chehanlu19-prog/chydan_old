@@ -280,6 +280,34 @@ public class PayOrderManager {
 		return R.ok();
 	}
 
+	public R galleryLogQuery(GalleryLogQueryReqDto reqDto){
+
+		QueryWrapper queryManager = new QueryWrapper();
+		if(StringUtils.isNotEmpty(reqDto.getGalleryOrderId())){
+			queryManager.eq("gallery_order_id",reqDto.getGalleryOrderId());
+		}
+		if(StringUtils.isNotEmpty(reqDto.getOrderId())){
+			queryManager.eq("order_id",reqDto.getOrderId());
+		}
+		if(StringUtils.isNotEmpty(reqDto.getOrderType())){
+			queryManager.eq("order_type",reqDto.getOrderType());
+		}
+		List<OrderLogGallery> list =orderLogGalleryService.list(queryManager);
+		if(list.isEmpty()){
+			log.info("查询结果为空");
+			return R.failed("查询结果为空");
+		}
+		GalleryQueryListRespDto listRespDto = new GalleryQueryListRespDto();
+		List<GalleryQueryRespDto> resultList = new ArrayList<>();
+		for(OrderLogGallery orderLogGallery : list){
+			GalleryQueryRespDto respDto = new GalleryQueryRespDto();
+			BeanUtils.copyProperties(orderLogGallery,respDto);
+			resultList.add(respDto);
+		}
+		listRespDto.setGalleryQueryList(resultList);
+		return R.ok(listRespDto);
+	}
+
 	/**
 	 * 用户订单列表查询
 	 * @param reqDto

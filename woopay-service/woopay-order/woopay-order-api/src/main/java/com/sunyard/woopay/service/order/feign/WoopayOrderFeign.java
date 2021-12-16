@@ -86,6 +86,14 @@ public interface WoopayOrderFeign {
 	R galleryLogUpdate(@RequestBody GalleryLogUpdateReqDto reqDto);
 
 	/**
+	 * 查询订单支付通道流水表
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/gallery/query")
+	R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto);
+
+	/**
 	 * 用户订单列表查询
 	 * @param reqDto
 	 * @return
