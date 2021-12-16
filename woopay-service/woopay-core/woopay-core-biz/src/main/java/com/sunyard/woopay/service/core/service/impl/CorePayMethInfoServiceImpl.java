@@ -46,7 +46,7 @@ public class CorePayMethInfoServiceImpl extends ServiceImpl<CorePayMethInfoMappe
 
 	@Override
 	public Boolean saveInfo(CorePayMethInfo corePayMethInfo) {
-		corePayMethInfo.setPayMethId(sequence.nextNo());
+//		corePayMethInfo.setPayMethId(sequence.nextNo());
 		corePayMethInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 		corePayMethInfo.setCreatedTime(LocalDateTime.now());
 		corePayMethInfo.setUpdatedTime(LocalDateTime.now());
