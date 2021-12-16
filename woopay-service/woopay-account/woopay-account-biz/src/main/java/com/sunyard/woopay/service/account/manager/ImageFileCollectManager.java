@@ -8,11 +8,13 @@ import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
 import com.sunyard.woopay.service.account.dto.resp.ImageFileCollectRespDto;
 import com.sunyard.woopay.service.account.enums.AcctBizError;
 import com.sunyard.woopay.service.account.exception.AccountException;
+import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import com.sunyard.woopay.service.channel.dto.request.ImageInfo;
 import com.sunyard.woopay.service.channel.dto.request.PhotoCopyCollectDto;
@@ -44,6 +46,9 @@ public class ImageFileCollectManager {
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;
+
+    @Autowired
+    private AcctInfoMainService acctInfoMainService;
 
     @Autowired
     private AcctLogApplyService acctLogApplyService;
@@ -164,7 +169,16 @@ public class ImageFileCollectManager {
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
             photoCopyCollectDto.setBusinessType("10");
-//            photoCopyCollectDto.setUserID(acctLogApply.getBlngSrcId());
+
+            // 查询电子账户，获取用户编号，用于补发影印件
+            AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
+                    Wrappers.<AcctInfoMain>query().lambda()
+                            .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
+                            .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
+                            .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
+            if(null!=acctInfoMain && StringUtils.isNotEmpty(acctInfoMain.getOutUserId())){
+                photoCopyCollectDto.setUserID(acctInfoMain.getOutUserId());
+            }
 
             // 影印件采集存放集合
             ArrayList<ImageInfo> imageInfos = new ArrayList<>();

@@ -30,7 +30,7 @@ import java.util.Map;
  */
 @Slf4j
 @RestController
-@RequestMapping("/notice")
+@RequestMapping("/cpcn")
 public class NotifyController {
 
     @Autowired
