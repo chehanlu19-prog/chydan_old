@@ -56,17 +56,6 @@ public class RepaymentController {
 	}
 
 	/**
-	 * 生成借据还款计划
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "生成借据还款计划", notes = "生成借据还款计划")
-	@PostMapping(value = "/plan/create")
-	public R repaymentPlanCreate(@RequestBody CreatePaymentPlanReqDto req) {
-		log.info("生成借据还款计划请求参数:{}", JSON.toJSON(req));
-		return R.ok(repaymentManage.repaymentPlanCreate(req));
-	}
-
-	/**
 	 * 更新借据还款计划
 	 */
 	@Inner(value = false)
