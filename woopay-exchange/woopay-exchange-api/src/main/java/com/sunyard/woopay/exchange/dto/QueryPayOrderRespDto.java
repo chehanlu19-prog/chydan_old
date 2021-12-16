@@ -103,6 +103,18 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	private String merchantRemark;
 
 	/**
+	 * 订单状态
+	 */
+	@ApiModelProperty(value="订单状态")
+	private String orderStatus;
+
+	/**
+	 * 订单创建时间
+	 */
+	@ApiModelProperty(value="订单创建时间")
+	private String createdTime;
+
+	/**
 	 * 借据号
 	 */
 	@ApiModelProperty(value="借据号")
