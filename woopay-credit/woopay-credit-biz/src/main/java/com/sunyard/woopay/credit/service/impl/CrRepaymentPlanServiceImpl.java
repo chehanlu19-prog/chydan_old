@@ -16,15 +16,12 @@
  */
 package com.sunyard.woopay.credit.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
-import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
@@ -33,7 +30,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -128,27 +124,8 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
     @Override
-    public Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlan crRepaymentPlan) {
-		QueryWrapper<CrRepaymentPlan> query = Wrappers.query(crRepaymentPlan);
-		Page page1 = this.page(page, query);
-		List<CrRepaymentPlan> records = page1.getRecords();
-		List<CrRepaymentPlanResDto> list = new ArrayList<>();
-		for (int i = 0; i < records.size(); i++) {
-			CrRepaymentPlanResDto crRepaymentPlanResDto = new CrRepaymentPlanResDto();
-			BeanUtil.copyProperties(records.get(i), crRepaymentPlanResDto);
-			String iouId = records.get(i).getIouId();
-			CrIouInfo crIouInfo = crIouInfoService.getById(iouId);
-			crRepaymentPlanResDto.setCustomerId(crIouInfo.getCustomerId());
-			crRepaymentPlanResDto.setCustomerName(crIouInfo.getCustomerName());
-			crRepaymentPlanResDto.setMerchantId(crIouInfo.getMerchantId());
-			crRepaymentPlanResDto.setMerchantName(crIouInfo.getMerchantName());
-			crRepaymentPlanResDto.setFunderId(crIouInfo.getFunderId());
-			crRepaymentPlanResDto.setFunderName(crIouInfo.getFunderName());
-			list.add(crRepaymentPlanResDto);
-		}
-		Page<CrRepaymentPlanResDto> crRepaymentPlanResDtoPage = new Page<>();
-		BeanUtil.copyProperties(page1,crRepaymentPlanResDtoPage);
-		crRepaymentPlanResDtoPage.setRecords(list);
-		return crRepaymentPlanResDtoPage;
+    public Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanResDto crRepaymentPlanResDto) {
+
+		return baseMapper.queryPage(page,crRepaymentPlanResDto);
     }
 }

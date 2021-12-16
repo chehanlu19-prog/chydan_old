@@ -17,9 +17,12 @@
 
 package com.sunyard.woopay.credit.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 还款计划表
@@ -29,5 +32,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan> {
+
+    Page<CrRepaymentPlanResDto> queryPage(@Param("page") Page page, @Param("query") CrRepaymentPlanResDto crRepaymentPlanResDto);
 
 }
