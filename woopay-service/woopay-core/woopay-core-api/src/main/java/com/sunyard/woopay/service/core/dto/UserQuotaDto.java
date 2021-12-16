@@ -34,6 +34,10 @@ public class UserQuotaDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "资方编号")
     private String funderId;
 
+	@NotNull
+	@ApiModelProperty(value = "设备信息")
+	private DevcInfo devcInfo;
+
     @Override
     public void validateParam() {
         if(StringUtils.isEmpty(this.applyType)){
