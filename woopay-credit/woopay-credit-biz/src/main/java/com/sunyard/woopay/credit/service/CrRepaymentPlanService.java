@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 
@@ -67,6 +68,6 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
 	List<CrRepaymentPlan> queryDayBeforeRepay();
 
-    Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanResDto crRepaymentPlanResDto);
+    Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
 }

@@ -62,6 +62,15 @@
 			<if test="query.funderName!=null and !(query.funderName).equals('')">
 				and i.FUNDER_NAME = #{query.funderName}
 			</if>
+			<if test="query.startPlanRepayDate!=null and !(query.startPlanRepayDate).equals('')">
+				and p.PLAN_REPAY_DATE >= #{query.startPlanRepayDate}
+			</if>
+			<if test="query.endPlanRepayDate!=null and !(query.endPlanRepayDate).equals('')">
+				and  p.PLAN_REPAY_DATE &lt;= #{query.endPlanRepayDate}
+			</if>
+			<if test="query.repayStatus!=null and !(query.repayStatus).equals('')">
+				and p.REPAY_STATUS = #{query.repayStatus}
+			</if>
 		</where>
 	</select>
 </mapper>
