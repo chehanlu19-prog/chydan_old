@@ -38,7 +38,7 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 	@Override
 	public boolean saveInfo(OrderLogSplit orderLogSplit) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogSplit.setDeletedFlag("N");//未删除标记
+		orderLogSplit.setDeletedFlag("0");//未删除标记
 		orderLogSplit.setUpdatedTime(currentTime);
 		orderLogSplit.setCreatedTime(currentTime);
 		return super.save(orderLogSplit);

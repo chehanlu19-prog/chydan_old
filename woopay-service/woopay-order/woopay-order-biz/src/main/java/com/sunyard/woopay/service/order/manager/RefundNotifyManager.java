@@ -4,18 +4,19 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
+import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
+import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.math.BigDecimal;
 
 /**
  * @Description:
@@ -32,6 +33,7 @@ public class RefundNotifyManager {
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
+	private final OrderLogGalleryService orderLogGalleryService;
 
 	/**
 	 * 退款结果通知
@@ -46,32 +48,39 @@ public class RefundNotifyManager {
 	 */
 	public R refundResultNotify(RefundResultNotifyReqDto reqDto){
 		try {
-			//TODO 1.根据退款查询接口返回参数
 			//查询退款订单表
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("refund_id",reqDto.getRefundId());
 			OrderLogRefund orderLogRefund =orderLogRefundService.getOne(queryWrapper);
-			//更新退款订单状态
+			if(orderLogRefund == null){
+				return R.failed("未查到退款订单信息！");
+			}
+			//查询通道流水号
+			QueryWrapper galleryWrapper = new QueryWrapper();
+			galleryWrapper.eq("order_id",reqDto.getRefundId());
+			OrderLogGallery orderLogGallery =orderLogGalleryService.getOne(galleryWrapper);
+			if(orderLogGallery == null){
+				return R.failed("订单通道流水信息不存在！");
+			}
+			//更新退款订单状态，支付成功、支付失败
 			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), reqDto.getOrderStatus(), "");
-			//
-			if(reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode())){
+
+			//更新通道流水为支付成功、支付失败
+			orderLogGalleryService.updateGalleryStatus(orderLogGallery, reqDto.getOrderStatus());
+
+			boolean flag = reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode());
+			if(flag){
 				//更新主订单表的状态为-退款成功
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode());
+				//退还款单的时候，需要调信贷，客户退款通知
+				if(orderLogRefund.getRefundType().equals("01")){
+					R refundNotify = intoFeign.custRefundNotify(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId()));
+					if(refundNotify.isFail()){
+						return R.failed(RespCode.FAIL.value(), "调信贷中心：【客户退款通知失败】");
+					}
+				}
 			}
-		/*	//更新借据还款计划
-			UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
-			updatePaymentPlanReqDto.setOrderType(OrderTypeEnum.REPAY.getCode());//订单类型 -还款
-			updatePaymentPlanReqDto.setOrderId(reqDto.getRefundId());//还款/退款订单编号
-			updatePaymentPlanReqDto.setRepayDate(new Date());//日期
-			R updateRepaymentPlan = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
-			if(updateRepaymentPlan.isFail()){
-				return R.failed(RespCode.FAIL.value(), "更新借据还款计划失败");
-			}*/
-
-		/*	//TODO 恢复额度
-			refundNotifyManager.recoverQuota(orderLogRefund,orderLogPay.getFunderPayAmt());*/
 			//TODO 调营销系统 营销回退
-
 			return R.ok();
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -80,20 +89,15 @@ public class RefundNotifyManager {
 	}
 
 	/**
-	 * 退款成功后恢复额度
+	 * 客户退款通知
 	 * @return
 	 */
-	public void recoverQuota(OrderLogRefund orderLogRefund, BigDecimal amt){
-		QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-		//根据源支付订单号查询信息
-		quotaChangeReqDto.setMerchantId(orderLogRefund.getMerchantId());//商户编号
-		quotaChangeReqDto.setCustomerId(orderLogRefund.getCustomerId());//客户编号
-		quotaChangeReqDto.setChangeType("03");//变更类型 -恢复额度
-		quotaChangeReqDto.setChangeAmout(amt);//变更金额
-		R recoverQuota = intoFeign.quotaChange(quotaChangeReqDto);
-		if(recoverQuota.isFail()){
-			log.info("调信贷中心恢复额度服务失败，失败原因：【{}】",recoverQuota.getMsg());
-		}
+	public CustRefundNotifyReqDto refundNotifyReqDto(OrderLogRefund orderLogRefund,String galleryOrderId){
+		CustRefundNotifyReqDto refundNotifyReqDto = new CustRefundNotifyReqDto();
+		refundNotifyReqDto.setGalleryOrderId(galleryOrderId);
+		refundNotifyReqDto.setRefundOrderId(orderLogRefund.getRefundId());
+		refundNotifyReqDto.setRepayOrderId(orderLogRefund.getRefundOriOrderId());
+		return refundNotifyReqDto;
 	}
 
 

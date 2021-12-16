@@ -150,6 +150,9 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
                     Map<String, Object> extra = new HashMap<>(8);
                     extra.put("isLock", !deptOwnIdList.contains(dept.getDeptId()));
                     extra.put("createTime", dept.getCreateTime());
+                    extra.put("organType", dept.getOrganType());
+                    extra.put("organId", dept.getOrganId());
+                    extra.put("organName", dept.getOrganName());
                     treeNode.setExtra(extra);
                     return treeNode;
                 }).collect(Collectors.toList());

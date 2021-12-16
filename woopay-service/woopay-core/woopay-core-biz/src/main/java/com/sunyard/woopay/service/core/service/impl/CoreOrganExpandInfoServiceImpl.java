@@ -171,7 +171,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			R r=accountServiceFeign.imageFileCollect(dto);
 			log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
 			if(r.isFail()){
-				log.error("影印件采集失败，原因：{}", JSONUtil.toJsonStr(dto));
+				log.error("影印件采集失败，原因：{}", JSONUtil.toJsonStr(r));
 				return R.failed(r.getMsg());
 			} else {
 				ImageFileCollectRespDto respDto = ConvertUtils.convertData(r.getData(), ImageFileCollectRespDto.class);
@@ -523,7 +523,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
 			consigneePersonInfo.setName(consigneePo.getConsigneeName());
 			consigneePersonInfo.setType(consigneePo.getConsigneeCredentialType());
-			consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumber());
+			consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumbe());
 			consigneePersonInfo.setIssDate(consigneePo.getConsigneeIssDate());
 			consigneePersonInfo.setExpiryDate(consigneePo.getConsigneeExpiryDate());
 			consigneePersonInfo.setContactNumber(consigneePo.getConsigneeContactNumber());

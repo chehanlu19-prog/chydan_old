@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import com.alibaba.druid.sql.visitor.functions.Isnull;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -113,13 +114,15 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public List<CoreOrganInfo> selectDic(String type) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		if(type.equals("")||type==null){
+		if(!type.equals("")){
+			queryWrapper.eq(type!=null,"type",type);
+			return baseMapper.selectList(queryWrapper);
 
 		}else {
-			queryWrapper.eq(type!=null,"type",type);
+			return baseMapper.selectList(null);
 		}
 
-		return baseMapper.selectList(queryWrapper);
+
 	}
 
 	@Override

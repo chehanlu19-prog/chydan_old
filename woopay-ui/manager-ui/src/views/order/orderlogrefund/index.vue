@@ -30,7 +30,7 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel">
+                       @row-del="rowDel" @tree-load="treeLoad">
             </avue-crud>
         </basic-container>
     </div>
@@ -45,6 +45,7 @@
         name: 'orderlogrefund',
         data() {
             return {
+                maps: new Map(),
                 searchForm: {},
                 tableData: [],
                 page: {
@@ -73,8 +74,12 @@
                     current: page.currentPage,
                     size: page.pageSize
                 }, params, this.searchForm )).then(response => {
-                    this.tableData = response.data.data.records
-                    this.page.total = response.data.data.total
+                  let arr = [...response.data.data.list];
+                  for(let item of arr){
+                    item.hasChildren = true;
+                  }
+                    this.tableData=arr
+                    this.page.total = response.data.data.num
                     this.tableLoading = false
                 }).catch(() => {
                     this.tableLoading=false
@@ -109,6 +114,23 @@
                 }).catch(() => {
                     loading();
                 });
+            },
+            treeLoad(node, child, resolve) { // 懒加载子级
+              const id = node.id
+              this.maps.set(id, { node, child, resolve }) // 将当前选中节点数据存储到maps中
+              fetchList({
+                current: 1,
+                size: 20,
+                prntRefundId:node.refundId
+              }).then(response => {
+                let arr = [...response.data.data.list];
+                for(let item of arr){
+                  item.hasChildren = false;
+                }
+                resolve(arr)
+              }).catch(() => {
+                this.tableLoading=false
+              })
             },
             sizeChange(pageSize){
                 this.page.pageSize = pageSize

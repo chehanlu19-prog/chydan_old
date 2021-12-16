@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.dto.req;
 
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -54,8 +55,8 @@ public class CustLoanNotifyReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="币种")
 	private String currency;
 
-	@ApiModelProperty(value = "分期结果")
-	private List<RepayListDto> repayList;
+	@ApiModelProperty(value = "分期信息")
+	private List<CaclStageRuleRespDto.RepayListDto> repayList;
 
 	@Override
 	public void validateParam() {

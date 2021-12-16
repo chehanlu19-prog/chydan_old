@@ -23,11 +23,13 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 
 /**
@@ -93,6 +95,7 @@ public class CrUserCreditInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_crusercreditinfo_edit')" )
     public R updateById(@RequestBody CrUserCreditInfo crUserCreditInfo) {
+		crUserCreditInfo.setUpdatedTime(LocalDateTime.now());
         return R.ok(crUserCreditInfoService.updateById(crUserCreditInfo));
     }
 

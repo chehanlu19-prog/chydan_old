@@ -41,7 +41,7 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		orderLogAdjust.setAdjustMktStatus("0");
 		orderLogAdjust.setAdjustAcctStatus("0");
 		orderLogAdjust.setCurrency("CNY");
-		orderLogAdjust.setDeletedFlag("N");//未删除标记
+		orderLogAdjust.setDeletedFlag("0");//未删除标记
 		orderLogAdjust.setUpdatedTime(currentTime);
 		orderLogAdjust.setCreatedTime(currentTime);
 		return super.save(orderLogAdjust);

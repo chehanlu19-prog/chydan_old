@@ -44,8 +44,12 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		log.info("请求订单服务查询支付订单信息：【请求源编号：{},外部订单号{},平台订单号{}】", request.getSourceId(), reqContentDto.getOutOrderId(), reqContentDto.getOrderId());
 		//查询表中的订单信息
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+		//当平台订单号不为空时，优先按照平台订单号进行查询
+		if(reqContentDto.getOrderId()!=null && reqContentDto.getOrderId()!=""){
+			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+		}else{
+			payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+		}
 		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(r.isFail()){
 			queryPayOrderRespDto.setResult("F");
@@ -79,7 +83,8 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		//订单信息
 		QueryPayOrderRespOrderInfoDto queryPayOrderRespOrderInfoDto = new QueryPayOrderRespOrderInfoDto();
 		queryPayOrderRespOrderInfoDto.setSubject(orderLogPay.getSubject());//订单标题
-		queryPayOrderRespOrderInfoDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());//订单总金额
+		queryPayOrderRespOrderInfoDto.setSumAmt(String.valueOf(orderLogPay.getOrderSumAmt()));//订单总金额
+		queryPayOrderRespOrderInfoDto.setOrderPayAmt(String.valueOf(orderLogPay.getOrderPayAmt()));//订单应付金额
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识

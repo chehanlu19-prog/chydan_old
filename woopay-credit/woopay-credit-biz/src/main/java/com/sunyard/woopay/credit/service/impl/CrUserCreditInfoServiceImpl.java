@@ -19,7 +19,6 @@ package com.sunyard.woopay.credit.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
-import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
@@ -47,7 +46,7 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 	public CrUserCreditInfo queryUserCrInfo(String type, String userId) {
 		QueryWrapper queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("type",type);
-		queryWrapper.eq("deleted_flag","N");
+		queryWrapper.eq("deleted_flag","0");
 		if(type.equals("C")){
 			queryWrapper.eq("customer_id",userId);
 		}else{
@@ -63,7 +62,7 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 		//正常
 		crUserCreditInfo.setStatus("00");
 		//删除标记
-		crUserCreditInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		crUserCreditInfo.setDeletedFlag(CreditStatusEnum.UNDELETED.getCode());
 		//修改时间
 		crUserCreditInfo.setUpdatedTime(currentTime);
 		//创建时间
