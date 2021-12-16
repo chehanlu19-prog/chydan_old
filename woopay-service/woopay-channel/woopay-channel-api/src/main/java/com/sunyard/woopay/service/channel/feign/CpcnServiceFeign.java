@@ -52,7 +52,7 @@ public interface CpcnServiceFeign {
      * @Description: 开户/绑卡查询
      */
     @PostMapping("/accountOrCardQuery")
-    R<AccountOrCardQueryResDto> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto, @RequestHeader(SecurityConstants.FROM_IN) String from);
+    R<AccountOrCardQueryResDto> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: accountOrCardQuery
@@ -171,7 +171,7 @@ public interface CpcnServiceFeign {
      * @Description: 用户签约状态查询
      */
     @PostMapping("/signStatusQuery")
-    R<SignStatusQueryResSto> signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto, @RequestHeader(SecurityConstants.FROM_IN) String from);
+    R<SignStatusQueryResSto> signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: merchantIntoPiece
@@ -185,7 +185,7 @@ public interface CpcnServiceFeign {
      * @Description: 商户进件状态查询
      */
     @PostMapping("/merchantIntoPieceQuery")
-    R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto, @RequestHeader(SecurityConstants.FROM_IN) String from);
+    R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: cardBinQuery

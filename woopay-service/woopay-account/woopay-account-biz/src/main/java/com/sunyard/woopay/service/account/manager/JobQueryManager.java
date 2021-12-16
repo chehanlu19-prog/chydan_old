@@ -16,10 +16,10 @@ import com.sunyard.woopay.service.channel.dto.response.AccountOrCardQueryResDto;
 import com.sunyard.woopay.service.channel.dto.response.MerchantIntoPieceQueryResDto;
 import com.sunyard.woopay.service.channel.dto.response.SignStatusQueryResSto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -31,7 +31,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class QueryManager {
+public class JobQueryManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -49,8 +49,9 @@ public class QueryManager {
     /**
      * 查询开户申请结果
      */
-    @Scheduled(fixedRate = 300000)
-    public void applyResultQuery() {
+    @XxlJob("AccountResultJobHandler")
+    public void AccountResultJobHandler() {
+//        System.setProperty("spring.security.strategy", "MODE_INHERITABLETHREADLOCAL");
         List<AcctLogApply> acctLogApplyList = acctLogApplyService.queryByNotFinishApplyStatus();
         for(AcctLogApply acctLogApply : acctLogApplyList){
             try {

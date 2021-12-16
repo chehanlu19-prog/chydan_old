@@ -523,7 +523,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
 			consigneePersonInfo.setName(consigneePo.getConsigneeName());
 			consigneePersonInfo.setType(consigneePo.getConsigneeCredentialType());
-			consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumbe());
+			consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumber());
 			consigneePersonInfo.setIssDate(consigneePo.getConsigneeIssDate());
 			consigneePersonInfo.setExpiryDate(consigneePo.getConsigneeExpiryDate());
 			consigneePersonInfo.setContactNumber(consigneePo.getConsigneeContactNumber());

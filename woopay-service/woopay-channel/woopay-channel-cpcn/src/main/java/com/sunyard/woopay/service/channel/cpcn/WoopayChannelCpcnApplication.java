@@ -7,12 +7,14 @@ import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.springframework.boot.SpringApplication;
 import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * @author Nemo
  * @description
  * @createTime 2021/7/1 14:16
  */
+@EnableAsync
 @EnableWoopaySwagger2
 @SpringCloudApplication
 @EnableWoopayFeignClients
