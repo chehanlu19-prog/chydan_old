@@ -1,5 +1,6 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
@@ -69,6 +70,7 @@ public class CreditQuotaManager {
 				payOrderUpdateReqDto.setOrderId(req.getOrderId());
 				payOrderUpdateReqDto.setCustomerId(crUserCreditInfo.getCustomerId());
 				payOrderUpdateReqDto.setCustomerName(crUserCreditInfo.getCustomerName());
+				payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(req.getDevcInfo()));
 				R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
 				if(result.isFail()){
 					return ResponseDto.failureResp(RespCode.FAIL.value(),"用户授信查询，更新订单信息失败！");
@@ -395,6 +397,7 @@ public class CreditQuotaManager {
 				custBorrowApply.setCurrency("CNY");
 			}
 			BeanUtils.copyProperties(reqDto,custBorrowApply);
+			log.info("客户借款申请入参：{}",custBorrowApply);
 			ResultRespDto resultRespDto = funderManager.custBorrowApply(custBorrowApply);
 			if("F".equals(resultRespDto.getResult())){
 				return R.failed("客户借款申请失败");

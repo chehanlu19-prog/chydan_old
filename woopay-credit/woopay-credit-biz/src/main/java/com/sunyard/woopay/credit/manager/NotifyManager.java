@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -65,16 +66,6 @@ public class NotifyManager {
 			if(null != crIouInfo){
 				return R.failed("该订单已经生成过借据及通知过资金方");
 			}
-			//扣除额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
-			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
-			quotaChangeReqDto.setChangeType(QuotaChangeEnum.DEDUCT.getCode());
-			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
-			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
-			if(result.isFail()){
-				return R.failed("放款通知扣除额度失败");
-			}
 			log.info("生成借据及还款计划");
 			CreatePaymentPlanReqDto createPaymentPlanReqDto = new CreatePaymentPlanReqDto();
 			BeanUtils.copyProperties(reqDto,createPaymentPlanReqDto);
@@ -95,15 +86,27 @@ public class NotifyManager {
 			}
 			createPaymentPlanReqDto.setPayOrderNo(reqDto.getOrderId());
 			createPaymentPlanReqDto.setBorrowAmt(reqDto.getLoanAmt());
+			log.info("生成借据及还款计划入参：{}",createPaymentPlanReqDto);
 			Boolean repaymentPlanCreate = repaymentPlanManage.repaymentPlanCreate(createPaymentPlanReqDto);
 			if(!repaymentPlanCreate){
 				return R.failed("生成借据及还款计划失败");
+			}
+			//扣除额度
+			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
+			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.DEDUCT.getCode());
+			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
+			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+			if(result.isFail()){
+				return R.failed("放款通知扣除额度失败");
 			}
 			CustLoanNotify custLoanNotify = new CustLoanNotify();
 			BeanUtils.copyProperties(reqDto,custLoanNotify);
 			custLoanNotify.setCustomerId(reqDto.getCustomerId());
 			custLoanNotify.setMerchantId(reqDto.getMerchantId());
 			custLoanNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
+//			custLoanNotify.setTransTime(DateUtils.format(DateUtils.subtractDate(new Date(), 1),"yyyyMMddHHmmss"));
 			//根据订单号查询还款计划列表
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("pay_order_id",reqDto.getOrderId());
@@ -115,10 +118,20 @@ public class NotifyManager {
 			for(CrRepaymentPlan list:crRepaymentPlanList){
 				RepayPlanListDto repayPlanListDto = new RepayPlanListDto();
 				BeanUtils.copyProperties(list,repayPlanListDto);
+				repayPlanListDto.setBorrowDate(reqDto.getBorrowDate());
+				repayPlanListDto.setPlanRepayDate(list.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				repayPlanListDto.setPlanRepayAmt(String.valueOf(list.getPlanRepayAmt()));
+				repayPlanListDto.setCurrentDay(String.valueOf(list.getCurrentDay()));
+				repayPlanListDto.setOverdueDay(String.valueOf(list.getOverdueDay()));
+				repayPlanListDto.setOverdueAmt(String.valueOf(list.getOverdueAmt()));
+				if("2".equals(list.getRepayStatus())){
+					repayPlanListDto.setActualRepayDate(list.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					repayPlanListDto.setActualRepayAmt(list.getActualRepayAmt().toString());
+				}
 				repayPlanList.add(repayPlanListDto);
 			}
 			custLoanNotify.setRepayPlanList(repayPlanList);
-			//todo 对接资方
+			log.info("放款通知资方入参：{}",custLoanNotify);
 			ResultRespDto resultRespDto = funderManager.loanNotify(custLoanNotify);
 			if("F".equals(resultRespDto.getResult())){
 				updateCrIouInfo(reqDto.getOrderId(),"3");
@@ -190,10 +203,11 @@ public class NotifyManager {
 				}
 			}
 			custRefundApply.setRepayPlanList(repayPlanList);
+			log.info("客户退款申请资方入参：{}",custRefundApply);
 			//todo 资方
 			ResultRespDto resultRespDto = funderManager.custRefundApply(custRefundApply);
 			if("F".equals(resultRespDto.getResult())){
-				return R.failed("客户退款通知失败");
+				return R.failed("客户退款申请失败");
 			}
 			return R.ok();
 		} catch (Exception e) {
@@ -279,6 +293,7 @@ public class NotifyManager {
 			}
 			custRefundNotify.setRepayPlanList(repayPlanList);
 			//todo 资方
+			log.info("客户退款通知资方入参：{}",custRefundNotify);
 			ResultRespDto custResultRespDto = funderManager.custRefundNotify(custRefundNotify);
 			if("F".equals(custResultRespDto.getResult())){
 				//更新该订单下所有还款订单状态为为-已退款，通知资方失败
@@ -337,6 +352,7 @@ public class NotifyManager {
 			mchRefundNotify.setOverdueAmt(String.valueOf(crIouInfo.getOverdueTotalAmt()));
 			mchRefundNotify.setRefundTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
 			//todo 资方
+			log.info("商户退款通知入参：{}",mchRefundNotify);
 			ResultRespDto mchResultRespDto = funderManager.mchRefundNotify(mchRefundNotify);
 			if("F".equals(mchResultRespDto.getResult())){
 				updateCrIouInfo(reqDto.getOrderId(),"8");
