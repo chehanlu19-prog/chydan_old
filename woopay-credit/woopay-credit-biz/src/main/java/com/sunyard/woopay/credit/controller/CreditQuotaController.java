@@ -188,7 +188,7 @@ public class CreditQuotaController {
 	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
 	@PostMapping(value = "/merchant/refund/notify")
 	public R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req) {
-		log.info("商户退款通知通知请求参数:{}", JSON.toJSON(req));
+		log.info("商户退款通知请求参数:{}", JSON.toJSON(req));
 		return notifyManager.mchRefundNotify(req);
 	}
 }
