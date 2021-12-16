@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.dto.req;
 
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -53,7 +54,7 @@ public class CreatePaymentPlanReqDto implements ApiReqContentDto {
 	private String payOrderNo;
 
 	@ApiModelProperty(value = "分期结果")
-	private List<RepayListDto> repayList;
+	private List<CaclStageRuleRespDto.RepayListDto> repayList;
 
 	@Override
 	public void validateParam() {
