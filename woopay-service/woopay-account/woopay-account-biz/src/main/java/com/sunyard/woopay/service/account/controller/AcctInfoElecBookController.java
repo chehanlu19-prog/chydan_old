@@ -21,11 +21,15 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
+import com.sunyard.woopay.service.account.dto.req.ElecBookCreateReqDto;
+import com.sunyard.woopay.service.account.manager.ElecBookManager;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -43,6 +47,9 @@ import org.springframework.web.bind.annotation.*;
 public class AcctInfoElecBookController {
 
     private final  AcctInfoElecBookService acctInfoElecBookService;
+
+	@Autowired
+	private ElecBookManager elecBookManager;
 
     /**
      * 分页查询
@@ -107,4 +114,18 @@ public class AcctInfoElecBookController {
     public R removeById(@PathVariable String bookNo) {
         return R.ok(acctInfoElecBookService.removeById(bookNo));
     }
+
+
+	/**
+	 * 电子账簿开通
+	 * @param elecBookCreateReqDto
+	 * @return
+	 */
+	@ApiOperation(value = "电子账簿开通", notes = "电子账簿开通")
+	@RequestMapping("/acctbook/open" )
+	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
+	@SysLog("电子账簿开通")
+	public R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
+		return elecBookManager.createElecBook(elecBookCreateReqDto);
+	}
 }

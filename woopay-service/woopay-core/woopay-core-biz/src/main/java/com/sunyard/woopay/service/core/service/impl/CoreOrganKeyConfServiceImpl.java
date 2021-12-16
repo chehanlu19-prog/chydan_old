@@ -17,6 +17,7 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
@@ -57,6 +58,14 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 
     @Override
     public Boolean saveInfo(CoreOrganKeyConf coreOrganKeyConf) {
+		//校验密钥是否存在
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("organ_id",coreOrganKeyConf.getOrganId());
+		queryWrapper.eq("organ_type",coreOrganKeyConf.getOrganType());
+		queryWrapper.eq("sign_type",coreOrganKeyConf.getSignType());
+		if (SqlHelper.retBool(baseMapper.selectCount(queryWrapper)){
+			return false;
+		}
         coreOrganKeyConf.setConfId(sequence.nextNo());
         Map<String, String> mapSys = new HashMap<String, String>();
         Map<String, String> mapOrgan = new HashMap<String, String>();
@@ -104,6 +113,39 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
     public Boolean updateInfo(CoreOrganKeyConf coreOrganKeyConf) {
         coreOrganKeyConf.setUpdatedTime(LocalDateTime.now());
         coreOrganKeyConf.setUpdatedUserId(SecurityUtils.getUser().getId().toString());
+		Map<String, String> mapSys = new HashMap<String, String>();
+		Map<String, String> mapOrgan = new HashMap<String, String>();
+		try {
+			if (coreOrganKeyConf.getSignType().equals("0")) {
+				//RSA
+				Map<String, Object> keyOrgan = RsaUtils.generateKeyPair();
+				//机构密钥
+				mapOrgan.put("organ_pri_key", RsaUtils.getPrivateKey(keyOrgan));
+				mapOrgan.put("organ_pub_key", RsaUtils.getPublicKey(keyOrgan));
+				//系统密钥
+				mapSys.put("sys_pri_key", this.privateKey);
+				mapSys.put("sys_pub_key", this.publicKey);
+
+				coreOrganKeyConf.setSysKey(JSONUtil.toJsonStr(mapSys));
+				coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(mapOrgan));
+				//暂时先给扩展参数字段存放密钥信息
+				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
+			} else if (coreOrganKeyConf.getSignType().equals("1")) {
+				//MD5
+				Map<String, Object> md5Data = new HashMap<>();
+				md5Data.put("signType", "MD5");
+				md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
+				coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
+				//暂时先给扩展参数字段存放密钥信息
+				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
+				coreOrganKeyConf.setSysKey(null);
+			}
+
+		} catch (Exception e) {
+			throw new RuntimeException("生成秘钥对出现异常:", e);
+		} finally {
+
+		}
         return SqlHelper.retBool(baseMapper.updateById(coreOrganKeyConf));
     }
 
