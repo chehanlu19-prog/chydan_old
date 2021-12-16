@@ -62,6 +62,13 @@ export function getPTDetail() {
   })
 }
 
+export function getPTSelectDic(query) {
+  return request({
+    url: '/core/coreorganinfo/selectDic',
+    method: 'get',
+    params: query
+  })
+}
 export function AddOrUpd(obj){
   return request({
     url: '/core/coreorganinfo/AddOrUpd',

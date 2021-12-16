@@ -18,7 +18,6 @@ export const tableOption = {
       change: ({value,column}) => {
 
                     console.log('值改变',value)
-                    console.log('值改变',column)
                   },
       "rules": [
         {
@@ -37,6 +36,7 @@ export const tableOption = {
         label: 'name',
         value: 'organId'
       },
+
       rules: [{
         required: true,
         message: '请选择机构',
@@ -65,6 +65,12 @@ export const tableOption = {
       "prop": "payChannel",
       editDisabled: true,
       "dicUrl": '/admin/dict/type/biz_channel',
+      rules: [
+        {
+          required: true,
+          message: '请选择支付渠道',
+        }
+      ],
       "span": 12
     },
     {

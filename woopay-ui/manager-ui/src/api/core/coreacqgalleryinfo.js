@@ -24,6 +24,12 @@ export function fetchList(query) {
     params: query
   })
 }
+export function getList() {
+  return request({
+    url: '/core/coreacqgalleryinfo/info/selectDic',
+    method: 'get'
+  })
+}
 
 export function addObj(obj) {
   return request({

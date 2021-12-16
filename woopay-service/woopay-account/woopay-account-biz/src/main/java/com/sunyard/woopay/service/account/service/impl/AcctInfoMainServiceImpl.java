@@ -16,14 +16,21 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
 import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
+import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Iterator;
+import java.util.List;
 
 /**
  * 账户信息表
@@ -33,6 +40,9 @@ import java.time.LocalDateTime;
  */
 @Service
 public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, AcctInfoMain> implements AcctInfoMainService {
+
+	@Autowired
+	private AcctInfoElecBookMapper acctInfoElecBookMapper;
 
     @Override
     public Boolean insert(AcctInfoMain acctInfoMain) {
@@ -48,4 +58,16 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
         acctInfoMain.setUpdatedTime(currentTime);
         return super.save(acctInfoMain);
     }
+
+	@Override
+	public Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain) {
+		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMain);
+		List<AcctInfoMainBookDto> list=pageList.getRecords();
+		for(int i=0;i<list.size();i++){
+
+			List<AcctInfoMainBookDto> bookList=acctInfoElecBookMapper.pageInfoBook(list.get(i).getAcctNo());
+			list.get(i).setChildren(bookList);
+		}
+		return pageList.setRecords(list);
+	}
 }

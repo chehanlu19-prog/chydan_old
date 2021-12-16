@@ -18,10 +18,17 @@ package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.entity.CrStageRule;
 import com.sunyard.woopay.credit.mapper.CrStageRuleMapper;
 import com.sunyard.woopay.credit.service.CrStageRuleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 分期规则表
@@ -31,6 +38,10 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CrStageRuleServiceImpl extends ServiceImpl<CrStageRuleMapper, CrStageRule> implements CrStageRuleService {
+
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
 
 	@Override
 	public CrStageRule getRuleDetailId(CrStageRule crStageRule) {
@@ -48,4 +59,13 @@ public class CrStageRuleServiceImpl extends ServiceImpl<CrStageRuleMapper, CrSta
 		}
 		return baseMapper.selectOne(queryWrapper);
 	}
+
+    @Override
+    public Boolean saveRule(CrStageRule crStageRule) {
+		crStageRule.setRuleDetailId(sequence.nextNo());
+		crStageRule.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		crStageRule.setCreatedTime(LocalDateTime.now());
+		crStageRule.setUpdatedTime(LocalDateTime.now());
+		return SqlHelper.retBool(baseMapper.insert(crStageRule));
+    }
 }

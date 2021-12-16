@@ -44,7 +44,7 @@ const validateCardid = (rule, value, callback) => {
   }
 };
 
-// 商户基本信息
+
 export const tableOption = {
   "border": true,
   "index": true,
@@ -192,11 +192,12 @@ export const tableOption = {
       ]
     },
     {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
-      display: false
+      display:false
     },
     {
       "type": "select",
@@ -232,7 +233,7 @@ export const tableOption = {
   ]
 }
 
-// 资方信息
+
 export const tableOptionCust = {
   "border": true,
   "index": true,
@@ -250,6 +251,7 @@ export const tableOptionCust = {
       "prop": "organId",
       "span": 12,
       display: false
+
     },
     {
       "type": "select",
@@ -270,16 +272,17 @@ export const tableOptionCust = {
       "type": "select",
       "label": "类型",
       "prop": "userType",
-      value: '00',
       "dicUrl": '/admin/dict/type/core_user_type',
       "span": 12,
+      value: '00',
+      disabled: true,
       "rules": [
         {
           required: true,
           message: '请选择类型',
         }
       ],
-      disabled: true
+      
     },
     {
       "type": "input",
@@ -381,9 +384,10 @@ export const tableOptionCust = {
       ]
     },
     {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
       display: false
     },
@@ -527,7 +531,7 @@ export const tableOptionCorporation = {
               required: true,
               message: '请选择城市',
             }],
-            
+
         }
       ]
     }, {
@@ -642,7 +646,7 @@ export const tableOptionCorporation = {
             {
               required: true,
               message: '请选择城市',
-            }],     
+            }],
         },
         {
           "type": "select",
@@ -742,7 +746,7 @@ export const tableOptionCorporation = {
         {
           "type": "input",
           "label": "统一社会信息证代码",
-          "prop": "uniqueId",
+          "prop": "unifiedSocialCreditCode",
           "span": 12,
           "rules": [
             {
@@ -755,6 +759,8 @@ export const tableOptionCorporation = {
           "label": "统一社会信息证代码有效期",
           "prop": "allLicenceExpiryDate",
           "span": 12,
+          valueFormat: "yyyyMMdd",
+          format: "yyyy-MM-dd",
           "pickerOptions": pickerOptionsAfterIncludeTodayExtra,
           "rules": [
             {
@@ -938,44 +944,45 @@ export const tableOptionCorporation = {
         }
       ]
     },
+    // {
+    //   icon: 'el-icon-edit-outline',
+    //   label: '经办⼈影印件',
+    //   arrow: false,
+    //   prop: 'consigneePhoto',
+    //   column: [
+    //     //经办⼈影印件：ConsigneePhoto
+    //     {
+    //       "type": "upload",
+    //       "label": "证件人像面",
+    //       "prop": "consigneeFace",
+    //       formslot: true,
+    //       action: "/admin/sys-file/upload",
+    //       listType: 'picture-img',
+    //       span: 24,
+    //       "rules": [
+    //         {
+    //           required: true,
+    //           message: '请上传证件人像面',
+    //         }],
+    //     },
+    //     {
+    //       "type": "upload",
+    //       "label": "经办人证件国徽面",
+    //       "prop": "consigneeTna",
+    //       formslot: true,
+    //       action: "/admin/sys-file/upload",
+    //       listType: 'picture-img',
+    //       span: 24,
+    //       "rules": [
+    //         {
+    //           required: true,
+    //           message: '请上传经办人证件国徽面',
+    //         }
+    //       ]
+    //     }
+    //   ],
+    // }, 
     {
-      icon: 'el-icon-edit-outline',
-      label: '经办⼈影印件',
-      arrow: false,
-      prop: 'consigneePhoto',
-      column: [
-        //经办⼈影印件：ConsigneePhoto
-        {
-          "type": "upload",
-          "label": "证件人像面",
-          "prop": "consigneeFace",
-          formslot: true,
-          action: "/admin/sys-file/upload",
-          listType: 'picture-img',
-          span: 24,
-          "rules": [
-            {
-              required: true,
-              message: '请上传证件人像面',
-            }],
-        },
-        {
-          "type": "upload",
-          "label": "经办人证件国徽面",
-          "prop": "consigneeTna",
-          formslot: true,
-          action: "/admin/sys-file/upload",
-          listType: 'picture-img',
-          span: 24,
-          "rules": [
-            {
-              required: true,
-              message: '请上传经办人证件国徽面',
-            }
-          ]
-        }
-      ],
-    }, {
       //企业开户影印件：CorporationPhoto
       icon: 'el-icon-edit-outline',
       label: '企业开户影印件',
@@ -1291,7 +1298,7 @@ export const tableOptionRetailer = {
                 return res.data;//返回字典的层级结构
               },
           },
-          
+
           {
           "type": "select",
           "label": "城市",
@@ -1304,9 +1311,9 @@ export const tableOptionRetailer = {
               required: true,
               message: '请选择城市',
             }],
-            
+
         },]
-      }, 
+      },
       {
         "label": '经营者⼯商信息',
         "arrow": false,
@@ -1439,7 +1446,7 @@ export const tableOptionRetailer = {
                 message: '请选择区/县',
               }],
           },
-        
+
         ]
       },{
         "label": '经营者证件信息',
@@ -1551,10 +1558,11 @@ export const tableOptionRetailer = {
                 required: true,
                 message: '请上传营业执照',
               }],
-          },{
+          },
+          {
             "type": "upload",
             "label": "身份证人像面",
-            "prop": "idCardFace",
+            "prop": "retailerIdCardFace",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
@@ -1568,7 +1576,7 @@ export const tableOptionRetailer = {
           {
             "type": "upload",
             "label": "身份证国徽面",
-            "prop": "idCardTna",
+            "prop": "retailerIdCardTna",
             formslot: true,
             action: "/admin/sys-file/upload",
             listType: 'picture-img',
@@ -1731,6 +1739,7 @@ export const openAccountCorporationOption = {
           "label": "人民银行联行号",
           "prop": "cnapsCode",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
@@ -1987,7 +1996,7 @@ export const openAccountCorporationOption = {
             {
               required: true,
               message: '请选择城市',
-            }],     
+            }],
         },
         {
           "type": "select",
@@ -2059,6 +2068,7 @@ export const openAccountCorporationOption = {
           "label": "开户许可证核准号",
           "prop": "approvalNo",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
@@ -2118,6 +2128,7 @@ export const openAccountCorporationOption = {
           "type": "date",
           "label": "统⼀社会信息证代码发证⽇",
           disabled: true,
+          display: false,
           "prop": "allLicenceIssDate",
           "span": 12,
         },
@@ -2126,6 +2137,8 @@ export const openAccountCorporationOption = {
           "label": "统一社会信息证代码有效期",
           "prop": "allLicenceExpiryDate",
           disabled: true,
+          valueFormat: "yyyyMMdd",
+          format: "yyyy-MM-dd",
           "span": 12,
           "rules": [
             {
@@ -2228,6 +2241,7 @@ export const openAccountCorporationOption = {
           "label": "控股股东",
           "prop": "shareholder",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
@@ -2240,6 +2254,7 @@ export const openAccountCorporationOption = {
           "label": "实际控制人",
           "prop": "controller",
           disabled: true,
+          display: false,
           "span": 12,
           "rules": [
             {
@@ -2261,7 +2276,7 @@ export const openAccountCorporationOption = {
           "label": "协议模板编号",
           "prop": "protocolNumber",
           "dicUrl": '/admin/dict/type/sign_template',
-          disabled: true,
+          disabled: false,
           "span": 12,
           "rules": [
             {
@@ -2423,7 +2438,7 @@ export const openAccountRetailerOption = {
         },{
           "type": "upload",
           "label": "身份证人像面",
-          "prop": "idCardFace",
+          "prop": "retailerIdCardFace",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -2437,7 +2452,7 @@ export const openAccountRetailerOption = {
         {
           "type": "upload",
           "label": "身份证国徽面",
-          "prop": "idCardTna",
+          "prop": "retailerIdCardTna",
           formslot: true,
           action: "/admin/sys-file/upload",
           listType: 'picture-img',
@@ -2556,13 +2571,13 @@ export const openAccountRetailerOption = {
       "column": [
         {
           "type": "input",
-          "label": "打款金额",
-          "prop": "amount",
+          "label": "短信验证码",
+          "prop": "smscode",
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入打款金额',
+              message: '请输入短信验证码',
             }],
         },
       ]
@@ -2830,7 +2845,7 @@ export const openAccountRetailerOption = {
           "label": "协议模板编号",
           "prop": "protocolNumber",
           "dicUrl": '/admin/dict/type/sign_template',
-          disabled: true,
+          disabled: false,
           "span": 12,
           "rules": [
             {
