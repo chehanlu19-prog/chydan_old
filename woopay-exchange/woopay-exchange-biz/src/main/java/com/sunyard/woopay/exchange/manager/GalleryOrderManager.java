@@ -292,7 +292,7 @@ public class GalleryOrderManager {
             payApiDto.setBankAccountNumber("");//支付类型为 33、分期控制标识为 20- 指定分期必填(支付宝分期不需要填)
             payApiDto.setNumberOfInstallments("");//分期期数
             payApiDto.setSplitItemsList(new ArrayList<>());//分账结算域
-
+			payApiDto.setGoodsName(orderLogPay.getSubject());
             //跳转前来源: 10=App、20=H5、30=公众号、40=小程序
             //支付方式:45=H5支付（PayType=30、31、32、33）、46=APP支付（PayType=30、31、 32、33）、47=手机迷你付（PayType=33）、
             //       48=手机Pay（PayType=34、35）、50=JSAPI(PayType=31、32）、51=小程序支付（PayType=31）
