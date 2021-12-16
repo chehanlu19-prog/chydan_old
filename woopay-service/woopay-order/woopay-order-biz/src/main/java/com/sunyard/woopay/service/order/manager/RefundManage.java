@@ -145,7 +145,7 @@ public class RefundManage {
 			 // 生成退款子订单-支付单退款
 			 orderLogRefundService.saveInfo(createRefundDto(reqDto,ordPay,mainRefund.getRefundId(),"00"));
 			 //如果是 00 全款付 则不查还款订单信息
-			 if("00".equals(ordPay.getBizType())){
+			 if(BizTypeEnum.ALL.getCode().equals(ordPay.getBizType())){
 				 return R.ok(mainRefund);
 			 }
 			 //查询客户是否有还款订单
