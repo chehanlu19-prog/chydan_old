@@ -58,6 +58,8 @@
           </el-table-column>
           <el-table-column prop="acctNo" header-align="center" align="center" label="账户号">
           </el-table-column>
+          <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
+          </el-table-column>
           <!-- 使用字典 -->
           <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
             label="通道名称">
@@ -78,8 +80,11 @@
           <el-table-column prop="status" header-align="center" align="center" label="账户状态" :formatter="stuatusFormat">
           </el-table-column>
 
-          <el-table-column header-align="center" align="center" label="操作" fixed="right" width="100">
+          <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
+              <!-- {{scope.row}} -->
+              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children" @click="openChildren(scope.row)">开通电子账簿
+              </el-button>
               <el-button type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row)">详情
               </el-button>
               <!-- <el-button type="text" size="small" icon="el-icon-delete"
@@ -98,6 +103,18 @@
       <!-- 弹窗, 新增 / 修改 -->
       <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatusData" :ismain="ismain" :booktypeData="booktypeData" :acctypeData="acctypeData" :statusData="statusData" :blngSrcTpData="blngSrcTpData" :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
     </basic-container>
+    <el-dialog
+      title="开通电子账簿"
+      :close-on-click-modal="false"
+      :visible.sync="dialogVisible"
+      width="40%"
+      >
+      <span slot="footer" class="dialog-footer">
+          <el-button @click="dialogVisible = false">取 消</el-button>
+          <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
+        </span>
+      </el-dialog>
+
   </div>
 </template>
 
@@ -145,7 +162,8 @@
           blngSrcId: '',
           status: '',
           blngSrcTp: ''
-        }
+        },
+        dialogVisible:false,
       }
     },
     components: {
@@ -159,6 +177,10 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      openChildren(row){
+        //开通电子账簿
+        this.dialogVisible=true;
+      },
       getDict() {
         remote('core_organ_type').then(response => {
           const code = response.data.code
