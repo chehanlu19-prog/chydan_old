@@ -86,8 +86,6 @@ public class PrePayOrderManager {
     private String overTime;
 
 
-
-
     /**
      * 支付订单预创建
      *
@@ -243,7 +241,7 @@ public class PrePayOrderManager {
         preDataDto.setOutOrderId(orderLogPay.getOutOrderId());//外部订单号
         preDataDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
         preDataDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
-		preDataDto.setGalleryId(orderLogPay.getGalleryId());//通道编号
+        preDataDto.setGalleryId(orderLogPay.getGalleryId());//通道编号
         preDataDto.setDefaultQuota(userRespDto.getDefaultQuota());//授信额度
         preDataDto.setUsableQuota(userRespDto.getUsableQuota());//可用额度
         preDataDto.setCanStage(StringUtils.equals(orderLogPay.getBizType(), "00") ? "N" : "Y");//是否可分期
@@ -271,10 +269,10 @@ public class PrePayOrderManager {
      */
     private PayOrderCreateReqDto createPayOrder(PrecreatePayOrderReqDto reqContentDto, CreditQuotaQueryRespDto custCrDto, CoreOrganInfo organInfo, CustNameResultDto custNameResultDto, CoreAcqRoute coreAcqRoute) throws Exception {
         PayOrderCreateReqDto payOrderCreateReqDto = BeanUtils.copyProperties(reqContentDto, PayOrderCreateReqDto.class);
-		//ip及设备信息
-		if(reqContentDto.getDevcInfo() != null){
-			payOrderCreateReqDto.setDevcInfo(JSONObject.toJSONString(reqContentDto.getDevcInfo()));
-		}
+        //ip及设备信息
+        if (reqContentDto.getDevcInfo() != null) {
+            payOrderCreateReqDto.setDevcInfo(JSONObject.toJSONString(reqContentDto.getDevcInfo()));
+        }
         // 订单信息
         OrderInfoDto orderInfoDto = BeanUtils.copyProperties(reqContentDto.getOrderInfo(), OrderInfoDto.class);
         // 处理金额,设置小数位统一格式
@@ -289,7 +287,7 @@ public class PrePayOrderManager {
         orderInfoDto.setGalleryId(coreAcqRoute.getGalleryId());
         // TODO 增加计算服务费和退款备付金
         // 场景信息
-        payOrderCreateReqDto.setScenesInfo(ScenesInfoDto.build(reqContentDto.getScenesInfo().getStoreId(), reqContentDto.getScenesInfo().getStoreName()));
+        payOrderCreateReqDto.setScenesInfo(reqContentDto.getScenesInfo() == null ? null : ScenesInfoDto.build(reqContentDto.getScenesInfo().getStoreId(), reqContentDto.getScenesInfo().getStoreName()));
         // 判断商户是否禁用分期，未禁用默认分期
         if (StringUtils.equals(reqContentDto.getOrderInfo().getDisableStg(), "1")) {
             // 全额付

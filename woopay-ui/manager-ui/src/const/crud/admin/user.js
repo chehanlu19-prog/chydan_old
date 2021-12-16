@@ -49,6 +49,14 @@ export const tableOption = {
     addDisplay: false
   }, {
     fixed: true,
+    label: '所属机构',
+    prop: 'organName',
+    editDisabled: true,
+    slot: true,
+    search: true,
+    span: 24
+  },{
+    fixed: true,
     label: '用户名',
     prop: 'username',
     editDisabled: true,

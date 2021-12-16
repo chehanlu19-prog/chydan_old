@@ -111,4 +111,9 @@ public class MD5Utils {
 		stringbuffer.append(c0);
 		stringbuffer.append(c1);
 	}
+
+	public static void main(String[] args) {
+		String msg = "bizContent={\"outOrderId\":\"000000000000\",\"bizChannel\":\"00\",\"bizScenes\":\"01\",\"devcInfo\":null,\"returnUrl\":\"www.baidu.com\",\"quitUrl\":\"www.baidu.com\",\"notifyUrl\":\"www.baidu.com\",\"overTime\":\"3\",\"customerId\":null,\"orderInfo\":{\"subject\":\"test\",\"merchantId\":\"00000\",\"inAcctNo\":null,\"sumAmt\":\"100.09\",\"disableStg\":\"0\"},\"goodInfoList\":[{\"mrchntName\":null,\"goodName\":\"test\",\"goodImage\":null,\"goodDesc\":null,\"GoodPrice\":null},{\"mrchntName\":null,\"goodName\":\"test1\",\"goodImage\":null,\"goodDesc\":null,\"GoodPrice\":null},{\"mrchntName\":null,\"goodName\":\"test2\",\"goodImage\":null,\"goodDesc\":null,\"GoodPrice\":null}],\"MerchantRemark\":{\"custHstCspInfo\":null,\"isExistHisTrans\":\"0\",\"lastCspTime\":null,\"lastCspMode\":null,\"annCspCnt\":0},\"ScenesInfo\":{\"storeId\":\"9999\",\"storeName\":\"小鱼小鱼\"}}&key=cdd96f8a413c1b95de56f81d4af351a5&reqDate=20211215&reqTime=200330&signType=MD5&sourceId=9999&sourceType=M&transCode=2001&version=1.0";
+		System.out.println(MD5(msg));
+	}
 }
