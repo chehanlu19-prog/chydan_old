@@ -70,7 +70,7 @@ public class CoreOrganBizConfServiceImpl extends ServiceImpl<CoreOrganBizConfMap
 	public Boolean deleteById(String id) {
 		CoreOrganBizConf coreOrganBizConf=new CoreOrganBizConf();
 		coreOrganBizConf.setOrganId(id);
-		coreOrganBizConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+		coreOrganBizConf.setDeletedFlag("1");
 		return SqlHelper.retBool(baseMapper.updateById(coreOrganBizConf));
 	}
 

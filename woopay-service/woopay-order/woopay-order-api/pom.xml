@@ -28,5 +28,5 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-feign</artifactId>
 		</dependency>
-    </dependencies>
+	</dependencies>
 </project>

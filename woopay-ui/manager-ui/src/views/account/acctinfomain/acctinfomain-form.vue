@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    :title="!dataForm.id ? '新增' : '修改'"
+    title="详情"
     :close-on-click-modal="false"
     :visible.sync="visible">
     <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="80px">
@@ -10,10 +10,10 @@
     <el-form-item label="账户类型（00-企业，01-个体, 03-个人）" prop="acctType">
       <el-input v-model="dataForm.acctType" placeholder="账户类型（00-企业，01-个体, 03-个人）"></el-input>
     </el-form-item>
-    <el-form-item label="所属源编号" prop="blngSrcId">
+    <el-form-item label="机构名称" prop="blngSrcId">
       <el-input v-model="dataForm.blngSrcId" placeholder="所属源编号"></el-input>
     </el-form-item>
-    <el-form-item label="所属源类型" prop="blngSrcTp">
+    <el-form-item label="机构类型" prop="blngSrcTp">
       <el-input v-model="dataForm.blngSrcTp" placeholder="所属源类型"></el-input>
     </el-form-item>
     <el-form-item label="通道编号" prop="galleryId">
@@ -67,13 +67,14 @@
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" @click="dataFormSubmit()" v-if="canSubmit">确定</el-button>
+      <!-- <el-button type="primary" @click="dataFormSubmit()" v-if="canSubmit">确定</el-button> -->
     </span>
   </el-dialog>
 </template>
 
 <script>
     import {getObj, addObj, putObj} from '@/api/account/acctinfomain'
+    import {getObjs} from '@/api/account/acctinfoelecbook'
 
     export default {
     data () {
@@ -179,6 +180,19 @@
                 this.dataForm = response.data.data
             })
           }
+        })
+      },
+      inits (id) {
+        // this.dataForm.acctNo = id || 0;
+        this.visible = true;
+        this.canSubmit = true;
+        this.$nextTick(() => {
+          this.$refs['dataForm'].resetFields()
+          // if (this.dataForm.acctNo) {
+            getObjs(id).then(response => {
+                this.dataForm = response.data.data
+            })
+          // }
         })
       },
       // 表单提交

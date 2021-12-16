@@ -137,7 +137,7 @@ public class CreditQuotaController {
 	@PostMapping(value = "/customer/borrow/apply")
 	public R borrowApply(@RequestBody CustBorrowApplyReqDto req) {
 		log.info("客户借款申请请求参数:{}", JSON.toJSON(req));
-		return R.ok(creditQuotaManager.borrowApply(req));
+		return creditQuotaManager.borrowApply(req);
 	}
 
 	/**
@@ -150,7 +150,7 @@ public class CreditQuotaController {
 	@PostMapping(value = "/loan/notify")
 	public R loanNotify(@RequestBody CustLoanNotifyReqDto req) {
 		log.info("放款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(notifyManager.loanNotify(req));
+		return notifyManager.loanNotify(req);
 	}
 
 	/**
@@ -163,7 +163,7 @@ public class CreditQuotaController {
 	@PostMapping(value = "/customer/refund/apply")
 	public R custRefundApply(@RequestBody CustRefundApplyReqDto req) {
 		log.info("商户退款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(notifyManager.custRefundApply(req));
+		return notifyManager.custRefundApply(req);
 	}
 
 	/**
@@ -176,7 +176,7 @@ public class CreditQuotaController {
 	@PostMapping(value = "/customer/refund/notify")
 	public R custRefundNotify(@RequestBody CustRefundNotifyReqDto req) {
 		log.info("客户退款通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(notifyManager.custRefundNotify(req));
+		return notifyManager.custRefundNotify(req);
 	}
 
 	/**
@@ -189,6 +189,6 @@ public class CreditQuotaController {
 	@PostMapping(value = "/merchant/refund/notify")
 	public R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req) {
 		log.info("商户退款通知通知请求参数:{}", JSON.toJSON(req));
-		return R.ok(notifyManager.mchRefundNotify(req));
+		return notifyManager.mchRefundNotify(req);
 	}
 }

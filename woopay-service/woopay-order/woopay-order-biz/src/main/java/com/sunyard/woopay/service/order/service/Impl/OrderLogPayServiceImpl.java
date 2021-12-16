@@ -25,6 +25,8 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
+import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
+import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.stereotype.Service;
 
@@ -49,7 +51,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());//1 待还款 2 还款中 3 已记账 4 已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
-		orderLogPay.setDeletedFlag("N");//未删除标记
+		orderLogPay.setDeletedFlag("0");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
 		return super.save(orderLogPay);
@@ -135,4 +137,42 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 
+	/**
+	 * 前端查询支付订单流水表
+	 * @return
+	 */
+	@Override
+	public QueryOrderLogPayRespDto queryOrderLogPayPage(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOrderId())){
+			queryWrapper.like("order_id",queryOrderLogPayReqDto.getOrderId());
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOutOrderId())){
+			queryWrapper.like("out_order_id",queryOrderLogPayReqDto.getOutOrderId());
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getAfterDate()) && queryOrderLogPayReqDto.getAfterDate().length()>=10){
+			String afterDate = queryOrderLogPayReqDto.getAfterDate().substring(0,10);
+			queryWrapper.ge("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",afterDate);
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getBeforeDate()) && queryOrderLogPayReqDto.getBeforeDate().length()>=10){
+			String beforeDate = queryOrderLogPayReqDto.getBeforeDate().substring(0,10);
+			queryWrapper.le("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",beforeDate);
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getMerchantId())){
+			queryWrapper.like("merchant_id",queryOrderLogPayReqDto.getMerchantId());
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getMerchantName())){
+			queryWrapper.like("merchant_name",queryOrderLogPayReqDto.getMerchantName());
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOrderStatus())){
+			queryWrapper.eq("order_status",queryOrderLogPayReqDto.getOrderStatus());
+		}
+		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
+		IPage<OrderLogPay> orderInfo = super.page(page, queryWrapper);
+		List<OrderLogPay> list = orderInfo.getRecords();
+		QueryOrderLogPayRespDto queryOrderLogPayRespDto = new QueryOrderLogPayRespDto();
+		queryOrderLogPayRespDto.setList(list);
+		queryOrderLogPayRespDto.setNum(orderInfo.getTotal());
+		return queryOrderLogPayRespDto;
+	}
 }

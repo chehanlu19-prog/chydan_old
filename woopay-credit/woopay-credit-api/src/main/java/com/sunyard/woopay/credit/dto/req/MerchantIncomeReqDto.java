@@ -1,7 +1,5 @@
 package com.sunyard.woopay.credit.dto.req;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.credit.exception.IntoException;
 import io.swagger.annotations.ApiModel;
@@ -47,10 +45,6 @@ public class MerchantIncomeReqDto implements ApiReqContentDto {
 	@ApiModelProperty("币种")
 	private String currency;
 
-	@TableField(typeHandler = JacksonTypeHandler.class)
-	@ApiModelProperty("保留字段")
-	private Object reserved;
-
 	@Override
 	public void validateParam() {
 		IntoException.isEmpty("商户ID",merchantId);
@@ -63,6 +57,5 @@ public class MerchantIncomeReqDto implements ApiReqContentDto {
 		IntoException.isEmpty("法人证件号码",ownerIdCode);
 		IntoException.isEmpty("商户评估额度",applyQuota);
 		IntoException.isEmpty("币种",currency);
-		IntoException.isEmpty("保留字段", String.valueOf(reserved));
 	}
 }

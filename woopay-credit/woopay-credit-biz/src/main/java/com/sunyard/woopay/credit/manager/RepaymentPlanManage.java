@@ -9,9 +9,9 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.CreatePaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.req.RepayListDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
@@ -19,8 +19,6 @@ import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.exception.IntoException;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
-import com.sunyard.woopay.credit.service.CrStageDetailRuleService;
-import com.sunyard.woopay.credit.service.CrStageRuleService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +31,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -166,7 +163,7 @@ public class RepaymentPlanManage {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
 			String iouId = sequence.nextNo();
 			BigDecimal borrowAmt = BigDecimal.ZERO;
-			for(RepayListDto list:reqDto.getRepayList()){
+			for(CaclStageRuleRespDto.RepayListDto list:reqDto.getRepayList()){
 				if(!"0".equals(list.getStagePhase())){
 					borrowAmt = borrowAmt.add(new BigDecimal(list.getPlanRepayAmt()));
 					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
@@ -283,7 +280,7 @@ public class RepaymentPlanManage {
 	 * @param refundOrderId 还款订单编号
 	 * @return
 	 */
-	public Boolean updateRepaymentRefund(String payOrderId,String refundOrderId){
+	public boolean updateRepaymentRefund(String payOrderId,String refundOrderId,String status){
 		try {
 			//更新还款计划
 			QueryWrapper wrapper = new QueryWrapper();
@@ -297,8 +294,15 @@ public class RepaymentPlanManage {
 					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
 					crRepaymentPlan.setRepayPlanId(list.getRepayPlanId());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
-					crRepaymentPlan.setRepayStatus("4");
+					crRepaymentPlan.setRepayStatus(status);
 					crRepaymentPlan.setRefundOrderId(refundOrderId);
+					crRepaymentPlanService.updateById(crRepaymentPlan);
+				}
+				if("4".equals(list.getRepayStatus())){
+					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
+					crRepaymentPlan.setRepayPlanId(list.getRepayPlanId());
+					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
+					crRepaymentPlan.setRepayStatus(status);
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 				}
 			}

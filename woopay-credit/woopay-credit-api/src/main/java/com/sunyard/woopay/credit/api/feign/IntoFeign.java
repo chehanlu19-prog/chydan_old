@@ -110,11 +110,11 @@ public interface IntoFeign {
 	R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req);
 
 	/**
-	 * 商户还款通知
+	 * 商户退款通知
 	 * @return
 	 */
-	@PostMapping("/cr/merchant/repay/notify")
-	R mchRepaymentNotify(@RequestBody MchRefundNotifyReqDto req);
+	@PostMapping("/cr/merchant/refund/notify")
+	R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req);
 
     /**
      * 根据还款计划编号查询还款计划

@@ -60,6 +60,9 @@
             ...mapGetters(['permissions']),
             permissionList() {
                 return {
+                  /*addBtn:false,
+                  delBtn:false,
+                  editBtn:false*/
                     addBtn: this.vaildData(this.permissions.credit_crrepaymentplan_add, false),
                     delBtn: this.vaildData(this.permissions.credit_crrepaymentplan_del, false),
                     editBtn: this.vaildData(this.permissions.credit_crrepaymentplan_edit, false)

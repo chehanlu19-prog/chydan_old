@@ -20,7 +20,9 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="unifiedSocialCreditImageUrl" class="avatar" />
+          <img v-if="unifiedSocialCreditImageUrl" :src="unifiedSocialCreditImageUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline
+          avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="approvalImage">
@@ -32,7 +34,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="approvalImageUrl" class="avatar" />
+          <img v-if="approvalImageUrl" :src="approvalImageUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 法人身份证正反面 -->
@@ -45,7 +48,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardFaceUrl" class="avatar" />
+          <img v-if="idCardFaceUrl" :src="idCardFaceUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <template slot-scope="scope" slot="idCardTna">
@@ -57,7 +61,8 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardTnaUrl" class="avatar" />
+          <img v-if="idCardTnaUrl" :src="idCardTnaUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 个体工商户 -->
@@ -73,32 +78,35 @@
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="retailerLicenseImgUrl" class="avatar" />
+          <img v-if="retailerLicenseImgUrl" :src="retailerLicenseImgUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
       <!-- 身份证正反面 -->
-      <template slot-scope="scope" slot="idCardFace">
+      <template slot-scope="scope" slot="retailerIdCardFace">
         <el-upload
           :headers="headers"
           :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'idCardFace')"
+          :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardFace')"
           class="avatar-uploader"
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardFaceUrl" class="avatar" />
+          <img v-if="retailerIdCardFaceUrl" :src="retailerIdCardFaceUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
-      <template slot-scope="scope" slot="idCardTna">
+      <template slot-scope="scope" slot="retailerIdCardTna">
         <el-upload
           :headers="headers"
           :show-file-list="false"
-          :on-success="(...args) => handleUploadSuccess(args, 'idCardTna')"
+          :on-success="(...args) => handleUploadSuccess(args, 'retailerIdCardTna')"
           class="avatar-uploader"
           action="/admin/sys-file/upload"
           disabled
         >
-          <img :src="idCardTnaUrl" class="avatar" />
+          <img v-if="retailerIdCardTnaUrl" :src="retailerIdCardTnaUrl" class="avatar" />
+          <i v-else class="el-icon-warning-outline avatar-uploader-icon" />
         </el-upload>
       </template>
     </avue-form>
@@ -133,14 +141,14 @@ export default {
         Authorization: "Bearer " + store.getters.access_token,
       },
       // 企业
-      idCardFaceUrl: "",
-      idCardTnaUrl: "",
       unifiedSocialCreditImageUrl: "",
       approvalImageUrl: "",
-      // 个体
-      retailerLicenseImgUrl: "",
       idCardFaceUrl: "",
       idCardTnaUrl: "",
+      // 个体
+      retailerLicenseImgUrl: "",
+      retailerIdCardFaceUrl: '',
+      retailerIdCardTnaUrl: '',
       tabsActives: 0,
     };
   },
@@ -172,14 +180,10 @@ export default {
           this.userType = row.userType;
           if (row.userType == "00") {
             this.dialogTitle = "企业开户";
-            this.openAccountOption = JSON.parse(
-              JSON.stringify(openAccountCorporationOption)
-            );
+            this.openAccountOption = openAccountCorporationOption
           } else if (row.userType == "01") {
             this.dialogTitle = "个体开户";
-            this.openAccountOption = JSON.parse(
-              JSON.stringify(openAccountRetailerOption)
-            );
+            this.openAccountOption = openAccountRetailerOption
           }
           // 给一些默认值
           // 微信进件的模板编号默认
@@ -207,11 +211,11 @@ export default {
             if (
               key == "unifiedSocialCreditImage" ||
               key == "approvalImage" ||
-              key == "consigneeFace" ||
-              key == "consigneeTna" ||
               key == "idCardFace" ||
               key == "idCardTna" ||
-              key == "retailerLicenseImg"
+              key == "retailerLicenseImg" ||
+              key == "retailerIdCardFace" ||
+              key == "retailerIdCardTna"
             ) {
               this[`${key}Url`] = items[key].url;
             }
@@ -256,8 +260,6 @@ export default {
     formatData(tabsActives) {
       let data = {};
       let submitUrl = "";
-      if (this.userType == "00") {
-        //企业开户
         switch (tabsActives) {
           case 0:
             // 影印件
@@ -277,11 +279,17 @@ export default {
             break;
           case 2:
             // 绑卡确认
-            data = {
-              organId: this.formDataOpenAccount.organId,
-              amount: this.formDataOpenAccount.amount,
-              // smscode: this.formDataOpenAccount.smscode,//个体
-            };
+            if (this.userType == "00") {
+              data = {
+                organId: this.formDataOpenAccount.organId,
+                amount: this.formDataOpenAccount.amount,
+              };
+            }else{
+              data = {
+                organId: this.formDataOpenAccount.organId,
+                smscode: this.formDataOpenAccount.smscode,
+              };
+            }
             submitUrl = bindBankCardComfirm;
             break;
           case 3:
@@ -317,11 +325,6 @@ export default {
           default:
             break;
         }
-      } else {
-        //个体开户
-        switch (tabsActives) {
-        }
-      }
 
       // 绑卡申请
       const BankAccount = {
@@ -450,7 +453,7 @@ export default {
       this.formatData(this.tabsActives)
         .submitUrl(this.formatData(this.tabsActives).data)
         .then((res) => {
-          if (res.data.code == "1") {
+          if (res.data.code == "0") {
             this.$message.success("成功");
           } else {
             this.$message.warning("失败:" + res.data.msg);
@@ -465,11 +468,13 @@ export default {
     },
     close() {
       this.$refs.formDataOpenAccount.resetFields();
-      this.unifiedSocialCreditImageUrl = "";
-      this.approvalImageUrl = "";
-      this.idCardFaceUrl = "";
-      this.idCardTnaUrl = "";
-      this.retailerLicenseImgUrl = "";
+      this.unifiedSocialCreditImageUrl = ''
+      this.approvalImageUrl = ''
+      this.idCardFaceUrl = ''
+      this.idCardTnaUrl = ''
+      this.retailerLicenseImgUrl = ''
+      this.retailerIdCardFaceUrl = ''
+      this.retailerIdCardTnaUrl = ''
       this.openVisible = false;
     },
   },

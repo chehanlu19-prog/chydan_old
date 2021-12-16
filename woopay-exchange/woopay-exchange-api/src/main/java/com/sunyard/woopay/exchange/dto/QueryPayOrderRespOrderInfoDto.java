@@ -27,6 +27,12 @@ public class QueryPayOrderRespOrderInfoDto {
 	private String sumAmt;
 
 	/**
+	 * 订单应付金额
+	 */
+	@ApiModelProperty(value="订单应付金额")
+	private String orderPayAmt;
+
+	/**
 	 * 收款账簿号
 	 */
 	@ApiModelProperty(value="收款账簿号")

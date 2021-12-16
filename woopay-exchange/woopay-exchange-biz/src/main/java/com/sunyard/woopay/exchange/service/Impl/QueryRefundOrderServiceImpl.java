@@ -47,8 +47,12 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 
 		// 组装退款订单查询请求参数
 		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
-		orderRefundQueryReqDto.setOutRefundId(reqContentDto.getOutRfndOrdId());
-		orderRefundQueryReqDto.setRefundId(reqContentDto.getRfndOrdId());
+		//当平台订单号不为空时，优先按照平台订单号进行查询
+		if(reqContentDto.getRfndOrdId()!=null && reqContentDto.getRfndOrdId()!=""){
+			orderRefundQueryReqDto.setRefundId(reqContentDto.getRfndOrdId());
+		}else{
+			orderRefundQueryReqDto.setOutRefundId(reqContentDto.getOutRfndOrdId());
+		}
 
 		// 调用查询退款预下单流水接口
 		R result = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
@@ -89,12 +93,14 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 			QueryRefundOrderDetailInfoDto respOrderInfoDto = new QueryRefundOrderDetailInfoDto();
 			respOrderInfoDto.setSubRfndOrdId(refundDetail.getSubRefundId());
 			respOrderInfoDto.setOrderId(refundDetail.getRefundOriOrderId());
-			respOrderInfoDto.setOrderPayAmt(refundDetail.getOrderSumAmt().toString());
-			respOrderInfoDto.setRefundedAmt(refundDetail.getOrderShRefundAmt().toString());
+			respOrderInfoDto.setOrderPayAmt(String.valueOf(refundDetail.getOrderSumAmt()));
+			respOrderInfoDto.setRefundedAmt(String.valueOf(refundDetail.getOrderShRefundAmt()));
 			respOrderInfoDto.setRefundStatus(refundDetail.getRefundStatus());
 			respOrderInfoDto.setFinishedTime(refundDetail.getUpdatedTime());
 			detailInfoDtos.add(respOrderInfoDto);
-			refundedAmt = refundedAmt.add(refundDetail.getOrderShRefundAmt());
+			if(refundDetail.getOrderShRefundAmt()!=null){
+				refundedAmt = refundedAmt.add(refundDetail.getOrderShRefundAmt());
+			}
 		}
 		//已完成退款金额
 		outRefundOrderRespDto.setRefundedAmt(String.valueOf(refundedAmt));

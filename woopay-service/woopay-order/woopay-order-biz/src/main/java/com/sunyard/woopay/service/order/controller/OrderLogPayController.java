@@ -17,16 +17,16 @@
 
 package com.sunyard.woopay.service.order.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -47,14 +47,14 @@ public class OrderLogPayController {
     /**
      * 分页查询
      * @param page 分页对象
-     * @param orderLogPay 支付订单流水表
+     * @param queryOrderLogPayReqDto 支付订单流水表查询条件
      * @return
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('order_orderlogpay_view')" )
-    public R getOrderLogPayPage(Page page, OrderLogPay orderLogPay) {
-        return R.ok(orderLogPayService.page(page, Wrappers.query(orderLogPay)));
+    public R getOrderLogPayPage(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
+        return R.ok(orderLogPayService.queryOrderLogPayPage(page,queryOrderLogPayReqDto));
     }
 
 
@@ -108,5 +108,6 @@ public class OrderLogPayController {
     public R removeById(@PathVariable String orderId) {
         return R.ok(orderLogPayService.removeById(orderId));
     }
+
 
 }

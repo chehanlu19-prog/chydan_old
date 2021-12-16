@@ -3,7 +3,9 @@ package com.sunyard.woopay.credit.dto.req;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.exception.IntoException;
+import com.sunyard.woopay.credit.sendFunder.FunderRequestContent;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -15,7 +17,7 @@ import java.util.List;
  * @create: 2021/12/10 11:01 上午
  **/
 @Data
-public class CustRefundNotify implements ApiReqContentDto {
+public class CustRefundNotify implements FunderRequestContent<ResultRespDto> {
 
 	@ApiModelProperty("订单号")
 	private String orderId;
@@ -27,7 +29,7 @@ public class CustRefundNotify implements ApiReqContentDto {
 	private String refundAmt;
 
 	@ApiModelProperty("已还款计划列表")
-	private List<CustRefundNotify.RepayPlanListDto> repayPlanList;
+	private List<RepayPlanListDto> repayPlanList;
 
 	@TableField(typeHandler = JacksonTypeHandler.class)
 	@ApiModelProperty("保留字段")
@@ -39,6 +41,21 @@ public class CustRefundNotify implements ApiReqContentDto {
 		private String repayPlanId;
 		@ApiModelProperty("支付交易流水")
 		private String galleryOrderId;
+	}
+
+	@Override
+	public String getTxnCode() {
+		return "4008";
+	}
+
+	@Override
+	public String getUrl() {
+		return "/funder/customer/refund/notify";
+	}
+
+	@Override
+	public Class<ResultRespDto> getResponseClass() {
+		return null;
 	}
 
 	@Override

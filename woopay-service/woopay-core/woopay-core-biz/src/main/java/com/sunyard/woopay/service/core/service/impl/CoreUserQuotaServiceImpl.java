@@ -6,25 +6,30 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
 import com.sunyard.woopay.service.core.service.UserQuotaService;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryRespDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+
+import static org.apache.commons.lang.StringUtils.isNotEmpty;
 
 /**
  * @description: 用户授信ServiceImpl
@@ -42,10 +47,10 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
     private CoreCustomerInfMapper coreCustomerInfMapper;
 
     @Autowired
-    private OrderLogPayMapper orderLogPayMapper;
-
-    @Autowired
     private CoreOrganInfoMapper coreOrganInfoMapper;
+
+	@Resource
+	private WoopayOrderFeign woopayOrderFeign;
 
     @Override
     public ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto) {
@@ -56,8 +61,14 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 
 		//根据订单号查询订单金额
 //		String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
-		OrderLogPay orderLogPay = orderLogPayMapper.selectById(quotaDto.getOrderId());
+		PayOrderQueryRespDto payOrderQueryRespDto = null;
+		if (quotaDto.getOrderId() != null) {
+			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(quotaDto.getOrderId());
+			R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+			payOrderQueryRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryRespDto.class);
 
+		}
 		R result = null;
 		if ("C".equals(quotaDto.getApplyType())) {
 			//根据用户号查询客户信息
@@ -82,8 +93,15 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			reqDto.setIdNo(idCardJson.getString("idNo"));
 			reqDto.setPhoneNumber(customerInf.getPhoneNumber());
 			reqDto.setOrderId(quotaDto.getOrderId());
-			if (orderLogPay != null && orderLogPay.getPayAmt() != null){
-				reqDto.setOrderAmout(orderLogPay.getPayAmt().toPlainString());
+			if (payOrderQueryRespDto != null && payOrderQueryRespDto.getPayAmt() != null){
+				reqDto.setOrderAmout(payOrderQueryRespDto.getPayAmt().toPlainString());
+			}
+			if (isNotEmpty(quotaDto.getOrderId())) {
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(quotaDto.getOrderId());
+				payOrderUpdateReqDto.setCustomerId(quotaDto.getUserId());
+				payOrderUpdateReqDto.setCustomerName(customerInf.getCustomerName());
+				woopayOrderFeign.updateById(payOrderUpdateReqDto);
 			}
 			result = intoFeign.customerCreditQuota(reqDto);
 		} else if ("M".equals(quotaDto.getApplyType())) {
@@ -108,13 +126,13 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			//默认额度
 			quotaResult.setDefaultQuota(quotaJson.getString("defaultQuota"));
 			//是否分期
-			String iscanStage = iscanStage(quotaJson.getString("usableQuota"), orderLogPay);
+			String iscanStage = iscanStage(quotaJson.getString("usableQuota"), payOrderQueryRespDto);
 			if ("N".equals(iscanStage)) {
-				OrderLogPay updatePo = new OrderLogPay();
-				BeanUtil.copyProperties(orderLogPay, updatePo);
-				updatePo.setOrderPayAmt(orderLogPay.getOrderSumAmt());
-				updatePo.setBizType("00");
-				orderLogPayMapper.updateById(updatePo);
+				PayOrderUpdateReqDto reqDto = new PayOrderUpdateReqDto();
+				BeanUtil.copyProperties(payOrderQueryRespDto,reqDto);
+				reqDto.setOrderPayAmt(payOrderQueryRespDto.getOrderSumAmt());
+				reqDto.setBizType("00");
+				woopayOrderFeign.updateById(reqDto);
 			}
 			quotaResult.setCanStage(iscanStage);
 			return ApiRespDto.success(ResponseDto.successResp(quotaResult));
@@ -127,14 +145,14 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
     }
 
-	private String iscanStage(String usableQuota, OrderLogPay orderLogPay) {
-		if (orderLogPay == null || orderLogPay.getPayAmt() == null) {
+	private String iscanStage(String usableQuota, PayOrderQueryRespDto payOrderQueryRespDto) {
+		if (payOrderQueryRespDto == null || payOrderQueryRespDto.getPayAmt() == null) {
 			return "Y";
 		}
 		BigDecimal bigUsableQuota = new BigDecimal(usableQuota);
 		// 需要授信额度
 		// TODO 营销金额需要减掉
-		BigDecimal needQuato = orderLogPay.getOrderSumAmt().divide(orderLogPay.getOrderPayAmt());
+		BigDecimal needQuato = payOrderQueryRespDto.getOrderSumAmt().divide(payOrderQueryRespDto.getOrderPayAmt());
 		if (bigUsableQuota.compareTo(needQuato) >= 0) {
 			return "Y";
 		}

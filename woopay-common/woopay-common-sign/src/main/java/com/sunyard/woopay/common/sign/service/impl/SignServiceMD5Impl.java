@@ -33,6 +33,7 @@ public class SignServiceMD5Impl implements SignService {
         parameters.put("key", keys.getKey());
         // 获取加密字符串
         String signData = packSignData(parameters);
+        log.info("签名数据:{}", signData);
         // 生成签名
         return MD5Utils.MD5(signData);
     }

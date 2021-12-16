@@ -19,7 +19,7 @@ package com.sunyard.woopay.credit.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.entity.CrStageDetailRule;
 import com.sunyard.woopay.credit.mapper.CrStageDetailRuleMapper;
@@ -60,7 +60,7 @@ public class CrStageDetailRuleServiceImpl extends ServiceImpl<CrStageDetailRuleM
 	@Override
 	public Boolean saveRule(CrStageDetailRule crStageDetailRule) {
 		crStageDetailRule.setRuleDetailId(sequence.nextNo());
-		crStageDetailRule.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		crStageDetailRule.setDeletedFlag(CreditStatusEnum.UNDELETED.getCode());
 		crStageDetailRule.setCreatedTime(LocalDateTime.now());
 		crStageDetailRule.setUpdatedTime(LocalDateTime.now());
 		return SqlHelper.retBool(baseMapper.insert(crStageDetailRule));

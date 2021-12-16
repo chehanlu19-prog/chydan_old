@@ -149,4 +149,10 @@ public class SysUser implements Serializable {
 	@ApiModelProperty(value = "开源中国唯一标识")
 	private String oscId;
 
+	private String organId;
+
+	private String organName;
+
+	private String organType;
+
 }
