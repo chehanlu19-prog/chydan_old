@@ -62,4 +62,38 @@
         <result property="reserve3" column="RESERVE3"/>
         <result property="reserve4" column="RESERVE4"/>
   </resultMap>
+
+
+
+	<select id="queryPage" resultType="com.sunyard.woopay.data.entity.OrderLogRefund">
+		SELECT p.*
+		FROM order_log_refund p
+		LEFT JOIN order_log_refund i
+		ON p.refund_id = i.refund_id
+		<where>
+			1=1
+			<if test="query.refundId!=null and !(query.refundId).equals('')">
+				and i.REFUND_ID like concat('%',#{query.refundId},'%')
+			</if>
+			<if test="query.outRefundId!=null and !(query.outRefundId).equals('')">
+				and i.OUT_REFUND_ID like concat('%',#{query.outRefundId},'%')
+			</if>
+			<if test="query.afterDate!=null and !(query.afterDate).equals('') and query.beforeDate!=null and !(query.beforeDate).equals('')">
+				and str_to_date(i.REQ_TIME,'%Y-%m-%d') Between #{query.afterDate} and #{query.beforeDate}
+			</if>
+			<if test="query.merchantId!=null and !(query.merchantId).equals('')">
+				and i.MERCHANT_ID like concat('%',#{query.merchantId},'%')
+			</if>
+			<if test="query.merchantName!=null and !(query.merchantName).equals('')">
+				and i.MERCHANT_NAME like concat('%',#{query.merchantName},'%')
+			</if>
+			<if test="query.refundStatus!=null and !(query.refundStatus).equals('')">
+				and i.REFUND_STATUS = #{query.refundStatus}
+			</if>
+			<if test="query.refundOriOrderId!=null and !(query.refundOriOrderId).equals('')">
+				and i.REFUND_ORI_ORDER_ID like concat('%',#{query.refundOriOrderId},'%')
+			</if>
+			and p.REFUND_ID = i.PRNT_REFUND_ID
+		</where>
+	</select>
 </mapper>

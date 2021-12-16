@@ -150,16 +150,15 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOutOrderId())){
 			queryWrapper.like("out_order_id",queryOrderLogPayReqDto.getOutOrderId());
 		}
-		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getAfterDate()) && queryOrderLogPayReqDto.getAfterDate().length()>=10){
-			String afterDate = queryOrderLogPayReqDto.getAfterDate().substring(0,10);
-			queryWrapper.ge("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",afterDate);
-		}
-		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getBeforeDate()) && queryOrderLogPayReqDto.getBeforeDate().length()>=10){
-			String beforeDate = queryOrderLogPayReqDto.getBeforeDate().substring(0,10);
-			queryWrapper.le("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",beforeDate);
-		}
-		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getMerchantId())){
-			queryWrapper.like("merchant_id",queryOrderLogPayReqDto.getMerchantId());
+		if(queryOrderLogPayReqDto.getReqTime().size()==2){
+			if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getReqTime().get(0)) && queryOrderLogPayReqDto.getReqTime().get(0).length()>=10) {
+				String afterDate = queryOrderLogPayReqDto.getReqTime().get(0).substring(0,10);
+				queryWrapper.ge("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",afterDate);
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getReqTime().get(1)) && queryOrderLogPayReqDto.getReqTime().get(1).length()>=10) {
+				String beforeDate = queryOrderLogPayReqDto.getReqTime().get(1).substring(0,10);
+				queryWrapper.le("DATE_FORMAT(REQUEST_TIME,'%Y-%m-%d')",beforeDate);
+			}
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getMerchantName())){
 			queryWrapper.like("merchant_name",queryOrderLogPayReqDto.getMerchantName());

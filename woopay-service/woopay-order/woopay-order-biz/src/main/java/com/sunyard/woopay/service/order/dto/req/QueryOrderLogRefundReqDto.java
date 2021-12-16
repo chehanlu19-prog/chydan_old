@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * @Description:前端查询退款订单信息DTO
  * @Auther: zyf
@@ -34,15 +36,10 @@ public class QueryOrderLogRefundReqDto {
 	@ApiModelProperty(value = "外部订单编号")
 	private String outRefundId;
 	/**
-	 * 交易日期范围（最小值,yyyy-MM-dd HH:mm:ss）
+	 * 交易时间（yyyy-MM-dd HH:mm:ss）
 	 */
-	@ApiModelProperty(value = "交易日期最小值")
-	private String afterDate;
-	/**
-	 * 交易日期范围（最大值,yyyy-MM-dd HH:mm:ss）
-	 */
-	@ApiModelProperty(value = "交易日期最大值")
-	private String beforeDate;
+	@ApiModelProperty(value = "交易时间")
+	private List<String> reqTime;
 	/**
 	 * 商户编号
 	 */
