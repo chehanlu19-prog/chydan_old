@@ -91,7 +91,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		QueryWrapper queryWrapper = new QueryWrapper();
 		QueryOrderLogRefundRespDto queryOrderLogRefundRespDto = new QueryOrderLogRefundRespDto();
 		if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getPrntRefundId())){//父订单号存在时，查询子订单信息
-			queryWrapper.like("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
+			queryWrapper.eq("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			queryWrapper.ne("refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
 			List<OrderLogRefund> list = orderInfo.getRecords();
@@ -100,7 +100,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		}else {//父订单号不存在时，查询主订单信息
 			QueryRefundReqDto queryRefundReqDto = new QueryRefundReqDto();
 			BeanUtils.copyProperties(queryOrderLogRefundReqDto,queryRefundReqDto);
-			if(queryOrderLogRefundReqDto.getReqTime().size()==2){
+			if(queryOrderLogRefundReqDto.getReqTime() != null && queryOrderLogRefundReqDto.getReqTime().size()==2){
 				if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getReqTime().get(0)) && queryOrderLogRefundReqDto.getReqTime().get(0).length()>=10) {
 					queryRefundReqDto.setAfterDate(queryOrderLogRefundReqDto.getReqTime().get(0).substring(0,10));
 				}

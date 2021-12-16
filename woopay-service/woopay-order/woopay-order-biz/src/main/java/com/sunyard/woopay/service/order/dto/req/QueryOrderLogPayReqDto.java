@@ -34,7 +34,7 @@ public class QueryOrderLogPayReqDto {
 	 * 交易时间（yyyy-MM-dd HH:mm:ss）
 	 */
 	@ApiModelProperty(value = "交易时间")
-	private List<String> reqTime;
+	private List<String> requestTime;
 	/**
 	 * 商户编号
 	 */
