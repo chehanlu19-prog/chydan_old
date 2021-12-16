@@ -35,8 +35,6 @@ export const tableOption = {
       "label": "机构",
       "prop": "organId",
       "span": 12,
-      disabled: true,
-      value: '619172773667405826',
       "dicUrl": '/core/coreorganinfo/selectDic?type=S',
       'props': {
         label: 'name',
@@ -199,8 +197,6 @@ export const tableOptionEX = {
       "label": "机构",
       "prop": "organId",
       "span": 12,
-      disabled: true,
-      value: '619172773667405826',
       "dicUrl": '/core/coreorganinfo/selectDic?type=S',
       'props': {
         label: 'name',
