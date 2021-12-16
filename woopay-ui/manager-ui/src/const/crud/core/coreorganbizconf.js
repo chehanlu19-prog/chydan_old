@@ -18,7 +18,6 @@ export const tableOption = {
       change: ({value,column}) => {
 
                     console.log('值改变',value)
-                    
                   },
       "rules": [
         {
@@ -91,6 +90,7 @@ export const tableOption = {
       }]
     },
     {
+      "type": "input",
       "label": "优先顺序",
       "prop": "sort",
       "span": 12,
@@ -148,7 +148,6 @@ export const tableOption = {
     }
   ]
 }
-
 
 
 export const tableOptionSign = {
