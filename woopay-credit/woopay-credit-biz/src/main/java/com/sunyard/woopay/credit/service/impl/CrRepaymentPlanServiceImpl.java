@@ -126,9 +126,10 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 
     @Override
     public Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto) {
-		System.out.println("crRepaymentPlanResDto="+crRepaymentPlanReqDto.getPlanRepayDate().length);
-		crRepaymentPlanReqDto.setStartPlanRepayDate(crRepaymentPlanReqDto.getPlanRepayDate()[0]);
-		crRepaymentPlanReqDto.setEndPlanRepayDate(crRepaymentPlanReqDto.getPlanRepayDate()[1]);
+		if(crRepaymentPlanReqDto.getPlanRepayDate() != null && crRepaymentPlanReqDto.getPlanRepayDate().length>0) {
+			crRepaymentPlanReqDto.setStartPlanRepayDate(crRepaymentPlanReqDto.getPlanRepayDate()[0]);
+			crRepaymentPlanReqDto.setEndPlanRepayDate(crRepaymentPlanReqDto.getPlanRepayDate()[1]);
+		}
 		return baseMapper.queryPage(page,crRepaymentPlanReqDto);
     }
 }

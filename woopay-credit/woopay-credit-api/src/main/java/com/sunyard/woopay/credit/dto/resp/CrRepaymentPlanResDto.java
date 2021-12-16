@@ -92,7 +92,7 @@ public class CrRepaymentPlanResDto implements Serializable {
 	 * 计划还款日期
 	 */
 	@ApiModelProperty(value="计划还款日期")
-	private LocalDateTime[] planRepayDate;
+	private LocalDateTime planRepayDate;
 	/**
 	 * 计划还款金额
 	 */
