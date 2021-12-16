@@ -68,7 +68,6 @@ export default {
     imgData: {
       handler(newVal) {
         this.fileList = []
-        console.log(newVal)
         if (newVal && newVal.ImageContent) {
           this.fileList.push(newVal)
         }
@@ -137,6 +136,9 @@ export default {
   .el-upload.el-upload--picture-card{
     display: none !important;
   }
+}
+::v-deep .el-dialog__title{
+  padding: 0 !important;
 }
 .avatar-uploader ::v-deep {
   text-align: left;
