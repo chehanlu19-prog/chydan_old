@@ -18,12 +18,13 @@ package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.credit.dto.req.CrIouInfoReqDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.mapper.CrIouInfoMapper;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -57,4 +58,11 @@ public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo
 		}
 		return baseMapper.selectList(queryWrapper);
 	}
+
+    @Override
+    public Page<CrIouInfo> queryPage(Page page, CrIouInfoReqDto crIouInfo) {
+		crIouInfo.setStartBorrowDate(crIouInfo.getBorrowDate()[0]);
+		crIouInfo.setEndBorrowDate(crIouInfo.getBorrowDate()[1]);
+        return baseMapper.queryPage(page, crIouInfo);
+    }
 }
