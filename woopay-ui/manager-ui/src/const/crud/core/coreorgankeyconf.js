@@ -35,12 +35,12 @@ export const tableOption = {
       "prop": "organId",
       "span": 12,
       disabled: true,
-      value: '619172773667405826',
-      "dicUrl": '/core/coreorganinfo/selectDic?type=P',
+      // "dicUrl": '/core/coreorganinfo/selectDic?type=P',
       'props': {
         label: 'name',
         value: 'organId'
       },
+      dicData:[],
       "rules": [
         {
           required: true,
