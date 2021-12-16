@@ -38,14 +38,7 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 	 * @param coreOrganExpandInfo
 	 * @return
 	 */
-    Boolean saveInfo(CoreOrganExpandInfo coreOrganExpandInfo);
-
-	/**
-	 * 修改
-	 * @param coreOrganExpandInfo
-	 * @return
-	 */
-	Boolean updataInfo(CoreOrganExpandInfo coreOrganExpandInfo);
+    R saveInfo(CoreOrganExpandInfo coreOrganExpandInfo);
 
 	/**
 	 * 获取开户弹窗数据

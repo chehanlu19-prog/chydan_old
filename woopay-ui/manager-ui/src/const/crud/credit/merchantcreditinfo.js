@@ -36,19 +36,24 @@ export const tableOption = {
       "span": 12,
       hide:true,
       addDisplay:false,
-    },	 */ {
-      "type": "input",
+    },	 *//* {
+      "type": "select",
       "label": "商户编号",
-      "prop": "merchantId",
+      "prop": "merchantName",
       "span": 12,
       addDisplay:false,
       editDisplay: false,
-    },	  {
+    },*/{
       "type": "select",
-      "label": "商户名称",
-      "prop": "merchantName",
+      "label": "商户",
+      "prop": "merchantId",
       "span": 12,
-      "rules": [
+      "dicUrl": '/core/coreorganinfo/selectDic?type=M',
+      'props': {
+        label: 'name',
+        value: 'organId'
+      },
+      rules: [
         {
           required: true,
           message: '请选择商户',
@@ -56,17 +61,15 @@ export const tableOption = {
       ],
       editDisabled:true,
     },	  {
-      "type": "input",
-      "label": "资方编号",
+      "type": "select",
+      "label": "资方",
       "prop": "funderId",
       "span": 12,
-      addDisplay:false,
-      editDisplay: false,
-    },	  {
-      "type": "select",
-      "label": "资方名称",
-      "prop": "funderName",
-      "span": 12,
+      "dicUrl": '/core/coreorganinfo/selectDic?type=F',
+      'props': {
+        label: 'name',
+        value: 'organId'
+      },
       "rules": [
         {
           required: true,
@@ -74,7 +77,14 @@ export const tableOption = {
         }
       ],
       editDisabled:true,
-    },	/*  {
+    },	  /*{
+      "type": "input",
+      "label": "资方名称",
+      "prop": "funderName",
+      "span": 12,
+      addDisplay:false,
+      editDisplay: false,
+    },*/	/*  {
       "type": "input",
       "label": "支付场景",
       "prop": "payScenes",

@@ -49,7 +49,7 @@ module.exports = {
     port: 8080,
     proxy: {
       '/': {
-        target: url,
+        target: "http://106.14.167.185:9110/",
         ws: true, // 需要websocket 开启
         pathRewrite: {
           '^/': '/'

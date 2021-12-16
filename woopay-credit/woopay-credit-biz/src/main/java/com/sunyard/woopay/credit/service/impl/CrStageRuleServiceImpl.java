@@ -62,11 +62,10 @@ public class CrStageRuleServiceImpl extends ServiceImpl<CrStageRuleMapper, CrSta
 
     @Override
     public Boolean saveRule(CrStageRule crStageRule) {
-		crStageRule.setRuleDetailId(sequence.nextNo());
+		crStageRule.setRuleId(sequence.nextNo());
 		crStageRule.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 		crStageRule.setCreatedTime(LocalDateTime.now());
 		crStageRule.setUpdatedTime(LocalDateTime.now());
-		crStageRule.setUpdatedUserId(crStageRule.getCreatedUserId());
 		return SqlHelper.retBool(baseMapper.insert(crStageRule));
     }
 }

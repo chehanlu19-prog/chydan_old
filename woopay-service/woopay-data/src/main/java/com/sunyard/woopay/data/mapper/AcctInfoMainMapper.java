@@ -17,10 +17,13 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -58,4 +61,6 @@ public interface AcctInfoMainMapper extends WoopayBaseMapper<AcctInfoMain> {
      * @return
      */
     int updateUsableAmtOut(List<AcctInfoMain> acctInfoMainList);
+
+	Page<AcctInfoMainBookDto> pageInfoMain(Page page,@Param("info")AcctInfoMainBookDto info);
 }

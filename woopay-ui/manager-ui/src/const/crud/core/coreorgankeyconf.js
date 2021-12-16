@@ -34,6 +34,8 @@ export const tableOption = {
       "label": "机构",
       "prop": "organId",
       "span": 12,
+      disabled: true,
+      value: '619172773667405826',
       "dicUrl": '/core/coreorganinfo/selectDic?type=P',
       'props': {
         label: 'name',
@@ -59,13 +61,15 @@ export const tableOption = {
           message: '请选择加密方式',
         }
       ],
-      search: true
+      search: false
     },
     {
       "type": "select",
       "label": "签名类型",
       "prop": "signType",
       "span": 12,
+      disabled: true,
+      value: '1',
       "dicUrl": '/admin/dict/type/sign_type',
       "rules": [
         {
@@ -73,12 +77,13 @@ export const tableOption = {
           message: '请选择签名类型',
         }
       ],
-      search:true
+      search:false
     },	  {
       "type": "input",
       "label": "机构密钥",
       "prop": "organKey",
       "span": 12,
+      display:false,
       addDisplay:false,
       hide:true
 
@@ -95,6 +100,7 @@ export const tableOption = {
       "label": "扩展参数",
       "prop": "extParam",
       "span": 12,
+      display:false,
       addDisplay:false,
       hide:true
 

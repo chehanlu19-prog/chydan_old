@@ -30,7 +30,7 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel">
+                       @row-del="rowDel" v-model="form">
             </avue-crud>
         </basic-container>
     </div>
@@ -39,7 +39,7 @@
 <script>
     import {fetchList, getObj, addObj, putObj, delObj} from '@/api/credit/crstagerule'
     import {tableOption} from '@/const/crud/credit/crstagerule'
-    import {mapGetters} from 'vuex'
+    import {mapGetters,mapState} from 'vuex'
 
     export default {
         name: 'crstagerule',
@@ -53,7 +53,8 @@
                     pageSize: 20 // 每页显示多少条
                 },
                 tableLoading: false,
-                tableOption: tableOption
+              form:{},
+              tableOption:tableOption(this),
             }
         },
         computed: {
@@ -64,9 +65,21 @@
                     delBtn: this.vaildData(this.permissions.credit_crstagerule_del, false),
                     editBtn: this.vaildData(this.permissions.credit_crstagerule_edit, false)
                 };
-            }
+            },
+            ...mapState({
+              userInfo: (state) => state.user.userInfo,
+            }),
         },
         methods: {
+          getDicSelectText(type, value) {
+            const bl = this.$refs.crud.DIC.hasOwnProperty(type);
+            if (bl) {
+              const obj = this.$refs.crud.DIC[type].find(item => item.organId == value);
+              if (obj) {
+                return obj.type;
+              }
+            }
+          },
             getList(page, params) {
                 this.tableLoading = true
                 fetchList(Object.assign({
@@ -93,6 +106,7 @@
                 })
             },
             handleUpdate: function (row, index, done,loading) {
+                row.updatedUserId = this.userInfo.userId;
                 putObj(row).then(data => {
                     this.$message.success('修改成功')
                     done()
@@ -102,6 +116,8 @@
                 });
             },
             handleSave: function (row, done,loading) {
+              row.createdUserId = this.userInfo.userId;
+              row.updatedUserId = this.userInfo.userId;
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()

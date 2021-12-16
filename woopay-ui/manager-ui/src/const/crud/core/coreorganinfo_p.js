@@ -20,6 +20,7 @@ export const tableOption = {
       "type": "select",
       "label": "类型",
       "prop": "type",
+      display:false,
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12
     },	  {
@@ -31,11 +32,13 @@ export const tableOption = {
       "type": "input",
       "label": "级别",
       "prop": "level",
+      display:false,
       "span": 12
     },	  {
       "type": "input",
       "label": "星级",
       "prop": "starLevel",
+      display:false,
       "span": 12
     },	  {
       "type": "input",
@@ -56,16 +59,20 @@ export const tableOption = {
       "type": "select",
       "label": "状态",
       "prop": "status",
+      display:false,
       "dicUrl": '/admin/dict/type/core_organ_status',
       "span": 12
     },	  {
-      "type": "input",
+      "type": "select",
       "label": "开户状态",
       "prop": "acctStatus",
+      "dicUrl": '/admin/dict/type/open_type',
+      disabled:true,
       "span": 12
     },	  {
       "type": "select",
       "label": "删除标记",
+      display:false,
       "prop": "deletedFlag",
       "dicUrl": '/admin/dict/type/deleted_flag',
       "span": 12

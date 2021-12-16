@@ -18,12 +18,13 @@ package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
+import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,9 @@ import java.util.List;
  */
 @Service
 public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMapper, CrRepaymentPlan> implements CrRepaymentPlanService {
+
+	@Autowired
+	private  CrIouInfoService crIouInfoService;
 
 	/**
 	 * 借据还款计划查询
@@ -118,4 +122,10 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 		queryWrapper.eq("REPAY_REMIND_START_TIME", LocalDateTime.now());
 		return baseMapper.selectList(queryWrapper);
 	}
+
+    @Override
+    public Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanResDto crRepaymentPlanResDto) {
+
+		return baseMapper.queryPage(page,crRepaymentPlanResDto);
+    }
 }

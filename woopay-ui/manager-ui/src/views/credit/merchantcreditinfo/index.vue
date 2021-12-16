@@ -93,16 +93,21 @@
                 })
             },
             handleUpdate: function (row, index, done,loading) {
-              console.log(row)
-               /* putObj(row).then(data => {
+              row.merchantName=row.$merchantId;
+              row.funderName=row.$funderId;
+              row.type='M';
+                putObj(row).then(data => {
                     this.$message.success('修改成功')
                     done()
                     this.getList(this.page)
                 }).catch(() => {
                     loading();
-                });*/
+                });
             },
             handleSave: function (row, done,loading) {
+              row.merchantName=row.$merchantId;
+              row.funderName=row.$funderId;
+              row.type='M';
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()

@@ -99,4 +99,23 @@
             </foreach>
       </update>
 
+	<select id="pageInfoMain" resultType="com.sunyard.woopay.data.uidto.AcctInfoMainBookDto" parameterType="com.sunyard.woopay.data.entity.AcctInfoMain">
+		select ACCT_NO as unid, ACCT_NO , ACCT_NAME , ACCT_TYPE, BLNG_SRC_ID, BLNG_SRC_TP, GALLERY_ID, OUT_USER_ID,
+			   OUT_ACCT_NO, TOTAL_AMT, USABLE_AMT, PEND_AMT, FREEZE_AMT, CURRENCY, EFFECT_TIME,
+			   INVALID_TIME, STATUS, DELETED_FLAG, UPDATED_FLAG, OVER_QUOTA, CREATED_TIME, UPDATED_TIME
+		from acct_info_main
+		<where>
+			<if test="info.blngSrcTp!=null and info.blngSrcTp!=''">
+				and BLNG_SRC_TP=#{info.blngSrcTp}
+			</if>
+			<if test="info.blngSrcId!=null and info.blngSrcId!=''">
+				and BLNG_SRC_ID=#{info.blngSrcId}
+			</if>
+			<if test="info.status!=null and info.status!=''">
+				and STATUS=#{info.status}
+			</if>
+		</where>
+	</select>
+
+
 </mapper>
