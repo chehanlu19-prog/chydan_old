@@ -49,7 +49,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		orderLogRefund.setChargeOffStatus("1");//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
 		orderLogRefund.setGalleryFeeAmt(new BigDecimal(0.00));
-		orderLogRefund.setDeletedFlag("N");//未删除标记
+		orderLogRefund.setDeletedFlag("0");//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);
 		orderLogRefund.setCreatedTime(currentTime);
 		return super.save(orderLogRefund);

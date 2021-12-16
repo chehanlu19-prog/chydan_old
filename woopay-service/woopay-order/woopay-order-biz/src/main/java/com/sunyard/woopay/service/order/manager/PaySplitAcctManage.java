@@ -17,7 +17,6 @@ import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
-import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
@@ -54,9 +53,6 @@ public class PaySplitAcctManage {
 
 	@Autowired
 	private AccountServiceFeign accountFeign;
-
-	@Autowired
-	private CoreFeign coreFeign;
 
 	@Autowired
 	private AccountManage accountManage;
