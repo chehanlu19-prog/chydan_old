@@ -5,7 +5,6 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
@@ -19,7 +18,6 @@ import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,10 +30,6 @@ import java.util.List;
 @Slf4j
 @Service
 public class JobQueryManager {
-
-    @Autowired
-    @Qualifier("snowflakeSequence")
-    private Sequence sequence;
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;
@@ -51,7 +45,6 @@ public class JobQueryManager {
      */
     @XxlJob("AccountResultJobHandler")
     public void AccountResultJobHandler() {
-//        System.setProperty("spring.security.strategy", "MODE_INHERITABLETHREADLOCAL");
         List<AcctLogApply> acctLogApplyList = acctLogApplyService.queryByNotFinishApplyStatus();
         for(AcctLogApply acctLogApply : acctLogApplyList){
             try {
@@ -136,9 +129,9 @@ public class JobQueryManager {
             if(result.isFail()){
                 log.error("调用通道前置中心，查询绑卡结果失败，原因：{}", JSONUtil.toJsonStr(result));
             }
-            if(StringUtils.equals(result.getData().getStatus(), "30")){
+            if(StringUtils.equals(result.getData().getBindingStatus(), "30")){
                 acctLogApply.setApplyStatus("S");
-            } else if(StringUtils.equals(result.getData().getStatus(), "40")){
+            } else if(StringUtils.equals(result.getData().getBindingStatus(), "40")){
                 acctLogApply.setApplyStatus("F");
             } else {
                 return;
@@ -192,8 +185,10 @@ public class JobQueryManager {
             if(StringUtils.equals(result.getData().getStatus(), "50")){
                 acctLogApply.setApplyStatus("F");
             } else {
-                if(StringUtils.equals(result.getData().getAuthStatus(), "20")){
+                if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"20")){
                     acctLogApply.setApplyStatus("S");
+                } else if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"10")){
+                    acctLogApply.setApplyStatus("p");
                 }
                 return;
             }
