@@ -41,8 +41,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @AllArgsConstructor
-@RequestMapping("/trade" )
-@Api(value = "trade", tags = "账务交易")
+@RequestMapping("/acct" )
+@Api(value = "acct", tags = "账务交易")
 public class AcctTradeController {
 
     @Autowired
@@ -58,7 +58,7 @@ public class AcctTradeController {
      */
     @Inner(value = false)
     @ApiOperation(value = "记账交易", notes = "记账交易")
-    @PostMapping("/acct/record" )
+    @PostMapping("/trade/record" )
     public R queryElecBook(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
         return accountTradeManager.recordAcctHandler(amtTradeAcctReqDto);
     }
@@ -70,7 +70,7 @@ public class AcctTradeController {
      */
     @Inner(value = false)
     @ApiOperation(value = "分账交易", notes = "分账交易")
-    @PostMapping("/acct/split" )
+    @PostMapping("/trade/split" )
     public R queryElecBook(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
         return accountSplitManager.splitAcctHandler(amtSplitAcctReqDto);
     }

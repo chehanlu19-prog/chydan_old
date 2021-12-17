@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -208,7 +209,7 @@ public class SignApplyManager {
             log.info("发送用户签约状态查询请求至通道前置，参数：{}", JSONUtil.toJsonStr(signStatusQuerySto));
 
             // 调用通道前置接口
-            R result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto);
+            R result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto, SecurityConstants.FROM_IN);
             log.info("发送用户签约状态查询请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
             // 处理回执结果，封装应答
             return buildSignApplyQueryResponse(result, acctLogApply);
