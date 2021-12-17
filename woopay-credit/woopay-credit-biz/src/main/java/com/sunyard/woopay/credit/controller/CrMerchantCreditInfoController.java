@@ -41,7 +41,7 @@ import java.time.LocalDateTime;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/merchantcreditinfo" )
-@Api(value = "merchantcreditinfo", tags = "用户授信信息表管理")
+@Api(value = "merchantcreditinfo", tags = "商户授信信息表管理")
 public class CrMerchantCreditInfoController {
 
     private final  CrUserCreditInfoService crUserCreditInfoService;
@@ -92,8 +92,8 @@ public class CrMerchantCreditInfoController {
      * @param crUserCreditInfo 用户授信信息表
      * @return R
      */
-    @ApiOperation(value = "修改用户授信信息表", notes = "修改用户授信信息表")
-    @SysLog("修改用户授信信息表" )
+    @ApiOperation(value = "修改商户授信信息表", notes = "修改商户授信信息表")
+    @SysLog("修改商户授信信息表" )
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_edit')" )
     public R updateById(@RequestBody CrUserCreditInfo crUserCreditInfo) {
@@ -106,8 +106,8 @@ public class CrMerchantCreditInfoController {
      * @param userCreditId id
      * @return R
      */
-    @ApiOperation(value = "通过id删除用户授信信息表", notes = "通过id删除用户授信信息表")
-    @SysLog("通过id删除用户授信信息表" )
+    @ApiOperation(value = "通过id删除商户授信信息表", notes = "通过id删除商户授信信息表")
+    @SysLog("通过id删除商户授信信息表" )
     @DeleteMapping("/{userCreditId}" )
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_del')" )
     public R removeById(@PathVariable String userCreditId) {
