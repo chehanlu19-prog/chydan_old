@@ -343,7 +343,7 @@ public class GalleryOrderManager {
             //跳转前来源: 10=App、20=H5、30=公众号、40=小程序
             //支付方式:45=H5支付（PayType=30、31、32、33）、46=APP支付（PayType=30、31、 32、33）、47=手机迷你付（PayType=33）、
             //       48=手机Pay（PayType=34、35）、50=JSAPI(PayType=31、32）、51=小程序支付（PayType=31）
-            if(orderLogPay.getBizChannel().equals("00")){
+          /*  if(orderLogPay.getBizChannel().equals("00")){
                 payApiDto.setRedirectSource("10");
                 payApiDto.setPayWay("46");
             }else if(orderLogPay.getBizChannel().equals("01") || orderLogPay.getBizChannel().equals("03")){
@@ -352,8 +352,10 @@ public class GalleryOrderManager {
             }else {
                 payApiDto.setRedirectSource("20");
                 payApiDto.setPayWay("45");
-            }
-
+            }*/
+			payApiDto.setRedirectSource("40");
+			payApiDto.setPayWay("51");
+			payApiDto.setDeductionSettlementFlag("0001");
             //用户ip，使用订单中IP及其他设备信息里的IP地址
             if(StringUtils.isEmpty(orderLogPay.getDevcInfo())){
 				orderPayRespDto.setResult("F");//处理结果
@@ -386,7 +388,7 @@ public class GalleryOrderManager {
         log.info("通道下单输入信息：【{}】", payApiDto);
         R r = cpcnServiceFeign.payApi(payApiDto);
         log.info("通道下单返回结果：{}",r);
-		if(r.isFail() || StringUtils.isEmpty((String)r.getData())){
+		if(r.isFail() || r.getData()==null){
 			orderPayRespDto.setResult("F");//处理结果
 			orderPayRespDto.setResultMsg(r.getMsg());//结果描述
 			return orderPayRespDto;
