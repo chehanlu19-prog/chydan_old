@@ -80,7 +80,13 @@ public class CoreOrganKeyConfController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_add')" )
     public R save(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
-        return R.ok(coreOrganKeyConfService.saveInfo(coreOrganKeyConf));
+		Boolean result = coreOrganKeyConfService.saveInfo(coreOrganKeyConf);
+		if(result){
+			return R.ok(0,"添加成功");
+		}else {
+		    return R.failed("添加失败");
+		}
+
     }
 
     /**
@@ -93,7 +99,12 @@ public class CoreOrganKeyConfController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_edit')" )
     public R updateById(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
-        return R.ok(coreOrganKeyConfService.updateInfo(coreOrganKeyConf));
+		Boolean result = coreOrganKeyConfService.updateInfo(coreOrganKeyConf);
+		if(result){
+			return R.ok(0,"修改成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -106,7 +117,12 @@ public class CoreOrganKeyConfController {
     @DeleteMapping("/{confId}" )
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_del')" )
     public R removeById(@PathVariable String confId) {
-        return R.ok(coreOrganKeyConfService.deleteInfo(confId));
+		Boolean info = coreOrganKeyConfService.deleteInfo(confId);
+		if(info){
+			return R.ok(0,"删除成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 }
