@@ -168,7 +168,7 @@ public class ImageFileCollectManager {
             PhotoCopyCollectDto photoCopyCollectDto = new PhotoCopyCollectDto();
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
-            photoCopyCollectDto.setBusinessType("10");
+
 
             // 查询电子账户，获取用户编号，用于补发影印件
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
@@ -178,6 +178,9 @@ public class ImageFileCollectManager {
                             .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
             if(null!=acctInfoMain && StringUtils.isNotEmpty(acctInfoMain.getOutUserId())){
                 photoCopyCollectDto.setUserID(acctInfoMain.getOutUserId());
+                photoCopyCollectDto.setBusinessType("11");
+            } else {
+                photoCopyCollectDto.setBusinessType("10");
             }
 
             // 影印件采集存放集合
