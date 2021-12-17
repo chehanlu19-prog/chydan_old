@@ -52,7 +52,7 @@
 </template>
 
 <script>
-    import {getObj, addObj, putObj} from '@/api/calccostrule'
+    import {getObj, addObj, putObj} from '@/api/calccostrule/calccostrule'
 
     export default {
     data () {

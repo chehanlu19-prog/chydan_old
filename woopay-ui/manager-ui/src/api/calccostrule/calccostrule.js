@@ -19,7 +19,7 @@ import request from '@/router/axios'
 
 export function fetchList(query) {
   return request({
-    url: '/generator/calccostrule/page',
+    url: '/calc/calccostrule/page',
     method: 'get',
     params: query
   })
@@ -27,7 +27,7 @@ export function fetchList(query) {
 
 export function addObj(obj) {
   return request({
-    url: '/generator/calccostrule',
+    url: '/calc/calccostrule',
     method: 'post',
     data: obj
   })
@@ -35,21 +35,21 @@ export function addObj(obj) {
 
 export function getObj(id) {
   return request({
-    url: '/generator/calccostrule/' + id,
+    url: '/calc/calccostrule/' + id,
     method: 'get'
   })
 }
 
 export function delObj(id) {
   return request({
-    url: '/generator/calccostrule/' + id,
+    url: '/calc/calccostrule/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/generator/calccostrule',
+    url: '/calc/calccostrule',
     method: 'put',
     data: obj
   })
