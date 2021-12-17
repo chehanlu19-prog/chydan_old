@@ -16,7 +16,7 @@ public class ConsigneePo {
 	private String consigneeCredentialType;
 
 	@ApiModelProperty(value = "经办人证件号码")
-	private String consigneeCredentialNumbe;
+	private String consigneeCredentialNumber;
 
 	@ApiModelProperty(value = "经办人证件开始日期")
 	private String consigneeIssDate;

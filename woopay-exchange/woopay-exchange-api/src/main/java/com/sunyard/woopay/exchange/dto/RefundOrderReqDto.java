@@ -27,6 +27,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	 */
 
 	@NotNull
+	@RangeValues({"01", "02"})
 	@NotContainChinese
 	@NotContainSpecialChar
 	@RangeLength(min = 2, max = 2)

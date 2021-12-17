@@ -88,7 +88,7 @@ public class ElecBookTest {
     public void createBook() {
         String apiUrl = "http://127.0.0.1:9002/elec/book/create";
         ElecBookCreateReqDto request = new ElecBookCreateReqDto();
-        request.setAcctNo("522357605184569344");
+        request.setAcctNo("523587051950440450");
         request.setBookName("营销账簿");
         request.setBookType("03");
 

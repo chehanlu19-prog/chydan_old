@@ -3,7 +3,10 @@ package com.sunyard.woopay.exchange.dto;
 import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -34,6 +37,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
      * 业务渠道
      */
     @NotNull
+	@RangeValues({"00", "01", "02", "03"})
     @NotContainChinese
     @NotContainSpecialChar
     @RangeLength(min = 2, max = 2)
@@ -44,6 +48,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
      * 支付场景
      */
     @NotNull
+	@RangeValues({"00", "01", "02", "03"})
     @NotContainChinese
     @NotContainSpecialChar
     @RangeLength(min = 2, max = 2)
@@ -114,7 +119,6 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     /**
      * 商户备用字段
      */
-    @NotNull
     @Validated
     @ApiModelProperty(value = "商户备用字段")
     private MerchantRemarkDto merchantRemark;
@@ -129,6 +133,13 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     @Override
     public void validateParam() {
         ParamValidateUtils.validate(this);
+
+		if(bizScenes.equals("00") && (merchantRemark == null || merchantRemark.getCustHstCspInfo() == null || StringUtils.isEmpty(merchantRemark.getCustHstCspInfo().getIsExistHisTrans()))){
+			throw new ParamValidateMissException(ParamValidateError.IS_EXIST_HIS_TRANS_NO_ERROR);
+		}
+		if(bizScenes.equals("00") && (merchantRemark == null || merchantRemark.getMbrInfo() == null || StringUtils.isEmpty(merchantRemark.getMbrInfo().getMbrId()))){
+			throw new ParamValidateMissException(ParamValidateError.MBR_ID_NO_ERROR);
+		}
     }
 
 }

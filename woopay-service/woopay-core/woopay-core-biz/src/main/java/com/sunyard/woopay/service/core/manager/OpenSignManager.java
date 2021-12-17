@@ -133,7 +133,7 @@ public class OpenSignManager {
             ConsigneePersonInfo consigneePersonInfo = new ConsigneePersonInfo();
             consigneePersonInfo.setContactNumber(consigneePo.getConsigneeContactNumber());
             consigneePersonInfo.setName(consigneePo.getConsigneeName());
-            consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumbe());
+            consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumber());
             userSignApplyReqDto.setConsigneePersonInfo(consigneePersonInfo);
         }
         return userSignApplyReqDto;

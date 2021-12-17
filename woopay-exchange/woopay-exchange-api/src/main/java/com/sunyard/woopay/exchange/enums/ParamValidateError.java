@@ -102,13 +102,15 @@ public enum ParamValidateError implements EnumAware {
     OUT_ACCT_NO_NO_ERROR("40001060", "出账账簿号不能为空"),
     PAYMETHID_NO_ERROR("40001061", "支付方式编号不能为空"),
     ACCT_NO_NO_ERROR("40001062", "账簿号不能为空"),
-    BK_ACCT_ID_NO_ERROR("40001063 ", "银行收款账户编号不能为空"),
-    MERCHANT_ID_NO_ERROR("40001064 ", "商户主体号不能为空"),
-    ORDER_INFO_DISABLE_STG_NULL_ERROR("40001065 ", "禁用分期标识不能为空"),
-    USER_ID_NO_ERROR("40001066 ", "用户id不能为空"),
-    QUERY_TYPE_NO_ERROR("40001067 ", "查询类型不能为空"),
-    PAGE_NO_ILL("40001068 ", "当前页数必须是正整数"),
-    PAGE_SIZE_ILL("40001069 ", "查询笔数必须是正整数"),
+    BK_ACCT_ID_NO_ERROR("40001063", "银行收款账户编号不能为空"),
+    MERCHANT_ID_NO_ERROR("40001064", "商户主体号不能为空"),
+    ORDER_INFO_DISABLE_STG_NULL_ERROR("40001065", "禁用分期标识不能为空"),
+    USER_ID_NO_ERROR("40001066", "用户id不能为空"),
+    QUERY_TYPE_NO_ERROR("40001067", "查询类型不能为空"),
+    PAGE_NO_ILL("40001068", "当前页数必须是正整数"),
+    PAGE_SIZE_ILL("40001069", "查询笔数必须是正整数"),
+	IS_EXIST_HIS_TRANS_NO_ERROR("40001070", "线上交易时是否存在历史消费不能为空"),
+	MBR_ID_NO_ERROR("40001071", "线上交易时会员编号不能为空"),
 
 
     //woopay新增参数非法
