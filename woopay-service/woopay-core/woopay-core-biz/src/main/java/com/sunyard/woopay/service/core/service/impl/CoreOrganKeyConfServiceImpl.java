@@ -63,7 +63,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 		queryWrapper.eq("organ_id",coreOrganKeyConf.getOrganId());
 		queryWrapper.eq("organ_type",coreOrganKeyConf.getOrganType());
 		queryWrapper.eq("sign_type",coreOrganKeyConf.getSignType());
-		if (SqlHelper.retBool(baseMapper.selectCount(queryWrapper)){
+		if(SqlHelper.retBool(baseMapper.selectCount(queryWrapper))){
 			return false;
 		}
         coreOrganKeyConf.setConfId(sequence.nextNo());
