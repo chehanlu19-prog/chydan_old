@@ -20,6 +20,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -63,7 +64,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 		queryWrapper.eq("organ_id",coreOrganKeyConf.getOrganId());
 		queryWrapper.eq("organ_type",coreOrganKeyConf.getOrganType());
 		queryWrapper.eq("sign_type",coreOrganKeyConf.getSignType());
-		if(SqlHelper.retBool(baseMapper.selectCount(queryWrapper))){
+		if (SqlHelper.retBool(baseMapper.selectCount(queryWrapper))){
 			return false;
 		}
         coreOrganKeyConf.setConfId(sequence.nextNo());
@@ -87,13 +88,12 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
                 coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
             } else if (coreOrganKeyConf.getSignType().equals("1")) {
                 //MD5
-                Map<String, Object> md5Data = new HashMap<>();
-                md5Data.put("signType", "MD5");
-                md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
-                coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
+                //生成机构密钥
+                coreOrganKeyConf.setOrganKey(MD5Utils.MD5(StringUtils.createId()));
                 //暂时先给扩展参数字段存放密钥信息
-                coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
-                coreOrganKeyConf.setSysKey(null);
+                coreOrganKeyConf.setExtParam(MD5Utils.MD5(StringUtils.createId()));
+                //生成系统密钥
+				coreOrganKeyConf.setSysKey(MD5Utils.MD5(StringUtils.createId()));
             }
 
         } catch (Exception e) {
@@ -132,13 +132,11 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
 			} else if (coreOrganKeyConf.getSignType().equals("1")) {
 				//MD5
-				Map<String, Object> md5Data = new HashMap<>();
-				md5Data.put("signType", "MD5");
-				md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
-				coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
+				//生成机构密钥
+				coreOrganKeyConf.setOrganKey(MD5Utils.MD5(StringUtils.createId()));
 				//暂时先给扩展参数字段存放密钥信息
-				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
-				coreOrganKeyConf.setSysKey(null);
+				coreOrganKeyConf.setExtParam(MD5Utils.MD5(StringUtils.createId()));
+				//coreOrganKeyConf.setSysKey(null);
 			}
 
 		} catch (Exception e) {

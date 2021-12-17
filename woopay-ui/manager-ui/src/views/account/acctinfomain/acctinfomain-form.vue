@@ -143,9 +143,9 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
-           <el-form-item label="生效时间" prop="effectTime">
-             <el-input v-model="dataForm.effectTime"></el-input>
-           </el-form-item>
+            <el-form-item label="生效时间" prop="effectTime">
+              <el-input v-model="dataForm.effectTime"></el-input>
+            </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="失效时间" prop="invalidTime">
@@ -155,14 +155,14 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
-           <el-form-item :label="ismain==true?'账户状态':'账簿状态'" prop="status">
-             <el-input v-model="dataForm.status"></el-input>
-           </el-form-item>
+            <el-form-item :label="ismain==true?'账户状态':'账簿状态'" prop="status">
+              <el-input v-model="dataForm.status"></el-input>
+            </el-form-item>
           </el-col>
 
         </el-row>
       </div>
-     
+
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="visible = false">关闭</el-button>
@@ -216,7 +216,7 @@
           galleryName: ''
         },
         dataRule: {
-         
+
         }
       }
     },

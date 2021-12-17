@@ -44,8 +44,13 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 
 		// 1. 查询原支付订单流水记录
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+		//当平台订单号不为空时，优先按照平台订单号进行查询
+		if(reqContentDto.getOrderId()!=null && reqContentDto.getOrderId()!=""){
+			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+		}else{
+			payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+		}
+
 		R result = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
 		log.info("查询到原支付订单流水：{}", JSONUtil.toJsonStr(result));
 		verifyPayOrder(result, context);

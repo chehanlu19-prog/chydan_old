@@ -54,3 +54,11 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+//机构
+export function getOrg() {
+  return request({
+    url: '/core/coreorganinfo/selectDic?type=P',
+    method: 'get'
+  })
+}
