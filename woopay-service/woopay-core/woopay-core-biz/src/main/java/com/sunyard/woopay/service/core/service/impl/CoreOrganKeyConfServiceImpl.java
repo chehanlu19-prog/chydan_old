@@ -88,12 +88,18 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
                 coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
             } else if (coreOrganKeyConf.getSignType().equals("1")) {
                 //MD5
-                //生成机构密钥
-                coreOrganKeyConf.setOrganKey(MD5Utils.MD5(StringUtils.createId()));
+                Map<String, Object> md5Data = new HashMap<>();
+                md5Data.put("signType", "MD5");
+                md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
+                coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
                 //暂时先给扩展参数字段存放密钥信息
-                coreOrganKeyConf.setExtParam(MD5Utils.MD5(StringUtils.createId()));
-                //生成系统密钥
-				coreOrganKeyConf.setSysKey(MD5Utils.MD5(StringUtils.createId()));
+                coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
+                //生成系统秘钥
+                String sysKey = MD5Utils.MD5(StringUtils.createId());
+                Map<String, Object> map = new HashMap<>();
+                map.put("key",sysKey);
+                map.put("signType","MD5");
+				coreOrganKeyConf.setSysKey(JSONUtil.toJsonStr(map));
             }
 
         } catch (Exception e) {
@@ -132,10 +138,12 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
 			} else if (coreOrganKeyConf.getSignType().equals("1")) {
 				//MD5
-				//生成机构密钥
-				coreOrganKeyConf.setOrganKey(MD5Utils.MD5(StringUtils.createId()));
+				Map<String, Object> md5Data = new HashMap<>();
+				md5Data.put("signType", "MD5");
+				md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
+				coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
 				//暂时先给扩展参数字段存放密钥信息
-				coreOrganKeyConf.setExtParam(MD5Utils.MD5(StringUtils.createId()));
+				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
 				//coreOrganKeyConf.setSysKey(null);
 			}
 

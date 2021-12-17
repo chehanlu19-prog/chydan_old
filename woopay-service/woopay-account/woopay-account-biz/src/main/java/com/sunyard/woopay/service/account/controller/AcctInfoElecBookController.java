@@ -122,9 +122,10 @@ public class AcctInfoElecBookController {
 	 * @return
 	 */
 	@ApiOperation(value = "电子账簿开通", notes = "电子账簿开通")
-	@RequestMapping("/acctbook/open" )
-	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
+	@PostMapping("/openBook")
+//	@PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_open')")
 	@SysLog("电子账簿开通")
+	@Inner(value = false)
 	public R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
 		return elecBookManager.createElecBook(elecBookCreateReqDto);
 	}
