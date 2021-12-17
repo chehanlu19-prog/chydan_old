@@ -18,7 +18,6 @@ public class MbrInfo {
     /**
      * 会员编号
      */
-    @NotNull
     @MaxLength(64)
     @NotContainChinese
     @NotContainSpecialChar

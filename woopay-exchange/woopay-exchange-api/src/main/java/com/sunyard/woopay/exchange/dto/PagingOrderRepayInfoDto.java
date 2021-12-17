@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.service.order.dto.resp.RepayPlanDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -42,6 +43,6 @@ public class PagingOrderRepayInfoDto {
 	private Object goodInfoList;
 
 	@ApiModelProperty(value = "还款计划列表")
-	private List repayPlanList;
+	private List<RepayPlanDto> repayPlanList;
 
 }

@@ -9,6 +9,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,7 +42,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "影印件采集接口", notes = "影印件采集接口")
     @Inner(value = false)
-    @RequestMapping("/photoCopyCollect")
+    @PostMapping("/photoCopyCollect")
     public R<PhotoCopyCollectResDto> photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) {
     	try {
 			return openAccountManage.photoCopyCollect(copyCollectDto);
@@ -61,7 +62,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "绑卡接口", notes = "绑卡接口")
     @Inner(value = false)
-    @RequestMapping("/cardBind")
+    @PostMapping("/cardBind")
     public R<CardBindResDto> cardBind(@RequestBody CardBindDto cardBindDto) {
 		try {
 			return openAccountManage.cardBind(cardBindDto);
@@ -81,7 +82,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "绑卡确认接口", notes = "绑卡确认接口")
     @Inner(value = false)
-    @RequestMapping("/cardBindConfirm")
+    @PostMapping("/cardBindConfirm")
     public R<CardBindConfirmResDto> cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) {
 		try {
 			return openAccountManage.cardBindConfirm(cardBindConfirmDto);
@@ -101,7 +102,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "开户接口", notes = "开户接口")
     @Inner(value = false)
-    @RequestMapping("/openAccount")
+    @PostMapping("/openAccount")
     public R<OpenAccountResDto> openAccount(@RequestBody OpenAccountDto openAccountDto) {
 		try {
 			return openAccountManage.openAccount(openAccountDto);
@@ -121,7 +122,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "户/绑卡查询", notes = "户/绑卡查询")
     @Inner(value = false)
-    @RequestMapping("/accountOrCardQuery")
+    @PostMapping("/accountOrCardQuery")
     public R<AccountOrCardQueryResDto> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto){
 		try {
 			return openAccountManage.accountOrCardQuery(accountOrCardQueryDto);
@@ -141,7 +142,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "充值", notes = "充值")
     @Inner(value = false)
-    @RequestMapping("/recharge")
+    @PostMapping("/recharge")
     public R<RechargeResDto> recharge(@RequestBody RechargeDto rechargeDto) {
 		try {
 			return openAccountManage.recharge(rechargeDto);
@@ -161,7 +162,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "提现", notes = "提现")
     @Inner(value = false)
-    @RequestMapping("/withDrawal")
+    @PostMapping("/withDrawal")
     public R<WithDrawalResDto> withDrawal(@RequestBody WithDrawalDto withDrawalDto)  {
 		try {
 			return openAccountManage.withDrawal(withDrawalDto);
@@ -181,7 +182,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "充值/提现查询", notes = "充值/提现查询")
     @Inner(value = false)
-    @RequestMapping("/rechargeOrWithDrawalQuery")
+    @PostMapping("/rechargeOrWithDrawalQuery")
     public R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) {
 		try {
 			return openAccountManage.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto);
@@ -201,7 +202,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "余额冻结/解冻", notes = "余额冻结/解冻")
     @Inner(value = false)
-    @RequestMapping("/balanceFreezeOrUnfreeze")
+    @PostMapping("/balanceFreezeOrUnfreeze")
     public R<BalanceFreezeOrUnfreezeResDto> balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto)  {
 		try {
 			return openAccountManage.balanceFreezeOrUnfreeze(balanceFreezeOrUnfreezeDto);
@@ -221,7 +222,7 @@ public class OpenAccountController {
      */
 	@ApiOperation(value = "余额冻结/解冻查询", notes = "余额冻结/解冻查询")
     @Inner(value = false)
-    @RequestMapping("/balanceFreezeOrUnfreezeQuery")
+    @PostMapping("/balanceFreezeOrUnfreezeQuery")
     public R<BalanceFreezeOrUnfreezeQueryResDto> balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) {
 		try {
 			return openAccountManage.balanceFreezeOrUnfreezeQuery(balanceFreezeOrUnfreezeQueryDto);
