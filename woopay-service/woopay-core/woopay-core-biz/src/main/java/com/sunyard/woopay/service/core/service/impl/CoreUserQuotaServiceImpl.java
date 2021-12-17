@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
@@ -101,6 +102,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				payOrderUpdateReqDto.setOrderId(quotaDto.getOrderId());
 				payOrderUpdateReqDto.setCustomerId(quotaDto.getUserId());
 				payOrderUpdateReqDto.setCustomerName(customerInf.getCustomerName());
+				payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(quotaDto.getDevcInfo()));
 				woopayOrderFeign.updateById(payOrderUpdateReqDto);
 			}
 			result = intoFeign.customerCreditQuota(reqDto);
