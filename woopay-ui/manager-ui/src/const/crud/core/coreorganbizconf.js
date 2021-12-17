@@ -15,9 +15,11 @@ export const tableOption = {
       "prop": "organType",
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
+      cascaderItem:['organId'],
       change: ({value,column}) => {
 
                     console.log('值改变',value)
+                    console.log('column',column)
                   },
       "rules": [
         {
@@ -29,14 +31,13 @@ export const tableOption = {
       "type": "select",
       "label": "机构",
       "prop": "organId",
-      "dicUrl": '/core/coreorganinfo/all/selectDic',
+      "dicUrl": '/core/coreorganinfo/selectDic?type={{key}}',
       "span": 12,
       editDisabled: true,
       'props': {
         label: 'name',
         value: 'organId'
       },
-
       rules: [{
         required: true,
         message: '请选择机构',

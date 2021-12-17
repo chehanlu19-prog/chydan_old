@@ -70,7 +70,9 @@ public class PayOrderManager {
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
 			OrderInfoDto orderInfo = reqDto.getOrderInfo();
 			BeanUtils.copyProperties(orderInfo, orderLogPay);
-			BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
+			if(reqDto.getScenesInfo()!=null){
+				BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
+			}
 			orderLogPay.setOrderStatusDesc("已下单");
 			orderLogPay.setCurrency("CNY");
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
@@ -340,7 +342,14 @@ public class PayOrderManager {
 					for(RepayPlan repayPlan: repayList){
 						//把该笔订单下的还款计划列表加到该订单下
 						if(orderLogPay.getOrderId().equals(repayPlan.getPayOrderId())){
-							repayPlanList.add(repayPlan);
+							RepayPlanDto dao = new RepayPlanDto();
+							BeanUtils.copyProperties(repayPlan,dao);
+							if(repayPlan.getActualRepayDate() != null){
+								dao.setActualRepayDate(repayPlan.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+							}
+							dao.setPlanRepayDate(repayPlan.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+							dao.setBorrowDate(repayPlan.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+							repayPlanList.add(dao);
 						}
 					}
 					oderRepayDto.setRepayPlanList(repayPlanList);
