@@ -173,10 +173,11 @@ export const tableOption = {
       "span": 12,
       hide:true
     },	  {
-      "type": "input",
+      "type": "select",
       "label": "资金方垫资状态",
       "prop": "funderPayStatus",
       "span": 12,
+      'dicUrl': '/admin/dict/type/funderPay_status',
       hide:true
     },	  {
       "type": "input",
@@ -220,7 +221,7 @@ export const tableOption = {
       "prop": "repayOriOrderId",
       "span": 12,
       hide:true
-    },	  {
+    },	/*  {
       "type": "input",
       "label": "借据生成处理状态",
       "prop": "iouCreateStatus",
@@ -232,7 +233,7 @@ export const tableOption = {
       "prop": "chargeOffStatus",
       "span": 12,
       hide:true
-    },	  {
+    },*/	  {
       "type": "input",
       "label": "商品描述",
       "prop": "description",
