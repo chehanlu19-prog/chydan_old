@@ -19,7 +19,7 @@ import request from '@/router/axios'
 
 export function fetchList(query) {
   return request({
-    url: '/credit/crusercreditinfo/page',
+    url: '/credit/merchantcreditinfo/page',
     method: 'get',
     params: query
   })
@@ -27,7 +27,7 @@ export function fetchList(query) {
 
 export function addObj(obj) {
   return request({
-    url: '/credit/crusercreditinfo',
+    url: '/credit/merchantcreditinfo',
     method: 'post',
     data: obj
   })
@@ -35,21 +35,21 @@ export function addObj(obj) {
 
 export function getObj(id) {
   return request({
-    url: '/credit/crusercreditinfo/' + id,
+    url: '/credit/merchantcreditinfo/' + id,
     method: 'get'
   })
 }
 
 export function delObj(id) {
   return request({
-    url: '/credit/crusercreditinfo/' + id,
+    url: '/credit/merchantcreditinfo/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/credit/crusercreditinfo',
+    url: '/credit/merchantcreditinfo',
     method: 'put',
     data: obj
   })
