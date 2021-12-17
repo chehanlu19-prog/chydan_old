@@ -334,12 +334,14 @@ public class GalleryOrderManager {
             payApiDto.setPayType("31");//支付类型：30=手机网银、31=微信、32=支付宝、33=银联、34=Apple Pay、35=Android Pay
             payApiDto.setRedirectPayBankID("");//发卡行：PayType=30 时必填，InstallmentType=20 时必填（支付宝分期不需要填）
             payApiDto.setLimitPay("10");//支付方式限制：10=不限定(默认值)、20=仅支持借记卡、30=仅支持贷记卡、(PayType=30、PayWay=45/46 时可用，并且不为空）
-            payApiDto.setSubOpenID(reqContentDto.getOpenId());//用户 ID：微信：openid、支付宝：buyer_user_id、（PayWay=50/51 必填）
+			payApiDto.setSubAppID(appId);//AppID微信必填PayType=31、支付宝选填（支付宝直连必填）
+			payApiDto.setSubOpenID(reqContentDto.getOpenId());//用户 ID：微信：openid、支付宝：buyer_user_id、（PayWay=50/51 必填）
             payApiDto.setInstallmentType("");//分期控制标识：10-不指定分期、20-指定分期、PayType=32、33，PayWay=45-H5 支付时必填
             payApiDto.setFeeMode("");//手续费收取模式，10-商户贴息，20-持卡人付息，InstallmentType=20 时必填
             payApiDto.setBankAccountNumber("");//支付类型为 33、分期控制标识为 20- 指定分期必填(支付宝分期不需要填)
             payApiDto.setNumberOfInstallments("");//分期期数
             payApiDto.setSplitItemsList(new ArrayList<>());//分账结算域
+			payApiDto.setPayeeAccountNumber("");
             //跳转前来源: 10=App、20=H5、30=公众号、40=小程序
             //支付方式:45=H5支付（PayType=30、31、32、33）、46=APP支付（PayType=30、31、 32、33）、47=手机迷你付（PayType=33）、
             //       48=手机Pay（PayType=34、35）、50=JSAPI(PayType=31、32）、51=小程序支付（PayType=31）
@@ -374,7 +376,7 @@ public class GalleryOrderManager {
 				throw new OrderPayDealException(OrderPayDealError.NO_IP_ERROR);
             }
             payApiDto.setClientIP(devcInfo.getIp());
-            payApiDto.setSubAppID(appId);//AppID微信必填PayType=31、支付宝选填（支付宝直连必填）
+
         }else{
             //支付方式为余额支付
             payApiDto.setPaymentWay("00");//支付方式--00=余额支付，10=快捷支付，80-跳转支付
@@ -416,7 +418,7 @@ public class GalleryOrderManager {
 			//组装返回报文信息
 			orderPayRespDto.setResult("S");//处理结果
 			orderPayRespDto.setResultMsg(payApiResDto.getResponseMessage());//结果描述
-			orderPayRespDto.setPrepayId(payApiResDto.getEBankPayURL());//支付指令串
+			orderPayRespDto.setPrepayId(payApiResDto.getQRAuthCode());//支付指令串
 			orderPayRespDto.setReturnUrl(orderLogPay.getReturnUrl());//返回地址
 			orderPayRespDto.setQuitUrl(orderLogPay.getQuitUrl());//中断地址
 		}
