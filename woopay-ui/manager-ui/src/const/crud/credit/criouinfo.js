@@ -103,16 +103,18 @@ export const tableOption = {
       "span": 12,
       hide:true
     },		  {
-      "type": "input",
+      "type": "select",
       "label": "借据状态",
       "prop": "billStatus",
       "span": 12,
+      'dicUrl': '/admin/dict/type/bill_status',
       hide:true
     },	  {
-      "type": "input",
+      "type": "select",
       "label": "记账状态",
       "prop": "acctStatus",
       "span": 12,
+      'dicUrl': '/admin/dict/type/acct_status',
       hide:true
     },	  {
       "type": "input",

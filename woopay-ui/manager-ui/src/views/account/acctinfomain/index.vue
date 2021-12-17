@@ -256,6 +256,7 @@
             addObjBook(this.dataForm).then(data => {
               this.loadings = false;
               console.log(data, "data")
+               this.getDataList();
               this.$notify.success('添加成功')
               this.dialogVisible = false
             }).catch(() => {
@@ -275,14 +276,16 @@
           this.dataForm.acctNo = row.acctNo
 
           this.tableData = row.children;
-          this.booktypeDatas.forEach(e=>{
-            this.tableData.find(item=>{
-              if(item.bookType==e.value){
-                console.log(e,"e")
-                e.disaled=true
-              }
-            })
-          })
+          // this.booktypeDatas.forEach(e=>{
+          //   this.tableData.find(item=>{
+          //     if(item.bookType==e.value){
+          //       console.log(e,"e")
+          //       e.disaled=true
+          //     }else{
+          //        e.disaled=false
+          //     }
+          //   })
+          // })
 
           console.log(this.tableData, "tableData-bookType")
         })

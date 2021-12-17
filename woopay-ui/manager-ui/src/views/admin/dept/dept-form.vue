@@ -5,9 +5,9 @@
 			<el-row>
 				<el-col>
 					<el-form-item label="机构类型" prop="organType">
-						<el-select v-model="form.organType" clearable placeholder="请选择">
+						<el-select v-model="form.organType" clearable placeholder="请选择" @change="getOrgan">
 							<el-option v-for="item in organTypeList" :key="item.value" :label="item.label"
-								:value="item.value" />
+								:value="item.value"  />
 						</el-select>
 					</el-form-item>
 				</el-col>
@@ -15,9 +15,9 @@
 			<el-row>
 				<el-col>
 					<el-form-item label="选择机构" prop="organId">
-						<el-select v-model="form.organId" clearable filterable remote reserve-keyword placeholder="请选择"
-							:remote-method="selectOrgan" :loading="loading" @change="selectFunction">
-							<el-option v-for="item in options" :key="item.organId" :label="item.name" :value="item" />
+						<el-select v-model="form.organId" clearable filterable placeholder="请选择"
+						 :loading="loading" @change="selectFunction">
+							<el-option v-for="item in options" :key="item.organId" :label="item.name" :value="item.organId" />
 						</el-select>
 					</el-form-item>
 				</el-col>
@@ -55,6 +55,9 @@
 	import TableForm from './'
   import {selectOrganList} from '@/api/core/coreorganinfo'
 	import "@riophae/vue-treeselect/dist/vue-treeselect.css"
+  import {
+    getPTSelectDic
+  } from '@/api/core/coreorganinfo'
 
 	export default {
 		name: "DeptForm",
@@ -86,7 +89,7 @@
 				// 是否显示弹出层
 				visible: false,
 				form: {
-					organType: undefined,
+					organType: '',
 					organId: undefined,
 					organName: undefined,
 					name: undefined,
@@ -107,7 +110,23 @@
 				}
 			};
 		},
-		methods: {
+    created() {
+		  this.getOrgan()
+    },
+    methods: {
+		  getOrgan(){
+		    this.form.organId = ''
+        this.loading = true;
+        getPTSelectDic({
+          type: this.form.organType
+        }).then(res => {
+          this.loading = false;
+          this.options= res.data.data;
+        })
+        .catch(()=>{
+          this.loading = false;
+        })
+      },
 			init(isEdit, id) {
 				if (id !== null) {
 					this.form.parentId = id;
@@ -121,7 +140,9 @@
 							this.form = response.data.data
 						})
 					} else {
-						this.form.deptId = undefined
+						this.form.deptId = undefined;
+            this.options= [];
+            this.deptOptions=[];
 					}
 				})
 			},
@@ -132,7 +153,6 @@
 						if (this.form.parentId === undefined) {
 							this.form.parentId = 0
 						}
-
 						if (this.form.deptId) {
 							putObj(this.form).then(data => {
 								this.$message.success('修改成功')
@@ -151,19 +171,23 @@
 			},
 			/** 查询菜单下拉树结构 */
 			selectFunction(a) {
-				this.form.organName = a.label;
-				this.form.organId = a.value;
+        let obj = {};
+        obj = this.options.find((item)=>{
+             return item.organId === a;
+        });
+				this.form.organName = obj.name;
+				this.form.organId = a;
 				this.getTreeselect();
 			},
 			getTreeselect() {
 				fetchTree(this.form).then(response => {
-					this.deptOptions = []
-					const dept = {
+					this.deptOptions = response.data.data || []
+				/*	const dept = {
 						id: 0,
 						name: '根部门',
 						children: response.data.data
 					};
-					this.deptOptions.push(dept)
+					this.deptOptions.push(dept)*/
 				});
 			},
 			/** 转换菜单数据结构 */
