@@ -191,6 +191,11 @@ public class PayOrderQueryInfoRespDto  {
 	@ApiModelProperty(value="订单超时时间")
 	private String payOrderOvertime;
 	/**
+	 * 订单支付时间
+	 */
+	@ApiModelProperty(value = "订单支付时间")
+	private String orderPayTime;
+	/**
 	 * 还款源订单号
 	 */
 	@ApiModelProperty(value="还款源订单号")
