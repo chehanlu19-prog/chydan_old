@@ -169,13 +169,13 @@ export const tableOption = {
       "prop": "reconDate",
       "span": 12,
       hide:true
-    },	  {
+    },	 /* {
       "type": "input",
       "label": "落账处理状态",
       "prop": "chargeOffStatus",
       "span": 12,
       hide:true
-    },	  {
+    },	*/  {
       "type": "input",
       "label": "创建时间",
       "prop": "createdTime",
