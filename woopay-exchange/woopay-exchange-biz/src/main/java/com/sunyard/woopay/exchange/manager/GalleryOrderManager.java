@@ -190,7 +190,7 @@ public class GalleryOrderManager {
 		log.info("订单关闭输入信息：【{}】", OrderColseDto);
 		R r = cpcnServiceFeign.orderColse(OrderColseDto);
 		log.info("订单关闭返回结果：{}",r);
-		if(r.isFail() || StringUtils.isEmpty((String)r.getData())){
+		if(r.isFail() || r.getData()==null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
 		}
 		OrderColseResDto orderColseResDto = ConvertUtils.convertData(r.getData(),OrderColseResDto.class);
