@@ -84,3 +84,10 @@ export function checkName(obj) {
     data: obj
   })
 }
+
+export function selectOrganList(type) {
+  return request({
+    url: '/core/coreorganinfo/selectDic?type='+type,
+    method: 'get',
+  })
+}

@@ -17,7 +17,7 @@
 					<el-form-item label="选择机构" prop="organId">
 						<el-select v-model="form.organId" clearable filterable remote reserve-keyword placeholder="请选择"
 							:remote-method="selectOrgan" :loading="loading" @change="selectFunction">
-							<el-option v-for="item in options" :key="item.value" :label="item.label" :value="item" />
+							<el-option v-for="item in options" :key="item.organId" :label="item.name" :value="item" />
 						</el-select>
 					</el-form-item>
 				</el-col>
@@ -53,6 +53,7 @@
 	} from '@/api/admin/dept'
 	import Treeselect from "@riophae/vue-treeselect"
 	import TableForm from './'
+  import {selectOrganList} from '@/api/core/coreorganinfo'
 	import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 
 	export default {
@@ -178,14 +179,20 @@
 				}
 			},
 			selectOrgan(query) {
+        console.log("query"+query)
 				if (query !== '') {
+
 					this.loading = true;
 					setTimeout(() => {
 						this.loading = false;
-						this.options = this.organIdList.filter(item => {
-							return item.label.toLowerCase()
-								.indexOf(query.toLowerCase()) > -1;
-						});
+            selectOrganList("").then(response=>{
+              this.organIdList=response.data.data
+            })
+            this.options=this.organIdList
+						// this.options = this.organIdList.filter(item => {
+						// 	return item.label.toLowerCase()
+						// 		.indexOf(query.toLowerCase()) > -1;
+						// });
 					}, 200);
 				} else {
 					this.options = [];

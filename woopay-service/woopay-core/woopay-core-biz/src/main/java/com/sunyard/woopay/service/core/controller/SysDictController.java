@@ -21,10 +21,13 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.SysDictService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -46,6 +49,9 @@ import javax.validation.Valid;
 public class SysDictController {
 
 	private final SysDictService sysDictService;
+
+	@Autowired
+	private CoreOrganInfoService coreOrganInfoService;
 
 
 
@@ -104,5 +110,13 @@ public class SysDictController {
 	@Inner(value = false)
 	public R selectIndustryIncome(){
 		return R.ok(sysDictService.selectIndustryIncome());
+	}
+
+
+	@ApiOperation(value = "通用行业代码字典---微信进件时的下拉框", notes = "通用行业代码字典---微信进件时的下拉框")
+	@GetMapping("/selectOragnInfo")
+	@Inner(value = false)
+	public R selectOragnInfo(){
+		return R.ok(coreOrganInfoService.selectDic(""));
 	}
 }
