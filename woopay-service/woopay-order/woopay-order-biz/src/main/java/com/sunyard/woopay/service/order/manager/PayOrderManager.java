@@ -70,7 +70,9 @@ public class PayOrderManager {
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
 			OrderInfoDto orderInfo = reqDto.getOrderInfo();
 			BeanUtils.copyProperties(orderInfo, orderLogPay);
-			BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
+			if(reqDto.getScenesInfo()!=null){
+				BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
+			}
 			orderLogPay.setOrderStatusDesc("已下单");
 			orderLogPay.setCurrency("CNY");
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
