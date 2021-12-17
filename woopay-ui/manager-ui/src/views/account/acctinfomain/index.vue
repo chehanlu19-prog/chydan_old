@@ -120,9 +120,11 @@
             <el-form-item label="账簿类型" prop="bookType">
 
               <el-select v-model="dataForm.bookType">
-                <!-- <el-option v-for="(item,index) in booktypeData" :disabled="tableData.find(item=>item.bookType==item.value).length>0" :key="index" :label="item.label" :value="item.value"> -->
-                <el-option v-for="(item,index) in booktypeData" :key="index" :label="item.label" :value="item.value">
-                  <!-- {{tableData.find(items=>items.bookType==item.value)}} -->
+                <!-- <el-option v-for="(item,index) in booktypeData" :disabled="tableData.find((itemss)=>{return itemss.bookType==item.value})" :key="index" :label="item.label" :value="item.value"> -->
+                <el-option v-for="(item,index) in booktypeDatas" :disabled="item.disaled" :key="index" :label="item.label" :value="item.value">
+
+                 <!-- {{tableData.find((itemss)=>{ return itemss.bookType==item.value  )})}} <!{{tableData.find(items=>items.bookType==item.value)}} -->
+                  <!-- {{tableData.find((items)=>{return item})}} -->
                 </el-option>
               </el-select>
             </el-form-item>
@@ -222,6 +224,7 @@
         dataListLoading: false,
         galleryData: [],
         acctNoData: [],
+        booktypeDatas:[],
         acctypeData: [],
         booktypeData: [],
         addOrUpdateVisible: false,
@@ -271,8 +274,17 @@
           this.$refs.dataForm.resetFields();
           this.dataForm.acctNo = row.acctNo
 
-          this.tableData = row.children
-          console.log(this.tableData, "1")
+          this.tableData = row.children;
+          this.booktypeDatas.forEach(e=>{
+            this.tableData.find(item=>{
+              if(item.bookType==e.value){
+                console.log(e,"e")
+                e.disaled=true
+              }
+            })
+          })
+
+          console.log(this.tableData, "tableData-bookType")
         })
 
       },
@@ -311,7 +323,10 @@
           const code = response.data.code
           if (code === 0) {
             const _data0 = response.data.data
-            this.booktypeData = _data0
+            this.booktypeData = _data0;
+            this.booktypeDatas= _data0;
+
+            console.log(this.booktypeData,"booktypeData-value")
           }
         })
 
