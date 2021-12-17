@@ -83,7 +83,8 @@
           <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
               <!-- {{scope.row}} -->
-              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children" @click="openChildren(scope.row)">开通电子账簿
+              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children"
+                @click="openChildren(scope.row)">开通电子账簿
               </el-button>
               <el-button type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row)">详情
               </el-button>
@@ -101,19 +102,60 @@
         </el-pagination>
       </div>
       <!-- 弹窗, 新增 / 修改 -->
-      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatusData" :ismain="ismain" :booktypeData="booktypeData" :acctypeData="acctypeData" :statusData="statusData" :blngSrcTpData="blngSrcTpData" :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
+      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatusData" :ismain="ismain"
+        :booktypeData="booktypeData" :acctypeData="acctypeData" :statusData="statusData" :blngSrcTpData="blngSrcTpData"
+        :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList">
+      </table-form>
     </basic-container>
-    <el-dialog
-      title="开通电子账簿"
-      :close-on-click-modal="false"
-      :visible.sync="dialogVisible"
-      width="40%"
-      >
+    <el-dialog title="开通电子账簿" :close-on-click-modal="false" :visible.sync="dialogVisible" width="50%">
+      <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()"
+        label-width="90px">
+        <el-row :gutter="10">
+          <el-col :span="8">
+            <el-form-item label="账户号" prop="acctNo">
+              <el-input v-model="dataForm.acctNo" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="账簿类型" prop="bookType">
+
+              <el-select v-model="dataForm.bookType">
+                <!-- <el-option v-for="(item,index) in booktypeData" :disabled="tableData.find(item=>item.bookType==item.value).length>0" :key="index" :label="item.label" :value="item.value"> -->
+                <el-option v-for="(item,index) in booktypeData" :key="index" :label="item.label" :value="item.value">
+                  <!-- {{tableData.find(items=>items.bookType==item.value)}} -->
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="账簿名称" prop="bookName">
+              <el-input v-model="dataForm.bookName"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <div class="avue-crud">
+        <el-table :data="tableData" border>
+          <el-table-column type="index" width="50" label="序号" align="center">
+          </el-table-column>
+          <el-table-column prop="bookNo" label="电子账簿号" header-align="center" align="center" width="180">
+          </el-table-column>
+          <el-table-column prop="bookName" label="账簿名称" header-align="center" align="center" width="180">
+          </el-table-column>
+          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型"
+            :formatter="bookTypeFormat">
+          </el-table-column>
+          <el-table-column prop="status" label="账簿状态" header-align="center" align="center"
+            :formatter="bookstatusFormat">
+          </el-table-column>
+        </el-table>
+      </div>
+
       <span slot="footer" class="dialog-footer">
-          <el-button @click="dialogVisible = false">取 消</el-button>
-          <el-button type="primary" @click="dialogVisible = false">确 定</el-button>
-        </span>
-      </el-dialog>
+        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button type="primary" :loading="loadings" @click="dataFormSubmit">确 定</el-button>
+      </span>
+    </el-dialog>
 
   </div>
 </template>
@@ -123,6 +165,10 @@
     fetchList,
     delObj
   } from '@/api/account/acctinfomain'
+
+  import {
+    addObjBook
+  } from '@/api/account/acctinfoelecbook'
   import {
     remote
   } from '@/api/admin/dict'
@@ -139,13 +185,35 @@
   export default {
     data() {
       return {
-        ismain:true,
+        loadings: false,
+        tableData: [],
         dataForm: {
-          key: ''
+          acctNo: '',
+          bookType: '',
+          bookName: ''
         },
-        statusData:[],
+        dataRule: {
+          acctNo: [{
+            required: true,
+            message: '账户号不能为空',
+            trigger: 'blur'
+          }],
+          bookType: [{
+            required: true,
+            message: '账簿类型不能为空',
+            trigger: 'change'
+          }],
+          bookName: [{
+            required: true,
+            message: '账簿名称不能为空',
+            trigger: 'blur'
+          }],
+        },
+
+        ismain: true,
+        statusData: [],
         blngSrcTpData: [],
-        accbookstatusData:[],
+        accbookstatusData: [],
         searchForm: {},
         dataList: [],
         pageIndex: 1,
@@ -154,8 +222,8 @@
         dataListLoading: false,
         galleryData: [],
         acctNoData: [],
-        acctypeData:[],
-        booktypeData:[],
+        acctypeData: [],
+        booktypeData: [],
         addOrUpdateVisible: false,
 
         formInline: {
@@ -163,7 +231,7 @@
           status: '',
           blngSrcTp: ''
         },
-        dialogVisible:false,
+        dialogVisible: false,
       }
     },
     components: {
@@ -177,9 +245,36 @@
       ...mapGetters(['permissions'])
     },
     methods: {
-      openChildren(row){
+      dataFormSubmit() {
+        //提交开通账簿
+        this.$refs.dataForm.validate((valid) => {
+          if (valid) {
+            this.loadings = true;
+            addObjBook(this.dataForm).then(data => {
+              this.loadings = false;
+              console.log(data, "data")
+              this.$notify.success('添加成功')
+              this.dialogVisible = false
+            }).catch(() => {
+              this.loadings = false;
+            });
+          } else {
+            return false;
+          }
+        });
+      },
+
+      openChildren(row) {
         //开通电子账簿
-        this.dialogVisible=true;
+        this.dialogVisible = true;
+        this.$nextTick(function() {
+          this.$refs.dataForm.resetFields();
+          this.dataForm.acctNo = row.acctNo
+
+          this.tableData = row.children
+          console.log(this.tableData, "1")
+        })
+
       },
       getDict() {
         remote('core_organ_type').then(response => {
@@ -223,16 +318,24 @@
         getPTSelectDic({
           type: ''
         }).then(res => {
-          const _data1= res.data.data;
+          const _data1 = res.data.data;
           this.acctNoData = _data1;
 
         })
 
         getList().then(res => {
-          const _data2=res.data.data
+          const _data2 = res.data.data
           this.galleryData = _data2
 
         })
+      },
+      bookstatusFormat(row, column) {
+        let a = this.accbookstatusData.find(item => item.value == row.bookType)
+        return a ? a.label : ''
+      },
+      bookTypeFormat(row, column) {
+        let a = this.booktypeData.find(item => item.value == row.bookType)
+        return a ? a.label : ''
       },
       blngSrcTpFormat(row, column) {
         let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
@@ -288,14 +391,14 @@
         // const id=row.bookNo?row.bookNo:row.bookNo
         this.addOrUpdateVisible = true
         this.$nextTick(() => {
-          if(row.bookNo){
+          if (row.bookNo) {
             //子单
-            this.ismain=false;
-             this.$refs.addOrUpdate.inits(row.bookNo)
-          }else{
-             //主单
-             this.ismain=true;
-             this.$refs.addOrUpdate.init(row.acctNo)
+            this.ismain = false;
+            this.$refs.addOrUpdate.inits(row.bookNo)
+          } else {
+            //主单
+            this.ismain = true;
+            this.$refs.addOrUpdate.init(row.acctNo)
           }
 
 
