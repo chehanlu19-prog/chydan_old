@@ -85,8 +85,11 @@ public class WoopayUserAuthenticationConverter implements UserAuthenticationConv
 			Integer tenantId = MapUtil.getInt(map, SecurityConstants.DETAILS_TENANT_ID);
 			String phone = MapUtil.getStr(map, SecurityConstants.DETAILS_PHONE);
 			String avatar = MapUtil.getStr(map, SecurityConstants.DETAILS_AVATAR);
+			String organId = MapUtil.getStr(map, SecurityConstants.DETAILS_ORGAN_ID);
+			String organName = MapUtil.getStr(map, SecurityConstants.DETAILS_ORGAN_NAME);
+			String organType = MapUtil.getStr(map, SecurityConstants.DETAILS_ORGAN_TYPE);
 			WoopayUser user = new WoopayUser(id, deptId, phone, avatar, tenantId, username, N_A, true, true, true, true,
-					authorities);
+					authorities,organId,organName,organType);
 			return new UsernamePasswordAuthenticationToken(user, N_A, authorities);
 		}
 		return null;

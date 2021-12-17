@@ -128,7 +128,7 @@
 </template>
 
 <script>
-  import {fetchList, delObj} from '@/api/calccostrule'
+  import {fetchList, delObj} from '@/api/calccostrule/calccostrule'
   import TableForm from './calccostrule-form'
   import {mapGetters} from 'vuex'
   export default {

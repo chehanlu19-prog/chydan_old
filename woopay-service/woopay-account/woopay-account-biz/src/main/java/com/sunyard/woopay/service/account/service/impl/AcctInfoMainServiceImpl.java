@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.account.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
 import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
@@ -60,8 +62,23 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
     }
 
 	@Override
-	public Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain) {
-		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMain);
+	public Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
+		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
+		List<AcctInfoMainBookDto> list=pageList.getRecords();
+		for(int i=0;i<list.size();i++){
+
+			List<AcctInfoMainBookDto> bookList=acctInfoElecBookMapper.pageInfoBook(list.get(i).getAcctNo());
+			list.get(i).setChildren(bookList);
+		}
+		return pageList.setRecords(list);
+	}
+
+	public Page<AcctInfoMainBookDto> pageInfoMorF(Page page,AcctInfoMainBookDto acctInfoMainBookDto){
+		//获取登录的用户信息
+		WoopayUser woopayUser= SecurityUtils.getUser();
+		acctInfoMainBookDto.setBlngSrcId(woopayUser.getOrganId());
+		acctInfoMainBookDto.setBlngSrcTp(woopayUser.getOrganType());
+		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
 		List<AcctInfoMainBookDto> list=pageList.getRecords();
 		for(int i=0;i<list.size();i++){
 
