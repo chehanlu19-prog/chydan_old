@@ -1,7 +1,10 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.*;
+import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
@@ -22,12 +25,21 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 来源
 	 */
+
+	@NotNull
+	@NotContainChinese
+	@NotContainSpecialChar
+	@RangeLength(min = 2, max = 2)
 	@ApiModelProperty(value="来源")
 	private String source;
 
 	/**
 	 * 操作者编号
 	 */
+	@NotNull
+	@NotContainChinese
+	@NotContainSpecialChar
+	@RangeLength(max = 32)
 	@ApiModelProperty(value="操作者编号")
 	private String operatorId;
 
@@ -40,18 +52,25 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 原支付订单号
 	 */
+	@Pattern(regexp = Regulars.regEx2)
+	@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="原支付订单号")
 	private String orderId;
 
 	/**
 	 * 原外部支付订单号
 	 */
+	@Pattern(regexp = Regulars.regEx2)
+	@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="原外部支付订单号")
 	private String outOrderId;
 
 	/**
 	 * 外部退款订单号
 	 */
+	@NotNull
+	@Pattern(regexp = Regulars.regEx2)
+	@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="外部退款订单号")
 	private String outRfndOrdId;
 
@@ -59,6 +78,8 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 通知地址
 	 */
+	@MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+	@RangeLength(min = 8, max = 255)
 	@ApiModelProperty(value="通知地址")
 	private String notifyUrl;
 
@@ -66,6 +87,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 退款原因
 	 */
+	@NotNull
 	@ApiModelProperty(value="退款原因")
 	private String reason;
 
@@ -73,24 +95,12 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 
 	@Override
 	public void validateParam() {
-		//必输性校验
-		//来源
-		if(StringUtils.isEmpty(source)){
-			throw new ParamValidateMissException(ParamValidateError.ORDER_REFUND_NO_SOURCE_ERROR);
-		}
-		//操作者编号
-		if( StringUtils.isEmpty(operatorId)){
-			throw new ParamValidateMissException(ParamValidateError.ORDER_REFUND_NO_OPERATOR_ID_ERROR);
-		}
 		//原支付订单号和原外部支付订单号必填一个
 		if(StringUtils.isEmpty(outOrderId) && StringUtils.isEmpty(orderId)){
 			throw new ParamValidateMissException(ParamValidateError.ORI_OUT_ORDER_ID_AND_ORI_ORDER_ID_ERROR);
 		}
-		//外部退款订单号
-		if( StringUtils.isEmpty(outRfndOrdId)){
-			throw new ParamValidateMissException(ParamValidateError.ORDER_REFUND_NO_OUT_RFUND_ORD_Id_ERROR);
-		}
-
+		ParamValidateUtils.validate(this);
 	}
+
 
 }

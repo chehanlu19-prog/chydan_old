@@ -32,10 +32,17 @@ export function addObj(obj) {
     data: obj
   })
 }
-
-export function getObj(id) {
+export function addObjBook(obj) {
   return request({
-    url: '/data/acctinfoelecbook/' + id,
+    url: '/account/acctinfoelecbook/openBook',
+    method: 'post',
+    data: obj
+  })
+}
+
+export function getObjs(id) {
+  return request({
+    url: '/account/acctinfoelecbook/' + id,
     method: 'get'
   })
 }

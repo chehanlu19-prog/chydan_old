@@ -31,13 +31,16 @@ public class CreditQuotaQueryReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "订单号")
 	private String orderId;
 
+	@ApiModelProperty(value = "ip及其他设备信息")
+	private DevcInfo devcInfo;
+
     @Override
     public void validateParam() {
         IntoException.isEmpty("查询类型", queryType);
         IntoException.isEmpty("用户号", userId);
     }
 
-    public static CreditQuotaQueryReqDto build(String queryType, String userId,String orderId) {
-        return new CreditQuotaQueryReqDto(queryType, userId,orderId);
+    public static CreditQuotaQueryReqDto build(String queryType, String userId,String orderId,DevcInfo devcInfo) {
+        return new CreditQuotaQueryReqDto(queryType, userId,orderId,devcInfo);
     }
 }

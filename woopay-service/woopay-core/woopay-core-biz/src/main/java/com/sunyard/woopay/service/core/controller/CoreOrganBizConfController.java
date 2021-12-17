@@ -116,7 +116,7 @@ public class CoreOrganBizConfController {
 	 * @return R
 	 */
 	@SysLog("校验配置是否已存在" )
-	@DeleteMapping("/repeat" )
+	@GetMapping("/repeat" )
 	@PreAuthorize("@pms.hasPermission('core_coreorganbizconf_del')" )
 	public R checkConfRepeat(@PathVariable String id) {
 		return R.ok(coreOrganBizConfService.deleteById(id));

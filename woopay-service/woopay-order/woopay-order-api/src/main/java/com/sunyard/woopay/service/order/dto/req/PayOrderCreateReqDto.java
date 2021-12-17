@@ -72,9 +72,5 @@ public class PayOrderCreateReqDto implements BaseReqContentDto {
 		if (this.orderInfo == null) {
 			throw OrderException.ORDER_INFO_NO_DATA;
 		}
-		if (this.scenesInfo == null) {
-			throw OrderException.SCENES_INFO_NO_DATA;
-		}
-
 	}
 }

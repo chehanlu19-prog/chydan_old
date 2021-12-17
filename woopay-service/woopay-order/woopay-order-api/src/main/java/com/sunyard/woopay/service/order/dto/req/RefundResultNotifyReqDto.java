@@ -26,4 +26,14 @@ public class RefundResultNotifyReqDto {
 	@ApiModelProperty("订单状态")
 	private String orderStatus;//00-已受理 01-退款中 02-已退款 03-部分退款
 
+	@ApiModelProperty("退款时间")
+	private String responseTime;
+
+	@ApiModelProperty(value = "响应代码")
+	private String responseCode;
+
+	@ApiModelProperty(value = "响应消息")
+	private String responseMessage;
+
+
 }

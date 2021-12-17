@@ -56,17 +56,6 @@ public class RepaymentController {
 	}
 
 	/**
-	 * 生成借据还款计划
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "生成借据还款计划", notes = "生成借据还款计划")
-	@PostMapping(value = "/plan/create")
-	public R repaymentPlanCreate(@RequestBody CreatePaymentPlanReqDto req) {
-		log.info("生成借据还款计划请求参数:{}", JSON.toJSON(req));
-		return R.ok(repaymentManage.repaymentPlanCreate(req));
-	}
-
-	/**
 	 * 更新借据还款计划
 	 */
 	@Inner(value = false)
@@ -74,7 +63,7 @@ public class RepaymentController {
 	@PostMapping(value = "/plan/update")
 	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req) {
 		log.info("更新借据还款计划请求参数:{}", JSON.toJSON(req));
-		return R.ok(repaymentManage.repaymentPlanUpdate(req));
+		return repaymentManage.repaymentPlanUpdate(req);
 	}
 
 	/**
@@ -85,7 +74,7 @@ public class RepaymentController {
 	@PostMapping(value = "/polling/iou/status")
 	public R pollingIouStatus() {
 		log.info("轮询借据状态");
-		return R.ok(repaymentManage.pollingIouStatus());
+		return repaymentManage.pollingIouStatus();
 	}
 
 	/**

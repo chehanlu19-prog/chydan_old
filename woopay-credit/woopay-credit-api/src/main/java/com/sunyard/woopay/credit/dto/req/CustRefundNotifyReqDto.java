@@ -6,15 +6,12 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 /**
- * @description:商户退款通知
+ * @description:客户退款通知
  * @author: ali.lv
  * @create: 2021/12/9 7:14 下午
  **/
 @Data
 public class CustRefundNotifyReqDto implements ApiReqContentDto {
-
-	@ApiModelProperty("支付订单号")
-	private String orderId;
 
 	@ApiModelProperty("还款订单号")
 	private String repayOrderId;
@@ -25,13 +22,9 @@ public class CustRefundNotifyReqDto implements ApiReqContentDto {
 	@ApiModelProperty("退款订单编号")
 	private String refundOrderId;
 
-	@ApiModelProperty("退款时间")
-	private String refundTime;
-
 	@Override
 	public void validateParam() {
-		IntoException.isEmpty("订单号",orderId);
+		IntoException.isEmpty("还款订单号",repayOrderId);
 		IntoException.isEmpty("支付交易流水",galleryOrderId);
-		IntoException.isEmpty("退款时间",refundTime);
 	}
 }

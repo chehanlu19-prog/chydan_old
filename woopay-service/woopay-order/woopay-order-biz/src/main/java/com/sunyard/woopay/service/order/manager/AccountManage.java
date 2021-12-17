@@ -1,9 +1,12 @@
 package com.sunyard.woopay.service.order.manager;
 
-import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
+import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.data.entity.OrderLogGallery;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
@@ -38,6 +41,9 @@ public class AccountManage {
 
 	@Autowired
 	private CoreFeign coreFeign;
+
+	@Autowired
+	private IntoFeign intoFeign;
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
@@ -90,23 +96,7 @@ public class AccountManage {
 		orderLogPay.setUpdatedTime(LocalDateTime.now());
 		orderLogPayService.updateById(orderLogPay);
 	}
-	/**
-	 * 放款 账户中心记账
-	 * @return
-	 */
-	public void loanBookKeeping(OrderLogGallery orderLogGallery){
-		//todo 通知账户中心分账结果
 
-		//更新通道流水状态 已记账
-		orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
-
-		//更新支付订单表的订单状态为：已垫资
-		OrderLogPay orderLogPay = new OrderLogPay();
-		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.ACCT_SUCCESS.getCode());
-		orderLogPay.setOrderId(orderLogGallery.getOrderId());
-		orderLogPay.setUpdatedTime(LocalDateTime.now());
-		orderLogPayService.updateById(orderLogPay);
-	}
 
 	/**
 	 * 调账户中心查询账簿信息

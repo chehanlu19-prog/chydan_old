@@ -53,6 +53,7 @@
 	} from '@/api/admin/dept'
 	import Treeselect from "@riophae/vue-treeselect"
 	import TableForm from './'
+  import {selectOrganList} from '@/api/core/coreorganinfo'
 	import "@riophae/vue-treeselect/dist/vue-treeselect.css"
   import {
     getPTSelectDic
@@ -201,20 +202,26 @@
 					children: node.children
 				}
 			},
-			/*selectOrgan(query) {
+			selectOrgan(query) {
+        console.log("query"+query)
 				if (query !== '') {
+
 					this.loading = true;
 					setTimeout(() => {
 						this.loading = false;
-						this.options = this.organIdList.filter(item => {
-							return item.label.toLowerCase()
-								.indexOf(query.toLowerCase()) > -1;
-						});
+            selectOrganList("").then(response=>{
+              this.organIdList=response.data.data
+            })
+            this.options=this.organIdList
+						// this.options = this.organIdList.filter(item => {
+						// 	return item.label.toLowerCase()
+						// 		.indexOf(query.toLowerCase()) > -1;
+						// });
 					}, 200);
 				} else {
 					this.options = [];
 				}
-			}*/
+			}
 		}
 	};
 </script>

@@ -29,6 +29,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+
 
 /**
  * 分期规则表
@@ -83,6 +85,7 @@ public class CrStageRuleController {
         return R.ok(crStageRuleService.saveRule(crStageRule));
     }
 
+
     /**
      * 修改分期规则表
      * @param crStageRule 分期规则表
@@ -93,6 +96,7 @@ public class CrStageRuleController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagerule_edit')" )
     public R updateById(@RequestBody CrStageRule crStageRule) {
+		crStageRule.setUpdatedTime(LocalDateTime.now());
         return R.ok(crStageRuleService.updateById(crStageRule));
     }
 
