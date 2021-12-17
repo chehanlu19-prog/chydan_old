@@ -206,6 +206,21 @@ public interface SecurityConstants {
 	String DETAILS_DEPT_ID = "deptId";
 
 	/**
+	 * 用户机构id
+	 */
+	String DETAILS_ORGAN_ID = "organId";
+
+	/**
+	 * 用户机构名称
+	 */
+	String DETAILS_ORGAN_NAME = "organName";
+
+	/**
+	 * 用户机构类型
+	 */
+	String DETAILS_ORGAN_TYPE = "organType";
+
+	/**
 	 * 租户ID 字段
 	 */
 	String DETAILS_TENANT_ID = "tenantId";
