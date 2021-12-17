@@ -13,6 +13,7 @@ export const tableOption = {
       "type": "select",
       "label": "机构类型",
       "prop": "organType",
+       editDisabled: true,
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
       cascaderItem:['organId'],
@@ -31,7 +32,7 @@ export const tableOption = {
       "type": "select",
       "label": "机构",
       "prop": "organId",
-      "dicUrl": '/core/coreorganinfo/selectDic?type={{key}}',
+      "dicUrl": "/core/coreorganinfo/selectDic?type={{key}}",
       "span": 12,
       editDisabled: true,
       'props': {
