@@ -102,4 +102,8 @@ public class PayOrderQueryRespDto {
 	@ApiModelProperty(value="创建时间")
 	private String createdTime;
 
+
+	@ApiModelProperty(value = "订单支付时间")
+	private String orderPayTime;
+
 }
