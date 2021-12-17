@@ -256,6 +256,7 @@
             addObjBook(this.dataForm).then(data => {
               this.loadings = false;
               console.log(data, "data")
+               this.getDataList();
               this.$notify.success('添加成功')
               this.dialogVisible = false
             }).catch(() => {
