@@ -5,7 +5,7 @@
 			<el-row>
 				<el-col>
 					<el-form-item label="机构类型" prop="organType">
-						<el-select v-model="form.organType" clearable placeholder="请选择">
+						<el-select v-model="form.organType" clearable placeholder="请选择" @change="selectType">
 							<el-option v-for="item in organTypeList" :key="item.value" :label="item.label"
 								:value="item.value" />
 						</el-select>
@@ -15,10 +15,10 @@
 			<el-row>
 				<el-col>
 					<el-form-item label="选择机构" prop="organId">
-						<el-select v-model="form.organId" clearable filterable remote reserve-keyword placeholder="请选择"
-							:remote-method="selectOrgan" :loading="loading" @change="selectFunction">
-							<el-option v-for="item in options" :key="item.organId" :label="item.name" :value="item" />
-						</el-select>
+            <el-select v-model="form.organId" clearable placeholder="请选择" @change="selectName">
+            	<el-option v-for="item in options" :key="item.organId" :label="item.name"
+            		:value="item.organId" />
+            </el-select>
 					</el-form-item>
 				</el-col>
 			</el-row>
@@ -51,9 +51,11 @@
 		getObj,
 		putObj
 	} from '@/api/admin/dept'
+  import {
+    getPTSelectDic
+  } from '@/api/core/coreorganinfo'
 	import Treeselect from "@riophae/vue-treeselect"
 	import TableForm from './'
-  import {selectOrganList} from '@/api/core/coreorganinfo'
 	import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 
 	export default {
@@ -107,7 +109,21 @@
 				}
 			};
 		},
+    created() {
+      this.getTreeselect();
+    },
 		methods: {
+      selectType(v){
+        getPTSelectDic({type:v}).then(res => {
+          const _data1 = res.data.data;
+          this.options = _data1;
+        })
+      },
+      selectName(v){
+        const a=this.options.find(item=>item.organId==v)
+        this.form.organName=a.name
+
+      },
 			init(isEdit, id) {
 				if (id !== null) {
 					this.form.parentId = id;
@@ -155,17 +171,18 @@
 				this.form.organId = a.value;
 				this.getTreeselect();
 			},
-			getTreeselect() {
-				fetchTree(this.form).then(response => {
-					this.deptOptions = []
-					const dept = {
-						id: 0,
-						name: '根部门',
-						children: response.data.data
-					};
-					this.deptOptions.push(dept)
-				});
-			},
+      getTreeselect() {
+        fetchTree(this.form).then(response => {
+          this.deptOptions = []
+          const dept = {
+            id: 0,
+            name: '根部门',
+            children: response.data.data
+          };
+          this.deptOptions.push(dept)
+          console.log(this.deptOptions,"this.deptOptions")
+        });
+      },
 			/** 转换菜单数据结构 */
 			normalizer(node) {
 				if (node.children && !node.children.length) {
@@ -179,20 +196,14 @@
 				}
 			},
 			selectOrgan(query) {
-        console.log("query"+query)
 				if (query !== '') {
-
 					this.loading = true;
 					setTimeout(() => {
 						this.loading = false;
-            selectOrganList("").then(response=>{
-              this.organIdList=response.data.data
-            })
-            this.options=this.organIdList
-						// this.options = this.organIdList.filter(item => {
-						// 	return item.label.toLowerCase()
-						// 		.indexOf(query.toLowerCase()) > -1;
-						// });
+						this.options = this.organIdList.filter(item => {
+							return item.label.toLowerCase()
+								.indexOf(query.toLowerCase()) > -1;
+						});
 					}, 200);
 				} else {
 					this.options = [];
