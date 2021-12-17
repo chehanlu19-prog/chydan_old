@@ -11,6 +11,7 @@ import cpcn.institution.tools.util.Base64;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,7 +31,7 @@ import java.util.Map;
  */
 @Slf4j
 @RestController
-@RequestMapping("/cpcn")
+@RequestMapping
 public class NotifyController {
 
     @Autowired
@@ -52,7 +53,7 @@ public class NotifyController {
      * @return
      */
     @Inner(value = false)
-    @RequestMapping("/notify")
+    @PostMapping("/cpcn/notify")
     public String notify(@RequestBody String request) throws Exception {
 
 		log.info("接收到的json={}",request);
