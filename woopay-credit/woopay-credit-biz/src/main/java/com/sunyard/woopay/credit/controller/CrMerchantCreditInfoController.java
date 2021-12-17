@@ -56,6 +56,7 @@ public class CrMerchantCreditInfoController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_view')" )
     public R getCrUserCreditInfoPage(Page page, CrUserCreditInfo crUserCreditInfo) {
+		crUserCreditInfo.setType("M");
         return R.ok(crUserCreditInfoService.page(page, Wrappers.query(crUserCreditInfo)));
     }
 
@@ -77,11 +78,12 @@ public class CrMerchantCreditInfoController {
      * @param crUserCreditInfo 用户授信信息表
      * @return R
      */
-    @ApiOperation(value = "新增用户授信信息表", notes = "新增用户授信信息表")
-    @SysLog("新增用户授信信息表" )
+    @ApiOperation(value = "新增商户授信信息表", notes = "新增商户授信信息表")
+    @SysLog("新增商户授信信息表" )
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_add')" )
     public R save(@RequestBody CrUserCreditInfo crUserCreditInfo) {
+		crUserCreditInfo.setType("M");
         return R.ok(crUserCreditInfoService.saveInfo(crUserCreditInfo));
     }
 
