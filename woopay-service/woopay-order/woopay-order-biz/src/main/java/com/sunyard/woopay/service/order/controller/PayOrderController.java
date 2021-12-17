@@ -160,7 +160,19 @@ public class PayOrderController {
 		log.info("更新订单支付通道流水表请求参数:{}", JSON.toJSON(req));
 		return payOrderManager.galleryLogUpdate(req);
 	}
-
+	/**
+	 * 查询订单支付通道流水表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询支付订单流水表", notes = "查询支付订单流水表")
+	@PostMapping( value = "/gallery/query" )
+	@ParamVerify
+	public R galleryLogQuery(@RequestBody GalleryLogQueryReqDto req) {
+		log.info("查询支付订单流水表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.galleryLogQuery(req);
+	}
 	/**
 	 * 支付结果通知
 	 * @param req
