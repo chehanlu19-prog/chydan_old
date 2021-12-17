@@ -34,7 +34,7 @@ export function addObj(obj) {
 }
 export function addObjBook(obj) {
   return request({
-    url: '/account/acctinfoelecbook/acctbook/open',
+    url: '/account/acctinfoelecbook/openBook',
     method: 'post',
     data: obj
   })

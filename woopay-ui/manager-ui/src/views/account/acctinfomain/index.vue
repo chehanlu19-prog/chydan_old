@@ -250,7 +250,7 @@
         this.$refs.dataForm.validate((valid) => {
           if (valid) {
             this.loadings = true;
-            addObjBook(this.addObjBook).then(data => {
+            addObjBook(this.dataForm).then(data => {
               this.loadings = false;
               console.log(data, "data")
               this.$notify.success('添加成功')
