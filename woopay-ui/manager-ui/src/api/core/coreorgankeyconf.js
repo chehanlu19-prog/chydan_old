@@ -55,10 +55,11 @@ export function putObj(obj) {
   })
 }
 
-//机构
+//机构 p 平台
 export function getOrg() {
   return request({
     url: '/core/coreorganinfo/selectDic?type=P',
     method: 'get'
   })
 }
+

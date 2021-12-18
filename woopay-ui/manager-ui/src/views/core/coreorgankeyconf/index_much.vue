@@ -30,14 +30,14 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel">
+                       @row-del="rowDel" :before-open="beforeOpen">
             </avue-crud>
         </basic-container>
     </div>
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorgankeyconf'
+    import {fetchList, getObj, addObj, putObj, delObj,getOrgM} from '@/api/core/coreorgankeyconf'
     import {tableOptionEX} from '@/const/crud/core/coreorgankeyconf_much'
     import {mapGetters} from 'vuex'
 
@@ -68,13 +68,17 @@
         },
         methods: {
             getList(page, params) {
-                this.searchForm={"organType":"S"}
+                this.searchForm={"organType":"M"}
                 this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
                     size: page.pageSize
                 }, params, this.searchForm )).then(response => {
-                    this.tableData = response.data.data.records
+                  let arr = [...response.data.data.records];
+                  for(let item of arr){
+                    item.sysKey = JSON.parse(item.sysKey).key;
+                  }
+                  this.tableData=arr
                     this.page.total = response.data.data.total
                     this.tableLoading = false
                 }).catch(() => {
@@ -94,7 +98,12 @@
                 })
             },
             handleUpdate: function (row, index, done,loading) {
-                putObj(row).then(data => {
+              let params = {...row};
+              params.sysKey=JSON.stringify({
+                key:row.sysKey,
+                signType:row.signType,
+              })
+                putObj(params).then(data => {
                     this.$message.success('修改成功')
                     done()
                     this.getList(this.page)
@@ -103,7 +112,7 @@
                 });
             },
             handleSave: function (row, done,loading) {
-                row.organType="S"
+                row.organType="M"
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()
@@ -126,7 +135,7 @@
             },
             refreshChange() {
                 this.getList(this.page)
-            }
+            },
         }
     }
 </script>

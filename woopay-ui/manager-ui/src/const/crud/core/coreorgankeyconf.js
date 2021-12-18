@@ -69,7 +69,7 @@ export const tableOption = {
       "prop": "signType",
       "span": 12,
       disabled: true,
-      value: '1',
+      value: 'MD5',
       "dicUrl": '/admin/dict/type/sign_type',
       "rules": [
         {
@@ -92,6 +92,13 @@ export const tableOption = {
       "label": "系统密钥",
       "prop": "sysKey",
       "span": 12,
+      "rules": [
+        {
+          required: false,
+          message: '请输入系统密钥',
+        },
+        { max: 32, message: '长度在 32 个字符内', trigger: 'blur' }
+      ],
       addDisplay:false,
       hide:true
     },

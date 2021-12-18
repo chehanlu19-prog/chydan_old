@@ -99,6 +99,11 @@ export default {
         )
       )
         .then((response) => {
+          let arr = [...response.data.data.records];
+          for(let item of arr){
+            item.sysKey = JSON.parse(item.sysKey).key;
+          }
+          this.tableData=arr
           this.tableData = response.data.data.records;
           this.page.total = response.data.data.total;
           this.tableLoading = false;
@@ -122,7 +127,12 @@ export default {
         });
     },
     handleUpdate: function (row, index, done, loading) {
-      putObj(row)
+      let params = {...row};
+      params.sysKey=JSON.stringify({
+        key:row.sysKey,
+        signType:row.signType,
+      })
+      putObj(params)
         .then((data) => {
           this.$message.success("修改成功");
           done();

@@ -43,14 +43,14 @@
           </el-button>
           <el-button
             type="primary"
-            plain 
+            plain
             size="small"
             icon="el-icon-menu"
             @click="dialogOpen('OPEN')"
           >
             开户
           </el-button>
-        </template>     
+        </template>
       </avue-form>
       </template>
     </basic-container>
@@ -80,21 +80,34 @@ export default {
       radio1: '0',
       obj: {},
       deepObj: {}, //存放初始化取到的obj
-      tableOption: tableOption,
-      
+      tableOption: {},
+
     };
   },
   mounted() {
     this.init();
+    if(this.radio1=='0'){
+      tableOption.emptyBtn=false;
+      tableOption.submitBtn=false
+      this.tableOption = tableOption
+    }else{
+      tableOption.emptyBtn=true;
+      tableOption.submitBtn=true
+      this.tableOption = tableOption
+    }
   },
   methods: {
     radioChange(){
       if(this.radio1 ==="0"){
         this.tableOption.disabled = true
-        this.obj = this.deepObj
+        this.obj = this.deepObj;
+        this.tableOption.emptyBtn=false;
+        this.tableOption.submitBtn=false
         // console.log(this.deepObj)
       }else if(this.radio1 ==="1"){
-        this.tableOption.disabled = false
+        this.tableOption.disabled = false;
+        this.tableOption.emptyBtn=true;
+        this.tableOption.submitBtn=true
       }
 
     },
