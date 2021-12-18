@@ -21,7 +21,6 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.credit.dto.req.CrStageDetailRuleDto;
 import com.sunyard.woopay.credit.entity.CrStageDetailRule;
 import com.sunyard.woopay.credit.service.CrStageDetailRuleService;
 import io.swagger.annotations.Api;
@@ -29,6 +28,8 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 
 /**
@@ -81,7 +82,12 @@ public class CrStageDetailRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_add')" )
     public R save(@RequestBody CrStageDetailRule crStageDetailRule) {
-        return R.ok(crStageDetailRuleService.saveRule(crStageDetailRule));
+		boolean info = crStageDetailRuleService.saveRule(crStageDetailRule);
+		if (info) {
+			return R.ok(null,"新增信息成功");
+		}else {
+			return R.failed("新增失败");
+		}
     }
 
     /**
@@ -94,7 +100,13 @@ public class CrStageDetailRuleController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_edit')" )
     public R updateById(@RequestBody CrStageDetailRule crStageDetailRule) {
-        return R.ok(crStageDetailRuleService.updateById(crStageDetailRule));
+		crStageDetailRule.setUpdatedTime(LocalDateTime.now());
+		boolean info = crStageDetailRuleService.updateById(crStageDetailRule);
+		if (info) {
+			return R.ok(null,"修改信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -107,7 +119,12 @@ public class CrStageDetailRuleController {
     @DeleteMapping("/{ruleDetailId}" )
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_del')" )
     public R removeById(@PathVariable String ruleDetailId) {
-        return R.ok(crStageDetailRuleService.removeById(ruleDetailId));
+		boolean info = crStageDetailRuleService.removeById(ruleDetailId);
+		if (info) {
+			return R.ok(null,"删除信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 	/**

@@ -50,6 +50,7 @@
         <result property="ruleId" column="RULE_ID"/>
         <result property="platFeeAmt" column="PLAT_FEE_AMT"/>
         <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
+        <result property="refundPreAmt" column="REFUND_PRE_AMT"/>
         <result property="merchantActualAmt" column="MERCHANT_ACTUAL_AMT"/>
         <result property="funderPayAmt" column="FUNDER_PAY_AMT"/>
         <result property="funderPayStatus" column="FUNDER_PAY_STATUS"/>
@@ -62,6 +63,7 @@
         <result property="reconStatus" column="RECON_STATUS"/>
         <result property="reconDate" column="RECON_DATE"/>
         <result property="payOrderOvertime" column="PAY_ORDER_OVERTIME"/>
+		<result property="orderPayTime" column="ORDER_PAY_TIME"/>
         <result property="repayOriOrderId" column="REPAY_ORI_ORDER_ID"/>
         <result property="iouId" column="IOU_ID"/>
         <result property="iouSumAmt" column="IOU_SUM_AMT"/>

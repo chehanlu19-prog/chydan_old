@@ -17,7 +17,9 @@
 
 package com.sunyard.woopay.credit.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.credit.dto.req.CrIouInfoReqDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 
 import java.util.List;
@@ -34,4 +36,7 @@ public interface CrIouInfoService extends IService<CrIouInfo> {
 	int updateIouInfo(CrIouInfo crIouInfo,String payOrderId);
 
 	List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId);
+
+    Page<CrIouInfo> queryPage(Page page, CrIouInfoReqDto crIouInfo);
+
 }

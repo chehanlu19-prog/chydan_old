@@ -37,6 +37,7 @@ import com.sunyard.woopay.admin.service.*;
 import com.sunyard.woopay.common.core.constant.CacheConstants;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.datascope.DataScope;
 import com.sunyard.woopay.common.excel.vo.ErrorMessage;
 import lombok.AllArgsConstructor;
@@ -84,6 +85,19 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		BeanUtils.copyProperties(userDto, sysUser);
 		sysUser.setDelFlag(CommonConstants.STATUS_NORMAL);
 		sysUser.setPassword(ENCODER.encode(userDto.getPassword()));
+		//获取部门信息
+		SysDept sysDept=sysDeptService.getById(userDto.getDeptId());
+		if(sysDept!=null){
+			if(StringUtils.isNotEmpty(sysDept.getOrganId())){
+				sysUser.setOrganId(sysDept.getOrganId());
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganName())){
+				sysUser.setOrganName(sysDept.getOrganName());
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganType())){
+				sysUser.setOrganType(sysDept.getOrganType());
+			}
+		}
 		baseMapper.insert(sysUser);
 		List<SysUserRole> userRoleList = userDto.getRole().stream().map(roleId -> {
 			SysUserRole userRole = new SysUserRole();
@@ -166,6 +180,19 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		SysUser sysUser = new SysUser();
 		if (StrUtil.isNotBlank(userDto.getNewpassword1())) {
 			sysUser.setPassword(ENCODER.encode(userDto.getNewpassword1()));
+		}
+		//获取部门信息
+		SysDept sysDept=sysDeptService.getById(userDto.getDeptId());
+		if(sysDept!=null){
+			if(StringUtils.isNotEmpty(sysDept.getOrganId())){
+				sysUser.setOrganId(sysDept.getOrganId());
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganName())){
+				sysUser.setOrganName(sysDept.getOrganName());
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganType())){
+				sysUser.setOrganType(sysDept.getOrganType());
+			}
 		}
 		sysUser.setPhone(userDto.getPhone());
 		sysUser.setUserId(userVO.getUserId());

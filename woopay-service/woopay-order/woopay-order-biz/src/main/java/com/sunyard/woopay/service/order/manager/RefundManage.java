@@ -22,6 +22,7 @@ import com.sunyard.woopay.service.channel.dto.response.RefundResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
+import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.resp.InvokeRefundRespDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
@@ -144,7 +145,7 @@ public class RefundManage {
 			 // 生成退款子订单-支付单退款
 			 orderLogRefundService.saveInfo(createRefundDto(reqDto,ordPay,mainRefund.getRefundId(),"00"));
 			 //如果是 00 全款付 则不查还款订单信息
-			 if("00".equals(ordPay.getBizType())){
+			 if(BizTypeEnum.ALL.getCode().equals(ordPay.getBizType())){
 				 return R.ok(mainRefund);
 			 }
 			 //查询客户是否有还款订单
@@ -235,8 +236,6 @@ public class RefundManage {
 			//1.根据源支付订单号，源外部订单号查询支付订单流水号
 			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
 			log.info("退款原订单信息：{}",orderLogPay);
-			//更新主订单表的状态为-退款中
-			orderLogPayService.updateOrderStatus(orderLogPay.getOrderId(), OrderStatusEnum.REFUNDING.getCode());
 			//分账完成后进行子退款流水表更新-退款中
 			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), RefundStatusEnum.REFUNDING.getCode(), SplitStatusEnum.SPLITING.getCode());
 			//退款分账总流程
@@ -252,18 +251,23 @@ public class RefundManage {
 				return;
 			}
 			RefundResDto resDto = (RefundResDto)result.getData();
-			if(!resDto.getStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode())){
-				//更新退款订单状态为-退款失败
-				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), RefundStatusEnum.REFUND_FAILD.getCode(), SplitStatusEnum.SPLITING.getCode());
-				log.info("通道退款失败！");
-				return;
+			/**
+			 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
+			 */
+			RefundResultNotifyReqDto respDto1 = new RefundResultNotifyReqDto();
+			if(resDto.getStatus().equals("20")){
+				respDto1.setOrderStatus("3");
+			}else if(resDto.getStatus().equals("30")){
+				respDto1.setOrderStatus("4");
 			}
-			//更新退款订单状态为-退款成功
-			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), RefundStatusEnum.REFUND_SUCCESS.getCode(), SplitStatusEnum.SPLITING.getCode());
-			//更新主订单表的状态为-退款成功
-			orderLogPayService.updateOrderStatus(orderLogPay.getOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode());
-			//额度恢复
-			refundNotifyManager.recoverQuota(orderLogRefund,orderLogPay.getFunderPayAmt());
+			respDto1.setRefundId(resDto.getTxSN());
+			respDto1.setResponseTime(resDto.getResponseTime());
+			respDto1.setResponseCode(resDto.getResponseCode());
+			respDto1.setResponseMessage(resDto.getResponseMessage());
+
+			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
+			refundNotifyManager.refundResultNotify(respDto1);
+
 		}
 	}
 	/**
@@ -292,15 +296,9 @@ public class RefundManage {
 
 			//todo 模拟返回通道返回结果
 			RefundResDto resDto = new RefundResDto();
-			resDto.setStatus("3");
-
-			//更新通道流水为支付成功、支付失败
-			if(resDto.getStatus().equals("3")){
-				orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
-			}else if(resDto.getStatus().equals("4")){
-				orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAY_FAILD.getCode());
-
-			}
+			resDto.setStatus("20");
+			resDto.setTxSN(orderLogRefund.getRefundId());
+			resDto.setResponseTime(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			return R.ok(resDto);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -330,7 +328,10 @@ public class RefundManage {
 			queryWrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
 			OrderLogGallery oriOrdGallery = orderLogGalleryService.getOne(queryWrapper);
 			log.info("oriOrdGallery:{}",oriOrdGallery);
-			orderLogGallery.setPyerNo(oriOrdGallery.getPyeeNo());//付款方编号
+			if(StringUtils.isNotEmpty(oriOrdGallery.getPyeeNo())){
+				orderLogGallery.setPyerNo(oriOrdGallery.getPyeeNo());//付款方编号
+			}
+			orderLogGallery.setPyerNo("");//付款方编号
 			orderLogGallery.setPyerId(oriOrdGallery.getPyeeId());//付款方账号
 			orderLogGallery.setPyerName(oriOrdGallery.getPyeeName());//付款方名称
 			orderLogGallery.setPyeeNo(oriOrdGallery.getPyerNo());//收款方编号 商户退款备付金账户

@@ -1,14 +1,12 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.*;
@@ -69,6 +67,7 @@ public class CreditQuotaManager {
 				payOrderUpdateReqDto.setOrderId(req.getOrderId());
 				payOrderUpdateReqDto.setCustomerId(crUserCreditInfo.getCustomerId());
 				payOrderUpdateReqDto.setCustomerName(crUserCreditInfo.getCustomerName());
+				payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(req.getDevcInfo()));
 				R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
 				if(result.isFail()){
 					return ResponseDto.failureResp(RespCode.FAIL.value(),"用户授信查询，更新订单信息失败！");
@@ -395,7 +394,14 @@ public class CreditQuotaManager {
 				custBorrowApply.setCurrency("CNY");
 			}
 			BeanUtils.copyProperties(reqDto,custBorrowApply);
-			ResultRespDto resultRespDto = funderManager.custBorrowApply(custBorrowApply);
+			OrderInfoDto orderInfoDto= new OrderInfoDto();
+			BeanUtils.copyProperties(reqDto.getOrderInfo(),orderInfoDto);
+			orderInfoDto.setCreatedTime(DateUtils.yy_MM_ddToyyMMdd(reqDto.getOrderInfo().getCreatedTime()));
+			custBorrowApply.setOrderInfo(orderInfoDto);
+			log.info("客户借款申请入参：{}",custBorrowApply);
+			FunderInterDto funderInterDto = new FunderInterDto();
+			funderInterDto.setCustBorrowApply(custBorrowApply);
+			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 			if("F".equals(resultRespDto.getResult())){
 				return R.failed("客户借款申请失败");
 			}

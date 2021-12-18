@@ -20,7 +20,7 @@ package com.sunyard.woopay.credit.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
+import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import io.swagger.annotations.Api;
@@ -53,8 +53,8 @@ public class CrRepaymentPlanController {
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_crrepaymentplan_view')" )
-    public R getCrRepaymentPlanPage(Page page, CrRepaymentPlanResDto crRepaymentPlanResDto) {
-		return R.ok(crRepaymentPlanService.queryPage(page, crRepaymentPlanResDto));
+    public R getCrRepaymentPlanPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto) {
+		return R.ok(crRepaymentPlanService.queryPage(page, crRepaymentPlanReqDto));
     }
 
 
@@ -80,7 +80,12 @@ public class CrRepaymentPlanController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crrepaymentplan_add')" )
     public R save(@RequestBody CrRepaymentPlan crRepaymentPlan) {
-        return R.ok(crRepaymentPlanService.save(crRepaymentPlan));
+		boolean info = crRepaymentPlanService.save(crRepaymentPlan);
+		if (info) {
+			return R.ok(null,"添加信息成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     /**
@@ -93,7 +98,12 @@ public class CrRepaymentPlanController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_crrepaymentplan_edit')" )
     public R updateById(@RequestBody CrRepaymentPlan crRepaymentPlan) {
-        return R.ok(crRepaymentPlanService.updateById(crRepaymentPlan));
+		boolean info = crRepaymentPlanService.updateById(crRepaymentPlan);
+		if (info) {
+			return R.ok(null,"修改信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -106,7 +116,12 @@ public class CrRepaymentPlanController {
     @DeleteMapping("/{repayPlanId}" )
     @PreAuthorize("@pms.hasPermission('credit_crrepaymentplan_del')" )
     public R removeById(@PathVariable String repayPlanId) {
-        return R.ok(crRepaymentPlanService.removeById(repayPlanId));
+		boolean info = crRepaymentPlanService.removeById(repayPlanId);
+		if (info) {
+			return R.ok(null,"删除信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 }

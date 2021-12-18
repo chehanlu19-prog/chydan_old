@@ -1,10 +1,10 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
@@ -15,10 +15,9 @@ import com.sunyard.woopay.service.channel.dto.response.AccountOrCardQueryResDto;
 import com.sunyard.woopay.service.channel.dto.response.MerchantIntoPieceQueryResDto;
 import com.sunyard.woopay.service.channel.dto.response.SignStatusQueryResSto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,11 +29,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class QueryManager {
-
-    @Autowired
-    @Qualifier("snowflakeSequence")
-    private Sequence sequence;
+public class JobQueryManager {
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;
@@ -48,22 +43,26 @@ public class QueryManager {
     /**
      * 查询开户申请结果
      */
-    @Scheduled(fixedRate = 300000)
-    public void applyResultQuery() {
+    @XxlJob("AccountResultJobHandler")
+    public void AccountResultJobHandler() {
         List<AcctLogApply> acctLogApplyList = acctLogApplyService.queryByNotFinishApplyStatus();
         for(AcctLogApply acctLogApply : acctLogApplyList){
             try {
                 switch (OpenAcctProcessEnum.get(acctLogApply.getApplyType())) {
                     case BIND_CARD:
+                        // 绑卡查询
                         bindCardResultQuery(acctLogApply);
                         break;
                     case OPEN_APPLY:
+                        // 开户查询
                         openResultQuery(acctLogApply);
                         break;
                     case SIGN_APPLY:
+                        // 签约查询
                         signResultQuery(acctLogApply);
                         break;
                     case INTO_PIECE_APPLY:
+                        // 进件查询
                         incomeResultQuery(acctLogApply);
                         break;
                     default:
@@ -90,10 +89,9 @@ public class QueryManager {
             } else if(StringUtils.equals(acctLogApply.getAcctType(), "01")){
                 accountOrCardQueryDto.setUserType("13");
             }
-            // 调用开户申请查询接口
-            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto);
+            // 调用通道前置中心，查询开户申请结果
+            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询开户申请结果：{}", JSONUtil.toJsonStr(result));
-
             if(result.isFail()){
                 log.error("调用通道前置中心，查询开户申请结果失败，原因：{}", JSONUtil.toJsonStr(result));
             }
@@ -128,15 +126,15 @@ public class QueryManager {
             } else if(StringUtils.equals(acctLogApply.getAcctType(), "01")){
                 accountOrCardQueryDto.setUserType("13");
             }
-            // 查询通道前置
-            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto);
+            // 调用通道前置中心，查询绑卡结果
+            R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询绑卡结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
                 log.error("调用通道前置中心，查询绑卡结果失败，原因：{}", JSONUtil.toJsonStr(result));
             }
-            if(StringUtils.equals(result.getData().getStatus(), "30")){
+            if(StringUtils.equals(result.getData().getBindingStatus(), "30")){
                 acctLogApply.setApplyStatus("S");
-            } else if(StringUtils.equals(result.getData().getStatus(), "40")){
+            } else if(StringUtils.equals(result.getData().getBindingStatus(), "40")){
                 acctLogApply.setApplyStatus("F");
             } else {
                 return;
@@ -157,7 +155,8 @@ public class QueryManager {
         try {
             SignStatusQuerySto signStatusQuerySto = new SignStatusQuerySto();
             signStatusQuerySto.setApplyNo(acctLogApply.getGalleryReqId());
-            R<SignStatusQueryResSto> result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto);
+            // 调用通道前置中心，查询签约入网申请结果
+            R<SignStatusQueryResSto> result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询签约入网申请结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
                 log.error("调用通道前置中心，查询签约入网申请结果失败，原因：{}", result.getMsg());
@@ -182,7 +181,8 @@ public class QueryManager {
         try {
             MerchantIntoPieceQueryDto merchantIntoPieceQueryDto = new MerchantIntoPieceQueryDto();
             merchantIntoPieceQueryDto.setApplyNo(acctLogApply.getGalleryReqId());
-            R<MerchantIntoPieceQueryResDto> result = cpcnServiceFeign.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
+            // 调用通道前置中心，查询商户进件结果
+            R<MerchantIntoPieceQueryResDto> result = cpcnServiceFeign.merchantIntoPieceQuery(merchantIntoPieceQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，商户进件结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
                 log.info("调用通道前置中心，商户进件结果失败，原因：{}", result.getMsg());
@@ -190,8 +190,10 @@ public class QueryManager {
             if(StringUtils.equals(result.getData().getStatus(), "50")){
                 acctLogApply.setApplyStatus("F");
             } else {
-                if(StringUtils.equals(result.getData().getAuthStatus(), "20")){
+                if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"20")){
                     acctLogApply.setApplyStatus("S");
+                } else if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"10")){
+                    acctLogApply.setApplyStatus("p");
                 }
                 return;
             }

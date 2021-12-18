@@ -15,30 +15,42 @@
  * Author: woopay
  */
 
-package com.sunyard.woopay.service.account.service;
+import request from '@/router/axios'
 
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.data.entity.AcctLogProcess;
+export function fetchList(query) {
+  return request({
+    url: '/order/orderlogrefund/pageM',
+    method: 'get',
+    params: query
+  })
+}
 
-/**
- * 账户开通流程表
- *
- * @author daoq.c
- * @date 2021-11-24 20:40:42
- */
-public interface AcctLogProcessService extends IService<AcctLogProcess> {
+export function addObj(obj) {
+  return request({
+    url: '/order/orderlogrefund',
+    method: 'post',
+    data: obj
+  })
+}
 
-    /**
-     * 新增
-     * @param acctLogProcess
-     * @return
-     */
-    Boolean insert(AcctLogProcess acctLogProcess);
+export function getObj(id) {
+  return request({
+    url: '/order/orderlogrefund/' + id,
+    method: 'get'
+  })
+}
 
-    /**
-     * 修改
-     * @param acctLogProcess
-     * @return
-     */
-    Boolean update(AcctLogProcess acctLogProcess);
+export function delObj(id) {
+  return request({
+    url: '/order/orderlogrefund/' + id,
+    method: 'delete'
+  })
+}
+
+export function putObj(obj) {
+  return request({
+    url: '/order/orderlogrefund',
+    method: 'put',
+    data: obj
+  })
 }

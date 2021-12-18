@@ -9,9 +9,9 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.CreatePaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.req.RepayListDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
@@ -163,7 +163,7 @@ public class RepaymentPlanManage {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
 			String iouId = sequence.nextNo();
 			BigDecimal borrowAmt = BigDecimal.ZERO;
-			for(RepayListDto list:reqDto.getRepayList()){
+			for(CaclStageRuleRespDto.RepayListDto list:reqDto.getRepayList()){
 				if(!"0".equals(list.getStagePhase())){
 					borrowAmt = borrowAmt.add(new BigDecimal(list.getPlanRepayAmt()));
 					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();

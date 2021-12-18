@@ -21,9 +21,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
+import com.sunyard.woopay.data.po.QueryRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRefundReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRefundRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -49,7 +54,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		orderLogRefund.setChargeOffStatus("1");//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
 		orderLogRefund.setGalleryFeeAmt(new BigDecimal(0.00));
-		orderLogRefund.setDeletedFlag("N");//未删除标记
+		orderLogRefund.setDeletedFlag("0");//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);
 		orderLogRefund.setCreatedTime(currentTime);
 		return super.save(orderLogRefund);
@@ -81,49 +86,63 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	}
 
 	/**
-	 * 前端查询退款订单流水表
+	 * 前端查询退款订单流水表(平台查询)
 	 * @return
 	 */
 	@Override
 	public QueryOrderLogRefundRespDto queryOrderLogRefundPage(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto) {
 		QueryWrapper queryWrapper = new QueryWrapper();
+		QueryOrderLogRefundRespDto queryOrderLogRefundRespDto = new QueryOrderLogRefundRespDto();
 		if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getPrntRefundId())){//父订单号存在时，查询子订单信息
 			queryWrapper.eq("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
-		}else{//父订单号不存在时，查询主订单信息
-			queryWrapper.isNull("prnt_refund_id");
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getRefundId())){
-				queryWrapper.like("refund_id",queryOrderLogRefundReqDto.getRefundId());
+			queryWrapper.ne("refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
+			IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
+			List<OrderLogRefund> list = orderInfo.getRecords();
+			queryOrderLogRefundRespDto.setList(list);
+			queryOrderLogRefundRespDto.setNum(orderInfo.getTotal());
+		}else {//父订单号不存在时，查询主订单信息
+			QueryRefundReqDto queryRefundReqDto = new QueryRefundReqDto();
+			BeanUtils.copyProperties(queryOrderLogRefundReqDto,queryRefundReqDto);
+			if(queryOrderLogRefundReqDto.getReqTime() != null && queryOrderLogRefundReqDto.getReqTime().size()==2){
+				if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getReqTime().get(0)) && queryOrderLogRefundReqDto.getReqTime().get(0).length()>=10) {
+					queryRefundReqDto.setAfterDate(queryOrderLogRefundReqDto.getReqTime().get(0).substring(0,10));
+				}
+				if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getReqTime().get(1)) && queryOrderLogRefundReqDto.getReqTime().get(1).length()>=10) {
+					queryRefundReqDto.setBeforeDate(queryOrderLogRefundReqDto.getReqTime().get(1).substring(0,10));
+				}
 			}
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getOutRefundId())){
-				queryWrapper.like("out_refund_id",queryOrderLogRefundReqDto.getOutRefundId());
-			}
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getAfterDate()) && queryOrderLogRefundReqDto.getAfterDate().length()>=10){
-				String afterDate = queryOrderLogRefundReqDto.getAfterDate().substring(0,10);
-				queryWrapper.ge("DATE_FORMAT(REQ_TIME,'%Y-%m-%d')",afterDate);
-			}
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getBeforeDate()) && queryOrderLogRefundReqDto.getBeforeDate().length()>=10){
-				String beforeDate = queryOrderLogRefundReqDto.getBeforeDate().substring(0,10);
-				queryWrapper.le("DATE_FORMAT(REQ_TIME,'%Y-%m-%d')",beforeDate);
-			}
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getMerchantId())){
-				queryWrapper.like("merchant_id",queryOrderLogRefundReqDto.getMerchantId());
-			}
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getMerchantName())){
-				queryWrapper.like("merchant_name",queryOrderLogRefundReqDto.getMerchantName());
-			}
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getRefundStatus())){
-				queryWrapper.eq("refund_status",queryOrderLogRefundReqDto.getRefundStatus());
-			}
-			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getRefundOriOrderId())){
-				queryWrapper.like("refund_ori_order_id",queryOrderLogRefundReqDto.getRefundOriOrderId());
-			}
+			Page<OrderLogRefund> listPage = baseMapper.queryPage(page,queryRefundReqDto);
+			List<OrderLogRefund> list = listPage.getRecords();
+			queryOrderLogRefundRespDto.setList(list);
+			queryOrderLogRefundRespDto.setNum(listPage.getTotal());
 		}
-		IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
-		List<OrderLogRefund> list = orderInfo.getRecords();
-		QueryOrderLogRefundRespDto queryOrderLogRefundRespDto = new QueryOrderLogRefundRespDto();
-		queryOrderLogRefundRespDto.setList(list);
-		queryOrderLogRefundRespDto.setNum(orderInfo.getTotal());
 		return queryOrderLogRefundRespDto;
+	}
+
+
+	/**
+	 * 前端查询退款订单流水表(商户查询)
+	 * @return
+	 */
+	@Override
+	public R queryOrderLogRefundPageM(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto) {
+
+		//获取当前登录用户信息
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(woopayUser == null || woopayUser.getOrganId() == null || woopayUser.getOrganType() == null){
+			//登录用户信息未获取到，返回访问权限不足
+			return R.failed("访问权限不足");
+		}
+		String organId = woopayUser.getOrganId();
+		String organType = woopayUser.getOrganType();
+		//商户查询时,只查询商户编号为当前机构编号的数据
+		if(!organType.equals("M")){
+			//登录的用户不属于商户类型
+			return R.failed("访问权限不足");
+		}
+		queryOrderLogRefundReqDto.setMerchantId(organId);
+		//进行查询
+		return R.ok(queryOrderLogRefundPage(page,queryOrderLogRefundReqDto));
 	}
 
 }

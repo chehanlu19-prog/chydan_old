@@ -9,6 +9,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,7 +42,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "用户签约申请", notes = "用户签约申请")
     @Inner(value = false)
-    @RequestMapping("/signApply")
+    @PostMapping("/signApply")
     public R<SignApplyResDto> signApply(@RequestBody SignApplyDto signApplyDto) throws Exception {
 		try {
 			return userManage.signApply(signApplyDto);
@@ -61,7 +62,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "用户签约状态查询", notes = "用户签约状态查询")
     @Inner(value = false)
-    @RequestMapping("/signStatusQuery")
+    @PostMapping("/signStatusQuery")
     public R<SignStatusQueryResSto> signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto) throws Exception {
 		try {
 			return userManage.signStatusQuery(signStatusQuerySto);
@@ -81,7 +82,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "商户进件", notes = "商户进件")
     @Inner(value = false)
-    @RequestMapping("/merchantIntoPiece")
+    @PostMapping("/merchantIntoPiece")
     public R<MerchantIntoPieceResDto> merchantIntoPiece(@RequestBody MerchantIntoPieceDto merchantIntoPieceDto) throws Exception {
 		try {
 			return userManage.merchantIntoPiece(merchantIntoPieceDto);
@@ -101,7 +102,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "商户进件状态查询", notes = "商户进件状态查询")
     @Inner(value = false)
-    @RequestMapping("/merchantIntoPieceQuery")
+    @PostMapping("/merchantIntoPieceQuery")
     public R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto) throws Exception {
 		try {
 			return userManage.merchantIntoPieceQuery(merchantIntoPieceQueryDto);
@@ -121,7 +122,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "卡binc查询", notes = "卡binc查询")
     @Inner(value = false)
-    @RequestMapping("/cardBinQuery")
+    @PostMapping("/cardBinQuery")
     public R<CardBinQueryResDto> cardBinQuery(@RequestBody CardBinQueryDto cardBinQueryDto) throws Exception {
 		try {
 			return userManage.cardBinQuery(cardBinQueryDto);
@@ -141,7 +142,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "用户信息查询", notes = "用户信息查询")
     @Inner(value = false)
-    @RequestMapping("/userInfoQuery")
+    @PostMapping("/userInfoQuery")
     public R<UserInfoQuerResDto> userInfoQuery(@RequestBody UserInfoQueryDto userInfoQueryDto) throws Exception {
 		try {
 			return userManage.userInfoQuery(userInfoQueryDto);
@@ -161,7 +162,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "用户账户明细查询", notes = "用户账户明细查询")
     @Inner(value = false)
-    @RequestMapping("/userAccountQuery")
+    @PostMapping("/userAccountQuery")
     public R<UserAccountQueryResDto> userAccountQuery(@RequestBody UserAccountQueryDto userAccountQueryDto) throws Exception {
 		try {
 			return userManage.userAccountQuery(userAccountQueryDto);
@@ -181,7 +182,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "绑定银行账户查询", notes = "绑定银行账户查询")
     @Inner(value = false)
-    @RequestMapping("/bankAccountBindQuery")
+    @PostMapping("/bankAccountBindQuery")
     public R<BankAccountBindQueryResDto> bankAccountBindQuery(@RequestBody BankAccountBindQueryDto bankAccountBindQueryDto) throws Exception {
 		try {
 			return userManage.bankAccountBindQuery(bankAccountBindQueryDto);
@@ -201,7 +202,7 @@ public class UserManageController {
      */
 	@ApiOperation(value = "电子回单下载", notes = "电子回单下载")
     @Inner(value = false)
-    @RequestMapping("/elecReceiptDownload")
+    @PostMapping("/elecReceiptDownload")
     public R<EelecReceiptDownloadResDto> elecReceiptDownload(@RequestBody EelecReceiptDownloadDto eelecReceiptDownloadDto) throws Exception {
 		try {
 			return userManage.elecReceiptDownload(eelecReceiptDownloadDto);

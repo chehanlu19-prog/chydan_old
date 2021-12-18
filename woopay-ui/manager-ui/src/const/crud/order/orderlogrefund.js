@@ -78,7 +78,7 @@ export const tableOption = {
       "prop": "refundStatus",
       "span": 12,
       search:true,
-      'dicUrl': '/admin/dict/type/order_status',
+      'dicUrl': '/admin/dict/type/refund_status',
     }, /* {
       "type": "input",
       "label": "商户编号",
@@ -169,13 +169,13 @@ export const tableOption = {
       "prop": "reconDate",
       "span": 12,
       hide:true
-    },	  {
+    },	 /* {
       "type": "input",
       "label": "落账处理状态",
       "prop": "chargeOffStatus",
       "span": 12,
       hide:true
-    },	  {
+    },	*/  {
       "type": "input",
       "label": "创建时间",
       "prop": "createdTime",

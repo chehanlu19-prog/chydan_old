@@ -19,7 +19,7 @@
   <div class="user">
     <basic-container>
       <el-row :span="24">
-        <el-col :xs="24" :sm="24" :md="5" class="user__tree">
+        <!--<el-col :xs="24" :sm="24" :md="5" class="user__tree">
           <avue-tree
             :option="treeOption"
             :data="treeData"
@@ -38,10 +38,11 @@
               <span v-if="!data.isLock">{{ node.label }}</span>
             </span>
           </avue-tree>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="19" class="user__main">
+        </el-col>-->
+        <el-col :xs="24" :sm="24" :md="24" class="user__main">
           <avue-crud
             ref="crud"
+            :search.sync="searchForm"
             :option="option"
             v-model="form"
             :page.sync="page"
@@ -55,7 +56,47 @@
             @current-change="currentChange"
             @row-update="update"
             @row-save="create"
+            @search-reset="searchReset"
           >
+            <template slot-scope="scope" slot="search">
+              <el-form ref="searchForm" :model="searchForm"  label-width="80px">
+                <el-row>
+                  <el-col :xs="24" :sm="12" :md="6">
+                    <el-form-item label="机构类型:" prop="organType">
+                      <el-select v-model="searchForm.organType" clearable placeholder="请选择" @change="getOrgan">
+                        <el-option v-for="item in organTypeList" :key="item.value" :label="item.label"
+                                   :value="item.value"  />
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="6">
+                    <el-form-item label="选择机构:" prop="organId">
+                      <el-select v-model="searchForm.organId" clearable filterable placeholder="请选择"
+                                 :loading="loading" @change="selectFunction">
+                        <el-option v-for="item in options" :key="item.organId" :label="item.name" :value="item.organId" />
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="6">
+                    <el-form-item label="所属部门:">
+                      <avue-input-tree
+                        v-model="searchForm.deptId"
+                        :dic="treeDeptData"
+                        :props="defaultProps"
+                        placeholder="请选择所属部门"
+                      />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="6">
+                    <el-form-item label="用户名:">
+                      <el-input v-model="searchForm.username"></el-input>
+                    </el-form-item>
+                  </el-col>
+
+                </el-row>
+              </el-form>
+            </template>
+
             <template slot="menuLeft">
               <el-button
                 v-if="sys_user_add"
@@ -157,6 +198,9 @@ import { fetchTree } from "@/api/admin/dept";
 import { tableOption } from "@/const/crud/admin/user";
 import { mapGetters } from "vuex";
 import ExcelUpload from "@/components/upload/excel";
+import {
+  getPTSelectDic
+} from '@/api/core/coreorganinfo'
 
 export default {
   name: "SysUser",
@@ -165,7 +209,12 @@ export default {
   },
   data() {
     return {
-      searchForm: {},
+      searchForm: {
+        username:'',
+        organType:'',
+        organId:'',
+        deptId:''
+      },
       treeOption: {
         nodeKey: "id",
         addBtn: false,
@@ -175,6 +224,17 @@ export default {
           value: "id"
         }
       },
+      organTypeList: [{
+        value: 'P',
+        label: '平台'
+      }, {
+        value: 'F',
+        label: '资方'
+      }, {
+        value: 'M',
+        label: '商户'
+      }],
+      options: [],
       treeData: [],
       option: tableOption,
       treeDeptData: [],
@@ -196,7 +256,8 @@ export default {
       list: [],
       listLoading: true,
       role: [],
-      form: {},
+      form: {
+      },
       rolesOptions: [],
       excelUpload: false
     };
@@ -218,8 +279,29 @@ export default {
   methods: {
     init() {
       fetchTree().then(response => {
-        this.treeData = response.data.data;
+        this.treeDeptData = response.data.data;
       });
+      this.getOrgan()
+    },
+    selectFunction(a) {
+      this.getTreeselect();
+    },
+    getTreeselect() {
+      fetchTree(this.searchForm).then(response => {
+        this.treeDeptData = response.data.data || []
+      });
+    },
+    getOrgan(){
+      this.loading = true;
+      getPTSelectDic({
+        type: this.searchForm.organType
+      }).then(res => {
+        this.loading = false;
+        this.options= res.data.data;
+      })
+        .catch(()=>{
+          this.loading = false;
+        })
     },
     nodeClick(data) {
       this.page.page = 1;
@@ -252,6 +334,12 @@ export default {
       this.page.currentPage = 1;
       this.getList(this.page, param);
       done();
+    },
+    searchReset(){
+      this.$refs['searchForm'].resetFields()
+      this.options= [];
+      this.treeDeptData=[];
+      this.init();
     },
     sizeChange(pageSize) {
       this.page.pageSize = pageSize;

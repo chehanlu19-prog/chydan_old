@@ -191,6 +191,11 @@ public class PayOrderQueryInfoRespDto  {
 	@ApiModelProperty(value="订单超时时间")
 	private String payOrderOvertime;
 	/**
+	 * 订单支付时间
+	 */
+	@ApiModelProperty(value = "订单支付时间")
+	private String orderPayTime;
+	/**
 	 * 还款源订单号
 	 */
 	@ApiModelProperty(value="还款源订单号")
@@ -313,6 +318,23 @@ public class PayOrderQueryInfoRespDto  {
 	@ApiModelProperty(value="分期信息")
 	private String stageInfo;
 
+	/**
+	 * 总订单调整金额
+	 */
+	@ApiModelProperty(value = "总订单调整金额")
+	private BigDecimal orderSumAjustAmt;
+
+	/**
+	 * 当前订单调整金额
+	 */
+	@ApiModelProperty(value = "当前订单调整金额")
+	private BigDecimal orderPayAjustAmt;
+
+	/**
+	 * 退款备付金
+	 */
+	@ApiModelProperty(value = "退款备付金")
+	private BigDecimal refundPreAmt;
 
 }
 

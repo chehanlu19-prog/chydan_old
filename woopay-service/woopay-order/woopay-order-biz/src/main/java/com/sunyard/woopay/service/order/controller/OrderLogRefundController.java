@@ -45,7 +45,7 @@ public class OrderLogRefundController {
     private final  OrderLogRefundService orderLogRefundService;
 
     /**
-     * 分页查询
+     * 分页查询(平台)
      * @param page 分页对象
      * @param queryOrderLogRefundReqDto 退款订单流水表查询条件
      * @return
@@ -56,6 +56,19 @@ public class OrderLogRefundController {
     public R getOrderLogRefundPage(Page page, QueryOrderLogRefundReqDto queryOrderLogRefundReqDto) {
         return R.ok(orderLogRefundService.queryOrderLogRefundPage(page, queryOrderLogRefundReqDto));
     }
+
+	/**
+	 * 分页查询(商户)
+	 * @param page 分页对象
+	 * @param queryOrderLogRefundReqDto 退款订单流水表查询条件
+	 * @return
+	 */
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/pageM" )
+	@PreAuthorize("@pms.hasPermission('order_orderlogrefund_view')" )
+	public R getOrderLogRefundPageM(Page page, QueryOrderLogRefundReqDto queryOrderLogRefundReqDto) {
+		return orderLogRefundService.queryOrderLogRefundPageM(page, queryOrderLogRefundReqDto);
+	}
 
 
     /**

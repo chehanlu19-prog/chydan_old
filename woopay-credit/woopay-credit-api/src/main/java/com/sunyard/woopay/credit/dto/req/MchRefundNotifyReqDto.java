@@ -22,14 +22,10 @@ public class MchRefundNotifyReqDto implements ApiReqContentDto {
 	@ApiModelProperty("退款金额")
 	private String refundAmt;
 
-	@ApiModelProperty("退款时间")
-	private String refundTime;
-
 	@Override
 	public void validateParam() {
 		IntoException.isEmpty("订单号",orderId);
 		IntoException.isEmpty("支付交易流水",galleryOrderId);
 		IntoException.isEmpty("退款金额",refundAmt);
-		IntoException.isEmpty("退款时间",refundTime);
 	}
 }

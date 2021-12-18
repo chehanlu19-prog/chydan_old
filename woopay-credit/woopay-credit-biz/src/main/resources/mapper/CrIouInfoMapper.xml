@@ -54,4 +54,27 @@
                         <result property="updatedTime" column="UPDATED_TIME"/>
                         <result property="deleteFlag" column="DELETE_FLAG"/>
             </resultMap>
+    <select id="queryPage" resultType="com.sunyard.woopay.credit.entity.CrIouInfo">
+		select * FROM cr_iou_info
+		<where>
+			<if test="crIouInfo.customerName!=null and !(crIouInfo.customerName).equals('')">
+				and CUSTOMER_NAME like #{crIouInfo.customerName}
+			</if>
+			<if test="crIouInfo.merchantName!=null and !(crIouInfo.merchantName).equals('')">
+				and MERCHANT_NAME like #{crIouInfo.merchantName}
+			</if>
+			<if test="crIouInfo.merchantId!=null and !(crIouInfo.merchantId).equals('')">
+				and MERCHANT_ID = #{crIouInfo.merchantId}
+			</if>
+			<if test="crIouInfo.funderName!=null and !(crIouInfo.funderName).equals('')">
+				and FUNDER_NAME like #{crIouInfo.funderName}
+			</if>
+			<if test="crIouInfo.startBorrowDate!=null and !(crIouInfo.startBorrowDate).equals('')">
+				and BORROW_DATE >= #{crIouInfo.startBorrowDate}
+			</if>
+			<if test="crIouInfo.endBorrowDate!=null and !(crIouInfo.endBorrowDate).equals('')">
+				and BORROW_DATE &lt;= #{crIouInfo.endBorrowDate}
+			</if>
+		</where>
+	</select>
 </mapper>

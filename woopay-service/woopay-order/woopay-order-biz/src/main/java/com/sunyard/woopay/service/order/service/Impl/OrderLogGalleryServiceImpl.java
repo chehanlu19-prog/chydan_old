@@ -38,7 +38,7 @@ public class OrderLogGalleryServiceImpl extends ServiceImpl<OrderLogGalleryMappe
 	public boolean saveInfo(OrderLogGallery orderLogGallery) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogGallery.setTrxStatus("1");//1 待支付、2 支付中、3 已支付、4支付失败 5 已记账
-		orderLogGallery.setDeletedFlag("N");//未删除标记
+		orderLogGallery.setDeletedFlag("0");//未删除标记
 		orderLogGallery.setUpdatedTime(currentTime);
 		orderLogGallery.setCreatedTime(currentTime);
 		return super.save(orderLogGallery);

@@ -11,9 +11,9 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
 public enum OrderPayDealError implements EnumAware {
 
 	//业务异常
-	NO_ORDER_DATA_ERROR("40001001", "请求订单数据不存在"),
-	DIF_ORDER_AMT_ERROR("40001002", "请求订单总金额与原订单总金额不一致"),
-	ORDER_STATUS_ERROR("40001003", "订单状态异常"),
+	BIZ_TYPE_ERROR("40001001", "错误的支付类型"),
+	ORDER_CLOSE_ERROR("40001002", "订单关闭失败"),
+	ORDER_STATUS_ERROR("40001003", "当前订单状态非待支付状态，不能发起支付"),
 	ORDER_END_PAY_TIME_ERROR("40001004", "订单已超时"),
 	ORDER_APP_TYPE_ERROR("40001005", "订单应用类型不一致"),
 	ORDER_SUB_DIFF_ERROR("40001006", "请求子单数量不一致"),
@@ -115,8 +115,9 @@ public enum OrderPayDealError implements EnumAware {
 	CREDIT_STATUS_ERROR("40001097","授信状态异常"),
 	ORI_PAY_ORDER_STATUS_ERROR("40001098","原支付订单状态异常"),
 	ORI_PAY_ORDER_STATUS_FAILD("40001099","原支付订单状态未支付成功"),
-	NO_IP_ERROR("40001100","ip信息不存在"),
+	NO_IP_ERROR("40001100","ip及其他设备信息不存在"),
 	FREEZE_RUOTA_ERROR("40001101","额度冻结失败"),
+	CUST_BORROW_APPLY_FAIL("40001102","客户借款申请异常！"),
 
 
 

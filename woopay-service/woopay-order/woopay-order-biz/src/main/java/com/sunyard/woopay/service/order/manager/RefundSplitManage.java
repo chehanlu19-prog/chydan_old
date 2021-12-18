@@ -5,8 +5,10 @@ import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
@@ -23,6 +25,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -110,9 +113,10 @@ public class RefundSplitManage {
 				orderLogSplitService.saveInfo(mchRefund);
 				bookList.add(mchRefund);
 
+				OrderLogSplit funderRefundSplit = new OrderLogSplit();
 				//资方分账 退垫资金额 退款备付金-》资金方账户
 				if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode())) { //已记账
-					OrderLogSplit funderRefundSplit = paySplitAcctManage.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
+					funderRefundSplit = paySplitAcctManage.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
 					orderLogSplitService.saveInfo(funderRefundSplit);
 					galleryList.add(funderRefundSplit);
 					bookList.add(funderRefundSplit);
@@ -129,6 +133,16 @@ public class RefundSplitManage {
 
 				//更新退款订单表的落账处理状态为：已记账
 				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode());
+
+				//退还款的分账完成时，需要通知信贷中心，商户退款成功
+				if(orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode())){
+					//调信贷中心.商户退款通知接口
+					R refundNotify = intoFeign.mchRefundNotify(mchRefundNotifyReqDto(orderLogRefund,orderLogPay.getOrderId(),funderRefundSplit.getSplitId()));
+					if(refundNotify.isFail()){
+						return R.failed(RespCode.FAIL.value(), "调信贷中心：【商户退款通知失败】");
+					}
+				}
+
 			}
 			//TODO 退营销分账 根据订单号查询营销
 
@@ -138,5 +152,17 @@ public class RefundSplitManage {
 			log.info("退款分账失败");
 			return R.failed(e.getMessage());
 		}
+	}
+
+	/**
+	 * 商户退款通知
+	 * @return
+	 */
+	public MchRefundNotifyReqDto mchRefundNotifyReqDto(OrderLogRefund orderLogRefund,String orderId, String galleryOrderId){
+		MchRefundNotifyReqDto mchRefundNotifyReqDto = new MchRefundNotifyReqDto();
+		mchRefundNotifyReqDto.setGalleryOrderId(galleryOrderId);
+		mchRefundNotifyReqDto.setOrderId(orderId);
+		mchRefundNotifyReqDto.setRefundAmt(orderLogRefund.getOrderShRefundAmt().toString());
+		return mchRefundNotifyReqDto;
 	}
 }

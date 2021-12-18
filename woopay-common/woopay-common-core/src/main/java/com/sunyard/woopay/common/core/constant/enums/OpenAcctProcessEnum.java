@@ -12,9 +12,10 @@ public enum OpenAcctProcessEnum implements EnumAware {
 
     IMAGE_COLLECT("01", "影印件采集"),
     BIND_CARD("02", "绑卡申请"),
-    OPEN_APPLY("03", "开户申请"),
-    SIGN_APPLY("04", "签约申请"),
-    INTO_PIECE_APPLY("05", "进件申请");
+    BIND_CARD_CONFIRM("03", "绑卡确认申请"),
+    OPEN_APPLY("04", "开户申请"),
+    SIGN_APPLY("05", "签约申请"),
+    INTO_PIECE_APPLY("06", "进件申请");
 
     private String code;
     private String msg;

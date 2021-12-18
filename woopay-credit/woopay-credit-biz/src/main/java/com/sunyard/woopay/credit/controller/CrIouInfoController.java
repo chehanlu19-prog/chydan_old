@@ -17,16 +17,16 @@
 
 package com.sunyard.woopay.credit.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.credit.dto.req.CrIouInfoReqDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -53,8 +53,8 @@ public class CrIouInfoController {
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_view')" )
-    public R getCrIouInfoPage(Page page, CrIouInfo crIouInfo) {
-        return R.ok(crIouInfoService.page(page, Wrappers.query(crIouInfo)));
+    public R getCrIouInfoPage(Page page, CrIouInfoReqDto crIouInfo) {
+        return R.ok(crIouInfoService.queryPage(page, crIouInfo));
     }
 
 
@@ -80,7 +80,12 @@ public class CrIouInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_add')" )
     public R save(@RequestBody CrIouInfo crIouInfo) {
-        return R.ok(crIouInfoService.save(crIouInfo));
+		boolean info = crIouInfoService.save(crIouInfo);
+		if (info) {
+			return R.ok(null,"新增借据信息成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     /**
@@ -93,7 +98,12 @@ public class CrIouInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_edit')" )
     public R updateById(@RequestBody CrIouInfo crIouInfo) {
-        return R.ok(crIouInfoService.updateById(crIouInfo));
+		boolean info = crIouInfoService.updateById(crIouInfo);
+		if (info) {
+			return R.ok(null,"修改借据信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -106,7 +116,12 @@ public class CrIouInfoController {
     @DeleteMapping("/{iouId}" )
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_del')" )
     public R removeById(@PathVariable String iouId) {
-        return R.ok(crIouInfoService.removeById(iouId));
+		boolean info = crIouInfoService.removeById(iouId);
+		if (info) {
+			return R.ok(null,"删除借据信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 }

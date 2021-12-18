@@ -1,21 +1,24 @@
 package com.sunyard.woopay.service.order.manager;
 
-import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
+import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.CustLoanNotifyReqDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +27,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -37,20 +42,24 @@ import java.util.List;
 public class PayLoanManager {
 
 	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Autowired
 	private IntoFeign intoFeign;
 
 	@Autowired
 	private AccountManage accountManage;
 
 	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
+	private PaySplitAcctManage paySplitAcctManage;
 
 	@Autowired
 	private CpcnServiceFeign cannelFeign;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
+	private final OrderLogSplitService orderLogSplitService;
 
 	public void invokeLoan(){
 		log.info("放款服务开始：");
@@ -62,7 +71,12 @@ public class PayLoanManager {
 		for(OrderLogPay ordPay :orderList){
 			log.info("查询商户收款户账簿信息+商户对应的资金方账户信息");
 			R mchResult = accountManage.queryLoanElecBook(ordPay);
+			if(mchResult.isFail()){
+				log.info("查询账簿信息失败：{}",mchResult.getMsg());
+				continue;
+			}
 			List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
+			log.info("查询账簿信息返回结果：{}",mElecBookList);
 			BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 			BookBatchQueryRespDto.ElecBookRespDto funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 			for (BookBatchQueryRespDto.ElecBookRespDto elecBook: mElecBookList) {
@@ -80,23 +94,28 @@ public class PayLoanManager {
 			ordPay.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAYING.getCode());//1 待垫资、2 垫资中  3 已垫资
 			if(!orderLogPayService.updateById(ordPay)){
 				log.info("更新订单号：【{}】的订单状态为放款中时，更新失败",ordPay.getOrderId());
-				return;
+				continue;
 			}
+			//生成分账流水信息
+			List<OrderLogSplit> bookList = new ArrayList<>();
+			BigDecimal funderPayAmt = ordPay.getOrderSumAmt().subtract(ordPay.getOrderPayAmt());
+			OrderLogSplit platSplit = paySplitAcctManage.splitCreate("02",funderPayAmt,ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
+			if(!orderLogSplitService.saveInfo(platSplit)){
+				log.info("登记分账流水信息失败！");
+				continue;
+			}
+			bookList.add(platSplit);
 			//生成订单通道流水信息
 			OrderLogGallery orderLogGallery = orderLogGalleryDto(ordPay,mchAcctElecBook,funderElecBook);
 			if(!orderLogGalleryService.saveInfo(orderLogGallery)){
 				log.info("登记通道流水信息失败！");
-				return;
+				continue;
 			}
-			//调信贷中心 生成借据还款计划
-			/*CreatePaymentPlanReqDto reqDto = repaymentPlanCreateDto(ordPay);*/
-			/*R loanResult =intoFeign.repaymentPlanCreate(reqDto);
-			if(loanResult.isFail()){
-				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
-				return;
-			}*/
+			//更新分账流水状态为：分账中
+			orderLogSplitService.updateSplitStatus(platSplit, SplitStatusEnum.SPLITING.getCode());
 			//更新通道流水状态为：支付中
 			orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
+
 			//调通道发起放款
 			//余额转账
 		/*	R fResult = cannelFeign.payApi(payApiDto(orderLogGallery));
@@ -115,14 +134,8 @@ public class PayLoanManager {
 			}else if(resDto.getStatus().equals("30")){
 				orderLogGallery.setTrxStatus("3");
 			}
-			orderLogGallery.setActualAmt(new BigDecimal(resDto.getAmount()));
-			orderLogGallery.setUpdatedTime(LocalDateTime.now());
-			orderLogGalleryService.updateById(orderLogGallery);
-			//去账户中心记账
-			if (resDto.getStatus().equals("30")){
-				accountManage.loanBookKeeping(orderLogGallery);
-			}
-			// todo 通知信贷中心放款成功
+			//调放款成功通知服务
+			loanNotice(orderLogGallery,bookList,ordPay);
 		}
 	}
 
@@ -142,17 +155,6 @@ public class PayLoanManager {
 		return orderLogGallery;
 	}
 
-/*	public CreatePaymentPlanReqDto repaymentPlanCreateDto(OrderLogPay ordPay){
-		CreatePaymentPlanReqDto reqDto = new CreatePaymentPlanReqDto();
-		BeanUtils.copyProperties(ordPay,reqDto);
-		reqDto.setGalleryName("");
-		reqDto.setRuleId(ordPay.getRuleId());
-		reqDto.setPayAmount(ordPay.getOrderPayAmt());
-		reqDto.setLoanDate(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		reqDto.setBorrowDate(ordPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		return reqDto;
-	}*/
-
 	public PayApiDto payApiDto(OrderLogGallery orderLogGallery){
 		PayApiDto payApiDto = new PayApiDto();
 		payApiDto.setTxSN(sequence.nextNo());//交易流水号
@@ -166,4 +168,54 @@ public class PayLoanManager {
 		return payApiDto;
 	}
 
+	/**
+	 * 放款结果通知服务
+	 * @return
+	 */
+	public void loanNotice(OrderLogGallery orderLogGallery, List<OrderLogSplit> bookList,OrderLogPay ordPay){
+
+		//更新通道状态：支付成功，支付失败
+		orderLogGalleryService.updateGalleryStatus(orderLogGallery,orderLogGallery.getTrxStatus());
+		//更新分账流水状态为：分账成功，分账失败
+		orderLogSplitService.updateSplitStatus(bookList.get(0), orderLogGallery.getTrxStatus());
+		boolean successFlag = orderLogGallery.getTrxStatus().equals("3");
+		if (successFlag){
+			//调信贷中心资金分账
+			if(!accountManage.tradeAcctSplit(bookList)){
+				return;
+			}
+			//更新分账流水状态 已记账
+			orderLogSplitService.updateSplitStatus(bookList.get(0), SplitStatusEnum.ACCT_SUCCESS.getCode());
+			//更新支付订单表的订单状态为：已垫资
+			OrderLogPay orderLogPay = new OrderLogPay();
+			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.ACCT_SUCCESS.getCode());
+			orderLogPay.setFunderPayAmt(orderLogGallery.getAmt());
+			orderLogPay.setOrderId(orderLogGallery.getOrderId());
+			orderLogPay.setUpdatedTime(LocalDateTime.now());
+			orderLogPayService.updateById(orderLogPay);
+
+			//调信贷中心 放款结果通知
+			R loanResult =intoFeign.loanNotify(loanNotifyReqDto(ordPay,orderLogGallery));
+			log.info("调信贷中心发起放款服务返回结果：【{}】",loanResult);
+			if(loanResult.isFail()){
+				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
+			}
+		}
+	}
+
+	public CustLoanNotifyReqDto loanNotifyReqDto(OrderLogPay ordPay, OrderLogGallery galleryOrder){
+		CustLoanNotifyReqDto reqDto = new CustLoanNotifyReqDto();
+		BeanUtils.copyProperties(ordPay,reqDto);
+		reqDto.setGalleryName("");
+		reqDto.setGalleryOrderId(galleryOrder.getGalleryOrderId());
+		reqDto.setBorrowDate(ordPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		reqDto.setLoanAmt(galleryOrder.getAmt().toString());
+		JSONUtil.toJsonStr(ordPay.getStageInfo());
+		//分期信息
+		if(StringUtils.isNotEmpty(ordPay.getStageInfo())){
+			List<CaclStageRuleRespDto.RepayListDto> stageInfoDtos = JSONUtil.toList(ordPay.getStageInfo(), CaclStageRuleRespDto.RepayListDto.class);
+			reqDto.setRepayList(stageInfoDtos);
+		}
+		return reqDto;
+	}
 }

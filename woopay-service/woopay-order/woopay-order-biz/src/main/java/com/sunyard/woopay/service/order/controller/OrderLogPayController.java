@@ -45,7 +45,7 @@ public class OrderLogPayController {
     private final  OrderLogPayService orderLogPayService;
 
     /**
-     * 分页查询
+     * 分页查询(平台)
      * @param page 分页对象
      * @param queryOrderLogPayReqDto 支付订单流水表查询条件
      * @return
@@ -56,6 +56,19 @@ public class OrderLogPayController {
     public R getOrderLogPayPage(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
         return R.ok(orderLogPayService.queryOrderLogPayPage(page,queryOrderLogPayReqDto));
     }
+
+	/**
+	 * 分页查询(商户)
+	 * @param page 分页对象
+	 * @param queryOrderLogPayReqDto 支付订单流水表查询条件
+	 * @return
+	 */
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/pageM" )
+	@PreAuthorize("@pms.hasPermission('order_orderlogpay_view')" )
+	public R getOrderLogPayPageM(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
+		return orderLogPayService.queryOrderLogPayPageM(page,queryOrderLogPayReqDto);
+	}
 
 
     /**

@@ -113,7 +113,11 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	 */
 	@ApiModelProperty(value="订单创建时间")
 	private String createdTime;
-
+	/**
+	 * 订单支付时间
+	 */
+	@ApiModelProperty(value = "订单支付时间")
+	private String orderPayTime;
 	/**
 	 * 借据号
 	 */

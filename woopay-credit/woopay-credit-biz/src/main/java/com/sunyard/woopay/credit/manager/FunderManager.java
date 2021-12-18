@@ -46,101 +46,40 @@ public class FunderManager {
 		}
 	}
 
-	/**
-	 * 客户借款申请
-	 * @param req
-	 * @return
-	 */
-	public ResultRespDto custBorrowApply(CustBorrowApply req){
+	public ResultRespDto funderInter(FunderInterDto funderInter){
 		try {
-			req.validateParam();
-			FunderResponse response = funderClient.funderExecute(req);
+			FunderResponse response = null;
+			if(null != funderInter.getCustBorrowApply()){
+				log.info("客户借款申请调用资方接口");
+				response = funderClient.funderExecute(funderInter.getCustBorrowApply());
+			}
+			if(null != funderInter.getCustRefundApply()){
+				log.info("客户退款申请调用资方接口");
+				response = funderClient.funderExecute(funderInter.getCustRefundApply());
+			}
+			if(null != funderInter.getCustRefundNotify()){
+				log.info("客户退款通知调用资方接口");
+				response = funderClient.funderExecute(funderInter.getCustRefundNotify());
+			}
+			if(null != funderInter.getCustLoanNotify()){
+				log.info("放款通知调用资方接口");
+				response = funderClient.funderExecute(funderInter.getCustLoanNotify());
+			}
+			if(null != funderInter.getMchRefundNotify()){
+				log.info("商户退款通知调用资方接口");
+				response = funderClient.funderExecute(funderInter.getMchRefundNotify());
+			}
 			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			if(!"10000".equals(response.getCode())){
-				log.info("客户借款申请调用资方接口失败");
+				log.info("调用资方接口失败");
 				return null;
 			}
 			ResultRespDto resultRespDto =  JSONUtil.toBean((JSONObject) response.getData(),ResultRespDto.class);
 			return resultRespDto;
 		} catch (Exception e) {
-			log.info("客户借款申请失败",e);
+			log.info("调用资方接口异常",e);
 			return null;
 		}
-	}
-
-	/**
-	 * 放款通知
-	 * @param req
-	 * @return
-	 */
-	public ResultRespDto loanNotify(CustLoanNotify req){
-		ResultRespDto resultRespDto = new ResultRespDto();
-		try {
-			FunderResponse response = funderClient.funderExecute(req);
-			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
-			resultRespDto.setResult("S");
-			resultRespDto.setResultMsg("成功");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return resultRespDto;
-	}
-
-	/**
-	 * 客户退款通知
-	 * @param req
-	 * @return
-	 */
-	public ResultRespDto custRefundNotify(CustRefundNotify req){
-		ResultRespDto resultRespDto = new ResultRespDto();
-		try {
-			FunderResponse response = funderClient.funderExecute(req);
-			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
-			resultRespDto.setResult("S");
-			resultRespDto.setResultMsg("成功");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return resultRespDto;
-	}
-
-	/**
-	 * 商户退款通知
-	 * @param req
-	 * @return
-	 */
-	public ResultRespDto mchRefundNotify(MchRefundNotify req){
-		ResultRespDto resultRespDto = new ResultRespDto();
-		try {
-			FunderResponse response = funderClient.funderExecute(req);
-			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
-			resultRespDto.setResult("S");
-			resultRespDto.setResultMsg("成功");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return resultRespDto;
-	}
-
-	/**
-	 * 客户退款申请
-	 * @param req
-	 * @return
-	 */
-	public ResultRespDto custRefundApply(CustRefundApply req){
-		ResultRespDto resultRespDto = new ResultRespDto();
-		try {
-			FunderResponse response = funderClient.funderExecute(req);
-			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
-			resultRespDto.setResult("S");
-			resultRespDto.setResultMsg("成功");
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return resultRespDto;
 	}
 
 	/**

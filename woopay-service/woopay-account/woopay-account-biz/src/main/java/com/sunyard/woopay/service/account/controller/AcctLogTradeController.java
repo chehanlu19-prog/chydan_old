@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @AllArgsConstructor
-@RequestMapping("/open" )
+@RequestMapping("/acctlogtrade" )
 @Api(value = "acctlogtrade", tags = "账户流水表管理")
 public class AcctLogTradeController {
 

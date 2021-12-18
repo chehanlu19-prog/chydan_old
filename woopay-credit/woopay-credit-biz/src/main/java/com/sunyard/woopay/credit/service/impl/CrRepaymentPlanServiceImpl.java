@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
@@ -124,8 +125,11 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
     @Override
-    public Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanResDto crRepaymentPlanResDto) {
-
-		return baseMapper.queryPage(page,crRepaymentPlanResDto);
+    public Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto) {
+		if(crRepaymentPlanReqDto.getPlanRepayDate() != null && crRepaymentPlanReqDto.getPlanRepayDate().length>0) {
+			crRepaymentPlanReqDto.setStartPlanRepayDate(crRepaymentPlanReqDto.getPlanRepayDate()[0]);
+			crRepaymentPlanReqDto.setEndPlanRepayDate(crRepaymentPlanReqDto.getPlanRepayDate()[1]);
+		}
+		return baseMapper.queryPage(page,crRepaymentPlanReqDto);
     }
 }
