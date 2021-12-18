@@ -56,6 +56,7 @@ public class CalcCostRuleController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('data_calccostrule_view')" )
     public R getCalcCostRulePage(Page page, CalcCostRule calcCostRule) {
+		calcCostRule.setDeletedFlag("0");
         return R.ok(calcCostRuleService.page(page, Wrappers.query(calcCostRule)));
     }
 
@@ -82,7 +83,7 @@ public class CalcCostRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('data_calccostrule_add')" )
     public R save(@RequestBody CalcCostRule calcCostRule) {
-        return R.ok(calcCostRuleService.save(calcCostRule));
+        return R.ok(calcCostRuleService.saveRule(calcCostRule));
     }
 
     /**
@@ -95,7 +96,7 @@ public class CalcCostRuleController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('data_calccostrule_edit')" )
     public R updateById(@RequestBody CalcCostRule calcCostRule) {
-        return R.ok(calcCostRuleService.updateById(calcCostRule));
+        return R.ok(calcCostRuleService.updateRule(calcCostRule));
     }
 
     /**

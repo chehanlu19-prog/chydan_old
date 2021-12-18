@@ -24,7 +24,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
+
 import java.time.LocalDateTime;
 
 /**
@@ -101,6 +101,18 @@ public class CalcCostRule extends Model<CalcCostRule> {
      */
     @ApiModelProperty(value="删除标记")
     private String deletedFlag;
+
+	/**
+	 * 支付方式编号
+	 */
+	@ApiModelProperty(value = "支付方式编号")
+	private String payMethId;
+
+	/**
+	 * 支付产品类型
+	 */
+	@ApiModelProperty(value = "支付产品类型")
+	private String payChannel;
 
     /**
      * 创建人
