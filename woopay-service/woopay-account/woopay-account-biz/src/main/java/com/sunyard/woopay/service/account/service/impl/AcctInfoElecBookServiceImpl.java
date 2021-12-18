@@ -21,7 +21,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
+import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -37,11 +39,14 @@ import java.util.List;
 @Service
 public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMapper, AcctInfoElecBook> implements AcctInfoElecBookService {
 
+    @Autowired
+    private AcctInfoElecBookMapper acctInfoElecBookMapper;
+
     @Override
     public List<AcctInfoElecBook> findAll(String acctNo, String bookType) {
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("acct_no", acctNo);
-        if(StringUtils.isNotEmpty(bookType)){
+        if (StringUtils.isNotEmpty(bookType)) {
             queryWrapper.eq("book_type", bookType);
         }
         return super.list(queryWrapper);
@@ -57,5 +62,10 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
         acctInfoElecBook.setCreatedTime(currentTime);
         acctInfoElecBook.setUpdatedTime(currentTime);
         return super.save(acctInfoElecBook);
+    }
+
+    @Override
+    public ElecBookPo queryElecBook(String acctNo, String bookType) {
+        return acctInfoElecBookMapper.queryElecBook(acctNo, bookType);
     }
 }

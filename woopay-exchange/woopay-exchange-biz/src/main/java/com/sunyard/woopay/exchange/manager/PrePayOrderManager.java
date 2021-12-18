@@ -176,6 +176,7 @@ public class PrePayOrderManager {
         }
         // 路由不存在
         throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ROUTE_NOT_EXIST);
+        // TODO 通过路由查询账户开户状态
     }
 
     /**
@@ -198,7 +199,7 @@ public class PrePayOrderManager {
         if (!StringUtils.equals("00", result.getStatus())) {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
         }
-        // TODO 校验商户开户状态（从电子账户获取）
+        // 校验商户开户状态
         /*if (!StringUtils.equals("1", result.getAcctStatus())) {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ACCT_STATUS_ABNORMAL);
         }*/

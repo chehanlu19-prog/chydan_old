@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.account.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
+import com.sunyard.woopay.data.po.ElecBookPo;
 
 import java.util.List;
 
@@ -44,4 +45,6 @@ public interface AcctInfoElecBookService extends IService<AcctInfoElecBook> {
      * @return
      */
     Boolean insert(AcctInfoElecBook acctInfoElecBook);
+
+    ElecBookPo queryElecBook(String acctNo, String bookType);
 }

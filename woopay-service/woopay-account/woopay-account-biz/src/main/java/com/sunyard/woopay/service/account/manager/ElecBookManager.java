@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
+import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
@@ -47,10 +48,11 @@ public class ElecBookManager {
 
     /**
      * 电子账户查询
+     *
      * @param reqDto
      * @return
      */
-    public R queryElecAcct(ElecAcctQueryReqDto reqDto){
+    public R queryElecAcct(ElecAcctQueryReqDto reqDto) {
         try {
             log.info("收到电子账户查询请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
@@ -63,7 +65,7 @@ public class ElecBookManager {
                             .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
                             .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
-            if(null == acctInfoMain){
+            if (null == acctInfoMain) {
                 return R.failed("未查询到电子账户记录！");
             }
             ElecAcctQueryRespDto elecAcctQueryRespDto = new ElecAcctQueryRespDto();
@@ -78,10 +80,11 @@ public class ElecBookManager {
 
     /**
      * 电子账簿批量查询
+     *
      * @param bookBatchQueryReqDto
      * @return
      */
-    public R batchQueryElecBook(BookBatchQueryReqDto bookBatchQueryReqDto){
+    public R batchQueryElecBook(BookBatchQueryReqDto bookBatchQueryReqDto) {
         try {
             log.info("收到电子账簿查询请求:{}", JSONUtil.toJsonStr(bookBatchQueryReqDto));
             // 存放集合
@@ -91,39 +94,41 @@ public class ElecBookManager {
             bookBatchQueryReqDto.validateParam();
 
             // 遍历批量查询参数
-            for(BookBatchQueryReqDto.ElecBookReqDto elecBookReqDto : bookBatchQueryReqDto.getElecBookReqDtos()){
+            for (BookBatchQueryReqDto.ElecBookReqDto elecBookReqDto : bookBatchQueryReqDto.getElecBookReqDtos()) {
                 // 1、查询电子账户
                 AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                         Wrappers.<AcctInfoMain>query().lambda()
                                 .eq(AcctInfoMain::getBlngSrcTp, elecBookReqDto.getBlngSrcTp())
                                 .eq(AcctInfoMain::getBlngSrcId, elecBookReqDto.getBlngSrcId())
                                 .eq(AcctInfoMain::getGalleryId, elecBookReqDto.getGalleryId()));
-                if(null == acctInfoMain){
+                if (null == acctInfoMain) {
                     return R.failed("未查询到电子账户记录【"+elecBookReqDto+"】！");
                 }
-                if(!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
+                if (!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
                     return R.failed("电子账户【"+acctInfoMain.getAcctNo()+"】状态非正常！");
                 }
                 // 2、查询电子账簿
                 QueryWrapper queryWrapper = new QueryWrapper();
                 queryWrapper.eq("acct_no", acctInfoMain.getAcctNo());
-                if(StringUtils.isNotEmpty(elecBookReqDto.getBookType())){
+                if (StringUtils.isNotEmpty(elecBookReqDto.getBookType())) {
                     queryWrapper.eq("book_type", elecBookReqDto.getBookType());
                 }
                 List<AcctInfoElecBook> elecBooks = acctInfoElecBookService.list(queryWrapper);
-                if(elecBooks.isEmpty()){
+                if (elecBooks.isEmpty()) {
                     return R.failed("未查询到电子账簿记录【"+elecBookReqDto+"】！");
                 }
-                for(AcctInfoElecBook acctInfoElecBook : elecBooks){
-                    if(!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
+                for (AcctInfoElecBook acctInfoElecBook : elecBooks) {
+                    if (!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
                         return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】状态非正常！");
                     }
+                    // 转换应答DTO
                     BookBatchQueryRespDto.ElecBookRespDto elecBookRespDto = new BookBatchQueryRespDto.ElecBookRespDto();
                     BeanUtils.copyProperties(acctInfoElecBook, elecBookRespDto);
                     BeanUtils.copyProperties(acctInfoMain, elecBookRespDto);
                     elecBookRespDtoList.add(elecBookRespDto);
                 }
             }
+            // 应答返回
             bookBatchQueryRespDto.setElecBookRespDtos(elecBookRespDtoList);
             return R.ok(bookBatchQueryRespDto);
 
@@ -135,10 +140,11 @@ public class ElecBookManager {
 
     /**
      * 电子账簿查询
+     *
      * @param reqDto
      * @return
      */
-    public R queryElecBook(ElecBookBatchQueryReqDto reqDto){
+    public R queryElecBook(ElecBookBatchQueryReqDto reqDto) {
         try {
             log.info("收到电子账簿查询请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
@@ -150,7 +156,7 @@ public class ElecBookManager {
                             .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
                             .eq(StringUtils.isNotEmpty(reqDto.getGalleryId()), AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMainList));
-            if(acctInfoMainList.size() <= 0){
+            if (acctInfoMainList.size() <= 0) {
                 return R.failed("未查询到电子账户记录【"+reqDto+"】！");
             }
             // 查询电子账簿
@@ -159,11 +165,11 @@ public class ElecBookManager {
             for (AcctInfoMain acctInfoMain : acctInfoMainList) {
                 // 查询电子账簿
                 List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.findAll(acctInfoMain.getAcctNo(), reqDto.getBookType());
-                if(acctInfoElecBooks.isEmpty()){
+                if (acctInfoElecBooks.isEmpty()) {
                     return R.failed("未查询到电子账簿记录【"+reqDto+"】！");
                 }
                 // 解析组装返回数据
-                for(AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks){
+                for (AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks) {
                     // 查询电子账户
                     ElecBookBatchQueryRespDto.ElecBook elecBook = new ElecBookBatchQueryRespDto.ElecBook();
                     BeanUtils.copyProperties(acctInfoElecBook, elecBook);
@@ -182,20 +188,21 @@ public class ElecBookManager {
 
     /**
      * 根据账簿号，查询电子账簿
+     *
      * @param bookNo
      * @return
      */
-    public R queryByBookNo(String bookNo){
+    public R queryByBookNo(String bookNo) {
         try {
             log.info("根查询电子账簿，bookNo：{}", bookNo);
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.getById(bookNo);
-            if(null == acctInfoElecBook){
+            if (null == acctInfoElecBook) {
                 return R.failed("未查询到电子账簿记录！");
             }
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getById(acctInfoElecBook.getAcctNo());
-            if(null == acctInfoMain){
+            if (null == acctInfoMain) {
                 return R.failed("未查询到电子账户记录！");
             }
             // 解析组装返回数据
@@ -211,10 +218,11 @@ public class ElecBookManager {
 
     /**
      * 创建电子账簿
+     *
      * @param elecBookCreateReqDto
      * @return
      */
-    public R createElecBook(ElecBookCreateReqDto elecBookCreateReqDto){
+    public R createElecBook(ElecBookCreateReqDto elecBookCreateReqDto) {
         try {
             log.info("收到电子账簿创建请求:{}", JSONUtil.toJsonStr(elecBookCreateReqDto));
             elecBookCreateReqDto.validateParam();
@@ -223,20 +231,20 @@ public class ElecBookManager {
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda().eq(AcctInfoMain::getAcctNo, elecBookCreateReqDto.getAcctNo()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
-            if(null == acctInfoMain){
+            if (null == acctInfoMain) {
                 return R.failed("未查询到电子账户【"+elecBookCreateReqDto.getAcctNo()+"】记录！");
             }
             // 校验电子账簿是否已经完成创建
             List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.list(
                     Wrappers.<AcctInfoElecBook>query().lambda()
                             .eq(AcctInfoElecBook::getAcctNo, elecBookCreateReqDto.getAcctNo()));
-            for(AcctInfoElecBook elecBook : acctInfoElecBooks){
-                // 账簿类型为05时，可创建多个，剩余类型的账簿均只能创建一个（01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿）
-                if(StringUtils.equals(elecBook.getBookType(), elecBookCreateReqDto.getBookType())
+            for (AcctInfoElecBook elecBook : acctInfoElecBooks) {
+                // 账簿类型为05时，可创建多个，剩余类型的账簿均只能创建一个（01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-其他账簿）
+                if (StringUtils.equals(elecBook.getBookType(), elecBookCreateReqDto.getBookType())
                         && (StringUtils.equals(elecBook.getBookType(), "01") || StringUtils.equals(elecBook.getBookType(), "02") ||
                             StringUtils.equals(elecBook.getBookType(), "03") || StringUtils.equals(elecBook.getBookType(), "04") ||
                             StringUtils.equals(elecBook.getBookType(), "05"))){
-                   return R.failed("账簿类型对应的电子账簿已创建，不可重复创建！");
+                    return R.failed("账簿类型对应的电子账簿已创建，不可重复创建！");
                 }
             }
             // 创建电子账簿
@@ -245,7 +253,7 @@ public class ElecBookManager {
             acctInfoElecBook.setBookNo(sequence.nextNo());
             acctInfoElecBook.setCurrency("CNY");
             Boolean status = acctInfoElecBookService.insert(acctInfoElecBook);
-            if(! status){
+            if (!status) {
                 return R.failed("电子账簿创建失败！");
             }
             // 处理应答回执数据
@@ -253,10 +261,19 @@ public class ElecBookManager {
             BeanUtils.copyProperties(elecBookCreateReqDto, createRespDto);
             createRespDto.setBookNo(acctInfoElecBook.getBookNo());
             return R.ok(createRespDto);
-            
+
         } catch (Exception e) {
             log.error("创建电子账簿，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
+    }
+
+    /**
+     * @param acctNo
+     * @param bookType
+     * @return
+     */
+    public ElecBookPo queryElecBook(String acctNo, String bookType) {
+        return acctInfoElecBookService.queryElecBook(acctNo, bookType);
     }
 }
