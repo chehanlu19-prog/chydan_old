@@ -102,10 +102,10 @@ public class ElecBookManager {
                                 .eq(AcctInfoMain::getBlngSrcId, elecBookReqDto.getBlngSrcId())
                                 .eq(AcctInfoMain::getGalleryId, elecBookReqDto.getGalleryId()));
                 if (null == acctInfoMain) {
-                    return R.failed("未查询到电子账户记录！");
+                    return R.failed("未查询到电子账户记录【"+elecBookReqDto+"】！");
                 }
                 if (!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
-                    return R.failed("电子账户状态非正常！");
+                    return R.failed("电子账户【"+acctInfoMain.getAcctNo()+"】状态非正常！");
                 }
                 // 2、查询电子账簿
                 QueryWrapper queryWrapper = new QueryWrapper();
@@ -115,11 +115,11 @@ public class ElecBookManager {
                 }
                 List<AcctInfoElecBook> elecBooks = acctInfoElecBookService.list(queryWrapper);
                 if (elecBooks.isEmpty()) {
-                    return R.failed("未查询到电子账簿记录！");
+                    return R.failed("未查询到电子账簿记录【"+elecBookReqDto+"】！");
                 }
                 for (AcctInfoElecBook acctInfoElecBook : elecBooks) {
                     if (!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
-                        return R.failed("电子账簿状态非正常！");
+                        return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】状态非正常！");
                     }
                     // 转换应答DTO
                     BookBatchQueryRespDto.ElecBookRespDto elecBookRespDto = new BookBatchQueryRespDto.ElecBookRespDto();
@@ -157,7 +157,7 @@ public class ElecBookManager {
                             .eq(StringUtils.isNotEmpty(reqDto.getGalleryId()), AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMainList));
             if (acctInfoMainList.size() <= 0) {
-                return R.failed("未查询到电子账户记录！");
+                return R.failed("未查询到电子账户记录【"+reqDto+"】！");
             }
             // 查询电子账簿
             ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = new ElecBookBatchQueryRespDto();
@@ -166,7 +166,7 @@ public class ElecBookManager {
                 // 查询电子账簿
                 List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.findAll(acctInfoMain.getAcctNo(), reqDto.getBookType());
                 if (acctInfoElecBooks.isEmpty()) {
-                    return R.failed("未查询到电子账簿记录！");
+                    return R.failed("未查询到电子账簿记录【"+reqDto+"】！");
                 }
                 // 解析组装返回数据
                 for (AcctInfoElecBook acctInfoElecBook : acctInfoElecBooks) {
@@ -232,7 +232,7 @@ public class ElecBookManager {
                     Wrappers.<AcctInfoMain>query().lambda().eq(AcctInfoMain::getAcctNo, elecBookCreateReqDto.getAcctNo()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
             if (null == acctInfoMain) {
-                return R.failed("未查询到电子账户记录！");
+                return R.failed("未查询到电子账户【"+elecBookCreateReqDto.getAcctNo()+"】记录！");
             }
             // 校验电子账簿是否已经完成创建
             List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.list(
@@ -242,7 +242,8 @@ public class ElecBookManager {
                 // 账簿类型为05时，可创建多个，剩余类型的账簿均只能创建一个（01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-其他账簿）
                 if (StringUtils.equals(elecBook.getBookType(), elecBookCreateReqDto.getBookType())
                         && (StringUtils.equals(elecBook.getBookType(), "01") || StringUtils.equals(elecBook.getBookType(), "02") ||
-                        StringUtils.equals(elecBook.getBookType(), "03") || StringUtils.equals(elecBook.getBookType(), "04"))) {
+                            StringUtils.equals(elecBook.getBookType(), "03") || StringUtils.equals(elecBook.getBookType(), "04") ||
+                            StringUtils.equals(elecBook.getBookType(), "05"))){
                     return R.failed("账簿类型对应的电子账簿已创建，不可重复创建！");
                 }
             }

@@ -94,6 +94,7 @@ public class PrePayOrderManager {
      * @return
      */
     public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
+		reqContentDto.validateParam();
         // 参数校验
         log.info("判断外部订单号是否重复!");
         validateDuplicate(reqContentDto.getOutOrderId());
@@ -351,7 +352,7 @@ public class PrePayOrderManager {
      * @param userId
      */
     private CreditQuotaQueryRespDto getUserCreditInfo(String userId, String userType) {
-        ResponseDto<CreditQuotaQueryRespDto> responseDto = intoFeign.userCreditQuotaQuery(CreditQuotaQueryReqDto.build(userType, userId, null));
+        ResponseDto<CreditQuotaQueryRespDto> responseDto = intoFeign.userCreditQuotaQuery(CreditQuotaQueryReqDto.build(userType, userId, null,null));
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
         // 查询授信失败
         if (responseDto.isFail()) {

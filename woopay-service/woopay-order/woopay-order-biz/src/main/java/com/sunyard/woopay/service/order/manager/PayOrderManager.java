@@ -72,7 +72,9 @@ public class PayOrderManager {
             orderLogPay.setDevcInfo(reqDto.getDevcInfo());
             OrderInfoDto orderInfo = reqDto.getOrderInfo();
             BeanUtils.copyProperties(orderInfo, orderLogPay);
+			if(reqDto.getScenesInfo()!=null){
             BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);
+			}
             orderLogPay.setOrderStatusDesc("已下单");
             orderLogPay.setCurrency("CNY");
             orderLogPay.setDevcInfo(reqDto.getDevcInfo());
@@ -258,7 +260,7 @@ public class PayOrderManager {
      * @param reqDto
      * @return
      */
-    public R<GalleryCreateRespDto> galleryCreate(GalleryCreateReqDto reqDto) {
+	public R galleryCreate(GalleryCreateReqDto reqDto) {
         try {
             reqDto.validateParam();
             //登记订单支付通道流水表
@@ -274,7 +276,7 @@ public class PayOrderManager {
             return R.ok(respDto);
         } catch (Exception e) {
             log.error("登记订单支付通道流水表失败！", e);
-            return R.failed(e.getMessage());
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
 
@@ -288,6 +290,32 @@ public class PayOrderManager {
         return R.ok();
     }
 
+	public R galleryLogQuery(GalleryLogQueryReqDto reqDto){
+		QueryWrapper queryManager = new QueryWrapper();
+		if(StringUtils.isNotEmpty(reqDto.getGalleryOrderId())){
+			queryManager.eq("gallery_order_id",reqDto.getGalleryOrderId());
+		}
+		if(StringUtils.isNotEmpty(reqDto.getOrderId())){
+			queryManager.eq("order_id",reqDto.getOrderId());
+		}
+		if(StringUtils.isNotEmpty(reqDto.getOrderType())){
+			queryManager.eq("order_type",reqDto.getOrderType());
+		}
+		List<OrderLogGallery> list =orderLogGalleryService.list(queryManager);
+		if(list.isEmpty()){
+			log.info("查询结果为空");
+			return R.failed("查询结果为空");
+		}
+		GalleryQueryListRespDto listRespDto = new GalleryQueryListRespDto();
+		List<GalleryQueryRespDto> resultList = new ArrayList<>();
+		for(OrderLogGallery orderLogGallery : list){
+			GalleryQueryRespDto respDto = new GalleryQueryRespDto();
+			BeanUtils.copyProperties(orderLogGallery,respDto);
+			resultList.add(respDto);
+		}
+		listRespDto.setGalleryQueryList(resultList);
+		return R.ok(listRespDto);
+	}
     /**
      * 用户订单列表查询
      *
@@ -321,7 +349,14 @@ public class PayOrderManager {
                     for (RepayPlan repayPlan : repayList) {
                         //把该笔订单下的还款计划列表加到该订单下
                         if (orderLogPay.getOrderId().equals(repayPlan.getPayOrderId())) {
-                            repayPlanList.add(repayPlan);
+							RepayPlanDto dao = new RepayPlanDto();
+							BeanUtils.copyProperties(repayPlan,dao);
+							if(repayPlan.getActualRepayDate() != null){
+								dao.setActualRepayDate(repayPlan.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+							}
+							dao.setPlanRepayDate(repayPlan.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+							dao.setBorrowDate(repayPlan.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+							repayPlanList.add(dao);
                         }
                     }
                     oderRepayDto.setRepayPlanList(repayPlanList);
