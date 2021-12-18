@@ -1,9 +1,9 @@
 package com.sunyard.woopay.service.calc.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.fee.FeeUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
 import com.sunyard.woopay.service.calc.enums.CalcFeeError;
@@ -14,6 +14,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+
+import static com.sunyard.woopay.common.core.util.StringUtils.isEmpty;
+import static com.sunyard.woopay.service.calc.constant.BlngSrcTypeConst.SRC_TYPE_MERCHANT;
+import static com.sunyard.woopay.service.calc.constant.BlngSrcTypeConst.SRC_TYPE_PLATFORM;
+import static com.sunyard.woopay.service.calc.constant.CalcFeeRuleStatusConst.OPEN;
+import static com.sunyard.woopay.service.calc.constant.CalcFeeTypeConst.*;
 
 /**
  * @author jiy.fang
@@ -31,60 +37,85 @@ public class CalculateFeeManage {
 
 	public R<String> calculate(CalcuFeeReqDto reqDto) {
 		// 参数校验
-		if (reqDto == null || StringUtils.isEmpty(reqDto.getType())) {
+		if (reqDto == null || isEmpty(reqDto.getType())) {
 			return R.failed(CalcFeeError.MISSING_TYPE.getMsg());
 		}
-		if (reqDto == null || StringUtils.isEmpty(reqDto.getBlingSrcId())) {
+		if (isEmpty(reqDto.getBlingSrcId())) {
 			return R.failed(CalcFeeError.MISSING_BLNG_SRC_ID.getMsg());
 		}
-		if (reqDto == null || StringUtils.isEmpty(reqDto.getOrderPayAmt())) {
+		if (isEmpty(reqDto.getOrderPayAmt())) {
 			return R.failed(CalcFeeError.MISSING_ORDER_PAY_AMT.getMsg());
 		}
-
+		if (GALLERY_FEE_TYPE.equals(reqDto.getType()) || WITHDRAWAL_FEE_TYPE.equals(reqDto.getType())) {
+			if (isEmpty(reqDto.getPayMethId())) {
+				return R.failed(CalcFeeError.MISSING_PAY_METH_ID.getMsg());
+			}
+			if ("00".equals(reqDto.getPayMethId())) {
+				if (isEmpty(reqDto.getPayChannel())) {
+					return R.failed(CalcFeeError.MISSING_PAY_CHANNEL.getMsg());
+				}
+			}
+		}
+		if (GALLERY_FEE_TYPE.equals(reqDto.getType())) {
+			if (isEmpty(reqDto.getBlngGalleryNo())) {
+				return R.failed(CalcFeeError.MISSING_PAY_GALLERY_ID.getMsg());
+			}
+		}
 		BigDecimal feeAmount = null;
 		CalcCostRule calcCostRule = null;
 		QueryWrapper<CalcCostRule> queryWrapper = new QueryWrapper<>();
 
 		// 根据计费类型选择不同计费规则
-		if ("01".equals(reqDto.getType())) {
-			queryWrapper.eq("BLNG_SRC_TYPE", "02");
+		if (PALT_FEE_TYPE.equals(reqDto.getType())) {
+			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_MERCHANT);
 			queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
 			queryWrapper.eq("TYPE", reqDto.getType());
-			queryWrapper.eq("STATUS", "00");
+			queryWrapper.eq("STATUS", OPEN);
 			queryWrapper.eq("DELETED_FLAG", "0");
 			calcCostRule = calcCostRuleService.getOne(queryWrapper);
 
-			if (calcCostRule == null || StringUtils.isEmpty(calcCostRule.getFormula())) {
+			if (calcCostRule == null || isEmpty(calcCostRule.getFormula())) {
 				log.info("商户 {} 计费规则未配置，使用平台默认计费规则", reqDto.getBlingSrcId());
 				queryWrapper.clear();
-				queryWrapper.eq("BLNG_SRC_TYPE", "01");
-				queryWrapper.eq("TYPE", "01");
-				queryWrapper.eq("STATUS", "00");
+				queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
+				queryWrapper.eq("TYPE", PALT_FEE_TYPE);
+				queryWrapper.eq("STATUS", OPEN);
 				queryWrapper.eq("DELETED_FLAG", "0");
 				calcCostRule = calcCostRuleService.getOne(queryWrapper);
 			}
 
-		} else if ("02".equals(reqDto.getType())) {
-			queryWrapper.eq("BLNG_SRC_TYPE", "01");
-			queryWrapper.eq("TYPE", "02");
-			queryWrapper.eq("STATUS", "00");
+		} else if (REFUND_FEE_TYPE.equals(reqDto.getType())) {
+			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
+			queryWrapper.eq("TYPE", REFUND_FEE_TYPE);
+			queryWrapper.eq("STATUS", OPEN);
 			queryWrapper.eq("DELETED_FLAG", "0");
 			calcCostRule = calcCostRuleService.getOne(queryWrapper);
-		} else if ("03".equals(reqDto.getType())) {
-			queryWrapper.eq("BLNG_SRC_TYPE", "01");
-			queryWrapper.eq("TYPE", "03");
-			queryWrapper.eq("STATUS", "00");
+		} else if (GALLERY_FEE_TYPE.equals(reqDto.getType())) {
+			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
+			queryWrapper.eq("TYPE", GALLERY_FEE_TYPE);
+			queryWrapper.eq("STATUS", OPEN);
+			queryWrapper.eq("DELETED_FLAG", "0");
+			queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
+			queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
+			calcCostRule = calcCostRuleService.getOne(queryWrapper);
+		} else if (WITHDRAWAL_FEE_TYPE.equals(reqDto.getType())){
+			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
+			queryWrapper.eq("TYPE", reqDto.getType());
+			queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
+			queryWrapper.eq("PAY_CHANNEL", reqDto.getPayChannel());
+			queryWrapper.eq("STATUS", OPEN);
 			queryWrapper.eq("DELETED_FLAG", "0");
 			calcCostRule = calcCostRuleService.getOne(queryWrapper);
-		} else {
+		}else {
 			return R.failed(CalcFeeError.NO_CALC_TYPE.getMsg());
 		}
 
-		if (calcCostRule == null || StringUtils.isEmpty(calcCostRule.getFormula())) {
+		if (calcCostRule == null || isEmpty(calcCostRule.getFormula())) {
 			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
 		}
 
 		// 根据公式计算费用
+		log.info("计费规则 {}", JSONUtil.toJsonStr(calcCostRule));
 		BigDecimal payAmt = new BigDecimal(reqDto.getOrderPayAmt());
 		feeAmount = FeeUtils.getFeeAmt(calcCostRule.getFormula(), payAmt);
 		log.info("商户 {} 计费成功，计费金额 {}", reqDto.getBlingSrcId(), feeAmount.toPlainString());
