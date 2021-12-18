@@ -64,7 +64,6 @@ public class RefundNotifyManager {
 			}
 			//更新退款订单状态，支付成功、支付失败
 			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), reqDto.getOrderStatus(), "");
-
 			//更新通道流水为支付成功、支付失败
 			orderLogGalleryService.updateGalleryStatus(orderLogGallery, reqDto.getOrderStatus());
 

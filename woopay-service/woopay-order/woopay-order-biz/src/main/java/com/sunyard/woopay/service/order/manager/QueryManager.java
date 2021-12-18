@@ -9,7 +9,6 @@ import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.channel.dto.request.PayQueryDto;
@@ -22,7 +21,6 @@ import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -59,12 +57,6 @@ public class QueryManager {
 	@Autowired
 	private RefundNotifyManager refundNotifyManager;
 
-	@Autowired
-	private IntoFeign intoFeign;
-
-	@Autowired
-	private WoopayOrderFeign woopayOrderFeign;
-
 	private final OrderLogPayService orderLogPayService;
 
 	private final OrderLogRefundService orderLogRefundService;
@@ -76,27 +68,8 @@ public class QueryManager {
 	public void payResultQuery() {
 		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAYING.getCode(),"","" );
-
 		for(OrderLogPay orderLogPay :orderList){
-			//TODO 获取通道流水表状态为支付中
-			String galleryId = "";
-			//查询通道流水信息-查询原通道流水号
-			GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
-			reqDto.setOrderId(orderLogPay.getOrderId());
-			reqDto.setOrderType("00");//支付订单
-			R result= payOrderManager.galleryLogQuery(reqDto);
-			if(result.isFail()){
-				throw new OrderPayDealException("","查询原通道流水号失败!");
-			}
-
-			log.info("查询通道流水信息返回结果：{}",result);
-			GalleryQueryListRespDto galleryrespDto = ConvertUtils.convertData(result.getData(),GalleryQueryListRespDto.class);
-			List<GalleryQueryRespDto> list = galleryrespDto.getGalleryQueryList();
-			for(GalleryQueryRespDto respDto:list){
-				if(respDto.getTrxStatus().equals(GalleryOrderStatusEnum.PAYTING.getCode())){
-					galleryId = respDto.getGalleryOrderId();
-				}
-			}
+			String galleryId = galleryOrderId(orderLogPay.getOrderId());
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(galleryId);
 			payQueryDto.setSourceTxTime("");
@@ -108,7 +81,6 @@ public class QueryManager {
 			}
 			PayQueryResDto respDto = ConvertUtils.convertData(result1.getData(),PayQueryResDto.class);
 			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);
-
 			PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
 			respDto1.setGalleryPayNo(respDto.getTxSN());
 			respDto1.setOrderId(orderLogPay.getOrderId());
@@ -146,20 +118,15 @@ public class QueryManager {
 		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.list(queryWrapper);
 		for(OrderLogRefund orderLogRefund :orderLogRefundList){
+			String galleryId = galleryOrderId(orderLogRefund.getRefundId());
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
-			refundQueryDto.setTxSN(orderLogRefund.getRefundId());
-	/*		R result = cannelFeign.refundQuery(refundQueryDto);
-			if(result.isFail()){
-				log.info("调通道前置发起退款查询失败，失败原因：{}",result.getMsg());
+			refundQueryDto.setTxSN(galleryId);
+			log.info("调通道前置发起退款查询入参refundQueryDto:{}",refundQueryDto);
+			R result1 = cannelFeign.refundQuery(refundQueryDto);
+			if(result1.isFail()){
+				log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
 			}
-			RefundQueryResDto respDto = (RefundQueryResDto)result.getData();*/
-			//调退款结果到账通知
-
-			//模拟返回查询结果
-			RefundQueryResDto respDto = new RefundQueryResDto();
-			respDto.setStatus("3");
-			respDto.setTxSN(orderLogRefund.getRefundId());
-			respDto.setResponseTime(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			RefundQueryResDto respDto = (RefundQueryResDto)result1.getData();
 			/**
 			 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
 			 */
@@ -169,7 +136,6 @@ public class QueryManager {
 			}else if(respDto.getStatus().equals("30")){
 				respDto1.setOrderStatus("4");
 			}
-
 			respDto1.setRefundId(respDto.getTxSN());
 			respDto1.setResponseTime(respDto.getResponseTime());
 			respDto1.setResponseCode(respDto.getResponseCode());
@@ -179,7 +145,29 @@ public class QueryManager {
 		}
 	}
 
-
-
-
+	/**
+	 * 查询通道流水
+	 * @param orderId
+	 * @return
+	 */
+	public String galleryOrderId(String orderId){
+		String galleryId = "";
+		//查询通道流水信息-查询原通道流水号
+		GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
+		reqDto.setOrderId(orderId);
+		reqDto.setOrderType("00");//支付订单
+		R result= payOrderManager.galleryLogQuery(reqDto);
+		if(result.isFail()){
+			throw new OrderPayDealException("","查询原通道流水号失败!");
+		}
+		log.info("查询通道流水信息返回结果：{}",result);
+		GalleryQueryListRespDto galleryrespDto = ConvertUtils.convertData(result.getData(),GalleryQueryListRespDto.class);
+		List<GalleryQueryRespDto> list = galleryrespDto.getGalleryQueryList();
+		for(GalleryQueryRespDto respDto:list){
+			if(respDto.getTrxStatus().equals(GalleryOrderStatusEnum.PAYTING.getCode())){
+				galleryId = respDto.getGalleryOrderId();
+			}
+		}
+		return galleryId;
+	}
 }
