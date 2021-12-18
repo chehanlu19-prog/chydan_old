@@ -109,7 +109,7 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping("/ord/gallery/query")
-	R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+	R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto);
 
 	/**
      * 用户订单列表查询
