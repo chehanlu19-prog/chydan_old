@@ -1,11 +1,13 @@
 package com.sunyard.woopay.service.order.feign;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.order.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 /**
  * @author li.xiang
@@ -91,7 +93,7 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping("/ord/gallery/query")
-	R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto);
+	R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
 	 * 用户订单列表查询

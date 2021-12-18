@@ -115,7 +115,7 @@ public interface CpcnServiceFeign {
      * @Description: 支付查询
      */
     @PostMapping("/payQuery")
-    R<PayQueryResDto> payQuery(@RequestBody PayQueryDto payQueryDto);
+    R<PayQueryResDto> payQuery(@RequestBody PayQueryDto payQueryDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: refund
