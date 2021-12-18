@@ -1,5 +1,7 @@
 package com.sunyard.woopay.exchange.manager;
 
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
@@ -7,21 +9,22 @@ import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
+import com.sunyard.woopay.credit.dto.req.AntifraudDataDto;
+import com.sunyard.woopay.credit.dto.req.CustBorrowApplyReqDto;
+import com.sunyard.woopay.credit.dto.req.OrderInfoDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.po.CustNameResultDto;
-import com.sunyard.woopay.exchange.dto.DevcInfo;
-import com.sunyard.woopay.exchange.dto.GoodInfo;
-import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
-import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
+import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.ScenesInfoDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
@@ -190,7 +193,7 @@ public class GalleryOrderManager {
 		log.info("订单关闭输入信息：【{}】", OrderColseDto);
 		R r = cpcnServiceFeign.orderColse(OrderColseDto);
 		log.info("订单关闭返回结果：{}",r);
-		if(r.isFail() || StringUtils.isEmpty((String)r.getData())){
+		if(r.isFail() || r.getData()==null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
 		}
 		OrderColseResDto orderColseResDto = ConvertUtils.convertData(r.getData(),OrderColseResDto.class);
@@ -212,21 +215,42 @@ public class GalleryOrderManager {
 	}
 
     /**
-     * 冻结额度信息
+     * 客户借款申请，冻结额度
      */
     private void freezeRuota(PayOrderQueryInfoRespDto orderLogPay) {
     	//计算贷款金额
 		BigDecimal amt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt());
         //调信贷接口进行额度冻结
-        QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-        quotaChangeReqDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
-        quotaChangeReqDto.setCustomerId(orderLogPay.getCustomerId());//客户编号
-        quotaChangeReqDto.setChangeType("00");//变更类型-冻结
-        quotaChangeReqDto.setChangeAmout(amt);//变更金额
-        R result = intoFeign.quotaChange(quotaChangeReqDto);
-        if(result.isFail()){
-            throw new OrderPayDealException(OrderPayDealError.FREEZE_RUOTA_ERROR);
-        }
+		CustBorrowApplyReqDto custBorrowApplyReqDto = new CustBorrowApplyReqDto();
+		BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
+		//设备信息
+		String devcInfo = StringEscapeUtils.unescapeJavaScript(orderLogPay.getDevcInfo());
+		if(StringUtils.isNotEmpty(devcInfo)){
+			if(devcInfo.startsWith("\"")){
+				devcInfo = devcInfo.substring(1,devcInfo.length());
+			}
+			if(devcInfo.endsWith("\"")){
+				devcInfo = devcInfo.substring(0,devcInfo.length()-1);
+			}
+			AntifraudDataDto devcInfo1=JSONUtil.toBean(devcInfo,AntifraudDataDto.class);
+			custBorrowApplyReqDto.setDevcInfo(devcInfo1);
+		}
+		custBorrowApplyReqDto.setBorrowAmt(amt.toString());
+		//场景信息
+		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
+		scenesInfoDto.setStoreId(orderLogPay.getStoreId());//门店编号
+		scenesInfoDto.setStoreName(orderLogPay.getStoreName());//门店名称
+		custBorrowApplyReqDto.setScenesInfo(JSONUtil.toJsonStr(scenesInfoDto));
+		//订单信息
+		OrderInfoDto orderInfoDto = new OrderInfoDto();
+		BeanUtils.copyProperties(orderLogPay,orderInfoDto);
+		orderInfoDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());
+		orderInfoDto.setCreatedTime(orderLogPay.getCreatedTime());
+		custBorrowApplyReqDto.setOrderInfo(orderInfoDto);
+		R borrowApplyResult = intoFeign.borrowApply(custBorrowApplyReqDto);
+		if(borrowApplyResult.isFail()){
+			throw new OrderPayDealException(OrderPayDealError.CUST_BORROW_APPLY_FAIL);
+		}
         //通知订单中心更新额度冻结状态
         PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
         payOrderUpdateReqDto.setQuotaUpdateStatus("00");

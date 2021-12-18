@@ -66,6 +66,24 @@ public class WoopayUser extends User {
 	private Integer tenantId;
 
 	/**
+	 * 机构编号
+	 */
+	@Getter
+	private String organId;
+
+	/**
+	 * 机构名称
+	 */
+	@Getter
+	private String organName;
+
+	/**
+	 * 机构类型
+	 */
+	@Getter
+	private String organType;
+
+	/**
 	 * Construct the <code>User</code> with the details required by
 	 * {@link DaoAuthenticationProvider}.
 	 * @param id 用户ID
@@ -93,13 +111,18 @@ public class WoopayUser extends User {
 			@JsonProperty("accountNonExpired") boolean accountNonExpired,
 			@JsonProperty("credentialsNonExpired") boolean credentialsNonExpired,
 			@JsonProperty("accountNonLocked") boolean accountNonLocked,
-			@JsonProperty("authorities") Collection<? extends GrantedAuthority> authorities) {
+			@JsonProperty("authorities") Collection<? extends GrantedAuthority> authorities,
+					  @JsonProperty("organId") String organId, @JsonProperty("organName") String organName,
+					  @JsonProperty("organType") String organType) {
 		super(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, authorities);
 		this.id = id;
 		this.deptId = deptId;
 		this.phone = phone;
 		this.avatar = avatar;
 		this.tenantId = tenantId;
+		this.organId=organId;
+		this.organName=organName;
+		this.organType=organType;
 	}
 
 }

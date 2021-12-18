@@ -38,4 +38,6 @@ public interface AcctInfoMainService extends IService<AcctInfoMain> {
     Boolean insert(AcctInfoMain acctInfoMain);
 
 	Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
+
+	Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain);
 }

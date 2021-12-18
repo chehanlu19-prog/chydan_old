@@ -108,4 +108,18 @@ public class AcctInfoMainController {
     public R removeById(@PathVariable String acctNo) {
         return R.ok(acctInfoMainService.removeById(acctNo));
     }
+
+
+	/**
+	 * 分页查询
+	 * @param page 分页对象
+	 * @param acctInfoMain 账户信息表-资方/商户
+	 * @return
+	 */
+	@ApiOperation(value = "分页查询-资方/商户", notes = "分页查询-资方/商户")
+	@GetMapping("/pageMorF" )
+	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view_mf')" )
+	public R pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) {
+		return R.ok(acctInfoMainService.pageInfoMorF(page, acctInfoMain));
+	}
 }

@@ -21,7 +21,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
@@ -138,7 +141,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 
 
 	/**
-	 * 前端查询支付订单流水表
+	 * 前端查询支付订单流水表(平台查询)
 	 * @return
 	 */
 	@Override
@@ -176,5 +179,30 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		queryOrderLogPayRespDto.setList(list);
 		queryOrderLogPayRespDto.setNum(orderInfo.getTotal());
 		return queryOrderLogPayRespDto;
+	}
+
+
+	/**
+	 * 前端查询支付订单流水表(商户查询)
+	 * @return
+	 */
+	@Override
+	public R queryOrderLogPayPageM(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
+		//获取当前登录用户信息
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(woopayUser == null || woopayUser.getOrganId() == null || woopayUser.getOrganType() == null){
+			//登录用户信息未获取到，返回访问权限不足
+			return R.failed("访问权限不足");
+		}
+		String organId = woopayUser.getOrganId();
+		String organType = woopayUser.getOrganType();
+		//商户查询时,只查询商户编号为当前机构编号的数据
+		if(!organType.equals("M")){
+			//登录的用户不属于商户类型
+			return R.failed("访问权限不足");
+		}
+		queryOrderLogPayReqDto.setMerchantId(organId);
+		//进行查询
+		return R.ok(queryOrderLogPayPage(page, queryOrderLogPayReqDto));
 	}
 }
