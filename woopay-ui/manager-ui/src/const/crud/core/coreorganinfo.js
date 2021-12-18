@@ -146,7 +146,8 @@ export const tableOption = {
         {
           required: true,
           message: '请输入统一社会信用代码',
-        }
+        },
+        { max: 32, message: '长度在 32 个字符内', trigger: 'blur' }
       ],
     },
     {
@@ -282,7 +283,7 @@ export const tableOptionCust = {
           message: '请选择类型',
         }
       ],
-      
+
     },
     {
       "type": "input",
@@ -338,7 +339,8 @@ export const tableOptionCust = {
         {
           required: true,
           message: '请输入统一社会信用代码',
-        }
+        },
+        { max: 32, message: '长度在 32 个字符内', trigger: 'blur' }
       ],
     },
     {
@@ -981,7 +983,7 @@ export const tableOptionCorporation = {
     //       ]
     //     }
     //   ],
-    // }, 
+    // },
     {
       //企业开户影印件：CorporationPhoto
       icon: 'el-icon-edit-outline',
@@ -1329,7 +1331,9 @@ export const tableOptionRetailer = {
               {
                 required: true,
                 message: '请输入统一社会信用代码',
-              }],
+              },
+              { max: 32, message: '长度在 32 个字符内', trigger: 'blur' }
+            ],
           },
           {
             "type": "input",

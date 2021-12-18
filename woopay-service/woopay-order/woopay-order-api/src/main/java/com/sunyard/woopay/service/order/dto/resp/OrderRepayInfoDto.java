@@ -43,6 +43,6 @@ public class OrderRepayInfoDto {
 	private Object goodInfoList;
 
 	@ApiModelProperty(value = "还款计划列表")
-	private List repayPlanList;
+	private List<RepayPlanDto> repayPlanList;
 
 }

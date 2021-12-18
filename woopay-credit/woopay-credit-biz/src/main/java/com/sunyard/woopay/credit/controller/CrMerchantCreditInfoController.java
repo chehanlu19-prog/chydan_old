@@ -41,7 +41,7 @@ import java.time.LocalDateTime;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/merchantcreditinfo" )
-@Api(value = "merchantcreditinfo", tags = "用户授信信息表管理")
+@Api(value = "merchantcreditinfo", tags = "商户授信信息表管理")
 public class CrMerchantCreditInfoController {
 
     private final  CrUserCreditInfoService crUserCreditInfoService;
@@ -56,6 +56,7 @@ public class CrMerchantCreditInfoController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_view')" )
     public R getCrUserCreditInfoPage(Page page, CrUserCreditInfo crUserCreditInfo) {
+		crUserCreditInfo.setType("M");
         return R.ok(crUserCreditInfoService.page(page, Wrappers.query(crUserCreditInfo)));
     }
 
@@ -77,12 +78,18 @@ public class CrMerchantCreditInfoController {
      * @param crUserCreditInfo 用户授信信息表
      * @return R
      */
-    @ApiOperation(value = "新增用户授信信息表", notes = "新增用户授信信息表")
-    @SysLog("新增用户授信信息表" )
+    @ApiOperation(value = "新增商户授信信息表", notes = "新增商户授信信息表")
+    @SysLog("新增商户授信信息表" )
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_add')" )
     public R save(@RequestBody CrUserCreditInfo crUserCreditInfo) {
-        return R.ok(crUserCreditInfoService.saveInfo(crUserCreditInfo));
+		crUserCreditInfo.setType("M");
+		boolean info = crUserCreditInfoService.saveInfo(crUserCreditInfo);
+		if (info) {
+			return R.ok(null,"新增信息成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     /**
@@ -90,13 +97,18 @@ public class CrMerchantCreditInfoController {
      * @param crUserCreditInfo 用户授信信息表
      * @return R
      */
-    @ApiOperation(value = "修改用户授信信息表", notes = "修改用户授信信息表")
-    @SysLog("修改用户授信信息表" )
+    @ApiOperation(value = "修改商户授信信息表", notes = "修改商户授信信息表")
+    @SysLog("修改商户授信信息表" )
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_edit')" )
     public R updateById(@RequestBody CrUserCreditInfo crUserCreditInfo) {
 		crUserCreditInfo.setUpdatedTime(LocalDateTime.now());
-        return R.ok(crUserCreditInfoService.updateById(crUserCreditInfo));
+		boolean info = crUserCreditInfoService.updateById(crUserCreditInfo);
+		if (info) {
+			return R.ok(null,"修改信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -104,12 +116,17 @@ public class CrMerchantCreditInfoController {
      * @param userCreditId id
      * @return R
      */
-    @ApiOperation(value = "通过id删除用户授信信息表", notes = "通过id删除用户授信信息表")
-    @SysLog("通过id删除用户授信信息表" )
+    @ApiOperation(value = "通过id删除商户授信信息表", notes = "通过id删除商户授信信息表")
+    @SysLog("通过id删除商户授信信息表" )
     @DeleteMapping("/{userCreditId}" )
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_del')" )
     public R removeById(@PathVariable String userCreditId) {
-        return R.ok(crUserCreditInfoService.removeById(userCreditId));
+		boolean info = crUserCreditInfoService.removeById(userCreditId);
+		if (info) {
+			return R.ok(null,"删除信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 }

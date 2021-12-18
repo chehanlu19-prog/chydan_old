@@ -48,7 +48,7 @@
             </resultMap>
     <select id="queryPage" resultType="com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto">
 		SELECT p.*,i.CUSTOMER_NAME,i.MERCHANT_ID,i.MERCHANT_NAME,i.FUNDER_NAME
-		FROM `cr_repayment_plan` p
+		FROM cr_repayment_plan p
 		LEFT JOIN cr_iou_info i
 			ON p.IOU_ID = i.IOU_ID
 		<where>
@@ -57,16 +57,16 @@
 				and p.IOU_ID = #{query.iouId}
 			</if>
 			<if test="query.customerName!=null and !(query.customerName).equals('')">
-				and i.CUSTOMER_NAME = #{query.customerName}
+				and i.CUSTOMER_NAME like #{query.customerName}
 			</if>
 			<if test="query.merchantName!=null and !(query.merchantName).equals('')">
-				and i.MERCHANT_NAME = #{query.merchantName}
+				and i.MERCHANT_NAME like #{query.merchantName}
 			</if>
 			<if test="query.merchantId!=null and !(query.merchantId).equals('')">
 				and i.MERCHANT_ID = #{query.merchantId}
 			</if>
 			<if test="query.funderName!=null and !(query.funderName).equals('')">
-				and i.FUNDER_NAME = #{query.funderName}
+				and i.FUNDER_NAME like #{query.funderName}
 			</if>
 			<if test="query.startPlanRepayDate!=null and !(query.startPlanRepayDate).equals('')">
 				and p.PLAN_REPAY_DATE >= #{query.startPlanRepayDate}

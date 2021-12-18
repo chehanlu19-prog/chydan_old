@@ -94,6 +94,7 @@ public class PrePayOrderManager {
      * @return
      */
     public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
+		reqContentDto.validateParam();
         // 参数校验
         log.info("判断外部订单号是否重复!");
         validateDuplicate(reqContentDto.getOutOrderId());
@@ -197,10 +198,10 @@ public class PrePayOrderManager {
         if (!StringUtils.equals("00", result.getStatus())) {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
         }
-        // 校验商户开户状态
-        if (!StringUtils.equals("1", result.getAcctStatus())) {
+        // TODO 校验商户开户状态（从电子账户获取）
+        /*if (!StringUtils.equals("1", result.getAcctStatus())) {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ACCT_STATUS_ABNORMAL);
-        }
+        }*/
         return result;
     }
 

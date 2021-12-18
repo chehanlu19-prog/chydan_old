@@ -37,7 +37,7 @@
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/order/orderlogpay'
+    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/order/orderlogpay_M'
     import {tableOption} from '@/const/crud/order/orderlogpay'
     import {mapGetters,mapState} from 'vuex'
 

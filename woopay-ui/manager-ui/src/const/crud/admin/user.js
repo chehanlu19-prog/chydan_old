@@ -61,7 +61,7 @@ export const tableOption = {
     prop: 'username',
     editDisabled: true,
     slot: true,
-    search: true,
+  /*  search: true,*/
     span: 24,
     rules: [{
       required: true,

@@ -1,11 +1,13 @@
 package com.sunyard.woopay.service.channel.feign;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.channel.dto.request.*;
 import com.sunyard.woopay.service.channel.dto.response.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 /**
  * @author wd
@@ -50,7 +52,7 @@ public interface CpcnServiceFeign {
      * @Description: 开户/绑卡查询
      */
     @PostMapping("/accountOrCardQuery")
-    R<AccountOrCardQueryResDto> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto);
+    R<AccountOrCardQueryResDto> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: accountOrCardQuery
@@ -169,7 +171,7 @@ public interface CpcnServiceFeign {
      * @Description: 用户签约状态查询
      */
     @PostMapping("/signStatusQuery")
-    R<SignStatusQueryResSto> signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto);
+    R<SignStatusQueryResSto> signStatusQuery(@RequestBody SignStatusQuerySto signStatusQuerySto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: merchantIntoPiece
@@ -183,7 +185,7 @@ public interface CpcnServiceFeign {
      * @Description: 商户进件状态查询
      */
     @PostMapping("/merchantIntoPieceQuery")
-    R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto);
+    R<MerchantIntoPieceQueryResDto> merchantIntoPieceQuery(@RequestBody MerchantIntoPieceQueryDto merchantIntoPieceQueryDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: cardBinQuery

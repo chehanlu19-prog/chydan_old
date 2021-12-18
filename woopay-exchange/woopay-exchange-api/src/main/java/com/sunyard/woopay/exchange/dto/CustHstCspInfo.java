@@ -2,7 +2,6 @@ package com.sunyard.woopay.exchange.dto;
 
 import com.sunyard.woopay.common.core.annotation.IsDate;
 import com.sunyard.woopay.common.core.annotation.IsInteger;
-import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.RangeValues;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -20,7 +19,7 @@ public class CustHstCspInfo {
     /**
      * 是否存在历史消费
      */
-    @NotNull
+
     @RangeValues({"0", "1"})
     @ApiModelProperty(value = "是否存在历史消费:0-不存在 1-存在")
     private String isExistHisTrans;
