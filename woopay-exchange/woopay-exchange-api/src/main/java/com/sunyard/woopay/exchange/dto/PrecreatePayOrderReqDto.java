@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.dto;
 
 import com.sunyard.woopay.common.core.annotation.*;
+import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
@@ -65,24 +66,24 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     /**
      * 返回地址
      */
-    @MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-    @RangeLength(min = 8, max = 255)
+    @MatchPatternList(regexp = {"", Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+    //@RangeLength(min = 8, max = 255)
     @ApiModelProperty(value = "返回地址")
     private String returnUrl;
 
     /**
      * 中断地址
      */
-    @MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-    @RangeLength(min = 8, max = 255)
+    @MatchPatternList(regexp = {"",Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+    //@RangeLength(min = 8, max = 255)
     @ApiModelProperty(value = "中断地址")
     private String quitUrl;
 
     /**
      * 通知地址
      */
-    @MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-    @RangeLength(min = 8, max = 255)
+    @MatchPatternList(regexp = {"",Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+    //@RangeLength(min = 8, max = 255)
     @ApiModelProperty(value = "通知地址")
     private String notifyUrl;
 
@@ -139,6 +140,18 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 		}
 		if(bizScenes.equals("00") && (merchantRemark == null || merchantRemark.getMbrInfo() == null || StringUtils.isEmpty(merchantRemark.getMbrInfo().getMbrId()))){
 			throw new ParamValidateMissException(ParamValidateError.MBR_ID_NO_ERROR);
+		}
+		if(returnUrl != null && !returnUrl.equals("") && (returnUrl.length()<8 || returnUrl.length()>255)){
+			throw new ParamValidateMissException(ParamValidateError.RETURNURL_ILL_ERROR);
+		}
+		if(quitUrl != null && !quitUrl.equals("") && (quitUrl.length()<8 || quitUrl.length()>255)){
+			throw new ParamValidateMissException(ParamValidateError.QUITURL_ILL_ERROR);
+		}
+		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
+			throw new ParamValidateMissException(ParamValidateError.NOTIFYURL_ILL_ERROR);
+		}
+		if(merchantRemark!=null && merchantRemark.getMbrInfo()!=null && merchantRemark.getMbrInfo().getMbrPhn()!=null && merchantRemark.getMbrInfo().getMbrPhn()!="" && !(RegularUtil.regularEx(Regulars.regEx5,merchantRemark.getMbrInfo().getMbrPhn()))){
+			throw new ParamValidateMissException(ParamValidateError.MOBILE_NUMBER_ERROR);
 		}
     }
 
