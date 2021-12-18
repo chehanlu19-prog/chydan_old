@@ -120,7 +120,7 @@ public class ElecAcctBookController {
      */
     @Inner(value = false)
     @ApiOperation(value = "电子账簿查询", notes = "电子账簿查询")
-    @PostMapping("/book/findOne")
+    @RequestMapping("/book/findOne")
     public R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType) {
         return R.ok(elecBookManager.queryElecBook(acctNo, bookType));
     }

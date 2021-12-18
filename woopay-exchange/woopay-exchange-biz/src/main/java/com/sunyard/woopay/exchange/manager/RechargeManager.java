@@ -84,19 +84,19 @@ public class RechargeManager {
         OrderLogFund orderLogFund = packOrderLog(reqDto, elecBookPo);
         R<Boolean> r = woopayOrderFeign.saveOrderLogFund(orderLogFund);
         if (r.isFail() || !r.getData()) {
-            throw new UnknownException(SystemError.UNKNOWN_ERROR);
+            throw new BusinessProcessFailException(OrderPayDealError.ORDER_RECORD_FAIL.getCode(), r.getMsg());
         }
         // 记录通道流水表,调用通道充值接口
         GalleryCreateReqDto orderLogGallery = packOrderLogGallery(orderLogFund, elecBookPo);
         R<GalleryCreateRespDto> r2 = woopayOrderFeign.galleryCreate(orderLogGallery);
         if (r2.isFail()) {
-            throw new UnknownException(SystemError.UNKNOWN_ERROR);
+            throw new BusinessProcessFailException(OrderPayDealError.GALLERY_ORDER_RECORD_FAIL.getCode(), r2.getMsg());
         }
         // 组装通道报文
         RechargeDto rechargeDto = packRechargeDto(r2.getData(), orderLogGallery, reqDto.getContent());
         R<RechargeResDto> r3 = cpcnServiceFeign.recharge(rechargeDto);
         if (r3.isFail() || r3.getData() == null || StringUtils.isEmpty(r3.getData().getEBankPayURL())) {
-            throw new BusinessProcessFailException(OrderPayDealError.GALLERY_ORDER_FAIL);
+            throw new BusinessProcessFailException(OrderPayDealError.GALLERY_ORDER_FAIL.getCode(), r3.getMsg());
         }
         // 更新通道流水状态
         GalleryLogUpdateReqDto galleryLogUpdateReqDto = new GalleryLogUpdateReqDto();
@@ -105,15 +105,15 @@ public class RechargeManager {
         galleryLogUpdateReqDto.setTrxStatus("2");
         R r4 = woopayOrderFeign.galleryLogUpdate(galleryLogUpdateReqDto);
         if (r4.isFail()) {
-            throw new UnknownException(SystemError.UNKNOWN_ERROR);
+            throw new UnknownException(OrderPayDealError.GALLERY_ORDER_UPDATE_FAIL.getCode(), r4.getMsg());
         }
         // 更新充值订单状态
         orderLogFund.setOrderStatus("1");
         orderLogFund.setOrderStatusDesc("支付中");
-        orderLogFund.setEBankPayURL(r3.getData().getEBankPayURL());
+        orderLogFund.setEbankPayUrl(r3.getData().getEBankPayURL());
         R<Boolean> r5 = woopayOrderFeign.updateOrderLogFund(orderLogFund);
         if (r5.isFail() || !r5.getData()) {
-            throw new UnknownException(SystemError.UNKNOWN_ERROR);
+            throw new UnknownException(OrderPayDealError.ORDER_UPDATE_FAIL.getCode(), r5.getMsg());
         }
         // 组装应答报文
         return new OrderPayRechargeRespContent(r3.getData().getEBankPayURL());
@@ -127,6 +127,8 @@ public class RechargeManager {
                 .userID(galleryCreateReqDto.getPyeeId())
                 .amount(galleryCreateReqDto.getAmt())
                 .pageURL(content.getPageURL())
+                .bankID(content.getBankId())
+                .bankAccountType(content.getBankAccountType())
                 .build();
     }
 
@@ -140,11 +142,20 @@ public class RechargeManager {
         return OrderLogFundBuilder.init()
                 .orderId(orderId)
                 .outOrderId(StringUtils.isEmpty(content.getOutOrderId()) ? orderId : content.getOutOrderId())
-                .actionType("0").requestDate(reqDto.getReqDate()).requestTime(reqDto.getReqTime())
-                .blngSrcTp(content.getBlngSrcTp()).blngSrcId(content.getBlngSrcId())
-                .acctNo(content.getAcctNo()).bookType(content.getBookType()).bookNo(elecBookPo.getBookNo())
+                .actionType("0")
+                .requestDate(reqDto.getReqDate())
+                .requestTime(reqDto.getReqTime())
+                .blngSrcTp(content.getBlngSrcTp())
+                .blngSrcId(content.getBlngSrcId())
+                .acctNo(content.getAcctNo())
+                .bookType(content.getBookType())
+                .bookNo(elecBookPo.getBookNo())
                 .actionAmt(new BigDecimal(content.getActionAmt()))
-                .operatorSource(content.getOperatorSource()).operatorId(content.getOperatorId()).operatorName(content.getOperatorName())
+                .operatorSource(content.getOperatorSource())
+                .operatorId(content.getOperatorId())
+                .operatorName(content.getOperatorName())
+                .bankId(content.getBankId())
+                .bankAccountType(content.getBankAccountType())
                 .build();
     }
 
@@ -182,7 +193,7 @@ public class RechargeManager {
         if (r.isFail()) {
             log.error("查询充值订单失败, 应答码[{}], 应答信息[{}]", r.getCode(), r.getMsg());
             // 查询失败, 订单服务异常
-            throw new UnknownException(SystemError.UNKNOWN_ERROR);
+            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
         if (r.getData() != null) {
             // 查询失败, 订单服务异常

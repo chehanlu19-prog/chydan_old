@@ -134,22 +134,22 @@ public class OrderLogFundController {
 
     @Inner(value = false)
     @ApiOperation(value = "查询充值订单", notes = "查询充值订单")
-    @PostMapping(value = "/recharge/query")
+    @RequestMapping(value = "/recharge/query")
     public R<OrderLogFund> queryRecharge(@RequestParam("outOrderId") String outOrderId) {
         return R.ok(orderLogFundService.queryRecharge(outOrderId));
     }
 
     @Inner(value = false)
     @ApiOperation(value = "记录充值订单", notes = "记录充值订单")
-    @PostMapping(value = "/order/recharge/save")
+    @PostMapping(value = "/recharge/save")
     R<Boolean> saveOrderLogFund(@RequestBody OrderLogFund orderLogFund) {
         return R.ok(orderLogFundService.save(orderLogFund));
     }
 
     @Inner(value = false)
     @ApiOperation(value = "更新充值订单", notes = "更新充值订单")
-    @PostMapping(value = "/order/recharge/update")
-    R<Boolean> updateOrderLogFund(OrderLogFund orderLogFund) {
+    @PostMapping(value = "/recharge/update")
+    R<Boolean> updateOrderLogFund(@RequestBody OrderLogFund orderLogFund) {
         orderLogFund.setUpdatedTime(LocalDateTime.now());
         return R.ok(orderLogFundService.updateById(orderLogFund));
     }

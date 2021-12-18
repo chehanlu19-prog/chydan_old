@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.order.feign;
 
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.service.order.dto.req.*;
@@ -9,7 +8,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
@@ -103,16 +102,19 @@ public interface WoopayOrderFeign {
      */
     @PostMapping("/ord/gallery/update")
     R galleryLogUpdate(@RequestBody GalleryLogUpdateReqDto reqDto);
-	/**
-	 * 查询订单支付通道流水表
-	 * @param reqDto
-	 * @return
-	 */
-	@PostMapping("/ord/gallery/query")
-	R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto);
 
-	/**
+    /**
+     * 查询订单支付通道流水表
+     *
+     * @param reqDto
+     * @return
+     */
+    @PostMapping("/ord/gallery/query")
+    R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto);
+
+    /**
      * 用户订单列表查询
+     *
      * @param reqDto
      * @return
      */
@@ -150,12 +152,12 @@ public interface WoopayOrderFeign {
      * @param outOrderId
      * @return
      */
-    @PostMapping(value = "/order/recharge/query")
+    @RequestMapping(value = "/orderlogfund/recharge/query")
     R<OrderLogFund> queryRecharge(@RequestParam("outOrderId") String outOrderId);
 
-    @PostMapping(value = "/order/recharge/save")
+    @PostMapping(value = "/orderlogfund/recharge/save")
     R<Boolean> saveOrderLogFund(@RequestBody OrderLogFund orderLogFund);
 
-    @PostMapping(value = "/order/recharge/update")
-    R<Boolean> updateOrderLogFund(OrderLogFund orderLogFund);
+    @PostMapping(value = "/orderlogfund/recharge/update")
+    R<Boolean> updateOrderLogFund(@RequestBody OrderLogFund orderLogFund);
 }

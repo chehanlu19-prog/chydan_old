@@ -42,4 +42,14 @@ public class RechargeDtoBuilder extends RechargeDto {
         this.setPageURL(pageURL);
         return this;
     }
+
+    public RechargeDtoBuilder bankID(String bankID) {
+        this.setBankID(bankID);
+        return this;
+    }
+
+    public RechargeDtoBuilder bankAccountType(String bankAccountType) {
+        this.setBankAccountType(bankAccountType);
+        return this;
+    }
 }

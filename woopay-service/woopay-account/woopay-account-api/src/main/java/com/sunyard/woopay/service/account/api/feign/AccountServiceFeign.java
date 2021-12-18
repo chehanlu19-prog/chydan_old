@@ -135,6 +135,6 @@ public interface AccountServiceFeign {
     @PostMapping("/acct/trade/split")
     R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto);
 
-    @PostMapping("/acct/book/findOne")
+    @RequestMapping("/elec/book/findOne")
     R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);
 }
