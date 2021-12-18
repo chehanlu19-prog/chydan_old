@@ -65,7 +65,7 @@ public class OrderLogRefundController {
 	 */
 	@ApiOperation(value = "分页查询", notes = "分页查询")
 	@GetMapping("/pageM" )
-	@PreAuthorize("@pms.hasPermission('order_orderlogrefund_view')" )
+	@PreAuthorize("@pms.hasPermission('order_orderlogrefundM_view')" )
 	public R getOrderLogRefundPageM(Page page, QueryOrderLogRefundReqDto queryOrderLogRefundReqDto) {
 		return orderLogRefundService.queryOrderLogRefundPageM(page, queryOrderLogRefundReqDto);
 	}
