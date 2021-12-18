@@ -66,8 +66,12 @@ public class QueryManager {
 	 */
 	@XxlJob("payResultQueryHander")
 	public void payResultQuery() {
-		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询日期为当天的订单
+		//查询支付流水表中 条件：订单状态为支付中，查询日期为3天内的订单
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAYING.getCode(),"","" ,"");
+		if(orderList.isEmpty()){
+			log.info("未查询到支付中的订单列表！");
+			return;
+		}
 		for(OrderLogPay orderLogPay :orderList){
 			String galleryId = galleryOrderId(orderLogPay.getOrderId());
 			PayQueryDto payQueryDto = new PayQueryDto();
