@@ -163,10 +163,9 @@
 </template>
 
 <script>
-  import {
-    fetchList,
-    delObj
-  } from '@/api/account/acctinfomain'
+import {
+  delObj, fetchListMF
+} from '@/api/account/acctinfomain'
 
   import {
     addObjBook
@@ -255,7 +254,6 @@
             this.loadings = true;
             addObjBook(this.dataForm).then(data => {
               this.loadings = false;
-              console.log(data, "data")
                this.getDataList();
               this.$notify.success('添加成功')
               this.dialogVisible = false
@@ -310,8 +308,6 @@
             const _data0 = response.data.data
             this.booktypeData = _data0;
             this.booktypeDatas= _data0;
-
-            console.log(this.booktypeData,"booktypeData-value")
           }
         })
 
@@ -365,7 +361,7 @@
       // 获取数据列表
       getDataList() {
         this.dataListLoading = true
-        fetchList(Object.assign({
+        fetchListMF(Object.assign({
           current: this.pageIndex,
           size: this.pageSize
         }, this.formInline)).then(response => {

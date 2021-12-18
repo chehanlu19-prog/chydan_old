@@ -93,6 +93,11 @@ public class PayOrderUpdateReqDto implements BaseReqContentDto {
 	@ApiModelProperty(value="渠道手续费")
 	private BigDecimal galleryFeeAmt;
 	/**
+	 * 退款备付金
+	 */
+	@ApiModelProperty(value="退款备付金")
+	private BigDecimal refundPreAmt;
+	/**
 	 * 商家到账金额
 	 */
 	@ApiModelProperty(value="商家到账金额")

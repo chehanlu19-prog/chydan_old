@@ -122,6 +122,7 @@ public enum ParamValidateError implements EnumAware {
     DATE_ILL("20010016", "日期格式不合法"),
     ADJUST_SOURCE_AND_ADJUST_DRCTN_ILL("20010017", "调整来源和调整方向不符"),
     SUB_LIST_NUM_ERROR("20010018", "子订单数目不符"),
+	MOBILE_NUMBER_ERROR("20010019", "手机号码不符合规则"),
 
 
     //请求参数非法性校验

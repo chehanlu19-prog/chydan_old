@@ -249,6 +249,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				BindBankCardConfirmRespDto respDto = ConvertUtils.convertData(r.getData(), BindBankCardConfirmRespDto.class);
 //				UserSignApplyRespDto respDto = ConvertUtils.convertData(r.getData(), UserSignApplyRespDto.class);
 				if(StringUtils.equals(respDto.getResult(), "S")){
+					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.BIND_CARD_CONFIRM.getCode());
+					coreOrganInfoMapper.updateById(coreOrganInfo);
 					return R.ok("绑卡确认成功！");
 				} else {
 					return R.failed(respDto.getResultMsg());

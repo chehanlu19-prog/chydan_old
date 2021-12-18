@@ -19,6 +19,7 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
+import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -36,18 +37,21 @@ public interface AcctInfoElecBookMapper extends WoopayBaseMapper<AcctInfoElecBoo
 
     /**
      * 在途余额进账
+     *
      * @param acctInfoElecBookList
      */
     void updatePendAmtIn(List<AcctInfoElecBook> acctInfoElecBookList);
 
     /**
      * 在途余额出账
+     *
      * @param acctInfoElecBookList
      */
     void updatePendAmtOut(List<AcctInfoElecBook> acctInfoElecBookList);
 
     /**
      * 可用余额进账
+     *
      * @param acctInfoElecBookList
      * @return
      */
@@ -55,11 +59,20 @@ public interface AcctInfoElecBookMapper extends WoopayBaseMapper<AcctInfoElecBoo
 
     /**
      * 可用余额出账
+     *
      * @param acctInfoElecBookList
      * @return
      */
     int updateUsableAmtOut(List<AcctInfoElecBook> acctInfoElecBookList);
 
-	List<AcctInfoMainBookDto> pageInfoBook(@Param("acctNo")String acctNo);
+    List<AcctInfoMainBookDto> pageInfoBook(@Param("acctNo") String acctNo);
 
+    /**
+     * 根据账户号，账簿类型查询唯一电子账簿
+     *
+     * @param acctNo
+     * @param bookType
+     * @return
+     */
+    ElecBookPo queryElecBook(String acctNo, String bookType);
 }

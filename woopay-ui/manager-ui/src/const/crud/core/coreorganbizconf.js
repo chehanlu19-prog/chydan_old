@@ -17,11 +17,6 @@ export const tableOption = {
       "dicUrl": '/admin/dict/type/core_organ_type',
       "span": 12,
       cascaderItem:['organId'],
-      change: ({value,column}) => {
-
-                    console.log('值改变',value)
-                    console.log('column',column)
-                  },
       "rules": [
         {
           required: true,

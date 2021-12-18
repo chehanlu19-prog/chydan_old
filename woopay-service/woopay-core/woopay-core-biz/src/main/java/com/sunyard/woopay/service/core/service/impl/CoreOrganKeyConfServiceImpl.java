@@ -90,7 +90,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
                 //MD5
                 Map<String, Object> md5Data = new HashMap<>();
                 md5Data.put("signType", "MD5");
-                md5Data.put("key", MD5Utils.MD5(coreOrganKeyConf.getOrganId()));
+                md5Data.put("key", MD5Utils.MD5(MD5Utils.MD5(StringUtils.createId())));
                 coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
                 //暂时先给扩展参数字段存放密钥信息
                 coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
@@ -122,7 +122,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 		Map<String, String> mapSys = new HashMap<String, String>();
 		Map<String, String> mapOrgan = new HashMap<String, String>();
 		try {
-			if (coreOrganKeyConf.getSignType().equals("0")) {
+			if (coreOrganKeyConf.getSignType().equals("RSA")) {
 				//RSA
 				Map<String, Object> keyOrgan = RsaUtils.generateKeyPair();
 				//机构密钥
@@ -136,7 +136,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 				coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(mapOrgan));
 				//暂时先给扩展参数字段存放密钥信息
 				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
-			} else if (coreOrganKeyConf.getSignType().equals("1")) {
+			} else if (coreOrganKeyConf.getSignType().equals("MD5")) {
 				//MD5
 				Map<String, Object> md5Data = new HashMap<>();
 				md5Data.put("signType", "MD5");
@@ -162,4 +162,5 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
         coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
         return SqlHelper.retBool(baseMapper.updateById(coreOrganKeyConf));
     }
+
 }
