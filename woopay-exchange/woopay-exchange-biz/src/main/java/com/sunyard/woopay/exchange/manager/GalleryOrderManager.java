@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -169,7 +170,7 @@ public class GalleryOrderManager {
 		GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
 		reqDto.setOrderId(ordPay.getOrderId());
 		reqDto.setOrderType("00");//支付订单
-		R result= woopayOrderFeign.galleryLogQuery(reqDto);
+		R result= woopayOrderFeign.galleryLogQuery(reqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
 			throw new OrderPayDealException("","查询原通道流水号失败!");
 		}
