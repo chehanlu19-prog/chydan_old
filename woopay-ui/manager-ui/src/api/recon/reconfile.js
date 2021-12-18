@@ -15,44 +15,42 @@
  * Author: woopay
  */
 
-package com.sunyard.woopay.service.recon.dto;
+import request from '@/router/axios'
 
-import lombok.Data;
+export function fetchList(query) {
+  return request({
+    url: '/recon/reconfile/page',
+    method: 'get',
+    params: query
+  })
+}
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+export function addObj(obj) {
+  return request({
+    url: '/recon/reconfile',
+    method: 'post',
+    data: obj
+  })
+}
 
-/**
- * 对账结果汇总表
- *
- * @author pigx code generator
- * @date 2021-05-24 17:54:24
- */
-@Data
+export function getObj(id) {
+  return request({
+    url: '/recon/reconfile/' + id,
+    method: 'get'
+  })
+}
 
-public class BoaResultDto  {
+export function delObj(id) {
+  return request({
+    url: '/recon/reconfile/' + id,
+    method: 'delete'
+  })
+}
 
-    private String id;
-
-    private String eventId;
-
-    private String processId;
-
-    private String[] boaDate;
-
-    private BigDecimal payTotalAmount;
-
-    private Integer payTotalCount;
-
-    private BigDecimal refundTotalAmount;
-
-    private Integer refundTotalCount;
-
-    private String metadata;
-
-    private LocalDateTime createdTime;
-
-    private LocalDateTime updatedTime;
-
-    private String bizSysId;
-    }
+export function putObj(obj) {
+  return request({
+    url: '/recon/reconfile',
+    method: 'put',
+    data: obj
+  })
+}

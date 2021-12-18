@@ -15,37 +15,27 @@
  * Author: woopay
  */
 
-package com.sunyard.woopay.service.recon.dto;
+package com.sunyard.woopay.service.recon.service;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.entity.ReconFile;
 
-import java.io.Serializable;
+import javax.servlet.http.HttpServletResponse;
 
 /**
- * 对账单生成DTO
+ * 对账文件表
  *
  * @author daoq.c
- * @date 2021-05-20 16:06:58
+ * @date 2021-12-18 11:54:19
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-@ApiModel(value = "对账单生成请求DTO")
-public class BillCreateRequestDto implements Serializable {
+public interface ReconFileService extends IService<ReconFile> {
 
     /**
-     * 对账日期
+     * 读取文件
+     * @param bucket 桶名称
+     * @param fileName 文件名称
+     * @param response 输出流
      */
-    @ApiModelProperty(value="对账日期")
-    private String boaDate;
+    void getFile(String bucket, String fileName, HttpServletResponse response);
 
-    /**
-     * 业务系统id
-     */
-    @ApiModelProperty(value="业务系统id")
-    private String bizSysId;
 }
