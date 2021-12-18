@@ -16,6 +16,7 @@ public enum ParamValidateError implements EnumAware {
     PARAM_ILLEGAL_INT_VALUE("PARAM_ILLEGAL_INT_VALUE", "参数【%s】值不符合要求"),
     PARAM_ILLEGAL_DATE_FORMAT("PARAM_ILLEGAL_DATE_FORMAT", "参数【%s】日期格式错误"),
     PARAM_ILLEGAL_FORMAT("PARAM_ILLEGAL_FORMAT", "参数【%s】格式错误"),
+    PARAM_ILLEGAL("PARAM_ILLEGAL", "非法的参数【%s】"),
     PARAM_ILLEGAL_NOT_IN_RANGE("PARAM_ILLEGAL_NOT_IN_RANGE", "参数【%s】不在规定范围内"),;
     private String code;
     private String msg;

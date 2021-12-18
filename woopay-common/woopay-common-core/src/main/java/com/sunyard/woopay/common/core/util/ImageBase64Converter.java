@@ -1,5 +1,6 @@
 package com.sunyard.woopay.common.core.util;
 
+import cn.hutool.core.io.FileUtil;
 import sun.misc.BASE64Decoder;
 
 import java.io.*;
@@ -29,7 +30,6 @@ public class ImageBase64Converter {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
         // 对字节数组进行Base64编码，得到Base64编码的字符串
         return new String(Base64.getEncoder().encode(data));
     }
