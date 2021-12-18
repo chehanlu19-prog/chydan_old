@@ -38,6 +38,9 @@ public class PayResultnNotifyReqDto implements BaseReqContentDto {
 	@ApiModelProperty("响应消息")
 	private String respMsg;
 
+	@ApiModelProperty(value = "支付成功时间")
+	private String responseTime;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("订单号",orderId);

@@ -54,13 +54,6 @@ public class PayNotifyManager {
 			}
 			OrderLogPay ordPay = (OrderLogPay)upResult.getData();
 			Boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
-
-			/*//分期支付则通知信贷中心支付完成
-			if(ordPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
-				log.info("调信贷中心扣除额度");
-				creditQuotaChange(ordPay,successFlag);
-			}*/
-
 			//todo 调消息中心，通知商户或者woopay支付结果
 
 			return R.ok();
@@ -81,7 +74,9 @@ public class PayNotifyManager {
 		orderLogPay.setOrderId(reqDto.getOrderId());
 		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
 		orderLogPay.setPayAmt(reqDto.getPayAmt());
-		orderLogPay.setGalleryFeeAmt(reqDto.getGalleryFeeAmt());
+		orderLogPay.setRespCode(reqDto.getRespCode());
+		orderLogPay.setRespMsg(reqDto.getRespMsg());
+		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		Boolean falg = orderLogPayService.updateById(orderLogPay);
 		if(!falg){
@@ -95,10 +90,15 @@ public class PayNotifyManager {
 		log.info("通过id查询订单信息出参:{}",ordPay);
 
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
-		orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
+		if(!"3".equals(reqDto.getOrderStatus())){
+			orderLogGallery.setTrxStatus("4");//3 已支付、4支付失败
+		}else{
+			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
+		}
 		orderLogGallery.setActualAmt(reqDto.getPayAmt());
-		orderLogGallery.setOrderId(reqDto.getOrderId());
-		orderLogGallery.setOrderType("00");//订单类型：00-支付、01-退款、02-充值、03-提现、04分账、05放款
+		orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
+		orderLogGallery.setRespCode(reqDto.getRespCode());
+		orderLogGallery.setRespMsg(reqDto.getRespMsg());
 		log.info("更新支付通道流水表状态入参：{}",orderLogGallery);
 		Boolean galleryFalg = orderLogGalleryService.updateByOrderInfo(orderLogGallery);
 		if(!galleryFalg){
