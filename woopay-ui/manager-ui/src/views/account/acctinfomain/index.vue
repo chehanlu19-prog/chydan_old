@@ -121,9 +121,10 @@
 
               <el-select v-model="dataForm.bookType">
                 <!-- <el-option v-for="(item,index) in booktypeData" :disabled="tableData.find((itemss)=>{return itemss.bookType==item.value})" :key="index" :label="item.label" :value="item.value"> -->
-                <el-option v-for="(item,index) in booktypeDatas" :disabled="item.disaled" :key="index" :label="item.label" :value="item.value">
+                <el-option v-for="(item,index) in booktypeDatas" :disabled="item.disaled" :key="index"
+                  :label="item.label" :value="item.value">
 
-                 <!-- {{tableData.find((itemss)=>{ return itemss.bookType==item.value  )})}} <!{{tableData.find(items=>items.bookType==item.value)}} -->
+                  <!-- {{tableData.find((itemss)=>{ return itemss.bookType==item.value  )})}} <!{{tableData.find(items=>items.bookType==item.value)}} -->
                   <!-- {{tableData.find((items)=>{return item})}} -->
                 </el-option>
               </el-select>
@@ -224,7 +225,7 @@
         dataListLoading: false,
         galleryData: [],
         acctNoData: [],
-        booktypeDatas:[],
+        booktypeDatas: [],
         acctypeData: [],
         booktypeData: [],
         addOrUpdateVisible: false,
@@ -255,8 +256,7 @@
             this.loadings = true;
             addObjBook(this.dataForm).then(data => {
               this.loadings = false;
-              console.log(data, "data")
-               this.getDataList();
+              this.getDataList();
               this.$notify.success('添加成功')
               this.dialogVisible = false
             }).catch(() => {
@@ -276,18 +276,14 @@
           this.dataForm.acctNo = row.acctNo
 
           this.tableData = row.children;
-          // this.booktypeDatas.forEach(e=>{
-          //   this.tableData.find(item=>{
-          //     if(item.bookType==e.value){
-          //       console.log(e,"e")
-          //       e.disaled=true
-          //     }else{
-          //        e.disaled=false
-          //     }
-          //   })
-          // })
-
-          console.log(this.tableData, "tableData-bookType")
+          this.booktypeDatas.forEach(e => {
+            e.disaled = false
+          })
+          this.booktypeDatas.filter(item => !this.tableData.some(ele => {
+            if (ele.bookType === item.value) {
+              item.disaled = true
+            }
+          }))
         })
 
       },
@@ -327,9 +323,7 @@
           if (code === 0) {
             const _data0 = response.data.data
             this.booktypeData = _data0;
-            this.booktypeDatas= _data0;
-
-            console.log(this.booktypeData,"booktypeData-value")
+            this.booktypeDatas = _data0;
           }
         })
 
