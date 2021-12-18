@@ -254,7 +254,6 @@ import {
             this.loadings = true;
             addObjBook(this.dataForm).then(data => {
               this.loadings = false;
-              console.log(data, "data")
                this.getDataList();
               this.$notify.success('添加成功')
               this.dialogVisible = false
@@ -309,8 +308,6 @@ import {
             const _data0 = response.data.data
             this.booktypeData = _data0;
             this.booktypeDatas= _data0;
-
-            console.log(this.booktypeData,"booktypeData-value")
           }
         })
 
