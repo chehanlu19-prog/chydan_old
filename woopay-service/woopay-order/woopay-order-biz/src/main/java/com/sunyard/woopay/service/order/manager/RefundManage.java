@@ -296,7 +296,7 @@ public class RefundManage {
 
 			//todo 模拟返回通道返回结果
 			RefundResDto resDto = new RefundResDto();
-			resDto.setStatus("3");
+			resDto.setStatus("20");
 			resDto.setTxSN(orderLogRefund.getRefundId());
 			resDto.setResponseTime(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			return R.ok(resDto);
@@ -328,7 +328,10 @@ public class RefundManage {
 			queryWrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
 			OrderLogGallery oriOrdGallery = orderLogGalleryService.getOne(queryWrapper);
 			log.info("oriOrdGallery:{}",oriOrdGallery);
-			orderLogGallery.setPyerNo(oriOrdGallery.getPyeeNo());//付款方编号
+			if(StringUtils.isNotEmpty(oriOrdGallery.getPyeeNo())){
+				orderLogGallery.setPyerNo(oriOrdGallery.getPyeeNo());//付款方编号
+			}
+			orderLogGallery.setPyerNo("");//付款方编号
 			orderLogGallery.setPyerId(oriOrdGallery.getPyeeId());//付款方账号
 			orderLogGallery.setPyerName(oriOrdGallery.getPyeeName());//付款方名称
 			orderLogGallery.setPyeeNo(oriOrdGallery.getPyerNo());//收款方编号 商户退款备付金账户
