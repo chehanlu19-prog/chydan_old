@@ -47,6 +47,9 @@ public class GalleryCreateReqDto implements BaseReqContentDto {
 	@ApiModelProperty("渠道手续费")
 	private BigDecimal galleryFeeAmt;
 
+	@ApiModelProperty("备注")
+	private String remark;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("订单号",orderId);
