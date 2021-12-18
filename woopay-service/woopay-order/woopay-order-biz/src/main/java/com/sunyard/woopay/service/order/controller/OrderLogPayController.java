@@ -65,7 +65,7 @@ public class OrderLogPayController {
 	 */
 	@ApiOperation(value = "分页查询", notes = "分页查询")
 	@GetMapping("/pageM" )
-	@PreAuthorize("@pms.hasPermission('order_orderlogpay_view')" )
+	@PreAuthorize("@pms.hasPermission('order_orderlogpayM_view')" )
 	public R getOrderLogPayPageM(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
 		return orderLogPayService.queryOrderLogPayPageM(page,queryOrderLogPayReqDto);
 	}
