@@ -33,6 +33,7 @@ import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -54,6 +55,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());//1 待还款 2 还款中 3 已记账 4 已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
+		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
+		orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
 		orderLogPay.setDeletedFlag("0");//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);

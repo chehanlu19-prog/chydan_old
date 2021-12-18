@@ -84,7 +84,12 @@ public class CrMerchantCreditInfoController {
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_add')" )
     public R save(@RequestBody CrUserCreditInfo crUserCreditInfo) {
 		crUserCreditInfo.setType("M");
-        return R.ok(crUserCreditInfoService.saveInfo(crUserCreditInfo));
+		boolean info = crUserCreditInfoService.saveInfo(crUserCreditInfo);
+		if (info) {
+			return R.ok(null,"新增信息成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     /**
@@ -98,7 +103,12 @@ public class CrMerchantCreditInfoController {
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_edit')" )
     public R updateById(@RequestBody CrUserCreditInfo crUserCreditInfo) {
 		crUserCreditInfo.setUpdatedTime(LocalDateTime.now());
-        return R.ok(crUserCreditInfoService.updateById(crUserCreditInfo));
+		boolean info = crUserCreditInfoService.updateById(crUserCreditInfo);
+		if (info) {
+			return R.ok(null,"修改信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -111,7 +121,12 @@ public class CrMerchantCreditInfoController {
     @DeleteMapping("/{userCreditId}" )
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_del')" )
     public R removeById(@PathVariable String userCreditId) {
-        return R.ok(crUserCreditInfoService.removeById(userCreditId));
+		boolean info = crUserCreditInfoService.removeById(userCreditId);
+		if (info) {
+			return R.ok(null,"删除信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 }

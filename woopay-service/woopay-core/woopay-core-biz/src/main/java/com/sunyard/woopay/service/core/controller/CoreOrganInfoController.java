@@ -82,7 +82,7 @@ public class CoreOrganInfoController {
     public R save(@RequestBody CoreOrganInfo coreOrganInfo) {
 		Boolean info = coreOrganInfoService.saveInfo(coreOrganInfo);
 		if (info) {
-			return R.ok(0,"添加成功");
+			return R.ok(null,"添加成功");
 		}else {
 		    return R.failed("添加失败");
 		}
@@ -101,7 +101,7 @@ public class CoreOrganInfoController {
     public R updateById(@RequestBody CoreOrganInfo coreOrganInfo) {
 		Boolean info = coreOrganInfoService.updateById(coreOrganInfo);
 		if (info) {
-			return R.ok(0,"添加成功");
+			return R.ok(null,"添加成功");
 		}else {
 			return R.failed("添加失败");
 		}
@@ -117,7 +117,12 @@ public class CoreOrganInfoController {
     @DeleteMapping("/{organId}" )
     @PreAuthorize("@pms.hasPermission('core_coreorganinfo_del')" )
     public R removeById(@PathVariable String organId) {
-        return R.ok(coreOrganInfoService.deleteById(organId));
+		Boolean info = coreOrganInfoService.deleteById(organId);
+		if (info) {
+			return R.ok(null,"删除成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     @ApiOperation(value = "获取平台信息", notes = "获取平台信息")

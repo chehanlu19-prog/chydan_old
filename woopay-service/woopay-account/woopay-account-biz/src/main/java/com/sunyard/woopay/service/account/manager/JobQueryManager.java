@@ -50,15 +50,19 @@ public class JobQueryManager {
             try {
                 switch (OpenAcctProcessEnum.get(acctLogApply.getApplyType())) {
                     case BIND_CARD:
+                        // 绑卡查询
                         bindCardResultQuery(acctLogApply);
                         break;
                     case OPEN_APPLY:
+                        // 开户查询
                         openResultQuery(acctLogApply);
                         break;
                     case SIGN_APPLY:
+                        // 签约查询
                         signResultQuery(acctLogApply);
                         break;
                     case INTO_PIECE_APPLY:
+                        // 进件查询
                         incomeResultQuery(acctLogApply);
                         break;
                     default:
@@ -85,10 +89,9 @@ public class JobQueryManager {
             } else if(StringUtils.equals(acctLogApply.getAcctType(), "01")){
                 accountOrCardQueryDto.setUserType("13");
             }
-            // 调用开户申请查询接口
+            // 调用通道前置中心，查询开户申请结果
             R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询开户申请结果：{}", JSONUtil.toJsonStr(result));
-
             if(result.isFail()){
                 log.error("调用通道前置中心，查询开户申请结果失败，原因：{}", JSONUtil.toJsonStr(result));
             }
@@ -123,7 +126,7 @@ public class JobQueryManager {
             } else if(StringUtils.equals(acctLogApply.getAcctType(), "01")){
                 accountOrCardQueryDto.setUserType("13");
             }
-            // 查询通道前置
+            // 调用通道前置中心，查询绑卡结果
             R<AccountOrCardQueryResDto> result = cpcnServiceFeign.accountOrCardQuery(accountOrCardQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询绑卡结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
@@ -152,6 +155,7 @@ public class JobQueryManager {
         try {
             SignStatusQuerySto signStatusQuerySto = new SignStatusQuerySto();
             signStatusQuerySto.setApplyNo(acctLogApply.getGalleryReqId());
+            // 调用通道前置中心，查询签约入网申请结果
             R<SignStatusQueryResSto> result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，查询签约入网申请结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
@@ -177,6 +181,7 @@ public class JobQueryManager {
         try {
             MerchantIntoPieceQueryDto merchantIntoPieceQueryDto = new MerchantIntoPieceQueryDto();
             merchantIntoPieceQueryDto.setApplyNo(acctLogApply.getGalleryReqId());
+            // 调用通道前置中心，查询商户进件结果
             R<MerchantIntoPieceQueryResDto> result = cpcnServiceFeign.merchantIntoPieceQuery(merchantIntoPieceQueryDto, SecurityConstants.FROM_IN);
             log.info("调用通道前置中心，商户进件结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
