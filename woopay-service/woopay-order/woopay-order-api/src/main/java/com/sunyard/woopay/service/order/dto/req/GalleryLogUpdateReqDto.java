@@ -53,6 +53,12 @@ public class GalleryLogUpdateReqDto implements BaseReqContentDto {
 	@ApiModelProperty("交易状态: 1 待支付、2 支付中、3 已支付、4支付失败 5 已记账")
 	private String  trxStatus;
 
+	@ApiModelProperty(value="返回码")
+	private String respCode;
+
+	@ApiModelProperty(value="返回描述")
+	private String respMsg;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("支付通道流水号",galleryOrderId);
