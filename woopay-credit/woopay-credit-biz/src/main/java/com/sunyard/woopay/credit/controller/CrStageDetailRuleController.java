@@ -82,7 +82,12 @@ public class CrStageDetailRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_add')" )
     public R save(@RequestBody CrStageDetailRule crStageDetailRule) {
-        return R.ok(crStageDetailRuleService.saveRule(crStageDetailRule));
+		boolean info = crStageDetailRuleService.saveRule(crStageDetailRule);
+		if (info) {
+			return R.ok(null,"新增信息成功");
+		}else {
+			return R.failed("新增失败");
+		}
     }
 
     /**
@@ -96,7 +101,12 @@ public class CrStageDetailRuleController {
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_edit')" )
     public R updateById(@RequestBody CrStageDetailRule crStageDetailRule) {
 		crStageDetailRule.setUpdatedTime(LocalDateTime.now());
-        return R.ok(crStageDetailRuleService.updateById(crStageDetailRule));
+		boolean info = crStageDetailRuleService.updateById(crStageDetailRule);
+		if (info) {
+			return R.ok(null,"修改信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -109,7 +119,12 @@ public class CrStageDetailRuleController {
     @DeleteMapping("/{ruleDetailId}" )
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_del')" )
     public R removeById(@PathVariable String ruleDetailId) {
-        return R.ok(crStageDetailRuleService.removeById(ruleDetailId));
+		boolean info = crStageDetailRuleService.removeById(ruleDetailId);
+		if (info) {
+			return R.ok(null,"删除信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 	/**

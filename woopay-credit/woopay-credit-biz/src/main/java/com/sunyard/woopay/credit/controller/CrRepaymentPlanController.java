@@ -80,7 +80,12 @@ public class CrRepaymentPlanController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crrepaymentplan_add')" )
     public R save(@RequestBody CrRepaymentPlan crRepaymentPlan) {
-        return R.ok(crRepaymentPlanService.save(crRepaymentPlan));
+		boolean info = crRepaymentPlanService.save(crRepaymentPlan);
+		if (info) {
+			return R.ok(null,"添加信息成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     /**
@@ -93,7 +98,12 @@ public class CrRepaymentPlanController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_crrepaymentplan_edit')" )
     public R updateById(@RequestBody CrRepaymentPlan crRepaymentPlan) {
-        return R.ok(crRepaymentPlanService.updateById(crRepaymentPlan));
+		boolean info = crRepaymentPlanService.updateById(crRepaymentPlan);
+		if (info) {
+			return R.ok(null,"修改信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -106,7 +116,12 @@ public class CrRepaymentPlanController {
     @DeleteMapping("/{repayPlanId}" )
     @PreAuthorize("@pms.hasPermission('credit_crrepaymentplan_del')" )
     public R removeById(@PathVariable String repayPlanId) {
-        return R.ok(crRepaymentPlanService.removeById(repayPlanId));
+		boolean info = crRepaymentPlanService.removeById(repayPlanId);
+		if (info) {
+			return R.ok(null,"删除信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 }
