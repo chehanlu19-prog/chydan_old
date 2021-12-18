@@ -97,6 +97,7 @@ public class CalculateFeeManage {
 			queryWrapper.eq("DELETED_FLAG", "0");
 			queryWrapper.eq("BLNG_GALLERY_NO", reqDto.getBlngGalleryNo());
 			queryWrapper.eq("PAY_METH_ID", reqDto.getPayMethId());
+			queryWrapper.eq("PAY_CHANNEL", reqDto.getPayChannel());
 			calcCostRule = calcCostRuleService.getOne(queryWrapper);
 		} else if (WITHDRAWAL_FEE_TYPE.equals(reqDto.getType())){
 			queryWrapper.eq("BLNG_SRC_TYPE", SRC_TYPE_PLATFORM);
