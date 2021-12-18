@@ -74,7 +74,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     /**
      * 中断地址
      */
-    @MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+    @MatchPatternList(regexp = {"",Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
     //@RangeLength(min = 8, max = 255)
     @ApiModelProperty(value = "中断地址")
     private String quitUrl;
@@ -82,7 +82,7 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     /**
      * 通知地址
      */
-    @MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+    @MatchPatternList(regexp = {"",Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
     //@RangeLength(min = 8, max = 255)
     @ApiModelProperty(value = "通知地址")
     private String notifyUrl;
