@@ -164,7 +164,7 @@
 
 <script>
   import {
-    fetchList,
+    fetchListMF,
     delObj
   } from '@/api/account/acctinfomain'
 
@@ -365,7 +365,7 @@
       // 获取数据列表
       getDataList() {
         this.dataListLoading = true
-        fetchList(Object.assign({
+        fetchListMF(Object.assign({
           current: this.pageIndex,
           size: this.pageSize
         }, this.formInline)).then(response => {
