@@ -104,21 +104,22 @@ public class SplitAcctDetail {
 		List<OrderLogSplit> bookList = new ArrayList<>();
 		Map splitMap = new HashMap();
 
-		log.info("平台服务费分账");
-		//分平台服务费 商户收款户->平台服务费
+		log.info("分平台服务费:商户收款户->平台服务费");
 		OrderLogSplit platSplit =splitCreate("00",ordPay.getPlatFeeAmt(),ordPay.getOrderId(),mchAcctElecBook,platElecBookList);
 		orderLogSplitService.saveInfo(platSplit);
-		if(!platSplit.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode())){
+		if(platSplit.getSplitStatus().equals(SplitStatusEnum.WAIT_SPLIT.getCode())){
 			galleryList.add(platSplit);
 			bookList.add(platSplit);
 		}
+		if(platSplit.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode())){
+			bookList.add(platSplit);
+		}
 
-		log.info("退款备付金分账");
-		//分退款备付金 商户收款户->退款备付金
+		log.info("分退款备付金:商户收款户->退款备付金");
 		OrderLogSplit refundSplit =splitCreate("01",ordPay.getRefundPreAmt(),ordPay.getOrderId(),mchAcctElecBook,mchRefundElecBook);
 		orderLogSplitService.saveInfo(refundSplit);
-		if(!refundSplit.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode())){
-			bookList.add(refundSplit);
+		if(!refundSplit.getSplitStatus().equals(SplitStatusEnum.ACCT_SUCCESS.getCode())){
+			bookList.add(platSplit);
 		}
 
 		log.info("营销分账");
@@ -167,10 +168,10 @@ public class SplitAcctDetail {
 		orderLogSplit.setPyeeBookNo(pyeeElecBook.getBookNo());
 		orderLogSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
 		if(orderLogSplit.getPyeeSrcTp().equals(orderLogSplit.getPyerSrcTp())){
-			orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
+			orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());
 		}
 		if(orderLogSplit.getSplitAmt().compareTo(BigDecimal.ZERO)<=0){
-			orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
+			orderLogSplit.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
 		}
 		return orderLogSplit;
 	}
@@ -220,6 +221,9 @@ public class SplitAcctDetail {
 			mktSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
 			if(mktSplit.getPyeeSrcTp().equals(mktSplit.getPyerSrcTp())){
 				mktSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
+			}
+			if(mktSplit.getSplitAmt().compareTo(BigDecimal.ZERO)<=0){
+				mktSplit.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
 			}
 			log.info("登记分账信息表-营销分账实体参数：{}",mktSplit);
 			if(!orderLogSplitService.saveInfo(mktSplit)){
