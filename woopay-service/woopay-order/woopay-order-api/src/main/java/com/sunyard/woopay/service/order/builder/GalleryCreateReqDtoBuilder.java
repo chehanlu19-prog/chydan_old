@@ -23,6 +23,7 @@ public class GalleryCreateReqDtoBuilder extends GalleryCreateReqDto {
         GalleryCreateReqDtoBuilder builder = instance();
         builder.setOrderId(orderLogFund.getOrderId());
         builder.setOrderType("02");
+        builder.setPyerNo(orderLogFund.getBlngSrcId());
         builder.setPyerId(elecBookPo.getOutUserId());
         builder.setPyerName(elecBookPo.getAcctName());
         builder.setPyeeNo(orderLogFund.getBlngSrcId());

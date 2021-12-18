@@ -345,6 +345,17 @@ public class OrderLogFundBuilder extends OrderLogFund {
         return this;
     }
 
+    public OrderLogFundBuilder bankId(String bankId) {
+        this.setBankId(bankId);
+        return this;
+    }
+
+    public OrderLogFundBuilder bankAccountType(String bankAccountType) {
+        this.setBankAccountType(bankAccountType);
+        return this;
+    }
+
+
     /**
      * 构造函数
      *

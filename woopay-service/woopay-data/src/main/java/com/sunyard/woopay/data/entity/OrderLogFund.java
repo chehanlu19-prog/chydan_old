@@ -229,5 +229,9 @@ public class OrderLogFund extends Model<OrderLogFund> {
     @ApiModelProperty(value = "记账状态:0-未记账  1-已记账")
     private String acctStatus;
 
-    private String eBankPayURL;
+    private String ebankPayUrl;
+
+    private String bankId;
+
+    private String bankAccountType;
 }

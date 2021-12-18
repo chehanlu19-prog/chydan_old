@@ -288,14 +288,14 @@ public class ExchangeApiController {
     @ApiSign
     @Inner(value = false)
     @PostMapping(value = "/order/recharge")
-    public ApiRespDto<String> recharge(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
+    public ApiRespDto<OrderPayRechargeRespContent> recharge(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
         return ApiRespDto.success().build(rechargeManager.service(reqDto));
     }
 
     @Inner(value = false)
     @ApiOperation(value = "记账交易", notes = "记账交易")
     @PostMapping(value = "/order/inner/recharge")
-    public ApiRespDto<String> rechargeInner(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
+    public ApiRespDto<OrderPayRechargeRespContent> rechargeInner(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
         reqDto.getContent().validateParam();
         return ApiRespDto.success().build(rechargeManager.service(reqDto));
     }

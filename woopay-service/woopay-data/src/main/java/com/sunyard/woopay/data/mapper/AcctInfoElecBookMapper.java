@@ -74,5 +74,5 @@ public interface AcctInfoElecBookMapper extends WoopayBaseMapper<AcctInfoElecBoo
      * @param bookType
      * @return
      */
-    ElecBookPo queryElecBook(String acctNo, String bookType);
+    ElecBookPo queryElecBook(@Param("acctNo") String acctNo, @Param("bookType") String bookType);
 }

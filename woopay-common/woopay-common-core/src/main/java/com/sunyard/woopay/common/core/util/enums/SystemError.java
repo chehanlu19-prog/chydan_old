@@ -8,7 +8,7 @@ package com.sunyard.woopay.common.core.util.enums;
  */
 public enum SystemError implements EnumAware {
 
-    UNKNOWN_ERROR("UNKNOWN_ERROR", "未知异常"),;
+    UNKNOWN_ERROR("UNKNOWN_ERROR", "系统异常"),;
     private String code;
     private String msg;
 

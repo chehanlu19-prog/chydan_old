@@ -6,9 +6,7 @@ import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @author li.xiang
@@ -148,12 +146,12 @@ public interface WoopayOrderFeign {
      * @param outOrderId
      * @return
      */
-    @PostMapping(value = "/order/recharge/query")
+    @GetMapping(value = "/orderlogfund/recharge/query")
     R<OrderLogFund> queryRecharge(@RequestParam("outOrderId") String outOrderId);
 
-    @PostMapping(value = "/order/recharge/save")
+    @PostMapping(value = "/orderlogfund/recharge/save")
     R<Boolean> saveOrderLogFund(@RequestBody OrderLogFund orderLogFund);
 
-    @PostMapping(value = "/order/recharge/update")
-    R<Boolean> updateOrderLogFund(OrderLogFund orderLogFund);
+    @PostMapping(value = "/orderlogfund/recharge/update")
+    R<Boolean> updateOrderLogFund(@RequestBody OrderLogFund orderLogFund);
 }

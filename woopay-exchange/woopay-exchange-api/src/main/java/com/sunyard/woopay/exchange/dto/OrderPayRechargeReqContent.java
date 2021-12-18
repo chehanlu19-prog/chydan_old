@@ -97,7 +97,24 @@ public class OrderPayRechargeReqContent implements ApiReqContentDto {
      */
     @MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
     @RangeLength(min = 8, max = 255)
+    @ApiModelProperty(value = "回调 URL 地址")
     private String pageURL;
+
+    /**
+     * 银行ID
+     */
+    @NotNull
+    @RangeLength(min = 3, max = 5)
+    @ApiModelProperty(value = "银行ID")
+    private String bankId;
+
+    /**
+     * 账户类型：11=个人账户 12=企业账户
+     */
+    @NotNull
+    @RangeValues({"11", "12"})
+    @ApiModelProperty(value = "账户类型：11=个人账户 12=企业账户")
+    private String bankAccountType;
 
     @Override
     public void validateParam() {
