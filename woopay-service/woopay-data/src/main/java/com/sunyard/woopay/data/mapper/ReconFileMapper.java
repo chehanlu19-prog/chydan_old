@@ -15,43 +15,19 @@
  * Author: woopay
  */
 
-package com.sunyard.woopay.service.recon.dto;
+package com.sunyard.woopay.data.mapper;
 
-import lombok.Data;
-
-import java.time.LocalDateTime;
+import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.entity.ReconFile;
+import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 对账文件生成记录表
+ * 对账文件表
  *
  * @author daoq.c
- * @date 2021-05-10 16:04:15
+ * @date 2021-12-18 11:54:19
  */
-@Data
+@Mapper
+public interface ReconFileMapper extends WoopayBaseMapper<ReconFile> {
 
-public class BoaFileRecordDto  {
-
-
-
-    private String id;
-
-    private String bizSysId;
-
-    private String bizUserId;
-
-    private String eventId;
-
-    private String[] boaDate;
-
-    private String fileName;
-
-    private String bucketName;
-
-    private String type;
-
-    private Long fileSize;
-
-    private LocalDateTime createTime;
-
-    private LocalDateTime updateTime;
-    }
+}
