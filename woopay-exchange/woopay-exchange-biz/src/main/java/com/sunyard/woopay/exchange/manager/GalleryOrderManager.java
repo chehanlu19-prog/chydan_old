@@ -3,7 +3,6 @@ package com.sunyard.woopay.exchange.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -479,10 +478,10 @@ public class GalleryOrderManager {
 		platCalcuFee.setOrderPayAmt(orderLogPay.getOrderSumAmt().toString());
 		platCalcuFee.setType("01");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		platCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
-		log.info("调计费中心计算平台服务费入参:{}",platCalcuFee);
+		log.info("调【计费中心】计算平台服务费入参:{}",platCalcuFee);
 		R platCalcResult =txnBaseFeign.calclateFee(platCalcuFee);
-		log.info("调计费中心计算平台服务费入参:{}",platCalcResult);
-		if(platCalcResult.isFail()){
+		log.info("调【计费中心】计算平台服务费出参:{}",platCalcResult);
+		if(!platCalcResult.isSuccess()){
 			throw new OrderPayDealException(platCalcResult.getCode()+"",platCalcResult.getMsg());
 		}
 		String platFeeAmt = (String) platCalcResult.getData();
@@ -494,10 +493,10 @@ public class GalleryOrderManager {
 		refundCalcuFee.setOrderPayAmt(orderLogPay.getOrderSumAmt().toString());
 		refundCalcuFee.setType("02");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		refundCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
-		log.info("调计费中心计算退款备付金费用入参:{}",refundCalcuFee);
+		log.info("调【计费中心】计算退款备付金费用入参:{}",refundCalcuFee);
 		R refundCalcResult =txnBaseFeign.calclateFee(refundCalcuFee);
-		log.info("调计费中心计算退款备付金费用出参:{}",refundCalcResult);
-		if(refundCalcResult.isFail()){
+		log.info("调【计费中心】计算退款备付金费用出参:{}",refundCalcResult);
+		if(!refundCalcResult.isSuccess()){
 			throw new OrderPayDealException(refundCalcResult.getCode()+"",refundCalcResult.getMsg());
 		}
 		String refundPreAmt = (String) refundCalcResult.getData();
@@ -514,10 +513,12 @@ public class GalleryOrderManager {
 		gallerycalcuFee.setOrderPayAmt(String.valueOf(sumGalleryAmt));
 		gallerycalcuFee.setType("03");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		gallerycalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
-		log.info("调计费中心计算通道手续费入参:{}",gallerycalcuFee);
+		gallerycalcuFee.setPayMethId(reqContentDto.getPayMethId());
+		gallerycalcuFee.setPayChannel("02");
+		log.info("调【计费中心】计算通道手续费入参:{}",gallerycalcuFee);
 		R galleryCalcResult =txnBaseFeign.calclateFee(gallerycalcuFee);
-		log.info("调计费中心计算通道手续费入参:{}",galleryCalcResult);
-		if(galleryCalcResult.isFail()){
+		log.info("调【计费中心】计算通道手续费出参:{}",galleryCalcResult);
+		if(!galleryCalcResult.isSuccess()){
 			throw new OrderPayDealException(galleryCalcResult.getCode()+"",galleryCalcResult.getMsg());
 		}
 		String galleryFeeAmt = (String) galleryCalcResult.getData();
@@ -527,10 +528,10 @@ public class GalleryOrderManager {
 		updateReqDto.setGalleryFeeAmt(new BigDecimal(refundPreAmt));
 		updateReqDto.setRefundPreAmt(new BigDecimal(galleryFeeAmt));
 		updateReqDto.setOrderId(orderLogPay.getOrderId());
-		log.info("调订单中心更新手续费信息入参:{}",updateReqDto);
+		log.info("调【订单中心】更新手续费信息入参:{}",updateReqDto);
 		R upResult = woopayOrderFeign.updateById(updateReqDto);
-		log.info("调订单中心更新手续费信息入参:{}",upResult);
-		if(upResult.isFail()){
+		log.info("调【订单中心】更新手续费信息出参:{}",upResult);
+		if(!upResult.isSuccess()){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		orderLogPay.setPlatFeeAmt(new BigDecimal(platFeeAmt));

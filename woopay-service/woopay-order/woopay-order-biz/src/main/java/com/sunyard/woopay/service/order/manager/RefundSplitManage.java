@@ -25,7 +25,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,6 +54,9 @@ public class RefundSplitManage {
 
 	@Autowired
 	private PaySplitAcctManage paySplitAcctManage;
+
+	@Autowired
+	private SplitAcctDetail splitAcctDetail;
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
@@ -109,14 +111,14 @@ public class RefundSplitManage {
 					}
 				}
 				//商户收款户分账 生成分账流水 退首次支付金额 退款备付金-》商户收款户
-				OrderLogSplit mchRefund = paySplitAcctManage.splitCreate("04", orderLogPay.getPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
+				OrderLogSplit mchRefund = splitAcctDetail.splitCreate("04", orderLogPay.getPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
 				orderLogSplitService.saveInfo(mchRefund);
 				bookList.add(mchRefund);
 
 				OrderLogSplit funderRefundSplit = new OrderLogSplit();
 				//资方分账 退垫资金额 退款备付金-》资金方账户
 				if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode())) { //已记账
-					funderRefundSplit = paySplitAcctManage.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
+					funderRefundSplit = splitAcctDetail.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
 					orderLogSplitService.saveInfo(funderRefundSplit);
 					galleryList.add(funderRefundSplit);
 					bookList.add(funderRefundSplit);
