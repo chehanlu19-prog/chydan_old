@@ -89,8 +89,6 @@ public class OpenSignManager {
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
                 if(StringUtils.equals(respDto.getResult(), "S")){
-                    coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.SIGN_APPLY.getCode());
-                    coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("签约入网成功！");
                 } else {
                     return R.failed(respDto.getResultMsg());
@@ -173,8 +171,6 @@ public class OpenSignManager {
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
                 if(StringUtils.equals(respDto.getResult(), "S")){
-                    coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode());
-                    coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("商户进件受理成功！");
                 } else {
                     return R.failed(respDto.getResultMsg());

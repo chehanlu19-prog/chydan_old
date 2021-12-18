@@ -62,14 +62,14 @@ public class AccountTradeManager {
                             .eq(AcctInfoMain::getAcctNo, amtTradeAcctReqDto.getAcctNo()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
             if(null == acctInfoMain){
-                return R.failed("未查询到电子账户！");
+                return R.failed("未查询到电子账户【"+amtTradeAcctReqDto.getAcctNo()+"】！");
             }
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.getOne(
                     Wrappers.<AcctInfoElecBook>query().lambda()
                             .eq(AcctInfoElecBook::getBookNo, amtTradeAcctReqDto.getBookNo()));
             if(null == acctInfoElecBook){
-                return R.failed("未查询到电子账簿！");
+                return R.failed("未查询到电子账簿【"+amtTradeAcctReqDto.getBookNo()+"】！");
             }
             // 执行记账
             R result = executeRecordAcct(amtTradeAcctReqDto, acctInfoElecBook, acctInfoMain);
@@ -109,17 +109,16 @@ public class AccountTradeManager {
                 acctTradeService.pay(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
             case REFUND:
-                // TODO 校验原记账流水
                 // 校验提现金额，是否大于电子账簿可用余额
                 if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
-                    return R.failed("电子账簿可用余额资金不足，无法进行退款记账！");
+                    return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】可用余额资金不足，无法进行退款记账！");
                 }
                 acctTradeService.refund(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
             case WITHDRAWAL:
                 // 校验提现金额，是否大于电子账簿可用余额
                 if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
-                    return R.failed("电子账簿可用余额资金不足，无法进行提现记账！");
+                    return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】可用余额资金不足，无法进行提现记账！");
                 }
                 acctTradeService.withdrawal(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
