@@ -141,13 +141,13 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
 		if(bizScenes.equals("00") && (merchantRemark == null || merchantRemark.getMbrInfo() == null || StringUtils.isEmpty(merchantRemark.getMbrInfo().getMbrId()))){
 			throw new ParamValidateMissException(ParamValidateError.MBR_ID_NO_ERROR);
 		}
-		if(!returnUrl.equals("") && (returnUrl.length()<8 || returnUrl.length()>255)){
+		if(returnUrl != null && !returnUrl.equals("") && (returnUrl.length()<8 || returnUrl.length()>255)){
 			throw new ParamValidateMissException(ParamValidateError.RETURNURL_ILL_ERROR);
 		}
-		if(!quitUrl.equals("") && (quitUrl.length()<8 || quitUrl.length()>255)){
+		if(quitUrl != null && !quitUrl.equals("") && (quitUrl.length()<8 || quitUrl.length()>255)){
 			throw new ParamValidateMissException(ParamValidateError.QUITURL_ILL_ERROR);
 		}
-		if(!notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
+		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
 			throw new ParamValidateMissException(ParamValidateError.NOTIFYURL_ILL_ERROR);
 		}
 		if(merchantRemark!=null && merchantRemark.getMbrInfo()!=null && merchantRemark.getMbrInfo().getMbrPhn()!=null && merchantRemark.getMbrInfo().getMbrPhn()!="" && !(RegularUtil.regularEx(Regulars.regEx5,merchantRemark.getMbrInfo().getMbrPhn()))){
