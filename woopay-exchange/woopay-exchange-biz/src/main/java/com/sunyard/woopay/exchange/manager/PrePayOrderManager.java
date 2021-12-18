@@ -94,7 +94,7 @@ public class PrePayOrderManager {
      * @return
      */
     public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
-		reqContentDto.validateParam();
+//		reqContentDto.validateParam();
         // 参数校验
         log.info("判断外部订单号是否重复!");
         validateDuplicate(reqContentDto.getOutOrderId());
