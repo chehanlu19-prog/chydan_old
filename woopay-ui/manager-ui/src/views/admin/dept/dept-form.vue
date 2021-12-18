@@ -111,6 +111,7 @@
 		},
     created() {
       this.getTreeselect();
+      this.selectType('');
     },
 		methods: {
       selectType(v){
@@ -180,7 +181,6 @@
             children: response.data.data
           };
           this.deptOptions.push(dept)
-          console.log(this.deptOptions,"this.deptOptions")
         });
       },
 			/** 转换菜单数据结构 */
