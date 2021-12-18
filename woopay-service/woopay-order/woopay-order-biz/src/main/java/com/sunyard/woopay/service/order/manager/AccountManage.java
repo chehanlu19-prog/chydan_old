@@ -43,6 +43,11 @@ public class AccountManage {
 	 */
 	 public  boolean tradeAcctSplit(List<OrderLogSplit> bookList){
 		 //账户中心-资金分账
+		 log.info("调账户中心-资金记账开始");
+		 if(bookList.size()<=0){
+			 log.info("该订单没有需要记账的分账流水！");
+		 	return true;
+		 }
 		 AmtSplitAcctReqDto reqDto = new AmtSplitAcctReqDto();
 		 List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
 		 for(OrderLogSplit orderLogSplit : bookList){

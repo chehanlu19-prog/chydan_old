@@ -59,7 +59,7 @@ public class OrderManager {
 				SplitItem splitItem1 = list.get(i);
 				BeanUtils.copyProperties(splitItem1, splitItem);
 				if(splitItem1.getSplitAmount() != null){
-					String reqSplitAmount = NumberUtils.centToYuanAsString(splitItem1.getSplitAmount());
+					String reqSplitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
 					splitItem.setSplitAmount(reqSplitAmount);
 				}
 				imageInfoList.add(splitItem);

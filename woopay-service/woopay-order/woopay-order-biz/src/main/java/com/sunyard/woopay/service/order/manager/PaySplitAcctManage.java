@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -75,20 +76,21 @@ public class PaySplitAcctManage {
 				}
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");
 				List<OrderLogSplit> bookList = (List<OrderLogSplit>)((Map)result.getData()).get("bookList");
+
 				//调通道记账
 				boolean galleryFlag = gallerySplit(galleryList);
 				//如果通道记账成功，则调账户中心记账
-				if (galleryFlag){
+				if (galleryFlag && bookList.size()>0){
 					if(!accountManage.tradeAcctSplit(bookList)){
 						continue;
 					}
 					//批量更新分账信息 已记账
 					orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
-					//更新支付订单表的订单状态为：已记账
-					ordPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-					ordPay.setUpdatedTime(LocalDateTime.now());
-					orderLogPayService.updateById(ordPay);
 				}
+				//更新支付订单表的订单状态为：已记账
+				ordPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
+				ordPay.setUpdatedTime(LocalDateTime.now());
+				orderLogPayService.updateById(ordPay);
 			}catch (Exception e){
 				log.info("当前订单号【{}】分账失败",ordPay.getOrderId(),e);
 			}
@@ -105,6 +107,10 @@ public class PaySplitAcctManage {
 	public boolean gallerySplit(List<OrderLogSplit> galleryList){
 		log.info("调通道前置 进行余额转账");
 		boolean successFlag = true;
+		if(galleryList.size()<=0){
+			log.info("无需要调通道转账的分账流水！");
+			return successFlag;
+		}
 		for(OrderLogSplit orderLogSplit : galleryList){
 			//更新分账状态为分账中
 			if(!orderLogSplitService.updateSplitStatus(orderLogSplit,SplitStatusEnum.SPLITING.getCode())){
@@ -115,21 +121,20 @@ public class PaySplitAcctManage {
 			//余额转账
 			R fResult = cannelFeign.payApi(payApiDto(orderLogSplit));
 			if(!fResult.isSuccess()){
-				log.info("调支付通道延迟分账失败！");
+				log.info("调支付通道失败！");
 				successFlag =false;
 				continue;
 			}
-			//todo 模拟返回 通道转账结果
-			PayApiResDto resDto = new PayApiResDto();
-			resDto.setAmount("100");
-			resDto.setStatus("30");//分账状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
-
+			PayApiResDto resDto =ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
 			//更新分账状态
-			if(resDto.getStatus().equals("40")){
+			if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50") ){
 				orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
 			}else if(resDto.getStatus().equals("30")){
 				orderLogSplit.setSplitStatus("3");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
 			}
+			orderLogSplit.setUpdatedTime(LocalDateTime.now());
+			orderLogSplit.setRespCode(resDto.getResponseCode());
+			orderLogSplit.setRespMsg(resDto.getResponseMessage());
 			orderLogSplitService.updateById(orderLogSplit);
 			//如果不是转账成功的状态，则账户中心的分账标识置为否
 			if (!resDto.getStatus().equals("30")){

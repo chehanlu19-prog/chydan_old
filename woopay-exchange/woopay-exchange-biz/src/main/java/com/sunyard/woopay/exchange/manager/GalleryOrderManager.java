@@ -32,7 +32,6 @@ import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
 import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
-import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
@@ -130,7 +129,7 @@ public class GalleryOrderManager {
             throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
         }
         PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
-        log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(respDto));
+        log.info("收到订单服务返回的支付订单信息：【{}】", respDto);
 
         //校验查询出来的订单信息
 		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getOrderPayAmt())!=0){
@@ -416,16 +415,21 @@ public class GalleryOrderManager {
 		String galleryOrderId = saveGalleryInfo(payApiDto,orderLogPay);
 		//设置通道流水号
 		payApiDto.setTxSN(galleryOrderId);//交易流水号
-		if(reqContentDto.getPayMethId().equals("00")) {
+	/*	if(reqContentDto.getPayMethId().equals("00")) {
 			//组分账结算域
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
-			SplitItem splitItem = new SplitItem();
-			splitItem.setSplitTxSN(galleryOrderId);
-			splitItem.setSplitUserID("0001");
-			splitItem.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
-			splitItems.add(splitItem);
+			SplitItem splitGalleryFee = new SplitItem();
+			splitGalleryFee.setSplitTxSN(galleryOrderId);
+			splitGalleryFee.setSplitUserID("0001");
+			splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
+			splitItems.add(splitGalleryFee);
+			SplitItem splitMchFee = new SplitItem();
+			splitMchFee.setSplitTxSN(sequence.nextNo());
+			splitMchFee.setSplitUserID(elecAcctQueryRespDto.getOutUserId());
+			splitMchFee.setSplitAmount(orderLogPay.getOrderPayAmt().subtract(feeDto.getGalleryFeeAmt()).toString());
+			splitItems.add(splitMchFee);
 			payApiDto.setSplitItemsList(splitItems);//分账结算域
-		}
+		}*/
         //调用中金通道下单
         log.info("通道下单输入信息：【{}】", payApiDto);
         R r = cpcnServiceFeign.payApi(payApiDto);
@@ -525,8 +529,8 @@ public class GalleryOrderManager {
 		//更新平台手续费 退款备付金 通道手续费
 		PayOrderUpdateReqDto updateReqDto = new PayOrderUpdateReqDto();
 		updateReqDto.setPlatFeeAmt(new BigDecimal(platFeeAmt));
-		updateReqDto.setGalleryFeeAmt(new BigDecimal(refundPreAmt));
-		updateReqDto.setRefundPreAmt(new BigDecimal(galleryFeeAmt));
+		updateReqDto.setGalleryFeeAmt(new BigDecimal(galleryFeeAmt));
+		updateReqDto.setRefundPreAmt(new BigDecimal(refundPreAmt));
 		updateReqDto.setOrderId(orderLogPay.getOrderId());
 		log.info("调【订单中心】更新手续费信息入参:{}",updateReqDto);
 		R upResult = woopayOrderFeign.updateById(updateReqDto);
