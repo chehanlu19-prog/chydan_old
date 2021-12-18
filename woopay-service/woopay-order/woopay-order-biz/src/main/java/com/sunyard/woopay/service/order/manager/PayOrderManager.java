@@ -266,6 +266,7 @@ public class PayOrderManager {
             //登记订单支付通道流水表
             OrderLogGallery orderLogGallery = new OrderLogGallery();
             BeanUtils.copyProperties(reqDto, orderLogGallery);
+			orderLogGallery.setRemark(reqDto.getRemark());
             // 生成主键
             orderLogGallery.setGalleryOrderId(sequence.nextNo());
             orderLogGalleryService.saveInfo(orderLogGallery);

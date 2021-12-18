@@ -32,6 +32,7 @@ import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
 import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
+import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
@@ -371,6 +372,20 @@ public class GalleryOrderManager {
             payApiDto.setBankAccountNumber("");//支付类型为 33、分期控制标识为 20- 指定分期必填(支付宝分期不需要填)
             payApiDto.setNumberOfInstallments("");//分期期数
 			payApiDto.setPayeeAccountNumber("");
+			//组分账结算域
+			ArrayList<SplitItem> splitItems = new ArrayList<>();
+			SplitItem splitGalleryFee = new SplitItem();
+			splitGalleryFee.setSplitTxSN(sequence.nextNo());
+			splitGalleryFee.setSplitUserID("007441");
+			splitGalleryFee.setSplitAccountNumber("0001");
+			splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
+			splitItems.add(splitGalleryFee);
+			SplitItem splitMchFee = new SplitItem();
+			splitMchFee.setSplitTxSN(sequence.nextNo());
+			splitMchFee.setSplitUserID(elecAcctQueryRespDto.getOutUserId());
+			splitMchFee.setSplitAmount(orderLogPay.getOrderPayAmt().subtract(feeDto.getGalleryFeeAmt()).toString());
+			splitItems.add(splitMchFee);
+			payApiDto.setSplitItemsList(splitItems);//分账结算域
 
             //跳转前来源: 10=App、20=H5、30=公众号、40=小程序
             //支付方式:45=H5支付（PayType=30、31、32、33）、46=APP支付（PayType=30、31、 32、33）、47=手机迷你付（PayType=33）、
@@ -415,21 +430,6 @@ public class GalleryOrderManager {
 		String galleryOrderId = saveGalleryInfo(payApiDto,orderLogPay);
 		//设置通道流水号
 		payApiDto.setTxSN(galleryOrderId);//交易流水号
-	/*	if(reqContentDto.getPayMethId().equals("00")) {
-			//组分账结算域
-			ArrayList<SplitItem> splitItems = new ArrayList<>();
-			SplitItem splitGalleryFee = new SplitItem();
-			splitGalleryFee.setSplitTxSN(galleryOrderId);
-			splitGalleryFee.setSplitUserID("0001");
-			splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
-			splitItems.add(splitGalleryFee);
-			SplitItem splitMchFee = new SplitItem();
-			splitMchFee.setSplitTxSN(sequence.nextNo());
-			splitMchFee.setSplitUserID(elecAcctQueryRespDto.getOutUserId());
-			splitMchFee.setSplitAmount(orderLogPay.getOrderPayAmt().subtract(feeDto.getGalleryFeeAmt()).toString());
-			splitItems.add(splitMchFee);
-			payApiDto.setSplitItemsList(splitItems);//分账结算域
-		}*/
         //调用中金通道下单
         log.info("通道下单输入信息：【{}】", payApiDto);
         R r = cpcnServiceFeign.payApi(payApiDto);
@@ -555,6 +555,7 @@ public class GalleryOrderManager {
         galleryCreateReqDto.setPyeeId(payApiDto.getPayeeAccountNumber());//收款方账号
         galleryCreateReqDto.setPyeeName(orderLogPay.getMerchantName());//收款方名称
         galleryCreateReqDto.setAmt(orderLogPay.getOrderPayAmt());//交易金额
+		galleryCreateReqDto.setRemark(JSONUtil.toJsonStr(payApiDto.getSplitItemsList()));
         R result = woopayOrderFeign.galleryCreate(galleryCreateReqDto);
         if(result.isFail()){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
