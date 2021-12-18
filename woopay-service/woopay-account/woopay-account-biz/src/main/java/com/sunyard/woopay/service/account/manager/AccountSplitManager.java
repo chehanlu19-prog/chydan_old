@@ -71,10 +71,10 @@ public class AccountSplitManager {
                         Wrappers.<AcctInfoElecBook>query().lambda()
                                 .eq(AcctInfoElecBook::getBookNo, splitInfo.getPayBookNo()));
                 if(null == payElecBook){
-                    return R.failed("未查询到电子账簿！！！");
+                    return R.failed("未查询到电子账簿【"+splitInfo.getPayBookNo()+"】！！！");
                 }
                 if(new BigDecimal(splitInfo.getSplitAmount()).compareTo(payElecBook.getUsableAmt()) == 1){
-                    return R.failed("电子账簿可用余额资金不足，无法进行分账！");
+                    return R.failed("电子账簿【"+splitInfo.getPayBookNo()+"】可用余额资金不足，无法进行分账！");
                 }
                 // 电子账簿出账资金
                 payElecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
@@ -93,7 +93,7 @@ public class AccountSplitManager {
                         Wrappers.<AcctInfoElecBook>query().lambda()
                                 .eq(AcctInfoElecBook::getBookNo, splitInfo.getRecvBookNo()));
                 if(null == recvElecBook){
-                    return R.failed("未查询到电子账簿！！！");
+                    return R.failed("未查询到电子账簿【"+splitInfo.getRecvBookNo()+"】！！！");
                 }
                 // 电子账簿入账资金
                 recvElecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
