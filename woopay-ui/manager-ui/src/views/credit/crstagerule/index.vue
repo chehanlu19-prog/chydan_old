@@ -117,7 +117,6 @@
             },
             handleSave: function (row, done,loading) {
               row.createdUserId = this.userInfo.userId;
-              row.updatedUserId = this.userInfo.userId;
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()
