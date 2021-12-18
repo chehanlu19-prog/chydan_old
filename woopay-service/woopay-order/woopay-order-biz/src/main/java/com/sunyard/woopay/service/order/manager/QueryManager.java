@@ -1,8 +1,12 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -12,8 +16,12 @@ import com.sunyard.woopay.service.channel.dto.request.RefundQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.PayQueryResDto;
 import com.sunyard.woopay.service.channel.dto.response.RefundQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.dto.req.GalleryLogQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
+import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
+import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
@@ -49,6 +57,9 @@ public class QueryManager {
 	@Autowired
 	private IntoFeign intoFeign;
 
+	@Autowired
+	private WoopayOrderFeign woopayOrderFeign;
+
 	private final OrderLogPayService orderLogPayService;
 
 	private final OrderLogRefundService orderLogRefundService;
@@ -61,30 +72,44 @@ public class QueryManager {
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAYING.getCode(),"","" );
 
 		for(OrderLogPay orderLogPay :orderList){
-			PayQueryDto payQueryDto = new PayQueryDto();
-			payQueryDto.setTxSN(orderLogPay.getOrderId());
-			payQueryDto.setSourceTxTime("");
-		/*	log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
-			R result = cannelFeign.payQuery(payQueryDto);
+			//TODO 获取通道流水表状态为支付中
+			String galleryId = "";
+			//查询通道流水信息-查询原通道流水号
+			GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
+			reqDto.setOrderId(orderLogPay.getOrderId());
+			reqDto.setOrderType("00");//支付订单
+			R result= woopayOrderFeign.galleryLogQuery(reqDto);
 			if(result.isFail()){
-				log.info("调通道前置发起订单查询失败，失败原因：{}",result.getMsg());
+				throw new OrderPayDealException("","查询原通道流水号失败!");
 			}
-			PayQueryResDto respDto = ConvertUtils.convertData(result.getData(),PayQueryResDto.class);
-			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);*/
 
-			//todo 模拟返回参数
-			PayQueryResDto respDto = new PayQueryResDto();
-			respDto.setTxSN(orderLogPay.getOrderId());
-			respDto.setAmount(orderLogPay.getOrderPayAmt().toString());
-			respDto.setStatus("30");
-			respDto.setPayAmount(orderLogPay.getOrderPayAmt().toString());
+			log.info("查询通道流水信息返回结果：{}",result);
+			GalleryQueryListRespDto galleryrespDto = ConvertUtils.convertData(result.getData(),GalleryQueryListRespDto.class);
+			List<GalleryQueryRespDto> list = galleryrespDto.getGalleryQueryList();
+			for(GalleryQueryRespDto respDto:list){
+				if(respDto.getTrxStatus().equals(GalleryOrderStatusEnum.PAYTING.getCode())){
+					galleryId = respDto.getGalleryOrderId();
+				}
+			}
+			PayQueryDto payQueryDto = new PayQueryDto();
+			payQueryDto.setTxSN(galleryId);
+			payQueryDto.setSourceTxTime("");
+			log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
+			R result1 = cannelFeign.payQuery(payQueryDto);
+			if(result1.isFail()){
+				log.info("调通道前置发起订单查询失败，失败原因：{}",result1.getMsg());
+				continue;
+			}
+			PayQueryResDto respDto = ConvertUtils.convertData(result1.getData(),PayQueryResDto.class);
+			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);
 
 			PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
 			respDto1.setGalleryPayNo(respDto.getTxSN());
-			respDto1.setOrderId(respDto.getTxSN());
-			respDto1.setPayAmt(new BigDecimal(respDto.getPayAmount()).divide(new BigDecimal(100)));
+			respDto1.setOrderId(orderLogPay.getOrderId());
+			respDto1.setPayAmt(new BigDecimal(respDto.getAmount()));
 			respDto1.setRespCode(respDto.getResponseCode());
 			respDto1.setRespMsg(respDto.getResponseMessage());
+			respDto1.setResponseTime(respDto.getResponseTime());
 			/**
 			 * 支付状态: 10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
 			 */
@@ -92,6 +117,8 @@ public class QueryManager {
 				respDto1.setOrderStatus("3");
 			}else if(respDto.getStatus().equals("40")){
 				respDto1.setOrderStatus("4");
+			}else if(respDto.getStatus().equals("50")){
+				respDto1.setOrderStatus("5");
 			}
 			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
 			if(StringUtils.isNotEmpty(respDto1.getOrderStatus())){
