@@ -32,7 +32,6 @@ import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
 import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
-import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
@@ -130,7 +129,7 @@ public class GalleryOrderManager {
             throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
         }
         PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
-        log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(respDto));
+        log.info("收到订单服务返回的支付订单信息：【{}】", respDto);
 
         //校验查询出来的订单信息
 		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getOrderPayAmt())!=0){
@@ -416,16 +415,21 @@ public class GalleryOrderManager {
 		String galleryOrderId = saveGalleryInfo(payApiDto,orderLogPay);
 		//设置通道流水号
 		payApiDto.setTxSN(galleryOrderId);//交易流水号
-		if(reqContentDto.getPayMethId().equals("00")) {
+	/*	if(reqContentDto.getPayMethId().equals("00")) {
 			//组分账结算域
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
-			SplitItem splitItem = new SplitItem();
-			splitItem.setSplitTxSN(galleryOrderId);
-			splitItem.setSplitUserID("0001");
-			splitItem.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
-			splitItems.add(splitItem);
+			SplitItem splitGalleryFee = new SplitItem();
+			splitGalleryFee.setSplitTxSN(galleryOrderId);
+			splitGalleryFee.setSplitUserID("0001");
+			splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
+			splitItems.add(splitGalleryFee);
+			SplitItem splitMchFee = new SplitItem();
+			splitMchFee.setSplitTxSN(sequence.nextNo());
+			splitMchFee.setSplitUserID(elecAcctQueryRespDto.getOutUserId());
+			splitMchFee.setSplitAmount(orderLogPay.getOrderPayAmt().subtract(feeDto.getGalleryFeeAmt()).toString());
+			splitItems.add(splitMchFee);
 			payApiDto.setSplitItemsList(splitItems);//分账结算域
-		}
+		}*/
         //调用中金通道下单
         log.info("通道下单输入信息：【{}】", payApiDto);
         R r = cpcnServiceFeign.payApi(payApiDto);
@@ -478,10 +482,10 @@ public class GalleryOrderManager {
 		platCalcuFee.setOrderPayAmt(orderLogPay.getOrderSumAmt().toString());
 		platCalcuFee.setType("01");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		platCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
-		log.info("调计费中心计算平台服务费入参:{}",platCalcuFee);
+		log.info("调【计费中心】计算平台服务费入参:{}",platCalcuFee);
 		R platCalcResult =txnBaseFeign.calclateFee(platCalcuFee);
-		log.info("调计费中心计算平台服务费入参:{}",platCalcResult);
-		if(platCalcResult.isFail()){
+		log.info("调【计费中心】计算平台服务费出参:{}",platCalcResult);
+		if(!platCalcResult.isSuccess()){
 			throw new OrderPayDealException(platCalcResult.getCode()+"",platCalcResult.getMsg());
 		}
 		String platFeeAmt = (String) platCalcResult.getData();
@@ -493,10 +497,10 @@ public class GalleryOrderManager {
 		refundCalcuFee.setOrderPayAmt(orderLogPay.getOrderSumAmt().toString());
 		refundCalcuFee.setType("02");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		refundCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
-		log.info("调计费中心计算退款备付金费用入参:{}",refundCalcuFee);
+		log.info("调【计费中心】计算退款备付金费用入参:{}",refundCalcuFee);
 		R refundCalcResult =txnBaseFeign.calclateFee(refundCalcuFee);
-		log.info("调计费中心计算退款备付金费用出参:{}",refundCalcResult);
-		if(refundCalcResult.isFail()){
+		log.info("调【计费中心】计算退款备付金费用出参:{}",refundCalcResult);
+		if(!refundCalcResult.isSuccess()){
 			throw new OrderPayDealException(refundCalcResult.getCode()+"",refundCalcResult.getMsg());
 		}
 		String refundPreAmt = (String) refundCalcResult.getData();
@@ -513,23 +517,25 @@ public class GalleryOrderManager {
 		gallerycalcuFee.setOrderPayAmt(String.valueOf(sumGalleryAmt));
 		gallerycalcuFee.setType("03");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		gallerycalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
-		log.info("调计费中心计算通道手续费入参:{}",gallerycalcuFee);
+		gallerycalcuFee.setPayMethId(reqContentDto.getPayMethId());
+		gallerycalcuFee.setPayChannel("02");
+		log.info("调【计费中心】计算通道手续费入参:{}",gallerycalcuFee);
 		R galleryCalcResult =txnBaseFeign.calclateFee(gallerycalcuFee);
-		log.info("调计费中心计算通道手续费入参:{}",galleryCalcResult);
-		if(galleryCalcResult.isFail()){
+		log.info("调【计费中心】计算通道手续费出参:{}",galleryCalcResult);
+		if(!galleryCalcResult.isSuccess()){
 			throw new OrderPayDealException(galleryCalcResult.getCode()+"",galleryCalcResult.getMsg());
 		}
 		String galleryFeeAmt = (String) galleryCalcResult.getData();
 		//更新平台手续费 退款备付金 通道手续费
 		PayOrderUpdateReqDto updateReqDto = new PayOrderUpdateReqDto();
 		updateReqDto.setPlatFeeAmt(new BigDecimal(platFeeAmt));
-		updateReqDto.setGalleryFeeAmt(new BigDecimal(refundPreAmt));
-		updateReqDto.setRefundPreAmt(new BigDecimal(galleryFeeAmt));
+		updateReqDto.setGalleryFeeAmt(new BigDecimal(galleryFeeAmt));
+		updateReqDto.setRefundPreAmt(new BigDecimal(refundPreAmt));
 		updateReqDto.setOrderId(orderLogPay.getOrderId());
-		log.info("调订单中心更新手续费信息入参:{}",updateReqDto);
+		log.info("调【订单中心】更新手续费信息入参:{}",updateReqDto);
 		R upResult = woopayOrderFeign.updateById(updateReqDto);
-		log.info("调订单中心更新手续费信息入参:{}",upResult);
-		if(upResult.isFail()){
+		log.info("调【订单中心】更新手续费信息出参:{}",upResult);
+		if(!upResult.isSuccess()){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		orderLogPay.setPlatFeeAmt(new BigDecimal(platFeeAmt));

@@ -43,7 +43,7 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> pageQuery(String customerId,String merchantId ,String orderStatus, int pageNo, int pageSize);
 
-	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus);
+	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus,String chargeOffStatus);
 
 	public boolean updateOrderStatus(String orderId, String orderStatus);
 

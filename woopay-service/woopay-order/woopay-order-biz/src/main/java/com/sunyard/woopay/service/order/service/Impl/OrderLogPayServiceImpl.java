@@ -55,6 +55,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());//1 待还款 2 还款中 3 已记账 4 已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
+		orderLogPay.setChargeOffStatus("1");//落账处理状态
 		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
 		orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
 		orderLogPay.setDeletedFlag("0");//未删除标记
@@ -112,7 +113,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus) {
+	public List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus,String chargeOffStatus) {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		if(StringUtils.isNotEmpty(orderStatus)){
 			queryWrapper.eq("order_status",orderStatus);
@@ -123,6 +124,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(splitStatus)){
 			queryWrapper.eq("split_status",splitStatus);
+		}
+		if(StringUtils.isNotEmpty(chargeOffStatus)){
+			queryWrapper.eq("charge_off_status",chargeOffStatus);
 		}
 		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));

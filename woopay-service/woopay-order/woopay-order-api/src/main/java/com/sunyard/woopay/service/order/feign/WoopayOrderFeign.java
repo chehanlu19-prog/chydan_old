@@ -6,7 +6,10 @@ import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * @author li.xiang
@@ -99,16 +102,19 @@ public interface WoopayOrderFeign {
      */
     @PostMapping("/ord/gallery/update")
     R galleryLogUpdate(@RequestBody GalleryLogUpdateReqDto reqDto);
-	/**
-	 * 查询订单支付通道流水表
-	 * @param reqDto
-	 * @return
-	 */
-	@PostMapping("/ord/gallery/query")
-	R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto);
 
-	/**
+    /**
+     * 查询订单支付通道流水表
+     *
+     * @param reqDto
+     * @return
+     */
+    @PostMapping("/ord/gallery/query")
+    R galleryLogQuery(@RequestBody GalleryLogQueryReqDto reqDto);
+
+    /**
      * 用户订单列表查询
+     *
      * @param reqDto
      * @return
      */
@@ -146,7 +152,7 @@ public interface WoopayOrderFeign {
      * @param outOrderId
      * @return
      */
-    @GetMapping(value = "/orderlogfund/recharge/query")
+    @RequestMapping(value = "/orderlogfund/recharge/query")
     R<OrderLogFund> queryRecharge(@RequestParam("outOrderId") String outOrderId);
 
     @PostMapping(value = "/orderlogfund/recharge/save")

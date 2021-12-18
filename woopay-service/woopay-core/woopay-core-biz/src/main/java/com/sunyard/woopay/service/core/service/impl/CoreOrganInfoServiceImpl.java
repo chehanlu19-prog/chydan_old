@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -50,7 +51,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     @Override
     public CoreOrganInfo getPTDetail() {
         QueryWrapper queryWrapper=new QueryWrapper();
-        queryWrapper.eq("type", ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
+        queryWrapper.eq("type", BlngSrcTpEnum.PLATFORM.getCode());
         return baseMapper.selectOne(queryWrapper);
     }
 

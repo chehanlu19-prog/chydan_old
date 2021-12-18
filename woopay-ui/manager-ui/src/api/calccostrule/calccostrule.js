@@ -54,3 +54,71 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+//获取所属源
+export function selectcoreorganinfo() {
+  return request({
+    url:'/core/coreorganinfo/all/selectDic',
+    method: 'get'
+  })
+}
+//获取人
+export function selectUser() {
+  return request({
+    url:'/admin/user/userSelect',
+    method: 'get'
+  })
+}
+
+//获取所属计费类型
+export function selectCalctype() {
+  return request({
+    url:'/admin/dict/type/calc_type',
+    method: 'get'
+  })
+}
+//获取所属计费类目
+export function selectCalccategory() {
+  return request({
+    url:'/admin/dict/type/calc_category',
+    method: 'get'
+  })
+}
+//获取状态
+export function selectCalcstatus() {
+  return request({
+    url:'/admin/dict/type/calc_status',
+    method: 'get'
+  })
+}
+//获取所属通道
+export function getcoreacqgalleryinfo() {
+  return request({
+    url:'/core/coreacqgalleryinfo/info/selectDic',
+    method: 'get'
+  })
+}
+
+//获取支付方式编号
+export function getpaymethodId() {
+  return request({
+    url:'/core/corepaymethinfo/info/selectDic',
+    method: 'get'
+  })
+}
+
+//获取支付产品类型
+export function getpaychannel() {
+  return request({
+    url:'/admin/dict/type/pay_channel',
+    method: 'get'
+  })
+}
+
+//获取所属源类型即机构类型
+export function getblngSrcType() {
+  return request({
+    url:'/admin/dict/type/core_organ_type',
+    method: 'get'
+  })
+}

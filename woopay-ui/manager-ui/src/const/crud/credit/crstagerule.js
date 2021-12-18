@@ -25,7 +25,7 @@ export const tableOption = (_this)=>{
         ],
       },	  {
         "type": "select",
-        "label": "所属源编号",
+        "label": "所属源",
         "prop": "ruleSource",
         "dicUrl": '/core/coreorganinfo/all/selectDic',
         'props': {
@@ -41,11 +41,11 @@ export const tableOption = (_this)=>{
         "rules": [
           {
             required: true,
-            message: '请选择所属源编号',
+            message: '请选择所属源',
           }
         ],
       },	{
-        "type": "input",
+        "type": "select",
         "label": "所属源类型",
         "prop": "ruleSourceType",
         "span": 12,
@@ -57,6 +57,7 @@ export const tableOption = (_this)=>{
             message: '请选择所属源类型',
           }
         ],
+        "dicUrl": '/admin/dict/type/core_organ_type',
       },	 {
         "type": "select",
         "label": "规则明细编号",
