@@ -3,10 +3,8 @@ package com.sunyard.woopay.service.order.manager;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
@@ -14,15 +12,11 @@ import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
-import com.sunyard.woopay.service.order.service.OrderLogPayService;
-import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,13 +35,6 @@ public class AccountManage {
 
 	@Autowired
 	private CoreFeign coreFeign;
-
-	@Autowired
-	private IntoFeign intoFeign;
-
-	private final OrderLogSplitService orderLogSplitService;
-	private final OrderLogPayService orderLogPayService;
-	private final OrderLogGalleryService orderLogGalleryService;
 
 	/**
 	 * 账户中心-资金分账
@@ -77,26 +64,6 @@ public class AccountManage {
 		 log.info("调账户中心接口，进行资金分账出参：{}",result.getData());
 	 	return true;
 	}
-	/**
-	 * 支付分账 账户中心记账
-	 * @return
-	 */
-	public void splitBookKeeping(List<OrderLogSplit> bookList,String orderId){
-
-		if(!tradeAcctSplit(bookList)){
-			return;
-		}
-		//批量更新分账信息 已记账
-		orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
-
-		//更新支付订单表的订单状态为：已记账
-		OrderLogPay orderLogPay = new OrderLogPay();
-		orderLogPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-		orderLogPay.setOrderId(orderId);
-		orderLogPay.setUpdatedTime(LocalDateTime.now());
-		orderLogPayService.updateById(orderLogPay);
-	}
-
 
 	/**
 	 * 调账户中心查询账簿信息

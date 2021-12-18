@@ -52,7 +52,7 @@ public class PayLoanManager {
 	private AccountManage accountManage;
 
 	@Autowired
-	private PaySplitAcctManage paySplitAcctManage;
+	private SplitAcctDetail splitAcctDetail;
 
 	@Autowired
 	private CpcnServiceFeign cannelFeign;
@@ -63,7 +63,7 @@ public class PayLoanManager {
 
 	public void invokeLoan(){
 		log.info("放款服务开始：");
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode(),"");
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode(),"","");
 		if(orderList.isEmpty()){
 			log.info("未查询到可放款的订单列表！");
 			return;
@@ -99,7 +99,7 @@ public class PayLoanManager {
 			//生成分账流水信息
 			List<OrderLogSplit> bookList = new ArrayList<>();
 			BigDecimal funderPayAmt = ordPay.getOrderSumAmt().subtract(ordPay.getOrderPayAmt());
-			OrderLogSplit platSplit = paySplitAcctManage.splitCreate("02",funderPayAmt,ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
+			OrderLogSplit platSplit = splitAcctDetail.splitCreate("02",funderPayAmt,ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
 			if(!orderLogSplitService.saveInfo(platSplit)){
 				log.info("登记分账流水信息失败！");
 				continue;
