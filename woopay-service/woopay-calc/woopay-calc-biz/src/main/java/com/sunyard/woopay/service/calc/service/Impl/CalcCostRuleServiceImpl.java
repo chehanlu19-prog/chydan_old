@@ -16,11 +16,19 @@
  */
 package com.sunyard.woopay.service.calc.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 import com.sunyard.woopay.data.mapper.CalcCostRuleMapper;
 import com.sunyard.woopay.service.calc.service.CalcCostRuleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 计费规则信息表
@@ -31,4 +39,22 @@ import org.springframework.stereotype.Service;
 @Service
 public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, CalcCostRule> implements CalcCostRuleService {
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Override
+	public Boolean saveRule(CalcCostRule calcCostRule) {
+		calcCostRule.setRuleId(sequence.nextNo());
+		calcCostRule.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+		calcCostRule.setCreatedTime(LocalDateTime.now());
+		return SqlHelper.retBool(baseMapper.insert(calcCostRule));
+	}
+
+	@Override
+	public Boolean updateRule(CalcCostRule calcCostRule) {
+		UpdateWrapper<CalcCostRule> updateWrapper = new UpdateWrapper<>();
+		updateWrapper.set("UPDATED_TIME", LocalDateTime.now());
+		return SqlHelper.retBool(baseMapper.updateById(calcCostRule));
+	}
 }

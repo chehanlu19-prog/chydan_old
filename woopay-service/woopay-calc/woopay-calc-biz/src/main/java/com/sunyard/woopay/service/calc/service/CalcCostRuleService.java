@@ -28,4 +28,7 @@ import com.sunyard.woopay.data.entity.CalcCostRule;
  */
 public interface CalcCostRuleService extends IService<CalcCostRule> {
 
+	Boolean saveRule(CalcCostRule calcCostRule);
+
+	Boolean updateRule(CalcCostRule calcCostRule);
 }

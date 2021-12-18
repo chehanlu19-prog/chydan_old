@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
@@ -24,6 +25,7 @@ import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +54,9 @@ public class QueryManager {
 	private PayNotifyManager payNotifyManager;
 
 	@Autowired
+	private PayOrderManager payOrderManager;
+
+	@Autowired
 	private RefundNotifyManager refundNotifyManager;
 
 	@Autowired
@@ -67,6 +72,7 @@ public class QueryManager {
 	 * 主动查询订单的支付结果
 	 * @return
 	 */
+	@XxlJob("payResultQueryHander")
 	public void payResultQuery() {
 		//查询订单表中状态为支付中的流水 条件：订单状态为支付中，查询笔数<=5，查询日期为当天的订单
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAYING.getCode(),"","" );
@@ -78,7 +84,7 @@ public class QueryManager {
 			GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
 			reqDto.setOrderId(orderLogPay.getOrderId());
 			reqDto.setOrderType("00");//支付订单
-			R result= woopayOrderFeign.galleryLogQuery(reqDto);
+			R result= payOrderManager.galleryLogQuery(reqDto);
 			if(result.isFail()){
 				throw new OrderPayDealException("","查询原通道流水号失败!");
 			}
@@ -95,7 +101,7 @@ public class QueryManager {
 			payQueryDto.setTxSN(galleryId);
 			payQueryDto.setSourceTxTime("");
 			log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
-			R result1 = cannelFeign.payQuery(payQueryDto);
+			R result1 = cannelFeign.payQuery(payQueryDto,SecurityConstants.FROM_IN);
 			if(result1.isFail()){
 				log.info("调通道前置发起订单查询失败，失败原因：{}",result1.getMsg());
 				continue;
