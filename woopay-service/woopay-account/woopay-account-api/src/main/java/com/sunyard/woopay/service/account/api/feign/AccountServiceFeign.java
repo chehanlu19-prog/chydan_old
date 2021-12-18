@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,105 +20,121 @@ public interface AccountServiceFeign {
 
     /**
      * 影印件采集上传
+     *
      * @param imageFileCollectReqDto
      * @return
      */
-    @PostMapping("/open/account/imageFile/upload" )
+    @PostMapping("/open/account/imageFile/upload")
     R imageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto);
 
     /**
      * 绑定银行卡
+     *
      * @param bindBankCardReqDto
      * @return
      */
-    @PostMapping("/open/account/bindBankCard" )
+    @PostMapping("/open/account/bindBankCard")
     R bindBankCard(@RequestBody BindBankCardReqDto bindBankCardReqDto);
 
     /**
      * 开户申请
+     *
      * @param openAccountReqDto
      * @return
      */
-    @PostMapping("/open/account/apply" )
+    @PostMapping("/open/account/apply")
     R openApply(@RequestBody OpenAccountReqDto openAccountReqDto);
 
     /**
      * 绑定银行卡确认
+     *
      * @param bindBankCardConfirmReqDto
      * @return
      */
-    @PostMapping("/open/account/bindBankCard/confirm" )
+    @PostMapping("/open/account/bindBankCard/confirm")
     R bindBankCardConfirm(@RequestBody BindBankCardConfirmReqDto bindBankCardConfirmReqDto);
 
     /**
      * 签约申请
+     *
      * @param userSignApplyReqDto
      * @return
      */
-    @PostMapping("/open/sign/apply" )
+    @PostMapping("/open/sign/apply")
     R signApply(@RequestBody UserSignApplyReqDto userSignApplyReqDto);
 
     /**
      * 进件申请
+     *
      * @param userIncomeApplyReqDto
      * @return
      */
-    @PostMapping("/open/income/apply" )
+    @PostMapping("/open/income/apply")
     R incomeApply(@RequestBody UserIncomeApplyReqDto userIncomeApplyReqDto);
 
     /**
      * 电子账簿批量查询接口
+     *
      * @param bookBatchQueryReqDto
      * @return
      */
-    @PostMapping("/elec/book/query/batch" )
+    @PostMapping("/elec/book/query/batch")
     R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto);
 
     /**
      * 电子账簿查询
+     *
      * @param bookNo
      * @return
      */
-    @RequestMapping("/elec/book/query/bookNo" )
+    @RequestMapping("/elec/book/query/bookNo")
     R queryElecBook(@RequestParam("bookNo") String bookNo);
 
     /**
      * 电子账簿查询
+     *
      * @param elecBookBatchQueryReqDto
      * @return
      */
-    @PostMapping("/elec/book/query" )
+    @PostMapping("/elec/book/query")
     R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto);
 
     /**
      * 电子账簿创建
+     *
      * @param elecBookCreateReqDto
      * @return
      */
-    @PostMapping("/elec/book/create" )
+    @PostMapping("/elec/book/create")
     R createElecBook(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto);
 
     /**
      * 电子账户查询
+     *
      * @param elecAcctQueryReqDto
      * @return
      */
-    @PostMapping("/elec/acct/query" )
+    @PostMapping("/elec/acct/query")
     R queryElecAcct(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto);
 
     /**
      * 记账交易
+     *
      * @param amtTradeAcctReqDto
      * @return
      */
-    @PostMapping("/acct/trade/record" )
+    @PostMapping("/acct/trade/record")
     R tradeAcctRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto);
 
     /**
      * 分账交易
+     *
      * @param amtSplitAcctReqDto
      * @return
      */
-    @PostMapping("/acct/trade/split" )
+    @PostMapping("/acct/trade/split")
     R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto);
+
+    @PostMapping("/acct/book/findOne")
+    R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);
 }
