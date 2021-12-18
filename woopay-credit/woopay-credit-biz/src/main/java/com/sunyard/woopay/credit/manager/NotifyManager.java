@@ -66,16 +66,6 @@ public class NotifyManager {
 			if(null != crIouInfo){
 				return R.failed("该订单已经生成过借据");
 			}
-			//扣除额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
-			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
-			quotaChangeReqDto.setChangeType(QuotaChangeEnum.DEDUCT.getCode());
-			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
-			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
-			if(result.isFail()){
-				return R.failed("放款通知扣除额度失败");
-			}
 			log.info("生成借据及还款计划");
 			CreatePaymentPlanReqDto createPaymentPlanReqDto = new CreatePaymentPlanReqDto();
 			BeanUtils.copyProperties(reqDto,createPaymentPlanReqDto);
@@ -100,6 +90,16 @@ public class NotifyManager {
 			Boolean repaymentPlanCreate = repaymentPlanManage.repaymentPlanCreate(createPaymentPlanReqDto);
 			if(!repaymentPlanCreate){
 				return R.failed("生成借据及还款计划失败");
+			}
+			//扣除额度
+			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
+			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.DEDUCT.getCode());
+			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
+			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+			if(result.isFail()){
+				return R.failed("放款通知扣除额度失败");
 			}
 			//资方
 			CustLoanNotify custLoanNotify = new CustLoanNotify();

@@ -139,7 +139,7 @@ public class RefundSplitManage {
 					//调信贷中心.商户退款通知接口
 					R refundNotify = intoFeign.mchRefundNotify(mchRefundNotifyReqDto(orderLogRefund,orderLogPay.getOrderId(),funderRefundSplit.getSplitId()));
 					if(refundNotify.isFail()){
-						return R.failed(RespCode.FAIL.value(), "调信贷中心：【客户退款通知失败】");
+						return R.failed(RespCode.FAIL.value(), "调信贷中心：【商户退款通知失败】");
 					}
 				}
 
