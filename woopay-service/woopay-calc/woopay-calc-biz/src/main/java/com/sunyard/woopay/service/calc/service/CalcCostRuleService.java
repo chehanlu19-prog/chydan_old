@@ -18,6 +18,8 @@
 package com.sunyard.woopay.service.calc.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sun.org.apache.xpath.internal.operations.Bool;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 
 /**
@@ -28,7 +30,9 @@ import com.sunyard.woopay.data.entity.CalcCostRule;
  */
 public interface CalcCostRuleService extends IService<CalcCostRule> {
 
-	Boolean saveRule(CalcCostRule calcCostRule);
+	R<String> saveRule(CalcCostRule calcCostRule);
 
 	Boolean updateRule(CalcCostRule calcCostRule);
+
+	Boolean deleteRule(String ruleId);
 }

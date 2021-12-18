@@ -83,7 +83,7 @@ public class CalcCostRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('data_calccostrule_add')" )
     public R save(@RequestBody CalcCostRule calcCostRule) {
-        return R.ok(calcCostRuleService.saveRule(calcCostRule));
+        return calcCostRuleService.saveRule(calcCostRule);
     }
 
     /**
@@ -109,7 +109,7 @@ public class CalcCostRuleController {
     @DeleteMapping("/{ruleId}" )
     @PreAuthorize("@pms.hasPermission('data_calccostrule_del')" )
     public R removeById(@PathVariable String ruleId) {
-        return R.ok(calcCostRuleService.removeById(ruleId));
+        return R.ok(calcCostRuleService.deleteRule(ruleId));
     }
 
 
