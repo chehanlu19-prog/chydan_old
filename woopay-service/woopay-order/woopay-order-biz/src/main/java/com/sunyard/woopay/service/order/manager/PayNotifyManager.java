@@ -73,6 +73,7 @@ public class PayNotifyManager {
 		OrderLogPay orderLogPay = new OrderLogPay();
 		orderLogPay.setOrderId(reqDto.getOrderId());
 		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
+		orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
 		orderLogPay.setPayAmt(reqDto.getPayAmt());
 		orderLogPay.setRespCode(reqDto.getRespCode());
 		orderLogPay.setRespMsg(reqDto.getRespMsg());
