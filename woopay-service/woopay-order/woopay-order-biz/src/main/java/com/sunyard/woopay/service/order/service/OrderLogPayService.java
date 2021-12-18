@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
@@ -47,4 +48,6 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 	public boolean updateOrderStatus(String orderId, String orderStatus);
 
 	QueryOrderLogPayRespDto queryOrderLogPayPage(Page page , QueryOrderLogPayReqDto queryOrderLogPayReqDto);
+
+	R queryOrderLogPayPageM(Page page , QueryOrderLogPayReqDto queryOrderLogPayReqDto);
 }
