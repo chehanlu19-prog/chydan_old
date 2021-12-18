@@ -318,6 +318,23 @@ public class PayOrderQueryInfoRespDto  {
 	@ApiModelProperty(value="分期信息")
 	private String stageInfo;
 
+	/**
+	 * 总订单调整金额
+	 */
+	@ApiModelProperty(value = "总订单调整金额")
+	private BigDecimal orderSumAjustAmt;
+
+	/**
+	 * 当前订单调整金额
+	 */
+	@ApiModelProperty(value = "当前订单调整金额")
+	private BigDecimal orderPayAjustAmt;
+
+	/**
+	 * 退款备付金
+	 */
+	@ApiModelProperty(value = "退款备付金")
+	private BigDecimal refundPreAmt;
 
 }
 

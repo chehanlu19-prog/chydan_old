@@ -169,6 +169,11 @@ public class OrderLogPay extends Model<OrderLogPay> {
      */
     @ApiModelProperty(value = "渠道手续费")
     private BigDecimal galleryFeeAmt;
+	/**
+	 * 退款备付金
+	 */
+	@ApiModelProperty(value = "退款备付金")
+	private BigDecimal refundPreAmt;
     /**
      * 商家到账金额
      */
@@ -354,15 +359,18 @@ public class OrderLogPay extends Model<OrderLogPay> {
     /**
      * 总订单调整金额
      */
+	@ApiModelProperty(value = "总订单调整金额")
     private BigDecimal orderSumAjustAmt;
 
     /**
      * 当前订单调整金额
      */
+	@ApiModelProperty(value = "当前订单调整金额")
     private BigDecimal orderPayAjustAmt;
 
     /**
      * 分期信息
      */
+	@ApiModelProperty(value = "分期信息")
     private String stageInfo;
 }
