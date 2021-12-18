@@ -54,6 +54,9 @@ public class QueryManager {
 	private PayNotifyManager payNotifyManager;
 
 	@Autowired
+	private PayOrderManager payOrderManager;
+
+	@Autowired
 	private RefundNotifyManager refundNotifyManager;
 
 	@Autowired
@@ -81,7 +84,7 @@ public class QueryManager {
 			GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
 			reqDto.setOrderId(orderLogPay.getOrderId());
 			reqDto.setOrderType("00");//支付订单
-			R result= woopayOrderFeign.galleryLogQuery(reqDto,SecurityConstants.FROM_IN);
+			R result= payOrderManager.galleryLogQuery(reqDto);
 			if(result.isFail()){
 				throw new OrderPayDealException("","查询原通道流水号失败!");
 			}

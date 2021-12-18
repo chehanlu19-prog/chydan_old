@@ -147,5 +147,8 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
         if (!DateUtils.isValidDate(this.reqTime, DateUtils.STYLE_HHMMSS_24)) {
             throw new ParamValidateIllegalException(ApiError.ILLEGAL_REQ_TIME);
         }
+        if (StringUtils.isEmpty(this.bizContent)) {
+            throw new ParamValidateMissException(ApiError.LACK_BIZ_CONTENT);
+        }
     }
 }
