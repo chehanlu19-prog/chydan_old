@@ -21,6 +21,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
+import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.manager.AccountSplitManager;
 import com.sunyard.woopay.service.account.manager.AccountTradeManager;
 import io.swagger.annotations.Api;
@@ -59,7 +60,7 @@ public class AcctTradeController {
     @Inner(value = false)
     @ApiOperation(value = "记账交易", notes = "记账交易")
     @PostMapping("/trade/record" )
-    public R queryElecBook(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
+    public R<AmtTradeAcctRespDto> queryElecBook(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
         return accountTradeManager.recordAcctHandler(amtTradeAcctReqDto);
     }
 

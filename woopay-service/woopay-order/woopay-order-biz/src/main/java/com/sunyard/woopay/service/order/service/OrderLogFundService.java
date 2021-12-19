@@ -19,6 +19,9 @@ package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.data.po.OrderLogFundPo;
+
+import java.util.List;
 
 /**
  * 资金操作订单流水表
@@ -29,4 +32,12 @@ import com.sunyard.woopay.data.entity.OrderLogFund;
 public interface OrderLogFundService extends IService<OrderLogFund> {
 
     OrderLogFund queryRecharge(String outOrderId);
+
+    List<OrderLogFundPo> queryByTypeAndStatus(String actionType, String orderStatus);
+
+    List<OrderLogFundPo> queryByTypeAndStatusDelay(String actionType, String orderStatus, int second);
+
+    void close(List<OrderLogFundPo> result);
+
+    void updateOrderStatus(OrderLogFundPo orderLogFundPo);
 }

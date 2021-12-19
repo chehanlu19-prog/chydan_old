@@ -54,7 +54,7 @@ public class AccountTradeManager {
      * @param amtTradeAcctReqDto
      * @return
      */
-    public R recordAcctHandler(AmtTradeAcctReqDto amtTradeAcctReqDto){
+    public R<AmtTradeAcctRespDto> recordAcctHandler(AmtTradeAcctReqDto amtTradeAcctReqDto){
         try {
             log.info("收到记账请求:{}", JSONUtil.toJsonStr(amtTradeAcctReqDto));
             AmtTradeAcctRespDto amtTradeAcctRespDto = new AmtTradeAcctRespDto();
@@ -103,7 +103,7 @@ public class AccountTradeManager {
 
         } catch (Exception e) {
             log.error("电子账簿记账，处理异常失败！！！", e);
-            return R.failed(RespCode.FAIL.value(), e.getMessage());
+            return R.failed(e.getMessage());
         }
     }
 
