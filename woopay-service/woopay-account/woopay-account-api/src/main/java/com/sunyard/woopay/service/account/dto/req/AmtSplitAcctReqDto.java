@@ -1,6 +1,8 @@
 package com.sunyard.woopay.service.account.dto.req;
 
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.Validate;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -17,6 +19,7 @@ import java.util.List;
 @ApiModel(value = "资金分账请求DTO")
 public class AmtSplitAcctReqDto implements Serializable,Validate {
 
+    @NotNull
     @ApiModelProperty(value="分账指令串")
     private List<SplitInfo> splitInfos;
 
@@ -44,6 +47,6 @@ public class AmtSplitAcctReqDto implements Serializable,Validate {
 
     @Override
     public void validateParam() {
-
+        ParamValidateUtils.validate(this);
     }
 }

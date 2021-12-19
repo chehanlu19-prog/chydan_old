@@ -62,5 +62,5 @@ public interface AcctInfoMainMapper extends WoopayBaseMapper<AcctInfoMain> {
      */
     int updateUsableAmtOut(List<AcctInfoMain> acctInfoMainList);
 
-	Page<AcctInfoMainBookDto> pageInfoMain(Page page,@Param("info")AcctInfoMainBookDto info);
+	Page<AcctInfoMainBookDto> pageInfoMain(Page page, @Param("info") AcctInfoMainBookDto info);
 }

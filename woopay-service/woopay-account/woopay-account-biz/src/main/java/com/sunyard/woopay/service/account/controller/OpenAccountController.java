@@ -58,7 +58,6 @@ public class OpenAccountController {
     @Autowired
     private ImageFileCollectManager imageFileCollectManager;
 
-
     /**
      * 影印件采集上传
      * @param imageFileCollectReqDto

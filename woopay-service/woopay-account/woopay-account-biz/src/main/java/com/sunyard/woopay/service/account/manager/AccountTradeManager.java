@@ -59,17 +59,20 @@ public class AccountTradeManager {
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
-                            .eq(AcctInfoMain::getAcctNo, amtTradeAcctReqDto.getAcctNo()));
+                            .eq(AcctInfoMain::getBlngSrcId, amtTradeAcctReqDto.getBlngSrcId())
+                            .eq(AcctInfoMain::getBlngSrcTp, amtTradeAcctReqDto.getBlngSrcTp())
+                            .eq(AcctInfoMain::getGalleryId, amtTradeAcctReqDto.getGalleryId()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
             if(null == acctInfoMain){
-                return R.failed("未查询到电子账户【"+amtTradeAcctReqDto.getAcctNo()+"】！");
+                return R.failed("未查询到电子账户【"+amtTradeAcctReqDto+"】！");
             }
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.getOne(
                     Wrappers.<AcctInfoElecBook>query().lambda()
-                            .eq(AcctInfoElecBook::getBookNo, amtTradeAcctReqDto.getBookNo()));
+                            .eq(AcctInfoElecBook::getAcctNo, acctInfoMain.getAcctNo())
+                            .eq(AcctInfoElecBook::getBookType, amtTradeAcctReqDto.getBookType()));
             if(null == acctInfoElecBook){
-                return R.failed("未查询到电子账簿【"+amtTradeAcctReqDto.getBookNo()+"】！");
+                return R.failed("未查询到电子账簿【"+amtTradeAcctReqDto+"】！");
             }
             // 执行记账
             R result = executeRecordAcct(amtTradeAcctReqDto, acctInfoElecBook, acctInfoMain);

@@ -1,6 +1,8 @@
 package com.sunyard.woopay.service.account.dto.req;
 
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.Validate;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -16,12 +18,15 @@ import java.io.Serializable;
 @ApiModel(value = "电子账簿查询请求DTO")
 public class ElecBookBatchQueryReqDto implements Serializable,Validate {
 
+    @NotNull
     @ApiModelProperty(value="所属源类型")
     private String blngSrcTp;
 
+    @NotNull
     @ApiModelProperty(value="所属源编号")
     private String blngSrcId;
 
+    @NotNull
     @ApiModelProperty(value="通道编号")
     private String galleryId;
 
@@ -30,7 +35,6 @@ public class ElecBookBatchQueryReqDto implements Serializable,Validate {
 
     @Override
     public void validateParam() {
-        // TODO 参数校验
-
+        ParamValidateUtils.validate(this);
     }
 }

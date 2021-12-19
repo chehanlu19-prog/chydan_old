@@ -39,17 +39,17 @@ import java.util.List;
 public interface SysDictMapper extends WoopayBaseMapper<SysDict> {
 	List<DictPo> selectProvince();
 
-	List<DictPo> selectCity(@Param("provinceId")String provinceId);
+	List<DictPo> selectCity(@Param("provinceId") String provinceId);
 
-	List<DictPo> selectAreas(@Param("cityId")String cityId);
+	List<DictPo> selectAreas(@Param("cityId") String cityId);
 
-	List<DictPo> selectBankCode(@Param("bankName")String bankName);
+	List<DictPo> selectBankCode(@Param("bankName") String bankName);
 
-	List<DictPo> selectCategory(@Param("categoryName")String categoryName);
+	List<DictPo> selectCategory(@Param("categoryName") String categoryName);
 
-	List<DictPo> selectIndustry(@Param("industryName")String industryName);
+	List<DictPo> selectIndustry(@Param("industryName") String industryName);
 
-	List<DictPo> selectIndustryBelong(@Param("industryName")String industryName);
+	List<DictPo> selectIndustryBelong(@Param("industryName") String industryName);
 
-	List<DictPo> selectIndustryIncome(@Param("industryName")String industryName);
+	List<DictPo> selectIndustryIncome(@Param("industryName") String industryName);
 }

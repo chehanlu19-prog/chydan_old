@@ -47,7 +47,6 @@
         <result property="reason" column="REASON"/>
         <result property="refundStatus" column="REFUND_STATUS"/>
         <result property="refundStatusDesc" column="REFUND_STATUS_DESC"/>
-	    <result property="refundTime" column="REFUND_TIME"/>
         <result property="respCode" column="RESP_CODE"/>
         <result property="respMsg" column="RESP_MSG"/>
         <result property="reconStatus" column="RECON_STATUS"/>
