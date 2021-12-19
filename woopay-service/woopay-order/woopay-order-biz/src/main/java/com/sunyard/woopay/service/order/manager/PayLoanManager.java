@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
@@ -16,6 +17,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +53,7 @@ public class PayLoanManager {
 	/**
 	 * 发起放款
 	 */
+	@XxlJob("invokeLoanHandler")
 	public void invokeLoan(){
 		log.info("放款服务开始：");
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode(),"","");
@@ -98,7 +101,7 @@ public class PayLoanManager {
 			orderLogPayService.updateById(orderLogPay);
 
 			//调信贷中心 放款结果通知
-			R loanResult =intoFeign.loanNotify(loanNotifyReqDto(ordPay,orderLogSplit));
+			R loanResult =intoFeign.loanNotify(loanNotifyReqDto(ordPay,orderLogSplit), SecurityConstants.FROM_IN);
 			log.info("调信贷中心发起放款服务返回结果：【{}】",loanResult);
 			if(!loanResult.isSuccess()){
 				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());

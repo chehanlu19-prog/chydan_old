@@ -91,7 +91,7 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/loan/notify")
-	R loanNotify(@RequestBody CustLoanNotifyReqDto req);
+	R loanNotify(@RequestBody CustLoanNotifyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 	/**
 	 * 客户退款申请
 	 * @return

@@ -126,7 +126,7 @@ public class QueryManager {
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(galleryId);
 			log.info("调通道前置发起退款查询入参refundQueryDto:{}",refundQueryDto);
-			R result1 = cannelFeign.refundQuery(refundQueryDto);
+			R result1 = cannelFeign.refundQuery(refundQueryDto,SecurityConstants.FROM_IN);
 			if(result1.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
 			}
