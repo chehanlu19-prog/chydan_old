@@ -1,0 +1,40 @@
+package com.sunyard.woopay.credit.enums;
+
+import com.sunyard.woopay.common.core.util.enums.EnumAware;
+
+/**
+ * @Description api校验异常
+ * @Author zhangxin
+ * @Date 2020/2/25 17:06
+ * @Version 1.0
+ */
+public enum CreditError implements EnumAware {
+
+	IOU_EXIST("A10010001", "该订单已经生成借据"),
+	QUERY_RULEDETAIL_FAILD("A10010002", "根据规则号生成查询分期规则明细失败"),
+	RULE_CACL_FAILD("A10010003", "分期规则计算异常"),
+	CREATE_REPAYMENT_FAILD("A10010004", "生成借据及还款计划失败"),
+	DEDUCT_FAILD("A10010005", "放款通知扣除额度失败"),
+	NOT_FUND_REPAYMENT("A10010006", "未查询到还款计划"),
+	LOAN_NOTICE_FUNDER_FAILD("A10010007", "放款通知资方失败"),
+	LOAN_NOTICE_EXECPTION("A10010008", "放款通知异常"),
+
+	;
+	private String code;
+	private String msg;
+
+	CreditError(String code, String name) {
+		this.code = code;
+		this.msg = name;
+	}
+
+	@Override
+	public String getCode() {
+		return code;
+	}
+
+	@Override
+	public String getMsg() {
+		return msg;
+	}
+}
