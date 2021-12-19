@@ -94,7 +94,7 @@ public interface CpcnServiceFeign {
      * @Description: 交易API
      */
     @PostMapping("/payApi")
-    R<PayApiResDto> payApi(@RequestBody PayApiDto payApiDto);
+    R<PayApiResDto> payApi(@RequestBody PayApiDto payApiDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: orderColse

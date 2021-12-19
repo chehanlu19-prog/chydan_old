@@ -149,6 +149,12 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="退款原因")
     private String reason;
+	/**
+	 * 通道退款时间
+	 */
+	@ApiModelProperty(value="通道退款时间")
+	private String refundTime;
+
     /**
      * 订单状态
      */

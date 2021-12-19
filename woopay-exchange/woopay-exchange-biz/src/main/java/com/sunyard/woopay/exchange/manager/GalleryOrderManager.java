@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -444,7 +445,7 @@ public class GalleryOrderManager {
 		payApiDto.setTxSN(galleryOrderId);//交易流水号
         //调用中金通道下单
         log.info("通道下单输入信息：【{}】", payApiDto);
-        R r = cpcnServiceFeign.payApi(payApiDto);
+        R r = cpcnServiceFeign.payApi(payApiDto, SecurityConstants.FROM_IN);
         log.info("通道下单返回结果：{}",r);
 		if(r.isFail() || r.getData()==null){
 			orderPayRespDto.setResult("F");//处理结果
