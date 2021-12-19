@@ -19,9 +19,17 @@ package com.sunyard.woopay.service.order.service.Impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.mapper.OrderLogFundMapper;
+import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
+import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 资金操作订单流水表
@@ -32,8 +40,53 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, OrderLogFund> implements OrderLogFundService {
 
+    @Autowired
+    private OrderLogFundMapper orderLogFundMapper;
+
+    @Autowired
+    private OrderLogGalleryService orderLogGalleryService;
+
     @Override
     public OrderLogFund queryRecharge(String outOrderId) {
         return baseMapper.selectOne(Wrappers.<OrderLogFund>lambdaQuery().eq(OrderLogFund::getOutOrderId, outOrderId).eq(OrderLogFund::getActionType, "0"));
+    }
+
+    @Override
+    public List<OrderLogFundPo> queryByTypeAndStatus(String actionType, String orderStatus) {
+        return null;
+    }
+
+    @Override
+    public List<OrderLogFundPo> queryByTypeAndStatusDelay(String actionType, String orderStatus, int second) {
+        return orderLogFundMapper.queryByTypeAndStatusDelay(actionType, orderStatus, second);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void close(List<OrderLogFundPo> result) {
+        for (OrderLogFundPo orderLogFundPo : result) {
+            // 关闭充值订单
+            orderLogFundPo.setOrderStatus("5");
+            orderLogFundPo.setUpdatedTime(LocalDateTime.now());
+            updateById(orderLogFundPo);
+            // 关闭通道订单
+            OrderLogGallery condition = new OrderLogGallery();
+            condition.setGalleryOrderId(orderLogFundPo.getGalleryOrderId());
+            condition.setUpdatedTime(orderLogFundPo.getUpdatedTime());
+            // 支付失败
+            condition.setTrxStatus("4");
+            orderLogGalleryService.updateById(condition);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateOrderStatus(OrderLogFundPo orderLogFundPo) {
+        updateById(orderLogFundPo);
+        OrderLogGallery condition = new OrderLogGallery();
+        condition.setGalleryOrderId(orderLogFundPo.getGalleryOrderId());
+        condition.setTrxStatus(orderLogFundPo.getTrxStatus());
+        condition.setUpdatedTime(orderLogFundPo.getUpdatedTime());
+        orderLogGalleryService.updateById(condition);
     }
 }
