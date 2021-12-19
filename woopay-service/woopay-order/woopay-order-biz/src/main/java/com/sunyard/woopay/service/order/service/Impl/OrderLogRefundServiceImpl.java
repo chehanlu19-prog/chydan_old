@@ -20,6 +20,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -34,7 +36,6 @@ import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRefundRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -51,10 +52,9 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogRefund.setRefundStatus(RefundStatusEnum.WAIT_REFUND.getCode());//1 未退款
-		orderLogRefund.setChargeOffStatus("1");//1 未落账、2 落账中、3 已落账
+		orderLogRefund.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
-		orderLogRefund.setGalleryFeeAmt(new BigDecimal(0.00));
-		orderLogRefund.setDeletedFlag("0");//未删除标记
+		orderLogRefund.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);
 		orderLogRefund.setCreatedTime(currentTime);
 		return super.save(orderLogRefund);

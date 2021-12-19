@@ -17,6 +17,7 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
@@ -39,7 +40,7 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 	@Override
 	public boolean saveInfo(OrderLogSplit orderLogSplit) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogSplit.setDeletedFlag("0");//未删除标记
+		orderLogSplit.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogSplit.setUpdatedTime(currentTime);
 		orderLogSplit.setCreatedTime(currentTime);
 		return super.save(orderLogSplit);
