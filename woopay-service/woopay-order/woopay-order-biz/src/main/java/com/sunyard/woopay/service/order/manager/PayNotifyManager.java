@@ -70,26 +70,6 @@ public class PayNotifyManager {
 	 * @return
 	 */
 	public R updataStatus(PayResultnNotifyReqDto reqDto) {
-		OrderLogPay orderLogPay = new OrderLogPay();
-		orderLogPay.setOrderId(reqDto.getOrderId());
-		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
-		orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
-		orderLogPay.setPayAmt(reqDto.getPayAmt());
-		orderLogPay.setRespCode(reqDto.getRespCode());
-		orderLogPay.setRespMsg(reqDto.getRespMsg());
-		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
-		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
-		Boolean falg = orderLogPayService.updateById(orderLogPay);
-		if(!falg){
-			return R.failed("更新订单支付流水表失败！");
-		}
-		log.info("通过id查询订单信息入参:{}",orderLogPay.getOrderId());
-		OrderLogPay ordPay = orderLogPayService.getById(orderLogPay.getOrderId());
-		if(ordPay == null){
-			return R.failed("查询支付订单表失败！");
-		}
-		log.info("通过id查询订单信息出参:{}",ordPay);
-
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		if(!"3".equals(reqDto.getOrderStatus())){
 			orderLogGallery.setTrxStatus("4");//3 已支付、4支付失败
@@ -105,11 +85,35 @@ public class PayNotifyManager {
 		if(!galleryFalg){
 			return R.failed("更新支付通道流水表失败！");
 		}
+
+		OrderLogPay orderLogPay = new OrderLogPay();
+		orderLogPay.setOrderId(reqDto.getOrderId());
+		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
+		orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
+		orderLogPay.setPayAmt(reqDto.getPayAmt());
+		orderLogPay.setRespCode(reqDto.getRespCode());
+		orderLogPay.setRespMsg(reqDto.getRespMsg());
+		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
+		Boolean falg = orderLogPayService.updateById(orderLogPay);
+		if(!falg){
+			return R.failed("更新订单支付流水表失败！");
+		}
+		log.info("通过id更新订单信息入参:{}",orderLogPay.getOrderId());
+		OrderLogPay ordPay = orderLogPayService.getById(orderLogPay.getOrderId());
+		if(ordPay == null){
+			return R.failed("查询支付订单表失败！");
+		}
+		log.info("通过id更新订单信息出参:{}",ordPay);
+		//支付不成功 解除额度冻结
+		if(!"3".equals(reqDto.getOrderStatus())){
+			creditQuotaChange(ordPay,false);
+		}
 		return R.ok(ordPay);
 	}
 
 	/**
-	 * 调信贷中心扣除额度
+	 * 调信贷中心扣除额度/解除冻结
 	 * @param ordPay
 	 * @return
 	 */
@@ -127,5 +131,7 @@ public class PayNotifyManager {
 		}
 		log.info("调信贷中心扣除额度出参:{}",result);
 	}
+
+
 
 }
