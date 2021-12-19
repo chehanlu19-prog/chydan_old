@@ -92,15 +92,18 @@ public class ExecutePayLoan {
 			log.info("更新订单号：【{}】的订单状态为放款中时，更新失败",ordPay.getOrderId());
 			throw new OrderException("更新订单号：【{"+ordPay.getOrderId()+"}】的订单状态为放款中时，更新失败");
 		}
-		//生成分账流水信息
-		BigDecimal funderPayAmt = ordPay.getOrderSumAmt().subtract(ordPay.getOrderPayAmt());
-		OrderLogSplit platSplit = splitAcctDetail.splitCreate("02",funderPayAmt,ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
+		//生成放款分账流水
+		OrderLogSplit platSplit = splitAcctDetail.splitCreate("02",ordPay.getFunderPayAmt(),ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
 		if(!orderLogSplitService.saveInfo(platSplit)){
 			log.info("登记分账流水信息失败！");
 			throw new OrderException("登记分账流水信息失败");
 		}
 		//更新分账流水状态为：分账中
-		orderLogSplitService.updateSplitStatus(platSplit, SplitStatusEnum.SPLITING.getCode());
+		boolean updateSplitFlag = orderLogSplitService.updateSplitStatus(platSplit, SplitStatusEnum.SPLITING.getCode());
+		if(!updateSplitFlag){
+			log.info("更新分账流水状态失败！");
+			throw new OrderException("更新分账流水状态失败");
+		}
 		PayApiDto payApiDto =paySplitAcctManage.payApiDto(platSplit);
 		log.info("调通道【余额转账】发起放款入参：{}",payApiDto);
 		R fResult = cannelFeign.payApi(payApiDto,SecurityConstants.FROM_IN);
