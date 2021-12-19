@@ -41,7 +41,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class SplitAcctDetail {
+public class ExecutePaySplitDetail {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")

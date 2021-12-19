@@ -48,7 +48,7 @@ public class ExecutePayLoan {
 	private AccountManage accountManage;
 
 	@Autowired
-	private SplitAcctDetail splitAcctDetail;
+	private ExecutePaySplitDetail executePaySplitDetail;
 
 	@Autowired
 	private CpcnServiceFeign cannelFeign;
@@ -93,7 +93,7 @@ public class ExecutePayLoan {
 			throw new OrderException("更新订单号：【{"+ordPay.getOrderId()+"}】的订单状态为放款中时，更新失败");
 		}
 		//生成放款分账流水
-		OrderLogSplit platSplit = splitAcctDetail.splitCreate("02",ordPay.getFunderPayAmt(),ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
+		OrderLogSplit platSplit = executePaySplitDetail.splitCreate("02",ordPay.getFunderPayAmt(),ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
 		if(!orderLogSplitService.saveInfo(platSplit)){
 			log.info("登记分账流水信息失败！");
 			throw new OrderException("登记分账流水信息失败");
