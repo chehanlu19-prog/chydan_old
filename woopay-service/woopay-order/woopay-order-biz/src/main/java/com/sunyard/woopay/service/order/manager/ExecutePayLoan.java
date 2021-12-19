@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -88,8 +89,11 @@ public class ExecutePayLoan {
 			throw new OrderException("资方账户【"+funderElecBook.getOutAcctNo()+"】余额不足，放款失败！");
 		}
 		//更新订单表放款状态为：放款中
-		ordPay.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAYING.getCode());//1 待垫资、2 垫资中  3 已垫资
-		if(!orderLogPayService.updateById(ordPay)){
+		OrderLogPay updateLoanStatus = new OrderLogPay();
+		updateLoanStatus.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAYING.getCode());//1 待垫资、2 垫资中  3 已垫资
+		updateLoanStatus.setUpdatedTime(LocalDateTime.now());
+		updateLoanStatus.setOrderId(ordPay.getOrderId());
+		if(!orderLogPayService.updateById(updateLoanStatus)){
 			log.info("更新订单号：【{}】的订单状态为放款中时，更新失败",ordPay.getOrderId());
 			throw new OrderException("更新订单号：【{"+ordPay.getOrderId()+"}】的订单状态为放款中时，更新失败");
 		}
