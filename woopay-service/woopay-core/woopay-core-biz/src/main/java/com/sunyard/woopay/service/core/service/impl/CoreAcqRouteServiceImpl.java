@@ -60,7 +60,7 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 	@Override
 	public Boolean saveInfo(CoreAcqRoute coreAcqRoute) {
 		coreAcqRoute.setId(sequence.nextNo());
-		coreAcqRoute.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		coreAcqRoute.setDeletedFlag("0");
 		coreAcqRoute.setCreatedTime(LocalDateTime.now());
 		coreAcqRoute.setUpdatedTime(LocalDateTime.now());
 		return SqlHelper.retBool(baseMapper.insert(coreAcqRoute));	}
