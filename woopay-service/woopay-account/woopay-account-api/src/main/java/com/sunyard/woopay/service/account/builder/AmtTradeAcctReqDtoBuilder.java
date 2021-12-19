@@ -25,15 +25,27 @@ public class AmtTradeAcctReqDtoBuilder extends AmtTradeAcctReqDto {
         return this;
     }
 
-    @ApiModelProperty(value = "电子账户号")
-    public AmtTradeAcctReqDtoBuilder acctNo(String acctNo) {
-        this.setAcctNo(acctNo);
+    @ApiModelProperty(value = "所属源类型")
+    public AmtTradeAcctReqDtoBuilder blngSrcTp(String blngSrcTp) {
+        this.setBlngSrcTp(blngSrcTp);
         return this;
     }
 
-    @ApiModelProperty(value = "电子账簿号")
-    public AmtTradeAcctReqDtoBuilder bookNo(String bookNo) {
-        this.setBookNo(bookNo);
+    @ApiModelProperty(value = "所属源编号")
+    public AmtTradeAcctReqDtoBuilder blngSrcId(String blngSrcId) {
+        this.setBlngSrcId(blngSrcId);
+        return this;
+    }
+
+    @ApiModelProperty(value = "通道编号")
+    public AmtTradeAcctReqDtoBuilder galleryId(String galleryId) {
+        this.setGalleryId(galleryId);
+        return this;
+    }
+
+    @ApiModelProperty(value = "电子账簿类型")
+    public AmtTradeAcctReqDtoBuilder bookType(String bookType) {
+        this.setBookType(bookType);
         return this;
     }
 
