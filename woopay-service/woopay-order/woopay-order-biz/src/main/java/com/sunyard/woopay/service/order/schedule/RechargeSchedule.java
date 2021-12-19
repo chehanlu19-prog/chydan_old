@@ -44,6 +44,7 @@ public class RechargeSchedule {
      */
     @XxlJob("rechargePollHandler")
     public void rechargePollHandler() {
+        log.info("Start recharge order polling!!");
         String param = XxlJobHelper.getJobParam(); // 获取参数
         // 查询超过30秒的已下单的充值订单直接改成关闭
         List<OrderLogFundPo> result = orderLogFundService.queryByTypeAndStatusDelay("0", "0", 30);
