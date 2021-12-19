@@ -63,6 +63,7 @@
         <result property="updatedTime" column="UPDATED_TIME"/>
         <result property="blngSrcTp" column="BLNG_SRC_TP"/>
         <result property="blngSrcId" column="BLNG_SRC_ID"/>
+        <result property="galleryId" column="GALLERY_ID"/>
     </resultMap>
 
     <!--更新账簿可用余额，进账-->
@@ -124,6 +125,6 @@
 	</select>
 
     <select id="queryElecBook" resultMap="elecBookPoMap" parameterType="map">
-        select book.*, main.ACCT_NAME, main.OUT_USER_ID, main.BLNG_SRC_TP, main.BLNG_SRC_ID from acct_info_elec_book book LEFT JOIN acct_info_main main ON  book.ACCT_NO = main.ACCT_NO where book.ACCT_NO=#{acctNo} and book.BOOK_TYPE=#{bookType}
+        select book.*, main.ACCT_NAME, main.OUT_USER_ID, main.BLNG_SRC_TP, main.BLNG_SRC_ID , main.GALLERY_ID from acct_info_elec_book book LEFT JOIN acct_info_main main ON  book.ACCT_NO = main.ACCT_NO where book.ACCT_NO=#{acctNo} and book.BOOK_TYPE=#{bookType}
     </select>
 </mapper>
