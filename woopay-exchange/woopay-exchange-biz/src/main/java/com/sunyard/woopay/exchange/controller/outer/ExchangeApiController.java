@@ -3,6 +3,8 @@ package com.sunyard.woopay.exchange.controller.outer;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
@@ -296,6 +298,12 @@ public class ExchangeApiController {
     @PostMapping(value = "/order/inner/recharge")
     public ApiRespDto<OrderPayRechargeRespContent> rechargeInner(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
         reqDto.getContent().validateParam();
+        if (StringUtils.isEmpty(reqDto.getReqDate())) {
+            ParamValidateUtils.throwMissParamException("reqDate");
+        }
+        if(StringUtils.isEmpty(reqDto.getReqTime())){
+            ParamValidateUtils.throwMissParamException("reqTime");
+        }
         return ApiRespDto.success().build(rechargeManager.service(reqDto));
     }
 }
