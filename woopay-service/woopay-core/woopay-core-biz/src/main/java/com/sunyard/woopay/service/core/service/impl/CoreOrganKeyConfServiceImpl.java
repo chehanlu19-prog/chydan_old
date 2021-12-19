@@ -20,6 +20,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -58,21 +59,21 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
     private String publicKey;
 
     @Override
-    public Boolean saveInfo(CoreOrganKeyConf coreOrganKeyConf) {
+    public R saveInfo(CoreOrganKeyConf coreOrganKeyConf) {
 		//校验密钥是否存在
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("organ_id",coreOrganKeyConf.getOrganId());
 		queryWrapper.eq("organ_type",coreOrganKeyConf.getOrganType());
 		queryWrapper.eq("sign_type",coreOrganKeyConf.getSignType());
+		queryWrapper.eq("DELETED_FLAG",ParamResolver.getStr("DELETE_FLAG"));
 		if (SqlHelper.retBool(baseMapper.selectCount(queryWrapper))){
-			return false;
+			return R.failed("该机构已经存在相同密钥信息");
 		}
         coreOrganKeyConf.setConfId(sequence.nextNo());
         Map<String, String> mapSys = new HashMap<String, String>();
         Map<String, String> mapOrgan = new HashMap<String, String>();
         try {
-
-            if (coreOrganKeyConf.getSignType().equals("0")) {
+            if (coreOrganKeyConf.getSignType().equals("RSA")) {
                 //RSA
                 Map<String, Object> keyOrgan = RsaUtils.generateKeyPair();
                 //机构密钥
@@ -86,7 +87,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
                 coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(mapOrgan));
                 //暂时先给扩展参数字段存放密钥信息
                 coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(mapOrgan));
-            } else if (coreOrganKeyConf.getSignType().equals("1")) {
+            } else if (coreOrganKeyConf.getSignType().equals("MD5")) {
                 //MD5
                 Map<String, Object> md5Data = new HashMap<>();
                 md5Data.put("signType", "MD5");
@@ -100,7 +101,6 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 				sysKeyMap.put("signType","MD5");
 				coreOrganKeyConf.setSysKey(JSONUtil.toJsonStr(sysKeyMap));
             }
-
         } catch (Exception e) {
             throw new RuntimeException("生成秘钥对出现异常:", e);
         } finally {
@@ -111,8 +111,13 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
         coreOrganKeyConf.setCreatedUserId(SecurityUtils.getUser().getId().toString());
         coreOrganKeyConf.setUpdatedUserId(SecurityUtils.getUser().getId().toString());
         coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
-        return SqlHelper.retBool(baseMapper.insert(coreOrganKeyConf));
-    }
+		boolean result = SqlHelper.retBool(baseMapper.insert(coreOrganKeyConf));
+		if(result){
+			return R.ok(null,"添加成功");
+		}else {
+			return R.failed("添加失败");
+		}
+	}
 
     @Override
     public Boolean updateInfo(CoreOrganKeyConf coreOrganKeyConf) {
@@ -143,9 +148,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 				coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
 				//暂时先给扩展参数字段存放密钥信息
 				coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
-				//coreOrganKeyConf.setSysKey(null);
 			}
-
 		} catch (Exception e) {
 			throw new RuntimeException("生成秘钥对出现异常:", e);
 		} finally {
