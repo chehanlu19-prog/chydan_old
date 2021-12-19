@@ -292,7 +292,6 @@ public class ExchangeApiController {
         return ApiRespDto.success().build(rechargeManager.service(reqDto));
     }
 
-    @Inner(value = false)
     @ApiOperation(value = "记账交易", notes = "记账交易")
     @PostMapping(value = "/order/inner/recharge")
     public ApiRespDto<OrderPayRechargeRespContent> rechargeInner(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
