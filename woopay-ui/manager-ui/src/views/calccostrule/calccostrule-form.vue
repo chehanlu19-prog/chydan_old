@@ -193,7 +193,7 @@
             }
             this.canSubmit = false;
             if (this.dataForm.ruleId) {
-              this.dataForm.createdUserId = this.userInfo.userId;
+              this.dataForm.updatedUserId = this.userInfo.userId;
                 putObj(this.dataForm).then(data => {
                     this.$notify.success('修改成功')
                     this.visible = false
@@ -202,7 +202,7 @@
                     this.canSubmit = true;
                 });
             } else {
-                this.dataForm.updatedUserId = this.userInfo.userId;
+                this.dataForm.createdUserId = this.userInfo.userId;
                 addObj(this.dataForm).then(data => {
                     this.$notify.success('添加成功')
                     this.visible = false
