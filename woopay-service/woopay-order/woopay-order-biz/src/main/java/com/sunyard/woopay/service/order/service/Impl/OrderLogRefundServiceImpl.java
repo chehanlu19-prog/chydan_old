@@ -29,6 +29,7 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.data.po.QueryRefundReqDto;
+import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRefundReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRefundRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -143,6 +144,17 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		queryOrderLogRefundReqDto.setMerchantId(organId);
 		//进行查询
 		return R.ok(queryOrderLogRefundPage(page,queryOrderLogRefundReqDto));
+	}
+
+	@Override
+	public List<OrderLogRefund> pageQueryRecon(OrderReconQueryReqDto pageQueryRecon) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("merchant_id",pageQueryRecon.getMerchantId());
+		queryWrapper.eq("recon_date",pageQueryRecon.getReconDate());
+//		queryWrapper.eq("recon_status","1"); // 对账状态
+		queryWrapper.eq("order_status", RefundStatusEnum.REFUND_SUCCESS.getCode());
+		IPage<OrderLogRefund> orderInfo =super.page(new Page(pageQueryRecon.getPageNo(),pageQueryRecon.getPageSize()), queryWrapper);
+		return orderInfo.getRecords();
 	}
 
 }

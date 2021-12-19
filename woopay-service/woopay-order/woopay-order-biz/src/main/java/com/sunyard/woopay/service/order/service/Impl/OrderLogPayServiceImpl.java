@@ -28,6 +28,7 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
+import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -211,5 +212,16 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		queryOrderLogPayReqDto.setMerchantId(organId);
 		//进行查询
 		return R.ok(queryOrderLogPayPage(page, queryOrderLogPayReqDto));
+	}
+
+	@Override
+	public List<OrderLogPay> pageQueryRecon(OrderReconQueryReqDto orderReconQueryReqDto) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("merchant_id", orderReconQueryReqDto.getMerchantId());
+		queryWrapper.eq("recon_date", orderReconQueryReqDto.getReconDate());
+//		queryWrapper.eq("recon_status","1"); // 对账成功
+		queryWrapper.in("order_status", OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.REFUND_SUCCESS.getCode());
+		IPage<OrderLogPay> orderInfo =super.page(new Page(orderReconQueryReqDto.getPageNo(), orderReconQueryReqDto.getPageSize()), queryWrapper);
+		return orderInfo.getRecords();
 	}
 }
