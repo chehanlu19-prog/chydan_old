@@ -73,7 +73,7 @@ public interface CpcnServiceFeign {
      * @Description: 充值/提现查询
      */
     @PostMapping("/rechargeOrWithDrawalQuery")
-    R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto);
+    R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: balanceFreezeOrUnfreeze

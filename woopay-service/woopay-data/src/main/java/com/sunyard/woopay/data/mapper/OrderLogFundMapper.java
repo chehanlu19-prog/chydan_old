@@ -19,7 +19,11 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.data.po.OrderLogFundPo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 资金操作订单流水表
@@ -30,4 +34,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface OrderLogFundMapper extends WoopayBaseMapper<OrderLogFund> {
 
+    List<OrderLogFundPo> queryByTypeAndStatusDelay(@Param("actionType") String actionType, @Param("orderStatus") String orderStatus, @Param("second") int second);
 }
