@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.manager;
+package com.sunyard.woopay.service.order.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -21,6 +21,9 @@ import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
+import com.sunyard.woopay.service.order.manager.PayNotifyManager;
+import com.sunyard.woopay.service.order.manager.PayOrderManager;
+import com.sunyard.woopay.service.order.manager.RefundNotifyManager;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -43,7 +46,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class QueryManager {
+public class QuerySchedule {
 
 	@Autowired
 	private CpcnServiceFeign cannelFeign;

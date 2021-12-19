@@ -17,6 +17,7 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
@@ -63,6 +64,12 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 		OrderLogSplit ordSplit = new OrderLogSplit();
 		ordSplit.setSplitId(orderLogSplit.getSplitId());
 		ordSplit.setSplitStatus(splitStatus);
+		if(StringUtils.isNotEmpty(orderLogSplit.getRespCode())){
+			ordSplit.setRespCode(orderLogSplit.getRespCode());
+		}
+		if(StringUtils.isNotEmpty(orderLogSplit.getRespMsg())){
+			ordSplit.setRespMsg(orderLogSplit.getRespMsg());
+		}
 		ordSplit.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordSplit);
 	}

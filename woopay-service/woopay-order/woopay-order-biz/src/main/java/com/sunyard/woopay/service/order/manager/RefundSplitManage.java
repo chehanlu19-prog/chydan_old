@@ -14,6 +14,7 @@ import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.schedule.PaySplitSchedule;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -53,10 +54,10 @@ public class RefundSplitManage {
 	private AccountManage accountManage;
 
 	@Autowired
-	private PaySplitAcctManage paySplitAcctManage;
+	private PaySplitSchedule paySplitSchedule;
 
 	@Autowired
-	private SplitAcctDetail splitAcctDetail;
+	private ExecutePaySplitDetail executePaySplitDetail;
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
@@ -111,20 +112,20 @@ public class RefundSplitManage {
 					}
 				}
 				//商户收款户分账 生成分账流水 退首次支付金额 退款备付金-》商户收款户
-				OrderLogSplit mchRefund = splitAcctDetail.splitCreate("04", orderLogPay.getPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
+				OrderLogSplit mchRefund = executePaySplitDetail.splitCreate("04", orderLogPay.getPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
 				orderLogSplitService.saveInfo(mchRefund);
 				bookList.add(mchRefund);
 
 				OrderLogSplit funderRefundSplit = new OrderLogSplit();
 				//资方分账 退垫资金额 退款备付金-》资金方账户
 				if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode())) { //已记账
-					funderRefundSplit = splitAcctDetail.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
+					funderRefundSplit = executePaySplitDetail.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
 					orderLogSplitService.saveInfo(funderRefundSplit);
 					galleryList.add(funderRefundSplit);
 					bookList.add(funderRefundSplit);
 				}
 				//通道分账-》余额转账
-				if (!paySplitAcctManage.gallerySplit(galleryList)) {
+				if (!paySplitSchedule.gallerySplit(galleryList)) {
 					return R.failed("通道的余额转账失败！");
 				}
 				if(!accountManage.tradeAcctSplit(bookList)){
