@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctLogApply;
@@ -48,7 +48,7 @@ public class JobQueryManager {
         List<AcctLogApply> acctLogApplyList = acctLogApplyService.queryByNotFinishApplyStatus();
         for(AcctLogApply acctLogApply : acctLogApplyList){
             try {
-                switch (OpenAcctProcessEnum.get(acctLogApply.getApplyType())) {
+                switch (AcctOpenProcessEnum.get(acctLogApply.getApplyType())) {
                     case BIND_CARD:
                         // 绑卡查询
                         bindCardResultQuery(acctLogApply);
@@ -69,7 +69,7 @@ public class JobQueryManager {
                         continue;
                 }
             } catch (Exception e){
-                log.error("调用通道前置中心，查询{}结果，执行异常失败！！！", OpenAcctProcessEnum.get(acctLogApply.getApplyType()).getMsg(), e);
+                log.error("调用通道前置中心，查询{}结果，执行异常失败！！！", AcctOpenProcessEnum.get(acctLogApply.getApplyType()).getMsg(), e);
             }
         }
     }

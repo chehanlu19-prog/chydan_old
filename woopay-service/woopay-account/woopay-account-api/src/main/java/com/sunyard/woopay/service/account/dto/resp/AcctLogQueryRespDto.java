@@ -16,7 +16,7 @@ import java.util.List;
 public class AcctLogQueryRespDto {
 
     @ApiModelProperty(value="电子账簿")
-    private List<AcctLogQueryRespDto.AcctLog> acctLogs;
+    private List<AcctLog> acctLogs;
 
     @Data
     public static class AcctLog{
