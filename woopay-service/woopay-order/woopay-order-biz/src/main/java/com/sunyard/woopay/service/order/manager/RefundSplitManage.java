@@ -14,6 +14,7 @@ import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.schedule.PaySplitSchedule;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -53,7 +54,7 @@ public class RefundSplitManage {
 	private AccountManage accountManage;
 
 	@Autowired
-	private PaySplitAcctManage paySplitAcctManage;
+	private PaySplitSchedule paySplitSchedule;
 
 	@Autowired
 	private ExecutePaySplitDetail executePaySplitDetail;
@@ -124,7 +125,7 @@ public class RefundSplitManage {
 					bookList.add(funderRefundSplit);
 				}
 				//通道分账-》余额转账
-				if (!paySplitAcctManage.gallerySplit(galleryList)) {
+				if (!paySplitSchedule.gallerySplit(galleryList)) {
 					return R.failed("通道的余额转账失败！");
 				}
 				if(!accountManage.tradeAcctSplit(bookList)){

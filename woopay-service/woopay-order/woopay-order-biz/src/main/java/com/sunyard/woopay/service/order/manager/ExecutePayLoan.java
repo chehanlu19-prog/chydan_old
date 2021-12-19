@@ -15,6 +15,7 @@ import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.schedule.PaySplitSchedule;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
@@ -54,7 +55,7 @@ public class ExecutePayLoan {
 	private CpcnServiceFeign cannelFeign;
 
 	@Autowired
-	private PaySplitAcctManage paySplitAcctManage;
+	private PaySplitSchedule paySplitSchedule;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogSplitService orderLogSplitService;
@@ -104,7 +105,7 @@ public class ExecutePayLoan {
 			log.info("更新分账流水状态失败！");
 			throw new OrderException("更新分账流水状态失败");
 		}
-		PayApiDto payApiDto =paySplitAcctManage.payApiDto(platSplit);
+		PayApiDto payApiDto = paySplitSchedule.payApiDto(platSplit);
 		log.info("调通道【余额转账】发起放款入参：{}",payApiDto);
 		R fResult = cannelFeign.payApi(payApiDto,SecurityConstants.FROM_IN);
 		log.info("调通道【余额转账】发起放款出参：{}",fResult);

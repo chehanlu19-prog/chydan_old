@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.manager;
+package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -15,6 +15,8 @@ import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.service.order.manager.AccountManage;
+import com.sunyard.woopay.service.order.manager.ExecutePayLoan;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -36,7 +38,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class PayLoanManager {
+public class PayLoanSchedule {
 
 	@Autowired
 	private IntoFeign intoFeign;
