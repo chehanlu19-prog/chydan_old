@@ -283,51 +283,63 @@
     },
     methods: {
       getCurrentTime(data) {
-              //获取当前时间并打印
-              var _this = this;
-          　　let yy = new Date().getFullYear();
-          　　let mm = new Date().getMonth()+1;
-          　　let dd = new Date().getDate();
-          　　let hh = new Date().getHours();
-          　　let mf = new Date().getMinutes()<10 ? '0'+new Date().getMinutes() : new Date().getMinutes();
-          　　let ss = new Date().getSeconds()<10 ? '0'+new Date().getSeconds() : new Date().getSeconds();
-          // 　　_this.gettime = yy+''+mm+''+dd+' '+hh+':'+mf+':'+ss;
-          _this.gettime = data==1?yy+''+mm+''+dd:hh+''+mf+''+ss;
-          },
+        //获取当前时间并打印
+        var _this = this;
+        let yy = new Date().getFullYear();
+        let mm = new Date().getMonth() + 1;
+        let dd = new Date().getDate();
+        let hh = new Date().getHours();
+        let mf = new Date().getMinutes() < 10 ? '0' + new Date().getMinutes() : new Date().getMinutes();
+        let ss = new Date().getSeconds() < 10 ? '0' + new Date().getSeconds() : new Date().getSeconds();
+        // 　　_this.gettime = yy+''+mm+''+dd+' '+hh+':'+mf+':'+ss;
+        _this.gettime = data == 1 ? yy + '' + mm + '' + dd : hh + '' + mf + '' + ss;
+      },
       dataFormSubmit() {
         this.getCurrentTime(1);
-         this.getCurrentTime(2);
+        this.getCurrentTime(2);
         //提交开通账簿
         this.$refs.dataForm.validate((valid) => {
           if (valid) {
-            let param = {
-              blngSrcId: this.dataForm.blngSrcId,
-              blngSrcTp: this.dataForm.blngSrcTp,
-              acctNo: this.dataForm.acctNo,
-              bookType: this.dataForm.bookType,
-              actionAmt: this.dataForm.actionAmt,
-              bankId: this.dataForm.bankId,
-              bankAccountType: this.dataForm.bankAccountType,
-              operatorSource:'1'
-            }
-            this.loadings = true;
-
-            addRecharge({
-              content:param,
-              reqTime:this.getCurrentTime(2),
-              reqDate:this.getCurrentTime(1),
-
-            }).then(data => {
-              this.loadings = false;
-              // console.log(data, "data")
-              if (data.data.code == 10000) {
-                console.log(data.data, "==")
-              }else{
-                this.$message.error(data.data.subMsg)
-                this.loadings = false;
+            this.$confirm('确定提交?', '提示', {
+              confirmButtonText: '确定',
+              cancelButtonText: '取消',
+              type: 'warning'
+            }).then(() => {
+              let param = {
+                blngSrcId: this.dataForm.blngSrcId,
+                blngSrcTp: this.dataForm.blngSrcTp,
+                acctNo: this.dataForm.acctNo,
+                bookType: this.dataForm.bookType,
+                actionAmt: this.dataForm.actionAmt,
+                bankId: this.dataForm.bankId,
+                bankAccountType: this.dataForm.bankAccountType,
+                operatorSource: '1'
               }
+              this.loadings = true;
 
-            })
+              addRecharge({
+                content: param,
+                reqTime: this.getCurrentTime(2),
+                reqDate: this.getCurrentTime(1),
+
+              }).then(data => {
+                this.loadings = false;
+                // console.log(data, "data")
+                if (data.data.code == 10000) {
+                  console.log(data.data, "==")
+                } else {
+                  this.$message.error(data.data.subMsg)
+                  this.loadings = false;
+                }
+
+              })
+
+            }).catch(() => {
+              this.$message({
+                type: 'info',
+                message: '已取消'
+              });
+            });
 
             // addObjBook(this.dataForm).then(data => {
             //   this.loadings = false;
