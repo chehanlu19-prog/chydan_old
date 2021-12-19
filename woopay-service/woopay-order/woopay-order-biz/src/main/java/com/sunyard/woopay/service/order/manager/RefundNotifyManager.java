@@ -3,10 +3,12 @@ package com.sunyard.woopay.service.order.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
+import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
@@ -17,6 +19,8 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * @Description:
@@ -63,10 +67,15 @@ public class RefundNotifyManager {
 				return R.failed("订单通道流水信息不存在！");
 			}
 			//更新退款订单状态，支付成功、支付失败
-			orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), reqDto.getOrderStatus(), "");
+			Boolean refundFlag = updateRefundStatus(orderLogRefund,reqDto);
+			if (!refundFlag){
+				return R.failed("更新退款订单流水号失败！");
+			}
 			//更新通道流水为支付成功、支付失败
-			orderLogGalleryService.updateGalleryStatus(orderLogGallery, reqDto.getOrderStatus());
-
+			Boolean galleryFlag = updateGalleryStatus(orderLogGallery,reqDto);
+			if (!galleryFlag){
+				return R.failed("更新通道订单流水失败！");
+			}
 			boolean flag = reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode());
 			if(flag){
 				//更新主订单表的状态为-退款成功
@@ -85,6 +94,52 @@ public class RefundNotifyManager {
 			e.printStackTrace();
 			return R.failed();
 		}
+	}
+
+	/**
+	 * 更新退款订单状态
+	 * @param orderLogRefund
+	 * @param reqDto
+	 * @return
+	 */
+	public Boolean updateRefundStatus(OrderLogRefund orderLogRefund,RefundResultNotifyReqDto reqDto){
+		OrderLogRefund orderLogFund1 = new OrderLogRefund();
+		BeanUtils.copyProperties(orderLogRefund,orderLogFund1);
+		orderLogFund1.setRefundStatus(reqDto.getOrderStatus());
+		orderLogFund1.setRefundTime(reqDto.getResponseTime());
+		orderLogFund1.setRespCode(reqDto.getResponseCode());
+		orderLogFund1.setRespMsg(reqDto.getResponseMessage());
+		orderLogFund1.setUpdatedTime(LocalDateTime.now());
+		Boolean flag = orderLogRefundService.updateById(orderLogFund1);
+		if(!flag){
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * 更新通道订单状态
+	 * @param orderLogGallery
+	 * @param reqDto
+	 * @return
+	 */
+	public Boolean updateGalleryStatus(OrderLogGallery orderLogGallery,RefundResultNotifyReqDto reqDto){
+		OrderLogGallery orderLogGallery1 = new OrderLogGallery();
+		BeanUtils.copyProperties(orderLogGallery,orderLogGallery1);
+		if(!"3".equals(reqDto.getOrderStatus())){
+			orderLogGallery1.setTrxStatus("4");//3 已支付、4支付失败
+		}else{
+			orderLogGallery1.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
+		}
+		orderLogGallery1.setTrxStatus(reqDto.getOrderStatus());
+		orderLogGallery1.setRespCode(reqDto.getResponseCode());
+		orderLogGallery1.setRespMsg(reqDto.getResponseMessage());
+		orderLogGallery1.setUpdatedTime(LocalDateTime.now());
+		Boolean flag = orderLogGalleryService.updateById(orderLogGallery1);
+		if(!flag){
+			return false;
+		}
+		return true;
 	}
 
 	/**
