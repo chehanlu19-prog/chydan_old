@@ -4,7 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBindCardEnum;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -66,7 +66,7 @@ public class BindCardManager {
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
                             .eq(AcctLogApply::getDeletedFlag, "0")// 0-正常 1-伪删除
-                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.BIND_CARD.getCode())
+                            .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.BIND_CARD.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, bindBankCardConfirmReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, bindBankCardConfirmReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, bindBankCardConfirmReqDto.getGalleryId()));
@@ -79,7 +79,7 @@ public class BindCardManager {
             /*AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
                             .eq(AcctLogApply::getDeletedFlag, "0")// 0-正常 1-伪删除
-                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.BIND_CARD.getCode())
+                            .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.BIND_CARD.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, bindBankCardConfirmReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, bindBankCardConfirmReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, bindBankCardConfirmReqDto.getGalleryId()));
@@ -178,7 +178,7 @@ public class BindCardManager {
                             .eq(AcctInfoMain::getBlngSrcId, bindBankCardReqDto.getBlngSrcId())
                             .eq(AcctInfoMain::getGalleryId, bindBankCardReqDto.getGalleryId()));
             if(null != acctInfoMain){
-                if(StringUtils.equals(acctInfoMain.getStatus(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
+                if(StringUtils.equals(acctInfoMain.getStatus(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
                     return R.failed("电子账户已经完成开户申请！！！");
                 }
             } else {
@@ -192,7 +192,7 @@ public class BindCardManager {
                             .eq(AcctLogApply::getBlngSrcTp, bindBankCardReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, bindBankCardReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, bindBankCardReqDto.getGalleryId())
-                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.BIND_CARD.getCode()));
+                            .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.BIND_CARD.getCode()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
             if(null != acctLogApply){
                 // 校验绑卡是否已经完成
@@ -203,7 +203,7 @@ public class BindCardManager {
                 AcctLogApply newAcctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(bindBankCardReqDto, newAcctLogApply);
                 newAcctLogApply.setApplyData(JSONUtil.toJsonStr(bindBankCardReqDto));
-                newAcctLogApply.setApplyType(OpenAcctProcessEnum.BIND_CARD.getCode());
+                newAcctLogApply.setApplyType(AcctOpenProcessEnum.BIND_CARD.getCode());
                 newAcctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
@@ -212,7 +212,7 @@ public class BindCardManager {
                 acctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(bindBankCardReqDto, acctLogApply);
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(bindBankCardReqDto));
-                acctLogApply.setApplyType(OpenAcctProcessEnum.BIND_CARD.getCode());
+                acctLogApply.setApplyType(AcctOpenProcessEnum.BIND_CARD.getCode());
                 acctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.insert(acctLogApply);
             }
