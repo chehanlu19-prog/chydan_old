@@ -23,12 +23,16 @@ public class AcctTradeTest {
 
 	@Test
 	public void tradeAcct() {
-		String apiUrl = "http://127.0.0.1:9002/trade/acct/record";
+		String apiUrl = "http://127.0.0.1:9002/acct/trade/record";
 		AmtTradeAcctReqDto request = new AmtTradeAcctReqDto();
-		request.setAcctNo("20210002");
-		request.setBookNo("100002");
+//		request.setAcctNo("20210002");
+//		request.setBookNo("100002");
 		request.setAcctAmt("15");
 //		request.setAcctAmtType("01");
+		request.setBlngSrcId("523578740114980864");
+		request.setBlngSrcTp("M");
+		request.setGalleryId("517796156869181440");
+		request.setBookType("01");
 
 		request.setAcctType("01");
 		request.setOrderId(DateUtils.getDateTime());

@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.recon.manager;
 
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReconFileManager {
 
+    @XxlJob("")
     public R ReconFile(){
         try {
             return null;
