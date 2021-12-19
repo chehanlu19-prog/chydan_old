@@ -58,8 +58,11 @@ public class PayLoanManager {
 			log.info("未查询到可放款的订单列表！");
 			return;
 		}
+		int executeNum = 0;
 		for(OrderLogPay ordPay :orderList){
 			try {
+				executeNum = executeNum+1;
+				log.info("执行次数:【{}】",executeNum);
 				//执行放款事务
 				OrderLogSplit resDto =executePayLoan.executePayLoan(ordPay);
 				//调放款成功通知服务
