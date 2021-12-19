@@ -129,7 +129,7 @@ public interface CpcnServiceFeign {
      * @Description: 退款查询
      */
     @PostMapping("/refundQuery")
-    R<RefundQueryResDto> refundQuery(@RequestBody RefundQueryDto refundQueryDto);
+    R<RefundQueryResDto> refundQuery(@RequestBody RefundQueryDto refundQueryDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: delayAccount

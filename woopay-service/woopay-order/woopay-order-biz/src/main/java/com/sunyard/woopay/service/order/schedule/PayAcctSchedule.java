@@ -1,9 +1,11 @@
-package com.sunyard.woopay.service.order.manager;
+package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.order.manager.ExecutePayAcct;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +22,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class PayAcctManager {
+public class PayAcctSchedule {
 	@Autowired
 	private ExecutePayAcct executePayAcct;
 
@@ -29,6 +31,7 @@ public class PayAcctManager {
 	 * 支付记账服务
 	 * @return
 	 */
+	@XxlJob("invokePayAcctHandler")
 	public void invokePayAcct() {
 		log.info("支付记账服务开始！");
 		//查询支付流水表 条件：订单状态为成功，查询日期为3天内的订单

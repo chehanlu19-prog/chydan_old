@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.manager;
+package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
@@ -12,6 +12,8 @@ import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.manager.AccountManage;
+import com.sunyard.woopay.service.order.manager.ExecutePaySplitDetail;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
@@ -34,7 +36,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class PaySplitAcctManage {
+public class PaySplitSchedule {
 
 
 	@Autowired
@@ -51,7 +53,7 @@ public class PaySplitAcctManage {
 	private AccountManage accountManage;
 
 	@Autowired
-	private SplitAcctDetail splitAcctDetail;
+	private ExecutePaySplitDetail executePaySplitDetail;
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
@@ -72,7 +74,7 @@ public class PaySplitAcctManage {
 		for(OrderLogPay ordPay :orderList){
 			try {
 				//登记分账流水表
-				R result = splitAcctDetail.splitAcctDetail(ordPay);
+				R result = executePaySplitDetail.splitAcctDetail(ordPay);
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");
 				List<OrderLogSplit> bookList = (List<OrderLogSplit>)((Map)result.getData()).get("bookList");
 				//调通道记账

@@ -39,7 +39,7 @@
 </template>
 
 <script>
-    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorganbizconf'
+    import {selectOrganList,fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorganbizconf'
     import {tableOption} from '@/const/crud/core/coreorganbizconf'
     import {mapGetters} from 'vuex'
 
@@ -94,6 +94,11 @@
                 }).catch(() => {
                     this.tableLoading=false
                 })
+                selectOrganList('').then(res=>{
+                   tableOption.column[1].dicData=res.data.data
+                })
+
+                // console.log(tableOption,"==")
             },
             rowDel: function (row, index) {
                 this.$confirm('是否确认删除ID为' + row.id, '提示', {

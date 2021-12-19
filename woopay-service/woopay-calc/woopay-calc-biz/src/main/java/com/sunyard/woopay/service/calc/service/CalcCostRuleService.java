@@ -35,4 +35,6 @@ public interface CalcCostRuleService extends IService<CalcCostRule> {
 	Boolean updateRule(CalcCostRule calcCostRule);
 
 	Boolean deleteRule(String ruleId);
+
+	Boolean checkRuleName(CalcCostRule calcCostRule);
 }

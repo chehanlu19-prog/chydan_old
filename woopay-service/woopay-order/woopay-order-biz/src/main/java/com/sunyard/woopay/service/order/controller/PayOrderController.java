@@ -8,6 +8,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
+import com.sunyard.woopay.service.order.schedule.QuerySchedule;
 import com.sunyard.woopay.service.order.manager.QueryManager;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
@@ -38,7 +39,7 @@ public class PayOrderController {
 	private PayOrderManager payOrderManager;
 
 	@Autowired
-	private QueryManager queryManager;
+	private QuerySchedule querySchedule;
 
 	@Autowired
 	private PayNotifyManager payNotifyManager;
@@ -205,7 +206,7 @@ public class PayOrderController {
 	@PostMapping( value = "/pay/result/query" )
 	public void payResultQuery() {
 		log.info("支付结果查询开始：");
-		queryManager.payResultQuery();
+		querySchedule.payResultQuery();
 	}
 
 	/**
