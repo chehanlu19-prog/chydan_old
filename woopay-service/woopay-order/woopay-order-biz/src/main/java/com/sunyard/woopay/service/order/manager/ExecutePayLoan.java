@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -14,7 +15,6 @@ import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.exception.OrderException;
-import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
@@ -57,7 +57,6 @@ public class ExecutePayLoan {
 	private PaySplitAcctManage paySplitAcctManage;
 
 	private final OrderLogPayService orderLogPayService;
-	private final OrderLogGalleryService orderLogGalleryService;
 	private final OrderLogSplitService orderLogSplitService;
 
 
@@ -83,6 +82,10 @@ public class ExecutePayLoan {
 				default:
 			}
 		}
+		if(funderElecBook.getUsableAmt().compareTo(BigDecimal.ZERO)<=0){
+			log.info("资方账户【{}】余额不足，放款失败！",funderElecBook.getOutAcctNo());
+			throw new OrderException("资方账户【"+funderElecBook.getOutAcctNo()+"】余额不足，放款失败！");
+		}
 		//更新订单表放款状态为：放款中
 		ordPay.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAYING.getCode());//1 待垫资、2 垫资中  3 已垫资
 		if(!orderLogPayService.updateById(ordPay)){
@@ -100,7 +103,7 @@ public class ExecutePayLoan {
 		orderLogSplitService.updateSplitStatus(platSplit, SplitStatusEnum.SPLITING.getCode());
 		PayApiDto payApiDto =paySplitAcctManage.payApiDto(platSplit);
 		log.info("调通道【余额转账】发起放款入参：{}",payApiDto);
-		R fResult = cannelFeign.payApi(payApiDto);
+		R fResult = cannelFeign.payApi(payApiDto,SecurityConstants.FROM_IN);
 		log.info("调通道【余额转账】发起放款出参：{}",fResult);
 		if(fResult.isFail()){
 			log.info("调通道余额转账失败原因：【{}】",fResult.getMsg());
