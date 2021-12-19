@@ -289,6 +289,7 @@
           current: this.pageIndex,
           size: this.pageSize
         })).then(response => {
+          this.dataListLoading = false;
           this.dataList = response.data.data.records
           this.totalPage = response.data.data.total
         })
