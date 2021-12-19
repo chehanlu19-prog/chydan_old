@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
@@ -71,7 +71,7 @@ public class ImageFileCollectManager {
                             .eq(AcctLogApply::getBlngSrcTp, imageFileCollectReq.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, imageFileCollectReq.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, imageFileCollectReq.getGalleryId())
-                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.IMAGE_COLLECT.getCode()));
+                            .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.IMAGE_COLLECT.getCode()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
 
             if(null == acctLogApply){
@@ -79,7 +79,7 @@ public class ImageFileCollectManager {
                 acctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(imageFileCollectReq, acctLogApply);
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(imageFileCollectReq));
-                acctLogApply.setApplyType(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
+                acctLogApply.setApplyType(AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
                 acctLogApplyService.insert(acctLogApply);
 
             } else {
@@ -87,7 +87,7 @@ public class ImageFileCollectManager {
                 AcctLogApply newAcctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(imageFileCollectReq, newAcctLogApply);
                 newAcctLogApply.setApplyData(JSONUtil.toJsonStr(imageFileCollectReq));
-                newAcctLogApply.setApplyType(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
+                newAcctLogApply.setApplyType(AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
             }

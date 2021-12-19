@@ -2,11 +2,11 @@
   <div class="mod-config">
     <basic-container>
 
-      <el-form :inline="true" :model="formInline" class="demo-form-inline" ref="formInline">
+      <el-form :inline="true" :model="formInlines" class="demo-form-inline" ref="formInline">
         <el-row :gutter="20">
           <el-col :span="5">
             <el-form-item label="机构类型" prop="blngSrcTp">
-              <el-select v-model="formInline.blngSrcTp">
+              <el-select v-model="formInlines.blngSrcTp">
                 <el-option v-for="(item,index) in blngSrcTpData" :key="index" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
@@ -15,7 +15,7 @@
           </el-col>
           <el-col :span="5">
             <el-form-item label="机构名称" prop="blngSrcId">
-              <el-select v-model="formInline.blngSrcId">
+              <el-select v-model="formInlines.blngSrcId">
                 <el-option v-for="(item,index) in acctNoData" :key="index" :label="item.name" :value="item.organId">
                 </el-option>
               </el-select>
@@ -24,7 +24,7 @@
           </el-col>
           <el-col :span="5">
             <el-form-item label="账户状态" prop="status">
-              <el-select v-model="formInline.status">
+              <el-select v-model="formInlines.status">
                 <el-option v-for="(item,index) in statusData" :key="index" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
@@ -60,6 +60,9 @@
           </el-table-column>
           <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
           </el-table-column>
+          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型"
+            :formatter="bookTypeFormat">
+          </el-table-column>
           <!-- 使用字典 -->
           <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
             label="通道名称">
@@ -83,7 +86,7 @@
           <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
               <!-- {{scope.row}} -->
-              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children"
+              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children==null"
                 @click="openChildren(scope.row)">充值
               </el-button>
               <el-button type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row)">详情
@@ -107,52 +110,66 @@
         :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList">
       </table-form>
     </basic-container>
-    <el-dialog title="开通电子账簿" :close-on-click-modal="false" :visible.sync="dialogVisible" width="50%">
+    <el-dialog title="充值" :close-on-click-modal="false" :visible.sync="dialogVisible" width="50%">
       <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()"
         label-width="90px">
         <el-row :gutter="10">
-          <el-col :span="8">
+          <el-col :span="12">
+            <el-form-item label="机构编号" prop="blngSrcId">
+              <el-input v-model="dataForm.blngSrcId" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="机构名称" prop="blngSrcName">
+              <el-input v-model="dataForm.blngSrcName" disabled></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="12">
             <el-form-item label="账户号" prop="acctNo">
               <el-input v-model="dataForm.acctNo" disabled></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item label="账簿类型" prop="bookType">
-
-              <el-select v-model="dataForm.bookType">
-                <!-- <el-option v-for="(item,index) in booktypeData" :disabled="tableData.find((itemss)=>{return itemss.bookType==item.value})" :key="index" :label="item.label" :value="item.value"> -->
-                <el-option v-for="(item,index) in booktypeDatas" :disabled="item.disaled" :key="index" :label="item.label" :value="item.value">
-
-                 <!-- {{tableData.find((itemss)=>{ return itemss.bookType==item.value  )})}} <!{{tableData.find(items=>items.bookType==item.value)}} -->
-                  <!-- {{tableData.find((items)=>{return item})}} -->
+          <el-col :span="12">
+            <el-form-item label="电子账簿号" prop="bookNo">
+              <el-input v-model="dataForm.bookNo" disabled></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item label="账簿类型" prop="bookTypeName">
+              <el-input v-model="dataForm.bookTypeName" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="银行名称" prop="bankId">
+              <el-select v-model="dataForm.bankId" filterable style="width: 100%;">
+                <el-option v-for="(item,index) in bankCodeData" :key="index" :label="item.label" :value="item.value">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item label="账簿名称" prop="bookName">
-              <el-input v-model="dataForm.bookName"></el-input>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item label="账户类型" prop="bankAccountType">
+              <el-select v-model="dataForm.bankAccountType" style="width: 100%;">
+                <el-option label="个人账户" value="11">
+                </el-option>
+                <el-option label="银行账户" value="12">
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="充值金额" prop="actionAmt">
+              <el-input v-model="dataForm.actionAmt" type="number" precision="2"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      <div class="avue-crud">
-        <el-table :data="tableData" border>
-          <el-table-column type="index" width="50" label="序号" align="center">
-          </el-table-column>
-          <el-table-column prop="bookNo" label="电子账簿号" header-align="center" align="center" width="180">
-          </el-table-column>
-          <el-table-column prop="bookName" label="账簿名称" header-align="center" align="center" width="180">
-          </el-table-column>
-          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型"
-            :formatter="bookTypeFormat">
-          </el-table-column>
-          <el-table-column prop="status" label="账簿状态" header-align="center" align="center"
-            :formatter="bookstatusFormat">
-          </el-table-column>
-        </el-table>
-      </div>
-
       <span slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取 消</el-button>
         <el-button type="primary" :loading="loadings" @click="dataFormSubmit">确 定</el-button>
@@ -163,15 +180,17 @@
 </template>
 
 <script>
-import {
-  delObj, fetchListMF
-} from '@/api/account/acctinfomain'
+  import {
+    delObj,
+    fetchListMF
+  } from '@/api/account/acctinfomain'
 
   import {
-    addObjBook
+    addRecharge
   } from '@/api/account/acctinfoelecbook'
   import {
-    remote
+    remote,
+    getBankCode
   } from '@/api/admin/dict'
   import {
     getPTSelectDic
@@ -187,6 +206,7 @@ import {
     data() {
       return {
         loadings: false,
+        bankCodeData: [],
         tableData: [],
         dataForm: {
           acctNo: '',
@@ -194,21 +214,36 @@ import {
           bookName: ''
         },
         dataRule: {
-          acctNo: [{
+          actionAmt: [{
             required: true,
-            message: '账户号不能为空',
+            message: '总金额不能为空',
             trigger: 'blur'
           }],
-          bookType: [{
+          bankId: [{
             required: true,
-            message: '账簿类型不能为空',
+            message: '银行名称不能为空',
             trigger: 'change'
           }],
-          bookName: [{
+          bankAccountType: [{
             required: true,
-            message: '账簿名称不能为空',
-            trigger: 'blur'
+            message: '账户类型不能为空',
+            trigger: 'change'
           }],
+          // acctNo: [{
+          //   required: true,
+          //   message: '账户号不能为空',
+          //   trigger: 'blur'
+          // }],
+          // bookType: [{
+          //   required: true,
+          //   message: '账簿类型不能为空',
+          //   trigger: 'change'
+          // }],
+          // bookName: [{
+          //   required: true,
+          //   message: '账簿名称不能为空',
+          //   trigger: 'blur'
+          // }],
         },
 
         ismain: true,
@@ -223,15 +258,15 @@ import {
         dataListLoading: false,
         galleryData: [],
         acctNoData: [],
-        booktypeDatas:[],
+        booktypeDatas: [],
         acctypeData: [],
         booktypeData: [],
         addOrUpdateVisible: false,
 
-        formInline: {
+        formInlines: {
+          blngSrcTp: '',
           blngSrcId: '',
-          status: '',
-          blngSrcTp: ''
+          status: ''
         },
         dialogVisible: false,
       }
@@ -239,7 +274,7 @@ import {
     components: {
       TableForm
     },
-    created() {
+    mounted() {
       this.getDataList();
       this.getDict();
     },
@@ -247,19 +282,73 @@ import {
       ...mapGetters(['permissions'])
     },
     methods: {
+      getCurrentTime(data) {
+        //获取当前时间并打印
+        var _this = this;
+        let yy = new Date().getFullYear();
+        let mm = new Date().getMonth() + 1;
+        let dd = new Date().getDate();
+        let hh = new Date().getHours();
+        let mf = new Date().getMinutes() < 10 ? '0' + new Date().getMinutes() : new Date().getMinutes();
+        let ss = new Date().getSeconds() < 10 ? '0' + new Date().getSeconds() : new Date().getSeconds();
+        // 　　_this.gettime = yy+''+mm+''+dd+' '+hh+':'+mf+':'+ss;
+        _this.gettime = data == 1 ? yy + '' + mm + '' + dd : hh + '' + mf + '' + ss;
+      },
       dataFormSubmit() {
+        this.getCurrentTime(1);
+        this.getCurrentTime(2);
         //提交开通账簿
         this.$refs.dataForm.validate((valid) => {
           if (valid) {
-            this.loadings = true;
-            addObjBook(this.dataForm).then(data => {
-              this.loadings = false;
-               this.getDataList();
-              this.$notify.success('添加成功')
-              this.dialogVisible = false
+            this.$confirm('确定提交?', '提示', {
+              confirmButtonText: '确定',
+              cancelButtonText: '取消',
+              type: 'warning'
+            }).then(() => {
+              let param = {
+                blngSrcId: this.dataForm.blngSrcId,
+                blngSrcTp: this.dataForm.blngSrcTp,
+                acctNo: this.dataForm.acctNo,
+                bookType: this.dataForm.bookType,
+                actionAmt: this.dataForm.actionAmt,
+                bankId: this.dataForm.bankId,
+                bankAccountType: this.dataForm.bankAccountType,
+                operatorSource: '1'
+              }
+              this.loadings = true;
+
+              addRecharge({
+                content: param,
+                reqTime: this.getCurrentTime(2),
+                reqDate: this.getCurrentTime(1),
+
+              }).then(data => {
+                this.loadings = false;
+                // console.log(data, "data")
+                if (data.data.code == 10000) {
+                  console.log(data.data, "==")
+                } else {
+                  this.$message.error(data.data.subMsg)
+                  this.loadings = false;
+                }
+
+              })
+
             }).catch(() => {
-              this.loadings = false;
+              this.$message({
+                type: 'info',
+                message: '已取消'
+              });
             });
+
+            // addObjBook(this.dataForm).then(data => {
+            //   this.loadings = false;
+            //    this.getDataList();
+            //   this.$notify.success('添加成功')
+            //   this.dialogVisible = false
+            // }).catch(() => {
+            //   this.loadings = false;
+            // });
           } else {
             return false;
           }
@@ -267,8 +356,22 @@ import {
       },
 
       openChildren(row) {
+        this.dataForm = row
+        let a = this.dataList.find(item => {
+          return item.acctNo == row.acctNo
+        })
+        this.dataForm.blngSrcId = a.blngSrcId
+        this.dataForm.blngSrcTp = a.blngSrcTp
+        this.dataForm.blngSrcName = a.acctName
+
+        let b = this.booktypeData.find(item => item.value == row.bookType)
+        this.dataForm.bookTypeName = b ? b.label : '';
+        getBankCode().then(res => {
+          this.bankCodeData = res.data.data
+        })
         //开通电子账簿
-      this.$message.error('暂未实现')
+        this.dialogVisible = true;
+        // this.$message.error('暂未实现')
 
       },
       getDict() {
@@ -307,7 +410,7 @@ import {
           if (code === 0) {
             const _data0 = response.data.data
             this.booktypeData = _data0;
-            this.booktypeDatas= _data0;
+            this.booktypeDatas = _data0;
           }
         })
 
@@ -364,7 +467,7 @@ import {
         fetchListMF(Object.assign({
           current: this.pageIndex,
           size: this.pageSize
-        }, this.formInline)).then(response => {
+        }, this.formInlines)).then(response => {
           this.dataListLoading = false
           this.dataList = response.data.data.records
           this.totalPage = response.data.data.total

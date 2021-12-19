@@ -58,7 +58,7 @@ public class PaySplitAcctManage {
 	 * 分账总流程
 	 * @return
 	 */
-	public void splitAcct(){
+	public void splitAcctSchedule(){
 		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
 		log.info("分账服务开始：");
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(),"",SplitStatusEnum.WAIT_SPLIT.getCode(),"");
@@ -70,13 +70,8 @@ public class PaySplitAcctManage {
 			try {
 				//登记分账流水表
 				R result = splitAcctDetail.splitAcctDetail(ordPay);
-				if(result.isFail()){
-					log.info("登记分账流水表失败,失败原因：{}",result.getMsg());
-					continue;
-				}
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");
 				List<OrderLogSplit> bookList = (List<OrderLogSplit>)((Map)result.getData()).get("bookList");
-
 				//调通道记账
 				boolean galleryFlag = gallerySplit(galleryList);
 				//如果通道记账成功，则调账户中心记账
@@ -94,7 +89,6 @@ public class PaySplitAcctManage {
 			}catch (Exception e){
 				log.info("当前订单号【{}】分账失败",ordPay.getOrderId(),e);
 			}
-
 		}
 		log.info("分账服务结束：");
 	}
@@ -119,13 +113,16 @@ public class PaySplitAcctManage {
 				continue;
 			}
 			//余额转账
-			R fResult = cannelFeign.payApi(payApiDto(orderLogSplit));
+			PayApiDto payApiDto =payApiDto(orderLogSplit);
+			log.info("调通道余额转账入参：{}",payApiDto);
+			R fResult = cannelFeign.payApi(payApiDto);
+			log.info("调通道余额转账出参：{}",fResult);
 			if(!fResult.isSuccess()){
 				log.info("调支付通道失败！");
 				successFlag =false;
 				continue;
 			}
-			PayApiResDto resDto =ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
+			PayApiResDto resDto = ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
 			//更新分账状态
 			if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50") ){
 				orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账

@@ -15,6 +15,7 @@ import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
+import com.sunyard.woopay.service.account.service.AcctLogTradeService;
 import com.sunyard.woopay.service.account.service.AcctTradeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,8 +39,11 @@ public class AccountTradeManager {
 
     @Autowired
     private AcctTradeService acctTradeService;
-    @Autowired
 
+    @Autowired
+    private AcctLogTradeService acctLogTradeService;
+
+    @Autowired
     private AcctInfoMainService acctInfoMainService;
 
     @Autowired
@@ -56,20 +60,30 @@ public class AccountTradeManager {
             AmtTradeAcctRespDto amtTradeAcctRespDto = new AmtTradeAcctRespDto();
             // 参数校验
             amtTradeAcctReqDto.validateParam();
+            // 校验记账交易是否已完成
+            AcctLogTrade acctLogTrade = acctLogTradeService.getOne(
+                    Wrappers.<AcctLogTrade>lambdaQuery()
+                            .eq(AcctLogTrade::getOrderId, amtTradeAcctReqDto.getOrderId()));
+            if(null != acctLogTrade){
+                return R.failed("交易订单【"+amtTradeAcctReqDto.getOrderId()+"】已完成记账！");
+            }
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
-                            .eq(AcctInfoMain::getAcctNo, amtTradeAcctReqDto.getAcctNo()));
+                            .eq(AcctInfoMain::getBlngSrcId, amtTradeAcctReqDto.getBlngSrcId())
+                            .eq(AcctInfoMain::getBlngSrcTp, amtTradeAcctReqDto.getBlngSrcTp())
+                            .eq(AcctInfoMain::getGalleryId, amtTradeAcctReqDto.getGalleryId()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
             if(null == acctInfoMain){
-                return R.failed("未查询到电子账户【"+amtTradeAcctReqDto.getAcctNo()+"】！");
+                return R.failed("未查询到电子账户【"+amtTradeAcctReqDto+"】！");
             }
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.getOne(
                     Wrappers.<AcctInfoElecBook>query().lambda()
-                            .eq(AcctInfoElecBook::getBookNo, amtTradeAcctReqDto.getBookNo()));
+                            .eq(AcctInfoElecBook::getAcctNo, acctInfoMain.getAcctNo())
+                            .eq(AcctInfoElecBook::getBookType, amtTradeAcctReqDto.getBookType()));
             if(null == acctInfoElecBook){
-                return R.failed("未查询到电子账簿【"+amtTradeAcctReqDto.getBookNo()+"】！");
+                return R.failed("未查询到电子账簿【"+amtTradeAcctReqDto+"】！");
             }
             // 执行记账
             R result = executeRecordAcct(amtTradeAcctReqDto, acctInfoElecBook, acctInfoMain);
@@ -80,7 +94,7 @@ public class AccountTradeManager {
                 return R.failed(amtTradeAcctRespDto);
             }
             // 回执明细
-            AcctLogTrade acctLogTrade = new AcctLogTrade();
+            acctLogTrade = new AcctLogTrade();
             BeanUtils.copyProperties(result.getData(), acctLogTrade);
             BeanUtils.copyProperties(amtTradeAcctReqDto, amtTradeAcctRespDto);
             amtTradeAcctRespDto.setAcctId(acctLogTrade.getAcctId());
@@ -102,7 +116,7 @@ public class AccountTradeManager {
      */
     private R executeRecordAcct(AmtTradeAcctReqDto reqDto, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
         // 账务记账流水
-        AcctLogTrade acctLogTrade = buildAcctTradeLog(reqDto);;
+        AcctLogTrade acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);
         // 根据账务类型，进行账簿资金变更
         switch (AcctTradeEnum.get(reqDto.getAcctType())) {
             case PAY:
@@ -136,10 +150,13 @@ public class AccountTradeManager {
      * @param reqDto
      * @return
      */
-    private AcctLogTrade buildAcctTradeLog(AmtTradeAcctReqDto reqDto){
+    private AcctLogTrade buildAcctTradeLog(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook){
         // 新增保存记账流水
         AcctLogTrade acctLogTrade = new AcctLogTrade();
         BeanUtils.copyProperties(reqDto, acctLogTrade);
+        acctLogTrade.setAcctNo(acctInfoMain.getAcctNo());
+        acctLogTrade.setBookNo(acctInfoElecBook.getBookNo());
+        acctLogTrade.setTrxScenes(reqDto.getTrxScenes());
         acctLogTrade.setType(reqDto.getAcctType());
         acctLogTrade.setAcctId(sequence.nextNo());
         acctLogTrade.setCurrency("CNY");

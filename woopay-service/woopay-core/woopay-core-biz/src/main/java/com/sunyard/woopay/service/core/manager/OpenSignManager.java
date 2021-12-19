@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.core.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.AcctPayTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -89,7 +89,7 @@ public class OpenSignManager {
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
                 if(StringUtils.equals(respDto.getResult(), "S")){
-					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.SIGN_APPLY.getCode());
+					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.SIGN_APPLY.getCode());
 					coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("签约入网成功！");
                 } else {
@@ -173,7 +173,7 @@ public class OpenSignManager {
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
                 if(StringUtils.equals(respDto.getResult(), "S")){
-					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode());
+					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
 					coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("商户进件受理成功！");
                 } else {

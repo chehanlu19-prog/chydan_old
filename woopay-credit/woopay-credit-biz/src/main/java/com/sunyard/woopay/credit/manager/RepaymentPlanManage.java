@@ -149,7 +149,7 @@ public class RepaymentPlanManage {
 	/**
 	 * 生成借据还款计划
 	 */
-	public Boolean repaymentPlanCreate(CreatePaymentPlanReqDto reqDto){
+	public String repaymentPlanCreate(CreatePaymentPlanReqDto reqDto){
 		try {
 			log.info("生成借据还款计划开始");
 			//根据支付订单编号查询借据是否生成
@@ -157,7 +157,7 @@ public class RepaymentPlanManage {
 			wrapper.eq("pay_order_no",reqDto.getPayOrderNo());
 			CrIouInfo getIouInfo = crIouInfoService.getOne(wrapper);
 			if(null != getIouInfo){
-				return false;
+				return "";
 			}
 			log.info("生成借据");
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
@@ -203,10 +203,10 @@ public class RepaymentPlanManage {
 			crIouInfo.setCreatedTime(LocalDateTime.now());
 			crIouInfo.setDeleteFlag("0");//删除标志
 			crIouInfoService.save(crIouInfo);
-			return true;
+			return iouId;
 		} catch (Exception e) {
 			log.info("生成借据还款计划异常", e);
-			return false;
+			return "";
 		}
 	}
 

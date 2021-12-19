@@ -20,7 +20,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -179,7 +179,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			} else {
 				ImageFileCollectRespDto respDto = ConvertUtils.convertData(r.getData(), ImageFileCollectRespDto.class);
 				if(StringUtils.equals(respDto.getResult(), "S")){
-					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.IMAGE_COLLECT.getCode());
+					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
 					coreOrganInfoMapper.updateById(coreOrganInfo);
 //					this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
 					return R.ok("影印件采集成功！");
@@ -214,7 +214,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				BindBankCardRespDto respDto = ConvertUtils.convertData(r.getData(), BindBankCardRespDto.class);
 //				UserSignApplyRespDto respDto = ConvertUtils.convertData(r.getData(), UserSignApplyRespDto.class);
 				if(StringUtils.equals(respDto.getResult(), "S")){
-					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.BIND_CARD.getCode());
+					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.BIND_CARD.getCode());
 					coreOrganInfoMapper.updateById(coreOrganInfo);
 
 //					this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
@@ -249,7 +249,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				BindBankCardConfirmRespDto respDto = ConvertUtils.convertData(r.getData(), BindBankCardConfirmRespDto.class);
 //				UserSignApplyRespDto respDto = ConvertUtils.convertData(r.getData(), UserSignApplyRespDto.class);
 				if(StringUtils.equals(respDto.getResult(), "S")){
-					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.BIND_CARD_CONFIRM.getCode());
+					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.BIND_CARD_CONFIRM.getCode());
 					coreOrganInfoMapper.updateById(coreOrganInfo);
 					return R.ok("绑卡确认成功！");
 				} else {
@@ -287,7 +287,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 				OpenAccountRespDto respDto = ConvertUtils.convertData(r.getData(), OpenAccountRespDto.class);
 				if(StringUtils.equals(respDto.getResult(), "S")){
-					coreOrganInfo.setAcctStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
 					coreOrganInfoMapper.updateById(coreOrganInfo);
 					return R.ok("开户申请成功！");
 				} else {

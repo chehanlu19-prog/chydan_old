@@ -109,7 +109,7 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 			}
 		}
 		calcCostRule.setRuleId(sequence.nextNo());
-		calcCostRule.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+		calcCostRule.setDeletedFlag("0");
 		calcCostRule.setCreatedTime(LocalDateTime.now());
 		if (SqlHelper.retBool(baseMapper.insert(calcCostRule))) {
 			return R.ok("新增成功");
@@ -128,7 +128,7 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 	public Boolean deleteRule(String ruleId) {
 		CalcCostRule calcCostRule = new CalcCostRule();
 		calcCostRule.setRuleId(ruleId);
-		calcCostRule.setDeletedFlag("01");
+		calcCostRule.setDeletedFlag("1");
 		calcCostRule.setUpdatedTime(LocalDateTime.now());
 
 		return SqlHelper.retBool(baseMapper.updateById(calcCostRule));

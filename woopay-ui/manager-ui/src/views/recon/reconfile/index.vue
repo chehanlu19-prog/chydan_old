@@ -20,7 +20,7 @@
           </el-table-column>
           <el-table-column prop="blngSrcName" header-align="center" align="center" label="机构名称">
           </el-table-column>
-          <el-table-column prop="blngSrcTp" header-align="center" align="center" label="机构类型">
+          <el-table-column prop="blngSrcTp" header-align="center" align="center" label="机构类型" :formatter="blngSrcTpFormat">
           </el-table-column>
           <el-table-column prop="galleryId" header-align="center" align="center" label="通道编号">
           </el-table-column>
@@ -60,7 +60,7 @@
       <!-- 弹窗, 新增 / 修改 -->
       <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
     </basic-container>
-    
+
   </div>
 </template>
 
@@ -79,6 +79,7 @@
   export default {
     data() {
       return {
+        blngSrcTpData: [],
         trxScencesData:[],
         dataForm: {
           key: ''
@@ -103,6 +104,10 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      blngSrcTpFormat(row, column) {
+        let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
+        return a ? a.label : ''
+      },
       download(row){
         this.downBlobFile(
           "/admin/sys-file/" + row.bucketName + "/" + row.fileName,
@@ -111,6 +116,13 @@
         );
       },
       getDict(){
+        remote('core_organ_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data = response.data.data
+            this.blngSrcTpData = _data
+          }
+        })
         remote('recon_type').then(res => {
           let code = res.data.data
          this.trxScencesData=code

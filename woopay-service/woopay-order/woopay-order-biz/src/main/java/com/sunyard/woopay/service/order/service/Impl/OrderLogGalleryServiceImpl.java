@@ -58,7 +58,7 @@ public class OrderLogGalleryServiceImpl extends ServiceImpl<OrderLogGalleryMappe
 	@Override
 	public boolean updateGalleryStatus(OrderLogGallery orderLogGallery, String trxStatus) {
 		OrderLogGallery galleryPay = new OrderLogGallery();
-		galleryPay.setOrderId(orderLogGallery.getGalleryOrderId());
+		galleryPay.setGalleryOrderId(orderLogGallery.getGalleryOrderId());
 		galleryPay.setTrxStatus(trxStatus);
 		galleryPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(galleryPay);

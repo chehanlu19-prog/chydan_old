@@ -205,13 +205,25 @@ public class GalleryOrderManager {
 		//更新通道流水表状态为支付失败
 		GalleryLogUpdateReqDto reqDto = new GalleryLogUpdateReqDto();
 		reqDto.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());
+		reqDto.setRespCode(orderColseResDto.getResponseCode());
+		reqDto.setRespMsg(orderColseResDto.getResponseMessage());
 		reqDto.setGalleryOrderId(galleryId);
-		woopayOrderFeign.galleryLogUpdate(reqDto);
+		log.info("更新通道流水表状态输入信息：【{}】", reqDto);
+		R galleryResult = woopayOrderFeign.galleryLogUpdate(reqDto);
+		log.info("更新通道流水表状态输出信息：【{}】", galleryResult);
+		if(!galleryResult.isSuccess()){
+			throw new OrderPayDealException(galleryResult.getCode()+"",galleryResult.getMsg());
+		}
 		//更新订单流水表状态为待支付
 		PayOrderUpdateReqDto orderReqDto = new PayOrderUpdateReqDto();
-		orderReqDto.setOrderStatus(OrderStatusEnum.PAYING.getCode());
+		orderReqDto.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());
 		orderReqDto.setOrderId(respDto.getOrderId());
-		woopayOrderFeign.updateById(orderReqDto);
+		log.info("更新订单流水表状态输入信息：【{}】", orderReqDto);
+		R orderResult = woopayOrderFeign.updateById(orderReqDto);
+		log.info("更新订单流水表状态输出信息：【{}】", orderResult);
+		if(!orderResult.isSuccess()){
+			throw new OrderPayDealException(orderResult.getCode()+"",orderResult.getMsg());
+		}
 	}
 
     /**

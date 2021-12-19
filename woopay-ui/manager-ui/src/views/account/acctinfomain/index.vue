@@ -60,6 +60,8 @@
           </el-table-column>
           <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
           </el-table-column>
+          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型" :formatter="bookTypeFormat">
+          </el-table-column>
           <!-- 使用字典 -->
           <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
             label="通道名称">
@@ -83,6 +85,7 @@
           <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
               <!-- {{scope.row}} -->
+              <!-- <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children==null" -->
               <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children"
                 @click="openChildren(scope.row)">开通电子账簿
               </el-button>

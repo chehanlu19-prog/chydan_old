@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
+import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
@@ -87,8 +88,8 @@ public class NotifyManager {
 			createPaymentPlanReqDto.setPayOrderNo(reqDto.getOrderId());
 			createPaymentPlanReqDto.setBorrowAmt(reqDto.getLoanAmt());
 			log.info("生成借据及还款计划入参：{}",createPaymentPlanReqDto);
-			Boolean repaymentPlanCreate = repaymentPlanManage.repaymentPlanCreate(createPaymentPlanReqDto);
-			if(!repaymentPlanCreate){
+			String repaymentPlanIouId = repaymentPlanManage.repaymentPlanCreate(createPaymentPlanReqDto);
+			if(StringUtils.isEmpty(repaymentPlanIouId)){
 				return R.failed("生成借据及还款计划失败");
 			}
 			//扣除额度
@@ -140,7 +141,9 @@ public class NotifyManager {
 				return R.failed("放款通知资方失败");
 			}
 			updateCrIouInfo(reqDto.getOrderId(),"2");
-			return R.ok();
+			LoanNotifyRespDto loanNotifyRespDto = new LoanNotifyRespDto();
+			loanNotifyRespDto.setIouId(repaymentPlanIouId);
+			return R.ok(loanNotifyRespDto);
 		} catch (Exception e) {
 			log.info("放款通知异常", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
