@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
@@ -67,7 +68,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
 		}
 		elecBookBatchQueryReqDto.setGalleryId(galleryId);//通道编号
 		elecBookBatchQueryReqDto.setBookType("01");//提现只查收款账簿
-		R result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto);
+		R result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
 			return ApiRespDto.fail(result.getCode()+"",result.getMsg());
 		}

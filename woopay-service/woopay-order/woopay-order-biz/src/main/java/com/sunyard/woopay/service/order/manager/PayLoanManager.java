@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -119,7 +120,7 @@ public class PayLoanManager {
 
 			PayApiDto payApiDto =payApiDto(orderLogGallery);
 			log.info("调通道【余额转账】发起放款入参：{}",payApiDto);
-			R fResult = cannelFeign.payApi(payApiDto(orderLogGallery));
+			R fResult = cannelFeign.payApi(payApiDto(orderLogGallery), SecurityConstants.FROM_IN);
 			log.info("调通道【余额转账】发起放款出参：{}",fResult);
 			if(fResult.isFail()){
 				log.info("调通道余额转账，发起放款失败，失败原因：【{}】",fResult.getMsg());

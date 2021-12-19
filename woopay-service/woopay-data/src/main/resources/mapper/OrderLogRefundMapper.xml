@@ -49,6 +49,7 @@
         <result property="refundStatusDesc" column="REFUND_STATUS_DESC"/>
         <result property="respCode" column="RESP_CODE"/>
         <result property="respMsg" column="RESP_MSG"/>
+	    <result property="refundTime" column="REFUND_TIME"/>
         <result property="reconStatus" column="RECON_STATUS"/>
         <result property="reconDate" column="RECON_DATE"/>
         <result property="refundOriOrderId" column="REFUND_ORI_ORDER_ID"/>

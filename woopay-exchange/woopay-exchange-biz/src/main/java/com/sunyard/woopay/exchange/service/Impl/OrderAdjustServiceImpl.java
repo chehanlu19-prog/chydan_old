@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -123,7 +124,7 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	 */
 	private R validateAdjust(AdjustDto adjustDto,PayOrderQueryInfoRespDto orderLogPay) {
 		//去账户中心查询营销账簿信息
-		R r = accountServiceFeign.queryElecBook(adjustDto.getOutAcctNo());
+		R r = accountServiceFeign.queryElecBook(adjustDto.getOutAcctNo(), SecurityConstants.FROM_IN);
 		log.info("账户中心查询结果：【{}】", r);
 		if(r.isFail()){
 			return r;
