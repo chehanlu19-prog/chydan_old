@@ -1,0 +1,124 @@
+package com.sunyard.woopay.service.order.manager;
+
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
+import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
+import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
+import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * @Description:执行放款
+ * @Auther: li.xiang
+ * @create: 2021/12/19
+ */
+@Slf4j
+@Service
+@AllArgsConstructor
+public class ExecutePayLoan {
+
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Autowired
+	private IntoFeign intoFeign;
+
+	@Autowired
+	private AccountManage accountManage;
+
+	@Autowired
+	private SplitAcctDetail splitAcctDetail;
+
+	@Autowired
+	private CpcnServiceFeign cannelFeign;
+
+	@Autowired
+	private PaySplitAcctManage paySplitAcctManage;
+
+	private final OrderLogPayService orderLogPayService;
+	private final OrderLogSplitService orderLogSplitService;
+
+
+	@Transactional(rollbackFor = {Exception.class} )
+	public OrderLogSplit executePayLoan(OrderLogPay ordPay) {
+		log.info("查询商户收款户账簿信息+商户对应的资金方账户信息");
+		R mchResult = accountManage.queryLoanElecBook(ordPay);
+		if(!mchResult.isSuccess()){
+			throw new OrderException("查询账簿信息失败:"+mchResult.getMsg());
+		}
+		List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
+		log.info("查询账簿信息返回结果：{}",mElecBookList);
+		BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+		BookBatchQueryRespDto.ElecBookRespDto funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+		for (BookBatchQueryRespDto.ElecBookRespDto elecBook: mElecBookList) {
+			switch (elecBook.getBookType()) {
+				case "01": //收款账户
+					BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+					break;
+				case "05"://资方账户
+					BeanUtils.copyProperties(elecBook, funderElecBook);
+					break;
+				default:
+			}
+		}
+		if(funderElecBook.getUsableAmt().compareTo(BigDecimal.ZERO)<=0){
+			log.info("资方账户【{}】余额不足，放款失败！",funderElecBook.getOutAcctNo());
+			throw new OrderException("资方账户【"+funderElecBook.getOutAcctNo()+"】余额不足，放款失败！");
+		}
+		//更新订单表放款状态为：放款中
+		ordPay.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAYING.getCode());//1 待垫资、2 垫资中  3 已垫资
+		if(!orderLogPayService.updateById(ordPay)){
+			log.info("更新订单号：【{}】的订单状态为放款中时，更新失败",ordPay.getOrderId());
+			throw new OrderException("更新订单号：【{"+ordPay.getOrderId()+"}】的订单状态为放款中时，更新失败");
+		}
+		//生成分账流水信息
+		BigDecimal funderPayAmt = ordPay.getOrderSumAmt().subtract(ordPay.getOrderPayAmt());
+		OrderLogSplit platSplit = splitAcctDetail.splitCreate("02",funderPayAmt,ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
+		if(!orderLogSplitService.saveInfo(platSplit)){
+			log.info("登记分账流水信息失败！");
+			throw new OrderException("登记分账流水信息失败");
+		}
+		//更新分账流水状态为：分账中
+		orderLogSplitService.updateSplitStatus(platSplit, SplitStatusEnum.SPLITING.getCode());
+		PayApiDto payApiDto =paySplitAcctManage.payApiDto(platSplit);
+		log.info("调通道【余额转账】发起放款入参：{}",payApiDto);
+		R fResult = cannelFeign.payApi(payApiDto,SecurityConstants.FROM_IN);
+		log.info("调通道【余额转账】发起放款出参：{}",fResult);
+		if(fResult.isFail()){
+			log.info("调通道余额转账失败原因：【{}】",fResult.getMsg());
+			throw new OrderException("调通道余额转账失败："+fResult.getMsg());
+		}
+		PayApiResDto resDto = ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
+		//更新通道流水状态 根据返回的结果，更新状态为3 支付成功或 4 支付失败
+		if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50")){
+			platSplit.setSplitStatus("4");
+		}else if(resDto.getStatus().equals("30")){
+			platSplit.setSplitStatus("3");
+		}
+		platSplit.setRespCode(resDto.getResponseCode());
+		platSplit.setRespMsg(resDto.getResponseMessage());
+		return platSplit;
+	}
+
+}

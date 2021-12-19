@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.util.R;
@@ -125,7 +126,7 @@ public class PayNotifyManager {
 		String status = successFlag ? QuotaChangeEnum.DEDUCT.getCode():QuotaChangeEnum.DISMISS.getCode();
 		changeReqDto.setChangeType(status);
 		log.info("调信贷中心扣除额度入参:{}",changeReqDto);
-		R result = intoFeign.quotaChange(changeReqDto);
+		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
 			log.info("调信贷中心扣除额度服务失败，失败原因：【{}】",result.getMsg());
 		}

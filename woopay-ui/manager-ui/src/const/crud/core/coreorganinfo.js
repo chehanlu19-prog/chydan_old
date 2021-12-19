@@ -198,7 +198,8 @@ export const tableOption = {
       "prop": "acctStatus",
       "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
-      display:false
+      display:false,
+      hide: true
     },
     {
       "type": "select",
@@ -391,7 +392,8 @@ export const tableOptionCust = {
       "prop": "acctStatus",
       "dicUrl": '/admin/dict/type/open_type',
       "span": 12,
-      display: false
+      display: false,
+      hide: true
     },
     {
       "type": "select",

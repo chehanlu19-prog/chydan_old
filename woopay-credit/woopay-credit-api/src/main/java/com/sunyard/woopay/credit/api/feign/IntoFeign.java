@@ -1,5 +1,6 @@
 package com.sunyard.woopay.credit.api.feign;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
@@ -9,6 +10,7 @@ import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
@@ -63,7 +65,7 @@ public interface IntoFeign {
      * @return
      */
     @PostMapping("/cr/change/quota")
-    R quotaChange(@RequestBody QuotaChangeReqDto req);
+    R quotaChange(@RequestBody QuotaChangeReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 用户授信信息查询(内部)

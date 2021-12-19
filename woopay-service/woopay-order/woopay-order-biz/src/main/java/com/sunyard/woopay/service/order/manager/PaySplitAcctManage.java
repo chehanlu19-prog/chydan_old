@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -14,6 +15,7 @@ import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +60,7 @@ public class PaySplitAcctManage {
 	 * 分账总流程
 	 * @return
 	 */
+	@XxlJob("splitAcctScheduleHandler")
 	public void splitAcctSchedule(){
 		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
 		log.info("分账服务开始：");
@@ -115,7 +118,7 @@ public class PaySplitAcctManage {
 			//余额转账
 			PayApiDto payApiDto =payApiDto(orderLogSplit);
 			log.info("调通道余额转账入参：{}",payApiDto);
-			R fResult = cannelFeign.payApi(payApiDto);
+			R fResult = cannelFeign.payApi(payApiDto, SecurityConstants.FROM_IN);
 			log.info("调通道余额转账出参：{}",fResult);
 			if(!fResult.isSuccess()){
 				log.info("调支付通道失败！");

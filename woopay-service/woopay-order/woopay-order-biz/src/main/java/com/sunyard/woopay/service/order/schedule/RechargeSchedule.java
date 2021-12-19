@@ -3,15 +3,18 @@ package com.sunyard.woopay.service.order.schedule;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.builder.AmtTradeAcctReqDtoBuilder;
+import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.channel.dto.request.RechargeOrWithDrawalQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.RechargeOrWithDrawalQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +26,7 @@ import java.util.List;
  * @description TODO
  * @createTime 2021/12/19 9:09
  */
+@Slf4j
 @Service
 public class RechargeSchedule {
 
@@ -39,7 +43,7 @@ public class RechargeSchedule {
      * 充值订单轮询
      */
     @XxlJob("rechargePollHandler")
-    public void demoJobHandler() {
+    public void rechargePollHandler() {
         String param = XxlJobHelper.getJobParam(); // 获取参数
         // 查询超过30秒的已下单的充值订单直接改成关闭
         List<OrderLogFundPo> result = orderLogFundService.queryByTypeAndStatusDelay("0", "0", 30);
@@ -52,7 +56,11 @@ public class RechargeSchedule {
         XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
     }
 
-    // TODO 补充记账轮询
+    @XxlJob("rechargePollAcctHandler")
+    public void rechargePollAcctHandler() {
+        String param = XxlJobHelper.getJobParam(); // 获取参数
+        XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
+    }
 
     private void syncResult(List<OrderLogFundPo> result2) {
         for (OrderLogFundPo orderLogFundPo : result2) {
@@ -92,8 +100,37 @@ public class RechargeSchedule {
     }
 
     public void keepAccount(OrderLogFundPo orderLogFundPo) {
+        // 查询电子账簿信息
+        R<ElecBookPo> r = accountServiceFeign.queryElecBook(orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType());
+        if (r.isFail()) {
+            log.warn("记账前查询电子账簿失败, 账户号:[{}], 账簿类型:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType());
+            return;
+        }
+        // 更新充值流水为记账处理中
+        orderLogFundPo.setOrderStatus("3");
+        orderLogFundPo.setUpdatedTime(LocalDateTime.now());
+        orderLogFundService.updateById(orderLogFundPo);
+        // 记账
+        R<AmtTradeAcctRespDto> r2 = accountServiceFeign.tradeAcctRecord(AmtTradeAcctReqDtoBuilder.instance()
+                .acctType("05")
+                .blngSrcTp(orderLogFundPo.getBlngSrcTp())
+                .blngSrcId(orderLogFundPo.getBlngSrcId())
+                .galleryId(r.getData().getGalleryId())
+                .bookType(orderLogFundPo.getBookType())
+                .trxScenes("充值")
+                .orderId(orderLogFundPo.getOrderId())
+                .acctAmt(orderLogFundPo.getActionAmt().toString())
+                .build(), SecurityConstants.FROM_IN);
+        if (r2.isFail() || StringUtils.equals("F", r2.getData().getResult())) {
+            log.warn("充值记账失败, 账户号:[{}], 账簿类型:[{}], 订单流水号:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType(), orderLogFundPo.getOrderId());
+            return;
+        }
+        // 记账成功, 更新充值流水
+        orderLogFundPo.setOrderStatus("4");
+        orderLogFundPo.setAcctStatus("1");
+        orderLogFundPo.setUpdatedTime(LocalDateTime.now());
+        orderLogFundService.updateById(orderLogFundPo);
 
-        accountServiceFeign.tradeAcctRecord(AmtTradeAcctReqDtoBuilder.instance().acctType("05").acctNo(orderLogFundPo.getAcctNo()).acctType("").build(), SecurityConstants.FROM_IN);
     }
 }
 

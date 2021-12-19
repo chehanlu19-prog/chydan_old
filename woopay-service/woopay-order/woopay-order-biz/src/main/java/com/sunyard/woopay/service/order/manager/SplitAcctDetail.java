@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -197,7 +198,7 @@ public class SplitAcctDetail {
 		List<OrderLogSplit> mktSplitList = new ArrayList<>();
 		for (OrderLogAdjust orderLogAdjust: list){
 			log.info("查询营销的出账账簿信息:{}",orderLogAdjust.getOutAcctNo());
-			R result = accountFeign.queryElecBook(orderLogAdjust.getOutAcctNo());
+			R result = accountFeign.queryElecBook(orderLogAdjust.getOutAcctNo(),SecurityConstants.FROM_IN);
 			if(result.isFail()){
 				return result;
 			}

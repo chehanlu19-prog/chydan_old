@@ -161,9 +161,6 @@
         }
       }
     },
-      created() {
-        console.log(this.paymethodList)
-      },
       computed: {
         ...mapState({
           userInfo: (state) => state.user.userInfo,
@@ -175,11 +172,30 @@
         this.visible = true;
         this.canSubmit = true;
         this.$nextTick(() => {
-          this.$refs['dataForm'].resetFields()
+          this.$refs['dataForm'].resetFields();
           if (this.dataForm.ruleId) {
             getObj(this.dataForm.ruleId).then(response => {
                 this.dataForm = response.data.data
             })
+          }else{
+            this.dataForm={
+              ruleId: '',
+              ruleName: '',
+              blngSrcType: '',
+              blngSrcId: '',
+              blngGalleryNo: '',
+              type: '',
+              category: '',
+              formula: '',
+              status: '',
+              deletedFlag: '',
+              createdUserId: '',
+              updatedUserId: '',
+              createdTime: '',
+              updatedTime: '',
+              payMethId:'',
+              payChannel:''
+            }
           }
         })
       },
