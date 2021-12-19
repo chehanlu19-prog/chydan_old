@@ -78,7 +78,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/elec/book/query/batch")
-    R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto);
+    R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 电子账簿查询
@@ -96,7 +96,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/elec/book/query")
-    R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto);
+    R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 电子账簿创建
@@ -132,7 +132,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/acct/trade/split")
-    R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto);
+    R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     @RequestMapping("/elec/book/findOne")
     R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);

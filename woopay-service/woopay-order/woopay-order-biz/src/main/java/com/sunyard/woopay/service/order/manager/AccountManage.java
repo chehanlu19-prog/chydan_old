@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
@@ -61,7 +62,7 @@ public class AccountManage {
 		 }
 		 reqDto.setSplitInfos(splitInfos);
 		 log.info("调账户中心接口，进行资金分账入参：{}",reqDto);
-		 R result = accountFeign.tradeAcctSplit(reqDto);
+		 R result = accountFeign.tradeAcctSplit(reqDto,SecurityConstants.FROM_IN);
 		 if(result.isFail()){
 			 log.info("调账户中心接口，进行资金分账失败！失败原因：{}",result.getMsg());
 			 return false;
@@ -83,7 +84,7 @@ public class AccountManage {
 
 		if(orderType.equals(OrderTypeEnum.PAY.getCode())){ //00-支付 平台
 			log.info("查平台信息!");
-			R coreResult = coreFeign.getPTDetail();
+			R coreResult = coreFeign.getPTDetail(SecurityConstants.FROM_IN);
 			if(coreResult.isFail() || coreResult.getData() == null){
 				return R.failed("查平台信息失败");
 			}
@@ -101,7 +102,7 @@ public class AccountManage {
 
 		reqDto.setElecBookReqDtos(elecBookList);
 		log.info("调账户中心查询账簿信息入参：{}",reqDto);
-		R acctResult = accountFeign.batchQueryElecBook(reqDto);
+		R acctResult = accountFeign.batchQueryElecBook(reqDto, SecurityConstants.FROM_IN);
 		if(acctResult.isFail()){
 			return acctResult;
 		}
@@ -126,7 +127,7 @@ public class AccountManage {
 		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),"05"));
 		reqDto.setElecBookReqDtos(elecBookList);
 		log.info("调账户中心查询账簿信息入参：{}",reqDto);
-		R acctResult = accountFeign.batchQueryElecBook(reqDto);
+		R acctResult = accountFeign.batchQueryElecBook(reqDto, SecurityConstants.FROM_IN);
 		if(acctResult.isFail()){
 			return acctResult;
 		}
