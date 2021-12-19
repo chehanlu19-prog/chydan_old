@@ -85,12 +85,29 @@
 </template>
 
 <script>
-    import {getObj, addObj, putObj} from '@/api/calccostrule/calccostrule'
+    import {getObj, addObj, putObj,validateName} from '@/api/calccostrule/calccostrule'
     import {mapState} from 'vuex'
 
     export default {
       props:['coreorganinfoList','CalctypeList','CalccategoryList','CalcstatusList','coreacqgalleryinfoList','paymethodList','paychannelList'],
     data () {
+      const validateruleName = (rule, value, callback) => {
+        if(this.dataForm.ruleId && this.orgindataForm.ruleName!=value || !this.dataForm.ruleId ){//修改并且值不一样
+          validateName({
+            ruleName:value
+          }).then(response => {
+            const result = response.data.data;
+            if (result && result.length !== 0) {
+              callback(new Error('规则名称已存在'))
+            } else {
+              callback()
+            }
+          })
+        }else{
+          callback()
+        }
+
+      }
       return {
         visible: false,
         canSubmit: false,
@@ -114,7 +131,8 @@
         },
         dataRule: {
           ruleName: [
-            { required: true, message: '规则名称不能为空', trigger: 'blur' }
+            { required: true, message: '规则名称不能为空', trigger: 'blur' },
+            { validator: validateruleName, trigger: 'blur' }
           ],
           blngSrcType: [
             { required: true, message: '所属源类型不能为空', trigger: 'blur' }
@@ -158,7 +176,8 @@
           updatedTime: [
             { required: true, message: '更新时间不能为空', trigger: 'blur' }
           ]*/
-        }
+        },
+        orgindataForm:{}
       }
     },
       computed: {
@@ -175,8 +194,10 @@
           this.$refs['dataForm'].resetFields();
           if (this.dataForm.ruleId) {
             getObj(this.dataForm.ruleId).then(response => {
-                this.dataForm = response.data.data
+                this.dataForm = response.data.data;
+                this.orgindataForm = {...this.dataForm};
             })
+
           }else{
             this.dataForm={
               ruleId: '',
@@ -196,6 +217,7 @@
               payMethId:'',
               payChannel:''
             }
+            this.orgindataForm = {...this.dataForm};
           }
         })
       },

@@ -122,3 +122,12 @@ export function getblngSrcType() {
     method: 'get'
   })
 }
+
+//规则名称是否重名
+export function validateName(obj) {
+  return request({
+    url:'/calc/calccostrule/checkRuleName',
+    method: 'post',
+    data: obj
+  })
+}
