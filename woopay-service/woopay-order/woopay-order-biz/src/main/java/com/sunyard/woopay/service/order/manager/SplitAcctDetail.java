@@ -14,6 +14,7 @@ import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
@@ -69,14 +70,14 @@ public class SplitAcctDetail {
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		if(!orderLogPayService.updateById(ordPay)){
 			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
-			return R.failed("更新订单号");
+			throw new OrderException("更新订单分账状态失败");
 		}
 
 		log.info("查询支付的账簿信息 收款账簿+退款备付金账簿");
 		R mchResult = accountManage.queryElecBook(ordPay, OrderTypeEnum.PAY.getCode());
 		if(mchResult.isFail()){
 			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
-			throw new RuntimeException(mchResult.getMsg());
+			throw new OrderException(mchResult.getMsg());
 		}
 		List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
 		log.info("查询商户的账簿信息返回结果：{}",mchResult.getData());
@@ -125,7 +126,8 @@ public class SplitAcctDetail {
 		log.info("营销分账");
 		R mktResult = createMktFeeSplit(ordPay,mchAcctElecBook);
 		if(mktResult.isFail()){
-			return mktResult;
+			log.info("营销分账失败,失败原因：{}",mktResult.getMsg());
+			throw new OrderException(mktResult.getMsg());
 		}
 		List<OrderLogSplit> list = (List<OrderLogSplit>)mktResult.getData();
 		if(list !=null && list.size()>0){
@@ -233,5 +235,6 @@ public class SplitAcctDetail {
 		}
 		return R.ok(mktSplitList);
 	}
+
 
 }
