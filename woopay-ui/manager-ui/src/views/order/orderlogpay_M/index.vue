@@ -60,9 +60,9 @@
             ...mapGetters(['permissions']),
             permissionList() {
                 return {
-                    addBtn: this.vaildData(this.permissions.order_orderlogpay_add, false),
-                    delBtn: this.vaildData(this.permissions.order_orderlogpay_del, false),
-                    editBtn: this.vaildData(this.permissions.order_orderlogpay_edit, false)
+                    addBtn: this.vaildData(this.permissions.order_orderlogpayM_add, false),
+                    delBtn: this.vaildData(this.permissions.order_orderlogpayM_del, false),
+                    editBtn: this.vaildData(this.permissions.order_orderlogpayM_edit, false)
                 };
             },
             ...mapState({

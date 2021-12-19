@@ -68,6 +68,7 @@ export const tableOption = {
       "prop": "acctStatus",
       "dicUrl": '/admin/dict/type/open_type',
       disabled:true,
+      display:false,
       "span": 12
     },	  {
       "type": "select",
