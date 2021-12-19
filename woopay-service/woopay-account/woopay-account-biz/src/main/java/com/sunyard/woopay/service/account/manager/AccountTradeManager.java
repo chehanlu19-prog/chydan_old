@@ -65,7 +65,7 @@ public class AccountTradeManager {
                     Wrappers.<AcctLogTrade>lambdaQuery()
                             .eq(AcctLogTrade::getOrderId, amtTradeAcctReqDto.getOrderId()));
             if(null != acctLogTrade){
-                return R.failed("交易订单【"+amtTradeAcctReqDto+"】已完成记账！");
+                return R.failed("交易订单【"+amtTradeAcctReqDto.getOrderId()+"】已完成记账！");
             }
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(

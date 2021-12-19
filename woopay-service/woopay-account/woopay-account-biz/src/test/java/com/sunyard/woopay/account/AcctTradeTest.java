@@ -35,7 +35,7 @@ public class AcctTradeTest {
 		request.setBookType("01");
 
 		request.setAcctType("01");
-		request.setOrderId(DateUtils.getDateTime());
+		request.setOrderId("20211219123626");
 		request.setTrxScenes("02");
 		request.setRemark("测试测试");
 
