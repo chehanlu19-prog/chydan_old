@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.manager;
+package com.sunyard.woopay.service.order.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -21,6 +21,9 @@ import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
+import com.sunyard.woopay.service.order.manager.PayNotifyManager;
+import com.sunyard.woopay.service.order.manager.PayOrderManager;
+import com.sunyard.woopay.service.order.manager.RefundNotifyManager;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -43,7 +46,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class QueryManager {
+public class QuerySchedule {
 
 	@Autowired
 	private CpcnServiceFeign cannelFeign;
@@ -126,7 +129,7 @@ public class QueryManager {
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(galleryId);
 			log.info("调通道前置发起退款查询入参refundQueryDto:{}",refundQueryDto);
-			R result1 = cannelFeign.refundQuery(refundQueryDto);
+			R result1 = cannelFeign.refundQuery(refundQueryDto,SecurityConstants.FROM_IN);
 			if(result1.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
 			}

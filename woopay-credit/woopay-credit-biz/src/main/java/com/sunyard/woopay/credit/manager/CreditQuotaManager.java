@@ -402,7 +402,7 @@ public class CreditQuotaManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustBorrowApply(custBorrowApply);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-			if("F".equals(resultRespDto.getResult())){
+			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				return R.failed("客户借款申请失败");
 			}
 			//冻结额度

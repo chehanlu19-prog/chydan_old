@@ -55,10 +55,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());//1 待还款 2 还款中 3 已记账 4 已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
-		orderLogPay.setChargeOffStatus("1");//落账处理状态
+		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
 		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
 		orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
-		orderLogPay.setDeletedFlag("0");//未删除标记
+		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
 		return super.save(orderLogPay);
@@ -134,14 +134,16 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	/**
-	 * 更新退款订单状态
+	 * 更新支付订单状态
 	 * @return
 	 */
 	@Override
 	public boolean updateOrderStatus(String orderId, String orderStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);
-		ordPay.setOrderStatus(orderStatus);
+		if(StringUtils.isNotEmpty(orderStatus)){
+			ordPay.setOrderStatus(orderStatus);
+		}
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);
 	}

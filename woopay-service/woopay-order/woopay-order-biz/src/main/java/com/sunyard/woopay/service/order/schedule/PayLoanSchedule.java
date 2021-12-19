@@ -1,6 +1,7 @@
-package com.sunyard.woopay.service.order.manager;
+package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
@@ -14,8 +15,11 @@ import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.service.order.manager.AccountManage;
+import com.sunyard.woopay.service.order.manager.ExecutePayLoan;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +38,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class PayLoanManager {
+public class PayLoanSchedule {
 
 	@Autowired
 	private IntoFeign intoFeign;
@@ -51,6 +55,7 @@ public class PayLoanManager {
 	/**
 	 * 发起放款
 	 */
+	@XxlJob("invokeLoanHandler")
 	public void invokeLoan(){
 		log.info("放款服务开始：");
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode(),"","");
@@ -80,8 +85,17 @@ public class PayLoanManager {
 	public void loanNotice(OrderLogSplit orderLogSplit,OrderLogPay ordPay){
 		//更新分账流水状态为：分账成功，分账失败
 		orderLogSplitService.updateSplitStatus(orderLogSplit, orderLogSplit.getSplitStatus());
-		boolean successFlag = orderLogSplit.getSplitStatus().equals("3");
+		boolean successFlag = orderLogSplit.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode());
 		if (successFlag){
+			//更新支付订单表的订单状态为：已垫资
+			OrderLogPay orderLogPay = new OrderLogPay();
+			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode());
+			orderLogPay.setRespCode(orderLogSplit.getRespCode());
+			orderLogPay.setRespMsg(orderLogSplit.getRespMsg());
+			orderLogPay.setOrderId(orderLogSplit.getOrderId());
+			orderLogPay.setUpdatedTime(LocalDateTime.now());
+			orderLogPayService.updateById(orderLogPay);
+
 			List<OrderLogSplit> bookList = new ArrayList<>();
 			bookList.add(orderLogSplit);
 			//调账户中心-资金分账
@@ -89,23 +103,25 @@ public class PayLoanManager {
 				return;
 			}
 			//更新分账流水状态 已记账
-			orderLogSplitService.updateSplitStatus(bookList.get(0), SplitStatusEnum.ACCT_SUCCESS.getCode());
-			//更新支付订单表的订单状态为：已垫资
-			OrderLogPay orderLogPay = new OrderLogPay();
+			orderLogSplitService.updateSplitStatus(orderLogSplit, SplitStatusEnum.ACCT_SUCCESS.getCode());
+			//更新支付订单表的订单状态为：已记账
 			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.ACCT_SUCCESS.getCode());
-			orderLogPay.setOrderId(orderLogSplit.getOrderId());
 			orderLogPay.setUpdatedTime(LocalDateTime.now());
 			orderLogPayService.updateById(orderLogPay);
 
 			//调信贷中心 放款结果通知
-			R loanResult =intoFeign.loanNotify(loanNotifyReqDto(ordPay,orderLogSplit));
-			log.info("调信贷中心发起放款服务返回结果：【{}】",loanResult);
-			if(!loanResult.isSuccess()){
+			CustLoanNotifyReqDto reqDto = loanNotifyReqDto(ordPay,orderLogSplit);
+			log.info("调信贷中心发起放款服务入参：【{}】",reqDto);
+			R loanResult =intoFeign.loanNotify(reqDto,SecurityConstants.FROM_IN);
+			log.info("调信贷中心发起放款服务出参：【{}】",loanResult);
+			if(!loanResult.isSuccess() || loanResult.getData()==null){
 				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
 				return;
 			}
+			//更新支付订单表的订单状态为：已通知
 			LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(loanResult.getData(),LoanNotifyRespDto.class);
 			orderLogPay.setOrderId(orderLogSplit.getOrderId());
+			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
 			orderLogPay.setIouCreateStatus("3");//1 全额无借据、2 未生成、3 已生成
 			orderLogPay.setQuotaUpdateStatus("02");//00 额度冻结、01 取消冻结、02 额度扣除
 			orderLogPay.setIouId(loanNotifyRespDto.getIouId());

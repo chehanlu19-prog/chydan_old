@@ -33,17 +33,19 @@
           </el-col>
           <el-col :span="5">
             <el-form-item>
-              <el-button type="primary" @click="getDataList">查询</el-button>
-              <el-button @click="resetForm">清空</el-button>
+              <el-button type="primary" @click="getDataList" icon="el-icon-search">搜索</el-button>
+              <el-button @click="resetForm" icon="el-icon-delete">清空</el-button>
             </el-form-item>
           </el-col>
         </el-row>
 
-
-
       </el-form>
-
+ <el-row>
+          <el-button class="filter-item" type="primary" size="small" icon="el-icon-refresh-left" @click="getDataList">刷新
+          </el-button>
+        </el-row>
       <div class="avue-crud">
+
         <el-table :data="dataList" border row-key="unid" v-loading="dataListLoading"
           :tree-props="{children: 'children', hasChildren: 'hasChildren'}">
           <el-table-column type="index" width="50" label="序号" align="center">
@@ -89,7 +91,7 @@
               <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children==null"
                 @click="openChildren(scope.row)">充值
               </el-button>
-              <el-button type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row)">详情
+              <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row)">详情
               </el-button>
               <!-- <el-button type="text" size="small" icon="el-icon-delete"
                 @click="deleteHandle(scope.row.acctNo)">删除</el-button> -->
@@ -158,7 +160,7 @@
               <el-select v-model="dataForm.bankAccountType" style="width: 100%;">
                 <el-option label="个人账户" value="11">
                 </el-option>
-                <el-option label="银行账户" value="12">
+                <el-option label="企业账户" value="12">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -293,14 +295,15 @@
         let ss = new Date().getSeconds() < 10 ? '0' + new Date().getSeconds() : new Date().getSeconds();
         // 　　_this.gettime = yy+''+mm+''+dd+' '+hh+':'+mf+':'+ss;
         _this.gettime = data == 1 ? yy + '' + mm + '' + dd : hh + '' + mf + '' + ss;
+        return _this.gettime;
       },
       dataFormSubmit() {
-        this.getCurrentTime(1);
-        this.getCurrentTime(2);
+        // this.getCurrentTime(1);
+        // this.getCurrentTime(2);
         //提交开通账簿
         this.$refs.dataForm.validate((valid) => {
           if (valid) {
-            this.$confirm('确定提交?', '提示', {
+            this.$confirm('是否确认向电子账簿号:' + this.dataForm.bookNo + '充值:' + this.dataForm.actionAmt + '元?', '提示', {
               confirmButtonText: '确定',
               cancelButtonText: '取消',
               type: 'warning'
@@ -313,20 +316,38 @@
                 actionAmt: this.dataForm.actionAmt,
                 bankId: this.dataForm.bankId,
                 bankAccountType: this.dataForm.bankAccountType,
-                operatorSource: '1'
+                operatorSource: '1',
+                pageURL: 'www.baidu.com'
+                // PageURL:'www.baidu.com'
               }
               this.loadings = true;
+              let reqTime = this.getCurrentTime(2)
 
+              let reqDate = this.getCurrentTime(1)
               addRecharge({
                 content: param,
-                reqTime: this.getCurrentTime(2),
-                reqDate: this.getCurrentTime(1),
+                reqTime: reqTime,
+                reqDate: reqDate
 
               }).then(data => {
                 this.loadings = false;
-                // console.log(data, "data")
                 if (data.data.code == 10000) {
-                  console.log(data.data, "==")
+                  // console.log(data.data, "==")
+                  window.open(data.data.content.ebankPayURL, '_blank');
+                  this.$confirm('您是否已完成支付操作？', '提示', {
+                    confirmButtonText: '完成',
+                    cancelButtonText: '关闭',
+                    type: 'warning'
+                  }).then(() => {
+                    this.dialogVisible = false;
+                    this.getDataList();
+
+                  }).catch(() => {
+                    this.$message({
+                      type: 'info',
+                      message: '已关闭'
+                    });
+                  });
                 } else {
                   this.$message.error(data.data.subMsg)
                   this.loadings = false;
@@ -356,22 +377,20 @@
       },
 
       openChildren(row) {
-        this.dataForm = row
-        let a = this.dataList.find(item => {
-          return item.acctNo == row.acctNo
-        })
-        this.dataForm.blngSrcId = a.blngSrcId
-        this.dataForm.blngSrcTp = a.blngSrcTp
-        this.dataForm.blngSrcName = a.acctName
+           this.dialogVisible = true;
+          this.dataForm = row
+          let a = this.dataList.find(item => {
+            return item.acctNo == row.acctNo
+          })
+          this.dataForm.blngSrcId = a.blngSrcId
+          this.dataForm.blngSrcTp = a.blngSrcTp
+          this.dataForm.blngSrcName = a.acctName
 
-        let b = this.booktypeData.find(item => item.value == row.bookType)
-        this.dataForm.bookTypeName = b ? b.label : '';
-        getBankCode().then(res => {
-          this.bankCodeData = res.data.data
-        })
-        //开通电子账簿
-        this.dialogVisible = true;
-        // this.$message.error('暂未实现')
+          let b = this.booktypeData.find(item => item.value == row.bookType)
+          this.dataForm.bookTypeName = b ? b.label : '';
+          getBankCode().then(res => {
+            this.bankCodeData = res.data.data
+          })
 
       },
       getDict() {
@@ -523,3 +542,8 @@
     }
   }
 </script>
+<style>
+  .avue-crud{
+    margin-top: 10px;
+  }
+</style>

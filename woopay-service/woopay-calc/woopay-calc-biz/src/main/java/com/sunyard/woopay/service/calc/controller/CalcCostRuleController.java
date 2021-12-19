@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 import com.sunyard.woopay.service.calc.service.CalcCostRuleService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -124,4 +125,10 @@ public class CalcCostRuleController {
     public List<CalcCostRule> export(CalcCostRule calcCostRule) {
         return calcCostRuleService.list(Wrappers.query(calcCostRule));
     }
+
+	@ApiOperation(value = "校验计费规则名称",notes = "校验计费规则名称")
+	@PostMapping("/checkRuleName")
+	public R checkRuleName(@RequestBody CalcCostRule calcCostRule) {
+		return R.ok(calcCostRuleService.checkRuleName(calcCostRule));
+	}
 }
