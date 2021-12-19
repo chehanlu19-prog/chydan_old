@@ -132,9 +132,9 @@ public class CoreOrganExpandInfoController {
 	 * @param coreOrganExpandInfo
 	 * @return
 	 */
-	@Inner(value = false)
+//	@Inner(value = false)
 	@PostMapping("/uploadImage")
-	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)，code=1为成功，其他均为失败")
+	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)，code=0为成功，其他均为失败")
 	public R uploadImage(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
 		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo);
 	}
@@ -145,9 +145,9 @@ public class CoreOrganExpandInfoController {
 	 * @param coreOrganExpandInfo
 	 * @return
 	 */
-	@Inner(value = false)
+//	@Inner(value = false)
 	@PostMapping("/bindBankCard")
-	@ApiOperation(value = "绑卡提交", notes = "绑卡提交(organId必传)，code=1为成功，其他均为失败")
+	@ApiOperation(value = "绑卡提交", notes = "绑卡提交(organId必传)，code=0为成功，其他均为失败")
 	public R bindBankCard(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
 		return coreOrganExpandInfoService.bindBankCard(coreOrganExpandInfo);
 	}
@@ -157,9 +157,9 @@ public class CoreOrganExpandInfoController {
 	 * @param bindConfirmDto
 	 * @return
 	 */
-	@Inner(value = false)
+//	@Inner(value = false)
 	@PostMapping("/bindBankCardComfirm")
-	@ApiOperation(value = "绑卡确认", notes = "绑卡确认 返回code=1为成功，其他均为失败")
+	@ApiOperation(value = "绑卡确认", notes = "绑卡确认 返回code=0为成功，其他均为失败")
 	public R bindBankCardComfirm(@RequestBody BindConfirmDto bindConfirmDto){
 		return coreOrganExpandInfoService.bindCardConfirm(bindConfirmDto);
 	}
@@ -168,7 +168,7 @@ public class CoreOrganExpandInfoController {
      * @param signApplyInfoDto
      * @return
      */
-    @Inner(value = false)
+//    @Inner(value = false)
     @PostMapping("/sign/apply")
     @ApiOperation(value = "签约申请", notes = "签约申请(organId必传)")
     public R signApply(@RequestBody SignApplyInfoDto signApplyInfoDto){
@@ -180,7 +180,7 @@ public class CoreOrganExpandInfoController {
      * @param incomeApplyInfoDto
      * @return
      */
-    @Inner(value = false)
+//    @Inner(value = false)
     @PostMapping("/income/apply")
     @ApiOperation(value = "进件申请", notes = "进件申请(organId必传)")
     public R incomeApply(@RequestBody IncomeApplyInfoDto incomeApplyInfoDto){
@@ -193,7 +193,7 @@ public class CoreOrganExpandInfoController {
 	 * @param coreOrganExpandInfo
 	 * @return
 	 */
-	@Inner(value = false)
+//	@Inner(value = false)
 	@PostMapping("/account/open")
 	@ApiOperation(value = "开户申请", notes = "开户申请(organId必传)")
 	public R openAccountApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){

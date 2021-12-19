@@ -8,7 +8,9 @@ import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.manager.GalleryOrderManager;
 import com.sunyard.woopay.exchange.manager.PrePayOrderManager;
+import com.sunyard.woopay.exchange.manager.RechargeManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -81,6 +83,9 @@ public class ExchangeApiController {
 
     @Autowired
     private GalleryOrderManager galleryOrderManager;
+
+    @Autowired
+    private RechargeManager rechargeManager;
 
     /**
      * 支付订单预创建
@@ -280,4 +285,18 @@ public class ExchangeApiController {
     }
 
 
+    @ApiSign
+    @Inner(value = false)
+    @PostMapping(value = "/order/recharge")
+    public ApiRespDto<OrderPayRechargeRespContent> recharge(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
+        return ApiRespDto.success().build(rechargeManager.service(reqDto));
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "记账交易", notes = "记账交易")
+    @PostMapping(value = "/order/inner/recharge")
+    public ApiRespDto<OrderPayRechargeRespContent> rechargeInner(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
+        reqDto.getContent().validateParam();
+        return ApiRespDto.success().build(rechargeManager.service(reqDto));
+    }
 }

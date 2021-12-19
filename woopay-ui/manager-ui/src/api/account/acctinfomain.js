@@ -54,3 +54,11 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+export function fetchListMF(query) {
+  return request({
+    url: '/account/acctinfomain/pageMorF',
+    method: 'get',
+    params: query
+  })
+}

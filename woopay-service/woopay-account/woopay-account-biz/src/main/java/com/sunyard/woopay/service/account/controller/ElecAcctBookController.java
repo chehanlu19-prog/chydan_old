@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.account.controller;
 
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
@@ -39,7 +40,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @AllArgsConstructor
-@RequestMapping("/elec" )
+@RequestMapping("/elec")
 @Api(value = "elec", tags = "电子账户账簿管理")
 public class ElecAcctBookController {
 
@@ -48,61 +49,79 @@ public class ElecAcctBookController {
 
     /**
      * 电子账簿批量查询
+     *
      * @param bookBatchQueryReqDto
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "电子账簿批量查询", notes = "电子账簿批量查询")
-    @PostMapping("/book/query/batch" )
+    @PostMapping("/book/query/batch")
     public R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto) {
         return elecBookManager.batchQueryElecBook(bookBatchQueryReqDto);
     }
 
     /**
      * 电子账簿查询
+     *
      * @param elecBookBatchQueryReqDto
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "电子账簿查询", notes = "电子账簿查询")
-    @PostMapping("/book/query" )
+    @PostMapping("/book/query")
     public R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto) {
         return elecBookManager.queryElecBook(elecBookBatchQueryReqDto);
     }
 
     /**
      * 电子账簿查询，根据账簿号
+     *
      * @param bookNo
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "电子账簿查询，根据账簿号", notes = "电子账簿查询，根据账簿号")
-    @RequestMapping("/book/query/bookNo" )
+    @RequestMapping("/book/query/bookNo")
     public R queryByBookNo(@RequestParam("bookNo") String bookNo) {
         return elecBookManager.queryByBookNo(bookNo);
     }
 
     /**
      * 电子账簿创建
+     *
      * @param elecBookCreateReqDto
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "电子账簿创建", notes = "电子账簿创建")
-    @RequestMapping("/book/create" )
+    @RequestMapping("/book/create")
     public R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
         return elecBookManager.createElecBook(elecBookCreateReqDto);
     }
 
     /**
      * 查询电子账户
+     *
      * @param elecAcctQueryReqDto
      * @return
      */
     @Inner(value = false)
     @ApiOperation(value = "查询电子账户", notes = "查询电子账户")
-    @PostMapping("/acct/query" )
+    @PostMapping("/acct/query")
     public R queryElecBook(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto) {
         return elecBookManager.queryElecAcct(elecAcctQueryReqDto);
+    }
+
+    /**
+     * 电子账簿查询
+     *
+     * @param
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "电子账簿查询", notes = "电子账簿查询")
+    @RequestMapping("/book/findOne")
+    public R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType) {
+        return R.ok(elecBookManager.queryElecBook(acctNo, bookType));
     }
 }

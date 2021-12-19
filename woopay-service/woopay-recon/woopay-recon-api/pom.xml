@@ -28,13 +28,5 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-feign</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>com.sunyard</groupId>
-			<artifactId>woopay-common-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.google.code.gson</groupId>
-			<artifactId>gson</artifactId>
-		</dependency>
 	</dependencies>
 </project>

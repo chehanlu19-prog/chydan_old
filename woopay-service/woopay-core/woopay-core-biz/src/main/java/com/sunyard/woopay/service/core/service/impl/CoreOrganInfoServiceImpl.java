@@ -16,11 +16,11 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
-import com.alibaba.druid.sql.visitor.functions.Isnull;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -51,7 +51,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     @Override
     public CoreOrganInfo getPTDetail() {
         QueryWrapper queryWrapper=new QueryWrapper();
-        queryWrapper.eq("type", ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
+        queryWrapper.eq("type", BlngSrcTpEnum.PLATFORM.getCode());
         return baseMapper.selectOne(queryWrapper);
     }
 
@@ -74,7 +74,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     @Override
     public Page<CoreOrganInfo> pageList(Page page, CoreOrganInfo coreOrganInfo) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.likeLeft(coreOrganInfo.getName()!=null,"name",coreOrganInfo.getName())
+		queryWrapper.like(coreOrganInfo.getName()!=null,"name",coreOrganInfo.getName())
 				.eq(coreOrganInfo.getType()!=null,"type",coreOrganInfo.getType())
 				.eq(coreOrganInfo.getStatus()!=null,"status",coreOrganInfo.getStatus());
 		queryWrapper.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));

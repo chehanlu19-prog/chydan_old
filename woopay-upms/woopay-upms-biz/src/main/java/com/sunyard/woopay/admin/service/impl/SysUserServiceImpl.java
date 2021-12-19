@@ -90,12 +90,18 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		if(sysDept!=null){
 			if(StringUtils.isNotEmpty(sysDept.getOrganId())){
 				sysUser.setOrganId(sysDept.getOrganId());
+			}else{
+				sysUser.setOrganType("");
 			}
 			if(StringUtils.isNotEmpty(sysDept.getOrganName())){
 				sysUser.setOrganName(sysDept.getOrganName());
+			}else{
+				sysUser.setOrganType("");
 			}
 			if(StringUtils.isNotEmpty(sysDept.getOrganType())){
 				sysUser.setOrganType(sysDept.getOrganType());
+			}else{
+				sysUser.setOrganType("");
 			}
 		}
 		baseMapper.insert(sysUser);
@@ -181,19 +187,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		if (StrUtil.isNotBlank(userDto.getNewpassword1())) {
 			sysUser.setPassword(ENCODER.encode(userDto.getNewpassword1()));
 		}
-		//获取部门信息
-		SysDept sysDept=sysDeptService.getById(userDto.getDeptId());
-		if(sysDept!=null){
-			if(StringUtils.isNotEmpty(sysDept.getOrganId())){
-				sysUser.setOrganId(sysDept.getOrganId());
-			}
-			if(StringUtils.isNotEmpty(sysDept.getOrganName())){
-				sysUser.setOrganName(sysDept.getOrganName());
-			}
-			if(StringUtils.isNotEmpty(sysDept.getOrganType())){
-				sysUser.setOrganType(sysDept.getOrganType());
-			}
-		}
 		sysUser.setPhone(userDto.getPhone());
 		sysUser.setUserId(userVO.getUserId());
 		sysUser.setAvatar(userDto.getAvatar());
@@ -211,6 +204,26 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		if (StrUtil.isNotBlank(userDto.getPassword())) {
 			sysUser.setPassword(ENCODER.encode(userDto.getPassword()));
 		}
+		//获取部门信息
+		SysDept sysDept=sysDeptService.getById(userDto.getDeptId());
+		if(sysDept!=null){
+			if(StringUtils.isNotEmpty(sysDept.getOrganId())){
+				sysUser.setOrganId(sysDept.getOrganId());
+			}else{
+				sysUser.setOrganType("");
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganName())){
+				sysUser.setOrganName(sysDept.getOrganName());
+			}else{
+				sysUser.setOrganType("");
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganType())){
+				sysUser.setOrganType(sysDept.getOrganType());
+			}else{
+				sysUser.setOrganType("");
+			}
+		}
+
 		this.updateById(sysUser);
 
 		sysUserRoleService

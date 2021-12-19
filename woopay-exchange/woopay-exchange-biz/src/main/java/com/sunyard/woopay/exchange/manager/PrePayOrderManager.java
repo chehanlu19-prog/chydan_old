@@ -94,7 +94,7 @@ public class PrePayOrderManager {
      * @return
      */
     public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
-		reqContentDto.validateParam();
+//		reqContentDto.validateParam();
         // 参数校验
         log.info("判断外部订单号是否重复!");
         validateDuplicate(reqContentDto.getOutOrderId());
@@ -176,6 +176,7 @@ public class PrePayOrderManager {
         }
         // 路由不存在
         throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ROUTE_NOT_EXIST);
+        // TODO 通过路由查询账户开户状态
     }
 
     /**
@@ -199,9 +200,9 @@ public class PrePayOrderManager {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
         }
         // 校验商户开户状态
-        if (!StringUtils.equals("1", result.getAcctStatus())) {
+        /*if (!StringUtils.equals("1", result.getAcctStatus())) {
             throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_ACCT_STATUS_ABNORMAL);
-        }
+        }*/
         return result;
     }
 

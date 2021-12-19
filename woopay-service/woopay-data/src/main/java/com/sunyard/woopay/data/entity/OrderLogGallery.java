@@ -17,9 +17,11 @@
 
 package com.sunyard.woopay.data.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -178,6 +180,7 @@ public class OrderLogGallery extends Model<OrderLogGallery> {
     /**
      * 备用4
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="备用4")
     private Object reserve4;
 

@@ -82,7 +82,7 @@ public class CoreOrganKeyConfController {
     public R save(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
 		Boolean result = coreOrganKeyConfService.saveInfo(coreOrganKeyConf);
 		if(result){
-			return R.ok(0,"添加成功");
+			return R.ok(null,"添加成功");
 		}else {
 		    return R.failed("添加失败");
 		}
@@ -101,7 +101,7 @@ public class CoreOrganKeyConfController {
     public R updateById(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
 		Boolean result = coreOrganKeyConfService.updateInfo(coreOrganKeyConf);
 		if(result){
-			return R.ok(0,"修改成功");
+			return R.ok(null,"修改成功");
 		}else {
 			return R.failed("修改失败");
 		}
@@ -119,7 +119,7 @@ public class CoreOrganKeyConfController {
     public R removeById(@PathVariable String confId) {
 		Boolean info = coreOrganKeyConfService.deleteInfo(confId);
 		if(info){
-			return R.ok(0,"删除成功");
+			return R.ok(null,"删除成功");
 		}else {
 			return R.failed("删除失败");
 		}

@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRefundReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRefundRespDto;
@@ -38,4 +39,6 @@ public interface OrderLogRefundService extends IService<OrderLogRefund> {
 	boolean updateRefundStatus(String refundId,String refundStatus,String chargeOffStatus);
 
 	QueryOrderLogRefundRespDto queryOrderLogRefundPage(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto);
+
+	R queryOrderLogRefundPageM(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto);
 }

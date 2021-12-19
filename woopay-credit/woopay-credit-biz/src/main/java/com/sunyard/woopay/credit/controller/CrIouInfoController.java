@@ -80,7 +80,12 @@ public class CrIouInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_add')" )
     public R save(@RequestBody CrIouInfo crIouInfo) {
-        return R.ok(crIouInfoService.save(crIouInfo));
+		boolean info = crIouInfoService.save(crIouInfo);
+		if (info) {
+			return R.ok(null,"新增借据信息成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     /**
@@ -93,7 +98,12 @@ public class CrIouInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_edit')" )
     public R updateById(@RequestBody CrIouInfo crIouInfo) {
-        return R.ok(crIouInfoService.updateById(crIouInfo));
+		boolean info = crIouInfoService.updateById(crIouInfo);
+		if (info) {
+			return R.ok(null,"修改借据信息成功");
+		}else {
+			return R.failed("修改失败");
+		}
     }
 
     /**
@@ -106,7 +116,12 @@ public class CrIouInfoController {
     @DeleteMapping("/{iouId}" )
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_del')" )
     public R removeById(@PathVariable String iouId) {
-        return R.ok(crIouInfoService.removeById(iouId));
+		boolean info = crIouInfoService.removeById(iouId);
+		if (info) {
+			return R.ok(null,"删除借据信息成功");
+		}else {
+			return R.failed("删除失败");
+		}
     }
 
 }

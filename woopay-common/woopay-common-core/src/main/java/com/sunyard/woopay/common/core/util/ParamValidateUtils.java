@@ -306,13 +306,13 @@ public class ParamValidateUtils {
      */
     private static void notNull(String name, Object value) {
         if (value == null) {
-            throw new ParamValidateMissException(ParamValidateError.PARAM_MISS_ERROR, name);
+            throwMissParamException(name);
         }
         if (value instanceof String && StringUtils.isEmpty((String) value)) {
-            throw new ParamValidateMissException(ParamValidateError.PARAM_MISS_ERROR, name);
+            throwMissParamException(name);
         }
         if (value instanceof List && CollectionUtils.isEmpty((List) value)) {
-            throw new ParamValidateMissException(ParamValidateError.PARAM_MISS_ERROR, name);
+            throwMissParamException(name);
         }
     }
 
@@ -324,7 +324,15 @@ public class ParamValidateUtils {
      */
     private static void isNull(String name, Object value) {
         if (value != null) {
-            throw new ParamValidateMissException(ParamValidateError.PARAM_MISS_ERROR, name);
+            throwMissParamException(name);
         }
+    }
+
+    public static void throwIllegalParamException(String columnName) {
+        throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL, columnName);
+    }
+
+    public static void throwMissParamException(String columnName) {
+        throw new ParamValidateMissException(ParamValidateError.PARAM_MISS_ERROR, columnName);
     }
 }

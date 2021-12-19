@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.manager;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -52,7 +53,7 @@ public class PayLoanManager {
 	private AccountManage accountManage;
 
 	@Autowired
-	private PaySplitAcctManage paySplitAcctManage;
+	private SplitAcctDetail splitAcctDetail;
 
 	@Autowired
 	private CpcnServiceFeign cannelFeign;
@@ -63,7 +64,7 @@ public class PayLoanManager {
 
 	public void invokeLoan(){
 		log.info("放款服务开始：");
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode(),"");
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode(),"","");
 		if(orderList.isEmpty()){
 			log.info("未查询到可放款的订单列表！");
 			return;
@@ -71,7 +72,7 @@ public class PayLoanManager {
 		for(OrderLogPay ordPay :orderList){
 			log.info("查询商户收款户账簿信息+商户对应的资金方账户信息");
 			R mchResult = accountManage.queryLoanElecBook(ordPay);
-			if(mchResult.isFail()){
+			if(!mchResult.isSuccess()){
 				log.info("查询账簿信息失败：{}",mchResult.getMsg());
 				continue;
 			}
@@ -99,7 +100,7 @@ public class PayLoanManager {
 			//生成分账流水信息
 			List<OrderLogSplit> bookList = new ArrayList<>();
 			BigDecimal funderPayAmt = ordPay.getOrderSumAmt().subtract(ordPay.getOrderPayAmt());
-			OrderLogSplit platSplit = paySplitAcctManage.splitCreate("02",funderPayAmt,ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
+			OrderLogSplit platSplit = splitAcctDetail.splitCreate("02",funderPayAmt,ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
 			if(!orderLogSplitService.saveInfo(platSplit)){
 				log.info("登记分账流水信息失败！");
 				continue;
@@ -116,24 +117,23 @@ public class PayLoanManager {
 			//更新通道流水状态为：支付中
 			orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
 
-			//调通道发起放款
-			//余额转账
-		/*	R fResult = cannelFeign.payApi(payApiDto(orderLogGallery));
+			PayApiDto payApiDto =payApiDto(orderLogGallery);
+			log.info("调通道【余额转账】发起放款入参：{}",payApiDto);
+			R fResult = cannelFeign.payApi(payApiDto(orderLogGallery));
+			log.info("调通道【余额转账】发起放款出参：{}",fResult);
 			if(fResult.isFail()){
-				log.info("调通道余额转账，发起放款失败，失败原因：【{}】",loanResult.getMsg());
+				log.info("调通道余额转账，发起放款失败，失败原因：【{}】",fResult.getMsg());
 				return;
-			}*/
-			//todo 模拟返回 通道转账结果
-			PayApiResDto resDto = new PayApiResDto();
-			resDto.setAmount("100");
-			resDto.setStatus("30");//放款状态:10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
-
+			}
+			PayApiResDto resDto = ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
 			//更新通道流水状态 根据返回的结果，更新状态为3 支付成功或 4 支付失败
-			if(resDto.getStatus().equals("40")){
+			if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50")){
 				orderLogGallery.setTrxStatus("4");
 			}else if(resDto.getStatus().equals("30")){
 				orderLogGallery.setTrxStatus("3");
 			}
+			orderLogGallery.setRespCode(resDto.getResponseCode());
+			orderLogGallery.setRespMsg(resDto.getResponseMessage());
 			//调放款成功通知服务
 			loanNotice(orderLogGallery,bookList,ordPay);
 		}
@@ -177,10 +177,13 @@ public class PayLoanManager {
 		//更新通道状态：支付成功，支付失败
 		orderLogGalleryService.updateGalleryStatus(orderLogGallery,orderLogGallery.getTrxStatus());
 		//更新分账流水状态为：分账成功，分账失败
-		orderLogSplitService.updateSplitStatus(bookList.get(0), orderLogGallery.getTrxStatus());
+		OrderLogSplit orderLogSplit = bookList.get(0);
+		orderLogSplit.setRespCode(orderLogGallery.getRespCode());
+		orderLogSplit.setRespMsg(orderLogGallery.getRespMsg());
+		orderLogSplitService.updateSplitStatus(orderLogSplit, orderLogGallery.getTrxStatus());
 		boolean successFlag = orderLogGallery.getTrxStatus().equals("3");
 		if (successFlag){
-			//调信贷中心资金分账
+			//调账户中心-资金分账
 			if(!accountManage.tradeAcctSplit(bookList)){
 				return;
 			}
@@ -189,7 +192,6 @@ public class PayLoanManager {
 			//更新支付订单表的订单状态为：已垫资
 			OrderLogPay orderLogPay = new OrderLogPay();
 			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.ACCT_SUCCESS.getCode());
-			orderLogPay.setFunderPayAmt(orderLogGallery.getAmt());
 			orderLogPay.setOrderId(orderLogGallery.getOrderId());
 			orderLogPay.setUpdatedTime(LocalDateTime.now());
 			orderLogPayService.updateById(orderLogPay);
@@ -197,9 +199,17 @@ public class PayLoanManager {
 			//调信贷中心 放款结果通知
 			R loanResult =intoFeign.loanNotify(loanNotifyReqDto(ordPay,orderLogGallery));
 			log.info("调信贷中心发起放款服务返回结果：【{}】",loanResult);
-			if(loanResult.isFail()){
+			if(!loanResult.isSuccess()){
 				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
+				return;
 			}
+			orderLogPay.setOrderId(orderLogGallery.getOrderId());
+			orderLogPay.setIouCreateStatus("3");//1 全额无借据、2 未生成、3 已生成
+			orderLogPay.setQuotaUpdateStatus("02");//00 额度冻结、01 取消冻结、02 额度扣除
+			orderLogPay.setIouId("");
+			orderLogPay.setIouSumAmt(orderLogGallery.getAmt());
+			orderLogPay.setUpdatedTime(LocalDateTime.now());
+			orderLogPayService.updateById(orderLogPay);
 		}
 	}
 
