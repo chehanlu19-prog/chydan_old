@@ -119,8 +119,7 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 
 	@Override
 	public Boolean updateRule(CalcCostRule calcCostRule) {
-		UpdateWrapper<CalcCostRule> updateWrapper = new UpdateWrapper<>();
-		updateWrapper.set("UPDATED_TIME", LocalDateTime.now());
+		calcCostRule.setUpdatedTime(LocalDateTime.now());
 		return SqlHelper.retBool(baseMapper.updateById(calcCostRule));
 	}
 
@@ -132,5 +131,13 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 		calcCostRule.setUpdatedTime(LocalDateTime.now());
 
 		return SqlHelper.retBool(baseMapper.updateById(calcCostRule));
+	}
+
+	@Override
+	public Boolean checkRuleName(CalcCostRule calcCostRule) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("RULE_NAME",calcCostRule.getRuleName());
+
+		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 	}
 }
