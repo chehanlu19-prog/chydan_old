@@ -136,7 +136,7 @@ public class RefundManage {
 	 * 创建子退款订单流水
 	 * 首付退款子单 还款子单
 	 */
-	@Transactional
+	@Transactional(rollbackFor = {Exception.class} )
 	 public R subOrderRefundCreate(InvokeRefundReqDto reqDto, OrderLogPay ordPay){
 		 try {
 			 //生成退款主订单 订单应退总金额 = 订单实付金额
