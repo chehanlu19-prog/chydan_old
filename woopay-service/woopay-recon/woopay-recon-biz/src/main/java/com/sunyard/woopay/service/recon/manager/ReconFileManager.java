@@ -37,7 +37,7 @@ public class ReconFileManager {
      * @param executeParams
      */
     @XxlJob("ReconFileJobHandler")
-    public void ReconFileJobHandler(String executeParams){
+    public void reconFileJobHandler(String executeParams){
         // 获取对账日 T+1
         String reconDate = DateUtils.addDate(DateUtils.getDate(), -1, DateUtils.FORMAT_YYYYMMDD);
 
@@ -47,13 +47,15 @@ public class ReconFileManager {
             log.error("机构信息查询失败！！！");
             return;
         }
+        // TODO 目前就一个通道，后续都是通过对账任务结果自动读取
+        String galleryId = "517796156869181440";
         for (CoreOrganInfo coreOrganInfo : result.getData()) {
             for(ReconFileEnum reconFileEnum : ReconFileEnum.getList().values()){
                 ReconService reconService = reconServiceMap.get(reconFileEnum.getCode());
                 if(reconService == null){
                     continue;
                 }
-                reconService.execute(coreOrganInfo, reconDate);
+                reconService.execute(coreOrganInfo, galleryId, reconDate);
             }
         }
     }

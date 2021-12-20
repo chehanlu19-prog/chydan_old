@@ -56,6 +56,7 @@ public class ReconFileController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('recon_reconfile_view')" )
     public R getReconFilePage(Page page, ReconFile reconFile) {
+        reconFile.setDeletedFlag("0");
         return R.ok(reconFileService.page(page, Wrappers.query(reconFile)));
     }
 
