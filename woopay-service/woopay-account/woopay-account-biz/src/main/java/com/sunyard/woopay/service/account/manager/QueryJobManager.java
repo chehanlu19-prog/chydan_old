@@ -29,7 +29,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class JobQueryManager {
+public class QueryJobManager {
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;

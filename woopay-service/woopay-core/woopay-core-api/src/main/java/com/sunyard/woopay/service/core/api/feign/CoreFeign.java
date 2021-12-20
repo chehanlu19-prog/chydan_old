@@ -45,5 +45,5 @@ public interface CoreFeign {
     R<List<CorePayMethInfo>> queryPayMethodsByCondition(@RequestBody InnerPayMethInfoQueryDto reqDto);
 
     @PostMapping(value = "/core/organ/query/list")
-    R<List<CoreOrganInfo>> queryCoreOrganInfos();
+    R<List<CoreOrganInfo>> queryCoreOrganInfos(@RequestHeader(SecurityConstants.FROM) String from);
 }

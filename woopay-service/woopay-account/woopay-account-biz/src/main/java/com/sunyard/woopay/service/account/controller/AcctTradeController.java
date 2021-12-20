@@ -21,9 +21,10 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
+import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
-import com.sunyard.woopay.service.account.manager.AccountSplitManager;
-import com.sunyard.woopay.service.account.manager.AccountTradeManager;
+import com.sunyard.woopay.service.account.manager.TradeSplitManager;
+import com.sunyard.woopay.service.account.manager.TradeRecodManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -47,10 +48,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class AcctTradeController {
 
     @Autowired
-    private AccountSplitManager accountSplitManager;
+    private TradeSplitManager tradeSplitManager;
 
     @Autowired
-    private AccountTradeManager accountTradeManager;
+    private TradeRecodManager tradeRecodManager;
 
     /**
      * 记账
@@ -61,7 +62,7 @@ public class AcctTradeController {
     @ApiOperation(value = "记账交易", notes = "记账交易")
     @PostMapping("/trade/record" )
     public R<AmtTradeAcctRespDto> queryElecBook(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
-        return accountTradeManager.recordAcctHandler(amtTradeAcctReqDto);
+        return tradeRecodManager.recordAcctHandler(amtTradeAcctReqDto);
     }
 
     /**
@@ -72,8 +73,8 @@ public class AcctTradeController {
     @Inner(value = false)
     @ApiOperation(value = "分账交易", notes = "分账交易")
     @PostMapping("/trade/split" )
-    public R queryElecBook(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
-        return accountSplitManager.splitAcctHandler(amtSplitAcctReqDto);
+    public R<AmtSplitAcctRespDto> queryElecBook(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
+        return tradeSplitManager.splitAcctHandler(amtSplitAcctReqDto);
     }
 
 }

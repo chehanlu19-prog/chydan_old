@@ -150,9 +150,9 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	public List<OrderLogRefund> pageQueryRecon(OrderReconQueryReqDto pageQueryRecon) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("merchant_id",pageQueryRecon.getMerchantId());
-		queryWrapper.eq("recon_date",pageQueryRecon.getReconDate());
+//		queryWrapper.eq("recon_date",pageQueryRecon.getReconDate());
 //		queryWrapper.eq("recon_status","1"); // 对账状态
-		queryWrapper.eq("order_status", RefundStatusEnum.REFUND_SUCCESS.getCode());
+//		queryWrapper.eq("order_status", RefundStatusEnum.REFUND_SUCCESS.getCode());
 		IPage<OrderLogRefund> orderInfo =super.page(new Page(pageQueryRecon.getPageNo(),pageQueryRecon.getPageSize()), queryWrapper);
 		return orderInfo.getRecords();
 	}

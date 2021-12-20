@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.recon.service;
 
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+
 /**
  * 对账
  *
@@ -10,9 +12,8 @@ public interface ReconService {
 
     /**
      * 对账文件
-     * @param organtId
+     * @param coreOrganInfo
      * @param reconDate
-     * @throws Exception
      */
-    void execute(String organtId, String reconDate);
+    void execute(CoreOrganInfo coreOrganInfo, String reconDate);
 }

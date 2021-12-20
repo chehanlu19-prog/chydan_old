@@ -169,7 +169,7 @@ public interface WoopayOrderFeign {
      * @param from
      * @return
      */
-    @PostMapping( value = "/pay/recon/page/query" )
+    @PostMapping( value = "/ord/pay/recon/page/query" )
     R<List<OrderLogPay>> payOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
@@ -178,7 +178,7 @@ public interface WoopayOrderFeign {
      * @param from
      * @return
      */
-    @PostMapping( value = "/refund/recon/page/query" )
+    @PostMapping( value = "/order/refund/recon/page/query" )
     R<List<OrderLogRefund>> refundOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
 
 }

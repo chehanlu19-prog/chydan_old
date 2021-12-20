@@ -58,6 +58,7 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
         acctInfoElecBook.setFreezeAmt(BigDecimal.ZERO);
         acctInfoElecBook.setUsableAmt(BigDecimal.ZERO);
         acctInfoElecBook.setStatus("00");
+        acctInfoElecBook.setCurrency("CNY");
         LocalDateTime currentTime = LocalDateTime.now();
         acctInfoElecBook.setCreatedTime(currentTime);
         acctInfoElecBook.setUpdatedTime(currentTime);

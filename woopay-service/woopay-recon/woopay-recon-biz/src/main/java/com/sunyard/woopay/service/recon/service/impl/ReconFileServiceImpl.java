@@ -18,17 +18,24 @@ package com.sunyard.woopay.service.recon.service.impl;
 
 import cn.hutool.core.io.IoUtil;
 import com.amazonaws.services.s3.model.S3Object;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.ReconFileEnum;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.ReconFile;
 import com.sunyard.woopay.data.mapper.ReconFileMapper;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
+import java.time.LocalDateTime;
 
 /**
  * 对账文件表
@@ -40,6 +47,10 @@ import javax.servlet.http.HttpServletResponse;
 @Service
 @AllArgsConstructor
 public class ReconFileServiceImpl extends ServiceImpl<ReconFileMapper, ReconFile> implements ReconFileService {
+
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
     private final OssProperties ossProperties;
 
@@ -60,6 +71,43 @@ public class ReconFileServiceImpl extends ServiceImpl<ReconFileMapper, ReconFile
         catch (Exception e) {
             log.error("文件读取异常: {}", e.getLocalizedMessage());
         }
+    }
+
+    /**
+     * 保存对账文件记录
+     * @param coreOrganInfo
+     * @param galleryId
+     * @param reconDate
+     * @param fileName
+     * @param bucketName
+     */
+    @Override
+    public void saveOrUpdateReconLog(CoreOrganInfo coreOrganInfo, String galleryId, String reconDate, String trxScences, String fileName, String bucketName) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("RECON_DATE", reconDate);
+        queryWrapper.eq("BLNG_SRC_ID", coreOrganInfo.getOrganId());
+        queryWrapper.eq("BLNG_SRC_TP", coreOrganInfo.getType());
+        queryWrapper.eq("GALLERY_ID", "517796156869181440");
+        queryWrapper.eq("DELETED_FLAG", "0");
+        ReconFile reconFile = baseMapper.selectOne(queryWrapper);
+        if(null != reconFile){
+            reconFile.setDeletedFlag("1");
+            baseMapper.updateById(reconFile);
+        }
+        reconFile = new ReconFile();
+        reconFile.setId(sequence.nextNo());
+        reconFile.setBlngSrcId(coreOrganInfo.getOrganId());
+        reconFile.setBlngSrcName(coreOrganInfo.getName());
+        reconFile.setBlngSrcTp(coreOrganInfo.getType());
+        reconFile.setGalleryId(galleryId);
+        reconFile.setFileName(fileName);
+        reconFile.setBucketName(bucketName);
+        reconFile.setReconDate(reconDate);
+        reconFile.setTrxScences(trxScences);
+        reconFile.setDeletedFlag("0");
+        reconFile.setCreatedTime(LocalDateTime.now());
+        reconFile.setUpdatedTime(LocalDateTime.now());
+        baseMapper.insert(reconFile);
     }
 
 }

@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-public class SignApplyManager {
+public class OpenSignApplyManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")

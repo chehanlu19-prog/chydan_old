@@ -35,7 +35,7 @@ import java.util.ArrayList;
  */
 @Slf4j
 @Service
-public class ImageFileCollectManager {
+public class OpenImageFileManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")

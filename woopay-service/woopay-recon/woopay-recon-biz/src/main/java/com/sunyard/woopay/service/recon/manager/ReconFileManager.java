@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.recon.manager;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconFileEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -41,7 +42,7 @@ public class ReconFileManager {
         String reconDate = DateUtils.addDate(DateUtils.getDate(), -1, DateUtils.FORMAT_YYYYMMDD);
 
         // TODO 预留，根据对账任务结果生成对账单文件，暂未实现，目前只查询机构数据来触发
-        R<List<CoreOrganInfo>> result = coreFeign.queryCoreOrganInfos();
+        R<List<CoreOrganInfo>> result = coreFeign.queryCoreOrganInfos(SecurityConstants.FROM_IN);
         if(result.isFail()){
             log.error("机构信息查询失败！！！");
             return;
@@ -52,7 +53,7 @@ public class ReconFileManager {
                 if(reconService == null){
                     continue;
                 }
-                reconService.execute(coreOrganInfo.getOrganId(), reconDate);
+                reconService.execute(coreOrganInfo, reconDate);
             }
         }
     }

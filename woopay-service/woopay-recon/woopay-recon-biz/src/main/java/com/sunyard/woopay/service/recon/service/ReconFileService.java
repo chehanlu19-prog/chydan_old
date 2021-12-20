@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.ReconFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -38,4 +39,13 @@ public interface ReconFileService extends IService<ReconFile> {
      */
     void getFile(String bucket, String fileName, HttpServletResponse response);
 
+    /**
+     * 保存对账文件记录
+     * @param coreOrganInfo
+     * @param galleryId
+     * @param reconDate
+     * @param fileName
+     * @param bucketName
+     */
+    void saveOrUpdateReconLog(CoreOrganInfo coreOrganInfo, String galleryId, String reconDate, String trxScences, String fileName, String bucketName);
 }

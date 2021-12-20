@@ -31,7 +31,7 @@ import java.math.BigDecimal;
  */
 @Slf4j
 @Service
-public class AccountTradeManager {
+public class TradeRecodManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
