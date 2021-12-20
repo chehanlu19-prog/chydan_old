@@ -88,7 +88,7 @@ public class ReconRefundServiceImpl implements ReconService{
         } finally {
             // 删除临时文件
             if(null != tempfile){
-//                tempfile.deleteOnExit();
+                tempfile.deleteOnExit();
             }
         }
     }
