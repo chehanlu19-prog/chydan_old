@@ -298,8 +298,6 @@
         return _this.gettime;
       },
       dataFormSubmit() {
-        // this.getCurrentTime(1);
-        // this.getCurrentTime(2);
         //提交开通账簿
         this.$refs.dataForm.validate((valid) => {
           if (valid) {
@@ -378,6 +376,9 @@
 
       openChildren(row) {
            this.dialogVisible = true;
+           this.$nextTick(() => {
+             this.$refs.dataForm.clearValidate()
+           })
           this.dataForm = row
           let a = this.dataList.find(item => {
             return item.acctNo == row.acctNo

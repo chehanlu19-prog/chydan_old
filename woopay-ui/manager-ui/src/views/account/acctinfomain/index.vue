@@ -39,7 +39,7 @@
           </el-col>
         </el-row>
 
-<el-row>
+        <el-row>
           <el-button class="filter-item" type="primary" size="small" icon="el-icon-refresh-left" @click="getDataList">刷新
           </el-button>
         </el-row>
@@ -63,7 +63,8 @@
           </el-table-column>
           <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
           </el-table-column>
-          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型" :formatter="bookTypeFormat">
+          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型"
+            :formatter="bookTypeFormat">
           </el-table-column>
           <!-- 使用字典 -->
           <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
@@ -260,13 +261,13 @@
   export default {
     data() {
       return {
-        bankCodeData:[],
-        dataForms:{
+        bankCodeData: [],
+        dataForms: {
           acctNo: '',
           bookType: '',
           bookName: ''
         },
-        dataRules:{
+        dataRules: {
           actionAmt: [{
             required: true,
             message: '总金额不能为空',
@@ -283,8 +284,8 @@
             trigger: 'change'
           }],
         },
-        loadings2:false,
-        dialogVisibles:false,
+        loadings2: false,
+        dialogVisibles: false,
         loadings: false,
         tableData: [],
         dataForm: {
@@ -359,8 +360,8 @@
         _this.gettime = data == 1 ? yy + '' + mm + '' + dd : hh + '' + mf + '' + ss;
         return _this.gettime;
       },
-      dataFormSubmitPush(){
- this.$refs.dataForms.validate((valid) => {
+      dataFormSubmitPush() {
+        this.$refs.dataForms.validate((valid) => {
           if (valid) {
             this.$confirm('是否确认向电子账簿号:' + this.dataForms.bookNo + '充值:' + this.dataForms.actionAmt + '元?', '提示', {
               confirmButtonText: '确定',
@@ -426,8 +427,11 @@
           }
         });
       },
-      pushMoney(row){
+      pushMoney(row) {
         this.dialogVisibles = true;
+        this.$nextTick(() => {
+          this.$refs.dataForms.clearValidate()
+        })
         this.dataForms = row
         let a = this.dataList.find(item => {
           return item.acctNo == row.acctNo
