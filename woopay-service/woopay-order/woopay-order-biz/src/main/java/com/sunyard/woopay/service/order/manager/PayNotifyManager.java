@@ -53,7 +53,11 @@ public class PayNotifyManager {
 			if(upResult.isFail()){
 				return upResult;
 			}
+			//支付不成功 解除额度冻结
 			OrderLogPay ordPay = (OrderLogPay)upResult.getData();
+			if(!"3".equals(reqDto.getOrderStatus())){
+				creditQuotaChange(ordPay,false);
+			}
 			Boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
 			//todo 调消息中心，通知商户或者woopay支付结果
 
@@ -106,10 +110,6 @@ public class PayNotifyManager {
 			return R.failed("查询支付订单表失败！");
 		}
 		log.info("通过id更新订单信息出参:{}",ordPay);
-		//支付不成功 解除额度冻结
-		if(!"3".equals(reqDto.getOrderStatus())){
-			creditQuotaChange(ordPay,false);
-		}
 		return R.ok(ordPay);
 	}
 

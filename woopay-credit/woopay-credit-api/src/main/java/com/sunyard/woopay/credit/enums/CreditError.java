@@ -18,6 +18,7 @@ public enum CreditError implements EnumAware {
 	NOT_FUND_REPAYMENT("A10010006", "未查询到还款计划"),
 	LOAN_NOTICE_FUNDER_FAILD("A10010007", "放款通知资方失败"),
 	LOAN_NOTICE_EXECPTION("A10010008", "放款通知异常"),
+	NOT_FUND_IOU_INFO("A10010009", "未查询到借据"),
 
 	;
 	private String code;
