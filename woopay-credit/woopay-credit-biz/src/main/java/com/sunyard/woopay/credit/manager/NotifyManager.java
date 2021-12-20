@@ -141,10 +141,9 @@ public class NotifyManager {
 			funderInterDto.setCustLoanNotify(custLoanNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-				updateCrIouInfo(reqDto.getOrderId(),"3");
-				throw new CreditException(CreditError.LOAN_NOTICE_FUNDER_FAILD);
+				updateCrIouInfo(reqDto.getOrderId(),"3",reqDto.getGalleryId());
 			}
-			updateCrIouInfo(reqDto.getOrderId(),"2");
+			updateCrIouInfo(reqDto.getOrderId(),"2",reqDto.getGalleryId());
 			LoanNotifyRespDto loanNotifyRespDto = new LoanNotifyRespDto();
 			loanNotifyRespDto.setIouId(repaymentPlanIouId);
 			return R.ok(loanNotifyRespDto);
@@ -331,7 +330,7 @@ public class NotifyManager {
 				return R.failed("退款通知恢复额度失败");
 			}
 			//更新借据状态 -4商户退款成功
-			updateCrIouInfo(reqDto.getOrderId(),"6");
+			updateCrIouInfo(reqDto.getOrderId(),"6",reqDto.getGalleryOrderId());
 			//商户退款通知
 			MchRefundNotify mchRefundNotify = new MchRefundNotify();
 			BeanUtils.copyProperties(crIouInfo,mchRefundNotify);
@@ -351,10 +350,10 @@ public class NotifyManager {
 			funderInterDto.setMchRefundNotify(mchRefundNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-				updateCrIouInfo(reqDto.getOrderId(),"8");
+				updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
 				return R.failed("商户退款通知失败");
 			}
-			updateCrIouInfo(reqDto.getOrderId(),"7");
+			updateCrIouInfo(reqDto.getOrderId(),"7",reqDto.getGalleryOrderId());
 			return R.ok();
 		} catch (Exception e) {
 			log.info("商户退款通知异常", e);
@@ -363,10 +362,13 @@ public class NotifyManager {
 	}
 
 	//更新借据信息状态
-	public boolean updateCrIouInfo(String orderId, String status) {
+	public boolean updateCrIouInfo(String orderId, String status,String galleryId) {
 		QueryWrapper wrapper = new QueryWrapper();
 		wrapper.eq("pay_order_no",orderId);
 		CrIouInfo crIouInfo = crIouInfoService.getOne(wrapper);
+		if(StringUtils.isNotEmpty(galleryId)){
+			crIouInfo.setGalleryId(galleryId);
+		}
 		crIouInfo.setBillStatus(status);
 		crIouInfoService.updateById(crIouInfo);
 		return true;

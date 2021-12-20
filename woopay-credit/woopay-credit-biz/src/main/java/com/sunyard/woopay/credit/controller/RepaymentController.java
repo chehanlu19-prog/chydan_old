@@ -67,17 +67,6 @@ public class RepaymentController {
 	}
 
 	/**
-	 * 轮询借据状态
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "轮询借据状态", notes = "轮询借据状态")
-	@PostMapping(value = "/polling/iou/status")
-	public R pollingIouStatus() {
-		log.info("轮询借据状态");
-		return repaymentManage.pollingIouStatus();
-	}
-
-	/**
 	 * 根据还款计划编号查询还款计划
 	 * @return
 	 */
