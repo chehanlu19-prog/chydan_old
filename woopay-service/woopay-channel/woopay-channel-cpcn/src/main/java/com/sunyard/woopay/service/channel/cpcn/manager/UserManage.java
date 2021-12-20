@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.channel.cpcn.manager;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
@@ -200,19 +201,19 @@ public class UserManage {
 		if (CpcnResultTool.isSuccess(tx4691ResDto)) {
             UserInfoQuerResDto userInfoQuerResDto = new UserInfoQuerResDto();
             BeanUtils.copyProperties(tx4691ResDto,userInfoQuerResDto);
-            if(tx4691ResDto.getBalance() != null){
+            if(StringUtils.isNotEmpty(tx4691ResDto.getBalance())){
 				String resBalance = NumberUtils.centToYuanAsString(tx4691ResDto.getBalance());
 				userInfoQuerResDto.setBalance(resBalance);
 			}
-			if(tx4691ResDto.getReceivedBalance() != null){
+			if(StringUtils.isNotEmpty(tx4691ResDto.getReceivedBalance())){
 				String resReceivedBalance = NumberUtils.centToYuanAsString(tx4691ResDto.getReceivedBalance());
 				userInfoQuerResDto.setReceivedBalance(resReceivedBalance);
 			}
-			if(tx4691ResDto.getReceivableBalance() != null){
+			if(StringUtils.isNotEmpty(tx4691ResDto.getReceivableBalance())){
 				String resReceivableBalance = NumberUtils.centToYuanAsString(tx4691ResDto.getReceivableBalance());
 				userInfoQuerResDto.setReceivableBalance(resReceivableBalance);
 			}
-			if(tx4691ResDto.getFrozenAmount() != null){
+			if(StringUtils.isNotEmpty(tx4691ResDto.getFrozenAmount())){
 				String resFrozenAmount = NumberUtils.centToYuanAsString(tx4691ResDto.getFrozenAmount());
 				userInfoQuerResDto.setFrozenAmount(resFrozenAmount);
 			}
@@ -251,15 +252,15 @@ public class UserManage {
 					BeanUtils.copyProperties(item1, item);
 					BigDecimal resAmount = NumberUtils.centToYuan(item1.getAmount());
 					item.setAmount(resAmount.longValue());
-					if(item1.getReceivable() != null){
+					if(StringUtils.isNotEmpty(item1.getReceivable())){
 						String resReceivable = NumberUtils.centToYuanAsString(item1.getReceivable());
 						item.setReceivable(resReceivable);
 					}
-					if(item1.getFrozen() != null){
+					if(StringUtils.isNotEmpty(item1.getFrozen())){
 						String resFrozen = NumberUtils.centToYuanAsString(item1.getFrozen());
 						item.setFrozen(resFrozen);
 					}
-					if(item1.getBalance() != null){
+					if(StringUtils.isNotEmpty(item1.getBalance())){
 						String resBalance = NumberUtils.centToYuanAsString(item1.getBalance());
 						item.setBalance(resBalance);
 					}
