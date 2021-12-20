@@ -39,7 +39,8 @@
 </template>
 
 <script>
-    import {selectOrganList,fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorganbizconf'
+  import {selectOrganList} from '@/api/core/coreorganinfo'
+    import {fetchList, getObj, addObj, putObj, delObj} from '@/api/core/coreorganbizconf'
     import {tableOption} from '@/const/crud/core/coreorganbizconf'
     import {mapGetters} from 'vuex'
 
@@ -59,7 +60,9 @@
                 tableOption: tableOption
             }
         },
+        
         computed: {
+
             ...mapGetters(['permissions']),
             permissionList() {
                 return {
@@ -71,11 +74,11 @@
         },
         methods: {
           beforeOpen(done,type){
-            console.log(type,"type")
-            console.log(this.form,"op")
             if(type=="edit"){
               done();
             }else{
+              tableOption.column[0].cascaderItem=['organId'];
+              tableOption.column[1].dicUrl="/core/coreorganinfo/selectDic?type={{key}}";
               this.form.payChannel="miniapp";
                this.form.$payChannel="小程序";
               this.$set(this.form)
@@ -94,11 +97,9 @@
                 }).catch(() => {
                     this.tableLoading=false
                 })
-                selectOrganList('').then(res=>{
-                   tableOption.column[1].dicData=res.data.data
-                })
-
-                // console.log(tableOption,"==")
+                // selectOrganList('').then(res=>{
+                //    tableOption.column[1].dicData=res.data.data;
+                // })
             },
             rowDel: function (row, index) {
                 this.$confirm('是否确认删除ID为' + row.id, '提示', {
