@@ -70,6 +70,7 @@ public class XxlJobAutoConfiguration {
                     } catch (InterruptedException e) {
                         log.error("加载xxl-job-admin地址出现异常");
                     }
+                    log.info("等待服务端启动ing...");
                     continue;
                 }
                 break;
