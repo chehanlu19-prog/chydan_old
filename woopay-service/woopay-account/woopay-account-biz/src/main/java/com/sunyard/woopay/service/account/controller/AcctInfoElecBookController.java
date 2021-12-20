@@ -21,10 +21,9 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.service.account.dto.req.ElecBookCreateReqDto;
-import com.sunyard.woopay.service.account.manager.ElecBookManager;
+import com.sunyard.woopay.service.account.manager.OpenElecBookManager;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -49,7 +48,7 @@ public class AcctInfoElecBookController {
     private final  AcctInfoElecBookService acctInfoElecBookService;
 
 	@Autowired
-	private ElecBookManager elecBookManager;
+	private OpenElecBookManager openElecBookManager;
 
     /**
      * 分页查询
@@ -127,6 +126,6 @@ public class AcctInfoElecBookController {
 	@SysLog("电子账簿开通")
 //	@Inner(value = false)
 	public R queryByBookNo(@RequestBody ElecBookCreateReqDto elecBookCreateReqDto) {
-		return elecBookManager.createElecBook(elecBookCreateReqDto);
+		return openElecBookManager.createElecBook(elecBookCreateReqDto);
 	}
 }

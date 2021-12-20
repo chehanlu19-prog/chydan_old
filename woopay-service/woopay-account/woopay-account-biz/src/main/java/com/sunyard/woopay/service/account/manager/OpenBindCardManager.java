@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-public class BindCardManager {
+public class OpenBindCardManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -87,6 +87,7 @@ public class BindCardManager {
 
             // 发送绑卡请求至通道前置
             R result = sendBindCardConfirmRequest(bindBankCardConfirmReqDto, acctLogApply);
+
             // 处理回执结果，封装应答
             return buildBindCardConfirmResponse(result, acctLogApply);
 

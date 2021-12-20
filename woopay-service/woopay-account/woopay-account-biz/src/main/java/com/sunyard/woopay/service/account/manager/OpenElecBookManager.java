@@ -34,7 +34,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class ElecBookManager {
+public class OpenElecBookManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -239,19 +239,18 @@ public class ElecBookManager {
                     Wrappers.<AcctInfoElecBook>query().lambda()
                             .eq(AcctInfoElecBook::getAcctNo, elecBookCreateReqDto.getAcctNo()));
             for (AcctInfoElecBook elecBook : acctInfoElecBooks) {
-                // 账簿类型为05时，可创建多个，剩余类型的账簿均只能创建一个（01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-其他账簿）
+                // 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿
                 if (StringUtils.equals(elecBook.getBookType(), elecBookCreateReqDto.getBookType())
                         && (StringUtils.equals(elecBook.getBookType(), "01") || StringUtils.equals(elecBook.getBookType(), "02") ||
                             StringUtils.equals(elecBook.getBookType(), "03") || StringUtils.equals(elecBook.getBookType(), "04") ||
                             StringUtils.equals(elecBook.getBookType(), "05"))){
-                    return R.failed("账簿类型对应的电子账簿已创建，不可重复创建！");
+                    return R.failed("电子账簿已创建，不可重复创建！");
                 }
             }
             // 创建电子账簿
             AcctInfoElecBook acctInfoElecBook = new AcctInfoElecBook();
             BeanUtils.copyProperties(elecBookCreateReqDto, acctInfoElecBook);
             acctInfoElecBook.setBookNo(sequence.nextNo());
-            acctInfoElecBook.setCurrency("CNY");
             Boolean status = acctInfoElecBookService.insert(acctInfoElecBook);
             if (!status) {
                 return R.failed("电子账簿创建失败！");

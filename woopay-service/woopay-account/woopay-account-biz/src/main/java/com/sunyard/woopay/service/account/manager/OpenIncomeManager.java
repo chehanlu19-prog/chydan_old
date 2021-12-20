@@ -34,7 +34,7 @@ import java.util.ArrayList;
  */
 @Slf4j
 @Service
-public class IncomeApplyManager {
+public class OpenIncomeManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
