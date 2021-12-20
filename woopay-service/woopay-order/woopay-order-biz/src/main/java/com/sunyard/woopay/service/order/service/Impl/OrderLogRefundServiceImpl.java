@@ -20,10 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -56,9 +53,11 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
 		LocalDateTime currentTime = LocalDateTime.now();
 		orderLogRefund.setRefundStatus(RefundStatusEnum.WAIT_REFUND.getCode());//1 未退款
+		orderLogRefund.setRefundStatusDesc(RefundStatusEnum.WAIT_REFUND.getCode());
 		orderLogRefund.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
 		orderLogRefund.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
+		orderLogRefund.setNotifyCreditStatus(NotifyCreditStatusEnum.WAIT_NOTIFY.getCode());
 		orderLogRefund.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);
 		orderLogRefund.setCreatedTime(currentTime);
@@ -81,7 +80,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	 * @return
 	 */
 	@Override
-	public boolean updateRefundStatus(String refundId,String refundStatus,String splitStatus,String chargeOffStatus) {
+	public boolean updateRefundStatus(String refundId,String refundStatus,String splitStatus,String chargeOffStatus,String notifyCreditStatus) {
 		OrderLogRefund ordRefund = new OrderLogRefund();
 		ordRefund.setRefundId(refundId);
 		if(StringUtils.isNotEmpty(refundStatus)){
@@ -92,6 +91,9 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		}
 		if(StringUtils.isNotEmpty(chargeOffStatus)){
 			ordRefund.setChargeOffStatus(chargeOffStatus);
+		}
+		if(StringUtils.isNotEmpty(notifyCreditStatus)){
+			ordRefund.setNotifyCreditStatus(notifyCreditStatus);
 		}
 		ordRefund.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordRefund);

@@ -60,7 +60,7 @@ public class RefundManage {
 	private CpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
-	private RefundSplitManage refundSplitManage;
+	private ExecuteRefundSplit executeRefundSplit;
 
 	@Autowired
 	private RefundNotifyManager refundNotifyManager;
@@ -208,6 +208,8 @@ public class RefundManage {
 		}else{
 			refund.setPrntRefundId(id);
 		}
+		refund.setRespCode("");
+		refund.setRespMsg("");
 		//订单应退总金额 = 订单实付金额
 		refund.setOrderShRefundAmt(ordPay.getPayAmt());
 		return refund;

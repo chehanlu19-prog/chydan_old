@@ -49,7 +49,7 @@ public class ExecuteRefundGallery {
 	private CpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
-	private RefundSplitManage refundSplitManage;
+	private ExecuteRefundSplit executeRefundSplit;
 
 	@Autowired
 	private RefundNotifyManager refundNotifyManager;

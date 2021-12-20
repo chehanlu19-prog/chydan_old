@@ -159,6 +159,11 @@ private static final long serialVersionUID = 1L;
 	 */
 	@ApiModelProperty(value="分账状态")
 	private String splitStatus;
+	/**
+	 * 通知信贷状态
+	 */
+	@ApiModelProperty(value="通知信贷状态")
+	private String notifyCreditStatus;
     /**
      * 订单状态
      */

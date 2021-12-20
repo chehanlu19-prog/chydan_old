@@ -39,7 +39,7 @@ public interface OrderLogRefundService extends IService<OrderLogRefund> {
 
 	OrderLogRefund queryByOutOrderId(String outOrderId);
 
-	boolean updateRefundStatus(String refundId,String refundStatus,String splitStatus,String chargeOffStatus);
+	boolean updateRefundStatus(String refundId,String refundStatus,String splitStatus,String chargeOffStatus,String notifyCreditStatus);
 
 	QueryOrderLogRefundRespDto queryOrderLogRefundPage(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto);
 

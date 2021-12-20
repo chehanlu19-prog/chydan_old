@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.order.manager;
 
-import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -35,7 +34,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class RefundSplitManage {
+public class ExecuteRefundSplit {
 
 
 	@Autowired
@@ -83,7 +82,7 @@ public class RefundSplitManage {
 					break;
 				case "02":
 					//订单总金额>退款备付金金额时，提示退款备付金余额不足
-					if (orderLogRefund.getOrderSumAmt().compareTo(elecBook.getUsableAmt()) > 1) {
+					if (orderLogRefund.getOrderSumAmt().compareTo(elecBook.getUsableAmt()) > 0) {
 						log.info("退款备付金余额不足!");
 						throw new OrderException("退款备付金余额不足!");
 					}
@@ -99,6 +98,7 @@ public class RefundSplitManage {
 		OrderLogRefund ordRefund = new OrderLogRefund();
 		ordRefund.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
 		ordRefund.setUpdatedTime(LocalDateTime.now());
+		ordRefund.setRefundId(orderLogRefund.getRefundId());
 		if(!orderLogRefundService.updateById(ordRefund)){
 			log.info("更新退款订单号：【{}】的分账状态为分账中时，更新失败",ordRefund.getRefundId());
 			throw new OrderException("更新退款订单分账状态失败");
@@ -106,21 +106,15 @@ public class RefundSplitManage {
 		//商户收款户分账 生成分账流水 退款备付金-》商户收款户
 		OrderLogSplit mchRefund = executePaySplitDetail.splitCreate("04", orderLogPay.getOrderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
 		orderLogSplitService.saveInfo(mchRefund);
-		if(mchRefund.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode())){
-			bookList.add(mchRefund);
-		}
+		bookList.add(mchRefund);
+
 		OrderLogSplit funderRefundSplit = new OrderLogSplit();
 		//若已分账则需等待资方分账 退垫资金额 退款备付金-》资金方账户
-		if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.ACCT_SUCCESS.getCode())) { //已记账
+		if (funderElecBook != null) {
 			funderRefundSplit = executePaySplitDetail.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
 			orderLogSplitService.saveInfo(funderRefundSplit);
-			if(funderRefundSplit.getSplitStatus().equals(SplitStatusEnum.WAIT_SPLIT.getCode())){
-				galleryList.add(funderRefundSplit);
-				bookList.add(funderRefundSplit);
-			}
-		}else if(!orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode())){
-			log.info("需等待资方垫支完成才可进行退款分账操作！");
-			throw new OrderException("需等待资方垫支完成才可进行退款分账操作");
+			galleryList.add(funderRefundSplit);
+			bookList.add(funderRefundSplit);
 		}
 		splitMap.put("galleryList",galleryList);
 		splitMap.put("bookList",bookList);
