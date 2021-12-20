@@ -31,7 +31,7 @@ import java.math.BigDecimal;
  */
 @Slf4j
 @Service
-public class AccountTradeManager {
+public class TradeRecodManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -70,8 +70,8 @@ public class AccountTradeManager {
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
-                            .eq(AcctInfoMain::getBlngSrcId, amtTradeAcctReqDto.getBlngSrcId())
                             .eq(AcctInfoMain::getBlngSrcTp, amtTradeAcctReqDto.getBlngSrcTp())
+                            .eq(AcctInfoMain::getBlngSrcId, amtTradeAcctReqDto.getBlngSrcId())
                             .eq(AcctInfoMain::getGalleryId, amtTradeAcctReqDto.getGalleryId()));
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
             if(null == acctInfoMain){

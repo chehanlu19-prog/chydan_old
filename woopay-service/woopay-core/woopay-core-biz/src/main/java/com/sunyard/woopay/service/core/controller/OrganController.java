@@ -17,8 +17,10 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -26,6 +28,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 
 /**
@@ -47,6 +51,13 @@ public class OrganController {
     @PostMapping("/plat/info/get")
     public R getPTDetail(){
         return R.ok(coreOrganInfoService.getPTDetail());
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "获取机构信息", notes = "获取机构信息")
+    @PostMapping(value = "/organ/query/list")
+    public R<List<CoreOrganInfo>> queryCoreOrganInfos(){
+        return R.ok(coreOrganInfoService.selectDic(BlngSrcTpEnum.MERCHANT.getCode()));
     }
 
 }

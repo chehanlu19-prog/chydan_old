@@ -37,7 +37,7 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-public class AccountOpenManager {
+public class OpenApplyManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
