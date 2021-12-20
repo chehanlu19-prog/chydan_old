@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -73,5 +74,13 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 		}
 		ordSplit.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordSplit);
+	}
+
+	@Override
+	public List<OrderLogSplit> queryOrderLogSplit(String orderId,String splitType) {
+		QueryWrapper queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("ORDER_ID",orderId);
+		queryWrapper.eq("SPLIT_TYPE",splitType);
+		return baseMapper.selectList(queryWrapper);
 	}
 }
