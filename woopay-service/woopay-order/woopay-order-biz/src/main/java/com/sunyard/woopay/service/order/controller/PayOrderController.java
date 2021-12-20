@@ -4,10 +4,12 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -17,6 +19,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @Description:支付订单管理
@@ -29,6 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/ord")
 @Api(value = "ord", tags = " 支付订单管理")
 public class PayOrderController {
+
 	@Autowired
 	private PayOrderManager payOrderManager;
 
@@ -37,6 +42,10 @@ public class PayOrderController {
 
 	@Autowired
 	private PayNotifyManager payNotifyManager;
+
+	@Autowired
+	private OrderLogPayService orderLogPayService;
+
 	/**
 	 * 更新支付订单流水表
 	 * @param req
@@ -197,6 +206,19 @@ public class PayOrderController {
 	public void payResultQuery() {
 		log.info("支付结果查询开始：");
 		querySchedule.payResultQuery();
+	}
+
+	/**
+	 * 对账支付订单查询
+	 * @param pageQueryRecon
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "对账支付订单查询", notes = "对账支付订单查询")
+	@PostMapping( value = "/pay/recon/page/query" )
+	public R<List<OrderLogPay>> payOrderPageQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon) {
+		log.info("对账支付订单查询请求参数:{}", JSON.toJSON(pageQueryRecon));
+		return R.ok(orderLogPayService.pageQueryRecon(pageQueryRecon));
 	}
 
 }

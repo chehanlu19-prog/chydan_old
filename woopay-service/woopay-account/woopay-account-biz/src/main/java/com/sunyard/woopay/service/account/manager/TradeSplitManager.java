@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class AccountSplitManager {
+public class TradeSplitManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -50,13 +50,12 @@ public class AccountSplitManager {
      * @param amtSplitAcctReqDto
      * @return
      */
-    public R splitAcctHandler(AmtSplitAcctReqDto amtSplitAcctReqDto){
+    public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto amtSplitAcctReqDto){
         try {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));
             AmtSplitAcctRespDto amtSplitAcctRespDto = new AmtSplitAcctRespDto();
             // 参数校验
             amtSplitAcctReqDto.validateParam();
-
             // 存放集合
             List<AcctInfoMain> inMainList = new ArrayList<>();
             List<AcctInfoMain> outMainList = new ArrayList<>();
@@ -66,7 +65,7 @@ public class AccountSplitManager {
 
             // 遍历分账指令串
             for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
-                // 1、付款人电子账簿
+                // 1、校验付款人电子账簿
                 AcctInfoElecBook payElecBook = acctInfoElecBookService.getOne(
                         Wrappers.<AcctInfoElecBook>query().lambda()
                                 .eq(AcctInfoElecBook::getBookNo, splitInfo.getPayBookNo()));
@@ -76,40 +75,23 @@ public class AccountSplitManager {
                 if(new BigDecimal(splitInfo.getSplitAmount()).compareTo(payElecBook.getUsableAmt()) == 1){
                     return R.failed("电子账簿【"+splitInfo.getPayBookNo()+"】可用余额资金不足，无法进行分账！");
                 }
-                // 电子账簿出账资金
-                payElecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
-                outBookList.add(payElecBook);
-                // 电子账户出账资金
-                AcctInfoMain outAcctInfoMain = new AcctInfoMain();
-                outAcctInfoMain.setAcctNo(payElecBook.getAcctNo());
-                outAcctInfoMain.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
-                outMainList.add(outAcctInfoMain);
-                // 付款记账流水
-                AcctLogTrade payAcctLogTrade = buildOutAcctLogTrade(splitInfo, payElecBook);
-                acctLogTradeList.add(payAcctLogTrade);
+                // 2、处理付款数据
+                payHandler(splitInfo, payElecBook, outMainList, outBookList, acctLogTradeList);
 
-                // 2、收款人电子账簿
+                // 3、校验收款人电子账簿
                 AcctInfoElecBook recvElecBook = acctInfoElecBookService.getOne(
                         Wrappers.<AcctInfoElecBook>query().lambda()
                                 .eq(AcctInfoElecBook::getBookNo, splitInfo.getRecvBookNo()));
                 if(null == recvElecBook){
                     return R.failed("未查询到电子账簿【"+splitInfo.getRecvBookNo()+"】！！！");
                 }
-                // 电子账簿入账资金
-                recvElecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
-                inBookList.add(recvElecBook);
-                // 电子账户入账资金
-                AcctInfoMain inAcctInfoMain = new AcctInfoMain();
-                inAcctInfoMain.setAcctNo(recvElecBook.getAcctNo());
-                inAcctInfoMain.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
-                inMainList.add(inAcctInfoMain);
-                // 收款记账流水
-                AcctLogTrade recvAcctLogTrade = buildInAcctLogTrade(splitInfo, recvElecBook);
-                acctLogTradeList.add(recvAcctLogTrade);
+                // 4、处理收款数据
+                recvHandler(splitInfo, recvElecBook, inMainList, inBookList, acctLogTradeList);
             }
 
             // 更新处理资金分账结果，登记账务流水
             acctSplitService.spilt(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
+
             // 解析应答明细数据
             List<AmtSplitAcctRespDto.SplitInfo> splitInfos = amtSplitAcctReqDto.getSplitInfos()
                     .stream()
@@ -118,14 +100,61 @@ public class AccountSplitManager {
                         BeanUtils.copyProperties(obj, splitInfo);
                         return splitInfo;
                     }).collect(Collectors.toList());
+
             amtSplitAcctRespDto.setResult("S");
             amtSplitAcctRespDto.setSplitInfos(splitInfos);
             return R.ok(amtSplitAcctRespDto);
 
         } catch (Exception e) {
             log.error("资金分账申请，处理异常失败！！！", e);
-            return R.failed(RespCode.FAIL.value(), e.getMessage());
+            return R.failed(e.getMessage());
         }
+    }
+
+    /**
+     * 处理付款数据
+     * @param splitInfo
+     * @param payElecBook
+     * @param outMainList
+     * @param outBookList
+     * @param acctLogTradeList
+     */
+    private void payHandler(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook payElecBook,
+                            List<AcctInfoMain> outMainList, List<AcctInfoElecBook> outBookList, List<AcctLogTrade> acctLogTradeList){
+        // 电子账簿出账资金
+        payElecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
+        outBookList.add(payElecBook);
+        // 电子账户出账资金
+        AcctInfoMain outAcctInfoMain = new AcctInfoMain();
+        outAcctInfoMain.setAcctNo(payElecBook.getAcctNo());
+        outAcctInfoMain.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
+        outMainList.add(outAcctInfoMain);
+        // 付款记账流水
+        AcctLogTrade payAcctLogTrade = buildOutAcctLogTrade(splitInfo, payElecBook);
+        acctLogTradeList.add(payAcctLogTrade);
+    }
+
+    /**
+     * 处理收款数据
+     * @param splitInfo
+     * @param recvElecBook
+     * @param inMainList
+     * @param inBookList
+     * @param acctLogTradeList
+     */
+    private void recvHandler(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook recvElecBook,
+                             List<AcctInfoMain> inMainList, List<AcctInfoElecBook> inBookList, List<AcctLogTrade> acctLogTradeList){
+        // 电子账簿入账资金
+        recvElecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
+        inBookList.add(recvElecBook);
+        // 电子账户入账资金
+        AcctInfoMain inAcctInfoMain = new AcctInfoMain();
+        inAcctInfoMain.setAcctNo(recvElecBook.getAcctNo());
+        inAcctInfoMain.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
+        inMainList.add(inAcctInfoMain);
+        // 收款记账流水
+        AcctLogTrade recvAcctLogTrade = buildInAcctLogTrade(splitInfo, recvElecBook);
+        acctLogTradeList.add(recvAcctLogTrade);
     }
 
     /**

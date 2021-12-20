@@ -6,37 +6,33 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 虚拟账交易状态枚举
+ *
+ * 对账文件类型枚举
  */
-public enum AcctStatusEnum implements EnumAware {
+public enum ReconFileEnum implements EnumAware {
 
-    INIT("I", "未记账"),
-    EXECUTE("E", "处理中"),
-    SUCCESS("S", "成功"),
-    PARTIALLY_SUCCEE("P", "部分成功"),
-    FAIL("F", "失败"),
-    REFUND("R", "已下账"),
-    WAIT("W", "等待补账");
+    PAY("01", "支付"),
+    REFUND("02", "退款");
 
     private String code;
     private String msg;
 
-    private static Map<String, AcctStatusEnum> map;
+    private static Map<String, ReconFileEnum> map;
 
-    AcctStatusEnum(String code, String name) {
+    ReconFileEnum(String code, String name) {
         this.code = code;
         this.msg = name;
         put(code, this);
     }
 
-    public static void put(String code, AcctStatusEnum acctStatusEnum) {
+    public static void put(String code, ReconFileEnum reconFileEnum) {
         if (MapUtils.isEmpty(map)) {
             map = new HashMap<>();
         }
-        map.put(code, acctStatusEnum);
+        map.put(code, reconFileEnum);
     }
 
-    public static AcctStatusEnum get(String code) {
+    public static ReconFileEnum get(String code) {
         return map.get(code);
     }
 
@@ -48,5 +44,9 @@ public enum AcctStatusEnum implements EnumAware {
     @Override
     public String getMsg() {
         return msg;
+    }
+
+    public static Map<String, ReconFileEnum> getList() {
+        return map;
     }
 }

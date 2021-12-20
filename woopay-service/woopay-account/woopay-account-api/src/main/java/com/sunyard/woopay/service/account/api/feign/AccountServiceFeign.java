@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
+import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
@@ -132,7 +133,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/acct/trade/split")
-    R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto,@RequestHeader(SecurityConstants.FROM) String from);
+    R<AmtSplitAcctRespDto> tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     @RequestMapping("/elec/book/findOne")
     R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);
