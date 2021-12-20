@@ -49,7 +49,7 @@ public class ExecuteRefundGallery {
 	private CpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
-	private RefundSplitManage refundSplitManage;
+	private ExecuteRefundSplit executeRefundSplit;
 
 	@Autowired
 	private RefundNotifyManager refundNotifyManager;
@@ -68,7 +68,11 @@ public class ExecuteRefundGallery {
 			//1.根据源支付订单号，源外部订单号查询支付订单流水号
 			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
 			log.info("退款原订单信息：{}",orderLogPay);
-
+			//根据订单号查原通道流水
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("order_id",orderLogPay.getOrderId());
+			queryWrapper.eq("order_type","00");
+			OrderLogGallery oriOrderLogGallery=orderLogGalleryService.getOne(queryWrapper);
 			//创建通道流水
 			OrderLogGallery orderLogGallery =orderLogGalleryCreate(orderLogRefund);
 			if(!orderLogGalleryService.saveInfo(orderLogGallery)){
@@ -85,13 +89,12 @@ public class ExecuteRefundGallery {
 			RefundDto refundDto = new RefundDto();
 			refundDto.setNoticeURL(orderLogRefund.getNotifyUrl());
 			refundDto.setTxSN(orderLogRefund.getRefundId());//退款交易流水号
-			refundDto.setPaymentTxSN(orderLogPay.getOrderId());//原支付交易流水号
+			refundDto.setPaymentTxSN(oriOrderLogGallery.getGalleryOrderId());//原支付交易流水号
 			refundDto.setSourceTxTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));//原支付交易时间,格式：yyyyMMdd
 			refundDto.setAmount(orderLogRefund.getOrderShRefundAmt().toString());//退款金额，单位：分，不能大于可退款金额
-			refundDto.setCancelAmount("");//撤销金额
-			log.info("中金通道退款入参：[}",refundDto);
+			log.info("中金通道退款入参：{}",refundDto);
 			R result = cpcnServiceFeign.refund(refundDto);
-			log.info("中金通道退款出参：[}",result);
+			log.info("中金通道退款出参：{}",result);
 			if(!result.isSuccess()){
 				log.info("调通道退款返回报错:{}",result.getMsg());
 				throw new OrderException("调通道退款返回报错:"+result.getMsg());

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -8,7 +9,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
-import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
@@ -62,6 +62,7 @@ public class RefundNotifyManager {
 			//查询通道流水号
 			QueryWrapper galleryWrapper = new QueryWrapper();
 			galleryWrapper.eq("order_id",reqDto.getRefundId());
+			galleryWrapper.eq("trx_status", GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
 			OrderLogGallery orderLogGallery =orderLogGalleryService.getOne(galleryWrapper);
 			if(orderLogGallery == null){
 				return R.failed("订单通道流水信息不存在！");

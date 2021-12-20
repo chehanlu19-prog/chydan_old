@@ -49,21 +49,25 @@ public class RefundSchedule {
 				log.info("该退款订单为父退款订单，无需处理！");
 				continue;
 			}
-			//通道退款
-			RefundResDto resDto = executeRefundGallery.galleryRefund(orderLogRefund);
-			//退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
-			RefundResultNotifyReqDto notifyRespDto = new RefundResultNotifyReqDto();
-			if(resDto.getStatus().equals("20")){
-				notifyRespDto.setOrderStatus("3");
-			}else if(resDto.getStatus().equals("30")||resDto.getStatus().equals("40")){
-				notifyRespDto.setOrderStatus("4");
+			try {
+				//通道退款
+				RefundResDto resDto = executeRefundGallery.galleryRefund(orderLogRefund);
+				//退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
+				RefundResultNotifyReqDto notifyRespDto = new RefundResultNotifyReqDto();
+				if(resDto.getStatus().equals("20")){
+					notifyRespDto.setOrderStatus("3");
+				}else if(resDto.getStatus().equals("30")||resDto.getStatus().equals("40")){
+					notifyRespDto.setOrderStatus("4");
+				}
+				notifyRespDto.setRefundId(resDto.getTxSN());
+				notifyRespDto.setResponseTime(resDto.getResponseTime());
+				notifyRespDto.setResponseCode(resDto.getResponseCode());
+				notifyRespDto.setResponseMessage(resDto.getResponseMessage());
+				log.info("调退款结果通知服务入参：{}",notifyRespDto);
+				refundNotifyManager.refundResultNotify(notifyRespDto);
+			}catch (Exception e){
+				log.info("当前退款订单号【{}】退款失败",orderLogRefund.getRefundId(),e);
 			}
-			notifyRespDto.setRefundId(resDto.getTxSN());
-			notifyRespDto.setResponseTime(resDto.getResponseTime());
-			notifyRespDto.setResponseCode(resDto.getResponseCode());
-			notifyRespDto.setResponseMessage(resDto.getResponseMessage());
-			log.info("调退款结果通知服务入参：{}",notifyRespDto);
-			refundNotifyManager.refundResultNotify(notifyRespDto);
 		}
 		log.info("退款定时任务结束：");
 	}
