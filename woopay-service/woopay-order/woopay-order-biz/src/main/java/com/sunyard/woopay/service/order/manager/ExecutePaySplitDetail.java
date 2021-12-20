@@ -67,13 +67,6 @@ public class ExecutePaySplitDetail {
 	 */
 	@Transactional(rollbackFor = {Exception.class} )
 	public R splitAcctDetail(OrderLogPay ordPay){
-		ordPay.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
-		ordPay.setUpdatedTime(LocalDateTime.now());
-		if(!orderLogPayService.updateById(ordPay)){
-			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
-			throw new OrderException("更新订单分账状态失败");
-		}
-
 		log.info("查询支付的账簿信息 收款账簿+退款备付金账簿");
 		R mchResult = accountManage.queryElecBook(ordPay, OrderTypeEnum.PAY.getCode());
 		if(mchResult.isFail()){
@@ -105,7 +98,13 @@ public class ExecutePaySplitDetail {
 		//账户中心记账列表
 		List<OrderLogSplit> bookList = new ArrayList<>();
 		Map splitMap = new HashMap();
-
+		//更新订单表分账状态为：分账中
+		ordPay.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		if(!orderLogPayService.updateById(ordPay)){
+			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
+			throw new OrderException("更新订单分账状态失败");
+		}
 		log.info("分平台服务费:商户收款户->平台服务费");
 		OrderLogSplit platSplit =splitCreate("00",ordPay.getPlatFeeAmt(),ordPay.getOrderId(),mchAcctElecBook,platElecBookList);
 		orderLogSplitService.saveInfo(platSplit);
