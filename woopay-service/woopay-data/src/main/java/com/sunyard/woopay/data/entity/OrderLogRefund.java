@@ -154,7 +154,11 @@ private static final long serialVersionUID = 1L;
 	 */
 	@ApiModelProperty(value="通道退款时间")
 	private String refundTime;
-
+	/**
+	 * 分账状态
+	 */
+	@ApiModelProperty(value="分账状态")
+	private String splitStatus;
     /**
      * 订单状态
      */

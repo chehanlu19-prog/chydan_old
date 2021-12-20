@@ -53,10 +53,11 @@ public class PayNotifyManager {
 			if(upResult.isFail()){
 				return upResult;
 			}
-			//支付不成功 解除额度冻结
+			//
+			log.info("支付失败则需解除额度冻结");
 			OrderLogPay ordPay = (OrderLogPay)upResult.getData();
 			if(!"3".equals(reqDto.getOrderStatus())){
-				creditQuotaChange(ordPay,false);
+				creditQuotaChange(ordPay);
 			}
 			Boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
 			//todo 调消息中心，通知商户或者woopay支付结果
@@ -114,23 +115,27 @@ public class PayNotifyManager {
 	}
 
 	/**
-	 * 调信贷中心扣除额度/解除冻结
+	 * 调信贷中心解除冻结
 	 * @param ordPay
 	 * @return
 	 */
-	public void creditQuotaChange(OrderLogPay ordPay,Boolean successFlag) {
+	public void creditQuotaChange(OrderLogPay ordPay) {
 		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
 		changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
 		changeReqDto.setCustomerId(ordPay.getCustomerId());
 		changeReqDto.setMerchantId(ordPay.getMerchantId());
-		String status = successFlag ? QuotaChangeEnum.DEDUCT.getCode():QuotaChangeEnum.DISMISS.getCode();
-		changeReqDto.setChangeType(status);
+		changeReqDto.setChangeType(QuotaChangeEnum.DISMISS.getCode());
 		log.info("调信贷中心扣除额度入参:{}",changeReqDto);
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
 			log.info("调信贷中心扣除额度服务失败，失败原因：【{}】",result.getMsg());
 		}
-		log.info("调信贷中心扣除额度出参:{}",result);
+		//更新订单表的额度变更状态为：取消冻结
+		OrderLogPay orderLogPay = new OrderLogPay();
+		orderLogPay.setOrderId(ordPay.getOrderId());
+		orderLogPay.setQuotaUpdateStatus("01");
+		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
+		orderLogPayService.updateById(orderLogPay);
 	}
 
 
