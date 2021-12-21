@@ -31,7 +31,7 @@
                     align="center"
                     label="所属源类型">
                         <template slot-scope="scope">
-                          {{(BlngSrcTypeList.find(item=>item.value==scope.row.blngSrcType)).label || scope.row.blngSrcType}}
+                          {{calblngSrcType(scope.row.blngSrcType)}}
                         </template>
             </el-table-column>
                       <el-table-column
@@ -40,7 +40,7 @@
                     align="center"
                     label="所属源">
                         <template slot-scope="scope">
-                          {{scope.row.blngSrcId?(coreorganinfoList.find(item=>item.organId==scope.row.blngSrcId)).name:''}}
+                          {{calblngSrcId(scope.row.blngSrcId)}}
                         </template>
             </el-table-column>
                       <el-table-column
@@ -49,7 +49,7 @@
                     align="center"
                     label="所属通道">
                         <template slot-scope="scope">
-                          {{scope.row.blngGalleryNo?(coreacqgalleryinfoList.find(item=>item.galleryId==scope.row.blngGalleryNo)).galleryName:''}}
+                          {{calblngGalleryNo(scope.row.blngGalleryNo)}}
                         </template>
             </el-table-column>
                       <el-table-column
@@ -58,7 +58,7 @@
                     align="center"
                     label="计费类型">
                         <template slot-scope="scope">
-                          {{(CalctypeList.find(item=>item.value==scope.row.type)).label || scope.row.type}}
+                          {{caltype(scope.row.type)}}
                         </template>
             </el-table-column>
                       <el-table-column
@@ -67,7 +67,7 @@
                     align="center"
                     label="计费类目">
                         <template slot-scope="scope">
-                          {{scope.row.category?(CalccategoryList.find(item=>item.value==scope.row.category)).label:''}}
+                          {{calcategory(scope.row.category)}}
                         </template>
             </el-table-column>
                       <el-table-column
@@ -82,7 +82,7 @@
               align="center"
               label="支付方式">
               <template slot-scope="scope">
-                {{scope.row.payMethId?(paymethodList.find(item=>item.payMethId==scope.row.payMethId)).payMethName:''}}
+                {{calpayMethId(scope.row.payMethId)}}
               </template>
             </el-table-column>
             <el-table-column
@@ -91,7 +91,7 @@
               align="center"
               label="支付产品类型">
               <template slot-scope="scope">
-                {{scope.row.payChannel?(paychannelList.find(item=>item.value==scope.row.payChannel)).label:''}}
+                {{calpayChannel(scope.row.payChannel)}}
               </template>
             </el-table-column>
                       <el-table-column
@@ -100,7 +100,7 @@
                     align="center"
                     label="状态">
                         <template slot-scope="scope">
-                          {{(CalcstatusList.find(item=>item.value==scope.row.status)).label || scope.row.status}}
+                          {{calstatus(scope.row.status)}}
                         </template>
             </el-table-column>
                       <!--<el-table-column
@@ -115,7 +115,7 @@
                     align="center"
                     label="创建人">
                         <template slot-scope="scope">
-                          {{scope.row.createdUserId?(userList.find(item=>item.value==scope.row.createdUserId)).label:''}}
+                          {{calcreatedUserId(scope.row.createdUserId)}}
                         </template>
             </el-table-column>
                       <el-table-column
@@ -124,7 +124,7 @@
                     align="center"
                     label="变更人">
                         <template slot-scope="scope">
-                          {{scope.row.updatedUserId?(userList.find(item=>item.value==scope.row.updatedUserId)).label:''}}
+                          {{calcreatedUserId(scope.row.updatedUserId)}}
                         </template>
             </el-table-column>
                       <el-table-column
@@ -217,6 +217,78 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      calblngSrcType(blngSrcType){
+        let obj = this.BlngSrcTypeList.find(item=>item.value==blngSrcType)
+        if(obj){
+          return obj.label
+        }else{
+          return blngSrcType
+        }
+      },
+      calblngSrcId(blngSrcId){
+        let obj = this.coreorganinfoList.find(item=>item.organId==blngSrcId)
+        if(obj){
+          return obj.name
+        }else{
+          return blngSrcId
+        }
+      },
+      calblngGalleryNo(blngGalleryNo){
+        let obj = this.coreacqgalleryinfoList.find(item=>item.galleryId==blngGalleryNo)
+        if(obj){
+          return obj.galleryName
+        }else{
+          return blngGalleryNo
+        }
+      },
+      caltype(type){
+        let obj = this.CalctypeList.find(item=>item.value==type)
+        if(obj){
+          return obj.label
+        }else{
+          return type
+        }
+      },
+      calcategory(category){
+        let obj = this.CalccategoryList.find(item=>item.value==category)
+        if(obj){
+          return obj.label
+        }else{
+          return category
+        }
+      },
+      calpayMethId(payMethId){
+        let obj = this.paymethodList.find(item=>item.payMethId==payMethId)
+        if(obj){
+          return obj.payMethName
+        }else{
+          return payMethId
+        }
+      },
+      calpayChannel(payChannel){
+        let obj = this.paychannelList.find(item=>item.value==payChannel)
+        if(obj){
+          return obj.label
+        }else{
+          return payChannel
+        }
+      },
+      calstatus(status){
+        let obj = this.CalcstatusList.find(item=>item.value==status)
+        if(obj){
+          return obj.label
+        }else{
+          return status
+        }
+      },
+      calcreatedUserId(UserId){
+        let obj = this.userList.find(item=>item.value==UserId)
+        if(obj){
+          return obj.label
+        }else{
+          return UserId
+        }
+      },
       async getShowColumn(){
         await this.getBlngSrcType();
         await this.getUser();
