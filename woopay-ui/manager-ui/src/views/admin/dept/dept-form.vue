@@ -5,9 +5,9 @@
 			<el-row>
 				<el-col>
 					<el-form-item label="机构类型" prop="organType">
-						<el-select v-model="form.organType" clearable placeholder="请选择" @change="selectType">
+						<el-select v-model="form.organType" clearable placeholder="请选择" @change="getOrgan">
 							<el-option v-for="item in organTypeList" :key="item.value" :label="item.label"
-								:value="item.value" />
+								:value="item.value"  />
 						</el-select>
 					</el-form-item>
 				</el-col>
@@ -15,7 +15,7 @@
 			<el-row>
 				<el-col>
 					<el-form-item label="选择机构" prop="organId">
-            <el-select v-model="form.organId" clearable placeholder="请选择" @change="selectName">
+            <el-select v-model="form.organId" clearable placeholder="请选择" @change="selectFunction">
             	<el-option v-for="item in options" :key="item.organId" :label="item.name"
             		:value="item.organId" />
             </el-select>
@@ -88,7 +88,7 @@
 				// 是否显示弹出层
 				visible: false,
 				form: {
-					organType: undefined,
+					organType: '',
 					organId: undefined,
 					organName: undefined,
 					name: undefined,
@@ -109,36 +109,61 @@
 				}
 			};
 		},
+   /* watch:{
+      'form.organType':{
+        handler(newVal){
+          if(newVal){
+            this.getOrgan()
+          }
+
+        },
+        deep:true
+      },
+      'form.organId':{
+        handler(newVal){
+          if(newVal){
+            this.selectFunction(newVal)
+          }
+
+        },
+        deep:true
+      }
+    },*/
     created() {
-      this.getTreeselect();
-      this.selectType('');
+
     },
 		methods: {
-      selectType(v){
-        getPTSelectDic({type:v}).then(res => {
-          const _data1 = res.data.data;
-          this.options = _data1;
+      async getOrgan(v){
+        this.form.organId='';
+        delete this.form.parentId
+        this.deptOptions=[];
+        this.options= [];
+        this.loading = true;
+        let res = await  getPTSelectDic({
+          type: v || this.form.organType
         })
-      },
-      selectName(v){
-        const a=this.options.find(item=>item.organId==v)
-        this.form.organName=a.name
-
+        this.loading = false;
+        this.options= res.data.data;
       },
 			init(isEdit, id) {
+
 				if (id !== null) {
 					this.form.parentId = id;
 				}
-				this.visible = true
+				this.visible = true;
+        this.options= [];
+        this.deptOptions=[];
 				// this.getTreeselect();
 				this.$nextTick(() => {
 					this.$refs['dataForm'].resetFields()
 					if (isEdit) {
-						getObj(id).then(response => {
-							this.form = response.data.data
-						})
+						getObj(id).then(async response => {
+						  await this.getOrgan(response.data.data.organType)
+              await this.selectFunction(response.data.data.organId)
+              this.form = response.data.data
+						});
 					} else {
-						this.form.deptId = undefined
+						this.form.deptId = undefined;
 					}
 				})
 			},
@@ -149,7 +174,6 @@
 						if (this.form.parentId === undefined) {
 							this.form.parentId = 0
 						}
-
 						if (this.form.deptId) {
 							putObj(this.form).then(data => {
 								this.$message.success('修改成功')
@@ -166,21 +190,28 @@
 					}
 				})
 			},
-			/** 查询菜单下拉树结构 */
-			selectFunction(a) {
-				this.form.organName = a.label;
-				this.form.organId = a.value;
-				this.getTreeselect();
-			},
+      selectFunction(a) {
+        if(this.options.length!=0){
+          let obj = {};
+          obj = this.options.find((item)=>{
+            return item.organId === a;
+          });
+          this.form.organName = obj.name;
+          this.form.organId = a;
+          delete this.form.parentId
+          this.deptOptions=[];
+          this.getTreeselect();
+        }
+      },
       getTreeselect() {
         fetchTree(this.form).then(response => {
-          this.deptOptions = []
-          const dept = {
-            id: 0,
-            name: '根部门',
-            children: response.data.data
-          };
-          this.deptOptions.push(dept)
+          console.log(response.data.data)
+          	const dept = {
+              id:0,
+              name: '根部门',
+              children: response.data.data
+            };
+            this.deptOptions.push(dept)
         });
       },
 			/** 转换菜单数据结构 */
@@ -195,20 +226,6 @@
 					children: node.children
 				}
 			},
-			selectOrgan(query) {
-				if (query !== '') {
-					this.loading = true;
-					setTimeout(() => {
-						this.loading = false;
-						this.options = this.organIdList.filter(item => {
-							return item.label.toLowerCase()
-								.indexOf(query.toLowerCase()) > -1;
-						});
-					}, 200);
-				} else {
-					this.options = [];
-				}
-			}
 		}
 	};
 </script>

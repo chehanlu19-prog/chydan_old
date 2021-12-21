@@ -30,7 +30,7 @@
                        @current-change="currentChange"
                        @row-update="handleUpdate"
                        @row-save="handleSave"
-                       @row-del="rowDel" v-model="form">
+                       @row-del="rowDel" v-model="form" :beforeOpen="beforeOpen">
             </avue-crud>
         </basic-container>
     </div>
@@ -53,8 +53,10 @@
                     pageSize: 20 // 每页显示多少条
                 },
                 tableLoading: false,
-              form:{},
-              tableOption:tableOption(this),
+              form:{
+
+              },
+              tableOption: tableOption
             }
         },
         computed: {
@@ -70,7 +72,20 @@
               userInfo: (state) => state.user.userInfo,
             }),
         },
-        methods: {
+      created() {
+        delete this.tableOption.column[1].cascaderItem;
+        this.tableOption.column[2].dicUrl="/core/coreorganinfo/all/selectDic";
+      },
+      methods: {
+          beforeOpen(done,type){
+            if(type=="edit"){
+              done();
+            }else{
+              this.tableOption.column[1].cascaderItem=['ruleSource'];
+              this.tableOption.column[2].dicUrl="/core/coreorganinfo/selectDic?type={{key}}";
+              done();
+            }
+          },
           getDicSelectText(type, value) {
             const bl = this.$refs.crud.DIC.hasOwnProperty(type);
             if (bl) {
@@ -117,6 +132,7 @@
             },
             handleSave: function (row, done,loading) {
               row.createdUserId = this.userInfo.userId;
+              row.updatedUserId = this.userInfo.userId;
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()

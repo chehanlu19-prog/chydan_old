@@ -132,6 +132,7 @@
                  downPaymentRatio:row.downPaymentRatio,
                })
                 params.createdUserId = this.userInfo.userId;
+                params.updatedUserId = this.userInfo.userId;
                 addObj(params).then(data => {
                     this.$message.success('添加成功')
                     done()
