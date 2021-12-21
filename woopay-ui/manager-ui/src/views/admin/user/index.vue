@@ -50,6 +50,8 @@
             :before-open="handleOpenBefore"
             :data="list"
             @on-load="getList"
+            @select-all="selectAll"
+            @selection-change="selectionChange"
             @search-change="searchChange"
             @refresh-change="refreshChange"
             @size-change="sizeChange"
@@ -158,7 +160,23 @@
                 >删除
               </el-button>
             </template>
+            <template slot="organNameForm" slot-scope="scope">
+              <avue-select
+                  v-model="form.organName"
+                  :dic="organNameOptions"
+                  :props="organNameProps"
+                  placeholder="请选择机构"
+                  @change="selectName"
+                />
+                 </template>
             <template slot="deptIdForm" slot-scope="scope">
+              <!-- <avue-select
+                  v-model="form.organName"
+                  :dic="organNameOptions"
+                  :props="organNameProps"
+                  placeholder="请选择机构"
+                /> -->
+              <!-- </template> -->
               <avue-input-tree
                 v-model="form.deptId"
                 :node-click="getNodeData"
@@ -199,7 +217,8 @@ import { tableOption } from "@/const/crud/admin/user";
 import { mapGetters } from "vuex";
 import ExcelUpload from "@/components/upload/excel";
 import {
-  getPTSelectDic
+  getPTSelectDic,
+  selectOrganList
 } from '@/api/core/coreorganinfo'
 
 export default {
@@ -214,6 +233,10 @@ export default {
         organType:'',
         organId:'',
         deptId:''
+      },
+      organNameProps:{
+        label: 'name',
+        value: 'organId'
       },
       treeOption: {
         nodeKey: "id",
@@ -259,6 +282,7 @@ export default {
       form: {
       },
       rolesOptions: [],
+      organNameOptions:[],
       excelUpload: false
     };
   },
@@ -277,17 +301,45 @@ export default {
     this.init();
   },
   methods: {
+    selectName(v,s){
+      // console.log(v,"1")
+      console.log(v,"2")
+      const a=this.organNameOptions.find(item=>item.organId==v);
+      // console.log(this.organNameOptions.find(item=>item.organId==v),"22")
+    console.log(this.form,"form")
+    this.form.organType=a?a.type:'';
+    this.getTreeselect();
+    },
+    selectAll(v,s){
+      console.log(v,"1")
+      console.log(s,"2")
+    },
+    selectionChange(v,s){
+      console.log(v,"3")
+      console.log(s,"4")
+    },
     init() {
       fetchTree().then(response => {
         this.treeDeptData = response.data.data;
+        console.log(this.treeDeptData,"this.treeDeptData")
       });
-      this.getOrgan()
+      this.getOrgan();
+      this.getOrganName();
     },
     selectFunction(a) {
       this.getTreeselect();
     },
+    getOrganName(){
+      selectOrganList('').then(response => {
+        this.organNameOptions = response.data.data || []
+      });
+    },
     getTreeselect() {
-      fetchTree(this.searchForm).then(response => {
+      fetchTree({
+      organId:this.form.organName,
+      organType:this.form.organType
+      }).then(response => {
+      // fetchTree(this.searchForm).then(response => {
         this.treeDeptData = response.data.data || []
       });
     },
