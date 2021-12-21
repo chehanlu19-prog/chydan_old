@@ -114,7 +114,7 @@
     </basic-container>
     <el-dialog title="充值" :close-on-click-modal="false" :visible.sync="dialogVisible" width="50%">
       <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()"
-        label-width="90px">
+        label-width="120px">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="机构编号" prop="blngSrcId">
