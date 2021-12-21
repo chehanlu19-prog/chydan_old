@@ -29,12 +29,12 @@ public class PayLoanAcctSchedule {
 	private ExecutePayLoanAcct executePayLoanAcct;
 
 	/**
-	 * 支付记账服务
+	 * 放款成功记账服务
 	 * @return
 	 */
 	@XxlJob("payLoanAcctHandler")
 	public void payLoanAcct() {
-		log.info("支付记账服务开始！");
+		log.info("放款成功记账服务开始！");
 		//查询支付流水表 条件：资方垫资状态为已垫资，查询日期为3天内的订单
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(), FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode(),"" , "");
 		if(orderList.isEmpty()){
@@ -50,6 +50,6 @@ public class PayLoanAcctSchedule {
 				log.info("当前订单号【{}】放款失败",orderLogPay.getOrderId(),e);
 			}
 		}
-		log.info("支付记账服务结束！");
+		log.info("放款成功记账服务结束！");
 	}
 }
