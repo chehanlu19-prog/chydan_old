@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
@@ -80,8 +81,8 @@ public class AccountManage {
 		BookBatchQueryReqDto reqDto = new BookBatchQueryReqDto();
 		List<BookBatchQueryReqDto.ElecBookReqDto> elecBookList = new ArrayList<>();
 		//商户账簿信息 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿
-		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),"01"));
-		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),"02"));
+		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(), AcctBookTypeEnum.RECV_BOOK.getCode()));
+		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
 
 		if(orderType.equals(OrderTypeEnum.PAY.getCode())){ //00-支付 平台
 			log.info("查平台信息!");
@@ -91,10 +92,10 @@ public class AccountManage {
 				return R.failed("查平台信息失败");
 			}
 			Map coreOrganInfo = (Map) coreResult.getData();
-			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.PLATFORM.getCode(),coreOrganInfo.get("organId").toString(),orderLogPay.getGalleryId(),"04"));
+			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.PLATFORM.getCode(),coreOrganInfo.get("organId").toString(),orderLogPay.getGalleryId(),AcctBookTypeEnum.PLAT_BOOK.getCode()));
 		}else if(orderType.equals(OrderTypeEnum.REFUND.getCode())){ //01-退款 资方
 			if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode())) { //已记账
-				elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),"05"));
+				elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.FUNDER_BOOK.getCode()));
 			}else if(!orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode())){
 				log.info("需等待资方垫支完成才可进行退款分账操作！");
 				throw new OrderException("需等待资方垫支完成才可进行退款分账操作");
@@ -123,9 +124,9 @@ public class AccountManage {
 		BookBatchQueryReqDto reqDto = new BookBatchQueryReqDto();
 		List<BookBatchQueryReqDto.ElecBookReqDto> elecBookList = new ArrayList<>();
 		//商户账簿信息 01-收款账簿
-		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),"01"));
+		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.RECV_BOOK.getCode()));
 		//商户的资金方 05 资金账簿
-		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),"05"));
+		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.FUNDER_BOOK.getCode()));
 		reqDto.setElecBookReqDtos(elecBookList);
 		log.info("调账户中心查询账簿信息入参：{}",reqDto);
 		R acctResult = accountFeign.batchQueryElecBook(reqDto, SecurityConstants.FROM_IN);
