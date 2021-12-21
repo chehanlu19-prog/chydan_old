@@ -3,8 +3,11 @@ import com.sunyard.woopay.service.order.service.NotifyService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
+
+import java.util.Map;
 
 /**
  * @ClassName: NotifySendTest
@@ -19,11 +22,36 @@ import org.springframework.stereotype.Component;
 public class NotifySendTest {
 
 	@Autowired
-	NotifyService notifyService;
+	@Qualifier
+	private Map<String, NotifyService> notifyServiceMap;
 
 	@Test
-	public void sendMessage(){
-		String message = "订单消息发送测试";
+	public void mchSendMessage(){
+		String message = "商户退款消息发送测试";
+		NotifyService notifyService = notifyServiceMap.get("mch");
+		if(notifyService == null){
+			throw new RuntimeException("不支持该交易类型");
+		}
+		notifyService.sendMessage(message);
+	}
+
+	@Test
+	public void custSendMessage(){
+		String message = "客户退款消息发送测试";
+		NotifyService notifyService = notifyServiceMap.get("cust");
+		if(notifyService == null){
+			throw new RuntimeException("不支持该交易类型");
+		}
+		notifyService.sendMessage(message);
+	}
+
+	@Test
+	public void loanSendMessage(){
+		String message = "放款消息发送测试";
+		NotifyService notifyService = notifyServiceMap.get("loan");
+		if(notifyService == null){
+			throw new RuntimeException("不支持该交易类型");
+		}
 		notifyService.sendMessage(message);
 	}
 }

@@ -74,7 +74,7 @@ public class ExecuteRefundSplit {
 		List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>) mchResult.getData();
 		BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 		BookBatchQueryRespDto.ElecBookRespDto mchRefundElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
-		BookBatchQueryRespDto.ElecBookRespDto funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+		BookBatchQueryRespDto.ElecBookRespDto funderElecBook = null;
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList) {
 			switch (elecBook.getBookType()) {
 				case "01": //收款账户
@@ -108,9 +108,9 @@ public class ExecuteRefundSplit {
 		orderLogSplitService.saveInfo(mchRefund);
 		bookList.add(mchRefund);
 
-		OrderLogSplit funderRefundSplit = new OrderLogSplit();
+		OrderLogSplit funderRefundSplit = null;
 		//若已分账则需等待资方分账 退垫资金额 退款备付金-》资金方账户
-		if (funderElecBook != null) {
+		if (funderElecBook != null ) {
 			funderRefundSplit = executePaySplitDetail.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
 			orderLogSplitService.saveInfo(funderRefundSplit);
 			galleryList.add(funderRefundSplit);
