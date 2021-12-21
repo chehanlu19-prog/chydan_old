@@ -107,7 +107,7 @@ public class RefundSplitSchedule {
 					}
 				}
 			}catch (Exception e){
-				log.info("当前订单号【{}】放款失败",orderLogRefund.getRefundId(),e);
+				log.info("当前订单号【{}】退款分账失败",orderLogRefund.getRefundId(),e);
 			}
 		}
 	}
