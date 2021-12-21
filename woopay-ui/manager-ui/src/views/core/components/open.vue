@@ -7,6 +7,30 @@
       :option="openAccountOption"
       @tab-click="handleTabClick"
     >
+      <!-- 影印件采集申请结果 -->
+      <template slot-scope="scope" slot="corporationPhotoApplyMsg">
+          <el-tag :type="formDataOpenAccount.corporationPhotoApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.corporationPhotoApplyMsg}}</el-tag>
+      </template>
+      <!-- 绑卡提交申请结果 -->
+      <template slot-scope="scope" slot="bankAccountApplyMsg">
+        <el-tag :type="formDataOpenAccount.bankAccountApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.bankAccountApplyMsg}}</el-tag>
+      </template>
+      <!-- 绑卡确认申请结果 -->
+      <template slot-scope="scope" slot="bindConfirmApplyMsg">
+        <el-tag :type="formDataOpenAccount.bindConfirmApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.bindConfirmApplyMsg}}</el-tag>
+      </template>
+      <!-- 开户申请结果 -->
+      <template slot-scope="scope" slot="corporationInfoApplyMsg">
+        <el-tag :type="formDataOpenAccount.corporationInfoApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.corporationInfoApplyMsg}}</el-tag>
+      </template>
+      <!-- 协议签署申请结果 -->
+      <template slot-scope="scope" slot="signApplyMsg">
+        <el-tag :type="formDataOpenAccount.signApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.signApplyMsg}}</el-tag>
+      </template>
+      <!-- 微信进件申请结果 -->
+      <template slot-scope="scope" slot="bindingApplyMsg">
+        <el-tag :type="formDataOpenAccount.bindingApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.bindingApplyMsg}}</el-tag>
+      </template>
       <!-- 企业用户 -->
       <!-- 统⼀社会代码征 -->
       <template slot-scope="scope" slot="unifiedSocialCreditImage">
@@ -33,6 +57,10 @@
       </template>
       <template slot-scope="scope" slot="retailerIdCardTna">
         <UPLOAD :imgData.sync="formDataOpenAccount.retailerIdCardTna" :disabled="true"/>
+      </template>
+      <!-- 跳转签约地址 -->
+      <template slot-scope="scope" slot="redirectUrl">
+        <span class="redirect-url" @click="jumpUrl">前往签约</span>
       </template>
     </avue-form>
   </el-dialog>
@@ -91,7 +119,6 @@ export default {
       if (row.userType == "00" || row.userType == "01"){
         await getOpenWindowData(row.organId)
         .then(async (res) => {
-          await this.resolutionData(res.data.data);
           this.userType = row.userType;
           if (row.userType == "00") {
             this.dialogTitle = "企业开户";
@@ -100,6 +127,8 @@ export default {
             this.dialogTitle = "个体开户";
             this.openAccountOption = openAccountRetailerOption
           }
+          await this.resolutionBaseData(res.data.data.base);
+          await this.resolutionApplyData(res.data.data.apply);
           // 给一些默认值
           // 微信进件的模板编号默认
           this.formDataOpenAccount.protocolNumber = "000110"
@@ -115,8 +144,8 @@ export default {
         return false
       }
     },
-    // 解析返回的数据
-    resolutionData(data) {
+    // 解析返回的详情数据
+    resolutionBaseData(data) {
       if (data.length > 0) {
         data.forEach((item) => {
           let items = JSON.parse(item.paramValue);
@@ -126,15 +155,51 @@ export default {
           });
         });
       }else{
-        this.formDataProtectAccount = {}
+        this.formDataOpenAccount = {}
         // 无图片，赋值为空对象
         // key == "consigneeFace" ||
         // key == "consigneeTna" ||
         const imgList = ["unifiedSocialCreditImage","approvalImage","idCardFace","idCardTna","retailerIdCardFace","retailerIdCardTna","retailerLicenseImg"]
         imgList.forEach(key=>{
-          this.formDataProtectAccount[key] = {}
+          this.formDataOpenAccount[key] = {}
         })
       }
+    },
+    // 解析返回的申请数据
+    resolutionApplyData(data){
+      if(data.length>0){
+        data.forEach(item=>{
+          if(item.applyType == '01'){ // 影印件申请结果
+            this.openAccountOption.group[0].column[0].display = true
+            this.formDataOpenAccount.corporationPhotoApplyMsg = item.applyMsg
+            this.formDataOpenAccount.corporationPhotoApplyStatus = item.applyStatus
+          }else if(item.applyType == '02'){ // 绑卡提交申请结果
+            this.openAccountOption.group[1].column[0].display = true
+            this.formDataOpenAccount.bankAccountApplyMsg = item.applyMsg
+            this.formDataOpenAccount.bankAccountApplyStatus = item.applyStatus
+          }else if(item.applyType == '03'){ // 绑卡确认申请结果
+            this.openAccountOption.group[2].column[0].display = true
+            this.formDataOpenAccount.bindConfirmApplyMsg = item.applyMsg
+            this.formDataOpenAccount.bindConfirmApplyStatus = item.applyStatus
+          }else if(item.applyType == '04'){ // 开户申请结果
+            this.openAccountOption.group[3].column[0].display = true
+            this.formDataOpenAccount.corporationInfoApplyMsg = item.applyMsg
+            this.formDataOpenAccount.corporationInfoApplyStatus = item.applyStatus
+          }else if(item.applyType == '05'){ // 协议签署申请结果
+            this.openAccountOption.group[4].column[0].display = true
+            this.formDataOpenAccount.signApplyMsg = item.applyMsg
+            this.formDataOpenAccount.signApplyStatus = item.applyStatus
+          }else if(item.applyType == '06'){ // 微信进件申请结果
+            this.openAccountOption.group[5].column[0].display = true
+            this.formDataOpenAccount.bindingApplyMsg = item.applyMsg
+            this.formDataOpenAccount.bindingApplyStatus = item.applyStatus
+          }
+        })
+      }
+    },
+    // 协议签署-跳转签约地址
+    jumpUrl(){
+      window.open("https://elr.cpcn.com.cn/EnrollmentWeb/",'_blank')
     },
     // 启用当前tab的rule，停用其他rule
     // tab 当前tab的index  isFirst 是否首次
@@ -168,7 +233,6 @@ export default {
               organId: this.formDataOpenAccount.organId,
             };
             submitUrl = uploadImage;
-            console.log("影印件");
             break;
           case 1:
             // 绑卡提交
@@ -176,16 +240,15 @@ export default {
               organId: this.formDataOpenAccount.organId,
             };
             submitUrl = bindBankCard;
-            console.log("绑卡提交");
             break;
           case 2:
             // 绑卡确认
-            if (this.userType == "00") {
+            if (this.userType == "00") { // 企业
               data = {
                 organId: this.formDataOpenAccount.organId,
                 amount: this.formDataOpenAccount.amount,
               };
-            }else{
+            }else if(this.userType == "01"){ // 个体
               data = {
                 organId: this.formDataOpenAccount.organId,
                 smscode: this.formDataOpenAccount.smscode,
@@ -232,7 +295,6 @@ export default {
      * 提交按钮
      **/
     handleSubmit(form, done) {
-      console.log(this.tabsActives);
       // 提交接口
       this.formatData(this.tabsActives)
         .submitUrl(this.formatData(this.tabsActives).data)
@@ -258,3 +320,10 @@ export default {
   },
 };
 </script>
+<style>
+  .redirect-url{
+    color: #409EFF;
+    cursor: pointer;
+    border-bottom: 1px solid #409EFF;
+  }
+</style>
