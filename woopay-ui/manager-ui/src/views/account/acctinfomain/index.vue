@@ -85,16 +85,23 @@
 
           <el-table-column prop="status" header-align="center" align="center" label="账户状态" :formatter="stuatusFormat">
           </el-table-column>
+          <el-table-column prop="status" label="账簿状态" header-align="center" align="center"
+            :formatter="bookstatusFormat">
+          </el-table-column>
 
           <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
               <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children"
                 @click="openChildren(scope.row)">开通电子账簿
               </el-button>
+
               <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children==null"
                 @click="pushMoney(scope.row)">充值
               </el-button>
               <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row)">详情
+              </el-button>
+              <el-button type="text" size="small" icon="el-icon-delete" v-if="scope.row.children==null"
+                @click="deleteRow(scope.row)">删除
               </el-button>
             </template>
           </el-table-column>
@@ -167,7 +174,7 @@
     </el-dialog>
     <el-dialog title="充值" :close-on-click-modal="false" :visible.sync="dialogVisibles" width="50%">
       <el-form :model="dataForms" :rules="dataRules" ref="dataForms" @keyup.enter.native="dataFormSubmitPush()"
-        label-width="90px">
+        label-width="120px">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="机构编号" prop="blngSrcId">
@@ -237,12 +244,13 @@
 <script>
   import {
     fetchList,
-    delObj
+    // delObj
   } from '@/api/account/acctinfomain'
 
   import {
     addObjBook,
-    addRecharge
+    addRecharge,
+    delObj
   } from '@/api/account/acctinfoelecbook'
   import {
     remote,
@@ -427,6 +435,18 @@
           }
         });
       },
+      deleteRow(row){
+        this.$confirm('是否确认删除ID为' + row.bookNo, '提示', {
+            confirmButtonText: '确定',
+            cancelButtonText: '取消',
+            type: 'warning'
+        }).then(function () {
+            return delObj(row.bookNo)
+        }).then(data => {
+            this.$message.success('删除成功')
+            this.getDataList()
+        })
+      },
       pushMoney(row) {
         this.dialogVisibles = true;
         this.$nextTick(() => {
@@ -497,13 +517,15 @@
           if (code === 0) {
             const _data = response.data.data
             this.accbookstatusData = _data
+             console.log(this.accbookstatusData,"accbookstatusData")
           }
         })
-        remote('open_type').then(response => {
+        remote('acct_main_status').then(response => {
           const code = response.data.code
           if (code === 0) {
             const _data0 = response.data.data
             this.statusData = _data0
+            console.log(this.statusData,"statusData")
           }
         })
         //账户类型
@@ -539,28 +561,48 @@
         })
       },
       bookstatusFormat(row, column) {
-        let a = this.accbookstatusData.find(item => item.value == row.bookType)
-        return a ? a.label : ''
+        if(row.children){
+         return '/'
+        }else{
+
+          let a = this.accbookstatusData.find(item => item.value == row.status)
+          return a ? a.label : ''
+        }
+
       },
       bookTypeFormat(row, column) {
+        if(row.children){
+         return '/'
+        }else{
         let a = this.booktypeData.find(item => item.value == row.bookType)
         return a ? a.label : ''
+        }
       },
       blngSrcTpFormat(row, column) {
         let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
         return a ? a.label : ''
       },
       galleryIdFormat(row, column) {
-        let a1 = this.galleryData.find(item => item.galleryId == row.galleryId)
-        return a1 ? a1.galleryName : ''
+        if(row.children){
+          let a1 = this.galleryData.find(item => item.galleryId == row.galleryId)
+          return a1 ? a1.galleryName : '';
+
+        }else{
+       return '/'
+        }
+
       },
       acctNoFormat(row, column) {
         let a2 = this.acctNoData.find(item => item.organId == row.blngSrcId)
         return a2 ? a2.name : ''
       },
       stuatusFormat(row, column) {
+         if(row.children){
         let a3 = this.statusData.find(item => item.value == row.status)
         return a3 ? a3.label : ''
+        }else{
+        return '/'
+         }
       },
       onSubmit() {
         this.getDataList();
