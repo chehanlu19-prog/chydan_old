@@ -49,7 +49,7 @@ import java.util.List;
 @Service
 public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, OrderLogPay> implements OrderLogPayService {
 
-	@Override
+    @Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
@@ -139,11 +139,14 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	 * @return
 	 */
 	@Override
-	public boolean updateOrderStatus(String orderId, String orderStatus) {
+	public boolean updateOrderStatus(String orderId, String orderStatus,String msg) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);
 		if(StringUtils.isNotEmpty(orderStatus)){
 			ordPay.setOrderStatus(orderStatus);
+		}
+		if(StringUtils.isNotEmpty(msg)){
+			ordPay.setOrderStatusDesc(msg);
 		}
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);

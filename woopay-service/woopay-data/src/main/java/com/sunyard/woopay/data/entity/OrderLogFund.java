@@ -130,7 +130,7 @@ public class OrderLogFund extends Model<OrderLogFund> {
     /**
      * 订单状态:0-已下单 1-通道处理中 2-通道处理完成 3-账户处理中 4-已完成
      */
-    @ApiModelProperty(value = "订单状态:0-已下单 1-通道处理中 2-通道处理完成 3-账户处理中 4-已完成")
+    @ApiModelProperty(value = "订单状态:0-已下单 1-通道处理中 2-通道处理完成 3-账户处理中 4-已完成 5-已关闭 6-已失败")
     private String orderStatus;
 
     /**

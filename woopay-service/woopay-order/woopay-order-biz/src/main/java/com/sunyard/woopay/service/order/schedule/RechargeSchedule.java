@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -76,6 +77,11 @@ public class RechargeSchedule {
             orderLogFundPo.setRespMsg(r.getData().getResponseMessage());
             // 支付中
             if (StringUtils.equals("10", status) || StringUtils.equals("20", status)) {
+                Duration duration = Duration.between(orderLogFundPo.getCreatedTime(), LocalDateTime.now());
+                if (duration.toHours() > 24) {
+                    // 直接关闭订单
+                    orderLogFundService.close(orderLogFundPo, "6", "已失败");
+                }
                 continue;
             }
 

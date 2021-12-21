@@ -40,4 +40,6 @@ public interface OrderLogFundService extends IService<OrderLogFund> {
     void close(List<OrderLogFundPo> result);
 
     void updateOrderStatus(OrderLogFundPo orderLogFundPo);
+
+    void close(OrderLogFundPo orderLogFundPo, String orderStatus, String orderStatusDesc);
 }

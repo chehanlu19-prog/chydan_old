@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
@@ -58,7 +59,7 @@ public class OrderManager {
 				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
 				SplitItem splitItem1 = list.get(i);
 				BeanUtils.copyProperties(splitItem1, splitItem);
-				if(splitItem1.getSplitAmount() != null){
+				if(StringUtils.isNotEmpty(splitItem1.getSplitAmount())){
 					String reqSplitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
 					splitItem.setSplitAmount(reqSplitAmount);
 				}
@@ -79,23 +80,23 @@ public class OrderManager {
             PayApiResDto payApiResDto = new PayApiResDto();
             BeanUtils.copyProperties(tx5011ResDto,payApiResDto);
             //交易金额分转为元
-			if(tx5011ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx5011ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx5011ResDto.getAmount());
 				payApiResDto.setAmount(resAmount);
 			}
-			if(tx5011ResDto.getAvailableSplitAmount() != null){
+			if(StringUtils.isNotEmpty(tx5011ResDto.getAvailableSplitAmount())){
 				String resAvailableSplitAmount = NumberUtils.centToYuanAsString(tx5011ResDto.getAvailableSplitAmount());
 				payApiResDto.setAvailableSplitAmount(resAvailableSplitAmount);
 			}
-			if(tx5011ResDto.getPayeeUserFee() != null){
+			if(StringUtils.isNotEmpty(tx5011ResDto.getPayeeUserFee())){
 				String resPayeeUserFee = NumberUtils.centToYuanAsString(tx5011ResDto.getPayeeUserFee());
 				payApiResDto.setPayeeUserFee(resPayeeUserFee);
 			}
-			if(tx5011ResDto.getPayerUserFee() != null){
+			if(StringUtils.isNotEmpty(tx5011ResDto.getPayerUserFee())){
 				String resPayerUserFee = NumberUtils.centToYuanAsString(tx5011ResDto.getPayerUserFee());
 				payApiResDto.setPayerUserFee(resPayerUserFee);
 			}
-			if(tx5011ResDto.getPayAmount() != null){
+			if(StringUtils.isNotEmpty(tx5011ResDto.getPayAmount())){
 				String resPayAmount = NumberUtils.centToYuanAsString(tx5011ResDto.getPayAmount());
 				payApiResDto.setPayAmount(resPayAmount);
 			}
@@ -152,11 +153,11 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5015ResDto)) {
             QuickPaymentConfResDto quickPaymentConfResDto = new QuickPaymentConfResDto();
             BeanUtils.copyProperties(tx5015ResDto,quickPaymentConfResDto);
-            if(tx5015ResDto.getAmount() != null){
+            if(StringUtils.isNotEmpty(tx5015ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx5015ResDto.getAmount());
 				quickPaymentConfResDto.setAmount(resAmount);
 			}
-			if(tx5015ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx5015ResDto.getAmount())){
 				String availableSplitAmount = NumberUtils.centToYuanAsString(tx5015ResDto.getAvailableSplitAmount());
 				quickPaymentConfResDto.setAvailableSplitAmount(availableSplitAmount);
 			}
@@ -186,23 +187,23 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5016ResDto)) {
             PayQueryResDto payQueryResDto = new PayQueryResDto();
             BeanUtils.copyProperties(tx5016ResDto,payQueryResDto);
-			if(tx5016ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx5016ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx5016ResDto.getAmount());
 				payQueryResDto.setAmount(resAmount);
 			}
-			if(tx5016ResDto.getAvailableSplitAmount() != null){
+			if(StringUtils.isNotEmpty(tx5016ResDto.getAvailableSplitAmount())){
 				String availableSplitAmount = NumberUtils.centToYuanAsString(tx5016ResDto.getAvailableSplitAmount());
 				payQueryResDto.setAvailableSplitAmount(availableSplitAmount);
 			}
-			if(tx5016ResDto.getPayeeUserFee() != null){
+			if(StringUtils.isNotEmpty(tx5016ResDto.getPayeeUserFee())){
 				String payeeUserFee = NumberUtils.centToYuanAsString(tx5016ResDto.getPayeeUserFee());
 				payQueryResDto.setPayeeUserFee(payeeUserFee);
 			}
-			if(tx5016ResDto.getPayerUserFee() != null){
+			if(StringUtils.isNotEmpty(tx5016ResDto.getPayerUserFee())){
 				String payerUserFee = NumberUtils.centToYuanAsString(tx5016ResDto.getPayerUserFee());
 				payQueryResDto.setPayerUserFee(payerUserFee);
 			}
-			if(tx5016ResDto.getPayAmount() != null){
+			if(StringUtils.isNotEmpty(tx5016ResDto.getPayAmount())){
 				String PayAmount = NumberUtils.centToYuanAsString(tx5016ResDto.getPayAmount());
 				payQueryResDto.setPayAmount(PayAmount);
 			}
@@ -232,7 +233,7 @@ public class OrderManager {
 				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
 				SplitItem splitItem1 = list.get(i);
 				BeanUtils.copyProperties(splitItem1, splitItem);
-				if(splitItem1.getSplitAmount() != null){
+				if(StringUtils.isNotEmpty(splitItem1.getSplitAmount())){
 					String splitAmount = NumberUtils.centToYuanAsString(splitItem1.getSplitAmount());
 					splitItem.setSplitAmount(splitAmount);
 				}
@@ -242,11 +243,11 @@ public class OrderManager {
 			tx5021Request.setSplitItemsList(imageInfoList);
 		}
 		tx5021Request.setInstitutionID(woopayConfig.getInstitutionID());
-        if(refundDto.getAmount() != null){
+        if(StringUtils.isNotEmpty(refundDto.getAmount())){
 			String reqAmount = NumberUtils.yuanToCentString(refundDto.getAmount());
 			tx5021Request.setAmount(reqAmount);
 		}
-		if(refundDto.getCancelAmount() != null) {
+		if(StringUtils.isNotEmpty(refundDto.getCancelAmount())) {
 			String cancelAmount = NumberUtils.yuanToCentString(refundDto.getCancelAmount());
 			tx5021Request.setCancelAmount(cancelAmount);
 		}
@@ -258,15 +259,15 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5021ResDto)) {
             RefundResDto refundResDto = new RefundResDto();
             BeanUtils.copyProperties(tx5021ResDto, refundResDto);
-            if(tx5021ResDto.getAmount() != null){
+            if(StringUtils.isNotEmpty(tx5021ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx5021ResDto.getAmount());
 				refundResDto.setAmount(resAmount);
 			}
-			if(tx5021ResDto.getCancelAmount() != null){
+			if(StringUtils.isNotEmpty(tx5021ResDto.getCancelAmount())){
 				String resCancelAmount = NumberUtils.centToYuanAsString(tx5021ResDto.getCancelAmount());
 				refundResDto.setCancelAmount(resCancelAmount);
 			}
-			if(tx5021ResDto.getReturnPayeeUserFee() != null){
+			if(StringUtils.isNotEmpty(tx5021ResDto.getReturnPayeeUserFee())){
 				String resReturnPayeeUserFee = NumberUtils.centToYuanAsString(tx5021ResDto.getReturnPayeeUserFee());
 				refundResDto.setReturnPayeeUserFee(resReturnPayeeUserFee);
 			}
@@ -296,15 +297,15 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5026ResDto)) {
             RefundQueryResDto refundQueryResDto = new RefundQueryResDto();
             BeanUtils.copyProperties(tx5026ResDto,refundQueryResDto);
-			if(tx5026ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx5026ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx5026ResDto.getAmount());
 				refundQueryResDto.setAmount(resAmount);
 			}
-			if(tx5026ResDto.getCancelAmount() != null){
+			if(StringUtils.isNotEmpty(tx5026ResDto.getCancelAmount())){
 				String resCancelAmount = NumberUtils.centToYuanAsString(tx5026ResDto.getCancelAmount());
 				refundQueryResDto.setCancelAmount(resCancelAmount);
 			}
-			if(tx5026ResDto.getReturnPayeeUserFee() != null){
+			if(StringUtils.isNotEmpty(tx5026ResDto.getReturnPayeeUserFee())){
 				String resReturnPayeeUserFee = NumberUtils.centToYuanAsString(tx5026ResDto.getReturnPayeeUserFee());
 				refundQueryResDto.setReturnPayeeUserFee(resReturnPayeeUserFee);
 			}
@@ -334,7 +335,7 @@ public class OrderManager {
 				payment.api.vo.SplitItem splitItem = new payment.api.vo.SplitItem();
 				SplitItem splitItem1 = list.get(i);
 				BeanUtils.copyProperties(splitItem1, splitItem);
-				if(splitItem1.getSplitAmount() != null){
+				if(StringUtils.isNotEmpty(splitItem1.getSplitAmount())){
 					String reqSplitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
 					splitItem.setSplitAmount(reqSplitAmount);
 				}
@@ -350,15 +351,15 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5031ResDto)) {
             DelayAccountResDto delayAccountResDto = new DelayAccountResDto();
             BeanUtils.copyProperties(tx5031ResDto,delayAccountResDto);
-            if(tx5031ResDto.getAmount() != null){
+            if(StringUtils.isNotEmpty(tx5031ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx5031ResDto.getAmount());
 				delayAccountResDto.setAmount(resAmount);
 			}
-			if(tx5031ResDto.getAvailableSplitAmount() != null){
+			if(StringUtils.isNotEmpty(tx5031ResDto.getAvailableSplitAmount())){
 				String resAvailableSplitAmount = NumberUtils.centToYuanAsString(tx5031ResDto.getAvailableSplitAmount());
 				delayAccountResDto.setAvailableSplitAmount(resAvailableSplitAmount);
 			}
-			if(tx5031ResDto.getSumPayeeFee() != null){
+			if(StringUtils.isNotEmpty(tx5031ResDto.getSumPayeeFee())){
 				String resSumPayeeFee = NumberUtils.centToYuanAsString(tx5031ResDto.getSumPayeeFee());
 				delayAccountResDto.setSumPayeeFee(resSumPayeeFee);
 			}
@@ -388,15 +389,15 @@ public class OrderManager {
 		if (CpcnResultTool.isSuccess(tx5036ResDto)) {
             DelayAccountQueryResDto delayAccountQueryResDto = new DelayAccountQueryResDto();
             BeanUtils.copyProperties(tx5036ResDto,delayAccountQueryResDto);
-			if(tx5036ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx5036ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx5036ResDto.getAmount());
 				delayAccountQueryResDto.setAmount(resAmount);
 			}
-			if(tx5036ResDto.getAvailableSplitAmount() != null){
+			if(StringUtils.isNotEmpty(tx5036ResDto.getAvailableSplitAmount())){
 				String resAvailableSplitAmount = NumberUtils.centToYuanAsString(tx5036ResDto.getAvailableSplitAmount());
 				delayAccountQueryResDto.setAvailableSplitAmount(resAvailableSplitAmount);
 			}
-			if(tx5036ResDto.getSumPayeeFee() != null){
+			if(StringUtils.isNotEmpty(tx5036ResDto.getSumPayeeFee())){
 				String resSumPayeeFee = NumberUtils.centToYuanAsString(tx5036ResDto.getSumPayeeFee());
 				delayAccountQueryResDto.setSumPayeeFee(resSumPayeeFee);
 			}
@@ -407,7 +408,7 @@ public class OrderManager {
 					SplitItem splitItem = new SplitItem();
 					payment.api.vo.SplitItem splitItem1 = list.get(i);
 					BeanUtils.copyProperties(splitItem1, splitItem);
-					if(splitItem1.getSplitAmount() != null){
+					if(StringUtils.isNotEmpty(splitItem1.getSplitAmount())){
 						String reqSplitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
 						splitItem.setSplitAmount(reqSplitAmount);
 					}

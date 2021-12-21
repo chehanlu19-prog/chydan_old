@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.channel.cpcn.config.WoopayConfig;
 import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.service.TxnSendService;
@@ -224,7 +225,7 @@ public class OpenAccountManage {
             RechargeResDto rechargeResDto = new RechargeResDto();
             BeanUtils.copyProperties(tx4641ResDto, rechargeResDto);
             //交易金额分转为元
-			if(tx4641ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx4641ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx4641ResDto.getAmount());
 				rechargeResDto.setAmount(resAmount);
 			}
@@ -261,7 +262,7 @@ public class OpenAccountManage {
             WithDrawalResDto withDrawalResDto = new WithDrawalResDto();
             BeanUtils.copyProperties(tx4643ResDto, withDrawalResDto);
 			//提现金额分转为元
-			if(tx4643ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx4643ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx4643ResDto.getAmount());
 				withDrawalResDto.setAmount(resAmount);
 			}
@@ -291,7 +292,7 @@ public class OpenAccountManage {
 		if (CpcnResultTool.isSuccess(tx4656ResDto)) {
             RechargeOrWithDrawalQueryResDto rechargeOrWithDrawalQueryResDto = new RechargeOrWithDrawalQueryResDto();
             BeanUtils.copyProperties(tx4656ResDto, rechargeOrWithDrawalQueryResDto);
-            if(tx4656ResDto.getAmount() != null){
+            if(StringUtils.isNotEmpty(tx4656ResDto.getAmount())){
 				String resAmount = NumberUtils.centToYuanAsString(tx4656ResDto.getAmount());
 				rechargeOrWithDrawalQueryResDto.setAmount(resAmount);
 			}
@@ -326,7 +327,7 @@ public class OpenAccountManage {
             BalanceFreezeOrUnfreezeResDto balanceFreezeResDto = new BalanceFreezeOrUnfreezeResDto();
             BeanUtils.copyProperties(tx4663ResDto, balanceFreezeResDto);
 			//交易金额分转为元
-			if(tx4663ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx4663ResDto.getAmount())){
 				String resAmount = NumberUtils.yuanToCentString(tx4663ResDto.getAmount());
 				balanceFreezeResDto.setAmount(resAmount);
 			}
@@ -357,7 +358,7 @@ public class OpenAccountManage {
             BalanceFreezeOrUnfreezeQueryResDto balanceFreezeQueryResDto = new BalanceFreezeOrUnfreezeQueryResDto();
             BeanUtils.copyProperties(tx4664ResDto, balanceFreezeQueryResDto);
 			//交易金额分转为元
-			if(tx4664ResDto.getAmount() != null){
+			if(StringUtils.isNotEmpty(tx4664ResDto.getAmount())){
 				String resAmount = NumberUtils.yuanToCentString(tx4664ResDto.getAmount());
 				balanceFreezeQueryResDto.setAmount(resAmount);
 			}

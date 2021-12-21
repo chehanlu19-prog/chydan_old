@@ -70,8 +70,8 @@
     </resultMap>
 
     <select id="queryByTypeAndStatusDelay" resultMap="orderLogFundPoMap" parameterType="map">
-        SELECT * FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where action_type=#{action_type} and ORDER_STATUS=#{orderStatus} and
-        DATE_ADD(CREATED_TIME,
+        SELECT f.*, g.GALLERY_ORDER_ID, g.ORDER_TYPE, g.TRX_STATUS, g.RESP_CODE, g.RESP_MSG FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where f.action_type=#{actionType} and f.ORDER_STATUS=#{orderStatus} and
+        DATE_ADD(f.CREATED_TIME,
         INTERVAL #{second} second) &lt; now();
     </select>
 </mapper>
