@@ -27,6 +27,7 @@
                   <id property="galleryOrderId" column="GALLERY_ORDER_ID"/>
                         <result property="orderId" column="ORDER_ID"/>
                         <result property="orderType" column="ORDER_TYPE"/>
+	  					<result property="payMethId" column="PAY_METH_ID"/>
                         <result property="pyerNo" column="PYER_NO"/>
                         <result property="pyerId" column="PYER_ID"/>
                         <result property="pyerName" column="PYER_NAME"/>

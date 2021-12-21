@@ -124,6 +124,11 @@ public class OrderLogPay extends Model<OrderLogPay> {
      */
     @ApiModelProperty(value = "资金方名称")
     private String funderName;
+	/**
+	 * 支付方式
+	 */
+	@ApiModelProperty(value = "支付方式")
+	private String payMethId;
     /**
      * 支付通道编号
      */
