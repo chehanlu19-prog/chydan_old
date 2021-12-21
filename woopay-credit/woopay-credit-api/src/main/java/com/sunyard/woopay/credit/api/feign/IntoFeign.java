@@ -103,7 +103,7 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/customer/refund/notify")
-	R custRefundNotify(@RequestBody CustRefundNotifyReqDto req);
+	R custRefundNotify(@RequestBody CustRefundNotifyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 	/**
 	 * 客户还款通知
 	 * @return
