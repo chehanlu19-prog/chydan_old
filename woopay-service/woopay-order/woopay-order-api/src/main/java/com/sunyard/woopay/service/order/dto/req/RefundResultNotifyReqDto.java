@@ -17,6 +17,9 @@ public class RefundResultNotifyReqDto {
 	@ApiModelProperty("平台退款订单号")
 	private String refundId;
 
+	@ApiModelProperty("退款通道流水号")
+	private String refundGalleryId;
+
 	@ApiModelProperty("申请退款金额")
 	private String applyAmt;
 
