@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
@@ -47,12 +48,12 @@ public class ExecuteRefundAcct {
 		if("00".equals(orderLogRefund.getRefundType())){//退支付
 			reqDto.setBlngSrcId(orderLogRefund.getMerchantId());//商户号
 			reqDto.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());//所属源类型
-			reqDto.setBookType("01");//商户收款户
+			reqDto.setBookType(AcctBookTypeEnum.RECV_BOOK.getCode());//商户收款户
 			reqDto.setTrxScenes("03");//退支付
 		}else{//退还款
 			reqDto.setBlngSrcId(orderLogRefund.getFunderId());//资方
 			reqDto.setBlngSrcTp(BlngSrcTpEnum.FUNDER.getCode());//所属源类型
-			reqDto.setBookType("05");//资方收款户
+			reqDto.setBookType(AcctBookTypeEnum.FUNDER_BOOK.getCode());//资方收款户
 			reqDto.setTrxScenes("04");//退还款
 		}
 		reqDto.setGalleryId(orderLogRefund.getGalleryId());//通道号

@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -207,7 +208,7 @@ public class ExecutePaySplitDetail {
 			mktSplit.setOrderId(ordPay.getOrderId());
 			mktSplit.setAdjustId(orderLogAdjust.getAdjustId());
 			mktSplit.setSplitAmt(orderLogAdjust.getAdjustAmt());
-			mktSplit.setSplitType("03");//营销放款
+			mktSplit.setSplitType(AcctBookTypeEnum.MKT_BOOK.getCode());//营销放款
 			mktSplit.setPyerSrcTp(respDto.getBlngSrcTp());
 			mktSplit.setPyerId(respDto.getBlngSrcId());
 			mktSplit.setPyerBookNo(respDto.getBookNo());
