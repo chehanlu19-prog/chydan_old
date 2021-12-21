@@ -19,6 +19,7 @@ package com.sunyard.woopay.credit.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.credit.entity.CrStageRule;
@@ -56,6 +57,7 @@ public class CrStageRuleController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_crstagerule_view')" )
     public R getCrStageRulePage(Page page, CrStageRule crStageRule) {
+		crStageRule.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         return R.ok(crStageRuleService.page(page, Wrappers.query(crStageRule)));
     }
 
@@ -120,7 +122,10 @@ public class CrStageRuleController {
     @DeleteMapping("/{ruleId}" )
     @PreAuthorize("@pms.hasPermission('credit_crstagerule_del')" )
     public R removeById(@PathVariable String ruleId) {
-		boolean info = crStageRuleService.removeById(ruleId);
+		CrStageRule crStageRule = new CrStageRule();
+		crStageRule.setRuleId(ruleId);
+		crStageRule.setDeletedFlag(DeletedFlagEnum.DELETED.getCode());
+		boolean info = crStageRuleService.updateById(crStageRule);
 		if (info) {
 			return R.ok(null,"删除信息成功");
 		}else {
