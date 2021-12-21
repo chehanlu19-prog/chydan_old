@@ -9,7 +9,7 @@ const validateNum = (rule, value, callback) => {
 
 const validateDownPaymentRatio = (rule, value, callback) => {
   if (window.boxType === 'edit') callback()
-  if(value>=0 && value<=1){
+  if(value>=0 && value<1){
     callback()
   }else{
     callback(new Error('请输入0-1之间的小数！'))
