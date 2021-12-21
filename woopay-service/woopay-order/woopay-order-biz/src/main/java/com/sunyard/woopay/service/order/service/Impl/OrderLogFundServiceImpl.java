@@ -18,12 +18,14 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.mapper.OrderLogFundMapper;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +39,7 @@ import java.util.List;
  * @author pigx code generator
  * @date 2021-12-16 17:33:04
  */
+@Slf4j
 @Service
 public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, OrderLogFund> implements OrderLogFundService {
 
@@ -65,17 +68,7 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
     @Transactional(rollbackFor = Exception.class)
     public void close(List<OrderLogFundPo> result) {
         for (OrderLogFundPo orderLogFundPo : result) {
-            // 关闭充值订单
-            orderLogFundPo.setOrderStatus("5");
-            orderLogFundPo.setUpdatedTime(LocalDateTime.now());
-            updateById(orderLogFundPo);
-            // 关闭通道订单
-            OrderLogGallery condition = new OrderLogGallery();
-            condition.setGalleryOrderId(orderLogFundPo.getGalleryOrderId());
-            condition.setUpdatedTime(orderLogFundPo.getUpdatedTime());
-            // 支付失败
-            condition.setTrxStatus("4");
-            orderLogGalleryService.updateById(condition);
+            this.close(orderLogFundPo, "5", "已关闭");
         }
     }
 
@@ -87,6 +80,26 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
         condition.setGalleryOrderId(orderLogFundPo.getGalleryOrderId());
         condition.setTrxStatus(orderLogFundPo.getTrxStatus());
         condition.setUpdatedTime(orderLogFundPo.getUpdatedTime());
+        orderLogGalleryService.updateById(condition);
+    }
+
+    @Override
+    public void close(OrderLogFundPo orderLogFundPo, String orderStatus, String orderStatusDesc) {
+        // 关闭充值订单
+        orderLogFundPo.setOrderStatus(orderStatus);
+        orderLogFundPo.setOrderStatusDesc(orderStatusDesc);
+        orderLogFundPo.setUpdatedTime(LocalDateTime.now());
+        updateById(orderLogFundPo);
+        // 关闭通道订单
+        if (StringUtils.isEmpty(orderLogFundPo.getGalleryOrderId())) {
+            log.info("充值订单不存在通道流水:{}", orderLogFundPo.getOrderId());
+            return;
+        }
+        OrderLogGallery condition = new OrderLogGallery();
+        condition.setGalleryOrderId(orderLogFundPo.getGalleryOrderId());
+        condition.setUpdatedTime(orderLogFundPo.getUpdatedTime());
+        // 支付失败
+        condition.setTrxStatus("4");
         orderLogGalleryService.updateById(condition);
     }
 }
