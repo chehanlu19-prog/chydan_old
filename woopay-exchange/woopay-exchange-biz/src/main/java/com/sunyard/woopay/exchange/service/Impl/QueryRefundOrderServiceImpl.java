@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.dto.QueryRefundOrderDetailInfoDto;
 import com.sunyard.woopay.exchange.dto.QueryRefundOrderReqDto;
 import com.sunyard.woopay.exchange.dto.QueryRefundOrderRespDto;
@@ -48,7 +49,7 @@ public class QueryRefundOrderServiceImpl extends AbstractCommonReqService<QueryR
 		// 组装退款订单查询请求参数
 		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
 		//当平台订单号不为空时，优先按照平台订单号进行查询
-		if(reqContentDto.getRfndOrdId()!=null && reqContentDto.getRfndOrdId()!=""){
+		if(StringUtils.isNotEmpty(reqContentDto.getRfndOrdId())){
 			orderRefundQueryReqDto.setRefundId(reqContentDto.getRfndOrdId());
 		}else{
 			orderRefundQueryReqDto.setOutRefundId(reqContentDto.getOutRfndOrdId());
