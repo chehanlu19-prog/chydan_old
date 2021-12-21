@@ -18,6 +18,8 @@ package com.sunyard.woopay.service.account.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
@@ -59,6 +61,7 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
         acctInfoElecBook.setUsableAmt(BigDecimal.ZERO);
         acctInfoElecBook.setStatus("00");
         acctInfoElecBook.setCurrency("CNY");
+		acctInfoElecBook.setDeletedFlag("0");
         LocalDateTime currentTime = LocalDateTime.now();
         acctInfoElecBook.setCreatedTime(currentTime);
         acctInfoElecBook.setUpdatedTime(currentTime);
@@ -69,4 +72,28 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
     public ElecBookPo queryElecBook(String acctNo, String bookType) {
         return acctInfoElecBookMapper.queryElecBook(acctNo, bookType);
     }
+
+	@Override
+	public R deleteInfo(String bookNo) {
+		AcctInfoElecBook acctInfoElecBook=new AcctInfoElecBook();
+		acctInfoElecBook.setBookNo(bookNo);
+		acctInfoElecBook.setDeletedFlag("1");
+		if(SqlHelper.retBool(baseMapper.updateById(acctInfoElecBook))){
+			return R.ok(true);
+		}else{
+			return R.failed("删除失败");
+		}
+
+	}
+
+	@Override
+	public R updateinfo(AcctInfoElecBook acctInfoElecBook) {
+		acctInfoElecBook.setUpdatedTime(LocalDateTime.now());
+		if(SqlHelper.retBool(baseMapper.updateById(acctInfoElecBook))){
+			return R.ok(true);
+		}else{
+			return R.failed(false,"修改失败");
+		}
+
+	}
 }
