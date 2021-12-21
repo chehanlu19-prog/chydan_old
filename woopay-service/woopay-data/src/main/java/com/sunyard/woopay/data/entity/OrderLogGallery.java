@@ -62,7 +62,11 @@ public class OrderLogGallery extends Model<OrderLogGallery> {
      */
     @ApiModelProperty(value="订单类别")
     private String orderType;
-
+	/**
+	 * 支付方式
+	 */
+	@ApiModelProperty(value = "支付方式")
+	private String payMethId;
     /**
      * 付款方编号
      */

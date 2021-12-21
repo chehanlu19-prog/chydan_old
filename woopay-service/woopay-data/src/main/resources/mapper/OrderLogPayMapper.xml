@@ -41,6 +41,7 @@
         <result property="funderId" column="FUNDER_ID"/>
         <result property="funderName" column="FUNDER_NAME"/>
         <result property="galleryId" column="GALLERY_ID"/>
+        <result property="payMethId" column="PAY_METH_ID"/>
         <result property="subject" column="SUBJECT"/>
         <result property="currency" column="CURRENCY"/>
         <result property="orderSumAmt" column="ORDER_SUM_AMT"/>
