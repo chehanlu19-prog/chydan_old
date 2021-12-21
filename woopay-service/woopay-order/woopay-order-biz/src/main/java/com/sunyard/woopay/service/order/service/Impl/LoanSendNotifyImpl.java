@@ -1,7 +1,7 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
-import com.sunyard.woopay.service.order.config.BizOrderNotifyQueueConfig;
+import com.sunyard.woopay.service.order.config.LoanNotifyQueueConfig;
 import com.sunyard.woopay.service.order.config.MqExchangeConfig;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.tool.PageMessageTool;
@@ -12,22 +12,21 @@ import org.springframework.stereotype.Service;
 
 /**
  * @ClassName: SendNotifyManager
- * @PackageName: com.sunyard.woopay.service.order.manager
- * @Deescription: TODO
- * @Author: zhix.huang
+ * @Deescription: 商户退款通知
+ * @Author: guangw.dang
  * @Date: 2021/12/21 11:10
  * @Version: V1.0
  **/
 @Slf4j
-@Service
+@Service("loan")
 @Qualifier
-public class SendNotifyImpl implements NotifyService {
+public class LoanSendNotifyImpl implements NotifyService {
 
 	@Autowired
 	private RabbitService rabbitService;
 
 	@Autowired
-	private BizOrderNotifyQueueConfig config;
+	private LoanNotifyQueueConfig config;
 
 	@Autowired
 	private MqExchangeConfig mqExchangeConfig;
