@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 @Configuration
 @Data
-public class BizOrderNotifyQueueConfig {
+public class CustRefundNotifyQueueConfig {
 
     @Autowired
     private CustomExchange customExchange;
@@ -29,28 +29,28 @@ public class BizOrderNotifyQueueConfig {
     /**
      * 队列名
      */
-    @Value("${mq.config.biz_order_notify.queue.name}")
+    @Value("${mq.config.biz_order_cust_refund_notify.queue.name}")
     private String name;
     /**
      * 是否持久化队列
      */
-    @Value("${mq.config.biz_order_notify.queue.durable}")
+    @Value("${mq.config.biz_order_cust_refund_notify.queue.durable}")
     private boolean durable;
 
     /**
      * 绑定路由key
      */
-    @Value("${mq.config.biz_order_notify.queue.routeKey}")
+    @Value("${mq.config.biz_order_cust_refund_notify.queue.routeKey}")
     private String routeKey;
 
     @Bean
-    public Queue bizOrderNotifyQueue() {
+    public Queue custRefundNotifyQueue() {
         return new Queue(name, durable);
     }
 
     @Bean
-    Binding bizOrderResultByChannelExchangeAndRoute() {
-        return BindingBuilder.bind(bizOrderNotifyQueue()).
+    Binding custRefundResultByChannelExchangeAndRoute() {
+        return BindingBuilder.bind(custRefundNotifyQueue()).
                 to(customExchange).with(routeKey).noargs();
     }
 }
