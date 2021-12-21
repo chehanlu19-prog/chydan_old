@@ -56,7 +56,7 @@ export function getObjs(id) {
 
 export function delObj(id) {
   return request({
-    url: '/data/acctinfoelecbook/' + id,
+    url: '/account/acctinfoelecbook/' + id,
     method: 'delete'
   })
 }
