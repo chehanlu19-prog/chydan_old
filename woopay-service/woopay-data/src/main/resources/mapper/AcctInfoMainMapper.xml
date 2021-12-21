@@ -105,6 +105,7 @@
 			   INVALID_TIME, STATUS, DELETED_FLAG, UPDATED_FLAG, OVER_QUOTA, CREATED_TIME, UPDATED_TIME
 		from acct_info_main
 		<where>
+			DELETED_FLAG ='0'
 			<if test="info.blngSrcTp!=null and info.blngSrcTp!=''">
 				and BLNG_SRC_TP=#{info.blngSrcTp}
 			</if>
