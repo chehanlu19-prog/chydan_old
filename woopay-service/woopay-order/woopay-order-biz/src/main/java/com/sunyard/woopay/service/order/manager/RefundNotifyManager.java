@@ -78,10 +78,9 @@ public class RefundNotifyManager {
 			if (!refundFlag){
 				return R.failed("更新退款订单流水号失败！");
 			}
-
 			//根据订单编号的父订单编号查询所有子退款订单
 			QueryWrapper fWrapper = new QueryWrapper();
-			fWrapper.eq("refund_id",reqDto.getRefundId());
+			fWrapper.eq("prnt_refund_id",orderLogRefund.getPrntRefundId());
 			List<OrderLogRefund> orderLogRefundList =orderLogRefundService.list(fWrapper);
 			if(orderLogRefundList.size()<=0){
 				return R.failed("未查到退款订单信息！");
@@ -100,7 +99,6 @@ public class RefundNotifyManager {
 			boolean flag = reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode());
 			if(flag){
 				//更新主订单表的状态为-退款成功
-
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 				//退还款单的时候，需要调信贷，客户退款通知
 				if(orderLogRefund.getRefundType().equals("01")){
