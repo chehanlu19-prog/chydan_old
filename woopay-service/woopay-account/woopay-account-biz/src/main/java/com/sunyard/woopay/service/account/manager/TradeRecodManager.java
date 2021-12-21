@@ -6,7 +6,6 @@ import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -117,9 +116,9 @@ public class TradeRecodManager {
     private R executeRecordAcct(AmtTradeAcctReqDto reqDto, AcctInfoElecBook acctInfoElecBook, AcctInfoMain acctInfoMain) {
         // 账务记账流水
         AcctLogTrade acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);
-        // 根据账务类型，进行账簿资金变更
         switch (AcctTradeEnum.get(reqDto.getAcctType())) {
             case PAY:
+                // 支付
                 acctTradeService.pay(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
             case REFUND:
@@ -127,6 +126,7 @@ public class TradeRecodManager {
                 if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
                     return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】可用余额资金不足，无法进行退款记账！");
                 }
+                // 退款
                 acctTradeService.refund(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
             case WITHDRAWAL:
@@ -134,9 +134,11 @@ public class TradeRecodManager {
                 if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
                     return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】可用余额资金不足，无法进行提现记账！");
                 }
+                // 提现
                 acctTradeService.withdrawal(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
             case RECHARGE:
+                // 充值
                 acctTradeService.recharge(acctLogTrade, acctInfoMain, acctInfoElecBook);
                 break;
             default:

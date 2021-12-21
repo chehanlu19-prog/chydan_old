@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.account.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.AcctLogApply;
+import com.sunyard.woopay.service.account.dto.req.ApplyLogQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
 
 import java.util.List;
 
@@ -57,4 +59,11 @@ public interface AcctLogApplyService extends IService<AcctLogApply> {
      * @return
      */
     List<AcctLogApply> queryByNotFinishApplyStatus();
+
+    /**
+     * 批量查询
+     * @param applyLogQueryReqDto
+     * @return
+     */
+    List<ApplyLogQueryRespDto> batchQuery(ApplyLogQueryReqDto applyLogQueryReqDto);
 }

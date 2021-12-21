@@ -54,4 +54,5 @@ public class AccOrCardNotifyServiceImpl implements NotifyService {
 		//发送通知消息
 		rabbitService.send(messageDto, mqExchangeConfig.getExchangeName(), config.getRouteKey());
 	}
+
 }

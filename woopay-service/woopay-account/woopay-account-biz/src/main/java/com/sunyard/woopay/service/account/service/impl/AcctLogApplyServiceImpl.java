@@ -16,11 +16,18 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.data.mapper.AcctLogApplyMapper;
+import com.sunyard.woopay.service.account.dto.req.ApplyLogQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -28,6 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -87,5 +95,30 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         queryWrapper.in("apply_status","I","P","B");
         queryWrapper.eq("deleted_flag","0");
         return super.list(queryWrapper);
+    }
+
+    @Override
+    public List<ApplyLogQueryRespDto> batchQuery(ApplyLogQueryReqDto applyLogQueryReqDto) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.in("blng_src_id",applyLogQueryReqDto.getBlngSrcId());
+        queryWrapper.in("blng_src_tp",applyLogQueryReqDto.getBlngSrcTp());
+        queryWrapper.in("gallery_id",applyLogQueryReqDto.getGalleryId());
+        queryWrapper.eq("deleted_flag","0");
+        List<AcctLogApply> acctLogApplyList = super.list(queryWrapper);
+
+        List<ApplyLogQueryRespDto> applyLogQueryRespDtos = new ArrayList<>();
+        for(AcctLogApply acctLogApply : acctLogApplyList){
+            ApplyLogQueryRespDto respDto = new ApplyLogQueryRespDto();
+            BeanUtils.copyProperties(applyLogQueryReqDto, respDto);
+            BeanUtils.copyProperties(acctLogApply, respDto);
+            if(!StringUtils.equals(acctLogApply.getApplyStatus(),"S")){
+                JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
+                respDto.setApplyMsg(jsonObject.getStr("msg"));
+            } else {
+                respDto.setApplyMsg("申请成功");
+            }
+            applyLogQueryRespDtos.add(respDto);
+        }
+        return applyLogQueryRespDtos;
     }
 }
