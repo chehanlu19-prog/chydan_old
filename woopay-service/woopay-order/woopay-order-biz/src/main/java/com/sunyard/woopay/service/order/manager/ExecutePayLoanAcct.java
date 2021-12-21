@@ -11,6 +11,7 @@ import com.sunyard.woopay.credit.dto.req.CustLoanNotifyReqDto;
 import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.schedule.PayLoanSchedule;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
@@ -73,14 +74,13 @@ public class ExecutePayLoanAcct {
 		orderLogPayService.updateById(orderLogPay);
 
 		//调信贷中心 放款结果通知
-		OrderLogSplit orderLogSplit = bookList.get(0);
+		OrderLogSplit orderLogSplit = list.get(0);
 		CustLoanNotifyReqDto reqDto = payLoanSchedule.loanNotifyReqDto(orderLogPay, orderLogSplit);
 		log.info("调信贷中心发起放款服务入参：【{}】",reqDto);
 		R loanResult =intoFeign.loanNotify(reqDto, SecurityConstants.FROM_IN);
 		log.info("调信贷中心发起放款服务出参：【{}】",loanResult);
 		if(!loanResult.isSuccess() || loanResult.getData()==null){
-			log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
-			return;
+			throw new OrderException("调信贷中心发起放款服务失败");
 		}
 		//更新支付订单表的订单状态为：已通知
 		LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(loanResult.getData(),LoanNotifyRespDto.class);
