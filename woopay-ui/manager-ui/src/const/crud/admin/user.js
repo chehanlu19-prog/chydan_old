@@ -49,14 +49,6 @@ export const tableOption = {
     addDisplay: false
   }, {
     fixed: true,
-    label: '所属机构',
-    prop: 'organName',
-    editDisabled: true,
-    slot: true,
-    search: true,
-    span: 24
-  },{
-    fixed: true,
     label: '用户名',
     prop: 'username',
     editDisabled: true,
@@ -88,6 +80,19 @@ export const tableOption = {
       message: '长度在 6 到 20 个字符',
       trigger: 'blur'
     }]
+  },{
+    type: "select",
+    label: '所属机构',
+    prop: 'organName',
+    dicUrl: '/core/coreorganinfo/all/selectDic',
+    editDisabled: true,
+    slot: true,
+    props: {
+          label: 'name',
+          value: 'organId'
+        },
+    search: true,
+    span: 24
   }, {
     label: '所属部门',
     prop: 'deptId',
