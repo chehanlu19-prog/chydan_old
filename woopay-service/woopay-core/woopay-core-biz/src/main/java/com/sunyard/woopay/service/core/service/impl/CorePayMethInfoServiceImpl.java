@@ -19,7 +19,7 @@ package com.sunyard.woopay.service.core.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.mapper.CorePayMethInfoMapper;
@@ -45,12 +45,23 @@ public class CorePayMethInfoServiceImpl extends ServiceImpl<CorePayMethInfoMappe
 	private Sequence sequence;
 
 	@Override
-	public Boolean saveInfo(CorePayMethInfo corePayMethInfo) {
+	public R<String> saveInfo(CorePayMethInfo corePayMethInfo) {
+		QueryWrapper<CorePayMethInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("PAY_METH_NAME", corePayMethInfo.getPayMethName());
+		queryWrapper.eq("DELETED_FLAG", "0");
+		int selectCount = baseMapper.selectCount(queryWrapper);
+		if (selectCount > 0) {
+			return R.failed("支付方式名称已存在，不允许重复");
+		}
+
 //		corePayMethInfo.setPayMethId(sequence.nextNo());
-		corePayMethInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+		corePayMethInfo.setDeletedFlag("0");
 		corePayMethInfo.setCreatedTime(LocalDateTime.now());
-		corePayMethInfo.setUpdatedTime(LocalDateTime.now());
-		return SqlHelper.retBool(baseMapper.insert(corePayMethInfo));
+		boolean result = SqlHelper.retBool(baseMapper.insert(corePayMethInfo));
+		if (result) {
+			return R.ok("新增成功");
+		}
+		return R.failed("");
 	}
 
 	@Override
@@ -70,13 +81,15 @@ public class CorePayMethInfoServiceImpl extends ServiceImpl<CorePayMethInfoMappe
 	@Override
 	public Boolean checkName(CorePayMethInfo corePayMethInfo) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq("pay_meth_name",corePayMethInfo.getPayMethName());
+		queryWrapper.eq("DELETED_FLAG", "0");
+		queryWrapper.eq("PAY_METH_NAME",corePayMethInfo.getPayMethName());
 		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 	}
 
 	@Override
 	public List<CorePayMethInfo> selectDic() {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("DELETED_FLAG", "0");
 		return baseMapper.selectList(queryWrapper);
 	}
 }

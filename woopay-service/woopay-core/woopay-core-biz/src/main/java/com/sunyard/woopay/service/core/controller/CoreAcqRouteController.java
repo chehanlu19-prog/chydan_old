@@ -83,7 +83,7 @@ public class CoreAcqRouteController {
     @PreAuthorize("@pms.hasPermission('core_coreacqroute_add')" )
     public R save(@RequestBody CoreAcqRoute coreAcqRoute) {
 		log.info("新增收单路由请求参数：{}", coreAcqRoute);
-        return R.ok(coreAcqRouteService.saveInfo(coreAcqRoute));
+        return coreAcqRouteService.saveInfo(coreAcqRoute);
     }
 
     /**

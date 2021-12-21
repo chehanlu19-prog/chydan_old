@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
@@ -52,12 +53,26 @@ public class CoreOrganBizConfServiceImpl extends ServiceImpl<CoreOrganBizConfMap
 	private CoreOrganBizConfMapper coreOrganBizConfMapper;
 
 	@Override
-	public Boolean saveInfo(CoreOrganBizConf coreOrganBizConf) {
+	public R<String> saveInfo(CoreOrganBizConf coreOrganBizConf) {
+		QueryWrapper<CoreOrganBizConf> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("ORGAN_ID", coreOrganBizConf.getOrganId());
+		queryWrapper.eq("GALLERY_ID", coreOrganBizConf.getGalleryId());
+		queryWrapper.eq("PAY_CHANNEL", coreOrganBizConf.getPayChannel());
+		queryWrapper.eq("PAY_METH_ID", coreOrganBizConf.getPayMethId());
+		queryWrapper.eq("DELETED_FLAG", "0");
+		Integer countRoute = baseMapper.selectCount(queryWrapper);
+		if (countRoute > 0) {
+			return R.failed("配置已存在，不允许新增");
+		}
+
 		coreOrganBizConf.setId(sequence.nextNo());
 		coreOrganBizConf.setCreatedTime(LocalDateTime.now());
-		coreOrganBizConf.setUodatedTime(LocalDateTime.now());
-		coreOrganBizConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
-		return SqlHelper.retBool(baseMapper.insert(coreOrganBizConf));
+		coreOrganBizConf.setDeletedFlag("0");
+		boolean result = SqlHelper.retBool(baseMapper.insert(coreOrganBizConf));
+		if (result) {
+			return R.ok("新增成功");
+		}
+		return R.failed("新增失败");
 	}
 
 	@Override
