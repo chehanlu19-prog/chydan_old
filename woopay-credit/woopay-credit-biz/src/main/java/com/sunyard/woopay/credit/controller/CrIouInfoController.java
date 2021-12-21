@@ -54,6 +54,7 @@ public class CrIouInfoController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_view')" )
     public R getCrIouInfoPage(Page page, CrIouInfoReqDto crIouInfo) {
+		crIouInfo.setDeleteFlag("0");
         return R.ok(crIouInfoService.queryPage(page, crIouInfo));
     }
 

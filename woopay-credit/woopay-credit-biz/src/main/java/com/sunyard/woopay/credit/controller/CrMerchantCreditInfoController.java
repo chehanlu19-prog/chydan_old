@@ -19,6 +19,8 @@ package com.sunyard.woopay.credit.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
@@ -57,6 +59,7 @@ public class CrMerchantCreditInfoController {
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_view')" )
     public R getCrUserCreditInfoPage(Page page, CrUserCreditInfo crUserCreditInfo) {
 		crUserCreditInfo.setType("M");
+		crUserCreditInfo.setDeletedFlag(CreditStatusEnum.UNDELETED.getCode());
         return R.ok(crUserCreditInfoService.page(page, Wrappers.query(crUserCreditInfo)));
     }
 
@@ -121,7 +124,10 @@ public class CrMerchantCreditInfoController {
     @DeleteMapping("/{userCreditId}" )
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_del')" )
     public R removeById(@PathVariable String userCreditId) {
-		boolean info = crUserCreditInfoService.removeById(userCreditId);
+		CrUserCreditInfo crUserCreditInfo = new CrUserCreditInfo();
+		crUserCreditInfo.setUserCreditId(userCreditId);
+		crUserCreditInfo.setDeletedFlag(DeletedFlagEnum.DELETED.getCode());
+		boolean info = crUserCreditInfoService.updateById(crUserCreditInfo);
 		if (info) {
 			return R.ok(null,"删除信息成功");
 		}else {

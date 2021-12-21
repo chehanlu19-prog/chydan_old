@@ -20,6 +20,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
@@ -65,7 +66,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
 		queryWrapper.eq("organ_id",coreOrganKeyConf.getOrganId());
 		queryWrapper.eq("organ_type",coreOrganKeyConf.getOrganType());
 		queryWrapper.eq("sign_type",coreOrganKeyConf.getSignType());
-		queryWrapper.eq("DELETED_FLAG",ParamResolver.getStr("DELETE_FLAG"));
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		if (SqlHelper.retBool(baseMapper.selectCount(queryWrapper))){
 			return R.failed("该机构已经存在相同密钥信息");
 		}
@@ -110,7 +111,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
         coreOrganKeyConf.setUpdatedTime(LocalDateTime.now());
         coreOrganKeyConf.setCreatedUserId(SecurityUtils.getUser().getId().toString());
         coreOrganKeyConf.setUpdatedUserId(SecurityUtils.getUser().getId().toString());
-        coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+        coreOrganKeyConf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
 		boolean result = SqlHelper.retBool(baseMapper.insert(coreOrganKeyConf));
 		if(result){
 			return R.ok(null,"添加成功");
@@ -161,7 +162,7 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
     public Boolean deleteInfo(String id) {
         CoreOrganKeyConf coreOrganKeyConf = new CoreOrganKeyConf();
         coreOrganKeyConf.setConfId(id);
-        coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+        coreOrganKeyConf.setDeletedFlag(DeletedFlagEnum.DELETED.getCode());
         return SqlHelper.retBool(baseMapper.updateById(coreOrganKeyConf));
     }
 
