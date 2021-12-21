@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -34,7 +34,7 @@ import java.util.ArrayList;
  */
 @Slf4j
 @Service
-public class IncomeApplyManager {
+public class OpenIncomeManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -73,7 +73,7 @@ public class IncomeApplyManager {
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
                             .eq(AcctLogApply::getDeletedFlag, "0")
-                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode())
+                            .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, userIncomeApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userIncomeApplyReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, userIncomeApplyReqDto.getGalleryId()));
@@ -87,7 +87,7 @@ public class IncomeApplyManager {
                 AcctLogApply newAcctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(userIncomeApplyReqDto, newAcctLogApply);
                 newAcctLogApply.setApplyData(JSONUtil.toJsonStr(userIncomeApplyReqDto));
-                newAcctLogApply.setApplyType(OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode());
+                newAcctLogApply.setApplyType(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
                 newAcctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
@@ -97,7 +97,7 @@ public class IncomeApplyManager {
                 BeanUtils.copyProperties(userIncomeApplyReqDto, acctLogApply);
                 acctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(userIncomeApplyReqDto));
-                acctLogApply.setApplyType(OpenAcctProcessEnum.INTO_PIECE_APPLY.getCode());
+                acctLogApply.setApplyType(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
                 acctLogApplyService.insert(acctLogApply);
             }
 

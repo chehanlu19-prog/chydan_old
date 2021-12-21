@@ -1,15 +1,17 @@
 package com.sunyard.woopay.service.order.feign;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @author li.xiang
@@ -160,4 +162,23 @@ public interface WoopayOrderFeign {
 
     @PostMapping(value = "/orderlogfund/recharge/update")
     R<Boolean> updateOrderLogFund(@RequestBody OrderLogFund orderLogFund);
+
+    /**
+     * 对账支付订单查询
+     * @param pageQueryRecon
+     * @param from
+     * @return
+     */
+    @PostMapping( value = "/ord/pay/recon/page/query" )
+    R<List<OrderLogPay>> payOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
+
+    /**
+     * 对账退款订单查询
+     * @param pageQueryRecon
+     * @param from
+     * @return
+     */
+    @PostMapping( value = "/order/refund/recon/page/query" )
+    R<List<OrderLogRefund>> refundOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
+
 }

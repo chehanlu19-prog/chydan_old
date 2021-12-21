@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -68,7 +69,7 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 			elecBookBatchQueryReqDto.setBlngSrcId(reqContentDto.getBlngSrcId());
 			elecBookBatchQueryReqDto.setGalleryId(galleryId);
 			elecBookBatchQueryReqDto.setBookType(reqContentDto.getType());
-			result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto);
+			result = accountServiceFeign.queryElecBook(elecBookBatchQueryReqDto,SecurityConstants.FROM_IN);
 			if(result.isFail()){
 				queryAcctRespDto.setResult("F");
 				queryAcctRespDto.setResultMsg(result.getMsg());
@@ -76,7 +77,7 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 			}
 		}else {
 			//查询特定的账簿号
-			result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo());
+			result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo(), SecurityConstants.FROM_IN);
 			if(result.isFail()){
 				queryAcctRespDto.setResult("F");
 				queryAcctRespDto.setResultMsg(result.getMsg());

@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
 
 /**
@@ -28,7 +29,7 @@ import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
  */
 public interface CoreOrganKeyConfService extends IService<CoreOrganKeyConf> {
 
-	Boolean saveInfo(CoreOrganKeyConf coreOrganKeyConf);
+	R saveInfo(CoreOrganKeyConf coreOrganKeyConf);
 
 	Boolean updateInfo(CoreOrganKeyConf coreOrganKeyConf);
 

@@ -1,14 +1,18 @@
 <template>
   <div class="mod-config">
     <basic-container>
-      <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
+     <!-- <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
         <el-form-item>
           <el-button v-if="permissions.recon_reconfile_add" icon="el-icon-plus" type="primary"
             @click="addOrUpdateHandle()">新增</el-button>
           <el-button v-if="permissions.recon_reconfile_export" icon="el-icon-download" type="primary" plain
             @click="exportExcel()">导出</el-button>
         </el-form-item>
-      </el-form>
+      </el-form> -->
+      <el-row>
+        <el-button class="filter-item" type="primary" size="small" icon="el-icon-refresh-left" @click="getDataList">刷新
+        </el-button>
+      </el-row>
 
       <div class="avue-crud">
         <el-table :data="dataList" border v-loading="dataListLoading">
@@ -20,7 +24,7 @@
           </el-table-column>
           <el-table-column prop="blngSrcName" header-align="center" align="center" label="机构名称">
           </el-table-column>
-          <el-table-column prop="blngSrcTp" header-align="center" align="center" label="机构类型">
+          <el-table-column prop="blngSrcTp" header-align="center" align="center" label="机构类型" :formatter="blngSrcTpFormat">
           </el-table-column>
           <el-table-column prop="galleryId" header-align="center" align="center" label="通道编号">
           </el-table-column>
@@ -60,7 +64,7 @@
       <!-- 弹窗, 新增 / 修改 -->
       <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
     </basic-container>
-    
+
   </div>
 </template>
 
@@ -79,6 +83,7 @@
   export default {
     data() {
       return {
+        blngSrcTpData: [],
         trxScencesData:[],
         dataForm: {
           key: ''
@@ -103,6 +108,10 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      blngSrcTpFormat(row, column) {
+        let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
+        return a ? a.label : ''
+      },
       download(row){
         this.downBlobFile(
           "/admin/sys-file/" + row.bucketName + "/" + row.fileName,
@@ -111,6 +120,13 @@
         );
       },
       getDict(){
+        remote('core_organ_type').then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            const _data = response.data.data
+            this.blngSrcTpData = _data
+          }
+        })
         remote('recon_type').then(res => {
           let code = res.data.data
          this.trxScencesData=code
@@ -128,22 +144,10 @@
           current: this.pageIndex,
           size: this.pageSize
         })).then(response => {
+          this.dataListLoading = false
           this.dataList = response.data.data.records
           this.totalPage = response.data.data.total
-          // remote('recon_type').then(res => {
-          //   const code = res.data.code
-          //   if (code === 0) {
-          //     const _data = res.data.data
-          //     console.log(_data,"_data")
-          //     _data.forEach(e=>{
-          //       e.value==
-          //     })
-          //     // this.blngSrcTpData = _data
-          //   }
-          // })
-
         })
-        this.dataListLoading = false
       },
       // 每页数
       sizeChangeHandle(val) {

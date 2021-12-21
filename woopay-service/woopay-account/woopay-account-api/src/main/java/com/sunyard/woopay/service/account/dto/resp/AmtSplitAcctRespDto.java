@@ -23,7 +23,7 @@ public class AmtSplitAcctRespDto {
     private String resultMsg;
 
     @ApiModelProperty(value="分账指令串")
-    private List<AmtSplitAcctRespDto.SplitInfo> splitInfos;
+    private List<SplitInfo> splitInfos;
 
     @Data
     public static class SplitInfo{

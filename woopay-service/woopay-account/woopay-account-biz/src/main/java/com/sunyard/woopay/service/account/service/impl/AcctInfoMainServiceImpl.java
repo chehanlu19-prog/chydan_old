@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.account.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -73,9 +74,12 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 		return pageList.setRecords(list);
 	}
 
-	public Page<AcctInfoMainBookDto> pageInfoMorF(Page page,AcctInfoMainBookDto acctInfoMainBookDto){
+	public Page<AcctInfoMainBookDto> pageInfoMorF(Page page,AcctInfoMainBookDto acctInfoMainBookDto) throws Exception {
 		//获取登录的用户信息
 		WoopayUser woopayUser= SecurityUtils.getUser();
+		if(StringUtils.isEmpty(woopayUser.getOrganId())){
+			throw  new Exception("未配置权限，无权访问");
+		}
 		acctInfoMainBookDto.setBlngSrcId(woopayUser.getOrganId());
 		acctInfoMainBookDto.setBlngSrcTp(woopayUser.getOrganType());
 		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);

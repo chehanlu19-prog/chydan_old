@@ -73,7 +73,7 @@ public interface CpcnServiceFeign {
      * @Description: 充值/提现查询
      */
     @PostMapping("/rechargeOrWithDrawalQuery")
-    R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto);
+    R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: balanceFreezeOrUnfreeze
@@ -94,7 +94,7 @@ public interface CpcnServiceFeign {
      * @Description: 交易API
      */
     @PostMapping("/payApi")
-    R<PayApiResDto> payApi(@RequestBody PayApiDto payApiDto);
+    R<PayApiResDto> payApi(@RequestBody PayApiDto payApiDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: orderColse
@@ -129,7 +129,7 @@ public interface CpcnServiceFeign {
      * @Description: 退款查询
      */
     @PostMapping("/refundQuery")
-    R<RefundQueryResDto> refundQuery(@RequestBody RefundQueryDto refundQueryDto);
+    R<RefundQueryResDto> refundQuery(@RequestBody RefundQueryDto refundQueryDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: delayAccount

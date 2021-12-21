@@ -15,7 +15,7 @@
     </el-dialog>
   </span>
 </template>
-
+<!--
 <script>
 import { mapGetters } from 'vuex'
 import logs from '@/page/logs/index'
@@ -39,6 +39,6 @@ export default {
   }
 }
 </script>
-
+-->
 <style lang="scss" scoped>
 </style>

@@ -60,4 +60,18 @@
         <result property="bankId" column="bank_id"/>
         <result property="bankAccountType" column="bank_account_type"/>
     </resultMap>
+
+    <resultMap id="orderLogFundPoMap" type="com.sunyard.woopay.data.po.OrderLogFundPo" extends="orderLogFundMap">
+        <result property="galleryOrderId" column="GALLERY_ORDER_ID"/>
+        <result property="orderType" column="ORDER_TYPE"/>
+        <result property="trxStatus" column="TRX_STATUS"/>
+        <result property="respCode" column="RESP_CODE"/>
+        <result property="respMsg" column="RESP_MSG"/>
+    </resultMap>
+
+    <select id="queryByTypeAndStatusDelay" resultMap="orderLogFundPoMap" parameterType="map">
+        SELECT * FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where action_type=#{action_type} and ORDER_STATUS=#{orderStatus} and
+        DATE_ADD(CREATED_TIME,
+        INTERVAL #{second} second) &lt; now();
+    </select>
 </mapper>

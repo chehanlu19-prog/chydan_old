@@ -10,7 +10,7 @@ import java.util.Map;
  */
 public enum RefundStatusEnum implements EnumAware {
 
-    WAIT_REFUND("1", "待退款"),
+    WAIT_REFUND("1", "已受理"),
 	REFUNDING("2", "退款中"),
 	REFUND_SUCCESS("3", "已退款"),
 	REFUND_PART("4", "部分退款"),

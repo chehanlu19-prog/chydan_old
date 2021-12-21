@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -9,15 +10,18 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
+import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
+import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
@@ -54,6 +58,7 @@ public class NotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
+	@Transactional(rollbackFor = {Exception.class} )
 	public R loanNotify(CustLoanNotifyReqDto reqDto) {
 		try {
 			log.info("放款通知");
@@ -64,7 +69,7 @@ public class NotifyManager {
 			wrapper1.eq("pay_order_no",reqDto.getOrderId());
 			CrIouInfo crIouInfo = crIouInfoService.getOne(wrapper1);
 			if(null != crIouInfo){
-				return R.failed("该订单已经生成过借据");
+				throw new CreditException(CreditError.IOU_EXIST);
 			}
 			log.info("生成借据及还款计划");
 			CreatePaymentPlanReqDto createPaymentPlanReqDto = new CreatePaymentPlanReqDto();
@@ -73,11 +78,11 @@ public class NotifyManager {
 				log.info("无分期信息，根据所属源类型，所属源编号，借款金额计算分期信息");
 				CaclStageRuleRespDto caclStageRuleRespDtoR = stageRuleManager.caclStageRule(CaclStageRuleReqDto.build("M", reqDto.getMerchantId(),reqDto.getLoanAmt()));
 				if(null == caclStageRuleRespDtoR){
-					return R.failed("根据规则号生成查询分期规则明细失败，无法生成借据及还款计划");
+					throw new CreditException(CreditError.QUERY_RULEDETAIL_FAILD);
 				}
 				List<CaclStageRuleRespDto.RepayListDto> repayListDtos = caclStageRuleRespDtoR.getRepayList();
 				if (repayListDtos.size()<=0) {
-					return R.failed("分期规则计算异常，无法生成借据及还款计划");
+					throw new CreditException(CreditError.RULE_CACL_FAILD);
 				}
 				createPaymentPlanReqDto.setRepayList(repayListDtos);
 			}
@@ -87,9 +92,9 @@ public class NotifyManager {
 			createPaymentPlanReqDto.setPayOrderNo(reqDto.getOrderId());
 			createPaymentPlanReqDto.setBorrowAmt(reqDto.getLoanAmt());
 			log.info("生成借据及还款计划入参：{}",createPaymentPlanReqDto);
-			Boolean repaymentPlanCreate = repaymentPlanManage.repaymentPlanCreate(createPaymentPlanReqDto);
-			if(!repaymentPlanCreate){
-				return R.failed("生成借据及还款计划失败");
+			String repaymentPlanIouId = repaymentPlanManage.repaymentPlanCreate(createPaymentPlanReqDto);
+			if(StringUtils.isEmpty(repaymentPlanIouId)){
+				throw new CreditException(CreditError.CREATE_REPAYMENT_FAILD);
 			}
 			//扣除额度
 			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
@@ -99,7 +104,7 @@ public class NotifyManager {
 			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
 			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 			if(result.isFail()){
-				return R.failed("放款通知扣除额度失败");
+				throw new CreditException(CreditError.DEDUCT_FAILD);
 			}
 			//资方
 			CustLoanNotify custLoanNotify = new CustLoanNotify();
@@ -112,7 +117,7 @@ public class NotifyManager {
 			wrapper.eq("pay_order_id",reqDto.getOrderId());
 			List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(wrapper);
 			if(crRepaymentPlanList.size() <= 0 ){
-				return R.failed("未查询到还款计划");
+				throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
 			}
 			List<RepayPlanListDto> repayPlanList = new ArrayList<>();
 			for(CrRepaymentPlan list:crRepaymentPlanList){
@@ -135,15 +140,16 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustLoanNotify(custLoanNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-			if("F".equals(resultRespDto.getResult())){
-				updateCrIouInfo(reqDto.getOrderId(),"3");
-				return R.failed("放款通知资方失败");
+			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
+				updateCrIouInfo(reqDto.getOrderId(),"3",reqDto.getGalleryId());
 			}
-			updateCrIouInfo(reqDto.getOrderId(),"2");
-			return R.ok();
+			updateCrIouInfo(reqDto.getOrderId(),"2",reqDto.getGalleryId());
+			LoanNotifyRespDto loanNotifyRespDto = new LoanNotifyRespDto();
+			loanNotifyRespDto.setIouId(repaymentPlanIouId);
+			return R.ok(loanNotifyRespDto);
 		} catch (Exception e) {
 			log.info("放款通知异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
+			throw new CreditException("",e.getMessage());
 		}
 	}
 
@@ -181,7 +187,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustRefundApply(custRefundApply);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-			if("F".equals(resultRespDto.getResult())){
+			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				return R.failed("客户退款申请失败");
 			}
 			for(CrRepaymentPlan list:crRepaymentPlanList){
@@ -278,7 +284,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustRefundNotify(custRefundNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-			if("F".equals(resultRespDto.getResult())){
+			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				//更新该订单下所有还款订单状态为为-已退款，通知资方失败
 				Boolean updateRepaymentRefund = repaymentPlanManage.updateRepaymentRefund(crRepaymentPlan.getPayOrderId(),"","6");
 				if(!updateRepaymentRefund){
@@ -324,7 +330,7 @@ public class NotifyManager {
 				return R.failed("退款通知恢复额度失败");
 			}
 			//更新借据状态 -4商户退款成功
-			updateCrIouInfo(reqDto.getOrderId(),"6");
+			updateCrIouInfo(reqDto.getOrderId(),"6",reqDto.getGalleryOrderId());
 			//商户退款通知
 			MchRefundNotify mchRefundNotify = new MchRefundNotify();
 			BeanUtils.copyProperties(crIouInfo,mchRefundNotify);
@@ -343,11 +349,11 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setMchRefundNotify(mchRefundNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-			if("F".equals(resultRespDto.getResult())){
-				updateCrIouInfo(reqDto.getOrderId(),"8");
+			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
+				updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
 				return R.failed("商户退款通知失败");
 			}
-			updateCrIouInfo(reqDto.getOrderId(),"7");
+			updateCrIouInfo(reqDto.getOrderId(),"7",reqDto.getGalleryOrderId());
 			return R.ok();
 		} catch (Exception e) {
 			log.info("商户退款通知异常", e);
@@ -356,10 +362,13 @@ public class NotifyManager {
 	}
 
 	//更新借据信息状态
-	public boolean updateCrIouInfo(String orderId, String status) {
+	public boolean updateCrIouInfo(String orderId, String status,String galleryId) {
 		QueryWrapper wrapper = new QueryWrapper();
 		wrapper.eq("pay_order_no",orderId);
 		CrIouInfo crIouInfo = crIouInfoService.getOne(wrapper);
+		if(StringUtils.isNotEmpty(galleryId)){
+			crIouInfo.setGalleryId(galleryId);
+		}
 		crIouInfo.setBillStatus(status);
 		crIouInfoService.updateById(crIouInfo);
 		return true;

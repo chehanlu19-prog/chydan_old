@@ -119,7 +119,7 @@ public class AcctInfoMainController {
 	@ApiOperation(value = "分页查询-资方/商户", notes = "分页查询-资方/商户")
 	@GetMapping("/pageMorF" )
 	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view_mf')" )
-	public R pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) {
+	public R pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception {
 		return R.ok(acctInfoMainService.pageInfoMorF(page, acctInfoMain));
 	}
 }

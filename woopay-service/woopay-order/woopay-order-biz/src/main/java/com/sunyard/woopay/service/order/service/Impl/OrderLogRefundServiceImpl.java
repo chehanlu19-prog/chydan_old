@@ -20,7 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -29,13 +29,15 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.mapper.OrderLogRefundMapper;
 import com.sunyard.woopay.data.po.QueryRefundReqDto;
+import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRefundReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRefundRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -49,12 +51,14 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 
 	@Override
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
-		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		LocalDateTime currentTime = LocalDateTime.now();
 		orderLogRefund.setRefundStatus(RefundStatusEnum.WAIT_REFUND.getCode());//1 未退款
-		orderLogRefund.setChargeOffStatus("1");//1 未落账、2 落账中、3 已落账
+		orderLogRefund.setRefundStatusDesc(RefundStatusEnum.WAIT_REFUND.getCode());
+		orderLogRefund.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
-		orderLogRefund.setGalleryFeeAmt(new BigDecimal(0.00));
-		orderLogRefund.setDeletedFlag("0");//未删除标记
+		orderLogRefund.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
+		orderLogRefund.setNotifyCreditStatus(NotifyCreditStatusEnum.WAIT_NOTIFY.getCode());
+		orderLogRefund.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);
 		orderLogRefund.setCreatedTime(currentTime);
 		return super.save(orderLogRefund);
@@ -76,11 +80,21 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	 * @return
 	 */
 	@Override
-	public boolean updateRefundStatus(String refundId,String refundStatus,String chargeOffStatus) {
+	public boolean updateRefundStatus(String refundId,String refundStatus,String splitStatus,String chargeOffStatus,String notifyCreditStatus) {
 		OrderLogRefund ordRefund = new OrderLogRefund();
 		ordRefund.setRefundId(refundId);
-		ordRefund.setRefundStatus(refundStatus);
-		ordRefund.setChargeOffStatus(chargeOffStatus);
+		if(StringUtils.isNotEmpty(refundStatus)){
+			ordRefund.setRefundStatus(refundStatus);
+		}
+		if(StringUtils.isNotEmpty(splitStatus)){
+			ordRefund.setSplitStatus(splitStatus);
+		}
+		if(StringUtils.isNotEmpty(chargeOffStatus)){
+			ordRefund.setChargeOffStatus(chargeOffStatus);
+		}
+		if(StringUtils.isNotEmpty(notifyCreditStatus)){
+			ordRefund.setNotifyCreditStatus(notifyCreditStatus);
+		}
 		ordRefund.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordRefund);
 	}
@@ -143,6 +157,37 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		queryOrderLogRefundReqDto.setMerchantId(organId);
 		//进行查询
 		return R.ok(queryOrderLogRefundPage(page,queryOrderLogRefundReqDto));
+	}
+
+	@Override
+	public List<OrderLogRefund> pageQueryRecon(OrderReconQueryReqDto pageQueryRecon) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("merchant_id",pageQueryRecon.getMerchantId());
+//		queryWrapper.eq("recon_date",pageQueryRecon.getReconDate());
+//		queryWrapper.eq("recon_status","1"); // 对账状态
+//		queryWrapper.eq("order_status", RefundStatusEnum.REFUND_SUCCESS.getCode());
+		IPage<OrderLogRefund> orderInfo =super.page(new Page(pageQueryRecon.getPageNo(),pageQueryRecon.getPageSize()), queryWrapper);
+		return orderInfo.getRecords();
+	}
+
+	@Override
+	public List<OrderLogRefund> queryByOrderStatus(String refundStatus, String splitStatus, String chargeOffStatus,String refundType) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(refundStatus)){
+			queryWrapper.eq("refund_status",refundStatus);
+		}
+		if(StringUtils.isNotEmpty(splitStatus)){
+			queryWrapper.eq("split_status",splitStatus);
+		}
+		if(StringUtils.isNotEmpty(chargeOffStatus)){
+			queryWrapper.eq("charge_off_status",chargeOffStatus);
+		}
+		if(StringUtils.isNotEmpty(refundType)){
+			queryWrapper.eq("refund_type",refundType);
+		}
+		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		return super.list(queryWrapper);
 	}
 
 }

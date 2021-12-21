@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.util.R;
@@ -52,7 +53,12 @@ public class PayNotifyManager {
 			if(upResult.isFail()){
 				return upResult;
 			}
+			//
+			log.info("支付失败则需解除额度冻结");
 			OrderLogPay ordPay = (OrderLogPay)upResult.getData();
+			if(!"3".equals(reqDto.getOrderStatus())){
+				creditQuotaChange(ordPay);
+			}
 			Boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
 			//todo 调消息中心，通知商户或者woopay支付结果
 
@@ -70,26 +76,6 @@ public class PayNotifyManager {
 	 * @return
 	 */
 	public R updataStatus(PayResultnNotifyReqDto reqDto) {
-		OrderLogPay orderLogPay = new OrderLogPay();
-		orderLogPay.setOrderId(reqDto.getOrderId());
-		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
-		orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
-		orderLogPay.setPayAmt(reqDto.getPayAmt());
-		orderLogPay.setRespCode(reqDto.getRespCode());
-		orderLogPay.setRespMsg(reqDto.getRespMsg());
-		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
-		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
-		Boolean falg = orderLogPayService.updateById(orderLogPay);
-		if(!falg){
-			return R.failed("更新订单支付流水表失败！");
-		}
-		log.info("通过id查询订单信息入参:{}",orderLogPay.getOrderId());
-		OrderLogPay ordPay = orderLogPayService.getById(orderLogPay.getOrderId());
-		if(ordPay == null){
-			return R.failed("查询支付订单表失败！");
-		}
-		log.info("通过id查询订单信息出参:{}",ordPay);
-
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		if(!"3".equals(reqDto.getOrderStatus())){
 			orderLogGallery.setTrxStatus("4");//3 已支付、4支付失败
@@ -105,27 +91,53 @@ public class PayNotifyManager {
 		if(!galleryFalg){
 			return R.failed("更新支付通道流水表失败！");
 		}
+
+		OrderLogPay orderLogPay = new OrderLogPay();
+		orderLogPay.setOrderId(reqDto.getOrderId());
+		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
+		orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
+		orderLogPay.setPayAmt(reqDto.getPayAmt());
+		orderLogPay.setRespCode(reqDto.getRespCode());
+		orderLogPay.setRespMsg(reqDto.getRespMsg());
+		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
+		Boolean falg = orderLogPayService.updateById(orderLogPay);
+		if(!falg){
+			return R.failed("更新订单支付流水表失败！");
+		}
+		log.info("通过id更新订单信息入参:{}",orderLogPay.getOrderId());
+		OrderLogPay ordPay = orderLogPayService.getById(orderLogPay.getOrderId());
+		if(ordPay == null){
+			return R.failed("查询支付订单表失败！");
+		}
+		log.info("通过id更新订单信息出参:{}",ordPay);
 		return R.ok(ordPay);
 	}
 
 	/**
-	 * 调信贷中心扣除额度
+	 * 调信贷中心解除冻结
 	 * @param ordPay
 	 * @return
 	 */
-	public void creditQuotaChange(OrderLogPay ordPay,Boolean successFlag) {
+	public void creditQuotaChange(OrderLogPay ordPay) {
 		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
 		changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
 		changeReqDto.setCustomerId(ordPay.getCustomerId());
 		changeReqDto.setMerchantId(ordPay.getMerchantId());
-		String status = successFlag ? QuotaChangeEnum.DEDUCT.getCode():QuotaChangeEnum.DISMISS.getCode();
-		changeReqDto.setChangeType(status);
+		changeReqDto.setChangeType(QuotaChangeEnum.DISMISS.getCode());
 		log.info("调信贷中心扣除额度入参:{}",changeReqDto);
-		R result = intoFeign.quotaChange(changeReqDto);
+		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
 			log.info("调信贷中心扣除额度服务失败，失败原因：【{}】",result.getMsg());
 		}
-		log.info("调信贷中心扣除额度出参:{}",result);
+		//更新订单表的额度变更状态为：取消冻结
+		OrderLogPay orderLogPay = new OrderLogPay();
+		orderLogPay.setOrderId(ordPay.getOrderId());
+		orderLogPay.setQuotaUpdateStatus("01");
+		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
+		orderLogPayService.updateById(orderLogPay);
 	}
+
+
 
 }

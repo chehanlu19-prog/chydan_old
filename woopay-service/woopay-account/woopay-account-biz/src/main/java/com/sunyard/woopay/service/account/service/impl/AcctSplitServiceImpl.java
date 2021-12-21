@@ -35,7 +35,9 @@ public class AcctSplitServiceImpl implements AcctSplitService {
 
     @Override
     @Transactional
-    public void spilt(List<AcctLogTrade> acctLogTradeList, List<AcctInfoMain> inMainList, List<AcctInfoMain> outMainList, List<AcctInfoElecBook> inBookList, List<AcctInfoElecBook> outBookList) {
+    public void spilt(List<AcctLogTrade> acctLogTradeList,
+                      List<AcctInfoMain> inMainList, List<AcctInfoMain> outMainList,
+                      List<AcctInfoElecBook> inBookList, List<AcctInfoElecBook> outBookList) {
         acctInfoMainMapper.updateUsableAmtIn(inMainList);
         acctInfoMainMapper.updateUsableAmtOut(outMainList);
         acctInfoElecBookMapper.updateUsableAmtIn(inBookList);

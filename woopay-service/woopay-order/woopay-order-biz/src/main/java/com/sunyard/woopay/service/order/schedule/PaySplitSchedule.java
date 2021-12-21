@@ -1,5 +1,6 @@
-package com.sunyard.woopay.service.order.manager;
+package com.sunyard.woopay.service.order.schedule;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -11,9 +12,12 @@ import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.manager.AccountManage;
+import com.sunyard.woopay.service.order.manager.ExecutePaySplitDetail;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +36,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class PaySplitAcctManage {
+public class PaySplitSchedule {
 
 
 	@Autowired
@@ -49,7 +53,7 @@ public class PaySplitAcctManage {
 	private AccountManage accountManage;
 
 	@Autowired
-	private SplitAcctDetail splitAcctDetail;
+	private ExecutePaySplitDetail executePaySplitDetail;
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
@@ -58,7 +62,8 @@ public class PaySplitAcctManage {
 	 * 分账总流程
 	 * @return
 	 */
-	public void splitAcct(){
+	@XxlJob("splitAcctScheduleHandler")
+	public void splitAcctSchedule(){
 		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
 		log.info("分账服务开始：");
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(),"",SplitStatusEnum.WAIT_SPLIT.getCode(),"");
@@ -69,14 +74,9 @@ public class PaySplitAcctManage {
 		for(OrderLogPay ordPay :orderList){
 			try {
 				//登记分账流水表
-				R result = splitAcctDetail.splitAcctDetail(ordPay);
-				if(result.isFail()){
-					log.info("登记分账流水表失败,失败原因：{}",result.getMsg());
-					continue;
-				}
+				R result = executePaySplitDetail.splitAcctDetail(ordPay);
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");
 				List<OrderLogSplit> bookList = (List<OrderLogSplit>)((Map)result.getData()).get("bookList");
-
 				//调通道记账
 				boolean galleryFlag = gallerySplit(galleryList);
 				//如果通道记账成功，则调账户中心记账
@@ -94,7 +94,6 @@ public class PaySplitAcctManage {
 			}catch (Exception e){
 				log.info("当前订单号【{}】分账失败",ordPay.getOrderId(),e);
 			}
-
 		}
 		log.info("分账服务结束：");
 	}
@@ -119,13 +118,16 @@ public class PaySplitAcctManage {
 				continue;
 			}
 			//余额转账
-			R fResult = cannelFeign.payApi(payApiDto(orderLogSplit));
+			PayApiDto payApiDto =payApiDto(orderLogSplit);
+			log.info("调通道余额转账入参：{}",payApiDto);
+			R fResult = cannelFeign.payApi(payApiDto, SecurityConstants.FROM_IN);
+			log.info("调通道余额转账出参：{}",fResult);
 			if(!fResult.isSuccess()){
 				log.info("调支付通道失败！");
 				successFlag =false;
 				continue;
 			}
-			PayApiResDto resDto =ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
+			PayApiResDto resDto = ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
 			//更新分账状态
 			if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50") ){
 				orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账

@@ -44,20 +44,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class OpenAccountController {
 
     @Autowired
-    private BindCardManager bindCardManager;
+    private OpenBindCardManager openBindCardManager;
 
     @Autowired
-    private SignApplyManager signApplyManager;
+    private OpenSignApplyManager openSignApplyManager;
 
     @Autowired
-    private IncomeApplyManager incomeApplyManager;
+    private OpenIncomeManager openIncomeManager;
 
     @Autowired
-    private AccountOpenManager accountOpenManager;
+    private OpenApplyManager openApplyManager;
 
     @Autowired
-    private ImageFileCollectManager imageFileCollectManager;
-
+    private OpenImageFileManager openImageFileManager;
 
     /**
      * 影印件采集上传
@@ -68,7 +67,7 @@ public class OpenAccountController {
     @ApiOperation(value = "影印件采集上传", notes = "影印件采集上传")
     @PostMapping("/account/imageFile/upload" )
     public R imageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto) {
-        return imageFileCollectManager.imageFileCollectHandler(imageFileCollectReqDto);
+        return openImageFileManager.imageFileCollectHandler(imageFileCollectReqDto);
     }
 
     /**
@@ -80,7 +79,7 @@ public class OpenAccountController {
     @ApiOperation(value = "绑定银行卡", notes = "绑定银行卡")
     @PostMapping("/account/bindBankCard" )
     public R bindBankCard(@RequestBody BindBankCardReqDto bindBankCardReqDto) {
-        return bindCardManager.bindBankCardHandler(bindBankCardReqDto);
+        return openBindCardManager.bindBankCardHandler(bindBankCardReqDto);
     }
 
     /**
@@ -92,7 +91,7 @@ public class OpenAccountController {
     @ApiOperation(value = "绑定银行卡确认", notes = "绑定银行卡确认")
     @PostMapping("/account/bindBankCard/confirm" )
     public R bindBankCardConfirm(@RequestBody BindBankCardConfirmReqDto bindBankCardConfirmReqDto) {
-        return bindCardManager.bindBankCardConfirmHandler(bindBankCardConfirmReqDto);
+        return openBindCardManager.bindBankCardConfirmHandler(bindBankCardConfirmReqDto);
     }
 
     /**
@@ -104,7 +103,7 @@ public class OpenAccountController {
     @ApiOperation(value = "开户申请", notes = "开户申请")
     @PostMapping("/account/apply" )
     public R openApply(@RequestBody OpenAccountReqDto openAccountReqDto) {
-        return accountOpenManager.openAccountHandler(openAccountReqDto);
+        return openApplyManager.openAccountHandler(openAccountReqDto);
     }
 
     /**
@@ -116,7 +115,7 @@ public class OpenAccountController {
     @ApiOperation(value = "签约申请", notes = "签约申请")
     @PostMapping("/sign/apply" )
     public R signApply(@RequestBody UserSignApplyReqDto userSignApplyReqDto) {
-        return signApplyManager.signApplyHandler(userSignApplyReqDto);
+        return openSignApplyManager.signApplyHandler(userSignApplyReqDto);
     }
 
     /**
@@ -128,7 +127,7 @@ public class OpenAccountController {
     @ApiOperation(value = "进件申请", notes = "进件申请")
     @PostMapping("/income/apply" )
     public R intoPiece(@RequestBody UserIncomeApplyReqDto userIncomeApplyReqDto) {
-        return incomeApplyManager.incomeApplyHandler(userIncomeApplyReqDto);
+        return openIncomeManager.incomeApplyHandler(userIncomeApplyReqDto);
     }
 
     /**

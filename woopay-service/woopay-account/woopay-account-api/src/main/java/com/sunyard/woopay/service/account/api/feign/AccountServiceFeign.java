@@ -1,13 +1,13 @@
 package com.sunyard.woopay.service.account.api.feign;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
+import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
+import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 账户服务
@@ -79,7 +79,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/elec/book/query/batch")
-    R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto);
+    R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 电子账簿查询
@@ -97,7 +97,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/elec/book/query")
-    R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto);
+    R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 电子账簿创建
@@ -124,7 +124,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/acct/trade/record")
-    R tradeAcctRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto);
+    R<AmtTradeAcctRespDto> tradeAcctRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 分账交易
@@ -133,7 +133,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/acct/trade/split")
-    R tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto);
+    R<AmtSplitAcctRespDto> tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     @RequestMapping("/elec/book/findOne")
     R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);

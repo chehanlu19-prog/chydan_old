@@ -4,7 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-public class SignApplyManager {
+public class OpenSignApplyManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -77,7 +77,7 @@ public class SignApplyManager {
             AcctLogApply acctLogApply1 = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
                             .eq(AcctLogApply::getDeletedFlag, "0")
-                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.OPEN_APPLY.getCode())
+                            .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.OPEN_APPLY.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, userSignApplyReqDto.getGalleryId()));
@@ -89,7 +89,7 @@ public class SignApplyManager {
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
                             .eq(AcctLogApply::getDeletedFlag, "0")
-                            .eq(AcctLogApply::getApplyType, OpenAcctProcessEnum.SIGN_APPLY.getCode())
+                            .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.SIGN_APPLY.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, userSignApplyReqDto.getGalleryId()));
@@ -102,7 +102,7 @@ public class SignApplyManager {
                 AcctLogApply newAcctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(userSignApplyReqDto, newAcctLogApply);
                 newAcctLogApply.setApplyData(JSONUtil.toJsonStr(userSignApplyReqDto));
-                newAcctLogApply.setApplyType(OpenAcctProcessEnum.SIGN_APPLY.getCode());
+                newAcctLogApply.setApplyType(AcctOpenProcessEnum.SIGN_APPLY.getCode());
                 newAcctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
@@ -112,7 +112,7 @@ public class SignApplyManager {
                 acctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(userSignApplyReqDto, acctLogApply);
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(userSignApplyReqDto));
-                acctLogApply.setApplyType(OpenAcctProcessEnum.SIGN_APPLY.getCode());
+                acctLogApply.setApplyType(AcctOpenProcessEnum.SIGN_APPLY.getCode());
                 acctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.insert(acctLogApply);
             }

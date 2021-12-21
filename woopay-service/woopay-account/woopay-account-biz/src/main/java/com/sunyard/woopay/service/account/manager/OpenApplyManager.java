@@ -4,7 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBindCardEnum;
-import com.sunyard.woopay.common.core.constant.enums.OpenAcctProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -37,7 +37,7 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-public class AccountOpenManager {
+public class OpenApplyManager {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -70,7 +70,7 @@ public class AccountOpenManager {
                             .eq(AcctInfoMain::getBlngSrcId, openAccountReqDto.getBlngSrcId())
                             .eq(AcctInfoMain::getGalleryId, openAccountReqDto.getGalleryId()));
             if(null != acctInfoMain){
-                if(StringUtils.equals(acctInfoMain.getStatus(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
+                if(StringUtils.equals(acctInfoMain.getStatus(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
                     return R.failed("电子账户已经完成开户申请！！！");
                 }
             } else {
@@ -91,13 +91,13 @@ public class AccountOpenManager {
             // 遍历开户进度枚举值
             AcctLogApply acctLogApply = null;
             OpenAccountDto openAccountDto = new OpenAccountDto();
-            Map<String, OpenAcctProcessEnum> openAcctProcessEnumMap = OpenAcctProcessEnum.getList();
-            for(OpenAcctProcessEnum map : openAcctProcessEnumMap.values()){
+            Map<String, AcctOpenProcessEnum> openAcctProcessEnumMap = AcctOpenProcessEnum.getList();
+            for(AcctOpenProcessEnum map : openAcctProcessEnumMap.values()){
                 Boolean status = false;
                 // 只校验影印件采集、电子账户绑卡、开户申请
-                if(!StringUtils.equals(map.getCode(), OpenAcctProcessEnum.BIND_CARD.getCode())
-                        && !StringUtils.equals(map.getCode(), OpenAcctProcessEnum.IMAGE_COLLECT.getCode())
-                        && !StringUtils.equals(map.getCode(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
+                if(!StringUtils.equals(map.getCode(), AcctOpenProcessEnum.BIND_CARD.getCode())
+                        && !StringUtils.equals(map.getCode(), AcctOpenProcessEnum.IMAGE_COLLECT.getCode())
+                        && !StringUtils.equals(map.getCode(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
                     continue;
                 }
                 log.info("执行业务校验，业务类型：{}，业务描述：{} ", map.getCode(), map.getMsg());
@@ -108,7 +108,7 @@ public class AccountOpenManager {
                         continue;
                     }
                     status = true;
-                    if(StringUtils.equals(obj.getApplyType(), OpenAcctProcessEnum.IMAGE_COLLECT.getCode())){
+                    if(StringUtils.equals(obj.getApplyType(), AcctOpenProcessEnum.IMAGE_COLLECT.getCode())){
                         if(StringUtils.equals(obj.getApplyStatus(), "S")){
                             // 影印件采集，通道返回流水号
                             openAccountDto.setImageCollectionTxSN(obj.getGalleryBackId());
@@ -116,13 +116,13 @@ public class AccountOpenManager {
                         } else {
                             return R.failed("影印件采集申请状态未成功！！！");
                         }
-                    } else if(StringUtils.equals(obj.getApplyType(), OpenAcctProcessEnum.BIND_CARD.getCode())){
+                    } else if(StringUtils.equals(obj.getApplyType(), AcctOpenProcessEnum.BIND_CARD.getCode())){
                         if(StringUtils.equals(obj.getApplyStatus(), "S")){
                             break;
                         } else {
                             return R.failed("绑卡申请状态未成功！！！");
                         }
-                    } else if(StringUtils.equals(obj.getApplyType(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
+                    } else if(StringUtils.equals(obj.getApplyType(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
                         if(StringUtils.equals(obj.getApplyStatus(), "S")){
                             // 开户成功
                             return R.ok("开户申请操作已成功完成！！！");
@@ -136,7 +136,7 @@ public class AccountOpenManager {
                         }
                     }
                 }
-                if(!status && !StringUtils.equals(map.getCode(), OpenAcctProcessEnum.OPEN_APPLY.getCode())){
+                if(!status && !StringUtils.equals(map.getCode(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
                     // 影印件采集、绑卡未完成，必须要先去处理
                     return R.failed("请务必先完成"+map.getMsg()+"处理操作！！！");
                 }
@@ -176,10 +176,10 @@ public class AccountOpenManager {
         if(null == acctLogApply){
             // 初次提交
             acctLogApply = new AcctLogApply();
-            acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+            acctLogApply.setApplyType(AcctOpenProcessEnum.OPEN_APPLY.getCode());
             BeanUtils.copyProperties(openAccountReqDto, acctLogApply);
             acctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
-            acctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+            acctLogApply.setApplyType(AcctOpenProcessEnum.OPEN_APPLY.getCode());
             acctLogApply.setGalleryReqId(sequence.nextNo());
             Boolean flag = acctLogApplyService.insert(acctLogApply);
             if(!flag){
@@ -192,7 +192,7 @@ public class AccountOpenManager {
             AcctLogApply newAcctLogApply = new AcctLogApply();
             BeanUtils.copyProperties(openAccountReqDto, newAcctLogApply);
             newAcctLogApply.setApplyData(JSONUtil.toJsonStr(openAccountReqDto));
-            newAcctLogApply.setApplyType(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+            newAcctLogApply.setApplyType(AcctOpenProcessEnum.OPEN_APPLY.getCode());
             newAcctLogApply.setGalleryReqId(sequence.nextNo());
             Boolean flag = acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
             if(!flag){
@@ -222,14 +222,14 @@ public class AccountOpenManager {
             // 状态，10=受理成功，20=处理中，30=成功，40=失败
             if(StringUtils.equals(openAccountResDto.getStatus(), "30")){
                 acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
-                acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+                acctInfoMain.setStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctBindCardEnum.SUCCESS.getCode());
                 // 业务明细结果
                 openAccountRespDto.setResult("S");
                 openAccountRespDto.setApplyId(acctLogApply.getApplyId());
             } else if(StringUtils.equals(openAccountResDto.getStatus(), "10") || StringUtils.equals(openAccountResDto.getStatus(), "20")){
                 acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
-                acctInfoMain.setStatus(OpenAcctProcessEnum.OPEN_APPLY.getCode());
+                acctInfoMain.setStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctBindCardEnum.PROCESS.getCode());
                 // 业务明细结果
                 openAccountRespDto.setResult("P");

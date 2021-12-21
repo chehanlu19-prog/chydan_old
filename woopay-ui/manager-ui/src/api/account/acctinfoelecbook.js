@@ -32,6 +32,13 @@ export function addObj(obj) {
     data: obj
   })
 }
+export function addRecharge(obj) {
+  return request({
+    url: '/exchange/exchange/order/inner/recharge',
+    method: 'post',
+    data: obj
+  })
+}
 export function addObjBook(obj) {
   return request({
     url: '/account/acctinfoelecbook/openBook',

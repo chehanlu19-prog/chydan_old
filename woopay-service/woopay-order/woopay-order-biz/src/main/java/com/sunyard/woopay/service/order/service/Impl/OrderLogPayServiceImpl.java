@@ -28,6 +28,7 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
+import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -48,17 +49,17 @@ import java.util.List;
 @Service
 public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, OrderLogPay> implements OrderLogPayService {
 
-	@Override
+    @Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
 		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());//1 待还款 2 还款中 3 已记账 4 已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
-		orderLogPay.setChargeOffStatus("1");//落账处理状态
+		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
 		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
 		orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
-		orderLogPay.setDeletedFlag("0");//未删除标记
+		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
 		return super.save(orderLogPay);
@@ -134,14 +135,16 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	/**
-	 * 更新退款订单状态
+	 * 更新支付订单状态
 	 * @return
 	 */
 	@Override
 	public boolean updateOrderStatus(String orderId, String orderStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);
-		ordPay.setOrderStatus(orderStatus);
+		if(StringUtils.isNotEmpty(orderStatus)){
+			ordPay.setOrderStatus(orderStatus);
+		}
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);
 	}
@@ -211,5 +214,16 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		queryOrderLogPayReqDto.setMerchantId(organId);
 		//进行查询
 		return R.ok(queryOrderLogPayPage(page, queryOrderLogPayReqDto));
+	}
+
+	@Override
+	public List<OrderLogPay> pageQueryRecon(OrderReconQueryReqDto orderReconQueryReqDto) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("merchant_id", orderReconQueryReqDto.getMerchantId());
+//		queryWrapper.eq("recon_date", orderReconQueryReqDto.getReconDate());
+//		queryWrapper.eq("recon_status","1"); // 对账成功
+//		queryWrapper.in("order_status", OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.REFUND_SUCCESS.getCode());
+		IPage<OrderLogPay> orderInfo =super.page(new Page(orderReconQueryReqDto.getPageNo(), orderReconQueryReqDto.getPageSize()), queryWrapper);
+		return orderInfo.getRecords();
 	}
 }

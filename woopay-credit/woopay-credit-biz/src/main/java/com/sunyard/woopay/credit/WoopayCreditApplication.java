@@ -8,6 +8,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.Import;
 import org.springframework.retry.annotation.EnableRetry;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
  * @author pigx archetype
@@ -18,6 +19,7 @@ import org.springframework.retry.annotation.EnableRetry;
 @SpringCloudApplication
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
+@EnableTransactionManagement
 @EnableRetry
 @Import(SpringContextHolder.class)
 public class WoopayCreditApplication {

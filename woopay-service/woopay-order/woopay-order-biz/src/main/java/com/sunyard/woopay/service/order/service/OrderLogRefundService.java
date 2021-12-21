@@ -21,8 +21,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
+import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRefundReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRefundRespDto;
+
+import java.util.List;
 
 /**
  * 退款订单流水表
@@ -36,9 +39,15 @@ public interface OrderLogRefundService extends IService<OrderLogRefund> {
 
 	OrderLogRefund queryByOutOrderId(String outOrderId);
 
-	boolean updateRefundStatus(String refundId,String refundStatus,String chargeOffStatus);
+	boolean updateRefundStatus(String refundId,String refundStatus,String splitStatus,String chargeOffStatus,String notifyCreditStatus);
 
 	QueryOrderLogRefundRespDto queryOrderLogRefundPage(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto);
 
 	R queryOrderLogRefundPageM(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto);
+
+	List<OrderLogRefund> pageQueryRecon(OrderReconQueryReqDto pageQueryRecon);
+
+	List<OrderLogRefund> queryByOrderStatus(String refundStatus, String splitStatus, String chargeOffStatus,String refundType);
+
+
 }

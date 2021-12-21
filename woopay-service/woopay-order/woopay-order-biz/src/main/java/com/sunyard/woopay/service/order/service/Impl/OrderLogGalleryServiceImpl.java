@@ -18,6 +18,8 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.mapper.OrderLogGalleryMapper;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
@@ -37,8 +39,8 @@ public class OrderLogGalleryServiceImpl extends ServiceImpl<OrderLogGalleryMappe
 	@Override
 	public boolean saveInfo(OrderLogGallery orderLogGallery) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		orderLogGallery.setTrxStatus("1");//1 待支付、2 支付中、3 已支付、4支付失败 5 已记账
-		orderLogGallery.setDeletedFlag("0");//未删除标记
+		orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.WAIT_PAY.getCode());//1 待支付、2 支付中、3 已支付、4支付失败 5 已记账
+		orderLogGallery.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogGallery.setUpdatedTime(currentTime);
 		orderLogGallery.setCreatedTime(currentTime);
 		return super.save(orderLogGallery);

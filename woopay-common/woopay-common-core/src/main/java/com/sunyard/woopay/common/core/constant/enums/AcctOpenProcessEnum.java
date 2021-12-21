@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * 开户申请枚举
  */
-public enum OpenAcctProcessEnum implements EnumAware {
+public enum AcctOpenProcessEnum implements EnumAware {
 
     IMAGE_COLLECT("01", "影印件采集"),
     BIND_CARD("02", "绑卡申请"),
@@ -20,22 +20,22 @@ public enum OpenAcctProcessEnum implements EnumAware {
     private String code;
     private String msg;
 
-    private static Map<String, OpenAcctProcessEnum> map;
+    private static Map<String, AcctOpenProcessEnum> map;
 
-    OpenAcctProcessEnum(String code, String name) {
+    AcctOpenProcessEnum(String code, String name) {
         this.code = code;
         this.msg = name;
         put(code, this);
     }
 
-    public static void put(String code, OpenAcctProcessEnum openAcctProcessEnum) {
+    public static void put(String code, AcctOpenProcessEnum acctOpenProcessEnum) {
         if (MapUtils.isEmpty(map)) {
             map = new HashMap<>();
         }
-        map.put(code, openAcctProcessEnum);
+        map.put(code, acctOpenProcessEnum);
     }
 
-    public static OpenAcctProcessEnum get(String code) {
+    public static AcctOpenProcessEnum get(String code) {
         return map.get(code);
     }
 
@@ -49,7 +49,7 @@ public enum OpenAcctProcessEnum implements EnumAware {
         return msg;
     }
 
-    public static Map<String, OpenAcctProcessEnum> getList() {
+    public static Map<String, AcctOpenProcessEnum> getList() {
         return map;
     }
 }

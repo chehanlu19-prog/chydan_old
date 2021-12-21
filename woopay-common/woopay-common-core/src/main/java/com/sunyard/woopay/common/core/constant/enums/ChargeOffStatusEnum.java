@@ -6,34 +6,33 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 分账标识
+ * 退款状态枚举
  */
-public enum AllocationFlagEnum implements EnumAware {
+public enum ChargeOffStatusEnum implements EnumAware {
 
-    NO("N", "未分账"),
-    FAILD("F", "分账失败"),
-    EXECUTE("E", "分账中"),
-    YES("Y", "已分账");
+    WAIT_ACCT("1", "待落账"),
+	ACCTING("2", "落账中"),
+	ACCT_SUCCESS("3", "已落账");
 
     private String code;
     private String msg;
 
-    private static Map<String, AllocationFlagEnum> map;
+    private static Map<String, ChargeOffStatusEnum> map;
 
-    AllocationFlagEnum(String code, String name) {
+    ChargeOffStatusEnum(String code, String name) {
         this.code = code;
         this.msg = name;
         put(code, this);
     }
 
-    public static void put(String code, AllocationFlagEnum acctFlagEnum) {
+    public static void put(String code, ChargeOffStatusEnum openAcctProcessEnum) {
         if (MapUtils.isEmpty(map)) {
             map = new HashMap<>();
         }
-        map.put(code, acctFlagEnum);
+        map.put(code, openAcctProcessEnum);
     }
 
-    public static AllocationFlagEnum get(String code) {
+    public static ChargeOffStatusEnum get(String code) {
         return map.get(code);
     }
 
@@ -45,5 +44,9 @@ public enum AllocationFlagEnum implements EnumAware {
     @Override
     public String getMsg() {
         return msg;
+    }
+
+    public static Map<String, ChargeOffStatusEnum> getList() {
+        return map;
     }
 }

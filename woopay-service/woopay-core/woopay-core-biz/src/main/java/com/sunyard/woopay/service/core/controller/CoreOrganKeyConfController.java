@@ -20,13 +20,14 @@ package com.sunyard.woopay.service.core.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
 import com.sunyard.woopay.service.core.service.CoreOrganKeyConfService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -54,6 +55,7 @@ public class CoreOrganKeyConfController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_view')" )
     public R getCoreOrganKeyConfPage(Page page, CoreOrganKeyConf coreOrganKeyConf) {
+		coreOrganKeyConf.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
         return R.ok(coreOrganKeyConfService.page(page, Wrappers.query(coreOrganKeyConf)));
     }
 
@@ -80,13 +82,7 @@ public class CoreOrganKeyConfController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_add')" )
     public R save(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
-		Boolean result = coreOrganKeyConfService.saveInfo(coreOrganKeyConf);
-		if(result){
-			return R.ok(null,"添加成功");
-		}else {
-		    return R.failed("添加失败");
-		}
-
+		return coreOrganKeyConfService.saveInfo(coreOrganKeyConf);
     }
 
     /**

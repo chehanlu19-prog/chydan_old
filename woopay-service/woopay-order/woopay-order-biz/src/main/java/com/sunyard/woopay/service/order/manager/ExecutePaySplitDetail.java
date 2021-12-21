@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -14,6 +15,7 @@ import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
@@ -39,7 +41,7 @@ import java.util.Map;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class SplitAcctDetail {
+public class ExecutePaySplitDetail {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -65,18 +67,11 @@ public class SplitAcctDetail {
 	 */
 	@Transactional(rollbackFor = {Exception.class} )
 	public R splitAcctDetail(OrderLogPay ordPay){
-		ordPay.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
-		ordPay.setUpdatedTime(LocalDateTime.now());
-		if(!orderLogPayService.updateById(ordPay)){
-			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
-			return R.failed("更新订单号");
-		}
-
 		log.info("查询支付的账簿信息 收款账簿+退款备付金账簿");
 		R mchResult = accountManage.queryElecBook(ordPay, OrderTypeEnum.PAY.getCode());
 		if(mchResult.isFail()){
 			log.info("查询商户的账簿信息失败,失败原因：{}",mchResult.getMsg());
-			throw new RuntimeException(mchResult.getMsg());
+			throw new OrderException(mchResult.getMsg());
 		}
 		List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>)  mchResult.getData();
 		log.info("查询商户的账簿信息返回结果：{}",mchResult.getData());
@@ -103,7 +98,13 @@ public class SplitAcctDetail {
 		//账户中心记账列表
 		List<OrderLogSplit> bookList = new ArrayList<>();
 		Map splitMap = new HashMap();
-
+		//更新订单表分账状态为：分账中
+		ordPay.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		if(!orderLogPayService.updateById(ordPay)){
+			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
+			throw new OrderException("更新订单分账状态失败");
+		}
 		log.info("分平台服务费:商户收款户->平台服务费");
 		OrderLogSplit platSplit =splitCreate("00",ordPay.getPlatFeeAmt(),ordPay.getOrderId(),mchAcctElecBook,platElecBookList);
 		orderLogSplitService.saveInfo(platSplit);
@@ -125,7 +126,8 @@ public class SplitAcctDetail {
 		log.info("营销分账");
 		R mktResult = createMktFeeSplit(ordPay,mchAcctElecBook);
 		if(mktResult.isFail()){
-			return mktResult;
+			log.info("营销分账失败,失败原因：{}",mktResult.getMsg());
+			throw new OrderException(mktResult.getMsg());
 		}
 		List<OrderLogSplit> list = (List<OrderLogSplit>)mktResult.getData();
 		if(list !=null && list.size()>0){
@@ -195,7 +197,7 @@ public class SplitAcctDetail {
 		List<OrderLogSplit> mktSplitList = new ArrayList<>();
 		for (OrderLogAdjust orderLogAdjust: list){
 			log.info("查询营销的出账账簿信息:{}",orderLogAdjust.getOutAcctNo());
-			R result = accountFeign.queryElecBook(orderLogAdjust.getOutAcctNo());
+			R result = accountFeign.queryElecBook(orderLogAdjust.getOutAcctNo(),SecurityConstants.FROM_IN);
 			if(result.isFail()){
 				return result;
 			}
@@ -233,5 +235,6 @@ public class SplitAcctDetail {
 		}
 		return R.ok(mktSplitList);
 	}
+
 
 }
