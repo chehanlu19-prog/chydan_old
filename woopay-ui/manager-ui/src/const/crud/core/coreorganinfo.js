@@ -473,14 +473,16 @@ export const tableOptionCorporation = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "开户银行",
           "prop": "bankID",
           "span": 12,
+          "dicUrl": "/core/coredict/selectBankCode",
+          filterable: true,
           "rules": [
             {
               required: true,
-              message: '请输入绑定银行',
+              message: '请选择绑定银行',
             }],
         },
         {
@@ -1252,14 +1254,16 @@ export const tableOptionRetailer = {
               }],
           },
           {
-            "type": "input",
+            "type": "select",
             "label": "开户银行",
             "prop": "bankID",
             "span": 12,
+            "dicUrl": "/core/coredict/selectBankCode",
+            filterable: true,
             "rules": [
               {
                 required: true,
-                message: '请输入开户银行',
+                message: '请选择绑定银行',
               }],
           },
           {
@@ -1613,6 +1617,13 @@ export const openAccountCorporationOption = {
       prop: 'CorporationPhoto',
       column: [
         {
+          label: "申请结果",
+          prop: 'corporationPhotoApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "upload",
           "label": "统⼀社会代码征",
           "prop": "unifiedSocialCreditImage",
@@ -1680,6 +1691,13 @@ export const openAccountCorporationOption = {
       "column": [
         //绑卡信息
         {
+          label: '申请结果',
+          prop: 'bankAccountApplyMsg',
+          formslot:true,
+          "span": 24,
+          display: false
+        },
+        {
           "type": "input",
           "label": "银⾏账户绑定流⽔号",
           "prop": "bindingTxSN",
@@ -1693,15 +1711,17 @@ export const openAccountCorporationOption = {
             }],
         },
         {
-          "type": "input",
+          "type": "select",
           "label": "绑定银行",
           "prop": "bankID",
           disabled: true,
+          "dicUrl": "/core/coredict/selectBankCode",
+          filterable: true,
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入绑定银行',
+              message: '请选择绑定银行',
             }],
         },
         {
@@ -1834,6 +1854,13 @@ export const openAccountCorporationOption = {
       "icon": 'el-icon-edit-outline',
       "column": [
         {
+          label: '申请结果',
+          prop: 'bindConfirmApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "input",
           "label": "银行绑定账户流水",
           "prop": "txSN",
@@ -1889,6 +1916,13 @@ export const openAccountCorporationOption = {
       prop: 'CorporationInfo',
       column: [
         //企业信息：CorporationInfo
+        {
+          label: '申请结果',
+          prop: 'corporationInfoApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
         {
           "type": "input",
           "label": "编号",
@@ -2278,6 +2312,13 @@ export const openAccountCorporationOption = {
       "icon": 'el-icon-edit-outline',
       "column": [
         {
+          label: '申请结果',
+          prop: 'signApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "select",
           "label": "协议模板编号",
           "prop": "protocolNumber",
@@ -2340,7 +2381,12 @@ export const openAccountCorporationOption = {
               required: false,
               message: '请输入经办人身份证号',
             }],
-        }
+        },
+        {
+          prop: 'redirectUrl',
+          formslot:true,
+          span: 24,
+        },
       ]
     },
     {
@@ -2350,6 +2396,13 @@ export const openAccountCorporationOption = {
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
+        {
+          label: '申请结果',
+          prop: 'bindingApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
         {
           "type": "select",
           "label": "行业类别",
@@ -2429,6 +2482,13 @@ export const openAccountRetailerOption = {
       "icon": 'el-icon-edit-outline',
       "column": [
         {
+          label: '申请结果',
+          prop: 'corporationPhotoApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "upload",
           "label": "个体工商营业执照",
           "prop": "retailerLicenseImg",
@@ -2478,6 +2538,13 @@ export const openAccountRetailerOption = {
       "icon": 'el-icon-edit-outline',
       "column": [//绑卡信息
         {
+          label: '申请结果',
+          prop: 'bankAccountApplyMsg',
+          formslot:true,
+          "span": 24,
+          display: false
+        },
+        {
           "type": "input",
           "label": "账户号码",
           "prop": "bankAccountNumber",
@@ -2502,15 +2569,17 @@ export const openAccountRetailerOption = {
             }],
         },
         {
-          "type": "input",
-          "label": "开户银行",
+          "type": "select",
+          "label": "绑定银行",
           "prop": "bankID",
           disabled: true,
+          "dicUrl": "/core/coredict/selectBankCode",
+          filterable: true,
           "span": 12,
           "rules": [
             {
               required: true,
-              message: '请输入开户银行',
+              message: '请选择绑定银行',
             }],
         },
         {
@@ -2576,6 +2645,13 @@ export const openAccountRetailerOption = {
       "icon": 'el-icon-edit-outline',
       "column": [
         {
+          label: '申请结果',
+          prop: 'bindConfirmApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "input",
           "label": "短信验证码",
           "prop": "smscode",
@@ -2593,6 +2669,13 @@ export const openAccountRetailerOption = {
       "prop": 'retailerBussInfo',
       "icon": 'el-icon-edit-outline',
       "column": [
+        {
+          label: '申请结果',
+          prop: 'corporationInfoApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
         {
           "type": "input",
           "label": "统一社会信用代码",
@@ -2847,6 +2930,13 @@ export const openAccountRetailerOption = {
       "icon": 'el-icon-edit-outline',
       "column": [
         {
+          label: '申请结果',
+          prop: 'signApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "select",
           "label": "协议模板编号",
           "prop": "protocolNumber",
@@ -2909,7 +2999,12 @@ export const openAccountRetailerOption = {
               required: false,
               message: '请输入经办人身份证号',
             }],
-        }
+        },
+        {
+          prop: 'redirectUrl',
+          formslot:true,
+          span: 24,
+        },
       ]
     },
     {
@@ -2919,6 +3014,13 @@ export const openAccountRetailerOption = {
       "colors":"#F7BA2A",
       "icon": 'el-icon-edit-outline',
       "column": [
+        {
+          label: '申请结果',
+          prop: 'bindingApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
         {
           "type": "select",
           "label": "行业类别",
