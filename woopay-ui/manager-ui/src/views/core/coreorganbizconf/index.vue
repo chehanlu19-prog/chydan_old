@@ -24,6 +24,7 @@
                        :table-loading="tableLoading"
                        :option="tableOption"
                        :before-open="beforeOpen"
+                       :before-close="beforeClose"
                        v-model="form"
                        @on-load="getList"
                        @search-change="searchChange"
@@ -60,7 +61,12 @@
                 tableOption: tableOption
             }
         },
-        
+        mounted() {
+          selectOrganList('').then(res=>{
+             tableOption.column[1].dicData=res.data.data;
+          })
+        },
+
         computed: {
 
             ...mapGetters(['permissions']),
@@ -73,6 +79,11 @@
             }
         },
         methods: {
+          beforeClose(done,type){
+             delete tableOption.column[0].cascaderItem;
+             tableOption.column[1].dicUrl="/core/coreorganinfo/all/selectDic";
+              done();
+          },
           beforeOpen(done,type){
             if(type=="edit"){
               done();
@@ -97,9 +108,7 @@
                 }).catch(() => {
                     this.tableLoading=false
                 })
-                // selectOrganList('').then(res=>{
-                //    tableOption.column[1].dicData=res.data.data;
-                // })
+
             },
             rowDel: function (row, index) {
                 this.$confirm('是否确认删除ID为' + row.id, '提示', {
