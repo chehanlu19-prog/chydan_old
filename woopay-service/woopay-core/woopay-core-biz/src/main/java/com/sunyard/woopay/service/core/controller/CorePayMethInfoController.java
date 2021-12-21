@@ -55,7 +55,7 @@ public class CorePayMethInfoController {
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_view')" )
     public R getCorePayMethInfoPage(Page page, CorePayMethInfo corePayMethInfo) {
 		corePayMethInfo.setDeletedFlag("0");
-        return R.ok(corePayMethInfoService.page(page, Wrappers.query(corePayMethInfo).eq("deleted_flag","0").orderByDesc("created_time")));
+        return R.ok(corePayMethInfoService.page(page, Wrappers.query(corePayMethInfo).orderByDesc("created_time")));
     }
 
 
@@ -68,6 +68,7 @@ public class CorePayMethInfoController {
     @GetMapping("/{payMethId}" )
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_view')" )
     public R getById(@PathVariable("payMethId" ) String payMethId) {
+
         return R.ok(corePayMethInfoService.getById(payMethId));
     }
 
@@ -81,7 +82,7 @@ public class CorePayMethInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_add')" )
     public R save(@RequestBody CorePayMethInfo corePayMethInfo) {
-        return R.ok(corePayMethInfoService.saveInfo(corePayMethInfo));
+        return corePayMethInfoService.saveInfo(corePayMethInfo);
     }
 
     /**

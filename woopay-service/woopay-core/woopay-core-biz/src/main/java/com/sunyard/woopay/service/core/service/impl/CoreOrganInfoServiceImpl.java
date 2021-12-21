@@ -129,6 +129,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public List<CoreOrganInfo> selectDicAll() {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("DELETED_FLAG", "0");
 		return baseMapper.selectList(queryWrapper);
 	}
 

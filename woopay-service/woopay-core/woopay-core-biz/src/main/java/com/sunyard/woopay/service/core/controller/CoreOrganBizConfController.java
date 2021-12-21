@@ -81,7 +81,7 @@ public class CoreOrganBizConfController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreorganbizconf_add')" )
     public R save(@RequestBody CoreOrganBizConf coreOrganBizConf) {
-        return R.ok(coreOrganBizConfService.saveInfo(coreOrganBizConf));
+        return coreOrganBizConfService.saveInfo(coreOrganBizConf);
     }
 
     /**

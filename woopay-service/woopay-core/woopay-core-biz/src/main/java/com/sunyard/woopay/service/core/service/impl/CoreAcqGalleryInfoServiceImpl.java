@@ -23,7 +23,6 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreAcqGalleryInfoMapper;
 import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,6 +78,7 @@ public class CoreAcqGalleryInfoServiceImpl extends ServiceImpl<CoreAcqGalleryInf
 
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("gallery_name",coreAcqGalleryInfo.getGalleryName());
+		queryWrapper.eq("DELETED_FLAG", "0");
 		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 
 	}
@@ -94,6 +94,7 @@ public class CoreAcqGalleryInfoServiceImpl extends ServiceImpl<CoreAcqGalleryInf
 	@Override
 	public List<CoreAcqGalleryInfo> selectDic() {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("DELETED_FLAG", "0");
 		return baseMapper.selectList(queryWrapper);
 	}
 }
