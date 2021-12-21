@@ -1,3 +1,4 @@
+/*
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -28,11 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 
+*/
 /**
  * @Description:
  * @Auther: li.xiang
  * @create: 2021/12/20
- */
+ *//*
+
 @Slf4j
 @Service
 @AllArgsConstructor
@@ -58,10 +61,12 @@ public class ExecuteRefundGallery {
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogGalleryService orderLogGalleryService;
 
-	/**
+	*/
+/**
 	 * 中金退款
 	 * @return
-	 */
+	 *//*
+
 	@Transactional(rollbackFor = {Exception.class} )
 	public RefundResDto galleryRefund(OrderLogRefund orderLogRefund){
 		try {
@@ -71,24 +76,19 @@ public class ExecuteRefundGallery {
 			//根据订单号查原通道流水
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("order_id",orderLogPay.getOrderId());
-			queryWrapper.eq("order_type","00");
+			queryWrapper.eq("order_type",OrderTypeEnum.PAY.getCode());
+			queryWrapper.eq("trx_status",GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
 			OrderLogGallery oriOrderLogGallery=orderLogGalleryService.getOne(queryWrapper);
 			//创建通道流水
-			OrderLogGallery orderLogGallery =orderLogGalleryCreate(orderLogRefund);
-			if(!orderLogGalleryService.saveInfo(orderLogGallery)){
+			OrderLogGallery refundLogGallery =orderLogGalleryCreate(orderLogRefund);
+			if(!orderLogGalleryService.saveInfo(refundLogGallery)){
 				log.info("登记通道流水表失败");
 				throw new OrderException("登记通道流水表失败");
-			}
-			//更新通道流水为支付中
-			boolean updateFlag = orderLogGalleryService.updateGalleryStatus(orderLogGallery, GalleryOrderStatusEnum.PAYTING.getCode());
-			if(!updateFlag){
-				log.info("更新通道流水表失败");
-				throw new OrderException("更新通道流水表失败");
 			}
 			//1.商户退回客户首付金额 2.查询借据表已经还款金额 商户退回客户已经还款金额（逾期金额也退）（支付通道流水表创建）
 			RefundDto refundDto = new RefundDto();
 			refundDto.setNoticeURL(orderLogRefund.getNotifyUrl());
-			refundDto.setTxSN(orderLogRefund.getRefundId());//退款交易流水号
+			refundDto.setTxSN(refundLogGallery.getGalleryOrderId());//退款交易流水号
 			refundDto.setPaymentTxSN(oriOrderLogGallery.getGalleryOrderId());//原支付交易流水号
 			refundDto.setSourceTxTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));//原支付交易时间,格式：yyyyMMdd
 			refundDto.setAmount(orderLogRefund.getOrderShRefundAmt().toString());//退款金额，单位：分，不能大于可退款金额
@@ -100,6 +100,8 @@ public class ExecuteRefundGallery {
 				throw new OrderException("调通道退款返回报错:"+result.getMsg());
 			}
 			RefundResDto resDto = ConvertUtils.convertData(result.getData(),RefundResDto.class);
+
+
 			return resDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -107,10 +109,12 @@ public class ExecuteRefundGallery {
 		}
 	}
 
-	/**
+	*/
+/**
 	 * 退款订单创建通道支付流水表
 	 * @return
-	 */
+	 *//*
+
 	public OrderLogGallery orderLogGalleryCreate(OrderLogRefund orderLogRefund){
 		try {
 			OrderLogGallery orderLogGallery = new OrderLogGallery();
@@ -154,3 +158,4 @@ public class ExecuteRefundGallery {
 
 
 }
+*/
