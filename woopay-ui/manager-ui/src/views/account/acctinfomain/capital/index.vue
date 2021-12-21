@@ -166,7 +166,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="充值金额" prop="actionAmt">
+            <el-form-item label="充值金额(元)" prop="actionAmt">
               <el-input v-model="dataForm.actionAmt" type="number" precision="2"></el-input>
             </el-form-item>
           </el-col>
