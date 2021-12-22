@@ -35,10 +35,7 @@ public class AmtTradeAcctReqDto implements Serializable,Validate {
     private String bookType;
 
     @NotNull
-    @ApiModelProperty(value="账务类型：01-支付 02-退款 03-分账 04-提现 05-充值")
-    private String acctType;
-
-    @ApiModelProperty(value="交易场景")
+    @ApiModelProperty(value="交易场景：01-支付 02-退款 03-充值 04-提现")
     private String trxScenes;
 
     @NotNull
@@ -49,20 +46,8 @@ public class AmtTradeAcctReqDto implements Serializable,Validate {
     @ApiModelProperty(value="记账金额")
     private String acctAmt;
 
-    @ApiModelProperty(value="备注")
-    private String remark;
-
-    @ApiModelProperty(value="备用1")
-    private String reserve1;
-
-    @ApiModelProperty(value="备用2")
-    private String reserve2;
-
-    @ApiModelProperty(value="备用3")
-    private String reserve3;
-
-    @ApiModelProperty(value="备用4")
-    private Object reserve4;
+    @ApiModelProperty(value="记账描述")
+    private String description;
 
     @Override
     public void validateParam() {
