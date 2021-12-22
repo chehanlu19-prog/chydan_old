@@ -1,6 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.controller;
 
-import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
@@ -19,6 +19,7 @@ import org.w3c.dom.Document;
 import payment.api.notice.NoticeRequest;
 import payment.api.notice.NoticeResponse;
 
+import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.Map;
 
@@ -57,8 +58,15 @@ public class NotifyController {
     public String notify(@RequestBody String request) throws Exception {
 
 		log.info("接收到的json={}",request);
+		String data[] = request.split("&");
+		String msg = StringUtils.trim(data[1]);
+		String sign = StringUtils.trim(data[4]);
+		String signature = msg.substring(msg.indexOf("=")+1);
+		String message = sign.substring(sign.indexOf("=")+1);
+		message = URLDecoder.decode(message,"UTF-8");
+		signature =URLDecoder.decode(signature,"UTF-8");
 		//将JSON转为InteractionDto类
-		InteractionDto interactionDto = JSONUtil.toBean(request, InteractionDto.class);
+		InteractionDto interactionDto = new InteractionDto(message,signature);
 		log.info("notify Message={}",interactionDto.getMessage());
 		log.info("notify Signature={}",interactionDto.getSignature());
 		//进行验签
