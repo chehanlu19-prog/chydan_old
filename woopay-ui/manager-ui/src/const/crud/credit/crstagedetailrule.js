@@ -1,5 +1,5 @@
 const validateNum = (rule, value, callback) => {
-  if (window.boxType === 'edit') callback()
+  /*if (window.boxType === 'edit') callback()*/
   if(!(/(^[1-9]\d*$)/.test(value))){
     callback(new Error('请输入正整数！'))
   }else{
@@ -8,7 +8,7 @@ const validateNum = (rule, value, callback) => {
 };
 
 const validateDownPaymentRatio = (rule, value, callback) => {
-  if (window.boxType === 'edit') callback()
+  /*if (window.boxType === 'edit') callback()*/
   if(value>=0 && value<1){
     callback()
   }else{
@@ -106,7 +106,15 @@ export const tableOption = {
       "type": "input",
       "label": "规则描述",
       "prop": "ruleDesc",
-      "span": 12
+      "span": 12,
+      rules: [
+        {
+          required: false,
+          message: '',
+        },
+        { max: 128, message: '长度在 128 个字符内', trigger: 'blur' }
+      ]
+
     },	  {
       "type": "input",
       "label": "创建人",
