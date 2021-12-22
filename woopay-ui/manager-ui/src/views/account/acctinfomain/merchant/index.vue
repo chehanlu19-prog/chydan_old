@@ -1,39 +1,11 @@
 <template>
   <div class="mod-config">
+  
     <basic-container>
-
-      <el-form :inline="true" :model="formInline" class="demo-form-inline" ref="formInline">
-        <el-row :gutter="20">
-
-          <el-col :span="5">
-            <el-form-item label="机构名称" prop="blngSrcId">
-              <el-select v-model="formInline.blngSrcId">
-                <el-option v-for="(item,index) in acctNoData" :key="index" :label="item.name" :value="item.organId">
-                </el-option>
-              </el-select>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="5">
-            <el-form-item label="账户状态" prop="status">
-              <el-select v-model="formInline.status">
-                <el-option v-for="(item,index) in statusData" :key="index" :label="item.label" :value="item.value">
-                </el-option>
-              </el-select>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="5">
-            <el-form-item>
-              <el-button type="primary" icon="el-icon-search" @click="getDataList">查询</el-button>
-              <el-button @click="resetForm" icon="el-icon-delete">清空</el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-
-
-      </el-form>
+  <el-row>
+      <el-button class="filter-item" type="primary" size="small" icon="el-icon-refresh-left" @click="getDataList">刷新
+      </el-button>
+    </el-row>
 
       <div class="avue-crud">
         <el-table :data="dataList" border row-key="unid" v-loading="dataListLoading"
