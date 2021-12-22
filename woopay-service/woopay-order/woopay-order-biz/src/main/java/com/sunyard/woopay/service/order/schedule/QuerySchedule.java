@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.order.schedule;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
@@ -33,9 +32,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -124,11 +120,11 @@ public class QuerySchedule {
 	@XxlJob("refundResultQueryHander")
 	public void refundResultQuery() {
 		//查询退款流水表中为退款中的流水
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("refund_status", RefundStatusEnum.REFUNDING.getCode());
-		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.list(queryWrapper);
+		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.queryByOrderStatus(RefundStatusEnum.REFUNDING.getCode(), "","","");
+		if(orderLogRefundList.isEmpty()){
+			log.info("未查询到退款中的退款订单列表！");
+			return;
+		}
 		for(OrderLogRefund orderLogRefund :orderLogRefundList){
 			String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
 			if(StringUtils.isEmpty(galleryId)){

@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganBizConf;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.service.core.dto.req.InnerPayMethInfoQueryDto;
@@ -33,7 +34,7 @@ import java.util.List;
  */
 public interface CoreOrganBizConfService extends IService<CoreOrganBizConf> {
 
-	Boolean saveInfo(CoreOrganBizConf coreOrganBizConf);
+	R<String> saveInfo(CoreOrganBizConf coreOrganBizConf);
 
 	Boolean updateInfo(CoreOrganBizConf coreOrganBizConf);
 

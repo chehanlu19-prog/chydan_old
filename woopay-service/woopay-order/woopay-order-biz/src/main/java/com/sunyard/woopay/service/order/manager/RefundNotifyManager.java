@@ -1,28 +1,29 @@
 package com.sunyard.woopay.service.order.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
+import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description:
@@ -33,6 +34,10 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class RefundNotifyManager {
+
+	@Autowired
+	@Qualifier
+	private Map<String, NotifyService> notifyServiceMap;
 
 	@Autowired
 	private IntoFeign intoFeign;
@@ -78,10 +83,9 @@ public class RefundNotifyManager {
 			if (!refundFlag){
 				return R.failed("更新退款订单流水号失败！");
 			}
-
 			//根据订单编号的父订单编号查询所有子退款订单
 			QueryWrapper fWrapper = new QueryWrapper();
-			fWrapper.eq("refund_id",reqDto.getRefundId());
+			fWrapper.eq("prnt_refund_id",orderLogRefund.getPrntRefundId());
 			List<OrderLogRefund> orderLogRefundList =orderLogRefundService.list(fWrapper);
 			if(orderLogRefundList.size()<=0){
 				return R.failed("未查到退款订单信息！");
@@ -100,14 +104,18 @@ public class RefundNotifyManager {
 			boolean flag = reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode());
 			if(flag){
 				//更新主订单表的状态为-退款成功
-
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 				//退还款单的时候，需要调信贷，客户退款通知
 				if(orderLogRefund.getRefundType().equals("01")){
-					R refundNotify = intoFeign.custRefundNotify(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId()), SecurityConstants.FROM_IN);
+				/*	R refundNotify = intoFeign.custRefundNotify(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId()), SecurityConstants.FROM_IN);
 					if(refundNotify.isFail()){
 						return R.failed(RespCode.FAIL.value(), "调信贷中心：【客户退款通知失败】");
+					}*/
+					NotifyService notifyService = notifyServiceMap.get("cust");
+					if(notifyService == null){
+						throw new RuntimeException("不支持该交易类型");
 					}
+					notifyService.sendMessage(JSONUtil.toJsonStr(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId())));
 				}
 			}
 			//TODO 调营销系统 营销回退

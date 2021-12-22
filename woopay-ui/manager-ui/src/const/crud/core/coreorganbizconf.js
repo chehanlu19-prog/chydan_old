@@ -59,14 +59,14 @@ export const tableOption = {
     },
     {
       "type": "select",
-      "label": "支付渠道",
+      "label": "支付产品类型",
       "prop": "payChannel",
       editDisabled: true,
       "dicUrl": '/admin/dict/type/biz_channel',
       rules: [
         {
           required: true,
-          message: '请选择支付渠道',
+          message: '请选择支付产品类型',
         }
       ],
       "span": 12

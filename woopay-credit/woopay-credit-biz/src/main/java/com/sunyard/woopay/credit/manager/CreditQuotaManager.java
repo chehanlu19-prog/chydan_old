@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
@@ -155,7 +156,8 @@ public class CreditQuotaManager {
 			customerInCome.setIdType("0");
 			log.info("调资方客户进件入参：{}",customerInCome);
 			CustInComeRespDto custInComeRespDto = funderManager.customerIncome(customerInCome);
-			if("F".equals(custInComeRespDto.getResult())){
+			log.info("调资方客户进件出参：{}",custInComeRespDto);
+			if("F".equals(custInComeRespDto.getResult()) || null == custInComeRespDto){
 				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed("风控准入成功，通知资金方失败");
 			}
@@ -389,6 +391,13 @@ public class CreditQuotaManager {
 		try {
 			//参数校验
 			reqDto.validateParam();
+			//判断客户号是否已经做过授信
+			QueryWrapper wrapper = new QueryWrapper();
+			wrapper.eq("customer_id",reqDto.getCustomerId());
+			CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(wrapper);
+			if(null == crUserCreditInfo){
+				return R.failed("该客户未做授信，无法申请借款");
+			}
 			CustBorrowApply custBorrowApply = new CustBorrowApply();
 			if(StringUtils.isEmpty(reqDto.getCurrency())){
 				custBorrowApply.setCurrency("CNY");
@@ -402,6 +411,7 @@ public class CreditQuotaManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustBorrowApply(custBorrowApply);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("客户借款申请出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				return R.failed("客户借款申请失败");
 			}
@@ -412,6 +422,7 @@ public class CreditQuotaManager {
 			quotaChangeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
 			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getBorrowAmt()));
 			R result = quotaChange(quotaChangeReqDto);
+			log.info("冻结额度出参：{}",result);
 			if(result.isFail()){
 				return R.failed("客户借款申请成功后冻结额度失败");
 			}

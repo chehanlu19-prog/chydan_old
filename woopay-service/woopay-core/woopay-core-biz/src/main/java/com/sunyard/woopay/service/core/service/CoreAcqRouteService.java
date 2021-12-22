@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 
 /**
@@ -30,7 +31,7 @@ import com.sunyard.woopay.data.entity.CoreAcqRoute;
 public interface CoreAcqRouteService extends IService<CoreAcqRoute> {
 	Page<CoreAcqRoute> pageInfo(Page page,CoreAcqRoute coreAcqRoute);
 
-	Boolean saveInfo(CoreAcqRoute coreAcqRoute);
+	R<String> saveInfo(CoreAcqRoute coreAcqRoute);
 
 	Boolean updateInfo(CoreAcqRoute coreAcqRoute);
 

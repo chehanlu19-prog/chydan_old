@@ -23,7 +23,7 @@
       </el-select>
 
     </el-form-item>
-    <el-form-item label="计费类目" prop="category">
+    <el-form-item label="计费类目" prop="category" v-if="dataForm.type=='01' || dataForm.type=='02'">
       <el-select v-model="dataForm.category" placeholder="计费类目" style="width:100%">
         <el-option v-for="(item,index) in CalccategoryList" :key="index" :label="item.label" :value="item.value">
         </el-option>

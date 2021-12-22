@@ -108,10 +108,12 @@ public class CalculateFeeManage {
 			queryWrapper.eq("DELETED_FLAG", "0");
 			calcCostRule = calcCostRuleService.getOne(queryWrapper);
 		}else {
+			log.info("计费类型不存在 {},计费类型 {}", reqDto.getBlingSrcId(), reqDto.getType());
 			return R.failed(CalcFeeError.NO_CALC_TYPE.getMsg());
 		}
 
 		if (calcCostRule == null || isEmpty(calcCostRule.getFormula())) {
+			log.info("计费规则不存在 所属源编号 {},计费类型 {}", reqDto.getBlingSrcId(), reqDto.getType());
 			return R.failed(CalcFeeError.NO_CALC_RULE.getMsg());
 		}
 
