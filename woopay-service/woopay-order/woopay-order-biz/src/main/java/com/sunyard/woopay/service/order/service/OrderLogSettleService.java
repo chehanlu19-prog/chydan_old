@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
+import com.sunyard.woopay.data.po.CollectionPo;
 
 /**
  * 结算日志表
@@ -29,4 +30,6 @@ import com.sunyard.woopay.data.entity.OrderLogSettle;
 public interface OrderLogSettleService extends IService<OrderLogSettle> {
 
     OrderLogSettle findOne(String organId, String billDate);
+
+    CollectionPo calcInAmt(String organId, String billDate);
 }
