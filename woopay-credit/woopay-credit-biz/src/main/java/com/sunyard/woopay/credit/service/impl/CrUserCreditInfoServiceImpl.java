@@ -18,7 +18,10 @@ package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
@@ -70,6 +73,26 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 		//授信状态
 		crUserCreditInfo.setCreditStatus(CreditStatusEnum.WAIT_CREDIT.getCode());
 		return super.save(crUserCreditInfo);
+	}
+
+	@Override
+	public Boolean userCreditIsExist(CrUserCreditInfo crUserCreditInfo) {
+
+		//校验授信信息是否存在
+		QueryWrapper queryWrapper=new QueryWrapper();
+		if ("C".equals(crUserCreditInfo.getType())){
+			queryWrapper.eq("CUSTOMER_NAME",crUserCreditInfo.getCustomerName());
+			queryWrapper.eq("CUSTOMER_ID",crUserCreditInfo.getCustomerId());
+		}else if ("M".equals(crUserCreditInfo.getType())){
+			queryWrapper.eq("MERCHANT_ID",crUserCreditInfo.getMerchantId());
+			queryWrapper.eq("MERCHANT_NAME",crUserCreditInfo.getMerchantName());
+		}
+		queryWrapper.eq("TYPE",crUserCreditInfo.getType());
+		queryWrapper.eq("FUNDER_ID",crUserCreditInfo.getFunderId());
+		queryWrapper.eq("FUNDER_NAME",crUserCreditInfo.getFunderName());
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+
+		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 	}
 
 }

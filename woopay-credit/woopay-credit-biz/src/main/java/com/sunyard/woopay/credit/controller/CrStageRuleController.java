@@ -84,12 +84,7 @@ public class CrStageRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagerule_add')" )
     public R save(@RequestBody CrStageRule crStageRule) {
-		boolean info = crStageRuleService.saveRule(crStageRule);
-		if (info) {
-			return R.ok(null,"新增信息成功");
-		}else {
-			return R.failed("新增失败");
-		}
+		return crStageRuleService.saveRule(crStageRule);
     }
 
 
