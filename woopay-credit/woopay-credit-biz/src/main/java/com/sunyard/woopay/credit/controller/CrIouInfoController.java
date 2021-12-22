@@ -18,6 +18,7 @@
 package com.sunyard.woopay.credit.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.credit.dto.req.CrIouInfoReqDto;
@@ -80,7 +81,7 @@ public class CrIouInfoController {
     @SysLog("新增借据信息表" )
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_add')" )
-    public R save(@RequestBody CrIouInfo crIouInfo) {
+    public R save(@Validated @RequestBody CrIouInfo crIouInfo) {
 		boolean info = crIouInfoService.save(crIouInfo);
 		if (info) {
 			return R.ok(null,"新增借据信息成功");
@@ -98,7 +99,7 @@ public class CrIouInfoController {
     @SysLog("修改借据信息表" )
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_criouinfo_edit')" )
-    public R updateById(@RequestBody CrIouInfo crIouInfo) {
+    public R updateById(@Validated @RequestBody CrIouInfo crIouInfo) {
 		boolean info = crIouInfoService.updateById(crIouInfo);
 		if (info) {
 			return R.ok(null,"修改借据信息成功");
