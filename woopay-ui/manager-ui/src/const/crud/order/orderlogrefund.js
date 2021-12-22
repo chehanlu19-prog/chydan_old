@@ -25,7 +25,6 @@ export const tableOption = {
       "prop": "prntRefundId",
       "span": 12,
       hide:false,
-      search:true,
       width:130,
     },	  {
       "type": "input",
