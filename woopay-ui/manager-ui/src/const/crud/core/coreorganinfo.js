@@ -27,7 +27,7 @@ var validateName = (rule, value, callback) => {
 
 
 const validatePhone = (rule, value, callback) => {
-  if (window.boxType === 'edit') callback()
+  /*if (window.boxType === 'edit') callback()*/
   if (isvalidatemobile(value)[0]) {
     callback(new Error(isvalidatemobile(value)[1]));
   } else {
@@ -159,7 +159,8 @@ export const tableOption = {
         {
           required: true,
           message: '请输入联系人',
-        }
+        },
+        { max: 50, message: '长度在 50 个字符内', trigger: 'blur' }
       ]
     }, {
       "type": "input",
@@ -188,7 +189,7 @@ export const tableOption = {
       "rules": [
         {
           required: true,
-          message: '请输入联系人手机号',
+          message: '请选择状态',
         }
       ]
     },
@@ -353,7 +354,8 @@ export const tableOptionCust = {
         {
           required: true,
           message: '请输入联系人',
-        }
+        },
+        { max: 50, message: '长度在 50 个字符内', trigger: 'blur' }
       ]
     }, {
       "type": "input",
@@ -382,7 +384,7 @@ export const tableOptionCust = {
       "rules": [
         {
           required: true,
-          message: '请输入联系人手机号',
+          message: '请选择状态',
         }
       ]
     },

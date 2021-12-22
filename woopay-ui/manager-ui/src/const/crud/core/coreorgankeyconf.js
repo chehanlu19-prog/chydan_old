@@ -116,7 +116,14 @@ export const tableOption = {
       "type": "input",
       "label": "描述",
       "prop": "description",
-      "span": 12
+      "span": 12,
+      rules: [
+        {
+          required: false,
+          message: '',
+        },
+        { max: 128, message: '长度在 128 个字符内', trigger: 'blur' }
+      ]
     },
     {
       "type": "select",
