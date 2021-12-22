@@ -13,6 +13,7 @@ import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +43,7 @@ public class CompensateSchedule {
 	/**
 	 * 放款通知资方失败 补偿
 	 */
+	@XxlJob("loadNotifyCptHandler")
 	public void loadNotifyCpt(){
 		try {
 			log.info("放款通知资方失败补偿");
@@ -100,6 +102,7 @@ public class CompensateSchedule {
 	/**
 	 * 客户退款通知资方失败 补偿
 	 */
+	@XxlJob("custRefundNotifyCptHandler")
 	public void custRefundNotifyCpt(){
 		try {
 			log.info("客户退款通知资方失败补偿");
@@ -138,6 +141,7 @@ public class CompensateSchedule {
 	/**
 	 * 商户退款通知资方失败 补偿
 	 */
+	@XxlJob("mchRefundNotifyCptHandler")
 	public void mchRefundNotifyCpt(){
 		try {
 			log.info("商户退款通知资方失败补偿");
