@@ -141,8 +141,8 @@ public class RefundNotifyManager {
 	@RabbitHandler
 	public void getPayResultNotify(Message message,Channel channel) throws IOException {
 		try {
-			log.info("getPayResultNotify接收到消息:{}",JSONUtil.toJsonStr(message));
-			MessageDto messageDto = JSONUtil.toBean(JSONUtil.toJsonStr(message),MessageDto.class);
+			log.info("getPayResultNotify接收到消息:{}",new String(message.getBody()));
+			MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
 			RefundNotifyDto refundNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),RefundNotifyDto.class);
 
 			RefundResultNotifyReqDto reqDto = new RefundResultNotifyReqDto();
