@@ -69,9 +69,11 @@ public class ExecutePayLoanAcct {
 			orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 		}
 		//更新支付订单表的订单状态为：已记账
-		orderLogPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-		orderLogPay.setUpdatedTime(LocalDateTime.now());
-		orderLogPayService.updateById(orderLogPay);
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		ordPay.setOrderId(orderLogPay.getOrderId());
+		orderLogPayService.updateById(ordPay);
 
 		//调信贷中心 放款结果通知
 		OrderLogSplit orderLogSplit = list.get(0);
@@ -84,16 +86,16 @@ public class ExecutePayLoanAcct {
 		}
 		//更新支付订单表的订单状态为：已通知
 		LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(loanResult.getData(),LoanNotifyRespDto.class);
-		orderLogPay.setOrderId(orderLogSplit.getOrderId());
-		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
+		ordPay.setOrderId(orderLogSplit.getOrderId());
+		ordPay.setFunderPayStatus(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
 		//1 全额无借据、2 未生成、3 已生成
-		orderLogPay.setIouCreateStatus("3");
+		ordPay.setIouCreateStatus("3");
 		//00 额度冻结、01 取消冻结、02 额度扣除
-		orderLogPay.setQuotaUpdateStatus("02");
-		orderLogPay.setIouId(loanNotifyRespDto.getIouId());
-		orderLogPay.setIouSumAmt(orderLogSplit.getSplitAmt());
-		orderLogPay.setUpdatedTime(LocalDateTime.now());
-		orderLogPayService.updateById(orderLogPay);
+		ordPay.setQuotaUpdateStatus("02");
+		ordPay.setIouId(loanNotifyRespDto.getIouId());
+		ordPay.setIouSumAmt(orderLogSplit.getSplitAmt());
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		orderLogPayService.updateById(ordPay);
 	}
 
 }

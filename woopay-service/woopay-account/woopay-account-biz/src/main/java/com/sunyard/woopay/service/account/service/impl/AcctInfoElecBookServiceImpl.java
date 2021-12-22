@@ -104,4 +104,11 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
 		}
 
 	}
+
+	@Override
+	public AcctInfoElecBook findOne(String bookNo) {
+    	QueryWrapper queryWrapper = new QueryWrapper();
+    	queryWrapper.eq("book_no", bookNo);
+		return super.getOne(queryWrapper);
+	}
 }

@@ -10,11 +10,13 @@ import java.util.Map;
  */
 public enum AcctBookTypeEnum implements EnumAware {
 
-    RECV_BOOK("01", "收款账簿"),
+    RECV_BOOK("01", "余额账簿"),
 	REFUND_PRE_BOOK("02", "退款备付金账簿"),
 	MKT_BOOK("03", "营销账簿"),
 	PLAT_BOOK("04", "服务费账簿"),
-	FUNDER_BOOK("05", "资方账簿");
+	FUNDER_BOOK("05", "资方账簿"),
+    FREE_BOOK("06", "冻结账簿"),
+    PEND_BOOK("07", "在途账簿");
 
     private String code;
     private String msg;
