@@ -59,7 +59,24 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 	}
 
 	@Override
-	public R saveInfo(CrUserCreditInfo crUserCreditInfo) {
+	public Boolean saveInfo(CrUserCreditInfo crUserCreditInfo) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		crUserCreditInfo.setUserCreditId(sequence.nextNo());
+		//正常
+		crUserCreditInfo.setStatus("00");
+		//删除标记
+		crUserCreditInfo.setDeletedFlag(CreditStatusEnum.UNDELETED.getCode());
+		//修改时间
+		crUserCreditInfo.setUpdatedTime(currentTime);
+		//创建时间
+		crUserCreditInfo.setCreatedTime(currentTime);
+		//授信状态
+		crUserCreditInfo.setCreditStatus(CreditStatusEnum.WAIT_CREDIT.getCode());
+		return super.save(crUserCreditInfo);
+	}
+
+	@Override
+	public Boolean userCreditIsExist(CrUserCreditInfo crUserCreditInfo) {
 
 		//校验授信信息是否存在
 		QueryWrapper queryWrapper=new QueryWrapper();
@@ -74,31 +91,8 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 		queryWrapper.eq("FUNDER_ID",crUserCreditInfo.getFunderId());
 		queryWrapper.eq("FUNDER_NAME",crUserCreditInfo.getFunderName());
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
-		if (SqlHelper.retBool(baseMapper.selectCount(queryWrapper))){
-			return R.failed("该机构已存在授信信息");
-		}
-		//生效时间和失效时间前后判断
-		if (crUserCreditInfo.getEffectTime().isAfter(crUserCreditInfo.getInvalidTime())){
-			return R.failed("生效时间不能在失效时间之后");
-		}
-		java.time.LocalDateTime currentTime = LocalDateTime.now();
-		crUserCreditInfo.setUserCreditId(sequence.nextNo());
-		//正常
-		crUserCreditInfo.setStatus("00");
-		//删除标记
-		crUserCreditInfo.setDeletedFlag(CreditStatusEnum.UNDELETED.getCode());
-		//修改时间
-		crUserCreditInfo.setUpdatedTime(currentTime);
-		//创建时间
-		crUserCreditInfo.setCreatedTime(currentTime);
-		//授信状态
-		crUserCreditInfo.setCreditStatus(CreditStatusEnum.WAIT_CREDIT.getCode());
-		Boolean info = super.save(crUserCreditInfo);
-		if (info) {
-			return R.ok(null,"添加成功");
-		}else {
-			return R.failed("添加失败");
-		}
+
+		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 	}
 
 }

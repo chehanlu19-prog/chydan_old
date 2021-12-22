@@ -87,7 +87,20 @@ public class CrMerchantCreditInfoController {
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_add')" )
     public R save(@RequestBody CrUserCreditInfo crUserCreditInfo) {
 		crUserCreditInfo.setType("M");
-		return crUserCreditInfoService.saveInfo(crUserCreditInfo);
+		Boolean isExist = crUserCreditInfoService.userCreditIsExist(crUserCreditInfo);
+		if (isExist){
+			return R.failed("该机构已存在授信信息");
+		}
+		//生效时间和失效时间前后判断
+		if (crUserCreditInfo.getEffectTime().isAfter(crUserCreditInfo.getInvalidTime())){
+			return R.failed("生效时间不能在失效时间之后");
+		}
+		Boolean info = crUserCreditInfoService.saveInfo(crUserCreditInfo);
+		if (info) {
+			return R.ok(null,"添加成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
 
     /**

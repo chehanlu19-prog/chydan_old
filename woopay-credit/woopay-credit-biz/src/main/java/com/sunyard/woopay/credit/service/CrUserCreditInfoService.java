@@ -18,7 +18,6 @@
 package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 
 /**
@@ -41,5 +40,8 @@ public interface CrUserCreditInfoService extends IService<CrUserCreditInfo> {
 	 * @param crUserCreditInfo
 	 * @return
 	 */
-	R saveInfo(CrUserCreditInfo crUserCreditInfo);
+	Boolean saveInfo(CrUserCreditInfo crUserCreditInfo);
+
+	Boolean userCreditIsExist(CrUserCreditInfo crUserCreditInfo);
+
 }
