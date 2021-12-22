@@ -52,6 +52,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     public CoreOrganInfo getPTDetail() {
         QueryWrapper queryWrapper=new QueryWrapper();
         queryWrapper.eq("type", BlngSrcTpEnum.PLATFORM.getCode());
+        queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
         return baseMapper.selectOne(queryWrapper);
     }
 

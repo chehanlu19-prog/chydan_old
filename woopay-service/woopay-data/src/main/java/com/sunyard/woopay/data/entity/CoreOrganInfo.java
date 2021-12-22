@@ -20,6 +20,8 @@ package com.sunyard.woopay.data.entity;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.Pattern;
 import com.sunyard.woopay.common.core.annotation.RangeLength;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -56,6 +58,7 @@ private static final long serialVersionUID = 1L;
      * 名称
      */
     @ApiModelProperty(value="名称")
+	@MaxLength(128)
     private String name;
     /**
      * 级别
@@ -77,12 +80,14 @@ private static final long serialVersionUID = 1L;
      * 联系人
      */
     @ApiModelProperty(value="联系人")
+	@MaxLength(50)
     private String contactPerson;
     /**
      * 联系人手机号
      */
     @ApiModelProperty(value="联系人手机号")
 	@RangeLength(min = 11, max = 11)
+	@Pattern(regexp = "^[1][3,4,5,6,7,8,9][0-9]{9}$", message = "手机号格式有误")
     private String contactPersonPhone;
     /**
      * 状态

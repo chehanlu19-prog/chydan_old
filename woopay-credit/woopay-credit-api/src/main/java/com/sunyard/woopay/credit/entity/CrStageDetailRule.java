@@ -20,6 +20,7 @@ package com.sunyard.woopay.credit.entity;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.sunyard.woopay.common.core.annotation.MaxLength;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -55,6 +56,7 @@ private static final long serialVersionUID = 1L;
      * 规则名称
      */
     @ApiModelProperty(value="规则名称")
+	@MaxLength(50)
     private String ruleName;
     /**
      * 规则内容
@@ -65,6 +67,7 @@ private static final long serialVersionUID = 1L;
      * 规则描述
      */
     @ApiModelProperty(value="规则描述")
+	@MaxLength(100)
     private String ruleDesc;
     /**
      * 创建人
