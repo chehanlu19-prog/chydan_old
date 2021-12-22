@@ -36,8 +36,8 @@ public class BillGenerationSchedule {
      * 对账文件生成任务
      * @param executeParams
      */
-    @XxlJob("ReconFileJobHandler")
-    public void reconFileJobHandler(String executeParams){
+    @XxlJob("BillGenerationHandler")
+    public void billGenerationHandler(String executeParams){
         // 获取对账日 T+1
         String reconDate = DateUtils.addDate(DateUtils.getDate(), -1, DateUtils.FORMAT_YYYYMMDD);
 

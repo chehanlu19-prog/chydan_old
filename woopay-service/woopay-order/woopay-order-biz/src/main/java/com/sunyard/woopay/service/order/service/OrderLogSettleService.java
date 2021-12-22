@@ -28,4 +28,5 @@ import com.sunyard.woopay.data.entity.OrderLogSettle;
  */
 public interface OrderLogSettleService extends IService<OrderLogSettle> {
 
+    OrderLogSettle findOne(String organId, String billDate);
 }

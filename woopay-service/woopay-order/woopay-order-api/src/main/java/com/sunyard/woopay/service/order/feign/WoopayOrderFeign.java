@@ -180,7 +180,4 @@ public interface WoopayOrderFeign {
      */
     @PostMapping( value = "/order/refund/recon/page/query" )
     R<List<OrderLogRefund>> refundOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
-
-    @RequestMapping(value = "/ord/recon/actualRecon")
-    R<Boolean> actualRecon(@RequestParam("reconDate") String reconDate, @RequestHeader(SecurityConstants.FROM) String from);
 }

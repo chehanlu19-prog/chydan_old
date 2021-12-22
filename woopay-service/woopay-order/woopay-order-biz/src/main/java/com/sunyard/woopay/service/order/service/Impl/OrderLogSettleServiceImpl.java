@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
 import com.sunyard.woopay.data.mapper.OrderLogSettleMapper;
@@ -31,4 +32,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderLogSettleServiceImpl extends ServiceImpl<OrderLogSettleMapper, OrderLogSettle> implements OrderLogSettleService {
 
+    @Override
+    public OrderLogSettle findOne(String organId, String billDate) {
+        return this.getOne(Wrappers.<OrderLogSettle>lambdaQuery().eq(OrderLogSettle::getOrganId, organId).eq(OrderLogSettle::getBillDate, billDate));
+    }
 }

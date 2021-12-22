@@ -40,5 +40,4 @@ public class ReconController {
     public R<Boolean> actualRecon(@RequestParam("reconDate") String reconDate) {
         return R.ok(reconManager.actualRecon(reconDate));
     }
-
 }

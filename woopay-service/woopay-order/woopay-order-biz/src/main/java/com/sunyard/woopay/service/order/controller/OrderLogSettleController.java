@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
 import com.sunyard.woopay.service.order.service.OrderLogSettleService;
 import io.swagger.annotations.Api;
@@ -128,5 +129,11 @@ public class OrderLogSettleController {
     @PreAuthorize("@pms.hasPermission('data_orderlogsettle_export')")
     public List<OrderLogSettle> export(OrderLogSettle orderLogSettle) {
         return orderLogSettleService.list(Wrappers.query(orderLogSettle));
+    }
+
+    @Inner(false)
+    @RequestMapping(value = "/orderlogsettle/findOne")
+    public R<OrderLogSettle> findOne(@RequestParam("organId") String organId, @RequestParam("billDate") String billDate) {
+        return R.ok(orderLogSettleService.findOne(organId, billDate));
     }
 }
