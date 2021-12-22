@@ -64,7 +64,7 @@
         <result property="reconStatus" column="RECON_STATUS"/>
         <result property="reconDate" column="RECON_DATE"/>
         <result property="payOrderOvertime" column="PAY_ORDER_OVERTIME"/>
-		<result property="orderPayTime" column="ORDER_PAY_TIME"/>
+        <result property="orderPayTime" column="ORDER_PAY_TIME"/>
         <result property="repayOriOrderId" column="REPAY_ORI_ORDER_ID"/>
         <result property="iouId" column="IOU_ID"/>
         <result property="iouSumAmt" column="IOU_SUM_AMT"/>
@@ -90,15 +90,21 @@
         <result property="orderPayAjustAmt" column="ORDER_PAY_AJUST_AMT"/>
         <result property="stageInfo" column="STAGE_INFO"/>
     </resultMap>
+    <update id="actualRecon" parameterType="map">
+        update order_log_pay set recon_status='1' , recon_date = #{reconDate} where order_id in (select order_id
+        from (select order_id from woopayx.order_log_pay where TRADING_DATE &lt;= #{reconDate} and RECON_STATUS = '0' and
+        ORDER_STATUS in ('3', '6') and FUNDER_PAY_STATUS in ('5', '6') and SPLIT_STATUS = '5' and CHARGE_OFF_STATUS
+        ='3') as temp)
+    </update>
     <select id="queryAmtByOrderId" resultType="java.lang.String">
             SELECT PAY_AMT FROM order_log_pay WHERE ORDER_ID=#{orderId}
       </select>
 
     <select id="queryRepayInfo" resultType="com.sunyard.woopay.data.entity.RepayPlan">
-		select * from cr_repayment_plan r
-		LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where r.PAY_ORDER_ID in
-		<foreach collection="list" item="item" index="index" open="(" close=")" separator=",">
-			#{item}
-		</foreach>
-      </select>
+        select * from cr_repayment_plan r
+        LEFT JOIN cr_iou_info i ON r.iou_id = i.iou_id where r.PAY_ORDER_ID in
+        <foreach collection="list" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </select>
 </mapper>
