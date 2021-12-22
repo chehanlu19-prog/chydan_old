@@ -1,10 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
-import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -25,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Description:账户中心记账
+ * @Description:账户中心记账类服务
  * @Auther: li.xiang
  * @create: 2021/12/7
  */
@@ -45,7 +42,6 @@ public class AccountManage {
 	 * @return
 	 */
 	 public  boolean tradeAcctSplit(List<OrderLogSplit> bookList){
-		 //账户中心-资金分账
 		 log.info("调账户中心-资金记账开始");
 		 if(bookList.size()<=0){
 			 log.info("该订单没有需要记账的分账流水！");
@@ -59,7 +55,14 @@ public class AccountManage {
 			 splitInfo.setPayBookNo(orderLogSplit.getPyerBookNo());
 			 splitInfo.setRecvBookNo(orderLogSplit.getPyeeBookNo());
 			 splitInfo.setSplitAmount(orderLogSplit.getSplitAmt().toString());
-			 splitInfo.setTrxScenes("01");// todo
+			 if(orderLogSplit.getSplitType().equals(SplitTypeEnum.PLATFORM.getCode())
+			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MCH_REFUND_COVER.getCode())
+			 ||orderLogSplit.getSplitType().equals(SplitTypeEnum.FUN_LEND.getCode())
+			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MARK_LEND.getCode())){
+				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
+			 }else{
+				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_REFUND.getCode());
+			 }
 			 splitInfos.add(splitInfo);
 		 }
 		 reqDto.setSplitInfos(splitInfos);
