@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
@@ -58,12 +59,25 @@ public class CoreAcqRouteServiceImpl extends ServiceImpl<CoreAcqRouteMapper, Cor
 	}
 
 	@Override
-	public Boolean saveInfo(CoreAcqRoute coreAcqRoute) {
+	public R<String> saveInfo(CoreAcqRoute coreAcqRoute) {
+		QueryWrapper<CoreAcqRoute> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("MERCHANT_ID", coreAcqRoute.getMerchantId());
+		queryWrapper.eq("GALLERY_ID", coreAcqRoute.getGalleryId());
+		queryWrapper.eq("FUNDER_ID", coreAcqRoute.getFunderId());
+
+		Integer countRoute = baseMapper.selectCount(queryWrapper);
+		if (countRoute > 0) {
+			return R.failed("配置已存在，不允许新增");
+		}
 		coreAcqRoute.setId(sequence.nextNo());
 		coreAcqRoute.setDeletedFlag("0");
 		coreAcqRoute.setCreatedTime(LocalDateTime.now());
-		coreAcqRoute.setUpdatedTime(LocalDateTime.now());
-		return SqlHelper.retBool(baseMapper.insert(coreAcqRoute));	}
+		boolean result = SqlHelper.retBool(baseMapper.insert(coreAcqRoute));
+		if (result) {
+			return R.ok("新增成功");
+		}
+		return R.failed("新增失败");
+	}
 
 	@Override
 	public Boolean updateInfo(CoreAcqRoute coreAcqRoute) {

@@ -94,7 +94,7 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 			}
 		}
 
-		// 体现手续费平台默认配置校验
+		// 提现手续费平台默认配置校验
 		if (CalcFeeTypeConst.WITHDRAWAL_FEE_TYPE.equals(calcCostRule.getType()) &&
 				BlngSrcTpEnum.PLATFORM.getCode().equals(calcCostRule.getBlngSrcType())) {
 			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.PLATFORM.getCode());

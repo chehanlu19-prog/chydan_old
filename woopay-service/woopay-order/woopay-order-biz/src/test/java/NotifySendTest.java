@@ -2,6 +2,7 @@ import com.sunyard.woopay.service.order.WoopayOrderApplication;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,4 +55,19 @@ public class NotifySendTest {
 		}
 		notifyService.sendMessage(message);
 	}
+
+	@Test
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public void getMessage(String message) {
+		try{
+			System.out.println("--------------收到消息,开始消费--------------");
+			System.out.println("message"+message);
+		}catch (Exception e){
+			e.printStackTrace();
+		}
+	}
+
 }

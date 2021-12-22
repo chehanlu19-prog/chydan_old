@@ -140,6 +140,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustLoanNotify(custLoanNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("放款通知资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				updateCrIouInfo(reqDto.getOrderId(),"3",reqDto.getGalleryId());
 			}
@@ -187,6 +188,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustRefundApply(custRefundApply);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("客户退款申请资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				return R.failed("客户退款申请失败");
 			}
@@ -285,6 +287,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustRefundNotify(custRefundNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("客户退款通知资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				//更新该订单下所有还款订单状态为为-已退款，通知资方失败
 				Boolean updateRepaymentRefund = repaymentPlanManage.updateRepaymentRefund(crRepaymentPlan.getPayOrderId(),"","6");
@@ -350,6 +353,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setMchRefundNotify(mchRefundNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("商户退款通知出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
 			}

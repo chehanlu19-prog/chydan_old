@@ -85,7 +85,7 @@ public class AcctInfoElecBookController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_add')" )
     public R save(@RequestBody AcctInfoElecBook acctInfoElecBook) {
-        return R.ok(acctInfoElecBookService.save(acctInfoElecBook));
+        return R.ok(acctInfoElecBookService.insert(acctInfoElecBook));
     }
 
     /**
@@ -109,9 +109,9 @@ public class AcctInfoElecBookController {
     @ApiOperation(value = "通过id删除电子账簿信息表", notes = "通过id删除电子账簿信息表")
     @SysLog("通过id删除电子账簿信息表" )
     @DeleteMapping("/{bookNo}" )
-    @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_del')" )
+//    @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_del')" )
     public R removeById(@PathVariable String bookNo) {
-        return R.ok(acctInfoElecBookService.removeById(bookNo));
+        return acctInfoElecBookService.deleteInfo(bookNo);
     }
 
 

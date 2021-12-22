@@ -264,18 +264,20 @@ public class GalleryOrderManager {
 		orderInfoDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());
 		orderInfoDto.setCreatedTime(orderLogPay.getCreatedTime());
 		custBorrowApplyReqDto.setOrderInfo(orderInfoDto);
+		log.info("客户借款申请入参：{}",custBorrowApplyReqDto);
 		R borrowApplyResult = intoFeign.borrowApply(custBorrowApplyReqDto);
-		if(borrowApplyResult.isFail()){
-			throw new OrderPayDealException(OrderPayDealError.CUST_BORROW_APPLY_FAIL);
+		log.info("客户借款申请出参：{}",borrowApplyResult);
+		if(!borrowApplyResult.isSuccess()){
+			throw new OrderPayDealException(borrowApplyResult.getCode()+"",borrowApplyResult.getMsg());
 		}
-        //通知订单中心更新额度冻结状态
+        //更新订单中心的额度冻结状态
         PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
         payOrderUpdateReqDto.setQuotaUpdateStatus("00");
 		payOrderUpdateReqDto.setFunderPayAmt(amt);
         payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
         R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
-        if(upResult.isFail()){
-            throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+        if(!upResult.isSuccess()){
+            throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
         }
     }
 
@@ -545,6 +547,7 @@ public class GalleryOrderManager {
 		updateReqDto.setGalleryFeeAmt(new BigDecimal(galleryFeeAmt));
 		updateReqDto.setRefundPreAmt(new BigDecimal(refundPreAmt));
 		updateReqDto.setOrderId(orderLogPay.getOrderId());
+		updateReqDto.setPayMethId(reqContentDto.getPayMethId());
 		log.info("调【订单中心】更新手续费信息入参:{}",updateReqDto);
 		R upResult = woopayOrderFeign.updateById(updateReqDto);
 		log.info("调【订单中心】更新手续费信息出参:{}",upResult);

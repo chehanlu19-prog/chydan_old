@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
@@ -44,7 +45,7 @@ public class ExecutePayAcct {
 		reqDto.setBlngSrcId(orderLogPay.getMerchantId());//商户号
 		reqDto.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());//所属源类型
 		reqDto.setGalleryId(orderLogPay.getGalleryId());//通道号
-		reqDto.setBookType("01");//商户收款户
+		reqDto.setBookType(AcctBookTypeEnum.RECV_BOOK.getCode());//商户收款户
 		reqDto.setAcctType(AcctTradeEnum.PAY.getCode());//01-支付 02-退款 03-分账 04-提现 05-充值"
 		reqDto.setOrderId(orderLogPay.getOrderId());
 		reqDto.setTrxScenes(orderLogPay.getBizScenes());

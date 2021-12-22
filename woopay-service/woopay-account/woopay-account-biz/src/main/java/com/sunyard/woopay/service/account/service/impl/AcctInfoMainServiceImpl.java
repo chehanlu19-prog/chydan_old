@@ -56,6 +56,7 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
         acctInfoMain.setPendAmt(BigDecimal.ZERO);
         acctInfoMain.setStatus("I");
         acctInfoMain.setCurrency("CNY");
+		acctInfoMain.setDeletedFlag("0");
         LocalDateTime currentTime = LocalDateTime.now();
         acctInfoMain.setCreatedTime(currentTime);
         acctInfoMain.setUpdatedTime(currentTime);

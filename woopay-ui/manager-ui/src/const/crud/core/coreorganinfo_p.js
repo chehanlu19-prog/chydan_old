@@ -1,3 +1,19 @@
+import { isvalidatemobile } from "@/util/validate";
+
+const validatePhone = (rule, value, callback) => {
+  /*if (window.boxType === 'edit') callback()*/
+  if(value){
+    if (isvalidatemobile(value)[0]) {
+      callback(new Error(isvalidatemobile(value)[1]));
+    } else {
+      callback();
+    }
+  }else{
+    callback();
+  }
+
+};
+
 export const tableOption = {
   "border": true,
   "index": true,
@@ -49,12 +65,29 @@ export const tableOption = {
       "type": "input",
       "label": "联系人",
       "prop": "contactPerson",
-      "span": 12
+      "span": 12,
+      rules: [
+        {
+          required: false,
+          message: '',
+        },
+        { max: 50, message: '长度在 50 个字符内', trigger: 'blur' }
+      ]
     },	  {
       "type": "input",
       "label": "联系人手机号",
       "prop": "contactPersonPhone",
-      "span": 12
+      "span": 12,
+      "rules": [
+        {
+          required: false,
+          message: '请输入联系人手机号',
+        },
+        {
+          validator: validatePhone,
+          trigger: 'blur'
+        }
+      ]
     },	  {
       "type": "select",
       "label": "状态",
