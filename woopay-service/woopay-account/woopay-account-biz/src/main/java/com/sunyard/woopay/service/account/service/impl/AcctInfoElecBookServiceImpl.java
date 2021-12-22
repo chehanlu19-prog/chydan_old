@@ -76,6 +76,14 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
 	@Override
 	public R deleteInfo(String bookNo) {
 		AcctInfoElecBook acctInfoElecBook=new AcctInfoElecBook();
+		acctInfoElecBook=baseMapper.selectById(bookNo);
+
+		if(acctInfoElecBook.getTotalAmt().compareTo(BigDecimal.ZERO)==1||
+				acctInfoElecBook.getUsableAmt().compareTo(BigDecimal.ZERO)==1||
+				acctInfoElecBook.getFreezeAmt().compareTo(BigDecimal.ZERO)==1||
+				acctInfoElecBook.getPendAmt().compareTo(BigDecimal.ZERO)==1){
+			return R.failed("删除失败!账簿内有余额");
+		}
 		acctInfoElecBook.setBookNo(bookNo);
 		acctInfoElecBook.setDeletedFlag("1");
 		if(SqlHelper.retBool(baseMapper.updateById(acctInfoElecBook))){

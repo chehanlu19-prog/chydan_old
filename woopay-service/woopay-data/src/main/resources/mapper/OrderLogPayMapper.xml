@@ -89,6 +89,8 @@
         <result property="orderSumAjustAmt" column="ORDER_SUM_AJUST_AMT"/>
         <result property="orderPayAjustAmt" column="ORDER_PAY_AJUST_AMT"/>
         <result property="stageInfo" column="STAGE_INFO"/>
+		<result property="tradingDate" column="TRADING_DATE"/>
+		<result property="tradingTime" column="TRADING_TIME"/>
     </resultMap>
     <select id="queryAmtByOrderId" resultType="java.lang.String">
             SELECT PAY_AMT FROM order_log_pay WHERE ORDER_ID=#{orderId}
