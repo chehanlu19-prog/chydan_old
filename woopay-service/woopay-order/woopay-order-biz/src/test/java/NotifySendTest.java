@@ -61,7 +61,7 @@ public class NotifySendTest {
 
 	@Test
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_biz_order_loan_notify", durable = "true"),
+			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
 			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
 	@RabbitHandler
 	public void asyncConfirm(Message message, Channel channel) throws IOException {
@@ -70,10 +70,10 @@ public class NotifySendTest {
 			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
 			System.out.println("消费消息确认" + message.getMessageProperties().getConsumerQueue() + "，接收到了回调方法");
 		} catch (Exception e) {
+			e.printStackTrace();
 			//重新回到队列
 			//requeue =true 重回队列，false 丢弃
 			channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
-
 		}
 	}
 
