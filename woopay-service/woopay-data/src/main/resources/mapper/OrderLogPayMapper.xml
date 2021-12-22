@@ -89,8 +89,12 @@
         <result property="orderSumAjustAmt" column="ORDER_SUM_AJUST_AMT"/>
         <result property="orderPayAjustAmt" column="ORDER_PAY_AJUST_AMT"/>
         <result property="stageInfo" column="STAGE_INFO"/>
-		<result property="tradingDate" column="TRADING_DATE"/>
-		<result property="tradingTime" column="TRADING_TIME"/>
+        <result property="tradingDate" column="TRADING_DATE"/>
+        <result property="tradingTime" column="TRADING_TIME"/>
+    </resultMap>
+    <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
+        <result property="count" column="COUNT"/>
+        <result property="sumAmt" column="SUM_AMT"/>
     </resultMap>
     <update id="actualRecon" parameterType="map">
         update order_log_pay set recon_status='1' , recon_date = #{reconDate} where order_id in (select order_id
@@ -108,5 +112,8 @@
         <foreach collection="list" item="item" index="index" open="(" close=")" separator=",">
             #{item}
         </foreach>
+    </select>
+    <select id="calcInAmt" resultMap="orderLogPayMap" parameterType="map">
+        SELECT count(1) as COUNT, sum(IFNULL(ORDER_SUM_AMT, 0)-IFNULL(REFUND_PRE_AMT, 0)-IFNULL(PLAT_FEE_AMT, 0)-IFNULL(GALLERY_FEE_AMT, 0)) as SUM_AMT FROM order_log_pay where RECON_DATE = #{billDate} and MERCHANT_ID = #{organId}
     </select>
 </mapper>

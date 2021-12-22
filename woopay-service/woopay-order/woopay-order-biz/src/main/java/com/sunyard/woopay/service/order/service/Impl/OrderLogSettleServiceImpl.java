@@ -19,8 +19,11 @@ package com.sunyard.woopay.service.order.service.Impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
+import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.OrderLogSettleMapper;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.service.order.service.OrderLogSettleService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -32,8 +35,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderLogSettleServiceImpl extends ServiceImpl<OrderLogSettleMapper, OrderLogSettle> implements OrderLogSettleService {
 
+    @Autowired
+    private OrderLogPayMapper orderLogPayMapper;
+
     @Override
     public OrderLogSettle findOne(String organId, String billDate) {
         return this.getOne(Wrappers.<OrderLogSettle>lambdaQuery().eq(OrderLogSettle::getOrganId, organId).eq(OrderLogSettle::getBillDate, billDate));
+    }
+
+    @Override
+    public CollectionPo calcInAmt(String organId, String billDate) {
+        return orderLogPayMapper.calcInAmt(organId, billDate);
     }
 }

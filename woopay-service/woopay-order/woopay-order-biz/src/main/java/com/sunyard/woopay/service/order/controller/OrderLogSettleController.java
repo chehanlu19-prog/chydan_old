@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.service.order.service.OrderLogSettleService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -132,8 +133,24 @@ public class OrderLogSettleController {
     }
 
     @Inner(false)
-    @RequestMapping(value = "/orderlogsettle/findOne")
+    @RequestMapping(value = "/findOne")
     public R<OrderLogSettle> findOne(@RequestParam("organId") String organId, @RequestParam("billDate") String billDate) {
         return R.ok(orderLogSettleService.findOne(organId, billDate));
+    }
+
+    @Inner(false)
+    @RequestMapping(value = "/calc/inAmt")
+    R<CollectionPo> calcInAmt(@RequestParam("organId") String organId, @RequestParam("billDate") String billDate) {
+        return R.ok(orderLogSettleService.calcInAmt(organId, billDate));
+    }
+
+    @PostMapping(value = "/recordSettleLog")
+    R<Boolean> recordSettleLog(@RequestBody OrderLogSettle orderLogSettle) {
+        return R.ok(orderLogSettleService.save(orderLogSettle));
+    }
+
+    @PostMapping(value = "/updateSettleLog")
+    R<Boolean> updateSettleLog(@RequestBody OrderLogSettle orderLogSettle) {
+        return R.ok(orderLogSettleService.updateById(orderLogSettle));
     }
 }
