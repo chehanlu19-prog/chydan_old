@@ -1,21 +1,31 @@
 package com.sunyard.woopay.service.order.manager;
 
+import cn.hutool.json.JSONUtil;
+import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * @Description: 通知相关服务
@@ -66,6 +76,40 @@ public class PayNotifyManager {
 		} catch (Exception e) {
 			log.error("支付结果通知失败！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+	}
+
+
+
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_pay_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public void getPayResultnNotify(Message message, Channel channel) throws IOException {
+		MessageDto messageDto = JSONUtil.toBean(message.getBody().toString(),MessageDto.class);
+		PayNotifyDto payNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),PayNotifyDto.class);
+		try {
+			PayResultnNotifyReqDto reqDto = new PayResultnNotifyReqDto();
+			if(payNotifyDto.getStatus().equals("30")){
+				reqDto.setOrderStatus("3");
+			}else if(payNotifyDto.getStatus().equals("40")){
+				reqDto.setOrderStatus("4");
+			}else if(payNotifyDto.getStatus().equals("50")){
+				reqDto.setOrderStatus("5");
+			}
+			reqDto.setOrderStatus(payNotifyDto.getStatus());
+			reqDto.setRespMsg(payNotifyDto.getResponseMessage());
+			reqDto.setRespCode(payNotifyDto.getResponseCode());
+			reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
+			reqDto.setGalleryPayNo(payNotifyDto.getTxSN());
+			reqDto.setResponseTime(payNotifyDto.getResponseTime());
+			payResultnNotify(reqDto);
+			// 确认消息，从队列移除
+			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
+		} catch (Exception e) {
+			//重新回到队列
+			//requeue =true 重回队列，false 丢弃
+			channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
 		}
 	}
 
@@ -138,6 +182,7 @@ public class PayNotifyManager {
 		OrderLogPay orderLogPay = new OrderLogPay();
 		orderLogPay.setOrderId(ordPay.getOrderId());
 		orderLogPay.setQuotaUpdateStatus("01");
+		orderLogPay.setUpdatedTime(LocalDateTime.now());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		orderLogPayService.updateById(orderLogPay);
 	}

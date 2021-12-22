@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -20,6 +21,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -104,14 +106,15 @@ public class ExecuteRefundSplit {
 			throw new OrderException("更新退款订单分账状态失败");
 		}
 		//商户收款户分账 生成分账流水 退款备付金-》商户收款户
-		OrderLogSplit mchRefund = executePaySplitDetail.splitCreate("04", orderLogPay.getOrderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
+		BigDecimal refundAmt = orderLogPay.getOrderPayAmt().subtract(orderLogPay.getGalleryFeeAmt());
+		OrderLogSplit mchRefund = executePaySplitDetail.splitCreate(SplitTypeEnum.REFUND_MCH.getCode(), refundAmt, orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
 		orderLogSplitService.saveInfo(mchRefund);
 		bookList.add(mchRefund);
 
 		OrderLogSplit funderRefundSplit = null;
 		//若已分账则需等待资方分账 退垫资金额 退款备付金-》资金方账户
 		if (funderElecBook != null ) {
-			funderRefundSplit = executePaySplitDetail.splitCreate("05", orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
+			funderRefundSplit = executePaySplitDetail.splitCreate(SplitTypeEnum.REFUND_FUN.getCode(), orderLogPay.getFunderPayAmt(), orderLogRefund.getRefundId(), mchRefundElecBook, funderElecBook);
 			orderLogSplitService.saveInfo(funderRefundSplit);
 			galleryList.add(funderRefundSplit);
 			bookList.add(funderRefundSplit);
