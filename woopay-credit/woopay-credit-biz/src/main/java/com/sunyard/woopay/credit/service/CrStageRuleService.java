@@ -18,6 +18,7 @@
 package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.entity.CrStageRule;
 
 /**
@@ -32,6 +33,6 @@ public interface CrStageRuleService extends IService<CrStageRule> {
 
 	CrStageRule queryByRuleSource(String sourceType,String source);
 
-    Boolean saveRule(CrStageRule crStageRule);
+    R saveRule(CrStageRule crStageRule);
 
 }

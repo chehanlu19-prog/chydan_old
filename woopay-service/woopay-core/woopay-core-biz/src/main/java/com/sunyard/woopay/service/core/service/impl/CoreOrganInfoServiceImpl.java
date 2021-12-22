@@ -52,6 +52,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     public CoreOrganInfo getPTDetail() {
         QueryWrapper queryWrapper=new QueryWrapper();
         queryWrapper.eq("type", BlngSrcTpEnum.PLATFORM.getCode());
+        queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
         return baseMapper.selectOne(queryWrapper);
     }
 
@@ -99,7 +100,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     public Boolean checkName(CoreOrganInfo coreOrganInfo) {
         QueryWrapper queryWrapper=new QueryWrapper();
         queryWrapper.eq("name",coreOrganInfo.getName());
-
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
         return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
     }
 
@@ -129,6 +130,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public List<CoreOrganInfo> selectDicAll() {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectList(queryWrapper);
 	}
 
