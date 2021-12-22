@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.OrderLogSettleMapper">
+
+  <resultMap id="orderLogSettleMap" type="com.sunyard.woopay.data.entity.OrderLogSettle">
+                  <id property="logId" column="log_id"/>
+                        <result property="billDate" column="bill_date"/>
+                        <result property="organId" column="organ_id"/>
+                        <result property="settleAmt" column="settle_amt"/>
+                        <result property="settleStatus" column="settle_status"/>
+                        <result property="statusMsg" column="status_msg"/>
+                        <result property="settleDate" column="settle_date"/>
+                        <result property="settleTime" column="settle_time"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+                        <result property="ext1" column="ext1"/>
+                        <result property="ext2" column="ext2"/>
+                        <result property="ext3" column="ext3"/>
+            </resultMap>
+</mapper>
