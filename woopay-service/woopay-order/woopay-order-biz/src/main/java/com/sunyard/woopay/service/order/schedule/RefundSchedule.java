@@ -21,6 +21,8 @@ import com.sunyard.woopay.service.order.manager.RefundNotifyManager;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
+import com.xxl.job.core.context.XxlJobHelper;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +58,7 @@ public class RefundSchedule {
 	/**
 	 * 执行退款
 	 */
+	@XxlJob("refundHandler")
 	public void refundSchedule(){
 		log.info("执行中金退款开始：");
 		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.queryByOrderStatus(RefundStatusEnum.WAIT_REFUND.getCode(),SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
@@ -116,7 +119,7 @@ public class RefundSchedule {
 				}else if(resDto.getStatus().equals("20")){
 					RefundResultNotifyReqDto notifyRespDto = new RefundResultNotifyReqDto();
 					notifyRespDto.setOrderStatus(RefundStatusEnum.REFUND_SUCCESS.getCode());
-					notifyRespDto.setRefundId(resDto.getTxSN());
+					notifyRespDto.setRefundGalleryId(resDto.getTxSN());
 					notifyRespDto.setResponseTime(resDto.getResponseTime());
 					notifyRespDto.setResponseCode(resDto.getResponseCode());
 					notifyRespDto.setResponseMessage(resDto.getResponseMessage());
@@ -125,6 +128,7 @@ public class RefundSchedule {
 				}
 			}catch (Exception e){
 				log.info("当前退款订单号【{}】退款失败",orderLogRefund.getRefundId(),e);
+				XxlJobHelper.log(e);
 			}
 		}
 		log.info("执行中金退款结束：");

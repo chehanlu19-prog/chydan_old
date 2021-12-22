@@ -11,20 +11,11 @@ import lombok.Data;
 @Data
 public class RefundResultNotifyReqDto {
 
-	@ApiModelProperty("外部退款订单号")
-	private String outRfndOrdId;
-
-	@ApiModelProperty("平台退款订单号")
-	private String refundId;
-
 	@ApiModelProperty("退款通道流水号")
 	private String refundGalleryId;
 
 	@ApiModelProperty("申请退款金额")
 	private String applyAmt;
-
-	@ApiModelProperty("已完成退款金额")
-	private String refundedAmt;
 
 	@ApiModelProperty("订单状态")
 	private String orderStatus;//00-已受理 01-退款中 02-已退款 03-部分退款

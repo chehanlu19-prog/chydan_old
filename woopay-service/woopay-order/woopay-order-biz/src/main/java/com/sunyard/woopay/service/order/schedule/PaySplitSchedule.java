@@ -128,6 +128,7 @@ public class PaySplitSchedule {
 				continue;
 			}
 			PayApiResDto resDto = ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
+
 			//更新分账状态
 			if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50") ){
 				orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账

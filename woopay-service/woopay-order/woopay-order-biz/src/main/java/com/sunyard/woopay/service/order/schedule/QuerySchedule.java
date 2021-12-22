@@ -65,6 +65,7 @@ public class QuerySchedule {
 	 */
 	@XxlJob("payResultQueryHander")
 	public void payResultQuery() {
+		log.info("主动查询订单的支付结果服务开始：");
 		//查询支付流水表中 条件：订单状态为支付中，查询日期为3天内的订单
 		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAYING.getCode(),"","" ,"");
 		if(orderList.isEmpty()){
@@ -111,6 +112,7 @@ public class QuerySchedule {
 			}
 
 		}
+		log.info("主动查询订单的支付结果服务结束：");
 	}
 
 	/**
@@ -119,6 +121,7 @@ public class QuerySchedule {
 	 */
 	@XxlJob("refundResultQueryHander")
 	public void refundResultQuery() {
+		log.info("主动查询订单的退款结果服务开始：");
 		//查询退款流水表中为退款中的流水
 		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.queryByOrderStatus(RefundStatusEnum.REFUNDING.getCode(), "","","");
 		if(orderLogRefundList.isEmpty()){
@@ -151,7 +154,6 @@ public class QuerySchedule {
 			}else{
 				continue;
 			}
-			respDto1.setRefundId(orderLogRefund.getRefundId());
 			respDto1.setRefundGalleryId(galleryId);
 			respDto1.setResponseTime(respDto.getResponseTime());
 			respDto1.setResponseCode(respDto.getResponseCode());
@@ -159,6 +161,7 @@ public class QuerySchedule {
 			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
 			refundNotifyManager.refundResultNotify(respDto1);
 		}
+		log.info("主动查询订单的退款结果服务结束：");
 	}
 
 	/**

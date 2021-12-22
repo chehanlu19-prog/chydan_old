@@ -35,20 +35,22 @@ public class ExecutePayAcct {
 
 	@Transactional(rollbackFor = {Exception.class} )
 	public void executePayAcct(OrderLogPay orderLogPay) {
+		log.info("支付记账服务开始：");
 		//更新订单流水为落账中
-		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.ACCTING.getCode());
-		orderLogPay.setUpdatedTime(LocalDateTime.now());
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderLogPay.getOrderId());
+		ordPay.setChargeOffStatus(ChargeOffStatusEnum.ACCTING.getCode());
+		ordPay.setUpdatedTime(LocalDateTime.now());
 		orderLogPayService.updateById(orderLogPay);
 		//调账户中心记账
 		AmtTradeAcctReqDto reqDto = new AmtTradeAcctReqDto();
-		reqDto.setAcctAmt(orderLogPay.getOrderPayAmt().toString());
+		reqDto.setAcctAmt(orderLogPay.getOrderPayAmt().subtract(orderLogPay.getGalleryFeeAmt()).toString());
 		reqDto.setBlngSrcId(orderLogPay.getMerchantId());//商户号
 		reqDto.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());//所属源类型
 		reqDto.setGalleryId(orderLogPay.getGalleryId());//通道号
 		reqDto.setBookType(AcctBookTypeEnum.RECV_BOOK.getCode());//商户收款户
-		reqDto.setAcctType(AcctTradeEnum.PAY.getCode());//01-支付 02-退款 03-分账 04-提现 05-充值"
 		reqDto.setOrderId(orderLogPay.getOrderId());
-		reqDto.setTrxScenes(orderLogPay.getBizScenes());
+		reqDto.setTrxScenes(AcctTradeEnum.PAY.getCode());//01-支付 02-退款 03-充值 04-提现
 		log.info("调账户中心记账入参：{}",reqDto);
 		R result= accountFeign.tradeAcctRecord(reqDto, SecurityConstants.FROM_IN);
 		log.info("调账户中心记账出参：{}",result);
@@ -56,9 +58,10 @@ public class ExecutePayAcct {
 			throw new OrderException("调账户中心记账返回错误:"+result.getMsg());
 		}
 		//更新订单流水落账结果
-		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.ACCT_SUCCESS.getCode());//已落账
-		orderLogPay.setUpdatedTime(LocalDateTime.now());
-		orderLogPayService.updateById(orderLogPay);
+		ordPay.setChargeOffStatus(ChargeOffStatusEnum.ACCT_SUCCESS.getCode());//已落账
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		orderLogPayService.updateById(ordPay);
+		log.info("支付记账服务结束：");
 	}
 
 }
