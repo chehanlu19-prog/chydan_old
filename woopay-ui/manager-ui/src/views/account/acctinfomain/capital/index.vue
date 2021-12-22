@@ -2,45 +2,6 @@
   <div class="mod-config">
     <basic-container>
 
-      <el-form :inline="true" :model="formInlines" class="demo-form-inline" ref="formInline">
-        <el-row :gutter="20">
-          <!-- <el-col :span="5"> -->
-            <!-- <el-form-item label="机构类型" prop="blngSrcTp">
-              <el-select v-model="formInlines.blngSrcTp">
-                <el-option v-for="(item,index) in blngSrcTpData" :key="index" :label="item.label" :value="item.value">
-                </el-option>
-              </el-select>
-
-            </el-form-item> -->
-          <!-- </el-col> -->
-          <el-col :span="5">
-            <el-form-item label="机构名称" prop="blngSrcId">
-              <!-- <el-input v-model="formInlines.blngSrcId"></el-input> -->
-              <el-select v-model="formInlines.blngSrcId">
-                <el-option v-for="(item,index) in acctNoData" :key="index" :label="item.name" :value="item.organId">
-                </el-option>
-              </el-select>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="5">
-            <el-form-item label="账户状态" prop="status">
-              <el-select v-model="formInlines.status">
-                <el-option v-for="(item,index) in statusData" :key="index" :label="item.label" :value="item.value">
-                </el-option>
-              </el-select>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="5">
-            <el-form-item>
-              <el-button type="primary" @click="getDataList" icon="el-icon-search">搜索</el-button>
-              <el-button @click="resetForm" icon="el-icon-delete">清空</el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-      </el-form>
  <el-row>
           <el-button class="filter-item" type="primary" size="small" icon="el-icon-refresh-left" @click="getDataList">刷新
           </el-button>

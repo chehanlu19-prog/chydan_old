@@ -1,10 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
-import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
-import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
@@ -50,7 +47,7 @@ public class ExecutePayAcct {
 		reqDto.setGalleryId(orderLogPay.getGalleryId());//通道号
 		reqDto.setBookType(AcctBookTypeEnum.RECV_BOOK.getCode());//商户收款户
 		reqDto.setOrderId(orderLogPay.getOrderId());
-		reqDto.setTrxScenes(AcctTradeEnum.PAY.getCode());//01-支付 02-退款 03-充值 04-提现
+		reqDto.setTrxScenes(AcctTrxScenesEnum.PAY.getCode());//01-支付 02-退款 03-充值 04-提现
 		log.info("调账户中心记账入参：{}",reqDto);
 		R result= accountFeign.tradeAcctRecord(reqDto, SecurityConstants.FROM_IN);
 		log.info("调账户中心记账出参：{}",result);
