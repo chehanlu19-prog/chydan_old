@@ -55,51 +55,62 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 	@Override
 	public R<String> saveRule(CalcCostRule calcCostRule) {
 		QueryWrapper<CalcCostRule> queryWrapper = new QueryWrapper<>();
-		// 平台服务费配置唯一校验
-		if (CalcFeeTypeConst.PALT_FEE_TYPE.equals(calcCostRule.getType()) &&
-				BlngSrcTpEnum.PLATFORM.getCode().equals(calcCostRule.getBlngSrcType())) {
+		// 校验规则名称是否重复
+		queryWrapper.eq("RULE_NAME", calcCostRule.getRuleName());
+		Integer ruleNameCount = baseMapper.selectCount(queryWrapper);
+		if (ruleNameCount > 0) {
+			return R.failed("规则名称已存在，不允许重复");
+		}
+
+		queryWrapper.clear();
+		queryWrapper.eq("DELETED_FLAG", "0");
+		queryWrapper.eq("TYPE", calcCostRule.getType());
+
+		if (isPlatType(calcCostRule)) {
 			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.PLATFORM.getCode());
-			queryWrapper.eq("TYPE", calcCostRule.getType());
+		} else if (isMerchantType(calcCostRule)) {
+			queryWrapper.eq("BlNG_SRC_ID", calcCostRule.getBlngSrcId());
+		}else {
+			return R.failed("暂不支持该机构类型配置");
+		}
+
+		// 平台服务费配置校验
+		if (CalcFeeTypeConst.PALT_FEE_TYPE.equals(calcCostRule.getType())) {
 			Integer result = baseMapper.selectCount(queryWrapper);
 			if (result > 0) {
-				log.info("平台服务费默认配置已存在，无法新增");
-				return R.failed("平台服务费默认配置已存在，无法新增");
+				log.info("平台服务费配置已存在，无法新增");
+				return R.failed("平台服务费配置已存在，无法新增");
 			}
 		}
 
-		// 退款备付金平台默认配置校验
-		if (CalcFeeTypeConst.REFUND_FEE_TYPE.equals(calcCostRule.getType()) &&
-				BlngSrcTpEnum.PLATFORM.getCode().equals(calcCostRule.getBlngSrcType())) {
-			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.PLATFORM.getCode());
-			queryWrapper.eq("TYPE", CalcFeeTypeConst.REFUND_FEE_TYPE);
+		// 退款备付金配置校验
+		if (CalcFeeTypeConst.REFUND_FEE_TYPE.equals(calcCostRule.getType())) {
 			Integer result = baseMapper.selectCount(queryWrapper);
 			if (result > 0) {
-				log.info("退款备付金手续费平台默认配置已存在，无法新增");
-				return R.failed("退款备付金手续费平台默认配置已存在，无法新增");
+				log.info("退款备付金手续费配置已存在，无法新增");
+				return R.failed("退款备付金手续费配置已存在，无法新增");
 			}
 		}
 
-		// 通道手续费平台默认配置校验
-		if (CalcFeeTypeConst.GALLERY_FEE_TYPE.equals(calcCostRule.getType()) &&
-				BlngSrcTpEnum.PLATFORM.getCode().equals(calcCostRule.getBlngSrcType())) {
-			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.PLATFORM.getCode());
-			queryWrapper.eq("TYPE", calcCostRule.getType());
+		// 通道手续费配置校验
+		if (CalcFeeTypeConst.GALLERY_FEE_TYPE.equals(calcCostRule.getType())) {
 			queryWrapper.eq("PAY_METH_ID", calcCostRule.getPayMethId());
+			queryWrapper.eq(isNotEmpty(calcCostRule.getBlngGalleryNo()),
+					"BLNG_GALLERY_NO", calcCostRule.getBlngGalleryNo());
 			queryWrapper.eq(isNotEmpty(calcCostRule.getPayChannel()),
 					"PAY_CHANNEL", calcCostRule.getPayChannel());
 			Integer result = baseMapper.selectCount(queryWrapper);
 			if (result > 0) {
-				log.info("通道手续费平台默认配置已存在，无法新增");
-				return R.failed("通道手续费平台默认配置已存在，无法新增");
+				log.info("通道手续费配置已存在，无法新增");
+				return R.failed("通道手续费配置已存在，无法新增");
 			}
 		}
 
 		// 提现手续费平台默认配置校验
-		if (CalcFeeTypeConst.WITHDRAWAL_FEE_TYPE.equals(calcCostRule.getType()) &&
-				BlngSrcTpEnum.PLATFORM.getCode().equals(calcCostRule.getBlngSrcType())) {
-			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.PLATFORM.getCode());
-			queryWrapper.eq("TYPE", calcCostRule.getType());
+		if (CalcFeeTypeConst.WITHDRAWAL_FEE_TYPE.equals(calcCostRule.getType())) {
 			queryWrapper.eq("PAY_METH_ID", calcCostRule.getPayMethId());
+			queryWrapper.eq(isNotEmpty(calcCostRule.getBlngGalleryNo()),
+					"BLNG_GALLERY_NO", calcCostRule.getBlngGalleryNo());
 			queryWrapper.eq(isNotEmpty(calcCostRule.getPayChannel()),
 					"PAY_CHANNEL", calcCostRule.getPayChannel());
 			Integer result = baseMapper.selectCount(queryWrapper);
@@ -139,5 +150,13 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 		queryWrapper.eq("RULE_NAME",calcCostRule.getRuleName());
 
 		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
+	}
+
+	private boolean isPlatType(CalcCostRule calcCostRule) {
+		return BlngSrcTpEnum.PLATFORM.getCode().equals(calcCostRule.getBlngSrcType());
+	}
+
+	private boolean isMerchantType(CalcCostRule calcCostRule) {
+		return BlngSrcTpEnum.MERCHANT.getCode().equals(calcCostRule.getBlngSrcType());
 	}
 }
