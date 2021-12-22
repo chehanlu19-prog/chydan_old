@@ -38,7 +38,7 @@
 
 <script>
     import {fetchList, getObj, addObj, putObj, delObj} from '@/api/order/orderlogpay_M'
-    import {tableOption} from '@/const/crud/order/orderlogpay'
+    import {tableOption} from '@/const/crud/order/orderlogpay_M'
     import {mapGetters,mapState} from 'vuex'
 
     export default {

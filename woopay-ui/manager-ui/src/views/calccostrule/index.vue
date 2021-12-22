@@ -166,7 +166,7 @@
         </el-pagination>
       </div>
       <!-- 弹窗, 新增 / 修改 -->
-      <table-form v-if="addOrUpdateVisible" :coreorganinfoList="coreorganinfoList" :CalctypeList="CalctypeList"
+      <table-form v-if="addOrUpdateVisible" :BlngSrcTypeList="BlngSrcTypeList" :CalctypeList="CalctypeList"
                   :CalccategoryList="CalccategoryList" :CalcstatusList="CalcstatusList" :paymethodList="paymethodList" :paychannelList="paychannelList" :coreacqgalleryinfoList="coreacqgalleryinfoList" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
     </basic-container>
   </div>

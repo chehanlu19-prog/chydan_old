@@ -7,45 +7,48 @@
     <el-form-item label="规则名称" prop="ruleName">
       <el-input v-model="dataForm.ruleName" placeholder="规则名称"></el-input>
     </el-form-item>
-   <!-- <el-form-item label="所属源类型" prop="blngSrcType">
-      <el-input v-model="dataForm.blngSrcType" placeholder="所属源类型"></el-input>
-    </el-form-item>-->
+    <el-form-item label="所属源类型" prop="blngSrcType">
+      <el-select :disabled="disabled" v-model="dataForm.blngSrcType" clearable placeholder="请选择" @change="getOrgan" style="width:100%">
+        <el-option v-for="item in BlngSrcTypeList" :key="item.value" :label="item.label"
+                   :value="item.value"  />
+      </el-select>
+    </el-form-item>
     <el-form-item label="所属源" prop="blngSrcId">
-      <el-select v-model="dataForm.blngSrcId" placeholder="所属源" style="width:100%">
+      <el-select :disabled="disabled" v-model="dataForm.blngSrcId" placeholder="所属源" style="width:100%">
         <el-option v-for="(item,index) in coreorganinfoList" :key="index" :label="item.name" :value="item.organId">
         </el-option>
       </el-select>
     </el-form-item>
     <el-form-item label="计费类型" prop="type">
-      <el-select v-model="dataForm.type" placeholder="计费类型" style="width:100%">
+      <el-select :disabled="disabled" v-model="dataForm.type" placeholder="计费类型" style="width:100%">
         <el-option v-for="(item,index) in CalctypeList" :key="index" :label="item.label" :value="item.value">
         </el-option>
       </el-select>
 
     </el-form-item>
     <el-form-item label="计费类目" prop="category" v-if="dataForm.type=='01' || dataForm.type=='02'">
-      <el-select v-model="dataForm.category" placeholder="计费类目" style="width:100%">
+      <el-select :disabled="disabled" v-model="dataForm.category" placeholder="计费类目" style="width:100%">
         <el-option v-for="(item,index) in CalccategoryList" :key="index" :label="item.label" :value="item.value">
         </el-option>
       </el-select>
 
     </el-form-item>
     <el-form-item label="所属通道" prop="blngGalleryNo" v-if="dataForm.type=='03' || dataForm.type=='04'">
-      <el-select v-model="dataForm.blngGalleryNo" placeholder="所属通道" style="width:100%">
+      <el-select :disabled="disabled" v-model="dataForm.blngGalleryNo" placeholder="所属通道" style="width:100%">
         <el-option v-for="(item,index) in coreacqgalleryinfoList" :key="index" :label="item.galleryName" :value="item.galleryId">
         </el-option>
       </el-select>
 
     </el-form-item>
       <el-form-item label="支付方式" prop="payMethId" v-if="dataForm.type=='03' || dataForm.type=='04'">
-        <el-select v-model="dataForm.payMethId" placeholder="支付方式" style="width:100%">
+        <el-select :disabled="disabled" v-model="dataForm.payMethId" placeholder="支付方式" style="width:100%">
           <el-option v-for="(item,index) in paymethodList" :key="index" :label="item.payMethName" :value="item.payMethId">
           </el-option>
         </el-select>
 
       </el-form-item>
       <el-form-item label="支付产品类型" prop="payChannel" v-if="dataForm.payMethId=='00'">
-        <el-select v-model="dataForm.payChannel" placeholder="支付产品类型" style="width:100%">
+        <el-select :disabled="disabled" v-model="dataForm.payChannel" placeholder="支付产品类型" style="width:100%">
           <el-option v-for="(item,index) in paychannelList" :key="index" :label="item.label" :value="item.value">
           </el-option>
         </el-select>
@@ -86,10 +89,13 @@
 
 <script>
     import {getObj, addObj, putObj,validateName} from '@/api/calccostrule/calccostrule'
+    import {
+      getPTSelectDic
+    } from '@/api/core/coreorganinfo'
     import {mapState} from 'vuex'
 
     export default {
-      props:['coreorganinfoList','CalctypeList','CalccategoryList','CalcstatusList','coreacqgalleryinfoList','paymethodList','paychannelList'],
+      props:['BlngSrcTypeList','CalctypeList','CalccategoryList','CalcstatusList','coreacqgalleryinfoList','paymethodList','paychannelList'],
     data () {
       const validateruleName = (rule, value, callback) => {
         if(this.dataForm.ruleId && this.orgindataForm.ruleName!=value || !this.dataForm.ruleId ){//修改并且值不一样
@@ -177,7 +183,9 @@
             { required: true, message: '更新时间不能为空', trigger: 'blur' }
           ]*/
         },
-        orgindataForm:{}
+        orgindataForm:{},
+        coreorganinfoList:[],
+        disabled:false
       }
     },
       computed: {
@@ -186,19 +194,32 @@
         }),
       },
       methods: {
+        async getOrgan(v){
+          this.dataForm.blngSrcId='';
+          this.coreorganinfoList= [];
+          this.loading = true;
+          let res = await  getPTSelectDic({
+            type: v || this.dataForm.blngSrcType
+          })
+          this.loading = false;
+          this.coreorganinfoList= res.data.data;
+        },
       init (id) {
         this.dataForm.ruleId = id || 0;
+        this.coreorganinfoList= [];
         this.visible = true;
         this.canSubmit = true;
         this.$nextTick(() => {
           this.$refs['dataForm'].resetFields();
-          if (this.dataForm.ruleId) {
-            getObj(this.dataForm.ruleId).then(response => {
+          if (this.dataForm.ruleId) {//编辑
+            getObj(this.dataForm.ruleId).then(async response => {
+                await this.getOrgan(response.data.data.blngSrcType)
                 this.dataForm = response.data.data;
                 this.orgindataForm = {...this.dataForm};
             })
-
+            this.disabled=true;
           }else{
+            this.disabled=false;
             this.dataForm={
               ruleId: '',
               ruleName: '',
@@ -225,10 +246,6 @@
       dataFormSubmit () {
         this.$refs['dataForm'].validate((valid) => {
           if (valid) {
-            if(this.dataForm.blngSrcId){
-              let obj = this.coreorganinfoList.find(item=>item.organId==this.dataForm.blngSrcId)
-              this.dataForm.blngSrcType = obj.type
-            }
             this.canSubmit = false;
             if (this.dataForm.ruleId) {
               this.dataForm.updatedUserId = this.userInfo.userId;
