@@ -20,6 +20,13 @@ public class CaclStageRuleRespDto {
     @ApiModelProperty(value = "处理结果")
     private List<RepayListDto> repayList;
 
+    //0-可分期 1-不可分期
+	@ApiModelProperty(value = "是否可以分期")
+	private String isStage;
+
+	@ApiModelProperty(value = "不可分期原因")
+	private String stageResult;
+
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
@@ -39,7 +46,7 @@ public class CaclStageRuleRespDto {
         return new RepayListDto(stagePhase, planRepayAmt, planRepayDate);
     }
 
-    public static CaclStageRuleRespDto build(List<RepayListDto> repayList) {
-        return new CaclStageRuleRespDto(repayList);
+    public static CaclStageRuleRespDto build(List<RepayListDto> repayList,String isStage,String stageResult) {
+        return new CaclStageRuleRespDto(repayList,isStage,stageResult);
     }
 }
