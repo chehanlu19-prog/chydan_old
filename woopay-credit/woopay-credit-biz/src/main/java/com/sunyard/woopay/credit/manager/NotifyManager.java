@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * @Description:通知类
- * @Auther: li.xiang
+ * @Auther: ali.lv
  * @create: 2021/12/13
  */
 @Slf4j
@@ -140,6 +140,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustLoanNotify(custLoanNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("放款通知资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				updateCrIouInfo(reqDto.getOrderId(),"3",reqDto.getGalleryId());
 			}
@@ -187,6 +188,7 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustRefundApply(custRefundApply);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("客户退款申请资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				return R.failed("客户退款申请失败");
 			}
@@ -211,6 +213,7 @@ public class NotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
+	@Transactional(rollbackFor = {Exception.class} )
 	public R custRefundNotify(CustRefundNotifyReqDto reqDto) {
 		try {
 			//参数校验
@@ -220,10 +223,10 @@ public class NotifyManager {
 			Wrapper.eq("repay_order_id",reqDto.getRepayOrderId());
 			CrRepaymentPlan crRepaymentPlan = crRepaymentPlanService.getOne(Wrapper);
 			if(null == crRepaymentPlan){
-				return R.failed("未查询到还款订单");
+				throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
 			}
 			if("4".equals(crRepaymentPlan.getRepayStatus()) || "5".equals(crRepaymentPlan.getRepayStatus())){
-				return R.ok("该笔订单已经退款成功");
+				throw new CreditException(CreditError.IOU_ALREADY_REFUND);
 			}
 			//更新当前还款订单编号下的还款订单为已退款
 			updateCrRepaymentPlan(reqDto.getRepayOrderId(),"4",reqDto.getRefundOrderId(),reqDto.getGalleryOrderId());
@@ -233,7 +236,7 @@ public class NotifyManager {
 			orderWrapper.eq("pay_order_id",crRepaymentPlan.getPayOrderId());
 			List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(orderWrapper);
 			if(crRepaymentPlanList.size()<=0){
-				return R.failed("未查询到还款订单");
+				throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
 			}
 			//退款金额
 			BigDecimal refundAmt = BigDecimal.ZERO;
@@ -241,7 +244,7 @@ public class NotifyManager {
 			BigDecimal unRepayAmt = BigDecimal.ZERO;
 			for(CrRepaymentPlan list:crRepaymentPlanList){
 				if("3".equals(list.getRepayStatus())){
-					return R.ok("还有退款中的还款订单");
+					throw new CreditException(CreditError.NOT_REFUNDING_REPAYMENT);
 				}
 				if("0".equals(list.getRepayStatus())){
 					unRepayAmt = unRepayAmt.add(list.getPlanRepayAmt());
@@ -257,12 +260,12 @@ public class NotifyManager {
 			quotaChangeReqDto.setChangeAmout(unRepayAmt);
 			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 			if(result.isFail()){
-				return R.failed("客户退款通知恢复额度失败");
+				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
 			}
 			//更新未还款借据还款计划
 			Boolean repaymentRefund = repaymentPlanManage.updateRepaymentRefund(crRepaymentPlan.getPayOrderId(),reqDto.getRefundOrderId(),"4");
 			if(!repaymentRefund){
-				return R.failed("退款通知更新未还款借据还款计划失败");
+				throw new CreditException(CreditError.UPDATE_IOU_FAILD);
 			}
 			//客户退款通知
 			CustRefundNotify custRefundNotify = new CustRefundNotify();
@@ -284,23 +287,23 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustRefundNotify(custRefundNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("客户退款通知资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				//更新该订单下所有还款订单状态为为-已退款，通知资方失败
 				Boolean updateRepaymentRefund = repaymentPlanManage.updateRepaymentRefund(crRepaymentPlan.getPayOrderId(),"","6");
 				if(!updateRepaymentRefund){
-					return R.failed("客户退款通知资方失败,更新还款计划失败");
+					throw new CreditException(CreditError.UPDATE_REPAYMENT_FAILD);
 				}
-				return R.failed("客户退款通知资方失败");
 			}
 			//更新还款订单为已退款 -已退款，通知资方成功
 			Boolean updateRepaymentRefund = repaymentPlanManage.updateRepaymentRefund(crRepaymentPlan.getPayOrderId(),"","5");
 			if(!updateRepaymentRefund){
-				return R.failed("客户退款通知资方成功,更新还款计划失败");
+				throw new CreditException(CreditError.UPDATE_REPAYMENT_FAILD);
 			}
 			return R.ok();
 		} catch (Exception e) {
-			log.info("商户退款通知异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
+			log.info("客户退款通知资方异常", e);
+			throw new CreditException("",e.getMessage());
 		}
 	}
 
@@ -309,6 +312,7 @@ public class NotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
+	@Transactional(rollbackFor = {Exception.class} )
 	public R mchRefundNotify(MchRefundNotifyReqDto reqDto) {
 		try {
 			//参数校验
@@ -318,7 +322,7 @@ public class NotifyManager {
 			iouWrapper.eq("pay_order_no",reqDto.getOrderId());
 			CrIouInfo crIouInfo = crIouInfoService.getOne(iouWrapper);
 			if(null == crIouInfo){
-				return R.failed("未查询到借据信息");
+				throw new CreditException(CreditError.NOT_FUND_IOU_INFO);
 			}
 			//恢复额度
 			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
@@ -327,7 +331,7 @@ public class NotifyManager {
 			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getRefundAmt()));
 			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 			if(result.isFail()){
-				return R.failed("退款通知恢复额度失败");
+				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
 			}
 			//更新借据状态 -4商户退款成功
 			updateCrIouInfo(reqDto.getOrderId(),"6",reqDto.getGalleryOrderId());
@@ -349,15 +353,15 @@ public class NotifyManager {
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setMchRefundNotify(mchRefundNotify);
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("商户退款通知出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
-				return R.failed("商户退款通知失败");
 			}
 			updateCrIouInfo(reqDto.getOrderId(),"7",reqDto.getGalleryOrderId());
 			return R.ok();
 		} catch (Exception e) {
-			log.info("商户退款通知异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
+			log.info("商户退款通知异常");
+			throw new CreditException("",e.getMessage());
 		}
 	}
 

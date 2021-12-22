@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 
 import java.util.List;
@@ -32,9 +33,9 @@ import java.util.List;
 public interface CoreAcqGalleryInfoService extends IService<CoreAcqGalleryInfo> {
 	Page<CoreAcqGalleryInfo> pageInfo(Page page,CoreAcqGalleryInfo coreAcqGalleryInfo);
 
-	Boolean saveInfo(CoreAcqGalleryInfo coreAcqGalleryInfo);
+	R<String> saveInfo(CoreAcqGalleryInfo coreAcqGalleryInfo);
 
-	Boolean updateInfo(CoreAcqGalleryInfo coreAcqGalleryInfo);
+	R<String> updateInfo(CoreAcqGalleryInfo coreAcqGalleryInfo);
 
 	Boolean checkName(CoreAcqGalleryInfo coreAcqGalleryInfo);
 

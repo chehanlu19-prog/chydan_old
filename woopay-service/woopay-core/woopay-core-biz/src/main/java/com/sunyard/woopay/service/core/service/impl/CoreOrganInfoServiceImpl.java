@@ -77,7 +77,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 		queryWrapper.like(coreOrganInfo.getName()!=null,"name",coreOrganInfo.getName())
 				.eq(coreOrganInfo.getType()!=null,"type",coreOrganInfo.getType())
 				.eq(coreOrganInfo.getStatus()!=null,"status",coreOrganInfo.getStatus());
-		queryWrapper.eq("deleted_flag",ParamResolver.getStr("DELETE_FLAG"));
+		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
 		queryWrapper.ne("type",ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
 		queryWrapper.orderByDesc("organ_id");
         return baseMapper.selectPage(page,queryWrapper);
@@ -90,7 +90,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
         coreOrganInfo.setCreatedTime(LocalDateTime.now());
         coreOrganInfo.setUpdatedTime(LocalDateTime.now());
         coreOrganInfo.setStatus(ParamResolver.getStr("CORE_ORGAN_STATUS"));
-        coreOrganInfo.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+        coreOrganInfo.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
 		coreOrganInfo.setAcctStatus("00");
         return SqlHelper.retBool(baseMapper.insert(coreOrganInfo));
     }
@@ -107,13 +107,14 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     public Boolean deleteById(String id) {
         CoreOrganInfo coreOrganInfo=new CoreOrganInfo();
         coreOrganInfo.setOrganId(id);
-        coreOrganInfo.setDeletedFlag(ParamResolver.getStr("DELETED_FLAG"));
+        coreOrganInfo.setDeletedFlag(DeletedFlagEnum.DELETED.getCode());
         return SqlHelper.retBool(baseMapper.updateById(coreOrganInfo));
     }
 
 	@Override
 	public List<CoreOrganInfo> selectDic(String type) {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("DELETED_FLAG",DeletedFlagEnum.DEFAULT.getCode());
 		if(!type.equals("")){
 			queryWrapper.eq(type!=null,"type",type);
 			return baseMapper.selectList(queryWrapper);
@@ -128,6 +129,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public List<CoreOrganInfo> selectDicAll() {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("DELETED_FLAG", "0");
 		return baseMapper.selectList(queryWrapper);
 	}
 

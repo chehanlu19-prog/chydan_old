@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.order.schedule;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
@@ -33,9 +32,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -76,7 +72,11 @@ public class QuerySchedule {
 			return;
 		}
 		for(OrderLogPay orderLogPay :orderList){
-			String galleryId = galleryOrderId(orderLogPay.getOrderId());
+			String galleryId = galleryOrderId(orderLogPay.getOrderId(),"P");
+			if(StringUtils.isEmpty(galleryId)){
+				log.info("未查询到支付中的原通道流水号");
+				continue;
+			}
 			PayQueryDto payQueryDto = new PayQueryDto();
 			payQueryDto.setTxSN(galleryId);
 			payQueryDto.setSourceTxTime("");
@@ -117,21 +117,27 @@ public class QuerySchedule {
 	 * 查询退款结果
 	 * @return
 	 */
+	@XxlJob("refundResultQueryHander")
 	public void refundResultQuery() {
 		//查询退款流水表中为退款中的流水
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("refund_status", RefundStatusEnum.REFUNDING.getCode());
-		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.list(queryWrapper);
+		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.queryByOrderStatus(RefundStatusEnum.REFUNDING.getCode(), "","","");
+		if(orderLogRefundList.isEmpty()){
+			log.info("未查询到退款中的退款订单列表！");
+			return;
+		}
 		for(OrderLogRefund orderLogRefund :orderLogRefundList){
-			String galleryId = galleryOrderId(orderLogRefund.getRefundId());
+			String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
+			if(StringUtils.isEmpty(galleryId)){
+				log.info("未查询到支付中的原通道流水号");
+				continue;
+			}
 			RefundQueryDto refundQueryDto = new RefundQueryDto();
 			refundQueryDto.setTxSN(galleryId);
 			log.info("调通道前置发起退款查询入参refundQueryDto:{}",refundQueryDto);
 			R result1 = cannelFeign.refundQuery(refundQueryDto,SecurityConstants.FROM_IN);
 			if(result1.isFail()){
 				log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
+				continue;
 			}
 			RefundQueryResDto respDto = (RefundQueryResDto)result1.getData();
 			/**
@@ -140,10 +146,13 @@ public class QuerySchedule {
 			RefundResultNotifyReqDto respDto1 = new RefundResultNotifyReqDto();
 			if(respDto.getStatus().equals("20")){
 				respDto1.setOrderStatus("3");
-			}else if(respDto.getStatus().equals("30")){
+			}else if(respDto.getStatus().equals("30") || respDto.getStatus().equals("40")){
 				respDto1.setOrderStatus("4");
+			}else{
+				continue;
 			}
-			respDto1.setRefundId(respDto.getTxSN());
+			respDto1.setRefundId(orderLogRefund.getRefundId());
+			respDto1.setRefundGalleryId(galleryId);
 			respDto1.setResponseTime(respDto.getResponseTime());
 			respDto1.setResponseCode(respDto.getResponseCode());
 			respDto1.setResponseMessage(respDto.getResponseMessage());
@@ -157,12 +166,16 @@ public class QuerySchedule {
 	 * @param orderId
 	 * @return
 	 */
-	public String galleryOrderId(String orderId){
+	public String galleryOrderId(String orderId,String type){
 		String galleryId = "";
 		//查询通道流水信息-查询原通道流水号
 		GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
 		reqDto.setOrderId(orderId);
-		reqDto.setOrderType("00");//支付订单
+		if(StringUtils.isNotEmpty(type)){
+			reqDto.setOrderType("00");//支付订单
+		}else {
+			reqDto.setOrderType("01");//退款
+		}
 		R result= payOrderManager.galleryLogQuery(reqDto);
 		if(result.isFail()){
 			throw new OrderPayDealException("","查询原通道流水号失败!");

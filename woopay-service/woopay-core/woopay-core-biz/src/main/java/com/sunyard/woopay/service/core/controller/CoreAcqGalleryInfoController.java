@@ -66,7 +66,7 @@ public class CoreAcqGalleryInfoController {
     @GetMapping("/page")
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_view')")
     public R getCoreAcqGalleryInfoPage(Page page, CoreAcqGalleryInfo coreAcqGalleryInfo) {
-		return R.ok(coreAcqGalleryInfoService.page(page, Wrappers.query(coreAcqGalleryInfo).eq("deleted_flag","0").orderByDesc("created_time")));
+		return R.ok(coreAcqGalleryInfoService.pageInfo(page,coreAcqGalleryInfo));
     }
 
 
@@ -93,8 +93,8 @@ public class CoreAcqGalleryInfoController {
     @SysLog("新增收单通道信息")
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_add')")
-    public R save(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
-        return R.ok(coreAcqGalleryInfoService.saveInfo(coreAcqGalleryInfo));
+    public R<String> save(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
+        return coreAcqGalleryInfoService.saveInfo(coreAcqGalleryInfo);
     }
 
     /**
@@ -108,7 +108,7 @@ public class CoreAcqGalleryInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_coreacqgalleryinfo_edit')")
     public R updateById(@RequestBody CoreAcqGalleryInfo coreAcqGalleryInfo) {
-        return R.ok(coreAcqGalleryInfoService.updateInfo(coreAcqGalleryInfo));
+        return coreAcqGalleryInfoService.updateInfo(coreAcqGalleryInfo);
     }
 
     /**

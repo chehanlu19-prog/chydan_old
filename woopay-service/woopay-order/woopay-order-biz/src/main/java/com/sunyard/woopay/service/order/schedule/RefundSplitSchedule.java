@@ -1,8 +1,8 @@
 package com.sunyard.woopay.service.order.schedule;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.NotifyCreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -10,12 +10,14 @@ import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
 import com.sunyard.woopay.service.order.manager.ExecuteRefundSplit;
+import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,6 +32,10 @@ import java.util.Map;
 @Service
 @AllArgsConstructor
 public class RefundSplitSchedule {
+
+	@Autowired
+	@Qualifier
+	private Map<String, NotifyService> notifyServiceMap;
 
 	@Autowired(required = false)
 	private IntoFeign intoFeign;
@@ -92,13 +98,11 @@ public class RefundSplitSchedule {
 				if(loanSplit !=null){
 					//调信贷中心.商户退款通知接口
 					MchRefundNotifyReqDto reqDto = mchRefundNotifyReqDto(orderLogRefund,orderLogPay.getOrderId(),loanSplit.getSplitId());
-					log.info("调信贷中心.商户退款通知接口入参：{}",reqDto);
-					R result = intoFeign.mchRefundNotify(reqDto);
-					log.info("调信贷中心.商户退款通知接口出参：{}",result);
-					if(!result.isSuccess()){
-						log.info("调信贷中心.商户退款通知接口失败：{}",result.getMsg());
-						continue;
+					NotifyService notifyService = notifyServiceMap.get("mch");
+					if(notifyService == null){
+						throw new RuntimeException("不支持该交易类型");
 					}
+					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
 					//更新退款订单表的信贷通知状态为：已记账
 					boolean updateFlag = orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", "","", NotifyCreditStatusEnum.MCH_NOTIFY_SUCCESS.getCode());
 					if(!updateFlag){
@@ -107,7 +111,7 @@ public class RefundSplitSchedule {
 					}
 				}
 			}catch (Exception e){
-				log.info("当前订单号【{}】放款失败",orderLogRefund.getRefundId(),e);
+				log.info("当前订单号【{}】退款分账失败",orderLogRefund.getRefundId(),e);
 			}
 		}
 	}

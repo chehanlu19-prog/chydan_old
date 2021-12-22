@@ -19,6 +19,12 @@ public enum CreditError implements EnumAware {
 	LOAN_NOTICE_FUNDER_FAILD("A10010007", "放款通知资方失败"),
 	LOAN_NOTICE_EXECPTION("A10010008", "放款通知异常"),
 	NOT_FUND_IOU_INFO("A10010009", "未查询到借据"),
+	IOU_ALREADY_REFUND("A10010010", "该笔订单已经退款成功"),
+	NOT_REFUNDING_REPAYMENT("A10010011", "还有退款中的还款订单"),
+	RECOVERY_QUOTA_FAILD("A10010012", "恢复额度失败"),
+	UPDATE_REPAYMENT_FAILD("A10010013", "更新还款计划失败"),
+	UPDATE_IOU_FAILD("A10010014", "更新借据失败"),
+	NOTIFY_FUNDER_FAILD("A10010015", "通知资方失败"),
 
 	;
 	private String code;
