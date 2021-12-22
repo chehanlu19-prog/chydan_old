@@ -81,7 +81,7 @@ public class TradeRecodManager {
             // 校验记账交易是否已完成
             AcctLogTrade acctLogTrade = acctLogTradeService.findByOrderId(reqDto.getOrderId());
             if(null != acctLogTrade){
-                return R.failed("订单已完成记账！【"+reqDto.getOrderId()+"】");
+                return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
             } else {
                 // 组装记账流水
                 acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);

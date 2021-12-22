@@ -19,11 +19,11 @@ public class AmtTradeAcctReqDtoBuilder extends AmtTradeAcctReqDto {
         return new AmtTradeAcctReqDtoBuilder();
     }
 
-    @ApiModelProperty(value = "账务类型：01-支付 02-退款 03-分账 04-提现 05-充值")
+    /*@ApiModelProperty(value = "账务类型：01-支付 02-退款 03-分账 04-提现 05-充值")
     public AmtTradeAcctReqDtoBuilder acctType(String acctType) {
         this.setAcctType(acctType);
         return this;
-    }
+    }*/
 
     @ApiModelProperty(value = "所属源类型")
     public AmtTradeAcctReqDtoBuilder blngSrcTp(String blngSrcTp) {

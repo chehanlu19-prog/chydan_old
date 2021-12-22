@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.po.ElecBookPo;
@@ -119,12 +120,11 @@ public class RechargeSchedule {
         orderLogFundService.updateById(orderLogFundPo);
         // 记账
         R<AmtTradeAcctRespDto> r2 = accountServiceFeign.tradeAcctRecord(AmtTradeAcctReqDtoBuilder.instance()
-                .acctType("05")
                 .blngSrcTp(orderLogFundPo.getBlngSrcTp())
                 .blngSrcId(orderLogFundPo.getBlngSrcId())
                 .galleryId(r.getData().getGalleryId())
                 .bookType(orderLogFundPo.getBookType())
-                .trxScenes("充值")
+                .trxScenes(AcctTrxScenesEnum.RECHARGE.getCode())
                 .orderId(orderLogFundPo.getOrderId())
                 .acctAmt(orderLogFundPo.getActionAmt().toString())
                 .build(), SecurityConstants.FROM_IN);
