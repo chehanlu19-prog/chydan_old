@@ -46,4 +46,11 @@ public interface AcctLogTradeService extends IService<AcctLogTrade> {
      */
     Boolean insertBatch(List<AcctLogTrade> acctLogTradeList);
 
+    /**
+     * 根据订单号，查询记账流水
+     * @param orderId
+     * @return
+     */
+    AcctLogTrade findByOrderId(String orderId);
+
 }

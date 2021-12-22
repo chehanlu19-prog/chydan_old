@@ -142,7 +142,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		} else if (result.isFail()) {
 			return ApiRespDto.success(ResponseDto.successResp(
 					new ApiRespContentDto("F",
-							"授信失败," + ("C".equals(quotaDto.getApplyType()) ? "客户已授信" : "商户已授信"))));
+							"授信失败," + ("C".equals(quotaDto.getApplyType()) ? result.getMsg() : result.getMsg()))));
 		}
 		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
     }

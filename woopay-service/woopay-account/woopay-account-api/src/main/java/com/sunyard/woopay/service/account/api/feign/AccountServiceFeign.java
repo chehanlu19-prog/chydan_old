@@ -2,12 +2,16 @@ package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
+import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 账户服务
@@ -135,6 +139,20 @@ public interface AccountServiceFeign {
     @PostMapping("/acct/trade/split")
     R<AmtSplitAcctRespDto> tradeAcctSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
+    /**
+     * 批量查询申请流水
+     * @param applyLogQueryReqDto
+     * @return
+     */
+    @PostMapping("/acctlogapply/batch/query/apply" )
+    R<List<ApplyLogQueryRespDto>> queryApplyLog(@RequestBody ApplyLogQueryReqDto applyLogQueryReqDto);
+
+    /**
+     * 电子账簿查询
+     * @param acctNo
+     * @param bookType
+     * @return
+     */
     @RequestMapping("/elec/book/findOne")
     R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);
 }

@@ -87,7 +87,7 @@ public class ReconFileServiceImpl extends ServiceImpl<ReconFileMapper, ReconFile
         queryWrapper.eq("RECON_DATE", reconDate);
         queryWrapper.eq("BLNG_SRC_ID", coreOrganInfo.getOrganId());
         queryWrapper.eq("BLNG_SRC_TP", coreOrganInfo.getType());
-        queryWrapper.eq("GALLERY_ID", "517796156869181440");
+        queryWrapper.eq("GALLERY_ID", galleryId);
         queryWrapper.eq("DELETED_FLAG", "0");
         ReconFile reconFile = baseMapper.selectOne(queryWrapper);
         if(null != reconFile){

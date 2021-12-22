@@ -40,4 +40,6 @@ public interface AcctInfoMainService extends IService<AcctInfoMain> {
 	Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMain);
 
 	Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception;
+
+    AcctInfoMain findOne(String blngSrcId, String blngSrcTp, String galleryId);
 }

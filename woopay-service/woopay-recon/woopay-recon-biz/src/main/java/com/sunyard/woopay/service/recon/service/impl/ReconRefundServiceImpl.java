@@ -54,7 +54,7 @@ public class ReconRefundServiceImpl implements ReconService{
      */
     @Async
     @Override
-    public void execute(CoreOrganInfo coreOrganInfo, String reconDate) {
+    public void execute(CoreOrganInfo coreOrganInfo, String galleryId, String reconDate) {
         File tempfile = null;
         try {
             // 下载对账单数据
@@ -69,9 +69,9 @@ public class ReconRefundServiceImpl implements ReconService{
             if (!fileFolder.exists()) {
                 fileFolder.mkdir();
             }
-            String fileName = coreOrganInfo.getOrganId() + "_" + reconDate + "_业务明细.csv";
+            String fileName = coreOrganInfo.getOrganId() + "_" + reconDate + "_业务明细[退款].csv";
             // TODO 待优化
-            String titles = "交易时间,商户号,业务渠道,业务场景,业务类型,商户订单号,平台订单号,订单标题,币种,总金额（元）,平台手续费（元）,通道手续费（元）,退款备付金（元）,实收金额（元）,交易状态";
+            String titles = "交易时间,商户号,业务渠道,业务场景,业务类型,商户订单号,平台订单号,订单标题,币种,退款总金额（元）,应退金额（元）,通道手续费（元）,交易状态";
             tempfile = FileCsvUtil.createCsvFile(exportData, fileTempPath, fileName, titles, reconDate, coreOrganInfo.getOrganId());
 
             // 上传文件服务器
@@ -80,8 +80,7 @@ public class ReconRefundServiceImpl implements ReconService{
                 throw new RuntimeException("对账文件上传文件服务器失败！");
             }
             // 保存对账单生成记录
-            String galleryId = "517796156869181440";
-            String trxScences = ReconFileEnum.PAY.getCode();
+            String trxScences = ReconFileEnum.REFUND.getCode();
             reconFileService.saveOrUpdateReconLog(coreOrganInfo, galleryId, reconDate, trxScences, fileName, properties.getBucketName());
 
         } catch (Exception e) {
@@ -89,7 +88,7 @@ public class ReconRefundServiceImpl implements ReconService{
         } finally {
             // 删除临时文件
             if(null != tempfile){
-//                tempfile.deleteOnExit();
+                tempfile.deleteOnExit();
             }
         }
     }
@@ -120,7 +119,7 @@ public class ReconRefundServiceImpl implements ReconService{
                 pageQuery = false;
             }
             for(OrderLogRefund orderLogRefund : result.getData()){
-                // "交易时间,商户号,业务渠道,业务场景,业务类型,商户订单号,平台订单号,订单标题,币种,总金额（元）,平台手续费（元）,通道手续费（元）,退款备付金（元）,实收金额（元）,交易状态"
+                // "交易时间,商户号,业务渠道,业务场景,业务类型,商户订单号,平台订单号,订单标题,币种,退款总金额（元）,应退金额（元）,通道手续费（元）,交易状态";
                 List<String> refundLogList = new ArrayList<>();
                 refundLogList.add(orderLogRefund.getCreatedTime().toString());
                 refundLogList.add(coreOrganInfo.getOrganId());
@@ -131,11 +130,8 @@ public class ReconRefundServiceImpl implements ReconService{
                 refundLogList.add(orderLogRefund.getRefundId());
                 refundLogList.add(orderLogRefund.getReason());
                 refundLogList.add(orderLogRefund.getCurrency());
-                // TODO 金额待调整
                 refundLogList.add(orderLogRefund.getOrderSumAmt() == null ? "0.00" : orderLogRefund.getOrderSumAmt().toString());
-                refundLogList.add(orderLogRefund.getGalleryFeeAmt() == null ? "0.00" : orderLogRefund.getGalleryFeeAmt().toString());
-                refundLogList.add(orderLogRefund.getGalleryFeeAmt() == null ? "0.00" : orderLogRefund.getGalleryFeeAmt().toString());
-                refundLogList.add(orderLogRefund.getGalleryFeeAmt() == null ? "0.00" : orderLogRefund.getGalleryFeeAmt().toString());
+                refundLogList.add(orderLogRefund.getOrderShRefundAmt() == null ? "0.00" : orderLogRefund.getOrderShRefundAmt().toString());
                 refundLogList.add(orderLogRefund.getGalleryFeeAmt() == null ? "0.00" : orderLogRefund.getGalleryFeeAmt().toString());
                 refundLogList.add("成功");
                 list.add(refundLogList);

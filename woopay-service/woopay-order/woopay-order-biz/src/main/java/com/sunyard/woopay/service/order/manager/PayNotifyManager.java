@@ -100,6 +100,10 @@ public class PayNotifyManager {
 		orderLogPay.setRespCode(reqDto.getRespCode());
 		orderLogPay.setRespMsg(reqDto.getRespMsg());
 		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+		if(reqDto.getOrderStatus().equals("3")){
+			orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
+			orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8));
+		}
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		Boolean falg = orderLogPayService.updateById(orderLogPay);
 		if(!falg){

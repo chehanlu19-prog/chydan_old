@@ -27,6 +27,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -35,14 +36,8 @@ import com.sunyard.woopay.data.mapper.CoreOrganExpandInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.data.*;
-import com.sunyard.woopay.service.account.dto.req.BindBankCardConfirmReqDto;
-import com.sunyard.woopay.service.account.dto.req.BindBankCardReqDto;
-import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
-import com.sunyard.woopay.service.account.dto.req.OpenAccountReqDto;
-import com.sunyard.woopay.service.account.dto.resp.BindBankCardConfirmRespDto;
-import com.sunyard.woopay.service.account.dto.resp.BindBankCardRespDto;
-import com.sunyard.woopay.service.account.dto.resp.ImageFileCollectRespDto;
-import com.sunyard.woopay.service.account.dto.resp.OpenAccountRespDto;
+import com.sunyard.woopay.service.account.dto.req.*;
+import com.sunyard.woopay.service.account.dto.resp.*;
 import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 import com.sunyard.woopay.service.core.entity.*;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
@@ -54,6 +49,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -137,10 +133,25 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 
 	@Override
-	public List<Map<String, Object>> getOpenWindowData(String organId) {
+	public Map<String, Object> getOpenWindowData(String organId) {
+		Map<String, Object> map = new HashMap<>();
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq(organId!=null,"organ_id",organId);
-		return baseMapper.selectList(queryWrapper);
+		map.put("base", baseMapper.selectList(queryWrapper));
+
+		CoreOrganInfo coreOrganInfo = coreOrganInfoMapper.selectById(organId);
+		QueryWrapper queryWrapper1 = new QueryWrapper();
+		queryWrapper1.last("limit 1");
+		queryWrapper1.orderByAsc("GALLERY_ID");
+		CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoMapper.selectOne(queryWrapper1);
+
+		ApplyLogQueryReqDto reqDto = new ApplyLogQueryReqDto();
+		reqDto.setBlngSrcId(organId);
+		reqDto.setBlngSrcTp(coreOrganInfo.getType());
+		reqDto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
+		R<List<ApplyLogQueryRespDto>> result = accountServiceFeign.queryApplyLog(reqDto);
+		map.put("apply", result.getData());
+		return map;
 	}
 
 	//影印件上传
