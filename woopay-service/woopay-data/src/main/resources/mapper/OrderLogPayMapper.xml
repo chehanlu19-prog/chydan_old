@@ -89,6 +89,8 @@
         <result property="orderSumAjustAmt" column="ORDER_SUM_AJUST_AMT"/>
         <result property="orderPayAjustAmt" column="ORDER_PAY_AJUST_AMT"/>
         <result property="stageInfo" column="STAGE_INFO"/>
+		<result property="tradingDate" column="TRADING_DATE"/>
+		<result property="tradingTime" column="TRADING_TIME"/>
     </resultMap>
     <update id="actualRecon" parameterType="map">
         update order_log_pay set recon_status='1' , recon_date = #{reconDate} where order_id in (select order_id

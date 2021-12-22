@@ -378,4 +378,16 @@ public class OrderLogPay extends Model<OrderLogPay> {
      */
 	@ApiModelProperty(value = "分期信息")
     private String stageInfo;
+
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value = "交易日期")
+	private String tradingDate;
+
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value = "交易时间")
+	private String tradingTime;
 }

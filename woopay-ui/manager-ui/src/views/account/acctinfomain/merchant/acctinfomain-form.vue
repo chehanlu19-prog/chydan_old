@@ -5,36 +5,36 @@
       <el-row :gutter="20" v-if="ismain==true">
         <el-col :span="12">
           <el-form-item label="账户名称" prop="acctName">
-            <el-input v-model="dataForm.acctName"></el-input>
+            <el-input v-model="dataForm.acctName" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="账户类型" prop="acctType">
-            <el-input v-model="dataForm.acctType"></el-input>
+            <el-input v-model="dataForm.acctType" disabled></el-input>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20" v-if="ismain==false">
         <el-col :span="12">
           <el-form-item label="账簿名称" prop="bookName">
-            <el-input v-model="dataForm.bookName"></el-input>
+            <el-input v-model="dataForm.bookName" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="账簿类型" prop="bookType">
-            <el-input v-model="dataForm.bookType"></el-input>
+            <el-input v-model="dataForm.bookType" disabled></el-input>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="机构编号" prop="blngSrcId">
-            <el-input v-model="dataForm.blngSrcId"></el-input>
+            <el-input v-model="dataForm.blngSrcId" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="机构名称" prop="blngSrcName">
-            <el-input v-model="dataForm.blngSrcName"></el-input>
+            <el-input v-model="dataForm.blngSrcName" disabled></el-input>
           </el-form-item>
         </el-col>
 
@@ -42,53 +42,53 @@
       <el-row :gutter="20" v-if="ismain==true">
         <el-col :span="12">
           <el-form-item label="机构类型" prop="blngSrcTp">
-            <el-input v-model="dataForm.blngSrcTp"></el-input>
+            <el-input v-model="dataForm.blngSrcTp" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="通道名称" prop="galleryName">
-            <el-input v-model="dataForm.galleryName"></el-input>
+            <el-input v-model="dataForm.galleryName" disabled></el-input>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20" v-if="ismain==true">
         <el-col :span="12">
           <el-form-item label="通道编号" prop="galleryId">
-            <el-input v-model="dataForm.galleryId"></el-input>
+            <el-input v-model="dataForm.galleryId" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="外部用户ID" prop="outUserId">
-            <el-input v-model="dataForm.outUserId"></el-input>
+            <el-input v-model="dataForm.outUserId" disabled></el-input>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12" v-if="ismain==true">
           <el-form-item label="外部通道电子账户号" prop="outAcctNo">
-            <el-input v-model="dataForm.outAcctNo"></el-input>
+            <el-input v-model="dataForm.outAcctNo" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" v-if="ismain==false">
           <el-form-item label="子账户号" prop="bookNo">
-            <el-input v-model="dataForm.bookNo"></el-input>
+            <el-input v-model="dataForm.bookNo" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item :label="ismain==true?'账户金额':'账簿总额'" prop="totalAmt">
-            <el-input v-model="dataForm.totalAmt"></el-input>
+            <el-input v-model="dataForm.totalAmt" disabled></el-input>
           </el-form-item>
         </el-col>
       </el-row>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item :label="ismain==true?'可用余额':'账簿可用余额'" prop="usableAmt">
-            <el-input v-model="dataForm.usableAmt"></el-input>
+            <el-input v-model="dataForm.usableAmt" disabled></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12">
           <el-form-item label="在途余额" prop="pendAmt">
-            <el-input v-model="dataForm.pendAmt"></el-input>
+            <el-input v-model="dataForm.pendAmt" disabled></el-input>
           </el-form-item>
         </el-col>
       </el-row>
@@ -96,12 +96,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item :label="ismain==true?'冻结余额':'账簿冻结余额'" prop="freezeAmt">
-              <el-input v-model="dataForm.freezeAmt"></el-input>
+              <el-input v-model="dataForm.freezeAmt" disabled></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="币种" prop="currency">
-              <el-input v-model="dataForm.currency"></el-input>
+              <el-input v-model="dataForm.currency" disabled></el-input>
             </el-form-item>
 
           </el-col>
@@ -109,12 +109,12 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="生效时间" prop="effectTime">
-              <el-input v-model="dataForm.effectTime"></el-input>
+              <el-input v-model="dataForm.effectTime" disabled></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="失效时间" prop="invalidTime">
-              <el-input v-model="dataForm.invalidTime"></el-input>
+              <el-input v-model="dataForm.invalidTime" disabled></el-input>
             </el-form-item>
 
           </el-col>
@@ -122,7 +122,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item :label="ismain==true?'账户状态':'账簿状态'" prop="status">
-              <el-input v-model="dataForm.status"></el-input>
+              <el-input v-model="dataForm.status" disabled></el-input>
             </el-form-item>
           </el-col>
 
@@ -132,31 +132,31 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item :label="ismain==true?'冻结余额':'账簿冻结余额'" prop="freezeAmt">
-              <el-input v-model="dataForm.freezeAmt"></el-input>
+              <el-input v-model="dataForm.freezeAmt" disabled></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="币种" prop="currency">
-              <el-input v-model="dataForm.currency"></el-input>
+              <el-input v-model="dataForm.currency" disabled></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="生效时间" prop="effectTime">
-              <el-input v-model="dataForm.effectTime"></el-input>
+              <el-input v-model="dataForm.effectTime" disabled></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="失效时间" prop="invalidTime">
-              <el-input v-model="dataForm.invalidTime"></el-input>
+              <el-input v-model="dataForm.invalidTime" disabled></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item :label="ismain==true?'账户状态':'账簿状态'" prop="status">
-              <el-input v-model="dataForm.status"></el-input>
+              <el-input v-model="dataForm.status" disabled></el-input>
             </el-form-item>
           </el-col>
 

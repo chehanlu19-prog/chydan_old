@@ -2,14 +2,17 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
+import com.sunyard.woopay.service.channel.dto.notify.RefundNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
@@ -17,10 +20,13 @@ import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -59,13 +65,6 @@ public class RefundNotifyManager {
 	 */
 	public R refundResultNotify(RefundResultNotifyReqDto reqDto){
 		try {
-			//查询退款订单表
-			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("refund_id",reqDto.getRefundId());
-			OrderLogRefund orderLogRefund =orderLogRefundService.getOne(queryWrapper);
-			if(orderLogRefund == null){
-				return R.failed("未查到退款订单信息！");
-			}
 			//查询通道流水号
 			QueryWrapper galleryWrapper = new QueryWrapper();
 			galleryWrapper.eq("gallery_order_id",reqDto.getRefundGalleryId());
@@ -73,6 +72,15 @@ public class RefundNotifyManager {
 			if(orderLogGallery == null){
 				return R.failed("订单通道流水信息不存在！");
 			}
+
+			//查询退款订单表
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("refund_id",orderLogGallery.getOrderId());
+			OrderLogRefund orderLogRefund =orderLogRefundService.getOne(queryWrapper);
+			if(orderLogRefund == null){
+				return R.failed("未查到退款订单信息！");
+			}
+
 			//更新通道流水为支付成功、支付失败
 			Boolean galleryFlag = updateGalleryStatus(orderLogGallery,reqDto);
 			if (!galleryFlag){
@@ -123,6 +131,39 @@ public class RefundNotifyManager {
 		} catch (Exception e) {
 			e.printStackTrace();
 			return R.failed();
+		}
+	}
+
+
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_refund_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public void getPayResultNotify(Message message,Channel channel) throws IOException {
+		try {
+			log.info("getPayResultNotify接收到消息:{}",JSONUtil.toJsonStr(message));
+			MessageDto messageDto = JSONUtil.toBean(JSONUtil.toJsonStr(message),MessageDto.class);
+			RefundNotifyDto refundNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),RefundNotifyDto.class);
+
+			RefundResultNotifyReqDto reqDto = new RefundResultNotifyReqDto();
+			if(refundNotifyDto.getStatus().equals("20")){
+				reqDto.setOrderStatus("3");
+			}else if(refundNotifyDto.getStatus().equals("30") || refundNotifyDto.getStatus().equals("40")){
+				reqDto.setOrderStatus("4");
+			}else{
+				return;
+			}
+			reqDto.setOrderStatus(refundNotifyDto.getStatus());
+			reqDto.setResponseMessage(refundNotifyDto.getResponseMessage());
+			reqDto.setResponseCode(refundNotifyDto.getResponseCode());
+			reqDto.setApplyAmt(refundNotifyDto.getAmount());
+			reqDto.setRefundGalleryId(refundNotifyDto.getTxSN());
+			reqDto.setResponseTime(refundNotifyDto.getResponseTime());
+			refundResultNotify(reqDto);
+		} catch (Exception e) {
+			//重新回到队列
+			//requeue =true 重回队列，false 丢弃
+			channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
 		}
 	}
 

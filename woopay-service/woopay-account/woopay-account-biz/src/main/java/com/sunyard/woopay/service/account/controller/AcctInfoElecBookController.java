@@ -109,7 +109,7 @@ public class AcctInfoElecBookController {
     @ApiOperation(value = "通过id删除电子账簿信息表", notes = "通过id删除电子账簿信息表")
     @SysLog("通过id删除电子账簿信息表" )
     @DeleteMapping("/{bookNo}" )
-//    @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_del')" )
+    @PreAuthorize("@pms.hasPermission('account_acctinfoelecbook_del')" )
     public R removeById(@PathVariable String bookNo) {
         return acctInfoElecBookService.deleteInfo(bookNo);
     }

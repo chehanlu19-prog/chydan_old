@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.order.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
@@ -39,9 +38,11 @@ public class ExecuteRefundAcct {
 	@Transactional(rollbackFor = {Exception.class} )
 	public void executeRefundAcct(OrderLogRefund orderLogRefund) {
 		//更新退款订单流水为落账中
-		orderLogRefund.setChargeOffStatus(ChargeOffStatusEnum.ACCTING.getCode());
-		orderLogRefund.setUpdatedTime(LocalDateTime.now());
-		orderLogRefundService.updateById(orderLogRefund);
+		OrderLogRefund ordRefund = new OrderLogRefund();
+		ordRefund.setRefundId(orderLogRefund.getRefundId());
+		ordRefund.setChargeOffStatus(ChargeOffStatusEnum.ACCTING.getCode());
+		ordRefund.setUpdatedTime(LocalDateTime.now());
+		orderLogRefundService.updateById(ordRefund);
 		//调账户中心记账
 		AmtTradeAcctReqDto reqDto = new AmtTradeAcctReqDto();
 		reqDto.setAcctAmt(orderLogRefund.getOrderShRefundAmt().toString());
@@ -49,15 +50,14 @@ public class ExecuteRefundAcct {
 			reqDto.setBlngSrcId(orderLogRefund.getMerchantId());//商户号
 			reqDto.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());//所属源类型
 			reqDto.setBookType(AcctBookTypeEnum.RECV_BOOK.getCode());//商户收款户
-			reqDto.setTrxScenes("03");//退支付
+			reqDto.setTrxScenes("01");//退支付
 		}else{//退还款
 			reqDto.setBlngSrcId(orderLogRefund.getFunderId());//资方
 			reqDto.setBlngSrcTp(BlngSrcTpEnum.FUNDER.getCode());//所属源类型
 			reqDto.setBookType(AcctBookTypeEnum.FUNDER_BOOK.getCode());//资方收款户
-			reqDto.setTrxScenes("04");//退还款
+			reqDto.setTrxScenes("02");//退还款
 		}
 		reqDto.setGalleryId(orderLogRefund.getGalleryId());//通道号
-		reqDto.setAcctType(AcctTradeEnum.REFUND.getCode());//01-支付 02-退款 03-分账 04-提现 05-充值"
 		reqDto.setOrderId(orderLogRefund.getRefundId());
 		log.info("调账户中心记账入参：{}",reqDto);
 		R result= accountFeign.tradeAcctRecord(reqDto, SecurityConstants.FROM_IN);
@@ -66,15 +66,17 @@ public class ExecuteRefundAcct {
 			throw new OrderException("调账户中心记账返回错误:"+result.getMsg());
 		}
 		//更新退款订单流水落账结果
-		orderLogRefund.setChargeOffStatus(ChargeOffStatusEnum.ACCT_SUCCESS.getCode());//已落账
-		orderLogRefund.setUpdatedTime(LocalDateTime.now());
-		orderLogRefundService.updateById(orderLogRefund);
+		ordRefund.setChargeOffStatus(ChargeOffStatusEnum.ACCT_SUCCESS.getCode());//已落账
+		ordRefund.setUpdatedTime(LocalDateTime.now());
+		orderLogRefundService.updateById(ordRefund);
 		//判断是否所有子单全部记账成功  根据订单编号的父订单编号查询所有子退款订单
 		QueryWrapper fWrapper = new QueryWrapper();
 		fWrapper.eq("prnt_refund_id",orderLogRefund.getPrntRefundId());
 		List<OrderLogRefund> orderLogRefundList =orderLogRefundService.list(fWrapper);
 		if(orderLogRefundList.size()<=0){
-			throw new OrderException("未查询到退款订单信息:"+result.getMsg());
+			log.info("未查询到退款订单信息!");
+			return;
+
 		}
 		boolean prntFlag = true;
 		for(OrderLogRefund orderLogRefund1:orderLogRefundList){

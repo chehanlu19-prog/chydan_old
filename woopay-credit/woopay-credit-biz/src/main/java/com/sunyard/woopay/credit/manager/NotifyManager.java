@@ -1,7 +1,10 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -19,10 +22,14 @@ import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -206,6 +213,38 @@ public class NotifyManager {
 	}
 
 	/**
+	 * 接收客户退款通知mq队列消息
+	 * @param message
+	 * @return
+	 */
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public void custResultNotify(Message message, Channel channel) throws IOException {
+		try {
+			String msg = new String(message.getBody());
+			if(StringUtils.isNotEmpty(msg)){
+				log.info("接收消息: " + new String(message.getBody(), "UTF-8"));
+				MessageDto messageDto = JSONUtil.toBean(msg,MessageDto.class);
+				CustRefundNotifyReqDto reqDto =JSONUtil.toBean(messageDto.getMessageData(),CustRefundNotifyReqDto.class);
+				R result = custRefundNotify(reqDto);
+				if(result.isSuccess()){
+					// 确认消息，从队列移除
+					channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+				}else{
+					//重回队列
+					channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+				}
+			}
+		} catch (UnsupportedEncodingException e) {
+			//重新回到队列
+			//requeue =true 重回队列，false 丢弃
+			channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+		}
+	}
+
+	/**
 	 *客户退款通知
 	 * 1.每次请求来之后更新当前还款订单为已退款
 	 * 2.当没有已还款状态的还款计划时，通知资方客户退款
@@ -308,6 +347,38 @@ public class NotifyManager {
 	}
 
 	/**
+	 * 接收商户退款通知mq队列消息
+	 * @param message
+	 * @return
+	 */
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_biz_order_mch_refund_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public void mchResultNotify(Message message, Channel channel) throws IOException {
+		try {
+			String msg = new String(message.getBody());
+			if(StringUtils.isNotEmpty(msg)){
+				log.info("接收消息: " + new String(message.getBody(), "UTF-8"));
+				MessageDto messageDto = JSONUtil.toBean(msg,MessageDto.class);
+				MchRefundNotifyReqDto reqDto =JSONUtil.toBean(messageDto.getMessageData(),MchRefundNotifyReqDto.class);
+				R result = mchRefundNotify(reqDto);
+				if(result.isSuccess()){
+					// 确认消息，从队列移除
+					channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+				}else{
+					//重回队列
+					channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+				}
+			}
+		} catch (Exception e) {
+			//重新回到队列
+			//requeue =true 重回队列，false 丢弃
+			channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+		}
+	}
+
+	/**
 	 *商户退款通知
 	 * @param reqDto
 	 * @return
@@ -393,4 +464,8 @@ public class NotifyManager {
 		crRepaymentPlanService.updateById(crRepaymentPlan);
 		return true;
 	}
+
 }
+
+
+

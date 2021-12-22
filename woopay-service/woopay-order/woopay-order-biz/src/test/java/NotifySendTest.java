@@ -1,13 +1,16 @@
+import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.service.order.WoopayOrderApplication;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.util.Map;
 
 /**
@@ -61,12 +64,16 @@ public class NotifySendTest {
 			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
 			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
 	@RabbitHandler
-	public void getMessage(String message) {
-		try{
-			System.out.println("--------------收到消息,开始消费--------------");
-			System.out.println("message"+message);
-		}catch (Exception e){
+	public void asyncConfirm(Message message, Channel channel) throws IOException {
+		try {
+			System.out.println("接收消息: " + new String(message.getBody(), "UTF-8"));
+			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
+			System.out.println("消费消息确认" + message.getMessageProperties().getConsumerQueue() + "，接收到了回调方法");
+		} catch (Exception e) {
 			e.printStackTrace();
+			//重新回到队列
+			//requeue =true 重回队列，false 丢弃
+			channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
 		}
 	}
 

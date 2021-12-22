@@ -29,7 +29,7 @@ public class AmtSplitAcctReqDto implements Serializable,Validate {
         @ApiModelProperty(value="分账流水号")
         private String splitId;
 
-        @ApiModelProperty(value="交易场景")
+        @ApiModelProperty(value="交易场景：05-支付分账 06-退款分账")
         private String trxScenes;
 
         @ApiModelProperty(value="付款电子账簿号")
