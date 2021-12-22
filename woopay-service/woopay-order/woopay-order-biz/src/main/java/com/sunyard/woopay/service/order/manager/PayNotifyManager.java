@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.manager;
 import cn.hutool.json.JSONUtil;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
@@ -28,7 +29,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * @Description: 通知相关服务
+ * @Description: 支付结果通知相关服务
  * @Auther: li.xiang
  * @create: 2021/12/1
  */
@@ -46,32 +47,44 @@ public class PayNotifyManager {
 	 * 支付结果通知
 	 * 1.入参校验
 	 * 2.更新支付订单流水表和订单支付通道流水表的订单状态
-	 * 3.调消息中心，通知商户或者woopay支付结果
-	 * 4.如果支付成功，则调信贷中心，额度冻结
-	 * 5.如果支付失败，则调信贷中心，额度接除冻结
-	 * 6.调营销系统，核销营销活动
+	 * 3.如果支付失败，则调信贷中心，额度接除冻结
+	 * 4.调消息中心，通知商户或者woopay支付结果
 	 * @param reqDto
 	 * @return
 	 */
 	public R payResultnNotify(PayResultnNotifyReqDto reqDto) {
 		try {
-			log.info("入参校验");
+			log.info("收到支付结果通知入参：{}",reqDto);
 			reqDto.validateParam();
-
+			OrderLogGallery orderLogGallery=orderLogGalleryService.getById(reqDto.getGalleryPayNo());
+			if(orderLogGallery==null){
+				log.info("未查询到通道支付流水！");
+				return R.failed("未查询到通道支付流水");
+			}
+			if(!GalleryOrderStatusEnum.PAYTING.getCode().equals(orderLogGallery.getTrxStatus())&&!GalleryOrderStatusEnum.WAIT_PAY.getCode().equals(orderLogGallery.getTrxStatus())){
+				log.info("该通道流水已经交易完成");
+				return R.ok("该通道流水已经交易完成");
+			}
+			OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(reqDto.getOrderId(),null);
+			if(orderLogPay==null){
+				log.info("未查询到支付订单！");
+				return R.failed("未查询到支付订单");
+			}
+			if(!OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus())&&!OrderStatusEnum.WAIT_PAY.getCode().equals(orderLogPay.getOrderStatus())){
+				log.info("该通道流水已经交易完成");
+				return R.ok("该通道流水已经交易完成");
+			}
 			log.info("更新订单支付流水表，和订单支付通道流水表的订单状态，实付金额");
 			R upResult =updataStatus(reqDto);
 			if(upResult.isFail()){
 				return upResult;
 			}
-			//
 			log.info("支付失败则需解除额度冻结");
-			OrderLogPay ordPay = (OrderLogPay)upResult.getData();
-			if(!"3".equals(reqDto.getOrderStatus())){
-				creditQuotaChange(ordPay);
+			boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
+			if(!successFlag){
+				creditQuotaChange(orderLogPay);
 			}
-			Boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
 			//todo 调消息中心，通知商户或者woopay支付结果
-
 			return R.ok();
 		} catch (Exception e) {
 			log.error("支付结果通知失败！", e);
@@ -105,6 +118,7 @@ public class PayNotifyManager {
 			reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
 			reqDto.setGalleryPayNo(payNotifyDto.getTxSN());
 			reqDto.setResponseTime(payNotifyDto.getResponseTime());
+			reqDto.setOrderId(payNotifyDto.getOrderNo());
 			payResultnNotify(reqDto);
 			// 确认消息，从队列移除
 			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
@@ -116,14 +130,14 @@ public class PayNotifyManager {
 	}
 
 	/**
-	 * 更新订单支付流水表和支付通道流水表为
+	 * 更新支付通道流水表和订单支付流水表
 	 * 并查询订单信息
 	 * @param reqDto
 	 * @return
 	 */
 	public R updataStatus(PayResultnNotifyReqDto reqDto) {
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
-		if(!"3".equals(reqDto.getOrderStatus())){
+		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
 			orderLogGallery.setTrxStatus("4");//3 已支付、4支付失败
 		}else{
 			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
@@ -146,7 +160,7 @@ public class PayNotifyManager {
 		orderLogPay.setRespCode(reqDto.getRespCode());
 		orderLogPay.setRespMsg(reqDto.getRespMsg());
 		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
-		if(reqDto.getOrderStatus().equals("3")){
+		if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
 			orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
 			orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8));
 		}
@@ -165,11 +179,15 @@ public class PayNotifyManager {
 	}
 
 	/**
-	 * 调信贷中心解除冻结
+	 * 支付失败则调信贷中心解除冻结
 	 * @param ordPay
 	 * @return
 	 */
 	public void creditQuotaChange(OrderLogPay ordPay) {
+		if(ordPay.getQuotaUpdateStatus().equals("01")){
+			log.info("已对该笔订单进行额度解冻，不再调信贷系统！");
+			return;
+		}
 		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
 		changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
 		changeReqDto.setCustomerId(ordPay.getCustomerId());

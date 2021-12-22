@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 import static org.apache.commons.lang.StringUtils.isBlank;
+import static org.apache.commons.lang.StringUtils.isNotEmpty;
 
 /**
  * @description: 核心接口manage
@@ -87,5 +88,13 @@ public class CoreInnerInvokeManager {
 		}
 
 		return R.ok(corePayMethInfoList);
+	}
+
+	public R<List<CoreOrganInfo>> queryOrgInfoListByCondition(OrganInfoQueryDto reqDto) {
+		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
+		BeanUtil.copyProperties(reqDto,coreOrganInfo);
+		List<CoreOrganInfo> coreOrganInfoList = coreOrganInfoService.queryOrgInfoListByCondition(coreOrganInfo);
+
+		return R.ok(coreOrganInfoList);
 	}
 }

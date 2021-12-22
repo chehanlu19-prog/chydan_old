@@ -21,6 +21,7 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -37,4 +38,5 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 
 	List<RepayPlan> queryRepayInfo(List orderIdList);
 
+    int actualRecon(@Param("reconDate") String reconDate);
 }
