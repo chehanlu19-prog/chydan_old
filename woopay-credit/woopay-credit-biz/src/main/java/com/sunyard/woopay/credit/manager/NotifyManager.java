@@ -1,7 +1,9 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -19,6 +21,7 @@ import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -206,6 +209,21 @@ public class NotifyManager {
 	}
 
 	/**
+	 * 接收客户退款通知mq队列消息
+	 * @param message
+	 * @return
+	 */
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public R custResultNotify(String message){
+		MessageDto messageDto = JSONUtil.toBean(message,MessageDto.class);
+		CustRefundNotifyReqDto reqDto =JSONUtil.toBean(messageDto.getMessageData(),CustRefundNotifyReqDto.class);
+		return custRefundNotify(reqDto);
+	}
+
+	/**
 	 *客户退款通知
 	 * 1.每次请求来之后更新当前还款订单为已退款
 	 * 2.当没有已还款状态的还款计划时，通知资方客户退款
@@ -308,6 +326,21 @@ public class NotifyManager {
 	}
 
 	/**
+	 * 接收商户退款通知mq队列消息
+	 * @param message
+	 * @return
+	 */
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public R mchResultNotify(String message){
+		MessageDto messageDto = JSONUtil.toBean(message,MessageDto.class);
+		MchRefundNotifyReqDto reqDto =JSONUtil.toBean(messageDto.getMessageData(),MchRefundNotifyReqDto.class);
+		return mchRefundNotify(reqDto);
+	}
+
+	/**
 	 *商户退款通知
 	 * @param reqDto
 	 * @return
@@ -393,4 +426,8 @@ public class NotifyManager {
 		crRepaymentPlanService.updateById(crRepaymentPlan);
 		return true;
 	}
+
 }
+
+
+

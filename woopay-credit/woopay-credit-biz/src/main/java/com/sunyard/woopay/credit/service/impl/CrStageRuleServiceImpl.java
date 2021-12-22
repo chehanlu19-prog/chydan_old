@@ -20,6 +20,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.entity.CrStageRule;
 import com.sunyard.woopay.credit.mapper.CrStageRuleMapper;
@@ -61,11 +63,26 @@ public class CrStageRuleServiceImpl extends ServiceImpl<CrStageRuleMapper, CrSta
 	}
 
     @Override
-    public Boolean saveRule(CrStageRule crStageRule) {
+    public R saveRule(CrStageRule crStageRule) {
+
+		//校验分期规则是否存在
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("RULE_SOURCE",crStageRule.getRuleSource());
+		queryWrapper.eq("RULE_SOURCE_TYPE",crStageRule.getRuleSourceType());
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+		if (SqlHelper.retBool(baseMapper.selectCount(queryWrapper))){
+			return R.failed("该机构已存在分期规则");
+		}
 		crStageRule.setRuleId(sequence.nextNo());
 		crStageRule.setDeletedFlag(CreditStatusEnum.UNDELETED.getCode());
 		crStageRule.setCreatedTime(LocalDateTime.now());
 		crStageRule.setUpdatedTime(LocalDateTime.now());
-		return SqlHelper.retBool(baseMapper.insert(crStageRule));
+		Boolean info = SqlHelper.retBool(baseMapper.insert(crStageRule));
+		if (info){
+			return R.ok(null,"添加成功");
+		}else {
+			return R.failed("添加失败");
+		}
     }
+
 }

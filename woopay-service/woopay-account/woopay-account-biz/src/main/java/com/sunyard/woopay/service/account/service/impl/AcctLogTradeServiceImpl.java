@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
@@ -47,5 +48,12 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
     @Override
     public Boolean insertBatch(List<AcctLogTrade> acctLogTradeList) {
         return super.saveBatch(acctLogTradeList);
+    }
+
+    @Override
+    public AcctLogTrade findByOrderId(String orderId) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("order_id", orderId);
+        return super.getOne(queryWrapper);
     }
 }

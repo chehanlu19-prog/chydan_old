@@ -114,7 +114,7 @@
       },
       download(row){
         this.downBlobFile(
-          "/admin/sys-file/" + row.bucketName + "/" + row.fileName,
+          "/recon/recon-file/" + row.bucketName + "/" + row.fileName,
           this.searchForm,
           row.fileName
         );

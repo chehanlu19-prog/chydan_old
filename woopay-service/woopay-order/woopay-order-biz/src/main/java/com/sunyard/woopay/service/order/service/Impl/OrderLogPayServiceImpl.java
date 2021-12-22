@@ -223,9 +223,10 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	public List<OrderLogPay> pageQueryRecon(OrderReconQueryReqDto orderReconQueryReqDto) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq("merchant_id", orderReconQueryReqDto.getMerchantId());
-//		queryWrapper.eq("recon_date", orderReconQueryReqDto.getReconDate());
+		queryWrapper.eq("gallery_id", orderReconQueryReqDto.getGalleryId());
+		queryWrapper.eq("recon_date", orderReconQueryReqDto.getReconDate());
 //		queryWrapper.eq("recon_status","1"); // 对账成功
-//		queryWrapper.in("order_status", OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.REFUND_SUCCESS.getCode());
+		queryWrapper.in("order_status", OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.REFUND_SUCCESS.getCode());
 		IPage<OrderLogPay> orderInfo =super.page(new Page(orderReconQueryReqDto.getPageNo(), orderReconQueryReqDto.getPageSize()), queryWrapper);
 		return orderInfo.getRecords();
 	}

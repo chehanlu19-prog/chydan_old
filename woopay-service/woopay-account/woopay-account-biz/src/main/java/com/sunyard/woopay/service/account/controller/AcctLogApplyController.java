@@ -21,13 +21,18 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctLogApply;
+import com.sunyard.woopay.service.account.dto.req.ApplyLogQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 
 /**
@@ -107,5 +112,17 @@ public class AcctLogApplyController {
     @PreAuthorize("@pms.hasPermission('account_acctlogapply_del')" )
     public R removeById(@PathVariable String acctApplyId) {
         return R.ok(acctLogApplyService.removeById(acctApplyId));
+    }
+
+    /**
+     * 查询申请流水
+     * @param applyLogQueryReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "查询申请流水", notes = "查询申请流水")
+    @PostMapping("/batch/query/apply" )
+    public R<List<ApplyLogQueryRespDto>> queryApplyLog(@RequestBody ApplyLogQueryReqDto applyLogQueryReqDto) {
+        return R.ok(acctLogApplyService.batchQuery(applyLogQueryReqDto));
     }
 }

@@ -41,4 +41,7 @@ public interface CrUserCreditInfoService extends IService<CrUserCreditInfo> {
 	 * @return
 	 */
 	Boolean saveInfo(CrUserCreditInfo crUserCreditInfo);
+
+	Boolean userCreditIsExist(CrUserCreditInfo crUserCreditInfo);
+
 }

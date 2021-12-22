@@ -82,12 +82,12 @@ public class AcctTradeServiceImpl implements AcctTradeService {
     @Override
     @Transactional
     public void withdrawal(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
-        // 电子账户
+        // 电子账户（可用）
         List<AcctInfoMain> acctInfoMainList = new ArrayList<>();
         acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
         acctInfoMainList.add(acctInfoMain);
         acctInfoMainMapper.updateUsableAmtOut(acctInfoMainList);
-        // 电子账簿
+        // 电子账簿（可用）
         List<AcctInfoElecBook> acctInfoElecBookList = new ArrayList<>();
         acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
         acctInfoElecBookList.add(acctInfoElecBook);
@@ -104,16 +104,16 @@ public class AcctTradeServiceImpl implements AcctTradeService {
     @Override
     @Transactional
     public void recharge(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
-        // 电子账户
+        // 电子账户（在途）
         List<AcctInfoMain> acctInfoMainList = new ArrayList<>();
-        acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
+        acctInfoMain.setPendAmt(acctLogTrade.getAcctAmt());
         acctInfoMainList.add(acctInfoMain);
-        acctInfoMainMapper.updateUsableAmtIn(acctInfoMainList);
-        // 电子账簿
+        acctInfoMainMapper.updatePendAmtIn(acctInfoMainList);
+        // 电子账簿（在途）
         List<AcctInfoElecBook> acctInfoElecBookList = new ArrayList<>();
-        acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
+        acctInfoElecBook.setPendAmt(acctLogTrade.getAcctAmt());
         acctInfoElecBookList.add(acctInfoElecBook);
-        acctInfoElecBookMapper.updateUsableAmtIn(acctInfoElecBookList);
+        acctInfoElecBookMapper.updatePendAmtIn(acctInfoElecBookList);
         // 账务流水
         LocalDateTime currentTime = LocalDateTime.now();
         acctLogTrade.setCreatedTime(currentTime);

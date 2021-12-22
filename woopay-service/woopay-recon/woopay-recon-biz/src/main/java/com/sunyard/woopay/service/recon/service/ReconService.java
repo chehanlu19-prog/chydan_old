@@ -15,5 +15,5 @@ public interface ReconService {
      * @param coreOrganInfo
      * @param reconDate
      */
-    void execute(CoreOrganInfo coreOrganInfo, String reconDate);
+    void execute(CoreOrganInfo coreOrganInfo, String galleryId, String reconDate);
 }

@@ -130,16 +130,4 @@ public class OpenAccountController {
         return openIncomeManager.incomeApplyHandler(userIncomeApplyReqDto);
     }
 
-    /**
-     * 查询申请流水
-     * @param applyLogQueryReqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiOperation(value = "查询申请流水", notes = "查询申请流水")
-    @PostMapping("/query/apply/log" )
-    public R queryApplyLog(@RequestBody ApplyLogQueryReqDto applyLogQueryReqDto) {
-        return null;
-    }
-
 }
