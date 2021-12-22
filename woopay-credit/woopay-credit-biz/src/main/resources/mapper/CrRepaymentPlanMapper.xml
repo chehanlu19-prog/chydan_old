@@ -54,19 +54,19 @@
 		<where>
 			1=1
 			<if test="query.iouId!=null and !(query.iouId).equals('')">
-				and p.IOU_ID like '%#{query.iouId}%'
+				and p.IOU_ID like '%'#{query.iouId}'%'
 			</if>
 			<if test="query.customerName!=null and !(query.customerName).equals('')">
-				and i.CUSTOMER_NAME like '%#{query.customerName}%'
+				and i.CUSTOMER_NAME like '%'#{query.customerName}'%'
 			</if>
 			<if test="query.merchantName!=null and !(query.merchantName).equals('')">
-				and i.MERCHANT_NAME like '%#{query.merchantName}%'
+				and i.MERCHANT_NAME like '%'#{query.merchantName}'%'
 			</if>
 			<if test="query.merchantId!=null and !(query.merchantId).equals('')">
 				and i.MERCHANT_ID = #{query.merchantId}
 			</if>
 			<if test="query.funderName!=null and !(query.funderName).equals('')">
-				and i.FUNDER_NAME like '%#{query.funderName}%'
+				and i.FUNDER_NAME like '%'#{query.funderName}'%'
 			</if>
 			<if test="query.startPlanRepayDate!=null and !(query.startPlanRepayDate).equals('')">
 				and p.PLAN_REPAY_DATE >= #{query.startPlanRepayDate}
