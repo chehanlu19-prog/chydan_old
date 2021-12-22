@@ -52,4 +52,11 @@ public interface AcctInfoElecBookService extends IService<AcctInfoElecBook> {
 	R deleteInfo(String bookNo);
 
 	R updateinfo(AcctInfoElecBook acctInfoElecBook);
+
+    /**
+     * 根据账簿编号，查询账簿信息
+     * @param bookNo
+     * @return
+     */
+    AcctInfoElecBook findOne(String bookNo);
 }
