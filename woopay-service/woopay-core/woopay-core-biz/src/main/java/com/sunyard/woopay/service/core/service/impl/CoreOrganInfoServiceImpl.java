@@ -27,6 +27,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -34,6 +35,9 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import static com.sunyard.woopay.common.core.util.StringUtils.isEmpty;
+import static com.sunyard.woopay.common.core.util.StringUtils.isNotEmpty;
 
 /**
  * 机构信息表
@@ -146,6 +150,15 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 		queryWrapper.eq("TYPE", coreOrganInfo.getType());
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
+	public List<CoreOrganInfo> queryOrgInfoListByCondition(CoreOrganInfo coreOrganInfo) {
+		QueryWrapper<CoreOrganInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("DELETED_FLAG", "0");
+		queryWrapper.eq(isNotEmpty(coreOrganInfo.getOrganId()), "ORGAN_ID", coreOrganInfo.getOrganId());
+		queryWrapper.eq(isNotEmpty(coreOrganInfo.getType()), "TYPE", coreOrganInfo.getType());
+		return baseMapper.selectList(queryWrapper);
 	}
 
 

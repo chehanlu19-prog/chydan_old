@@ -70,4 +70,11 @@ public class CoreInnerInvokeController {
 	public R<List<CorePayMethInfo>> queryPayMethodsByCondition(@RequestBody InnerPayMethInfoQueryDto reqDto) {
 		return coreInnerInvokeManager.queryPayMethodsByCondition(reqDto);
 	}
+
+	@ApiOperation(value = "内部接口-查询机构列表信息")
+	@PostMapping(value = "/queryOrgInfoListByCondition")
+	@Inner(value = false)
+	R<List<CoreOrganInfo>> queryOrgInfoListByCondition(@RequestBody OrganInfoQueryDto reqDto) {
+		return coreInnerInvokeManager.queryOrgInfoListByCondition(reqDto);
+	}
 }

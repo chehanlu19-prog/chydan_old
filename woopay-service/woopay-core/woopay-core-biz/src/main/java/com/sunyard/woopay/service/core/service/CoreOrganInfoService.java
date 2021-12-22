@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 
 import java.util.List;
 
@@ -51,4 +52,6 @@ public interface CoreOrganInfoService extends IService<CoreOrganInfo> {
 	OrgNameResultDto queryOrgNameById(String organId);
 
 	CoreOrganInfo queryOrgInfo(CoreOrganInfo coreOrganInfo);
+
+    List<CoreOrganInfo> queryOrgInfoListByCondition(CoreOrganInfo coreOrganInfo);
 }
