@@ -30,6 +30,9 @@ export default {
 </script>
 
 <style lang="scss">
+  .avue-logo_subtitle{
+    font-size: 14px !important;
+  }
 .fade-leave-active {
   transition: opacity 0.2s;
 }
