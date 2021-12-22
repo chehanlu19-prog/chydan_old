@@ -103,6 +103,11 @@
                 });
             },
             handleSave: function (row, done,loading) {
+              if(row.galleryEffectTime>row.galleryInvalidTime){
+                this.$message.error('失效时间不能早于生效时间');
+                 loading();
+                return
+              }
                 addObj(row).then(data => {
                     this.$message.success('添加成功')
                     done()
