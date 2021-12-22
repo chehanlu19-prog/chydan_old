@@ -36,7 +36,8 @@ public class OrganKeyConfController {
         CoreOrganKeyConf result = confService.getOne(Wrappers.<CoreOrganKeyConf>query().lambda()
                 .eq(CoreOrganKeyConf::getOrganType, organType)
                 .eq(CoreOrganKeyConf::getOrganId, organId)
-                .eq(CoreOrganKeyConf::getSignType, signType));
+                .eq(CoreOrganKeyConf::getSignType, signType)
+                .eq(CoreOrganKeyConf::getDeletedFlag, "0"));
         if (result == null) {
             return R.failed("不存在指定的密钥配置信息");
         }

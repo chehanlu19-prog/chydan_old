@@ -92,4 +92,13 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 		}
 		return pageList.setRecords(list);
 	}
+
+	@Override
+	public AcctInfoMain findOne(String blngSrcId, String blngSrcTp, String galleryId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("blng_src_id", blngSrcId);
+		queryWrapper.eq("blng_src_tp", blngSrcTp);
+		queryWrapper.eq("gallery_id", galleryId);
+		return super.getOne(queryWrapper);
+	}
 }

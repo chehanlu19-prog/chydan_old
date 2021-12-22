@@ -7,7 +7,6 @@ import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -53,15 +52,14 @@ public class TradeSplitManager {
     public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto amtSplitAcctReqDto){
         try {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));
-            AmtSplitAcctRespDto amtSplitAcctRespDto = new AmtSplitAcctRespDto();
             // 参数校验
             amtSplitAcctReqDto.validateParam();
-            // 存放集合
-            List<AcctInfoMain> inMainList = new ArrayList<>();
-            List<AcctInfoMain> outMainList = new ArrayList<>();
-            List<AcctInfoElecBook> inBookList = new ArrayList<>();
-            List<AcctInfoElecBook> outBookList = new ArrayList<>();
-            List<AcctLogTrade> acctLogTradeList = new ArrayList<>();
+
+            List<AcctInfoMain> inMainList = new ArrayList<>();// 进账电子账户
+            List<AcctInfoMain> outMainList = new ArrayList<>();// 出账电子账户
+            List<AcctInfoElecBook> inBookList = new ArrayList<>();// 进账电子账簿
+            List<AcctInfoElecBook> outBookList = new ArrayList<>();// 出账电子账簿
+            List<AcctLogTrade> acctLogTradeList = new ArrayList<>();// 分账流水
 
             // 遍历分账指令串
             for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
@@ -92,7 +90,7 @@ public class TradeSplitManager {
             // 更新处理资金分账结果，登记账务流水
             acctSplitService.spilt(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
 
-            // 解析应答明细数据
+            // 应答回执明细
             List<AmtSplitAcctRespDto.SplitInfo> splitInfos = amtSplitAcctReqDto.getSplitInfos()
                     .stream()
                     .map(obj -> {
@@ -100,10 +98,7 @@ public class TradeSplitManager {
                         BeanUtils.copyProperties(obj, splitInfo);
                         return splitInfo;
                     }).collect(Collectors.toList());
-
-            amtSplitAcctRespDto.setResult("S");
-            amtSplitAcctRespDto.setSplitInfos(splitInfos);
-            return R.ok(amtSplitAcctRespDto);
+            return R.ok(new AmtSplitAcctRespDto("S", "分账成功", splitInfos));
 
         } catch (Exception e) {
             log.error("资金分账申请，处理异常失败！！！", e);

@@ -122,6 +122,7 @@ public class CoreOrganExpandInfoController {
 	 * @param organId
 	 * @return
 	 */
+	@Inner(false)
 	@GetMapping("/getOpenWindowData/{organId}")
 	public R getOpenWindowData(@PathVariable String organId){
 		return R.ok(coreOrganExpandInfoService.getOpenWindowData(organId));

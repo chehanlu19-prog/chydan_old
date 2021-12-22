@@ -33,7 +33,7 @@ public class ReconController {
      * @return
      */
     @Inner(false)
-    @GetMapping("/{bucket}/{fileName}")
+    @GetMapping("/recon-file/{bucket}/{fileName}")
     public void file(@PathVariable String bucket, @PathVariable String fileName, HttpServletResponse response) {
         reconFileService.getFile(bucket, fileName, response);
     }

@@ -45,7 +45,7 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
 	 * @param organId
 	 * @return
 	 */
-	List<Map<String,Object>> getOpenWindowData(String organId);
+	Map<String, Object> getOpenWindowData(String organId);
 
 	/**
 	 * 影印件采集

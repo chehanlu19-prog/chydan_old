@@ -54,7 +54,7 @@ public class ReconPayServiceImpl implements ReconService{
      */
     @Async
     @Override
-    public void execute(CoreOrganInfo coreOrganInfo, String reconDate) {
+    public void execute(CoreOrganInfo coreOrganInfo, String galleryId, String reconDate) {
         File tempfile = null;
         try {
             // 下载对账单数据
@@ -68,7 +68,7 @@ public class ReconPayServiceImpl implements ReconService{
             if (!fileFolder.exists()) {
                 fileFolder.mkdir();
             }
-            String fileName = coreOrganInfo.getOrganId() + "_" + reconDate + "_业务明细.csv";
+            String fileName = coreOrganInfo.getOrganId() + "_" + reconDate + "_业务明细[支付].csv";
             // TODO 从配置文件获取
             String titles = "交易时间,商户号,业务渠道,业务场景,业务类型,商户订单号,平台订单号,订单标题,币种,总金额（元）,平台手续费（元）,通道手续费（元）,退款备付金（元）,实收金额（元）,交易状态";
             tempfile = FileCsvUtil.createCsvFile(exportData, fileTempPath, fileName, titles, reconDate, coreOrganInfo.getOrganId());
@@ -79,7 +79,6 @@ public class ReconPayServiceImpl implements ReconService{
                 throw new RuntimeException("对账文件上传文件服务器失败！");
             }
             // 保存对账单生成记录
-            String galleryId = "517796156869181440";
             String trxScences = ReconFileEnum.PAY.getCode();
             reconFileService.saveOrUpdateReconLog(coreOrganInfo, galleryId, reconDate, trxScences, fileName, properties.getBucketName());
 

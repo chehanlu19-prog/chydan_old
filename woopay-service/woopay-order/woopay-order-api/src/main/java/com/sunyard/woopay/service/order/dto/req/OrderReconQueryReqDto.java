@@ -23,6 +23,9 @@ public class OrderReconQueryReqDto {
 	@ApiModelProperty(value = "对账日")
 	private String reconDate;
 
+	@ApiModelProperty(value = "通道编号")
+	private String galleryId;
+
 	@ApiModelProperty(value = "页数")
 	private int pageNo;
 
