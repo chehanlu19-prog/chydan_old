@@ -19,7 +19,6 @@ package com.sunyard.woopay.credit.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
@@ -86,7 +85,7 @@ public class CrMerchantCreditInfoController {
     @SysLog("新增商户授信信息表" )
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_add')" )
-    public R save(@Validated @RequestBody CrUserCreditInfo crUserCreditInfo) {
+    public R save(@RequestBody CrUserCreditInfo crUserCreditInfo) {
 		crUserCreditInfo.setType("M");
 		Boolean isExist = crUserCreditInfoService.userCreditIsExist(crUserCreditInfo);
 		if (isExist){
@@ -113,7 +112,7 @@ public class CrMerchantCreditInfoController {
     @SysLog("修改商户授信信息表" )
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_merchantcreditinfo_edit')" )
-    public R updateById(@Validated @RequestBody CrUserCreditInfo crUserCreditInfo) {
+    public R updateById(@RequestBody CrUserCreditInfo crUserCreditInfo) {
 		crUserCreditInfo.setUpdatedTime(LocalDateTime.now());
 		//生效时间和失效时间前后判断
 		if (crUserCreditInfo.getEffectTime().isAfter(crUserCreditInfo.getInvalidTime())){
