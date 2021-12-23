@@ -157,12 +157,11 @@ public class CreditQuotaManager {
 			log.info("调资方客户进件入参：{}",customerInCome);
 			CustInComeRespDto custInComeRespDto = funderManager.customerIncome(customerInCome);
 			log.info("调资方客户进件出参：{}",custInComeRespDto);
-			if("F".equals(custInComeRespDto.getResult()) || null == custInComeRespDto){
+			if(null == custInComeRespDto || "F".equals(custInComeRespDto.getResult()) ){
 				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				return R.failed("风控准入成功，通知资金方失败");
 			}
 			log.info("调资方客户进件出参：{}",custInComeRespDto);
-
 			log.info("更新状态为通知资金方成功");
 			//计算可用额度
 			if(StringUtils.isNotEmpty(custInComeRespDto.getDefaultQuota())){
@@ -432,5 +431,4 @@ public class CreditQuotaManager {
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 	}
-
 }
