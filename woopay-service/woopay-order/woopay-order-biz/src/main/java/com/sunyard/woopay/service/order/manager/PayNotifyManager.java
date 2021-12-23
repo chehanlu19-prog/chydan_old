@@ -193,15 +193,17 @@ public class PayNotifyManager {
 		changeReqDto.setCustomerId(ordPay.getCustomerId());
 		changeReqDto.setMerchantId(ordPay.getMerchantId());
 		changeReqDto.setChangeType(QuotaChangeEnum.DISMISS.getCode());
-		log.info("调信贷中心扣除额度入参:{}",changeReqDto);
+		log.info("调信贷中心解除冻结入参:{}",changeReqDto);
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
-			log.info("调信贷中心扣除额度服务失败，失败原因：【{}】",result.getMsg());
+			log.info("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
+			return;
 		}
 		//更新订单表的额度变更状态为：取消冻结
 		OrderLogPay orderLogPay = new OrderLogPay();
 		orderLogPay.setOrderId(ordPay.getOrderId());
 		orderLogPay.setQuotaUpdateStatus("01");
+		orderLogPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
 		orderLogPay.setUpdatedTime(LocalDateTime.now());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		orderLogPayService.updateById(orderLogPay);

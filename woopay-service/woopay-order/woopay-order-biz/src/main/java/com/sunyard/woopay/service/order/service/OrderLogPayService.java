@@ -26,7 +26,6 @@ import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -47,7 +46,11 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus,String chargeOffStatus);
 
-	public boolean updateOrderStatus(String orderId, String orderStatus,String msg);
+	boolean updateOrderStatus(String orderId, String orderStatus,String msg);
+
+	boolean updateChargeOffStatus(String orderId, String chargeOffStatus);
+
+	boolean updateSplitStatus(String orderId, String splitStatus);
 
 	QueryOrderLogPayRespDto queryOrderLogPayPage(Page page , QueryOrderLogPayReqDto queryOrderLogPayReqDto);
 

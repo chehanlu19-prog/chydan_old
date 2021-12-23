@@ -51,8 +51,10 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 	public boolean updateBatchSplitInfo(List<OrderLogSplit> spList, String status) {
 		List<OrderLogSplit> finallySplit = new ArrayList<>();
 		for (OrderLogSplit orderLogSplit : spList){
-			orderLogSplit.setSplitStatus(status);
-			orderLogSplit.setUpdatedTime(LocalDateTime.now());
+			OrderLogSplit ordSplit = new OrderLogSplit();
+			ordSplit.setSplitId(orderLogSplit.getSplitId());
+			ordSplit.setSplitStatus(status);
+			ordSplit.setUpdatedTime(LocalDateTime.now());
 			finallySplit.add(orderLogSplit);
 		}
 		return super.updateBatchById(finallySplit);

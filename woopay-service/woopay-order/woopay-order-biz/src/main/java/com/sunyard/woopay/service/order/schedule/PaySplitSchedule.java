@@ -24,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -88,9 +87,7 @@ public class PaySplitSchedule {
 					orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 				}
 				//更新支付订单表的订单状态为：已记账
-				ordPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-				ordPay.setUpdatedTime(LocalDateTime.now());
-				orderLogPayService.updateById(ordPay);
+				orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
 			}catch (Exception e){
 				log.info("当前订单号【{}】分账失败",ordPay.getOrderId(),e);
 			}
@@ -99,7 +96,7 @@ public class PaySplitSchedule {
 	}
 
 	/**
-	 * 通道分账
+	 * 通道支付分账
 	 * @param galleryList
 	 * @return
 	 */
@@ -117,7 +114,7 @@ public class PaySplitSchedule {
 				successFlag =false;
 				continue;
 			}
-			//余额转账
+			//中间通道->余额转账
 			PayApiDto payApiDto =payApiDto(orderLogSplit);
 			log.info("调通道余额转账入参：{}",payApiDto);
 			R fResult = cannelFeign.payApi(payApiDto, SecurityConstants.FROM_IN);
@@ -128,23 +125,19 @@ public class PaySplitSchedule {
 				continue;
 			}
 			PayApiResDto resDto = ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
-
-			//更新分账状态
+			//更新分账状态 10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭 如果不是转账成功的状态，则账户中心的分账标识置为否
 			if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50") ){
-				orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
+				orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_FAILD.getCode());
+				successFlag =false;
 			}else if(resDto.getStatus().equals("30")){
-				orderLogSplit.setSplitStatus("3");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
-			}
-			orderLogSplit.setUpdatedTime(LocalDateTime.now());
-			orderLogSplit.setRespCode(resDto.getResponseCode());
-			orderLogSplit.setRespMsg(resDto.getResponseMessage());
-			orderLogSplitService.updateById(orderLogSplit);
-			//如果不是转账成功的状态，则账户中心的分账标识置为否
-			if (!resDto.getStatus().equals("30")){
+				orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());
+			}else{
 				successFlag =false;
 			}
+			orderLogSplit.setRespMsg(resDto.getResponseMessage());
+			orderLogSplit.setRespCode(resDto.getResponseCode());
+			orderLogSplitService.updateSplitStatus(orderLogSplit,orderLogSplit.getSplitStatus());
 		}
-
 		return successFlag;
 	}
 	public PayApiDto payApiDto(OrderLogSplit orderLogSplit){

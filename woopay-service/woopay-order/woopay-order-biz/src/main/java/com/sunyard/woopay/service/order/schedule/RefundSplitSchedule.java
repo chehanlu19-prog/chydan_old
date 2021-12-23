@@ -79,9 +79,8 @@ public class RefundSplitSchedule {
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>) resultMap.get("galleryList");
 				List<OrderLogSplit> bookList = (List<OrderLogSplit>) resultMap.get("bookList");
 				OrderLogSplit loanSplit = (OrderLogSplit) resultMap.get("loanSplit");
-				//通道分账
-				boolean galleryFlag =paySplitSchedule.gallerySplit(galleryList);
-				if(!galleryFlag){
+				//调支付通道进行支付分账处理
+				if(!paySplitSchedule.gallerySplit(galleryList)){
 					log.info("通道分账失败！");
 					continue;
 				}
@@ -92,9 +91,7 @@ public class RefundSplitSchedule {
 						if(!accountManage.tradeAcctSplit(bookList)){
 							continue;
 						}
-
 					}
-
 					//批量更新分账信息 已记账
 					orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 					//更新退款订单表的落账处理状态为：已记账
@@ -122,7 +119,6 @@ public class RefundSplitSchedule {
 			}
 		}
 	}
-
 
 	/**
 	 * 商户退款通知

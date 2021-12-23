@@ -389,12 +389,16 @@ public class GalleryOrderManager {
 			payApiDto.setPayeeAccountNumber("");
 			//组分账结算域
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
-			SplitItem splitGalleryFee = new SplitItem();
-			splitGalleryFee.setSplitTxSN(sequence.nextNo());
-			splitGalleryFee.setSplitUserID("007441");
-			splitGalleryFee.setSplitAccountNumber("0001");
-			splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
-			splitItems.add(splitGalleryFee);
+			//手续费分账结算域-金额为0时则不送手续费的分账结算域
+			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)<1){
+				SplitItem splitGalleryFee = new SplitItem();
+				splitGalleryFee.setSplitTxSN(sequence.nextNo());
+				splitGalleryFee.setSplitUserID("007441");
+				splitGalleryFee.setSplitAccountNumber("0001");
+				splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
+				splitItems.add(splitGalleryFee);
+			}
+			//商户收款金额结算域
 			SplitItem splitMchFee = new SplitItem();
 			splitMchFee.setSplitTxSN(sequence.nextNo());
 			splitMchFee.setSplitUserID(elecAcctQueryRespDto.getOutUserId());

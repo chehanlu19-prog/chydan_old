@@ -61,6 +61,7 @@ public class ExecutePayLoanAcct {
 				bookList.add(list1);
 			}
 		}
+		//账户中心-资金分账
 		if(bookList.size() > 0) {
 			if (!accountManage.tradeAcctSplit(bookList)) {
 				return;
@@ -69,12 +70,7 @@ public class ExecutePayLoanAcct {
 			orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 		}
 		//更新支付订单表的订单状态为：已记账
-		OrderLogPay ordPay = new OrderLogPay();
-		ordPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-		ordPay.setUpdatedTime(LocalDateTime.now());
-		ordPay.setOrderId(orderLogPay.getOrderId());
-		orderLogPayService.updateById(ordPay);
-
+		orderLogPayService.updateSplitStatus(orderLogPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
 		//调信贷中心 放款结果通知
 		OrderLogSplit orderLogSplit = list.get(0);
 		CustLoanNotifyReqDto reqDto = payLoanSchedule.loanNotifyReqDto(orderLogPay, orderLogSplit);
@@ -86,6 +82,7 @@ public class ExecutePayLoanAcct {
 		}
 		//更新支付订单表的订单状态为：已通知
 		LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(loanResult.getData(),LoanNotifyRespDto.class);
+		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderLogSplit.getOrderId());
 		ordPay.setFunderPayStatus(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
 		//1 全额无借据、2 未生成、3 已生成
