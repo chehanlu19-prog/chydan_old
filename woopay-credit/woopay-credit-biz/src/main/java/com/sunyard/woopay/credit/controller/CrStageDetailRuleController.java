@@ -20,7 +20,6 @@ package com.sunyard.woopay.credit.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.credit.entity.CrStageDetailRule;
@@ -85,7 +84,6 @@ public class CrStageDetailRuleController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_add')" )
     public R save(@RequestBody CrStageDetailRule crStageDetailRule) {
-		ParamValidateUtils.validate(crStageDetailRule);
 		boolean info = crStageDetailRuleService.saveRule(crStageDetailRule);
 		if (info) {
 			return R.ok(null,"新增信息成功");
@@ -104,7 +102,6 @@ public class CrStageDetailRuleController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagedetailrule_edit')" )
     public R updateById(@RequestBody CrStageDetailRule crStageDetailRule) {
-		ParamValidateUtils.validate(crStageDetailRule);
 		crStageDetailRule.setUpdatedTime(LocalDateTime.now());
 		boolean info = crStageDetailRuleService.updateById(crStageDetailRule);
 		if (info) {

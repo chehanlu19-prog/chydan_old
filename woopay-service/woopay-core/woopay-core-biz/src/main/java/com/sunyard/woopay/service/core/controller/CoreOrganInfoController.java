@@ -18,7 +18,6 @@
 package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -81,7 +80,6 @@ public class CoreOrganInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreorganinfo_add')" )
     public R save(@RequestBody CoreOrganInfo coreOrganInfo) {
-		ParamValidateUtils.validate(coreOrganInfo);
 		Boolean info = coreOrganInfoService.saveInfo(coreOrganInfo);
 		if (info) {
 			return R.ok(null,"添加成功");
@@ -101,7 +99,6 @@ public class CoreOrganInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_coreorganinfo_edit')" )
     public R updateById(@RequestBody CoreOrganInfo coreOrganInfo) {
-		ParamValidateUtils.validate(coreOrganInfo);
 		Boolean info = coreOrganInfoService.updateById(coreOrganInfo);
 		if (info) {
 			return R.ok(null,"添加成功");
