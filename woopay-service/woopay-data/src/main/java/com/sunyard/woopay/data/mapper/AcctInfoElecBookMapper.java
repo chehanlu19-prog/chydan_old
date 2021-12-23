@@ -19,6 +19,7 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import org.apache.ibatis.annotations.Mapper;
@@ -75,4 +76,11 @@ public interface AcctInfoElecBookMapper extends WoopayBaseMapper<AcctInfoElecBoo
      * @return
      */
     ElecBookPo queryElecBook(@Param("acctNo") String acctNo, @Param("bookType") String bookType);
+
+    /**
+     * 退款分账，查询统计（余额账簿+退款备付金账簿+在途账簿）可用余额
+     * @param acctNo
+     * @return
+     */
+    CollectionPo countRefundAmt(@Param("acctNo") String acctNo);
 }

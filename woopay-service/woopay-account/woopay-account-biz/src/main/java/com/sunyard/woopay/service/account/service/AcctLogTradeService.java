@@ -18,9 +18,10 @@
 package com.sunyard.woopay.service.account.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.data.entity.AcctInfoElecBook;
-import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
+import com.sunyard.woopay.data.po.CollectionPo;
+import com.sunyard.woopay.service.account.dto.req.CountOutPendAmtReqDto;
+import com.sunyard.woopay.service.account.dto.resp.CountOutPendAmtRespDto;
 
 import java.util.List;
 
@@ -53,4 +54,12 @@ public interface AcctLogTradeService extends IService<AcctLogTrade> {
      */
     AcctLogTrade findByOrderId(String orderId);
 
+    /**
+     * 统计账户记账日在途账簿，退款出金
+     * @param blngSrcId
+     * @param blngSrcTp
+     * @param acctDate
+     * @return
+     */
+    CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String acctDate);
 }
