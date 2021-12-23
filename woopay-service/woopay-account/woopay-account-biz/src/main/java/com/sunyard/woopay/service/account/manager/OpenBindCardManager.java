@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -113,7 +114,7 @@ public class OpenBindCardManager {
     private AcctLogApply queryApplyLog(String blngSrcId, String blngSrcTp, String galleryId, String applyType){
         AcctLogApply acctLogApply = acctLogApplyService.getOne(
                 Wrappers.<AcctLogApply>query().lambda()
-                        .eq(AcctLogApply::getDeletedFlag, "0")// 0-正常 1-伪删除
+                        .eq(AcctLogApply::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())// 0-正常 1-伪删除
                         .eq(AcctLogApply::getApplyType, applyType)
                         .eq(AcctLogApply::getBlngSrcTp, blngSrcTp)
                         .eq(AcctLogApply::getBlngSrcId, blngSrcId)

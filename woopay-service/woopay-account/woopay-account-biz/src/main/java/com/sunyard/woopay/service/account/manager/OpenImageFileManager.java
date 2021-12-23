@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.oss.service.OssService;
@@ -67,13 +68,12 @@ public class OpenImageFileManager {
             // 查询影印件采集进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
-                            .eq(AcctLogApply::getDeletedFlag, "0")
+                            .eq(AcctLogApply::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, imageFileCollectReq.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, imageFileCollectReq.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, imageFileCollectReq.getGalleryId())
                             .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.IMAGE_COLLECT.getCode()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
-
             if(null == acctLogApply){
                 // 初次提交，新增申请记录
                 acctLogApply = new AcctLogApply();
@@ -168,8 +168,6 @@ public class OpenImageFileManager {
             PhotoCopyCollectDto photoCopyCollectDto = new PhotoCopyCollectDto();
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
-
-
             // 查询电子账户，获取用户编号，用于补发影印件
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
@@ -182,7 +180,6 @@ public class OpenImageFileManager {
             } else {
                 photoCopyCollectDto.setBusinessType("10");
             }
-
             // 影印件采集存放集合
             ArrayList<ImageInfo> imageInfos = new ArrayList<>();
             if(StringUtils.equals("00", reqDto.getAcctType())){

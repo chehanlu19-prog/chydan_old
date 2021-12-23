@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -78,7 +79,7 @@ public class OpenApplyManager {
             // 查询开户流水记录
             List<AcctLogApply> acctLogApplys = acctLogApplyService.list(
                     Wrappers.<AcctLogApply>query().lambda()
-                            .eq(AcctLogApply::getDeletedFlag, "0")
+                            .eq(AcctLogApply::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, openAccountReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, openAccountReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, openAccountReqDto.getGalleryId()));
