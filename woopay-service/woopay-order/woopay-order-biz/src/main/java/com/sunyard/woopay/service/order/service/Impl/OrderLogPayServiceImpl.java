@@ -230,4 +230,17 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		IPage<OrderLogPay> orderInfo =super.page(new Page(orderReconQueryReqDto.getPageNo(), orderReconQueryReqDto.getPageSize()), queryWrapper);
 		return orderInfo.getRecords();
 	}
+
+	@Override
+	public List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderStatus)){
+			queryWrapper.eq("order_status",orderStatus);
+		}
+		if(StringUtils.isNotEmpty(quotaUpdateStatus)){
+			queryWrapper.eq("QUOTA_UPDATE_STATUS",quotaUpdateStatus);
+		}
+		queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().plusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		return super.list(queryWrapper);
+	}
 }
