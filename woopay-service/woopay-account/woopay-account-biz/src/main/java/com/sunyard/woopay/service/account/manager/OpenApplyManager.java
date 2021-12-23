@@ -206,7 +206,7 @@ public class OpenApplyManager {
      */
     private R buildResponse(R result, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply){
         OpenAccountRespDto openAccountRespDto = new OpenAccountRespDto();
-        if(result.getCode() != CommonConstants.SUCCESS){
+        if(result.isFail()){
             openAccountRespDto.setResult("F");
             openAccountRespDto.setResultMsg(result.getMsg());
             acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
