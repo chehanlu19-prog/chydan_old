@@ -232,15 +232,15 @@ public class NotifyManager {
 	@RabbitHandler
 	public void custResultNotify(Message message, Channel channel) throws IOException {
 		try {
+			if(message.getMessageProperties().getDeliveryTag()>=5){
+				// 确认消息，从队列移除
+				channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
+				return;
+			}
 			String msg = new String(message.getBody());
 			if(StringUtils.isNotEmpty(msg)){
 				log.info("接收消息: " + new String(message.getBody(), "UTF-8"));
 				MessageDto messageDto = JSONUtil.toBean(msg,MessageDto.class);
-				if(message.getMessageProperties().getDeliveryTag()>=5){
-					// 确认消息，从队列移除
-					channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
-					return;
-				}
 				CustRefundNotifyReqDto reqDto =JSONUtil.toBean(messageDto.getMessageData(),CustRefundNotifyReqDto.class);
 				R result = custRefundNotify(reqDto);
 				if(result.isSuccess()){
@@ -365,15 +365,15 @@ public class NotifyManager {
 	@RabbitHandler
 	public void mchResultNotify(Message message, Channel channel) throws IOException {
 		try {
+			if(message.getMessageProperties().getDeliveryTag()>=5){
+				// 确认消息，从队列移除
+				channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
+				return;
+			}
 			String msg = new String(message.getBody());
 			if(StringUtils.isNotEmpty(msg)){
 				log.info("接收消息: " + new String(message.getBody(), "UTF-8"));
 				MessageDto messageDto  = JSONUtil.toBean(msg,MessageDto.class);
-				if(message.getMessageProperties().getDeliveryTag()>=4){
-					// 确认消息，从队列移除
-					channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
-					return;
-				}
 				MchRefundNotifyReqDto reqDto =JSONUtil.toBean(messageDto.getMessageData(),MchRefundNotifyReqDto.class);
 				R result = mchRefundNotify(reqDto);
 				if(result.isSuccess()){
