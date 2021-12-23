@@ -47,7 +47,7 @@ public class PayLoanAcctSchedule {
 				//执行记账事务
 				executePayLoanAcct.executeLoanPayAcct(orderLogPay);
 			}catch (Exception e){
-				log.info("当前订单号【{}】放款失败",orderLogPay.getOrderId(),e);
+				log.info("当前订单号【{}】放款记账失败",orderLogPay.getOrderId(),e);
 			}
 		}
 		log.info("放款成功记账服务结束！");
