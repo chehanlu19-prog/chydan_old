@@ -2,6 +2,8 @@ package com.sunyard.woopay.service.recon.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -11,8 +13,14 @@ import com.sunyard.woopay.data.builder.OrderLogSettleBuilder;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
 import com.sunyard.woopay.data.po.CollectionPo;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
+import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
+import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.feign.WoopayOrderReconFeign;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -22,6 +30,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -35,6 +44,9 @@ public class TravelToBalanceSchedule {
 
     @Autowired
     private WoopayOrderReconFeign woopayOrderReconFeign;
+
+    @Autowired
+    private AccountServiceFeign accountServiceFeign;
 
     @Autowired
     private CoreFeign coreFeign;
@@ -105,8 +117,17 @@ public class TravelToBalanceSchedule {
             return;
         }
         BigDecimal inAmt = r.getData().getSumAmt();
-        // 2. TODO 计算当日在途出金额
-        BigDecimal outAmt = BigDecimal.ZERO;
+        // 2. 计算当日在途退款出账金额
+        R<CollectionPo> r1 = accountServiceFeign.countOutPendAmt(organInfo.getOrganId(), organInfo.getType(), billDate, SecurityConstants.FROM_IN);
+        if (r1.isFail()) {
+            // 当前这笔统计失败, 直接返回结束,继续执行下一条
+            return;
+        }
+        if (r1.getData().getCount() == 0) {
+            // 当日无出金,该笔不做处理,继续下一条
+            return;
+        }
+        BigDecimal outAmt = r1.getData().getSumAmt();
         // 3. 计算当日应结算金额
         BigDecimal settleAmt = inAmt.subtract(outAmt);
         if (settleAmt.compareTo(BigDecimal.ZERO) <= 0) {
@@ -123,9 +144,58 @@ public class TravelToBalanceSchedule {
             // 订单记录失败, 结束, 执行下一条
             return;
         }
-        // 5. TODO 记录成功后, 调用账户中心分账接口进行分账
-        // 6. TODO 分账成功, 更新订单状态为完成, 分账失败记录为未结算, 流程结束
-        R<Boolean> r3 = woopayOrderReconFeign.updateSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
+        // 5. 记录成功后, 调用账户中心分账接口进行分账
+        ElecBookBatchQueryReqDto reqDto = new ElecBookBatchQueryReqDto();
+        reqDto.setBlngSrcId(organInfo.getOrganId());
+        reqDto.setBlngSrcTp(organInfo.getType());
+        // TODO 通道编号
+        reqDto.setGalleryId("");
+        R acctResult = accountServiceFeign.queryElecBook(reqDto, SecurityConstants.FROM_IN);
+        if(acctResult.isFail()){
+            log.info("查询商户的账簿信息失败,失败原因：{}",acctResult.getMsg());
+            throw new OrderException(acctResult.getMsg());
+        }
+        List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  acctResult.getData();
+        log.info("查询商户的账簿信息返回结果：{}",acctResult.getData());
+        String recvBookNo = null;
+        String payBookNo = null;
+        for(ElecBookBatchQueryRespDto.ElecBook elecBook : mElecBookList){
+            if(StringUtils.equals(AcctBookTypeEnum.PEND_BOOK.getCode(), elecBook.getBookType())){
+                payBookNo = elecBook.getBookNo();
+            }
+            if(StringUtils.equals(AcctBookTypeEnum.RECV_BOOK.getCode(), elecBook.getBookType())){
+                recvBookNo = elecBook.getBookNo();
+            }
+        }
+        // 组装分账参数
+        AmtSplitAcctReqDto amtSplitAcctReqDto = new AmtSplitAcctReqDto();
+        List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
+        AmtSplitAcctReqDto.SplitInfo splitInfo = new AmtSplitAcctReqDto.SplitInfo();
+        splitInfo.setSplitId(orderLogSettle.getLogId());
+        splitInfo.setTrxScenes(AcctTrxScenesEnum.PAY.getCode());
+        splitInfo.setSplitAmount(orderLogSettle.getSettleAmt().toString());
+        splitInfo.setDescription("在途转余额");
+        splitInfo.setRecvBookNo(recvBookNo);
+        splitInfo.setPayBookNo(payBookNo);
+        splitInfos.add(splitInfo);
+        R<AmtSplitAcctRespDto> r3 = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
+        if(r3.isFail()){
+            // 分账异常，结束，执行下一条
+            return;
+        }
+        if(r3.getData().getResult().equals("S")){
+            // 分账成功
+            orderLogSettle.setSettleStatus("2");
+        } else {
+            // 分账失败
+            orderLogSettle.setSettleStatus("1");
+        }
+        orderLogSettle.setStatusMsg(r3.getData().getResultMsg());
+        // 6. 分账成功, 更新订单状态为完成, 分账失败记录为未结算, 流程结束
+        R<Boolean> r4 = woopayOrderReconFeign.updateSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
+        if(r4.isFail()){
+            log.error("商户:[{}],账单日期[{}],更新结算状态失败！", organInfo.getOrganId(), billDate);
+        }
     }
 
     private String read(String param, String organId) {

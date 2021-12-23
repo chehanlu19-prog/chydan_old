@@ -23,8 +23,8 @@ import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
-import com.sunyard.woopay.service.account.manager.TradeSplitManager;
 import com.sunyard.woopay.service.account.manager.TradeRecodManager;
+import com.sunyard.woopay.service.account.manager.TradeSplitManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -61,7 +61,7 @@ public class AcctTradeController {
     @Inner(value = false)
     @ApiOperation(value = "记账交易", notes = "记账交易")
     @PostMapping("/trade/record" )
-    public R<AmtTradeAcctRespDto> queryElecBook(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
+    public R<AmtTradeAcctRespDto> tradeRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
         return tradeRecodManager.recordAcctHandler(amtTradeAcctReqDto);
     }
 
@@ -73,8 +73,7 @@ public class AcctTradeController {
     @Inner(value = false)
     @ApiOperation(value = "分账交易", notes = "分账交易")
     @PostMapping("/trade/split" )
-    public R<AmtSplitAcctRespDto> queryElecBook(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
+    public R<AmtSplitAcctRespDto> tradeSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
         return tradeSplitManager.splitAcctHandler(amtSplitAcctReqDto);
     }
-
 }
