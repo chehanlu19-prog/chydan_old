@@ -240,7 +240,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if(StringUtils.isNotEmpty(quotaUpdateStatus)){
 			queryWrapper.eq("QUOTA_UPDATE_STATUS",quotaUpdateStatus);
 		}
-		queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().plusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		queryWrapper.lt("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().plusDays(-2).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		return super.list(queryWrapper);
 	}
 
