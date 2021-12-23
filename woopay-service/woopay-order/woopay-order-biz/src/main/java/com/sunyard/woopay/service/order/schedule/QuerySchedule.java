@@ -129,37 +129,41 @@ public class QuerySchedule {
 			return;
 		}
 		for(OrderLogRefund orderLogRefund :orderLogRefundList){
-			String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
-			if(StringUtils.isEmpty(galleryId)){
-				log.info("未查询到支付中的原通道流水号");
-				continue;
+			try{
+				String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
+				if(StringUtils.isEmpty(galleryId)){
+					log.info("未查询到支付中的原通道流水号");
+					continue;
+				}
+				RefundQueryDto refundQueryDto = new RefundQueryDto();
+				refundQueryDto.setTxSN(galleryId);
+				log.info("调通道前置发起退款查询入参refundQueryDto:{}",refundQueryDto);
+				R result1 = cannelFeign.refundQuery(refundQueryDto,SecurityConstants.FROM_IN);
+				if(result1.isFail()){
+					log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
+					continue;
+				}
+				RefundQueryResDto respDto = (RefundQueryResDto)result1.getData();
+				/**
+				 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
+				 */
+				RefundResultNotifyReqDto respDto1 = new RefundResultNotifyReqDto();
+				if(respDto.getStatus().equals("20")){
+					respDto1.setOrderStatus("3");
+				}else if(respDto.getStatus().equals("30") || respDto.getStatus().equals("40")){
+					respDto1.setOrderStatus("4");
+				}else{
+					continue;
+				}
+				respDto1.setRefundGalleryId(galleryId);
+				respDto1.setResponseTime(respDto.getResponseTime());
+				respDto1.setResponseCode(respDto.getResponseCode());
+				respDto1.setResponseMessage(respDto.getResponseMessage());
+				log.info("调支付结果通知服务入参respDto1：{}",respDto1);
+				refundNotifyManager.refundResultNotify(respDto1);
+			}catch (Exception e){
+				log.info("当前订单号【{}】查询失败",orderLogRefund.getRefundId(),e);
 			}
-			RefundQueryDto refundQueryDto = new RefundQueryDto();
-			refundQueryDto.setTxSN(galleryId);
-			log.info("调通道前置发起退款查询入参refundQueryDto:{}",refundQueryDto);
-			R result1 = cannelFeign.refundQuery(refundQueryDto,SecurityConstants.FROM_IN);
-			if(result1.isFail()){
-				log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
-				continue;
-			}
-			RefundQueryResDto respDto = (RefundQueryResDto)result1.getData();
-			/**
-			 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
-			 */
-			RefundResultNotifyReqDto respDto1 = new RefundResultNotifyReqDto();
-			if(respDto.getStatus().equals("20")){
-				respDto1.setOrderStatus("3");
-			}else if(respDto.getStatus().equals("30") || respDto.getStatus().equals("40")){
-				respDto1.setOrderStatus("4");
-			}else{
-				continue;
-			}
-			respDto1.setRefundGalleryId(galleryId);
-			respDto1.setResponseTime(respDto.getResponseTime());
-			respDto1.setResponseCode(respDto.getResponseCode());
-			respDto1.setResponseMessage(respDto.getResponseMessage());
-			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
-			refundNotifyManager.refundResultNotify(respDto1);
 		}
 		log.info("主动查询订单的退款结果服务结束：");
 	}

@@ -105,7 +105,7 @@ public class RefundSplitAcctSch {
 					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
 				}
 			}catch (Exception e){
-				log.info("当前分账流水号【{}】退款分账失败",orderLogSplit.getSplitId(),e);
+				log.info("当前退款分账流水号【{}】分账失败",orderLogSplit.getSplitId(),e);
 				XxlJobHelper.log(e);
 			}
 		}
