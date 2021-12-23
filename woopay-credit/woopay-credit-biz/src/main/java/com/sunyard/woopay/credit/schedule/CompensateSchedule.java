@@ -57,7 +57,11 @@ public class CompensateSchedule {
 			for(CrIouInfo iouInfoList:crIouInfoList){
 				//资方
 				CustLoanNotify custLoanNotify = new CustLoanNotify();
+				BeanUtils.copyProperties(iouInfoList,custLoanNotify);
+				custLoanNotify.setOrderId(iouInfoList.getPayOrderNo());
+				custLoanNotify.setGalleryOrderId(iouInfoList.getGalleryId());
 				custLoanNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
+				custLoanNotify.setLoanAmt(iouInfoList.getBorrowAmt().toString());
 				//根据借据号查询借据还款计划
 				QueryWrapper wrapperRepay = new QueryWrapper();
 				wrapperRepay.eq("iou_id",iouInfoList.getIouId());
@@ -87,12 +91,11 @@ public class CompensateSchedule {
 				FunderInterDto funderInterDto = new FunderInterDto();
 				funderInterDto.setCustLoanNotify(custLoanNotify);
 				ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-				if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-					notifyManager.updateCrIouInfo(iouInfoList.getPayOrderNo(),"3",iouInfoList.getGalleryId());
+				if("S".equals(resultRespDto.getResult())){
+					notifyManager.updateCrIouInfo(iouInfoList.getPayOrderNo(),"2",iouInfoList.getGalleryId());
+					log.info("放款通知通知资方失败补偿成功");
 				}
-				notifyManager.updateCrIouInfo(iouInfoList.getPayOrderNo(),"2",iouInfoList.getGalleryId());
 			}
-			log.info("放款通知通知资方失败补偿完成");
 		} catch (Exception e) {
 			log.info("放款通知通知资方失败补偿", e);
 			throw new CreditException("",e.getMessage());
@@ -123,15 +126,31 @@ public class CompensateSchedule {
 					log.info("根据支付订单编号查询还款计划失败");
 					continue;
 				}
+				CustRefundNotify custRefundNotify = new CustRefundNotify();
+				custRefundNotify.setOrderId(list.getPayOrderNo());
+				custRefundNotify.setCustomerId(list.getCustomerId());
+				custRefundNotify.setRefundAmt(list.getRepayAmt().toString());
+				List<CustRefundNotify.RepayPlanListDto> repayPlanList = new ArrayList<>();
 				for(CrRepaymentPlan repayList:crRepaymentPlanList){
-					CustRefundNotifyReqDto custRefundNotifyReqDto = new CustRefundNotifyReqDto();
-					custRefundNotifyReqDto.setRepayOrderId(repayList.getRepayOrderId());
-					custRefundNotifyReqDto.setRefundOrderId(repayList.getRefundOrderId());
-					custRefundNotifyReqDto.setGalleryOrderId(repayList.getGalleryOrderId());
-					notifyManager.custRefundNotify(custRefundNotifyReqDto);
+					if(null != repayList.getActualRepayAmt()){
+						CustRefundNotify.RepayPlanListDto repayPlanListDto = new CustRefundNotify.RepayPlanListDto();
+						repayPlanListDto.setRepayPlanId(repayList.getRepayPlanId());
+						repayPlanListDto.setGalleryOrderId(repayList.getGalleryOrderId());
+						repayPlanList.add(repayPlanListDto);
+					}
+				}
+				custRefundNotify.setRepayPlanList(repayPlanList);
+				log.info("客户退款通知资方入参：{}",custRefundNotify);
+				FunderInterDto funderInterDto = new FunderInterDto();
+				funderInterDto.setCustRefundNotify(custRefundNotify);
+				ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+				log.info("客户退款通知资方出参：{}",resultRespDto);
+				if("S".equals(resultRespDto.getResult())){
+					//更新该订单下所有借据状态为为-已退款，通知资方成功
+					notifyManager.updateCrIouInfo(list.getPayOrderNo(),"9","");
+					log.info("客户退款通知资方失败补偿完成");
 				}
 			}
-			log.info("客户退款通知资方失败补偿完成");
 		} catch (Exception e) {
 			log.info("客户退款通知资方失败补偿异常", e);
 			throw new CreditException("",e.getMessage());
@@ -158,7 +177,7 @@ public class CompensateSchedule {
 				mchRefundNotifyReqDto.setOrderId(list.getPayOrderNo());
 				mchRefundNotifyReqDto.setGalleryOrderId(list.getGalleryId());
 				mchRefundNotifyReqDto.setRefundAmt(list.getBorrowAmt().toString());
-				notifyManager.mchRefundNotify(mchRefundNotifyReqDto);
+				notifyManager.mchRefundNotifyFunder(list,mchRefundNotifyReqDto);
 			}
 			log.info("商户退款通知资方失败补偿完成");
 		} catch (Exception e) {
