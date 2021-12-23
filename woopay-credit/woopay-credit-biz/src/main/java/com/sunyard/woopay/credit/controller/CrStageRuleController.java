@@ -19,8 +19,8 @@ package com.sunyard.woopay.credit.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.credit.entity.CrStageRule;
@@ -84,7 +84,8 @@ public class CrStageRuleController {
     @SysLog("新增分期规则表" )
     @PostMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagerule_add')" )
-    public R save(@Validated @RequestBody CrStageRule crStageRule) {
+    public R save(@RequestBody CrStageRule crStageRule) {
+		ParamValidateUtils.validate(crStageRule);
 		return crStageRuleService.saveRule(crStageRule);
     }
 
@@ -98,7 +99,8 @@ public class CrStageRuleController {
     @SysLog("修改分期规则表" )
     @PutMapping
     @PreAuthorize("@pms.hasPermission('credit_crstagerule_edit')" )
-    public R updateById(@Validated @RequestBody CrStageRule crStageRule) {
+    public R updateById(@RequestBody CrStageRule crStageRule) {
+		ParamValidateUtils.validate(crStageRule);
 		crStageRule.setUpdatedTime(LocalDateTime.now());
 		boolean info = crStageRuleService.updateById(crStageRule);
 		if (info) {
