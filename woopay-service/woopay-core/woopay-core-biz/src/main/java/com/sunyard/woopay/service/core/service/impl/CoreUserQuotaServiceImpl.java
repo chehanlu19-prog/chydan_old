@@ -55,6 +55,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 
     @Override
     public ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto) {
+		log.info("用户授信 请求参数 {}", JSONObject.toJSONString(apiReqDto));
 		//校验参数
 		apiReqDto.validateParam();
 		UserQuotaDto quotaDto = apiReqDto.getContent();

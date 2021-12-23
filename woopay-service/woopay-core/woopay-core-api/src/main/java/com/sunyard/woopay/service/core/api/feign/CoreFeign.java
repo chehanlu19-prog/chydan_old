@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.api.feign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -50,4 +51,11 @@ public interface CoreFeign {
 	@PostMapping(value = "/coreInnerInvoke/queryOrgInfoListByCondition")
 	R<List<CoreOrganInfo>> queryOrgInfoListByCondition(@RequestHeader(SecurityConstants.FROM) String from, @RequestBody OrganInfoQueryDto reqDto);
 
+	/**
+	 * 查询客户信息
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping(value = "/coreInnerInvoke/queryCustomerInfByCondition")
+	R<CoreCustomerInf> queryCustomerInfByCondition(@RequestBody CoreCustomerInf reqDto);
 }
