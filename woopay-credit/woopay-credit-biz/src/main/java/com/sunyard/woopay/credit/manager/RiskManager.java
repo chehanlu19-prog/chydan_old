@@ -106,14 +106,15 @@ public class RiskManager {
 			JSONObject respJson = JSON.parseObject((String) respMsg);
 
 			//TODO 测试代码
-			AccessRespDto accessRespDto = new AccessRespDto();
-			accessRespDto.setAdviseAmount("2000.00");
-			accessRespDto.setDecisionResult("1");
-			accessRespDto.setScene("1");
-			riskInterfaceRespDto.setRecode("00000000");
-			riskInterfaceRespDto.setData(accessRespDto);
+//			AccessRespDto accessRespDto = new AccessRespDto();
+//			accessRespDto.setAdviseAmount("2000.00");
+//			accessRespDto.setDecisionResult("1");
+//			accessRespDto.setScene("1");
+//			riskInterfaceRespDto.setRecode("00000000");
+//			riskInterfaceRespDto.setData(accessRespDto);
 			//返回参数
-//			riskInterfaceRespDto = respJson.toJavaObject(RiskInterfaceRespDto.class);
+			riskInterfaceRespDto = respJson.toJavaObject(RiskInterfaceRespDto.class);
+			log.info("返回参数{}"+riskInterfaceRespDto);
 			if(!riskInterfaceRespDto.getRecode().equals("00000000")){
 				return null;
 			}
