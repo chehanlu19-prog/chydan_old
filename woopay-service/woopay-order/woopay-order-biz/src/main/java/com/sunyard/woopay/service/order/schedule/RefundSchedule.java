@@ -80,7 +80,7 @@ public class RefundSchedule {
 				}else if(orderLogRefund.getRefundType().equals("01")) { //退还款单
 					oriOrderType = OrderTypeEnum.REPAY.getCode();
 				}
-				//根据订单号查原通道流水
+				//根据订单号查原支付或还款的通道流水
 				QueryWrapper queryWrapper = new QueryWrapper();
 				queryWrapper.eq("order_id",orderLogPay.getOrderId());
 				queryWrapper.eq("order_type", oriOrderType);
@@ -105,14 +105,10 @@ public class RefundSchedule {
 				//退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
 				if(resDto.getStatus().equals("10")){
 					//更新通道流水为支付中
-					OrderLogGallery updateGallery = new OrderLogGallery();
-					updateGallery.setGalleryOrderId(resDto.getTxSN());
-					boolean galleryFlag = orderLogGalleryService.updateGalleryStatus(updateGallery, GalleryOrderStatusEnum.PAYTING.getCode());
-					if(!galleryFlag){
+					if(!orderLogGalleryService.updateGalleryStatus(refundLogGallery, GalleryOrderStatusEnum.PAYTING.getCode())){
 						log.info("更新通道流水表失败");
 					}
-					boolean refundFlag = orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","");
-					if(!refundFlag){
+					if(!orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","")){
 						log.info("更新退款流水表失败");
 						continue;
 					}
@@ -143,7 +139,6 @@ public class RefundSchedule {
 		refundDto.setAmount(orderLogRefund.getOrderShRefundAmt().toString());//退款金额，单位：分，不能大于可退款金额
 		return refundDto;
 	}
-
 	/**
 	 * 退款订单创建通道支付流水表
 	 * @return

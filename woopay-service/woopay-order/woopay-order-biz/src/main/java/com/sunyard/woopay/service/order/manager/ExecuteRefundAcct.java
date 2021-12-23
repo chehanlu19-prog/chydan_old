@@ -47,12 +47,12 @@ public class ExecuteRefundAcct {
 		//调账户中心记账
 		AmtTradeAcctReqDto reqDto = new AmtTradeAcctReqDto();
 		reqDto.setAcctAmt(orderLogRefund.getOrderShRefundAmt().toString());
-		if("00".equals(orderLogRefund.getRefundType())){//退支付
+		if("00".equals(orderLogRefund.getRefundType())){ //退支付
 			reqDto.setBlngSrcId(orderLogRefund.getMerchantId());//商户号
 			reqDto.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());//所属源类型
-			reqDto.setBookType(AcctBookTypeEnum.RECV_BOOK.getCode());//商户收款户
+			reqDto.setBookType(AcctBookTypeEnum.FREE_BOOK.getCode());//商户退款冻结账户
 			reqDto.setTrxScenes(AcctTrxScenesEnum.REFUND.getCode());//退支付
-		}else{//退还款
+		}else{ //退还款
 			reqDto.setBlngSrcId(orderLogRefund.getFunderId());//资方
 			reqDto.setBlngSrcTp(BlngSrcTpEnum.FUNDER.getCode());//所属源类型
 			reqDto.setBookType(AcctBookTypeEnum.FUNDER_BOOK.getCode());//资方收款户
@@ -82,7 +82,7 @@ public class ExecuteRefundAcct {
 		boolean prntFlag = true;
 		for(OrderLogRefund orderLogRefund1:orderLogRefundList){
 			if(!orderLogRefund1.getRefundId().equals(orderLogRefund1.getPrntRefundId())){
-				if(!"3".equals(orderLogRefund1.getChargeOffStatus())){
+				if(!ChargeOffStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogRefund1.getChargeOffStatus())){
 					prntFlag = false;
 				}
 			}

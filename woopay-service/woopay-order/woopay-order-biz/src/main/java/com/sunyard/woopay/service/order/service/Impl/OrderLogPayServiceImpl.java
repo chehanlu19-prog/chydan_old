@@ -243,4 +243,22 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().plusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		return super.list(queryWrapper);
 	}
+
+	@Override
+	public boolean updateChargeOffStatus(String orderId, String chargeOffStatus) {
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderId);
+		ordPay.setChargeOffStatus(chargeOffStatus);
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordPay);
+	}
+
+	@Override
+	public boolean updateSplitStatus(String orderId, String splitStatus) {
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderId);
+		ordPay.setSplitStatus(splitStatus);
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordPay);
+	}
 }

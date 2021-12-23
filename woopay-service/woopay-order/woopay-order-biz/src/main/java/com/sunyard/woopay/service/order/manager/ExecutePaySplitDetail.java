@@ -29,7 +29,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -101,12 +100,8 @@ public class ExecutePaySplitDetail {
 		List<OrderLogSplit> bookList = new ArrayList<>();
 		Map splitMap = new HashMap();
 		//更新订单表分账状态为：分账中
-		OrderLogPay orderLogPay = new OrderLogPay();
-		orderLogPay.setOrderId(ordPay.getOrderId());
-		orderLogPay.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
-		orderLogPay.setUpdatedTime(LocalDateTime.now());
-		if(!orderLogPayService.updateById(orderLogPay)){
-			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",orderLogPay.getOrderId());
+		if(!orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.SPLITING.getCode())){
+			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
 			throw new OrderException("更新订单分账状态失败");
 		}
 		log.info("分平台服务费:商户收款户->平台服务费");
