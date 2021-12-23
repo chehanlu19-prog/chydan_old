@@ -2,8 +2,8 @@ package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.enums.AcctPayTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctPayTypeEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -40,8 +40,11 @@ import java.util.Map;
 @Service
 public class OpenSignManager {
 
-    @Value("${woopay.appId}")
-    private String appId;
+    @Value("${woopay.appId.h5}")
+    private String appIdH5;
+
+    @Value("${woopay.appId.applet}")
+    private String appIdApplet;
 
     @Autowired
     private AccountServiceFeign accountServiceFeign;
@@ -210,8 +213,13 @@ public class OpenSignManager {
             UserIncomeApplyReqDto.AttachPayInfo attachPayInfo = new UserIncomeApplyReqDto.AttachPayInfo();
             attachPayInfo.setPayType(map.getCode());
 //            attachPayInfo.setAuthPath(incomeApplyInfoDto.getAuthPath());
-            attachPayInfo.setAppID(appId);
+            if(StringUtils.equals(map.getCode(), AcctPayTypeEnum.H5_PAY.getCode())){
+                attachPayInfo.setAppID(appIdH5);
+            } else if(StringUtils.equals(map.getCode(), AcctPayTypeEnum.APPLET_PAY.getCode())){
+                attachPayInfo.setAppID(appIdApplet);
+            }
             attachPayInfoList.add(attachPayInfo);
+
         }
         userIncomeApplyReqDto.setAttachPayInfoList(attachPayInfoList);
         return userIncomeApplyReqDto;
