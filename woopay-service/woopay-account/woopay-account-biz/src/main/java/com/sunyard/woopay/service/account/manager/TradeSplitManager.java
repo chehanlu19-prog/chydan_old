@@ -62,6 +62,7 @@ public class TradeSplitManager {
 
             // 分账处理
             for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
+
                 log.info("执行分账，数据：{}", JSONUtil.toJsonStr(splitInfo));
                 // 校验付款人电子账簿
                 R<AcctInfoElecBook> payElecBook = queryAndVerify(splitInfo.getPayBookNo());
