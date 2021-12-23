@@ -19,8 +19,8 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
@@ -82,7 +82,8 @@ public class CoreOrganKeyConfController {
     @SysLog("新增机构密钥配置表" )
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_add')" )
-    public R save(@Validated @RequestBody CoreOrganKeyConf coreOrganKeyConf) {
+    public R save(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
+		ParamValidateUtils.validate(coreOrganKeyConf);
 		return coreOrganKeyConfService.saveInfo(coreOrganKeyConf);
     }
 
@@ -95,7 +96,8 @@ public class CoreOrganKeyConfController {
     @SysLog("修改机构密钥配置表" )
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_edit')" )
-    public R updateById(@Validated @RequestBody CoreOrganKeyConf coreOrganKeyConf) {
+    public R updateById(@RequestBody CoreOrganKeyConf coreOrganKeyConf) {
+		ParamValidateUtils.validate(coreOrganKeyConf);
 		Boolean result = coreOrganKeyConfService.updateInfo(coreOrganKeyConf);
 		if(result){
 			return R.ok(null,"修改成功");
