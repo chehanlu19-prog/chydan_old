@@ -59,7 +59,11 @@ public class TradeRecodManager {
             log.info("收到记账请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
             reqDto.validateParam();
-
+            // 校验记账交易是否已完成
+            AcctLogTrade acctLogTrade = acctLogTradeService.findByOrderId(reqDto.getOrderId());
+            if(null != acctLogTrade){
+                return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
+            }
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
@@ -77,23 +81,17 @@ public class TradeRecodManager {
             if(!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
                 return R.failed("电子账簿状态异常，不允许记账！【"+reqDto+"】");
             }
-
-            // 校验记账交易是否已完成
-            AcctLogTrade acctLogTrade = acctLogTradeService.findByOrderId(reqDto.getOrderId());
-            if(null != acctLogTrade){
-                return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
-            } else {
-                // 组装记账流水
-                acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);
-            }
-            // 根据业务类型，分别记账
+            // 记账流水
+            acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);
+            log.info("记账流水：{}", JSONUtil.toJsonStr(acctLogTrade));
+            // 记账处理
             switch (AcctTradeEnum.get(reqDto.getTrxScenes())) {
                 case PAY:
                     // 支付
                     acctTradeService.pay(acctLogTrade, acctInfoMain, acctInfoElecBook);
                     break;
                 case REFUND:
-                    // TODO 退款
+                    // 退款
                     if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
                         return R.failed("电子账簿可用余额资金不足，无法进行退款记账！【"+acctInfoElecBook.getBookNo()+"】");
                     }
@@ -116,7 +114,6 @@ public class TradeRecodManager {
             }
             // 返回记账结果
             return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
-
         } catch (Exception e) {
             log.error("电子账簿记账，执行异常失败！！！", e);
             return R.failed(e.getMessage());

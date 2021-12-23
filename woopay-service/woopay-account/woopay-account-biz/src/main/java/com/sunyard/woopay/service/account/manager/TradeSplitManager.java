@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -53,70 +54,48 @@ public class TradeSplitManager {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));
             // 参数校验
             amtSplitAcctReqDto.validateParam();
-
             List<AcctInfoMain> inMainList = new ArrayList<>();// 进账电子账户
             List<AcctInfoMain> outMainList = new ArrayList<>();// 出账电子账户
             List<AcctInfoElecBook> inBookList = new ArrayList<>();// 进账电子账簿
             List<AcctInfoElecBook> outBookList = new ArrayList<>();// 出账电子账簿
             List<AcctLogTrade> acctLogTradeList = new ArrayList<>();// 记账流水数据
 
+            // 分账处理
             for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
-                switch (AcctTrxScenesEnum.get(splitInfo.getTrxScenes())) {
-                    case SPLIT_PAY:
-                        log.info("执行支付分账，数据：{}", JSONUtil.toJsonStr(splitInfo));
-                        // 1、校验付款人电子账簿
-                        R<AcctInfoElecBook> payElecBook = queryAndVerify(splitInfo.getPayBookNo(), splitInfo.getSplitAmount(), true);
-                        if(payElecBook.isFail()){
-                            log.error("电子账簿（付款）校验失败，原因：{}", payElecBook.getMsg());
-                            return R.failed(payElecBook.getMsg());
-                        }
-                        // 2、处理付款数据
-                        payHandler(splitInfo, payElecBook.getData(), outMainList, outBookList, acctLogTradeList);
-                        // 3、校验收款人电子账簿
-                        R<AcctInfoElecBook> recvElecBook = queryAndVerify(splitInfo.getPayBookNo(), splitInfo.getSplitAmount(), false);
-                        if(recvElecBook.isFail()){
-                            log.error("电子账簿（收款）校验失败，原因：{}", payElecBook.getMsg());
-                            return R.failed(recvElecBook.getMsg());
-                        }
-                        // 4、处理收款数据
-                        recvHandler(splitInfo, recvElecBook.getData(), inMainList, inBookList, acctLogTradeList);
-                        break;
+                log.info("执行分账，数据：{}", JSONUtil.toJsonStr(splitInfo));
+                // 校验付款人电子账簿
+                R<AcctInfoElecBook> payElecBook = queryAndVerify(splitInfo.getPayBookNo());
+                if(payElecBook.isFail()){
+                    log.error("电子账簿（付款）校验失败，原因：{}", payElecBook.getMsg());
+                    return R.failed(payElecBook.getMsg());
+                }
+                // 校验收款人电子账簿
+                R<AcctInfoElecBook> recvElecBook = queryAndVerify(splitInfo.getRecvBookNo());
+                if(recvElecBook.isFail()){
+                    log.error("电子账簿（收款）校验失败，原因：{}", payElecBook.getMsg());
+                    return R.failed(recvElecBook.getMsg());
+                }
+                if(StringUtils.equals(splitInfo.getTrxScenes(), AcctTrxScenesEnum.SPLIT_PAY.getCode())){
+                    // 校验出账电子账簿可用余额是否满足
+                    if(new BigDecimal(splitInfo.getSplitAmount()).compareTo(payElecBook.getData().getUsableAmt()) == 1){
+                        return R.failed("电子账簿可用余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
+                    }
+                    // 处理付款数据
+                    payHandler(splitInfo, payElecBook.getData(), outMainList, outBookList, acctLogTradeList);
+                    // 处理收款数据
+                    recvHandler(splitInfo, recvElecBook.getData(), inMainList, inBookList, acctLogTradeList);
+                } else if(StringUtils.equals(splitInfo.getTrxScenes(), AcctTrxScenesEnum.SPLIT_REFUND.getCode())){
+                    // TODO 校验账簿资金是否满足退款分账
 
-                    case SPLIT_REFUND:
-                        log.info("执行退款分账，数据：{}", JSONUtil.toJsonStr(splitInfo));
-                        // 1、校验付款人电子账簿
-                        R<AcctInfoElecBook> payElecBook1 = queryAndVerify(splitInfo.getPayBookNo(), splitInfo.getSplitAmount(), false);
-                        if(payElecBook1.isFail()){
-                            log.error("电子账簿（付款）校验失败，原因：{}", payElecBook1.getMsg());
-                            return R.failed(payElecBook1.getMsg());
-                        }
-                        // 2、校验退款分账资金，并冻结退款分账金额
-                        R result = verifyAndFrozenSplitAmt(splitInfo, payElecBook1.getData());
-                        if(result.isFail()){
-                            log.error("退款分账冻结资金失败，原因：{}", result.getMsg());
-                            return R.failed(result.getMsg());
-                        }
-
-                        // 2、处理付款数据
-                        payHandler(splitInfo, payElecBook1.getData(), outMainList, outBookList, acctLogTradeList);
-                        // 3、校验收款人电子账簿
-                        R<AcctInfoElecBook> recvElecBook1 = queryAndVerify(splitInfo.getPayBookNo(), splitInfo.getSplitAmount(), false);
-                        if(recvElecBook1.isFail()){
-                            log.error("电子账簿（收款）校验失败，原因：{}", recvElecBook1.getMsg());
-                            return R.failed(recvElecBook1.getMsg());
-                        }
-                        // 4、处理收款数据
-                        recvHandler(splitInfo, recvElecBook1.getData(), inMainList, inBookList, acctLogTradeList);
-                        break;
-
-                    default:
-                        return R.failed("分账类型错误，不允许分账！！！");
+                    R<Map<String,Object>> result = verifyAndFrozenSplitAmt(splitInfo, payElecBook.getData(),acctLogTradeList,outBookList,inBookList,inMainList,outMainList);
+                    if(result.isFail()){
+                        log.error("退款分账冻结资金失败，原因：{}", result.getMsg());
+                        return R.failed(result.getMsg());
+                    }
                 }
             }
-
             // 更新处理资金分账结果，登记账务流水
             acctSplitService.spilt(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
-
             // 应答回执明细
             List<AmtSplitAcctRespDto.SplitInfo> splitInfos = amtSplitAcctReqDto.getSplitInfos()
                     .stream()
@@ -139,140 +118,116 @@ public class TradeSplitManager {
      * @param refundPreBook
      * @return
      */
-    private R verifyAndFrozenSplitAmt(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook refundPreBook) {
-
-        List<AcctLogTrade> acctLogTrades = new ArrayList<>();
-        List<AcctInfoElecBook> outBookList = new ArrayList<>();
-        List<AcctInfoElecBook> inBookList = new ArrayList<>();
-
-        String acctNo = refundPreBook.getAcctNo();
-        BigDecimal splitAmt = new BigDecimal(splitInfo.getSplitAmount());
-
-        // 退款备付金账簿，可用余额大于分账金额，通过备付金划转冻结
-        if(refundPreBook.getUsableAmt().compareTo(splitAmt) == 1){
-            R result = subStractRefundPreAmt(splitInfo,refundPreBook,acctLogTrades,outBookList);
-            if(result.isFail()){
-                log.error("商户备付金账簿冻结退款分账资金失败，原因：{}", result.getMsg());
-                return R.failed(result.getMsg());
-            }
-        } else {
-            // 退款备付金账簿，可用余额大于0并且小于分账金额，先从退款备付金账簿扣除一部分
-            if(refundPreBook.getUsableAmt().compareTo(splitAmt) == 1 && refundPreBook.getUsableAmt().compareTo(splitAmt) == -1){
+    private R verifyAndFrozenSplitAmt(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook refundPreBook, List<AcctLogTrade> acctLogTrades, List<AcctInfoElecBook> outBookList, List<AcctInfoElecBook> inBookList, List<AcctInfoMain> inMainList,List<AcctInfoMain> outMainList) {
+        try {
+            // 分账资金
+            BigDecimal splitAmt = new BigDecimal(splitInfo.getSplitAmount());
+            // 退款备付金账簿，可用余额大于分账金额，通过备付金划转冻结
+            if(refundPreBook.getUsableAmt().compareTo(splitAmt) == 1) {
+                splitAmt = BigDecimal.ZERO;
+                AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,refundPreBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
+                acctLogTrades.add(acctLogTrade2);
+                refundPreBook.setUsableAmt(splitAmt);
+                outBookList.add(refundPreBook);
+                AcctInfoMain outAcctInfoMain = new AcctInfoMain();
+                outAcctInfoMain.setAcctNo(refundPreBook.getAcctNo());
+                outAcctInfoMain.setUsableAmt(splitAmt);
+                outMainList.add(outAcctInfoMain);
+            } else if(refundPreBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1) {
                 splitAmt = splitAmt.subtract(refundPreBook.getUsableAmt());
-                R result = subStractRefundPreAmt(splitInfo,refundPreBook,acctLogTrades,outBookList);
-                if(result.isFail()){
-                    log.error("商户备付金账簿冻结退款分账资金失败，原因：{}", result.getMsg());
-                    return R.failed(result.getMsg());
-                }
+                AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,refundPreBook,AcctDrctnEnum.OUT.getCode(),refundPreBook.getUsableAmt());
+                acctLogTrades.add(acctLogTrade2);
+                refundPreBook.setUsableAmt(refundPreBook.getUsableAmt());
+                outBookList.add(refundPreBook);
+                AcctInfoMain outAcctInfoMain = new AcctInfoMain();
+                outAcctInfoMain.setAcctNo(refundPreBook.getAcctNo());
+                outAcctInfoMain.setUsableAmt(refundPreBook.getUsableAmt());
+                outMainList.add(outAcctInfoMain);
             }
-            // 商户余额账簿中的可用余额来进行扣除，退款备付金账簿可用余额不足
-            R<AcctInfoElecBook> result = subStractUseAmt(splitInfo,splitAmt,acctNo,acctLogTrades,outBookList);
-            if(result.isFail()){
-                log.error("商户余额账簿冻结退款分账资金失败，原因：{}", result.getMsg());
-                return R.failed(result.getMsg());
-            }
-            // 校验此时是否已经完成扣除
-            splitAmt = result.getData().getUsableAmt();
             if(splitAmt.compareTo(BigDecimal.ZERO) == 1){
-                // 商户在途账簿中的可用余额来进行扣除，商户余额账簿可用余额不足
-                R result1 = subStractPendAmt(splitInfo,splitAmt,acctNo,acctLogTrades,outBookList);
-                if(result1.isFail()){
-                    log.error("商户在途账簿冻结退款分账资金失败，原因：{}", result1.getMsg());
-                    return R.failed(result1.getMsg());
+                // 商户余额账簿中的可用余额来进行扣除，退款备付金账簿可用余额不足
+                AcctInfoElecBook recvBook = acctInfoElecBookService.queryElecBook(refundPreBook.getAcctNo(), AcctBookTypeEnum.RECV_BOOK.getCode());
+                if(null == recvBook){
+                    return R.failed("未查询到商户余额电子账簿，无法进行退款分账！【"+refundPreBook.getAcctNo()+"】");
+                }
+                // 商户余额账簿中的可用余额，大于退款分账金额，继续进行扣除
+                if(recvBook.getUsableAmt().compareTo(splitAmt) == 1){
+                    splitAmt = BigDecimal.ZERO;
+                    AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,recvBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
+                    acctLogTrades.add(acctLogTrade3);
+                    recvBook.setUsableAmt(splitAmt);
+                    outBookList.add(recvBook);
+                    AcctInfoMain outAcctInfoMain = new AcctInfoMain();
+                    outAcctInfoMain.setAcctNo(recvBook.getAcctNo());
+                    outAcctInfoMain.setUsableAmt(splitAmt);
+                    outMainList.add(outAcctInfoMain);
+                } else if(refundPreBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1){
+                    splitAmt = splitAmt.subtract(recvBook.getUsableAmt());
+                    AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,recvBook,AcctDrctnEnum.OUT.getCode(),recvBook.getUsableAmt());
+                    acctLogTrades.add(acctLogTrade3);
+                    recvBook.setUsableAmt(recvBook.getUsableAmt());
+                    outBookList.add(recvBook);
+                    AcctInfoMain outAcctInfoMain = new AcctInfoMain();
+                    outAcctInfoMain.setAcctNo(recvBook.getAcctNo());
+                    outAcctInfoMain.setUsableAmt(recvBook.getUsableAmt());
+                    outMainList.add(outAcctInfoMain);
+                }
+                if(splitAmt.compareTo(BigDecimal.ZERO) == 1){
+                    // 商户在途账簿中的可用余额来进行扣除，商户余额账簿可用余额不足
+                    AcctInfoElecBook pendBook = acctInfoElecBookService.queryElecBook(refundPreBook.getAcctNo(), AcctBookTypeEnum.PEND_BOOK.getCode());
+                    if(null == pendBook){
+                        return R.failed("未查询到商户在途电子账簿，无法进行退款分账！【"+pendBook.getAcctNo()+"】");
+                    }
+                    if(pendBook.getUsableAmt().compareTo(splitAmt) == -1){
+                        return R.failed("电子账簿资金不足，无法进行退款分账！");
+                    }
+                    AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,pendBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
+                    acctLogTrades.add(acctLogTrade3);
+                    pendBook.setUsableAmt(splitAmt);
+                    outBookList.add(pendBook);
+                    AcctInfoMain outAcctInfoMain = new AcctInfoMain();
+                    outAcctInfoMain.setAcctNo(pendBook.getAcctNo());
+                    outAcctInfoMain.setUsableAmt(splitAmt);
+                    outMainList.add(outAcctInfoMain);
                 }
             }
+            // 查询冻结电子账簿
+            AcctInfoElecBook freezeBook = acctInfoElecBookService.queryElecBook(refundPreBook.getAcctNo(), AcctBookTypeEnum.FREE_BOOK.getCode());
+            if(null == freezeBook){
+                return R.failed("未查询到商户冻结电子账簿，无法进行退款分账！【"+freezeBook.getAcctNo()+"】");
+            }
+            freezeBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
+            inBookList.add(freezeBook);
+            AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,freezeBook,AcctDrctnEnum.IN.getCode(),freezeBook.getUsableAmt());
+            acctLogTrades.add(acctLogTrade3);
+            AcctInfoMain inAcctInfoMain = new AcctInfoMain();
+            inAcctInfoMain.setAcctNo(freezeBook.getAcctNo());
+            inAcctInfoMain.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
+            inMainList.add(inAcctInfoMain);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("退款分账申请，处理异常失败！！！", e);
+            return R.failed(e.getMessage());
         }
-        // 分账处理
-//        acctSplitService.spilt(acctLogTrades,null,null,null,outBookList);
-        return R.ok("冻结退款分账资金成功");
     }
 
     /**
-     * 退款备付金
+     * 构建记账流水
      * @param splitInfo
      * @param elecBook
-     * @param acctLogTrades
-     * @param acctInfoElecBooks
+     * @param acctDrctn
+     * @param acctAmount
      * @return
      */
-    private R subStractRefundPreAmt(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook elecBook, List<AcctLogTrade> acctLogTrades, List<AcctInfoElecBook> acctInfoElecBooks){
-        // 记账流水
-        AcctLogTrade acctLogTrade2 = packAcctLogTrade(elecBook,splitInfo,AcctDrctnEnum.OUT.getCode());
-        acctLogTrade2.setAcctAmt(elecBook.getUsableAmt());
-        acctLogTrades.add(acctLogTrade2);
-        // 电子账簿出账
-        elecBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
-        acctInfoElecBooks.add(elecBook);
-        return null;
-    }
-
-    /**
-     * 扣除商户余额账簿中的可用余额
-     * @param splitInfo
-     * @param splitAmt
-     * @param acctNo
-     * @param acctLogTrades
-     * @param acctInfoElecBooks
-     * @return
-     */
-    private R<AcctInfoElecBook> subStractUseAmt(AmtSplitAcctReqDto.SplitInfo splitInfo, BigDecimal splitAmt, String acctNo, List<AcctLogTrade> acctLogTrades, List<AcctInfoElecBook> acctInfoElecBooks){
-        // 查询电子账簿
-        AcctInfoElecBook recvBook = acctInfoElecBookService.queryElecBook(acctNo, AcctBookTypeEnum.RECV_BOOK.getCode());
-        if(null == recvBook){
-            return R.failed("未查询到商户余额电子账簿，无法进行退款分账！【"+acctNo+"】");
-        }
-        // 商户余额账簿中的可用余额，大于0，继续进行扣除
-        if(recvBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1){
-            splitAmt = splitAmt.subtract(recvBook.getUsableAmt());
-            // 记账流水
-            String acctDrctn = AcctDrctnEnum.OUT.getCode();
-            AcctLogTrade acctLogTrade = packAcctLogTrade(recvBook,splitInfo,acctDrctn);
-            acctLogTrades.add(acctLogTrade);
-            // 电子账簿出账
-            recvBook.setUsableAmt(splitAmt);
-            acctInfoElecBooks.add(recvBook);
-        }
-        // TODO
-        recvBook.setUsableAmt(splitAmt);
-        return R.ok(recvBook);
-    }
-
-    /**
-     * 商户在途账簿，扣除退款分账资金
-     * @param splitInfo
-     * @param splitAmt
-     * @param acctNo
-     * @param acctLogTrades
-     * @param acctInfoElecBooks
-     * @return
-     */
-    private R subStractPendAmt(AmtSplitAcctReqDto.SplitInfo splitInfo, BigDecimal splitAmt, String acctNo, List<AcctLogTrade> acctLogTrades, List<AcctInfoElecBook> acctInfoElecBooks){
-        // 商户余额账簿中的可用余额，不能够完成扣除，继续使用商户在途账簿进行扣除
-        AcctInfoElecBook pendBook = acctInfoElecBookService.queryElecBook(acctNo, AcctBookTypeEnum.PEND_BOOK.getCode());
-        if(null == pendBook){
-            return R.failed("未查询到电子账簿，无法进行退款分账！");
-        }
-        if(pendBook.getUsableAmt().compareTo(splitAmt) == 1){
-            return R.failed("电子账簿资金不足，无法进行退款分账！");
-        }
-        splitAmt = splitAmt.subtract(pendBook.getUsableAmt());
-        // 记账流水
-        AcctLogTrade acctLogTrade = packAcctLogTrade(pendBook,splitInfo,AcctDrctnEnum.OUT.getCode());
-        acctLogTrades.add(acctLogTrade);
-        // 电子账簿出账
-        pendBook.setUsableAmt(splitAmt);
-        acctInfoElecBooks.add(pendBook);
-        return R.ok();
-    }
-
-    private AcctLogTrade packAcctLogTrade(AcctInfoElecBook elecBook, AmtSplitAcctReqDto.SplitInfo splitInfo, String acctDrctn){
+    private AcctLogTrade packAcctLogTrade(AmtSplitAcctReqDto.SplitInfo splitInfo, AcctInfoElecBook elecBook, String acctDrctn, BigDecimal acctAmount){
         AcctLogTrade acctLogTrade = new AcctLogTrade();
         BeanUtils.copyProperties(elecBook, acctLogTrade);
         acctLogTrade.setAcctId(sequence.nextNo());
         acctLogTrade.setCurrency("CNY");
-        acctLogTrade.setAcctDrctn(acctDrctn);
         acctLogTrade.setBookNo(elecBook.getBookNo());
         acctLogTrade.setAcctNo(elecBook.getAcctNo());
+        acctLogTrade.setAcctDrctn(acctDrctn);
+        acctLogTrade.setAcctAmt(acctAmount);
         acctLogTrade.setTrxScenes(splitInfo.getTrxScenes());
         acctLogTrade.setOrderId(splitInfo.getSplitId());
         acctLogTrade.setType(AcctTradeEnum.SPLIT.getCode());
@@ -376,11 +331,9 @@ public class TradeSplitManager {
     /**
      * 查询校验电子账簿
      * @param bookNo
-     * @param splitAmount
-     * @param isVerifyAmt
      * @return
      */
-    private R<AcctInfoElecBook> queryAndVerify(String bookNo, String splitAmount, boolean isVerifyAmt){
+    private R<AcctInfoElecBook> queryAndVerify(String bookNo){
         AcctInfoElecBook recvElecBook = acctInfoElecBookService.getOne(
                 Wrappers.<AcctInfoElecBook>query().lambda()
                         .eq(AcctInfoElecBook::getBookNo, bookNo));
@@ -389,11 +342,6 @@ public class TradeSplitManager {
         }
         if(!StringUtils.equals(recvElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
             return R.failed("电子账簿状态异常，不允许记账！【"+bookNo+"】");
-        }
-        if(isVerifyAmt){
-            if(new BigDecimal(splitAmount).compareTo(recvElecBook.getUsableAmt()) == 1){
-                return R.failed("电子账簿可用余额资金不足，无法进行分账！【"+bookNo+"】");
-            }
         }
         return R.ok(recvElecBook);
     }
