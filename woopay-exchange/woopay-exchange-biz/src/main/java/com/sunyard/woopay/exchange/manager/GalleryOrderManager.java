@@ -390,7 +390,7 @@ public class GalleryOrderManager {
 			//组分账结算域
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
 			//手续费分账结算域-金额为0时则不送手续费的分账结算域
-			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)<1){
+			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)==1){
 				SplitItem splitGalleryFee = new SplitItem();
 				splitGalleryFee.setSplitTxSN(sequence.nextNo());
 				splitGalleryFee.setSplitUserID("007441");
