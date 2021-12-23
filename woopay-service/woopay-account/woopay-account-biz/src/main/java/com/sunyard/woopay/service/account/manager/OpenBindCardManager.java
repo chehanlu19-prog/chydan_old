@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBindCardEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -108,17 +108,17 @@ public class OpenBindCardManager {
         if(result.getCode() != CommonConstants.SUCCESS){
             bindBankCardConfirmRespDto.setResult("F");
             bindBankCardConfirmRespDto.setResultMsg(result.getMsg());
-            acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
         } else {
             CardBindConfirmResDto cardBindConfirmResDto = ConvertUtils.convertData(result.getData(), CardBindConfirmResDto.class);
             if(StringUtils.equals(cardBindConfirmResDto.getStatus(), "30")){
                 // 确认成功
                 bindBankCardConfirmRespDto.setResult("S");
                 // 更新绑卡确认结果
-                acctLogApply.setApplyStatus(AcctBindCardEnum.SUCCESS.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
             }  else {
                 // 确认失败
-                acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
                 bindBankCardConfirmRespDto.setResult("F");
                 bindBankCardConfirmRespDto.setResultMsg(cardBindConfirmResDto.getResponseMessage());
             }
@@ -197,7 +197,7 @@ public class OpenBindCardManager {
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
             if(null != acctLogApply){
                 // 校验绑卡是否已经完成
-                if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctBindCardEnum.SUCCESS.getCode())){
+                if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                     return R.failed("电子账户已经完成绑卡操作！");
                 }
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
@@ -265,13 +265,13 @@ public class OpenBindCardManager {
         switch (cardBindResDto.getStatus()) {
             case "10":
                 // 处理中
-                acctLogApply.setApplyStatus(AcctBindCardEnum.PROCESS.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 acctLogApply.setGalleryId(cardBindResDto.getBindingTxSN());
                 bindBankCardRespDto.setResult("S");
                 break;
             case "15":
                 // 待短信验证
-                acctLogApply.setApplyStatus(AcctBindCardEnum.SMSCODE.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SMSCODE.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 // 更新开户流程绑卡状态
                 acctLogApplyService.update(acctLogApply);
@@ -279,25 +279,25 @@ public class OpenBindCardManager {
                 break;
             case "17":
                 // 待被动打款验证
-                acctLogApply.setApplyStatus(AcctBindCardEnum.PAYMENT.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PAYMENT.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 bindBankCardRespDto.setResult("S");
                 break;
             case "18":
                 // 被动已打款待验证
-                acctLogApply.setApplyStatus(AcctBindCardEnum.PAYMENT.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PAYMENT.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 bindBankCardRespDto.setResult("S");
                 break;
             case "30":
                 // 成功
-                acctLogApply.setApplyStatus(AcctBindCardEnum.SUCCESS.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 bindBankCardRespDto.setResult("S");
                 break;
             case "40":
                 // 失败
-                acctLogApply.setApplyStatus(AcctBindCardEnum.FAILED.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
                 bindBankCardRespDto.setResult("F");
                 bindBankCardRespDto.setResultMsg(cardBindResDto.getResponseMessage());
                 break;

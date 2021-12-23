@@ -58,7 +58,7 @@ public class AcctTradeTest {
 		List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
 		AmtSplitAcctReqDto.SplitInfo splitInfo1 = new AmtSplitAcctReqDto.SplitInfo();
 		splitInfo1.setPayBookNo("523913685710667776");
-		splitInfo1.setRecvBookNo("526138654343561216");
+		splitInfo1.setRecvBookNo("623927243089510400");
 		splitInfo1.setSplitAmount("100000");
 		splitInfo1.setSplitId("A" + DateUtils.getDateTime());
 		splitInfo1.setTrxScenes("06");

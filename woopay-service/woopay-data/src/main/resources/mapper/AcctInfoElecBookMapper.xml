@@ -135,9 +135,9 @@
 
     <!--统计退款金额-->
     <select id="countRefundAmt" resultMap="collectionPoMap" parameterType="map">
-        SELECT count(1) as COUNT,SUM(IFNULL(USABLE_AMT, 0) as SUM_AMT
+        SELECT count(1) as COUNT,SUM(IFNULL(USABLE_AMT, 0)) as SUM_AMT
         FROM acct_info_elec_book
-        WHERE BOOK_TYPE in ('01','02','07') AND ACCT_NO=#{blngSrcId};
+        WHERE BOOK_TYPE in ('01','02','07') AND ACCT_NO=#{acctNo};
     </select>
 
 </mapper>

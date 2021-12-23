@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
@@ -167,9 +166,5 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/acct/count/out/pendAmt")
-    R<CollectionPo> countOutPendAmt(@Param("blngSrcId") String blngSrcId, @Param("blngSrcTp") String blngSrcTp, @Param("acctDate") String acctDate, @RequestHeader(SecurityConstants.FROM) String from);
-
-    @PostMapping("/acct/count/out/pendAmt")
-    R pendToRecvBook(@Param("blngSrcId") String blngSrcId, @Param("blngSrcTp") String blngSrcTp, @Param("acctDate") String acctDate, @RequestHeader(SecurityConstants.FROM) String from);
-
+    R<CollectionPo> countOutPendAmt(@RequestParam("blngSrcId") String blngSrcId, @RequestParam("blngSrcTp") String blngSrcTp, @RequestParam("acctDate") String acctDate, @RequestHeader(SecurityConstants.FROM) String from);
 }

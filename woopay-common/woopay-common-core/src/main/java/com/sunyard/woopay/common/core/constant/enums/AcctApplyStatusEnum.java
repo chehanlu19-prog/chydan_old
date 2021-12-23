@@ -7,10 +7,9 @@ import java.util.Map;
 
 /**
  *
- * 账务资金余额类型枚举
+ * 开户申请状态类型枚举
  */
-public enum AcctBindCardEnum implements EnumAware {
-
+public enum AcctApplyStatusEnum implements EnumAware {
 
     PROCESS("P", "处理中"),
     SMSCODE("A", "短信验证"),
@@ -21,22 +20,22 @@ public enum AcctBindCardEnum implements EnumAware {
     private String code;
     private String msg;
 
-    private static Map<String, AcctBindCardEnum> map;
+    private static Map<String, AcctApplyStatusEnum> map;
 
-    AcctBindCardEnum(String code, String name) {
+    AcctApplyStatusEnum(String code, String name) {
         this.code = code;
         this.msg = name;
         put(code, this);
     }
 
-    public static void put(String code, AcctBindCardEnum acctDrctnEnum) {
+    public static void put(String code, AcctApplyStatusEnum acctDrctnEnum) {
         if (MapUtils.isEmpty(map)) {
             map = new HashMap<>();
         }
         map.put(code, acctDrctnEnum);
     }
 
-    public static AcctBindCardEnum get(String code) {
+    public static AcctApplyStatusEnum get(String code) {
         return map.get(code);
     }
 
