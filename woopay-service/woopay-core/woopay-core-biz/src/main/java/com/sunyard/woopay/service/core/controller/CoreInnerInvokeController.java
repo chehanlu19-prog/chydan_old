@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.controller;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -76,5 +77,12 @@ public class CoreInnerInvokeController {
 	@Inner(value = false)
 	R<List<CoreOrganInfo>> queryOrgInfoListByCondition(@RequestBody OrganInfoQueryDto reqDto) {
 		return coreInnerInvokeManager.queryOrgInfoListByCondition(reqDto);
+	}
+
+	@ApiOperation(value = "内部接口-查询客户信息")
+	@PostMapping(value = "/queryCustomerInfByCondition")
+	@Inner(value = false)
+	R<CoreCustomerInf> queryCustomerInfByCondition(@RequestBody CoreCustomerInf reqDto) {
+		return coreInnerInvokeManager.queryCustomerInfByCondition(reqDto);
 	}
 }

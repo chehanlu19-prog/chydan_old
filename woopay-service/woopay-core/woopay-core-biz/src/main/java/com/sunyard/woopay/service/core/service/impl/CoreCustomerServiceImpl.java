@@ -74,6 +74,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
+		log.info("客户信息同步 入參", JSONObject.toJSONString(apiReqDto));
 
         CustomerSyncDto syncDto = apiReqDto.getContent();
 
@@ -91,6 +92,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if(index > 0){
             //更新客户信息
             int updateResult = coreCustomerInfMapper.updateById(coreCustomerInf);
+			log.info("客户信息同步 接口返回 {}", updateResult);
             if(updateResult > 0){
                 return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
             }
@@ -103,6 +105,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         coreCustomerInf.setRealNameStatus("01");
 		coreCustomerInf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         int result = coreCustomerInfMapper.insert(coreCustomerInf);
+		log.info("客户信息同步 接口返回 {}", JSONObject.toJSONString(result));
         if(result > 0){
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
         }
@@ -111,7 +114,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto auth(ApiReqDto<CustomerAuthDto> apiReqDto) {
-
+		log.info("客户实名认证 请求参数 {}", JSONObject.toJSONString(apiReqDto));
         //校验参数
         apiReqDto.validateParam();
         CustomerAuthDto authDto = apiReqDto.getContent();
@@ -230,6 +233,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto) {
+		log.info("查询客户信息 请求参数 {}", JSONObject.toJSONString(apiReqDto));
         //数据校验
         //apiReqDto.validateParam();
         CustomerQueryDto queryDto = apiReqDto.getContent();

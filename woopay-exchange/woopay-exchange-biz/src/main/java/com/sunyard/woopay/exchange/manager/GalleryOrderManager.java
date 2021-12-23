@@ -340,7 +340,7 @@ public class GalleryOrderManager {
         payApiDto.setNoticeURL("");//后台通知地址
         payApiDto.setRemark("");//备注
         payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
-
+		payApiDto.setOrderNo(orderLogPay.getOrderId());
         //设置商品名称：使用订单中商品信息list的第一条数据的商品名称
         JSONArray jsonArray = JSONArray.parseArray(orderLogPay.getGoodInfoList());
         if(jsonArray.size()==0){
