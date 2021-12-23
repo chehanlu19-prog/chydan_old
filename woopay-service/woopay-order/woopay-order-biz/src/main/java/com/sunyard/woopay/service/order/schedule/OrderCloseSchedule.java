@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * @Description:
+ * @Description:订单关闭服务
  * @Auther: guangw.dang
  * @create: 2021/12/19
  */
@@ -33,7 +33,7 @@ public class OrderCloseSchedule {
 	private PayNotifyManager payNotifyManager;
 
 	/**
-	 * 放款成功记账服务
+	 * 订单关闭服务
 	 * @return
 	 */
 	@XxlJob("orderCloseHandler")
@@ -45,15 +45,15 @@ public class OrderCloseSchedule {
 			log.info("未查询到订单列表！");
 			return;
 		}
-		//执行记账事务
+		//执行订单关闭事务
 		for(OrderLogPay orderLogPay :orderList){
 			try {
 				//执行订单关闭事务
 				payNotifyManager.creditQuotaChange(orderLogPay);
 			}catch (Exception e){
-				log.info("当前订单号【{}】放款失败",orderLogPay.getOrderId(),e);
+				log.info("当前订单号【{}】关闭失败",orderLogPay.getOrderId(),e);
 			}
 		}
-		log.info("放款成功记账服务结束！");
+		log.info("订单关闭服务结束！");
 	}
 }
