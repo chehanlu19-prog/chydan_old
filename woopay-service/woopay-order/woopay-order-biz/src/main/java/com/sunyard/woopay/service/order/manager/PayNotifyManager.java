@@ -102,8 +102,8 @@ public class PayNotifyManager {
 		log.info("getPayResultNotify接收到消息:{}",new String(message.getBody()));
 		MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
 		PayNotifyDto payNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),PayNotifyDto.class);
+		log.info("payNotifyDto:{}",payNotifyDto);
 		try {
-
 			PayResultnNotifyReqDto reqDto = new PayResultnNotifyReqDto();
 			if(payNotifyDto.getStatus().equals("30")){
 				reqDto.setOrderStatus("3");
