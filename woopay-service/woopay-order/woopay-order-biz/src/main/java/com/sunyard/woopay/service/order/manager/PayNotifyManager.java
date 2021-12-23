@@ -92,8 +92,6 @@ public class PayNotifyManager {
 		}
 	}
 
-
-
 	@RabbitListener(bindings = @QueueBinding(
 			value = @Queue(value = "woopay_queue_pay_notify", durable = "true"),
 			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
@@ -102,14 +100,14 @@ public class PayNotifyManager {
 		log.info("getPayResultNotify接收到消息:{}",new String(message.getBody()));
 		MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
 		PayNotifyDto payNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),PayNotifyDto.class);
+		log.info("payNotifyDto:{}",payNotifyDto);
 		try {
-
 			PayResultnNotifyReqDto reqDto = new PayResultnNotifyReqDto();
-			if(payNotifyDto.getStatus().equals("30")){
+			if("30".equals(payNotifyDto.getStatus())){
 				reqDto.setOrderStatus("3");
-			}else if(payNotifyDto.getStatus().equals("40")){
+			}else if("40".equals(payNotifyDto.getStatus())){
 				reqDto.setOrderStatus("4");
-			}else if(payNotifyDto.getStatus().equals("50")){
+			}else if("50".equals(payNotifyDto.getStatus())){
 				reqDto.setOrderStatus("5");
 			}
 			reqDto.setOrderStatus(payNotifyDto.getStatus());
@@ -138,7 +136,7 @@ public class PayNotifyManager {
 	public R updataStatus(PayResultnNotifyReqDto reqDto) {
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
-			orderLogGallery.setTrxStatus("4");//3 已支付、4支付失败
+			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
 		}else{
 			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
 		}
@@ -147,11 +145,9 @@ public class PayNotifyManager {
 		orderLogGallery.setRespCode(reqDto.getRespCode());
 		orderLogGallery.setRespMsg(reqDto.getRespMsg());
 		log.info("更新支付通道流水表状态入参：{}",orderLogGallery);
-		Boolean galleryFalg = orderLogGalleryService.updateByOrderInfo(orderLogGallery);
-		if(!galleryFalg){
+		if(!orderLogGalleryService.updateByOrderInfo(orderLogGallery)){
 			return R.failed("更新支付通道流水表失败！");
 		}
-
 		OrderLogPay orderLogPay = new OrderLogPay();
 		orderLogPay.setOrderId(reqDto.getOrderId());
 		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
@@ -162,20 +158,13 @@ public class PayNotifyManager {
 		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
 		if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
 			orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
-			orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8));
+			orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
 		}
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
-		Boolean falg = orderLogPayService.updateById(orderLogPay);
-		if(!falg){
+		if(!orderLogPayService.updateById(orderLogPay)){
 			return R.failed("更新订单支付流水表失败！");
 		}
-		log.info("通过id更新订单信息入参:{}",orderLogPay.getOrderId());
-		OrderLogPay ordPay = orderLogPayService.getById(orderLogPay.getOrderId());
-		if(ordPay == null){
-			return R.failed("查询支付订单表失败！");
-		}
-		log.info("通过id更新订单信息出参:{}",ordPay);
-		return R.ok(ordPay);
+		return R.ok();
 	}
 
 	/**
@@ -204,6 +193,7 @@ public class PayNotifyManager {
 		orderLogPay.setOrderId(ordPay.getOrderId());
 		orderLogPay.setQuotaUpdateStatus("01");
 		orderLogPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
+		orderLogPay.setOrderStatusDesc(OrderStatusEnum.PAY_CANCEL.getMsg());
 		orderLogPay.setUpdatedTime(LocalDateTime.now());
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		orderLogPayService.updateById(orderLogPay);
