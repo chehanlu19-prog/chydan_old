@@ -174,10 +174,11 @@ public class RefundNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public Boolean updateRefundStatus(OrderLogRefund orderLogRefund,RefundResultNotifyReqDto reqDto){
+	public boolean updateRefundStatus(OrderLogRefund orderLogRefund,RefundResultNotifyReqDto reqDto){
 		OrderLogRefund orderLogFund1 = new OrderLogRefund();
 		orderLogFund1.setRefundId(orderLogRefund.getRefundId());
 		orderLogFund1.setRefundStatus(reqDto.getOrderStatus());
+		orderLogFund1.setRefundStatusDesc(reqDto.getResponseMessage());
 		orderLogFund1.setRefundTime(reqDto.getResponseTime());
 		orderLogFund1.setRespCode(reqDto.getResponseCode());
 		orderLogFund1.setRespMsg(reqDto.getResponseMessage());
