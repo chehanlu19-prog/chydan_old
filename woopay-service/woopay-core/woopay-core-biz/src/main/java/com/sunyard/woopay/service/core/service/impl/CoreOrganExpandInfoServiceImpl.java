@@ -89,6 +89,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 //        coreOrganExpandInfo.setDeletedFlag("Y");
 		String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
 		Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
+		log.info("开户信息：{}",json);
 		Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
 		Boolean flag = true;
 		if(getOpenWindowData(coreOrganExpandInfo.getOrganId()).size()==0){
@@ -99,7 +100,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				info.setOrganExpandId(sequence.nextNo());
 				info.setCreatedTime(LocalDateTime.now());
 				info.setUpdatedTime(LocalDateTime.now());
-				info.setDeletedFlag("Y");
+				info.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 				info.setOrganId(coreOrganExpandInfo.getOrganId());
 				info.setParamName(entry.getKey());
 				info.setParamValue(entry.getValue());
