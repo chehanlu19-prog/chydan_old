@@ -21,13 +21,13 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -89,6 +89,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 //        coreOrganExpandInfo.setDeletedFlag("Y");
 		String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
 		Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
+		log.info("开户信息：{}",json);
 		Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
 		Boolean flag = true;
 		if(getOpenWindowData(coreOrganExpandInfo.getOrganId()).size()==0){
@@ -99,7 +100,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				info.setOrganExpandId(sequence.nextNo());
 				info.setCreatedTime(LocalDateTime.now());
 				info.setUpdatedTime(LocalDateTime.now());
-				info.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
+				info.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 				info.setOrganId(coreOrganExpandInfo.getOrganId());
 				info.setParamName(entry.getKey());
 				info.setParamValue(entry.getValue());
