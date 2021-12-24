@@ -76,4 +76,15 @@ public class RepaymentController {
 	public R queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId) {
 		return repaymentManage.queryRepaymentById(repayPlanId);
 	}
+
+	/**
+	 *生成借据及还款计划
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "生成借据及还款计划", notes = "生成借据及还款计划")
+	@PostMapping(value = "/repayment/plan/create")
+	public R planCreat(@RequestBody RepaymentPlanCreateReqDto req) {
+		return repaymentManage.planCreat(req);
+	}
 }

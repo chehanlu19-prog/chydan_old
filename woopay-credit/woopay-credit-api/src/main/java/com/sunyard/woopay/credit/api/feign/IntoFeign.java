@@ -141,4 +141,9 @@ public interface IntoFeign {
     @PostMapping("/credit/stage/cacl")
     R<CaclStageRuleRespDto> caclStageRule(@RequestBody CaclStageRuleReqDto req);
 
+	/**
+	 * 生成借据及还款计划
+	 */
+	@PostMapping("/credit/repayment/plan/create")
+	R planCreat(@RequestBody RepaymentPlanCreateReqDto req);
 }

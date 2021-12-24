@@ -1,21 +1,23 @@
 package com.sunyard.woopay.credit.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.dto.req.CreatePaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
+import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
+import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.exception.IntoException;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -24,6 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
@@ -52,6 +55,10 @@ public class RepaymentPlanManage {
 	private final CrRepaymentPlanService crRepaymentPlanService;
 
 	private final CrIouInfoService crIouInfoService;
+	@Autowired
+	private final CreditQuotaManager creditQuotaManager;
+	@Autowired
+	private final StageRuleManager stageRuleManager;
 
 	/**
 	 * 借据还款计划查询
@@ -144,6 +151,65 @@ public class RepaymentPlanManage {
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 
+	}
+
+	/**
+	 * 生成借据及还款计划+扣除额度
+	 * @return
+	 */
+	@Transactional(rollbackFor = {Exception.class} )
+	public R planCreat(RepaymentPlanCreateReqDto reqDto){
+		try {
+			reqDto.validateParam();
+			//判断订单号是否已经生成借据及通知资方
+			QueryWrapper wrapper1 = new QueryWrapper();
+			wrapper1.eq("pay_order_no",reqDto.getOrderId());
+			CrIouInfo crIouInfo = crIouInfoService.getOne(wrapper1);
+			if(null != crIouInfo){
+				throw new CreditException(CreditError.IOU_EXIST);
+			}
+			log.info("生成借据及还款计划");
+			CreatePaymentPlanReqDto createPaymentPlanReqDto = new CreatePaymentPlanReqDto();
+			BeanUtils.copyProperties(reqDto,createPaymentPlanReqDto);
+			if(null ==reqDto.getRepayList() || reqDto.getRepayList().size() <= 0){//如果无分期信息
+				log.info("无分期信息，根据所属源类型，所属源编号，借款金额计算分期信息");
+				CaclStageRuleRespDto caclStageRuleRespDtoR = stageRuleManager.caclStageRule(CaclStageRuleReqDto.build("M", reqDto.getMerchantId(),reqDto.getLoanAmt()));
+				if(null == caclStageRuleRespDtoR){
+					throw new CreditException(CreditError.QUERY_RULEDETAIL_FAILD);
+				}
+				List<CaclStageRuleRespDto.RepayListDto> repayListDtos = caclStageRuleRespDtoR.getRepayList();
+				if (repayListDtos.size()<=0) {
+					throw new CreditException(CreditError.RULE_CACL_FAILD);
+				}
+				createPaymentPlanReqDto.setRepayList(repayListDtos);
+			}
+			if(StringUtils.isEmpty(reqDto.getCurrency())){
+				createPaymentPlanReqDto.setCurrency("CNY");
+			}
+			createPaymentPlanReqDto.setPayOrderNo(reqDto.getOrderId());
+			createPaymentPlanReqDto.setBorrowAmt(reqDto.getLoanAmt());
+			log.info("生成借据及还款计划入参：{}",createPaymentPlanReqDto);
+			String repaymentPlanIouId = repaymentPlanCreate(createPaymentPlanReqDto);
+			if(StringUtils.isEmpty(repaymentPlanIouId)){
+				throw new CreditException(CreditError.CREATE_REPAYMENT_FAILD);
+			}
+			//扣除额度
+			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
+			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.DEDUCT.getCode());
+			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
+			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+			if(result.isFail()){
+				throw new CreditException(CreditError.DEDUCT_FAILD);
+			}
+			LoanNotifyRespDto loanNotifyRespDto = new LoanNotifyRespDto();
+			loanNotifyRespDto.setIouId(repaymentPlanIouId);
+			return R.ok(loanNotifyRespDto);
+		}catch (Exception e) {
+			log.info("生成借据及还款计划异常", e);
+			throw new CreditException("",e.getMessage());
+		}
 	}
 
 	/**
