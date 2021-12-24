@@ -60,10 +60,9 @@ public class PayNotifyManager {
 			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
 	@RabbitHandler
 	public void getPayResultNotify(Message message, Channel channel) throws IOException {
-		log.info("getPayResultNotify接收到消息:{}",new String(message.getBody()));
+		log.info("接收到支付结果通知消息:{}",new String(message.getBody()));
 		MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
 		PayNotifyDto payNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),PayNotifyDto.class);
-		log.info("payNotifyDto:{}",payNotifyDto);
 		try {
 			PayResultnNotifyReqDto reqDto = new PayResultnNotifyReqDto();
 			if("30".equals(payNotifyDto.getStatus())){
