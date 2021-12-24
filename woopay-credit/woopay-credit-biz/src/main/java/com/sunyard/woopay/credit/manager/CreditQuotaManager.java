@@ -119,9 +119,9 @@ public class CreditQuotaManager {
 					return R.failed("登记授信信息表失败！");
 				}
 			}else{
-//				log.info("客户授信信息存在,更新原记录!");
-//				respDto.setUsableAmt(creditInfo.getUsableQuota().toString());
-//				return R.ok(respDto);
+				log.info("客户授信信息已存在!");
+				respDto.setUsableAmt(creditInfo.getUsableQuota().toString());
+				return R.ok(respDto);
 			}
 			log.info("更新授信状态为授信中");
 			updateCrUserInfo(creditInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
