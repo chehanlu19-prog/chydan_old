@@ -32,13 +32,20 @@ public class FunderManager {
 		try {
 			//参数校验
 			req.validateParam();
+			CustInComeRespDto custInComeRespDto = new CustInComeRespDto();
 			FunderResponse response = funderClient.funderExecute(req);
 			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
+			if("40005".equals(response.getCode())){
+				log.info(response.getSubMsg());
+				custInComeRespDto.setResult("A");
+				custInComeRespDto.setResultMsg(response.getSubMsg());
+				return custInComeRespDto;
+			}
 			if(!"10000".equals(response.getCode())){
 				log.info("用户进件调用资方接口失败");
 				return null;
 			}
-			CustInComeRespDto custInComeRespDto =  JSONUtil.toBean((JSONObject) response.getData(),CustInComeRespDto.class);
+			custInComeRespDto =  JSONUtil.toBean((JSONObject) response.getData(),CustInComeRespDto.class);
 			return custInComeRespDto;
 		} catch (Exception e) {
 			log.info("用户进件失败",e);
