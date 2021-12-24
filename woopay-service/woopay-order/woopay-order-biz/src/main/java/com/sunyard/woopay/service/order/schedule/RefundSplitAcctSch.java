@@ -71,7 +71,7 @@ public class RefundSplitAcctSch {
 				OrderLogRefund  orderLogRefund = orderLogRefundService.getById(orderLogSplit.getOrderId());
 				//根据分账流水查询原退款订单下的所有分账信息
 				QueryWrapper splitQueryWra = new QueryWrapper();
-				splitQueryWra.eq("refund_id",orderLogSplit.getOrderId());
+				splitQueryWra.eq("order_id",orderLogSplit.getOrderId());
 				List<OrderLogSplit> splitList = orderLogSplitService.list(splitQueryWra);
 				//退款分账list
 				List<OrderLogSplit> bookList = new ArrayList<>();

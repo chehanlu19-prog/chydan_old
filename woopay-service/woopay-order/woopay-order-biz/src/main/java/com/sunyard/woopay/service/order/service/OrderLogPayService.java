@@ -52,6 +52,8 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	boolean updateSplitStatus(String orderId, String splitStatus);
 
+	boolean updateFunderPayStatus(OrderLogPay orderLogPay, String funderPayStatus);
+
 	QueryOrderLogPayRespDto queryOrderLogPayPage(Page page , QueryOrderLogPayReqDto queryOrderLogPayReqDto);
 
 	R queryOrderLogPayPageM(Page page , QueryOrderLogPayReqDto queryOrderLogPayReqDto);

@@ -261,4 +261,19 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);
 	}
+
+	@Override
+	public boolean updateFunderPayStatus(OrderLogPay orderLogPay, String funderPayStatus) {
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderLogPay.getOrderId());
+		ordPay.setFunderPayStatus(funderPayStatus);
+		if(StringUtils.isNotEmpty(orderLogPay.getRespCode())){
+			ordPay.setRespCode(orderLogPay.getRespCode());
+		}
+		if(StringUtils.isNotEmpty(orderLogPay.getRespMsg())){
+			ordPay.setRespMsg(orderLogPay.getRespMsg());
+		}
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordPay);
+	}
 }

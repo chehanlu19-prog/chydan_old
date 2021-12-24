@@ -122,7 +122,7 @@ public interface CpcnServiceFeign {
      * @Description: 退款
      */
     @PostMapping("/refund")
-    R<RefundResDto> refund(@RequestBody RefundDto refundDto);
+    R<RefundResDto> refund(@RequestBody RefundDto refundDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: refundQuery
