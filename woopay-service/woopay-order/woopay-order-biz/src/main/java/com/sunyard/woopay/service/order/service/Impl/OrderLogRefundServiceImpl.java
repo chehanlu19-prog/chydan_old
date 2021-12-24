@@ -53,7 +53,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
 		LocalDateTime currentTime = LocalDateTime.now();
 		orderLogRefund.setRefundStatus(RefundStatusEnum.WAIT_REFUND.getCode());//1 未退款
-		orderLogRefund.setRefundStatusDesc(RefundStatusEnum.WAIT_REFUND.getCode());
+		orderLogRefund.setRefundStatusDesc(RefundStatusEnum.WAIT_REFUND.getMsg());
 		orderLogRefund.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
 		orderLogRefund.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
@@ -85,6 +85,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		ordRefund.setRefundId(refundId);
 		if(StringUtils.isNotEmpty(refundStatus)){
 			ordRefund.setRefundStatus(refundStatus);
+			ordRefund.setRefundStatusDesc(RefundStatusEnum.get(refundStatus).getMsg());
 		}
 		if(StringUtils.isNotEmpty(splitStatus)){
 			ordRefund.setSplitStatus(splitStatus);
