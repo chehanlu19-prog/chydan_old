@@ -140,9 +140,9 @@ public class RefundNotifyManager {
 			value = @Queue(value = "woopay_queue_refund_notify", durable = "true"),
 			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
 	@RabbitHandler
-	public void getPayResultNotify(Message message,Channel channel) throws IOException {
+	public void getRefundResultNotify(Message message,Channel channel) throws IOException {
 		try {
-			log.info("getPayResultNotify接收到消息:{}",new String(message.getBody()));
+			log.info("接收到退款结果通知消息:{}",new String(message.getBody()));
 			MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
 			RefundNotifyDto refundNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),RefundNotifyDto.class);
 
