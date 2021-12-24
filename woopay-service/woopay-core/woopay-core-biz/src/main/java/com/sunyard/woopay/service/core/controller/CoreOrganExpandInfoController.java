@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
@@ -31,6 +32,7 @@ import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,6 +43,7 @@ import org.springframework.web.bind.annotation.*;
  * @author pigx code generator
  * @date 2021-11-19 15:26:43
  */
+@Slf4j
 @RestController
 @AllArgsConstructor
 @RequestMapping("/coreorganexpandinfo" )
@@ -88,6 +91,7 @@ public class CoreOrganExpandInfoController {
     @PostMapping
 //    @PreAuthorize("@pms.hasPermission('core_coreorganexpandinfo_add')" )
     public R save(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo) {
+		log.info("新增机构扩展信息：{}", JSONUtil.toJsonStr(coreOrganExpandInfo));
         return coreOrganExpandInfoService.saveInfo(coreOrganExpandInfo);
     }
 
@@ -137,6 +141,7 @@ public class CoreOrganExpandInfoController {
 	@PostMapping("/uploadImage")
 	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)，code=0为成功，其他均为失败")
 	public R uploadImage(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		log.info("影印件采集提交：{}", JSONUtil.toJsonStr(coreOrganExpandInfo));
 		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo);
 	}
 
@@ -150,6 +155,7 @@ public class CoreOrganExpandInfoController {
 	@PostMapping("/bindBankCard")
 	@ApiOperation(value = "绑卡提交", notes = "绑卡提交(organId必传)，code=0为成功，其他均为失败")
 	public R bindBankCard(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		log.info("绑卡提交：{}", JSONUtil.toJsonStr(coreOrganExpandInfo));
 		return coreOrganExpandInfoService.bindBankCard(coreOrganExpandInfo);
 	}
 
@@ -162,6 +168,7 @@ public class CoreOrganExpandInfoController {
 	@PostMapping("/bindBankCardComfirm")
 	@ApiOperation(value = "绑卡确认", notes = "绑卡确认 返回code=0为成功，其他均为失败")
 	public R bindBankCardComfirm(@RequestBody BindConfirmDto bindConfirmDto){
+		log.info("绑卡确认：{}", JSONUtil.toJsonStr(bindConfirmDto));
 		return coreOrganExpandInfoService.bindCardConfirm(bindConfirmDto);
 	}
     /**
@@ -173,6 +180,7 @@ public class CoreOrganExpandInfoController {
     @PostMapping("/sign/apply")
     @ApiOperation(value = "签约申请", notes = "签约申请(organId必传)")
     public R signApply(@RequestBody SignApplyInfoDto signApplyInfoDto){
+		log.info("签约申请：{}", JSONUtil.toJsonStr(signApplyInfoDto));
         return openSignManager.signApply(signApplyInfoDto);
     }
 
@@ -185,6 +193,7 @@ public class CoreOrganExpandInfoController {
     @PostMapping("/income/apply")
     @ApiOperation(value = "进件申请", notes = "进件申请(organId必传)")
     public R incomeApply(@RequestBody IncomeApplyInfoDto incomeApplyInfoDto){
+		log.info("进件申请：{}", JSONUtil.toJsonStr(incomeApplyInfoDto));
         return openSignManager.incomeApply(incomeApplyInfoDto);
     }
 
@@ -198,6 +207,7 @@ public class CoreOrganExpandInfoController {
 	@PostMapping("/account/open")
 	@ApiOperation(value = "开户申请", notes = "开户申请(organId必传)")
 	public R openAccountApply(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		log.info("开户申请：{}", JSONUtil.toJsonStr(coreOrganExpandInfo));
 		return coreOrganExpandInfoService.openAccountApply(coreOrganExpandInfo);
 	}
 }
