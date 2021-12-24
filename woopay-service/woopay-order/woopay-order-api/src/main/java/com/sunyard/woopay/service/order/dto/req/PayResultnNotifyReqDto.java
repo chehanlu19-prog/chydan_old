@@ -29,9 +29,6 @@ public class PayResultnNotifyReqDto implements BaseReqContentDto {
 	@ApiModelProperty("实付金额")
 	private BigDecimal payAmt;
 
-	@ApiModelProperty("通道手续费")
-	private BigDecimal galleryFeeAmt;
-
 	@ApiModelProperty("响应码")
 	private String respCode;
 

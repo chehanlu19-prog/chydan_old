@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
@@ -95,7 +96,7 @@ public class RefundSchedule {
 				//中金退款-商户退回客户首付金额
 				RefundDto refundDto=refundDto(orderLogRefund,refundLogGallery.getGalleryOrderId(),oriOrderLogGallery.getGalleryOrderId(),orderLogPay);
 				log.info("中金通道退款入参：{}",refundDto);
-				R result = cpcnServiceFeign.refund(refundDto);
+				R result = cpcnServiceFeign.refund(refundDto, SecurityConstants.FROM_IN);
 				log.info("中金通道退款出参：{}",result);
 				if(!result.isSuccess()){
 					log.info("调通道退款返回报错:{}",result.getMsg());
