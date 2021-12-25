@@ -133,7 +133,7 @@ public class PayNotifyManager {
 			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);
 				log.info("调【信贷中心】生成借据还款计划及额度扣除服务入参：{}",repayReqDto);
-				R result = intoFeign.planCreat(repayReqDto);
+				R result = intoFeign.planCreat(repayReqDto,SecurityConstants.FROM_IN);
 				log.info("调【信贷中心】生成借据还款计划及额度扣除服务出参：{}",result);
 				if (!result.isSuccess()){
 					throw new OrderException("调【信贷中心】生成借据还款计划及额度扣除服务失败：{}",result.getMsg());
