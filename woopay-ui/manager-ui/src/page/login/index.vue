@@ -2,9 +2,10 @@
   <div class="login-container">
     <div class="login-weaper  animated bounceInDown">
       <div class="login-logo">
-        <img src="/img/logo.png" alt="">
+        <!-- <img src="/img/logo.png" alt=""> -->
+        <img src="/img/mainlogin.jpg" >
       </div>
-      <p class="login-tip">{{ website.title }} v 4.2</p>
+      <p class="login-tip">{{ website.title }}</p>
       <div class="login-border">
         <div class="login-main">
 <!--          <h4 class="login-title">-->

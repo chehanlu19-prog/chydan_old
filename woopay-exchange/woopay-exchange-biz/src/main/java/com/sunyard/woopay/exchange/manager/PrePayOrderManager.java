@@ -80,7 +80,7 @@ public class PrePayOrderManager {
     /**
      * 收银台
      */
-    @Value("${woopay.appId}")
+    @Value("${woopay.appId.applet}")
     private String appId;
 
     @Value("${order.over.time:60}")
@@ -312,7 +312,7 @@ public class PrePayOrderManager {
 				// 计算商户额度是否足够
 				canStage = calcCanStage(stageList, custCrDto, orderInfoDto.getOrderSumAmt());
 			}
-            if (!canStage) {
+            /*if (!canStage) {
                 // 全额付
                 payOrderCreateReqDto.setBizType(BizTypeEnum.ALL.getCode());
                 orderInfoDto.setOrderPayAmt(orderInfoDto.getOrderSumAmt());
@@ -321,7 +321,16 @@ public class PrePayOrderManager {
                 payOrderCreateReqDto.setBizType(BizTypeEnum.STAGE.getCode());
                 orderInfoDto.setOrderPayAmt(new BigDecimal(stageList.get(0).getPlanRepayAmt()));
                 orderInfoDto.setStageInfo(JSONUtil.toJsonStr(stageList));
-            }
+            }*/
+
+			//修改内容：预下单时，应付金额仍是总金额，bizType支付类型仍是全额付
+			payOrderCreateReqDto.setBizType(BizTypeEnum.ALL.getCode());
+			orderInfoDto.setOrderPayAmt(orderInfoDto.getOrderSumAmt());
+			orderInfoDto.setPayAmt(orderInfoDto.getOrderSumAmt());
+			if(canStage){
+				orderInfoDto.setStageInfo(JSONUtil.toJsonStr(stageList));
+			}
+
         }
 
         payOrderCreateReqDto.setOrderInfo(orderInfoDto);

@@ -47,6 +47,9 @@ public class OrderInfoDto implements BaseReqContentDto {
 	@ApiModelProperty("订单应付金额")
 	private BigDecimal orderPayAmt;
 
+	@ApiModelProperty("订单实付金额")
+	private BigDecimal payAmt;
+
 	@ApiModelProperty("商户收款账簿号")
 	private String inAcctNo;
 

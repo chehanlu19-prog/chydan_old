@@ -1,7 +1,7 @@
 export default {
   title: '拆蛋付管理中心',
   subtitle: 'woopay',
-  copyright: 'Copyright © 2021 pig4cloud.com. All rights reserved.',
+  copyright: 'Copyright © 2021 chydan.com. All rights reserved.',
   isFirstPage: true,// 配置首页不可关闭
   key: 'woopay', // 配置主键,目前用于存储
   websocket: false, // 是否开启websocket

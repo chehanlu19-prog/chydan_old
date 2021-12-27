@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -72,6 +73,13 @@ public class PaySplitSchedule {
 		}
 		for(OrderLogPay ordPay :orderList){
 			try {
+				//判断是否为全额付，全额付服务费退款备付金不做分账
+				if(ordPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
+					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",ordPay.getOrderId());
+					//更新支付订单表的订单状态为：已记账
+					orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
+					continue;
+				}
 				//登记分账流水表
 				R result = executePaySplitDetail.splitAcctDetail(ordPay);
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");

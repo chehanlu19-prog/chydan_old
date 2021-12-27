@@ -38,7 +38,7 @@ public class ExecutePayAcct {
 		orderLogPayService.updateChargeOffStatus(orderLogPay.getOrderId(),ChargeOffStatusEnum.ACCTING.getCode());
 		//调账户中心记账
 		AmtTradeAcctReqDto reqDto = new AmtTradeAcctReqDto();
-		reqDto.setAcctAmt(orderLogPay.getOrderPayAmt().subtract(orderLogPay.getGalleryFeeAmt()).toString());
+		reqDto.setAcctAmt(orderLogPay.getPayAmt().subtract(orderLogPay.getGalleryFeeAmt()).toString());
 		reqDto.setBlngSrcId(orderLogPay.getMerchantId());//商户号
 		reqDto.setBlngSrcTp(BlngSrcTpEnum.MERCHANT.getCode());//所属源类型
 		reqDto.setGalleryId(orderLogPay.getGalleryId());//通道号
