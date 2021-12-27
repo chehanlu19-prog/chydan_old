@@ -7,12 +7,14 @@ import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
+import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
@@ -21,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -96,7 +99,7 @@ public class CreditQuotaManager {
 	/**
 	 * 客户额度授信
 	 * 1.查询授信信息表
-	 * 2.新增或更新授信信息表
+	 * 2.新增授信信息表
 	 * 3.调风控接口 准入
 	 * 4.更新结果
 	 * 5.调资金方客户授信接口
@@ -388,6 +391,7 @@ public class CreditQuotaManager {
 	 * @param reqDto
 	 * @return
 	 */
+	@Transactional(rollbackFor = {Exception.class} )
 	public R borrowApply(CustBorrowApplyReqDto reqDto) {
 		try {
 			//参数校验
@@ -399,6 +403,17 @@ public class CreditQuotaManager {
 			CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(wrapper);
 			if(null == crUserCreditInfo){
 				return R.failed("该客户未做授信，无法申请借款");
+			}
+			//冻结额度
+			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
+			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
+			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getBorrowAmt()));
+			R result = quotaChange(quotaChangeReqDto);
+			log.info("冻结额度出参：{}",result);
+			if(result.isFail()){
+				throw new CreditException(CreditError.FREEZE_QUOTA_FAILD);
 			}
 			CustBorrowApply custBorrowApply = new CustBorrowApply();
 			if(StringUtils.isEmpty(reqDto.getCurrency())){
@@ -416,23 +431,12 @@ public class CreditQuotaManager {
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 			log.info("客户借款申请出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-				return R.failed("客户借款申请失败");
-			}
-			//冻结额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
-			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
-			quotaChangeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
-			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getBorrowAmt()));
-			R result = quotaChange(quotaChangeReqDto);
-			log.info("冻结额度出参：{}",result);
-			if(result.isFail()){
-				return R.failed("客户借款申请成功后冻结额度失败");
+				throw new CreditException(CreditError.BORROW_APPLY_FAILD);
 			}
 			return R.ok();
 		} catch (Exception e) {
-			log.info("向资方申请放款异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
+			log.error("向资方申请放款异常", e);
+			throw new CreditException("",e.getMessage());
 		}
 	}
 }
