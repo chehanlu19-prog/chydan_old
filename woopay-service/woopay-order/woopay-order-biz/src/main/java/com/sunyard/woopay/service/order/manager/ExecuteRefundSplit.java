@@ -101,7 +101,7 @@ public class ExecuteRefundSplit {
 			throw new OrderException("更新退款订单分账状态失败");
 		}
 		//商户收款户分账 生成分账流水 退款备付金-》商户收款户
-		BigDecimal refundAmt = orderLogPay.getOrderPayAmt().subtract(orderLogPay.getGalleryFeeAmt());
+		BigDecimal refundAmt = orderLogPay.getPayAmt().subtract(orderLogPay.getGalleryFeeAmt());
 		OrderLogSplit mchRefund = executePaySplitDetail.splitCreate(SplitTypeEnum.REFUND_MCH.getCode(), refundAmt, orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
 		orderLogSplitService.saveInfo(mchRefund);
 		bookList.add(mchRefund);

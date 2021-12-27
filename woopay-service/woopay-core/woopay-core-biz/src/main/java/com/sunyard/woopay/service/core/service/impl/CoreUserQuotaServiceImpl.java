@@ -155,7 +155,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		BigDecimal bigUsableQuota = new BigDecimal(usableQuota);
 		// 需要授信额度
 		// TODO 营销金额需要减掉
-		BigDecimal needQuato = payOrderQueryRespDto.getOrderSumAmt().divide(payOrderQueryRespDto.getOrderPayAmt());
+		BigDecimal needQuato = payOrderQueryRespDto.getOrderSumAmt().subtract(payOrderQueryRespDto.getOrderPayAmt());
 		if (bigUsableQuota.compareTo(needQuato) >= 0) {
 			return "Y";
 		}

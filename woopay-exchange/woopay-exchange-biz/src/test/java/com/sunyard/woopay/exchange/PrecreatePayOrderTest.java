@@ -63,7 +63,7 @@ public class PrecreatePayOrderTest {
 
 		Map < String, String > orderInfoDto = new HashMap <>( );
 		orderInfoDto.put( "subject" , "subject-test" );
-		orderInfoDto.put( "merchantId" , "9999" );
+		orderInfoDto.put( "merchantId" , "523578740114980864" );
 		orderInfoDto.put( "inAcctNo" , "zhangbu_01" );
 		orderInfoDto.put( "sumAmt" , "400.00" );
 		orderInfoDto.put( "disableStg" , "0" );
@@ -92,7 +92,7 @@ public class PrecreatePayOrderTest {
 		custHstCspInfo.setAnnCspCnt("5");
 		merchantRemarkDto.setCustHstCspInfo(custHstCspInfo);
 		MbrInfo mbrInfo = new MbrInfo();
-		mbrInfo.setMbrId("mbrId_00001");
+		mbrInfo.setMbrId("00001");
 		mbrInfo.setMbrPhn("13988888888");
 		mbrInfo.setMbrRegTime("20211201 120000");
 		mbrInfo.setMbrLastActTime("20211201 120000");
@@ -105,7 +105,7 @@ public class PrecreatePayOrderTest {
 		bizContent.put( "scenesInfo" , scenesInfoDto );
 
 		//组装后的报文
-		request.put( "content" , bizContent );
+		request.put( "bizContent" , JSON.toJSONString(bizContent) );
 		System.out.println( "请求信息:" + JSON.toJSONString( request ) );
 
 		//发送

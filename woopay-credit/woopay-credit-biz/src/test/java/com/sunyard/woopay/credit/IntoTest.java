@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit;
 
 import com.alibaba.fastjson.JSON;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 
@@ -301,7 +302,7 @@ public class IntoTest {
     }
 
     private String intoPost(String url, Object params) {
-        String apiUrl = "http://localhost:6075/into/" + url;
+        String apiUrl = "http://localhost:8000/into/" + url;
 //		String apiUrl = "http://122.224.86.99:8781/into/"+url;
 
 //		String apiUrl = "http://117.187.201.107:8781/into/"+url;
@@ -317,4 +318,39 @@ public class IntoTest {
         String respMsg = HttpTools.doPost(apiUrl, JSON.toJSONString(request));
         return respMsg;
     }
+
+
+
+	//	用户授信信息查询
+	@Test
+	public void test1() {
+		String apiUrl = "http://localhost:8000/cr/user/quota/query";
+		Map < String, Object > request = new HashMap <>( );
+
+		//请求报文头
+		request.put( "version" , "1.0" );
+		request.put( "signType" , "NA" );
+		request.put( "sign" , "11111" );
+		request.put( "reqDate" , DateUtils.getDate() );
+		request.put( "reqTime" , DateUtils.getTime() );
+		request.put( "sourceType" , "M" );
+		request.put( "sourceId" , "shanghu_0001" );
+		request.put( "transCode" , "2001" );
+
+		//请求报文体
+		Map < String, Object > bizContent = new HashMap <>( );
+		bizContent.put("queryType" , "C");
+		bizContent.put("userId" , "42fb3c8a1e084c329b1d2a981da8418d");
+		bizContent.put( "orderId" , "527871787539628032");
+
+		//组装后的报文
+		request.put( "bizContent" , JSON.toJSONString(bizContent) );
+		System.out.println( "请求信息:" + JSON.toJSONString( request ) );
+
+		//发送
+		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
+		System.out.println( "返回消息:" + respMsg );
+
+	}
+
 }
