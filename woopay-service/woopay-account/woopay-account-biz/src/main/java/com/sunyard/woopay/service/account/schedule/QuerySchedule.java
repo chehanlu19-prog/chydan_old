@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.account.manager;
+package com.sunyard.woopay.service.account.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -29,7 +29,7 @@ import java.util.List;
  */
 @Slf4j
 @Service
-public class QueryJobManager {
+public class QuerySchedule {
 
     @Autowired
     private CpcnServiceFeign cpcnServiceFeign;

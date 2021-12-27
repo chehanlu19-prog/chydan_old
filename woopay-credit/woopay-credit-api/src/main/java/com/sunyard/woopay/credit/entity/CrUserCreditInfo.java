@@ -20,6 +20,7 @@ package com.sunyard.woopay.credit.entity;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.sunyard.woopay.common.core.annotation.MaxLength;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -101,21 +102,25 @@ private static final long serialVersionUID = 1L;
      * 指定授信额度
      */
     @ApiModelProperty(value="指定授信额度")
+	@MaxLength(14)
     private BigDecimal specifyQuota;
     /**
      * 可用额度
      */
     @ApiModelProperty(value="可用额度")
+	@MaxLength(14)
     private BigDecimal usableQuota;
     /**
      * 冻结额度
      */
     @ApiModelProperty(value="冻结额度")
+	@MaxLength(14)
     private BigDecimal freezeQuota;
     /**
      * 可透支额度
      */
     @ApiModelProperty(value="可透支额度")
+	@MaxLength(14)
     private BigDecimal overQuota;
     /**
      * 授信时间

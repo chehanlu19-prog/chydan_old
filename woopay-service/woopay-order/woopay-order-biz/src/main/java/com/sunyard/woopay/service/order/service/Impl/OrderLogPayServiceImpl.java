@@ -230,4 +230,50 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		IPage<OrderLogPay> orderInfo =super.page(new Page(orderReconQueryReqDto.getPageNo(), orderReconQueryReqDto.getPageSize()), queryWrapper);
 		return orderInfo.getRecords();
 	}
+
+	@Override
+	public List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderStatus)){
+			queryWrapper.eq("order_status",orderStatus);
+		}
+		if(StringUtils.isNotEmpty(quotaUpdateStatus)){
+			queryWrapper.eq("QUOTA_UPDATE_STATUS",quotaUpdateStatus);
+		}
+		queryWrapper.lt("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().plusDays(-2).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		return super.list(queryWrapper);
+	}
+
+	@Override
+	public boolean updateChargeOffStatus(String orderId, String chargeOffStatus) {
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderId);
+		ordPay.setChargeOffStatus(chargeOffStatus);
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordPay);
+	}
+
+	@Override
+	public boolean updateSplitStatus(String orderId, String splitStatus) {
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderId);
+		ordPay.setSplitStatus(splitStatus);
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordPay);
+	}
+
+	@Override
+	public boolean updateFunderPayStatus(OrderLogPay orderLogPay, String funderPayStatus) {
+		OrderLogPay ordPay = new OrderLogPay();
+		ordPay.setOrderId(orderLogPay.getOrderId());
+		ordPay.setFunderPayStatus(funderPayStatus);
+		if(StringUtils.isNotEmpty(orderLogPay.getRespCode())){
+			ordPay.setRespCode(orderLogPay.getRespCode());
+		}
+		if(StringUtils.isNotEmpty(orderLogPay.getRespMsg())){
+			ordPay.setRespMsg(orderLogPay.getRespMsg());
+		}
+		ordPay.setUpdatedTime(LocalDateTime.now());
+		return super.updateById(ordPay);
+	}
 }

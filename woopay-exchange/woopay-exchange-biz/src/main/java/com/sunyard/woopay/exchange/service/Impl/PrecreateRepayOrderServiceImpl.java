@@ -68,7 +68,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 	/**
 	 * 收银台
 	 */
-	@Value("${woopay.appId}")
+	@Value("${woopay.appId.applet}")
 	private String appId;
 
 	@Value("${order.over.time:60}")

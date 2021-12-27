@@ -21,11 +21,14 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.service.account.service.AcctLogTradeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -109,4 +112,17 @@ public class AcctLogTradeController {
         return R.ok(acctLogTradeService.removeById(acctId));
     }
 
+    /**
+     * 统计账户记账日在途账簿，退款出金
+     * @param blngSrcId
+     * @param blngSrcTp
+     * @param acctDate
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "统计账户在途账簿出金", notes = "统计账户在途账簿出金")
+    @PostMapping("/count/out/pendAmt")
+    public R<CollectionPo> countOutPendAmt(@Param("blngSrcId") String blngSrcId, @Param("blngSrcTp") String blngSrcTp, @Param("acctDate") String acctDate) {
+        return R.ok(acctLogTradeService.countOutPendAmt(blngSrcId, blngSrcTp, acctDate));
+    }
 }

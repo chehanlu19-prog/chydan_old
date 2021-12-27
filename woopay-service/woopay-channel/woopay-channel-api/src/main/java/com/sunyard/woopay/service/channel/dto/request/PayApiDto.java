@@ -25,6 +25,8 @@ public class PayApiDto {
 
     @ApiModelProperty(value = "交易流水号")
     private String txSN;
+	@ApiModelProperty(value = "业务订单号")
+	private String orderNo;
     @ApiModelProperty(value = "付款用户 ID")
     private String payerUserID;
     @ApiModelProperty(value = "收款用户 ID")

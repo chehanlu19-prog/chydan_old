@@ -4,11 +4,9 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustLoanNotifyReqDto;
-import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.exception.OrderException;
@@ -21,12 +19,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * @Description: 支付记账
+ * @Description: 支付放款记账
  * @Auther: li.xiang
  * @create: 2021/12/19
  */
@@ -50,6 +47,11 @@ public class ExecutePayLoanAcct {
 	@Autowired
 	private IntoFeign intoFeign;
 
+	/**
+	 * 支付放款记账：针对资方放款成功，
+	 * 账户中心记账失败的服务，发起定时任务，重新记账
+	 * @param orderLogPay
+	 */
 	@Transactional(rollbackFor = {Exception.class} )
 	public void executeLoanPayAcct(OrderLogPay orderLogPay) {
 		List<OrderLogSplit> bookList = new ArrayList<>();
@@ -61,6 +63,7 @@ public class ExecutePayLoanAcct {
 				bookList.add(list1);
 			}
 		}
+		//账户中心-资金分账
 		if(bookList.size() > 0) {
 			if (!accountManage.tradeAcctSplit(bookList)) {
 				return;
@@ -69,33 +72,18 @@ public class ExecutePayLoanAcct {
 			orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 		}
 		//更新支付订单表的订单状态为：已记账
-		OrderLogPay ordPay = new OrderLogPay();
-		ordPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-		ordPay.setUpdatedTime(LocalDateTime.now());
-		ordPay.setOrderId(orderLogPay.getOrderId());
-		orderLogPayService.updateById(ordPay);
-
+		orderLogPayService.updateSplitStatus(orderLogPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
 		//调信贷中心 放款结果通知
 		OrderLogSplit orderLogSplit = list.get(0);
 		CustLoanNotifyReqDto reqDto = payLoanSchedule.loanNotifyReqDto(orderLogPay, orderLogSplit);
 		log.info("调信贷中心发起放款服务入参：【{}】",reqDto);
 		R loanResult =intoFeign.loanNotify(reqDto, SecurityConstants.FROM_IN);
 		log.info("调信贷中心发起放款服务出参：【{}】",loanResult);
-		if(!loanResult.isSuccess() || loanResult.getData()==null){
+		if(!loanResult.isSuccess()){
 			throw new OrderException("调信贷中心发起放款服务失败");
 		}
 		//更新支付订单表的订单状态为：已通知
-		LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(loanResult.getData(),LoanNotifyRespDto.class);
-		ordPay.setOrderId(orderLogSplit.getOrderId());
-		ordPay.setFunderPayStatus(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
-		//1 全额无借据、2 未生成、3 已生成
-		ordPay.setIouCreateStatus("3");
-		//00 额度冻结、01 取消冻结、02 额度扣除
-		ordPay.setQuotaUpdateStatus("02");
-		ordPay.setIouId(loanNotifyRespDto.getIouId());
-		ordPay.setIouSumAmt(orderLogSplit.getSplitAmt());
-		ordPay.setUpdatedTime(LocalDateTime.now());
-		orderLogPayService.updateById(ordPay);
+		orderLogPayService.updateFunderPayStatus(orderLogPay,FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
 	}
 
 }

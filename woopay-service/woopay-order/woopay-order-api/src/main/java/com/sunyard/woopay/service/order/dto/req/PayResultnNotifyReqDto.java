@@ -29,9 +29,6 @@ public class PayResultnNotifyReqDto implements BaseReqContentDto {
 	@ApiModelProperty("实付金额")
 	private BigDecimal payAmt;
 
-	@ApiModelProperty("通道手续费")
-	private BigDecimal galleryFeeAmt;
-
 	@ApiModelProperty("响应码")
 	private String respCode;
 
@@ -43,7 +40,7 @@ public class PayResultnNotifyReqDto implements BaseReqContentDto {
 
 	@Override
 	public void validateParam() {
-		OrderException.isEmpty("订单号",orderId);
+		OrderException.isEmpty("通道支付流水号",galleryPayNo);
 		OrderException.isEmpty("支付订单状态",orderStatus);
 	}
 }

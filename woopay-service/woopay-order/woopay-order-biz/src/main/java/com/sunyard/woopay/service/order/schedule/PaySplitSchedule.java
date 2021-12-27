@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -24,7 +25,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -73,6 +73,13 @@ public class PaySplitSchedule {
 		}
 		for(OrderLogPay ordPay :orderList){
 			try {
+				//判断是否为全额付，全额付服务费退款备付金不做分账
+				if(ordPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
+					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",ordPay.getOrderId());
+					//更新支付订单表的订单状态为：已记账
+					orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
+					continue;
+				}
 				//登记分账流水表
 				R result = executePaySplitDetail.splitAcctDetail(ordPay);
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>)((Map)result.getData()).get("galleryList");
@@ -88,9 +95,7 @@ public class PaySplitSchedule {
 					orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 				}
 				//更新支付订单表的订单状态为：已记账
-				ordPay.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
-				ordPay.setUpdatedTime(LocalDateTime.now());
-				orderLogPayService.updateById(ordPay);
+				orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
 			}catch (Exception e){
 				log.info("当前订单号【{}】分账失败",ordPay.getOrderId(),e);
 			}
@@ -99,7 +104,7 @@ public class PaySplitSchedule {
 	}
 
 	/**
-	 * 通道分账
+	 * 通道支付分账
 	 * @param galleryList
 	 * @return
 	 */
@@ -117,7 +122,7 @@ public class PaySplitSchedule {
 				successFlag =false;
 				continue;
 			}
-			//余额转账
+			//中间通道->余额转账
 			PayApiDto payApiDto =payApiDto(orderLogSplit);
 			log.info("调通道余额转账入参：{}",payApiDto);
 			R fResult = cannelFeign.payApi(payApiDto, SecurityConstants.FROM_IN);
@@ -128,23 +133,19 @@ public class PaySplitSchedule {
 				continue;
 			}
 			PayApiResDto resDto = ConvertUtils.convertData(fResult.getData(),PayApiResDto.class);
-
-			//更新分账状态
+			//更新分账状态 10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭 如果不是转账成功的状态，则账户中心的分账标识置为否
 			if(resDto.getStatus().equals("40") || resDto.getStatus().equals("50") ){
-				orderLogSplit.setSplitStatus("4");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
+				orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_FAILD.getCode());
+				successFlag =false;
 			}else if(resDto.getStatus().equals("30")){
-				orderLogSplit.setSplitStatus("3");//1-已登记、2-分账中、3-已分账、4-分账失败 5-已记账
-			}
-			orderLogSplit.setUpdatedTime(LocalDateTime.now());
-			orderLogSplit.setRespCode(resDto.getResponseCode());
-			orderLogSplit.setRespMsg(resDto.getResponseMessage());
-			orderLogSplitService.updateById(orderLogSplit);
-			//如果不是转账成功的状态，则账户中心的分账标识置为否
-			if (!resDto.getStatus().equals("30")){
+				orderLogSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());
+			}else{
 				successFlag =false;
 			}
+			orderLogSplit.setRespMsg(resDto.getResponseMessage());
+			orderLogSplit.setRespCode(resDto.getResponseCode());
+			orderLogSplitService.updateSplitStatus(orderLogSplit,orderLogSplit.getSplitStatus());
 		}
-
 		return successFlag;
 	}
 	public PayApiDto payApiDto(OrderLogSplit orderLogSplit){

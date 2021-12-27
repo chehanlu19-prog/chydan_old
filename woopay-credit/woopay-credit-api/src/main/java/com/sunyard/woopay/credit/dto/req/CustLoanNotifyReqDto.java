@@ -22,48 +22,10 @@ public class CustLoanNotifyReqDto implements ApiReqContentDto {
 	@ApiModelProperty("支付交易流水")
 	private String galleryOrderId;
 
-	@ApiModelProperty("商户号")
-	private String merchantId;
-
-	@ApiModelProperty(value="商户名称")
-	private String merchantName;
-
-	@ApiModelProperty("客户号")
-	private String customerId;
-
-	@ApiModelProperty(value="客户名称")
-	private String customerName;
-
-	@ApiModelProperty(value="资方编号")
-	private String funderId;
-
-	@ApiModelProperty(value="资方名称")
-	private String funderName;
-
-	@ApiModelProperty(value="收单通道编号")
-	private String galleryId;
-
-	@ApiModelProperty(value="收单通道名称")
-	private String galleryName;
-
-	@ApiModelProperty(value="借款日期")
-	private String borrowDate;
-
-	@ApiModelProperty("放款金额")
-	private String loanAmt;
-
-	@ApiModelProperty(value="币种")
-	private String currency;
-
-	@ApiModelProperty(value = "分期信息")
-	private List<CaclStageRuleRespDto.RepayListDto> repayList;
 
 	@Override
 	public void validateParam() {
 		IntoException.isEmpty("订单号",orderId);
 		IntoException.isEmpty("支付交易流水",galleryOrderId);
-		IntoException.isEmpty("放款金额",loanAmt);
-		IntoException.isEmpty("商户号",merchantId);
-		IntoException.isEmpty("客户号",customerId);
 	}
 }

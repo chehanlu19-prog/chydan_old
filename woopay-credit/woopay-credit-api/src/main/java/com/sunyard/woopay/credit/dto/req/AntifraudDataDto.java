@@ -1,5 +1,7 @@
 package com.sunyard.woopay.credit.dto.req;
 
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AntifraudDataDto {
+public class AntifraudDataDto implements ApiReqContentDto {
 
 	@ApiModelProperty("IMEI设备识别码")
 	private String imei;
@@ -56,6 +58,40 @@ public class AntifraudDataDto {
 
 	@ApiModelProperty("WIFI名称")
 	private String wifiName;
+
+	@Override
+	public void validateParam() {
+		if(StringUtils.isEmpty(imei)){
+			this.imei = null;
+		}
+		if(StringUtils.isEmpty(ip)){
+			this.ip = null;
+		}
+		if(StringUtils.isEmpty(gpsLongitude)){
+			this.gpsLongitude = null;
+		}
+		if(StringUtils.isEmpty(gpsLatitude)){
+			this.gpsLatitude = null;
+		}
+		if(StringUtils.isEmpty(deviceType)){
+			this.deviceType = null;
+		}
+		if(StringUtils.isEmpty(deviceName)){
+			this.deviceName = null;
+		}
+		if(StringUtils.isEmpty(networkType)){
+			this.networkType = null;
+		}
+		if(StringUtils.isEmpty(wifiMac)){
+			this.wifiMac = null;
+		}
+		if(StringUtils.isEmpty(wifiSsid)){
+			this.wifiSsid = null;
+		}
+		if(StringUtils.isEmpty(wifiName)){
+			this.wifiName = null;
+		}
+	}
 
 	//YYYY-MM-DD hh24:mm:ss
 	/*@ApiModelProperty("登录时间")

@@ -4,14 +4,11 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
-import com.sunyard.woopay.service.order.manager.ExecuteRefundSplit;
 import com.sunyard.woopay.service.order.service.NotifyService;
-import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import com.xxl.job.core.context.XxlJobHelper;
@@ -43,19 +40,12 @@ public class RefundSplitAcctSch {
 	@Qualifier
 	private Map<String, NotifyService> notifyServiceMap;
 
-	@Autowired(required = false)
-	private IntoFeign intoFeign;
-
-	@Autowired
-	private ExecuteRefundSplit executeRefundSplit;
-
 	@Autowired
 	private AccountManage accountManage;
 
 	@Autowired
 	private RefundSplitSchedule refundSplitSchedule;
 
-	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogSplitService orderLogSplitService;
 
@@ -78,22 +68,23 @@ public class RefundSplitAcctSch {
 		for(OrderLogSplit orderLogSplit : orderLogSplitList){
 			try {
 				//根据分账流水查询原退款订单信息
-				QueryWrapper refundQueryWra = new QueryWrapper();
-				refundQueryWra.eq("refund_id",orderLogSplit.getOrderId());
-				OrderLogRefund  orderLogRefund = orderLogRefundService.getOne(refundQueryWra);
+				OrderLogRefund  orderLogRefund = orderLogRefundService.getById(orderLogSplit.getOrderId());
 				//根据分账流水查询原退款订单下的所有分账信息
 				QueryWrapper splitQueryWra = new QueryWrapper();
-				splitQueryWra.eq("refund_id",orderLogSplit.getOrderId());
-				List<OrderLogSplit> splitList = orderLogSplitService.list(refundQueryWra);
+				splitQueryWra.eq("order_id",orderLogSplit.getOrderId());
+				List<OrderLogSplit> splitList = orderLogSplitService.list(splitQueryWra);
 				//退款分账list
 				List<OrderLogSplit> bookList = new ArrayList<>();
 				bookList.add(orderLogSplit);
+				//调账户中心->资金分账
 				if(!accountManage.tradeAcctSplit(bookList)){
 					continue;
 				}
 				//批量更新分账信息 已记账
-				orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
-
+				if(!orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode())){
+					log.info("批量更新分账流水表状态为已记账失败！");
+					continue;
+				}
 				boolean orderAcctFlag = true;
 				for(OrderLogSplit split: splitList){
 					if(!split.getSplitStatus().equals(SplitStatusEnum.ACCT_SUCCESS.getCode())){
@@ -112,10 +103,9 @@ public class RefundSplitAcctSch {
 						throw new RuntimeException("不支持该交易类型");
 					}
 					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
-
 				}
 			}catch (Exception e){
-				log.info("当前分账流水号【{}】退款分账失败",orderLogSplit.getSplitId(),e);
+				log.info("当前退款分账流水号【{}】分账失败",orderLogSplit.getSplitId(),e);
 				XxlJobHelper.log(e);
 			}
 		}

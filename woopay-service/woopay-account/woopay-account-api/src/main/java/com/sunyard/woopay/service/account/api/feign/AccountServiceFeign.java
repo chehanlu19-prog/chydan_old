@@ -2,12 +2,13 @@ package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.data.entity.AcctLogApply;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -155,4 +156,15 @@ public interface AccountServiceFeign {
      */
     @RequestMapping("/elec/book/findOne")
     R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);
+
+    /**
+     * 统计商户在途账簿记账日内退款出金总额
+     * @param blngSrcId
+     * @param blngSrcTp
+     * @param acctDate
+     * @param from
+     * @return
+     */
+    @PostMapping("/acct/count/out/pendAmt")
+    R<CollectionPo> countOutPendAmt(@RequestParam("blngSrcId") String blngSrcId, @RequestParam("blngSrcTp") String blngSrcTp, @RequestParam("acctDate") String acctDate, @RequestHeader(SecurityConstants.FROM) String from);
 }

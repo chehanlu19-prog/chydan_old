@@ -46,11 +46,20 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus,String chargeOffStatus);
 
-	public boolean updateOrderStatus(String orderId, String orderStatus,String msg);
+	boolean updateOrderStatus(String orderId, String orderStatus,String msg);
+
+	boolean updateChargeOffStatus(String orderId, String chargeOffStatus);
+
+	boolean updateSplitStatus(String orderId, String splitStatus);
+
+	boolean updateFunderPayStatus(OrderLogPay orderLogPay, String funderPayStatus);
 
 	QueryOrderLogPayRespDto queryOrderLogPayPage(Page page , QueryOrderLogPayReqDto queryOrderLogPayReqDto);
 
 	R queryOrderLogPayPageM(Page page , QueryOrderLogPayReqDto queryOrderLogPayReqDto);
 
 	List<OrderLogPay> pageQueryRecon(OrderReconQueryReqDto orderReconQueryReqDto);
+
+	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus);
+
 }

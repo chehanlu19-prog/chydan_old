@@ -73,44 +73,48 @@ public class QuerySchedule {
 			return;
 		}
 		for(OrderLogPay orderLogPay :orderList){
-			String galleryId = galleryOrderId(orderLogPay.getOrderId(),"P");
-			if(StringUtils.isEmpty(galleryId)){
-				log.info("未查询到支付中的原通道流水号");
-				continue;
-			}
-			PayQueryDto payQueryDto = new PayQueryDto();
-			payQueryDto.setTxSN(galleryId);
-			payQueryDto.setSourceTxTime("");
-			log.info("调通道前置发起订单查询入参payQueryDto:{}",payQueryDto);
-			R result1 = cannelFeign.payQuery(payQueryDto,SecurityConstants.FROM_IN);
-			if(result1.isFail()){
-				log.info("调通道前置发起订单查询失败，失败原因：{}",result1.getMsg());
-				continue;
-			}
-			PayQueryResDto respDto = ConvertUtils.convertData(result1.getData(),PayQueryResDto.class);
-			log.info("调通道前置发起订单查询出参PayQueryResDto:{}",respDto);
-			PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
-			respDto1.setGalleryPayNo(respDto.getTxSN());
-			respDto1.setOrderId(orderLogPay.getOrderId());
-			respDto1.setPayAmt(new BigDecimal(respDto.getAmount()));
-			respDto1.setRespCode(respDto.getResponseCode());
-			respDto1.setRespMsg(respDto.getResponseMessage());
-			respDto1.setResponseTime(respDto.getResponseTime());
-			/**
-			 * 支付状态: 10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
-			 */
-			if(respDto.getStatus().equals("30")){
-				respDto1.setOrderStatus("3");
-			}else if(respDto.getStatus().equals("40")){
-				respDto1.setOrderStatus("4");
-			}else if(respDto.getStatus().equals("50")){
-				respDto1.setOrderStatus("5");
-			}
-			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
-			if(StringUtils.isNotEmpty(respDto1.getOrderStatus())){
-				payNotifyManager.payResultnNotify(respDto1);
-			}
+			try{
+				String galleryId = galleryOrderId(orderLogPay.getOrderId(),"P");
+				if(StringUtils.isEmpty(galleryId)){
+					log.info("未查询到支付中的原通道流水号");
+					continue;
+				}
+				PayQueryDto payQueryDto = new PayQueryDto();
+				payQueryDto.setTxSN(galleryId);
+				payQueryDto.setSourceTxTime("");
+				log.info("调【通道前置】发起订单查询入参:{}",payQueryDto);
+				R result1 = cannelFeign.payQuery(payQueryDto,SecurityConstants.FROM_IN);
+				log.info("调【通道前置】发起订单查询出参:{}",result1);
+				if(result1.isFail()){
+					log.info("调【通道前置】发起订单查询失败原因：{}",result1.getMsg());
+					continue;
+				}
+				PayQueryResDto respDto = ConvertUtils.convertData(result1.getData(),PayQueryResDto.class);
 
+				PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
+				respDto1.setGalleryPayNo(respDto.getTxSN());
+				respDto1.setOrderId(orderLogPay.getOrderId());
+				respDto1.setPayAmt(new BigDecimal(respDto.getAmount()));
+				respDto1.setRespCode(respDto.getResponseCode());
+				respDto1.setRespMsg(respDto.getResponseMessage());
+				respDto1.setResponseTime(respDto.getResponseTime());
+				/**
+				 * 支付状态: 10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
+				 */
+				if(respDto.getStatus().equals("30")){
+					respDto1.setOrderStatus("3");
+				}else if(respDto.getStatus().equals("40")){
+					respDto1.setOrderStatus("4");
+				}else if(respDto.getStatus().equals("50")){
+					respDto1.setOrderStatus("5");
+				}
+				log.info("调支付结果通知服务入参：{}",respDto1);
+				if(StringUtils.isNotEmpty(respDto1.getOrderStatus())){
+					payNotifyManager.payResultnNotify(respDto1);
+				}
+			}catch (Exception e){
+				log.info("当前支付订单号【{}】查询或处理支付结果失败",orderLogPay.getOrderId(),e);
+			}
 		}
 		log.info("主动查询订单的支付结果服务结束：");
 	}
@@ -129,37 +133,42 @@ public class QuerySchedule {
 			return;
 		}
 		for(OrderLogRefund orderLogRefund :orderLogRefundList){
-			String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
-			if(StringUtils.isEmpty(galleryId)){
-				log.info("未查询到支付中的原通道流水号");
-				continue;
+			try{
+				String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
+				if(StringUtils.isEmpty(galleryId)){
+					log.info("未查询到支付中的原通道流水号");
+					continue;
+				}
+				RefundQueryDto refundQueryDto = new RefundQueryDto();
+				refundQueryDto.setTxSN(galleryId);
+				log.info("调【通道前置】发起退款查询入参:{}",refundQueryDto);
+				R result1 = cannelFeign.refundQuery(refundQueryDto,SecurityConstants.FROM_IN);
+				log.info("调【通道前置】发起退款查询出参:{}",result1);
+				if(result1.isFail()){
+					log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
+					continue;
+				}
+				RefundQueryResDto respDto = (RefundQueryResDto)result1.getData();
+				/**
+				 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
+				 */
+				RefundResultNotifyReqDto respDto1 = new RefundResultNotifyReqDto();
+				if(respDto.getStatus().equals("20")){
+					respDto1.setOrderStatus("3");
+				}else if(respDto.getStatus().equals("30") || respDto.getStatus().equals("40")){
+					respDto1.setOrderStatus("4");
+				}else{
+					continue;
+				}
+				respDto1.setRefundGalleryId(galleryId);
+				respDto1.setResponseTime(respDto.getResponseTime());
+				respDto1.setResponseCode(respDto.getResponseCode());
+				respDto1.setResponseMessage(respDto.getResponseMessage());
+				log.info("调支付结果通知服务入参：{}",respDto1);
+				refundNotifyManager.refundResultNotify(respDto1);
+			}catch (Exception e){
+				log.info("当前退款订单号【{}】查询或处理退款结果失败",orderLogRefund.getRefundId(),e);
 			}
-			RefundQueryDto refundQueryDto = new RefundQueryDto();
-			refundQueryDto.setTxSN(galleryId);
-			log.info("调通道前置发起退款查询入参refundQueryDto:{}",refundQueryDto);
-			R result1 = cannelFeign.refundQuery(refundQueryDto,SecurityConstants.FROM_IN);
-			if(result1.isFail()){
-				log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
-				continue;
-			}
-			RefundQueryResDto respDto = (RefundQueryResDto)result1.getData();
-			/**
-			 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
-			 */
-			RefundResultNotifyReqDto respDto1 = new RefundResultNotifyReqDto();
-			if(respDto.getStatus().equals("20")){
-				respDto1.setOrderStatus("3");
-			}else if(respDto.getStatus().equals("30") || respDto.getStatus().equals("40")){
-				respDto1.setOrderStatus("4");
-			}else{
-				continue;
-			}
-			respDto1.setRefundGalleryId(galleryId);
-			respDto1.setResponseTime(respDto.getResponseTime());
-			respDto1.setResponseCode(respDto.getResponseCode());
-			respDto1.setResponseMessage(respDto.getResponseMessage());
-			log.info("调支付结果通知服务入参respDto1：{}",respDto1);
-			refundNotifyManager.refundResultNotify(respDto1);
 		}
 		log.info("主动查询订单的退款结果服务结束：");
 	}

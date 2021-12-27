@@ -45,7 +45,7 @@ public class RefundAcctSchedule {
 					executeRefundAcct.executeRefundAcct(orderLogRefund);
 				}
 			}catch (Exception e){
-				log.info("当前订单号【{}】放款失败",orderLogRefund.getRefundId(),e);
+				log.info("当前退款订单号【{}】放款失败",orderLogRefund.getRefundId(),e);
 			}
 		}
 		log.info("退款记账服务结束！");
