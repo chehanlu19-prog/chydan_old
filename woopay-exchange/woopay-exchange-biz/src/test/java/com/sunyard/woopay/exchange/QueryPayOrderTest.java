@@ -26,7 +26,7 @@ public class QueryPayOrderTest {
 
 		//请求报文头
 		request.put( "version" , "1.0" );
-		request.put( "signType" , "RSA2" );
+		request.put( "signType" , "NA" );
 		request.put( "sign" , "11111" );
 		request.put( "reqDate" , DateUtils.getDate() );
 		request.put( "reqTime" , DateUtils.getTime() );
@@ -36,10 +36,10 @@ public class QueryPayOrderTest {
 
 		//请求报文体
 		Map < String, Object > bizContent = new HashMap <>( );
-		bizContent.put( "outOrderId" , "outOrderId_20211202161812" );
+		bizContent.put( "outOrderId" , "outOrderId_20211227143139" );
 
 		//组装后的报文
-		request.put( "content" , bizContent );
+		request.put( "bizContent" , JSON.toJSONString(bizContent) );
 		System.out.println( "请求信息:" + JSON.toJSONString( request ) );
 
 		//发送
