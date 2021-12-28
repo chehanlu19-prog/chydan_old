@@ -108,7 +108,9 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(quotaDto.getDevcInfo()));
 				woopayOrderFeign.updateById(payOrderUpdateReqDto);
 			}
+			log.info("客户额度授信 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
 			result = intoFeign.customerCreditQuota(reqDto);
+			log.info("客户额度授信 信贷中心返回结果{}", JSONUtil.toJsonStr(result));
 		} else if ("M".equals(quotaDto.getApplyType())) {
 			CoreOrganInfo merchantInfo = coreOrganInfoMapper.selectById(quotaDto.getUserId());
 			MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
@@ -119,7 +121,9 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			CoreOrganInfo funderInfo = coreOrganInfoMapper.selectById(quotaDto.getFunderId());
 			reqDto.setFunderId(quotaDto.getFunderId());
 			reqDto.setFunderName(funderInfo.getName());
+			log.info("商户额度授信 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
 			result = intoFeign.merchantCreditQuota(reqDto);
+			log.info("商户额度授信 信贷中心返回结果{}", JSONUtil.toJsonStr(result));
 		}
 		if (result.isSuccess()) {
 			UserQuotaResultDto quotaResult = new UserQuotaResultDto();
@@ -139,6 +143,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			quotaResult.setResult("S");
 			quotaResult.setResultMsg("查询成功");
 			if ("Y".equals(quotaResult.getCanStage())) {
+				// 判断可用额度
 				iscanStage(quotaResult, payOrderQueryRespDto);
 			}
 			if ("N".equals(quotaResult.getCanStage())) {
@@ -159,7 +164,6 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
     }
 
 	private void iscanStage(UserQuotaResultDto quotaResult, PayOrderQueryRespDto payOrderQueryRespDto) {
-		quotaResult.setCanStage("Y");
 		BigDecimal bigUsableQuota = new BigDecimal(quotaResult.getUsableQuota());
 		// 需要授信额度
 		// TODO 营销金额需要减掉
