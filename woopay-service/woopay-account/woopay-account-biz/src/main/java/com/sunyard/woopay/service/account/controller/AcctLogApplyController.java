@@ -125,4 +125,5 @@ public class AcctLogApplyController {
     public R<List<ApplyLogQueryRespDto>> queryApplyLog(@RequestBody ApplyLogQueryReqDto applyLogQueryReqDto) {
         return R.ok(acctLogApplyService.batchQuery(applyLogQueryReqDto));
     }
+
 }
