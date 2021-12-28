@@ -74,8 +74,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
-		log.info("客户信息同步 入參", JSONObject.toJSONString(apiReqDto));
-
         CustomerSyncDto syncDto = apiReqDto.getContent();
 
         CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
@@ -92,7 +90,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if(index > 0){
             //更新客户信息
             int updateResult = coreCustomerInfMapper.updateById(coreCustomerInf);
-			log.info("客户信息同步 接口返回 {}", updateResult);
             if(updateResult > 0){
                 return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
             }
@@ -105,7 +102,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
         coreCustomerInf.setRealNameStatus("01");
 		coreCustomerInf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         int result = coreCustomerInfMapper.insert(coreCustomerInf);
-		log.info("客户信息同步 接口返回 {}", JSONObject.toJSONString(result));
         if(result > 0){
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
         }
@@ -114,7 +110,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto auth(ApiReqDto<CustomerAuthDto> apiReqDto) {
-		log.info("客户实名认证 请求参数 {}", JSONObject.toJSONString(apiReqDto));
         //校验参数
         apiReqDto.validateParam();
         CustomerAuthDto authDto = apiReqDto.getContent();
@@ -137,7 +132,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             if (respJson.get("data") != null) {
                 data = JSONObject.parseObject(respJson.get("data").toString());
             }
-            log.info("调用实名认证接口返回:{}", respJson);
+            log.info("调用风控平台实名认证接口返回:{}", respJson);
             //查询成功
             if ("0000".equals(respJson.get("code"))) {
                 if (Boolean.parseBoolean(data.getString("result"))) {
@@ -197,7 +192,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 return ApiRespDto.fail(ResponseDto.failureResp(RespCode.UNKNOWN_ERROR.value(),"发送人脸识别请求失败"));
             }
             JSONObject respJson = JSONObject.parseObject(result);
-            log.info("调用人脸识别接口返回:{}" , respJson);
+            log.info("调用风控平台人脸识别接口返回:{}" , respJson);
             JSONObject data = respJson.getJSONObject("data").getJSONObject("detail");
             //查询成功
             if("0000".equals(respJson.get("code"))) {
@@ -233,7 +228,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
 
     @Override
     public ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto) {
-		log.info("查询客户信息 请求参数 {}", JSONObject.toJSONString(apiReqDto));
         //数据校验
         //apiReqDto.validateParam();
         CustomerQueryDto queryDto = apiReqDto.getContent();
