@@ -159,6 +159,7 @@ public class CreditQuotaManager {
  			req.validateParam();
 			//返回参数
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
+			respDto.setCanStage("Y");
 
 			log.info("根据客户号查询授信信息表");
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(UserTypeEnum.CUST_TYPE.getCode(),req.getCustomerId());
@@ -170,7 +171,8 @@ public class CreditQuotaManager {
 				}
 			}else{
 				log.info("客户授信信息已存在!");
-				respDto.setUsableAmt(creditInfo.getUsableQuota().toString());
+				respDto.setDefaultQuota(creditInfo.getDefaultQuota().toString());
+				respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
 
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
 				R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
@@ -194,7 +196,8 @@ public class CreditQuotaManager {
 			log.info("调风控接口授信出参：{}",accessRespDto);
 			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
 				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
-				return R.failed("风控返回决策结果：准入未通过");
+				respDto.setCanStage("N");
+				return R.ok(respDto);
 			}
 			log.info("更新授信结果及授信金额");
 			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度
@@ -213,7 +216,8 @@ public class CreditQuotaManager {
 			CustInComeRespDto custInComeRespDto = funderManager.customerIncome(customerInCome);
 			log.info("调资方客户进件出参：{}",custInComeRespDto);
 			if("A".equals(custInComeRespDto.getResult())){
-				respDto.setUsableAmt(String.valueOf(creditAmt));
+				respDto.setDefaultQuota(String.valueOf(creditAmt));
+				respDto.setUsableQuota(String.valueOf(creditAmt));
 
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
 				R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
@@ -232,7 +236,8 @@ public class CreditQuotaManager {
 				creditAmt = new BigDecimal(custInComeRespDto.getDefaultQuota());
 			}
 			updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,creditAmt);
-			respDto.setUsableAmt(String.valueOf(creditAmt));
+			respDto.setDefaultQuota(String.valueOf(creditAmt));
+			respDto.setUsableQuota(String.valueOf(creditAmt));
 
 			//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
 			R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
@@ -313,7 +318,9 @@ public class CreditQuotaManager {
 			if(creditInfo.getDefaultQuota()==null){
 				return R.failed("该商户无授信额度！");
 			}
-			respDto.setCreditQuota(creditInfo.getDefaultQuota().toString());
+			respDto.setDefaultQuota(creditInfo.getDefaultQuota().toString());
+			respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
+			respDto.setCanStage("Y");
 			return R.ok(respDto);
 		}catch (Exception e){
 			log.error("商户额度授信，发送请求失败！！！", e);
