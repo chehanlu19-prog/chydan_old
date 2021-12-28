@@ -12,6 +12,8 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustomerCreditQuotaReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantCreditQuotaReqDto;
+import com.sunyard.woopay.credit.dto.resp.CustomerCreditQuotaRespDto;
+import com.sunyard.woopay.credit.dto.resp.MerchantCreditQuotaRespDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
@@ -121,23 +123,31 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		}
 		if (result.isSuccess()) {
 			UserQuotaResultDto quotaResult = new UserQuotaResultDto();
+			if ("M".equals(quotaDto.getApplyType())) {
+				MerchantCreditQuotaRespDto merchantCreditQuotaRespDto =
+						ConvertUtils.convertData(result.getData(), MerchantCreditQuotaRespDto.class);
+				quotaResult.setUsableQuota(merchantCreditQuotaRespDto.getUsableQuota());
+				quotaResult.setDefaultQuota(merchantCreditQuotaRespDto.getDefaultQuota());
+				quotaResult.setCanStage(merchantCreditQuotaRespDto.getCanStage());
+			} else if ("C".equals(quotaDto.getApplyType())) {
+				CustomerCreditQuotaRespDto customerCreditQuotaRespDto =
+						ConvertUtils.convertData(result.getData(), CustomerCreditQuotaRespDto.class);
+				quotaResult.setUsableQuota(customerCreditQuotaRespDto.getUsableQuota());
+				quotaResult.setDefaultQuota(customerCreditQuotaRespDto.getDefaultQuota());
+				quotaResult.setCanStage(customerCreditQuotaRespDto.getCanStage());
+			}
 			quotaResult.setResult("S");
 			quotaResult.setResultMsg("查询成功");
-			JSONObject quotaJson = (JSONObject) JSONObject.toJSON(result.getData());
-			//可用额度
-			quotaResult.setUsableQuota(quotaJson.getString("usableQuota"));
-			//默认额度
-			quotaResult.setDefaultQuota(quotaJson.getString("defaultQuota"));
-			//是否分期
-			String iscanStage = iscanStage(quotaJson.getString("usableQuota"), payOrderQueryRespDto);
-			if ("N".equals(iscanStage)) {
+			if ("Y".equals(quotaResult.getCanStage())) {
+				iscanStage(quotaResult, payOrderQueryRespDto);
+			}
+			if ("N".equals(quotaResult.getCanStage())) {
 				PayOrderUpdateReqDto reqDto = new PayOrderUpdateReqDto();
 				BeanUtil.copyProperties(payOrderQueryRespDto,reqDto);
 				reqDto.setOrderPayAmt(payOrderQueryRespDto.getOrderSumAmt());
 				reqDto.setBizType("00");
 				woopayOrderFeign.updateById(reqDto);
 			}
-			quotaResult.setCanStage(iscanStage);
 			return ApiRespDto.success(ResponseDto.successResp(quotaResult));
 
 		} else if (result.isFail()) {
@@ -148,17 +158,14 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
     }
 
-	private String iscanStage(String usableQuota, PayOrderQueryRespDto payOrderQueryRespDto) {
-		if (payOrderQueryRespDto == null || payOrderQueryRespDto.getPayAmt() == null) {
-			return "Y";
-		}
-		BigDecimal bigUsableQuota = new BigDecimal(usableQuota);
+	private void iscanStage(UserQuotaResultDto quotaResult, PayOrderQueryRespDto payOrderQueryRespDto) {
+		quotaResult.setCanStage("Y");
+		BigDecimal bigUsableQuota = new BigDecimal(quotaResult.getUsableQuota());
 		// 需要授信额度
 		// TODO 营销金额需要减掉
 		BigDecimal needQuato = payOrderQueryRespDto.getOrderSumAmt().subtract(payOrderQueryRespDto.getOrderPayAmt());
-		if (bigUsableQuota.compareTo(needQuato) >= 0) {
-			return "Y";
+		if (bigUsableQuota.compareTo(needQuato) < 0) {
+			quotaResult.setCanStage("N");
 		}
-		return "N";
 	}
 }
