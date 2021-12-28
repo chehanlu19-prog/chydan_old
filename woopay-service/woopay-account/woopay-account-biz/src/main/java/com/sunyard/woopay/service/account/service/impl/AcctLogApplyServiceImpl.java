@@ -16,7 +16,6 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
-import cn.hutool.json.JSON;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -113,7 +112,11 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
             BeanUtils.copyProperties(acctLogApply, respDto);
             if(!StringUtils.equals(acctLogApply.getApplyStatus(),"S")){
                 JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
-                respDto.setApplyMsg(jsonObject.getStr("msg"));
+                String msg = jsonObject.getStr("msg");
+                if(StringUtils.isEmpty(msg)){
+                    msg = JSONUtil.parseObj(jsonObject.getStr("data")).getStr("responseMessage");
+                }
+                respDto.setApplyMsg(msg);
             } else {
                 respDto.setApplyMsg("申请成功");
             }
