@@ -184,13 +184,15 @@ public class CreditQuotaManager {
 				respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
 
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-				R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
-				if(res.isFail()){
-					return R.failed("客户额度充足时，更新订单支付类型失败");
-				}
-				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
-				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
-					respDto.setCanStage("N");
+				if(StringUtils.isNotEmpty(req.getOrderId())){
+					R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
+					if(res.isFail()){
+						return R.failed("客户额度充足时，更新订单支付类型失败");
+					}
+					PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+						respDto.setCanStage("N");
+					}
 				}
 				return R.ok(respDto);
 			}
@@ -232,9 +234,15 @@ public class CreditQuotaManager {
 				respDto.setUsableQuota(String.valueOf(creditAmt));
 
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-				R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
-				if(res.isFail()){
-					return R.failed("客户额度充足时，更新订单支付类型失败");
+				if(StringUtils.isNotEmpty(req.getOrderId())){
+					R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
+					if(res.isFail()){
+						return R.failed("客户额度充足时，更新订单支付类型失败");
+					}
+					PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+						respDto.setCanStage("N");
+					}
 				}
 
 				return R.ok(respDto);
@@ -252,9 +260,15 @@ public class CreditQuotaManager {
 			respDto.setUsableQuota(String.valueOf(creditAmt));
 
 			//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-			R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
-			if(res.isFail()){
-				return R.failed("客户额度充足时，更新订单支付类型失败");
+			if(StringUtils.isNotEmpty(req.getOrderId())){
+				R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
+				if(res.isFail()){
+					return R.failed("客户额度充足时，更新订单支付类型失败");
+				}
+				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+					respDto.setCanStage("N");
+				}
 			}
 
 			return R.ok(respDto);
