@@ -188,7 +188,10 @@ public class CreditQuotaManager {
 				if(res.isFail()){
 					return R.failed("客户额度充足时，更新订单支付类型失败");
 				}
-
+				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+					respDto.setCanStage("N");
+				}
 				return R.ok(respDto);
 			}
 			log.info("更新授信状态为授信中");
