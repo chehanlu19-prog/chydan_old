@@ -141,7 +141,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				quotaResult.setCanStage(customerCreditQuotaRespDto.getCanStage());
 			}
 			quotaResult.setResult("S");
-			quotaResult.setResultMsg("查询成功");
+			quotaResult.setResultMsg("授信成功");
 			if ("Y".equals(quotaResult.getCanStage())) {
 				// 判断可用额度
 				iscanStage(quotaResult, payOrderQueryRespDto);
