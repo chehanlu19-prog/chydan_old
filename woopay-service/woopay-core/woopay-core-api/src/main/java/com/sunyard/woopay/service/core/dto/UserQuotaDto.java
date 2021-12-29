@@ -43,5 +43,8 @@ public class UserQuotaDto implements ApiReqContentDto, Serializable {
     @Override
     public void validateParam() {
 		ParamValidateUtils.validate(this);
+		if(StringUtils.isEmpty(this.funderId)&&"M".equals(this.applyType)){
+			throw new ParamValidateMissException(ApiError.LACK_FUNDER_ID);
+		}
     }
 }
