@@ -18,6 +18,7 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
+import com.sunyard.woopay.service.core.dto.DevcInfo;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
 import com.sunyard.woopay.service.core.service.UserQuotaService;
@@ -61,7 +62,10 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		//校验参数
 		apiReqDto.validateParam();
 		UserQuotaDto quotaDto = apiReqDto.getContent();
-		quotaDto.validateParam();
+		DevcInfo devcInfo = quotaDto.getDevcInfo();
+		if (devcInfo != null) {
+			devcInfo.validateParam();
+		}
 
 		//根据订单号查询订单金额
 //		String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
@@ -141,19 +145,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				quotaResult.setCanStage(customerCreditQuotaRespDto.getCanStage());
 			}
 			quotaResult.setResult("S");
-			quotaResult.setResultMsg("查询成功");
-			if ("Y".equals(quotaResult.getCanStage())) {
-				// 判断可用额度
-				iscanStage(quotaResult, payOrderQueryRespDto);
-			}
-			if ("N".equals(quotaResult.getCanStage())) {
-				PayOrderUpdateReqDto reqDto = new PayOrderUpdateReqDto();
-				BeanUtil.copyProperties(payOrderQueryRespDto,reqDto);
-				reqDto.setDevcInfo(JSONUtil.toJsonStr(quotaDto.getDevcInfo()));
-				reqDto.setOrderPayAmt(payOrderQueryRespDto.getOrderSumAmt());
-				reqDto.setBizType("00");
-				woopayOrderFeign.updateById(reqDto);
-			}
+			quotaResult.setResultMsg("授信成功");
 			return ApiRespDto.success(ResponseDto.successResp(quotaResult));
 
 		} else if (result.isFail()) {
@@ -163,14 +155,4 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		}
 		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "授信失败")));
     }
-
-	private void iscanStage(UserQuotaResultDto quotaResult, PayOrderQueryRespDto payOrderQueryRespDto) {
-		BigDecimal bigUsableQuota = new BigDecimal(quotaResult.getUsableQuota());
-		// 需要授信额度
-		// TODO 营销金额需要减掉
-		BigDecimal needQuato = payOrderQueryRespDto.getOrderSumAmt().subtract(payOrderQueryRespDto.getOrderPayAmt());
-		if (bigUsableQuota.compareTo(needQuato) < 0) {
-			quotaResult.setCanStage("N");
-		}
-	}
 }

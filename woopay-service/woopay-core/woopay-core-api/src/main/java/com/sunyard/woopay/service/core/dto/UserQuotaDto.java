@@ -29,6 +29,7 @@ public class UserQuotaDto implements ApiReqContentDto, Serializable {
     @ApiModelProperty(value = "用户号")
     private String userId;
 
+	@NotNull
     @ApiModelProperty(value = "订单号")
     private String orderId;
 
@@ -41,14 +42,9 @@ public class UserQuotaDto implements ApiReqContentDto, Serializable {
 
     @Override
     public void validateParam() {
-        if(StringUtils.isEmpty(this.applyType)){
-            throw new ParamValidateMissException(ApiError.LACK_FUNDER_ID);
-        }
-        if(StringUtils.isEmpty(this.userId)){
-            throw new ParamValidateMissException(ApiError.LACK_FUNDER_ID);
-        }
-        if(StringUtils.isEmpty(this.funderId)&&"M".equals(this.applyType)){
-            throw new ParamValidateMissException(ApiError.LACK_FUNDER_ID);
-        }
+		ParamValidateUtils.validate(this);
+		if(StringUtils.isEmpty(this.funderId)&&"M".equals(this.applyType)){
+			throw new ParamValidateMissException(ApiError.LACK_FUNDER_ID);
+		}
     }
 }
