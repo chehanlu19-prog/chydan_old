@@ -285,7 +285,7 @@ public class OpenBindCardManager {
                 break;
             case "15":
                 // 待短信验证
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SMSCODE.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 // 更新开户流程绑卡状态
                 acctLogApplyService.update(acctLogApply);
@@ -293,13 +293,13 @@ public class OpenBindCardManager {
                 break;
             case "17":
                 // 待被动打款验证
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PAYMENT.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 bindBankCardRespDto.setResult("S");
                 break;
             case "18":
                 // 被动已打款待验证
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PAYMENT.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 bindBankCardRespDto.setResult("S");
                 break;
