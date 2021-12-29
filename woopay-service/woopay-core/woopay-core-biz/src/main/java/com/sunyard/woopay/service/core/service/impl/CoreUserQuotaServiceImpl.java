@@ -149,6 +149,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			if ("N".equals(quotaResult.getCanStage())) {
 				PayOrderUpdateReqDto reqDto = new PayOrderUpdateReqDto();
 				BeanUtil.copyProperties(payOrderQueryRespDto,reqDto);
+				reqDto.setDevcInfo(JSONUtil.toJsonStr(quotaDto.getDevcInfo()));
 				reqDto.setOrderPayAmt(payOrderQueryRespDto.getOrderSumAmt());
 				reqDto.setBizType("00");
 				woopayOrderFeign.updateById(reqDto);
