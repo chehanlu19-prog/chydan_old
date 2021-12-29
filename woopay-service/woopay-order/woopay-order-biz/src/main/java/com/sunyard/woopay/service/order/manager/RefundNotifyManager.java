@@ -167,6 +167,8 @@ public class RefundNotifyManager {
 			reqDto.setRefundGalleryId(refundNotifyDto.getTxSN());
 			reqDto.setResponseTime(refundNotifyDto.getResponseTime());
 			refundResultNotify(reqDto);
+			// 确认消息，从队列移除
+			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
 		} catch (Exception e) {
 			//重新回到队列
 			//requeue =true 重回队列，false 丢弃
