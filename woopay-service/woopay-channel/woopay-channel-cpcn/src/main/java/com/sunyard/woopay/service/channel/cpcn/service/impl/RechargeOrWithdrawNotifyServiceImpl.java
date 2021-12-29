@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.channel.cpcn.service.impl;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.RechargeOrWithdrawNotifyQueueConfig;
@@ -47,6 +48,8 @@ public class RechargeOrWithdrawNotifyServiceImpl implements NotifyService {
 		RechargeOrWithdrawNotifyDto rechargeOrWithdrawNotifyDto = new RechargeOrWithdrawNotifyDto();
 		//转为通知发送实体
 		BeanUtils.copyProperties(notice4658Request,rechargeOrWithdrawNotifyDto);
+		String amount = NumberUtils.centToYuanAsString(notice4658Request.getAmount());
+		rechargeOrWithdrawNotifyDto.setAmount(amount);
 		String message = JSONUtil.toJsonStr(rechargeOrWithdrawNotifyDto);
 		//组装队列消息
 		String messageDto = new PageMessageTool().pageMessageDto(message);
