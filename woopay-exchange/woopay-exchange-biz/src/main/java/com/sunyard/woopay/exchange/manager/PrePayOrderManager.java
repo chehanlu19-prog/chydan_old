@@ -247,7 +247,12 @@ public class PrePayOrderManager {
         preDataDto.setGalleryId(orderLogPay.getGalleryId());//通道编号
         preDataDto.setDefaultQuota(userRespDto.getDefaultQuota());//授信额度
         preDataDto.setUsableQuota(userRespDto.getUsableQuota());//可用额度
-        preDataDto.setCanStage(StringUtils.equals(orderLogPay.getBizType(), "00") ? "N" : "Y");//是否可分期
+        //是否可分期
+        if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
+            preDataDto.setCanStage("Y");
+        } else {
+            preDataDto.setCanStage("N");
+        }
         preDataDto.setMsg(payOrderCreateReqDto.getStageResult());//描述
         preDataDto.setToken(token);//token
 		//log.info("preDataDto:{}",preDataDto);

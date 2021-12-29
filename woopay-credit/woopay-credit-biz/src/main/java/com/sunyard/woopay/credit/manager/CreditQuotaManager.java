@@ -73,6 +73,7 @@ public class CreditQuotaManager {
 			if(crUserCreditInfo==null){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
 			}
+			respDto.setCanStage("Y");
 			if(StringUtils.isNotEmpty(req.getOrderId()) && UserTypeEnum.CUST_TYPE.getCode().equals(req.getQueryType())){
 				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 				payOrderUpdateReqDto.setOrderId(req.getOrderId());
@@ -90,9 +91,7 @@ public class CreditQuotaManager {
 					return ResponseDto.failureResp(RespCode.FAIL.value(),"客户额度充足时，更新订单支付类型失败！");
 				}
 				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
-				if(StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
-					respDto.setCanStage("Y");
-				} else {
+				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 					respDto.setCanStage("N");
 				}
 			}
