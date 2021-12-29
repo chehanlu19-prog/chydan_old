@@ -186,6 +186,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			queryWrapper.eq("order_status",queryOrderLogPayReqDto.getOrderStatus());
 		}
 		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
+		queryWrapper.orderByDesc("order_id");
 		IPage<OrderLogPay> orderInfo = super.page(page, queryWrapper);
 		List<OrderLogPay> list = orderInfo.getRecords();
 		QueryOrderLogPayRespDto queryOrderLogPayRespDto = new QueryOrderLogPayRespDto();

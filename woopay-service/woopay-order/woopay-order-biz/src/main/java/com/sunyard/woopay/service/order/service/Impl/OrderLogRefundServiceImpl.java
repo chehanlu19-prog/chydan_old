@@ -126,6 +126,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 					queryRefundReqDto.setBeforeDate(queryOrderLogRefundReqDto.getReqTime().get(1).substring(0,10));
 				}
 			}
+			queryWrapper.orderByDesc("refund_id");
 			Page<OrderLogRefund> listPage = baseMapper.queryPage(page,queryRefundReqDto);
 			List<OrderLogRefund> list = listPage.getRecords();
 			queryOrderLogRefundRespDto.setList(list);
