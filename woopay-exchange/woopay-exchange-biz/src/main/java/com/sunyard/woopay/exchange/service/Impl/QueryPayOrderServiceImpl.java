@@ -105,7 +105,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		}
 
 		//devcInfo
-		if(orderLogPay.getDevcInfo()!=null){
+		if(orderLogPay.getDevcInfo()!=null && orderLogPay.getDevcInfo()!=""){
 			String devcInfoStr = StringEscapeUtils.unescapeJava(orderLogPay.getDevcInfo());
 			if (devcInfoStr.startsWith("\"")) {
 				devcInfoStr = devcInfoStr.substring(1, devcInfoStr.length());
@@ -119,13 +119,13 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 
 
 		//goodInfoList
-		if(orderLogPay.getGoodInfoList()!=null){
+		if(orderLogPay.getGoodInfoList()!=null && orderLogPay.getGoodInfoList()!=""){
 			List<GoodInfo> goodInfoList = JSONUtil.toList(orderLogPay.getGoodInfoList(), GoodInfo.class);
 			queryPayOrderRespDto.setGoodInfoList(goodInfoList);
 		}
 
 		//merchantRemark
-		if(orderLogPay.getMerchantRemark()!=null){
+		if(orderLogPay.getMerchantRemark()!=null && orderLogPay.getMerchantRemark()!=""){
 			String merchantRemarkStr = StringEscapeUtils.unescapeJava(orderLogPay.getMerchantRemark());
 			if (merchantRemarkStr.startsWith("\"")) {
 				merchantRemarkStr = merchantRemarkStr.substring(1, merchantRemarkStr.length());
