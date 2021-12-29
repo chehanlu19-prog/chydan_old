@@ -89,6 +89,10 @@ public class ExchangeApiController {
     @Autowired
     private RechargeManager rechargeManager;
 
+	@Autowired
+	@Qualifier(value = "queryPayOrderInfoService")
+	private AbstractCommonReqService queryPayOrderInfoService;
+
     /**
      * 支付订单预创建
      *
@@ -132,7 +136,7 @@ public class ExchangeApiController {
     }
 
     /**
-     * 支付订单查询
+     * 支付订单查询-小程序
      *
      * @param reqDto
      * @return
@@ -144,6 +148,20 @@ public class ExchangeApiController {
         log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
         return queryPayOrderService.service(reqDto);
     }
+
+	/**
+	 * 支付订单查询-商户info
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/pay/queryInfo")
+	public ApiRespDto<String> queryPayOrderInfo(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
+		return queryPayOrderInfoService.service(reqDto);
+	}
 
     /**
      * 还款订单预创建
