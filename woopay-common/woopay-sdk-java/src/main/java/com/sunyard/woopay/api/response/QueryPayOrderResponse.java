@@ -140,6 +140,11 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 		private String sumAmt;
 
 		/**
+		 * 订单应付金额
+		 */
+		private String orderPayAmt;
+
+		/**
 		 * 收款账簿号
 		 */
 		private String inAcctNo;

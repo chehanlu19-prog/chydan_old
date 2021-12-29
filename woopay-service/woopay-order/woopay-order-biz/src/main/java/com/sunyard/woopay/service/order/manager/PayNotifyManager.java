@@ -8,10 +8,7 @@ import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
@@ -72,10 +69,12 @@ public class PayNotifyManager {
 			}else if("50".equals(payNotifyDto.getStatus())){
 				reqDto.setOrderStatus("5");
 			}
-			reqDto.setOrderStatus(payNotifyDto.getStatus());
+
+//			reqDto.setOrderStatus(payNotifyDto.getStatus());
 			reqDto.setRespMsg(payNotifyDto.getResponseMessage());
 			reqDto.setRespCode(payNotifyDto.getResponseCode());
-			reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
+//			reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
+			reqDto.setPayAmt(NumberUtils.centToYuan(payNotifyDto.getAmount()));
 			reqDto.setGalleryPayNo(payNotifyDto.getTxSN());
 			reqDto.setResponseTime(payNotifyDto.getResponseTime());
 			reqDto.setOrderId(payNotifyDto.getOrderNo());
