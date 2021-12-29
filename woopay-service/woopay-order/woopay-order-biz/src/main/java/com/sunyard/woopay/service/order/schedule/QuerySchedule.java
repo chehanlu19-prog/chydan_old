@@ -136,7 +136,7 @@ public class QuerySchedule {
 			try{
 				String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
 				if(StringUtils.isEmpty(galleryId)){
-					log.info("未查询到支付中的原通道流水号");
+					log.info("未查询到退款中的原通道流水号");
 					continue;
 				}
 				RefundQueryDto refundQueryDto = new RefundQueryDto();
@@ -148,7 +148,7 @@ public class QuerySchedule {
 					log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
 					continue;
 				}
-				RefundQueryResDto respDto = (RefundQueryResDto)result1.getData();
+				RefundQueryResDto respDto = ConvertUtils.convertData(result1.getData(),RefundQueryResDto.class);
 				/**
 				 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
 				 */
@@ -160,12 +160,17 @@ public class QuerySchedule {
 				}else{
 					continue;
 				}
+				respDto1.setApplyAmt(respDto.getAmount());
 				respDto1.setRefundGalleryId(galleryId);
 				respDto1.setResponseTime(respDto.getResponseTime());
 				respDto1.setResponseCode(respDto.getResponseCode());
 				respDto1.setResponseMessage(respDto.getResponseMessage());
-				log.info("调支付结果通知服务入参：{}",respDto1);
-				refundNotifyManager.refundResultNotify(respDto1);
+				if(StringUtils.isNotEmpty(respDto1.getOrderStatus())){
+					log.info("调退款结果通知服务入参：{}",respDto1);
+					refundNotifyManager.refundResultNotify(respDto1);
+				}else{
+					log.info("退款通道流水号：{}非最终状态，流程结束，等待下次轮询！",galleryId);
+				}
 			}catch (Exception e){
 				log.info("当前退款订单号【{}】查询或处理退款结果失败",orderLogRefund.getRefundId(),e);
 			}
