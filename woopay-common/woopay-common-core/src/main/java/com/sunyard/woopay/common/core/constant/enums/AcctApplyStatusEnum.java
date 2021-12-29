@@ -12,8 +12,6 @@ import java.util.Map;
 public enum AcctApplyStatusEnum implements EnumAware {
 
     PROCESS("P", "处理中"),
-    SMSCODE("A", "短信验证"),
-    PAYMENT("B", "打款验证"),
     SUCCESS("S", "成功"),
     FAILED("F", "失败"),;
 

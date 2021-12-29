@@ -219,14 +219,14 @@ public class OpenApplyManager {
                 acctInfoMain.setStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
                 // 业务明细结果
-                openAccountRespDto.setResult("S");
+                openAccountRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 openAccountRespDto.setApplyId(acctLogApply.getApplyId());
             } else if(StringUtils.equals(openAccountResDto.getStatus(), "10") || StringUtils.equals(openAccountResDto.getStatus(), "20")){
                 acctInfoMain.setOutAcctNo(openAccountResDto.getEAccountNumber());
                 acctInfoMain.setStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 // 业务明细结果
-                openAccountRespDto.setResult("P");
+                openAccountRespDto.setResult(AcctApplyStatusEnum.PROCESS.getCode());
                 openAccountRespDto.setApplyId(acctLogApply.getApplyId());
             } else {
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());

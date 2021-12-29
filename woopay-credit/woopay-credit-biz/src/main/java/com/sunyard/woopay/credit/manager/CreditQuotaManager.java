@@ -86,18 +86,23 @@ public class CreditQuotaManager {
 				if(res.isFail()){
 					return ResponseDto.failureResp(RespCode.FAIL.value(),"客户额度充足时，更新订单支付类型失败！");
 				}
-
+				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+				if(StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+					respDto.setCanStage("Y");
+				} else {
+					respDto.setCanStage("N");
+				}
 			}
 			BeanUtils.copyProperties(crUserCreditInfo,respDto);
 			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
-			respDto.setSpecifyQuota(String.valueOf(crUserCreditInfo.getSpecifyQuota()));
+//			respDto.setSpecifyQuota(String.valueOf(crUserCreditInfo.getSpecifyQuota()));
 			respDto.setUsableQuota(String.valueOf(crUserCreditInfo.getUsableQuota()));
-			respDto.setOverQuota(String.valueOf(crUserCreditInfo.getOverQuota()));
-			respDto.setCreditTime(String.valueOf(crUserCreditInfo.getCreditTime()));
-			respDto.setEffectTime(String.valueOf(crUserCreditInfo.getEffectTime()));
-			respDto.setInvalidTime(String.valueOf(crUserCreditInfo.getInvalidTime()));
-			respDto.setCreatedTime(String.valueOf(crUserCreditInfo.getCreatedTime()));
-			respDto.setUpdatedTime(String.valueOf(crUserCreditInfo.getUpdatedTime()));
+//			respDto.setOverQuota(String.valueOf(crUserCreditInfo.getOverQuota()));
+//			respDto.setCreditTime(String.valueOf(crUserCreditInfo.getCreditTime()));
+//			respDto.setEffectTime(String.valueOf(crUserCreditInfo.getEffectTime()));
+//			respDto.setInvalidTime(String.valueOf(crUserCreditInfo.getInvalidTime()));
+//			respDto.setCreatedTime(String.valueOf(crUserCreditInfo.getCreatedTime()));
+//			respDto.setUpdatedTime(String.valueOf(crUserCreditInfo.getUpdatedTime()));
 			respDto.setResult("S");
 			respDto.setResultMsg("查询成功");
 			return ResponseDto.successResp(respDto);
@@ -135,10 +140,11 @@ public class CreditQuotaManager {
 					if(result.isFail()){
 						return R.failed("订单信息更新失败！");
 					}
+					orderLogPay.setBizType(BizTypeEnum.STAGE.getCode());
 				}
 			}
 		}
-		return R.ok("订单信息更新成功！");
+		return R.ok(orderLogPay);
 	}
 
 
