@@ -119,7 +119,7 @@ public class ExecutePaySplitDetail {
 		OrderLogSplit refundSplit =splitCreate(SplitTypeEnum.MCH_REFUND_COVER.getCode(),ordPay.getRefundPreAmt(),ordPay.getOrderId(),mchAcctElecBook,mchRefundElecBook);
 		orderLogSplitService.saveInfo(refundSplit);
 		if(!refundSplit.getSplitStatus().equals(SplitStatusEnum.ACCT_SUCCESS.getCode())){
-			bookList.add(platSplit);
+			bookList.add(refundSplit);
 		}
 
 		log.info("营销分账");
