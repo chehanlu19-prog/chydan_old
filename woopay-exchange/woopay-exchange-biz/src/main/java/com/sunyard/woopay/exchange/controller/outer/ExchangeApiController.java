@@ -136,28 +136,28 @@ public class ExchangeApiController {
     }
 
     /**
-     * 支付订单查询-小程序
+     * 支付订单查询-SDK
      *
      * @param reqDto
      * @return
      */
     @ApiSign
     @Inner(value = false)
-    @PostMapping(value = "/order/pay/query")
+    @PostMapping(value = "/order/pay/queryInfo")
     public ApiRespDto<String> queryPayOrder(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
         log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
         return queryPayOrderService.service(reqDto);
     }
 
 	/**
-	 * 支付订单查询-商户info
+	 * 支付订单查询
 	 *
 	 * @param reqDto
 	 * @return
 	 */
 	@ApiSign
 	@Inner(value = false)
-	@PostMapping(value = "/order/pay/queryInfo")
+	@PostMapping(value = "/order/pay/query")
 	public ApiRespDto<String> queryPayOrderInfo(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
 		log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
 		return queryPayOrderInfoService.service(reqDto);
