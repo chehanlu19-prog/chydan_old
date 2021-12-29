@@ -63,7 +63,10 @@ public class CreditQuotaManager {
 	 */
 	public ResponseDto userCreditQuotaQuery(CreditQuotaQueryReqDto req) {
 		try{
-			req.validateParam();
+			DevcInfo devcInfo = req.getDevcInfo();
+			if (devcInfo != null) {
+				devcInfo.validateParam();
+			}
 			//根据客户号或者商户号查询授信信息表
 			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(req.getQueryType(),req.getUserId());
 			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
