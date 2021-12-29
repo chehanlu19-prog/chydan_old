@@ -70,11 +70,9 @@ public class PayNotifyManager {
 				reqDto.setOrderStatus("5");
 			}
 
-//			reqDto.setOrderStatus(payNotifyDto.getStatus());
 			reqDto.setRespMsg(payNotifyDto.getResponseMessage());
 			reqDto.setRespCode(payNotifyDto.getResponseCode());
-//			reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
-			reqDto.setPayAmt(NumberUtils.centToYuan(payNotifyDto.getAmount()));
+			reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
 			reqDto.setGalleryPayNo(payNotifyDto.getTxSN());
 			reqDto.setResponseTime(payNotifyDto.getResponseTime());
 			reqDto.setOrderId(payNotifyDto.getOrderNo());
@@ -121,7 +119,6 @@ public class PayNotifyManager {
 			log.info("更新订单支付流水表，和订单支付通道流水表的订单状态，实付金额");
 			updataStatus(reqDto,orderLogPay);
 			OrderLogPay creditOrdPay = new OrderLogPay();
-			log.info("支付失败则需解除额度冻结");
 			boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
 			if(!successFlag){
 				//调信贷解除额度冻结

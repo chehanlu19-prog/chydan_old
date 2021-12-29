@@ -585,7 +585,7 @@ public class GalleryOrderManager {
         galleryCreateReqDto.setPyeeNo(orderLogPay.getMerchantId());//收款方编号
         galleryCreateReqDto.setPyeeId(payApiDto.getPayeeAccountNumber());//收款方账号
         galleryCreateReqDto.setPyeeName(orderLogPay.getMerchantName());//收款方名称
-        galleryCreateReqDto.setAmt(orderLogPay.getOrderPayAmt());//交易金额
+        galleryCreateReqDto.setAmt(orderLogPay.getPayAmt());//交易金额
 		galleryCreateReqDto.setRemark(JSONUtil.toJsonStr(payApiDto.getSplitItemsList()));
         R result = woopayOrderFeign.galleryCreate(galleryCreateReqDto);
         if(result.isFail()){

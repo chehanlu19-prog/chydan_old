@@ -7,7 +7,6 @@ import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
@@ -28,6 +27,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -154,7 +154,6 @@ public class RefundNotifyManager {
 			}else{
 				return;
 			}
-			reqDto.setOrderStatus(refundNotifyDto.getStatus());
 			reqDto.setResponseMessage(refundNotifyDto.getResponseMessage());
 			reqDto.setResponseCode(refundNotifyDto.getResponseCode());
 			reqDto.setApplyAmt(refundNotifyDto.getAmount());
@@ -192,14 +191,15 @@ public class RefundNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public Boolean updateGalleryStatus(OrderLogGallery orderLogGallery,RefundResultNotifyReqDto reqDto){
+	public boolean updateGalleryStatus(OrderLogGallery orderLogGallery,RefundResultNotifyReqDto reqDto){
 		OrderLogGallery orderLogGallery1 = new OrderLogGallery();
-		BeanUtils.copyProperties(orderLogGallery,orderLogGallery1);
+		orderLogGallery1.setGalleryOrderId(orderLogGallery.getGalleryOrderId());
 		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
 			orderLogGallery1.setTrxStatus("4");//3 已支付、4支付失败
 		}else{
 			orderLogGallery1.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
 		}
+		orderLogGallery1.setActualAmt(new BigDecimal(reqDto.getApplyAmt()));
 		orderLogGallery1.setRespCode(reqDto.getResponseCode());
 		orderLogGallery1.setRespMsg(reqDto.getResponseMessage());
 		orderLogGallery1.setUpdatedTime(LocalDateTime.now());
