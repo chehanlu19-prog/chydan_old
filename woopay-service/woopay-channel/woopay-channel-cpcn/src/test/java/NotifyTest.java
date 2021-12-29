@@ -1,10 +1,8 @@
-import cn.hutool.core.util.ArrayUtil;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import cn.hutool.http.HttpUtil;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.OrderNotifyQueueConfig;
-import com.sunyard.woopay.service.channel.cpcn.dto.InteractionDto;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -12,10 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
-import org.w3c.dom.Document;
-import payment.api.notice.NoticeRequest;
 
-import java.net.URLDecoder;
 import java.util.Map;
 
 /**
@@ -53,30 +48,32 @@ public class NotifyTest {
 				"&signAlgorithm=SM3withSM2\n" +
 				"&signSN=1278988040";
 		String data[] = message.split("&");
-		if (ArrayUtil.isEmpty(data) || data.length < 2) {
-			throw new RuntimeException("CPCN response data format is incorrect!!");
-		}
-		String msg = StringUtils.trim(data[1]);
-		String sign = StringUtils.trim(data[4]);
-		System.out.println("signature="+msg.substring(msg.indexOf("=")+1));
-		System.out.println("message="+sign.substring(sign.indexOf("=")+1));
-		String signature = msg.substring(msg.indexOf("=")+1);
-		String messager = sign.substring(sign.indexOf("=")+1);
-		messager = URLDecoder.decode(messager,"UTF-8");
-		signature =URLDecoder.decode(signature,"UTF-8");
-
-		InteractionDto interactionDto = new InteractionDto(messager,signature);
-		log.info("notify Message={}",interactionDto.getMessage());
-		log.info("notify Signature={}",interactionDto.getSignature());
-		//进行验签
-		NoticeRequest noticeRequest = new NoticeRequest(interactionDto.getMessage(),interactionDto.getSignature());
-		log.info("通知请求报文报文={}",noticeRequest.getPlainText());
-		Document document = noticeRequest.getDocument();
-		//发送通知
-		NotifyService notifyService = notifyServiceMap.get(noticeRequest.getTxCode());
-		if(notifyService == null){
-			throw new RuntimeException("不支持该交易类型");
-		}
-		notifyService.execute(document);
+		String post = HttpUtil.post("http://106.14.167.185/cpcn/notify", message);
+		System.out.println(post);
+//		if (ArrayUtil.isEmpty(data) || data.length < 2) {
+//			throw new RuntimeException("CPCN response data format is incorrect!!");
+//		}
+//		String msg = StringUtils.trim(data[1]);
+//		String sign = StringUtils.trim(data[4]);
+//		System.out.println("signature="+msg.substring(msg.indexOf("=")+1));
+//		System.out.println("message="+sign.substring(sign.indexOf("=")+1));
+//		String signature = msg.substring(msg.indexOf("=")+1);
+//		String messager = sign.substring(sign.indexOf("=")+1);
+//		messager = URLDecoder.decode(messager,"UTF-8");
+//		signature =URLDecoder.decode(signature,"UTF-8");
+//
+//		InteractionDto interactionDto = new InteractionDto(messager,signature);
+//		log.info("notify Message={}",interactionDto.getMessage());
+//		log.info("notify Signature={}",interactionDto.getSignature());
+//		//进行验签
+//		NoticeRequest noticeRequest = new NoticeRequest(interactionDto.getMessage(),interactionDto.getSignature());
+//		log.info("通知请求报文报文={}",noticeRequest.getPlainText());
+//		Document document = noticeRequest.getDocument();
+//		//发送通知
+//		NotifyService notifyService = notifyServiceMap.get(noticeRequest.getTxCode());
+//		if(notifyService == null){
+//			throw new RuntimeException("不支持该交易类型");
+//		}
+//		notifyService.execute(document);
 	}
 }

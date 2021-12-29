@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.channel.cpcn.service.impl;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.PayNotifyQueueConfig;
@@ -47,6 +48,14 @@ public class PayNotifyServiceImpl implements NotifyService {
 		PayNotifyDto payNotifyDto = new PayNotifyDto();
 		//转为通知发送实体
 		BeanUtils.copyProperties(notice5018Request,payNotifyDto);
+		String amount = NumberUtils.centToYuanAsString(notice5018Request.getAmount());
+		payNotifyDto.setAmount(amount);
+		String availableSplitAmount = NumberUtils.centToYuanAsString(notice5018Request.getAvailableSplitAmount());
+		payNotifyDto.setAvailableSplitAmount(availableSplitAmount);
+		String payeeUserFee = NumberUtils.centToYuanAsString(notice5018Request.getPayeeUserFee());
+		payNotifyDto.setPayeeUserFee(payeeUserFee);
+		String payerUserFee = NumberUtils.centToYuanAsString(notice5018Request.getPayerUserFee());
+		payNotifyDto.setPayerUserFee(payerUserFee);
 		String message = JSONUtil.toJsonStr(payNotifyDto);
 		//组装队列消息
 		String messageDto = new PageMessageTool().pageMessageDto(message);
