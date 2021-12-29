@@ -61,8 +61,8 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 原外部支付订单号
 	 */
-	@Pattern(regexp = Regulars.regEx2)
-	@RangeLength(min = 12, max = 64)
+	@MatchPatternList(regexp = {"",Regulars.regEx2}, matchAll = false)
+	//@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="原外部支付订单号")
 	private String outOrderId;
 
@@ -79,8 +79,8 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 通知地址
 	 */
-	@MatchPatternList(regexp = {Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
-	@RangeLength(min = 8, max = 255)
+	@MatchPatternList(regexp = {"",Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
+	//@RangeLength(min = 8, max = 255)
 	@ApiModelProperty(value="通知地址")
 	private String notifyUrl;
 
@@ -99,6 +99,14 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 		//原支付订单号和原外部支付订单号必填一个
 		if(StringUtils.isEmpty(outOrderId) && StringUtils.isEmpty(orderId)){
 			throw new ParamValidateMissException(ParamValidateError.ORI_OUT_ORDER_ID_AND_ORI_ORDER_ID_ERROR);
+		}
+		//原外部支付订单号长度校验
+		if(outOrderId != null && !outOrderId.equals("") && (outOrderId.length()<12 || outOrderId.length()>64)){
+			throw new ParamValidateMissException(ParamValidateError.OUT_ORDER_ID_ILL_ERROR);
+		}
+		//通知地址长度校验
+		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
+			throw new ParamValidateMissException(ParamValidateError.NOTIFYURL_ILL_ERROR);
 		}
 		ParamValidateUtils.validate(this);
 	}
