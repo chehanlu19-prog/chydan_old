@@ -78,9 +78,9 @@ public class TradeRecodManager {
             if(null == acctInfoElecBook){
                 return R.failed("未查询到电子账簿记录！【"+reqDto+"】");
             }
-            if(!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
+            /*if(!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
                 return R.failed("电子账簿状态异常，不允许记账！【"+reqDto+"】");
-            }
+            }*/
             // 记账流水
             acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);
             log.info("记账流水：{}", JSONUtil.toJsonStr(acctLogTrade));

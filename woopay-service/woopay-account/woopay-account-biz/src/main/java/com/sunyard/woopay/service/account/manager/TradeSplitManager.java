@@ -3,7 +3,10 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.enums.AcctAmtTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -70,6 +73,7 @@ public class TradeSplitManager {
             List<AcctInfoElecBook> outBookList = new ArrayList<>();// 出账电子账簿
             List<AcctLogTrade> acctLogTradeList = new ArrayList<>();// 记账流水数据
 
+            Boolean flag = true;
             // 分账处理
             for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
                 // 校验是否已存在分账流水
@@ -77,6 +81,7 @@ public class TradeSplitManager {
                 queryWrapper.eq("order_id", splitInfo.getSplitId());
                 List<AcctLogTrade> tradeList = acctLogTradeService.list(queryWrapper);
                 if(tradeList.size() > 0){
+                    flag = false;
                     break;
                 }
                 log.info("执行分账，数据：{}", JSONUtil.toJsonStr(splitInfo));
@@ -92,8 +97,8 @@ public class TradeSplitManager {
                     log.error("电子账簿（收款）校验失败，原因：{}", payElecBook.getMsg());
                     return R.failed(recvElecBook.getMsg());
                 }
-                AcctInfoMain acctInfoMain = acctInfoMainService.getById(recvElecBook.getData().getAcctNo());
-                if(StringUtils.equals(splitInfo.getTrxScenes(), AcctTrxScenesEnum.SPLIT_REFUND.getCode()) && StringUtils.equals(BlngSrcTpEnum.MERCHANT.getCode(),acctInfoMain.getBlngSrcTp())){
+//                AcctInfoMain acctInfoMain1 = acctInfoMainService.getById(recvElecBook.getData().getAcctNo());
+                if(StringUtils.equals(splitInfo.getTrxScenes(), AcctTrxScenesEnum.SPLIT_REFUND.getCode())){
                     // 校验账簿资金是否满足退款分账
                     CollectionPo collectionPo = acctInfoElecBookService.countRefundAmt(payElecBook.getData().getAcctNo());
                     if(collectionPo.getSumAmt().compareTo(new BigDecimal(splitInfo.getSplitAmount())) == -1){
@@ -115,8 +120,10 @@ public class TradeSplitManager {
                     recvHandler(splitInfo, recvElecBook.getData(), inMainList, inBookList, acctLogTradeList);
                 }
             }
-            // 更新处理资金分账结果，登记账务流水
-            acctSplitService.spilt(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
+            if(flag){
+                // 更新处理资金分账结果，登记账务流水
+                acctSplitService.spilt(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
+            }
             // 应答回执明细
             List<AmtSplitAcctRespDto.SplitInfo> splitInfos = amtSplitAcctReqDto.getSplitInfos()
                     .stream()
@@ -361,9 +368,9 @@ public class TradeSplitManager {
         if(null == recvElecBook){
             return R.failed("未查询到电子账簿！【"+bookNo+"】");
         }
-        if(!StringUtils.equals(recvElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
+        /*if(!StringUtils.equals(recvElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
             return R.failed("电子账簿状态异常，不允许记账！【"+bookNo+"】");
-        }
+        }*/
         return R.ok(recvElecBook);
     }
 }
