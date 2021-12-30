@@ -60,6 +60,28 @@
 			<artifactId>junit</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>com.github.shyiko</groupId>
+			<artifactId>mysql-binlog-connector-java</artifactId>
+			<version>0.13.0</version>
+		</dependency>
+		<dependency>
+			<artifactId>commons-io</artifactId>
+			<groupId>commons-io</groupId>
+			<scope>compile</scope>
+			<version>2.6</version>
+		</dependency>
+		<dependency>
+			<artifactId>commons-lang</artifactId>
+			<groupId>commons-lang</groupId>
+			<scope>compile</scope>
+			<version>2.6</version>
+		</dependency>
+		<dependency>
+			<artifactId>dom4j</artifactId>
+			<groupId>org.dom4j</groupId>
+			<version>2.1.0</version>
+		</dependency>
 	</dependencies>
 	<build>
         <plugins>

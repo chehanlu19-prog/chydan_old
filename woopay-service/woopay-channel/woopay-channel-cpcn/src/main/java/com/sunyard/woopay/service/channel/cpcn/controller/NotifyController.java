@@ -20,7 +20,6 @@ import payment.api.notice.NoticeRequest;
 import payment.api.notice.NoticeResponse;
 
 import java.net.URLDecoder;
-import java.net.URLEncoder;
 import java.util.Map;
 
 /**
@@ -94,9 +93,8 @@ public class NotifyController {
 		String resMessage = new NoticeResponse().getMessage();
 		byte[] data = resMessage.getBytes("UTF-8");
 		resMessage= new String(Base64.encode(data));
-		String requestMessage = URLEncoder.encode(resMessage, "UTF-8");
-		log.debug("notify response message=[{}]", requestMessage);
+		log.debug("notify response message=[{}]", resMessage);
 		// 生成发送报文
-		return "message=" + requestMessage;
+		return resMessage;
 	}
 }

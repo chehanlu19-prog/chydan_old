@@ -36,6 +36,9 @@ public class PagingOrderRepayInfoDto {
 	@ApiModelProperty(value = "订单第一次支付金额")
 	private String payAmt;
 
+	@ApiModelProperty(value = "订单支付时间")
+	private String orderPayTime;
+
 	@ApiModelProperty(value = "订单状态")
 	private String orderStatus;
 

@@ -100,9 +100,9 @@
               </el-button>
               <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row)">详情
               </el-button>
-              <el-button type="text" size="small" icon="el-icon-delete" v-if="scope.row.children==null"
+            <!--  <el-button type="text" size="small" icon="el-icon-delete" v-if="scope.row.children==null"
                 @click="deleteRow(scope.row)">删除
-              </el-button>
+              </el-button>-->
             </template>
           </el-table-column>
         </el-table>
@@ -218,8 +218,8 @@
           <el-col :span="12">
             <el-form-item label="账户类型" prop="bankAccountType">
               <el-select v-model="dataForms.bankAccountType" style="width: 100%;">
-                <el-option label="个人账户" value="11">
-                </el-option>
+                <!--<el-option label="个人账户" value="11">
+                </el-option>-->
                 <el-option label="企业账户" value="12">
                 </el-option>
               </el-select>
@@ -452,7 +452,7 @@
         this.$nextTick(() => {
           this.$refs.dataForms.clearValidate()
         })
-        this.dataForms = row
+        this.dataForms = {...row}
         let a = this.dataList.find(item => {
           return item.acctNo == row.acctNo
         })

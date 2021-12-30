@@ -73,6 +73,7 @@ public class CreditQuotaManager {
 			if(crUserCreditInfo==null){
 				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
 			}
+			respDto.setCanStage("Y");
 			if(StringUtils.isNotEmpty(req.getOrderId()) && UserTypeEnum.CUST_TYPE.getCode().equals(req.getQueryType())){
 				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 				payOrderUpdateReqDto.setOrderId(req.getOrderId());
@@ -90,9 +91,7 @@ public class CreditQuotaManager {
 					return ResponseDto.failureResp(RespCode.FAIL.value(),"客户额度充足时，更新订单支付类型失败！");
 				}
 				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
-				if(StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
-					respDto.setCanStage("Y");
-				} else {
+				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 					respDto.setCanStage("N");
 				}
 			}
@@ -184,13 +183,15 @@ public class CreditQuotaManager {
 				respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
 
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-				R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
-				if(res.isFail()){
-					return R.failed("客户额度充足时，更新订单支付类型失败");
-				}
-				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
-				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
-					respDto.setCanStage("N");
+				if(StringUtils.isNotEmpty(req.getOrderId())){
+					R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
+					if(res.isFail()){
+						return R.failed("客户额度充足时，更新订单支付类型失败");
+					}
+					PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+						respDto.setCanStage("N");
+					}
 				}
 				return R.ok(respDto);
 			}
@@ -232,9 +233,15 @@ public class CreditQuotaManager {
 				respDto.setUsableQuota(String.valueOf(creditAmt));
 
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-				R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
-				if(res.isFail()){
-					return R.failed("客户额度充足时，更新订单支付类型失败");
+				if(StringUtils.isNotEmpty(req.getOrderId())){
+					R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
+					if(res.isFail()){
+						return R.failed("客户额度充足时，更新订单支付类型失败");
+					}
+					PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+						respDto.setCanStage("N");
+					}
 				}
 
 				return R.ok(respDto);
@@ -252,9 +259,15 @@ public class CreditQuotaManager {
 			respDto.setUsableQuota(String.valueOf(creditAmt));
 
 			//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-			R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
-			if(res.isFail()){
-				return R.failed("客户额度充足时，更新订单支付类型失败");
+			if(StringUtils.isNotEmpty(req.getOrderId())){
+				R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
+				if(res.isFail()){
+					return R.failed("客户额度充足时，更新订单支付类型失败");
+				}
+				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
+				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
+					respDto.setCanStage("N");
+				}
 			}
 
 			return R.ok(respDto);
@@ -346,6 +359,7 @@ public class CreditQuotaManager {
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
 			req.validateParam();
+			log.info("额度变更入参{}"+req);
 			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
 			String CUST_TYPE = UserTypeEnum.CUST_TYPE.getCode();
 			//根据商户号查询授信信息表
@@ -484,6 +498,7 @@ public class CreditQuotaManager {
 			//参数校验
 			reqDto.validateParam();
 			reqDto.getDevcInfo().validateParam();
+			log.info("客户借款申请入参{}"+reqDto);
 			//判断客户号是否已经做过授信
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("customer_id",reqDto.getCustomerId());
