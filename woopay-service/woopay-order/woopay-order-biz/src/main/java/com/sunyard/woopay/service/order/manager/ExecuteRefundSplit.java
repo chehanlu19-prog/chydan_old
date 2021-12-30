@@ -78,7 +78,7 @@ public class ExecuteRefundSplit {
 		BookBatchQueryRespDto.ElecBookRespDto funderElecBook = null;
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList) {
 			switch (elecBook.getBookType()) {
-				case "04": //商户冻结账户
+				case "06": //商户冻结账户
 					freAcctElecBook = elecBook;
 					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
 					break;
