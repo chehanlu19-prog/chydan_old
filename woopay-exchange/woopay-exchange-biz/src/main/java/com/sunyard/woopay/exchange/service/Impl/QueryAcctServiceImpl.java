@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * TODO 暂未提供
  * @Description 电子账簿查询
  * @Author : zyf
  * @Date : 2021/11/25 14:27
@@ -77,12 +78,12 @@ public class QueryAcctServiceImpl extends AbstractCommonReqService<QueryAcctReqD
 			}
 		}else {
 			//查询特定的账簿号
-			result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo(), SecurityConstants.FROM_IN);
+			/*result = accountServiceFeign.queryElecBook(reqContentDto.getAcctNo(), SecurityConstants.FROM_IN);
 			if(result.isFail()){
 				queryAcctRespDto.setResult("F");
 				queryAcctRespDto.setResultMsg(result.getMsg());
 				return ApiRespDto.success(ResponseDto.successResp(queryAcctRespDto));
-			}
+			}*/
 		}
 		ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = ConvertUtils.convertData(result.getData(), ElecBookBatchQueryRespDto.class);
 		List<ElecBookBatchQueryRespDto.ElecBook> elecBooks = elecBookBatchQueryRespDto.getElecBooks();

@@ -359,6 +359,7 @@ public class CreditQuotaManager {
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
 			req.validateParam();
+			log.info("额度变更入参{}"+req);
 			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
 			String CUST_TYPE = UserTypeEnum.CUST_TYPE.getCode();
 			//根据商户号查询授信信息表
@@ -497,6 +498,7 @@ public class CreditQuotaManager {
 			//参数校验
 			reqDto.validateParam();
 			reqDto.getDevcInfo().validateParam();
+			log.info("客户借款申请入参{}"+reqDto);
 			//判断客户号是否已经做过授信
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("customer_id",reqDto.getCustomerId());

@@ -54,7 +54,7 @@ public class OrderLogAdjustController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('order_orderlogadjust_view')" )
     public R getOrderLogAdjustPage(Page page, OrderLogAdjust orderLogAdjust) {
-        return R.ok(orderLogAdjustService.page(page, Wrappers.query(orderLogAdjust)));
+        return R.ok(orderLogAdjustService.page(page, Wrappers.query(orderLogAdjust).orderByDesc("adjust_id")));
     }
 
 

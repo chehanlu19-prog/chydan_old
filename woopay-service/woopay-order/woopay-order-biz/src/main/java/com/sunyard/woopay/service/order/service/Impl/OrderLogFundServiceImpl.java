@@ -16,13 +16,16 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.mapper.OrderLogFundMapper;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
+import com.sunyard.woopay.service.order.dto.OrderLogFundDto;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import lombok.extern.slf4j.Slf4j;
@@ -102,4 +105,18 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
         condition.setTrxStatus("4");
         orderLogGalleryService.updateById(condition);
     }
+
+	@Override
+	public Page<OrderLogFund> pageInfo(Page page, OrderLogFundDto orderLogFund) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq((orderLogFund.getOrderId()!=null && !orderLogFund.getOutOrderId().isEmpty()),"order_id",orderLogFund.getOrderId())
+				.eq((orderLogFund.getActionType()!=null && !orderLogFund.getActionType().isEmpty()),"action_type",orderLogFund.getActionType())
+				.eq(orderLogFund.getBlngSrcId()!=null && !orderLogFund.getBlngSrcId().isEmpty(),"blng_src_id",orderLogFund.getBlngSrcId())
+				.eq(orderLogFund.getBlngSrcTp()!=null &&!orderLogFund.getBlngSrcTp().isEmpty(),"blng_src_tp",orderLogFund.getBlngSrcTp())
+				.eq(orderLogFund.getAcctNo()!=null && !orderLogFund.getAcctNo().isEmpty(),"acct_no",orderLogFund.getAcctNo())
+				.eq(orderLogFund.getOperatorSource()!=null && !orderLogFund.getOperatorSource().isEmpty(),"operator_source",orderLogFund.getOperatorSource())
+				.eq(orderLogFund.getOrderStatus()!=null && !orderLogFund.getOrderStatus().isEmpty(),"order_status",orderLogFund.getOrderStatus())
+				.eq(orderLogFund.getRequestDate()!=null && !orderLogFund.getRequestDate().isEmpty(),"request_date",orderLogFund.getRequestDate()).orderByDesc("order_id");
+		return this.page(page,queryWrapper);
+	}
 }

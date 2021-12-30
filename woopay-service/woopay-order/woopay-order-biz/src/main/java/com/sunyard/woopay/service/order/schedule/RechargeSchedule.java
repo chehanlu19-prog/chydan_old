@@ -124,7 +124,7 @@ public class RechargeSchedule {
 
     public void keepAccount(OrderLogFundPo orderLogFundPo) {
         // 查询电子账簿信息
-        R<ElecBookPo> r = accountServiceFeign.queryElecBook(orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType());
+        R<ElecBookPo> r = accountServiceFeign.findOne(orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType(), SecurityConstants.FROM_IN);
         if (r.isFail()) {
             log.warn("记账前查询电子账簿失败, 账户号:[{}], 账簿类型:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType());
             return;
