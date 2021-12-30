@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.order.manager;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -75,11 +74,13 @@ public class ExecutePayLoan {
 		BookBatchQueryRespDto.ElecBookRespDto funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook: mElecBookList) {
 			switch (elecBook.getBookType()) {
-				case "01": //收款账户
-					BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+				case "07": //商户在途账户
+					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+					mchAcctElecBook = elecBook;
 					break;
 				case "05"://资方账户
-					BeanUtils.copyProperties(elecBook, funderElecBook);
+					//BeanUtils.copyProperties(elecBook, funderElecBook);
+					funderElecBook = elecBook;
 					break;
 				default:
 			}
