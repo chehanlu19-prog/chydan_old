@@ -55,7 +55,7 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 			ordSplit.setSplitId(orderLogSplit.getSplitId());
 			ordSplit.setSplitStatus(status);
 			ordSplit.setUpdatedTime(LocalDateTime.now());
-			finallySplit.add(orderLogSplit);
+			finallySplit.add(ordSplit);
 		}
 		return super.updateBatchById(finallySplit);
 	}
