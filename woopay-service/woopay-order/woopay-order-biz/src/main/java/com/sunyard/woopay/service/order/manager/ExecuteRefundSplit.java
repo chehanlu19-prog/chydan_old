@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.order.manager;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
@@ -80,14 +79,16 @@ public class ExecuteRefundSplit {
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList) {
 			switch (elecBook.getBookType()) {
 				case "01": //收款账户
-					BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+					mchAcctElecBook = elecBook;
+					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
 					break;
 				case "02":
-					BeanUtils.copyProperties(elecBook, mchRefundElecBook);
+					mchRefundElecBook = elecBook;
+					//BeanUtils.copyProperties(elecBook, mchRefundElecBook);
 					break;
 				case "05":
-					funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
-					BeanUtils.copyProperties(elecBook, funderElecBook);
+					funderElecBook = elecBook;
+					//BeanUtils.copyProperties(elecBook, funderElecBook);
 				default:
 			}
 		}
