@@ -44,7 +44,7 @@ public class ExecuteRefundAcct {
 		}
 		//调账户中心记账
 		AmtTradeAcctReqDto reqDto = new AmtTradeAcctReqDto();
-		reqDto.setAcctAmt(orderLogRefund.getOrderShRefundAmt().toString());
+		reqDto.setAcctAmt(orderLogRefund.getOrderShRefundAmt().subtract(orderLogRefund.getGalleryFeeAmt()).toString());
 		reqDto.setGalleryId(orderLogRefund.getGalleryId());//通道号
 		reqDto.setOrderId(orderLogRefund.getRefundId());//退款订单号
 		if("00".equals(orderLogRefund.getRefundType())){ //退支付
