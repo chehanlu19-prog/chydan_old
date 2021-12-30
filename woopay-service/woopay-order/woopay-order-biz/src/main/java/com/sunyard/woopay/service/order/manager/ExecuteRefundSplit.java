@@ -86,6 +86,7 @@ public class ExecuteRefundSplit {
 					BeanUtils.copyProperties(elecBook, mchRefundElecBook);
 					break;
 				case "05":
+					funderElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 					BeanUtils.copyProperties(elecBook, funderElecBook);
 				default:
 			}
