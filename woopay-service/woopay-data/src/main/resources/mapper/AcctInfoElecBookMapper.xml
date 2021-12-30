@@ -81,6 +81,9 @@
                 TOTAL_AMT = TOTAL_AMT + #{item.usableAmt,jdbcType=DECIMAL}
             </set>
             WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+            <!--<if test="item.usableAmt != null" >
+                AND USABLE_AMT = #{item.usableAmt,jdbcType=DECIMAL}
+            </if>-->
         </foreach>
     </update>
 
@@ -94,6 +97,9 @@
                 TOTAL_AMT = TOTAL_AMT + #{item.pendAmt,jdbcType=DECIMAL}
             </set>
             WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+            <!--<if test="item.pendAmt != null" >
+                AND PEND_AMT = #{item.pendAmt,jdbcType=DECIMAL}
+            </if>-->
         </foreach>
     </update>
 
@@ -107,6 +113,9 @@
                 TOTAL_AMT = TOTAL_AMT - #{item.usableAmt,jdbcType=DECIMAL}
             </set>
             WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+            <!--<if test="item.usableAmt != null" >
+                AND USABLE_AMT = #{item.usableAmt,jdbcType=DECIMAL}
+            </if>-->
         </foreach>
     </update>
 
@@ -120,6 +129,9 @@
                 TOTAL_AMT = TOTAL_AMT - #{item.pendAmt,jdbcType=DECIMAL}
             </set>
             WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+            <!--<if test="item.pendAmt != null" >
+                AND PEND_AMT = #{item.pendAmt,jdbcType=DECIMAL}
+            </if>-->
         </foreach>
     </update>
 

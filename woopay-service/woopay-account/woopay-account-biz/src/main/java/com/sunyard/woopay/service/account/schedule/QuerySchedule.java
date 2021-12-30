@@ -1,10 +1,12 @@
 package com.sunyard.woopay.service.account.schedule;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
@@ -19,6 +21,7 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -177,6 +180,7 @@ public class QuerySchedule {
      * @param acctLogApply
      * @return
      */
+    @Transactional
     public void incomeResultQuery(AcctLogApply acctLogApply) {
         try {
             MerchantIntoPieceQueryDto merchantIntoPieceQueryDto = new MerchantIntoPieceQueryDto();
@@ -200,6 +204,14 @@ public class QuerySchedule {
             // 更新申请流水记录
             acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
             acctLogApplyService.update(acctLogApply);
+            // 查询电子账户
+            AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
+                    Wrappers.<AcctInfoMain>query().lambda()
+                            .eq(AcctInfoMain::getBlngSrcTp, acctLogApply.getBlngSrcTp())
+                            .eq(AcctInfoMain::getBlngSrcId, acctLogApply.getBlngSrcId())
+                            .eq(AcctInfoMain::getGalleryId, acctLogApply.getGalleryId()));
+            acctInfoMain.setStatus("00");
+            acctInfoMainService.updateById(acctInfoMain);
         } catch (Exception e){
             log.error("调用通道前置中心，商户进件结果，执行异常失败！！！", e);
         }
