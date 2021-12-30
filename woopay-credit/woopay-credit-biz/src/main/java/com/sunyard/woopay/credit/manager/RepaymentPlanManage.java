@@ -161,6 +161,7 @@ public class RepaymentPlanManage {
 	public R planCreat(RepaymentPlanCreateReqDto reqDto){
 		try {
 			reqDto.validateParam();
+			log.info("生成借据及还款计划入参{}"+reqDto);
 			//判断订单号是否已经生成借据及通知资方
 			QueryWrapper wrapper1 = new QueryWrapper();
 			wrapper1.eq("pay_order_no",reqDto.getOrderId());

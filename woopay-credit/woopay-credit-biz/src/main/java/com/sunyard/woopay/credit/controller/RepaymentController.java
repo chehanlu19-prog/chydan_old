@@ -74,6 +74,7 @@ public class RepaymentController {
 	@ApiOperation(value = "根据还款计划编号查询还款计划", notes = "根据还款计划编号查询还款计划")
 	@PostMapping(value = "/repayment/query/repayPlanId")
 	public R queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId) {
+		log.info("根据还款计划编号查询还款计划:{}", repayPlanId);
 		return repaymentManage.queryRepaymentById(repayPlanId);
 	}
 
@@ -85,6 +86,7 @@ public class RepaymentController {
 	@ApiOperation(value = "生成借据及还款计划", notes = "生成借据及还款计划")
 	@PostMapping(value = "/repayment/plan/create")
 	public R planCreat(@RequestBody RepaymentPlanCreateReqDto req) {
+		log.info("生成借据及还款计划:{}", JSON.toJSON(req));
 		return repaymentManage.planCreat(req);
 	}
 }

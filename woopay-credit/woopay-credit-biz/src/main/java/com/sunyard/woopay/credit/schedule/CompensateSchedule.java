@@ -55,11 +55,11 @@ public class CompensateSchedule {
 				log.info("无状态为放款通知资方失败的借据");
 			}
 			for(CrIouInfo iouInfoList:crIouInfoList){
+				log.info("借据信息{}"+iouInfoList);
 				//资方
 				CustLoanNotify custLoanNotify = new CustLoanNotify();
 				BeanUtils.copyProperties(iouInfoList,custLoanNotify);
 				custLoanNotify.setOrderId(iouInfoList.getPayOrderNo());
-				custLoanNotify.setGalleryOrderId(iouInfoList.getGalleryId());
 				custLoanNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
 				custLoanNotify.setLoanAmt(iouInfoList.getBorrowAmt().toString());
 				//根据借据号查询借据还款计划
@@ -74,7 +74,7 @@ public class CompensateSchedule {
 					BeanUtils.copyProperties(list,custLoanNotify);
 					RepayPlanListDto repayPlanListDto = new RepayPlanListDto();
 					BeanUtils.copyProperties(list,repayPlanListDto);
-					repayPlanListDto.setBorrowDate(String.valueOf(iouInfoList.getBorrowDate()));
+					repayPlanListDto.setBorrowDate(iouInfoList.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					repayPlanListDto.setPlanRepayDate(list.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					repayPlanListDto.setPlanRepayAmt(String.valueOf(list.getPlanRepayAmt()));
 					repayPlanListDto.setCurrentDay(String.valueOf(list.getCurrentDay()));
@@ -86,6 +86,7 @@ public class CompensateSchedule {
 					}
 					repayPlanList.add(repayPlanListDto);
 				}
+				custLoanNotify.setGalleryOrderId(iouInfoList.getGalleryId());
 				custLoanNotify.setRepayPlanList(repayPlanList);
 				log.info("放款通知资方入参：{}",custLoanNotify);
 				FunderInterDto funderInterDto = new FunderInterDto();

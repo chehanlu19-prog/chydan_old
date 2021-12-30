@@ -76,8 +76,9 @@ public class NotifyManager {
 			log.info("放款通知资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				updateCrIouInfo(reqDto.getOrderId(),"3",reqDto.getGalleryOrderId());
+			}else{
+				updateCrIouInfo(reqDto.getOrderId(),"2",reqDto.getGalleryOrderId());
 			}
-			updateCrIouInfo(reqDto.getOrderId(),"2",reqDto.getGalleryOrderId());
 			return R.ok();
 		} catch (Exception e) {
 			log.info("放款通知异常", e);
@@ -302,9 +303,10 @@ public class NotifyManager {
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				//更新该订单下所有借据状态为为-已退款，通知资方失败
 				updateCrIouInfo(crRepaymentPlan.getPayOrderId(),"10","");
+			}else{
+				//更新该订单下所有借据状态为为-已退款，通知资方成功
+				updateCrIouInfo(crRepaymentPlan.getPayOrderId(),"9","");
 			}
-			//更新该订单下所有借据状态为为-已退款，通知资方成功
-			updateCrIouInfo(crRepaymentPlan.getPayOrderId(),"9","");
 			return R.ok();
 		} catch (Exception e) {
 			log.info("客户退款通知资方异常", e);
@@ -411,9 +413,10 @@ public class NotifyManager {
 		ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 		log.info("商户退款通知出参：{}",resultRespDto);
 		if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-			updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
+			return updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
+		}else{
+			return updateCrIouInfo(reqDto.getOrderId(),"7",reqDto.getGalleryOrderId());
 		}
-		return updateCrIouInfo(reqDto.getOrderId(),"7",reqDto.getGalleryOrderId());
 	}
 
 	//更新借据信息状态
@@ -425,8 +428,7 @@ public class NotifyManager {
 			crIouInfo.setGalleryId(galleryId);
 		}
 		crIouInfo.setBillStatus(status);
-		crIouInfoService.updateById(crIouInfo);
-		return true;
+		return crIouInfoService.updateById(crIouInfo);
 	}
 
 	//更新还款计划状态
@@ -441,8 +443,7 @@ public class NotifyManager {
 		if(StringUtils.isNotEmpty(refundOrderId)){
 			crRepaymentPlan.setRefundOrderId(refundOrderId);
 		}
-		crRepaymentPlanService.updateById(crRepaymentPlan);
-		return true;
+		return crRepaymentPlanService.updateById(crRepaymentPlan);
 	}
 
 }

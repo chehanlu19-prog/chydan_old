@@ -1,7 +1,9 @@
 package com.sunyard.woopay.service.order.schedule;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.po.ElecBookPo;
@@ -54,6 +56,11 @@ public class RechargeSchedule {
         orderLogFundService.close(result);
         // 查询支付中的充值订单 充值订单与通道流水联表查询 左联
         List<OrderLogFundPo> result2 = orderLogFundService.queryByTypeAndStatusDelay("0", "1", 30);
+        if (CollectionUtils.isEmpty(result2)) {
+            XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
+            return;
+        }
+        log.info("存在支付中的充值订单,开始同步,数量:[{}]", result2.size());
         // 查询通道获取最终结果
         syncResult(result2);
         XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
@@ -66,7 +73,10 @@ public class RechargeSchedule {
     }
 
     private void syncResult(List<OrderLogFundPo> result2) {
+        int i = 0;
         for (OrderLogFundPo orderLogFundPo : result2) {
+            i++;
+            log.info("第[{}]笔同步查询开始", i + "");
             RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto = new RechargeOrWithDrawalQueryDto(orderLogFundPo.getGalleryOrderId(), "4641");
             R<RechargeOrWithDrawalQueryResDto> r = cpcnServiceFeign.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto, SecurityConstants.FROM_IN);
             if (r.isFail()) {
@@ -76,6 +86,7 @@ public class RechargeSchedule {
             String status = r.getData().getStatus();
             orderLogFundPo.setRespCode(r.getData().getResponseCode());
             orderLogFundPo.setRespMsg(r.getData().getResponseMessage());
+            log.info("第[{}]笔同步查询通道返回结果:[{}]", i + "", JSONUtil.toJsonStr(r.getData()));
             // 支付中
             if (StringUtils.equals("10", status) || StringUtils.equals("20", status)) {
                 Duration duration = Duration.between(orderLogFundPo.getCreatedTime(), LocalDateTime.now());
@@ -83,6 +94,7 @@ public class RechargeSchedule {
                     // 直接关闭订单
                     orderLogFundService.close(orderLogFundPo, "6", "已失败");
                 }
+                log.info("第[{}]笔同步判定结果为支付中,下次继续", i + "");
                 continue;
             }
 
@@ -95,6 +107,7 @@ public class RechargeSchedule {
                 orderLogFundService.updateOrderStatus(orderLogFundPo);
                 // 执行记账
                 keepAccount(orderLogFundPo);
+                log.info("第[{}]笔同步判定结果为明确成功", i + "");
             }
             // 明确失败
             if (StringUtils.equals("40", status)) {
@@ -103,7 +116,9 @@ public class RechargeSchedule {
                 orderLogFundPo.setUpdatedTime(LocalDateTime.now());
                 // 更新充值订单和通道订单为明确失败
                 orderLogFundService.updateOrderStatus(orderLogFundPo);
+                log.info("第[{}]笔同步判定结果为明确失败", i + "");
             }
+
         }
     }
 
