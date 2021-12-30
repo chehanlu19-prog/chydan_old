@@ -369,14 +369,14 @@ public class NotifyManager {
 				throw new CreditException(CreditError.NOT_FUND_IOU_INFO);
 			}
 			//恢复额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-			quotaChangeReqDto.setMerchantId(crIouInfo.getMerchantId());
-			quotaChangeReqDto.setChangeType("03");
-			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getRefundAmt()));
-			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
-			if(result.isFail()){
-				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
-			}
+//			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+//			quotaChangeReqDto.setMerchantId(crIouInfo.getMerchantId());
+//			quotaChangeReqDto.setChangeType("03");
+//			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getRefundAmt()));
+//			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+//			if(result.isFail()){
+//				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
+//			}
 			//更新借据状态 -4商户退款成功
 			updateCrIouInfo(reqDto.getOrderId(),"6",reqDto.getGalleryOrderId());
 			mchRefundNotifyFunder(crIouInfo,reqDto);
