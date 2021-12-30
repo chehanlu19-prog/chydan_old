@@ -2413,6 +2413,7 @@ export const openAccountCorporationOption = {
           "prop": "category",
           "span": 12,
           "dicUrl": "/core/coredict/selectIndustryIncome",
+		  filterable: true,
           "rules": [
             {
               required: true,
