@@ -68,6 +68,7 @@ public class OpenBindCardManager {
             if(null == acctLogApply || StringUtils.isEmpty(acctLogApply.getGalleryBackId())){
                 return R.failed("账户绑卡未完成，请优先处理！");
             }
+            String bizTxnId = acctLogApply.getGalleryBackId();
             // 查询绑卡确认申请流水
             AcctLogApply confirmApplyLog = queryApplyLog(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId(),AcctOpenProcessEnum.BIND_CARD_CONFIRM.getCode());
             log.info("电子账户绑卡确认申请进度：{}", JSONUtil.toJsonStr(confirmApplyLog));
@@ -85,15 +86,14 @@ public class OpenBindCardManager {
                 acctLogApply = newAcctLogApply;
             } else {
                 // 初次提交，新增申请记录
-                acctLogApply = new AcctLogApply();
-                BeanUtils.copyProperties(reqDto, acctLogApply);
+                acctLogApply = BeanUtils.copyProperties(reqDto, AcctLogApply.class);
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(reqDto));
                 acctLogApply.setApplyType(AcctOpenProcessEnum.BIND_CARD_CONFIRM.getCode());
                 acctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.insert(acctLogApply);
             }
             // 发送绑卡请求至通道前置
-            R result = sendBindCardConfirmRequest(reqDto, acctLogApply);
+            R result = sendBindCardConfirmRequest(reqDto, acctLogApply, bizTxnId);
             // 处理回执结果，封装应答
             return buildBindCardConfirmResponse(result, acctLogApply);
 
@@ -158,11 +158,11 @@ public class OpenBindCardManager {
      * @param acctLogApply
      * @return
      */
-    private R sendBindCardConfirmRequest(BindBankCardConfirmReqDto bindBankCardConfirmReqDto, AcctLogApply acctLogApply) {
+    private R sendBindCardConfirmRequest(BindBankCardConfirmReqDto bindBankCardConfirmReqDto, AcctLogApply acctLogApply, String bizTxnId) {
         try {
             // 请求参数
             CardBindConfirmDto cardBindConfirmDto = new CardBindConfirmDto();
-            cardBindConfirmDto.setTxSN(acctLogApply.getGalleryBackId());
+            cardBindConfirmDto.setTxSN(bizTxnId);
             if(StringUtils.equals(bindBankCardConfirmReqDto.getAcctType(), "00")){
                 cardBindConfirmDto.setAmount(bindBankCardConfirmReqDto.getVerifyAmount());
                 cardBindConfirmDto.setVerifyWay("20");
