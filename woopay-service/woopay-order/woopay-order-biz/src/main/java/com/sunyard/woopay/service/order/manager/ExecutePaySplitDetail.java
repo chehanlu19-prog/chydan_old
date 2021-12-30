@@ -1,12 +1,10 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -82,14 +80,17 @@ public class ExecutePaySplitDetail {
 		BookBatchQueryRespDto.ElecBookRespDto platElecBookList = new BookBatchQueryRespDto.ElecBookRespDto();
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList){
 			switch (elecBook.getBookType()) {
-				case "01": //收款账户
-					BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+				case "07": //商户在途账户
+					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
+					mchAcctElecBook = elecBook;
 					break;
 				case "02":
-					BeanUtils.copyProperties(elecBook, mchRefundElecBook);
+					//BeanUtils.copyProperties(elecBook, mchRefundElecBook);
+					mchRefundElecBook = elecBook;
 					break;
 				case "04":
-					BeanUtils.copyProperties(elecBook, platElecBookList);
+					//BeanUtils.copyProperties(elecBook, platElecBookList);
+					platElecBookList = elecBook;
 					break;
 				default:
 			}
@@ -157,7 +158,7 @@ public class ExecutePaySplitDetail {
 		orderLogSplit.setSplitAmt(splitAmt);//分账金额
 		orderLogSplit.setPyerSrcTp(pyerElecBook.getBlngSrcTp());
 		orderLogSplit.setPyerId(pyerElecBook.getBlngSrcId());
-		orderLogSplit.setPyerAcctNo(pyerElecBook.getBookNo());
+		orderLogSplit.setPyerAcctNo(pyerElecBook.getAcctNo());
 		orderLogSplit.setPyerName(pyerElecBook.getAcctName());
 		orderLogSplit.setPyerBookNo(pyerElecBook.getBookNo());
 		orderLogSplit.setPyerOutAcctNo(pyerElecBook.getOutUserId());
