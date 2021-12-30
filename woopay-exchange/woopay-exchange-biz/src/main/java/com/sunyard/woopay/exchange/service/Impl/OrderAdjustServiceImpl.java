@@ -1,7 +1,6 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -12,7 +11,6 @@ import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
@@ -123,7 +121,7 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	 * 校验订单调整信息
 	 */
 	private R validateAdjust(AdjustDto adjustDto,PayOrderQueryInfoRespDto orderLogPay) {
-		//去账户中心查询营销账簿信息
+		/*//去账户中心查询营销账簿信息
 		R r = accountServiceFeign.queryElecBook(adjustDto.getOutAcctNo(), SecurityConstants.FROM_IN);
 		log.info("账户中心查询结果：【{}】", r);
 		if(r.isFail()){
@@ -136,7 +134,9 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		if(!elecBookQueryRespDto.getStatus().equals("00")){
 			return R.failed("营销账簿状态非正常");
 		}
-		return R.ok(r);
+		return R.ok(r);*/
+		// TODO  暂未接入营销，待调整
+		return null;
 	}
 
 }

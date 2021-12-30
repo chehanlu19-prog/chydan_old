@@ -196,7 +196,8 @@ public class ExecutePaySplitDetail {
 		List<OrderLogSplit> mktSplitList = new ArrayList<>();
 		for (OrderLogAdjust orderLogAdjust: list){
 			log.info("查询营销的出账账簿信息:{}",orderLogAdjust.getOutAcctNo());
-			R result = accountFeign.queryElecBook(orderLogAdjust.getOutAcctNo(),SecurityConstants.FROM_IN);
+//			R result = accountFeign.queryElecBook(orderLogAdjust.getOutAcctNo(),SecurityConstants.FROM_IN);
+			R result = null;
 			if(result.isFail()){
 				return result;
 			}

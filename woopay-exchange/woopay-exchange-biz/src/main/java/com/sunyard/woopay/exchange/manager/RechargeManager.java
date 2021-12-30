@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.manager;
 
 import com.sunyard.woopay.common.core.annotation.*;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
@@ -169,7 +170,7 @@ public class RechargeManager {
     }
 
     private ElecBookPo queryAndValidate(@NotNull @MaxLength(64) String acctNo, @NotNull @RangeValues({"01", "02", "03", "04", "05"}) String bookType) {
-        R<ElecBookPo> r = accountServiceFeign.queryElecBook(acctNo, bookType);
+        R<ElecBookPo> r = accountServiceFeign.findOne(acctNo, bookType, SecurityConstants.FROM_IN);
         if (r.isFail()) {
             throw new BusinessProcessFailException(OrderPayDealError.BOOK_QUERY_FAIL);
         }
