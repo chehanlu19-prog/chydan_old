@@ -1,15 +1,15 @@
 import cn.hutool.http.HttpUtil;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
-import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.OrderNotifyQueueConfig;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
+import cpcn.institution.tools.util.Base64;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
+import payment.api.notice.NoticeResponse;
 
 import java.util.Map;
 
@@ -22,7 +22,7 @@ import java.util.Map;
  **/
 @Slf4j
 @Component
-@SpringBootTest(classes = WoopayChannelCpcnApplication.class)
+//@SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class NotifyTest {
 
 	@Autowired
@@ -75,5 +75,17 @@ public class NotifyTest {
 //			throw new RuntimeException("不支持该交易类型");
 //		}
 //		notifyService.execute(document);
+	}
+
+	@Test
+	public void sendMessage() throws Exception {
+		// 组装返回报文
+		String resMessage = new NoticeResponse().getMessage();
+		byte[] data = resMessage.getBytes("UTF-8");
+		resMessage= new String(Base64.encode(data));
+//		String requestMessage = URLEncoder.encode(resMessage, "UTF-8");
+		log.debug("notify response message=[{}]", resMessage);
+		// 生成发送报文
+		System.out.println(resMessage);
 	}
 }
