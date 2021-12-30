@@ -155,7 +155,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @RequestMapping("/elec/book/findOne")
-    R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType);
+    R<ElecBookPo> findOne(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 统计商户在途账簿记账日内退款出金总额
