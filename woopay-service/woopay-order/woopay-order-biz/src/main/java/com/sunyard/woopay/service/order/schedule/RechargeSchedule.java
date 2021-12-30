@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -139,7 +139,7 @@ public class RechargeSchedule {
                 .blngSrcId(orderLogFundPo.getBlngSrcId())
                 .galleryId(r.getData().getGalleryId())
                 .bookType(orderLogFundPo.getBookType())
-                .trxScenes(AcctTrxScenesEnum.RECHARGE.getCode())
+                .trxScenes(AcctTradeEnum.RECHARGE.getCode())
                 .orderId(orderLogFundPo.getOrderId())
                 .acctAmt(orderLogFundPo.getActionAmt().toString())
                 .build(), SecurityConstants.FROM_IN);

@@ -70,9 +70,9 @@ public class TradeRecodManager {
             if(null == acctInfoMain){
                 return R.failed("未查询到电子账户记录！【"+reqDto+"】");
             }
-            if(!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
+            /*if(!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
                 return R.failed("电子账户状态异常，不允许记账！【"+reqDto+"】");
-            }
+            }*/
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
             if(null == acctInfoElecBook){
