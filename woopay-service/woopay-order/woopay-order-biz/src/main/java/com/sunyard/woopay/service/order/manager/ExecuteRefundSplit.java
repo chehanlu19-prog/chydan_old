@@ -67,19 +67,19 @@ public class ExecuteRefundSplit {
 		//账户中心记账列表
 		List<OrderLogSplit> bookList = new ArrayList<>();
 		Map splitMap = new HashMap();
-		//查询支付的账簿信息 收款账簿+退款备付金账簿+营销账簿+平台收款账户
+		//查询支付的账簿信息 冻结账簿+退款备付金账簿+营销账簿+平台收款账户
 		R mchResult = accountManage.queryElecBook(orderLogPay, OrderTypeEnum.REFUND.getCode());//退款
 		if (mchResult.isFail()) {
 			throw new OrderException("调账户中心查询账簿信息返回结果：{}",mchResult.getMsg());
 		}
 		List<BookBatchQueryRespDto.ElecBookRespDto> mElecBookList = (List<BookBatchQueryRespDto.ElecBookRespDto>) mchResult.getData();
-		BookBatchQueryRespDto.ElecBookRespDto mchAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
+		BookBatchQueryRespDto.ElecBookRespDto freAcctElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 		BookBatchQueryRespDto.ElecBookRespDto mchRefundElecBook = new BookBatchQueryRespDto.ElecBookRespDto();
 		BookBatchQueryRespDto.ElecBookRespDto funderElecBook = null;
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList) {
 			switch (elecBook.getBookType()) {
-				case "01": //收款账户
-					mchAcctElecBook = elecBook;
+				case "04": //商户冻结账户
+					freAcctElecBook = elecBook;
 					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
 					break;
 				case "02":
@@ -102,9 +102,9 @@ public class ExecuteRefundSplit {
 			log.info("更新退款订单号：【{}】的分账状态为分账中时，更新失败",ordRefund.getRefundId());
 			throw new OrderException("更新退款订单分账状态失败");
 		}
-		//商户收款户分账 生成分账流水 退款备付金-》商户收款户
+		//商户收款户分账 生成分账流水 退款备付金-》商户冻结收款户
 		BigDecimal refundAmt = orderLogPay.getPayAmt().subtract(orderLogPay.getGalleryFeeAmt());
-		OrderLogSplit mchRefund = executePaySplitDetail.splitCreate(SplitTypeEnum.REFUND_MCH.getCode(), refundAmt, orderLogRefund.getRefundId(), mchRefundElecBook, mchAcctElecBook);
+		OrderLogSplit mchRefund = executePaySplitDetail.splitCreate(SplitTypeEnum.REFUND_MCH.getCode(), refundAmt, orderLogRefund.getRefundId(), mchRefundElecBook, freAcctElecBook);
 		orderLogSplitService.saveInfo(mchRefund);
 		bookList.add(mchRefund);
 
