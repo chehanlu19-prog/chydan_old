@@ -79,7 +79,6 @@ public class OpenIncomeManager {
                             .eq(AcctLogApply::getBlngSrcId, userIncomeApplyReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, userIncomeApplyReqDto.getGalleryId()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
-
             if(null != acctLogApply){
                 if(StringUtils.equals(acctLogApply.getApplyStatus(), "S")){
                     return R.failed("电子账户已经完成签约申请操作！");
@@ -130,8 +129,8 @@ public class OpenIncomeManager {
             // 解析通道前置回执明细数据
             MerchantIntoPieceResDto intoPieceResDto = ConvertUtils.convertData(result.getData(), MerchantIntoPieceResDto.class);
             if(StringUtils.equals(intoPieceResDto.getStatus(), "20")){
-                acctLogApply.setApplyStatus("S");
-                userIncomeApplyRespDto.setResult("S");
+                acctLogApply.setApplyStatus("P");
+                userIncomeApplyRespDto.setResult("P");
             } else {
                 acctLogApply.setApplyStatus("F");
                 userIncomeApplyRespDto.setResult("F");
