@@ -31,6 +31,7 @@ import org.springframework.util.DigestUtils;
 
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import static org.apache.commons.lang.StringUtils.isNotBlank;
@@ -81,6 +82,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         coreCustomerInf.setCustomerName(syncDto.getCustomerName());
         coreCustomerInf.setPhoneNumber(syncDto.getPhoneNumber());
         coreCustomerInf.setUnionId(syncDto.getUnionId());
+		coreCustomerInf.setCreatedTime(LocalDateTime.now());
 		if (isNotBlank(syncDto.getExt())) {
 			coreCustomerInf.setExt(syncDto.getExt());
 		}
@@ -89,6 +91,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         int index = coreCustomerInfMapper.selectCount(qw);
         if(index > 0){
             //更新客户信息
+			coreCustomerInf.setUpdatedTime(LocalDateTime.now());
             int updateResult = coreCustomerInfMapper.updateById(coreCustomerInf);
             if(updateResult > 0){
                 return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("S","同步成功")));
