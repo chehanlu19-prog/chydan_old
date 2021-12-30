@@ -54,7 +54,7 @@ public class OrderLogSplitController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('order_orderlogsplit_view')" )
     public R getOrderLogSplitPage(Page page, OrderLogSplit orderLogSplit) {
-        return R.ok(orderLogSplitService.page(page, Wrappers.query(orderLogSplit)));
+        return R.ok(orderLogSplitService.page(page, Wrappers.query(orderLogSplit).orderByDesc("split_id")));
     }
 
 

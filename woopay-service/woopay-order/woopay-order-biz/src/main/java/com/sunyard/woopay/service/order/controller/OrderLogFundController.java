@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.service.order.dto.OrderLogFundDto;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -58,8 +59,8 @@ public class OrderLogFundController {
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page")
     @PreAuthorize("@pms.hasPermission('data_orderlogfund_view')")
-    public R getOrderLogFundPage(Page page, OrderLogFund orderLogFund) {
-        return R.ok(orderLogFundService.page(page, Wrappers.query(orderLogFund)));
+    public R getOrderLogFundPage(Page page, OrderLogFundDto orderLogFund) {
+        return R.ok(orderLogFundService.pageInfo(page,orderLogFund));
     }
 
 
