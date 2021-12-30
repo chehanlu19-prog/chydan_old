@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
@@ -75,6 +76,10 @@ public class RefundSplitSchedule {
 				//1.根据源支付订单号，源外部订单号查询支付订单流水号
 				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
 				log.info("退款原订单信息：{}",orderLogPay);
+				if(!ChargeOffStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getChargeOffStatus())){
+					log.info("原交易订单未记账成功，等待记账成功后再处理！");
+					continue;
+				}
 				if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
 					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",orderLogPay.getOrderId());
 					//更新退款订单表的分账状态为：已记账
