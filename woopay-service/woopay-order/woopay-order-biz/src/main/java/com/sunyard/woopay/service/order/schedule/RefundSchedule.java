@@ -133,7 +133,6 @@ public class RefundSchedule {
 
 	public RefundDto refundDto(OrderLogRefund orderLogRefund,String galleryOrderId,String oriGalleryOrderId,OrderLogPay orderLogPay){
 		RefundDto refundDto = new RefundDto();
-		refundDto.setNoticeURL(orderLogRefund.getNotifyUrl());
 		refundDto.setTxSN(galleryOrderId);//退款交易流水号
 		refundDto.setPaymentTxSN(oriGalleryOrderId);//原支付交易流水号
 		refundDto.setSourceTxTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));//原支付交易时间,格式：yyyyMMdd
