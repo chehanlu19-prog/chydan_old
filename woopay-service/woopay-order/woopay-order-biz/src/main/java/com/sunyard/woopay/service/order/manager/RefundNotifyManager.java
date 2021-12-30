@@ -3,17 +3,19 @@ package com.sunyard.woopay.service.order.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
-import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
+import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.channel.dto.notify.RefundNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -83,6 +85,11 @@ public class RefundNotifyManager {
 				log.info("该退款订单流水已经交易完成");
 				return R.ok("该退款订单流水已经交易完成");
 			}
+			OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),null);
+			if(orderLogPay==null){
+				log.info("未查询到原订单！");
+				return R.failed("未查询到原订单");
+			}
 			//更新通道流水为支付成功、支付失败
 			log.info("更新退款通道流水状态！");
 			boolean galleryFlag = updateGalleryStatus(orderLogGallery,reqDto);
@@ -122,6 +129,7 @@ public class RefundNotifyManager {
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 				//退还款单的时候，需要调信贷，客户退款通知
 				log.info("退还款单的时候，需要调信贷，客户退款通知");
+				// todo 退还款时此处代码有问题，需修改
 				if(orderLogRefund.getRefundType().equals("01")){
 				/*	R refundNotify = intoFeign.custRefundNotify(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId()), SecurityConstants.FROM_IN);
 					if(refundNotify.isFail()){
@@ -132,6 +140,20 @@ public class RefundNotifyManager {
 						throw new RuntimeException("不支持该交易类型");
 					}
 					notifyService.sendMessage(JSONUtil.toJsonStr(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId())));
+				}else if(orderLogRefund.getRefundType().equals("00")
+						&& BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
+					//调信贷中心 恢复额度
+					creditQuotaRecover(orderLogPay);
+					OrderLogPay creditOrdPay = new OrderLogPay();
+					//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除 03 恢复额度
+					creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.RECOVER.getCode());
+					//更新订单表的额度变更状态
+					creditOrdPay.setOrderId(orderLogPay.getOrderId());
+					creditOrdPay.setUpdatedTime(LocalDateTime.now());
+					log.info("更新支付订单流水表的额度恢复入参:{}",creditOrdPay);
+					if(!orderLogPayService.updateById(creditOrdPay)){
+						log.info("更新支付订单流水表的额度变更状态失败！");
+					}
 				}
 			}
 			//TODO 调营销系统 营销回退
@@ -141,7 +163,29 @@ public class RefundNotifyManager {
 			return R.failed();
 		}
 	}
-
+	/**
+	 * 支付失败则调信贷中心解除冻结
+	 * 支付成功则生成还款计划及借据，扣除额度
+	 * @param ordPay
+	 * @return
+	 */
+	public void creditQuotaRecover(OrderLogPay ordPay) {
+		if(ordPay.getQuotaUpdateStatus().equals(QuotaChangeEnum.RECOVER.getCode())){
+			log.info("已对该笔订单进行额度恢复，不再调信贷系统！");
+			return;
+		}
+		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
+		changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
+		changeReqDto.setCustomerId(ordPay.getCustomerId());
+		//changeReqDto.setMerchantId(ordPay.getMerchantId());
+		changeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+		log.info("调信贷中心恢复额度入参:{}",changeReqDto);
+		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
+		if(result.isFail()){
+			log.info("调信贷中心恢复额度服务失败原因：【{}】",result.getMsg());
+			throw new OrderException("调信贷中心恢复额度服务失败原因"+result.getMsg());
+		}
+	}
 
 	@RabbitListener(bindings = @QueueBinding(
 			value = @Queue(value = "woopay_queue_refund_notify", durable = "true"),
