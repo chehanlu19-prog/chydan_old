@@ -349,9 +349,14 @@ public class GalleryOrderManager {
 			orderPayRespDto.setResultMsg("订单中的商品信息不全");//结果描述
 			return orderPayRespDto;
         }
-        GoodInfo goodInfo = ConvertUtils.convertData((JSONObject) jsonArray.get(0),GoodInfo.class);
-        payApiDto.setGoodsName(goodInfo.getGoodName());
-		payApiDto.setGoodsName(orderLogPay.getSubject());
+//        GoodInfo goodInfo = ConvertUtils.convertData((JSONObject) jsonArray.get(0),GoodInfo.class);
+//        payApiDto.setGoodsName(goodInfo.getGoodName());
+
+		if(orderLogPay.getSubject().length() > 5){
+			payApiDto.setGoodsName(orderLogPay.getSubject().substring(0, 5));
+		} else {
+			payApiDto.setGoodsName(orderLogPay.getSubject());
+		}
         //设置收款用户信息参数
         ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
         elecAcctQueryReqDto.setBlngSrcTp("M");
