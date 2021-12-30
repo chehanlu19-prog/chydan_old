@@ -132,9 +132,9 @@ public class QuerySchedule {
             if(result.isFail()){
                 log.error("调用通道前置中心，查询绑卡结果失败，原因：{}", JSONUtil.toJsonStr(result));
             }
-            if(StringUtils.equals(result.getData().getBindingStatus(), "30")){
+            if(StringUtils.equals(result.getData().getStatus(), "30")){
                 acctLogApply.setApplyStatus("S");
-            } else if(StringUtils.equals(result.getData().getBindingStatus(), "40")){
+            } else if(StringUtils.equals(result.getData().getStatus(), "40")){
                 acctLogApply.setApplyStatus("F");
             } else {
                 return;
