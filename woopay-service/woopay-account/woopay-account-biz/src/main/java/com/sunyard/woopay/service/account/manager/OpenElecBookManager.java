@@ -92,7 +92,6 @@ public class OpenElecBookManager {
             BookBatchQueryRespDto bookBatchQueryRespDto = new BookBatchQueryRespDto();
             // 参数校验
             bookBatchQueryReqDto.validateParam();
-
             // 遍历批量查询参数
             for (BookBatchQueryReqDto.ElecBookReqDto elecBookReqDto : bookBatchQueryReqDto.getElecBookReqDtos()) {
                 // 1、查询电子账户
@@ -104,9 +103,9 @@ public class OpenElecBookManager {
                 if (null == acctInfoMain) {
                     return R.failed("未查询到电子账户记录【"+elecBookReqDto+"】！");
                 }
-                if (!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
+                /*if (!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
                     return R.failed("电子账户【"+acctInfoMain.getAcctNo()+"】状态非正常！");
-                }
+                }*/
                 // 2、查询电子账簿
                 QueryWrapper queryWrapper = new QueryWrapper();
                 queryWrapper.eq("acct_no", acctInfoMain.getAcctNo());
@@ -118,9 +117,9 @@ public class OpenElecBookManager {
                     return R.failed("未查询到电子账簿记录【"+elecBookReqDto+"】！");
                 }
                 for (AcctInfoElecBook acctInfoElecBook : elecBooks) {
-                    if (!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
+                    /*if (!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
                         return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】状态非正常！");
-                    }
+                    }*/
                     // 转换应答DTO
                     BookBatchQueryRespDto.ElecBookRespDto elecBookRespDto = new BookBatchQueryRespDto.ElecBookRespDto();
                     BeanUtils.copyProperties(acctInfoElecBook, elecBookRespDto);
