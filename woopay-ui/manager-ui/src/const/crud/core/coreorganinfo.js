@@ -675,6 +675,7 @@ export const tableOptionCorporation = {
           "label": "行业代码",
           "prop": "industryBelongType",
           "dicUrl": "/core/coredict/selectIndustryBelong",
+		  filterable: true,
           "span": 12,
           "rules": [
             {
@@ -687,6 +688,7 @@ export const tableOptionCorporation = {
           "label": "通用行业代码",
           "prop": "industry",
           "dicUrl": "/core/coredict/selectIndustry",
+		  filterable: true,
           "span": 12,
           "rules": [
             {
