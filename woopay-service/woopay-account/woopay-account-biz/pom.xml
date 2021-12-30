@@ -163,6 +163,12 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-swagger</artifactId>
 		</dependency>
+
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+            <version>5.3</version>
+        </dependency>
 	</dependencies>
     <build>
         <plugins>
