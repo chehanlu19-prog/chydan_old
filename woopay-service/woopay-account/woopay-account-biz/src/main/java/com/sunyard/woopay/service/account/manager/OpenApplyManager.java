@@ -237,7 +237,7 @@ public class OpenApplyManager {
         acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
         acctLogApplyService.update(acctLogApply);
         acctInfoMainService.updateById(acctInfoMain);
-        return R.failed(openAccountRespDto);
+        return R.ok(openAccountRespDto);
     }
 
     /**
