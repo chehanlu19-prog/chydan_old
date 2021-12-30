@@ -77,6 +77,8 @@ public class RefundSplitSchedule {
 				log.info("退款原订单信息：{}",orderLogPay);
 				if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
 					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",orderLogPay.getOrderId());
+					//更新退款订单表的分账状态为：已记账
+					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 					continue;
 				}
 				//退款详细流程
@@ -93,16 +95,15 @@ public class RefundSplitSchedule {
 				//更新退款订单表的落账处理状态为：已分账
 				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.SPLIT_SUCCESS.getCode(),"","");
 				if (bookList.size()>0) {
-					for (OrderLogSplit orderLogSplit:bookList){
-						if(!accountManage.tradeAcctSplit(bookList)){
-							continue;
-						}
+					if(!accountManage.tradeAcctSplit(bookList)){
+						continue;
 					}
 					//批量更新分账信息 已记账
 					orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
-					//更新退款订单表的落账处理状态为：已记账
-					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 				}
+				//更新退款订单表的分账状态为：已记账
+				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
+
 				//若资方放款成功则需要通知信贷中心，商户退款成功
 				if(loanSplit !=null){
 					//调信贷中心.商户退款通知接口
