@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -15,6 +16,7 @@ import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
+import com.sunyard.woopay.service.account.service.AcctLogTradeService;
 import com.sunyard.woopay.service.account.service.AcctSplitService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +49,9 @@ public class TradeSplitManager {
     private AcctInfoMainService acctInfoMainService;
 
     @Autowired
+    private AcctLogTradeService acctLogTradeService;
+
+    @Autowired
     private AcctInfoElecBookService acctInfoElecBookService;
 
     /**
@@ -67,7 +72,13 @@ public class TradeSplitManager {
 
             // 分账处理
             for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
-
+                // 校验是否已存在分账流水
+                QueryWrapper queryWrapper = new QueryWrapper();
+                queryWrapper.eq("order_id", splitInfo.getSplitId());
+                List<AcctLogTrade> tradeList = acctLogTradeService.list(queryWrapper);
+                if(tradeList.size() > 0){
+                    break;
+                }
                 log.info("执行分账，数据：{}", JSONUtil.toJsonStr(splitInfo));
                 // 校验付款人电子账簿
                 R<AcctInfoElecBook> payElecBook = queryAndVerify(splitInfo.getPayBookNo());
