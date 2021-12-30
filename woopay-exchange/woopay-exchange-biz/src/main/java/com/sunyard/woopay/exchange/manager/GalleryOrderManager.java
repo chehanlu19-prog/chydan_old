@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -90,7 +91,7 @@ public class GalleryOrderManager {
 	private TxnBaseFeign txnBaseFeign;
 
 	//商户APPID
-	@Value("${woopay.appId}")
+	@Value("${woopay.appId.applet}")
 	private String appId;
 
 	//平台名称
@@ -340,7 +341,7 @@ public class GalleryOrderManager {
         payApiDto.setNoticeURL("");//后台通知地址
         payApiDto.setRemark("");//备注
         payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
-
+		payApiDto.setOrderNo(orderLogPay.getOrderId());
         //设置商品名称：使用订单中商品信息list的第一条数据的商品名称
         JSONArray jsonArray = JSONArray.parseArray(orderLogPay.getGoodInfoList());
         if(jsonArray.size()==0){
@@ -389,12 +390,16 @@ public class GalleryOrderManager {
 			payApiDto.setPayeeAccountNumber("");
 			//组分账结算域
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
-			SplitItem splitGalleryFee = new SplitItem();
-			splitGalleryFee.setSplitTxSN(sequence.nextNo());
-			splitGalleryFee.setSplitUserID("007441");
-			splitGalleryFee.setSplitAccountNumber("0001");
-			splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
-			splitItems.add(splitGalleryFee);
+			//手续费分账结算域-金额为0时则不送手续费的分账结算域
+			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)==1){
+				SplitItem splitGalleryFee = new SplitItem();
+				splitGalleryFee.setSplitTxSN(sequence.nextNo());
+				splitGalleryFee.setSplitUserID("007441");
+				splitGalleryFee.setSplitAccountNumber("0001");
+				splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
+				splitItems.add(splitGalleryFee);
+			}
+			//商户收款金额结算域
 			SplitItem splitMchFee = new SplitItem();
 			splitMchFee.setSplitTxSN(sequence.nextNo());
 			splitMchFee.setSplitUserID(elecAcctQueryRespDto.getOutUserId());
@@ -498,12 +503,18 @@ public class GalleryOrderManager {
 		platCalcuFee.setType("01");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		platCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
 		log.info("调【计费中心】计算平台服务费入参:{}",platCalcuFee);
-		R platCalcResult =txnBaseFeign.calclateFee(platCalcuFee);
-		log.info("调【计费中心】计算平台服务费出参:{}",platCalcResult);
-		if(!platCalcResult.isSuccess()){
-			throw new OrderPayDealException(platCalcResult.getCode()+"",platCalcResult.getMsg());
+		String platFeeAmt = "";
+		if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){//全额付不收平台服务费
+			platFeeAmt="0";
+		}else {
+			R platCalcResult =txnBaseFeign.calclateFee(platCalcuFee);
+			log.info("调【计费中心】计算平台服务费出参:{}",platCalcResult);
+			if(!platCalcResult.isSuccess()){
+				throw new OrderPayDealException(platCalcResult.getCode()+"",platCalcResult.getMsg());
+			}
+			platFeeAmt = (String) platCalcResult.getData();
 		}
-		String platFeeAmt = (String) platCalcResult.getData();
+
 		//调计费中心计算退款备付金费用
 		CalcuFeeReqDto refundCalcuFee = new CalcuFeeReqDto();
 		refundCalcuFee.setBlingSrcId(orderLogPay.getMerchantId());
@@ -513,13 +524,17 @@ public class GalleryOrderManager {
 		refundCalcuFee.setType("02");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
 		refundCalcuFee.setBlngGalleryNo(orderLogPay.getGalleryId());//所属通道编号
 		log.info("调【计费中心】计算退款备付金费用入参:{}",refundCalcuFee);
-		R refundCalcResult =txnBaseFeign.calclateFee(refundCalcuFee);
-		log.info("调【计费中心】计算退款备付金费用出参:{}",refundCalcResult);
-		if(!refundCalcResult.isSuccess()){
-			throw new OrderPayDealException(refundCalcResult.getCode()+"",refundCalcResult.getMsg());
+		String refundPreAmt = "";
+		if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){//全额付不收退款备付金
+			refundPreAmt="0";
+		}else {
+			R refundCalcResult =txnBaseFeign.calclateFee(refundCalcuFee);
+			log.info("调【计费中心】计算退款备付金费用出参:{}",refundCalcResult);
+			if(!refundCalcResult.isSuccess()){
+				throw new OrderPayDealException(refundCalcResult.getCode()+"",refundCalcResult.getMsg());
+			}
+			refundPreAmt = (String) refundCalcResult.getData();
 		}
-		String refundPreAmt = (String) refundCalcResult.getData();
-
 		//计算通道支付总金额
 		if(orderLogPay.getOrderSumAjustAmt() == null){
 			orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
@@ -570,7 +585,7 @@ public class GalleryOrderManager {
         galleryCreateReqDto.setPyeeNo(orderLogPay.getMerchantId());//收款方编号
         galleryCreateReqDto.setPyeeId(payApiDto.getPayeeAccountNumber());//收款方账号
         galleryCreateReqDto.setPyeeName(orderLogPay.getMerchantName());//收款方名称
-        galleryCreateReqDto.setAmt(orderLogPay.getOrderPayAmt());//交易金额
+        galleryCreateReqDto.setAmt(orderLogPay.getPayAmt());//交易金额
 		galleryCreateReqDto.setRemark(JSONUtil.toJsonStr(payApiDto.getSplitItemsList()));
         R result = woopayOrderFeign.galleryCreate(galleryCreateReqDto);
         if(result.isFail()){

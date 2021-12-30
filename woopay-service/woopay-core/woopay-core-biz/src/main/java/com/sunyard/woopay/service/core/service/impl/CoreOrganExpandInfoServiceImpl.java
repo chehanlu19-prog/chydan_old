@@ -27,7 +27,6 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -89,17 +88,20 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 //        coreOrganExpandInfo.setDeletedFlag("Y");
 		String json = JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue());
 		Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
+		log.info("开户信息：{}",json);
 		Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
 		Boolean flag = true;
-		if(getOpenWindowData(coreOrganExpandInfo.getOrganId()).size()==0){
-			//机构扩展表没有维护开户所需数据做新增
 
+		QueryWrapper queryWrapper1=new QueryWrapper();
+		queryWrapper1.eq(coreOrganExpandInfo.getOrganId()!=null,"organ_id",coreOrganExpandInfo.getOrganId());
+		if(baseMapper.selectList(queryWrapper1).size()==0){
+			//机构扩展表没有维护开户所需数据做新增
 			for (Map.Entry<String, Object> entry : entries) {
 				CoreOrganExpandInfo info = new CoreOrganExpandInfo();
 				info.setOrganExpandId(sequence.nextNo());
 				info.setCreatedTime(LocalDateTime.now());
 				info.setUpdatedTime(LocalDateTime.now());
-				info.setDeletedFlag("Y");
+				info.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
 				info.setOrganId(coreOrganExpandInfo.getOrganId());
 				info.setParamName(entry.getKey());
 				info.setParamValue(entry.getValue());
@@ -497,6 +499,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		dto.setBlngSrcTp(coreOrganInfo.getType());
 		dto.setBlngSrcName(coreOrganInfo.getName());
 		dto.setGalleryId(coreAcqGalleryInfo.getGalleryId());
+		dto.setReqApplyId(sequence.nextNo());
 		if(StringUtils.equals(coreOrganInfo.getUserType(), "00")){
 			// 企业开户
 			dto.setAcctType(coreOrganInfo.getUserType());

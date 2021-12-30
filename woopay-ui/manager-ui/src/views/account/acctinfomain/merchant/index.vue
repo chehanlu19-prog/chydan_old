@@ -1,47 +1,11 @@
 <template>
   <div class="mod-config">
+  
     <basic-container>
-
-      <el-form :inline="true" :model="formInline" class="demo-form-inline" ref="formInline">
-        <el-row :gutter="20">
-          <el-col :span="5">
-            <el-form-item label="机构类型" prop="blngSrcTp">
-              <el-select v-model="formInline.blngSrcTp">
-                <el-option v-for="(item,index) in blngSrcTpData" :key="index" :label="item.label" :value="item.value">
-                </el-option>
-              </el-select>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="5">
-            <el-form-item label="机构名称" prop="blngSrcId">
-              <el-select v-model="formInline.blngSrcId">
-                <el-option v-for="(item,index) in acctNoData" :key="index" :label="item.name" :value="item.organId">
-                </el-option>
-              </el-select>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="5">
-            <el-form-item label="账户状态" prop="status">
-              <el-select v-model="formInline.status">
-                <el-option v-for="(item,index) in statusData" :key="index" :label="item.label" :value="item.value">
-                </el-option>
-              </el-select>
-
-            </el-form-item>
-          </el-col>
-          <el-col :span="5">
-            <el-form-item>
-              <el-button type="primary" @click="getDataList">查询</el-button>
-              <el-button @click="resetForm">清空</el-button>
-            </el-form-item>
-          </el-col>
-        </el-row>
-
-
-
-      </el-form>
+  <el-row>
+      <el-button class="filter-item" type="primary" size="small" icon="el-icon-refresh-left" @click="getDataList">刷新
+      </el-button>
+    </el-row>
 
       <div class="avue-crud">
         <el-table :data="dataList" border row-key="unid" v-loading="dataListLoading"
@@ -59,6 +23,9 @@
           <el-table-column prop="acctNo" header-align="center" align="center" label="账户号">
           </el-table-column>
           <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
+          </el-table-column>
+          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型"
+            :formatter="bookTypeFormat">
           </el-table-column>
           <!-- 使用字典 -->
           <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
@@ -79,14 +46,17 @@
 
           <el-table-column prop="status" header-align="center" align="center" label="账户状态" :formatter="stuatusFormat">
           </el-table-column>
+          <el-table-column prop="status" label="账簿状态" header-align="center" align="center"
+            :formatter="bookstatusFormat">
+          </el-table-column>
 
           <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
             <template slot-scope="scope">
               <!-- {{scope.row}} -->
-              <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children"
+             <!-- <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children"
                 @click="openChildren(scope.row)">提现
-              </el-button>
-              <el-button type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row)">详情
+              </el-button> -->
+              <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row)">详情
               </el-button>
               <!-- <el-button type="text" size="small" icon="el-icon-delete"
                 @click="deleteHandle(scope.row.acctNo)">删除</el-button> -->
@@ -287,7 +257,7 @@
             this.accbookstatusData = _data
           }
         })
-        remote('open_type').then(response => {
+        remote('acct_main_status').then(response => {
           const code = response.data.code
           if (code === 0) {
             const _data0 = response.data.data
@@ -313,7 +283,7 @@
         })
 
         getPTSelectDic({
-          type: ''
+          type: 'M'
         }).then(res => {
           const _data1 = res.data.data;
           this.acctNoData = _data1;
@@ -327,28 +297,47 @@
         })
       },
       bookstatusFormat(row, column) {
-        let a = this.accbookstatusData.find(item => item.value == row.bookType)
-        return a ? a.label : ''
+       if(row.children){
+        return '/'
+       }else{
+
+         let a = this.accbookstatusData.find(item => item.value == row.status)
+         return a ? a.label : ''
+       }
       },
       bookTypeFormat(row, column) {
+        if(row.children){
+         return '/'
+        }else{
         let a = this.booktypeData.find(item => item.value == row.bookType)
         return a ? a.label : ''
+        }
+
       },
       blngSrcTpFormat(row, column) {
         let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
         return a ? a.label : ''
       },
       galleryIdFormat(row, column) {
-        let a1 = this.galleryData.find(item => item.galleryId == row.galleryId)
-        return a1 ? a1.galleryName : ''
+       if(row.children){
+          let a1 = this.galleryData.find(item => item.galleryId == row.galleryId)
+          return a1 ? a1.galleryName : '';
+
+        }else{
+       return '/'
+        }
       },
       acctNoFormat(row, column) {
         let a2 = this.acctNoData.find(item => item.organId == row.blngSrcId)
         return a2 ? a2.name : ''
       },
       stuatusFormat(row, column) {
-        let a3 = this.statusData.find(item => item.value == row.status)
-        return a3 ? a3.label : ''
+       if(row.children){
+       let a3 = this.statusData.find(item => item.value == row.status)
+       return a3 ? a3.label : ''
+       }else{
+       return '/'
+        }
       },
       onSubmit() {
         this.getDataList();

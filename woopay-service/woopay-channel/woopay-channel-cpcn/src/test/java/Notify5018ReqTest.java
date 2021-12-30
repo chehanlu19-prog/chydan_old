@@ -1,6 +1,6 @@
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
-import com.sunyard.woopay.service.channel.cpcn.dto.notice.*;
+import com.sunyard.woopay.service.channel.cpcn.dto.notice.Notice5018ReqTest;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
 import cpcn.institution.tools.util.XmlUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
-import payment.api.util.GUIDGenerator;
 
 import java.net.URLEncoder;
 import java.util.Map;
@@ -35,13 +34,11 @@ public class Notify5018ReqTest {
 	 */
 	@Test
 	public void notice5018ReqTest() throws Exception {
-		Notice5018ReqTest request = new Notice5018ReqTest();
-		request.setInstitutionID("007441");
-		request.setOrderNo(GUIDGenerator.genGUID());
-		request.setTxSN(GUIDGenerator.genGUID());
-		request.setAmount("10000");
-		request.setStatus("30");
-		request.setPaymentWay("00");
+		String jsonStr = "{\"institutionID\":\"007441\",\"traceNo\":\"4200001300202112229670776928\",\"qRPaymentType\":\"31\",\"responseCode\":\"SUCCESS\",\"actualCardType\":\"40\",\"payAmount\":\"5000\",\"actualPayType\":\"\",\"applyCodeNO\":\"\",\"supplementRegion\":\"\",\"udID\":\"\",\"amount\":\"5000\",\"payeeAccountNumber\":\"50007441000239935\",\"orderNo\":\"2112221155168484795184063\",\"responseTime\":\"20211222115530820\",\"payerID\":\"o1clR5LtVCR6C5GtQPnARa5OOscA\",\"txSN\":\"526004798667882496\",\"payerUserFee\":\"0\",\"paymentWay\":\"80\",\"payeeUserFee\":\"0\",\"expireTime\":\"20211222120516839\",\"qRPaymentWay\":\"51\",\"bankTraceNo\":\"4200001300202112229670776928\",\"subOpenID\":\"\",\"availableSplitAmount\":\"0\",\"responseMessage\":\"支付成功\",\"status\":\"30\"}";
+		Notice5018ReqTest request = JSONUtil.toBean(jsonStr, Notice5018ReqTest.class);
+		request.setOrderNo("525046146909863936");
+		request.setTxSN("525046156258967552");
+		request.setStatus("40");
 		log.info("请求参数{}", JSONUtil.toJsonStr(request));
 		request.process();
 		String requestMessage = URLEncoder.encode(request.getRequestMessage(), "UTF-8");
@@ -56,6 +53,7 @@ public class Notify5018ReqTest {
 		if(notifyService == null){
 			throw new RuntimeException("不支持该交易类型");
 		}
+		notifyService.execute(document);
 		notifyService.execute(document);
 	}
 }

@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.account.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
 
 import java.util.List;
@@ -47,9 +48,30 @@ public interface AcctInfoElecBookService extends IService<AcctInfoElecBook> {
      */
     Boolean insert(AcctInfoElecBook acctInfoElecBook);
 
+    /**
+     * 查询电子账簿
+     * @param acctNo
+     * @param bookType
+     * @return
+     */
     ElecBookPo queryElecBook(String acctNo, String bookType);
 
-	R deleteInfo(String bookNo);
+    /**
+     * 根据账簿编号，查询账簿信息
+     * @param bookNo
+     * @return
+     */
+    AcctInfoElecBook findOne(String bookNo);
 
-	R updateinfo(AcctInfoElecBook acctInfoElecBook);
+    /**
+     * 退款分账，查询统计（余额账簿+退款备付金账簿+在途账簿）可用余额
+     * @param acctNo
+     * @return
+     */
+    CollectionPo countRefundAmt(String acctNo);
+
+
+    R deleteInfo(String bookNo);
+
+    R updateinfo(AcctInfoElecBook acctInfoElecBook);
 }

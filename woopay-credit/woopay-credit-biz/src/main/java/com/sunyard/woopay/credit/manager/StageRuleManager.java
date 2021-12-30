@@ -68,9 +68,13 @@ public class StageRuleManager {
         sumRepayAmt = eachRepayAmt.multiply(BigDecimal.valueOf(numOfPayment));
         // 计算首付金额
         BigDecimal firstPayAmt = amt.subtract(sumRepayAmt);
+		List<CaclStageRuleRespDto.RepayListDto> repayList = null;
+        if(BigDecimal.ZERO.compareTo(eachRepayAmt)>-1){
+			return CaclStageRuleRespDto.build(repayList,"1","分期金额为0，不可分期");
+		}
         // 预生成还款计划
-        List<CaclStageRuleRespDto.RepayListDto> repayList = createRepayInfo(firstPayAmt, eachRepayAmt, numOfPayment, acctPeriod);
-        return CaclStageRuleRespDto.build(repayList);
+        repayList = createRepayInfo(firstPayAmt, eachRepayAmt, numOfPayment, acctPeriod);
+        return CaclStageRuleRespDto.build(repayList,"0","可分期");
     }
 
     private List<CaclStageRuleRespDto.RepayListDto> createRepayInfo(BigDecimal firstPayAmt, BigDecimal eachRepayAmt, int numOfPayment, int acctPeriod) {

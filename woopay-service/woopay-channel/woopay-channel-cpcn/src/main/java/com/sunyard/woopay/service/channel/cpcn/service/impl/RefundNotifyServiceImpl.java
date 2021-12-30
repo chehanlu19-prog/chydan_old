@@ -2,6 +2,8 @@ package com.sunyard.woopay.service.channel.cpcn.service.impl;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.NumberUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.RefundNotifyQueueConfig;
@@ -47,6 +49,18 @@ public class RefundNotifyServiceImpl implements NotifyService {
 		RefundNotifyDto refundNotifyDto = new RefundNotifyDto();
 		//转为通知发送实体
 		BeanUtils.copyProperties(notice5028Request,refundNotifyDto);
+		if(StringUtils.isNotEmpty(notice5028Request.getAmount())){
+			String amount = NumberUtils.centToYuanAsString(notice5028Request.getAmount());
+			refundNotifyDto.setAmount(amount);
+		}
+		if(StringUtils.isNotEmpty(notice5028Request.getCancelAmount())){
+			String cancelAmount = NumberUtils.centToYuanAsString(notice5028Request.getCancelAmount());
+			refundNotifyDto.setCancelAmount(cancelAmount);
+		}
+		if(StringUtils.isNotEmpty(notice5028Request.getReturnPayeeUserFee())){
+			String returnPayeeUserFee = NumberUtils.centToYuanAsString(notice5028Request.getReturnPayeeUserFee());
+			refundNotifyDto.setReturnPayeeUserFee(returnPayeeUserFee);
+		}
 		String message = JSONUtil.toJsonStr(refundNotifyDto);
 		//组装队列消息
 		String messageDto = new PageMessageTool().pageMessageDto(message);

@@ -1,8 +1,10 @@
 package com.sunyard.woopay.exchange.dto;
 
 import com.sunyard.woopay.common.core.annotation.Amount;
+import com.sunyard.woopay.common.core.annotation.MatchPatternList;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -39,6 +41,7 @@ public class GoodInfo {
     /**
      * 商品图片
      */
+    @MatchPatternList(regexp = {"", Regulars.regEx3, Regulars.regEx12, Regulars.regEx13, Regulars.regEx14}, matchAll = false)
     @ApiModelProperty(value = "商品图片")
     private String goodImage;
 

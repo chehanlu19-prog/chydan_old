@@ -71,7 +71,6 @@
           await getOpenWindowData(row.organId)
             .then(async (res) => {
               this.userType = row.userType;
-              this.formDataProtectAccount = row;
               await this.resolutionData(res.data.data.base);
               if (row.userType == "00") {
                 this.dialogTitle = "企业用户开户信息维护";
@@ -91,6 +90,7 @@
                 this.formDataProtectAccount.retailerRegNumber = row.uniqueId;
                 this.formDataProtectAccount.managerCredentialType = "0";
               }
+              this.formDataProtectAccount = {...row,...this.formDataProtectAccount};
               this.protectVisible = true;
             })
             .catch((err) => {

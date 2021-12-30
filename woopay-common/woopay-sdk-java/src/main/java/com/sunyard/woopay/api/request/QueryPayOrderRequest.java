@@ -32,7 +32,7 @@ public class QueryPayOrderRequest implements WoopayRequestContent<QueryPayOrderR
 
     @Override
     public String getUrl() {
-        return "/exchange/order/pay/query";
+        return "/exchange/order/pay/queryInfo";
     }
 
     @Override

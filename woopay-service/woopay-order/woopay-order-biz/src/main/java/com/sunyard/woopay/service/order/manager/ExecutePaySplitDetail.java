@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -28,7 +29,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -100,14 +100,12 @@ public class ExecutePaySplitDetail {
 		List<OrderLogSplit> bookList = new ArrayList<>();
 		Map splitMap = new HashMap();
 		//更新订单表分账状态为：分账中
-		ordPay.setSplitStatus(SplitStatusEnum.SPLITING.getCode());
-		ordPay.setUpdatedTime(LocalDateTime.now());
-		if(!orderLogPayService.updateById(ordPay)){
+		if(!orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.SPLITING.getCode())){
 			log.info("更新订单号：【{}】的分账状态为分账中时，更新失败",ordPay.getOrderId());
 			throw new OrderException("更新订单分账状态失败");
 		}
 		log.info("分平台服务费:商户收款户->平台服务费");
-		OrderLogSplit platSplit =splitCreate("00",ordPay.getPlatFeeAmt(),ordPay.getOrderId(),mchAcctElecBook,platElecBookList);
+		OrderLogSplit platSplit =splitCreate(SplitTypeEnum.PLATFORM.getCode(),ordPay.getPlatFeeAmt(),ordPay.getOrderId(),mchAcctElecBook,platElecBookList);
 		orderLogSplitService.saveInfo(platSplit);
 		if(platSplit.getSplitStatus().equals(SplitStatusEnum.WAIT_SPLIT.getCode())){
 			galleryList.add(platSplit);
@@ -118,10 +116,10 @@ public class ExecutePaySplitDetail {
 		}
 
 		log.info("分退款备付金:商户收款户->退款备付金");
-		OrderLogSplit refundSplit =splitCreate("01",ordPay.getRefundPreAmt(),ordPay.getOrderId(),mchAcctElecBook,mchRefundElecBook);
+		OrderLogSplit refundSplit =splitCreate(SplitTypeEnum.MCH_REFUND_COVER.getCode(),ordPay.getRefundPreAmt(),ordPay.getOrderId(),mchAcctElecBook,mchRefundElecBook);
 		orderLogSplitService.saveInfo(refundSplit);
 		if(!refundSplit.getSplitStatus().equals(SplitStatusEnum.ACCT_SUCCESS.getCode())){
-			bookList.add(platSplit);
+			bookList.add(refundSplit);
 		}
 
 		log.info("营销分账");

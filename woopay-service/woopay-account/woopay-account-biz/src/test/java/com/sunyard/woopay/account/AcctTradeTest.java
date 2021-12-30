@@ -34,10 +34,10 @@ public class AcctTradeTest {
 		request.setGalleryId("517796156869181440");
 		request.setBookType("01");
 
-		request.setAcctType("01");
+//		request.setAcctType("01");
 		request.setOrderId("20211219123626");
 		request.setTrxScenes("02");
-		request.setRemark("测试测试");
+//		request.setRemark("测试测试");
 
 		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
 		System.out.println( "返回消息:" + respMsg );
@@ -52,27 +52,27 @@ public class AcctTradeTest {
 
 	@Test
 	public void splitAcct() {
-		String apiUrl = "http://127.0.0.1:9002/trade/acct/split";
+		String apiUrl = "http://127.0.0.1:9002/acct/trade/split";
 		AmtSplitAcctReqDto request = new AmtSplitAcctReqDto();
 
 		List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
 		AmtSplitAcctReqDto.SplitInfo splitInfo1 = new AmtSplitAcctReqDto.SplitInfo();
-		splitInfo1.setPayBookNo("100001");
-		splitInfo1.setRecvBookNo("000001");
-		splitInfo1.setSplitAmount("15");
+		splitInfo1.setPayBookNo("623927243089510400");
+		splitInfo1.setRecvBookNo("623927243089510400");
+		splitInfo1.setSplitAmount("10");
 		splitInfo1.setSplitId("A" + DateUtils.getDateTime());
-		splitInfo1.setTrxScenes("01");
-		splitInfo1.setDescription("测试1");
+		splitInfo1.setTrxScenes("05");
+		splitInfo1.setDescription("测试退款分账");
 		splitInfos.add(splitInfo1);
 
-		AmtSplitAcctReqDto.SplitInfo splitInfo2 = new AmtSplitAcctReqDto.SplitInfo();
+		/*AmtSplitAcctReqDto.SplitInfo splitInfo2 = new AmtSplitAcctReqDto.SplitInfo();
 		splitInfo2.setPayBookNo("100001");
 		splitInfo2.setRecvBookNo("100003");
 		splitInfo2.setSplitAmount("25");
 		splitInfo2.setSplitId("B" + DateUtils.getDateTime());
 		splitInfo2.setTrxScenes("01");
 		splitInfo2.setDescription("测试2");
-		splitInfos.add(splitInfo2);
+		splitInfos.add(splitInfo2);*/
 
 		request.setSplitInfos(splitInfos);
 

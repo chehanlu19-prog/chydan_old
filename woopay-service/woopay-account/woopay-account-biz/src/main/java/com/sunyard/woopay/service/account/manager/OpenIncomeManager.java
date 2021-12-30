@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -72,7 +73,7 @@ public class OpenIncomeManager {
             // 查询进件进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
-                            .eq(AcctLogApply::getDeletedFlag, "0")
+                            .eq(AcctLogApply::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
                             .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, userIncomeApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userIncomeApplyReqDto.getBlngSrcId())
@@ -100,7 +101,6 @@ public class OpenIncomeManager {
                 acctLogApply.setApplyType(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
                 acctLogApplyService.insert(acctLogApply);
             }
-
             // 组装通道请求参数
             R result = executeIntoPiece(userIncomeApplyReqDto, acctLogApply, acctInfoMain);
 

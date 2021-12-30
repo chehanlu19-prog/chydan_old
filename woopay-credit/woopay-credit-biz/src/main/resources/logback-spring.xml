@@ -41,10 +41,18 @@
 		<!--</triggeringPolicy>-->
 	</appender>
 
+	<!--输出到logstash的appender-->
+	<appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+		<!--可以访问的logstash日志收集端口-->
+		<destination>172.30.63.206:4560</destination>
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>
+	</appender>
+
 	<!-- 日志输出级别 -->
 	<root level="${APP_LEVEL}">
 		<appender-ref ref="FILE" />
 		<appender-ref ref="STDOUT" />
+		<appender-ref ref="LOGSTASH" />
 	</root>
 
 	<logger name="druid.sql.DataSource" level="${APP_LEVEL}"/>

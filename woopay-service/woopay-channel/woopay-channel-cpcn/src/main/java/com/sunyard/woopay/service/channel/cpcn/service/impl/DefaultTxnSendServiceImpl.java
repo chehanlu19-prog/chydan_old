@@ -26,13 +26,13 @@ public class DefaultTxnSendServiceImpl implements TxnSendService {
         baseRequest.process();
         String requestSignature = URLEncoder.encode(baseRequest.getRequestSignature(), "UTF-8");
         String requestMessage = URLEncoder.encode(baseRequest.getRequestMessage(), "UTF-8");
-        log.debug("txnCode=[{}],request plaintext=[{}]", baseRequest.getTxCode(), baseRequest.getRequestPlainText());
-        log.debug("txnCode=[{}],request message=[{}]", baseRequest.getTxCode(), requestMessage);
-        log.debug("txnCode=[{}],request signature=[{}]", baseRequest.getTxCode(), requestSignature);
+        log.info("txnCode=[{}],request plaintext=[{}]", baseRequest.getTxCode(), baseRequest.getRequestPlainText());
+        log.info("txnCode=[{}],request message=[{}]", baseRequest.getTxCode(), requestMessage);
+        log.info("txnCode=[{}],request signature=[{}]", baseRequest.getTxCode(), requestSignature);
         // 生成发送报文
         String sendMessage = new StringBuffer().append("message=").append(requestMessage).append("&signature=").append(requestSignature).toString();
         String response = HttpUtil.post(url, sendMessage);
-        log.debug("txnCode=[{}],response data=[{}]", baseRequest.getTxCode(), response);
+        log.info("txnCode=[{}],response data=[{}]", baseRequest.getTxCode(), response);
         // 处理返回数据
         String data[] = response.split(",");
         if (ArrayUtil.isEmpty(data) || data.length < 2) {

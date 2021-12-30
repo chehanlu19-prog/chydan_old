@@ -1,7 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.common.core.constant.enums.NotifyCreditStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
@@ -14,6 +14,8 @@ import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.xxl.job.core.context.XxlJobHelper;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +57,7 @@ public class RefundSplitSchedule {
 	/**
 	 * 执行退款分账
 	 */
+	@XxlJob("refundSplitHandler")
 	public void refundSplitSchedule(){
 		log.info("退款分账定时任务开始：");
 		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.queryByOrderStatus("",SplitStatusEnum.WAIT_SPLIT.getCode(),"","00");
@@ -66,28 +69,34 @@ public class RefundSplitSchedule {
 			try {
 				if(orderLogRefund.getRefundId().equals(orderLogRefund.getPrntRefundId())){
 					log.info("该退款订单为父退款订单，无需处理！");
+					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 					continue;
 				}
 				//1.根据源支付订单号，源外部订单号查询支付订单流水号
 				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
 				log.info("退款原订单信息：{}",orderLogPay);
+				if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
+					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",orderLogPay.getOrderId());
+					continue;
+				}
 				//退款详细流程
 				Map resultMap = executeRefundSplit.refundSplitDetail(orderLogPay,orderLogRefund);
 				log.info("分账信息：{}",resultMap);
 				List<OrderLogSplit> galleryList = (List<OrderLogSplit>) resultMap.get("galleryList");
 				List<OrderLogSplit> bookList = (List<OrderLogSplit>) resultMap.get("bookList");
 				OrderLogSplit loanSplit = (OrderLogSplit) resultMap.get("loanSplit");
-				//通道分账
-				boolean galleryFlag =paySplitSchedule.gallerySplit(galleryList);
-				if(!galleryFlag){
+				//调支付通道进行支付分账处理
+				if(!paySplitSchedule.gallerySplit(galleryList)){
 					log.info("通道分账失败！");
 					continue;
 				}
 				//更新退款订单表的落账处理状态为：已分账
 				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.SPLIT_SUCCESS.getCode(),"","");
 				if (bookList.size()>0) {
-					if(!accountManage.tradeAcctSplit(bookList)){
-						continue;
+					for (OrderLogSplit orderLogSplit:bookList){
+						if(!accountManage.tradeAcctSplit(bookList)){
+							continue;
+						}
 					}
 					//批量更新分账信息 已记账
 					orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
@@ -103,18 +112,20 @@ public class RefundSplitSchedule {
 						throw new RuntimeException("不支持该交易类型");
 					}
 					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
-					//更新退款订单表的信贷通知状态为：已记账
+				/*	//更新退款订单表的信贷通知状态为：已记账
 					boolean updateFlag = orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", "","", NotifyCreditStatusEnum.MCH_NOTIFY_SUCCESS.getCode());
 					if(!updateFlag){
 						log.info("更新退款订单表的信贷通知状态为：已记账失败");
 						continue;
-					}
+					}*/
 				}
 			}catch (Exception e){
-				log.info("当前订单号【{}】退款分账失败",orderLogRefund.getRefundId(),e);
+				log.info("当前退款订单号【{}】分账失败",orderLogRefund.getRefundId(),e);
+				XxlJobHelper.log(e);
 			}
 		}
 	}
+
 	/**
 	 * 商户退款通知
 	 * @return

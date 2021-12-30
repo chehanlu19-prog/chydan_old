@@ -15,11 +15,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CustomerCreditQuotaRespDto {
 
+	@ApiModelProperty(value = "可用额度")
+	private String usableQuota;
+
 	@ApiModelProperty(value = "授信额度")
-	private String usableAmt;
+	private String defaultQuota;
 
-//	@ApiModelProperty(value = "授信结果")
-//	private String decisionResult;
-
+	@ApiModelProperty(value = "是否可以分期")
+	private String canStage;
 
 }

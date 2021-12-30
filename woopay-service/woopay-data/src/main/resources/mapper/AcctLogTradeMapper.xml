@@ -44,4 +44,17 @@
                         <result property="reserve3" column="RESERVE3"/>
                         <result property="reserve4" column="RESERVE4"/>
             </resultMap>
+
+      <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
+            <result property="count" column="COUNT"/>
+            <result property="sumAmt" column="SUM_AMT"/>
+      </resultMap>
+
+      <!--统计商户记账日在途退款出金总额-->
+      <select id="countOutPendAmt" resultMap="collectionPoMap" parameterType="map">
+            SELECT count(1) as COUNT,SUM(IFNULL(ACCT_AMT, 0)) as SUM_AMT FROM acct_log_trade
+            WHERE TRX_SCENES='06' AND TYPE='03' AND ACCT_DRCTN='-' ACCT_DATE=#{acctDate}
+            AND ACCT_NO=(SELECT ACCT_NO FROM acct_info_main WHERE BLNG_SRC_ID=#{blngSrcId} AND BLNG_SRC_TP=#{blngSrcTp} );
+      </select>
+
 </mapper>

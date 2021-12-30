@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -14,6 +15,7 @@ import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -84,7 +86,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		QueryPayOrderRespOrderInfoDto queryPayOrderRespOrderInfoDto = new QueryPayOrderRespOrderInfoDto();
 		queryPayOrderRespOrderInfoDto.setSubject(orderLogPay.getSubject());//订单标题
 		queryPayOrderRespOrderInfoDto.setSumAmt(String.valueOf(orderLogPay.getOrderSumAmt()));//订单总金额
-		queryPayOrderRespOrderInfoDto.setOrderPayAmt(String.valueOf(orderLogPay.getOrderPayAmt()));//订单应付金额
+		queryPayOrderRespOrderInfoDto.setOrderPayAmt(String.valueOf(orderLogPay.getPayAmt()));//订单应付金额
 		queryPayOrderRespOrderInfoDto.setMerchantId(orderLogPay.getMerchantId());//商户编号
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识
@@ -100,6 +102,39 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
 			List<StageInfoDto> stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), StageInfoDto.class);
 			queryPayOrderRespDto.setStageInfoDtos(stageInfoDtos);
+		}
+
+		//devcInfo
+		if(orderLogPay.getDevcInfo()!=null && orderLogPay.getDevcInfo()!=""){
+			String devcInfoStr = StringEscapeUtils.unescapeJava(orderLogPay.getDevcInfo());
+			if (devcInfoStr.startsWith("\"")) {
+				devcInfoStr = devcInfoStr.substring(1, devcInfoStr.length());
+			}
+			if (devcInfoStr.endsWith("\"")) {
+				devcInfoStr = devcInfoStr.substring(0, devcInfoStr.length() - 1);
+			}
+			DevcInfo devcInfo = ConvertUtils.convertData(JSONObject.parseObject(devcInfoStr),DevcInfo.class);
+			queryPayOrderRespDto.setDevcInfo(devcInfo);
+		}
+
+
+		//goodInfoList
+		if(orderLogPay.getGoodInfoList()!=null && orderLogPay.getGoodInfoList()!=""){
+			List<GoodInfo> goodInfoList = JSONUtil.toList(orderLogPay.getGoodInfoList(), GoodInfo.class);
+			queryPayOrderRespDto.setGoodInfoList(goodInfoList);
+		}
+
+		//merchantRemark
+		if(orderLogPay.getMerchantRemark()!=null && orderLogPay.getMerchantRemark()!=""){
+			String merchantRemarkStr = StringEscapeUtils.unescapeJava(orderLogPay.getMerchantRemark());
+			if (merchantRemarkStr.startsWith("\"")) {
+				merchantRemarkStr = merchantRemarkStr.substring(1, merchantRemarkStr.length());
+			}
+			if (merchantRemarkStr.endsWith("\"")) {
+				merchantRemarkStr = merchantRemarkStr.substring(0, merchantRemarkStr.length() - 1);
+			}
+			MerchantRemarkDto merchantRemark = ConvertUtils.convertData(JSONObject.parseObject(merchantRemarkStr),MerchantRemarkDto.class);
+			queryPayOrderRespDto.setMerchantRemark(merchantRemark);
 		}
 
 		return queryPayOrderRespDto;

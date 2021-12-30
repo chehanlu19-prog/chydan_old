@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,5 +104,17 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
 			return R.failed(false,"修改失败");
 		}
 
+	}
+
+	@Override
+	public AcctInfoElecBook findOne(String bookNo) {
+    	QueryWrapper queryWrapper = new QueryWrapper();
+    	queryWrapper.eq("book_no", bookNo);
+		return super.getOne(queryWrapper);
+	}
+
+	@Override
+	public CollectionPo countRefundAmt(String acctNo) {
+		return baseMapper.countRefundAmt(acctNo);
 	}
 }

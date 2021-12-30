@@ -1,10 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
-import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -25,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Description:账户中心记账
+ * @Description:账户中心记账类服务
  * @Auther: li.xiang
  * @create: 2021/12/7
  */
@@ -45,7 +42,6 @@ public class AccountManage {
 	 * @return
 	 */
 	 public  boolean tradeAcctSplit(List<OrderLogSplit> bookList){
-		 //账户中心-资金分账
 		 log.info("调账户中心-资金记账开始");
 		 if(bookList.size()<=0){
 			 log.info("该订单没有需要记账的分账流水！");
@@ -59,7 +55,14 @@ public class AccountManage {
 			 splitInfo.setPayBookNo(orderLogSplit.getPyerBookNo());
 			 splitInfo.setRecvBookNo(orderLogSplit.getPyeeBookNo());
 			 splitInfo.setSplitAmount(orderLogSplit.getSplitAmt().toString());
-			 splitInfo.setTrxScenes("01");// todo
+			 if(orderLogSplit.getSplitType().equals(SplitTypeEnum.PLATFORM.getCode())
+			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MCH_REFUND_COVER.getCode())
+			 ||orderLogSplit.getSplitType().equals(SplitTypeEnum.FUN_LEND.getCode())
+			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MARK_LEND.getCode())){
+				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
+			 }else{
+				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_REFUND.getCode());
+			 }
 			 splitInfos.add(splitInfo);
 		 }
 		 reqDto.setSplitInfos(splitInfos);
@@ -75,15 +78,16 @@ public class AccountManage {
 
 	/**
 	 * 调账户中心查询账簿信息
+	 * @param orderLogPay
+	 * @param orderType
 	 * @return
 	 */
 	public R queryElecBook(OrderLogPay orderLogPay,String orderType){
 		BookBatchQueryReqDto reqDto = new BookBatchQueryReqDto();
 		List<BookBatchQueryReqDto.ElecBookReqDto> elecBookList = new ArrayList<>();
-		//商户账簿信息 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿
+		//商户账簿信息 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿 06 冻结账簿 07 在途账簿
 		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(), AcctBookTypeEnum.RECV_BOOK.getCode()));
 		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
-
 		if(orderType.equals(OrderTypeEnum.PAY.getCode())){ //00-支付 平台
 			log.info("查平台信息!");
 			R coreResult = coreFeign.getPTDetail(SecurityConstants.FROM_IN);
@@ -93,9 +97,11 @@ public class AccountManage {
 			}
 			Map coreOrganInfo = (Map) coreResult.getData();
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.PLATFORM.getCode(),coreOrganInfo.get("organId").toString(),orderLogPay.getGalleryId(),AcctBookTypeEnum.PLAT_BOOK.getCode()));
-		}else if(orderType.equals(OrderTypeEnum.REFUND.getCode())){ //01-退款 资方
-			if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode())) { //已记账
+			}else if(orderType.equals(OrderTypeEnum.REFUND.getCode())){ //01-退款 资方
+			//资方已放款完成
+			if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode())) {
 				elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.FUNDER_BOOK.getCode()));
+				//资方放款中，则等待资方放款完成后再分账
 			}else if(!orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode())){
 				log.info("需等待资方垫支完成才可进行退款分账操作！");
 				throw new OrderException("需等待资方垫支完成才可进行退款分账操作");
@@ -125,7 +131,7 @@ public class AccountManage {
 		List<BookBatchQueryReqDto.ElecBookReqDto> elecBookList = new ArrayList<>();
 		//商户账簿信息 01-收款账簿
 		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.RECV_BOOK.getCode()));
-		//商户的资金方 05 资金账簿
+		//商户对应的资金方 05 资金账簿
 		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.FUNDER_BOOK.getCode()));
 		reqDto.setElecBookReqDtos(elecBookList);
 		log.info("调账户中心查询账簿信息入参：{}",reqDto);

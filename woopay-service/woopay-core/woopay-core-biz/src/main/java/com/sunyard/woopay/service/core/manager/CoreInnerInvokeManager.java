@@ -1,21 +1,20 @@
 package com.sunyard.woopay.service.core.manager;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
-import com.sunyard.woopay.service.core.service.CoreAcqRouteService;
-import com.sunyard.woopay.service.core.service.CoreOrganBizConfService;
-import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
-import com.sunyard.woopay.service.core.service.CustomerService;
+import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -41,6 +40,8 @@ public class CoreInnerInvokeManager {
 	private final CoreAcqRouteService coreAcqRouteService;
 
 	private final CoreOrganBizConfService coreOrganBizConfService;
+
+	private final CoreCustomerInfService coreCustomerInfService;
 
 	public R<OrgNameResultDto> queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -87,5 +88,25 @@ public class CoreInnerInvokeManager {
 		}
 
 		return R.ok(corePayMethInfoList);
+	}
+
+	public R<List<CoreOrganInfo>> queryOrgInfoListByCondition(OrganInfoQueryDto reqDto) {
+		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
+		BeanUtil.copyProperties(reqDto,coreOrganInfo);
+		List<CoreOrganInfo> coreOrganInfoList = coreOrganInfoService.queryOrgInfoListByCondition(coreOrganInfo);
+
+		return R.ok(coreOrganInfoList);
+	}
+
+	public R<CoreCustomerInf> queryCustomerInfByCondition(CoreCustomerInf reqDto) {
+		log.info("内部接口-查询客户信息入参 {}", JSONUtil.toJsonStr(reqDto));
+		QueryWrapper<CoreCustomerInf> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("DELETED_FLAG", "0");
+		queryWrapper.eq("CUSTOMER_ID", reqDto.getCustomerId());
+		CoreCustomerInf result = coreCustomerInfService.getBaseMapper().selectOne(queryWrapper);
+		if (result != null) {
+			return R.ok(result);
+		}
+		return R.failed("查询客户信息失败");
 	}
 }

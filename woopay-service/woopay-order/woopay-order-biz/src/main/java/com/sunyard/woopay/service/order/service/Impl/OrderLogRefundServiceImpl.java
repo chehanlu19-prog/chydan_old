@@ -53,7 +53,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	public boolean saveInfo(OrderLogRefund orderLogRefund) {
 		LocalDateTime currentTime = LocalDateTime.now();
 		orderLogRefund.setRefundStatus(RefundStatusEnum.WAIT_REFUND.getCode());//1 未退款
-		orderLogRefund.setRefundStatusDesc(RefundStatusEnum.WAIT_REFUND.getCode());
+		orderLogRefund.setRefundStatusDesc(RefundStatusEnum.WAIT_REFUND.getMsg());
 		orderLogRefund.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//1 未落账、2 落账中、3 已落账
 		orderLogRefund.setReqTime(LocalDateTime.now());
 		orderLogRefund.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
@@ -85,6 +85,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		ordRefund.setRefundId(refundId);
 		if(StringUtils.isNotEmpty(refundStatus)){
 			ordRefund.setRefundStatus(refundStatus);
+			ordRefund.setRefundStatusDesc(RefundStatusEnum.get(refundStatus).getMsg());
 		}
 		if(StringUtils.isNotEmpty(splitStatus)){
 			ordRefund.setSplitStatus(splitStatus);
@@ -125,6 +126,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 					queryRefundReqDto.setBeforeDate(queryOrderLogRefundReqDto.getReqTime().get(1).substring(0,10));
 				}
 			}
+			queryWrapper.orderByDesc("refund_id");
 			Page<OrderLogRefund> listPage = baseMapper.queryPage(page,queryRefundReqDto);
 			List<OrderLogRefund> list = listPage.getRecords();
 			queryOrderLogRefundRespDto.setList(list);
@@ -187,7 +189,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			queryWrapper.eq("refund_type",refundType);
 		}
 		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 5, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		return super.list(queryWrapper);
 	}
 

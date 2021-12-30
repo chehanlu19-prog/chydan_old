@@ -19,7 +19,9 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
+import com.sunyard.woopay.data.po.CollectionPo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 账户流水表
@@ -30,4 +32,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface AcctLogTradeMapper extends WoopayBaseMapper<AcctLogTrade> {
 
+    CollectionPo countOutPendAmt(@Param("blngSrcId") String blngSrcId, @Param("blngSrcTp") String blngSrcTp, @Param("acctDate") String acctDate);
 }

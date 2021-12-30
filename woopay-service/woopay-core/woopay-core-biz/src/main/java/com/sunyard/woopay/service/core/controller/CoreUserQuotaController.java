@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.core.controller;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -11,6 +12,7 @@ import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
 import com.sunyard.woopay.service.core.service.UserQuotaService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,6 +29,7 @@ import javax.annotation.Resource;
 @RestController
 @Api(value = "用户授信", tags = "开放接口")
 @RequestMapping(value = "/core/user/quota")
+@Slf4j
 public class CoreUserQuotaController {
 
     @Resource
@@ -41,7 +44,10 @@ public class CoreUserQuotaController {
     @ApiSign
     @Inner(value = false)
     public ApiRespDto<UserQuotaResultDto> apply(@RequestBody ApiReqDto<UserQuotaDto> apiReqDto) {
-        return userQuotaService.apply(apiReqDto);
+		log.info("核心-用户授信 请求参数 {}", JSONUtil.toJsonStr(apiReqDto));
+		ApiRespDto<UserQuotaResultDto> result = userQuotaService.apply(apiReqDto);
+		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
     }
 
 }

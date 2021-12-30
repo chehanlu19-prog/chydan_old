@@ -15,8 +15,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class MerchantCreditQuotaRespDto {
 
-	@ApiModelProperty(value = "授信额度")
-	private String creditQuota;
+	@ApiModelProperty(value = "可用额度")
+	private String defaultQuota;
+
+	@ApiModelProperty(value = "默认额度")
+	private String usableQuota;
+
+	@ApiModelProperty(value = "是否可以分期")
+	private String canStage;
 
 	@ApiModelProperty(value = "授信结果" , example = "1 通过 2 拒绝 3 人工")
 	private String decisionResult;

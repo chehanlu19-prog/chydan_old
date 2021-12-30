@@ -155,6 +155,17 @@
 			<artifactId>woopay-common-mq</artifactId>
 			<version>1.0.0-SNAPSHOT</version>
 		</dependency>
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-common-mq</artifactId>
+			<version>1.0.0-SNAPSHOT</version>
+			<scope>compile</scope>
+		</dependency>
+		<dependency>
+			<groupId>net.logstash.logback</groupId>
+			<artifactId>logstash-logback-encoder</artifactId>
+			<version>5.3</version>
+		</dependency>
 	</dependencies>
 	<build>
 		<plugins>

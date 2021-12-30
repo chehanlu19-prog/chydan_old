@@ -6,37 +6,33 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- *
- * 账务资金余额类型枚举
+ * 信贷状态枚举值
  */
-public enum AcctBindCardEnum implements EnumAware {
+public enum QuotaUpdateEnum implements EnumAware {
 
-
-    PROCESS("P", "处理中"),
-    SMSCODE("A", "短信验证"),
-    PAYMENT("B", "打款验证"),
-    SUCCESS("S", "成功"),
-    FAILED("F", "失败"),;
+    FREEZE("00", "额度冻结"),
+	DISMISS("01", "取消冻结"),
+    DEDUCT("02", "额度扣除");
 
     private String code;
     private String msg;
 
-    private static Map<String, AcctBindCardEnum> map;
+    private static Map<String, QuotaUpdateEnum> map;
 
-    AcctBindCardEnum(String code, String name) {
+    QuotaUpdateEnum(String code, String name) {
         this.code = code;
         this.msg = name;
         put(code, this);
     }
 
-    public static void put(String code, AcctBindCardEnum acctDrctnEnum) {
+    public static void put(String code, QuotaUpdateEnum openAcctProcessEnum) {
         if (MapUtils.isEmpty(map)) {
             map = new HashMap<>();
         }
-        map.put(code, acctDrctnEnum);
+        map.put(code, openAcctProcessEnum);
     }
 
-    public static AcctBindCardEnum get(String code) {
+    public static QuotaUpdateEnum get(String code) {
         return map.get(code);
     }
 
@@ -48,5 +44,9 @@ public enum AcctBindCardEnum implements EnumAware {
     @Override
     public String getMsg() {
         return msg;
+    }
+
+    public static Map<String, QuotaUpdateEnum> getList() {
+        return map;
     }
 }

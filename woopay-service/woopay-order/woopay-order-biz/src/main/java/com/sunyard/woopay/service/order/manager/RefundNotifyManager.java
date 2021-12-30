@@ -2,14 +2,17 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.rabbitmq.client.Channel;
+import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
-import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
+import com.sunyard.woopay.service.channel.dto.notify.RefundNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
@@ -17,16 +20,20 @@ import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:退款结果通知类服务
  * @Auther: li.xiang
  * @create: 2021/12/11
  */
@@ -50,62 +57,71 @@ public class RefundNotifyManager {
 	 * 退款结果通知
 	 * 1.入参校验
 	 * 2.更新退款订单流水表和退款支付通道流水表的订单状态
-	 * 4.如果退款成功，则调信贷中心，额度恢复   TODO 退款失败接着退款直至成功
-	 * 5.调信贷中心，更新还款计划
-	 * 6.更新分账信息表 资方 营销 商户账户
-	 * 7.调营销系统，营销退款回滚
+	 * 3.如果退款成功，则调信贷中心，额度恢复
 	 * @param reqDto
 	 * @return
 	 */
 	public R refundResultNotify(RefundResultNotifyReqDto reqDto){
 		try {
+			log.info("收到退款结果通知入参：{}",reqDto);
+			//查询通道流水号
+			OrderLogGallery orderLogGallery=orderLogGalleryService.getById(reqDto.getRefundGalleryId());
+			if(orderLogGallery==null){
+				log.info("未查询到通道支付流水！");
+				return R.failed("未查询到通道支付流水");
+			}
+			if(!GalleryOrderStatusEnum.PAYTING.getCode().equals(orderLogGallery.getTrxStatus())&&!GalleryOrderStatusEnum.WAIT_PAY.getCode().equals(orderLogGallery.getTrxStatus())){
+				log.info("该退款通道流水已经交易完成");
+				return R.ok("该退款通道流水已经交易完成");
+			}
 			//查询退款订单表
-			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("refund_id",reqDto.getRefundId());
-			OrderLogRefund orderLogRefund =orderLogRefundService.getOne(queryWrapper);
+			OrderLogRefund orderLogRefund =orderLogRefundService.getById(orderLogGallery.getOrderId());
 			if(orderLogRefund == null){
 				return R.failed("未查到退款订单信息！");
 			}
-			//查询通道流水号
-			QueryWrapper galleryWrapper = new QueryWrapper();
-			galleryWrapper.eq("gallery_order_id",reqDto.getRefundGalleryId());
-			OrderLogGallery orderLogGallery =orderLogGalleryService.getOne(galleryWrapper);
-			if(orderLogGallery == null){
-				return R.failed("订单通道流水信息不存在！");
+			if(!RefundStatusEnum.REFUNDING.getCode().equals(orderLogGallery.getTrxStatus())&&!RefundStatusEnum.WAIT_REFUND.getCode().equals(orderLogGallery.getTrxStatus())){
+				log.info("该退款订单流水已经交易完成");
+				return R.ok("该退款订单流水已经交易完成");
 			}
 			//更新通道流水为支付成功、支付失败
-			Boolean galleryFlag = updateGalleryStatus(orderLogGallery,reqDto);
+			log.info("更新退款通道流水状态！");
+			boolean galleryFlag = updateGalleryStatus(orderLogGallery,reqDto);
+			log.info("更新退款订单的通道流水状态结果：{}",galleryFlag);
 			if (!galleryFlag){
 				return R.failed("更新通道订单流水失败！");
 			}
 			//更新退款订单状态，支付成功、支付失败
-			Boolean refundFlag = updateRefundStatus(orderLogRefund,reqDto);
-			if (!refundFlag){
+			log.info("更新退款订单流水状态！");
+			if (!updateRefundStatus(orderLogRefund,reqDto)){
 				return R.failed("更新退款订单流水号失败！");
 			}
-			//根据订单编号的父订单编号查询所有子退款订单
+			log.info("根据订单编号的父订单编号查询所有子退款订单！");
 			QueryWrapper fWrapper = new QueryWrapper();
 			fWrapper.eq("prnt_refund_id",orderLogRefund.getPrntRefundId());
 			List<OrderLogRefund> orderLogRefundList =orderLogRefundService.list(fWrapper);
-			if(orderLogRefundList.size()<=0){
-				return R.failed("未查到退款订单信息！");
-			}
-			boolean prntFlag = true;
-			for(OrderLogRefund orderLogRefund1:orderLogRefundList){
-				if(!orderLogRefund1.getRefundId().equals(orderLogRefund1.getPrntRefundId())){
-					if("0".equals(orderLogRefund1.getRefundStatus()) || "1".equals(orderLogRefund1.getRefundStatus())){
-						prntFlag = false;
-					}
-				}
-			}
-			if(prntFlag){
-				orderLogRefundService.updateRefundStatus(orderLogRefund.getPrntRefundId(),"3","","","");
+			log.info("orderLogRefundList:{}",orderLogRefundList);
+			if(orderLogRefundList.isEmpty()){
+				return R.failed("未查到父退款订单信息！");
 			}
 			boolean flag = reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode());
+			log.info("判断退款是否成功标志：",flag);
 			if(flag){
+				boolean prntFlag = true;
+				for(OrderLogRefund orderLogRefund1:orderLogRefundList){
+					if(!orderLogRefund1.getRefundId().equals(orderLogRefund1.getPrntRefundId())){
+						if("0".equals(orderLogRefund1.getRefundStatus()) || "1".equals(orderLogRefund1.getRefundStatus())){
+							prntFlag = false;
+						}
+					}
+				}
+				if(prntFlag){
+					orderLogRefundService.updateRefundStatus(orderLogRefund.getPrntRefundId(),RefundStatusEnum.REFUND_SUCCESS.getCode(),null,null,null);
+				}
 				//更新主订单表的状态为-退款成功
+				log.info("更新主订单表的状态为-退款成功");
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 				//退还款单的时候，需要调信贷，客户退款通知
+				log.info("退还款单的时候，需要调信贷，客户退款通知");
 				if(orderLogRefund.getRefundType().equals("01")){
 				/*	R refundNotify = intoFeign.custRefundNotify(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId()), SecurityConstants.FROM_IN);
 					if(refundNotify.isFail()){
@@ -126,20 +142,56 @@ public class RefundNotifyManager {
 		}
 	}
 
+
+	@RabbitListener(bindings = @QueueBinding(
+			value = @Queue(value = "woopay_queue_refund_notify", durable = "true"),
+			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	@RabbitHandler
+	public void getRefundResultNotify(Message message,Channel channel) throws IOException {
+		try {
+			log.info("接收到退款结果通知消息:{}",new String(message.getBody()));
+			MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
+			RefundNotifyDto refundNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),RefundNotifyDto.class);
+
+			RefundResultNotifyReqDto reqDto = new RefundResultNotifyReqDto();
+			if(refundNotifyDto.getStatus().equals("20")){
+				reqDto.setOrderStatus("3");
+			}else if(refundNotifyDto.getStatus().equals("30") || refundNotifyDto.getStatus().equals("40")){
+				reqDto.setOrderStatus("4");
+			}else{
+				return;
+			}
+			reqDto.setResponseMessage(refundNotifyDto.getResponseMessage());
+			reqDto.setResponseCode(refundNotifyDto.getResponseCode());
+			reqDto.setApplyAmt(refundNotifyDto.getAmount());
+			reqDto.setRefundGalleryId(refundNotifyDto.getTxSN());
+			reqDto.setResponseTime(refundNotifyDto.getResponseTime());
+			refundResultNotify(reqDto);
+			// 确认消息，从队列移除
+			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
+		} catch (Exception e) {
+			//重新回到队列
+			//requeue =true 重回队列，false 丢弃
+			channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
+		}
+	}
+
 	/**
 	 * 更新退款订单状态
 	 * @param orderLogRefund
 	 * @param reqDto
 	 * @return
 	 */
-	public Boolean updateRefundStatus(OrderLogRefund orderLogRefund,RefundResultNotifyReqDto reqDto){
+	public boolean updateRefundStatus(OrderLogRefund orderLogRefund,RefundResultNotifyReqDto reqDto){
 		OrderLogRefund orderLogFund1 = new OrderLogRefund();
 		orderLogFund1.setRefundId(orderLogRefund.getRefundId());
 		orderLogFund1.setRefundStatus(reqDto.getOrderStatus());
+		orderLogFund1.setRefundStatusDesc(reqDto.getResponseMessage());
 		orderLogFund1.setRefundTime(reqDto.getResponseTime());
 		orderLogFund1.setRespCode(reqDto.getResponseCode());
 		orderLogFund1.setRespMsg(reqDto.getResponseMessage());
 		orderLogFund1.setUpdatedTime(LocalDateTime.now());
+		log.info("更新退款订单的状态orderLogFund1入参：{}",orderLogFund1);
 		return orderLogRefundService.updateById(orderLogFund1);
 	}
 
@@ -149,17 +201,19 @@ public class RefundNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public Boolean updateGalleryStatus(OrderLogGallery orderLogGallery,RefundResultNotifyReqDto reqDto){
+	public boolean updateGalleryStatus(OrderLogGallery orderLogGallery,RefundResultNotifyReqDto reqDto){
 		OrderLogGallery orderLogGallery1 = new OrderLogGallery();
-		BeanUtils.copyProperties(orderLogGallery,orderLogGallery1);
-		if(!"3".equals(reqDto.getOrderStatus())){
+		orderLogGallery1.setGalleryOrderId(orderLogGallery.getGalleryOrderId());
+		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
 			orderLogGallery1.setTrxStatus("4");//3 已支付、4支付失败
 		}else{
 			orderLogGallery1.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
 		}
+		orderLogGallery1.setActualAmt(new BigDecimal(reqDto.getApplyAmt()));
 		orderLogGallery1.setRespCode(reqDto.getResponseCode());
 		orderLogGallery1.setRespMsg(reqDto.getResponseMessage());
 		orderLogGallery1.setUpdatedTime(LocalDateTime.now());
+		log.info("更新退款订单的通道流水状态入参：{}",orderLogGallery1);
 		return orderLogGalleryService.updateById(orderLogGallery1);
 	}
 

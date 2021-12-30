@@ -3,8 +3,8 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -20,9 +20,7 @@ import com.sunyard.woopay.service.account.exception.AccountException;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import com.sunyard.woopay.service.channel.dto.request.SignApplyDto;
-import com.sunyard.woopay.service.channel.dto.request.SignStatusQuerySto;
 import com.sunyard.woopay.service.channel.dto.response.SignApplyResDto;
-import com.sunyard.woopay.service.channel.dto.response.SignStatusQueryResSto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +59,6 @@ public class OpenSignApplyManager {
             log.info("收到签约申请请求:{}", JSONUtil.toJsonStr(userSignApplyReqDto));
             // 校验请求参数
             userSignApplyReqDto.validateParam();
-
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
@@ -72,11 +69,10 @@ public class OpenSignApplyManager {
             if(null == acctInfoMain){
                 return R.failed("未查询到电子账户记录！");
             }
-
             // 校验开户状态，开户完成才能进行签约
             AcctLogApply acctLogApply1 = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
-                            .eq(AcctLogApply::getDeletedFlag, "0")
+                            .eq(AcctLogApply::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
                             .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.OPEN_APPLY.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
@@ -84,11 +80,10 @@ public class OpenSignApplyManager {
             if(null==acctLogApply1 || !StringUtils.equals(acctLogApply1.getApplyStatus(), "S")){
                 return R.failed("电子账户未完成开户申请，请先完成开户！");
             }
-
             // 查询签约进度
             AcctLogApply acctLogApply = acctLogApplyService.getOne(
                     Wrappers.<AcctLogApply>query().lambda()
-                            .eq(AcctLogApply::getDeletedFlag, "0")
+                            .eq(AcctLogApply::getDeletedFlag, DeletedFlagEnum.DEFAULT.getCode())
                             .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.SIGN_APPLY.getCode())
                             .eq(AcctLogApply::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
@@ -180,7 +175,6 @@ public class OpenSignApplyManager {
             signApplyDto.setProtocolNumber(reqDto.getProtocolNumber());
             signApplyDto.setOperationType("10");
             signApplyDto.setImmediatelySign("10");
-
             String protocolSignerType = reqDto.getProtocolSignerType();
             if(StringUtils.equals(protocolSignerType, "20")){
                 signApplyDto.setAgentName(reqDto.getConsigneePersonInfo().getName());
@@ -193,52 +187,5 @@ public class OpenSignApplyManager {
             log.error("签约入网请求数据，组装处理失败！！！", e);
             throw new AccountException(AcctBizError.BUILD_REQUEST_DATA_ERR);
         }
-    }
-
-    /**
-     * TODO 定时任务触发，签约结果查询
-     * @param acctLogApply
-     * @return
-     */
-    public R signApplyQueryHandler(AcctLogApply acctLogApply){
-        try {
-            log.info("收到开户申请请求:{}", JSONUtil.toJsonStr(acctLogApply));
-            // 组装通道请求参数
-            SignStatusQuerySto signStatusQuerySto = new SignStatusQuerySto();
-            signStatusQuerySto.setApplyNo(acctLogApply.getGalleryBackId());
-            log.info("发送用户签约状态查询请求至通道前置，参数：{}", JSONUtil.toJsonStr(signStatusQuerySto));
-
-            // 调用通道前置接口
-            R result = cpcnServiceFeign.signStatusQuery(signStatusQuerySto, SecurityConstants.FROM_IN);
-            log.info("发送用户签约状态查询请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
-            // 处理回执结果，封装应答
-            return buildSignApplyQueryResponse(result, acctLogApply);
-
-        } catch (Exception e) {
-            log.error("影印件采集上传，处理异常失败！！！", e);
-            return R.failed(RespCode.FAIL.value(), e.getMessage());
-        }
-    }
-
-    /**
-     * 签约结果查询，处理结果
-     * @param result
-     * @param acctLogApply
-     * @return
-     */
-    private R buildSignApplyQueryResponse(R result, AcctLogApply acctLogApply) {
-        if(result.getCode() != CommonConstants.SUCCESS){
-            return R.failed(result.getMsg());
-        }
-        // 解析通道回执明细数据
-        SignStatusQueryResSto signStatusQueryResSto = ConvertUtils.convertData(result.getData(), SignStatusQueryResSto.class);
-        if(StringUtils.equals(signStatusQueryResSto.getStatus(), "10")){
-            acctLogApply.setReserve1(JSONUtil.toJsonStr(signStatusQueryResSto));
-            acctLogApply.setApplyStatus("S");
-            // 更新签约结果
-            acctLogApplyService.update(acctLogApply);
-            return R.ok(signStatusQueryResSto);
-        }
-        return R.failed(signStatusQueryResSto);
     }
 }

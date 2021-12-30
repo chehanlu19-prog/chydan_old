@@ -3,6 +3,9 @@ package com.sunyard.woopay.service.core.dto;
 import com.sunyard.woopay.common.core.annotation.NotContainChinese;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.annotation.RangeValues;
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -13,7 +16,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "设备信息")
-public class DevcInfo {
+public class DevcInfo implements ApiReqContentDto {
 
 	/**
 	 * IMEI设备识别码
@@ -80,4 +83,11 @@ public class DevcInfo {
 	 */
 	@ApiModelProperty(value = "WIFI名称")
 	private String wifiName;
+
+	@Override
+	public void validateParam() {
+		if (StringUtils.isEmpty(this.ip)) {
+			throw new ParamValidateMissException("MISSING PARAM IP ","ip信息不能为空");
+		}
+	}
 }

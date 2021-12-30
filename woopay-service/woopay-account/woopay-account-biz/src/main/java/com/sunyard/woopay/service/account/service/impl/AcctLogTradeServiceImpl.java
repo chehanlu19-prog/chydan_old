@@ -21,6 +21,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
 import com.sunyard.woopay.data.mapper.AcctLogTradeMapper;
+import com.sunyard.woopay.data.po.CollectionPo;
+import com.sunyard.woopay.service.account.dto.req.CountOutPendAmtReqDto;
+import com.sunyard.woopay.service.account.dto.resp.CountOutPendAmtRespDto;
 import com.sunyard.woopay.service.account.service.AcctLogTradeService;
 import org.springframework.stereotype.Service;
 
@@ -55,5 +58,10 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("order_id", orderId);
         return super.getOne(queryWrapper);
+    }
+
+    @Override
+    public CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String acctDate) {
+        return baseMapper.countOutPendAmt(blngSrcId, blngSrcTp, acctDate);
     }
 }

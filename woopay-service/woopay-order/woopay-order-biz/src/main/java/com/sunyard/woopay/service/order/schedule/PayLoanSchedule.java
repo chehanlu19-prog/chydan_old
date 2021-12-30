@@ -1,18 +1,12 @@
 package com.sunyard.woopay.service.order.schedule;
 
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustLoanNotifyReqDto;
-import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
-import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
@@ -25,8 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -88,13 +80,9 @@ public class PayLoanSchedule {
 		boolean successFlag = orderLogSplit.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode());
 		if (successFlag){
 			//更新支付订单表的订单状态为：已垫资
-			OrderLogPay orderLogPay = new OrderLogPay();
-			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode());
-			orderLogPay.setRespCode(orderLogSplit.getRespCode());
-			orderLogPay.setRespMsg(orderLogSplit.getRespMsg());
-			orderLogPay.setOrderId(orderLogSplit.getOrderId());
-			orderLogPay.setUpdatedTime(LocalDateTime.now());
-			orderLogPayService.updateById(orderLogPay);
+			ordPay.setRespCode(orderLogSplit.getRespCode());
+			ordPay.setRespMsg(orderLogSplit.getRespMsg());
+			orderLogPayService.updateFunderPayStatus(ordPay,FunderPayStatusEnum.FUNDER_PAY_SUCCESS.getCode());
 
 			List<OrderLogSplit> bookList = new ArrayList<>();
 			bookList.add(orderLogSplit);
@@ -105,45 +93,26 @@ public class PayLoanSchedule {
 			//更新分账流水状态 已记账
 			orderLogSplitService.updateSplitStatus(orderLogSplit, SplitStatusEnum.ACCT_SUCCESS.getCode());
 			//更新支付订单表的订单状态为：已记账
-			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.ACCT_SUCCESS.getCode());
-			orderLogPay.setUpdatedTime(LocalDateTime.now());
-			orderLogPayService.updateById(orderLogPay);
+			orderLogPayService.updateFunderPayStatus(ordPay,FunderPayStatusEnum.ACCT_SUCCESS.getCode());
 
 			//调信贷中心 放款结果通知
 			CustLoanNotifyReqDto reqDto = loanNotifyReqDto(ordPay,orderLogSplit);
 			log.info("调信贷中心发起放款服务入参：【{}】",reqDto);
 			R loanResult =intoFeign.loanNotify(reqDto,SecurityConstants.FROM_IN);
 			log.info("调信贷中心发起放款服务出参：【{}】",loanResult);
-			if(!loanResult.isSuccess() || loanResult.getData()==null){
+			if(!loanResult.isSuccess()){
 				log.info("调信贷中心发起放款服务失败，失败原因：【{}】",loanResult.getMsg());
 				return;
 			}
 			//更新支付订单表的订单状态为：已通知
-			LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(loanResult.getData(),LoanNotifyRespDto.class);
-			orderLogPay.setOrderId(orderLogSplit.getOrderId());
-			orderLogPay.setFunderPayStatus(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
-			orderLogPay.setIouCreateStatus("3");//1 全额无借据、2 未生成、3 已生成
-			orderLogPay.setQuotaUpdateStatus("02");//00 额度冻结、01 取消冻结、02 额度扣除
-			orderLogPay.setIouId(loanNotifyRespDto.getIouId());
-			orderLogPay.setIouSumAmt(orderLogSplit.getSplitAmt());
-			orderLogPay.setUpdatedTime(LocalDateTime.now());
-			orderLogPayService.updateById(orderLogPay);
+			orderLogPayService.updateFunderPayStatus(ordPay,FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
 		}
 	}
 
 	public CustLoanNotifyReqDto loanNotifyReqDto(OrderLogPay ordPay, OrderLogSplit orderLogSplit){
 		CustLoanNotifyReqDto reqDto = new CustLoanNotifyReqDto();
-		BeanUtils.copyProperties(ordPay,reqDto);
-		reqDto.setGalleryName("");
+		reqDto.setOrderId(ordPay.getOrderId());
 		reqDto.setGalleryOrderId(orderLogSplit.getSplitId());
-		reqDto.setBorrowDate(ordPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		reqDto.setLoanAmt(orderLogSplit.getSplitAmt().toString());
-		JSONUtil.toJsonStr(ordPay.getStageInfo());
-		//分期信息
-		if(StringUtils.isNotEmpty(ordPay.getStageInfo())){
-			List<CaclStageRuleRespDto.RepayListDto> stageInfoDtos = JSONUtil.toList(ordPay.getStageInfo(), CaclStageRuleRespDto.RepayListDto.class);
-			reqDto.setRepayList(stageInfoDtos);
-		}
 		return reqDto;
 	}
 }

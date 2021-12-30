@@ -238,6 +238,11 @@
                 com.sunyard
             </groupId>
         </dependency>
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+            <version>5.3</version>
+        </dependency>
     </dependencies>
     <description>
         woopay 通用用户权限管理系统业务处理模块
