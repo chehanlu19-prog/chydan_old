@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:退款分账记账定时服务
  * @Auther: li.xiang
  * @create: 2021/12/22
  */
@@ -92,7 +92,7 @@ public class RefundSplitAcctSch {
 					}
 				}
 				if(orderAcctFlag){
-					//更新退款订单表的落账处理状态为：已记账
+					//更新主退款订单表的分账状态为：已记账
 					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 				}
 				if(orderLogSplit.getSplitType().equals(SplitTypeEnum.REFUND_FUN.getCode())){
