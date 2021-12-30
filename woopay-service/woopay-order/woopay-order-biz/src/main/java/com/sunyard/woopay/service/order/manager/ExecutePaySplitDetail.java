@@ -158,7 +158,7 @@ public class ExecutePaySplitDetail {
 		orderLogSplit.setSplitAmt(splitAmt);//分账金额
 		orderLogSplit.setPyerSrcTp(pyerElecBook.getBlngSrcTp());
 		orderLogSplit.setPyerId(pyerElecBook.getBlngSrcId());
-		orderLogSplit.setPyerAcctNo(pyerElecBook.getBookNo());
+		orderLogSplit.setPyerAcctNo(pyerElecBook.getAcctNo());
 		orderLogSplit.setPyerName(pyerElecBook.getAcctName());
 		orderLogSplit.setPyerBookNo(pyerElecBook.getBookNo());
 		orderLogSplit.setPyerOutAcctNo(pyerElecBook.getOutUserId());
