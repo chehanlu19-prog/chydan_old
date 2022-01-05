@@ -10,12 +10,11 @@ import java.util.Map;
  */
 public enum RepayStatusEnum implements EnumAware {
 
-    WAIT_REPAY("1", "待还款"),
-	REPAYTING("2", "还款中"),
-	REPAY_SUCCESS("3", "已还款"),
-	REPAY_FAILD("4", "还款失败"),
-    OVERDUE("5", "已逾期"),
-    ACCT_SUCCESS("6", "已记账");
+    NO_REPAY("0", "不涉及"),
+	WAIT_REPAY("1", "待还款"),
+	REPAY_SUCCESS("2", "已完成"),
+	PART_REPAY("3", "部分还款"),
+    OVERDUE("4", "已逾期");
 
     private String code;
     private String msg;

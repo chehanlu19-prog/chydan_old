@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
@@ -70,7 +69,6 @@ public class RefundSplitSchedule {
 			try {
 				if(orderLogRefund.getRefundId().equals(orderLogRefund.getPrntRefundId())){
 					log.info("该退款订单为父退款订单，无需处理！");
-					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 					continue;
 				}
 				//1.根据源支付订单号，源外部订单号查询支付订单流水号
@@ -80,12 +78,12 @@ public class RefundSplitSchedule {
 					log.info("原交易订单未记账成功，等待记账成功后再处理！");
 					continue;
 				}
-				if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
+			/*	if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
 					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",orderLogPay.getOrderId());
 					//更新退款订单表的分账状态为：已记账
 					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 					continue;
-				}
+				}*/
 				//退款详细流程
 				Map resultMap = executeRefundSplit.refundSplitDetail(orderLogPay,orderLogRefund);
 				log.info("分账信息：{}",resultMap);
