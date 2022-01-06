@@ -3,10 +3,7 @@ package com.sunyard.woopay.service.order.manager;
 import cn.hutool.json.JSONUtil;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -145,6 +142,10 @@ public class PayNotifyManager {
 			//更新订单表的额度变更状态
 			creditOrdPay.setOrderId(orderLogPay.getOrderId());
 			creditOrdPay.setUpdatedTime(LocalDateTime.now());
+			//商家分账金额
+			BigDecimal spiltAmt = orderLogPay.getPlatFeeAmt().add(orderLogPay.getGalleryFeeAmt()).add(orderLogPay.getRefundPreAmt());
+			//商家到账金额
+			creditOrdPay.setMerchantActualAmt(orderLogPay.getOrderSumAmt().subtract(spiltAmt));
 			log.info("更新支付订单流水表的额度变更状态入参:{}",creditOrdPay);
 			if(!orderLogPayService.updateById(creditOrdPay)){
 				log.info("更新支付订单流水表的额度变更状态失败！");
@@ -180,6 +181,7 @@ public class PayNotifyManager {
 		if(!orderLogGalleryService.updateByOrderInfo(orderLogGallery)){
 			throw new OrderException("更新支付通道流水表失败");
 		}
+
 		OrderLogPay orderLogPay = new OrderLogPay();
 		orderLogPay.setOrderId(ordPay.getOrderId());
 		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
@@ -188,6 +190,11 @@ public class PayNotifyManager {
 		orderLogPay.setRespCode(reqDto.getRespCode());
 		orderLogPay.setRespMsg(reqDto.getRespMsg());
 		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+		if(BizTypeEnum.ALL.getCode().equals(ordPay.getBizType())){
+			orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());
+		}else if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
+			orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
+		}
 		if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
 			orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
 			orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));

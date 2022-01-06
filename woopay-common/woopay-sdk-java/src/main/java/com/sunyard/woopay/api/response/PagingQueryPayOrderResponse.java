@@ -64,6 +64,10 @@ public class PagingQueryPayOrderResponse extends WoopayResponseContent {
 		 * 订单状态
 		 */
 		private String orderStatus;
+		/**
+		 * 还款状态
+		 */
+		private String repayStatus;
 
 		/**
 		 * 商品信息

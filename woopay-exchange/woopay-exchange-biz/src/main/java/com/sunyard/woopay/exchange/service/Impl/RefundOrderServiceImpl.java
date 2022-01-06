@@ -2,7 +2,6 @@ package com.sunyard.woopay.exchange.service.Impl;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -15,7 +14,6 @@ import com.sunyard.woopay.exchange.dto.RefundOrderRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
-import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.InvokeRefundRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryRespDto;
@@ -41,7 +39,6 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 
 	@Override
 	public void bizValidate(ApiReqDto request, RefundOrderReqDto reqContentDto, Map<String, Object> context) {
-
 		// 1. 查询原支付订单流水记录
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		//当平台订单号不为空时，优先按照平台订单号进行查询
@@ -50,28 +47,9 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		}else{
 			payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		}
-
 		R result = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
 		log.info("查询到原支付订单流水：{}", JSONUtil.toJsonStr(result));
 		verifyPayOrder(result, context);
-
-		// 2. 查询退款订单流水记录
-		OrderRefundQueryReqDto orderRefundQueryReqDto = new OrderRefundQueryReqDto();
-		orderRefundQueryReqDto.setOutRefundId(reqContentDto.getOutRfndOrdId());
-		R result1 = woopayOrderFeign.queryOrderRefund(orderRefundQueryReqDto);
-		log.info("查询退款预下单流水，回执：{}", JSONUtil.toJsonStr(result1));
-		verifyRefundOrder(result1);
-	}
-
-	/**
-	 * 校验退款订单流水
-	 *
-	 * @param result
-	 */
-	private void verifyRefundOrder(R result) {
-		if (result.isSuccess()) {
-			throw new OrderPayDealException(OrderPayDealError.OUT_ORDER_ID_IS_REPEAT);
-		}
 	}
 
 	/**
@@ -88,9 +66,6 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		PayOrderQueryRespDto payOrderQueryRespDto = JSONUtil.toBean(JSONUtil.parseObj(result.getData()), PayOrderQueryRespDto.class);
 		if (null == payOrderQueryRespDto) {
 			throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_NO_ERROR);
-		}
-		if (!StringUtils.equals(OrderStatusEnum.PAY_SUCCESS.getCode(), payOrderQueryRespDto.getOrderStatus())) {
-			throw new OrderPayDealException(OrderPayDealError.ORI_PAY_ORDER_STATUS_FAILD);
 		}
 		context.put("PayOrderQueryRespDto", payOrderQueryRespDto);
 	}

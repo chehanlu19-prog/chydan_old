@@ -100,10 +100,12 @@ public class AccountManage {
 		}else if(orderType.equals(OrderTypeEnum.REFUND.getCode())){ //01-退款 资方
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(), AcctBookTypeEnum.FREE_BOOK.getCode()));
 			//资方已放款完成
-			if (orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode())) {
+			if (BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())
+					&& orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode())) {
 				elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.FUNDER.getCode(),orderLogPay.getFunderId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.FUNDER_BOOK.getCode()));
 				//资方放款中，则等待资方放款完成后再分账
-			}else if(!orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode())){
+			}else if(BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType()) &&
+					(!orderLogPay.getFunderPayStatus().equals(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode()))){
 				log.info("需等待资方垫支完成才可进行退款分账操作！");
 				throw new OrderException("需等待资方垫支完成才可进行退款分账操作");
 			}

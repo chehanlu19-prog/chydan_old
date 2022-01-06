@@ -54,7 +54,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
 		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
-		orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());//1 待还款 2 还款中 3 已记账 4 已逾期
+		orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());//0-不涉及 1-待还款 2-已完成 3-部分还款 4-已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
 		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
 		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
@@ -90,13 +90,14 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			queryWrapper.eq("merchant_id",merchantId);
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
-			if(orderStatus.equals("4")){//待还款
+			if(QueryTypeEnum.WAIT_REPAY.getCode().equals(orderStatus)){//待还款
 				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
 				queryWrapper.eq("repay_status", RepayStatusEnum.WAIT_REPAY.getCode());//还款状态：待还款
 				queryWrapper.eq("biz_type", BizTypeEnum.STAGE.getCode());//分期支付
-			}else if(orderStatus.equals("7")){//已完成
+			}else if(QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)){//已完成
 				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-			}else if(orderStatus.equals("8")){//已逾期
+				queryWrapper.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(),RepayStatusEnum.REPAY_SUCCESS.getCode());//还款状态：已完成
+			}else if(QueryTypeEnum.OVERDUE.getCode().equals(orderStatus)){//已逾期
 				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
 				queryWrapper.eq("repay_status",RepayStatusEnum.OVERDUE.getCode());//还款状态：已逾期
 				queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());//分期支付

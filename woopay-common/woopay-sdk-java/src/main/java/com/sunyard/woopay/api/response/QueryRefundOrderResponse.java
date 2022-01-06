@@ -52,14 +52,29 @@ public class QueryRefundOrderResponse extends WoopayResponseContent {
 	private String createdTime;
 
 	/**
-	 * 申请退款金额
+	 * 用户实际已支付金额
+	 */
+	private String customerPayAmt;
+
+	/**
+	 * 用户实际已退款金额
+	 */
+	private String customerRefundedAmt;
+
+	/**
+	 * 商家退款金额
 	 */
 	private String applyAmt;
 
 	/**
-	 * 已完成退款金额
+	 * 已完成商家退款金额
 	 */
 	private String refundedAmt;
+
+	/**
+	 * 退款完成时间
+	 */
+	private String finishedTime;
 
 	/**
 	 * 订单状态
@@ -67,41 +82,7 @@ public class QueryRefundOrderResponse extends WoopayResponseContent {
 	private String orderStatus;
 
 	/**
-	 * 退款明细信息
+	 * 账单日期
 	 */
-	private List<QueryRefundOrderDetailInfoDto> queryRefundOrderDetailInfoDtos;
-
-	@Data
-	public static class QueryRefundOrderDetailInfoDto {
-
-		/**
-		 * 子退款单号
-		 */
-		private String subRfndOrdId;
-
-		/**
-		 * 原支付单订单号
-		 */
-		private String orderId;
-
-		/**
-		 * 原订单支付金额
-		 */
-		private String orderPayAmt;
-
-		/**
-		 * 实际退款金额
-		 */
-		private String refundedAmt;
-
-		/**
-		 * 退款状态
-		 */
-		private String refundStatus;
-
-		/**
-		 * 退款完成时间
-		 */
-		private String finishedTime;
-	}
+	private String billDate;
 }

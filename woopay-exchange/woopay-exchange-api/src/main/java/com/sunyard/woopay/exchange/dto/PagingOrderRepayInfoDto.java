@@ -42,6 +42,9 @@ public class PagingOrderRepayInfoDto {
 	@ApiModelProperty(value = "订单状态")
 	private String orderStatus;
 
+	@ApiModelProperty(value = "还款状态")
+	private String repayStatus;
+
 	@ApiModelProperty(value = "商品信息")
 	private Object goodInfoList;
 
