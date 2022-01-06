@@ -134,6 +134,10 @@ public class QuerySchedule {
 		}
 		for(OrderLogRefund orderLogRefund :orderLogRefundList){
 			try{
+				if(orderLogRefund.getRefundId().equals(orderLogRefund.getPrntRefundId())){
+					log.info("退款父订单无需主动查询退款结果！");
+					continue;
+				}
 				String galleryId = galleryOrderId(orderLogRefund.getRefundId(),"");
 				if(StringUtils.isEmpty(galleryId)){
 					log.info("未查询到退款中的原通道流水号");
