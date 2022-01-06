@@ -18,13 +18,11 @@ import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.InvokeRefundRespDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
-import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
@@ -56,19 +54,9 @@ public class RefundManage {
 	@Autowired(required = false)
 	private IntoFeign intoFeign;
 
-	@Autowired(required = false)
-	private CpcnServiceFeign cpcnServiceFeign;
-
-	@Autowired
-	private ExecuteRefundSplit executeRefundSplit;
-
-	@Autowired
-	private RefundNotifyManager refundNotifyManager;
-
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogAdjustService orderLogAdjustService;
-	private final OrderLogGalleryService orderLogGalleryService;
 	/**
 	 * 订单退款
 	 * 1 判断订单是否符合退款条件
@@ -256,6 +244,22 @@ public class RefundManage {
 				if(logRefund.getPrntRefundId().equals(logRefund.getRefundId())){
 					BeanUtils.copyProperties(logRefund, orderRefundQueryRespDto);
 					orderRefundQueryRespDto.setCreatedTime(logRefund.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+					//查询商家应退金额
+					log.info("退款信息查询调用支付订单查询入参{}"+logRefund.getRefundOriOrderId());
+					OrderLogPay orderLogPay = orderLogPayService.getById(logRefund.getRefundOriOrderId());
+					if(null == orderLogPay){
+						return R.failed("未查询到源订单信息");
+					}
+					log.info("退款信息查询调用支付订单查询出参{}"+orderLogPay);
+					if(null != orderLogPay.getMerchantActualAmt()){
+						String mchRefundAmt = orderLogPay.getMerchantActualAmt().toString();
+						orderRefundQueryRespDto.setMchRefundAmt(new BigDecimal(mchRefundAmt));
+					}else{
+						//商家分账金额
+						BigDecimal spiltAmt = orderLogPay.getPlatFeeAmt().add(orderLogPay.getGalleryFeeAmt()).add(orderLogPay.getRefundPreAmt());
+						//商家到账金额
+						orderRefundQueryRespDto.setMchRefundAmt(orderLogPay.getOrderSumAmt().subtract(spiltAmt));
+					}
 					continue;
 				}
 				//获取子退款订单记录
