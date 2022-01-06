@@ -38,7 +38,7 @@ public class CustBorrowApply implements FunderRequestContent<ResultRespDto> {
 	private String currency;
 
 	@ApiModelProperty(value="场景信息")
-	private ScenesInfo scenesInfo;
+	private String scenesInfo;
 
 	@ApiModelProperty(value="保留字段")
 	private Object reserved;
