@@ -530,11 +530,11 @@ public class CreditQuotaManager {
 			orderInfoDto.setCreatedTime(DateUtils.yy_MM_ddToyyMMdd(reqDto.getOrderInfo().getCreatedTime()));
 			custBorrowApply.setOrderInfo(orderInfoDto);
 			//TODO scenesInfo应该是Dto,不是String
-			String scenesInfo = reqDto.getScenesInfo();
-			if(null != scenesInfo){
-				ScenesInfo scenesInfoDto = JSONUtil.toBean(scenesInfo,ScenesInfo.class);
-				custBorrowApply.setScenesInfo(scenesInfoDto);
-			}
+//			String scenesInfo = reqDto.getScenesInfo();
+//			if(null != scenesInfo){
+//				ScenesInfo scenesInfoDto = JSONUtil.toBean(scenesInfo,ScenesInfo.class);
+//				custBorrowApply.setScenesInfo(scenesInfoDto);
+//			}
 			log.info("客户借款申请入参：{}",custBorrowApply);
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustBorrowApply(custBorrowApply);
