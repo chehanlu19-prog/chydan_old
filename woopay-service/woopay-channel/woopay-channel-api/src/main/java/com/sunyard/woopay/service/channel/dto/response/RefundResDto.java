@@ -1,0 +1,43 @@
+package com.sunyard.woopay.service.channel.dto.response;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * @ClassName RefundResDto
+ * @PACKAGE_NAME: com.sunyard.woopay.service.channel.dto.response
+ * @Company: 杭州信雅达科技有限公司
+ * @Author: guangw.dang
+ * @Date: 2021/11/25 15:17
+ * @Version: V1.0
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@ApiModel(value = "退款响应参数")
+public class RefundResDto {
+
+    @ApiModelProperty(value = "退款流水号")
+    private String txSN;
+    @ApiModelProperty(value = "退款金额，单位：元")
+    private String amount;
+    @ApiModelProperty(value = "撤销金额,单位：元")
+    private String cancelAmount;
+    @ApiModelProperty(value = "退款回单流水号")
+    private String refundTraceNo;
+    @ApiModelProperty(value = "退款结果补充域（json 字符串）")
+    private String supplementRegion;
+    @ApiModelProperty(value = "返还收款用户手续费总金额,单位：元")
+    private String returnPayeeUserFee;
+    @ApiModelProperty(value = "退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票")
+    private String status;
+    @ApiModelProperty(value = "退款时间")
+    private String responseTime;
+    @ApiModelProperty(value = "响应代码")
+    private String responseCode;
+    @ApiModelProperty(value = "响应消息")
+    private String responseMessage;
+}

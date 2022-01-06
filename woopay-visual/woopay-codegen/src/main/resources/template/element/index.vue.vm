@@ -1,49 +1,10 @@
 <template>
   <div class="mod-config">
     <basic-container>
-      <el-form ref="searchForm" :inline="true" :model="search" label-width="120px">
-          #if($columns.length%3 == 0)
-            #set($rows = $columns.length/3)
-          #else
-            #set($rows = $columns.length/3 +1)
-          #end
-          #foreach($row in [1..$rows])
-          <el-row>
-              #if($columns)
-              #foreach($column in $columns)
-                #set($currentRow = $currentRow + 1)
-                <el-col :span="8">
-                    <el-form-item label="机构号" prop="orgId">
-                        <el-input v-model="search.orgId" style="width:240px" placeholder="请输入内容" clearable></el-input>
-                    </el-form-item>
-                </el-col>
-                #if($currentRow%2 == 0)
-                  #break
-                #end
-              #end
-
-              <el-col  :push="8" :span="8">
-                  <el-button
-                          class="filter-item"
-                          style="margin-left: 10px;"
-                          type="primary"
-                          icon="el-icon-search"
-                          @click="selectOpenCorpInfoList('0')"
-                  >查 询</el-button>
-                  <el-button
-                          class="filter-item"
-                          style="margin-left: 10px;"
-                          icon="el-icon-delete"
-                          @click="handleReset('searchForm')"
-                  >清 空</el-button>
-              </el-col>
-                #end
-          </el-row>
-          #end
-      </el-form>
       <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
         <el-form-item>
           <el-button v-if="permissions.${moduleName}_${pathName}_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>
+          <el-button v-if="permissions.${moduleName}_${pathName}_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>
         </el-form-item>
       </el-form>
 
@@ -91,7 +52,7 @@
 </template>
 
 <script>
-  import {fetchList, delObj} from '@/api/${moduleName}/${pathName}'
+  import {fetchList, delObj} from '@/api/${pathName}'
   import TableForm from './${pathName}-form'
   import {mapGetters} from 'vuex'
   export default {
@@ -100,6 +61,7 @@
         dataForm: {
           key: ''
         },
+        searchForm: {},
         dataList: [],
         pageIndex: 1,
         pageSize: 10,
@@ -160,6 +122,10 @@
           this.$message.success('删除成功')
           this.getDataList()
         })
+      },
+      //  导出excel
+      exportExcel() {
+        this.downBlobFile('/${moduleName}/${pathName}/export', this.searchForm,'${pathName}.xlsx')
       }
     }
   }

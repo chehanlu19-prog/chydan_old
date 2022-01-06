@@ -31,6 +31,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
+import org.springframework.context.annotation.Primary;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -47,6 +48,7 @@ import java.util.Set;
  * @author woopay
  */
 @Slf4j
+@Primary
 @RequiredArgsConstructor
 public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 
@@ -65,7 +67,7 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 	public UserDetails loadUserByUsername(String username) {
 		Cache cache = cacheManager.getCache(CacheConstants.USER_DETAILS);
 		if (cache != null && cache.get(username) != null) {
-			return (WoopayUser) cache.get(username).get();
+			return cache.get(username, WoopayUser.class);
 		}
 
 		R<UserInfo> result = remoteUserService.info(username, SecurityConstants.FROM_IN);
@@ -113,7 +115,7 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 
 		return new WoopayUser(user.getUserId(), user.getDeptId(), user.getPhone(), user.getAvatar(), user.getTenantId(),
 				user.getUsername(), SecurityConstants.BCRYPT + user.getPassword(), enabled, true, true,
-				!CommonConstants.STATUS_LOCK.equals(user.getLockFlag()), authorities);
+				!CommonConstants.STATUS_LOCK.equals(user.getLockFlag()), authorities,user.getOrganId(),user.getOrganName(),user.getOrganType());
 	}
 
 }

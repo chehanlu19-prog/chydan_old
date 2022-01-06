@@ -19,16 +19,20 @@
 
 package com.sunyard.woopay.admin.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.admin.api.dto.UserDTO;
 import com.sunyard.woopay.admin.api.entity.SysUser;
-import com.sunyard.woopay.admin.api.entity.SysUserRole;
-import com.sunyard.woopay.admin.service.SysRoleService;
-import com.sunyard.woopay.admin.service.SysUserRoleService;
+import com.sunyard.woopay.admin.api.vo.UserExcelVO;
+import com.sunyard.woopay.admin.mapper.SysUserMapper;
 import com.sunyard.woopay.admin.service.SysUserService;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.data.datascope.DataScope;
+import com.sunyard.woopay.common.data.datascope.DataScopeFuncEnum;
+import com.sunyard.woopay.common.excel.annotation.RequestExcel;
+import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -37,10 +41,10 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -53,9 +57,9 @@ import java.util.List;
 @Api(value = "user", tags = "用户管理模块")
 public class SysUserController {
 
+	private final SysUserMapper userMapper;
+
 	private final SysUserService userService;
-	private final SysRoleService sysRoleService;
-	private final SysUserRoleService sysUserRoleService;
 
 	/**
 	 * 获取指定用户全部信息
@@ -178,40 +182,41 @@ public class SysUserController {
 	}
 
 	/**
-	 * 通过角色ID查询用户姓名
-	 * @param roleCode
-	 * @return 用户姓名
+	 * 导出excel 表格
+	 * @param userDTO 查询条件
+	 * @return
 	 */
-	@GetMapping("/roleCodeQuery/{roleCode}")
-	public R getRoleCode(@PathVariable String roleCode) {
-		QueryWrapper queryWrapper =new QueryWrapper<>();
-		queryWrapper.eq("role_code",roleCode);
-		Integer roleId = sysRoleService.getOne(queryWrapper).getRoleId();
-
-		QueryWrapper queryWrapperU =new QueryWrapper<>();
-		queryWrapperU.eq("role_id",roleId);
-		List<SysUserRole> sysUserRoleList = sysUserRoleService.list(queryWrapperU);
-		List<String> userNameList = new ArrayList<>();
-		for (SysUserRole sysUserRole : sysUserRoleList){
-			String userName = userService.getById(sysUserRole.getUserId()).getUsername();
-			userNameList.add(userName);
-		}
-		return R.ok(userNameList);
+	@ResponseExcel
+	@GetMapping("/export")
+	@PreAuthorize("@pms.hasPermission('sys_log_export')")
+	public List export(UserDTO userDTO) {
+		return userService.listUser(userDTO);
 	}
 
 	/**
-	 * 获取用户下拉框映射
+	 * 导入用户
+	 * @param excelVOList 用户列表
+	 * @param bindingResult 错误信息列表
+	 * @return R
 	 */
-	@GetMapping("/userInfo/getSelect")
-	public R getSelect() {
+	@PostMapping("/import")
+	@PreAuthorize("@pms.hasPermission('sys_log_export')")
+	public R importUser(@RequestExcel List<UserExcelVO> excelVOList, BindingResult bindingResult) {
+		return userService.importUser(excelVOList, bindingResult);
+	}
+
+	@Inner(value = false)
+	@GetMapping("/count")
+	public R get() {
+		DataScope dataScope = new DataScope();
+		dataScope.setFunc(DataScopeFuncEnum.COUNT);
+		dataScope.setDeptIds(CollUtil.newArrayList(14, 15, 16));
+		return R.ok(userMapper.selectCountByScope(Wrappers.emptyWrapper(), dataScope));
+	}
+
+	@GetMapping("/userSelect")
+	public R userSelect(){
 		return R.ok(userService.getSelect());
 	}
 
-	/**
-	 * 获取用户下拉框映射
-	 */
-	@GetMapping("/userInfo/getSelectRefund")
-	public R getSelectRefund() {
-		return R.ok(userService.getSelectRefund());
-	}
 }

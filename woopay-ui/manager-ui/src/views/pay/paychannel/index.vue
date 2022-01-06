@@ -103,6 +103,12 @@ export default {
       })
     },
     handleUpdate: function(row, index, done, loading) {
+      if (row.appId && row.appId.indexOf('*') > 0) {
+          row.appId = undefined
+      }
+      if (row.channelMchId && row.channelMchId.indexOf('*') > 0) {
+          row.channelMchId = undefined
+      }
       putObj(row).then(data => {
         this.$message.success('修改成功')
         done()

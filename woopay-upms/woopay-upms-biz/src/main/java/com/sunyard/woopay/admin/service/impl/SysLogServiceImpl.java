@@ -85,7 +85,6 @@ public class SysLogServiceImpl extends ServiceImpl<SysLogMapper, SysLog> impleme
 			wrapper.ge(SysLog::getCreateTime, sysLog.getCreateTime()[0]).le(SysLog::getCreateTime,
 					sysLog.getCreateTime()[1]);
 		}
-		wrapper.orderByDesc(SysLog::getId);
 
 		return baseMapper.selectPage(page, wrapper);
 	}

@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * @author wd
+ * @author li.xiang
  * @program: woopay
  * @description: 业务类型枚举
  * @date 2021-04-14 09:33:04
@@ -14,9 +14,10 @@ import java.util.Map;
  */
 public enum BizTypeEnum implements EnumAware{
 
-	ONLINE("A", "线上支付"),
-	UNDERLINE("B", "线下支付"),
-	;
+	ALL("00", "全额"),
+	STAGE("01", "分期"),
+	REPAY("02", "还款");
+
 
 	private String code;
 	private String msg;
@@ -38,6 +39,10 @@ public enum BizTypeEnum implements EnumAware{
 
 	public static BizTypeEnum get(String code) {
 		return map.get(code);
+	}
+
+	public static Map<String, BizTypeEnum> getList() {
+		return map;
 	}
 
 	@Override

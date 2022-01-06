@@ -39,10 +39,9 @@
 </template>
 
 <script>
-import { addObj, delObj, fetchList, putObj } from "@/api/admin/client";
-import { tableOption } from "@/const/crud/admin/client";
-import { validatenull } from "@/util/validate";
-import { mapGetters } from "vuex";
+import {addObj, delObj, fetchList, putObj} from "@/api/admin/client";
+import {tableOption} from "@/const/crud/admin/client";
+import {mapGetters} from "vuex";
 
 export default {
   name: "Client",
@@ -100,11 +99,14 @@ export default {
         });
     },
     handleUpdate: function (row, index, done) {
-      if (validatenull(row.accessTokenValidity)) {
+      if (this.validatenull(row.accessTokenValidity)) {
         row.accessTokenValidity = 60 * 60 * 12;
       }
-      if (validatenull(row.refreshTokenValidity)) {
+      if (this.validatenull(row.refreshTokenValidity)) {
         row.refreshTokenValidity = 60 * 60 * 24 * 30;
+      }
+      if (this.validatenull(row.additionalInformation)) {
+        row.additionalInformation = undefined;
       }
 
       putObj(row).then(() => {
@@ -114,12 +116,16 @@ export default {
       });
     },
     handleSave: function (row, done) {
-      if (validatenull(row.accessTokenValidity)) {
+      if (this.validatenull(row.accessTokenValidity)) {
         row.accessTokenValidity = 60 * 60 * 12;
       }
-      if (validatenull(row.refreshTokenValidity)) {
+      if (this.validatenull(row.refreshTokenValidity)) {
         row.refreshTokenValidity = 60 * 60 * 24 * 30;
       }
+      if (this.validatenull(row.additionalInformation)) {
+        row.additionalInformation = undefined;
+      }
+
       addObj(row).then(() => {
         this.$message.success("添加成功");
         this.refreshChange();

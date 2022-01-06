@@ -171,6 +171,11 @@ public interface SecurityConstants {
 	String CLIENT_CREDENTIALS = "client_credentials";
 
 	/**
+	 * 客户端编号
+	 */
+	String CLIENT_ID = "client_id";
+
+	/**
 	 * 用户ID字段
 	 */
 	String DETAILS_USER_ID = "id";
@@ -199,6 +204,21 @@ public interface SecurityConstants {
 	 * 用户部门字段
 	 */
 	String DETAILS_DEPT_ID = "deptId";
+
+	/**
+	 * 用户机构id
+	 */
+	String DETAILS_ORGAN_ID = "organId";
+
+	/**
+	 * 用户机构名称
+	 */
+	String DETAILS_ORGAN_NAME = "organName";
+
+	/**
+	 * 用户机构类型
+	 */
+	String DETAILS_ORGAN_TYPE = "organType";
 
 	/**
 	 * 租户ID 字段

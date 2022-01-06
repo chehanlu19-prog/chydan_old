@@ -1,0 +1,31 @@
+package com.sunyard.woopay.credit.dto.req;
+
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
+import com.sunyard.woopay.credit.exception.IntoException;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.util.List;
+
+/**
+ * @description:放款通知
+ * @author: ali.lv
+ * @create: 2021/12/12 11:14 上午
+ **/
+@Data
+public class CustLoanNotifyReqDto implements ApiReqContentDto {
+
+	@ApiModelProperty("订单号")
+	private String orderId;
+
+	@ApiModelProperty("支付交易流水")
+	private String galleryOrderId;
+
+
+	@Override
+	public void validateParam() {
+		IntoException.isEmpty("订单号",orderId);
+		IntoException.isEmpty("支付交易流水",galleryOrderId);
+	}
+}

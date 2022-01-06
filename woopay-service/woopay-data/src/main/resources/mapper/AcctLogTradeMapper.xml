@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.AcctLogTradeMapper">
+
+  <resultMap id="acctLogTradeMap" type="com.sunyard.woopay.data.entity.AcctLogTrade">
+                  <id property="acctId" column="ACCT_ID"/>
+                        <result property="acctNo" column="ACCT_NO"/>
+                        <result property="bookNo" column="BOOK_NO"/>
+                        <result property="trxScenes" column="TRX_SCENES"/>
+                        <result property="orderId" column="ORDER_ID"/>
+                        <result property="srcAcctId" column="SRC_ACCT_ID"/>
+                        <result property="type" column="TYPE"/>
+                        <result property="acctDrctn" column="ACCT_DRCTN"/>
+                        <result property="acctAmt" column="ACCT_AMT"/>
+                        <result property="acctAmtType" column="ACCT_AMT_TYPE"/>
+                        <result property="acctDate" column="ACCT_DATE"/>
+                        <result property="currency" column="CURRENCY"/>
+                        <result property="createdTime" column="CREATED_TIME"/>
+                        <result property="updatedTime" column="UPDATED_TIME"/>
+                        <result property="remark" column="REMARK"/>
+                        <result property="reserve1" column="RESERVE1"/>
+                        <result property="reserve2" column="RESERVE2"/>
+                        <result property="reserve3" column="RESERVE3"/>
+                        <result property="reserve4" column="RESERVE4"/>
+            </resultMap>
+
+      <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
+            <result property="count" column="COUNT"/>
+            <result property="sumAmt" column="SUM_AMT"/>
+      </resultMap>
+
+      <!--统计商户记账日在途退款出金总额-->
+      <select id="countOutPendAmt" resultMap="collectionPoMap" parameterType="map">
+            SELECT count(1) as COUNT,SUM(IFNULL(ACCT_AMT, 0)) as SUM_AMT FROM acct_log_trade
+            WHERE TRX_SCENES='06' AND TYPE='03' AND ACCT_DRCTN='-' ACCT_DATE=#{acctDate}
+            AND ACCT_NO=(SELECT ACCT_NO FROM acct_info_main WHERE BLNG_SRC_ID=#{blngSrcId} AND BLNG_SRC_TP=#{blngSrcTp} );
+      </select>
+
+</mapper>

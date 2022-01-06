@@ -40,13 +40,4 @@ public interface ServiceNameConstants {
 	 */
 	String TX_MANAGER = "woopay-tx-manager";
 
-	/**
-	 * service-biz服务
-	 */
-	String SERVICE_BIZ = "service-biz";
-	/**
-	 * service-biz服务
-	 */
-	String SERVICE_ORDER = "service-order";
-
 }

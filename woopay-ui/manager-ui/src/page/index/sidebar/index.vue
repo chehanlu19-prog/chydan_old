@@ -3,7 +3,7 @@
     <logo/>
     <el-scrollbar style="height:100%">
       <div
-        v-if="validatenull(menu)"
+        v-if="this.validatenull(menu)"
         class="avue-sidebar--tip">没有发现菜单</div>
       <el-menu
         :default-active="nowTagValue"

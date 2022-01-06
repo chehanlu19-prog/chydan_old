@@ -17,39 +17,90 @@
   ~  Author: woopay
   ~
   -->
-
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<parent>
-		<groupId>com.sunyard</groupId>
-		<artifactId>woopay</artifactId>
-		<version>1.0.0-SNAPSHOT</version>
-	</parent>
-
-	<artifactId>woopay-common</artifactId>
-	<packaging>pom</packaging>
-
-	<description>woopay 公共聚合模块</description>
-
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<artifactId>
+		woopay-common
+	</artifactId>
+	<description>
+		woopay 公共聚合模块
+	</description>
+	<modelVersion>
+		4.0.0
+	</modelVersion>
 	<modules>
-		<module>woopay-common-bom</module>
-		<module>woopay-common-core</module>
-		<module>woopay-common-data</module>
-		<module>woopay-common-datasource</module>
-		<module>woopay-common-feign</module>
-		<module>woopay-common-gateway</module>
-		<module>woopay-common-gray</module>
-		<module>woopay-common-job</module>
-		<module>woopay-common-log</module>
-		<module>woopay-common-oss</module>
-		<module>woopay-common-security</module>
-		<module>woopay-common-sentinel</module>
-		<module>woopay-common-sequence</module>
-		<module>woopay-common-swagger</module>
-		<module>woopay-common-test</module>
-		<module>woopay-common-transaction</module>
-		<module>woopay-common-xss</module>
-		<module>woopay-sdk-java</module>
+		<module>
+			woopay-common-bom
+		</module>
+		<module>
+			woopay-common-core
+		</module>
+		<module>
+			woopay-common-data
+		</module>
+		<module>
+			woopay-common-datasource
+		</module>
+		<module>
+			woopay-common-excel
+		</module>
+		<module>
+			woopay-common-feign
+		</module>
+		<module>
+			woopay-common-gateway
+		</module>
+		<module>
+			woopay-common-gray
+		</module>
+		<module>
+			woopay-common-job
+		</module>
+		<module>
+			woopay-common-log
+		</module>
+		<module>
+			woopay-common-oss
+		</module>
+		<module>
+			woopay-common-security
+		</module>
+		<module>
+			woopay-common-sentinel
+		</module>
+		<module>
+			woopay-common-sequence
+		</module>
+		<module>
+			woopay-common-swagger
+		</module>
+		<module>
+			woopay-common-test
+		</module>
+		<module>
+			woopay-common-transaction
+		</module>
+		<module>
+			woopay-common-websocket
+		</module>
+		<module>
+			woopay-common-xss
+		</module>
+		<module>
+			woopay-sdk-java
+		</module>
+        <module>woopay-common-mq</module>
+        <module>woopay-common-sign</module>
     </modules>
+	<packaging>pom</packaging>
+	<parent>
+		<artifactId>
+			woopay
+		</artifactId>
+		<groupId>
+			com.sunyard
+		</groupId>
+		<version>
+			1.0.0-SNAPSHOT
+		</version>
+	</parent>
 </project>

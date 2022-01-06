@@ -80,6 +80,12 @@ export const tableOption = {
       search: true
     },
     {
+      label: '前端回调地址',
+      prop: 'returnUrl'
+    }, {
+      label: '后端回调域名',
+      prop: 'notifyUrl'
+    }, {
       label: '备注',
       prop: 'remark'
     },

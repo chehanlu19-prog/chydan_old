@@ -99,3 +99,16 @@ export function remote(type) {
     method: 'get'
   })
 }
+export function getBankCode() {
+  return request({
+    url: '/core/coredict/selectBankCode',
+    method: 'get'
+  })
+}
+
+export function refreshCache() {
+  return request({
+    url: '/admin/dict/sync',
+    method: 'put'
+  })
+}

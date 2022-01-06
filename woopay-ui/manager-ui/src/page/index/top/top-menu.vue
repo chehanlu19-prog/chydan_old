@@ -37,7 +37,7 @@ export default {
     this.getUserInfo()
   },
   computed: {
-    ...mapGetters(['menu'])
+    ...mapGetters(["tagWel","menu"]),
   },
   methods: {
     getTopMenu() {
@@ -46,7 +46,15 @@ export default {
       });
     },
     openMenu(item) {
-      this.Index.openMenu(item)
+      this.Index.openMenu(item);
+      // 清空原有的tag,避免刷新 404
+      this.$store.commit("DEL_ALL_TAG");
+      this.$router.push({
+        path: this.$router.$avueRouter.getPath({
+          src: this.tagWel.value
+        }),
+        query: this.tagWel.query
+      })
     },
     getUserInfo() {
       // 更新sessionStore 权限信息

@@ -24,19 +24,24 @@ export default {
   data() {
     return {
       id: '',
-      name: ''
+      name: '',
+      src: '',
     }
   },
-  computed: {
-    src() {
-      return `${this.actUrl}${this.id}`
+  watch: {
+    $route () {
+      this.init()
     }
   },
   created() {
-    this.id = this.$route.params.id
-    this.name = this.$route.query.name
+    this.init()
   },
   methods: {
+    init(){
+      this.id = this.$route.params.id
+      this.name = this.$route.query.name
+      this.src = this.actUrl + this.id
+    },
     breaks() {
       this.$router.$avueRouter.closeTag()
       this.$router.push({ path: '/activiti/index' })

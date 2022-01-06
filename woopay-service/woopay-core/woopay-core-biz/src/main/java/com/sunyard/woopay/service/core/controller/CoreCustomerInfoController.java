@@ -1,0 +1,88 @@
+package com.sunyard.woopay.service.core.controller;
+
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.data.po.CustomerResultDto;
+import com.sunyard.woopay.service.core.dto.CustomerAuthDto;
+import com.sunyard.woopay.service.core.dto.CustomerFaceDto;
+import com.sunyard.woopay.service.core.dto.CustomerQueryDto;
+import com.sunyard.woopay.service.core.dto.CustomerSyncDto;
+import com.sunyard.woopay.service.core.service.CustomerService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @description: 客户相关请求
+ * @author: jiaB.Jin
+ * @create: 2021-11-22 10:29
+ **/
+@RestController
+@RequestMapping("/core/customer")
+@Api(value = "客户相关操作", tags = "开放接口")
+@Slf4j
+public class CoreCustomerInfoController {
+
+    @Autowired
+    private CustomerService customerService;
+
+	@SysLog("客户信息同步")
+	@ApiOperation("1101-客户信息同步")
+	@PostMapping(value = "/sync")
+	@Inner(value = false)
+	@ApiSign
+	public ApiRespDto<ApiRespContentDto> sync(@RequestBody ApiReqDto<CustomerSyncDto> apiReqDto) {
+		log.info("客户信息同步 请求參数{}", JSONUtil.toJsonStr(apiReqDto));
+		ApiRespDto<ApiRespContentDto> result = customerService.sync(apiReqDto);
+		log.info("客户信息同步 返回參数{}", JSONUtil.toJsonStr(result));
+		return result;
+	}
+
+
+    @SysLog("客户实名认证")
+    @ApiOperation("1102-客户实名认证")
+    @PostMapping(value = "/auth")
+    @Inner(value = false)
+    @ApiSign
+    public ApiRespDto<ApiRespContentDto> auth(@RequestBody ApiReqDto<CustomerAuthDto> apiReqDto) {
+		log.info("客户实名认证 请求参数{}", JSONUtil.toJsonStr(apiReqDto));
+		ApiRespDto<ApiRespContentDto> result = customerService.auth(apiReqDto);
+		log.info("客户实名认证 返回参数{}", JSONUtil.toJsonStr(result));
+		return result;
+    }
+
+    @SysLog("客户人脸识别")
+    @ApiOperation("1103-客户人脸识别")
+    @PostMapping(value = "/face/recon")
+    @Inner(value = false)
+    @ApiSign
+    public ApiRespDto<ApiRespContentDto> face(@RequestBody ApiReqDto<CustomerFaceDto> apiReqDto) {
+		log.info("客户人脸识别 请求参数{}", JSONUtil.toJsonStr(apiReqDto));
+		ApiRespDto<ApiRespContentDto> result = customerService.face(apiReqDto);
+		log.info("客户人脸识别 返回参数{}", JSONUtil.toJsonStr(result));
+		return result;
+    }
+
+    @SysLog("查询客户信息")
+    @ApiOperation("1106-查询客户信息")
+    @PostMapping(value = "/query")
+    @Inner(value = false)
+    @ApiSign
+    public ApiRespDto<CustomerResultDto> query(@RequestBody ApiReqDto<CustomerQueryDto> apiReqDto) {
+		log.info("查询客户信息 请求参数{}", JSONUtil.toJsonStr(apiReqDto));
+		ApiRespDto<CustomerResultDto> result = customerService.query(apiReqDto);
+		log.info("查询客户信息 返回参数{}", JSONUtil.toJsonStr(result));
+		return result;
+    }
+}

@@ -53,7 +53,7 @@ export const tableOption = {
     prop: 'username',
     editDisabled: true,
     slot: true,
-    search: true,
+  /*  search: true,*/
     span: 24,
     rules: [{
       required: true,
@@ -80,6 +80,19 @@ export const tableOption = {
       message: '长度在 6 到 20 个字符',
       trigger: 'blur'
     }]
+  },{
+    type: "select",
+    label: '所属机构',
+    prop: 'organName',
+    dicUrl: '/core/coreorganinfo/all/selectDic',
+    editDisabled: true,
+    slot: true,
+    props: {
+          label: 'name',
+          value: 'organId'
+        },
+    search: true,
+    span: 24
   }, {
     label: '所属部门',
     prop: 'deptId',

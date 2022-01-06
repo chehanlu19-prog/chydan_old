@@ -19,7 +19,6 @@ package com.sunyard.woopay.codegen.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.codegen.entity.ColumnEntity;
 import com.sunyard.woopay.codegen.entity.GenConfig;
 
@@ -29,7 +28,7 @@ import com.sunyard.woopay.codegen.entity.GenConfig;
  * @author woopay
  * @date 2020-05-18
  */
-public interface GenTableColumnService extends IService<ColumnEntity> {
+public interface GenTableColumnService {
 
 	/**
 	 * 查询表的字段信息

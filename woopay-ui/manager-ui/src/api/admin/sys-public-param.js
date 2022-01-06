@@ -54,3 +54,10 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+export function refreshCache() {
+  return request({
+    url: '/admin/param/sync',
+    method: 'put'
+  })
+}

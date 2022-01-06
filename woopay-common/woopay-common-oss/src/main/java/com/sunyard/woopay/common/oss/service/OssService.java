@@ -3,10 +3,12 @@ package com.sunyard.woopay.common.oss.service;
 import cn.hutool.core.io.FileUtil;
 import com.amazonaws.services.s3.model.S3Object;
 import com.sunyard.woopay.common.oss.OssProperties;
+import lombok.AllArgsConstructor;
 import lombok.Cleanup;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.FileInputStream;

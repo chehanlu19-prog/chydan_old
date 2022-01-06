@@ -16,9 +16,7 @@
  */
 package com.sunyard.woopay.admin.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.admin.api.entity.SysDict;
 import com.sunyard.woopay.admin.api.entity.SysDictItem;
@@ -51,8 +49,8 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
 	 * @return
 	 */
 	@Override
-	@CacheEvict(value = CacheConstants.DICT_DETAILS, allEntries = true)
 	@Transactional(rollbackFor = Exception.class)
+	@CacheEvict(value = CacheConstants.DICT_DETAILS, allEntries = true)
 	public R removeDict(Integer id) {
 		SysDict dict = this.getById(id);
 		// 系统内置
@@ -71,6 +69,7 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
 	 * @return
 	 */
 	@Override
+	@CacheEvict(value = CacheConstants.DICT_DETAILS, allEntries = true)
 	public R updateDict(SysDict dict) {
 		SysDict sysDict = this.getById(dict.getId());
 		// 系统内置
@@ -80,12 +79,14 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDict> impl
 		return R.ok(this.updateById(dict));
 	}
 
+	/**
+	 * 同步缓存 （清空缓存）
+	 * @return R
+	 */
 	@Override
-	public Page listPage(Page page, SysDict sysDict) {
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.like(sysDict.getType()!=null,"type",sysDict.getType())
-				.eq(sysDict.getSystem()!=null,"system",sysDict.getSystem());
-		return baseMapper.selectPage(page,queryWrapper);
+	@CacheEvict(value = CacheConstants.DICT_DETAILS, allEntries = true)
+	public R syncDictCache() {
+		return R.ok();
 	}
 
 }

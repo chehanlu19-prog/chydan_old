@@ -1,7 +1,7 @@
 package com.sunyard.woopay.common.log.service;
 
-import com.sunyard.woopay.service.calc.entity.MajorEventLog;
-import com.sunyard.woopay.service.calc.entity.RiskManageErrorLog;
+import com.sunyard.woopay.common.log.dto.MajorEventLogDto;
+import com.sunyard.woopay.common.log.dto.RiskManageErrorLogDto;
 
 /**
  * @author wd
@@ -12,7 +12,7 @@ import com.sunyard.woopay.service.calc.entity.RiskManageErrorLog;
  */
 public interface LogService {
 
-	void save (MajorEventLog majorEventLog);
+    void save(MajorEventLogDto majorEventLog);
 
-	void saveRiskManageErrorLog (RiskManageErrorLog riskManageErrorLog);
+    void saveRiskManageErrorLog(RiskManageErrorLogDto riskManageErrorLog);
 }

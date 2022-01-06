@@ -52,7 +52,9 @@ public class OssAutoConfiguration {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "oss.enable", havingValue = "true", matchIfMissing = true)
     public OssService ossService(OssTemplate template) {
         return new OssService(template, properties);
     }
+
 }

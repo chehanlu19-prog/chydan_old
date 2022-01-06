@@ -26,6 +26,7 @@ import com.sunyard.woopay.admin.api.entity.SysOauthClientDetails;
 import com.sunyard.woopay.admin.service.SysOauthClientDetailsService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import io.swagger.annotations.Api;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -105,6 +106,23 @@ public class SysClientController {
 	@PreAuthorize("@pms.hasPermission('sys_client_edit')")
 	public R update(@Valid @RequestBody SysOauthClientDetailsDTO clientDetailsDTO) {
 		return R.ok(clientDetailsService.updateClientById(clientDetailsDTO));
+	}
+
+	@Inner(false)
+	@GetMapping("/getClientDetailsById/{clientId}")
+	public R getClientDetailsById(@PathVariable String clientId) {
+		return R.ok(clientDetailsService.getOne(
+				Wrappers.<SysOauthClientDetails>lambdaQuery().eq(SysOauthClientDetails::getClientId, clientId), false));
+	}
+
+	/**
+	 * 查询全部客户端
+	 * @return
+	 */
+	@Inner(false)
+	@GetMapping("/list")
+	public R listClients() {
+		return R.ok(clientDetailsService.list());
 	}
 
 }

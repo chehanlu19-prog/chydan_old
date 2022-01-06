@@ -42,7 +42,8 @@ export const tableOption = {
     },
     {
       label: '金额/元',
-      prop: 'amount'
+      prop: 'amount',
+      slot: true
     },
     {
       label: '用户ID',

@@ -21,13 +21,15 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.core.util.StrUtil;
-import com.sunyard.woopay.codegen.entity.ColumnEntity;
-import com.sunyard.woopay.codegen.entity.GenConfig;
-import com.sunyard.woopay.codegen.entity.GenFormConf;
-import com.sunyard.woopay.codegen.entity.TableEntity;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.codegen.entity.*;
+import com.sunyard.woopay.codegen.mapper.GenDatasourceConfMapper;
+import com.sunyard.woopay.codegen.mapper.GeneratorMapper;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.StyleTypeEnum;
 import com.sunyard.woopay.common.core.exception.CheckedException;
+import com.sunyard.woopay.common.core.util.SpringContextHolder;
+import com.sunyard.woopay.common.datasource.util.DsJdbcUrlEnum;
 import lombok.SneakyThrows;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +41,7 @@ import org.apache.commons.lang.WordUtils;
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.Velocity;
+import org.springframework.context.ApplicationContext;
 
 import java.io.File;
 import java.io.IOException;
@@ -100,13 +103,13 @@ public class GenUtils {
 		templates.add("template/menu.sql.vm");
 		templates.add("template/avue/api.js.vm");
 
-		if (StyleTypeEnum.ELEMENT.getStyle().equals(config.getStyle())) {
-			templates.add("template/element/index.vue.vm");
-			templates.add("template/element/form.vue.vm");
-		}
-		else {
+		if (StyleTypeEnum.AVUE.getStyle().equals(config.getStyle())) {
 			templates.add("template/avue/index.vue.vm");
 			templates.add("template/avue/crud.js.vm");
+		}
+		else {
+			templates.add("template/element/index.vue.vm");
+			templates.add("template/element/form.vue.vm");
 		}
 
 		return templates;
@@ -133,6 +136,8 @@ public class GenUtils {
 			tableEntity.setComments(table.get("tableComment"));
 		}
 
+		tableEntity.setDbType(table.get("dbType"));
+
 		String tablePrefix;
 		if (StrUtil.isNotBlank(genConfig.getTablePrefix())) {
 			tablePrefix = genConfig.getTablePrefix();
@@ -153,7 +158,6 @@ public class GenUtils {
 			ColumnEntity columnEntity = new ColumnEntity();
 			columnEntity.setColumnName(column.get("columnName"));
 			columnEntity.setDataType(column.get("dataType"));
-			columnEntity.setComments(column.get("comments"));
 			columnEntity.setExtra(column.get("extra"));
 			columnEntity.setNullable("NO".equals(column.get("isNullable")));
 			columnEntity.setColumnType(column.get("columnType"));
@@ -169,8 +173,18 @@ public class GenUtils {
 			columnEntity.setCaseAttrName(attrName);
 			columnEntity.setLowerAttrName(StringUtils.uncapitalize(attrName));
 
+			// 判断注释是否为空
+			if (StrUtil.isNotBlank(column.get("comments"))) {
+				// 注意去除换行符号
+				columnEntity.setComments(StrUtil.removeAllLineBreaks(column.get("comments")));
+			}
+			else {
+				columnEntity.setComments(columnEntity.getLowerAttrName());
+			}
+
 			// 列的数据类型，转换成Java类型
-			String attrType = config.getString(columnEntity.getDataType(), "unknowType");
+			String dataType = StrUtil.subBefore(columnEntity.getDataType(), "(", false);
+			String attrType = config.getString(dataType, "unknowType");
 			columnEntity.setAttrType(attrType);
 			if (!hasBigDecimal && "BigDecimal".equals(attrType)) {
 				hasBigDecimal = true;
@@ -191,6 +205,7 @@ public class GenUtils {
 
 		// 封装模板数据
 		Map<String, Object> map = new HashMap<>(16);
+		map.put("dbType", tableEntity.getDbType());
 		map.put("tableName", tableEntity.getTableName());
 		map.put("pk", tableEntity.getPk());
 		map.put("className", tableEntity.getCaseClassName());
@@ -371,13 +386,13 @@ public class GenUtils {
 		}
 
 		if (template.contains(AVUE_API_JS_VM)) {
-			return CommonConstants.FRONT_END_PROJECT + File.separator + "src" + File.separator + "api" + File.separator + moduleName +File.separator
+			return CommonConstants.FRONT_END_PROJECT + File.separator + "src" + File.separator + "api" + File.separator
 					+ className.toLowerCase() + ".js";
 		}
 
 		if (template.contains(AVUE_CRUD_JS_VM)) {
 			return CommonConstants.FRONT_END_PROJECT + File.separator + "src" + File.separator + "const"
-					+ File.separator + "crud" + File.separator + moduleName + File.separator + className.toLowerCase() + ".js";
+					+ File.separator + "crud" + File.separator + className.toLowerCase() + ".js";
 		}
 
 		if (template.contains(ELE_ADD_UPDATE_VUE_VM)) {
@@ -387,6 +402,40 @@ public class GenUtils {
 		}
 
 		return null;
+	}
+
+	/**
+	 * 根据目标数据源名称动态匹配Mapper
+	 * @param dsName
+	 * @return
+	 */
+	public GeneratorMapper getMapper(String dsName) {
+		// 获取目标数据源数据库类型
+		GenDatasourceConfMapper datasourceConfMapper = SpringContextHolder.getBean(GenDatasourceConfMapper.class);
+		GenDatasourceConf datasourceConf = datasourceConfMapper
+				.selectOne(Wrappers.<GenDatasourceConf>lambdaQuery().eq(GenDatasourceConf::getName, dsName));
+
+		String dbConfType;
+		// 默认MYSQL 数据源
+		if (datasourceConf == null) {
+			dbConfType = DsJdbcUrlEnum.MYSQL.getDbName();
+		}
+		else {
+			dbConfType = datasourceConf.getDsType();
+		}
+
+		// 获取全部数据实现
+		ApplicationContext context = SpringContextHolder.getApplicationContext();
+		Map<String, GeneratorMapper> beansOfType = context.getBeansOfType(GeneratorMapper.class);
+
+		// 根据数据类型选择mapper
+		for (String key : beansOfType.keySet()) {
+			if (StrUtil.containsIgnoreCase(key, dbConfType)) {
+				return beansOfType.get(key);
+			}
+		}
+
+		throw new IllegalArgumentException("dsName 不合法: " + dsName);
 	}
 
 }

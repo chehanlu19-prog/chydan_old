@@ -1,80 +1,86 @@
-/*
- *    Copyright (c) 2018-2025, woopay All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * Redistributions of source code must retain the above copyright notice,
- * this list of conditions and the following disclaimer.
- * Redistributions in binary form must reproduce the above copyright
- * notice, this list of conditions and the following disclaimer in the
- * documentation and/or other materials provided with the distribution.
- * Neither the name of the pig4cloud.com developer nor the names of its
- * contributors may be used to endorse or promote products derived from
- * this software without specific prior written permission.
- * Author: woopay
- */
-
 package com.sunyard.woopay.common.job;
 
+import com.sunyard.woopay.common.job.properties.XxlExecutorProperties;
 import com.sunyard.woopay.common.job.properties.XxlJobProperties;
 import com.xxl.job.core.executor.impl.XxlJobSpringExecutor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.util.StringUtils;
 
 import java.util.stream.Collectors;
 
 /**
- * @author woopay
- * @date 2020-11-09
- * <p>
- * xxl 初始化
+ * xxl-job自动装配
+ *
+ * @author lishangbu
+ * @date 2020/9/14
  */
-@Configuration
+@Slf4j
+@Configuration(proxyBeanMethods = false)
 @EnableAutoConfiguration
-@ComponentScan("com.sunyard.woopay.common.job.properties")
+@EnableConfigurationProperties(XxlJobProperties.class)
 public class XxlJobAutoConfiguration {
 
-	/**
-	 * 服务名称 包含 XXL_JOB_ADMIN 则说明是 Admin
-	 */
-	private static final String XXL_JOB_ADMIN = "xxl-job-admin";
+    /**
+     * 服务名称 包含 XXL_JOB_ADMIN 则说明是 Admin
+     */
+    private static final String XXL_JOB_ADMIN = "xxl-job-admin";
 
-	/**
-	 * 配置xxl-job 执行器，提供自动发现 xxl-job-admin 能力
-	 * @param xxlJobProperties xxl 配置
-	 * @param discoveryClient 注册发现客户端
-	 * @return
-	 */
-	@Bean
-	public XxlJobSpringExecutor xxlJobSpringExecutor(XxlJobProperties xxlJobProperties,
-			DiscoveryClient discoveryClient) {
-		XxlJobSpringExecutor xxlJobSpringExecutor = new XxlJobSpringExecutor();
-		xxlJobSpringExecutor.setAppname(xxlJobProperties.getExecutor().getAppname());
-		xxlJobSpringExecutor.setAddress(xxlJobProperties.getExecutor().getAddress());
-		xxlJobSpringExecutor.setIp(xxlJobProperties.getExecutor().getIp());
-		xxlJobSpringExecutor.setPort(xxlJobProperties.getExecutor().getPort());
-		xxlJobSpringExecutor.setAccessToken(xxlJobProperties.getExecutor().getAccessToken());
-		xxlJobSpringExecutor.setLogPath(xxlJobProperties.getExecutor().getLogPath());
-		xxlJobSpringExecutor.setLogRetentionDays(xxlJobProperties.getExecutor().getLogRetentionDays());
+    /**
+     * 配置xxl-job 执行器，提供自动发现 xxl-job-admin 能力
+     *
+     * @param xxlJobProperties xxl 配置
+     * @param discoveryClient  注册发现客户端
+     * @return
+     */
+    @Bean
+    public XxlJobSpringExecutor xxlJobSpringExecutor(XxlJobProperties xxlJobProperties, Environment environment,
+                                                     DiscoveryClient discoveryClient) {
+        XxlJobSpringExecutor xxlJobSpringExecutor = new XxlJobSpringExecutor();
+        XxlExecutorProperties executor = xxlJobProperties.getExecutor();
+        // 应用名默认为服务名
+        String appName = executor.getAppname();
+        if (!StringUtils.hasText(appName)) {
+            appName = environment.getProperty("spring.application.name");
+        }
+        xxlJobSpringExecutor.setAppname(appName);
+        xxlJobSpringExecutor.setAddress(executor.getAddress());
+        xxlJobSpringExecutor.setIp(executor.getIp());
+        xxlJobSpringExecutor.setPort(executor.getPort());
+        xxlJobSpringExecutor.setAccessToken(executor.getAccessToken());
+        xxlJobSpringExecutor.setLogPath(executor.getLogPath());
+        xxlJobSpringExecutor.setLogRetentionDays(executor.getLogRetentionDays());
 
-		// 如果配置为空则获取注册中心的服务列表 "http://woopay-xxl:9080/xxl-job-admin"
-		if (StringUtils.isEmpty(xxlJobProperties.getAdmin().getAddresses())) {
-			String serverList = discoveryClient.getServices().stream().filter(s -> s.contains(XXL_JOB_ADMIN))
-					.flatMap(s -> discoveryClient.getInstances(s).stream()).map(instance -> String
-							.format("http://%s:%s/%s", instance.getHost(), instance.getPort(), XXL_JOB_ADMIN))
-					.collect(Collectors.joining(","));
-			xxlJobSpringExecutor.setAddress(serverList);
-		}
-		else {
-			xxlJobSpringExecutor.setAddress(xxlJobProperties.getAdmin().getAddresses());
-		}
+        // 如果配置为空则获取注册中心的服务列表 "http://woopay-xxl:9080/xxl-job-admin"
+        if (!StringUtils.hasText(xxlJobProperties.getAdmin().getAddresses())) {
+            String serverList = null;
+            while (true) {
+                serverList = discoveryClient.getServices().stream().filter(s -> s.contains(XXL_JOB_ADMIN))
+                        .flatMap(s -> discoveryClient.getInstances(s).stream()).map(instance -> String
+                                .format("http://%s:%s/%s", instance.getHost(), instance.getPort(), XXL_JOB_ADMIN))
+                        .collect(Collectors.joining(","));
+                if (!StringUtils.hasText(serverList)) {
+                    try {
+                        Thread.sleep(10000L);
+                    } catch (InterruptedException e) {
+                        log.error("加载xxl-job-admin地址出现异常");
+                    }
+                    log.info("等待服务端启动ing...");
+                    continue;
+                }
+                break;
+            }
+            xxlJobSpringExecutor.setAdminAddresses(serverList);
+        } else {
+            xxlJobSpringExecutor.setAdminAddresses(xxlJobProperties.getAdmin().getAddresses());
+        }
 
-		return xxlJobSpringExecutor;
-	}
+        return xxlJobSpringExecutor;
+    }
 
 }

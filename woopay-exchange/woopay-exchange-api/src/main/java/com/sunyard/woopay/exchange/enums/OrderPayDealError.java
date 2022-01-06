@@ -11,9 +11,9 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
 public enum OrderPayDealError implements EnumAware {
 
 	//业务异常
-	NO_ORDER_DATA_ERROR("40001001", "请求订单数据不存在"),
-	DIF_ORDER_AMT_ERROR("40001002", "请求订单总金额与原订单总金额不一致"),
-	ORDER_STATUS_ERROR("40001003", "订单状态异常"),
+	BIZ_TYPE_ERROR("40001001", "错误的支付类型"),
+	ORDER_CLOSE_ERROR("40001002", "订单关闭失败"),
+	ORDER_STATUS_ERROR("40001003", "当前订单状态非待支付状态，不能发起支付"),
 	ORDER_END_PAY_TIME_ERROR("40001004", "订单已超时"),
 	ORDER_APP_TYPE_ERROR("40001005", "订单应用类型不一致"),
 	ORDER_SUB_DIFF_ERROR("40001006", "请求子单数量不一致"),
@@ -90,6 +90,37 @@ public enum OrderPayDealError implements EnumAware {
 	BIZSYS_FEE_CONFIGURE_NO_ERROR("40001075","提现手续费规则查询失败！"),
 	USER_IS_BLACKLIST_ERROR("40001076","该用户存在交易风险隐患！"),
 	ORDER_SCENE_INFO_UPDATE_ERROR("40001077","订单唤醒失败，场景信息更新失败！"),
+
+
+	//woopay新增
+	SOURCE_Id_NO_ERROR("40001078","业务系统信息不存在！"),
+	OUT_ORDER_ID_IS_REPEAT("40001079","外部订单号重复"),
+	ORI_PAY_ORDER_NO_ERROR("40001080","原支付订单不存在"),
+	ORI_PAY_ORDER_REFUNDED_ERROR("40001081","原支付订单已被退款"),
+	NO_SH_REPAY_ORDER_ERROR("40001082","不存在需支付的还款订单信息"),
+	CREDIT_SERVICE_ERROR("40001083","请求信贷中心服务异常！"),
+	NO_REPAYMENT_PLAN_ERROR("40001084","没有对应的借据还款计划"),
+	REPAYMENT_PLAN_ERROR("40001085","借据还款计划生成异常"),
+	ORDER_INFO_AND_REPAYMENT_PLAN_ERROR("40001086","订单信息和借据还款计划不一致"),
+	ORDER_PAY_AMT_ERROR("40001087","订单应付金额和下单金额不一致"),
+	OUT_ACCT_NO_NO_ERROR("40001088","不存在该出账账簿号"),
+	OUT_ACCT_NO_TYPE_ERROR("40001089","该出账账簿号不是营销账簿"),
+	ACCT_NO_STATUS_ERROR("40001090","账户状态异常"),
+	NO_ACCT_INFO_MAIN_ERROR("40001091","账户信息查询结果为空"),
+	ACCT_INFO_MAIN_NUM_ERROR("40001092","账户信息数量异常"),
+	NO_ACCT_INFO_ELEC_BOOK_ERROR("40001093","电子账簿信息查询结果为空"),
+	ELEC_BOOK_AND_SOURCE_ID_ERROR("40001094","电子账簿信息和所属源不匹配"),
+	ELEC_BOOK_TYPE_ERROR("40001095","电子账簿类型不符"),
+	LOW_USABLED_AMT_ERROR("40001096","电子账簿余额不足"),
+	CREDIT_STATUS_ERROR("40001097","授信状态异常"),
+	ORI_PAY_ORDER_STATUS_ERROR("40001098","原支付订单状态异常"),
+	ORI_PAY_ORDER_STATUS_FAILD("40001099","原支付订单状态未支付成功"),
+	NO_IP_ERROR("40001100","ip及其他设备信息不存在"),
+	FREEZE_RUOTA_ERROR("40001101","额度冻结失败"),
+	CUST_BORROW_APPLY_FAIL("40001102","客户借款申请异常！"),
+
+
+
 
 	;
 	private String code;

@@ -7,7 +7,7 @@
     </transition>
     <transition-group name="fade">
       <span v-if="!keyCollapse" key="1" class="avue-logo_title" @click="goIndex">
-        {{ website.title2 }}
+        {{ website.title }}
       </span>
     </transition-group>
   </div>
@@ -22,6 +22,7 @@ export default {
   },
   methods: {
     goIndex: function () {
+      this.$store.commit('REMOVE_LIKE_TOP_MENUID')
       window.location.href = '/'
     }
   }
@@ -29,6 +30,9 @@ export default {
 </script>
 
 <style lang="scss">
+  .avue-logo_subtitle{
+    font-size: 14px !important;
+  }
 .fade-leave-active {
   transition: opacity 0.2s;
 }

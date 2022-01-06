@@ -51,8 +51,9 @@ export const tableOption = {
       overHidden: true
     },
     {
-      label: '金额',
-      prop: 'amount'
+      label: '金额/元',
+      prop: 'amount',
+      slot: true
     },
     {
       label: '币种',

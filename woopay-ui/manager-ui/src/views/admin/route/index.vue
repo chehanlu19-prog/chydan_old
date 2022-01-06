@@ -19,7 +19,7 @@
   <div class="execution">
     <basic-container>
       <el-alert title="路由配置是非常专业的事情，不建议非工程师操作" type="warning" />
-			 <vue-json-editor v-model="json" :show-btns="false" />
+      <vue-json-editor v-model="json" :show-btns="false" />
       <div align="center">
         <el-button @click="edit()">更新</el-button>
       </div>
@@ -28,7 +28,7 @@
 </template>
 <script>
 import vueJsonEditor from "vue-json-editor";
-import { fetchList, putObj, refreshObj } from "@/api/admin/report";
+import { fetchList, putObj, refreshObj } from "@/api/admin/route";
 
 export default {
   // 注入vueJsonEditor组件

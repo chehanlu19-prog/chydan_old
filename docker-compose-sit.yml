@@ -1,0 +1,244 @@
+# 使用说明 V4.2.0
+# 1. 使用docker-compose  宿主机不需要配置host来发现
+# 2. 无需修改源码，根目录  docker-compose up 即可
+# 3. 静静等待服务启动
+
+version: '2'
+services:
+  woopay-register:
+    build:
+      context: ./woopay-register
+    restart: always
+    container_name: woopay-register
+    image: woopay-register
+    ports:
+      - 8848:8848
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    volumes:
+      - "/home/paymng/logs/register:/logs"
+
+  woopay-gateway:
+    build:
+      context: ./woopay-gateway
+    restart: always
+    container_name: woopay-gateway
+    image: woopay-gateway
+    ports:
+      - 8849:8849
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+      - woopay-auth
+      - woopay-upms
+    volumes:
+      - "/home/paymng/logs/gateway:/logs"
+
+  woopay-auth:
+    build:
+      context: ./woopay-auth
+    restart: always
+    container_name: woopay-auth
+    image: woopay-auth
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/auth:/logs"
+
+  woopay-upms:
+    build:
+      context: ./woopay-upms
+    restart: always
+    container_name: woopay-upms
+    image: woopay-upms
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+      - woopay-auth
+    volumes:
+      - "/home/paymng/logs/upms:/logs"
+
+  woopay-monitor:
+    build:
+      context: ./woopay-visual/woopay-monitor
+    restart: always
+    image: woopay-monitor
+    container_name: woopay-monitor
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    ports:
+      - 5001:5001
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/monitor:/logs"
+
+  woopay-codegen:
+    build:
+      context: ./woopay-visual/woopay-codegen
+    restart: always
+    image: woopay-codegen
+    container_name: woopay-codegen
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    ports:
+      - 5003:5003
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/codegen:/logs"
+
+  woopay-sentinel:
+    build:
+      context: ./woopay-visual/woopay-sentinel-dashboard
+    restart: always
+    image: woopay-sentinel
+    container_name: woopay-sentinel
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    ports:
+      - 5020:5020
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/sentinel:/logs"
+
+  woopayx-job:
+    build:
+      context: ./woopay-visual/woopay-xxl-job-admin
+    restart: always
+    container_name: woopay-job
+    hostname: woopay-job
+    image: woopay-job
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    ports:
+      - 9199:9080
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/job:/logs"
+
+  woopay-exchange:
+    build:
+      context: ./woopay-exchange
+    restart: always
+    container_name: woopay-exchange
+    image: woopay-exchange
+    ports:
+      - 9100:8001
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/exchange:/logs"
+
+  woopay-credit:
+    build:
+      context: ./woopay-credit
+    restart: always
+    container_name: woopay-credit
+    image: woopay-credit
+    ports:
+      - 9101:8000
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/credit:/logs"
+
+  woopay-account:
+    build:
+      context: ./woopay-service/woopay-account
+    restart: always
+    container_name: woopay-account
+    image: woopay-account
+    ports:
+      - 9102:9002
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/account:/logs"
+
+  woopay-calc:
+    build:
+      context: ./woopay-service/woopay-calc
+    restart: always
+    container_name: woopay-calc
+    image: woopay-calc
+    ports:
+      - 9104:9004
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/calc:/logs"
+
+  woopay-channel-cpcn:
+    build:
+      context: ./woopay-service/woopay-channel/woopay-channel-cpcn
+    restart: always
+    container_name: woopay-channel-cpcn
+    image: woopay-channel-cpcn
+    ports:
+      - 9105:9090
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/channel/cpcn:/logs"
+
+  woopay-core:
+    build:
+      context: ./woopay-service/woopay-core
+    restart: always
+    container_name: woopay-core
+    image: woopay-core
+    ports:
+      - 9106:9001
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/core:/logs"
+
+  woopay-order:
+    build:
+      context: ./woopay-service/woopay-order
+    restart: always
+    container_name: woopay-order
+    image: woopay-order
+    ports:
+      - 9103:9003
+    extra_hosts:
+      - woopay-mysql:106.14.167.185
+      - woopay-redis:106.14.167.185
+    depends_on:
+      - woopay-register
+    volumes:
+      - "/home/paymng/logs/order:/logs"

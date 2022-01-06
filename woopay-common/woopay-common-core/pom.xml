@@ -17,104 +17,197 @@
   ~  Author: woopay
   ~
   -->
-
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<parent>
-		<groupId>com.sunyard</groupId>
-		<artifactId>woopay-common</artifactId>
-		<version>1.0.0-SNAPSHOT</version>
-	</parent>
-
-	<artifactId>woopay-common-core</artifactId>
-	<packaging>jar</packaging>
-
-	<description>woopay 公共工具类核心包</description>
-
-
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<artifactId>
+		woopay-common-core
+	</artifactId>
 	<dependencies>
-		<!--hutool-->
-		<dependency>
-			<groupId>cn.hutool</groupId>
-			<artifactId>hutool-all</artifactId>
-			<version>${hutool.version}</version>
-		</dependency>
-		<!--mvc 相关配置-->
-		<dependency>
-			<groupId>org.springframework</groupId>
-			<artifactId>spring-webmvc</artifactId>
-			<scope>provided</scope>
-		</dependency>
-		<!--server-api-->
-		<dependency>
-			<groupId>javax.servlet</groupId>
-			<artifactId>javax.servlet-api</artifactId>
-		</dependency>
 		<!--hibernate-validator-->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-validation</artifactId>
-		</dependency>
+		<!--hutool-->
 		<!--json模块-->
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-json</artifactId>
-		</dependency>
+		<!--mvc 相关配置-->
+		<!--server-api-->
+		<!--swagger 依赖-->
 		<!--TTL-->
 		<dependency>
-			<groupId>com.alibaba</groupId>
-			<artifactId>transmittable-thread-local</artifactId>
-			<version>${ttl.version}</version>
+			<artifactId>
+				commons-compress
+			</artifactId>
+			<groupId>
+				org.apache.commons
+			</groupId>
+			<version>
+				1.19
+			</version>
 		</dependency>
-		<!--swagger 依赖-->
 		<dependency>
-			<groupId>io.swagger</groupId>
-			<artifactId>swagger-annotations</artifactId>
+			<artifactId>
+				commons-io
+			</artifactId>
+			<groupId>
+				commons-io
+			</groupId>
+			<scope>
+				compile
+			</scope>
+			<version>
+				2.6
+			</version>
+		</dependency>
+		<dependency>
+			<artifactId>
+				commons-lang
+			</artifactId>
+			<groupId>
+				commons-lang
+			</groupId>
+			<scope>
+				compile
+			</scope>
+			<version>
+				2.6
+			</version>
+		</dependency>
+		<dependency>
+			<artifactId>
+				dom4j
+			</artifactId>
+			<groupId>
+				org.dom4j
+			</groupId>
+			<version>
+				2.1.0
+			</version>
+		</dependency>
+		<dependency>
+			<artifactId>
+				hamcrest
+			</artifactId>
+			<groupId>
+				org.hamcrest
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				httpclient
+			</artifactId>
+			<groupId>
+				org.apache.httpcomponents
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				httpcore
+			</artifactId>
+			<groupId>
+				org.apache.httpcomponents
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				httpmime
+			</artifactId>
+			<groupId>
+				org.apache.httpcomponents
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				hutool-all
+			</artifactId>
+			<groupId>
+				cn.hutool
+			</groupId>
+			<version>
+				${hutool.version}
+			</version>
+		</dependency>
+		<dependency>
+			<artifactId>
+				javax.servlet-api
+			</artifactId>
+			<groupId>
+				javax.servlet
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				spring-boot-starter-json
+			</artifactId>
+			<groupId>
+				org.springframework.boot
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				spring-boot-starter-validation
+			</artifactId>
+			<groupId>
+				org.springframework.boot
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				spring-webmvc
+			</artifactId>
+			<groupId>
+				org.springframework
+			</groupId>
+			<scope>
+				provided
+			</scope>
+		</dependency>
+		<dependency>
+			<artifactId>
+				swagger-annotations
+			</artifactId>
+			<groupId>
+				io.swagger
+			</groupId>
+		</dependency>
+		<dependency>
+			<artifactId>
+				transmittable-thread-local
+			</artifactId>
+			<groupId>
+				com.alibaba
+			</groupId>
+			<version>
+				${ttl.version}
+			</version>
+		</dependency>
+		<dependency>
+			<artifactId>xstream</artifactId>
+			<groupId>com.thoughtworks.xstream</groupId>
+			<version>1.4.18</version>
 		</dependency>
         <dependency>
-            <groupId>commons-lang</groupId>
-            <artifactId>commons-lang</artifactId>
-            <version>2.6</version>
-            <scope>compile</scope>
+            <groupId>com.thoughtworks.xstream</groupId>
+            <artifactId>xstream</artifactId>
         </dependency>
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-compress</artifactId>
-			<version>1.19</version>
-		</dependency>
-		<dependency>
-			<groupId>commons-io</groupId>
-			<artifactId>commons-io</artifactId>
-			<version>2.6</version>
-			<scope>compile</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.hamcrest</groupId>
-			<artifactId>hamcrest</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.apache.httpcomponents</groupId>
-			<artifactId>httpclient</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.httpcomponents</groupId>
-			<artifactId>httpmime</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.httpcomponents</groupId>
-			<artifactId>httpcore</artifactId>
-		</dependency>
 		<dependency>
 			<groupId>com.thoughtworks.xstream</groupId>
 			<artifactId>xstream</artifactId>
-			<version>1.4.9</version>
-		</dependency>
-		<dependency>
-			<groupId>org.dom4j</groupId>
-			<artifactId>dom4j</artifactId>
-			<version>2.1.0</version>
 		</dependency>
 	</dependencies>
+	<description>
+		woopay 公共工具类核心包
+	</description>
+	<modelVersion>
+		4.0.0
+	</modelVersion>
+	<packaging>
+		jar
+	</packaging>
+	<parent>
+		<artifactId>
+			woopay-common
+		</artifactId>
+		<groupId>
+			com.sunyard
+		</groupId>
+		<version>
+			1.0.0-SNAPSHOT
+		</version>
+	</parent>
 </project>

@@ -64,12 +64,4 @@ public interface RemoteUserService {
 	@GetMapping("/user/ancestor/{username}")
 	R<List<SysUser>> ancestorUsers(@PathVariable("username") String username);
 
-	/**
-	 * 通过角色ID查询用户姓名
-	 * @param roleCode 用户名
-	 * @return R
-	 */
-	@GetMapping("/user/roleCodeQuery/{roleCode}")
-	R<List<String>> getRoleCode(@PathVariable("roleCode") String roleCode);
-
 }

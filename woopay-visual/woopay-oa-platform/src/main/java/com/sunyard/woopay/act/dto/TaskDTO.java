@@ -52,8 +52,4 @@ public class TaskDTO {
 
 	private String category;
 
-	private String type;
-
-	private Object recheckContent;
-
 }

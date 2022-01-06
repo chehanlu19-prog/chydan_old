@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.calc.api.feign;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
 import com.sunyard.woopay.service.calc.entity.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
@@ -160,4 +161,12 @@ public interface TxnBaseFeign {
 	 */
 	@PostMapping("/queueerrorlog")
 	R saveQueueErrorLog(@RequestBody QueueErrorLog queueErrorLog, @RequestHeader(SecurityConstants.FROM_IN) String from);
+
+	/**
+	 * 计费计算接口
+	 * @param calcuFeeReqDto
+	 * @return
+	 */
+	@PostMapping(value = "/corecalculate/calcfee")
+	R calclateFee(@RequestBody CalcuFeeReqDto calcuFeeReqDto);
 }

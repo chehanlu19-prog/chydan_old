@@ -1,5 +1,5 @@
 server:
-  port: 6071
+  port: 9090
 
 spring:
   application:
@@ -7,7 +7,7 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8000}
+        server-addr: ${NACOS_HOST:woopay-register}:${NACOS_PORT:8848}
       config:
         server-addr: ${spring.cloud.nacos.discovery.server-addr}
         file-extension: yml
@@ -18,3 +18,4 @@ spring:
   profiles:
     active: @profiles.active@
 
+projectPath: ${pom.basedir}

@@ -19,6 +19,7 @@
 
 package com.sunyard.woopay.admin.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -29,24 +30,25 @@ import com.sunyard.woopay.admin.api.dto.DictPo;
 import com.sunyard.woopay.admin.api.dto.UserDTO;
 import com.sunyard.woopay.admin.api.dto.UserInfo;
 import com.sunyard.woopay.admin.api.entity.*;
-import com.sunyard.woopay.admin.api.vo.MenuVO;
+import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.admin.api.vo.UserVO;
 import com.sunyard.woopay.admin.mapper.SysUserMapper;
 import com.sunyard.woopay.admin.service.*;
 import com.sunyard.woopay.common.core.constant.CacheConstants;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.datascope.DataScope;
-import com.sunyard.woopay.common.security.util.SecurityUtils;
+import com.sunyard.woopay.common.excel.vo.ErrorMessage;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.BindingResult;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -71,8 +73,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 
 	private final SysUserRoleService sysUserRoleService;
 
-	private final SysDeptRelationService sysDeptRelationService;
-
 	/**
 	 * 保存用户信息
 	 * @param userDto DTO 对象
@@ -85,6 +85,25 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		BeanUtils.copyProperties(userDto, sysUser);
 		sysUser.setDelFlag(CommonConstants.STATUS_NORMAL);
 		sysUser.setPassword(ENCODER.encode(userDto.getPassword()));
+		//获取部门信息
+		SysDept sysDept=sysDeptService.getById(userDto.getDeptId());
+		if(sysDept!=null){
+			if(StringUtils.isNotEmpty(sysDept.getOrganId())){
+				sysUser.setOrganId(sysDept.getOrganId());
+			}else{
+				sysUser.setOrganType("");
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganName())){
+				sysUser.setOrganName(sysDept.getOrganName());
+			}else{
+				sysUser.setOrganType("");
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganType())){
+				sysUser.setOrganType(sysDept.getOrganType());
+			}else{
+				sysUser.setOrganType("");
+			}
+		}
 		baseMapper.insert(sysUser);
 		List<SysUserRole> userRoleList = userDto.getRole().stream().map(roleId -> {
 			SysUserRole userRole = new SysUserRole();
@@ -93,21 +112,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 			return userRole;
 		}).collect(Collectors.toList());
 		return sysUserRoleService.saveBatch(userRoleList);
-	}
-
-	@Override
-	public List<DictPo> getSelect() {
-		List<SysUser> bizSysGateBankInfos = baseMapper.selectList(null);
-		List<DictPo> dictPoList = new ArrayList<>();
-		bizSysGateBankInfos.forEach(item -> {
-			dictPoList.add(new DictPo(item.getUserId().toString(), item.getUsername()));
-		});
-		return dictPoList;
-	}
-
-	@Override
-	public List<Map<String, String>> getSelectRefund() {
-		return baseMapper.getSelectRefund();
 	}
 
 	/**
@@ -128,7 +132,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		Set<String> permissions = new HashSet<>();
 		roleIds.forEach(roleId -> {
 			List<String> permissionList = sysMenuService.findMenuByRoleId(roleId).stream()
-					.filter(menuVo -> StringUtils.isNotEmpty(menuVo.getPermission())).map(MenuVO::getPermission)
+					.filter(menu -> StrUtil.isNotEmpty(menu.getPermission())).map(SysMenu::getPermission)
 					.collect(Collectors.toList());
 			permissions.addAll(permissionList);
 		});
@@ -190,6 +194,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	@CacheEvict(value = CacheConstants.USER_DETAILS, key = "#userDto.username")
 	public Boolean updateUser(UserDTO userDto) {
 		SysUser sysUser = new SysUser();
@@ -199,6 +204,26 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		if (StrUtil.isNotBlank(userDto.getPassword())) {
 			sysUser.setPassword(ENCODER.encode(userDto.getPassword()));
 		}
+		//获取部门信息
+		SysDept sysDept=sysDeptService.getById(userDto.getDeptId());
+		if(sysDept!=null){
+			if(StringUtils.isNotEmpty(sysDept.getOrganId())){
+				sysUser.setOrganId(sysDept.getOrganId());
+			}else{
+				sysUser.setOrganType("");
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganName())){
+				sysUser.setOrganName(sysDept.getOrganName());
+			}else{
+				sysUser.setOrganType("");
+			}
+			if(StringUtils.isNotEmpty(sysDept.getOrganType())){
+				sysUser.setOrganType(sysDept.getOrganType());
+			}else{
+				sysUser.setOrganType("");
+			}
+		}
+
 		this.updateById(sysUser);
 
 		sysUserRoleService
@@ -231,15 +256,114 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 	}
 
 	/**
-	 * 获取当前用户的子部门信息
-	 * @return 子部门列表
+	 * 查询全部的用户
+	 * @param userDTO 查询条件
+	 * @return list
 	 */
-	private List<Integer> getChildDepts() {
-		Integer deptId = SecurityUtils.getUser().getDeptId();
-		// 获取当前部门的子部门
-		return sysDeptRelationService
-				.list(Wrappers.<SysDeptRelation>query().lambda().eq(SysDeptRelation::getAncestor, deptId)).stream()
-				.map(SysDeptRelation::getDescendant).collect(Collectors.toList());
+	@Override
+	public List<UserExcelVO> listUser(UserDTO userDTO) {
+		// 根据数据权限查询全部的用户信息
+		List<UserVO> voList = baseMapper.selectVoListByScope(userDTO, new DataScope());
+		// 转换成execl 对象输出
+		List<UserExcelVO> userExcelVOList = voList.stream().map(userVO -> {
+			UserExcelVO excelVO = new UserExcelVO();
+			BeanUtils.copyProperties(userVO, excelVO);
+			String roleNameList = userVO.getRoleList().stream().map(SysRole::getRoleName)
+					.collect(Collectors.joining(StrUtil.COMMA));
+			excelVO.setRoleNameList(roleNameList);
+			return excelVO;
+		}).collect(Collectors.toList());
+		return userExcelVOList;
+	}
+
+	/**
+	 * excel 导入用户, 插入正确的 错误的提示行号
+	 * @param excelVOList excel 列表数据
+	 * @param bindingResult 错误数据
+	 * @return ok fail
+	 */
+	@Override
+	public R importUser(List<UserExcelVO> excelVOList, BindingResult bindingResult) {
+		// 通用校验获取失败的数据
+		List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
+
+		// 个性化校验逻辑
+		List<SysUser> userList = this.list();
+		List<SysDept> deptList = sysDeptService.list();
+		List<SysRole> roleList = sysRoleService.list();
+
+		// 执行数据插入操作 组装 UserDto
+		for (int i = 0; i < excelVOList.size(); i++) {
+			UserExcelVO excel = excelVOList.get(i);
+			Set<String> errorMsg = new HashSet<>();
+			// 校验用户名是否存在
+			boolean exsitUserName = userList.stream()
+					.anyMatch(sysUser -> excel.getUsername().equals(sysUser.getUsername()));
+
+			if (exsitUserName) {
+				errorMsg.add(String.format("%s 用户名已存在", excel.getUsername()));
+			}
+
+			// 判断输入的部门名称列表是否合法
+			Optional<SysDept> deptOptional = deptList.stream()
+					.filter(dept -> excel.getDeptName().equals(dept.getName())).findFirst();
+			if (!deptOptional.isPresent()) {
+				errorMsg.add(String.format("%s 部门名称不存在", excel.getDeptName()));
+			}
+
+			// 判断输入的角色名称列表是否合法
+			List<String> roleNameList = StrUtil.split(excel.getRoleNameList(), StrUtil.COMMA);
+			List<SysRole> roleCollList = roleList.stream()
+					.filter(role -> roleNameList.stream().anyMatch(name -> role.getRoleName().equals(name)))
+					.collect(Collectors.toList());
+
+			if (roleCollList.size() != roleNameList.size()) {
+				errorMsg.add(String.format("%s 角色名称不存在", excel.getRoleNameList()));
+			}
+
+			// 数据合法情况
+			if (CollUtil.isEmpty(errorMsg)) {
+				insertExcelUser(excel, deptOptional, roleCollList);
+			}
+			else {
+				// 数据不合法情况
+				errorMessageList.add(new ErrorMessage((long) (i + 2), errorMsg));
+			}
+
+		}
+
+		if (CollUtil.isNotEmpty(errorMessageList)) {
+			return R.failed(errorMessageList);
+		}
+		return R.ok();
+	}
+
+	@Override
+	public List<DictPo> getSelect() {
+		List<SysUser> bizSysGateBankInfos = baseMapper.selectList(null);
+		List<DictPo> dictPoList = new ArrayList<>();
+		bizSysGateBankInfos.forEach(item -> {
+			dictPoList.add(new DictPo(item.getUserId().toString(), item.getUsername()));
+		});
+		return dictPoList;
+	}
+
+	/**
+	 * 插入excel User
+	 */
+	private void insertExcelUser(UserExcelVO excel, Optional<SysDept> deptOptional, List<SysRole> roleCollList) {
+		UserDTO userDTO = new UserDTO();
+		userDTO.setUsername(excel.getUsername());
+		userDTO.setPhone(excel.getPhone());
+		// 批量导入初始密码为手机号
+		userDTO.setPassword(userDTO.getPhone());
+		// 根据部门名称查询部门ID
+		userDTO.setDeptId(deptOptional.get().getDeptId());
+		// 根据角色名称查询角色ID
+		List<Integer> roleIdList = roleCollList.stream().map(SysRole::getRoleId).collect(Collectors.toList());
+		userDTO.setRole(roleIdList);
+		// 插入用户
+		this.saveUser(userDTO);
 	}
 
 }

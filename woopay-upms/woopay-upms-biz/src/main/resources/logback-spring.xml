@@ -1,22 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~    Copyright (c) 2018-20woopaywoopay All rights reserved.
-  ~
-  ~ Redistribution and use in source and binary forms, with or without
-  ~ modification, are permitted provided that the following conditions are met:
-  ~
-  ~ Redistributions of source code must retain the above copyright notice,
-  ~ this list of conditions and the following disclaimer.
-  ~ Redistributions in binary form must reproduce the above copyright
-  ~ notice, this list of conditions and the following disclaimer in the
-  ~ documentation and/or other materials provided with the distribution.
-  ~ Neither the name of the pig4cloud.com developer nor the names of its
-  ~ contributors may be used to endorse or promote products derived from
-  ~ this software without specific prior written permission.
-  ~ Authwoopaywoopay
-  -->
-
-<!--
     小技巧: 在根pom里面设置统一存放路径，统一管理方便维护
     <properties>
         <log-path>/Users/woopay</log-path>
@@ -71,17 +54,23 @@
 		</filter>
 	</appender>
 
-	<logger name="com.anji" level="ERROR">
-		<appender-ref ref="debug"/>
-	</logger>
-
 	<!--nacos 心跳 INFO 屏蔽-->
 	<logger name="com.alibaba.nacos" level="OFF">
 		<appender-ref ref="error"/>
 	</logger>
+
+	<!--输出到logstash的appender-->
+	<appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+		<!--可以访问的logstash日志收集端口-->
+		<destination>172.30.63.206:4568</destination>
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>
+	</appender>
+
 	<!-- Level: FATAL 0  ERROR 3  WARN 4  INFO 6  DEBUG 7 -->
 	<root level="INFO">
 		<appender-ref ref="console"/>
 		<appender-ref ref="debug"/>
+		<appender-ref ref="LOGSTASH" />
 	</root>
+
 </configuration>

@@ -21,16 +21,20 @@ import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
+import com.sunyard.woopay.common.data.config.WoopayMybatisProperties;
 import com.sunyard.woopay.common.data.datascope.DataScopeHandle;
 import com.sunyard.woopay.common.data.datascope.DataScopeInnerInterceptor;
 import com.sunyard.woopay.common.data.datascope.DataScopeSqlInjector;
 import com.sunyard.woopay.common.data.datascope.WoopayDefaultDatascopeHandle;
 import com.sunyard.woopay.common.data.resolver.SqlFilterArgumentResolver;
 import com.sunyard.woopay.common.data.tenant.WoopayTenantHandler;
+import com.sunyard.woopay.common.security.service.WoopayUser;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
@@ -46,6 +50,7 @@ import java.util.List;
 @Configuration
 @ConditionalOnBean(DataSource.class)
 @AutoConfigureAfter(DataSourceAutoConfiguration.class)
+@EnableConfigurationProperties(WoopayMybatisProperties.class)
 public class MybatisPlusConfiguration implements WebMvcConfigurer {
 
 	/**
@@ -63,6 +68,7 @@ public class MybatisPlusConfiguration implements WebMvcConfigurer {
 	 */
 	@Bean
 	@ConditionalOnMissingBean
+	@ConditionalOnClass(WoopayUser.class)
 	public DataScopeHandle dataScopeHandle() {
 		return new WoopayDefaultDatascopeHandle();
 	}
@@ -83,7 +89,10 @@ public class MybatisPlusConfiguration implements WebMvcConfigurer {
 		dataScopeInnerInterceptor.setDataScopeHandle(dataScopeHandle());
 		interceptor.addInnerInterceptor(dataScopeInnerInterceptor);
 		// 分页支持
-		interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
+		PaginationInnerInterceptor paginationInnerInterceptor = new PaginationInnerInterceptor();
+		paginationInnerInterceptor.setDbType(DbType.MYSQL);
+		paginationInnerInterceptor.setMaxLimit(1000L);
+		interceptor.addInnerInterceptor(paginationInnerInterceptor);
 		return interceptor;
 	}
 
@@ -105,6 +114,15 @@ public class MybatisPlusConfiguration implements WebMvcConfigurer {
 	@ConditionalOnBean(DataScopeHandle.class)
 	public DataScopeSqlInjector dataScopeSqlInjector() {
 		return new DataScopeSqlInjector();
+	}
+
+	/**
+	 * SQL 日志格式化
+	 * @return DruidSqlLogFilter
+	 */
+	@Bean
+	public DruidSqlLogFilter sqlLogFilter(WoopayMybatisProperties properties) {
+		return new DruidSqlLogFilter(properties);
 	}
 
 }

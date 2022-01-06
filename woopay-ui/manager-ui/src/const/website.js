@@ -1,10 +1,10 @@
 export default {
-  title: 'woopay管理平台',
-  title2: 'woopay业务平台',
+  title: '拆蛋付管理中心',
   subtitle: 'woopay',
-  copyright: 'Copyright © 2019 pig4cloud.com. All rights reserved.',
+  copyright: 'Copyright © 2021 chydan.com. All rights reserved.',
   isFirstPage: true,// 配置首页不可关闭
   key: 'woopay', // 配置主键,目前用于存储
+  websocket: false, // 是否开启websocket
   whiteList: ['/login', '/404', '/401', '/lock'], // 配置无权限可以访问的页面
   whiteTagList: ['/login', '/404', '/401', '/lock'], // 配置不添加tags页面 （'/advanced-router/mutative-detail/*'——*为通配符）
   fistPage: {

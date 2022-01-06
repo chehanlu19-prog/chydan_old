@@ -8,106 +8,31 @@ package com.sunyard.woopay.common.core.util.enums;
  */
 public enum ParamValidateError implements EnumAware {
 
-	LACK_SIGN_TRANS_CODE("LACK_SIGN_TRANS_CODE", "必须输入交易码(transCode)"),
-	LACK_SIGN_TYPE("LACK_SIGN_TYPE", "必须输入签名类型(signType)"),
-	LACK_REQ_DATE("LACK_REQ_DATE", "必须输入请求日期(reqDate)"),
-	LACK_REQ_TIME("LACK_REQ_TIME", "必须输入请求时间(reqTime)"),
-	LACK_VERSION("LACK_VERSION", "必须输入服务版本号(version)"),
-	LACK_BIZ_CONTENT("LACK_BIZ_CONTENT", "必须输入业务参数(bizContent)"),
-	LACK_SIGN("LACK_SIGN", "必须输入签名(sign)"),
-	ILLEGAL_REQ_DATE("ILLEGAL_REQ_DATE", "非法的请求日期(yyyyMMdd)"),
-	ILLEGAL_REQ_TIME("ILLEGAL_REQ_TIME", "非法的请求时间(HHmmss)"),
-	ILLEGAL_SIGN_TYPE("ILLEGAL_SIGN_TYPE", "非法的签名类型(signType)"),
-	ILLEGAL_VERSION("ILLEGAL_VERSION", "非法的服务版本(version)"),
-	AUTH_SIGN("AUTH_SIGN", "签名验证未通过"),
-	AUTH_CORP_SECRET("AUTH_CORP_SECRET", "企业尚未申请密钥"),
+    PARAM_LENGTH_ERROR("PARAM_LENGTH_ERROR", "参数【%s】的长度错误"),
+    PARAM_ILLEGAL_CHARACTER("PARAM_ILLEGAL_CHARACTER", "参数【%s】存在非法字符"),
+    PARAM_MISS_ERROR("PARAM_MISS_ERROR", "参数【%s】必输"),
+    PARAM_ILLEGAL_NOT_AMT("PARAM_ILLEGAL_NOT_AMT", "参数【%s】必输是两位小数的金额"),
+    PARAM_ILLEGAL_NOT_INTEGER("PARAM_ILLEGAL_NOT_INTEGER", "参数【%s】必须是非0正整数"),
+    PARAM_ILLEGAL_INT_VALUE("PARAM_ILLEGAL_INT_VALUE", "参数【%s】值不符合要求"),
+    PARAM_ILLEGAL_DATE_FORMAT("PARAM_ILLEGAL_DATE_FORMAT", "参数【%s】日期格式错误"),
+    PARAM_ILLEGAL_FORMAT("PARAM_ILLEGAL_FORMAT", "参数【%s】格式错误"),
+    PARAM_ILLEGAL("PARAM_ILLEGAL", "非法的参数【%s】"),
+    PARAM_ILLEGAL_NOT_IN_RANGE("PARAM_ILLEGAL_NOT_IN_RANGE", "参数【%s】不在规定范围内"),;
+    private String code;
+    private String msg;
 
+    ParamValidateError(String code, String name) {
+        this.code = code;
+        this.msg = name;
+    }
 
-	// 传递参数合法性校验异常（例如正则长度校验等）
-	BASE64_DECODE_ERROR("40002001", "业务数据BASE64解码失败"),
-	BIZCONTENT_NOT_JSON("40002002", "bizConten不是JSON格式"),
-	REQ_REF_AMT_ERROR("20010003", "请求退款金额不合法"),
-	REQ_DATE_ILL("20010004", "请求日期格式不合法"),
-	REQ_TIME_ILL("20010005", "请求时间格式不合法"),
-	REQ_DATE_ERROR("20010006", "请求日期数据异常"),
-	BIZSYSID_LENGTH_ERROR("20010006", "请求日期数据异常"),
-	ORDER_PAY_ORDERS_ERROR("40001013", "订单信息异常"),
-	SUBORD_NUM_ILL_ERROR("40001014", "子单数量非法（最少2个,最多不超过50个）"),
+    @Override
+    public String getCode() {
+        return code;
+    }
 
-
-	//请求参数非空校验异常
-	ORDER_PAY_NO_REQ_ORD_ID_ERROR("40001001", "请求订单号不能为空"),
-	ORDER_PAY_NO_RETURN_URL_ERROR("40001002", "返回地址不能为空"),
-	ORDER_PAY_NO_BIZ_TYPE_ERROR("40001003", "业务类型不能为空"),
-	ORDER_PAY_NO_TERMINAL_TYPE_ERROR("40001004", "终端类型不能为空"),
-	ORDER_PAY_NO_APP_TYPE_ERROR("40001005", "应用类型不能为空"),
-	ORDER_PAY_NO_MCH_ORD_ID_ERROR("40001006", "商户请求订单号不能为空"),
-	ORDER_PAY_NO_SUBJECT_ERROR("40001007", "订单标题不能为空"),
-	ORDER_PAY_NO_DESCRIPTION_ERROR("40001008", "商品描述信息不能为空"),
-	ORDER_PAY_NO_ORD_AMT_ERROR("40001009", "订单金额不能为空"),
-	ORDER_PAY_NO_SELLER_ID_ERROR("40001010", "收款方用户号不能为空"),
-	ORDER_PAY_NO_PAYER_ID_ERROR("40001011", "付款方用户号不能为空"),
-    NO_ALIPAY_USER_ID_ERROR("40001014", "支付宝用户号不能为空"),
-	ORDER_REF_NO_REQ_REF_ORD_ID_ERROR("40001015", "请求退款单号不能为空"),
-	ORDER_NO_REQ_GUARANT_ORD_ID_ERROR("40001016", "请求确认结算流水号不能为空"),
-	REQ_DATA_ERROR("40001017", "商户请求订单号和商户支付订单号不能同时为空"),
-	REQ_DATA_NO_REQ_AND_PAY_ORD_ID_ERROR("40001018", "请求订单号和支付订单号不能同时为空"),
-	REQ_CONFIRM_ID_ERROR("40001019", "确认结算请求流水号不能为空"),
-	OVER_TIME_NO_ERROR("40001020", "超时时间不能为空"),
-	ORDER_INFO_ERROR("40001021", "订单信息{generalOrderInfo}不能为空"),
-	SCENE_INFO_ERROR("40001022", "场景信息{sceneInfoDto}不能为空"),
-	ORDER_INFO_NULL_ERROR("40001023", "订单信息{orderInfo}不能为空"),
-	SUB_ORDER_LIST_NULL_ERROR("40001024", "子订单信息数组{subOrders}不能为空"),
-	SUB_ORDER_INFO_NULL_ERROR("40001025", "子订单信息{subOrderInfoDto}不能为空"),
-	REQ_FEF_AND_REF_ORD_ID_NULL_ERROR("40001026", "请求退款订单号和退款订单号不能同时为空"),
-
-
-	//请求参数非法性校验
-	ORDER_AMT_LESS_ZERO_ERROR("40002101", "订单金额不能小于等于零"),
-	ORDER_PAY_NO_OVER_TIME_ERROR("40002102", "支付超时时间不能小于5分钟，不能大于1440分钟！"),
-	ORDER_AMT_ILL_ERROR("40002103","主单总交易金额不合法"),
-	MCH_ORDER_AMT_ILL_ERROR("40002103","商户子单交易金额不合法"),
-	DESCRIPTION_ILL_ERROR("40002104","商户描述信息{description}不合法"),
-
-	//参数非法
-	APP_TYPE_ILLEGAL("40002001", "应用类型{appType}非法"),
-	BIZ_TYPE_ILLEGAL("40002002", "业务类型{bizType}非法"),
-	TERMINAL_TYPE_ILLEGAL("40002003", "终端类型{terminalType}非法"),
-	SETTLE_TYPE_ILLEGAL("40002004", "结算类型{settleType}非法"),
-
-	OVER_TIME_ILLEGAL("40002005", "超时时间{overTime}非法"),
-//	APP_TYPE_ILLEGAL("40002006", "应用类型{bizType}非法"),
-//	APP_TYPE_ILLEGAL("40002007", "应用类型{bizType}非法"),
-//	APP_TYPE_ILLEGAL("40002008", "应用类型{bizType}非法"),
-//	APP_TYPE_ILLEGAL("40002009", "应用类型{bizType}非法"),
-//	APP_TYPE_ILLEGAL("40002010", "应用类型{bizType}非法"),
-//	APP_TYPE_ILLEGAL("40002011", "应用类型{bizType}非法"),
-//	APP_TYPE_ILLEGAL("40002012", "应用类型{bizType}非法"),
-
-
-
-
-
-
-
-
-
-	;
-	private String code;
-	private String msg;
-
-	ParamValidateError(String code, String name) {
-		this.code = code;
-		this.msg = name;
-	}
-
-	@Override
-	public String getCode() {
-		return code;
-	}
-
-	@Override
-	public String getMsg() {
-		return msg;
-	}
+    @Override
+    public String getMsg() {
+        return msg;
+    }
 }

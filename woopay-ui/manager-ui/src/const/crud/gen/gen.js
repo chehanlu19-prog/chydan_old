@@ -16,10 +16,10 @@
  */
 
 /**
- *
- * @param {校验数据源名} rule
- * @param {*} value
- * @param {*} callback
+ * 
+ * @param {校验数据源名} rule 
+ * @param {*} value 
+ * @param {*} callback 
  */
 var validateDsName = (rule, value, callback) => {
   var re = /(?=.*[a-z])(?=.*_)/;
@@ -51,14 +51,6 @@ export const tableOption = {
   }, {
     label: '表注释',
     prop: 'tableComment',
-    align: 'center'
-  }, {
-    label: '表编码',
-    prop: 'tableCollation',
-    align: 'center'
-  }, {
-    label: '索引',
-    prop: 'engine',
     align: 'center'
   }, {
     type: 'datetime',
@@ -137,14 +129,6 @@ export const formBatchOption = {
       label: '注释',
       prop: 'comments',
       placeholder: '可为空，加载表备注'
-    }, {
-      label: '前端风格',
-      prop: 'style',
-      type: 'radio',
-      slot: true,
-      border: true,
-      span: 24,
-      dicUrl: '/admin/dict/type/style_type',
     }
   ]
 }
@@ -156,6 +140,7 @@ export const tableDsOption = {
   stripe: true,
   menuAlign: 'center',
   align: 'center',
+  viewBtn: true,
   column: [
     {
       label: '主键',
@@ -174,16 +159,28 @@ export const tableDsOption = {
       ]
     },
     {
-      label: 'jdbcUrl',
-      prop: 'url',
-      type: 'textarea',
-      span: 24,
-      row: true,
-      minRows: 2,
-      overHidden: true,
+      label: '类型',
+      prop: 'dsType',
+      type: 'select',
       rules: [
-        { required: true, message: '请输入jdbcUrl', trigger: 'blur' }
-      ]
+        { required: true, message: '请选择数据库类型', trigger: 'blur' }
+      ],
+      dicData: [{
+        label: 'MySQL',
+        value: 'mysql'
+      }, {
+        label: 'PostgreSQL',
+        value: 'pg'
+      }, {
+        label: 'Oracle',
+        value: 'oracle'
+      }, {
+        label: 'SQL Server',
+        value: 'mssql'
+      }, {
+        label: 'IBM DB2',
+        value: 'db2'
+      }]
     },
     {
       label: '用户名',
@@ -198,6 +195,77 @@ export const tableDsOption = {
       prop: 'password',
       rules: [
         { required: true, message: '请输入密码', trigger: 'blur' },
+        { max: 32, message: '长度在 32 个字符', trigger: 'blur' }
+      ]
+    },
+    {
+      label: '配置方式',
+      prop: 'confType',
+      type: 'radio',
+      value: 0,
+      border: true,
+      rules: [
+        { required: true, message: '请选择配置方式', trigger: 'blur' }
+      ],
+      dicData: [{
+        label: '主机',
+        value: 0
+      }, {
+        label: 'JDBC',
+        value: 1
+      }]
+    },
+    {
+      label: 'jdbcUrl',
+      prop: 'url',
+      type: 'textarea',
+      span: 24,
+      addDisplay: true,
+      editDisplay: true,
+      row: true,
+      minRows: 2,
+      hide: true,
+      overHidden: true,
+      rules: [
+        { required: true, message: '请输入jdbcUrl', trigger: 'blur' }
+      ]
+    },
+    {
+      label: '主机',
+      prop: 'host',
+      hide: true,
+      rules: [
+        { required: true, message: '请输入主机 IP', trigger: 'blur' },
+        { max: 100, message: '长度在 100 个字符', trigger: 'blur' }
+      ]
+    },
+    {
+      label: '端口',
+      prop: 'port',
+      hide: true,
+      type: 'number',
+      maxRows: 65535,
+      rules: [
+        { required: true, message: '请输入端口', trigger: 'blur' }
+      ]
+    },
+    {
+      label: '实例',
+      prop: 'instance',
+      hide: true,
+      addDisplay: true,
+      editDisplay: true,
+      rules: [
+        { required: true, message: '请输入实例', trigger: 'blur' },
+        { max: 32, message: '长度在 32 个字符', trigger: 'blur' }
+      ]
+    },
+    {
+      label: '数据库',
+      hide: true,
+      prop: 'dsName',
+      rules: [
+        { required: true, message: '请输入数据库名称', trigger: 'blur' },
         { max: 32, message: '长度在 32 个字符', trigger: 'blur' }
       ]
     },
@@ -235,7 +303,8 @@ export const tableColumnOption = {
   }, {
     label: '注释',
     prop: 'comments',
-    align: 'center'
+    align: 'center',
+    overHidden: true
   }, {
     label: '字段类型',
     prop: 'columnType',

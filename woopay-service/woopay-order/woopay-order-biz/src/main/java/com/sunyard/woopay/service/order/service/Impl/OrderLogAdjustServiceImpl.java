@@ -1,0 +1,65 @@
+/*
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ * Neither the name of the pig4cloud.com developer nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ * Author: woopay
+ */
+package com.sunyard.woopay.service.order.service.Impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
+import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * 订单调整记录表
+ *
+ * @author pigx code generator
+ * @date 2021-11-19 17:12:44
+ */
+@Service
+public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper, OrderLogAdjust> implements OrderLogAdjustService {
+
+	@Override
+	public boolean saveInfo(OrderLogAdjust orderLogAdjust) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogAdjust.setAdjustMktStatus("0");
+		orderLogAdjust.setAdjustAcctStatus("0");
+		orderLogAdjust.setCurrency("CNY");
+		orderLogAdjust.setDeletedFlag("0");//未删除标记
+		orderLogAdjust.setUpdatedTime(currentTime);
+		orderLogAdjust.setCreatedTime(currentTime);
+		return super.save(orderLogAdjust);
+	}
+
+	@Override
+	public List<OrderLogAdjust> queryByOrderId(String orderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("ORDER_ID",orderId);
+		return baseMapper.selectList(queryWrapper);
+	}
+
+	@Override
+	public OrderLogAdjust getByOrderId(String orderId, String adjustSource, String adjustMktId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("order_id",orderId);
+		queryWrapper.eq("adjust_source",adjustSource);
+		queryWrapper.eq("adjust_mkt_id",adjustMktId);
+		return baseMapper.selectOne(queryWrapper);
+	}
+}

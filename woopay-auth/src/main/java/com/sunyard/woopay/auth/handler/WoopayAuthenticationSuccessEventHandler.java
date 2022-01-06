@@ -20,6 +20,7 @@ package com.sunyard.woopay.auth.handler;
 import com.sunyard.woopay.admin.api.dto.SysLogDTO;
 import com.sunyard.woopay.admin.api.feign.RemoteLogService;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.util.KeyStrResolver;
 import com.sunyard.woopay.common.core.util.WebUtils;
 import com.sunyard.woopay.common.log.util.SysLogUtils;
 import com.sunyard.woopay.common.security.handler.AuthenticationSuccessHandler;
@@ -44,6 +45,8 @@ public class WoopayAuthenticationSuccessEventHandler implements AuthenticationSu
 
 	private final RemoteLogService logService;
 
+	private final KeyStrResolver tenantKeyStrResolver;
+
 	/**
 	 * 处理登录成功方法
 	 * <p>
@@ -61,6 +64,7 @@ public class WoopayAuthenticationSuccessEventHandler implements AuthenticationSu
 		sysLog.setParams(username);
 		String header = request.getHeader(HttpHeaders.AUTHORIZATION);
 		sysLog.setServiceId(WebUtils.extractClientId(header).orElse("N/A"));
+		sysLog.setTenantId(Integer.parseInt(tenantKeyStrResolver.key()));
 
 		logService.saveLog(sysLog, SecurityConstants.FROM_IN);
 		log.info("用户：{} 登录成功", username);

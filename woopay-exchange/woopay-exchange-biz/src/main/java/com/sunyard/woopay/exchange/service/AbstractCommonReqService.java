@@ -77,7 +77,7 @@ public abstract class AbstractCommonReqService<RB extends ApiReqContentDto> {
 //			validateParam(reqDto);
 
 			log.info("开始-》获取业务数据");
-			RB reqContentDto = reqDto.getBizContent();
+			RB reqContentDto = reqDto.getContent();
 
 			// 获取到具体业务数据后，校验业务参数合法性校验
 			log.info("开始-》业务参数合法性校验");

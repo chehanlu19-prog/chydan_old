@@ -1,6 +1,7 @@
 package com.sunyard.woopay.exchange.aspect;
 
-import com.alibaba.fastjson.JSONObject;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.ApiException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
@@ -12,7 +13,6 @@ import com.sunyard.woopay.common.log.annotation.EventLog;
 import com.sunyard.woopay.common.log.annotation.RiskLog;
 import com.sunyard.woopay.common.log.service.LogService;
 import com.sunyard.woopay.common.log.service.impl.LogServiceImpl;
-import com.sunyard.woopay.common.security.util.JsonUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
@@ -45,146 +45,148 @@ import java.util.Map;
 @Import(LogServiceImpl.class)
 public class LogAspect {
 
-	@Autowired
-	private LogService logService;
+    @Autowired
+    private LogService logService;
 
-	@Autowired
-	private TxnBaseFeign txnBaseFeign;
+    @Autowired
+    private TxnBaseFeign txnBaseFeign;
 
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
+    @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
 
-	@Pointcut("@annotation(com.sunyard.woopay.common.log.annotation.EventLog)")
-	public void eventLog() {
-	}
+    @Pointcut("@annotation(com.sunyard.woopay.common.log.annotation.EventLog)")
+    public void eventLog() {
+    }
 
-	@Pointcut("@annotation(com.sunyard.woopay.common.log.annotation.RiskLog)")
-	public void riskLog() {
-	}
+    @Pointcut("@annotation(com.sunyard.woopay.common.log.annotation.RiskLog)")
+    public void riskLog() {
+    }
 
-	@Around("eventLog()")
-	public Object aroundEventLog(ProceedingJoinPoint point) throws Throwable {
-		try{
-			EventLog eventLog = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(EventLog.class);
-			String strClassName = point.getTarget().getClass().getName();
-			String strMethodName = point.getSignature().getName();
-			log.debug("[类名]:{},[方法]:{}", strClassName, strMethodName);
+    @Around("eventLog()")
+    public Object aroundEventLog(ProceedingJoinPoint point) throws Throwable {
+        try {
+            EventLog eventLog = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(EventLog.class);
+            String strClassName = point.getTarget().getClass().getName();
+            String strMethodName = point.getSignature().getName();
+            log.debug("[类名]:{},[方法]:{}", strClassName, strMethodName);
 
-			MajorEventLog majorEventLog = new MajorEventLog();
-			majorEventLog.setId(sequence.nextNo());
-			majorEventLog.setEventCode(eventLog.value().getCode());
-			majorEventLog.setEventName(eventLog.value().getMsg());
-			majorEventLog.setStartTime(LocalDateTime.now());
-			Object obj = point.proceed();
-			majorEventLog.setEndTime(LocalDateTime.now());
-			logService.save(majorEventLog);
-			return obj;
-		}catch (Exception e){
-			log.error("重要日志记录出现异常了，异常原因：",e);
-			return point.proceed();
-		}
-	}
+            MajorEventLog majorEventLog = new MajorEventLog();
+            majorEventLog.setId(sequence.nextNo());
+            majorEventLog.setEventCode(eventLog.value().getCode());
+            majorEventLog.setEventName(eventLog.value().getMsg());
+            majorEventLog.setStartTime(LocalDateTime.now());
+            Object obj = point.proceed();
+            majorEventLog.setEndTime(LocalDateTime.now());
+//			logService.save(majorEventLog);
+            return obj;
+        } catch (Exception e) {
+            log.error("重要日志记录出现异常了，异常原因：", e);
+            return point.proceed();
+        }
+    }
 
 
-	@Around("riskLog()")
-	public Object aroundRiskLog(ProceedingJoinPoint point) throws Throwable {
-		ApiRespDto response = new ApiRespDto();
-		RiskManageErrorLog riskManageErrorLog = null;
-		try{
-			RiskLog riskLog = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(RiskLog.class);
-			String strClassName = point.getTarget().getClass().getName();
-			String strMethodName = point.getSignature().getName();
-			log.debug("[类名]:{},[方法]:{}", strClassName, strMethodName);
-			Object reqObject = point.getArgs()[0];
-			// 转换数据为JSON
-			JSONObject reqData = JsonUtils.beanToJson(reqObject);
-			String bizSysId = getParam(reqData,riskLog.bizSysId());
-			String userId = getParam(reqData,riskLog.userId());
-			riskManageErrorLog = initRiskManageErrorLog(reqData,riskLog,bizSysId,userId);
-			validateBlacklist(bizSysId,userId);
-			response = (ApiRespDto)point.proceed();
-		}catch (Exception e) {
-			log.error("业务异常：", e);
-			if (e instanceof OrderPayDealException) {
-				response.setCode(ApiRespCode.DEAL_BIZ_ERROR.code());
-				response.setMsg(ApiRespCode.DEAL_BIZ_ERROR.msg());
-				response.setSubCode(((OrderPayDealException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			} else if (e instanceof ParamValidateMissException) {
-				response.setCode(ApiRespCode.MISS_PARAM.code());
-				response.setMsg(ApiRespCode.MISS_PARAM.msg());
-				response.setSubCode(((ParamValidateMissException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			} else if (e instanceof ParamValidateIllegalException) {
-				response.setCode(ApiRespCode.ILLEGAL_PARAM.code());
-				response.setMsg(ApiRespCode.ILLEGAL_PARAM.msg());
-				response.setSubCode(((ParamValidateIllegalException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			} else if (e instanceof ApiException) {
-				response.setCode(ApiRespCode.MISS_PARAM.code());
-				response.setMsg(ApiRespCode.MISS_PARAM.msg());
-				response.setSubCode(((ApiException) e).getErrCode());
-				response.setSubMsg(e.getMessage());
-			} else {
-				log.error("系统错误：", e);
-				response.setCode(ApiRespCode.FAIL.code());
-				response.setMsg(ApiRespCode.FAIL.msg());
-				response.setSubCode("20000999");
-				response.setSubMsg(e.getMessage());
-			}
-		}
-		riskManageErrorLog.setRespParams(JsonUtils.toJsonString(response));
-		logService.saveRiskManageErrorLog(riskManageErrorLog);
-		return response;
-	}
+    @Around("riskLog()")
+    public Object aroundRiskLog(ProceedingJoinPoint point) throws Throwable {
+        ApiRespDto response = new ApiRespDto();
+        RiskManageErrorLog riskManageErrorLog = null;
+        try {
+            RiskLog riskLog = ((MethodSignature) point.getSignature()).getMethod().getAnnotation(RiskLog.class);
+            String strClassName = point.getTarget().getClass().getName();
+            String strMethodName = point.getSignature().getName();
+            log.debug("[类名]:{},[方法]:{}", strClassName, strMethodName);
+            Object reqObject = point.getArgs()[0];
+            // 转换数据为JSON
+            JSONObject reqData = JSONUtil.parseObj(reqObject);
+            String bizSysId = getParam(reqData, riskLog.bizSysId());
+            String userId = getParam(reqData, riskLog.userId());
+            riskManageErrorLog = initRiskManageErrorLog(reqData, riskLog, bizSysId, userId);
+            validateBlacklist(bizSysId, userId);
+            response = (ApiRespDto) point.proceed();
+        } catch (Exception e) {
+            log.error("业务异常：", e);
+            if (e instanceof OrderPayDealException) {
+                response.setCode(ApiRespCode.DEAL_BIZ_ERROR.code());
+                response.setMsg(ApiRespCode.DEAL_BIZ_ERROR.msg());
+                response.setSubCode(((OrderPayDealException) e).getErrCode());
+                response.setSubMsg(e.getMessage());
+            } else if (e instanceof ParamValidateMissException) {
+                response.setCode(ApiRespCode.MISS_PARAM.code());
+                response.setMsg(ApiRespCode.MISS_PARAM.msg());
+                response.setSubCode(((ParamValidateMissException) e).getErrCode());
+                response.setSubMsg(e.getMessage());
+            } else if (e instanceof ParamValidateIllegalException) {
+                response.setCode(ApiRespCode.ILLEGAL_PARAM.code());
+                response.setMsg(ApiRespCode.ILLEGAL_PARAM.msg());
+                response.setSubCode(((ParamValidateIllegalException) e).getErrCode());
+                response.setSubMsg(e.getMessage());
+            } else if (e instanceof ApiException) {
+                response.setCode(ApiRespCode.MISS_PARAM.code());
+                response.setMsg(ApiRespCode.MISS_PARAM.msg());
+                response.setSubCode(((ApiException) e).getErrCode());
+                response.setSubMsg(e.getMessage());
+            } else {
+                log.error("系统错误：", e);
+                response.setCode(ApiRespCode.FAIL.code());
+                response.setMsg(ApiRespCode.FAIL.msg());
+                response.setSubCode("20000999");
+                response.setSubMsg(e.getMessage());
+            }
+        }
+        riskManageErrorLog.setRespParams(JSONUtil.toJsonStr(response));
+//		logService.saveRiskManageErrorLog(riskManageErrorLog);
+        return response;
+    }
 
-	private void validateBlacklist(String bizSysId, String userId) {
-		R result = txnBaseFeign.selectBlacklistByBizSysIdAndBizUsrId(bizSysId,userId);
-		if(result == null){
-			throw new OrderPayDealException(OrderPayDealError.BASE_TEX_SERVICE_ERROR);
-		}
-		if(result.getData() != null){
-			throw new OrderPayDealException(OrderPayDealError.USER_IS_BLACKLIST_ERROR);
-		}
-	}
+    private void validateBlacklist(String bizSysId, String userId) {
+        R result = txnBaseFeign.selectBlacklistByBizSysIdAndBizUsrId(bizSysId, userId);
+        if (result == null) {
+            throw new OrderPayDealException(OrderPayDealError.BASE_TEX_SERVICE_ERROR);
+        }
+        if (result.getData() != null) {
+            throw new OrderPayDealException(OrderPayDealError.USER_IS_BLACKLIST_ERROR);
+        }
+    }
 
-	/**
-	 * 加载记录风控日志信息
-	 * @param reqData
-	 * @param riskLog
-	 * @return
-	 */
-	private RiskManageErrorLog initRiskManageErrorLog(JSONObject reqData,RiskLog riskLog,String bizSysId,String userId) {
-		RiskManageErrorLog riskManageErrorLog = new RiskManageErrorLog();
-		riskManageErrorLog.setId(sequence.nextNo());
-		riskManageErrorLog.setBizSysId(bizSysId);
-		riskManageErrorLog.setBizUsrId(userId);
-		riskManageErrorLog.setRiskManageType(riskLog.riskType().getCode());
-		riskManageErrorLog.setTransType(riskLog.transType().getCode());
-		riskManageErrorLog.setTransTime(LocalDateTime.now());
-		riskManageErrorLog.setReqParams(JsonUtils.toJsonString(reqData));
-		return riskManageErrorLog;
-	}
+    /**
+     * 加载记录风控日志信息
+     *
+     * @param reqData
+     * @param riskLog
+     * @return
+     */
+    private RiskManageErrorLog initRiskManageErrorLog(JSONObject reqData, RiskLog riskLog, String bizSysId, String userId) {
+        RiskManageErrorLog riskManageErrorLog = new RiskManageErrorLog();
+        riskManageErrorLog.setId(sequence.nextNo());
+        riskManageErrorLog.setBizSysId(bizSysId);
+        riskManageErrorLog.setBizUsrId(userId);
+        riskManageErrorLog.setRiskManageType(riskLog.riskType().getCode());
+        riskManageErrorLog.setTransType(riskLog.transType().getCode());
+        riskManageErrorLog.setTransTime(LocalDateTime.now());
+        riskManageErrorLog.setReqParams(JSONUtil.toJsonStr(reqData));
+        return riskManageErrorLog;
+    }
 
-	/**
-	 * 检索出要记录的字段值
-	 * @param reqData
-	 * @param param
-	 * @return
-	 */
-	private String getParam( JSONObject reqData, String param) {
-		if(reqData.containsKey(param)){
-			return reqData==null?"":reqData.get(param).toString();
-		}else{
-			for (Map.Entry entry : reqData.entrySet()) {
-				if (entry.getValue() instanceof JSONObject) {
-					return getParam((JSONObject) entry.getValue(),param);
-				} else{
-					continue;
-				}
-			}
-		}
-		return "";
-	}
+    /**
+     * 检索出要记录的字段值
+     *
+     * @param reqData
+     * @param param
+     * @return
+     */
+    private String getParam(JSONObject reqData, String param) {
+        if (reqData.containsKey(param)) {
+            return reqData == null ? "" : reqData.get(param).toString();
+        } else {
+            for (Map.Entry entry : reqData.entrySet()) {
+                if (entry.getValue() instanceof JSONObject) {
+                    return getParam((JSONObject) entry.getValue(), param);
+                } else {
+                    continue;
+                }
+            }
+        }
+        return "";
+    }
 }

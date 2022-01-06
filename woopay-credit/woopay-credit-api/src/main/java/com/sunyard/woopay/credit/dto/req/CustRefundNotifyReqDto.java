@@ -1,0 +1,30 @@
+package com.sunyard.woopay.credit.dto.req;
+
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.credit.exception.IntoException;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+/**
+ * @description:客户退款通知
+ * @author: ali.lv
+ * @create: 2021/12/9 7:14 下午
+ **/
+@Data
+public class CustRefundNotifyReqDto implements ApiReqContentDto {
+
+	@ApiModelProperty("还款订单号")
+	private String repayOrderId;
+
+	@ApiModelProperty("支付交易流水")
+	private String galleryOrderId;
+
+	@ApiModelProperty("退款订单编号")
+	private String refundOrderId;
+
+	@Override
+	public void validateParam() {
+		IntoException.isEmpty("还款订单号",repayOrderId);
+		IntoException.isEmpty("支付交易流水",galleryOrderId);
+	}
+}

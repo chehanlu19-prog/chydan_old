@@ -16,13 +16,18 @@
  */
 package com.sunyard.woopay.admin.service.impl;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletResponse;
+
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.amazonaws.services.s3.model.S3Object;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.admin.api.entity.SysFile;
 import com.sunyard.woopay.admin.mapper.SysFileMapper;
 import com.sunyard.woopay.admin.service.SysFileService;
@@ -34,15 +39,12 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
-import javax.servlet.http.HttpServletResponse;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * 文件管理
@@ -79,7 +81,8 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 		try {
 			minioTemplate.putObject(ossProperties.getBucketName(), fileName, file.getInputStream());
 			// 文件管理数据记录,收集管理追踪文件
-			fileLog(file, fileName);
+			Long id=fileLog(file, fileName);
+			resultMap.put("id",String.valueOf(id));
 		}
 		catch (Exception e) {
 			log.error("上传失败", e);
@@ -113,7 +116,7 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 	@Override
 	@SneakyThrows
 	@Transactional(rollbackFor = Exception.class)
-	public Boolean deleteFile(String id) {
+	public Boolean deleteFile(Long id) {
 		SysFile file = this.getById(id);
 		minioTemplate.removeObject(ossProperties.getBucketName(), file.getFileName());
 		return this.removeById(id);
@@ -124,19 +127,23 @@ public class SysFileServiceImpl extends ServiceImpl<SysFileMapper, SysFile> impl
 	 * @param file 上传文件格式
 	 * @param fileName 文件名
 	 */
-	private void fileLog(MultipartFile file, String fileName) {
+	private Long fileLog(MultipartFile file, String fileName) {
+		Long id=sequence.nextValue();
 		SysFile sysFile = new SysFile();
-		// 原文件名
-		String original = CharsetUtil.convert(file.getOriginalFilename(), CharsetUtil.CHARSET_ISO_8859_1,
-				CharsetUtil.CHARSET_UTF_8);
-		sysFile.setId(sequence.nextNo());
 		sysFile.setFileName(fileName);
-		sysFile.setOriginal(original);
+		sysFile.setId(id);
+		sysFile.setOriginal(file.getOriginalFilename());
 		sysFile.setFileSize(file.getSize());
-		sysFile.setType(FileUtil.extName(original));
+		sysFile.setType(FileUtil.extName(file.getOriginalFilename()));
 		sysFile.setBucketName(ossProperties.getBucketName());
 		sysFile.setCreateUser(SecurityUtils.getUser().getUsername());
-		this.save(sysFile);
+		if(this.save(sysFile)){
+			return id;
+		}else {
+
+			return 1L;
+		}
+
 	}
 
 }

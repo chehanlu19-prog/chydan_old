@@ -4,12 +4,10 @@ import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.security.service.SignService;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import com.sunyard.woopay.common.sign.service.SignService;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 /**
  * @author wd
@@ -18,7 +16,6 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
  * @date 2021-03-05 10:45:21
  * @Version 1.0
  */
-@RunWith(SpringJUnit4ClassRunner.class)
 @SpringBootTest(classes = WoopayExchangeApplication.class)
 public class MergePayTest {
 
@@ -27,7 +24,7 @@ public class MergePayTest {
 
     @Test
     public void test() {
-		String apiUrl = "http://117.187.201.107:8781/trade/merge/firstCreate";//电商支付测试环境外网
+        String apiUrl = "http://117.187.201.107:8781/trade/merge/firstCreate";//电商支付测试环境外网
 //		String apiUrl = "http://122.224.86.99:8781/trade/merge/firstCreate";
 //        String apiUrl = "http://localhost:8083/trade/merge/firstCreate";
 

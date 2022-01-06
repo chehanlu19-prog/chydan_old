@@ -20,6 +20,7 @@ package com.sunyard.woopay.common.gateway.support;
 import cn.hutool.core.collection.CollUtil;
 import com.sunyard.woopay.common.core.constant.CacheConstants;
 import com.sunyard.woopay.common.gateway.vo.RouteDefinitionVo;
+import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;

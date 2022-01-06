@@ -17,8 +17,10 @@
 
 package com.sunyard.woopay.ureport;
 
+import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * @author woopay
@@ -28,7 +30,9 @@ import org.springframework.cloud.client.SpringCloudApplication;
  * <p>
  * http://127.0.0.1:5006/ureport/designer
  */
-@SpringCloudApplication
+@EnableWoopayFeignClients
+@EnableDiscoveryClient
+@SpringBootApplication
 public class WoopayBiApplication {
 
 	public static void main(String[] args) {

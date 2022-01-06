@@ -1,0 +1,89 @@
+package com.sunyard.woopay.service.order.manager;
+
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.CustLoanNotifyReqDto;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.schedule.PayLoanSchedule;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @Description: 支付放款记账
+ * @Auther: li.xiang
+ * @create: 2021/12/19
+ */
+@Slf4j
+@Service
+@AllArgsConstructor
+public class ExecutePayLoanAcct {
+
+	@Autowired
+	private AccountManage accountManage;
+
+	@Autowired
+	private OrderLogPayService orderLogPayService;
+
+	@Autowired
+	private OrderLogSplitService orderLogSplitService;
+
+	@Autowired
+	private PayLoanSchedule payLoanSchedule;
+
+	@Autowired
+	private IntoFeign intoFeign;
+
+	/**
+	 * 支付放款记账：针对资方放款成功，
+	 * 账户中心记账失败的服务，发起定时任务，重新记账
+	 * @param orderLogPay
+	 */
+	@Transactional(rollbackFor = {Exception.class} )
+	public void executeLoanPayAcct(OrderLogPay orderLogPay) {
+		List<OrderLogSplit> bookList = new ArrayList<>();
+		//通过支付流水表查询分账流水表
+		List<OrderLogSplit> list = orderLogSplitService.queryOrderLogSplit(orderLogPay.getOrderId(), SplitTypeEnum.FUN_LEND.getCode());
+		for(OrderLogSplit list1 :list){
+			//判断该流水是否是已分账状态
+			if (list1.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode())){
+				bookList.add(list1);
+			}
+		}
+		//账户中心-资金分账
+		if(bookList.size() > 0) {
+			if (!accountManage.tradeAcctSplit(bookList)) {
+				return;
+			}
+			//批量更新分账信息 已记账
+			orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
+		}
+		//更新支付订单表的订单状态为：已记账
+		orderLogPayService.updateSplitStatus(orderLogPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
+		//调信贷中心 放款结果通知
+		OrderLogSplit orderLogSplit = list.get(0);
+		CustLoanNotifyReqDto reqDto = payLoanSchedule.loanNotifyReqDto(orderLogPay, orderLogSplit);
+		log.info("调信贷中心发起放款服务入参：【{}】",reqDto);
+		R loanResult =intoFeign.loanNotify(reqDto, SecurityConstants.FROM_IN);
+		log.info("调信贷中心发起放款服务出参：【{}】",loanResult);
+		if(!loanResult.isSuccess()){
+			throw new OrderException("调信贷中心发起放款服务失败");
+		}
+		//更新支付订单表的订单状态为：已通知
+		orderLogPayService.updateFunderPayStatus(orderLogPay,FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
+	}
+
+}

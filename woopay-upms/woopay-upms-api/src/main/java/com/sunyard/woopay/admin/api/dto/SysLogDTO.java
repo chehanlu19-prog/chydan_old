@@ -86,7 +86,7 @@ public class SysLogDTO {
 	/**
 	 * 创建时间区间 [开始时间，结束时间]
 	 */
-	private String[] createTime;
+	private LocalDateTime[] createTime;
 
 	/**
 	 * 租户编号

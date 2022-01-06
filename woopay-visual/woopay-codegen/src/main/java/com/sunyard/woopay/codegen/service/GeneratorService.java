@@ -17,12 +17,11 @@
 
 package com.sunyard.woopay.codegen.service;
 
+import java.util.Map;
+
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.codegen.entity.GenConfig;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * @author woopay
@@ -44,7 +43,7 @@ public interface GeneratorService {
 	 * @param name 数据源ID
 	 * @return
 	 */
-	IPage<List<Map<String, Object>>> getPage(Page page, String tableName, String name);
+	IPage<Map<String, Object>> getPage(Page page, String tableName, String name);
 
 	/**
 	 * 预览代码

@@ -35,4 +35,19 @@ public interface ConfigConstants {
 	 */
 	String AUTH_ENABLED = "nacos.core.auth.enabled";
 
+	/**
+	 * 日志目录
+	 */
+	String LOG_BASEDIR = "server.tomcat.basedir";
+
+	/**
+	 * ACCSESS日志关闭
+	 */
+	String LOG_ENABLED = "server.tomcat.accesslog.enabled";
+
+	/**
+	 * 服务端口
+	 */
+	String SERVER_PORT = "server.port";
+
 }

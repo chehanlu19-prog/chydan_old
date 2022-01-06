@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.util.DateUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -14,28 +15,29 @@ import java.util.Map;
  * @Version 1.0
  */
 public class RefOrderQueryTest {
+
 	public static void main(String[] args) {
 //		String apiUrl = "http://122.224.86.99:8781/trade/refund/query";
-		String apiUrl = "http://localhost:8083/trade/refund/query";
+		String apiUrl = "http://localhost:8001/exchange/refund/query";
 		Map< String, Object > request = new HashMap<>( );
-
-		//最外层参数值
-		Map < String, Object > bizContent = new HashMap <>( );
-
-		bizContent.put( "reqOrdId" , "refund00000000000000005" );//退款请求订单号
-		bizContent.put( "payOrdId" , "29027182177157121" );//商户支付订单号
-		bizContent.put( "sellerId" , "0000099" );//收款方用户号
-
-
-		//最外层参数
-		request.put( "reqDate" , "20210310" );
-		request.put( "reqTime" , "111158" );
-		request.put( "signType" , "RSA2" );
+		//请求报文头
 		request.put( "version" , "1.0" );
-		request.put( "bizSysId" , "0001" );
-		request.put( "transCode" , "0001" );
-		request.put( "bizContent" , bizContent );
-		System.out.println( "请求参数:" + JSONObject.toJSON(request) );
+		request.put( "signType" , "NA" );
+		request.put( "sign" , "11111" );
+		request.put( "reqDate" , DateUtils.getDate() );
+		request.put( "reqTime" , DateUtils.getTime() );
+		request.put( "sourceType" , "M" );
+		request.put( "sourceId" , "shanghu_0001" );
+		request.put( "transCode" , "2001" );
+
+		//请求报文体
+		Map < String, Object > bizContent = new HashMap <>( );
+		bizContent.put( "outRfndOrdId" , "12345678" );
+
+		//组装后的报文
+		request.put( "content" , bizContent );
+		System.out.println( "请求信息:" + JSON.toJSONString( request ) );
+
 		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
 		System.out.println( "返回消息:" + respMsg );
 		JSONObject respJson = JSON.parseObject( respMsg );

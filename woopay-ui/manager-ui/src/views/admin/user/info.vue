@@ -48,12 +48,12 @@
                   <el-input v-model="ruleForm.phone" placeholder="验证码登录使用" />
                 </el-form-item>
 
-<!--                <el-form-item label="社交登录" prop="social">-->
-<!--                  <a href="#" class="icon-weixin1" @click="handleClick('wechat')"></a>｜-->
-<!--                  <a href="#" class="icon-qq" @click="handleClick('tencent')"></a> |-->
-<!--                  <a href="#" class="icon-gitee-fill-round" @click="handleClick('gitee')"></a> |-->
-<!--                  <a href="#" class="icon-C" @click="handleClick('osc')"></a>-->
-<!--                </el-form-item>-->
+                <el-form-item label="社交登录" prop="social">
+                  <a href="#" class="icon-weixin1" @click="handleClick('wechat')"></a>｜
+                  <a href="#" class="icon-qq" @click="handleClick('tencent')"></a> |
+                  <a href="#" class="icon-gitee-fill-round" @click="handleClick('gitee')"></a> |
+                  <a href="#" class="icon-C" @click="handleClick('osc')"></a>
+                </el-form-item>
                 <el-form-item label="原密码" prop="password">
                   <el-input v-model="ruleForm.password" type="password" auto-complete="off" />
                 </el-form-item>
@@ -77,7 +77,7 @@
 </template>
 
 <script>
-import { handleImg, openWindow } from "@/util/util";
+import { handleImg, openWindow } from "@/util";
 import { mapState } from "vuex";
 import store from "@/store";
 import { getStore, setStore } from "@/util/store";

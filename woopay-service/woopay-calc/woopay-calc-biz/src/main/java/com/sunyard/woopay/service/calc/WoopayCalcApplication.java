@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.Import;
@@ -18,6 +19,7 @@ import org.springframework.context.annotation.Import;
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
 @Import(SpringContextHolder.class)
+@MapperScan(basePackages={"com.sunyard.woopay.data.mapper"})
 public class WoopayCalcApplication {
     public static void main(String[] args) {
         SpringApplication.run(WoopayCalcApplication.class, args);

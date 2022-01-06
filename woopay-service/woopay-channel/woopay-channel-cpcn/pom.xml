@@ -14,6 +14,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>1.61</version>
+        </dependency>
+        <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-channel-api</artifactId>
             <version>1.0.0-SNAPSHOT</version>
@@ -104,15 +109,6 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>org.springframework.amqp</groupId>
-            <artifactId>spring-rabbit</artifactId>
-            <version>2.2.12.RELEASE</version>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
-        </dependency>
-        <dependency>
             <groupId>com.sunyard</groupId>
             <artifactId>woopay-common-sequence</artifactId>
         </dependency>
@@ -133,19 +129,19 @@
         <dependency>
             <groupId>cpcn-payment-api</groupId>
             <artifactId>cpcn-payment-api</artifactId>
-            <version>2.5.4.2</version>
+            <version>2.5.6.5</version>
             <scope>system</scope>
             <!--本地jar的路径,相对或者绝对都可以-->
-            <systemPath>${pom.basedir}/src/main/resources/lib/cpcn-payment-api-2.5.4.2.jar</systemPath>
+            <systemPath>${pom.basedir}/src/main/resources/lib/cpcn-payment-api-2.5.6.5.jar</systemPath>
         </dependency>
 
         <dependency>
             <groupId>InstitutionTools</groupId>
             <artifactId>InstitutionTools</artifactId>
-            <version>v1.0.0.7-RELEASE</version>
+            <version>v1.0.0.8-RELEASE</version>
             <scope>system</scope>
             <!--本地jar的路径,相对或者绝对都可以-->
-            <systemPath>${pom.basedir}/src/main/resources/lib/InstitutionTools-v1.0.0.7-RELEASE.jar</systemPath>
+            <systemPath>${pom.basedir}/src/main/resources/lib/InstitutionTools-v1.0.0.8-RELEASE.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>PKIBASE</groupId>
@@ -172,51 +168,72 @@
             <systemPath>${pom.basedir}/src/main/resources/lib/logback-4.1.1.0.jar</systemPath>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <groupId>log4j</groupId>
+            <artifactId>log4j</artifactId>
+            <version>1.2.15</version>
+        </dependency>
+        <dependency>
+            <groupId>log4j</groupId>
+            <artifactId>log4j</artifactId>
+            <version>1.2.17</version>
             <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <artifactId>junit-jupiter-api</artifactId>
-                    <groupId>org.junit.jupiter</groupId>
-                </exclusion>
-            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>log4j</groupId>
+            <artifactId>log4j</artifactId>
+            <version>1.2.17</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-common-mq</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+            <version>5.3</version>
         </dependency>
     </dependencies>
     <build>
-		<resources>
-			<resource>
-				<targetPath>${project.build.directory}/classes</targetPath>
-				<directory>src/main/resources/</directory>
-				<filtering>true</filtering>
-				<includes>
-					<include>*</include>
-				</includes>
-			</resource>
-			<resource>
-				<directory>src/main/resources/lib/</directory>
-				<targetPath>BOOT-INF/lib/</targetPath>
-				<includes>
-					<include>*.jar</include>
-				</includes>
-			</resource>
-		</resources>
+        <resources>
+            <resource>
+                <targetPath>${project.build.directory}/classes</targetPath>
+                <directory>src/main/resources/</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>*</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources/lib/</directory>
+                <targetPath>BOOT-INF/lib/</targetPath>
+                <includes>
+                    <include>*.jar</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <includeSystemScope>true</includeSystemScope>
+                </configuration>
             </plugin>
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
-                <configuration><encoding>UTF-8</encoding>
+                <configuration>
+                    <encoding>UTF-8</encoding>
                     <!-- 过滤后缀为pem、pfx的证书文件 -->
                     <nonFilteredFileExtensions>
                         <nonFilteredFileExtension>cer</nonFilteredFileExtension>
                         <nonFilteredFileExtension>pem</nonFilteredFileExtension>
                         <nonFilteredFileExtension>pfx</nonFilteredFileExtension>
                         <nonFilteredFileExtension>p12</nonFilteredFileExtension>
+                        <nonFilteredFileExtension>sm2</nonFilteredFileExtension>
                     </nonFilteredFileExtensions>
                 </configuration>
             </plugin>

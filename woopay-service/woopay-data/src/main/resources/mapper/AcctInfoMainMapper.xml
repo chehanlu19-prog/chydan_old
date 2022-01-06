@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.AcctInfoMainMapper">
+
+  <resultMap id="acctInfoMainMap" type="com.sunyard.woopay.data.entity.AcctInfoMain">
+                  <id property="acctNo" column="ACCT_NO"/>
+                        <result property="acctName" column="ACCT_NAME"/>
+                        <result property="acctType" column="ACCT_TYPE"/>
+                        <result property="galleryId" column="GALLERY_ID"/>
+                        <result property="blngSrcTp" column="BLNG_SRC_TP"/>
+                        <result property="blngSrcId" column="BLNG_SRC_ID"/>
+                        <result property="outUserId" column="OUT_USER_ID"/>
+                        <result property="outAcctNo" column="OUT_ACCT_NO"/>
+                        <result property="totalAmt" column="TOTAL_AMT"/>
+                        <result property="freezeAmt" column="FREEZE_AMT"/>
+                        <result property="usableAmt" column="USABLE_AMT"/>
+                        <result property="pendAmt" column="PEND_AMT"/>
+                        <result property="currency" column="CURRENCY"/>
+                        <result property="effectTime" column="EFFECT_TIME"/>
+                        <result property="invalidTime" column="INVALID_TIME"/>
+                        <result property="status" column="STATUS"/>
+                        <result property="deletedFlag" column="DELETED_FLAG"/>
+                        <result property="updatedFlag" column="UPDATED_FLAG"/>
+                        <result property="overQuota" column="OVER_QUOTA"/>
+                        <result property="createdTime" column="CREATED_TIME"/>
+                        <result property="updatedTime" column="UPDATED_TIME"/>
+            </resultMap>
+
+      <!--更新账簿可用余额，进账-->
+      <update id="updateUsableAmtIn" parameterType="java.util.List">
+            <foreach collection="list" item="item" index="index" separator=";" >
+                  UPDATE acct_info_main
+                  <set>
+                        UPDATED_TIME = now(),
+                        USABLE_AMT = USABLE_AMT + #{item.usableAmt,jdbcType=DECIMAL},
+                        TOTAL_AMT = TOTAL_AMT + #{item.usableAmt,jdbcType=DECIMAL}
+                  </set>
+                  WHERE ACCT_NO = #{item.acctNo,jdbcType=VARCHAR}
+                  <!--<if test="item.usableAmt != null" >
+                      AND USABLE_AMT = #{item.usableAmt,jdbcType=DECIMAL}
+                  </if>-->
+            </foreach>
+      </update>
+
+      <!--更新账簿在途余额，进账-->
+      <update id="updatePendAmtIn" parameterType="java.util.List">
+            <foreach collection="list" item="item" index="index" separator=";" >
+                  UPDATE acct_info_main
+                  <set>
+                        UPDATED_TIME = now(),
+                        PEND_AMT = PEND_AMT + #{item.pendAmt,jdbcType=DECIMAL},
+                        TOTAL_AMT = TOTAL_AMT + #{item.pendAmt,jdbcType=DECIMAL}
+                  </set>
+                  WHERE ACCT_NO = #{item.acctNo,jdbcType=VARCHAR}
+                  <!--<if test="item.pendAmt != null" >
+                    AND PEND_AMT = #{item.pendAmt,jdbcType=DECIMAL}
+                  </if>-->
+            </foreach>
+      </update>
+
+      <!--更新账簿可用余额，出账-->
+      <update id="updateUsableAmtOut" parameterType="java.util.List">
+            <foreach collection="list" item="item" index="index" separator=";" >
+                  UPDATE acct_info_main
+                  <set>
+                        UPDATED_TIME = now(),
+                        USABLE_AMT = USABLE_AMT - #{item.usableAmt,jdbcType=DECIMAL},
+                        TOTAL_AMT = TOTAL_AMT - #{item.usableAmt,jdbcType=DECIMAL}
+                  </set>
+                  WHERE ACCT_NO = #{item.acctNo,jdbcType=VARCHAR}
+                  <!--<if test="item.usableAmt != null" >
+                     AND USABLE_AMT = #{item.usableAmt,jdbcType=DECIMAL}
+                  </if>-->
+            </foreach>
+      </update>
+
+      <!--更新账簿在途余额，出账-->
+      <update id="updatePendAmtOut" parameterType="java.util.List">
+            <foreach collection="list" item="item" index="index" separator=";" >
+                  UPDATE acct_info_main
+                  <set>
+                        UPDATED_TIME = now(),
+                        PEND_AMT = PEND_AMT - #{item.pendAmt,jdbcType=DECIMAL},
+                        TOTAL_AMT = TOTAL_AMT - #{item.pendAmt,jdbcType=DECIMAL}
+                  </set>
+                  WHERE ACCT_NO = #{item.acctNo,jdbcType=VARCHAR}
+                    <!--<if test="item.pendAmt != null" >
+                        AND PEND_AMT = #{item.pendAmt,jdbcType=DECIMAL}
+                    </if>-->
+            </foreach>
+      </update>
+
+	<select id="pageInfoMain" resultType="com.sunyard.woopay.data.uidto.AcctInfoMainBookDto" parameterType="com.sunyard.woopay.data.entity.AcctInfoMain">
+		select ACCT_NO as unid, ACCT_NO , ACCT_NAME , ACCT_TYPE, BLNG_SRC_ID, BLNG_SRC_TP, GALLERY_ID, OUT_USER_ID,
+			   OUT_ACCT_NO, TOTAL_AMT, USABLE_AMT, PEND_AMT, FREEZE_AMT, CURRENCY, EFFECT_TIME,
+			   INVALID_TIME, STATUS, DELETED_FLAG, UPDATED_FLAG, OVER_QUOTA, CREATED_TIME, UPDATED_TIME
+		from acct_info_main
+		<where>
+			DELETED_FLAG ='0'
+			<if test="info.blngSrcTp!=null and info.blngSrcTp!=''">
+				and BLNG_SRC_TP=#{info.blngSrcTp}
+			</if>
+			<if test="info.blngSrcId!=null and info.blngSrcId!=''">
+				and BLNG_SRC_ID=#{info.blngSrcId}
+			</if>
+			<if test="info.status!=null and info.status!=''">
+				and STATUS=#{info.status}
+			</if>
+		</where>
+	</select>
+
+
+</mapper>

@@ -1,45 +1,149 @@
 package com.sunyard.woopay.credit.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.credit.entity.VUsrInfo;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
+import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+
 /**
- *
- * @author hongfu
- * @date 2021-03-18 20:21:53
+ * @author li.xiang
+ * @date 2021-11-26 15:21:53
  */
 @FeignClient(value = "woopay-credit-biz", contextId = "3")
 public interface IntoFeign {
-
     /**
-     * 进件结果通知
+     * 客户额度授信
      *
-     * @param
      * @return
      */
-    @GetMapping("/into/applicationsNotify")
-	void applicationsNotify(@RequestHeader(SecurityConstants.FROM) String from);
+    @PostMapping("/cr/customer/credit/quota")
+    R customerCreditQuota(@RequestBody CustomerCreditQuotaReqDto req);
+
+    /**
+     * 商户额度授信
+     *
+     * @return
+     */
+    @PostMapping("/cr/merchant/credit/quota")
+    R merchantCreditQuota(@RequestBody MerchantCreditQuotaReqDto req);
+
+    /**
+     * 用户授信信息查询
+     *
+     * @return
+     */
+    @PostMapping("/cr/user/quota/query")
+    R userCreditQuotaQuery(@RequestBody ApiReqDto<CreditQuotaQueryReqDto> req);
+
+    /**
+     * 借据还款计划查询(外部）
+     *
+     * @return
+     */
+    @PostMapping("/credit/repayment/plan/query")
+    R repaymentPlanQuery(@RequestBody ApiReqDto<RepaymentPlanReqDto> req);
+
+    /**
+     * 借据还款计划查询(内部）
+     *
+     * @return
+     */
+    @PostMapping("/credit/repayment/plan/query/inner")
+    ResponseDto repaymentPlanQueryInner(@RequestBody RepaymentPlanReqDto req);
+
+    /**
+     * 额度变更
+     *
+     * @return
+     */
+    @PostMapping("/cr/change/quota")
+    R quotaChange(@RequestBody QuotaChangeReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+
+    /**
+     * 用户授信信息查询(内部)
+     * @return
+     */
+    @PostMapping("/cr/inner/user/quota/query")
+    ResponseDto<CreditQuotaQueryRespDto> userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req);
 
 	/**
-	 * 进件结果通知
-	 *
-	 * @param
+	 * 客户借款申请
 	 * @return
 	 */
-	@GetMapping("/into/accountVerifyNotify")
-	void accountVerifyNotify(@RequestHeader(SecurityConstants.FROM) String from);
+	@PostMapping("/cr/customer/borrow/apply")
+	R borrowApply(@RequestBody CustBorrowApplyReqDto req);
+	/**
+	 * 支付结果通知
+	 * @return
+	 */
+	@PostMapping("/cr/pay/result/notify")
+	R payNotify(@RequestBody PayNotifyReqDto req);
+	/**
+	 * 放款通知
+	 * @return
+	 */
+	@PostMapping("/cr/loan/notify")
+	R loanNotify(@RequestBody CustLoanNotifyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+	/**
+	 * 客户退款申请
+	 * @return
+	 */
+	@PostMapping("/cr/customer/refund/apply")
+	R custRefundApply(@RequestBody CustRefundApplyReqDto req);
+	/**
+	 * 客户退款通知
+	 * @return
+	 */
+	@PostMapping("/cr/customer/refund/notify")
+	R custRefundNotify(@RequestBody CustRefundNotifyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+	/**
+	 * 客户还款通知
+	 * @return
+	 */
+	@PostMapping("/cr/customer/repay/notify")
+	R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req);
 
 	/**
-	 * 用户进件信息查询
-	 * @param bizUsrId
-	 * @param usrType
+	 * 商户退款通知
 	 * @return
 	 */
-	@GetMapping("/into/queryUserInfo")
-	ResponseDto<VUsrInfo> queryUserInfo(@RequestParam(value = "bizUsrId") String bizUsrId, @RequestParam(value = "usrType") String usrType);
+	@PostMapping("/cr/merchant/refund/notify")
+	R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req);
 
+    /**
+     * 根据还款计划编号查询还款计划
+     *
+     * @return
+     */
+    @PostMapping("/credit/repayment/query/repayPlanId")
+    ResponseDto queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
+
+
+    /**
+     * 获取分期明细规则
+     *
+     * @return
+     */
+    @PostMapping("/credit/getRuleContent")
+    R getRuleContent();
+
+    /**
+     * 计算分期规则
+     */
+    @PostMapping("/credit/stage/cacl")
+    R<CaclStageRuleRespDto> caclStageRule(@RequestBody CaclStageRuleReqDto req);
+
+	/**
+	 * 生成借据及还款计划
+	 */
+	@PostMapping("/credit/repayment/plan/create")
+	R planCreat(@RequestBody RepaymentPlanCreateReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 }

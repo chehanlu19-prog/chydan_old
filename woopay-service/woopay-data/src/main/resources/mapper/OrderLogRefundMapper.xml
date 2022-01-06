@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.OrderLogRefundMapper">
+
+  <resultMap id="orderLogRefundMap" type="com.sunyard.woopay.data.entity.OrderLogRefund">
+        <id property="refundId" column="REFUND_ID"/>
+        <result property="prntRefundId" column="PRNT_REFUND_ID"/>
+        <result property="outRefundId" column="OUT_REFUND_ID"/>
+        <result property="refundType" column="REFUND_TYPE"/>
+        <result property="reqTime" column="REQ_TIME"/>
+        <result property="operatorId" column="OPERATOR_ID"/>
+        <result property="operatorName" column="OPERATOR_NAME"/>
+        <result property="source" column="SOURCE"/>
+        <result property="notifyUrl" column="NOTIFY_URL"/>
+        <result property="merchantId" column="MERCHANT_ID"/>
+        <result property="merchantName" column="MERCHANT_NAME"/>
+        <result property="customerId" column="CUSTOMER_ID"/>
+        <result property="customerName" column="CUSTOMER_NAME"/>
+        <result property="funderId" column="FUNDER_ID"/>
+        <result property="funderName" column="FUNDER_NAME"/>
+        <result property="galleryId" column="GALLERY_ID"/>
+        <result property="currency" column="CURRENCY"/>
+        <result property="orderSumAmt" column="ORDER_SUM_AMT"/>
+        <result property="orderShRefundAmt" column="ORDER_SH_REFUND_AMT"/>
+        <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
+        <result property="reason" column="REASON"/>
+        <result property="splitStatus" column="SPLIT_STATUS"/>
+        <result property="notifyCreditStatus" column="NOTIFY_CREDIT_STATUS"/>
+	  	<result property="refundStatus" column="REFUND_STATUS"/>
+        <result property="refundStatusDesc" column="REFUND_STATUS_DESC"/>
+        <result property="respCode" column="RESP_CODE"/>
+        <result property="respMsg" column="RESP_MSG"/>
+	    <result property="refundTime" column="REFUND_TIME"/>
+        <result property="reconStatus" column="RECON_STATUS"/>
+        <result property="reconDate" column="RECON_DATE"/>
+        <result property="refundOriOrderId" column="REFUND_ORI_ORDER_ID"/>
+        <result property="chargeOffStatus" column="CHARGE_OFF_STATUS"/>
+        <result property="createdTime" column="CREATED_TIME"/>
+        <result property="updatedTime" column="UPDATED_TIME"/>
+        <result property="deletedFlag" column="DELETED_FLAG"/>
+        <result property="remark" column="REMARK"/>
+        <result property="reserve1" column="RESERVE1"/>
+        <result property="reserve2" column="RESERVE2"/>
+        <result property="reserve3" column="RESERVE3"/>
+        <result property="reserve4" column="RESERVE4"/>
+  </resultMap>
+
+
+
+	<select id="queryPage" resultType="com.sunyard.woopay.data.entity.OrderLogRefund">
+		SELECT p.*
+		FROM order_log_refund p
+		LEFT JOIN order_log_refund i
+		ON p.refund_id = i.refund_id
+		<where>
+			1=1
+			<if test="query.refundId!=null and !(query.refundId).equals('')">
+				and i.REFUND_ID like concat('%',#{query.refundId},'%')
+			</if>
+			<if test="query.outRefundId!=null and !(query.outRefundId).equals('')">
+				and i.OUT_REFUND_ID like concat('%',#{query.outRefundId},'%')
+			</if>
+			<if test="query.afterDate!=null and !(query.afterDate).equals('') and query.beforeDate!=null and !(query.beforeDate).equals('')">
+				and str_to_date(i.REQ_TIME,'%Y-%m-%d') Between #{query.afterDate} and #{query.beforeDate}
+			</if>
+			<if test="query.merchantId!=null and !(query.merchantId).equals('')">
+				and i.MERCHANT_ID like concat('%',#{query.merchantId},'%')
+			</if>
+			<if test="query.merchantName!=null and !(query.merchantName).equals('')">
+				and i.MERCHANT_NAME like concat('%',#{query.merchantName},'%')
+			</if>
+			<if test="query.refundStatus!=null and !(query.refundStatus).equals('')">
+				and i.REFUND_STATUS = #{query.refundStatus}
+			</if>
+			<if test="query.refundOriOrderId!=null and !(query.refundOriOrderId).equals('')">
+				and i.REFUND_ORI_ORDER_ID like concat('%',#{query.refundOriOrderId},'%')
+			</if>
+			and p.REFUND_ID = i.PRNT_REFUND_ID
+		</where>
+	</select>
+</mapper>

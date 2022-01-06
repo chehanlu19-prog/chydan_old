@@ -42,10 +42,7 @@ export const tableOption = {
   }, {
     label: '标题',
     prop: 'title'
-  },  {
-    label: '操作员',
-    prop: 'createBy'
-  },{
+  }, {
     label: 'IP地址',
     prop: 'remoteAddr'
   }, {
@@ -62,7 +59,7 @@ export const tableOption = {
     width: 150,
     label: '创建时间',
     prop: 'createTime',
-    type: 'daterange',
+    type: 'datetime',
     format: 'yyyy-MM-dd HH:mm',
     valueFormat: 'yyyy-MM-dd HH:mm:ss',
     search: true,
