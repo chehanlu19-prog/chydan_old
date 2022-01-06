@@ -72,6 +72,7 @@ public class TradeSplitManager {
                 List<AcctInfoElecBook> outBookList = new ArrayList<>();// 出账电子账簿
                 List<AcctLogTrade> acctLogTradeList = new ArrayList<>();// 记账流水数据
 
+                // 查询记账流水
                 QueryWrapper queryWrapper = new QueryWrapper();
                 queryWrapper.eq("order_id", splitInfo.getSplitId());
                 List<AcctLogTrade> tradeList = acctLogTradeService.list(queryWrapper);
@@ -153,23 +154,30 @@ public class TradeSplitManager {
             // 退款备付金账簿，可用余额大于分账金额，通过备付金划转冻结
             if(refundPreBook.getUsableAmt().compareTo(splitAmt) == 1) {
                 log.info("退款备付金账簿，满足，扣除：{} 元", splitAmt);
+                // 记账流水
                 AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,refundPreBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
                 acctLogTrades.add(acctLogTrade2);
+                // 电子账簿
                 refundPreBook.setUsableAmt(splitAmt);
                 outBookList.add(refundPreBook);
+                // 电子账户
                 AcctInfoMain outAcctInfoMain = new AcctInfoMain();
                 outAcctInfoMain.setAcctNo(refundPreBook.getAcctNo());
                 outAcctInfoMain.setUsableAmt(splitAmt);
                 outMainList.add(outAcctInfoMain);
                 splitAmt = BigDecimal.ZERO;
+
             } else if(refundPreBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1) {
                 log.info("退款备付金账簿，只满足部分，扣除：{} 元", refundPreBook.getUsableAmt());
                 splitAmt = splitAmt.subtract(refundPreBook.getUsableAmt());
-                log.info("退款备付金账簿扣除后，剩余分账金额：{} 元", refundPreBook.getUsableAmt());
+                log.info("退款备付金账簿扣除后，剩余分账金额：{} 元", splitAmt);
+                // 记账流水
                 AcctLogTrade acctLogTrade2 = packAcctLogTrade(splitInfo,refundPreBook,AcctDrctnEnum.OUT.getCode(),refundPreBook.getUsableAmt());
                 acctLogTrades.add(acctLogTrade2);
+                // 电子账簿
                 refundPreBook.setUsableAmt(refundPreBook.getUsableAmt());
                 outBookList.add(refundPreBook);
+                // 电子账户
                 AcctInfoMain outAcctInfoMain = new AcctInfoMain();
                 outAcctInfoMain.setAcctNo(refundPreBook.getAcctNo());
                 outAcctInfoMain.setUsableAmt(refundPreBook.getUsableAmt());
@@ -184,10 +192,13 @@ public class TradeSplitManager {
                 // 商户余额账簿中的可用余额，大于退款分账金额，继续进行扣除
                 if(recvBook.getUsableAmt().compareTo(splitAmt) == 1){
                     log.info("可用余额账簿，满足剩余分账金额，继续扣除：{} 元", splitAmt);
+                    // 记账流水
                     AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,recvBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
                     acctLogTrades.add(acctLogTrade3);
+                    // 电子账簿
                     recvBook.setUsableAmt(splitAmt);
                     outBookList.add(recvBook);
+                    // 电子账户
                     AcctInfoMain outAcctInfoMain = new AcctInfoMain();
                     outAcctInfoMain.setAcctNo(recvBook.getAcctNo());
                     outAcctInfoMain.setUsableAmt(splitAmt);
@@ -196,10 +207,13 @@ public class TradeSplitManager {
                 } else if(recvBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1){
                     log.info("可用余额账簿，部分满足剩余分账金额，继续扣除：{} 元", splitAmt);
                     splitAmt = splitAmt.subtract(recvBook.getUsableAmt());
+                    // 记账流水
                     AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,recvBook,AcctDrctnEnum.OUT.getCode(),recvBook.getUsableAmt());
                     acctLogTrades.add(acctLogTrade3);
+                    // 电子账簿
                     recvBook.setUsableAmt(recvBook.getUsableAmt());
                     outBookList.add(recvBook);
+                    // 电子账户
                     AcctInfoMain outAcctInfoMain = new AcctInfoMain();
                     outAcctInfoMain.setAcctNo(recvBook.getAcctNo());
                     outAcctInfoMain.setUsableAmt(recvBook.getUsableAmt());
@@ -215,10 +229,13 @@ public class TradeSplitManager {
                         return R.failed("商户在途电子账簿资金不足，无法进行退款分账！【"+pendBook.getBookNo()+"】");
                     }
                     log.info("在途余额账簿，满足剩余分账金额，继续扣除：{} 元", splitAmt);
+                    // 记账流水
                     AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,pendBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
                     acctLogTrades.add(acctLogTrade3);
+                    // 电子账簿
                     pendBook.setUsableAmt(splitAmt);
                     outBookList.add(pendBook);
+                    // 电子账户
                     AcctInfoMain outAcctInfoMain = new AcctInfoMain();
                     outAcctInfoMain.setAcctNo(pendBook.getAcctNo());
                     outAcctInfoMain.setUsableAmt(splitAmt);
@@ -299,7 +316,6 @@ public class TradeSplitManager {
         acctLogTrade.setType(elecBook.getBookType());
         acctLogTrade.setRemark(splitInfo.getDescription());
         acctLogTrade.setAcctAmtType(AcctAmtTypeEnum.USABLE.getCode());
-        acctLogTrade.setAcctAmt(new BigDecimal(splitInfo.getSplitAmount()));
         return acctLogTrade;
     }
 
