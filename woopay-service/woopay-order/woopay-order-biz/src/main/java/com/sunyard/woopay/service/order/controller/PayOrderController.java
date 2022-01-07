@@ -221,4 +221,17 @@ public class PayOrderController {
 		return R.ok(orderLogPayService.pageQueryRecon(pageQueryRecon));
 	}
 
+	/**
+	 * 通过还款计划查询员订单信息
+	 * @param pageQueryRecon
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "通过还款计划查询员订单信息", notes = "通过还款计划查询员订单信息")
+	@PostMapping( value = "/pay/query/repay/plan" )
+	public R<OrderLogPay> payOrderQueryByPlanId(@RequestBody String repayPlanId) {
+		log.info("对账支付订单查询请求参数:{}", repayPlanId);
+		return R.ok(orderLogPayService.payOrderQueryByPlanId(repayPlanId));
+	}
+
 }

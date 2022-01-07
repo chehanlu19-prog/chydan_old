@@ -111,6 +111,7 @@ public enum ParamValidateError implements EnumAware {
     PAGE_SIZE_ILL("40001069", "查询笔数必须是正整数"),
 	IS_EXIST_HIS_TRANS_NO_ERROR("40001070", "线上交易时是否存在历史消费不能为空"),
 	MBR_ID_NO_ERROR("40001071", "线上交易时会员编号不能为空"),
+	ORDER_PAY_NO_DEVC_INFO_ERROR("40001072", "ip及其他设备信息不能为空"),
 
 
     //woopay新增参数非法
