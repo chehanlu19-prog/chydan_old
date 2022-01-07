@@ -17,16 +17,16 @@
 
 package com.sunyard.woopay.service.order.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.service.order.dto.req.QueryOrderLogSplitReqDto;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -44,18 +44,20 @@ public class OrderLogSplitController {
 
     private final  OrderLogSplitService orderLogSplitService;
 
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param orderLogSplit 分账流水表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('order_orderlogsplit_view')" )
-    public R getOrderLogSplitPage(Page page, OrderLogSplit orderLogSplit) {
-        return R.ok(orderLogSplitService.page(page, Wrappers.query(orderLogSplit).orderByDesc("split_id")));
-    }
+
+	/**
+	 * 分页查询
+	 * @param page 分页对象
+	 * @param queryOrderLogSplitReqDto 分账流水表查询条件
+	 * @return
+	 */
+
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/page" )
+	@PreAuthorize("@pms.hasPermission('order_orderlogsplit_view')" )
+	public R getOrderLogSplitPage(Page page, QueryOrderLogSplitReqDto queryOrderLogSplitReqDto) {
+		return R.ok(orderLogSplitService.queryOrderLogSplitPage(page,queryOrderLogSplitReqDto));
+	}
 
 
     /**
