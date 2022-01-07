@@ -3,8 +3,6 @@ package com.sunyard.woopay.api.response;
 import com.sunyard.woopay.api.WoopayResponseContent;
 import lombok.Data;
 
-import java.util.List;
-
 /**
  * @ClassName QueryPayOrderResponse
  * @PACKAGE_NAME: com.sunyard.woopay.api.response
@@ -27,41 +25,6 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 	private String orderId;
 
 	/**
-	 * 业务渠道
-	 */
-	private String bizChannel;
-
-	/**
-	 * 支付类型
-	 */
-	private String bizType;
-
-	/**
-	 * 业务场景
-	 */
-	private String bizScenes;
-
-	/**
-	 * ip及其他设备信息
-	 */
-	private String devcInfo;
-
-	/**
-	 * 返回地址
-	 */
-	private String returnUrl;
-
-	/**
-	 * 中断地址
-	 */
-	private String quitUrl;
-
-	/**
-	 * 通知地址
-	 */
-	private String notifyUrl;
-
-	/**
 	 * 客户信息
 	 */
 	private CustomerInfoDto customerInfoDto;
@@ -72,48 +35,24 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 	private QueryPayOrderRespOrderInfoDto orderInfoDto;
 
 	/**
-	 * 商品信息
+	 * 订单状态
 	 */
-	private String goodInfoList;
+	private String orderStatus;
 
 	/**
-	 * 商户备用字段
+	 * 对账单日期
 	 */
-	private String merchantRemark;
+	private String billDate;
 
 	/**
-	 * 借据号
+	 * 订单创建时间
 	 */
-	private String iouId;
+	private String createdTime;
 
 	/**
-	 * 场景信息
+	 * 订单支付时间
 	 */
-	private ScenesInfoDto scenesInfoDto;
-
-	/**
-	 * 分期信息
-	 */
-	private List<StageInfoDto> stageInfoDtos;
-
-	@Data
-	public static class StageInfoDto {
-
-		/**
-		 * 期数
-		 */
-		private String stagePhase;
-
-		/**
-		 * 计划还款金额
-		 */
-		private String planRepayAmt;
-
-		/**
-		 * 计划还款日期
-		 */
-		private String planRepayDate;
-	}
+	private String orderPayTime;
 
 	@Data
 	public static class CustomerInfoDto{
@@ -163,17 +102,5 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 		 * 禁用分期标识
 		 */
 		private String disableStg;
-	}
-	@Data
-	public static class ScenesInfoDto {
-		/**
-		 * 门店编号
-		 */
-		private String storeId;
-
-		/**
-		 * 门店名称
-		 */
-		private String storeName;
 	}
 }

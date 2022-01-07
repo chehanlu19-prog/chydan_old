@@ -89,6 +89,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	 * 退款原因
 	 */
 	@NotNull
+	@RangeLength(max = 255)
 	@ApiModelProperty(value="退款原因")
 	private String reason;
 
@@ -102,7 +103,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 		}
 		//原外部支付订单号长度校验
 		if(outOrderId != null && !outOrderId.equals("") && (outOrderId.length()<12 || outOrderId.length()>64)){
-			throw new ParamValidateMissException(ParamValidateError.OUT_ORDER_ID_ILL_ERROR);
+			throw new ParamValidateMissException(ParamValidateError.OUT_ORDER_ID_LENGTH_ERROR);
 		}
 		//通知地址长度校验
 		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
