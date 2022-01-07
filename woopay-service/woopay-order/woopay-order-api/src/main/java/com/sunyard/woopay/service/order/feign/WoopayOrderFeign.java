@@ -188,4 +188,12 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping( value = "/order/repay/query/info" )
 	R rePayOrderQueryInfo(@RequestBody RePayOrderQueryReqDto req);
+
+	/**
+	 * 通过还款计划查询员订单信息
+	 * @param pageQueryRecon
+	 * @return
+	 */
+	@PostMapping( value = "/ord/pay/query/repay/plan" )
+	R<OrderLogPay> payOrderQueryByPlanId(@RequestBody String repayPlanId);
 }

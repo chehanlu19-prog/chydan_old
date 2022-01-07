@@ -272,6 +272,13 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
+	public OrderLogPay payOrderQueryByPlanId(String repayPlanId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("repay_plan_id",repayPlanId);
+		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
 	public boolean updateChargeOffStatus(String orderId, String chargeOffStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);
