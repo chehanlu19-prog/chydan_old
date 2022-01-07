@@ -17,11 +17,8 @@
 
 package com.sunyard.woopay.service.order.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
-import com.sunyard.woopay.service.order.dto.req.QueryOrderLogAdjustReqDto;
-import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogAdjustRespDto;
 
 import java.util.List;
 
@@ -37,7 +34,4 @@ public interface OrderLogAdjustService extends IService<OrderLogAdjust> {
 	OrderLogAdjust getByOrderId(String orderId,String adjustSource,String adjustMktId);
 
 	List<OrderLogAdjust> queryByOrderId(String orderId);
-
-	QueryOrderLogAdjustRespDto queryOrderLogAdjustPage(Page page , QueryOrderLogAdjustReqDto queryOrderLogAdjustReqDto);
-
 }

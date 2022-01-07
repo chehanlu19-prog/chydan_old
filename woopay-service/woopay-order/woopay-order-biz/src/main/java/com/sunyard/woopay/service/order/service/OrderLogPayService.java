@@ -62,6 +62,4 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus);
 
-	int getChildNum(String orderId);
-
 }

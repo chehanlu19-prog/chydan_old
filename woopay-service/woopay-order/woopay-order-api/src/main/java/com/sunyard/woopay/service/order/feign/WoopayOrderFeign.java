@@ -180,12 +180,4 @@ public interface WoopayOrderFeign {
      */
     @PostMapping( value = "/order/refund/recon/page/query" )
     R<List<OrderLogRefund>> refundOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
-
-	/**
-	 * 还款订单查询
-	 * @param req
-	 * @return
-	 */
-	@PostMapping( value = "/order/repay/query/info" )
-	R rePayOrderQueryInfo(@RequestBody RePayOrderQueryReqDto req);
 }
