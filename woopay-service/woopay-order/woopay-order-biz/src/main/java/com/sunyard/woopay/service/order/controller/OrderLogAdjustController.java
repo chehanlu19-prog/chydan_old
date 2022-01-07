@@ -17,16 +17,16 @@
 
 package com.sunyard.woopay.service.order.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.service.order.dto.req.QueryOrderLogAdjustReqDto;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -44,18 +44,19 @@ public class OrderLogAdjustController {
 
     private final  OrderLogAdjustService orderLogAdjustService;
 
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param orderLogAdjust 订单调整记录表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('order_orderlogadjust_view')" )
-    public R getOrderLogAdjustPage(Page page, OrderLogAdjust orderLogAdjust) {
-        return R.ok(orderLogAdjustService.page(page, Wrappers.query(orderLogAdjust).orderByDesc("adjust_id")));
-    }
+	/**
+	 * 分页查询
+	 * @param page 分页对象
+	 * @param queryOrderLogAdjustReqDto 订单调整记录表查询条件
+	 * @return
+	 */
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/page" )
+	@PreAuthorize("@pms.hasPermission('order_orderlogadjust_view')" )
+	public R getOrderLogAdjustPage(Page page, QueryOrderLogAdjustReqDto queryOrderLogAdjustReqDto) {
+		return R.ok(orderLogAdjustService.queryOrderLogAdjustPage(page,queryOrderLogAdjustReqDto));
+	}
+
 
 
     /**

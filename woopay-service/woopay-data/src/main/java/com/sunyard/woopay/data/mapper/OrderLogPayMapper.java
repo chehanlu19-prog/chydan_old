@@ -17,10 +17,13 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.po.CollectionPo;
+import com.sunyard.woopay.data.po.OrderLogRepayQueryDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -42,6 +45,11 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
     int actualRecon(@Param("reconDate") String reconDate);
 
     CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
+
+	IPage<OrderLogPay> queryPage(Page page, @Param("orderLogPay") OrderLogRepayQueryDto orderLogRepayQueryDto);
+
+	int getChildNum(String orderId);
+
 }
 
 
