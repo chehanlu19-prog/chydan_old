@@ -66,4 +66,6 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	OrderLogPay payOrderQueryByPlanId(String repayPlanId);
 
+	boolean saveRepayInfo(OrderLogPay orderLogPay);
+
 }

@@ -279,6 +279,23 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
+	public boolean saveRepayInfo(OrderLogPay orderLogPay) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
+		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
+		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
+		orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
+		orderLogPay.setFunderPayStatus(null);//资方垫资状态
+		orderLogPay.setFunderPayAmt(null);//资方垫资金额
+		orderLogPay.setSplitStatus(null);//分账状态
+		orderLogPay.setRepayStatus(null);//还款状态
+		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
+		orderLogPay.setUpdatedTime(currentTime);
+		orderLogPay.setCreatedTime(currentTime);
+		return super.save(orderLogPay);
+	}
+
+	@Override
 	public boolean updateChargeOffStatus(String orderId, String chargeOffStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);

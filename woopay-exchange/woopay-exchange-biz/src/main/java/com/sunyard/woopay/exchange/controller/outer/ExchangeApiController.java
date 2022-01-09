@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.manager.GalleryOrderManager;
+import com.sunyard.woopay.exchange.manager.GalleryRepayOrderManager;
 import com.sunyard.woopay.exchange.manager.PrePayOrderManager;
 import com.sunyard.woopay.exchange.manager.RechargeManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -85,6 +86,9 @@ public class ExchangeApiController {
 
     @Autowired
     private GalleryOrderManager galleryOrderManager;
+
+	@Autowired
+	private GalleryRepayOrderManager galleryRepayOrderManager;
 
     @Autowired
     private RechargeManager rechargeManager;
@@ -180,6 +184,20 @@ public class ExchangeApiController {
         log.info("还款订单预创建请求参数:{}", JSON.toJSON(reqDto));
         return precreateRepayOrderService.service(reqDto);
     }
+
+	/**
+	 * 还款通道订单创建
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/repayment/pay")
+	public ApiRespDto<String> galleryRepayOrderCreate(@RequestBody ApiReqDto<OrderRepaymentPayReqDto> reqDto) {
+		log.info("通道订单创建请求参数:{}", JSON.toJSON(reqDto));
+		return galleryRepayOrderManager.galleryRepayOrderCreate(reqDto.getContent());
+	}
 
     /**
      * 还款订单查询
