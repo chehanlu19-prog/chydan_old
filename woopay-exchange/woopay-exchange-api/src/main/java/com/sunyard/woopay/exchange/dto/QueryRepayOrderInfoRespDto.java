@@ -5,8 +5,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
-
 
 /**
  * @Description 支付订单查询
@@ -35,12 +33,6 @@ public class QueryRepayOrderInfoRespDto extends ApiRespContentDto {
 	 */
 	@ApiModelProperty(value="业务渠道")
 	private String bizChannel;
-
-	/**
-	 * 请求时间
-	 */
-	@ApiModelProperty(value="请求时间")
-	private String requestTime;
 	/**
 	 * 订单标题
 	 */
@@ -50,17 +42,12 @@ public class QueryRepayOrderInfoRespDto extends ApiRespContentDto {
 	 * 订单总金额
 	 */
 	@ApiModelProperty(value="订单总金额")
-	private BigDecimal orderSumAmt;
+	private String sumAmt;
 	/**
 	 * 订单应付金额
 	 */
 	@ApiModelProperty(value="订单应付金额")
-	private BigDecimal orderPayAmt;
-	/**
-	 * 订单实付金额
-	 */
-	@ApiModelProperty(value="订单实付金额")
-	private BigDecimal payAmt;
+	private String orderPayAmt;
 	/**
 	 * 创建时间
 	 */
@@ -70,7 +57,7 @@ public class QueryRepayOrderInfoRespDto extends ApiRespContentDto {
 	 * 营销金额
 	 */
 	@ApiModelProperty(value = "营销金额")
-	private BigDecimal orderPayAjustAmt;
+	private String orderMktAmt;
 	/**
 	 * 订单状态
 	 */

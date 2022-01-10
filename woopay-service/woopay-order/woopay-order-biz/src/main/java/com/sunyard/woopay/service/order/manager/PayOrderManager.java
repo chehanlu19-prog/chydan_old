@@ -122,6 +122,7 @@ public class PayOrderManager {
             respDto.setMerchantRemark(JSONUtil.toJsonStr(orderLogPay.getMerchantRemark()));
             respDto.setGoodInfoList(JSONUtil.toJsonStr(orderLogPay.getGoodInfoList()));
             respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
+			respDto.setRepayStatus(orderLogPay.getRepayStatus());
             respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
             log.info("查询订单信息出参respDto:{}", respDto);
             return R.ok(respDto);
@@ -387,7 +388,7 @@ public class PayOrderManager {
                 list.add(orderLogPay.getOrderId());
             }
             //查询还款计划列表
-            List<RepayPlan> repayList = orderLogPayService.queryRepayInfo(list);
+			List<RepayPlan> repayList = orderLogPayService.queryRepayInfo(list);
             //组返回参数
             List<OrderRepayInfoDto> orderRepayList = new ArrayList<>();
             //遍历订单信息

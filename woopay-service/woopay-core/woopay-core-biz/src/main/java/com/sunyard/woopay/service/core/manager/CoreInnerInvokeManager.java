@@ -7,9 +7,13 @@ import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.dto.CodeStoreDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
@@ -48,6 +52,8 @@ public class CoreInnerInvokeManager {
 
 	private final CoreStoreInfoService coreStoreInfoService;
 
+
+	private final CoreOrganBizConfMapper coreOrganBizConfMapper;
 
 	public R<OrgNameResultDto> queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -94,6 +100,26 @@ public class CoreInnerInvokeManager {
 		}
 
 		return R.ok(corePayMethInfoList);
+	}
+
+	public R<PayMethResultDto> queryPayMethodsInner(PayMethQueryDto payMethQueryDto) {
+		//根据机构号查询支付方式
+		CoreOrganBizConf coreOrganBizConf = new CoreOrganBizConf();
+		BeanUtil.copyProperties(payMethQueryDto, coreOrganBizConf);
+		List<CorePayMethInfo> resultDto = coreOrganBizConfMapper.queryPayMeth(coreOrganBizConf);
+		if(!resultDto.isEmpty()){
+			PayMethResultDto payMethResultDto = new PayMethResultDto();
+			payMethResultDto.setResult("S");
+			payMethResultDto.setResultMsg("查询成功");
+			payMethResultDto.setPayMethList(resultDto);
+			//如果分类为商户
+			//TODO 后续还有协议支付相关的需要添加
+			if("M".equals(payMethQueryDto.getType())){
+
+			}
+			return R.ok(payMethResultDto);
+		}
+		return R.failed("查询失败");
 	}
 
 	public R<List<CoreOrganInfo>> queryOrgInfoListByCondition(OrganInfoQueryDto reqDto) {

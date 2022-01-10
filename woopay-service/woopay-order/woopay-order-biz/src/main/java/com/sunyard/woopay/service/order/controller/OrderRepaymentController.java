@@ -32,13 +32,13 @@ public class OrderRepaymentController {
 	private RepayManage repayManage;
 
 	/**
-	 * 还款订单创建
+	 * 还款订单预创建
 	 * @param req
 	 * @return
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "支付订单创建", notes = "支付订单创建")
-	@PostMapping( value = "/payment/create" )
+	@ApiOperation(value = "还款订单预创建", notes = "还款订单预创建")
+	@PostMapping( value = "/repayment/create" )
 	@ParamVerify
 	public R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req) {
 		log.info("支付订单创建请求参数:{}", JSON.toJSON(req));

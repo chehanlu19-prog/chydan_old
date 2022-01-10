@@ -4,6 +4,8 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
@@ -65,4 +67,7 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreInnerInvoke/queryStoreByCode")
 	R<CoreStoreResultDto> queryStoreByCode(@RequestBody CodeStoreDto reqDto);
+
+	@PostMapping(value = "/coreInnerInvoke/pay/meth/inner")
+	R<PayMethResultDto> queryPayMethodsInner(@RequestBody PayMethQueryDto apiReqDto);
 }
