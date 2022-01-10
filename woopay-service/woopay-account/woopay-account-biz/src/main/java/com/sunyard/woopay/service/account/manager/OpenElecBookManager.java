@@ -4,7 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -12,10 +11,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.po.ElecBookPo;
-import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.ElecBookCreateReqDto;
+import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.*;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
@@ -241,8 +237,8 @@ public class OpenElecBookManager {
                 // 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿
                 if (StringUtils.equals(elecBook.getBookType(), elecBookCreateReqDto.getBookType())
                         && (StringUtils.equals(elecBook.getBookType(), "01") || StringUtils.equals(elecBook.getBookType(), "02") ||
-                            StringUtils.equals(elecBook.getBookType(), "03") || StringUtils.equals(elecBook.getBookType(), "04") ||
-                            StringUtils.equals(elecBook.getBookType(), "05"))){
+                        StringUtils.equals(elecBook.getBookType(), "03") || StringUtils.equals(elecBook.getBookType(), "04") ||
+                        StringUtils.equals(elecBook.getBookType(), "05"))){
                     return R.failed("电子账簿已创建，不可重复创建！");
                 }
             }
@@ -273,5 +269,39 @@ public class OpenElecBookManager {
      */
     public ElecBookPo queryElecBook(String acctNo, String bookType) {
         return acctInfoElecBookService.queryElecBook(acctNo, bookType);
+    }
+
+
+    /**
+     * 查询电子账簿
+     * @param bookQueryReqDto
+     * @return
+     */
+    public R<BookQueryRespDto> findElecBook(BookQueryReqDto bookQueryReqDto) {
+        try {
+            log.info("查询电子账簿，参数：{}", bookQueryReqDto);
+            // 参数校验
+            bookQueryReqDto.validateParam();
+            // 查询电子账户
+            QueryWrapper queryWrapper = new QueryWrapper();
+            queryWrapper.eq("blng_src_id", bookQueryReqDto.getBlngSrcId());
+            AcctInfoMain acctInfoMain = acctInfoMainService.getOne(queryWrapper);
+            if (null == acctInfoMain) {
+                return R.failed("未查询到电子账户记录！");
+            }
+            // 查询电子账簿
+            AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(), bookQueryReqDto.getBookType());
+            if (null == acctInfoElecBook) {
+                return R.failed("未查询到电子账簿记录！");
+            }
+            // 解析组装返回数据
+            BookQueryRespDto bookQueryRespDto = new BookQueryRespDto();
+            BeanUtils.copyProperties(acctInfoMain, bookQueryRespDto);
+            BeanUtils.copyProperties(acctInfoElecBook, bookQueryRespDto);
+            return R.ok(bookQueryRespDto);
+        } catch (Exception e) {
+            log.error("查询电子账簿信息，处理异常失败！！！", e);
+            return R.failed(e.getMessage());
+        }
     }
 }
