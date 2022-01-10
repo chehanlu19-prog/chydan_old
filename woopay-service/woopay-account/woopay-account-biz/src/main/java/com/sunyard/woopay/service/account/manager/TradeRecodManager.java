@@ -1,12 +1,10 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -54,6 +52,7 @@ public class TradeRecodManager {
      * @param reqDto
      * @return
      */
+//    @Klock
     public R<AmtTradeAcctRespDto> recordAcctHandler(AmtTradeAcctReqDto reqDto){
         try {
             log.info("收到记账请求:{}", JSONUtil.toJsonStr(reqDto));

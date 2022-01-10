@@ -8,7 +8,7 @@ import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
-import org.apache.ibatis.annotations.Param;
+import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -121,6 +121,14 @@ public interface AccountServiceFeign {
      */
     @PostMapping("/elec/acct/query")
     R queryElecAcct(@RequestBody ElecAcctQueryReqDto elecAcctQueryReqDto);
+
+    /**
+     * 电子账簿查询
+     * @param bookQueryReqDto
+     * @return
+     */
+    @RequestMapping("/book/findElecBook")
+    R<BookQueryRespDto> findElecBook(@RequestBody BookQueryReqDto bookQueryReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 记账交易

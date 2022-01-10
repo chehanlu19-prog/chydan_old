@@ -7,6 +7,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * @description:更新还款计划
@@ -16,20 +17,35 @@ import java.util.Date;
 @Data
 public class UpdatePaymentPlanReqDto implements ApiReqContentDto {
 
-	@ApiModelProperty(value="还款计划编号")
-	private String repayPlanId;
+	@ApiModelProperty(value="还款计划列表")
+	private List<RepayPlanList> repayPlanList;
 
-	@ApiModelProperty(value="还款订单编号")
-	private String orderId;
+	@Data
+	public static class RepayPlanList implements ApiReqContentDto{
 
-	@ApiModelProperty(value="实际还款金额")
-	private BigDecimal actualRepayAmt;
+		@ApiModelProperty(value="还款计划编号")
+		private String repayPlanId;
+
+		@ApiModelProperty(value="还款订单编号")
+		private String repayOrderId;
+
+		@ApiModelProperty(value="通道交易流水号")
+		private String galleryOrderId;
+
+		@ApiModelProperty(value="实际还款金额")
+		private String repayAmt;
+
+		@Override
+		public void validateParam() {
+			IntoException.isEmpty("还款计划编号",repayPlanId);
+			IntoException.isEmpty("还款订单编号",repayOrderId);
+			IntoException.isEmpty("通道交易流水号",galleryOrderId);
+			IntoException.isEmpty("实际还款金额", repayAmt);
+		}
+	}
 
 	@Override
 	public void validateParam() {
-		IntoException.isEmpty("还款计划编号",repayPlanId);
-		IntoException.isEmpty("还款订单编号",orderId);
-		IntoException.isEmpty("实际还款金额", String.valueOf(actualRepayAmt));
 
 	}
 }
