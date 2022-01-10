@@ -325,4 +325,14 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);
 	}
+
+	@Override
+	public List<OrderLogPay> querySubList(String prntOrderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(prntOrderId)) {
+			queryWrapper.eq("prnt_order_id", prntOrderId);
+			queryWrapper.ne("order_id", prntOrderId);
+		}
+		return baseMapper.selectList(queryWrapper);
+	}
 }
