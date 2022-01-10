@@ -52,7 +52,7 @@ public class CoreStoreInfo extends Model<CoreStoreInfo> {
      * 机构编号
      */
     @ApiModelProperty(value="机构编号")
-    private String organtId;
+    private String organId;
 
     /**
      * 部门编号

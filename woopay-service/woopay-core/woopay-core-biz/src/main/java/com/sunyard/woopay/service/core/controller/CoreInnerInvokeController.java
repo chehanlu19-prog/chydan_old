@@ -6,7 +6,9 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
+import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -110,9 +112,9 @@ public class CoreInnerInvokeController {
 	@ApiOperation(value = "内部接口-二维码查询门店信息")
 	@PostMapping(value = "/queryStoreByCode")
 	@Inner(value = false)
-	R<CoreCodeInfo> queryStoreByCode(@RequestBody CoreCodeInfo reqDto) {
+	R<CoreStoreResultDto> queryStoreByCode(@RequestBody CodeStoreDto reqDto) {
 		log.info("二维码查询门店信 请求参数 {}", JSONUtil.toJsonStr(reqDto));
-		R<CoreCodeInfo> result = coreInnerInvokeManager.queryStoreByCode(reqDto);
+		R<CoreStoreResultDto> result = coreInnerInvokeManager.queryStoreByCode(reqDto);
 		log.info("二维码查询门店信 返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
 	}
