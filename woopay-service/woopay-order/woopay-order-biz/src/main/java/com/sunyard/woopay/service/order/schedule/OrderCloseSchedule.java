@@ -59,7 +59,7 @@ public class OrderCloseSchedule {
 				ordPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
 				ordPay.setUpdatedTime(LocalDateTime.now());
 				log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
-				orderLogPayService.updateById(orderLogPay);
+				orderLogPayService.updateById(ordPay);
 			}catch (Exception e){
 				log.info("当前订单号【{}】关闭失败",orderLogPay.getOrderId(),e);
 			}
