@@ -6,10 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.data.entity.CoreAcqRoute;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
 import com.sunyard.woopay.service.core.dto.req.*;
@@ -42,6 +39,13 @@ public class CoreInnerInvokeManager {
 	private final CoreOrganBizConfService coreOrganBizConfService;
 
 	private final CoreCustomerInfService coreCustomerInfService;
+
+	private final CoreCodeInfoService coreCodeInfoService;
+
+	private final CoreCodeBindInfoService coreCodeBindInfoService;
+
+	private final CoreStoreInfoService coreStoreInfoService;
+
 
 	public R<OrgNameResultDto> queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -108,5 +112,17 @@ public class CoreInnerInvokeManager {
 			return R.ok(result);
 		}
 		return R.failed("查询客户信息失败");
+	}
+
+	public R<CoreCodeInfo> queryStoreByCode(CoreCodeInfo reqDto) {
+		log.info("内部接口-二维码查询门店信息入参 {}", JSONUtil.toJsonStr(reqDto));
+		QueryWrapper<CoreCodeInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("DELETED_FLAG", "0");
+		queryWrapper.eq("CODE_ID", reqDto.getCodeId());
+		CoreCodeInfo result = coreCodeInfoService.getBaseMapper().selectOne(queryWrapper);
+		if (result != null) {
+			return R.ok(result);
+		}
+		return R.failed("二维码查询门店信息失败");
 	}
 }
