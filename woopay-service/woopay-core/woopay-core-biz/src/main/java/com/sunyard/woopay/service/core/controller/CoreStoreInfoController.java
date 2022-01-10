@@ -56,7 +56,7 @@ public class CoreStoreInfoController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_corestoreinfo_view')" )
     public R getCoreStoreInfoPage(Page page, CoreStoreInfo coreStoreInfo) {
-        return R.ok(coreStoreInfoService.page(page, Wrappers.query(coreStoreInfo)));
+        return R.ok(coreStoreInfoService.pageInfo(page, coreStoreInfo));
     }
 
 
@@ -82,7 +82,7 @@ public class CoreStoreInfoController {
     @PostMapping
     @PreAuthorize("@pms.hasPermission('core_corestoreinfo_add')" )
     public R save(@RequestBody CoreStoreInfo coreStoreInfo) {
-        return R.ok(coreStoreInfoService.save(coreStoreInfo));
+        return R.ok(coreStoreInfoService.saveInfo(coreStoreInfo));
     }
 
     /**
@@ -95,7 +95,7 @@ public class CoreStoreInfoController {
     @PutMapping
     @PreAuthorize("@pms.hasPermission('core_corestoreinfo_edit')" )
     public R updateById(@RequestBody CoreStoreInfo coreStoreInfo) {
-        return R.ok(coreStoreInfoService.updateById(coreStoreInfo));
+        return R.ok(coreStoreInfoService.updateInfo(coreStoreInfo));
     }
 
     /**
@@ -108,7 +108,7 @@ public class CoreStoreInfoController {
     @DeleteMapping("/{id}" )
     @PreAuthorize("@pms.hasPermission('core_corestoreinfo_del')" )
     public R removeById(@PathVariable String id) {
-        return R.ok(coreStoreInfoService.removeById(id));
+        return R.ok(coreStoreInfoService.deleteInfo(id));
     }
 
 

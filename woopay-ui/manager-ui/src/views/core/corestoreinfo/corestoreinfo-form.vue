@@ -132,23 +132,30 @@
             this.canSubmit = false;
             if (this.dataForm.id) {
                 putObj(this.dataForm).then(data => {
-                    this.$notify.success('修改成功')
-                    this.visible = false
-                    this.$emit('refreshDataList')
+                  this.messageResult(data)
                 }).catch(() => {
                     this.canSubmit = true;
                 });
             } else {
                 addObj(this.dataForm).then(data => {
-                    this.$notify.success('添加成功')
-                    this.visible = false
-                    this.$emit('refreshDataList')
+                 this.messageResult(data)
                 }).catch(() => {
                     this.canSubmit = true;
                 });
             }
           }
         })
+      },
+      messageResult(data){
+        if(data.data.code===0){
+          this.$notify.success(data.data.data.data)
+          this.visible = false
+          this.$emit('refreshDataList')
+        }else {
+          this.$notify.error(data.data.data.data)
+          this.visible = false
+          this.$emit('refreshDataList')
+        }
       }
     }
   }

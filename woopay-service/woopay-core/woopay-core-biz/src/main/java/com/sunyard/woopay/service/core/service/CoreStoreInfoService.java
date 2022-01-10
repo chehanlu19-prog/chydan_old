@@ -17,7 +17,9 @@
 
 package com.sunyard.woopay.service.core.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 
 /**
@@ -27,5 +29,13 @@ import com.sunyard.woopay.data.entity.CoreStoreInfo;
  * @date 2022-01-10 14:37:29
  */
 public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
+
+	Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo);
+
+	R<String> saveInfo(CoreStoreInfo coreStoreInfo);
+
+	R<String> updateInfo(CoreStoreInfo coreStoreInfo);
+
+	R<String> deleteInfo(String id);
 
 }
