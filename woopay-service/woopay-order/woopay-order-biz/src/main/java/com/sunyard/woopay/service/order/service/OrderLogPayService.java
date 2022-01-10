@@ -68,4 +68,6 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	OrderLogPay queryByOrderIdSourceId(String orderId,String outOrderId,String sourceId);
 
+	List<OrderLogPay> querySubList(String prntOrderId);
+
 }
