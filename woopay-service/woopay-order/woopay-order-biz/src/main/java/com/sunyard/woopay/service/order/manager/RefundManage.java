@@ -18,13 +18,11 @@ import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.InvokeRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.InvokeRefundRespDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
-import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import lombok.AllArgsConstructor;
@@ -56,19 +54,9 @@ public class RefundManage {
 	@Autowired(required = false)
 	private IntoFeign intoFeign;
 
-	@Autowired(required = false)
-	private CpcnServiceFeign cpcnServiceFeign;
-
-	@Autowired
-	private ExecuteRefundSplit executeRefundSplit;
-
-	@Autowired
-	private RefundNotifyManager refundNotifyManager;
-
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogAdjustService orderLogAdjustService;
-	private final OrderLogGalleryService orderLogGalleryService;
 	/**
 	 * 订单退款
 	 * 1 判断订单是否符合退款条件
@@ -82,35 +70,45 @@ public class RefundManage {
 		try {
 			//1.入参校验
 			reqDto.validateParam();
+			InvokeRefundRespDto invokeRefundRespDto = new InvokeRefundRespDto();
 			//2.根据源支付订单号，源外部订单号查询支付订单流水号
 			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(reqDto.getOrderId(),reqDto.getOutOrderId());
 			if(orderLogPay==null){
 				return R.failed("未查询到订单信息！");
 			}
-			if(!orderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){ //3 已完成
-				return R.failed("原支付订单未完成支付，不能发起退款！");
-			}
-			//判重 根据源订单号查询退款订单表，
+			//判重 根据外部订单号查询退款订单表，
 			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("refund_ori_order_id",orderLogPay.getOrderId());
 			queryWrapper.eq("out_refund_id",reqDto.getOutRefundId());
-			queryWrapper.isNull("prnt_refund_id");
-			OrderLogRefund  refunded =orderLogRefundService.getOne(queryWrapper);
-			if(refunded != null){
-				return R.failed("重复的外部退款订单号！");
+			List<OrderLogRefund>  outRefundedList =orderLogRefundService.list(queryWrapper);
+			if(outRefundedList != null){
+				for(OrderLogRefund refunded : outRefundedList){
+					if(refunded.getRefundId().equals(refunded.getPrntRefundId())){
+						BeanUtils.copyProperties(refunded,invokeRefundRespDto);
+						invokeRefundRespDto.setOrderId(refunded.getRefundOriOrderId());
+						return R.ok(invokeRefundRespDto);
+					}
+				}
+			}
+			if(orderLogPay.getOrderStatus().equals(OrderStatusEnum.REFUND_SUCCESS.getCode())){ //6 已退款
+				return R.failed("原支付订单已退款完成，不能重复发起退款！");
+			}else if(!orderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){//3 已完成
+				return R.failed("原支付订单未完成支付，不能发起退款！");
 			}
 			//判重 根据源订单号查询退款订单表，
 			QueryWrapper queryWrapper1 = new QueryWrapper();
 			queryWrapper1.eq("refund_ori_order_id",orderLogPay.getOrderId());
-			queryWrapper1.isNull("prnt_refund_id");
-			OrderLogRefund  refunded1 =orderLogRefundService.getOne(queryWrapper1);
-			if(refunded1 != null){
-				if(refunded1.getRefundStatus().equals(RefundStatusEnum.WAIT_REFUND.getCode())
-						|| refunded1.getRefundStatus().equals(RefundStatusEnum.REFUNDING.getCode())) {
-					return R.failed("原支付订单号：" + orderLogPay.getOrderId() + "的退款已受理，请等待后台处理！");
-				}
-				if(refunded1.getRefundStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode())){
-					return R.failed("原支付订单已退款完成，不能重复发起退款！");
+			List<OrderLogRefund> refundedList=orderLogRefundService.list(queryWrapper1);
+			if(refundedList != null){
+				for(OrderLogRefund refunded1 :refundedList){
+					if(refunded1.getRefundId().equals(refunded1.getPrntRefundId())){
+						if(refunded1.getRefundStatus().equals(RefundStatusEnum.WAIT_REFUND.getCode())
+								|| refunded1.getRefundStatus().equals(RefundStatusEnum.REFUNDING.getCode())) {
+							return R.failed("原支付订单号：" + orderLogPay.getOrderId() + "的退款已受理，请等待后台处理！");
+						}
+						if(refunded1.getRefundStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode())){
+							return R.failed("原支付订单已退款完成，不能重复发起退款！");
+						}
+					}
 				}
 			}
 			//创建退款订单，及退款子订单
@@ -119,7 +117,6 @@ public class RefundManage {
 				return result;
 			}
 			//订单退款返回参数
-			InvokeRefundRespDto invokeRefundRespDto = new InvokeRefundRespDto();
 			OrderLogRefund orderLogRefund = (OrderLogRefund)result.getData();
 			BeanUtils.copyProperties(orderLogRefund,invokeRefundRespDto);
 			invokeRefundRespDto.setOrderId(orderLogRefund.getRefundOriOrderId());
@@ -256,6 +253,22 @@ public class RefundManage {
 				if(logRefund.getPrntRefundId().equals(logRefund.getRefundId())){
 					BeanUtils.copyProperties(logRefund, orderRefundQueryRespDto);
 					orderRefundQueryRespDto.setCreatedTime(logRefund.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+					//查询商家应退金额
+					log.info("退款信息查询调用支付订单查询入参{}"+logRefund.getRefundOriOrderId());
+					OrderLogPay orderLogPay = orderLogPayService.getById(logRefund.getRefundOriOrderId());
+					if(null == orderLogPay){
+						return R.failed("未查询到源订单信息");
+					}
+					log.info("退款信息查询调用支付订单查询出参{}"+orderLogPay);
+					if(null != orderLogPay.getMerchantActualAmt()){
+						String mchRefundAmt = orderLogPay.getMerchantActualAmt().toString();
+						orderRefundQueryRespDto.setMchRefundAmt(new BigDecimal(mchRefundAmt));
+					}else{
+						//商家分账金额
+						BigDecimal spiltAmt = orderLogPay.getPlatFeeAmt().add(orderLogPay.getGalleryFeeAmt()).add(orderLogPay.getRefundPreAmt());
+						//商家到账金额
+						orderRefundQueryRespDto.setMchRefundAmt(orderLogPay.getOrderSumAmt().subtract(spiltAmt));
+					}
 					continue;
 				}
 				//获取子退款订单记录

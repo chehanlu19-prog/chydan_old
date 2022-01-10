@@ -20,12 +20,6 @@ import lombok.Data;
 public class QueryRepayOrderReqDto implements ApiReqContentDto {
 
 	/**
-	 * 子外部订单号
-	 */
-	@ApiModelProperty(value="子外部订单号")
-	private String subOutOrdId;
-
-	/**
 	 * 平台订单号
 	 */
 	@ApiModelProperty(value="平台订单号")
@@ -39,7 +33,7 @@ public class QueryRepayOrderReqDto implements ApiReqContentDto {
 
 	@Override
 	public void validateParam() {
-		if(StringUtils.isEmpty(subOutOrdId) && StringUtils.isEmpty(orderId) && StringUtils.isEmpty(orderId)){
+		if(StringUtils.isEmpty(outOrderId) && StringUtils.isEmpty(orderId)){
 			throw new ParamValidateMissException(ParamValidateError.OUT_ORDER_ID_AND_ORDER_ID_ERROR);
 		}
 	}

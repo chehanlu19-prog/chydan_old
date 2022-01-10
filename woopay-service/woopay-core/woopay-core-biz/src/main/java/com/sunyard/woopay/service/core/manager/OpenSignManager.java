@@ -175,7 +175,7 @@ public class OpenSignManager {
                 return R.failed(result.getMsg());
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
-                if(StringUtils.equals(respDto.getResult(), "S")){
+                if(StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")){
 					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
 					coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("商户进件受理成功！");

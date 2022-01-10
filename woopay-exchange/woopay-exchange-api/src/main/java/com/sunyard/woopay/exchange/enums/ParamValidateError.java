@@ -111,6 +111,7 @@ public enum ParamValidateError implements EnumAware {
     PAGE_SIZE_ILL("40001069", "查询笔数必须是正整数"),
 	IS_EXIST_HIS_TRANS_NO_ERROR("40001070", "线上交易时是否存在历史消费不能为空"),
 	MBR_ID_NO_ERROR("40001071", "线上交易时会员编号不能为空"),
+	ORDER_PAY_NO_DEVC_INFO_ERROR("40001072", "ip及其他设备信息不能为空"),
 
 
     //woopay新增参数非法
@@ -123,6 +124,7 @@ public enum ParamValidateError implements EnumAware {
     ADJUST_SOURCE_AND_ADJUST_DRCTN_ILL("20010017", "调整来源和调整方向不符"),
     SUB_LIST_NUM_ERROR("20010018", "子订单数目不符"),
 	MOBILE_NUMBER_ERROR("20010019", "手机号码不符合规则"),
+	OUT_ORDER_ID_LENGTH_ERROR("40002012", "外部订单号{outOrderId}长度异常"),
 
 
     //请求参数非法性校验

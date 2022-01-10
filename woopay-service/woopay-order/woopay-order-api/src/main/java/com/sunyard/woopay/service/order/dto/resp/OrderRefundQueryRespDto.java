@@ -43,8 +43,14 @@ public class OrderRefundQueryRespDto {
 	@ApiModelProperty(value="订单应退金额")
 	private BigDecimal orderShRefundAmt;
 
+	@ApiModelProperty(value="商家应退金额")
+	private BigDecimal mchRefundAmt;
+
 	@ApiModelProperty(value="订单状态")
 	private String refundStatus;
+
+	@ApiModelProperty(value="退款完成时间")
+	private String refundTime;
 
 	@ApiModelProperty(value="退款明细")
 	private List<RefundDetail> rfndDetailList;

@@ -142,6 +142,10 @@ public class PayNotifyManager {
 			//更新订单表的额度变更状态
 			creditOrdPay.setOrderId(orderLogPay.getOrderId());
 			creditOrdPay.setUpdatedTime(LocalDateTime.now());
+			//商家分账金额
+			BigDecimal spiltAmt = orderLogPay.getPlatFeeAmt().add(orderLogPay.getGalleryFeeAmt()).add(orderLogPay.getRefundPreAmt());
+			//商家到账金额
+			creditOrdPay.setMerchantActualAmt(orderLogPay.getOrderSumAmt().subtract(spiltAmt));
 			log.info("更新支付订单流水表的额度变更状态入参:{}",creditOrdPay);
 			if(!orderLogPayService.updateById(creditOrdPay)){
 				log.info("更新支付订单流水表的额度变更状态失败！");
