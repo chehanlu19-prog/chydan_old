@@ -452,6 +452,7 @@ public class CreditQuotaManager {
 	public R deductQuota(BigDecimal deductAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
 			if(mchCreditInfo.getFreezeQuota().subtract(deductAmt).compareTo(BigDecimal.ZERO)<0){
+				log.info("扣除额度大于冻结额度");
 				return R.failed("扣除额度大于冻结额度！");
 			}
 			//商户冻结额度=原冻结额度-扣除额度
@@ -472,6 +473,10 @@ public class CreditQuotaManager {
 	 */
 	public R recoverQuota(BigDecimal recoverAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
+			if(mchCreditInfo.getFreezeQuota().subtract(recoverAmt).compareTo(BigDecimal.ZERO)<0){
+				log.info("恢复额度大于冻结额度");
+				return R.failed("恢复额度大于冻结额度！");
+			}
 			if(null != mchCreditInfo){
 				//商户可用额度=原可用额度+恢复额度
 				mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().add(recoverAmt));
