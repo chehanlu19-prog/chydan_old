@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
@@ -18,9 +19,10 @@ import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
-import com.sunyard.woopay.credit.exception.IntoException;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
+import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,6 +61,11 @@ public class RepaymentPlanManage {
 	private final CreditQuotaManager creditQuotaManager;
 	@Autowired
 	private final StageRuleManager stageRuleManager;
+//	@Autowired
+//	private final NotifyManager notifyManager;
+	@Autowired
+	private WoopayOrderFeign woopayOrderFeign;
+
 
 	/**
 	 * 借据还款计划查询
@@ -247,7 +254,7 @@ public class RepaymentPlanManage {
 					crRepaymentPlan.setOverdueAmt(BigDecimal.valueOf(0.00));//逾期金额
 					crRepaymentPlan.setRepayStatus("0");//还款状态-未还款
 					crRepaymentPlan.setCreatedTime(LocalDateTime.now());
-					crRepaymentPlanService.repaymentPlanCreate(crRepaymentPlan);
+					crRepaymentPlanService.save(crRepaymentPlan);
 				}
 			}
 			//还款期数
@@ -282,60 +289,83 @@ public class RepaymentPlanManage {
 	 * @param reqDto
 	 * @return
 	 */
+	@Transactional(rollbackFor = {Exception.class} )
 	public R repaymentPlanUpdate(UpdatePaymentPlanReqDto reqDto){
 		try {
-			reqDto.validateParam();
-			log.info("更新借据还款计划");
-			//根据还款计划编号查询还款计划
-			CrRepaymentPlan crRepaymentPlanQuery = crRepaymentPlanService.queryRepayPlanById(reqDto.getRepayPlanId());
-			if(null == crRepaymentPlanQuery){
-				return R.failed("未查询到还款计划");
-			}
-			//根据借据号查询借据信息
-			QueryWrapper wrapper = new QueryWrapper();
-			wrapper.eq("pay_order_no",crRepaymentPlanQuery.getPayOrderId());
-			CrIouInfo getIouInfo = crIouInfoService.getOne(wrapper);
-			if(null == getIouInfo){
-				return R.failed("借据信息不存在");
-			}
-			//TODO 恢复额度
-			//借据实体类
-			CrIouInfo crIouInfo = new CrIouInfo();
-			//已还款金额
-			BigDecimal repayAmt = getIouInfo.getRepayAmt();
-			if(BigDecimal.valueOf(0.00) == repayAmt){
-				crIouInfo.setActualRepayStartTime(LocalDateTime.now());//借据表实际开始还款日期
-			}
-			crIouInfo.setUpdatedTime(LocalDateTime.now());//更新时间
-			//当还款金额等于借款金额时，借据状态为已还款
-			repayAmt = repayAmt.add(reqDto.getActualRepayAmt());
-			if(repayAmt == getIouInfo.getBorrowAmt()){
-				crIouInfo.setBillStatus("5");//还款状态 -已还款
-				crIouInfo.setActualRepayEndTime(LocalDateTime.now());
-			}else{
-				crIouInfo.setBillStatus("4");//借据状态-部分还款
-			}
-			crIouInfo.setRepayAmt(repayAmt);//还款金额
-			crIouInfo.setRepayNum(getIouInfo.getRepayNum()+1);//还款次数
-			crIouInfoService.updateIouInfo(crIouInfo,crRepaymentPlanQuery.getIouId());
+			log.info("还款时更新还款计划入参{}"+reqDto);
+			for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
+				//根据还款计划编号查询还款计划
+				CrRepaymentPlan crRepaymentPlanQuery = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
+				if(null == crRepaymentPlanQuery){
+					return R.failed("未查询到还款计划");
+				}
+				//根据借据号查询借据信息
+				QueryWrapper wrapper = new QueryWrapper();
+				wrapper.eq("pay_order_no",crRepaymentPlanQuery.getPayOrderId());
+				CrIouInfo iouInfo = crIouInfoService.getOne(wrapper);
+				if(null == iouInfo){
+					return R.failed("借据信息不存在");
+				}
+				//更新还款计划
+				CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
+				BeanUtils.copyProperties(crRepaymentPlanQuery,crRepaymentPlan);
+				crRepaymentPlan.setActualRepayDate(LocalDateTime.now());//实际还款日期
+				crRepaymentPlan.setActualRepayAmt(new BigDecimal(repayPlan.getRepayAmt()));//实际还款金额
+				crRepaymentPlan.setRepayOrderId(repayPlan.getRepayOrderId());//还款订单编号
+				crRepaymentPlan.setGalleryId(repayPlan.getGalleryOrderId());//还款交易流水号
+				crRepaymentPlan.setRepayStatus("2");//还款状态-已还款
+//				//逾期金额=实际还款金额-计划还款金额
+//				crRepaymentPlan.setOverdueAmt(new BigDecimal(repayPlan.getRepayAmt()).subtract(crRepaymentPlanQuery.getPlanRepayAmt()));
+//				//逾期天数=实际还款日期-计划还款日期
+//				crRepaymentPlan.setOverdueDay(Math.toIntExact(Duration.between(crRepaymentPlanQuery.getPlanRepayDate(), LocalDateTime.now()).toDays()));
+				crRepaymentPlan.setUpdatedTime(LocalDateTime.now());//更新时间
+				crRepaymentPlanService.updateById(crRepaymentPlan);
 
-			//还款计划表实体类
-			CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-			crRepaymentPlan.setUpdatedTime(LocalDateTime.now());//更新时间
-			LocalDateTime planRepayDate = crRepaymentPlanQuery.getPlanRepayDate();
-			BigDecimal planRepayAmt = crRepaymentPlanQuery.getPlanRepayAmt();
-			crRepaymentPlan.setActualRepayDate(LocalDateTime.now());//实际还款日期
-			crRepaymentPlan.setActualRepayAmt(reqDto.getActualRepayAmt());//实际还款金额
-			crRepaymentPlan.setRepayOrderId(reqDto.getOrderId());//还款订单编号
-			crRepaymentPlan.setRepayStatus("2");//还款状态-已还款
-			//逾期金额=实际还款金额-计划还款金额
-			crRepaymentPlan.setOverdueAmt(reqDto.getActualRepayAmt().subtract(planRepayAmt));
-			//逾期天数=实际还款日期-计划还款日期
-			crRepaymentPlan.setOverdueDay(Math.toIntExact(Duration.between(planRepayDate, LocalDateTime.now()).toDays()));
-			crRepaymentPlanService.updateRepaymentPlan(crRepaymentPlan, reqDto.getOrderId(), reqDto.getRepayPlanId());
+				//借据实体类
+				CrIouInfo crIouInfo = new CrIouInfo();
+				BeanUtils.copyProperties(iouInfo,crIouInfo);
+				if(0 == iouInfo.getRepayTotalNum()){
+					crIouInfo.setActualRepayStartTime(LocalDateTime.now());//借据表实际开始还款日期
+				}
+				//当还款次数等于还款总期数，借据状态为已还款
+				int repayNum = iouInfo.getRepayNum()+1;
+				BigDecimal repayAmt = iouInfo.getRepayAmt().add(new BigDecimal(repayPlan.getRepayAmt()));
+				crIouInfo.setRepayAmt(repayAmt);//还款金额
+				crIouInfo.setRepayNum(repayNum);//还款次数
+
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(iouInfo.getPayOrderNo());
+				if(repayNum == iouInfo.getRepayTotalNum()){
+					crIouInfo.setBillStatus("5");//还款状态 -已还款
+					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());
+					crIouInfo.setActualRepayEndTime(LocalDateTime.now());
+				}else{
+					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.PART_REPAY.getCode());
+					crIouInfo.setBillStatus("4");//借据状态-部分还款
+				}
+				//更新源订单表还款状态
+				R orderResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+				if(orderResult.isFail()){
+					return R.failed("还款成功后，更新订单信息失败！");
+				}
+				crIouInfo.setUpdatedTime(LocalDateTime.now());//更新时间
+				crIouInfoService.updateById(crIouInfo);
+				//恢复额度
+				QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+				quotaChangeReqDto.setCustomerId(crRepaymentPlan.getCustomerId());
+				quotaChangeReqDto.setMerchantId(iouInfo.getMerchantId());
+				quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+				quotaChangeReqDto.setChangeAmout(crRepaymentPlan.getPlanRepayAmt());
+				R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+				log.info("冻结额度出参：{}",result);
+				if(result.isFail()){
+					throw new CreditException(CreditError.FREEZE_QUOTA_FAILD);
+				}
+			}
+			//还款通知资方
+//			notifyManager.repaymentNotify(reqDto);
 			return R.ok();
 		} catch (Exception e) {
-			e.printStackTrace();
 			log.info("更新还款计划异常", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
@@ -379,33 +409,7 @@ public class RepaymentPlanManage {
 			return false;
 		}
 	}
-
-	/**
-	 * 轮询借据状态
-	 * @return
-	 */
-	public R pollingIouStatus(){
-		try {
-			//查询还款计划 -还款中
-			List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.getRepayStatus();
-			if(crRepaymentPlanList.size()>0){
-				for(CrRepaymentPlan repaymentPlanlist:crRepaymentPlanList){
-					//TODO 去订单中心查询还款状态
-
-					//更新还款状态
-					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-					crRepaymentPlan.setRepayStatus("");//还款状态
-					crRepaymentPlanService.updateRepaymentPlan(crRepaymentPlan, repaymentPlanlist.getPayOrderId(), repaymentPlanlist.getRepayPlanId());
-				}
-			}else{
-				throw IntoException.REPAYMENT_IN_PROGRESS_NO_EXIST;//没有还款中的借据状态
-			}
-			return R.ok();
-		} catch (Exception e) {
-			log.info("轮询借据状态异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
-		}
-	}
+	//TODO 未还款但是已经退款状态未更新
 
 	/**
 	 * 将Date转为LocalDateTime

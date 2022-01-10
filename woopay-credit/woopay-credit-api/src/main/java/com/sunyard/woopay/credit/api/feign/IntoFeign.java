@@ -146,4 +146,16 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/credit/repayment/plan/create")
 	R planCreat(@RequestBody RepaymentPlanCreateReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 还款更新借据及还款计划
+	 */
+	@PostMapping("/credit/repayment/plan/update")
+	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto);
+
+	/**
+	 * 订阅通知
+	 */
+	@PostMapping("/cr/subscribe")
+	R subscribe(@RequestBody SubscribeReqDto reqDto);
 }

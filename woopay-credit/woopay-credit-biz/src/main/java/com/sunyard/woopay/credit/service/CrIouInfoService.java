@@ -32,9 +32,6 @@ import java.util.List;
  */
 public interface CrIouInfoService extends IService<CrIouInfo> {
 
-	//更新借据
-	int updateIouInfo(CrIouInfo crIouInfo,String payOrderId);
-
 	List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId);
 
     Page<CrIouInfo> queryPage(Page page, CrIouInfoReqDto crIouInfo);

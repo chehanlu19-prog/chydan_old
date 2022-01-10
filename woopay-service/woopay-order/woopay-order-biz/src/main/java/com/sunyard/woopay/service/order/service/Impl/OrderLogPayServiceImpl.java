@@ -297,6 +297,21 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
+	public OrderLogPay queryByOrderIdSourceId(String orderId, String outOrderId,String sourceId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderId)){
+			queryWrapper.eq("order_id",orderId);
+		}
+		if(StringUtils.isNotEmpty(outOrderId)){
+			queryWrapper.eq("out_order_id",outOrderId);
+		}
+		if(StringUtils.isNotEmpty(outOrderId)){
+			queryWrapper.eq("source_id",sourceId);
+		}
+		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
 	public boolean updateChargeOffStatus(String orderId, String chargeOffStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);
@@ -327,5 +342,15 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);
+	}
+
+	@Override
+	public List<OrderLogPay> querySubList(String prntOrderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(prntOrderId)) {
+			queryWrapper.eq("prnt_order_id", prntOrderId);
+			queryWrapper.ne("order_id", prntOrderId);
+		}
+		return baseMapper.selectList(queryWrapper);
 	}
 }

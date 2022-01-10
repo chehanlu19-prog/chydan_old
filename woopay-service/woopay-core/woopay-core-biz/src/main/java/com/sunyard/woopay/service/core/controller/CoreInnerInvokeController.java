@@ -3,15 +3,14 @@ package com.sunyard.woopay.service.core.controller;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.data.entity.CoreAcqRoute;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
+import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
@@ -125,4 +124,14 @@ public class CoreInnerInvokeController {
 		return result;
 	}
 
+
+	@ApiOperation(value = "内部接口-二维码查询门店信息")
+	@PostMapping(value = "/queryStoreByCode")
+	@Inner(value = false)
+	R<CoreStoreResultDto> queryStoreByCode(@RequestBody CodeStoreDto reqDto) {
+		log.info("二维码查询门店信 请求参数 {}", JSONUtil.toJsonStr(reqDto));
+		R<CoreStoreResultDto> result = coreInnerInvokeManager.queryStoreByCode(reqDto);
+		log.info("二维码查询门店信 返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
+	}
 }

@@ -196,4 +196,33 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping( value = "/ord/pay/query/repay/plan" )
 	R<OrderLogPay> payOrderQueryByPlanId(@RequestBody String repayPlanId);
+
+
+	/**
+	 * 查询静态码支付订单流水表---校验订单
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/static/query")
+	R payStaticOrderQuery(@RequestBody PayStaticOrderQueryReqDto reqDto);
+
+
+	/**
+	 * 创建静态码支付订单流水表
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/static/create")
+	R payStaticOrderCreate(@RequestBody PayStaticOrderCreateReqDto reqDto);
+
+	/**
+	 * 查询静态码支付订单流水表
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/static/query/info")
+	R payStaticOrderQueryInfo(@RequestBody PayStaticOrderQueryReqDto reqDto);
 }

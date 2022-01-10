@@ -2,11 +2,15 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.CaclStageRuleReqDto;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -45,6 +49,8 @@ public class PayOrderManager {
     @Autowired
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
+
+	private IntoFeign intoFeign;
 
     /**
      * 支付订单创建
@@ -206,22 +212,42 @@ public class PayOrderManager {
     public R adjustCreate(AdjustCreateReqDto reqDto) {
         try {
             //参数校验
+			log.info("订单中心开始进行订单营销调整");
             reqDto.validateParam();
             for (AdjustDto adjustDto : reqDto.getAdjustList()) {
                 adjustDto.validateParam();
             }
-            //查询支付订单信息，获取支付总金额
+
+			//根据订单号，查询该笔订单是否已被调整过
+			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
+			if (list.size() != 0) {
+				return R.failed("该笔订单已进行营销调整，不能重复发起！");
+			}
+
+            //查询支付订单信息
             OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
-            BigDecimal payAmt = orderLogPay.getOrderPayAmt();
+
+			//判断是否为合单还款
+			if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+				List<OrderLogPay> subList = orderLogPayService.querySubList(reqDto.getOrderId());
+				if(subList.size()==0){
+					return R.failed("还款订单生成异常！");
+				}
+				if(subList.size()>1){
+					return R.failed("合单还款不支持营销调整！");
+				}
+			}
+
             /**
              * 遍历订单调整列表，登记订单调整表，并计算实付金额
              */
+			List<OrderLogAdjust> orderLogAdjustList = new ArrayList<>();
             for (AdjustDto adjustDto : reqDto.getAdjustList()) {
 
-                //根据订单号、调整源编号判断是否重复插入
-                OrderLogAdjust adjust = orderLogAdjustService.getByOrderId(reqDto.getOrderId(), adjustDto.getAdjustSource(), adjustDto.getAdjustMktId());
-                if (adjust != null) {
-                    return R.failed("重复的调整源编号！");
+                //根据调整源编号判断是否重复插入
+                List<OrderLogAdjust> adjustList = orderLogAdjustService.getByAdjustMktId(adjustDto.getAdjustMktId());
+                if (adjustList.size() != 0) {
+                    return R.failed("该调整流水已被使用！");
                 }
                 // 生成主键
                 String id = sequence.nextNo();
@@ -231,18 +257,42 @@ public class PayOrderManager {
                 orderLogAdjust.setAdjustId(id);
                 orderLogAdjust.setOrderId(reqDto.getOrderId());
                 orderLogAdjustService.saveInfo(orderLogAdjust);
-                //应付金额 = 总金额 - 调整金额
-                if (adjustDto.getAdjustDrctn().equals("0")) {
-                    payAmt = payAmt.subtract(adjustDto.getAdjustAmt());
-                    //应付金额 = 总金额 + 调整金额
-                } else if (adjustDto.getAdjustDrctn().equals("1")) {
-                    payAmt = payAmt.add(adjustDto.getAdjustAmt());
-                }
+				orderLogAdjustList.add(orderLogAdjust);
+				if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
+					return R.failed("全额支付时不允许进行营销调整！");
+				}else if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+					//分期支付，更新总订单调整金额和订单总金额
+					orderLogPay.setOrderSumAjustAmt(orderLogPay.getOrderSumAjustAmt().add(adjustDto.getAdjustAmt()));
+					orderLogPay.setOrderSumAmt(orderLogPay.getOrderSumAmt().subtract(adjustDto.getAdjustAmt()));
+				}else if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+					//还款，更新订单应付调整金额和订单实付金额
+					orderLogPay.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt().add(adjustDto.getAdjustAmt()));
+					orderLogPay.setPayAmt(orderLogPay.getPayAmt().subtract(adjustDto.getAdjustAmt()));
+				}
             }
-            //计算订单实付金额
-            orderLogPay.setPayAmt(payAmt);
+
+			//支付订单调整时，调信贷中心，生成新的分期信息
+			if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+				//更新分期支付订单的分期信息和应付金额
+				R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().toString()));
+				if(caclStageRuleRespDtoR.isFail() || StringUtils.equals(caclStageRuleRespDtoR.getData().getIsStage(), "1")){
+					log.info("生成新的分期信息失败，删除订单调整表里的数据");
+					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
+						orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
+					}
+					return R.failed("当前状态不可分期！");
+				}
+				orderLogPay.setOrderPayAmt(new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt()));
+				orderLogPay.setPayAmt(new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt()));
+				orderLogPay.setStageInfo(JSONUtil.toJsonStr(caclStageRuleRespDtoR.getData().getRepayList()));
+			}
+
             //更新支付订单表状态
+			orderLogPay.setGoodInfoList(null);
+			orderLogPay.setMerchantRemark(null);
+			orderLogPay.setDevcInfo(null);
             orderLogPayService.updateById(orderLogPay);
+
             AdjustCreateRespDto adjustCreateRespDto = new AdjustCreateRespDto();
             adjustCreateRespDto.setOrderId(orderLogPay.getOrderId());
             adjustCreateRespDto.setOrderPayAmt(orderLogPay.getOrderPayAmt());

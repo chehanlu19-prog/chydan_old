@@ -76,6 +76,10 @@ public class FunderManager {
 				log.info("商户退款通知调用资方接口");
 				response = funderClient.funderExecute(funderInter.getMchRefundNotify());
 			}
+			if(null != funderInter.getRepaymentNotify()){
+				log.info("客户还款通知调用资方接口");
+				response = funderClient.funderExecute(funderInter.getRepaymentNotify());
+			}
 			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			if(!"10000".equals(response.getCode())){
 				log.info("调用资方接口失败");

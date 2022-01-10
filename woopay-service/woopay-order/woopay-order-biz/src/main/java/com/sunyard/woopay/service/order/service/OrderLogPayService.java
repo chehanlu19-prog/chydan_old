@@ -68,4 +68,8 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	boolean saveRepayInfo(OrderLogPay orderLogPay);
 
+	OrderLogPay queryByOrderIdSourceId(String orderId,String outOrderId,String sourceId);
+
+	List<OrderLogPay> querySubList(String prntOrderId);
+
 }
