@@ -52,5 +52,11 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-security</artifactId>
 		</dependency>
+        <dependency>
+            <groupId>com.sunyard</groupId>
+            <artifactId>woopay-credit-api</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+            <scope>compile</scope>
+        </dependency>
 	</dependencies>
 </project>

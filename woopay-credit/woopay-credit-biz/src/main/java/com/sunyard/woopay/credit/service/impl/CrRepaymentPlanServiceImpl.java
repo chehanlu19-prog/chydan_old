@@ -25,9 +25,7 @@ import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
-import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -41,9 +39,6 @@ import java.util.List;
  */
 @Service
 public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMapper, CrRepaymentPlan> implements CrRepaymentPlanService {
-
-	@Autowired
-	private  CrIouInfoService crIouInfoService;
 
 	/**
 	 * 借据还款计划查询
@@ -62,48 +57,6 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 			queryWrapper.eq("REPAY_PLAN_ID",crRepaymentPlan.getRepayPlanId());
 		}
 		return baseMapper.selectList(queryWrapper);
-	}
-
-	/**
-	 * 生成借据还款计划
-	 * @param crRepaymentPlan
-	 * @return
-	 */
-	@Override
-	public int repaymentPlanCreate(CrRepaymentPlan crRepaymentPlan) {
-		return baseMapper.insert(crRepaymentPlan);
-	}
-
-	/**
-	 * 当订单发起退款时，更新还款计划
-	 * @param crRepaymentPlan
-	 * @return
-	 */
-	@Override
-	public int refundOrderUpdate(CrRepaymentPlan crRepaymentPlan,String iouId) {
-		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("IOU_ID",iouId);
-		return baseMapper.update(crRepaymentPlan,updateWrapper);
-	}
-
-	@Override
-	public int updateRepaymentPlan(CrRepaymentPlan crRepaymentPlan,String payOrderId,String repayPlanId) {
-		UpdateWrapper updateWrapper = new UpdateWrapper();
-		if(StringUtils.isNotEmpty(payOrderId)){
-			updateWrapper.eq("PAY_ORDER_ID",payOrderId);
-		}
-		if(StringUtils.isNotEmpty(repayPlanId)){
-			updateWrapper.eq("REPAY_PLAN_ID",repayPlanId);
-		}
-		return baseMapper.update(crRepaymentPlan,updateWrapper);
-
-	}
-
-	@Override
-	public CrRepaymentPlan queryRepayPlanById(String repayPlanId) {
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("REPAY_PLAN_ID",repayPlanId);
-		return baseMapper.selectOne(queryWrapper);
 	}
 
 	@Override

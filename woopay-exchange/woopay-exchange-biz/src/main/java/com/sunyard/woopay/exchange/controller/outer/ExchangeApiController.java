@@ -11,6 +11,7 @@ import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.manager.GalleryOrderManager;
 import com.sunyard.woopay.exchange.manager.PrePayOrderManager;
 import com.sunyard.woopay.exchange.manager.RechargeManager;
+import com.sunyard.woopay.exchange.manager.SubscribeManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -89,6 +90,9 @@ public class ExchangeApiController {
     @Autowired
     private RechargeManager rechargeManager;
 
+    @Autowired
+	private SubscribeManager subscribeManager;
+
 	@Autowired
 	@Qualifier(value = "queryPayOrderInfoService")
 	private AbstractCommonReqService queryPayOrderInfoService;
@@ -138,6 +142,20 @@ public class ExchangeApiController {
         log.info("通道订单创建请求参数:{}", JSON.toJSON(reqDto));
         return galleryOrderManager.galleryOrderCreate(reqDto.getContent());
     }
+
+	/**
+	 * 订阅通知
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "subscribe")
+	public ApiRespDto<String> subscribe(@RequestBody ApiReqDto<SubscribeDto> reqDto) {
+		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
+		return subscribeManager.subscribe(reqDto.getContent());
+	}
 
     /**
      * 支付订单查询-SDK

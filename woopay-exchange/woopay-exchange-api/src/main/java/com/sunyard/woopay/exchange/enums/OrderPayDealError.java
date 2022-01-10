@@ -118,6 +118,7 @@ public enum OrderPayDealError implements EnumAware {
 	NO_IP_ERROR("40001100","ip及其他设备信息不存在"),
 	FREEZE_RUOTA_ERROR("40001101","额度冻结失败"),
 	CUST_BORROW_APPLY_FAIL("40001102","客户借款申请异常！"),
+	SUBSCRIBE_FAILD("40001052","订阅通知失败"),
 
 
 

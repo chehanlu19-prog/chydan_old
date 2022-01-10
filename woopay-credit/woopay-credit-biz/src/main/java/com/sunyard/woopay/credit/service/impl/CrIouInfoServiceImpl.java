@@ -17,7 +17,6 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -37,12 +36,6 @@ import java.util.List;
  */
 @Service
 public class CrIouInfoServiceImpl extends ServiceImpl<CrIouInfoMapper, CrIouInfo> implements CrIouInfoService {
-	@Override
-	public int updateIouInfo(CrIouInfo crIouInfo,String payOrderId) {
-		UpdateWrapper updateWrapper = new UpdateWrapper();
-		updateWrapper.eq("pay_order_no",payOrderId);
-		return baseMapper.update(crIouInfo,updateWrapper);
-	}
 
 	@Override
 	public List<CrIouInfo> IouInfo(String payOrderNo,String borrowDate,String customerId) {
