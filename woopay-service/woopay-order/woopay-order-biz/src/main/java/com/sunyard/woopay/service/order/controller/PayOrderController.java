@@ -8,6 +8,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
+import com.sunyard.woopay.service.order.manager.PayStaticOrderManager;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
@@ -36,6 +37,9 @@ public class PayOrderController {
 
 	@Autowired
 	private PayOrderManager payOrderManager;
+
+	@Autowired
+	private PayStaticOrderManager payStaticOrderManager;
 
 	@Autowired
 	private QuerySchedule querySchedule;
@@ -232,6 +236,50 @@ public class PayOrderController {
 	public R<OrderLogPay> payOrderQueryByPlanId(@RequestBody String repayPlanId) {
 		log.info("对账支付订单查询请求参数:{}", repayPlanId);
 		return R.ok(orderLogPayService.payOrderQueryByPlanId(repayPlanId));
+	}
+
+
+	/**
+	 * 静态码支付订单查询--校验订单是否有重复
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付订单查询--校验订单是否有重复", notes = "支付订单查询--校验订单是否有重复")
+	@PostMapping( value = "/pay/static/query" )
+	@ParamVerify
+	public R payStaticOrderQuery(@RequestBody PayStaticOrderQueryReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return payStaticOrderManager.payStaticOrderQuery(req);
+	}
+
+	/**
+	 * 静态码支付订单创建
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "静态码支付订单创建", notes = "静态码支付订单创建")
+	@PostMapping( value = "/pay/static/create" )
+	@ParamVerify
+	public R payStaticOrderUpdate(@RequestBody PayStaticOrderCreateReqDto req) {
+		log.info("支付订单创建请求参数:{}", JSON.toJSON(req));
+		return payStaticOrderManager.payStaticOrderCreate(req);
+	}
+
+
+	/**
+	 * 支付订单查询
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付订单查询", notes = "支付订单查询")
+	@PostMapping( value = "/pay/static/query/info" )
+	@ParamVerify
+	public R payStaticOrderQueryInfo(@RequestBody PayStaticOrderQueryReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return payStaticOrderManager.payStaticOrderQueryInfo(req);
 	}
 
 }

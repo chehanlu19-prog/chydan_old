@@ -279,6 +279,21 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
+	public OrderLogPay queryByOrderIdSourceId(String orderId, String outOrderId,String sourceId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderId)){
+			queryWrapper.eq("order_id",orderId);
+		}
+		if(StringUtils.isNotEmpty(outOrderId)){
+			queryWrapper.eq("out_order_id",outOrderId);
+		}
+		if(StringUtils.isNotEmpty(outOrderId)){
+			queryWrapper.eq("source_id",sourceId);
+		}
+		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
 	public boolean updateChargeOffStatus(String orderId, String chargeOffStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);
