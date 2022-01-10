@@ -127,7 +127,7 @@ public interface AccountServiceFeign {
      * @param bookQueryReqDto
      * @return
      */
-    @RequestMapping("/book/findElecBook")
+    @PostMapping("/book/findElecBook")
     R<BookQueryRespDto> findElecBook(@RequestBody BookQueryReqDto bookQueryReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
