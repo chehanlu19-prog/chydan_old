@@ -29,11 +29,16 @@ public class ElecBookPo extends AcctInfoElecBook {
      */
     @ApiModelProperty(value = "所属源类型")
     private String blngSrcTp;
+
     /**
      * 所属源编号
      */
     @ApiModelProperty(value = "所属源编号")
     private String blngSrcId;
 
+    /**
+     * 通道编号
+     */
+    @ApiModelProperty(value = "通道编号")
     private String galleryId;
 }

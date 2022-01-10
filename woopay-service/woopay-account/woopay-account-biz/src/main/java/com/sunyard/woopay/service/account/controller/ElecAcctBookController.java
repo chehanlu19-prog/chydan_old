@@ -20,10 +20,8 @@ package com.sunyard.woopay.service.account.controller;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.po.ElecBookPo;
-import com.sunyard.woopay.service.account.dto.req.BookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.dto.req.ElecBookCreateReqDto;
+import com.sunyard.woopay.service.account.dto.req.*;
+import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.account.manager.OpenElecBookManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -123,5 +121,17 @@ public class ElecAcctBookController {
     @RequestMapping("/book/findOne")
     public R<ElecBookPo> queryElecBook(@RequestParam("acctNo") String acctNo, @RequestParam("bookType") String bookType) {
         return R.ok(openElecBookManager.queryElecBook(acctNo, bookType));
+    }
+
+    /**
+     * 电子账簿查询
+     * @param bookQueryReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "电子账簿查询", notes = "电子账簿查询")
+    @RequestMapping("/book/findElecBook")
+    public R<BookQueryRespDto> findElecBook(@RequestBody BookQueryReqDto bookQueryReqDto) {
+        return openElecBookManager.findElecBook(bookQueryReqDto);
     }
 }

@@ -58,6 +58,7 @@ public class TradeSplitManager {
      * @param amtSplitAcctReqDto
      * @return
      */
+//    @Klock
     public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto amtSplitAcctReqDto){
         try {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));
@@ -94,7 +95,12 @@ public class TradeSplitManager {
                 }
                 // 准备分账数据
                 if(StringUtils.equals(splitInfo.getTrxScenes(), AcctTrxScenesEnum.SPLIT_REFUND.getCode())){
-                    // 校验账簿资金是否满足退款分账：退款备付金+可用余额+在途余额
+                    // 校验电子账户资金
+                    AcctInfoMain acctInfoMain = acctInfoMainService.getById(payElecBook.getData().getAcctNo());
+                    if(acctInfoMain==null || acctInfoMain.getUsableAmt().compareTo(new BigDecimal(splitInfo.getSplitAmount())) == -1){
+                        return R.failed("电子账户可用余额资金不足，无法进行分账！【"+payElecBook.getData().getAcctNo()+"】");
+                    }
+                    // 校验电子账簿资金，是否满足退款分账：退款备付金+可用余额+在途余额
                     CollectionPo collectionPo = acctInfoElecBookService.countRefundAmt(payElecBook.getData().getAcctNo());
                     if(collectionPo.getSumAmt().compareTo(new BigDecimal(splitInfo.getSplitAmount())) == -1){
                         return R.failed("电子账簿可用余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
