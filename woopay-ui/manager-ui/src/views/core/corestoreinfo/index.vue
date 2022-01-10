@@ -189,8 +189,14 @@
         }).then(function () {
           return delObj(id)
         }).then(data => {
-          this.$message.success('删除成功')
-          this.getDataList()
+
+          if(data.data.code===0){
+            this.$notify.success(data.data.data.data)
+            this.getDataList()
+          }else {
+            this.$notify.error(data.data.data.data)
+            this.getDataList()
+          }
         })
       },
       //  导出excel

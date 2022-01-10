@@ -16,11 +16,20 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.mapper.CoreStoreInfoMapper;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * 门店信息表
@@ -31,4 +40,57 @@ import org.springframework.stereotype.Service;
 @Service
 public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, CoreStoreInfo> implements CoreStoreInfoService {
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Override
+	public Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo) {
+		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+		queryWrapper.eq(coreStoreInfo.getOrganId()!=null,"organ_id",coreStoreInfo.getOrganId()).
+				eq(coreStoreInfo.getStoreId()!=null,"store_id",coreStoreInfo.getStoreId()).
+				likeLeft(coreStoreInfo.getStoreName()!=null,"store_name",coreStoreInfo.getStoreName()).orderByAsc("id");
+		queryWrapper.eq("DELETED_FLAG","0");
+		return baseMapper.selectPage(page,queryWrapper);
+	}
+
+	@Override
+	public R<String> saveInfo(CoreStoreInfo coreStoreInfo) {
+		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
+		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
+		CoreStoreInfo result=baseMapper.selectOne(queryWrapper);
+		if (result!=null){
+			R.failed("新增失败！商户门店已创建！");
+		}
+		coreStoreInfo.setStoreId(sequence.nextNo());
+		coreStoreInfo.setCreatedTime(LocalDateTime.now());
+		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
+		coreStoreInfo.setDeletedFlag("0");
+		coreStoreInfo.setStatus("00");
+		if (!this.save(coreStoreInfo)){
+			R.failed("门店创建失败！");
+		}
+		return R.ok("门店创建成功！");
+	}
+
+	@Override
+	public R<String> updateInfo(CoreStoreInfo coreStoreInfo) {
+		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
+		if (!this.updateById(coreStoreInfo)){
+			R.failed("门店信息修改失败！");
+		}
+		return R.ok("门店信息修改成功！");
+	}
+
+	@Override
+	public R<String> deleteInfo(String id) {
+		CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
+		coreStoreInfo.setDeletedFlag("1");
+		coreStoreInfo.setId(id);
+		if (!this.updateById(coreStoreInfo)){
+			R.failed("门店信息删除失败！");
+		}
+		return R.ok("门店信息删除成功！");
+	}
 }
