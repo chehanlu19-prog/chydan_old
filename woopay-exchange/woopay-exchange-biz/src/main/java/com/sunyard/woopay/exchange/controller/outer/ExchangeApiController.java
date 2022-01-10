@@ -97,6 +97,10 @@ public class ExchangeApiController {
 	@Qualifier(value = "queryPayOrderInfoService")
 	private AbstractCommonReqService queryPayOrderInfoService;
 
+	@Autowired
+	@Qualifier(value = "queryMktAcctService")
+	private AbstractCommonReqService queryMktAcctService;
+
     /**
      * 支付订单预创建
      *
@@ -342,4 +346,22 @@ public class ExchangeApiController {
         }
         return ApiRespDto.success().build(rechargeManager.service(reqDto));
     }
+
+
+
+
+	/**
+	 * 营销账簿信息查询
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/mkt/acct/query")
+	public ApiRespDto<String> queryMktAcct(@RequestBody ApiReqDto<QueryMktAcctReqDto> reqDto) {
+		log.info("营销账簿信息查询请求参数:{}", JSON.toJSON(reqDto));
+		return queryMktAcctService.service(reqDto);
+	}
+
 }

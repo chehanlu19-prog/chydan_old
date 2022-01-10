@@ -1,12 +1,15 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.po.ElecBookPo;
+import com.sunyard.woopay.exchange.dto.OrderAdjustDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -20,6 +23,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -56,31 +61,31 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		}
 		PayOrderQueryInfoRespDto orderLogPayDto = (PayOrderQueryInfoRespDto)result.getData();
 		//校验订单调整信息
-		List<AdjustDto> orderAdjustList = reqContentDto.getAdjustList();
-		for(AdjustDto adjustDto : orderAdjustList){
-			//营销活动时，校验订单调整信息
-			if(adjustDto.getAdjustSource().equals("00")){
-				R res = validateAdjust(adjustDto,orderLogPayDto);
-				if(res.isFail()){
-					orderAdjustRespDto.setResult("F");
-					orderAdjustRespDto.setResultMsg(res.getMsg());
-					return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
-				}
-			}
-			//逾期违约金校验出账账簿号为客户编号
-			if(adjustDto.getAdjustSource().equals("01")){
-				if(!adjustDto.getOutAcctNo().equals(orderLogPayDto.getCustomerId())){
-					orderAdjustRespDto.setResult("F");
-					orderAdjustRespDto.setResultMsg("不存在该出账账簿号");
-					return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
-				}
+		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
+		for(OrderAdjustDto adjustDto : orderAdjustList){
+			//校验订单调整信息
+			R res = validateAdjust(adjustDto,orderLogPayDto);
+			if(res.isFail()){
+				orderAdjustRespDto.setResult("F");
+				orderAdjustRespDto.setResultMsg(res.getMsg());
+				return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
 			}
 		}
 
 		//去订单中心记录订单调整信息
 		AdjustCreateReqDto reqDto = new AdjustCreateReqDto();
-		BeanUtils.copyProperties(reqContentDto,reqDto);
-		reqDto.setAdjustList(reqContentDto.getAdjustList());
+		List<AdjustDto> list = new ArrayList<>();
+		for(OrderAdjustDto orderAdjustDto : reqContentDto.getAdjustList()){
+			AdjustDto adjustDto = new AdjustDto();
+			adjustDto.setAdjustSource("00");//调整流水源-00营销活动
+			adjustDto.setAdjustMktId(orderAdjustDto.getAdjustMktId());
+			adjustDto.setAdjustAmt(new BigDecimal(orderAdjustDto.getAdjustAmt()));
+			adjustDto.setOutAcctNo(orderAdjustDto.getOutAcctNo());
+			adjustDto.setAdjustDrctn("0");//调整方向：0-减
+			list.add(adjustDto);
+		}
+		reqDto.setOrderId(reqContentDto.getOrderId());
+		reqDto.setAdjustList(list);
 		R r = woopayOrderFeign.adjustCreate(reqDto);
 		//生成返回信息
 		if(r.isFail()){
@@ -120,23 +125,14 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	/**
 	 * 校验订单调整信息
 	 */
-	private R validateAdjust(AdjustDto adjustDto,PayOrderQueryInfoRespDto orderLogPay) {
-		/*//去账户中心查询营销账簿信息
-		R r = accountServiceFeign.queryElecBook(adjustDto.getOutAcctNo(), SecurityConstants.FROM_IN);
+	private R validateAdjust(OrderAdjustDto adjustDto,PayOrderQueryInfoRespDto orderLogPay) {
+		//去账户中心查询营销账簿信息
+		R<ElecBookPo> r = accountServiceFeign.findOne(adjustDto.getOutAcctNo(), AcctBookTypeEnum.MKT_BOOK.getCode(), SecurityConstants.FROM_IN);
 		log.info("账户中心查询结果：【{}】", r);
 		if(r.isFail()){
 			return r;
 		}
-		ElecBookQueryRespDto elecBookQueryRespDto = ConvertUtils.convertData(r.getData(),ElecBookQueryRespDto.class);
-		if(!elecBookQueryRespDto.getBookType().equals("03")){
-			return R.failed("该出账账簿不是营销账簿");
-		}
-		if(!elecBookQueryRespDto.getStatus().equals("00")){
-			return R.failed("营销账簿状态非正常");
-		}
-		return R.ok(r);*/
-		// TODO  暂未接入营销，待调整
-		return null;
+		return R.ok(r);
 	}
 
 }

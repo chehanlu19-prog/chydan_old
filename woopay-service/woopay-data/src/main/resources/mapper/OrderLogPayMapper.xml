@@ -116,4 +116,22 @@
     <select id="calcInAmt" resultMap="orderLogPayMap" parameterType="map">
         SELECT count(1) as COUNT, sum(IFNULL(ORDER_SUM_AMT, 0)-IFNULL(REFUND_PRE_AMT, 0)-IFNULL(PLAT_FEE_AMT, 0)-IFNULL(GALLERY_FEE_AMT, 0)) as SUM_AMT FROM order_log_pay where RECON_DATE = #{billDate} and MERCHANT_ID = #{organId}
     </select>
+    <select id="queryPage" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select * from order_log_pay o,cr_repayment_plan p
+		<where>
+			o.REPAY_PLAN_ID = p.REPAY_PLAN_ID
+			and o.customer_id = #{orderLogPay.customerId}
+			and o.order_status = #{orderLogPay.orderStatus}
+			and o.repay_status = #{orderLogPay.repayStatus}
+			or o.repay_status = '3'
+			and o.biz_type = #{orderLogPay.bizType}
+			and DATE_SUB(CURDATE(), INTERVAL #{orderLogPay.day} DAY) <![CDATA[<= ]]> date(p.PLAN_REPAY_DATE)
+			<if test="orderLogPay.merchantId!=null and orderLogPay.merchantId!=''">
+				and  o.merchant_id = #{orderLogPay.merchantId}
+			</if>
+		</where>
+	</select>
+	<select id="getChildNum" resultType="java.lang.Integer">
+		select count(*) from order_log_pay where prnt_order_id = #{orderId}
+	</select>
 </mapper>
