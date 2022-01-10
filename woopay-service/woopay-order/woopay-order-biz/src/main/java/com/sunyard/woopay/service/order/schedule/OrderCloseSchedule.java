@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -50,6 +51,15 @@ public class OrderCloseSchedule {
 			try {
 				//执行订单关闭事务
 				payNotifyManager.creditQuotaChange(orderLogPay);
+
+				//更新订单表的额度变更状态为：取消冻结，订单状态：订单关闭
+				OrderLogPay ordPay = new OrderLogPay();
+				ordPay.setOrderId(orderLogPay.getOrderId());
+				ordPay.setQuotaUpdateStatus("01");//额度恢复
+				ordPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
+				ordPay.setUpdatedTime(LocalDateTime.now());
+				log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
+				orderLogPayService.updateById(orderLogPay);
 			}catch (Exception e){
 				log.info("当前订单号【{}】关闭失败",orderLogPay.getOrderId(),e);
 			}
