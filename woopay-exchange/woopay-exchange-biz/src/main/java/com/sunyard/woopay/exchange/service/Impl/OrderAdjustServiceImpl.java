@@ -116,7 +116,7 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		}
 		PayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
 		if(!orderLogPayRespDto.getOrderStatus().equals("1")){
-			return R.failed("订单状态异常");
+			return R.failed("该订单为非可调整状态");
 		}
 		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
 		return R.ok(orderLogPayRespDto);
