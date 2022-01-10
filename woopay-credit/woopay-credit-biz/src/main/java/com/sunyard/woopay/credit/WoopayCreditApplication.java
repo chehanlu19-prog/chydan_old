@@ -2,7 +2,6 @@ package com.sunyard.woopay.credit;
 
 import com.sunyard.woopay.common.core.util.SpringContextHolder;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
-import com.sunyard.woopay.common.job.annotation.EnableWoopayXxlJob;
 import com.sunyard.woopay.common.mq.servcie.impl.RabbitServiceImpl;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
@@ -17,7 +16,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  *         <p>
  *         项目启动类
  */
-@EnableWoopayXxlJob
+//@EnableWoopayXxlJob
 @EnableWoopaySwagger2
 @SpringCloudApplication
 @EnableWoopayFeignClients

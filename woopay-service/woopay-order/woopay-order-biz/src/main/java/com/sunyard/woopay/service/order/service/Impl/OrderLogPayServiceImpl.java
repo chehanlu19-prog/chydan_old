@@ -111,10 +111,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 				//还款状态：待还款
 				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
 				//分期支付
-				orderLogRepayQueryDto.setBizType(BizTypeEnum.REPAY.getCode());
+				orderLogRepayQueryDto.setBizType(BizTypeEnum.STAGE.getCode());
 				//默认查询待还款时间范围
 				orderLogRepayQueryDto.setDay(queryDay);
 				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
+				return orderInfo.getRecords();
 			}else{
 				if(QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)){//已完成
 					queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
@@ -126,11 +127,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 				}else {//待支付
 					queryWrapper.eq("order_status",orderStatus);
 				}
-				queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
-				queryWrapper.orderByDesc("created_time");
-				orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
 			}
 		}
+		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
+		queryWrapper.orderByDesc("created_time");
+		orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
 		return orderInfo.getRecords();
 	}
 

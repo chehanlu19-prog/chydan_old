@@ -18,7 +18,7 @@ import java.util.Map;
  * @Date: 2022/1/7 14:00
  * @Version: V1.0
  **/
-public class PreCreayeRePayOrderTest {
+public class PreCreateRePayOrderTest {
 
 	public static void main( String[] args ) {
 		//本地测试环境
@@ -41,9 +41,9 @@ public class PreCreayeRePayOrderTest {
 		bizContent.put( "bizChannel" , "03" );
 		bizContent.put( "overTime" , "60" );
 		bizContent.put( "customerId" , "10002" );
-		bizContent.put( "subject" , "还款测试2" );
-		bizContent.put( "sumAmt" , "200.00" );
-		bizContent.put( "num" , "2" );
+		bizContent.put( "subject" , "还款测试3" );
+		bizContent.put( "sumAmt" , "100.00" );
+		bizContent.put( "num" , "1" );
 
 		Map < String, String > devcInfo = new HashMap <>( );
 		devcInfo.put( "imei" , "111222" );
@@ -58,9 +58,6 @@ public class PreCreayeRePayOrderTest {
 		List<SubRrecreateRepayOrderInfoDto> subOrderList = new ArrayList<>();
 		SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfoDto = new SubRrecreateRepayOrderInfoDto();
 		subRrecreateRepayOrderInfoDto.setRepayPlanId("124267360147210240");
-		subOrderList.add(subRrecreateRepayOrderInfoDto);
-		subRrecreateRepayOrderInfoDto = new SubRrecreateRepayOrderInfoDto();
-		subRrecreateRepayOrderInfoDto.setRepayPlanId("124267360147210241");
 		subOrderList.add(subRrecreateRepayOrderInfoDto);
 		bizContent.put( "subOrderList" , subOrderList);
 

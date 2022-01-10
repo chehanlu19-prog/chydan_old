@@ -7,6 +7,8 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -58,4 +60,7 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreInnerInvoke/queryCustomerInfByCondition")
 	R<CoreCustomerInf> queryCustomerInfByCondition(@RequestBody CoreCustomerInf reqDto);
+
+	@PostMapping(value = "/coreInnerInvoke/pay/meth/inner")
+	R<PayMethResultDto> queryPayMethodsInner(@RequestBody PayMethQueryDto apiReqDto);
 }

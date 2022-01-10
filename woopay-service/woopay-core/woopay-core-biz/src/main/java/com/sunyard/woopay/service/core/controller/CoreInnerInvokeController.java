@@ -9,8 +9,11 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
+import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -37,6 +40,9 @@ public class CoreInnerInvokeController {
 
     @Autowired
     private CoreInnerInvokeManager coreInnerInvokeManager;
+
+	@Autowired
+	private PayMethodService payMethodService;
 
     @ApiOperation(value = "内部接口-查询机构名称")
     @PostMapping("/queryOrgNameById")
@@ -86,6 +92,16 @@ public class CoreInnerInvokeController {
 		log.info("支付方式查询 请求参数 {}", JSONUtil.toJsonStr(reqDto));
 		R<List<CorePayMethInfo>> result = coreInnerInvokeManager.queryPayMethodsByCondition(reqDto);
 		log.info("支付方式查询 返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
+	}
+
+	@ApiOperation(value = "支付方式查询-内部")
+	@PostMapping(value = "/pay/meth/inner")
+	@Inner(value = false)
+	public R<PayMethResultDto> queryPayMethodsInner(@RequestBody PayMethQueryDto apiReqDto) {
+		log.info("支付方式查询 请求参数{}", JSONUtil.toJsonStr(apiReqDto));
+		R<PayMethResultDto> result = coreInnerInvokeManager.queryPayMethodsInner(apiReqDto);
+		log.info("支付方式查询 返回参数{}", JSONUtil.toJsonStr(result));
 		return result;
 	}
 
