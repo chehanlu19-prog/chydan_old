@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.metadata.BaseRowModel;
 import com.alibaba.excel.write.builder.ExcelWriterSheetBuilder;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -46,9 +47,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -206,6 +209,26 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		}
 		return R.ok();
 	}
+
+	@Override
+	public R importStoreBatch(MultipartFile file) {
+		return null;
+	}
+
+//	public static List<Object> readExcel(MultipartFile excel, BaseRowModel rowModel, int sheetNo) throws IOException {
+//		return readExcel(excel, rowModel, sheetNo, CommonConstant.DEFAULT_VALUE_ONE);
+//	}
+//
+//	public static List<Object> readExcel(MultipartFile excel, BaseRowModel rowModel, int sheetNo, int headLineNum) throws IOException {
+//		ExcelListener excelListener = new ExcelListener();
+//		ExcelReader reader = getReader(excel, excelListener);
+//		if (reader == null) {
+//			return null;
+//		}
+//		reader.read(new Sheet(sheetNo, headLineNum, rowModel.getClass()));
+//		return excelListener.getDatas();
+//	}
+
 
 	public void makeExcelFail(List<StoreExcelErrorVo> storeExcelErrorVos){
 		try {

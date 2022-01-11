@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.service.core.entity.StoreExcelVo;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -44,6 +45,8 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 	R<String> deleteInfo(String id);
 
 	R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult);
+
+	R importStoreBatch(MultipartFile file);
 
 
 }

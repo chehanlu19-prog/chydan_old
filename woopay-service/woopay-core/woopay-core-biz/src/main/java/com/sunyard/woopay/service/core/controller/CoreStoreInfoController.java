@@ -36,6 +36,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -165,6 +166,17 @@ public class CoreStoreInfoController {
 //	@PreAuthorize("@pms.hasPermission('sys_log_export')")
 	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult) {
 		return coreStoreInfoService.importStore(excelVOList, bindingResult);
+	}
+
+	/**
+	 * 导入门店
+	 * @return R
+	 */
+	@PostMapping("/importBatch")
+	@Inner(value = false)
+//	@PreAuthorize("@pms.hasPermission('sys_log_export')")
+	public R importStoreBatch(MultipartFile file) {
+		return coreStoreInfoService.importStoreBatch(file);
 	}
 
 	private StoreExcelVo buildExcelData(){
