@@ -407,16 +407,21 @@ public class PayOrderManager {
     public R custOrderListQuery(QueryReqDto reqDto) {
         try {
             reqDto.validateParam();
-            //分页查询订单信息
-            String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
-            List<OrderLogPay> orderList = orderLogPayService.pageQuery(reqDto.getCustomerId(), reqDto.getMerchantId(), orderStatus, reqDto.getPageNo(), reqDto.getPageSize());
-            if (orderList.isEmpty()) {
-                return R.failed("未查询到订单信息！");
-            }
-            List list = new ArrayList();
-            for (OrderLogPay orderLogPay : orderList) {
-                list.add(orderLogPay.getOrderId());
-            }
+			//分页查询订单信息
+			String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
+			List<OrderLogPay> orderList = new ArrayList<>();
+			List list = new ArrayList();
+            if ("5".equals(reqDto.getQueryType())){
+
+			}else {
+				orderList = orderLogPayService.pageQuery(reqDto.getCustomerId(), reqDto.getMerchantId(), orderStatus, reqDto.getPageNo(), reqDto.getPageSize());
+				if (orderList.isEmpty()) {
+					return R.failed("未查询到订单信息！");
+				}
+				for (OrderLogPay orderLogPay : orderList) {
+					list.add(orderLogPay.getOrderId());
+				}
+			}
             //查询还款计划列表
 			List<RepayPlan> repayList = orderLogPayService.queryRepayInfo(list);
             //组返回参数

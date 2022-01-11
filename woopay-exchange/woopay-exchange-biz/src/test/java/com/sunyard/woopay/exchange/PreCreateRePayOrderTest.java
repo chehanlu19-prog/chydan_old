@@ -43,7 +43,7 @@ public class PreCreateRePayOrderTest {
 		bizContent.put( "customerId" , "10002" );
 		bizContent.put( "subject" , "还款测试3" );
 		bizContent.put( "sumAmt" , "100.00" );
-		bizContent.put( "num" , "1" );
+		bizContent.put( "subOrderSize" , "1" );
 
 		Map < String, String > devcInfo = new HashMap <>( );
 		devcInfo.put( "imei" , "111222" );

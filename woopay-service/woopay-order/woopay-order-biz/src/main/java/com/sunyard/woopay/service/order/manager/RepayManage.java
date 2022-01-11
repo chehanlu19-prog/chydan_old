@@ -1,21 +1,14 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.exchange.dto.SubRrecreateRepayOrderInfoDto;
 import com.sunyard.woopay.service.order.dto.req.OrderPaymentCreateReqDto;
-import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PaymentOrderInfoDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderPaymentCreateRespDto;
-import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -114,9 +107,9 @@ public class RepayManage {
 				PaymentOrderInfoDto subPaymentOrderInfoDto = reqDto.getOrderInfo();
 				BeanUtils.copyProperties(subPaymentOrderInfoDto, subOrderLogPay);
 				//子订单金额
-				subOrderLogPay.setPayAmt(null);
+				subOrderLogPay.setPayAmt(orderInfoDtoList.get(i).getAmt());
 				subOrderLogPay.setOrderSumAmt(null);
-				subOrderLogPay.setOrderPayAmt(null);
+				subOrderLogPay.setOrderPayAmt(orderInfoDtoList.get(i).getAmt());
 				//支付源订单号
 				subOrderLogPay.setRepayOriOrderId(orderInfoDtoList.get(i).getOriOrderId());
 				//借据号
