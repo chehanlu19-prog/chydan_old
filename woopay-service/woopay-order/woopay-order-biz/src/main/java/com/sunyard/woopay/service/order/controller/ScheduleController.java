@@ -48,6 +48,8 @@ public class ScheduleController {
 	@Autowired
 	private RefundSplitAcctSch refundSplitAcctSch;
 
+	@Autowired
+	private OrderCloseSchedule orderCloseSchedule;
 	/**
 	 * 支付记账
 	 * @return
@@ -143,5 +145,17 @@ public class ScheduleController {
 	public void refundrSplitAcctSch() {
 		log.info("执行退款分账");
 		refundSplitAcctSch.refundSplitAcctSch();
+	}
+
+	/**
+	 * 订单关闭
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "订单关闭", notes = "订单关闭")
+	@PostMapping( value = "/ord1/close" )
+	public void orderClose() {
+		log.info("订单关闭");
+		orderCloseSchedule.orderClose();
 	}
 }
