@@ -159,6 +159,21 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		return super.list(queryWrapper);
 	}
 
+	@Override
+	public List<OrderLogPay> queryRepayByOrderStatus(String orderStatus,String chargeOffStatus) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderStatus)){
+			queryWrapper.eq("order_status",orderStatus);
+		}
+		if(StringUtils.isNotEmpty(chargeOffStatus)){
+			queryWrapper.eq("charge_off_status",chargeOffStatus);
+		}
+		queryWrapper.isNull("prnt_order_id");
+		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 5, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		return super.list(queryWrapper);
+	}
+
 	/**
 	 * 更新支付订单状态
 	 * @return

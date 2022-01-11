@@ -46,6 +46,8 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus,String chargeOffStatus);
 
+	List<OrderLogPay> queryRepayByOrderStatus(String orderStatus,String chargeOffStatus);
+
 	boolean updateOrderStatus(String orderId, String orderStatus,String msg);
 
 	boolean updateChargeOffStatus(String orderId, String chargeOffStatus);
