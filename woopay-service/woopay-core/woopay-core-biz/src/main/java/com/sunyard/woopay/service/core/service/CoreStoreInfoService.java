@@ -19,8 +19,14 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.service.core.entity.StoreExcelVo;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 /**
  * 门店信息表
@@ -37,5 +43,10 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 	R<String> updateInfo(CoreStoreInfo coreStoreInfo);
 
 	R<String> deleteInfo(String id);
+
+	R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult);
+
+	R importStoreBatch(MultipartFile file);
+
 
 }

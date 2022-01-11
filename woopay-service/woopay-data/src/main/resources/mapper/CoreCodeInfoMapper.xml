@@ -33,4 +33,8 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+	<update id="updateDel" parameterType="String">
+		update core_code_info set deleted_flag='1' where code_id=#{codeId}
+	</update>
 </mapper>

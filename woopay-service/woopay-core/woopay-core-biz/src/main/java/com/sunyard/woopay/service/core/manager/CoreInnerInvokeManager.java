@@ -155,18 +155,23 @@ public class CoreInnerInvokeManager {
 		if(resultCode.getStatus().equals("01")){
 			return R.failed("二维码查询门店信息失败!该二维码已失效");
 		}
-		log.info("根据二维码信息查询门店信息");
+
 		QueryWrapper<CoreCodeBindInfo> queryWrapperBind=new QueryWrapper<>();
 		queryWrapperBind.eq("DELETED_FLAG", "0");
 		queryWrapperBind.eq("CODE_ID",reqDto.getCodeId());
 		CoreCodeBindInfo resultBind=coreCodeBindInfoService.getBaseMapper().selectOne(queryWrapperBind);
-		if(resultCode == null){
-			return R.failed("二维码查询门店信息失败!暂未绑定门店");
+		log.info("根据二维码信息查询绑定关系，【{}】",resultBind);
+		if(resultBind == null){
+			return R.failed("二维码查询门店信息失败！门店绑定已失效");
 		}
 		QueryWrapper<CoreStoreInfo> queryWrapperStore=new QueryWrapper<>();
 		queryWrapperStore.eq("DELETED_FLAG", "0");
 		queryWrapperStore.eq("STORE_ID",resultBind.getStoreId());
 		CoreStoreInfo resultStore=coreStoreInfoService.getBaseMapper().selectOne(queryWrapperStore);
+		log.info("根据绑定关系查询门店信息，【{}】",resultStore);
+		if(resultStore == null){
+			return R.failed("二维码查询门店信息失败！该门店不存在");
+		}
 		if(resultStore.getStatus().equals("01")){
 			return R.failed("二维码查询门店信息失败!门店已关闭");
 		}
