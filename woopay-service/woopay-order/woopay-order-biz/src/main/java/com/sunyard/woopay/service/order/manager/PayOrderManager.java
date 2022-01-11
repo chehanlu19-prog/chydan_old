@@ -122,6 +122,7 @@ public class PayOrderManager {
             respDto.setMerchantRemark(JSONUtil.toJsonStr(orderLogPay.getMerchantRemark()));
             respDto.setGoodInfoList(JSONUtil.toJsonStr(orderLogPay.getGoodInfoList()));
             respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
+			respDto.setRepayStatus(orderLogPay.getRepayStatus());
             respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
             log.info("查询订单信息出参respDto:{}", respDto);
             return R.ok(respDto);
@@ -216,6 +217,7 @@ public class PayOrderManager {
             for (AdjustDto adjustDto : reqDto.getAdjustList()) {
                 adjustDto.validateParam();
             }
+
 			//根据订单号，查询该笔订单是否已被调整过
 			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
 			if (list.size() != 0) {
@@ -224,6 +226,17 @@ public class PayOrderManager {
 
             //查询支付订单信息
             OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
+
+			//判断是否为合单还款
+			if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+				List<OrderLogPay> subList = orderLogPayService.querySubList(reqDto.getOrderId());
+				if(subList.size()==0){
+					return R.failed("还款订单生成异常！");
+				}
+				if(subList.size()>1){
+					return R.failed("合单还款不支持营销调整！");
+				}
+			}
 
             /**
              * 遍历订单调整列表，登记订单调整表，并计算实付金额
@@ -254,11 +267,11 @@ public class PayOrderManager {
 				}else if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
 					//还款，更新订单应付调整金额和订单实付金额
 					orderLogPay.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt().add(adjustDto.getAdjustAmt()));
-					orderLogPay.setPayAmt(orderLogPay.getOrderPayAmt().subtract(adjustDto.getAdjustAmt()));
+					orderLogPay.setPayAmt(orderLogPay.getPayAmt().subtract(adjustDto.getAdjustAmt()));
 				}
             }
 
-			//调信贷中心，生成新的分期信息
+			//支付订单调整时，调信贷中心，生成新的分期信息
 			if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
 				//更新分期支付订单的分期信息和应付金额
 				R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().toString()));
@@ -272,9 +285,6 @@ public class PayOrderManager {
 				orderLogPay.setOrderPayAmt(new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt()));
 				orderLogPay.setPayAmt(new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt()));
 				orderLogPay.setStageInfo(JSONUtil.toJsonStr(caclStageRuleRespDtoR.getData().getRepayList()));
-			}else if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
-				//更新还款订单的分期信息
-				// TODO: 2022/1/10
 			}
 
             //更新支付订单表状态
@@ -378,7 +388,7 @@ public class PayOrderManager {
                 list.add(orderLogPay.getOrderId());
             }
             //查询还款计划列表
-            List<RepayPlan> repayList = orderLogPayService.queryRepayInfo(list);
+			List<RepayPlan> repayList = orderLogPayService.queryRepayInfo(list);
             //组返回参数
             List<OrderRepayInfoDto> orderRepayList = new ArrayList<>();
             //遍历订单信息

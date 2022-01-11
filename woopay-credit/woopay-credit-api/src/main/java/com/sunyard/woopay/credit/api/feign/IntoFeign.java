@@ -124,7 +124,7 @@ public interface IntoFeign {
      * @return
      */
     @PostMapping("/credit/repayment/query/repayPlanId")
-    ResponseDto queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
+	R queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
 
 
     /**

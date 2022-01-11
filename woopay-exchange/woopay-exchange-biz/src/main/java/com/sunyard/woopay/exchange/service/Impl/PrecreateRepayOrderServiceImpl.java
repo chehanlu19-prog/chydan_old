@@ -3,38 +3,47 @@ package com.sunyard.woopay.exchange.service.Impl;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepayPlanStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenCache;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
 import com.sunyard.woopay.common.sign.service.TokenService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
+import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderDataDto;
 import com.sunyard.woopay.exchange.dto.PrecreateRepayOrderReqDto;
-import com.sunyard.woopay.exchange.dto.PrecreateRepayOrderRespDto;
 import com.sunyard.woopay.exchange.dto.SubRrecreateRepayOrderInfoDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.redis.service.Impl.RedisServiceImpl;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
+import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.order.dto.req.OrderPaymentCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PaymentOrderInfoDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderPaymentCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
+import com.sunyard.woopay.service.order.dto.resp.RepayOrderCreateRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -59,6 +68,9 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 	@Autowired
 	private RedisServiceImpl redisService;
 
+	@Autowired(required = false)
+	private CoreFeign coreFeign;
+
 	/**
 	 * 收银台地址
 	 */
@@ -73,6 +85,16 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 
 	@Value("${order.over.time:60}")
 	private String overTime;
+
+//	@Value("${pay.method.query:funderId: 523900339468894208}")
+	private String funderId = "523900339468894208";
+
+//	@Value("${pay.method.query:galleryId: 517796156869181440}")
+	private String galleryId = "517796156869181440";
+
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
 
     @Override
     public void bizValidate(ApiReqDto request, PrecreateRepayOrderReqDto reqContentDto, Map<String, Object> context) {
@@ -96,42 +118,59 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
         BigDecimal sumAmt = new BigDecimal(0);
         List<SubRrecreateRepayOrderInfoDto> subRrecreateRepayOrderInfoList = reqContentDto.getSubOrderList();
 		PayOrderQueryInfoRespDto oriOrderLogPay = new PayOrderQueryInfoRespDto();
+		RepayPlanListRespDto repayPlanListRespDto = new RepayPlanListRespDto();
 		for (SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfo : subRrecreateRepayOrderInfoList) {
             log.info("=================》请求订单服务查询原支付订单信息：【还款计划编号：{}】", subRrecreateRepayOrderInfo.getRepayPlanId());
-            R r = woopayOrderFeign.payOrderQueryByPlanId(subRrecreateRepayOrderInfo.getRepayPlanId());
+            //根据还款计划编号查询借据和还款计划信息
+			R r = intoFeign.queryRepaymentById(subRrecreateRepayOrderInfo.getRepayPlanId());
             if (r.isFail()) {
-                String msg = "原支付订单不存在，还款计划编号：" + subRrecreateRepayOrderInfo.getRepayPlanId();
+                String msg = "还款计划不存在，还款计划编号：" + subRrecreateRepayOrderInfo.getRepayPlanId();
                 return ApiRespDto.fail("40001080", msg);
             }
-			oriOrderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
-            log.info("原支付订单查询结果：【原支付订单：{}】", oriOrderLogPay);
-            if (!oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())) {
-                //原支付订单状态既非待还款也非已逾期
-                String msg = "原支付订单状态为非可还款状态，还款计划编号：" + subRrecreateRepayOrderInfo.getRepayPlanId();
-                return ApiRespDto.fail("40001098", msg);
-            }
-
-            //校验订单中的还款子单信息
-        	RepaymentPlanReqDto repaymentPlanReqDto = new RepaymentPlanReqDto();
-			repaymentPlanReqDto.setOrderId(oriOrderLogPay.getOrderId());
-			ResponseDto responseDto = intoFeign.repaymentPlanQueryInner(repaymentPlanReqDto);
-			if(responseDto.isFail()){
-				return ApiRespDto.fail(responseDto.getCode(),responseDto.getMsg());
-			}
-			PaymentPlanRespDto paymentPlanRespDto = new PaymentPlanRespDto();
-			BeanUtils.copyProperties(responseDto.getBizContent(),paymentPlanRespDto);
-			List<RepayPlanListRespDto> repayPlanListRespDtoList = paymentPlanRespDto.getRepayPlanList();
-			if(repayPlanListRespDtoList.size()==0 || repayPlanListRespDtoList.size()>1){
+			repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);
+			if(repayPlanListRespDto == null){
 				return ApiRespDto.fail("40001085","借据还款计划查询异常");
 			}
-			if(!repayPlanListRespDtoList.get(0).getPayOrderId().equals(oriOrderLogPay.getOrderId())){
+			log.info("查询借据和还款计划信息：【{}】", repayPlanListRespDto);
+			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(repayPlanListRespDto.getPayOrderId());
+			//通过原支付订单号查询原支付订单信息
+			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+			if (r1.isFail()) {
+				String msg = "原支付订单不存在，原支付订单号：" + repayPlanListRespDto.getPayOrderId();
+				return ApiRespDto.fail("40001080", msg);
+			}
+			oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
+            log.info("原支付订单查询结果：【原支付订单：{}】", oriOrderLogPay);
+			if (oriOrderLogPay.getRepayStatus().equals(RepayStatusEnum.REPAY_SUCCESS.getCode()) || repayPlanListRespDto.getRepayStatus().equals(RepayPlanStatusEnum.REPAY_OVER.getCode())) {
+				//原支付订单还款状态为已完成
+				String msg = "该订单已还款，原支付订单号：" + repayPlanListRespDto.getPayOrderId();
+				return ApiRespDto.fail("40001098", msg);
+			}
+			if (oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.REFUND_SUCCESS.getCode()) || repayPlanListRespDto.getRepayStatus().equals(RepayPlanStatusEnum.REFUND.getCode())) {
+				//原支付订单还款状态为已完成
+				String msg = "该订单已退款，原支付订单号：" + repayPlanListRespDto.getPayOrderId();
+				return ApiRespDto.fail("40001098", msg);
+			}
+            if (!oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) && (
+            		oriOrderLogPay.getRepayStatus().equals(RepayStatusEnum.WAIT_REPAY.getCode()) ||
+					oriOrderLogPay.getRepayStatus().equals(RepayStatusEnum.PART_REPAY.getCode()) ||
+					oriOrderLogPay.getRepayStatus().equals(RepayStatusEnum.OVERDUE.getCode()))) {
+                //原支付订单还款状态既非待还款也非已逾期也非部分还款
+                String msg = "原支付订单状态为非可还款状态，原支付订单号：" + repayPlanListRespDto.getPayOrderId();
+                return ApiRespDto.fail("40001098", msg);
+            }
+			if(!repayPlanListRespDto.getPayOrderId().equals(oriOrderLogPay.getOrderId())){
 				return ApiRespDto.fail("40001086","订单信息和借据还款计划中的原支付订单号不一致");
 			}
-			if(!repayPlanListRespDtoList.get(0).getIouId().equals(oriOrderLogPay.getOrderId())){
+			if(!repayPlanListRespDto.getIouId().equals(oriOrderLogPay.getIouId())){
 				return ApiRespDto.fail("40001086","订单信息和借据还款计划中的借据号不一致");
 			}
-			//计算还款计划表中计划还款金额和逾期金额综合
-			sumAmt = sumAmt.add(repayPlanListRespDtoList.get(0).getPlanRepayAmt().add(repayPlanListRespDtoList.get(0).getOverdueAmt()));
+			if(repayPlanListRespDto.getRepayStatus().equals(RepayPlanStatusEnum.REPAY_OVER.getCode())){
+				return ApiRespDto.fail("40001086","订单信息和借据还款计划中的借据号不一致");
+			}
+			//计算还款计划表中计划还款金额总和
+			sumAmt = sumAmt.add(repayPlanListRespDto.getPlanRepayAmt());
         }
 
         if (sumAmt.compareTo(reqContentDto.getSumAmt()) != 0) {
@@ -145,29 +184,61 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
             orderPaymentCreateReqDto.setDevcInfo(JSONUtil.toJsonStr(reqContentDto.getDevcInfo()));
         } catch (Exception e) {
         }
-        orderPaymentCreateReqDto.setCustomerName(oriOrderLogPay.getCustomerName());
+		// 如果输入了客户号可查询客户名称,但是不能做强制校验
+		CustNameResultDto custNameResultDto = queryCustName(reqContentDto.getCustomerId());
+		orderPaymentCreateReqDto.setCustomerName(custNameResultDto.getCustomerName());
         //支付场景固定为03-平台小程序
 		orderPaymentCreateReqDto.setBizScenes("03");
-        //订单信息
+        //还款父订单信息
         PaymentOrderInfoDto paymentOrderInfoDto = new PaymentOrderInfoDto();
-        paymentOrderInfoDto.setSubject(reqContentDto.getSubject());
+        if(subRrecreateRepayOrderInfoList.size() == 1){
+			paymentOrderInfoDto.setSubject(reqContentDto.getSubject());
+		}else {
+			SimpleDateFormat sdf = new SimpleDateFormat("MM-dd");
+			String dateNowStr = sdf.format(new Date());
+			paymentOrderInfoDto.setSubject(dateNowStr+"合并付款");
+		}
         paymentOrderInfoDto.setSumAmt(reqContentDto.getSumAmt());
         paymentOrderInfoDto.setNum(String.valueOf(reqContentDto.getNum()));
         List<PaymentOrderInfoDto.SubOrderList> subOrderList = new ArrayList<>();
         PaymentOrderInfoDto.SubOrderList subOrder = new PaymentOrderInfoDto.SubOrderList();
         List<SubRrecreateRepayOrderInfoDto> subRrecreateRepayOrderInfoDtoList = reqContentDto.getSubOrderList();
         for (SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfo : subRrecreateRepayOrderInfoDtoList) {
+			//根据还款计划编号查询借据和还款计划信息
+			R r = intoFeign.queryRepaymentById(subRrecreateRepayOrderInfo.getRepayPlanId());
+			repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);
+			log.info("查询借据和还款计划信息：【{}】", repayPlanListRespDto);
+			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(repayPlanListRespDto.getPayOrderId());
+			//通过原支付订单号查询原支付订单信息
+			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+			oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
+			log.info("原支付订单查询结果：【原支付订单：{}】", oriOrderLogPay);
+			//子外部订单号
+        	subOrder.setSubOutOrdId(sequence.nextNo());
+        	//资方编号
+			subOrder.setFunderId(repayPlanListRespDto.getFunderId());
+			//订单金额
+			subOrder.setAmt(repayPlanListRespDto.getPlanRepayAmt());
+			//商品描述
+			subOrder.setDescription(oriOrderLogPay.getGoodInfoList());
+			//还款原订单号
+			subOrder.setOriOrderId(repayPlanListRespDto.getPayOrderId());
+			//借据号
+			subOrder.setIouId(repayPlanListRespDto.getIouId());
+			//还款计划编号
 			subOrder.setRepayPlanId(subRrecreateRepayOrderInfo.getRepayPlanId());
             subOrderList.add(subOrder);
         }
         paymentOrderInfoDto.setSubOrderList(subOrderList);
         orderPaymentCreateReqDto.setOrderInfo(paymentOrderInfoDto);
         log.info("请求订单服务登记还款信息：【还款信息：{}】", orderPaymentCreateReqDto);
-        R r = woopayOrderFeign.orderRepaymentCreate(orderPaymentCreateReqDto);
-        if (r.isFail()) {
-            return ApiRespDto.fail(r.getCode() + "", r.getMsg());
+        R r2 = woopayOrderFeign.orderRepaymentCreate(orderPaymentCreateReqDto);
+        if (r2.isFail()) {
+            return ApiRespDto.fail(r2.getCode() + "", r2.getMsg());
         }
-		OrderPaymentCreateRespDto orderPaymentCreateRespDto = new OrderPaymentCreateRespDto();
+		OrderPaymentCreateRespDto orderPaymentCreateRespDto = ConvertUtils.convertData(r2.getData(), OrderPaymentCreateRespDto.class);
+		log.info("【还款订单预创建响应参数：{}】", orderPaymentCreateRespDto);
 		String orderId = orderPaymentCreateRespDto.getOrderId();
 
 		//查询生成的还款信息
@@ -178,37 +249,40 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			return ApiRespDto.fail(res.getCode() + "", res.getMsg());
 		}
 		PayOrderQueryInfoRespDto orderDto = ConvertUtils.convertData(res.getData(), PayOrderQueryInfoRespDto.class);
+		log.info("【生成的还款信息：{}】", orderDto);
 
 		//生成返回信息
-		// 生成token
-		WoopayTokenInfo woopayTokenInfo = createTokenUserInfo(request, reqContentDto, orderDto);
-		String token = tokenService.sign(woopayTokenInfo);
-		if (StringUtils.isEmpty(token)) {
-			log.error("token生成异常！");
-			return ApiRespDto.fail("40001015", "token生成异常");
+		PayMethQueryDto payMethQueryDto = new PayMethQueryDto();
+		payMethQueryDto.setOrganId(funderId);
+		payMethQueryDto.setType("F");
+		payMethQueryDto.setGalleryId(galleryId);
+		payMethQueryDto.setCustomerId(orderDto.getCustomerId());
+		payMethQueryDto.setPayChannel("02");
+		R<PayMethResultDto> meth = coreFeign.queryPayMethodsInner(payMethQueryDto);
+		if(meth.isFail()){
+			return ApiRespDto.fail(res.getCode() + "", res.getMsg());
 		}
-		// 存放token
-		WoopayTokenCache cache = packWoopayTokenCache(reqContentDto, woopayTokenInfo, orderDto, token);
-		//将token存放到redis中
-//        String tokenKey = reqDto.getSourceId() + "|" + orderDto.getOrderId();
-		redisService.set(token, cache, cache.getActiveTime());
-		//创建data信息
-		String data = createPrecreateOrderData(orderDto, token);
-		String url = cashierUrl + "?data=" + data;
-		//返回成功信息
-		PrecreateRepayOrderRespDto precreateRepayOrderRespDto = new PrecreateRepayOrderRespDto();
-		precreateRepayOrderRespDto.setResult("S");
-		precreateRepayOrderRespDto.setResultMsg("通过");
-		precreateRepayOrderRespDto.setAppId(appId);
-		precreateRepayOrderRespDto.setUrl(url);
-		return ApiRespDto.success(ResponseDto.successResp(precreateRepayOrderRespDto));
+		PayMethResultDto payMethResultDto = meth.getData();
+		log.info("【查询支付方式信息：{}】", payMethResultDto);
+		RepayOrderCreateRespDto repayOrderCreateRespDto = new RepayOrderCreateRespDto();
+		List<com.sunyard.woopay.service.order.dto.resp.CorePayMethInfo> payMethList1 = new ArrayList<>();
+		List<CorePayMethInfo> payMethList = payMethResultDto.getPayMethList();
+		for (CorePayMethInfo info : payMethList ) {
+			com.sunyard.woopay.service.order.dto.resp.CorePayMethInfo corePayMethInfo = new com.sunyard.woopay.service.order.dto.resp.CorePayMethInfo();
+			corePayMethInfo.setPayMethId(info.getPayMethId());
+			corePayMethInfo.setPayMethName(info.getPayMethName());
+			payMethList1.add(corePayMethInfo);
+		}
+		repayOrderCreateRespDto.setPayMethList(payMethList1);
+		repayOrderCreateRespDto.setOrderId(orderDto.getOrderId());
+		return ApiRespDto.success(ResponseDto.successResp(repayOrderCreateRespDto));
     }
 
 
 	/**
 	 * token的User信息生成
 	 */
-	private WoopayTokenInfo createTokenUserInfo(ApiReqDto request, PrecreateRepayOrderReqDto reqContentDto,  PayOrderQueryInfoRespDto orderDto){
+	private WoopayTokenInfo createTokenUserInfo(ApiReqDto request, PrecreateRepayOrderReqDto reqContentDto,  RepayOrderCreateRespDto orderDto){
 		return new WoopayTokenInfo(request.getSourceType(), request.getSourceId(), orderDto.getOrderId(), JSONUtil.toJsonStr(reqContentDto.getDevcInfo()), DateUtils.format(new Date(), DateUtils.STYLE_YYYYMMDDHHMMSS_24));
 	}
 
@@ -242,6 +316,14 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		String dataTxt = JSON.toJSONString(preDataDto);
 		//BASE64转码
 		return Base64.getEncoder().encodeToString(dataTxt.getBytes(StandardCharsets.UTF_8));
+	}
+
+	private CustNameResultDto queryCustName(String customerId) {
+		if (StringUtils.isEmpty(customerId)) {
+			return null;
+		}
+		R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(customerId));
+		return r1.getData();
 	}
 
 }
