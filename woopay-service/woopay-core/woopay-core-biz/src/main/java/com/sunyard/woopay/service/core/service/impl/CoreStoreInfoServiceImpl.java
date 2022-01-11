@@ -22,9 +22,14 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
+import com.sunyard.woopay.data.entity.CoreCodeInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.data.mapper.CoreCodeBindInfoMapper;
+import com.sunyard.woopay.data.mapper.CoreCodeInfoMapper;
 import com.sunyard.woopay.data.mapper.CoreStoreInfoMapper;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -38,11 +43,18 @@ import java.time.LocalDateTime;
  * @date 2022-01-10 14:37:29
  */
 @Service
+@Slf4j
 public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, CoreStoreInfo> implements CoreStoreInfoService {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
+	@Autowired
+	private CoreCodeBindInfoMapper coreCodeBindInfoMapper;
+
+	@Autowired
+	private CoreCodeInfoMapper coreCodeInfoMapper;
 
 	@Override
 	public Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo) {
@@ -85,12 +97,19 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 	@Override
 	public R<String> deleteInfo(String id) {
-		CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
+		CoreStoreInfo coreStoreInfo=this.getById(id);
 		coreStoreInfo.setDeletedFlag("1");
-		coreStoreInfo.setId(id);
 		if (!this.updateById(coreStoreInfo)){
 			R.failed("门店信息删除失败！");
 		}
+		//2、查找静态码绑定记录、静态码数据，同步删除。（伪删除）
+		log.info("查找静态码绑定记录、静态码数据，同步删除。（伪删除）");
+		QueryWrapper<CoreCodeBindInfo> queryWrapperBind=new QueryWrapper<>();
+		queryWrapperBind.eq("DELETED_FLAG", "0");
+		queryWrapperBind.eq("STORE_ID",coreStoreInfo.getStoreId());
+		CoreCodeBindInfo resultBind=coreCodeBindInfoMapper.selectOne(queryWrapperBind);
+		coreCodeBindInfoMapper.updateDel(resultBind);
+		coreCodeInfoMapper.updateDel(resultBind.getCodeId());
 		return R.ok("门店信息删除成功！");
 	}
 }
