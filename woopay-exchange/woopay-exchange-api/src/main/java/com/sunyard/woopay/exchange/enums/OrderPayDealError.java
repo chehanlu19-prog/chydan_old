@@ -119,6 +119,7 @@ public enum OrderPayDealError implements EnumAware {
 	FREEZE_RUOTA_ERROR("40001101","额度冻结失败"),
 	CUST_BORROW_APPLY_FAIL("40001102","客户借款申请异常！"),
 	SUBSCRIBE_FAILD("40001052","订阅通知失败"),
+	CUSTOMER_NOT_FIND("40001053","客户ID不能为空"),
 
 
 
