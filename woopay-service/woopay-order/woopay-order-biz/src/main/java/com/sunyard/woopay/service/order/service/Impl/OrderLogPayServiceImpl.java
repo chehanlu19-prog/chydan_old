@@ -57,6 +57,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Value("${order.default.query_day}")
 	private String queryDay;
 
+	@Value("${order.default.galleryId}")
+	private String galleryId;
+
     @Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
@@ -282,6 +285,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Override
 	public boolean saveRepayInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setGalleryId(galleryId);
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
 		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
 		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);

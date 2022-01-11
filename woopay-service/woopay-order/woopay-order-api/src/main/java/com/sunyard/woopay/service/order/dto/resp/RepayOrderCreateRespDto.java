@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.dto.resp;
 
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -15,7 +16,7 @@ import java.util.List;
  **/
 @Data
 @ApiModel(value = "还款订单预创建响应参数")
-public class RepayOrderCreateRespDto {
+public class RepayOrderCreateRespDto extends ApiRespContentDto {
 
 	/**
 	 * 订单编号

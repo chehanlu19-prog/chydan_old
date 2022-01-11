@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -56,12 +57,6 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 	private String customerId;
 
 	/**
-	 * 订单标题
-	 */
-	@ApiModelProperty(value="订单标题")
-	private String subject;
-
-	/**
 	 * 订单总金额
 	 */
 	@ApiModelProperty(value="订单总金额")
@@ -71,7 +66,7 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 	 * 子订单条数
 	 */
 	@ApiModelProperty(value="子订单条数")
-	private int num;
+	private int subOrderSize;
 
 	/**
 	 * 子订单列表
@@ -86,6 +81,9 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 		if(StringUtils.isEmpty(outOrderId)){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_OUT_ORDER_ID_ERROR);
 		}
+		if(StringUtils.isEmpty(customerId)){
+			throw new ParamValidateMissException(OrderPayDealError.CUSTOMER_NOT_FIND);
+		}
 		//ip及其他设备信息
 		if(StringUtils.isEmpty(devcInfo)){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_DEVC_INFO_ERROR);
@@ -93,10 +91,6 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 		//业务渠道
 		if( StringUtils.isEmpty(bizChannel)){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_BIZ_CHANNEL_ERROR);
-		}
-		//订单标题
-		if(StringUtils.isEmpty(subject)){
-			throw new ParamValidateMissException(ParamValidateError.ORDER_INFO_SUBJECT_NULL_ERROR);
 		}
 		//规则校验
 		//外部订单号只能是字母数字下划线
@@ -111,10 +105,6 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 		if((StringUtils.isNotEmpty(overTime) && !(Integer.parseInt(overTime)>=5 && Integer.parseInt(overTime)<=1440))){
 			throw new ParamValidateIllegalException(ParamValidateError.OVER_TIME_LENGTH_ILL_ERROR);
 		}
-		//订单标题长度限制
-		if(subject.length()>255){
-			throw new ParamValidateIllegalException(ParamValidateError.SUBJECT_ILL_ERROR);
-		}
 		//金额规则校验
 		if(!RegularUtil.regularEx(Regulars.regEx11, String.valueOf(sumAmt))){
 			throw new ParamValidateIllegalException(ParamValidateError.AMT_ILL_ERROR);
@@ -124,7 +114,7 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 			throw new ParamValidateIllegalException(ParamValidateError.AMT_LESS_ZERO_ERROR);
 		}
 		//子订单信息数目
-		if(num != subOrderList.size()){
+		if(subOrderSize != subOrderList.size()){
 			throw new ParamValidateIllegalException(ParamValidateError.SUB_LIST_NUM_ERROR);
 		}
 
