@@ -17,9 +17,13 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreBizFile;
 import com.sunyard.woopay.data.mapper.CoreBizFileMapper;
 import com.sunyard.woopay.service.core.service.CoreBizFileService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
@@ -30,5 +34,19 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CoreBizFileServiceImpl extends ServiceImpl<CoreBizFileMapper, CoreBizFile> implements CoreBizFileService {
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
 
+	@Override
+	public Boolean saveInfo(CoreBizFile coreBizFile) {
+		String fileId=sequence.nextNo();
+		coreBizFile.setId(fileId);
+		coreBizFile.setBucketName(ossProperties.getBucketName());
+		coreBizFile.setBizDate(DateUtils.getDate());
+		coreBizFile.setBizType("01");
+		coreBizFile.setDeletedFlag("0");
+		coreBizFile.set
+		return null;
+	}
 }

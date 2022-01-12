@@ -39,6 +39,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -173,9 +174,9 @@ public class CoreStoreInfoController {
 	 */
 	@PostMapping("/import")
 //	@PreAuthorize("@pms.hasPermission('sys_log_export')")
-	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult) {
+	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult, MultipartFile file) {
 		WoopayUser woopayUser= SecurityUtils.getUser();
-		return coreStoreInfoService.importStore(excelVOList, bindingResult,woopayUser);
+		return coreStoreInfoService.importStore(excelVOList, bindingResult,woopayUser,file);
 	}
 
 

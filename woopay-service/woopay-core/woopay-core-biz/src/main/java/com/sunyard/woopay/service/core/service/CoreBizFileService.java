@@ -28,4 +28,5 @@ import com.sunyard.woopay.data.entity.CoreBizFile;
  */
 public interface CoreBizFileService extends IService<CoreBizFile> {
 
+	Boolean saveInfo(CoreBizFile coreBizFile);
 }

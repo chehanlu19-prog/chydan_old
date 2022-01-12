@@ -17,28 +17,34 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.write.builder.ExcelWriterSheetBuilder;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.vo.ErrorMessage;
+import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.CoreBizFile;
 import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
-import com.sunyard.woopay.data.mapper.CoreCodeBindInfoMapper;
-import com.sunyard.woopay.data.mapper.CoreCodeInfoMapper;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.data.mapper.CoreStoreInfoMapper;
+import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelErrorVo;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -46,6 +52,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -63,6 +70,7 @@ import static com.sunyard.woopay.common.core.util.DateUtils.getDateTime;
  */
 @Service
 @Slf4j
+@AllArgsConstructor
 public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, CoreStoreInfo> implements CoreStoreInfoService {
 
 	@Autowired
@@ -79,7 +87,14 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	private  CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Autowired
+	private CoreBizFileMapper coreBizFileMapper;
+
+	@Autowired
 	private OssService ossService;
+
+	public final OssProperties ossProperties;
+
+	public final OssTemplate minioTemplate;
 
 	@Override
 	public Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo) {
@@ -158,7 +173,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 	@Override
 	@Async
-	public R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult,WoopayUser woopayUser) {
+	public R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) {
 		int count=storeVOList.size();
 		int succCount=0;
 		int failCount=0;
@@ -175,6 +190,22 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			log.info("商户异常，请联系管理员！");
 			return R.failed("商户异常，请联系管理员！");
 		}
+		//记录文件日志
+		CoreBizFile coreBizFile=new CoreBizFile();
+		String fileId=sequence.nextNo();
+		coreBizFile.setId(fileId);
+		coreBizFile.setBucketName(ossProperties.getBucketName());
+		coreBizFile.setBizDate(DateUtils.getDate());
+		coreBizFile.setBizType("01");
+		coreBizFile.setDeletedFlag("0");
+		coreBizFile.set
+		try {
+			minioTemplate.putObject(ossProperties.getBucketName(), file.getName(), file.getInputStream());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+
 		// 通用校验获取失败的数据
 		List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
 		List<StringBuffer> failMessageList=new ArrayList<>();
@@ -260,6 +291,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			excelWriter.doWrite(storeExcelErrorVos);
 			byte[] content = os.toByteArray();
 			InputStream is = new ByteArrayInputStream(content);
+			//上传至oss文件服务器
 			ossService.upload(filename,is);
 
 		}finally {
@@ -278,4 +310,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		baseMapper.insertBatch(storeExcelVos);
 		return true;
 	}
+
+	private boolean saveFileLog(CoreBizFile coreBizFile){
+		return SqlHelper.retBool(coreBizFileMapper.insert(coreBizFile));
+	}
+
 }
