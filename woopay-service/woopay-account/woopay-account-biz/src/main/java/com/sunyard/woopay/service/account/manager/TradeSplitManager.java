@@ -58,6 +58,7 @@ public class TradeSplitManager {
      * @param amtSplitAcctReqDto
      * @return
      */
+//    @Klock
     public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto amtSplitAcctReqDto){
         try {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));

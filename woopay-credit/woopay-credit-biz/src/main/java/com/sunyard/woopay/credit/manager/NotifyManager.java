@@ -3,6 +3,9 @@ package com.sunyard.woopay.credit.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
+import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -17,6 +20,8 @@ import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
+import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
@@ -28,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
@@ -51,6 +57,8 @@ public class NotifyManager {
 	private final FunderManager funderManager;
 	@Autowired
 	private final RepaymentPlanManage repaymentPlanManage;
+	@Autowired
+	private WoopayOrderFeign woopayOrderFeign;
 
 	/**
 	 * 放款通知
@@ -416,6 +424,153 @@ public class NotifyManager {
 			return updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
 		}else{
 			return updateCrIouInfo(reqDto.getOrderId(),"7",reqDto.getGalleryOrderId());
+		}
+	}
+
+	/**
+	 * 还款时更新还款计划
+	 * @param reqDto
+	 * @return
+	 */
+	@Transactional(rollbackFor = {Exception.class} )
+	public R repaymentPlanUpdate(UpdatePaymentPlanReqDto reqDto){
+		try {
+			log.info("还款时更新还款计划入参{}"+reqDto);
+			for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
+				//根据还款计划编号查询还款计划
+				CrRepaymentPlan crRepaymentPlanQuery = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
+				if(null == crRepaymentPlanQuery){
+					throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
+				}
+				if(CreditRepayStatusEnum.REPAY_SUCCESS.getCode().equals(crRepaymentPlanQuery.getRepayStatus())){
+					throw new CreditException(CreditError.HAS_BEEN_REPAID);
+				}
+				//根据借据号查询借据信息
+				QueryWrapper wrapper = new QueryWrapper();
+				wrapper.eq("pay_order_no",crRepaymentPlanQuery.getPayOrderId());
+				CrIouInfo iouInfo = crIouInfoService.getOne(wrapper);
+				if(null == iouInfo){
+					throw new CreditException(CreditError.NOT_FUND_IOU_INFO);
+				}
+				//更新还款计划
+				CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
+				BeanUtils.copyProperties(crRepaymentPlanQuery,crRepaymentPlan);
+				crRepaymentPlan.setActualRepayDate(LocalDateTime.now());//实际还款日期
+				crRepaymentPlan.setActualRepayAmt(new BigDecimal(repayPlan.getRepayAmt()));//实际还款金额
+				crRepaymentPlan.setRepayOrderId(repayPlan.getRepayOrderId());//还款订单编号
+				crRepaymentPlan.setGalleryId(repayPlan.getGalleryOrderId());//还款交易流水号
+				crRepaymentPlan.setRepayStatus("2");//还款状态-已还款
+//				//逾期金额=实际还款金额-计划还款金额
+//				crRepaymentPlan.setOverdueAmt(new BigDecimal(repayPlan.getRepayAmt()).subtract(crRepaymentPlanQuery.getPlanRepayAmt()));
+//				//逾期天数=实际还款日期-计划还款日期
+//				crRepaymentPlan.setOverdueDay(Math.toIntExact(Duration.between(crRepaymentPlanQuery.getPlanRepayDate(), LocalDateTime.now()).toDays()));
+				crRepaymentPlan.setUpdatedTime(LocalDateTime.now());//更新时间
+				crRepaymentPlanService.updateById(crRepaymentPlan);
+
+				//借据实体类
+				CrIouInfo crIouInfo = new CrIouInfo();
+				BeanUtils.copyProperties(iouInfo,crIouInfo);
+				if(0 == iouInfo.getRepayTotalNum()){
+					crIouInfo.setActualRepayStartTime(LocalDateTime.now());//借据表实际开始还款日期
+				}
+				//当还款次数等于还款总期数，借据状态为已还款
+				int repayNum = iouInfo.getRepayNum()+1;
+				BigDecimal repayAmt = iouInfo.getRepayAmt().add(new BigDecimal(repayPlan.getRepayAmt()));
+				crIouInfo.setRepayAmt(repayAmt);//还款金额
+				crIouInfo.setRepayNum(repayNum);//还款次数
+
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(iouInfo.getPayOrderNo());
+				if(repayNum == iouInfo.getRepayTotalNum()){
+					crIouInfo.setBillStatus("5");//还款状态 -已还款
+					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());
+					crIouInfo.setActualRepayEndTime(LocalDateTime.now());
+				}else{
+					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.PART_REPAY.getCode());
+					crIouInfo.setBillStatus("4");//借据状态-部分还款
+				}
+				//更新源订单表还款状态
+				R orderResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+				if(orderResult.isFail()){
+					throw new CreditException(CreditError.UPDATE_ORDER_INFO_FAILD);
+				}
+				crIouInfo.setUpdatedTime(LocalDateTime.now());//更新时间
+				crIouInfoService.updateById(crIouInfo);
+				//恢复额度
+				QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+				quotaChangeReqDto.setCustomerId(crRepaymentPlan.getCustomerId());
+				quotaChangeReqDto.setMerchantId(iouInfo.getMerchantId());
+				quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+				quotaChangeReqDto.setChangeAmout(crRepaymentPlan.getPlanRepayAmt());
+				R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+				log.info("冻结额度出参：{}",result);
+				if(result.isFail()){
+					throw new CreditException(CreditError.FREEZE_QUOTA_FAILD);
+				}
+			}
+			//还款通知资方
+			repaymentNotify(reqDto);
+			return R.ok();
+		} catch (Exception e) {
+			log.info("更新还款计划异常", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
+	}
+
+	/**
+	 * 客户还款通知资方
+	 * @return
+	 */
+	public boolean repaymentNotify(UpdatePaymentPlanReqDto reqDto){
+		try {
+			RepaymentNotify repaymentNotify = new RepaymentNotify();
+			repaymentNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
+			List<RepaymentPlanListDto> repayPlanList = new ArrayList<>();
+			String repayTotalAmt = "";
+			for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
+				//根据还款计划编号查询还款计划
+				CrRepaymentPlan crRepaymentPlanQuery = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
+
+				//根据借据号查询借据信息
+				QueryWrapper wrapper = new QueryWrapper();
+				wrapper.eq("pay_order_no",crRepaymentPlanQuery.getPayOrderId());
+				CrIouInfo iouInfo = crIouInfoService.getOne(wrapper);
+
+				repayTotalAmt = repayTotalAmt + repayPlan.getRepayAmt();
+				repaymentNotify.setCustomerId(iouInfo.getCustomerId());
+
+				RepaymentPlanListDto repayPlanListDto = new RepaymentPlanListDto();
+				BeanUtils.copyProperties(crRepaymentPlanQuery,repayPlanListDto);
+				repayPlanListDto.setGalleryOrderId(crRepaymentPlanQuery.getGalleryId());
+				repayPlanListDto.setBorrowDate(iouInfo.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				repayPlanListDto.setPlanRepayDate(crRepaymentPlanQuery.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				repayPlanListDto.setPlanRepayAmt(crRepaymentPlanQuery.getPlanRepayAmt().toString());
+				repayPlanListDto.setCurrency(crRepaymentPlanQuery.getCurrentDay().toString());
+				repayPlanListDto.setOverdueDay(crRepaymentPlanQuery.getOverdueDay().toString());
+				repayPlanListDto.setActualRepayDate(crRepaymentPlanQuery.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				repayPlanListDto.setActualRepayAmt(crRepaymentPlanQuery.getActualRepayAmt().toString());
+				repayPlanList.add(repayPlanListDto);
+			}
+			repaymentNotify.setRepayTotalAmt(repayTotalAmt);
+			repaymentNotify.setRepayPlanList(repayPlanList);
+			log.info("客户还款通知入参：{}",repaymentNotify);
+			FunderInterDto funderInterDto = new FunderInterDto();
+			funderInterDto.setRepaymentNotify(repaymentNotify);
+			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("客户还款通知出参：{}",resultRespDto);
+			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
+				for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()) {
+					updateCrRepaymentPlan(repayPlan.getRepayPlanId(), CreditRepayStatusEnum.NOTIFY_FAIL.getCode(),"","");
+				}
+			}else{
+				for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()) {
+					updateCrRepaymentPlan(repayPlan.getRepayOrderId(),CreditRepayStatusEnum.NOTIFY_SUCCESS.getCode(),"","");
+				}
+			}
+			return true;
+		} catch (Exception e) {
+			log.info("客户还款通知异常");
+			return false;
 		}
 	}
 

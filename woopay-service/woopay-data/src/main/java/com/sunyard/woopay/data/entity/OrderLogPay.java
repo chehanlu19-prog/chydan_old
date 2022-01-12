@@ -390,4 +390,24 @@ public class OrderLogPay extends Model<OrderLogPay> {
 	 */
 	@ApiModelProperty(value = "交易时间")
 	private String tradingTime;
+
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value = "发起方源类型")
+	private String sourceType;
+
+
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value = "发起方源编号")
+	private String sourceId;
+
+
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value = "店员编号")
+	private String staffId;
 }

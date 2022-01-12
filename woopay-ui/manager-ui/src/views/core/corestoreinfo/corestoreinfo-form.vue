@@ -1,0 +1,162 @@
+<template>
+  <el-dialog
+    :title="!dataForm.id ? '新增' : '修改'"
+    :close-on-click-modal="false"
+    :visible.sync="visible">
+    <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="80px">
+    <el-form-item label="机构编号" prop="organId">
+      <el-input v-model="dataForm.organId" placeholder="机构编号"></el-input>
+    </el-form-item>
+    <el-form-item label="部门编号" prop="deptId">
+      <el-input v-model="dataForm.deptId" placeholder="部门编号"></el-input>
+    </el-form-item>
+    <el-form-item label="门店编号" prop="storeId">
+      <el-input v-model="dataForm.storeId" placeholder="门店编号"></el-input>
+    </el-form-item>
+    <el-form-item label="门店名称" prop="storeName">
+      <el-input v-model="dataForm.storeName" placeholder="门店名称"></el-input>
+    </el-form-item>
+    <el-form-item label="门店地址" prop="storeAddr">
+      <el-input v-model="dataForm.storeAddr" placeholder="门店地址"></el-input>
+    </el-form-item>
+    <el-form-item label="门店电话" prop="storePhone">
+      <el-input v-model="dataForm.storePhone" placeholder="门店电话"></el-input>
+    </el-form-item>
+    <el-form-item label="门店联系人" prop="contactPerson">
+      <el-input v-model="dataForm.contactPerson" placeholder="门店联系人"></el-input>
+    </el-form-item>
+    <el-form-item label="门店联系人手机号" prop="contactPersonPhone">
+      <el-input v-model="dataForm.contactPersonPhone" placeholder="门店联系人手机号"></el-input>
+    </el-form-item>
+    <el-form-item label="状态：00-正常 01-关闭" prop="status">
+      <el-input v-model="dataForm.status" placeholder="状态：00-正常 01-关闭"></el-input>
+    </el-form-item>
+    <el-form-item label="删除标记：0 正常 1 删除" prop="deletedFlag">
+      <el-input v-model="dataForm.deletedFlag" placeholder="删除标记：0 正常 1 删除"></el-input>
+    </el-form-item>
+    <el-form-item label="创建时间" prop="createdTime">
+      <el-input v-model="dataForm.createdTime" placeholder="创建时间"></el-input>
+    </el-form-item>
+    <el-form-item label="更新时间" prop="updatedTime">
+      <el-input v-model="dataForm.updatedTime" placeholder="更新时间"></el-input>
+    </el-form-item>
+    </el-form>
+    <span slot="footer" class="dialog-footer">
+      <el-button @click="visible = false">取消</el-button>
+      <el-button type="primary" @click="dataFormSubmit()" v-if="canSubmit">确定</el-button>
+    </span>
+  </el-dialog>
+</template>
+
+<script>
+    import {getObj, addObj, putObj} from '@/api/core/corestoreinfo'
+
+    export default {
+    data () {
+      return {
+        visible: false,
+        canSubmit: false,
+        dataForm: {
+          id: 0,
+          organId: '',
+          deptId: '',
+          storeId: '',
+          storeName: '',
+          storeAddr: '',
+          storePhone: '',
+          contactPerson: '',
+          contactPersonPhone: '',
+          status: '',
+          deletedFlag: '',
+          createdTime: '',
+          updatedTime: ''
+        },
+        dataRule: {
+          organId: [
+            { required: true, message: '机构编号不能为空', trigger: 'blur' }
+          ],
+          deptId: [
+            { required: true, message: '部门编号不能为空', trigger: 'blur' }
+          ],
+          storeId: [
+            { required: true, message: '门店编号不能为空', trigger: 'blur' }
+          ],
+          storeName: [
+            { required: true, message: '门店名称不能为空', trigger: 'blur' }
+          ],
+          storeAddr: [
+            { required: true, message: '门店地址不能为空', trigger: 'blur' }
+          ],
+          storePhone: [
+            { required: true, message: '门店电话不能为空', trigger: 'blur' }
+          ],
+          contactPerson: [
+            { required: true, message: '门店联系人不能为空', trigger: 'blur' }
+          ],
+          contactPersonPhone: [
+            { required: true, message: '门店联系人手机号不能为空', trigger: 'blur' }
+          ],
+          status: [
+            { required: true, message: '状态：00-正常 01-关闭不能为空', trigger: 'blur' }
+          ],
+          deletedFlag: [
+            { required: true, message: '删除标记：0 正常 1 删除不能为空', trigger: 'blur' }
+          ],
+          createdTime: [
+            { required: true, message: '创建时间不能为空', trigger: 'blur' }
+          ],
+          updatedTime: [
+            { required: true, message: '更新时间不能为空', trigger: 'blur' }
+          ]
+        }
+      }
+    },
+    methods: {
+      init (id) {
+        this.dataForm.id = id || 0;
+        this.visible = true;
+        this.canSubmit = true;
+        this.$nextTick(() => {
+          this.$refs['dataForm'].resetFields()
+          if (this.dataForm.id) {
+            getObj(this.dataForm.id).then(response => {
+                this.dataForm = response.data.data
+            })
+          }
+        })
+      },
+      // 表单提交
+      dataFormSubmit () {
+        this.$refs['dataForm'].validate((valid) => {
+          if (valid) {
+            this.canSubmit = false;
+            if (this.dataForm.id) {
+                putObj(this.dataForm).then(data => {
+                  this.messageResult(data)
+                }).catch(() => {
+                    this.canSubmit = true;
+                });
+            } else {
+                addObj(this.dataForm).then(data => {
+                 this.messageResult(data)
+                }).catch(() => {
+                    this.canSubmit = true;
+                });
+            }
+          }
+        })
+      },
+      messageResult(data){
+        if(data.data.code===0){
+          this.$notify.success(data.data.data.data)
+          this.visible = false
+          this.$emit('refreshDataList')
+        }else {
+          this.$notify.error(data.data.data.data)
+          this.visible = false
+          this.$emit('refreshDataList')
+        }
+      }
+    }
+  }
+</script>

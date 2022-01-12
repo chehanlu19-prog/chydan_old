@@ -73,8 +73,8 @@
                     current: page.currentPage,
                     size: page.pageSize
                 }, params, this.searchForm )).then(response => {
-                    this.tableData = response.data.data.records
-                    this.page.total = response.data.data.total
+                    this.tableData = response.data.data.list
+                    this.page.total = response.data.data.num
                     this.tableLoading = false
                 }).catch(() => {
                     this.tableLoading=false

@@ -168,6 +168,11 @@ public class PayOrderUpdateReqDto implements BaseReqContentDto {
 	@ApiModelProperty(value="还款计划编号")
 	private String repayPlanId;
 	/**
+	 * 还款状态
+	 */
+	@ApiModelProperty(value="还款状态")
+	private String repayStatus;
+	/**
 	 * 借据生成处理状态
 	 */
 	@ApiModelProperty(value="借据生成处理状态")

@@ -81,6 +81,9 @@ public class PayOrderQueryRespDto {
 	@ApiModelProperty(value="订单状态")
 	private String orderStatus;
 
+	@ApiModelProperty(value = "还款状态")
+	private String repayStatus;
+
 	@ApiModelProperty(value="订单状态备注")
 	private String orderStatusDesc;
 

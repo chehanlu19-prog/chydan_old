@@ -31,8 +31,12 @@
                        @row-update="handleUpdate"
                        @row-save="handleSave"
                        @row-del="rowDel">
+              <template slot-scope="scope" slot="menu">
+                <el-button icon="el-icon-menu" type="text" size="small" @click="dialogOpen(scope.row)">营销流水查询</el-button>
+              </template>
             </avue-crud>
         </basic-container>
+      <adjust ref="adjustlist"></adjust>
     </div>
 </template>
 
@@ -40,9 +44,13 @@
     import {fetchList, getObj, addObj, putObj, delObj} from '@/api/order/orderlogpay'
     import {tableOption} from '@/const/crud/order/orderlogpay'
     import {mapGetters} from 'vuex'
+    import adjust from '../components/adjust'
 
     export default {
         name: 'orderlogpay',
+        components:{
+          adjust
+        },
         data() {
             return {
                 searchForm: {},
@@ -126,7 +134,12 @@
             },
             refreshChange() {
                 this.getList(this.page)
-            }
+            },
+            async dialogOpen(row) {
+              this.$nextTick().then(() => {
+                this.$refs['adjustlist'].init(row);
+              })
+            },
         }
     }
 </script>

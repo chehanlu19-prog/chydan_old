@@ -9,9 +9,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.credit.manager.CreditQuotaManager;
-import com.sunyard.woopay.credit.manager.NotifyManager;
-import com.sunyard.woopay.credit.manager.RiskManager;
+import com.sunyard.woopay.credit.manager.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -42,6 +40,12 @@ public class CreditQuotaController {
 
     @Autowired
 	private NotifyManager notifyManager;
+
+	@Autowired
+	private RepaymentPlanManage repaymentPlanManage;
+
+	@Autowired
+	private SubscribeManager subscribeManager;
 
     /**
      * 用户授信信息查询
@@ -190,5 +194,27 @@ public class CreditQuotaController {
 	public R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req) {
 		log.info("商户退款通知请求参数:{}", JSON.toJSON(req));
 		return notifyManager.mchRefundNotify(req);
+	}
+
+	/**
+	 * 客户还款通知
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户还款通知", notes = "客户还款通知")
+	@PostMapping(value = "/repayment/notify")
+	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto) {
+		log.info("客户还款通知请求参数:{}", JSON.toJSON(reqDto));
+		return notifyManager.repaymentPlanUpdate(reqDto);
+	}
+
+	/**
+	 * 订阅通知
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "订阅通知", notes = "订阅通知")
+	@PostMapping(value = "/subscribe")
+	public R subscribe(@RequestBody SubscribeReqDto reqDto) {
+		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
+		return subscribeManager.subscribe(reqDto);
 	}
 }

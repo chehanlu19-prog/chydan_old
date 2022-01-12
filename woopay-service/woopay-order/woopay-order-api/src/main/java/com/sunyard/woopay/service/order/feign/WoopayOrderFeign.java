@@ -146,6 +146,7 @@ public interface WoopayOrderFeign {
      * @return
      */
     @PostMapping("/order/payment/create")
+    @PostMapping("/order/repayment/create")
     R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req);
 
     /**
@@ -180,4 +181,49 @@ public interface WoopayOrderFeign {
      */
     @PostMapping( value = "/order/refund/recon/page/query" )
     R<List<OrderLogRefund>> refundOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 还款订单查询
+	 * @param req
+	 * @return
+	 */
+	@PostMapping( value = "/order/repay/query/info" )
+	R rePayOrderQueryInfo(@RequestBody RePayOrderQueryReqDto req);
+
+	/**
+	 * 通过还款计划查询员订单信息
+	 * @param pageQueryRecon
+	 * @return
+	 */
+	@PostMapping( value = "/ord/pay/query/repay/plan" )
+	R<OrderLogPay> payOrderQueryByPlanId(@RequestBody String repayPlanId);
+
+
+	/**
+	 * 查询静态码支付订单流水表---校验订单
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/static/query")
+	R payStaticOrderQuery(@RequestBody PayStaticOrderQueryReqDto reqDto);
+
+
+	/**
+	 * 创建静态码支付订单流水表
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/static/create")
+	R payStaticOrderCreate(@RequestBody PayStaticOrderCreateReqDto reqDto);
+
+	/**
+	 * 查询静态码支付订单流水表
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/ord/pay/static/query/info")
+	R payStaticOrderQueryInfo(@RequestBody PayStaticOrderQueryReqDto reqDto);
 }

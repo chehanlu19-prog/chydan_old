@@ -7,7 +7,7 @@ export const tableOption = {
   "menuAlign": "center",
   "align": "center",
   "searchMenuSpan": 6,
-  "menuWidth":100,
+  "menuWidth":140,
   labelWidth:"140",
   "column": [
 	  {
