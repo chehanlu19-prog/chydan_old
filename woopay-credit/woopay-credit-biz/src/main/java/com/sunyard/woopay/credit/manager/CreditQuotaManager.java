@@ -229,6 +229,7 @@ public class CreditQuotaManager {
 			CustInComeRespDto custInComeRespDto = funderManager.customerIncome(customerInCome);
 			log.info("调资方客户进件出参：{}",custInComeRespDto);
 			if("A".equals(custInComeRespDto.getResult())){
+				//todo 资方重复进件是否基于上次进件成功
 				respDto.setDefaultQuota(String.valueOf(creditAmt));
 				respDto.setUsableQuota(String.valueOf(creditAmt));
 
@@ -358,6 +359,7 @@ public class CreditQuotaManager {
 	 */
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
+			//TODO 数据库自加自减
 			req.validateParam();
 			log.info("额度变更入参{}"+req);
 			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
@@ -429,6 +431,10 @@ public class CreditQuotaManager {
 	 */
 	public R dismissQuota(BigDecimal dismissAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
+			if(mchCreditInfo.getFreezeQuota().subtract(dismissAmt).compareTo(BigDecimal.ZERO)<0){
+				log.info("解除额度大于冻结额度");
+				return R.failed("解除额度大于冻结额度！");
+			}
 			//商户可用额度=原可用额度+解除冻结额度，冻结额度=原冻结额度-解除冻结额度
 			mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().add(dismissAmt));
 			mchCreditInfo.setFreezeQuota(mchCreditInfo.getFreezeQuota().subtract(dismissAmt));
@@ -450,6 +456,7 @@ public class CreditQuotaManager {
 	public R deductQuota(BigDecimal deductAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
 			if(mchCreditInfo.getFreezeQuota().subtract(deductAmt).compareTo(BigDecimal.ZERO)<0){
+				log.info("扣除额度大于冻结额度");
 				return R.failed("扣除额度大于冻结额度！");
 			}
 			//商户冻结额度=原冻结额度-扣除额度
@@ -470,6 +477,7 @@ public class CreditQuotaManager {
 	 */
 	public R recoverQuota(BigDecimal recoverAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
+
 			if(null != mchCreditInfo){
 				//商户可用额度=原可用额度+恢复额度
 				mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().add(recoverAmt));
@@ -527,6 +535,12 @@ public class CreditQuotaManager {
 			BeanUtils.copyProperties(reqDto.getOrderInfo(),orderInfoDto);
 			orderInfoDto.setCreatedTime(DateUtils.yy_MM_ddToyyMMdd(reqDto.getOrderInfo().getCreatedTime()));
 			custBorrowApply.setOrderInfo(orderInfoDto);
+			//TODO scenesInfo应该是Dto,不是String
+//			String scenesInfo = reqDto.getScenesInfo();
+//			if(null != scenesInfo){
+//				ScenesInfo scenesInfoDto = JSONUtil.toBean(scenesInfo,ScenesInfo.class);
+//				custBorrowApply.setScenesInfo(scenesInfoDto);
+//			}
 			log.info("客户借款申请入参：{}",custBorrowApply);
 			FunderInterDto funderInterDto = new FunderInterDto();
 			funderInterDto.setCustBorrowApply(custBorrowApply);

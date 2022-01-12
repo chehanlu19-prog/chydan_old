@@ -53,8 +53,8 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 原支付订单号
 	 */
-	@Pattern(regexp = Regulars.regEx2)
-	@RangeLength(min = 12, max = 64)
+	@MatchPatternList(regexp = {"",Regulars.regEx2}, matchAll = false)
+	//@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="原支付订单号")
 	private String orderId;
 
@@ -89,6 +89,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	 * 退款原因
 	 */
 	@NotNull
+	@RangeLength(max = 255)
 	@ApiModelProperty(value="退款原因")
 	private String reason;
 
@@ -102,7 +103,11 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 		}
 		//原外部支付订单号长度校验
 		if(outOrderId != null && !outOrderId.equals("") && (outOrderId.length()<12 || outOrderId.length()>64)){
-			throw new ParamValidateMissException(ParamValidateError.OUT_ORDER_ID_ILL_ERROR);
+			throw new ParamValidateMissException(ParamValidateError.OUT_ORDER_ID_LENGTH_ERROR);
+		}
+		//原支付订单号长度校验
+		if(orderId != null && !orderId.equals("") && (orderId.length()<12 || orderId.length()>64)){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_ID_LENGTH_ERROR);
 		}
 		//通知地址长度校验
 		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){

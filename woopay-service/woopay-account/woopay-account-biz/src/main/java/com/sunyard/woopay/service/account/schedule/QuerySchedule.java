@@ -198,8 +198,9 @@ public class QuerySchedule {
                     acctLogApply.setApplyStatus("S");
                 } else if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"10")){
                     acctLogApply.setApplyStatus("p");
+                } else {
+                    return;
                 }
-                return;
             }
             // 更新申请流水记录
             acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));

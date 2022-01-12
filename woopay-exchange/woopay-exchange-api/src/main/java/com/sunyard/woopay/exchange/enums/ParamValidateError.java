@@ -123,6 +123,8 @@ public enum ParamValidateError implements EnumAware {
     ADJUST_SOURCE_AND_ADJUST_DRCTN_ILL("20010017", "调整来源和调整方向不符"),
     SUB_LIST_NUM_ERROR("20010018", "子订单数目不符"),
 	MOBILE_NUMBER_ERROR("20010019", "手机号码不符合规则"),
+	OUT_ORDER_ID_LENGTH_ERROR("40002012", "外部订单号{outOrderId}长度异常"),
+	ORDER_ID_LENGTH_ERROR("40002013", "订单号{orderId}长度异常"),
 
 
     //请求参数非法性校验

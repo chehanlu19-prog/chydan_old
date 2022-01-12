@@ -62,16 +62,34 @@ public class QueryRefundOrderRespDto extends ApiRespContentDto {
 	private String createdTime;
 
 	/**
-	 * 申请退款金额
+	 * 用户实际已支付金额
 	 */
-	@ApiModelProperty(value="申请退款金额")
+	@ApiModelProperty(value="用户实际已支付金额")
+	private String customerPayAmt;
+
+	/**
+	 * 用户实际已退款金额
+	 */
+	@ApiModelProperty(value="用户实际已退款金额")
+	private String customerRefundedAmt;
+
+	/**
+	 * 商家退款金额
+	 */
+	@ApiModelProperty(value="商家退款金额")
 	private String applyAmt;
 
 	/**
-	 * 已完成退款金额
+	 * 已完成商家退款金额
 	 */
-	@ApiModelProperty(value="已完成退款金额")
+	@ApiModelProperty(value="已完成商家退款金额")
 	private String refundedAmt;
+
+	/**
+	 * 退款完成时间
+	 */
+	@ApiModelProperty(value="退款完成时间")
+	private String finishedTime;
 
 	/**
 	 * 订单状态
@@ -80,8 +98,8 @@ public class QueryRefundOrderRespDto extends ApiRespContentDto {
 	private String orderStatus;
 
 	/**
-	 * 退款明细信息
+	 * 账单日期
 	 */
-	@ApiModelProperty(value="退款明细信息")
-	private List<QueryRefundOrderDetailInfoDto> queryRefundOrderDetailInfoDtos;
+	@ApiModelProperty(value="账单日期")
+	private String billDate;
 }
