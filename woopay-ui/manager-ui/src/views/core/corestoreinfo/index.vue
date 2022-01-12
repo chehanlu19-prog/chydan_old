@@ -130,7 +130,7 @@
         ref="excelUpload"
         title="门店信息导入"
         url="/core/corestoreinfo/import"
-        temp-url="/core/corestoreinfo/local/store.xlxs"
+        temp-url="/core/corestoreinfo/local/store.xlsx"
       ></excel-upload>
     </basic-container>
   </div>

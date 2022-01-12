@@ -122,7 +122,7 @@
 </template>
 
 <script>
-  import {fetchList, delObj} from '@/api/corebizfile'
+  import {fetchList, delObj} from '@/api/core/corebizfile'
   import TableForm from './corebizfile-form'
   import {mapGetters} from 'vuex'
   export default {

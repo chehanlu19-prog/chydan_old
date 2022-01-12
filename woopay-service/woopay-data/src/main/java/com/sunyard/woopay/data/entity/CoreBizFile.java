@@ -52,7 +52,7 @@ public class CoreBizFile extends Model<CoreBizFile> {
      * 机构编号
      */
     @ApiModelProperty(value="机构编号")
-    private String organtId;
+    private String organId;
 
     /**
      * 业务日期：yyyyMMdd

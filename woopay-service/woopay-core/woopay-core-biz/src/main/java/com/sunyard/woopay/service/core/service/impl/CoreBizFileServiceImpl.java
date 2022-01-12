@@ -40,13 +40,12 @@ public class CoreBizFileServiceImpl extends ServiceImpl<CoreBizFileMapper, CoreB
 
 	@Override
 	public Boolean saveInfo(CoreBizFile coreBizFile) {
-		String fileId=sequence.nextNo();
-		coreBizFile.setId(fileId);
-		coreBizFile.setBucketName(ossProperties.getBucketName());
-		coreBizFile.setBizDate(DateUtils.getDate());
-		coreBizFile.setBizType("01");
-		coreBizFile.setDeletedFlag("0");
-		coreBizFile.set
+//		String fileId=sequence.nextNo();
+//		coreBizFile.setId(fileId);
+//		coreBizFile.setBucketName(ossProperties.getBucketName());
+//		coreBizFile.setBizDate(DateUtils.getDate());
+//		coreBizFile.setBizType("01");
+//		coreBizFile.setDeletedFlag("0");
 		return null;
 	}
 }

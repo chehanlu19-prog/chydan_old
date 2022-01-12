@@ -48,6 +48,12 @@ public class StoreExcelErrorVo {
 
 
 //    private String id;
+	/**
+	 * id
+	 */
+	@ApiModelProperty(value="id")
+	@ExcelIgnore
+	private String id;
 
     /**
      * 机构编号

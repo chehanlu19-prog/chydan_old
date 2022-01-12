@@ -47,6 +47,12 @@ public class StoreExcelVo extends CoreStoreInfo {
 
 
 //    private String id;
+	/**
+	 * id
+	 */
+	@ApiModelProperty(value="id")
+	@ExcelIgnore
+	private String id;
 
     /**
      * 机构编号

@@ -49,7 +49,7 @@
 </template>
 
 <script>
-    import {getObj, addObj, putObj} from '@/api/corebizfile'
+    import {getObj, addObj, putObj} from '@/api/core/corebizfile'
 
     export default {
     data () {

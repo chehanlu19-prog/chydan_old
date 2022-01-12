@@ -43,7 +43,8 @@
 									 contact_person_phone, status, deleted_flag, created_time, updated_time)
 		values
 		<foreach collection="list" item="item" index="index" separator=",">
-			(#{item.id},#{organId},
+			(#{item.id},
+			 #{item.organId},
 			 #{item.deptId},
 			 #{item.storeId},
 			 #{item.storeName},
@@ -54,6 +55,6 @@
 			 #{item.status},
 			 #{item.deletedFlag},
 			 #{item.createdTime},
-			#{item.updatedTime}</foreach>
+			#{item.updatedTime})</foreach>
 	</insert>
 </mapper>

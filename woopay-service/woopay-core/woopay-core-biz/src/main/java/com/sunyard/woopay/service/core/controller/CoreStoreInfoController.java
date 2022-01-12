@@ -174,7 +174,7 @@ public class CoreStoreInfoController {
 	 */
 	@PostMapping("/import")
 //	@PreAuthorize("@pms.hasPermission('sys_log_export')")
-	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult, MultipartFile file) {
+	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult, @RequestPart("file")MultipartFile file) throws IOException {
 		WoopayUser woopayUser= SecurityUtils.getUser();
 		return coreStoreInfoService.importStore(excelVOList, bindingResult,woopayUser,file);
 	}

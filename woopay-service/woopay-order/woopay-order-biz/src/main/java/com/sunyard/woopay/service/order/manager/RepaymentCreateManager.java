@@ -27,7 +27,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class RepayManage {
+public class RepaymentCreateManager {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -52,6 +52,7 @@ public class RepayManage {
 			String id = sequence.nextNo();
 			//还款订单编号
 			orderLogPay.setOrderId(id);
+			orderLogPay.setPrntOrderId(id);
 			//超时时间
 			String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
 			//订单超时时间
