@@ -145,6 +145,7 @@ public interface WoopayOrderFeign {
      *
      * @return
      */
+    @PostMapping("/order/payment/create")
     @PostMapping("/order/repayment/create")
     R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req);
 

@@ -17,15 +17,11 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
-import com.sunyard.woopay.service.order.dto.req.QueryOrderLogSplitReqDto;
-import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogSplitRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import org.springframework.stereotype.Service;
 
@@ -88,49 +84,5 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 		queryWrapper.eq("ORDER_ID",orderId);
 		queryWrapper.eq("SPLIT_TYPE",splitType);
 		return baseMapper.selectList(queryWrapper);
-	}
-
-
-	/**
-	 * 前端查询分账信息表
-	 * @return
-	 */
-	@Override
-	public QueryOrderLogSplitRespDto queryOrderLogSplitPage(Page page , QueryOrderLogSplitReqDto queryOrderLogSplitReqDto) {
-		QueryWrapper queryWrapper = new QueryWrapper();
-		if(StringUtils.isNotEmpty(queryOrderLogSplitReqDto.getSplitId())){
-			queryWrapper.like("split_id",queryOrderLogSplitReqDto.getSplitId());
-		}
-		if(StringUtils.isNotEmpty(queryOrderLogSplitReqDto.getOrderId())){
-			queryWrapper.like("order_id",queryOrderLogSplitReqDto.getOrderId());
-		}
-		if(StringUtils.isNotEmpty(queryOrderLogSplitReqDto.getAdjustId())){
-			queryWrapper.like("adjust_id",queryOrderLogSplitReqDto.getAdjustId());
-		}
-		if(StringUtils.isNotEmpty(queryOrderLogSplitReqDto.getSplitType())){
-			queryWrapper.eq("split_type",queryOrderLogSplitReqDto.getSplitType());
-		}
-		if(StringUtils.isNotEmpty(queryOrderLogSplitReqDto.getSplitStatus())){
-			queryWrapper.eq("split_status",queryOrderLogSplitReqDto.getSplitStatus());
-		}
-		if(queryOrderLogSplitReqDto.getCreatedTime()!=null && queryOrderLogSplitReqDto.getCreatedTime().size()==2){
-			if(StringUtils.isNotEmpty(queryOrderLogSplitReqDto.getCreatedTime().get(0)) && queryOrderLogSplitReqDto.getCreatedTime().get(0).length()>=10) {
-				String afterDate = queryOrderLogSplitReqDto.getCreatedTime().get(0).substring(0,10);
-				queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",afterDate);
-			}
-			if(StringUtils.isNotEmpty(queryOrderLogSplitReqDto.getCreatedTime().get(1)) && queryOrderLogSplitReqDto.getCreatedTime().get(1).length()>=10) {
-				String beforeDate = queryOrderLogSplitReqDto.getCreatedTime().get(1).substring(0,10);
-				queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y-%m-%d')",beforeDate);
-			}
-		}
-
-
-		queryWrapper.orderByDesc("split_id");
-		IPage<OrderLogSplit> orderInfo = super.page(page, queryWrapper);
-		List<OrderLogSplit> list = orderInfo.getRecords();
-		QueryOrderLogSplitRespDto queryOrderLogSplitRespDto = new QueryOrderLogSplitRespDto();
-		queryOrderLogSplitRespDto.setList(list);
-		queryOrderLogSplitRespDto.setNum(orderInfo.getTotal());
-		return queryOrderLogSplitRespDto;
 	}
 }

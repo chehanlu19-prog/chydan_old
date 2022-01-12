@@ -69,10 +69,6 @@ public class RefundSplitAcctSch {
 			try {
 				//根据分账流水查询原退款订单信息
 				OrderLogRefund  orderLogRefund = orderLogRefundService.getById(orderLogSplit.getOrderId());
-				//根据分账流水查询原退款订单下的所有分账信息
-				QueryWrapper splitQueryWra = new QueryWrapper();
-				splitQueryWra.eq("order_id",orderLogSplit.getOrderId());
-				List<OrderLogSplit> splitList = orderLogSplitService.list(splitQueryWra);
 				//退款分账list
 				List<OrderLogSplit> bookList = new ArrayList<>();
 				bookList.add(orderLogSplit);
@@ -83,6 +79,14 @@ public class RefundSplitAcctSch {
 				//批量更新分账信息 已记账
 				if(!orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode())){
 					log.info("批量更新分账流水表状态为已记账失败！");
+					continue;
+				}
+				//根据分账流水查询原退款订单下的所有分账信息
+				QueryWrapper splitQueryWra = new QueryWrapper();
+				splitQueryWra.eq("order_id",orderLogSplit.getOrderId());
+				List<OrderLogSplit> splitList = orderLogSplitService.list(splitQueryWra);
+				if(splitList.isEmpty()){
+					log.info("未查询到分账流水！");
 					continue;
 				}
 				boolean orderAcctFlag = true;

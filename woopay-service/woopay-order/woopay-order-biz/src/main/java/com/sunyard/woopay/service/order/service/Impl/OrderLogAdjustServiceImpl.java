@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.constant.enums.AdjustAcctStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
@@ -45,6 +46,7 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 	public boolean saveInfo(OrderLogAdjust orderLogAdjust) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogAdjust.setAdjustMktStatus("0");
+		orderLogAdjust.setAdjustAcctStatus("0");
 		orderLogAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.ADJUSTED.getCode());
 		orderLogAdjust.setCurrency("CNY");
 		orderLogAdjust.setDeletedFlag("0");//未删除标记
@@ -69,6 +71,30 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		queryWrapper.eq("adjust_mkt_id",adjustMktId);
 		return baseMapper.selectOne(queryWrapper);
 	}
+
+
+	/**
+	 * 前端查询订单调整信息表
+	 * @return
+	 */
+	@Override
+	public QueryOrderLogAdjustRespDto queryOrderLogAdjustPage(Page page , QueryOrderLogAdjustReqDto queryOrderLogAdjustReqDto) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(queryOrderLogAdjustReqDto.getOrderId())){
+			queryWrapper.like("order_id",queryOrderLogAdjustReqDto.getOrderId());
+		}
+		queryWrapper.orderByDesc("adjust_id");
+		IPage<OrderLogAdjust> orderInfo = super.page(page, queryWrapper);
+		List<OrderLogAdjust> list = orderInfo.getRecords();
+		QueryOrderLogAdjustRespDto queryOrderLogAdjustRespDto = new QueryOrderLogAdjustRespDto();
+		queryOrderLogAdjustRespDto.setList(list);
+		queryOrderLogAdjustRespDto.setNum(orderInfo.getTotal());
+		return queryOrderLogAdjustRespDto;
+	}
+
+
+
+
 
 	@Override
 	public List<OrderLogAdjust> getByAdjustMktId(String adjustMktId) {

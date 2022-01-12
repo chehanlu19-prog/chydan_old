@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -72,7 +73,8 @@ public class PayOrderManager {
             String id = sequence.nextNo();
             orderLogPay.setOrderId(id);
             //超时时间
-            String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
+            String overTimeNum = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
+            String overTime = LocalDateTime.now().plus(Long.parseLong(overTimeNum), ChronoUnit.MINUTES).format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss"));
             orderLogPay.setPayOrderOvertime(overTime);//订单超时时间
             orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
             orderLogPay.setDevcInfo(reqDto.getDevcInfo());
