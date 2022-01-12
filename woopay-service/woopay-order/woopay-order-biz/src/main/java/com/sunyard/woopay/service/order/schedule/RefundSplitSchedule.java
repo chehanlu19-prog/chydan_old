@@ -1,19 +1,17 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
 import com.sunyard.woopay.service.order.manager.ExecuteRefundSplit;
-import com.sunyard.woopay.service.order.service.NotifyService;
-import com.sunyard.woopay.service.order.service.OrderLogPayService;
-import com.sunyard.woopay.service.order.service.OrderLogRefundService;
-import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.sunyard.woopay.service.order.service.*;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
@@ -22,6 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -39,9 +39,6 @@ public class RefundSplitSchedule {
 	@Qualifier
 	private Map<String, NotifyService> notifyServiceMap;
 
-	@Autowired(required = false)
-	private IntoFeign intoFeign;
-
 	@Autowired
 	private ExecuteRefundSplit executeRefundSplit;
 
@@ -54,6 +51,7 @@ public class RefundSplitSchedule {
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogSplitService orderLogSplitService;
+	private final OrderLogAdjustService orderLogAdjustService;
 	/**
 	 * 执行退款分账
 	 */
@@ -78,12 +76,6 @@ public class RefundSplitSchedule {
 					log.info("原交易订单未记账成功，等待记账成功后再处理！");
 					continue;
 				}
-			/*	if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
-					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",orderLogPay.getOrderId());
-					//更新退款订单表的分账状态为：已记账
-					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
-					continue;
-				}*/
 				//退款详细流程
 				Map resultMap = executeRefundSplit.refundSplitDetail(orderLogPay,orderLogRefund);
 				log.info("分账信息：{}",resultMap);
@@ -95,18 +87,19 @@ public class RefundSplitSchedule {
 					log.info("通道分账失败！");
 					continue;
 				}
-				//更新退款订单表的落账处理状态为：已分账
+				//更新退款订单表的分账状态为：已分账
 				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.SPLIT_SUCCESS.getCode(),"","");
 				if (bookList.size()>0) {
 					if(!accountManage.tradeAcctSplit(bookList)){
 						continue;
 					}
-					//批量更新分账信息 已记账
+					//批量更新分账信息表的记账状态： 已记账
 					orderLogSplitService.updateBatchSplitInfo(bookList, SplitStatusEnum.ACCT_SUCCESS.getCode());
 				}
-				//更新退款订单表的分账状态为：已记账
+				//更新退款订单表的记账状态为：已记账
 				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
-
+				//通知营销
+				notifyMkt(orderLogRefund);
 				//若资方放款成功则需要通知信贷中心，商户退款成功
 				if(loanSplit !=null){
 					//调信贷中心.商户退款通知接口
@@ -116,12 +109,6 @@ public class RefundSplitSchedule {
 						throw new RuntimeException("不支持该交易类型");
 					}
 					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
-				/*	//更新退款订单表的信贷通知状态为：已记账
-					boolean updateFlag = orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", "","", NotifyCreditStatusEnum.MCH_NOTIFY_SUCCESS.getCode());
-					if(!updateFlag){
-						log.info("更新退款订单表的信贷通知状态为：已记账失败");
-						continue;
-					}*/
 				}
 			}catch (Exception e){
 				log.info("当前退款订单号【{}】分账失败",orderLogRefund.getRefundId(),e);
@@ -140,6 +127,31 @@ public class RefundSplitSchedule {
 		mchRefundNotifyReqDto.setOrderId(orderId);
 		mchRefundNotifyReqDto.setRefundAmt(orderLogRefund.getOrderShRefundAmt().toString());
 		return mchRefundNotifyReqDto;
+	}
+
+	public void notifyMkt(OrderLogRefund orderLogRefund){
+		//根据支付订单号查询营销调整流水
+		QueryWrapper splitWrapper = new QueryWrapper();
+		splitWrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
+		List<OrderLogAdjust> orderLogAdjustList = orderLogAdjustService.list(splitWrapper);
+		if(orderLogAdjustList.isEmpty()){
+			log.info("无营销调整，无需通知营销中心");
+			return;
+		}
+		//todo 调优惠券归还接口
+
+		//批量更新订单调整表状态：已退回
+		List<OrderLogAdjust> updAdjust = new ArrayList<>();
+		for(OrderLogAdjust orderLogAdjust :orderLogAdjustList){
+			OrderLogAdjust ordAdj = new OrderLogAdjust();
+			ordAdj.setAdjustId(orderLogAdjust.getAdjustId());
+			ordAdj.setAdjustAcctStatus("2");//1-已调整、2 已退回
+			ordAdj.setUpdatedTime(LocalDateTime.now());
+			updAdjust.add(ordAdj);
+		}
+		if(!orderLogAdjustService.updateBatchById(updAdjust)){
+			log.info("批量更新订单调整表状态为已退回时失败！");
+		}
 	}
 
 }

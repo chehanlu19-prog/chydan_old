@@ -57,7 +57,7 @@ public class RefundSplitAcctSch {
 		log.info("退款分账记账服务开始：");
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("split_status",SplitStatusEnum.SPLIT_SUCCESS.getCode());
-		queryWrapper.in("split_type","04","05");
+		queryWrapper.in("split_type","04","05","06");
 		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		List<OrderLogSplit> orderLogSplitList = orderLogSplitService.list(queryWrapper);
@@ -98,6 +98,8 @@ public class RefundSplitAcctSch {
 				if(orderAcctFlag){
 					//更新主退款订单表的分账状态为：已记账
 					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
+					//通知营销
+					refundSplitSchedule.notifyMkt(orderLogRefund);
 				}
 				if(orderLogSplit.getSplitType().equals(SplitTypeEnum.REFUND_FUN.getCode())){
 					//调信贷中心.商户退款通知接口
