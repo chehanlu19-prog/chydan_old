@@ -40,7 +40,7 @@ public class ExecuteRepayAcct {
 
 	@Transactional(rollbackFor = {Exception.class} )
 	public void executeRefundAcct(OrderLogPay orderLogPay) {
-		log.info("支付记账服务开始：");
+		log.info("还款记账服务开始：");
 		//更新还款子订单流水为落账中
 		orderLogPayService.updateChargeOffStatus(orderLogPay.getOrderId(),ChargeOffStatusEnum.ACCTING.getCode());
 		//调账户中心记账
@@ -59,7 +59,7 @@ public class ExecuteRepayAcct {
 		if (!result.isSuccess()){
 			throw new OrderException("调账户中心记账返回错误:"+result.getMsg());
 		}
-		//更新还款子订单流水落账结果
+		//更新还款子订单流水落账结果为已落账
 		orderLogPayService.updateChargeOffStatus(orderLogPay.getOrderId(),ChargeOffStatusEnum.ACCT_SUCCESS.getCode());
 		//判断是否所有子单全部记账成功  根据订单编号的父订单编号查询所有子退款订单
 		QueryWrapper Wrapper = new QueryWrapper();

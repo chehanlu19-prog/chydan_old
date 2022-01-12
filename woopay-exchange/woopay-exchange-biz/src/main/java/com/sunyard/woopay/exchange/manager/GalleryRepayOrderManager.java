@@ -2,7 +2,6 @@ package com.sunyard.woopay.exchange.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RepayPlanStatusEnum;
@@ -364,19 +363,21 @@ public class GalleryRepayOrderManager {
 		payApiDto.setTxSN(galleryOrderId);//交易流水号
 		//调用中金通道下单
 		log.info("通道下单输入信息：【{}】", payApiDto);
-		R r = cpcnServiceFeign.payApi(payApiDto, SecurityConstants.FROM_IN);
-		log.info("通道下单返回结果：{}",r);
-		if(r.isFail() || r.getData()==null){
-			orderPayRespDto.setResult("F");//处理结果
-			orderPayRespDto.setResultMsg(r.getMsg());//结果描述
-			return orderPayRespDto;
-		}
-		PayApiResDto payApiResDto = ConvertUtils.convertData(r.getData(),PayApiResDto.class);
-		log.info("支付通道返回信息:{}",r);
+//		R r = cpcnServiceFeign.payApi(payApiDto, SecurityConstants.FROM_IN);
+//		log.info("通道下单返回结果：{}",r);
+//		if(r.isFail() || r.getData()==null){
+//			orderPayRespDto.setResult("F");//处理结果
+//			orderPayRespDto.setResultMsg(r.getMsg());//结果描述
+//			return orderPayRespDto;
+//		}
+//		PayApiResDto payApiResDto = ConvertUtils.convertData(r.getData(),PayApiResDto.class);
+		PayApiResDto payApiResDto1 = new PayApiResDto();
+		payApiResDto1.setStatus("30");
+//		log.info("支付通道返回信息:{}",r);
 		//10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
-		if(payApiResDto.getStatus().equals("40") || payApiResDto.getStatus().equals("50")){
+		if(payApiResDto1.getStatus().equals("40") || payApiResDto1.getStatus().equals("50")){
 			orderPayRespDto.setResult("F");//处理结果
-			orderPayRespDto.setResultMsg(payApiResDto.getResponseMessage());//结果描述
+			orderPayRespDto.setResultMsg(payApiResDto1.getResponseMessage());//结果描述
 		}else {
 			//更新通道流水状态为：支付中
 			GalleryLogUpdateReqDto reqDto = new GalleryLogUpdateReqDto();
@@ -391,8 +392,8 @@ public class GalleryRepayOrderManager {
 			woopayOrderFeign.updateById(payReqDto);
 			//组装返回报文信息
 			orderPayRespDto.setResult("S");//处理结果
-			orderPayRespDto.setResultMsg(payApiResDto.getResponseMessage());//结果描述
-			orderPayRespDto.setPrepayId(payApiResDto.getQRAuthCode());//支付指令串
+			orderPayRespDto.setResultMsg(payApiResDto1.getResponseMessage());//结果描述
+			orderPayRespDto.setPrepayId(payApiResDto1.getQRAuthCode());//支付指令串
 			orderPayRespDto.setReturnUrl(orderLogPay.getReturnUrl());//返回地址
 			orderPayRespDto.setQuitUrl(orderLogPay.getQuitUrl());//中断地址
 		}

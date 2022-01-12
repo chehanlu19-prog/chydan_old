@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -11,6 +12,8 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CaclStageRuleReqDto;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
+import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
+import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -412,7 +415,17 @@ public class PayOrderManager {
 			List<OrderLogPay> orderList = new ArrayList<>();
 			List list = new ArrayList();
             if ("5".equals(reqDto.getQueryType())){
-
+				R result = intoFeign.repayPlanQueryWithin14Days();
+				if (result.isFail()){
+					return R.failed("未查询到订单信息！");
+				}
+				PaymentPlanRespDto paymentPlanRespDto = ConvertUtils.convertData(result.getData(),PaymentPlanRespDto.class);
+				List<RepayPlanListRespDto> repayPlanList = paymentPlanRespDto.getRepayPlanList();
+				for (RepayPlanListRespDto repayPlanListRespDto :repayPlanList) {
+					if (reqDto.getCustomerId().equals(repayPlanListRespDto.getCustomerId())) {
+						list.add(repayPlanListRespDto.getPayOrderId());
+					}
+				}
 			}else {
 				orderList = orderLogPayService.pageQuery(reqDto.getCustomerId(), reqDto.getMerchantId(), orderStatus, reqDto.getPageNo(), reqDto.getPageSize());
 				if (orderList.isEmpty()) {
