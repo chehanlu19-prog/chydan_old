@@ -129,9 +129,9 @@ public class CoreInnerInvokeController {
 	@PostMapping(value = "/queryStoreByCode")
 	@Inner(value = false)
 	R<CoreStoreResultDto> queryStoreByCode(@RequestBody CodeStoreDto reqDto) {
-		log.info("二维码查询门店信 请求参数 {}", JSONUtil.toJsonStr(reqDto));
+		log.info("二维码查询门店信息请求参数 {}", JSONUtil.toJsonStr(reqDto));
 		R<CoreStoreResultDto> result = coreInnerInvokeManager.queryStoreByCode(reqDto);
-		log.info("二维码查询门店信 返回参数 {}", JSONUtil.toJsonStr(result));
+		log.info("二维码查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
 	}
 }

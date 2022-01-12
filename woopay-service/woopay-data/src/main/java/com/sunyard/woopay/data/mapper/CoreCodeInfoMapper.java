@@ -20,6 +20,7 @@ package com.sunyard.woopay.data.mapper;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 静态码信息表
@@ -30,4 +31,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CoreCodeInfoMapper extends WoopayBaseMapper<CoreCodeInfo> {
 
+	int updateDel(@Param("codeId")String codeId);
 }

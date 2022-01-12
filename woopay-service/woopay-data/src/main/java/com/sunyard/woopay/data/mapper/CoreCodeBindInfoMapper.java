@@ -20,6 +20,7 @@ package com.sunyard.woopay.data.mapper;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 静态码绑定关系表
@@ -30,4 +31,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CoreCodeBindInfoMapper extends WoopayBaseMapper<CoreCodeBindInfo> {
 
+	int updateDel(@Param("info")CoreCodeBindInfo coreCodeBindInfo);
 }

@@ -30,4 +30,8 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+	<update id="updateDel" parameterType="com.sunyard.woopay.data.entity.CoreCodeBindInfo">
+		update core_code_bind_info set deleted_flag='1' where code_id=#{info.codeId} and store_id=#{info.storeId}
+	</update>
 </mapper>
