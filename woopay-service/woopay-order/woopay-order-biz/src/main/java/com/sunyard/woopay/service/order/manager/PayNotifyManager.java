@@ -1,11 +1,15 @@
 package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.MessageDto;
-import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
@@ -47,6 +51,7 @@ public class PayNotifyManager {
 	private IntoFeign intoFeign;
 
 	private final OrderLogPayService orderLogPayService;
+
 	private final OrderLogGalleryService orderLogGalleryService;
 
 	@RabbitListener(bindings = @QueueBinding(
@@ -112,6 +117,12 @@ public class PayNotifyManager {
 			if(!OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus())&&!OrderStatusEnum.WAIT_PAY.getCode().equals(orderLogPay.getOrderStatus())){
 				log.info("该支付流水已经交易完成");
 				return R.ok("该支付流水已经交易完成");
+			}
+			//如果订单支付场景和业务类型为还款
+			if(BizTypeEnum.REPAY.getCode().equals(orderLogPay.getBizType()) && "04".equals(orderLogPay.getBizScenes())){
+				log.info("更新还款订单支付流水表，和还款订单支付通道流水表的订单状态，实付金额");
+				repayUpdataStatus(reqDto, orderLogPay);
+				return R.ok();
 			}
 			log.info("更新订单支付流水表，和订单支付通道流水表的订单状态，实付金额");
 			updataStatus(reqDto,orderLogPay);
@@ -202,6 +213,57 @@ public class PayNotifyManager {
 		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
 		if(!orderLogPayService.updateById(orderLogPay)){
 			throw new OrderException("更新支付通道流水表失败");
+		}
+	}
+
+	/**
+	 * 更新还款通道流水表和还款订单支付流水表
+	 * 并查询订单信息
+	 * @param reqDto
+	 * @return
+	 */
+	@Transactional(rollbackFor = {Exception.class} )
+	public void repayUpdataStatus(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
+		OrderLogGallery orderLogGallery = new OrderLogGallery();
+		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
+			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
+		}else{
+			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
+		}
+		orderLogGallery.setActualAmt(reqDto.getPayAmt());
+		orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
+		orderLogGallery.setRespCode(reqDto.getRespCode());
+		orderLogGallery.setRespMsg(reqDto.getRespMsg());
+		log.info("更新支付通道流水表状态入参：{}",orderLogGallery);
+		if(!orderLogGalleryService.updateByOrderInfo(orderLogGallery)){
+			throw new OrderException("更新支付通道流水表失败");
+		}
+
+		//通过订单号查询还款订单列表
+		QueryWrapper Wrapper = new QueryWrapper();
+		Wrapper.eq("prnt_order_id",ordPay.getOrderId());
+		List<OrderLogPay> orderLogList =orderLogPayService.list(Wrapper);
+		for (OrderLogPay orderLogPay:orderLogList ) {
+			orderLogPay.setOrderId(ordPay.getOrderId());
+			orderLogPay.setOrderStatus(reqDto.getOrderStatus());
+			orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
+			orderLogPay.setPayAmt(reqDto.getPayAmt());
+			orderLogPay.setRespCode(reqDto.getRespCode());
+			orderLogPay.setRespMsg(reqDto.getRespMsg());
+			orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+			if(BizTypeEnum.ALL.getCode().equals(ordPay.getBizType())){
+				orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());
+			}else if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
+				orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
+			}
+			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+				orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
+				orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
+			}
+			log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
+			if(!orderLogPayService.updateById(orderLogPay)){
+				throw new OrderException("更新支付通道流水表失败");
+			}
 		}
 	}
 

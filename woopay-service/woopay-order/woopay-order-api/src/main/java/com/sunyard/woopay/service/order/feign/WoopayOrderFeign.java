@@ -66,7 +66,7 @@ public interface WoopayOrderFeign {
      * @param reqDto
      * @return
      */
-    @PostMapping("/ord/pay/batch")
+    @PostMapping("/ord/pay/query/batch")
     R payOrderQueryBatch(@RequestBody PayOrdQryBatchReqDto reqDto);
 
     /**
@@ -140,14 +140,13 @@ public interface WoopayOrderFeign {
     @PostMapping("/order/refund/query")
     R queryOrderRefund(@RequestBody OrderRefundQueryReqDto req);
 
-    /**
-     * 还款订单创建
-     *
-     * @return
-     */
-    @PostMapping("/order/payment/create")
-    @PostMapping("/order/repayment/create")
-    R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req);
+	/**
+	 * 还款订单创建
+	 *
+	 * @return
+	 */
+	@PostMapping("/order/repayment/create")
+	R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req);
 
     /**
      * 根据外部订单号查询充值订单
@@ -188,7 +187,7 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping( value = "/order/repay/query/info" )
-	R rePayOrderQueryInfo(@RequestBody RePayOrderQueryReqDto req);
+	R rePayOrderQueryInfo(@RequestBody PayOrderQueryReqDto req);
 
 	/**
 	 * 通过还款计划查询员订单信息
