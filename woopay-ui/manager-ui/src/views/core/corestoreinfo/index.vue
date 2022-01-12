@@ -5,6 +5,15 @@
         <el-form-item>
           <el-button v-if="permissions.core_corestoreinfo_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>
           <el-button v-if="permissions.core_corestoreinfo_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>
+          <el-button
+            class="filter-item"
+            plain
+            type="primary"
+            size="small"
+            icon="el-icon-upload"
+            @click="excelimport"
+          >导入
+          </el-button>
         </el-form-item>
       </el-form>
 
@@ -117,6 +126,12 @@
       </div>
       <!-- 弹窗, 新增 / 修改 -->
       <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
+      <excel-upload
+        ref="excelUpload"
+        title="门店信息导入"
+        url="/core/corestoreinfo/import"
+        temp-url="/core/corestoreinfo/local/store.xlxs"
+      ></excel-upload>
     </basic-container>
   </div>
 </template>
@@ -125,6 +140,7 @@
   import {fetchList, delObj} from '@/api/core/corestoreinfo'
   import TableForm from './corestoreinfo-form'
   import {mapGetters} from 'vuex'
+  import ExcelUpload from "@/components/upload/excel";
   export default {
     data () {
       return {
@@ -141,7 +157,8 @@
       }
     },
     components: {
-      TableForm
+      TableForm,
+      ExcelUpload
     },
     created () {
       this.getDataList()
@@ -202,6 +219,9 @@
       //  导出excel
       exportExcel() {
         this.downBlobFile('/core/corestoreinfo/export', this.searchForm,'corestoreinfo.xlsx')
+      },
+      excelimport(){
+        this.$refs.excelUpload.show()
       }
     }
   }

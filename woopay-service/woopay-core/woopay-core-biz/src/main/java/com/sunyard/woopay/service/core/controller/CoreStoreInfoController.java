@@ -17,18 +17,21 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import cn.hutool.core.io.IoUtil;
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.RequestExcel;
-import com.sunyard.woopay.common.excel.annotation.Sheet;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
-import com.sunyard.woopay.service.core.entity.StoreExcelVo;
+import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import lombok.SneakyThrows;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
@@ -36,7 +39,6 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -155,6 +157,14 @@ public class CoreStoreInfoController {
 		EasyExcel.write(response.getOutputStream(), StoreExcelVo.class).sheet("门店批量导入").doWrite(dataList);
 	}
 
+	@SneakyThrows
+	@GetMapping("/local/{fileName}")
+	public void localFile(@PathVariable String fileName, HttpServletResponse response) {
+		ClassPathResource resource = new ClassPathResource("file/" + fileName);
+		response.setContentType("application/octet-stream; charset=UTF-8");
+		IoUtil.copy(resource.getInputStream(), response.getOutputStream());
+	}
+
 	/**
 	 * 导入门店
 	 * @param excelVOList 门店列表
@@ -162,22 +172,12 @@ public class CoreStoreInfoController {
 	 * @return R
 	 */
 	@PostMapping("/import")
-	@Inner(value = false)
 //	@PreAuthorize("@pms.hasPermission('sys_log_export')")
 	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult) {
-		return coreStoreInfoService.importStore(excelVOList, bindingResult);
+		WoopayUser woopayUser= SecurityUtils.getUser();
+		return coreStoreInfoService.importStore(excelVOList, bindingResult,woopayUser);
 	}
 
-	/**
-	 * 导入门店
-	 * @return R
-	 */
-	@PostMapping("/importBatch")
-	@Inner(value = false)
-//	@PreAuthorize("@pms.hasPermission('sys_log_export')")
-	public R importStoreBatch(MultipartFile file) {
-		return coreStoreInfoService.importStoreBatch(file);
-	}
 
 	private StoreExcelVo buildExcelData(){
 		StoreExcelVo storeExcelVo=new StoreExcelVo();

@@ -19,12 +19,12 @@ package com.sunyard.woopay.service.core.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
-import com.sunyard.woopay.service.core.entity.StoreExcelVo;
+import com.sunyard.woopay.data.po.StoreExcelVo;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -44,9 +44,6 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 
 	R<String> deleteInfo(String id);
 
-	R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult);
-
-	R importStoreBatch(MultipartFile file);
-
-
+	@Async
+	R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser);
 }

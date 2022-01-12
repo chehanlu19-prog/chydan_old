@@ -23,6 +23,7 @@ import com.alibaba.excel.annotation.write.style.*;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.springframework.data.redis.connection.convert.SetConverter;
 
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
@@ -51,8 +52,7 @@ public class StoreExcelErrorVo {
     /**
      * 机构编号
      */
-	@ExcelProperty("机构编号")
-	@NotBlank(message = "机构编号")
+	@ApiModelProperty(value="机构编号")
 	@ExcelIgnore
 	private String organId;
 
@@ -60,7 +60,7 @@ public class StoreExcelErrorVo {
      * 部门编号
      */
     @ApiModelProperty(value="部门编号")
-	@NotBlank(message = "部门编号不能为空")
+//	@NotBlank(message = "部门编号不能为空")
 	@ExcelProperty("部门编号")
     private String deptId;
 
@@ -68,7 +68,7 @@ public class StoreExcelErrorVo {
      * 门店编号
      */
     @ApiModelProperty(value="门店编号")
-	@NotBlank(message = "门店编号不能为空")
+//	@NotBlank(message = "门店编号不能为空")
 	@ExcelProperty("门店编号")
     private String storeId;
 
@@ -76,7 +76,7 @@ public class StoreExcelErrorVo {
      * 门店名称
      */
     @ApiModelProperty(value="门店名称")
-	@NotBlank(message = "门店名称不能为空")
+//	@NotBlank(message = "门店名称不能为空")
 	@ExcelProperty("门店名称")
     private String storeName;
 
@@ -98,7 +98,7 @@ public class StoreExcelErrorVo {
      * 门店联系人
      */
     @ApiModelProperty(value="门店联系人")
-	@NotBlank(message = "门店联系人不能为空")
+//	@NotBlank(message = "门店联系人不能为空")
 	@ExcelProperty("门店联系人")
     private String contactPerson;
 
@@ -106,7 +106,7 @@ public class StoreExcelErrorVo {
      * 门店联系人手机号
      */
     @ApiModelProperty(value="门店联系人手机号")
-	@NotBlank(message = "门店联系人手机号不能为空")
+//	@NotBlank(message = "门店联系人手机号不能为空")
 	@ExcelProperty("门店联系人手机号")
     private String contactPersonPhone;
 
@@ -138,7 +138,7 @@ public class StoreExcelErrorVo {
 	@ExcelIgnore
     private LocalDateTime updatedTime;
 
-	@ExcelProperty("导入失败原因")
-	private Set<String> failReason;
+	@ExcelProperty(value = "导入失败原因")
+	private String failReason;
 
 }
