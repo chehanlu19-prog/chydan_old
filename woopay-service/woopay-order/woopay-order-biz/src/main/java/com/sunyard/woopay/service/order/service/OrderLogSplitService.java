@@ -17,11 +17,8 @@
 
 package com.sunyard.woopay.service.order.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
-import com.sunyard.woopay.service.order.dto.req.QueryOrderLogSplitReqDto;
-import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogSplitRespDto;
 
 import java.util.List;
 
@@ -44,7 +41,5 @@ public interface OrderLogSplitService extends IService<OrderLogSplit> {
 	boolean updateSplitStatus(OrderLogSplit orderLogSplit, String splitStatus);
 
 	List<OrderLogSplit> queryOrderLogSplit(String orderId, String splitType);
-
-	QueryOrderLogSplitRespDto queryOrderLogSplitPage(Page page , QueryOrderLogSplitReqDto queryOrderLogSplitReqDto);
 
 }

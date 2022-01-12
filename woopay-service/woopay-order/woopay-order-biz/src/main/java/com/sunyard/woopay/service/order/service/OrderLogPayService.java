@@ -60,9 +60,7 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> pageQueryRecon(OrderReconQueryReqDto orderReconQueryReqDto);
 
-	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus);
-
-	int getChildNum(String orderId);
+	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus,long queryNum);
 
 	OrderLogPay payOrderQueryByPlanId(String repayPlanId);
 
