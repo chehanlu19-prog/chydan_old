@@ -28,10 +28,12 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
+import com.sunyard.woopay.data.po.OrderLogRepayQueryDto;
 import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -85,7 +87,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		return baseMapper.queryRepayInfo(orderIdList);
 	}
 
-		@Override
+	@Override
 	public List<OrderLogPay> pageQuery(String customerId,String merchantId, String orderStatus, int pageNo, int pageSize) {
 		IPage<OrderLogPay> orderInfo = null;
 		if(pageNo==0 && pageSize==0){
@@ -106,35 +108,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 				//还款状态：待还款
 				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
 				//分期支付
-				orderLogRepayQueryDto.setBizType(BizTypeEnum.REPAY.getCode());
-				//默认查询待还款时间范围
-				orderLogRepayQueryDto.setDay(queryDay);
-				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
-			}else{
-				if(QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)){//已完成
-					queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-					queryWrapper.in("repay_status", RepayStatusEnum.NO_REPAY.getCode(),RepayStatusEnum.REPAY_SUCCESS.getCode());//还款状态：已完成
-				}else if(QueryTypeEnum.OVERDUE.getCode().equals(orderStatus)){//已逾期
-					queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
-					queryWrapper.eq("repay_status",RepayStatusEnum.OVERDUE.getCode());//还款状态：已逾期
-					queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());//分期支付
-				}else {//待支付
-					queryWrapper.eq("order_status",orderStatus);
-				}
-				queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
-				queryWrapper.orderByDesc("created_time");
-				orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
-				OrderLogRepayQueryDto orderLogRepayQueryDto = new OrderLogRepayQueryDto();
-				orderLogRepayQueryDto.setMerchantId(merchantId);
-				orderLogRepayQueryDto.setCustomerId(customerId);
-				//订单状态:已完成
-				orderLogRepayQueryDto.setOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode());
-				//还款状态：待还款
-				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
-				//分期支付
 				orderLogRepayQueryDto.setBizType(BizTypeEnum.STAGE.getCode());
-				//默认查询待还款时间范围
-				orderLogRepayQueryDto.setDay(queryDay);
 				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
 				return orderInfo.getRecords();
 			}else{
@@ -150,14 +124,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 				}
 			}
 		}
-
-
 		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
 		queryWrapper.orderByDesc("created_time");
 		orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
-
-
-
 		return orderInfo.getRecords();
 	}
 

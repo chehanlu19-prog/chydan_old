@@ -146,7 +146,6 @@ public interface WoopayOrderFeign {
      * @return
      */
     @PostMapping("/order/payment/create")
-    @PostMapping("/order/repayment/create")
     R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req);
 
     /**
@@ -188,7 +187,7 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping( value = "/order/repay/query/info" )
-	R rePayOrderQueryInfo(@RequestBody RePayOrderQueryReqDto req);
+	R rePayOrderQueryInfo(@RequestBody PayOrderQueryReqDto req);
 
 	/**
 	 * 通过还款计划查询员订单信息
