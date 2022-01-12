@@ -66,7 +66,7 @@ public interface WoopayOrderFeign {
      * @param reqDto
      * @return
      */
-    @PostMapping("/ord/pay/batch")
+    @PostMapping("/ord/pay/query/batch")
     R payOrderQueryBatch(@RequestBody PayOrdQryBatchReqDto reqDto);
 
     /**
