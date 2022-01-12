@@ -57,6 +57,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	@Value("${order.default.query_day}")
 	private String queryDay;
 
+	@Value("${order.default.galleryId}")
+	private String galleryId;
+
     @Override
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
@@ -111,10 +114,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 				//还款状态：待还款
 				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
 				//分期支付
-				orderLogRepayQueryDto.setBizType(BizTypeEnum.REPAY.getCode());
+				orderLogRepayQueryDto.setBizType(BizTypeEnum.STAGE.getCode());
 				//默认查询待还款时间范围
 				orderLogRepayQueryDto.setDay(queryDay);
 				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
+				return orderInfo.getRecords();
 			}else{
 				if(QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)){//已完成
 					queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());//订单状态:已完成
@@ -126,11 +130,11 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 				}else {//待支付
 					queryWrapper.eq("order_status",orderStatus);
 				}
-				queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
-				queryWrapper.orderByDesc("created_time");
-				orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
 			}
 		}
+		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
+		queryWrapper.orderByDesc("created_time");
+		orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
 		return orderInfo.getRecords();
 	}
 
@@ -279,6 +283,39 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
+	public boolean saveRepayInfo(OrderLogPay orderLogPay) {
+		java.time.LocalDateTime currentTime = LocalDateTime.now();
+		orderLogPay.setGalleryId(galleryId);
+		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
+		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
+		orderLogPay.setOrderSumAjustAmt(BigDecimal.ZERO);
+		orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
+		orderLogPay.setFunderPayStatus(null);//资方垫资状态
+		orderLogPay.setFunderPayAmt(null);//资方垫资金额
+		orderLogPay.setSplitStatus(null);//分账状态
+		orderLogPay.setRepayStatus(null);//还款状态
+		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
+		orderLogPay.setUpdatedTime(currentTime);
+		orderLogPay.setCreatedTime(currentTime);
+		return super.save(orderLogPay);
+	}
+
+	@Override
+	public OrderLogPay queryByOrderIdSourceId(String orderId, String outOrderId,String sourceId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(orderId)){
+			queryWrapper.eq("order_id",orderId);
+		}
+		if(StringUtils.isNotEmpty(outOrderId)){
+			queryWrapper.eq("out_order_id",outOrderId);
+		}
+		if(StringUtils.isNotEmpty(outOrderId)){
+			queryWrapper.eq("source_id",sourceId);
+		}
+		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
 	public boolean updateChargeOffStatus(String orderId, String chargeOffStatus) {
 		OrderLogPay ordPay = new OrderLogPay();
 		ordPay.setOrderId(orderId);
@@ -309,5 +346,15 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		ordPay.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordPay);
+	}
+
+	@Override
+	public List<OrderLogPay> querySubList(String prntOrderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(prntOrderId)) {
+			queryWrapper.eq("prnt_order_id", prntOrderId);
+			queryWrapper.ne("order_id", prntOrderId);
+		}
+		return baseMapper.selectList(queryWrapper);
 	}
 }

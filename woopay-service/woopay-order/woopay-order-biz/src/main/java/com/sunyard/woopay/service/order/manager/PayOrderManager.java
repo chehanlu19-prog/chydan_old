@@ -122,6 +122,7 @@ public class PayOrderManager {
             respDto.setMerchantRemark(JSONUtil.toJsonStr(orderLogPay.getMerchantRemark()));
             respDto.setGoodInfoList(JSONUtil.toJsonStr(orderLogPay.getGoodInfoList()));
             respDto.setDevcInfo(JSONUtil.toJsonStr(orderLogPay.getDevcInfo()));
+			respDto.setRepayStatus(orderLogPay.getRepayStatus());
             respDto.setCreatedTime(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));
             log.info("查询订单信息出参respDto:{}", respDto);
             return R.ok(respDto);
@@ -216,6 +217,7 @@ public class PayOrderManager {
             for (AdjustDto adjustDto : reqDto.getAdjustList()) {
                 adjustDto.validateParam();
             }
+
 			//根据订单号，查询该笔订单是否已被调整过
 			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
 			if (list.size() != 0) {
@@ -225,43 +227,64 @@ public class PayOrderManager {
             //查询支付订单信息
             OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
 
+			if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
+				return R.failed("全额支付时不允许进行营销调整！");
+			}
+
+			//判断是否为合单还款
+			OrderLogPay subOrder = new OrderLogPay();
+			if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+				List<OrderLogPay> subList = orderLogPayService.querySubList(reqDto.getOrderId());
+				if(subList.size()==0){
+					return R.failed("还款订单生成异常！");
+				}
+				if(subList.size()>1){
+					return R.failed("合单还款不支持营销调整！");
+				}
+				subOrder = subList.get(0);
+			}
+
             /**
              * 遍历订单调整列表，登记订单调整表，并计算实付金额
              */
 			List<OrderLogAdjust> orderLogAdjustList = new ArrayList<>();
-            for (AdjustDto adjustDto : reqDto.getAdjustList()) {
+			BigDecimal adjustAllAmtSum = new BigDecimal(0);//调整列表中调整支付总金额的总和
 
-                //根据调整源编号判断是否重复插入
-                List<OrderLogAdjust> adjustList = orderLogAdjustService.getByAdjustMktId(adjustDto.getAdjustMktId());
-                if (adjustList.size() != 0) {
-                    return R.failed("该调整流水已被使用！");
-                }
-                // 生成主键
-                String id = sequence.nextNo();
-                //登记订单调整表
-                OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
-                BeanUtils.copyProperties(adjustDto, orderLogAdjust);
-                orderLogAdjust.setAdjustId(id);
-                orderLogAdjust.setOrderId(reqDto.getOrderId());
-                orderLogAdjustService.saveInfo(orderLogAdjust);
-				orderLogAdjustList.add(orderLogAdjust);
-				if(orderLogPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
-					return R.failed("全额支付时不允许进行营销调整！");
-				}else if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
-					//分期支付，更新总订单调整金额和订单总金额
-					orderLogPay.setOrderSumAjustAmt(orderLogPay.getOrderSumAjustAmt().add(adjustDto.getAdjustAmt()));
-					orderLogPay.setOrderSumAmt(orderLogPay.getOrderSumAmt().subtract(adjustDto.getAdjustAmt()));
-				}else if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
-					//还款，更新订单应付调整金额和订单实付金额
-					orderLogPay.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt().add(adjustDto.getAdjustAmt()));
-					orderLogPay.setPayAmt(orderLogPay.getOrderPayAmt().subtract(adjustDto.getAdjustAmt()));
+			log.info("开始处理支付订单调整");
+			for (AdjustDto adjustDto : reqDto.getAdjustList()) {
+				List<OrderLogAdjust> adjustList = orderLogAdjustService.getByAdjustMktId(adjustDto.getAdjustMktId());
+				if (adjustList.size() != 0) {
+					log.info("该调整流水已被使用，删除订单调整表里的数据");
+					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
+						orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
+					}
+					return R.failed("该调整流水已被使用！");
 				}
-            }
+				//登记订单调整表
+				String id = sequence.nextNo();
+				OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
+				BeanUtils.copyProperties(adjustDto, orderLogAdjust);
+				orderLogAdjust.setAdjustId(id);
+				orderLogAdjust.setOrderId(reqDto.getOrderId());
+				orderLogAdjustService.saveInfo(orderLogAdjust);
+				orderLogAdjustList.add(orderLogAdjust);
 
-			//调信贷中心，生成新的分期信息
+				//更新支付订单金额
+				if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+					adjustAllAmtSum = adjustAllAmtSum.add(adjustDto.getAdjustAmt());
+					orderLogPay.setOrderSumAjustAmt(orderLogPay.getOrderSumAjustAmt().add(adjustDto.getAdjustAmt()));
+				}
+
+				//更新还款订单金额
+				if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+					orderLogPay.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt().add(adjustDto.getAdjustAmt()));
+					orderLogPay.setPayAmt(orderLogPay.getPayAmt().subtract(adjustDto.getAdjustAmt()));
+				}
+			}
+
+			//支付订单调整时，更新分期支付订单的分期信息和应付金额
 			if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
-				//更新分期支付订单的分期信息和应付金额
-				R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().toString()));
+				R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().subtract(adjustAllAmtSum).toString()));
 				if(caclStageRuleRespDtoR.isFail() || StringUtils.equals(caclStageRuleRespDtoR.getData().getIsStage(), "1")){
 					log.info("生成新的分期信息失败，删除订单调整表里的数据");
 					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
@@ -269,12 +292,19 @@ public class PayOrderManager {
 					}
 					return R.failed("当前状态不可分期！");
 				}
-				orderLogPay.setOrderPayAmt(new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt()));
-				orderLogPay.setPayAmt(new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt()));
+				BigDecimal payAmt = new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt());
+				orderLogPay.setPayAmt(payAmt);
+				orderLogPay.setOrderPayAjustAmt(orderLogPay.getOrderPayAmt().subtract(payAmt));
 				orderLogPay.setStageInfo(JSONUtil.toJsonStr(caclStageRuleRespDtoR.getData().getRepayList()));
-			}else if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
-				//更新还款订单的分期信息
-				// TODO: 2022/1/10
+			}
+
+			//判断营销后的实付金额
+			if(orderLogPay.getPayAmt().compareTo(new BigDecimal(0.01))==-1){
+				log.info("计算营销后的实付金额过小，删除订单调整表里的数据");
+				for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
+					orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
+				}
+				return R.failed("计算营销后的实付金额太小！");
 			}
 
             //更新支付订单表状态
@@ -282,6 +312,16 @@ public class PayOrderManager {
 			orderLogPay.setMerchantRemark(null);
 			orderLogPay.setDevcInfo(null);
             orderLogPayService.updateById(orderLogPay);
+
+			//还款订单时，同时更新还款子订单信息
+			if(orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+				subOrder.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
+				subOrder.setPayAmt(orderLogPay.getPayAmt());
+				subOrder.setGoodInfoList(null);
+				subOrder.setMerchantRemark(null);
+				subOrder.setDevcInfo(null);
+				orderLogPayService.updateById(subOrder);
+			}
 
             AdjustCreateRespDto adjustCreateRespDto = new AdjustCreateRespDto();
             adjustCreateRespDto.setOrderId(orderLogPay.getOrderId());
@@ -367,18 +407,23 @@ public class PayOrderManager {
     public R custOrderListQuery(QueryReqDto reqDto) {
         try {
             reqDto.validateParam();
-            //分页查询订单信息
-            String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
-            List<OrderLogPay> orderList = orderLogPayService.pageQuery(reqDto.getCustomerId(), reqDto.getMerchantId(), orderStatus, reqDto.getPageNo(), reqDto.getPageSize());
-            if (orderList.isEmpty()) {
-                return R.failed("未查询到订单信息！");
-            }
-            List list = new ArrayList();
-            for (OrderLogPay orderLogPay : orderList) {
-                list.add(orderLogPay.getOrderId());
-            }
+			//分页查询订单信息
+			String orderStatus = reqDto.getQueryType().equals("0") ? "" : reqDto.getQueryType();
+			List<OrderLogPay> orderList = new ArrayList<>();
+			List list = new ArrayList();
+            if ("5".equals(reqDto.getQueryType())){
+
+			}else {
+				orderList = orderLogPayService.pageQuery(reqDto.getCustomerId(), reqDto.getMerchantId(), orderStatus, reqDto.getPageNo(), reqDto.getPageSize());
+				if (orderList.isEmpty()) {
+					return R.failed("未查询到订单信息！");
+				}
+				for (OrderLogPay orderLogPay : orderList) {
+					list.add(orderLogPay.getOrderId());
+				}
+			}
             //查询还款计划列表
-            List<RepayPlan> repayList = orderLogPayService.queryRepayInfo(list);
+			List<RepayPlan> repayList = orderLogPayService.queryRepayInfo(list);
             //组返回参数
             List<OrderRepayInfoDto> orderRepayList = new ArrayList<>();
             //遍历订单信息

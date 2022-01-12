@@ -20,7 +20,7 @@
                     label="编号">
             </el-table-column>
                       <el-table-column
-                    prop="organtId"
+                    prop="organId"
                     header-align="center"
                     align="center"
                     label="机构编号">
@@ -189,8 +189,14 @@
         }).then(function () {
           return delObj(id)
         }).then(data => {
-          this.$message.success('删除成功')
-          this.getDataList()
+
+          if(data.data.code===0){
+            this.$notify.success(data.data.data.data)
+            this.getDataList()
+          }else {
+            this.$notify.error(data.data.data.data)
+            this.getDataList()
+          }
         })
       },
       //  导出excel

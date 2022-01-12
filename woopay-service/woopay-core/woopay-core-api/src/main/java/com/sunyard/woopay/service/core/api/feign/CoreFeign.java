@@ -2,12 +2,13 @@ package com.sunyard.woopay.service.core.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.data.entity.CoreAcqRoute;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
+import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,4 +59,15 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreInnerInvoke/queryCustomerInfByCondition")
 	R<CoreCustomerInf> queryCustomerInfByCondition(@RequestBody CoreCustomerInf reqDto);
+
+	/**
+	 * 查询客户信息
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping(value = "/coreInnerInvoke/queryStoreByCode")
+	R<CoreStoreResultDto> queryStoreByCode(@RequestBody CodeStoreDto reqDto);
+
+	@PostMapping(value = "/coreInnerInvoke/pay/meth/inner")
+	R<PayMethResultDto> queryPayMethodsInner(@RequestBody PayMethQueryDto apiReqDto);
 }

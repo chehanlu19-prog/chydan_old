@@ -6,9 +6,9 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.credit.dto.req.*;
-import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
-import com.sunyard.woopay.credit.manager.FunderManager;
+import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
+import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
+import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.RepaymentPlanManage;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -30,6 +30,8 @@ import org.springframework.web.bind.annotation.*;
 public class RepaymentController {
 	@Autowired
 	private RepaymentPlanManage repaymentManage;
+	@Autowired
+	private NotifyManager notifyManager;
 
 	/**
 	 * 借据还款计划查询（外部）
@@ -58,13 +60,13 @@ public class RepaymentController {
 	/**
 	 * 更新借据还款计划
 	 */
-	@Inner(value = false)
-	@ApiOperation(value = "更新借据还款计划", notes = "更新借据还款计划")
-	@PostMapping(value = "/plan/update")
-	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req) {
-		log.info("更新借据还款计划请求参数:{}", JSON.toJSON(req));
-		return repaymentManage.repaymentPlanUpdate(req);
-	}
+//	@Inner(value = false)
+//	@ApiOperation(value = "更新借据还款计划", notes = "更新借据还款计划")
+//	@PostMapping(value = "/plan/update")
+//	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req) {
+//		log.info("更新借据还款计划请求参数:{}", JSON.toJSON(req));
+//		return notifyManager.repaymentPlanUpdate(req);
+//	}
 
 	/**
 	 * 根据还款计划编号查询还款计划
@@ -88,5 +90,17 @@ public class RepaymentController {
 	public R planCreat(@RequestBody RepaymentPlanCreateReqDto req) {
 		log.info("生成借据及还款计划:{}", JSON.toJSON(req));
 		return repaymentManage.planCreat(req);
+	}
+
+	/**
+	 *查询14天内的还款计划
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询14天内的还款计划", notes = "查询14天内的还款计划")
+	@PostMapping(value = "/repayment/within/14days")
+	public R repayPlanQueryWithin14Days() {
+		log.info("查询14天内的还款计划");
+		return repaymentManage.repayPlanQueryWithin14Days();
 	}
 }

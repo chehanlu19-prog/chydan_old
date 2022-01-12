@@ -4,8 +4,8 @@
     :close-on-click-modal="false"
     :visible.sync="visible">
     <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="80px">
-    <el-form-item label="机构编号" prop="organtId">
-      <el-input v-model="dataForm.organtId" placeholder="机构编号"></el-input>
+    <el-form-item label="机构编号" prop="organId">
+      <el-input v-model="dataForm.organId" placeholder="机构编号"></el-input>
     </el-form-item>
     <el-form-item label="部门编号" prop="deptId">
       <el-input v-model="dataForm.deptId" placeholder="部门编号"></el-input>
@@ -58,7 +58,7 @@
         canSubmit: false,
         dataForm: {
           id: 0,
-          organtId: '',
+          organId: '',
           deptId: '',
           storeId: '',
           storeName: '',
@@ -72,7 +72,7 @@
           updatedTime: ''
         },
         dataRule: {
-          organtId: [
+          organId: [
             { required: true, message: '机构编号不能为空', trigger: 'blur' }
           ],
           deptId: [
@@ -132,23 +132,30 @@
             this.canSubmit = false;
             if (this.dataForm.id) {
                 putObj(this.dataForm).then(data => {
-                    this.$notify.success('修改成功')
-                    this.visible = false
-                    this.$emit('refreshDataList')
+                  this.messageResult(data)
                 }).catch(() => {
                     this.canSubmit = true;
                 });
             } else {
                 addObj(this.dataForm).then(data => {
-                    this.$notify.success('添加成功')
-                    this.visible = false
-                    this.$emit('refreshDataList')
+                 this.messageResult(data)
                 }).catch(() => {
                     this.canSubmit = true;
                 });
             }
           }
         })
+      },
+      messageResult(data){
+        if(data.data.code===0){
+          this.$notify.success(data.data.data.data)
+          this.visible = false
+          this.$emit('refreshDataList')
+        }else {
+          this.$notify.error(data.data.data.data)
+          this.visible = false
+          this.$emit('refreshDataList')
+        }
       }
     }
   }

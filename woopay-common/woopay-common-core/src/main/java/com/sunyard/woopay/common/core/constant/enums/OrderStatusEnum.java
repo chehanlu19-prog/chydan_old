@@ -10,7 +10,7 @@ import java.util.Map;
  */
 public enum OrderStatusEnum implements EnumAware {
 
-    WAIT_PAY("1", "已下单"),
+    WAIT_PAY("1", "待支付"),
     PAYING("2", "支付中"),
     PAY_SUCCESS("3", "支付成功"),
 	PAY_FAILD("4", "支付失败"),

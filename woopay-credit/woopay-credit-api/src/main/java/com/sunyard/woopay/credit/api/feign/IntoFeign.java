@@ -120,11 +120,10 @@ public interface IntoFeign {
 
     /**
      * 根据还款计划编号查询还款计划
-     *
      * @return
      */
     @PostMapping("/credit/repayment/query/repayPlanId")
-    ResponseDto queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
+	R queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
 
 
     /**
@@ -150,7 +149,7 @@ public interface IntoFeign {
 	/**
 	 * 还款更新借据及还款计划
 	 */
-	@PostMapping("/credit/repayment/plan/update")
+	@PostMapping("/cr/repayment/plan/update")
 	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto);
 
 	/**
@@ -158,4 +157,10 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/subscribe")
 	R subscribe(@RequestBody SubscribeReqDto reqDto);
+
+	/**
+	 * 查询14天内的待还款还款计划
+	 */
+	@PostMapping("/credit/repayment/within/14days")
+	R repayPlanQueryWithin14Days();
 }

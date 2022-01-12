@@ -9,7 +9,9 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.manager.GalleryOrderManager;
+import com.sunyard.woopay.exchange.manager.GalleryRepayOrderManager;
 import com.sunyard.woopay.exchange.manager.PrePayOrderManager;
+import com.sunyard.woopay.exchange.manager.PreStaticPayOrderManager;
 import com.sunyard.woopay.exchange.manager.RechargeManager;
 import com.sunyard.woopay.exchange.manager.SubscribeManager;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
@@ -87,11 +89,17 @@ public class ExchangeApiController {
     @Autowired
     private GalleryOrderManager galleryOrderManager;
 
+	@Autowired
+	private GalleryRepayOrderManager galleryRepayOrderManager;
+
     @Autowired
     private RechargeManager rechargeManager;
 
     @Autowired
 	private SubscribeManager subscribeManager;
+
+	@Autowired
+	private PreStaticPayOrderManager preOrderCreateStatic;
 
 	@Autowired
 	@Qualifier(value = "queryPayOrderInfoService")
@@ -100,6 +108,10 @@ public class ExchangeApiController {
 	@Autowired
 	@Qualifier(value = "queryMktAcctService")
 	private AbstractCommonReqService queryMktAcctService;
+
+	@Autowired
+	@Qualifier(value = "queryCodeStoreService")
+	private AbstractCommonReqService queryCodeStoreService;
 
     /**
      * 支付订单预创建
@@ -198,6 +210,20 @@ public class ExchangeApiController {
         log.info("还款订单预创建请求参数:{}", JSON.toJSON(reqDto));
         return precreateRepayOrderService.service(reqDto);
     }
+
+	/**
+	 * 还款通道订单创建
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/repayment/pay")
+	public ApiRespDto<String> galleryRepayOrderCreate(@RequestBody ApiReqDto<OrderRepaymentPayReqDto> reqDto) {
+		log.info("通道订单创建请求参数:{}", JSON.toJSON(reqDto));
+		return galleryRepayOrderManager.galleryRepayOrderCreate(reqDto.getContent());
+	}
 
     /**
      * 还款订单查询
@@ -364,4 +390,35 @@ public class ExchangeApiController {
 		return queryMktAcctService.service(reqDto);
 	}
 
+
+
+
+	/**
+	 * 静态码订单预创建
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "order/static/precreate")
+	public ApiRespDto<String> preOrderCreateStatic(@RequestBody ApiReqDto<PrecreatePayOrderStaticReqDto> reqDto) throws Exception {
+		log.info("静态码订单预创建请求参数:{}", JSON.toJSON(reqDto));
+		return preOrderCreateStatic.preOrderCreateStatic(reqDto, reqDto.getContent());
+	}
+
+
+	/**
+	 * 二维码信息查询
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "qr/query")
+	public ApiRespDto<String> preCodeStore(@RequestBody ApiReqDto<QueryCodeStoreDto> reqDto) throws Exception {
+		log.info("二维码信息查询请求参数:{}", JSON.toJSON(reqDto));
+		return queryCodeStoreService.service(reqDto);
+	}
 }

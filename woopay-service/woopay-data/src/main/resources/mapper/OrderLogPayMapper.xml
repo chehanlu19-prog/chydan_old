@@ -119,11 +119,10 @@
     <select id="queryPage" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
 		select * from order_log_pay o,cr_repayment_plan p
 		<where>
-			o.REPAY_PLAN_ID = p.REPAY_PLAN_ID
+			o.ORDER_ID = p.PAY_ORDER_ID
 			and o.customer_id = #{orderLogPay.customerId}
 			and o.order_status = #{orderLogPay.orderStatus}
-			and o.repay_status = #{orderLogPay.repayStatus}
-			or o.repay_status = '3'
+			and (o.repay_status = #{orderLogPay.repayStatus} or o.repay_status = '3')
 			and o.biz_type = #{orderLogPay.bizType}
 			and DATE_SUB(CURDATE(), INTERVAL #{orderLogPay.day} DAY) <![CDATA[<= ]]> date(p.PLAN_REPAY_DATE)
 			<if test="orderLogPay.merchantId!=null and orderLogPay.merchantId!=''">
