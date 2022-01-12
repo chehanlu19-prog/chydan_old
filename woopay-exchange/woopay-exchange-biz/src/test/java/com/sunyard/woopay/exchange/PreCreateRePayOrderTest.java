@@ -41,7 +41,7 @@ public class PreCreateRePayOrderTest {
 		bizContent.put( "bizChannel" , "03" );
 		bizContent.put( "overTime" , "60" );
 		bizContent.put( "customerId" , "10002" );
-		bizContent.put( "sumAmt" , "100.00" );
+		bizContent.put( "sumAmt" , "30.00" );
 		bizContent.put( "subOrderSize" , "1" );
 
 		Map < String, String > devcInfo = new HashMap <>( );
@@ -56,7 +56,7 @@ public class PreCreateRePayOrderTest {
 
 		List<SubRrecreateRepayOrderInfoDto> subOrderList = new ArrayList<>();
 		SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfoDto = new SubRrecreateRepayOrderInfoDto();
-		subRrecreateRepayOrderInfoDto.setRepayPlanId("124267360147210240");
+		subRrecreateRepayOrderInfoDto.setRepayPlanId("526752646686572545");
 		subOrderList.add(subRrecreateRepayOrderInfoDto);
 		bizContent.put( "subOrderList" , subOrderList);
 

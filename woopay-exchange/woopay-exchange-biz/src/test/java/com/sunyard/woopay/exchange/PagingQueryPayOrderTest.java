@@ -35,7 +35,7 @@ public class PagingQueryPayOrderTest {
 		Map < String, Object > bizContent = new HashMap <>( );
 		bizContent.put( "userId" , "10002" );
 		bizContent.put( "merchantId" , "523578740114980864" );
-		bizContent.put( "queryType" , "8" );
+		bizContent.put( "queryType" , "4" );
 		bizContent.put( "pageNo" , "1" );
 		bizContent.put( "pageSize" , "20" );
 

@@ -61,6 +61,11 @@ public class PagingQueryPayOrderResponse extends WoopayResponseContent {
 		private String payAmt;
 
 		/**
+		 * 订单支付时间
+		 */
+		private String orderPayTime;
+
+		/**
 		 * 订单状态
 		 */
 		private String orderStatus;

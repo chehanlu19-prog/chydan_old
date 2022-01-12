@@ -46,4 +46,18 @@ public class RePayOrderController {
 		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
 		return repayOrderManager.rePayOrderQueryInfo(req);
 	}
+
+	/**
+	 * 更新原支付订单还款状态
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "更新原支付订单还款状态", notes = "更新原支付订单还款状态")
+	@PostMapping( value = "/repay/update/repay/status" )
+	@ParamVerify
+	public R updateOrderRepayStatus(@RequestBody RePayOrderQueryReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return repayOrderManager.rePayOrderQueryInfo(req);
+	}
 }

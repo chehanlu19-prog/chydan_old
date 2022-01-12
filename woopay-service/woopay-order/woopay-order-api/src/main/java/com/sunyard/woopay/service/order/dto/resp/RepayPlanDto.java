@@ -32,10 +32,10 @@ import java.math.BigDecimal;
 @ApiModel(value = "还款计划表")
 public class RepayPlanDto {
     /**
-     * 借据号
+     * 还款计划编号
      */
-    @ApiModelProperty(value="借据号")
-    private String iouId;
+    @ApiModelProperty(value="还款计划编号")
+    private String repayPlanId;
     /**
      * 支付订单编号
      */
