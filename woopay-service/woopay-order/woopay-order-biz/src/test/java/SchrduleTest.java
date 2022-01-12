@@ -1,3 +1,5 @@
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpUtil;
 import com.sunyard.woopay.service.order.WoopayOrderApplication;
 import com.sunyard.woopay.service.order.schedule.OrderCloseSchedule;
 import lombok.extern.slf4j.Slf4j;
@@ -24,5 +26,11 @@ public class SchrduleTest {
 	@Test
 	public void orderCloseTest(){
 		orderCloseSchedule.orderClose();
+	}
+
+	@Test
+	public void repayAcctTest(){
+		String apiUrl = "http://localhost:8083/trade/query";
+		HttpRequest post = HttpUtil.createPost(apiUrl);
 	}
 }

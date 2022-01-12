@@ -41,7 +41,6 @@ public class PreCreateRePayOrderTest {
 		bizContent.put( "bizChannel" , "03" );
 		bizContent.put( "overTime" , "60" );
 		bizContent.put( "customerId" , "10002" );
-		bizContent.put( "subject" , "还款测试3" );
 		bizContent.put( "sumAmt" , "100.00" );
 		bizContent.put( "subOrderSize" , "1" );
 
