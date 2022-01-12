@@ -24,8 +24,10 @@ import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.exchange.dto.DevcInfo;
+import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
+import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.dto.ScenesInfoDto;
-import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
@@ -326,7 +328,7 @@ public class GalleryOrderManager {
     /**
      * 去支付通道下支付单
      */
-    private OrderPayRespDto customerPay( PayOrderQueryInfoRespDto orderLogPay,OrderPayReqDto reqContentDto) throws Exception {
+    private OrderPayRespDto customerPay( PayOrderQueryInfoRespDto orderLogPay,OrderPayReqDto reqContentDto) {
 		//计算各类费用
 		PayOrderQueryInfoRespDto feeDto =calclateFee(orderLogPay,reqContentDto);
 
