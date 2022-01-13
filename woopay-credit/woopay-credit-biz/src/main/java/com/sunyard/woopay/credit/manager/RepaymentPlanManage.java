@@ -21,8 +21,7 @@ import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
-import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
-import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -31,10 +30,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -46,24 +44,26 @@ import java.util.List;
  **/
 @Slf4j
 @Service
-@AllArgsConstructor
 public class RepaymentPlanManage {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
-
 	private final CrRepaymentPlanService crRepaymentPlanService;
-
 	private final CrIouInfoService crIouInfoService;
 	@Autowired
 	private final CreditQuotaManager creditQuotaManager;
 	@Autowired
 	private final StageRuleManager stageRuleManager;
-//	@Autowired
-//	private final NotifyManager notifyManager;
-	@Autowired
-	private WoopayOrderFeign woopayOrderFeign;
+
+	public RepaymentPlanManage(CrRepaymentPlanService crRepaymentPlanService, CrIouInfoService crIouInfoService, CreditQuotaManager creditQuotaManager, StageRuleManager stageRuleManager) {
+		this.crRepaymentPlanService = crRepaymentPlanService;
+		this.crIouInfoService = crIouInfoService;
+		this.creditQuotaManager = creditQuotaManager;
+		this.stageRuleManager = stageRuleManager;
+	}
+	@Value("${query.days}")
+	private String days;
 
 
 	/**
@@ -98,12 +98,28 @@ public class RepaymentPlanManage {
 					repayPlanListRespDto.setCustomerName(list.getCustomerName());
 					repayPlanListRespDto.setFunderName(list.getFunderName());
 					repayPlanListRespDto.setBorrowDate(String.valueOf(list.getBorrowDate()));
-					if("2".equals(repaymentPlanlist.getRepayStatus())|| "3".equals(repaymentPlanlist.getRepayStatus())){
-						repayPlanListRespDto.setOverdueDay(String.valueOf(repaymentPlanlist.getOverdueDay()));
+//					LocalDateTime now =  LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(1411);//TODO
+					LocalDateTime startTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(30);
+					LocalDateTime endTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(1410);
+					/** 如果当前时间在
+					*（1）00：00～00：30或23：30～24：00
+					*（2）还款状态为未还款或已逾期
+					*（3）查的时候已经逾期 */
+					if((LocalDateTime.now().isBefore(startTime) || LocalDateTime.now().isAfter(endTime))
+							&& ("0".equals(repaymentPlanlist.getRepayStatus()) || "4".equals(repaymentPlanlist.getRepayStatus()))
+							&& repaymentPlanlist.getPlanRepayDate().isBefore(LocalDateTime.now())){
+						repayPlanListRespDto.setOverdueDay(String.valueOf(Duration.between(repaymentPlanlist.getPlanRepayDate(), LocalDateTime.now()).toDays()));
 						repayPlanListRespDto.setOverdueAmt(repaymentPlanlist.getOverdueAmt());
+						//更新还款计划表
+						CrRepaymentPlan overDueUpdate = new CrRepaymentPlan();
+						BeanUtils.copyProperties(repaymentPlanlist,overDueUpdate);
+						overDueUpdate.setOverdueDay(Math.toIntExact(Duration.between(repaymentPlanlist.getPlanRepayDate(), LocalDateTime.now()).toDays()));
+						overDueUpdate.setRepayStatus(CreditRepayStatusEnum.OVERDUE.getCode());
+						crRepaymentPlanService.updateById(overDueUpdate);
+						//还款状态 -已逾期
+						repayPlanListRespDto.setRepayStatus(CreditRepayStatusEnum.OVERDUE.getCode());
 					}else{
-						repayPlanListRespDto.setOverdueDay(String.valueOf(Duration.between(list.getBorrowDate(), LocalDateTime.now()).toDays()));
-						//TODO 计算逾期金额 计费公式计算
+						repayPlanListRespDto.setOverdueDay(String.valueOf(repaymentPlanlist.getOverdueDay()));
 						repayPlanListRespDto.setOverdueAmt(repaymentPlanlist.getOverdueAmt());
 					}
 					repayPlanList.add(repayPlanListRespDto);
@@ -127,11 +143,11 @@ public class RepaymentPlanManage {
 	public R repayPlanQueryWithin14Days(){
 		try {
 			QueryWrapper queryWrapper = new QueryWrapper();
-//			queryWrapper.ge("DATE_FORMAT(PLAN_REPAY_DATE,'%Y%m%d')",LocalDateTime.now().minus( 14, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			queryWrapper.ge("DATE_FORMAT(PLAN_REPAY_DATE,'%Y%m%d')",LocalDateTime.now().minus(Long.parseLong(days), ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			queryWrapper.eq("REPAY_STATUS", CreditRepayStatusEnum.NO_REPAY.getCode());
 			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
 			if(repaymentPlanList.size() <= 0){
-				return R.failed("没有14天内的还款计划");
+				return R.failed("没有"+days+"天内的还款计划");
 			}
 			List repayPlanList = new ArrayList();
 			for(CrRepaymentPlan list:repaymentPlanList){
