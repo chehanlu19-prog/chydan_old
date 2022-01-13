@@ -43,7 +43,7 @@ import java.time.LocalDateTime;
 @ContentRowHeight(40)
 @HeadRowHeight(40)
 @ColumnWidth(25)
-public class StoreExcelVo extends CoreStoreInfo {
+public class StoreExcelVo  {
 
 
 //    private String id;

@@ -5,7 +5,7 @@
     :visible.sync="visible">
     <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="80px">
     <el-form-item label="机构编号" prop="organtId">
-      <el-input v-model="dataForm.organtId" placeholder="机构编号"></el-input>
+      <el-input v-model="dataForm.organId" placeholder="机构编号"></el-input>
     </el-form-item>
     <el-form-item label="业务日期：yyyyMMdd" prop="bizDate">
       <el-input v-model="dataForm.bizDate" placeholder="业务日期：yyyyMMdd"></el-input>
