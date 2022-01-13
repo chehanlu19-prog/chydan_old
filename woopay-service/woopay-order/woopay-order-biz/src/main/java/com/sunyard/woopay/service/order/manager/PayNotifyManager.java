@@ -22,6 +22,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
@@ -55,6 +56,8 @@ public class PayNotifyManager {
 	private final OrderLogPayService orderLogPayService;
 
 	private final OrderLogGalleryService orderLogGalleryService;
+	private final AdjustReturnManage adjustReturnManage;
+	private final OrderLogAdjustService orderLogAdjustService;
 
 	@RabbitListener(bindings = @QueueBinding(
 			value = @Queue(value = "woopay_queue_pay_notify", durable = "true"),
@@ -135,6 +138,12 @@ public class PayNotifyManager {
 				creditQuotaChange(orderLogPay);
 				//更新订单表额度冻结状态
 				creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DISMISS.getCode());
+
+				//通知营销中心回退优惠券，并修改订单调整表的状态
+				R r = adjustReturnManage.adjustReturn(reqDto.getOrderId());
+				if(r.isSuccess()){
+					orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
+				}
 			}
 			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);

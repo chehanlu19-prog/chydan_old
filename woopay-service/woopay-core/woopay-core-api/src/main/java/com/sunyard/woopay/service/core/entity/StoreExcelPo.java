@@ -17,21 +17,13 @@
 
 package com.sunyard.woopay.service.core.entity;
 
-import com.alibaba.excel.annotation.ExcelIgnore;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.write.style.*;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
-import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import javax.validation.constraints.NotBlank;
-import java.time.LocalDateTime;
-
-import static org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND;
 
 /**
  * 门店信息表excel导入实体
@@ -48,18 +40,8 @@ import static org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND;
 @ContentRowHeight(40)
 @HeadRowHeight(40)
 @ColumnWidth(25)
-public class StoreExcelVo  {
+public class StoreExcelPo {
 
-
-//    private String id;
-
-    /**
-     * 机构编号
-     */
-	@ExcelProperty("机构编号")
-	@NotBlank(message = "机构编号")
-	@ExcelIgnore
-	private String organId;
 
     /**
      * 部门编号
@@ -114,33 +96,5 @@ public class StoreExcelVo  {
 	@NotBlank(message = "门店联系人手机号不能为空")
 	@ExcelProperty("门店联系人手机号")
     private String contactPersonPhone;
-
-    /**
-     * 状态：00-正常 01-关闭
-     */
-    @ApiModelProperty(value="状态：00-正常 01-关闭")
-	@ExcelIgnore
-    private String status;
-
-    /**
-     * 删除标记：0 正常 1 删除
-     */
-    @ApiModelProperty(value="删除标记：0 正常 1 删除")
-	@ExcelIgnore
-    private String deletedFlag;
-
-    /**
-     * 创建时间
-     */
-    @ApiModelProperty(value="创建时间")
-	@ExcelIgnore
-    private LocalDateTime createdTime;
-
-    /**
-     * 更新时间
-     */
-    @ApiModelProperty(value="更新时间")
-	@ExcelIgnore
-    private LocalDateTime updatedTime;
 
 }

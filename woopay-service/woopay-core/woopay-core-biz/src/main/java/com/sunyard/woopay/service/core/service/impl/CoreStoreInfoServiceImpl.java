@@ -17,35 +17,42 @@
 package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
-import com.alibaba.excel.metadata.BaseRowModel;
 import com.alibaba.excel.write.builder.ExcelWriterSheetBuilder;
-import com.alibaba.excel.write.metadata.WriteSheet;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.vo.ErrorMessage;
+import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.service.WoopayUser;
-import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.CoreBizFile;
 import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
-import com.sunyard.woopay.data.mapper.CoreCodeBindInfoMapper;
-import com.sunyard.woopay.data.mapper.CoreCodeInfoMapper;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.data.mapper.CoreStoreInfoMapper;
+import com.sunyard.woopay.data.mapper.*;
+import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelErrorVo;
-import com.sunyard.woopay.service.core.entity.StoreExcelVo;
+import com.sunyard.woopay.service.core.entity.StoreExcelSuccVo;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -66,6 +73,7 @@ import static com.sunyard.woopay.common.core.util.DateUtils.getDateTime;
  */
 @Service
 @Slf4j
+@AllArgsConstructor
 public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, CoreStoreInfo> implements CoreStoreInfoService {
 
 	@Autowired
@@ -82,7 +90,14 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	private  CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Autowired
+	private CoreBizFileMapper coreBizFileMapper;
+
+	@Autowired
 	private OssService ossService;
+
+	public final OssProperties ossProperties;
+
+	public final OssTemplate minioTemplate;
 
 	@Override
 	public Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo) {
@@ -161,92 +176,204 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 	@Override
 	@Async
-	public R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult) {
-		WoopayUser woopayUser= SecurityUtils.getUser();
+	public R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) throws IOException{
+		int count=storeVOList.size();
+		int succCount=0;
+		int failCount=0;
+
+		log.info("======================门店信息批量导入开始====================》");
+		log.info("操作员信息：【{}】",woopayUser);
 		QueryWrapper<CoreOrganInfo> queryWrapperOrgan=new QueryWrapper<>();
 		queryWrapperOrgan.eq("organ_id",woopayUser.getOrganId());
 		queryWrapperOrgan.eq("deleted_flag","0");
 		queryWrapperOrgan.eq("status","00");
 		CoreOrganInfo coreOrganInfo=coreOrganInfoMapper.selectOne(queryWrapperOrgan);
+		log.info("校验操作员所属商户是否正常：【{}】",JSONUtil.toJsonStr(coreOrganInfo));
 		if(coreOrganInfo==null){
-			return R.failed("新增失败！商户异常，请检查商户");
+			log.info("商户异常，请联系管理员！");
+			return R.failed("商户异常，请联系管理员！");
 		}
+		makeExcelUpload(storeVOList,file.getOriginalFilename());
+		log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
+		//记录文件日志
+		CoreBizFile coreBizFile=new CoreBizFile();
+		String fileId=sequence.nextNo();
+		coreBizFile.setId(fileId);
+		coreBizFile.setBucketName(ossProperties.getBucketName());
+		coreBizFile.setBizDate(DateUtils.getDate());
+		coreBizFile.setBizFile(file.getOriginalFilename());
+		coreBizFile.setBizType("01");
+		coreBizFile.setDeletedFlag("0");
+		coreBizFile.setStatus("0");
+		coreBizFile.setTotalCnt(String.valueOf(count));
+		coreBizFile.setOrganId(woopayUser.getOrganId());
+		coreBizFile.setCreatedTime(LocalDateTime.now());
+		coreBizFile.setUpdatedTime(LocalDateTime.now());
+		log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
+
 		// 通用校验获取失败的数据
 		List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
+		List<StringBuffer> failMessageList=new ArrayList<>();
 
 		// 个性化校验逻辑
 		List<StoreExcelErrorVo> storeFailList=new ArrayList<>();
+		List<StoreExcelVo> storeSuccList=new ArrayList<>();
+		if(storeVOList.size()<=0){
 
-		// 执行数据插入操作 组装 UserDto
+		}
+		log.info("执行数据校验========");
+		// 执行数据插入操作
 		for (int i = 0; i < storeVOList.size(); i++) {
 			StoreExcelVo excel = storeVOList.get(i);
-			Set<String> errorMsg = new HashSet<>();
-			// 校验门店是否已存在
-			QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
-			queryWrapper.eq("organ_id",woopayUser.getOrganId());
-			queryWrapper.eq("store_id",excel.getStoreId());
-			CoreStoreInfo result=baseMapper.selectOne(queryWrapper);
-			if (result!=null){
-				errorMsg.add(String.format("门店编号已存在"));
+			StringBuffer errorMsg =new StringBuffer();
+			//校验非空
+			if(StringUtils.isEmpty(excel.getStoreId())){
+				errorMsg.append("门店编号不能为空");
+			}else {
+				// 校验门店是否已存在
+				QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+				queryWrapper.eq("organ_id",woopayUser.getOrganId());
+				queryWrapper.eq("store_id",excel.getStoreId());
+				CoreStoreInfo resultStore=baseMapper.selectOne(queryWrapper);
+				if (resultStore!=null){
+					errorMsg.append("门店编号已存在");
+				}
 			}
+			if(StringUtils.isEmpty(excel.getStoreName())){
+				errorMsg.append("门店名称不能为空");
+			}
+			if(StringUtils.isEmpty(excel.getDeptId())){
+				errorMsg.append("部门编号不能为空");
+			}
+			if(StringUtils.isEmpty(excel.getContactPerson())){
+				errorMsg.append("门店联系人不能为空");
+			}
+			if(StringUtils.isEmpty(excel.getContactPersonPhone())){
+				errorMsg.append("门店联系人手机号不能为空");
+			}
+
 			// 数据合法情况
-			if (CollUtil.isEmpty(errorMsg)) {
-				CoreStoreInfo coreStoreInfo= BeanUtils.copyProperties(excel,CoreStoreInfo.class);
-				saveInfo(coreStoreInfo);
+			if (StringUtils.isEmpty(errorMsg.toString())) {
+//				CoreStoreInfo coreStoreInfo= new CoreStoreInfo();
+//				coreStoreInfo=BeanUtils.copyProperties(excel,CoreStoreInfo.class);
+				excel.setId(sequence.nextNo());
+				excel.setOrganId(woopayUser.getOrganId());
+				excel.setCreatedTime(LocalDateTime.now());
+				excel.setUpdatedTime(LocalDateTime.now());
+				excel.setDeletedFlag("0");
+				excel.setStatus("00");
+				storeSuccList.add(excel);
 			}
 			else {
 				// 数据不合法情况
-				errorMessageList.add(new ErrorMessage((long) (i + 2), errorMsg));
-				StoreExcelErrorVo storeExcelErrorVo=BeanUtils.copyProperties(excel,StoreExcelErrorVo.class);
-				storeExcelErrorVo.setFailReason(errorMsg);
+				failMessageList.add(errorMsg);
+				StoreExcelErrorVo storeExcelErrorVo=new StoreExcelErrorVo();
+				storeExcelErrorVo=BeanUtils.copyProperties(excel,StoreExcelErrorVo.class);
+				storeExcelErrorVo.setFailReason(errorMsg.toString());
+				storeFailList.add(storeExcelErrorVo);
 			}
 
 		}
-//
-		if (CollUtil.isNotEmpty(errorMessageList)) {
-//			return R.failed(errorMessageList);
-			makeExcelFail(storeFailList);
+		//记录成功的条数进行入库
+		if(storeSuccList.size()>0){
+			succCount=storeSuccList.size();
+			batchSave(storeSuccList);
 		}
+//
+		String resultFileName;
+		if (CollUtil.isNotEmpty(failMessageList)) {
+//			return R.failed(errorMessageList);
+			resultFileName=makeExcelFail(storeFailList);
+		}else {
+			resultFileName=makeExcelSucc(count,succCount);
+		}
+		coreBizFile.setResultFile(resultFileName);
+		coreBizFile.setHandleCnt(String.valueOf(succCount));
+		coreBizFileMapper.insert(coreBizFile);
+		log.info("======================门店信息批量导入结束====================》，");
 		return R.ok();
 	}
 
-	@Override
-	public R importStoreBatch(MultipartFile file) {
-		return null;
-	}
 
-//	public static List<Object> readExcel(MultipartFile excel, BaseRowModel rowModel, int sheetNo) throws IOException {
-//		return readExcel(excel, rowModel, sheetNo, CommonConstant.DEFAULT_VALUE_ONE);
-//	}
-//
-//	public static List<Object> readExcel(MultipartFile excel, BaseRowModel rowModel, int sheetNo, int headLineNum) throws IOException {
-//		ExcelListener excelListener = new ExcelListener();
-//		ExcelReader reader = getReader(excel, excelListener);
-//		if (reader == null) {
-//			return null;
-//		}
-//		reader.read(new Sheet(sheetNo, headLineNum, rowModel.getClass()));
-//		return excelListener.getDatas();
-//	}
-
-
-	public void makeExcelFail(List<StoreExcelErrorVo> storeExcelErrorVos){
+	public String makeExcelFail(List<StoreExcelErrorVo> storeExcelErrorVos){
+		String filename=getDateTime()+".xlsx";
 		try {
 			ByteArrayOutputStream os = new ByteArrayOutputStream();
 			log.info("导入失败的门店条数: " + storeExcelErrorVos.size() + "条。");
-			String filename="导入失败的门店"+getDateTime();
-			//registerWriteHandler(com.example.utils.easyexcel.EasyExcel.formatExcel()).registerWriteHandler(new com.example.utils.easyexcel.EasyExcel.ExcelWidthStyleStrategy()).build();
 
 			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelErrorVo.class).sheet("门店失败记录");
 			excelWriter.doWrite(storeExcelErrorVos);
-			// 必须要finish才会写入，不finish只会创建empty的文件
 			byte[] content = os.toByteArray();
 			InputStream is = new ByteArrayInputStream(content);
-			ossService.upload(filename,is);
+			//上传至oss文件服务器
+			Boolean result=ossService.upload(filename,is);
+			if(! result){
+				throw new RuntimeException("文件上传文件服务器失败！");
+			}
 
 		}finally {
 
 		}
-
+		return filename;
 	}
+
+	public String makeExcelUpload(List<StoreExcelVo> storeVOList,String fileName){
+		try {
+			ByteArrayOutputStream os = new ByteArrayOutputStream();
+			log.info("需要导入的门店条数: " + storeVOList.size() + "条。");
+
+			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelVo.class).sheet("门店失败记录");
+			excelWriter.doWrite(storeVOList);
+			byte[] content = os.toByteArray();
+			InputStream is = new ByteArrayInputStream(content);
+			//上传至oss文件服务器
+			Boolean result=ossService.upload(fileName,is);
+			if(! result){
+				throw new RuntimeException("文件上传文件服务器失败！");
+			}
+
+		}finally {
+
+		}
+		return fileName;
+	}
+
+	public String makeExcelSucc(int count,int succCount){
+		StoreExcelSuccVo storeExcelSuccVo=new StoreExcelSuccVo();
+		List<StoreExcelSuccVo> list=new ArrayList<>();
+		storeExcelSuccVo.setTitleNum(String.valueOf(count));
+		storeExcelSuccVo.setSuccNum(String.valueOf(succCount));
+		storeExcelSuccVo.setFaillNum(String.valueOf(count-succCount));
+		list.add(storeExcelSuccVo);
+		String filename=getDateTime()+".xlsx";
+		try {
+			ByteArrayOutputStream os = new ByteArrayOutputStream();
+			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelSuccVo.class).sheet("门店导入结果记录");
+			excelWriter.doWrite(list);
+			byte[] content = os.toByteArray();
+			InputStream is = new ByteArrayInputStream(content);
+			//上传至oss文件服务器
+			Boolean result=ossService.upload(filename,is);
+			if(! result){
+				throw new RuntimeException("文件上传文件服务器失败！");
+			}
+		}
+		finally {
+
+		}
+		return filename;
+	}
+
+	/**
+	 *
+	 * @param storeExcelVos
+	 * @return
+	 */
+	@Transactional(rollbackFor = Exception.class)
+	public boolean batchSave(List<StoreExcelVo> storeExcelVos){
+		baseMapper.insertBatch(storeExcelVos);
+		return true;
+	}
+
+
 }

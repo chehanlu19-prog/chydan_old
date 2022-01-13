@@ -17,18 +17,23 @@
 
 package com.sunyard.woopay.service.core.controller;
 
+import cn.hutool.core.io.IoUtil;
 import com.alibaba.excel.EasyExcel;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.RequestExcel;
-import com.sunyard.woopay.common.excel.annotation.Sheet;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
-import com.sunyard.woopay.service.core.entity.StoreExcelVo;
+import com.sunyard.woopay.data.po.StoreExcelVo;
+import com.sunyard.woopay.service.core.entity.StoreExcelPo;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
@@ -53,6 +58,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/corestoreinfo" )
+@Slf4j
 @Api(value = "corestoreinfo", tags = "门店信息表管理")
 public class CoreStoreInfoController {
 
@@ -144,15 +150,24 @@ public class CoreStoreInfoController {
 	@Inner(value = false)
 	@ApiOperation(value = "下载门店导入模版", notes = "下载门店导入模版")
 	public void exportModel(HttpServletResponse response) throws IOException {
+		log.info("导出门店导入模版");
 		response.setContentType("application/vnd.ms-excel");
 		response.setCharacterEncoding("utf-8");
 		// 这里URLEncoder.encode可以防止中文乱码 当然和easyexcel没有关系
 		String fileName = URLEncoder.encode("门店批量导入模板", "UTF-8");
 		response.setHeader("Content-disposition", "attachment;filename=" + fileName + ".xlsx");
-		StoreExcelVo data=buildExcelData();
-		List<StoreExcelVo> dataList=new ArrayList<>();
+		StoreExcelPo data=buildExcelData();
+		List<StoreExcelPo> dataList=new ArrayList<>();
 		dataList.add(data);
-		EasyExcel.write(response.getOutputStream(), StoreExcelVo.class).sheet("门店批量导入").doWrite(dataList);
+		EasyExcel.write(response.getOutputStream(), StoreExcelPo.class).sheet("门店批量导入").doWrite(dataList);
+	}
+
+	@SneakyThrows
+	@GetMapping("/local/{fileName}")
+	public void localFile(@PathVariable String fileName, HttpServletResponse response) {
+		ClassPathResource resource = new ClassPathResource("file/" + fileName);
+		response.setContentType("application/octet-stream; charset=UTF-8");
+		IoUtil.copy(resource.getInputStream(), response.getOutputStream());
 	}
 
 	/**
@@ -162,25 +177,15 @@ public class CoreStoreInfoController {
 	 * @return R
 	 */
 	@PostMapping("/import")
-	@Inner(value = false)
 //	@PreAuthorize("@pms.hasPermission('sys_log_export')")
-	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult) {
-		return coreStoreInfoService.importStore(excelVOList, bindingResult);
+	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult, @RequestPart("file")MultipartFile file) throws IOException {
+		WoopayUser woopayUser= SecurityUtils.getUser();
+		return coreStoreInfoService.importStore(excelVOList, bindingResult,woopayUser,file);
 	}
 
-	/**
-	 * 导入门店
-	 * @return R
-	 */
-	@PostMapping("/importBatch")
-	@Inner(value = false)
-//	@PreAuthorize("@pms.hasPermission('sys_log_export')")
-	public R importStoreBatch(MultipartFile file) {
-		return coreStoreInfoService.importStoreBatch(file);
-	}
 
-	private StoreExcelVo buildExcelData(){
-		StoreExcelVo storeExcelVo=new StoreExcelVo();
+	private StoreExcelPo buildExcelData(){
+		StoreExcelPo storeExcelVo=new StoreExcelPo();
 		storeExcelVo.setStoreId("123456");
 		storeExcelVo.setStoreName("模版");
 		storeExcelVo.setDeptId("11");

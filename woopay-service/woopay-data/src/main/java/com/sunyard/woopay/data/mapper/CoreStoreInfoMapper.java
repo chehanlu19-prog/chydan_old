@@ -19,7 +19,10 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.data.po.StoreExcelVo;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * 门店信息表
@@ -29,5 +32,5 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface CoreStoreInfoMapper extends WoopayBaseMapper<CoreStoreInfo> {
-
+	int insertBatch(List<StoreExcelVo> list);
 }
