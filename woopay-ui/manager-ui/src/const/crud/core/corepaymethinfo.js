@@ -2,24 +2,25 @@ import {checkName} from "@/api/core/corepaymethinfo";
 
 var validateName = (rule, value, callback) => {
   if (window.boxType === 'edit') callback()
-  let name = /^[\u4E00-\u9FA5A-Za-z0-9_]+$/
+  /*let name = /^[\u4E00-\u9FA5A-Za-z0-9_]+$/
   if (value && (!(name).test(value))) {
     callback(new Error('请输入中文、英文、数字包括下划线'))
   } else {
-    if(value.length>32){
-      callback(new Error("长度不能超过32位！"));
-    }else {
-      var data={payMethName:value}
-      checkName(data).then(response =>{
-        // if (window.boxType === 'edit') callback()
-        const result = response.data.data
-        if (result) {
-          callback(new Error('该名称已经存在！'))
-        } else {
-          callback()
-        }
-      })
-    }
+
+  }*/
+  if(value.length>32){
+    callback(new Error("长度不能超过32位！"));
+  }else {
+    var data={payMethName:value}
+    checkName(data).then(response =>{
+      // if (window.boxType === 'edit') callback()
+      const result = response.data.data
+      if (result) {
+        callback(new Error('该名称已经存在！'))
+      } else {
+        callback()
+      }
+    })
   }
 }
 

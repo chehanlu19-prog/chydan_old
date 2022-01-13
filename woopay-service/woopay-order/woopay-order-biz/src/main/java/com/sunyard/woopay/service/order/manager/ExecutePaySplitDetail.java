@@ -1,20 +1,19 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
+import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookQueryRespDto;
-import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -45,9 +44,6 @@ public class ExecutePaySplitDetail {
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
-
-	@Autowired
-	private CpcnServiceFeign cannelFeign;
 
 	@Autowired
 	private AccountServiceFeign accountFeign;
@@ -81,15 +77,12 @@ public class ExecutePaySplitDetail {
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook : mElecBookList){
 			switch (elecBook.getBookType()) {
 				case "07": //商户在途账户
-					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
 					mchAcctElecBook = elecBook;
 					break;
 				case "02":
-					//BeanUtils.copyProperties(elecBook, mchRefundElecBook);
 					mchRefundElecBook = elecBook;
 					break;
 				case "04":
-					//BeanUtils.copyProperties(elecBook, platElecBookList);
 					platElecBookList = elecBook;
 					break;
 				default:
@@ -131,10 +124,13 @@ public class ExecutePaySplitDetail {
 		}
 		List<OrderLogSplit> list = (List<OrderLogSplit>)mktResult.getData();
 		if(list !=null && list.size()>0){
-			bookList.addAll(list);
 			for (OrderLogSplit split : list){
-				if(split.getSplitStatus().equals(SplitStatusEnum.WAIT_SPLIT.getCode())){//已登记
+				if(split.getSplitStatus().equals(SplitStatusEnum.WAIT_SPLIT.getCode())){
 					galleryList.add(split);
+					bookList.add(split);
+				}
+				if(split.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode())){
+					bookList.add(split);
 				}
 			}
 		}
@@ -189,20 +185,20 @@ public class ExecutePaySplitDetail {
 		QueryWrapper wrapper = new QueryWrapper();
 		wrapper.eq("order_id",ordPay.getOrderId());
 		List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
-		if(list.size()<=0){
+		if(list == null){
 			log.info("该订单号【{}】无对应的订单调整信息！",ordPay.getOrderId());
 			return R.ok();
 		}
 		log.info("根据订单号查询订单调整表返回结果：{}",list);
 		List<OrderLogSplit> mktSplitList = new ArrayList<>();
 		for (OrderLogAdjust orderLogAdjust: list){
-			log.info("查询营销的出账账簿信息:{}",orderLogAdjust.getOutAcctNo());
-//			R result = accountFeign.queryElecBook(orderLogAdjust.getOutAcctNo(),SecurityConstants.FROM_IN);
-			R result = null;
+			log.info("查询营销的出账账簿信息入参:{}",orderLogAdjust.getOutAcctNo());
+			R<ElecBookPo> result = accountFeign.findOne(orderLogAdjust.getOutAcctNo(),"03", SecurityConstants.FROM_IN);
+			log.info("查询营销的出账账簿信息出参:{}",result);
 			if(result.isFail()){
 				return result;
 			}
-			ElecBookQueryRespDto respDto = ConvertUtils.convertData(result.getData(),ElecBookQueryRespDto.class);
+			ElecBookPo respDto = result.getData();
 			OrderLogSplit mktSplit = new OrderLogSplit();
 			mktSplit.setSplitId(sequence.nextNo());
 			mktSplit.setOrderId(ordPay.getOrderId());
@@ -231,7 +227,7 @@ public class ExecutePaySplitDetail {
 			log.info("登记分账信息表-营销分账实体参数：{}",mktSplit);
 			if(!orderLogSplitService.saveInfo(mktSplit)){
 				return R.failed("登记营销分账信息失败");
-			};
+			}
 			mktSplitList.add(mktSplit);
 		}
 		return R.ok(mktSplitList);

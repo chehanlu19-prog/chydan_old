@@ -15,23 +15,18 @@
  * Author: woopay
  */
 
-package com.sunyard.woopay.service.core.entity;
+package com.sunyard.woopay.data.po;
 
 import com.alibaba.excel.annotation.ExcelIgnore;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.alibaba.excel.annotation.write.style.*;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
-import io.swagger.annotations.ApiModel;
+import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
-
-import static org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND;
 
 /**
  * 门店信息表excel导入实体
@@ -48,16 +43,21 @@ import static org.apache.poi.ss.usermodel.FillPatternType.SOLID_FOREGROUND;
 @ContentRowHeight(40)
 @HeadRowHeight(40)
 @ColumnWidth(25)
-public class StoreExcelVo  {
+public class StoreExcelVo extends CoreStoreInfo {
 
 
 //    private String id;
+	/**
+	 * id
+	 */
+	@ApiModelProperty(value="id")
+	@ExcelIgnore
+	private String id;
 
     /**
      * 机构编号
      */
-	@ExcelProperty("机构编号")
-	@NotBlank(message = "机构编号")
+	@ApiModelProperty(value="机构编号")
 	@ExcelIgnore
 	private String organId;
 

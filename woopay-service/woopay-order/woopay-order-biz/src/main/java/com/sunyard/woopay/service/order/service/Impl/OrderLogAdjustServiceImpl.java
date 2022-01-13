@@ -30,6 +30,7 @@ import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -97,6 +98,21 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		queryWrapper.eq("adjust_mkt_id",adjustMktId);
 		queryWrapper.eq("adjust_acct_status", AdjustAcctStatusEnum.ADJUSTED.getCode());
 		return baseMapper.selectList(queryWrapper);
+	}
+
+
+	@Override
+	public boolean returnByOrderId(String orderId) {
+		List<OrderLogAdjust> list = queryByOrderId(orderId);
+		List<OrderLogAdjust> finallyList = new ArrayList<>();
+		for(OrderLogAdjust orderLogAdjust : list){
+			OrderLogAdjust ord = new OrderLogAdjust();
+			ord.setAdjustId(orderLogAdjust.getAdjustId());
+			ord.setAdjustAcctStatus(AdjustAcctStatusEnum.BACK.getCode());
+			ord.setUpdatedTime(LocalDateTime.now());
+			finallyList.add(ord);
+		}
+		return super.updateBatchById(finallyList);
 	}
 
 }
