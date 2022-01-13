@@ -37,7 +37,7 @@ public class PrecStaticreatePayOrderTest {
 		request.put( "reqDate" , DateUtils.getDate() );
 		request.put( "reqTime" , DateUtils.getTime() );
 		request.put( "sourceType" , "M" );
-		request.put( "sourceId" , "526466148728832000" );
+		request.put( "sourceId" , "523578740114980864" );
 		request.put( "transCode" , "2105" );
 
 		//请求报文体
@@ -67,7 +67,7 @@ public class PrecStaticreatePayOrderTest {
 
 		Map < String, String > orderInfoDto = new HashMap <>( );
 		orderInfoDto.put( "subject" , "subject-test" );
-		orderInfoDto.put( "merchantId" , "526466148728832000" );
+		orderInfoDto.put( "merchantId" , "523578740114980864" );
 		orderInfoDto.put( "inAcctNo" , "zhangbu_01" );
 		orderInfoDto.put( "sumAmt" , "400.00" );
 		orderInfoDto.put( "disableStg" , "0" );
