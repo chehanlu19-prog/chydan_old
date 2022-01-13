@@ -17,8 +17,12 @@
 
 package com.sunyard.woopay.service.core.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreBizFile;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 业务文件表
@@ -29,4 +33,10 @@ import com.sunyard.woopay.data.entity.CoreBizFile;
 public interface CoreBizFileService extends IService<CoreBizFile> {
 
 	Boolean saveInfo(CoreBizFile coreBizFile);
+
+	void getFile(String bucket, String fileName, HttpServletResponse response);
+
+	Page<CoreBizFile> pageInfo(Page page,CoreBizFile coreBizFile);
+
+	Boolean updateInfo(CoreBizFile coreBizFile);
 }

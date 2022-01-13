@@ -11,7 +11,7 @@ import com.sunyard.woopay.exchange.dto.QueryRepayOrderInfoRespDto;
 import com.sunyard.woopay.exchange.dto.QueryRepayOrderReqDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
-import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
+import com.sunyard.woopay.service.order.dto.resp.RePayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,7 +56,7 @@ public class QueryRepayOrderServiceImpl extends AbstractCommonReqService<QueryRe
 			queryRepayOrderInfoRespDto.setResultMsg(r.getMsg());
 			return ApiRespDto.success(ResponseDto.successResp(queryRepayOrderInfoRespDto));
 		}
-		PayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),PayOrderQueryInfoRespDto.class);
+		RePayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),RePayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的还款订单信息：【{}】", orderLogPay);
 		DecimalFormat df = new DecimalFormat("#0.00");
 		BeanUtils.copyProperties(orderLogPay,queryRepayOrderInfoRespDto);
