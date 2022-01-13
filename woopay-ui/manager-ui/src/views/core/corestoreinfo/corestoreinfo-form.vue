@@ -191,15 +191,13 @@
           }
         })
       },
-      messageResult(data){
-        if(data.data.code===0){
-          this.$notify.success(data.data.data.data)
+      messageResult(res){
+        if(res.data.data.success){
+          this.$message.success(res.data.data.data)
           this.visible = false
           this.$emit('refreshDataList')
         }else {
-          this.$notify.error(data.data.data.data)
-          this.visible = false
-          this.$emit('refreshDataList')
+          this.$message.error(res.data.data.msg)
         }
       }
     }
