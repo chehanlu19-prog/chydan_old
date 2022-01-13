@@ -137,7 +137,7 @@ public class GalleryOrderManager {
         log.info("收到订单服务返回的支付订单信息：【{}】", respDto);
 
         //校验查询出来的订单信息
-		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getOrderPayAmt())!=0){
+		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getPayAmt())!=0){
 			log.info("支付金额和订单应付金额不符");
 			throw new OrderPayDealException(OrderPayDealError.ORDER_PAY_AMT_ERROR);
 		}
@@ -336,7 +336,7 @@ public class GalleryOrderManager {
         PayApiDto payApiDto = new PayApiDto();
         //主要参数
         payApiDto.setPayerUserID(orderLogPay.getCustomerId());//付款用户 ID
-        payApiDto.setAmount(String.valueOf(orderLogPay.getOrderPayAmt()));//支付金额
+        payApiDto.setAmount(String.valueOf(orderLogPay.getPayAmt()));//支付金额
 		payApiDto.setGoodsTag("");//订单优惠标记
         payApiDto.setPlatformName(platformName);//平台名称
         payApiDto.setHasSubsequentSplit("");//是否有后续分账，1-否(默认)，2-是
