@@ -94,7 +94,8 @@ export default {
         isUploading: false
       },
       errorVisible: false,
-      errorData: []
+      errorData: [],
+      searchForm:{}
     };
   },
   computed: {
@@ -125,7 +126,8 @@ export default {
         this.errorData = response.data;
         this.$refs.upload.clearFiles();
       } else {
-        this.$message.success("导入成功");
+        this.$message.success("导入成功,返回结果文件");
+        this.download(response.data)
         // 刷新表格
         this.$emit("refreshDataList");
       }
@@ -136,7 +138,14 @@ export default {
     show() {
       this.upload.isUploading = false;
       this.upload.open = true;
-    }
+    },
+    download(data) {
+      this.downBlobFile(
+        "/core/corebizfile/" + data.bucket + "/" + data.filename,
+        this.searchForm,
+        data.filename
+      );
+    },
   }
 };
 </script>
