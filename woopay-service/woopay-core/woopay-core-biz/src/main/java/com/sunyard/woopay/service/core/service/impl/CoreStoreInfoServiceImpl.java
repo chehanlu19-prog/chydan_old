@@ -32,6 +32,7 @@ import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.vo.ErrorMessage;
@@ -426,4 +427,11 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	}
 
 
+	@Override
+	public List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId) {
+		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("ORGAN_ID", organId);
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+		return baseMapper.selectList(queryWrapper);
+	}
 }
