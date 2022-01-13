@@ -3,9 +3,7 @@ package com.sunyard.woopay.credit.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
-import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
-import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -13,12 +11,15 @@ import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
+import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
+import com.sunyard.woopay.credit.service.CrReissueInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
@@ -27,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,6 +61,10 @@ public class NotifyManager {
 	private final RepaymentPlanManage repaymentPlanManage;
 	@Autowired
 	private WoopayOrderFeign woopayOrderFeign;
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+	private final CrReissueInfoService crReissueInfoService;
 
 	/**
 	 * 放款通知
@@ -83,9 +89,7 @@ public class NotifyManager {
 			ResultRespDto resultRespDto = loanNotifyFunder(crIouInfo,reqDto);
 			log.info("放款通知资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-				updateCrIouInfo(reqDto.getOrderId(),"3",reqDto.getGalleryOrderId());
-			}else{
-				updateCrIouInfo(reqDto.getOrderId(),"2",reqDto.getGalleryOrderId());
+				saveReissueInfo(crIouInfo.getIouId(),CreditReissueModeEnum.LOAN_NOTIFY_FUNDER.getCode());
 			}
 			return R.ok();
 		} catch (Exception e) {
@@ -309,11 +313,8 @@ public class NotifyManager {
 			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 			log.info("客户退款通知资方出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-				//更新该订单下所有借据状态为为-已退款，通知资方失败
-				updateCrIouInfo(crRepaymentPlan.getPayOrderId(),"10","");
-			}else{
-				//更新该订单下所有借据状态为为-已退款，通知资方成功
-				updateCrIouInfo(crRepaymentPlan.getPayOrderId(),"9","");
+				log.info("客户退款通知资方失败");
+				saveReissueInfo(crRepaymentPlan.getIouId(),CreditReissueModeEnum.CUST_REFUND_NOTIFY_FUNDER.getCode());
 			}
 			return R.ok();
 		} catch (Exception e) {
@@ -387,7 +388,10 @@ public class NotifyManager {
 //			}
 			//更新借据状态 -4商户退款成功
 			updateCrIouInfo(reqDto.getOrderId(),"6",reqDto.getGalleryOrderId());
-			mchRefundNotifyFunder(crIouInfo,reqDto);
+			if(!mchRefundNotifyFunder(crIouInfo,reqDto)){
+				log.info("商户退款通知失败");
+				saveReissueInfo(crIouInfo.getIouId(),CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
+			}
 			return R.ok();
 		} catch (Exception e) {
 			log.info("商户退款通知异常");
@@ -421,10 +425,9 @@ public class NotifyManager {
 		ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 		log.info("商户退款通知出参：{}",resultRespDto);
 		if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-			return updateCrIouInfo(reqDto.getOrderId(),"8",reqDto.getGalleryOrderId());
-		}else{
-			return updateCrIouInfo(reqDto.getOrderId(),"7",reqDto.getGalleryOrderId());
+			return false;
 		}
+		return true;
 	}
 
 	/**
@@ -509,7 +512,7 @@ public class NotifyManager {
 				}
 			}
 			//还款通知资方
-			repaymentNotify(reqDto);
+			repaymentNotify(reqDto,true);
 			return R.ok();
 		} catch (Exception e) {
 			log.info("更新还款计划异常", e);
@@ -521,7 +524,7 @@ public class NotifyManager {
 	 * 客户还款通知资方
 	 * @return
 	 */
-	public boolean repaymentNotify(UpdatePaymentPlanReqDto reqDto){
+	public boolean repaymentNotify(UpdatePaymentPlanReqDto reqDto,boolean type){
 		try {
 			RepaymentNotify repaymentNotify = new RepaymentNotify();
 			repaymentNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
@@ -560,11 +563,11 @@ public class NotifyManager {
 			log.info("客户还款通知出参：{}",resultRespDto);
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()) {
-					updateCrRepaymentPlan(repayPlan.getRepayPlanId(), CreditRepayStatusEnum.NOTIFY_FAIL.getCode(),"","");
-				}
-			}else{
-				for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()) {
-					updateCrRepaymentPlan(repayPlan.getRepayOrderId(),CreditRepayStatusEnum.NOTIFY_SUCCESS.getCode(),"","");
+					if(type){
+						saveReissueInfo(repayPlan.getRepayPlanId(),CreditReissueModeEnum.REPAY_NOTIFY_FUNDER.getCode());
+					}else{
+						return false;
+					}
 				}
 			}
 			return true;
@@ -599,6 +602,20 @@ public class NotifyManager {
 			crRepaymentPlan.setRefundOrderId(refundOrderId);
 		}
 		return crRepaymentPlanService.updateById(crRepaymentPlan);
+	}
+
+	/**
+	 * 生成补发信息表
+	 */
+	public boolean saveReissueInfo(String orgnReissueType,String reissueMode){
+		CrReissueInfo crReissueInfo = new CrReissueInfo();
+		crReissueInfo.setReissueId(sequence.nextNo());
+		crReissueInfo.setOrgnReissueNo(orgnReissueType);
+		crReissueInfo.setReissueMode(reissueMode);
+		crReissueInfo.setReissueTimes(1);
+		crReissueInfo.setReissueType(CreditReissueTypeEnum.FAILD.getCode());
+		crReissueInfo.setCreatedTime(LocalDateTime.now());
+		return crReissueInfoService.save(crReissueInfo);
 	}
 
 }
