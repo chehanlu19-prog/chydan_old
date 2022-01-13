@@ -1,6 +1,30 @@
 <template>
   <div class="mod-config">
     <basic-container>
+      <el-form :inline="true" ref="searchForm" :model="searchForm" class="demo-form-inline" label-width="80px">
+        <el-form-item label="机构编号:" prop="organId">
+          <el-input v-model="searchForm.organId" placeholder="请输入机构编号"></el-input>
+        </el-form-item>
+        <el-form-item label="业务日期:" prop="bizDate">
+          <el-date-picker
+            v-model="searchForm.bizDate"
+            type="date"
+            placeholder="选择日期" value-format="yyyyMMdd">
+          </el-date-picker>
+        </el-form-item>
+        <el-form-item label="状态:" prop="status">
+          <el-select v-model="searchForm.status" placeholder="请选择状态">
+            <el-option value="0" label="受理"></el-option>
+            <el-option value="1" label="成功"></el-option>
+            <el-option value="2" label="失败"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" @click="searchDataList">搜索</el-button>
+          <el-button @click="resetForm" icon="el-icon-delete">清空</el-button>
+        </el-form-item>
+      </el-form>
+
       <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
         <el-form-item>
           <el-button v-if="permissions.core_corebizfile_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>
@@ -13,12 +37,9 @@
                 :data="dataList"
                 border
                 v-loading="dataListLoading">
-                      <el-table-column
-                    prop="id"
-                    header-align="center"
-                    align="center"
-                    label="编号">
-            </el-table-column>
+              <el-table-column
+                type="index" width="50" label="序号" align="center">
+              </el-table-column>
                       <el-table-column
                     prop="organId"
                     header-align="center"
@@ -29,13 +50,19 @@
                     prop="bizDate"
                     header-align="center"
                     align="center"
-                    label="业务日期：yyyyMMdd">
+                    label="业务日期" width="90">
+                        <template slot-scope="scope">
+                          <span>{{formatDate(scope.row.bizDate)}}</span>
+                        </template>
             </el-table-column>
                       <el-table-column
                     prop="bizType"
                     header-align="center"
                     align="center"
-                    label="业务类型：01-门店导入">
+                    label="业务类型">
+                        <template slot-scope="scope">
+                          <span>{{scope.row.bizType=='01'?'门店导入':''}}</span>
+                        </template>
             </el-table-column>
                       <el-table-column
                     prop="bucketName"
@@ -65,20 +92,24 @@
                     prop="handleCnt"
                     header-align="center"
                     align="center"
+                    width="90"
                     label="已处理笔数">
             </el-table-column>
                       <el-table-column
                     prop="status"
                     header-align="center"
                     align="center"
-                    label="状态：0-受理 1-成功 2-失败">
+                    label="状态">
+                        <template slot-scope="scope">
+                          <span>{{scope.row.status=='0'?'受理':scope.row.status=='1'?'成功':'失败'}}</span>
+                        </template>
             </el-table-column>
-                      <el-table-column
+                   <!--   <el-table-column
                     prop="deletedFlag"
                     header-align="center"
                     align="center"
                     label="删除标记：0-正常 1-删除">
-            </el-table-column>
+            </el-table-column>-->
                       <el-table-column
                     prop="createdTime"
                     header-align="center"
@@ -131,7 +162,11 @@
         dataForm: {
           key: ''
         },
-        searchForm: {},
+        searchForm: {
+          organId:undefined,
+          bizDate:undefined,
+          status:undefined
+        },
         dataList: [],
         pageIndex: 1,
         pageSize: 10,
@@ -150,13 +185,24 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      //20220113->2022-01-13
+      formatDate(date){
+        return ''+date.substring(0,4)+'-'+date.substring(4,6)+'-'+date.substring(6,8)
+      },
+      searchDataList(){
+        this.pageIndex=1;
+        this.getDataList();
+      },
+      resetForm(){
+        this.$refs.searchForm.resetFields()
+      },
       // 获取数据列表
       getDataList () {
         this.dataListLoading = true
         fetchList(Object.assign({
           current: this.pageIndex,
           size: this.pageSize
-        })).then(response => {
+        },this.searchForm)).then(response => {
           this.dataList = response.data.data.records
           this.totalPage = response.data.data.total
         })
