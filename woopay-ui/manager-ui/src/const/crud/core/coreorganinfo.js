@@ -954,44 +954,44 @@ export const tableOptionCorporation = {
         }
       ]
     },
-    // {
-    //   icon: 'el-icon-edit-outline',
-    //   label: '经办⼈影印件',
-    //   arrow: false,
-    //   prop: 'consigneePhoto',
-    //   column: [
-    //     //经办⼈影印件：ConsigneePhoto
-    //     {
-    //       "type": "upload",
-    //       "label": "证件人像面",
-    //       "prop": "consigneeFace",
-    //       formslot: true,
-    //       action: "/admin/sys-file/upload",
-    //       listType: 'picture-img',
-    //       span: 24,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请上传证件人像面',
-    //         }],
-    //     },
-    //     {
-    //       "type": "upload",
-    //       "label": "经办人证件国徽面",
-    //       "prop": "consigneeTna",
-    //       formslot: true,
-    //       action: "/admin/sys-file/upload",
-    //       listType: 'picture-img',
-    //       span: 24,
-    //       "rules": [
-    //         {
-    //           required: true,
-    //           message: '请上传经办人证件国徽面',
-    //         }
-    //       ]
-    //     }
-    //   ],
-    // },
+    {
+      icon: 'el-icon-edit-outline',
+      label: '经办⼈影印件',
+      arrow: false,
+      prop: 'consigneePhoto',
+      column: [
+        //经办⼈影印件：ConsigneePhoto
+        {
+          "type": "upload",
+          "label": "证件人像面",
+          "prop": "consigneeFace",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传证件人像面',
+            }],
+        },
+        {
+          "type": "upload",
+          "label": "经办人证件国徽面",
+          "prop": "consigneeTna",
+          formslot: true,
+          action: "/admin/sys-file/upload",
+          listType: 'picture-img',
+          span: 24,
+          "rules": [
+            {
+              required: true,
+              message: '请上传经办人证件国徽面',
+            }
+          ]
+        }
+      ],
+    },
     {
       //企业开户影印件：CorporationPhoto
       icon: 'el-icon-edit-outline',

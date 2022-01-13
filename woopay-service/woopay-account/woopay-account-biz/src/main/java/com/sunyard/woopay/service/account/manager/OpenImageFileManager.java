@@ -168,7 +168,7 @@ public class OpenImageFileManager {
             PhotoCopyCollectDto photoCopyCollectDto = new PhotoCopyCollectDto();
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
-            // 查询电子账户，获取用户编号，用于补发影印件
+            /*// 查询电子账户，获取用户编号，用于补发影印件
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda()
                             .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
@@ -179,7 +179,8 @@ public class OpenImageFileManager {
                 photoCopyCollectDto.setBusinessType("11");
             } else {
                 photoCopyCollectDto.setBusinessType("10");
-            }
+            }*/
+            photoCopyCollectDto.setBusinessType("10");
             // 影印件采集存放集合
             ArrayList<ImageInfo> imageInfos = new ArrayList<>();
             if(StringUtils.equals("00", reqDto.getAcctType())){
@@ -208,7 +209,7 @@ public class OpenImageFileManager {
                 openProveImageFileCopy.setImageContent(loadImageFile(reqDto.getOpenProveImageFileCopy()));
                 imageInfos.add(openProveImageFileCopy);
 
-                /*// 经办人证件照人像面
+                // 经办人证件照人像面
                 ImageInfo consigneePersonInfoCopy = new ImageInfo();
                 consigneePersonInfoCopy.setImageType("13");
                 consigneePersonInfoCopy.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getCopy()));
@@ -217,8 +218,7 @@ public class OpenImageFileManager {
                 ImageInfo consigneePersonInfoNational = new ImageInfo();
                 consigneePersonInfoNational.setImageType("14");
                 consigneePersonInfoNational.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getNational()));
-                imageInfos.add(consigneePersonInfoNational);*/
-
+                imageInfos.add(consigneePersonInfoNational);
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 
             } else if(StringUtils.equals("01", reqDto.getAcctType())){

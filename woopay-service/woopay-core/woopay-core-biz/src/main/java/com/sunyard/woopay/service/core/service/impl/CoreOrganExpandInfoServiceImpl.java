@@ -90,9 +90,37 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 		Map<String, Object> paramValue = JSONUtil.toBean(json, Map.class);
 		log.info("开户信息：{}",json);
 		Set<Map.Entry<String, Object>> entries = paramValue.entrySet();
-		Boolean flag = true;
+//		Boolean flag = true;
 
-		QueryWrapper queryWrapper1=new QueryWrapper();
+		for(Map.Entry<String, Object> entry : entries){
+			QueryWrapper queryWrapper1=new QueryWrapper();
+			queryWrapper1.eq(coreOrganExpandInfo.getOrganId()!=null,"organ_id",coreOrganExpandInfo.getOrganId());
+			queryWrapper1.eq("PARAM_NAME", entry.getKey());
+			if(baseMapper.selectOne(queryWrapper1) == null){
+				CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+				info.setOrganExpandId(sequence.nextNo());
+				info.setCreatedTime(LocalDateTime.now());
+				info.setUpdatedTime(LocalDateTime.now());
+				info.setDeletedFlag(ParamResolver.getStr("DELETE_FLAG"));
+				info.setOrganId(coreOrganExpandInfo.getOrganId());
+				info.setParamName(entry.getKey());
+				info.setParamValue(entry.getValue());
+				if (!SqlHelper.retBool(baseMapper.insert(info))) {
+					return R.failed("开户信息维护失败");
+				}
+			} else {
+				CoreOrganExpandInfo info = new CoreOrganExpandInfo();
+				info.setUpdatedTime(LocalDateTime.now());
+				info.setParamName(entry.getKey());
+				info.setParamValue(entry.getValue());
+				//update语句
+				if (!SqlHelper.retBool(baseMapper.updateById(info))) {
+					return R.failed("开户信息维护失败");
+				}
+			}
+		}
+
+		/*QueryWrapper queryWrapper1=new QueryWrapper();
 		queryWrapper1.eq(coreOrganExpandInfo.getOrganId()!=null,"organ_id",coreOrganExpandInfo.getOrganId());
 		if(baseMapper.selectList(queryWrapper1).size()==0){
 			//机构扩展表没有维护开户所需数据做新增
@@ -128,7 +156,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 					return R.failed("开户信息维护失败");
 				}
 			}
-		}
+		}*/
 		return R.ok(null,"开户信息维护成功");
 
 	}
@@ -340,19 +368,20 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			PhotoCopyInfo unifiedSocialCreditImage = photoCopyPo.getUnifiedSocialCreditImage();
 			businessInfo.setCopy(unifiedSocialCreditImage.getFileName());
 			//经办人身份证
-//			QueryWrapper qwConsignee=new QueryWrapper();
-//			qwConsignee.eq("param_name", "ConsigneePhoto");
-//			qwConsignee.eq("organ_id",coreOrganInfo.getOrganId());
-//			CoreOrganExpandInfo ConsigneePhoto=this.getOne(qwConsignee);
-//			String jsonString = JSONUtil.toJsonStr(ConsigneePhoto.getParamValue());
-//			PhotoCopyPo consigneePhoto= JSONUtil.toBean(jsonString, PhotoCopyPo.class);
-//			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
-//			consigneePersonInfo.setCopy(consigneePhoto.getConsigneeFace().getFileName());
-//			consigneePersonInfo.setNational(consigneePhoto.getConsigneeTna().getFileName());
-
+			QueryWrapper qwConsignee=new QueryWrapper();
+			qwConsignee.eq("param_name", "ConsigneePhoto");
+			qwConsignee.eq("organ_id",coreOrganInfo.getOrganId());
+			CoreOrganExpandInfo ConsigneePhoto=this.getOne(qwConsignee);
+			if(null != ConsigneePhoto){
+				String jsonString = JSONUtil.toJsonStr(ConsigneePhoto.getParamValue());
+				PhotoCopyPo consigneePhoto= JSONUtil.toBean(jsonString, PhotoCopyPo.class);
+				ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
+				consigneePersonInfo.setCopy(consigneePhoto.getConsigneeFace().getFileName());
+				consigneePersonInfo.setNational(consigneePhoto.getConsigneeTna().getFileName());
+				dto.setConsigneePersonInfo(consigneePersonInfo);
+			}
 			dto.setBusinessInfo(businessInfo);
 			dto.setLegalPersonInfo(legalPersonInfo);
-//			dto.setConsigneePersonInfo(consigneePersonInfo);
 		}else { //个人
 			//经营者身份信息
 			OperatorInfo operatorInfo=new OperatorInfo();
@@ -537,19 +566,22 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 			corporationConsP.eq("organ_id",coreOrganInfo.getOrganId());
 			corporationConsP.eq("param_name","Consignee");
 			CoreOrganExpandInfo infoConsignee=this.baseMapper.selectOne(corporationConsP);
-			ConsigneePo consigneePo=JSONUtil.toBean(JSONUtil.toJsonStr(infoConsignee.getParamValue()),ConsigneePo.class);
-			log.info("经办人信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(consigneePo)));
-			ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
-			consigneePersonInfo.setName(consigneePo.getConsigneeName());
-			consigneePersonInfo.setType(consigneePo.getConsigneeCredentialType());
-			consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumber());
-			consigneePersonInfo.setIssDate(consigneePo.getConsigneeIssDate());
-			consigneePersonInfo.setExpiryDate(consigneePo.getConsigneeExpiryDate());
-			consigneePersonInfo.setContactNumber(consigneePo.getConsigneeContactNumber());
+			if(null != infoConsignee){
+				ConsigneePo consigneePo=JSONUtil.toBean(JSONUtil.toJsonStr(infoConsignee.getParamValue()),ConsigneePo.class);
+				log.info("经办人信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(consigneePo)));
+				ConsigneePersonInfo consigneePersonInfo=new ConsigneePersonInfo();
+				consigneePersonInfo.setName(consigneePo.getConsigneeName());
+				consigneePersonInfo.setType(consigneePo.getConsigneeCredentialType());
+				consigneePersonInfo.setNumber(consigneePo.getConsigneeCredentialNumber());
+				consigneePersonInfo.setIssDate(consigneePo.getConsigneeIssDate());
+				consigneePersonInfo.setExpiryDate(consigneePo.getConsigneeExpiryDate());
+				consigneePersonInfo.setContactNumber(consigneePo.getConsigneeContactNumber());
+				dto.setConsigneePersonInfo(consigneePersonInfo);
+			}
 
 			dto.setBusinessInfo(businessInfo);
 			dto.setLegalPersonInfo(legalPersonInfo);
-//			dto.setConsigneePersonInfo(consigneePersonInfo);
+
 
 		}else {
 			// 个体工商户开户
