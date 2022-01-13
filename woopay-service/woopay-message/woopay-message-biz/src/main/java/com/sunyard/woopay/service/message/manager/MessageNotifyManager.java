@@ -87,4 +87,6 @@ public class MessageNotifyManager {
             throw new MessageNotifyException(ParamException.LACK_DESTINATION);
         }
     }
+
+
 }
