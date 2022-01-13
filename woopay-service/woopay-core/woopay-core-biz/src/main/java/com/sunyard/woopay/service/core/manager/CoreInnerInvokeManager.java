@@ -6,13 +6,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.data.entity.CoreAcqRoute;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.CorePayMethInfo;
+import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
+import com.sunyard.woopay.service.core.dto.CodeStoreDto;
+import com.sunyard.woopay.data.po.PayMethResultDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
@@ -42,6 +45,15 @@ public class CoreInnerInvokeManager {
 	private final CoreOrganBizConfService coreOrganBizConfService;
 
 	private final CoreCustomerInfService coreCustomerInfService;
+
+	private final CoreCodeInfoService coreCodeInfoService;
+
+	private final CoreCodeBindInfoService coreCodeBindInfoService;
+
+	private final CoreStoreInfoService coreStoreInfoService;
+
+
+	private final CoreOrganBizConfMapper coreOrganBizConfMapper;
 
 	public R<OrgNameResultDto> queryOrgNameById(OrgNameQueryDto reqDto) {
 		OrgNameResultDto orgNameResultDto = coreOrganInfoService.queryOrgNameById(reqDto.getOrganId());
@@ -90,6 +102,26 @@ public class CoreInnerInvokeManager {
 		return R.ok(corePayMethInfoList);
 	}
 
+	public R<PayMethResultDto> queryPayMethodsInner(PayMethQueryDto payMethQueryDto) {
+		//根据机构号查询支付方式
+		CoreOrganBizConf coreOrganBizConf = new CoreOrganBizConf();
+		BeanUtil.copyProperties(payMethQueryDto, coreOrganBizConf);
+		List<CorePayMethInfo> resultDto = coreOrganBizConfMapper.queryPayMeth(coreOrganBizConf);
+		if(!resultDto.isEmpty()){
+			PayMethResultDto payMethResultDto = new PayMethResultDto();
+			payMethResultDto.setResult("S");
+			payMethResultDto.setResultMsg("查询成功");
+			payMethResultDto.setPayMethList(resultDto);
+			//如果分类为商户
+			//TODO 后续还有协议支付相关的需要添加
+			if("M".equals(payMethQueryDto.getType())){
+
+			}
+			return R.ok(payMethResultDto);
+		}
+		return R.failed("查询失败");
+	}
+
 	public R<List<CoreOrganInfo>> queryOrgInfoListByCondition(OrganInfoQueryDto reqDto) {
 		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
 		BeanUtil.copyProperties(reqDto,coreOrganInfo);
@@ -108,5 +140,49 @@ public class CoreInnerInvokeManager {
 			return R.ok(result);
 		}
 		return R.failed("查询客户信息失败");
+	}
+
+	public R<CoreStoreResultDto> queryStoreByCode(CodeStoreDto reqDto) {
+		log.info("内部接口-二维码查询门店信息入参 {}", JSONUtil.toJsonStr(reqDto));
+		QueryWrapper<CoreCodeInfo> queryWrapperCode = new QueryWrapper<>();
+		queryWrapperCode.eq("DELETED_FLAG", "0");
+		queryWrapperCode.eq("CODE_ID", reqDto.getCodeId());
+		CoreCodeInfo resultCode = coreCodeInfoService.getBaseMapper().selectOne(queryWrapperCode);
+		log.info("查询二维码信息,{}",resultCode);
+		if (resultCode == null) {
+			return R.failed("二维码查询门店信息失败!该二维码已删除");
+		}
+		if(resultCode.getStatus().equals("01")){
+			return R.failed("二维码查询门店信息失败!该二维码已失效");
+		}
+
+		QueryWrapper<CoreCodeBindInfo> queryWrapperBind=new QueryWrapper<>();
+		queryWrapperBind.eq("DELETED_FLAG", "0");
+		queryWrapperBind.eq("CODE_ID",reqDto.getCodeId());
+		CoreCodeBindInfo resultBind=coreCodeBindInfoService.getBaseMapper().selectOne(queryWrapperBind);
+		log.info("根据二维码信息查询绑定关系，【{}】",resultBind);
+		if(resultBind == null){
+			return R.failed("二维码查询门店信息失败！门店绑定已失效");
+		}
+		QueryWrapper<CoreStoreInfo> queryWrapperStore=new QueryWrapper<>();
+		queryWrapperStore.eq("DELETED_FLAG", "0");
+		queryWrapperStore.eq("STORE_ID",resultBind.getStoreId());
+		CoreStoreInfo resultStore=coreStoreInfoService.getBaseMapper().selectOne(queryWrapperStore);
+		log.info("根据绑定关系查询门店信息，【{}】",resultStore);
+		if(resultStore == null){
+			return R.failed("二维码查询门店信息失败！该门店不存在");
+		}
+		if(resultStore.getStatus().equals("01")){
+			return R.failed("二维码查询门店信息失败!门店已关闭");
+		}
+		if(resultStore!=null){
+			//组装返回数据
+			CoreStoreResultDto coreStoreResultDto=new CoreStoreResultDto();
+			coreStoreResultDto.setStoreId(resultStore.getStoreId());
+			coreStoreResultDto.setStoreName(resultStore.getStoreName());
+			coreStoreResultDto.setOrganId(resultStore.getOrganId());
+			return R.ok(coreStoreResultDto);
+		}
+		return R.failed("二维码查询门店信息失败");
 	}
 }

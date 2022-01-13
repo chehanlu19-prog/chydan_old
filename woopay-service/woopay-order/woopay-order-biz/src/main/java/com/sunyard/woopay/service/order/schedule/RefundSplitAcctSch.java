@@ -57,7 +57,7 @@ public class RefundSplitAcctSch {
 		log.info("退款分账记账服务开始：");
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("split_status",SplitStatusEnum.SPLIT_SUCCESS.getCode());
-		queryWrapper.in("split_type","04","05");
+		queryWrapper.in("split_type","04","05","06");
 		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		List<OrderLogSplit> orderLogSplitList = orderLogSplitService.list(queryWrapper);
@@ -69,10 +69,6 @@ public class RefundSplitAcctSch {
 			try {
 				//根据分账流水查询原退款订单信息
 				OrderLogRefund  orderLogRefund = orderLogRefundService.getById(orderLogSplit.getOrderId());
-				//根据分账流水查询原退款订单下的所有分账信息
-				QueryWrapper splitQueryWra = new QueryWrapper();
-				splitQueryWra.eq("order_id",orderLogSplit.getOrderId());
-				List<OrderLogSplit> splitList = orderLogSplitService.list(splitQueryWra);
 				//退款分账list
 				List<OrderLogSplit> bookList = new ArrayList<>();
 				bookList.add(orderLogSplit);
@@ -85,6 +81,14 @@ public class RefundSplitAcctSch {
 					log.info("批量更新分账流水表状态为已记账失败！");
 					continue;
 				}
+				//根据分账流水查询原退款订单下的所有分账信息
+				QueryWrapper splitQueryWra = new QueryWrapper();
+				splitQueryWra.eq("order_id",orderLogSplit.getOrderId());
+				List<OrderLogSplit> splitList = orderLogSplitService.list(splitQueryWra);
+				if(splitList.isEmpty()){
+					log.info("未查询到分账流水！");
+					continue;
+				}
 				boolean orderAcctFlag = true;
 				for(OrderLogSplit split: splitList){
 					if(!split.getSplitStatus().equals(SplitStatusEnum.ACCT_SUCCESS.getCode())){
@@ -94,6 +98,8 @@ public class RefundSplitAcctSch {
 				if(orderAcctFlag){
 					//更新主退款订单表的分账状态为：已记账
 					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
+					//通知营销
+					refundSplitSchedule.notifyMkt(orderLogRefund);
 				}
 				if(orderLogSplit.getSplitType().equals(SplitTypeEnum.REFUND_FUN.getCode())){
 					//调信贷中心.商户退款通知接口

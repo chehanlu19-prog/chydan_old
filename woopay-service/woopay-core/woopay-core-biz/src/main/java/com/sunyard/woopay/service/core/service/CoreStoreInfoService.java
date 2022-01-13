@@ -17,8 +17,18 @@
 
 package com.sunyard.woopay.service.core.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.data.po.StoreExcelVo;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.List;
 
 /**
  * 门店信息表
@@ -28,4 +38,14 @@ import com.sunyard.woopay.data.entity.CoreStoreInfo;
  */
 public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 
+	Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo);
+
+	R<String> saveInfo(CoreStoreInfo coreStoreInfo);
+
+	R<String> updateInfo(CoreStoreInfo coreStoreInfo);
+
+	R<String> deleteInfo(String id);
+
+	@Async
+	R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) throws IOException;
 }

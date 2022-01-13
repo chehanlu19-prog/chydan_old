@@ -25,7 +25,7 @@
 
   <resultMap id="coreStoreInfoMap" type="com.sunyard.woopay.data.entity.CoreStoreInfo">
                   <id property="id" column="id"/>
-                        <result property="organtId" column="organt_id"/>
+                        <result property="organId" column="organ_id"/>
                         <result property="deptId" column="dept_id"/>
                         <result property="storeId" column="store_id"/>
                         <result property="storeName" column="store_name"/>
@@ -38,4 +38,23 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+	<insert id="insertBatch" parameterType="List">
+		insert into core_store_info (id, organ_id, dept_id, store_id, store_name, store_addr, store_phone, contact_person,
+									 contact_person_phone, status, deleted_flag, created_time, updated_time)
+		values
+		<foreach collection="list" item="item" index="index" separator=",">
+			(#{item.id},
+			 #{item.organId},
+			 #{item.deptId},
+			 #{item.storeId},
+			 #{item.storeName},
+			 #{item.storeAddr},
+			 #{item.storePhone},
+			 #{item.contactPerson},
+			 #{item.contactPerson},
+			 #{item.status},
+			 #{item.deletedFlag},
+			 #{item.createdTime},
+			#{item.updatedTime})</foreach>
+	</insert>
 </mapper>

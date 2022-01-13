@@ -28,6 +28,8 @@ public enum CreditError implements EnumAware {
 	NOT_FUND_CREDIT("A10010016", "没有查询到授信信息"),
 	FREEZE_QUOTA_FAILD("A10010017", "冻结额度失败"),
 	BORROW_APPLY_FAILD("A10010018", "借款申请失败"),
+	HAS_BEEN_REPAID("A10010019", "该笔订单已还款，无需重复还款"),
+	UPDATE_ORDER_INFO_FAILD("A10010020", "更新源订单信息失败"),
 
 	;
 	private String code;

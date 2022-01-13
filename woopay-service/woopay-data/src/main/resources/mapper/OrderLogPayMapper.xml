@@ -123,7 +123,6 @@
 			and o.customer_id = #{orderLogPay.customerId}
 			and o.order_status = #{orderLogPay.orderStatus}
 			and o.repay_status = #{orderLogPay.repayStatus}
-			or o.repay_status = '3'
 			and o.biz_type = #{orderLogPay.bizType}
 			and DATE_SUB(CURDATE(), INTERVAL #{orderLogPay.day} DAY) <![CDATA[<= ]]> date(p.PLAN_REPAY_DATE)
 			<if test="orderLogPay.merchantId!=null and orderLogPay.merchantId!=''">

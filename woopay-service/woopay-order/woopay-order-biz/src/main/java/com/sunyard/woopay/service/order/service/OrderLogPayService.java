@@ -46,6 +46,8 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> queryByOrderStatus(String orderStatus,String funderPayStatus,String splitStatus,String chargeOffStatus);
 
+	List<OrderLogPay> queryRepayByOrderStatus(String orderStatus,String chargeOffStatus);
+
 	boolean updateOrderStatus(String orderId, String orderStatus,String msg);
 
 	boolean updateChargeOffStatus(String orderId, String chargeOffStatus);
@@ -60,10 +62,16 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> pageQueryRecon(OrderReconQueryReqDto orderReconQueryReqDto);
 
-	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus);
+	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus,long queryNum);
 
 	int getChildNum(String orderId);
 
 	OrderLogPay payOrderQueryByPlanId(String repayPlanId);
+
+	boolean saveRepayInfo(OrderLogPay orderLogPay);
+
+	OrderLogPay queryByOrderIdSourceId(String orderId,String outOrderId,String sourceId);
+
+	List<OrderLogPay> querySubList(String prntOrderId);
 
 }

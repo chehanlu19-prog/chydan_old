@@ -10,13 +10,14 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.dto.QueryRepayOrderInfoRespDto;
 import com.sunyard.woopay.exchange.dto.QueryRepayOrderReqDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
-import com.sunyard.woopay.service.order.dto.req.RePayOrderQueryReqDto;
-import com.sunyard.woopay.service.order.dto.resp.RePayOrderQueryInfoRespDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.DecimalFormat;
 import java.util.Map;
 
 /**
@@ -42,22 +43,26 @@ public class QueryRepayOrderServiceImpl extends AbstractCommonReqService<QueryRe
 		//查询支付订单信息
 		log.info("请求订单服务查询支付订单信息：【请求源编号：{},外部订单号{},平台订单号{}】", request.getSourceId(), reqContentDto.getOutOrderId(), reqContentDto.getOrderId());
 		//查询表中的订单信息
-		RePayOrderQueryReqDto rePayOrderQueryReqDto = new RePayOrderQueryReqDto();
+		PayOrderQueryReqDto PayOrderQueryReqDto = new PayOrderQueryReqDto();
 		//当平台订单号不为空时，优先按照平台订单号进行查询
 		if(StringUtils.isNotEmpty(reqContentDto.getOrderId())){
-			rePayOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+			PayOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 		}else{
-			rePayOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
+			PayOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		}
-		R r = woopayOrderFeign.rePayOrderQueryInfo(rePayOrderQueryReqDto);
+		R r = woopayOrderFeign.rePayOrderQueryInfo(PayOrderQueryReqDto);
 		if(r.isFail()){
 			queryRepayOrderInfoRespDto.setResult("F");
 			queryRepayOrderInfoRespDto.setResultMsg(r.getMsg());
 			return ApiRespDto.success(ResponseDto.successResp(queryRepayOrderInfoRespDto));
 		}
-		RePayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),RePayOrderQueryInfoRespDto.class);
+		PayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),PayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的还款订单信息：【{}】", orderLogPay);
+		DecimalFormat df = new DecimalFormat("#0.00");
 		BeanUtils.copyProperties(orderLogPay,queryRepayOrderInfoRespDto);
+		queryRepayOrderInfoRespDto.setOrderPayAmt(df.format(orderLogPay.getOrderPayAmt()));
+		queryRepayOrderInfoRespDto.setOrderMktAmt(df.format(orderLogPay.getOrderPayAjustAmt()));
+		queryRepayOrderInfoRespDto.setSumAmt(df.format(orderLogPay.getOrderSumAmt()));
 		log.info("组装完成的返回数据：【{}】", queryRepayOrderInfoRespDto);
 		queryRepayOrderInfoRespDto.setResult("S");
 		queryRepayOrderInfoRespDto.setResultMsg("查询成功");

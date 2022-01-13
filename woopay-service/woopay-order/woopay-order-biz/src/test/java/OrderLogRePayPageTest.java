@@ -1,11 +1,13 @@
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.service.order.WoopayOrderApplication;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRePayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRePayRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogRePayService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
 
 /**
@@ -17,7 +19,7 @@ import org.springframework.stereotype.Component;
  **/
 @Slf4j
 @Component
-//@SpringBootTest(classes = WoopayOrderApplication.class)
+@SpringBootTest(classes = WoopayOrderApplication.class)
 public class OrderLogRePayPageTest {
 
 	@Autowired

@@ -1,16 +1,19 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
@@ -42,9 +45,6 @@ public class ExecuteRefundSplit {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	@Autowired(required = false)
-	private IntoFeign intoFeign;
-
 	@Autowired
 	private AccountManage accountManage;
 
@@ -53,6 +53,7 @@ public class ExecuteRefundSplit {
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogRefundService orderLogRefundService;
+	private final OrderLogAdjustService orderLogAdjustService;
 	/**
 	 * 	退款分账 总流程
 	 * 	退款备付金->商户收款账户
@@ -61,7 +62,7 @@ public class ExecuteRefundSplit {
 	 */
 	@Transactional(rollbackFor = {Exception.class} )
 	public Map refundSplitDetail(OrderLogPay orderLogPay, OrderLogRefund orderLogRefund){
-		log.info("退款分账开始");
+		log.info("退款分账明细开始");
 		//通道余额转账参数列表
 		List<OrderLogSplit> galleryList = new ArrayList<>();
 		//账户中心记账列表
@@ -80,15 +81,12 @@ public class ExecuteRefundSplit {
 			switch (elecBook.getBookType()) {
 				case "06": //商户冻结账户
 					freAcctElecBook = elecBook;
-					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
 					break;
 				case "02":
 					mchRefundElecBook = elecBook;
-					//BeanUtils.copyProperties(elecBook, mchRefundElecBook);
 					break;
 				case "05":
 					funderElecBook = elecBook;
-					//BeanUtils.copyProperties(elecBook, funderElecBook);
 				default:
 			}
 		}
@@ -116,15 +114,87 @@ public class ExecuteRefundSplit {
 			galleryList.add(funderRefundSplit);
 			bookList.add(funderRefundSplit);
 		}
+
+		log.info("营销退款分账");
+		R mktResult = createMktFeeSplit(orderLogRefund,mchRefundElecBook);
+		if(mktResult.isFail()){
+			log.info("营销分账失败,失败原因：{}",mktResult.getMsg());
+			throw new OrderException(mktResult.getMsg());
+		}
+		List<OrderLogSplit> list = (List<OrderLogSplit>)mktResult.getData();
+		if(list !=null && list.size()>0){
+			for (OrderLogSplit split : list){
+				if(split.getSplitStatus().equals(SplitStatusEnum.WAIT_SPLIT.getCode())){//已登记
+					galleryList.add(split);
+					bookList.add(split);
+				}
+				if(split.getSplitStatus().equals(SplitStatusEnum.SPLIT_SUCCESS.getCode())){
+					bookList.add(split);
+				}
+			}
+		}
 		splitMap.put("galleryList",galleryList);
 		splitMap.put("bookList",bookList);
 		splitMap.put("loanSplit",funderRefundSplit);
 
-		//TODO 退营销分账 根据订单号查询营销
-
-		// TODO 调营销中心 核销营销
 		return splitMap;
 	}
 
+	/**
+	 * 营销分账
+	 * @param orderLogRefund
+	 * @param pyerElecBook
+	 * @return
+	 */
+	public R createMktFeeSplit(OrderLogRefund orderLogRefund,BookBatchQueryRespDto.ElecBookRespDto pyerElecBook){
+		List<OrderLogSplit> mktSplitList = new ArrayList<>();
+		//根据订单号查询订单调整表
+		QueryWrapper wrapper = new QueryWrapper();
+		wrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
+		List<OrderLogAdjust> list = orderLogAdjustService.list(wrapper);
+		if(list == null){
+			log.info("该订单号【{}】无对应的订单调整信息！",orderLogRefund.getRefundOriOrderId());
+			return R.ok(mktSplitList);
+		}
+		for (OrderLogAdjust orderLogAdjust: list){
+			//查询原分账流水
+			QueryWrapper splitWrapper = new QueryWrapper();
+			splitWrapper.eq("order_id",orderLogAdjust.getOrderId());
+			splitWrapper.eq("adjust_id",orderLogAdjust.getAdjustId());
+			OrderLogSplit oriOrderLogSplit = orderLogSplitService.getOne(splitWrapper);
+
+			OrderLogSplit mktSplit = new OrderLogSplit();
+			mktSplit.setSplitId(sequence.nextNo());
+			mktSplit.setOrderId(orderLogRefund.getRefundId());
+			mktSplit.setAdjustId(orderLogAdjust.getAdjustId());
+			mktSplit.setSplitAmt(orderLogAdjust.getAdjustAmt());
+			mktSplit.setSplitType(SplitTypeEnum.REFUND_MARK.getCode());//营销放款
+			mktSplit.setPyerSrcTp(pyerElecBook.getBlngSrcTp());
+			mktSplit.setPyerId(pyerElecBook.getBlngSrcId());
+			mktSplit.setPyerBookNo(pyerElecBook.getBookNo());
+			mktSplit.setPyerAcctNo(pyerElecBook.getAcctNo());
+			mktSplit.setPyerName(pyerElecBook.getAcctName());
+			mktSplit.setPyerOutAcctNo(pyerElecBook.getOutUserId());
+			mktSplit.setPyeeSrcTp(oriOrderLogSplit.getPyerSrcTp());
+			mktSplit.setPyeeId(oriOrderLogSplit.getPyerId());
+			mktSplit.setPyeeAcctNo(oriOrderLogSplit.getPyerAcctNo());
+			mktSplit.setPyeeName(oriOrderLogSplit.getPyerName());
+			mktSplit.setPyeeBookNo(oriOrderLogSplit.getPyerBookNo());
+			mktSplit.setPyeeOutAcctNo(oriOrderLogSplit.getPyerOutAcctNo());
+			mktSplit.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
+			if(mktSplit.getPyeeSrcTp().equals(mktSplit.getPyerSrcTp())){
+				mktSplit.setSplitStatus(SplitStatusEnum.SPLIT_SUCCESS.getCode());//0-已登记、1-已分账、2-已记账
+			}
+			if(mktSplit.getSplitAmt().compareTo(BigDecimal.ZERO)<=0){
+				mktSplit.setSplitStatus(SplitStatusEnum.ACCT_SUCCESS.getCode());
+			}
+			log.info("登记分账信息表-营销分账实体参数：{}",mktSplit);
+			if(!orderLogSplitService.saveInfo(mktSplit)){
+				return R.failed("登记营销分账信息失败");
+			}
+			mktSplitList.add(mktSplit);
+		}
+		return R.ok(mktSplitList);
+	}
 
 }

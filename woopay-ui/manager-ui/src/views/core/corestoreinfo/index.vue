@@ -17,9 +17,16 @@
       <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
         <el-form-item>
           <el-button v-if="permissions.core_corestoreinfo_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>
-          <el-button v-if="permissions.core_corestoreinfo_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导入模板下载</el-button>
-          <el-button v-if="permissions.core_corestoreinfo_export"   @click="exportExcel()">批量生成静态码</el-button>
-          <el-button v-if="permissions.core_corestoreinfo_export"  @click="exportExcel()">批量导出静态码</el-button>
+          <el-button v-if="permissions.core_corestoreinfo_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>
+          <el-button
+            class="filter-item"
+            plain
+            type="primary"
+            size="small"
+            icon="el-icon-upload"
+            @click="excelimport"
+          >导入
+          </el-button>
         </el-form-item>
       </el-form>
 
@@ -31,8 +38,8 @@
                       <el-table-column
                         type="index" width="50" label="序号" align="center">
             </el-table-column>
-                    <!--  <el-table-column
-                    prop="organtId"
+                    <!--   <el-table-column
+                    prop="organId"
                     header-align="center"
                     align="center"
                     label="机构编号">
@@ -137,6 +144,12 @@
       </div>
       <!-- 弹窗, 新增 / 修改 -->
       <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
+      <excel-upload
+        ref="excelUpload"
+        title="门店信息导入"
+        url="/core/corestoreinfo/import"
+        temp-url="/core/corestoreinfo/local/store.xlsx"
+      ></excel-upload>
     </basic-container>
   </div>
 </template>
@@ -145,6 +158,7 @@
   import {fetchList, delObj} from '@/api/core/corestoreinfo'
   import TableForm from './corestoreinfo-form'
   import {mapGetters} from 'vuex'
+  import ExcelUpload from "@/components/upload/excel";
   export default {
     data () {
       return {
@@ -162,7 +176,8 @@
       }
     },
     components: {
-      TableForm
+      TableForm,
+      ExcelUpload
     },
     created () {
       this.getDataList()
@@ -217,13 +232,22 @@
         }).then(function () {
           return delObj(id)
         }).then(data => {
-          this.$message.success('删除成功')
-          this.getDataList()
+
+          if(data.data.code===0){
+            this.$notify.success(data.data.data.data)
+            this.getDataList()
+          }else {
+            this.$notify.error(data.data.data.data)
+            this.getDataList()
+          }
         })
       },
       //  导出excel
       exportExcel() {
         this.downBlobFile('/core/corestoreinfo/export', this.searchForm,'corestoreinfo.xlsx')
+      },
+      excelimport(){
+        this.$refs.excelUpload.show()
       }
     }
   }

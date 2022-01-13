@@ -5,7 +5,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.service.order.dto.req.OrderPaymentCreateReqDto;
-import com.sunyard.woopay.service.order.manager.RepayManage;
+import com.sunyard.woopay.service.order.manager.RepaymentCreateManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -29,20 +29,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderRepaymentController {
 
 	@Autowired
-	private RepayManage repayManage;
+	private RepaymentCreateManager repaymentCreateManager;
 
 	/**
-	 * 还款订单创建
+	 * 还款订单预创建
 	 * @param req
 	 * @return
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "支付订单创建", notes = "支付订单创建")
-	@PostMapping( value = "/payment/create" )
+	@ApiOperation(value = "还款订单预创建", notes = "还款订单预创建")
+	@PostMapping( value = "/repayment/create" )
 	@ParamVerify
 	public R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req) {
 		log.info("支付订单创建请求参数:{}", JSON.toJSON(req));
-		return repayManage.orderRepaymentCreate(req);
+		return repaymentCreateManager.orderRepaymentCreate(req);
 	}
 
 }

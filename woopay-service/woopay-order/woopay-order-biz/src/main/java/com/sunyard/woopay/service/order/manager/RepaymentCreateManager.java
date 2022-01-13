@@ -27,7 +27,7 @@ import java.util.List;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class RepayManage {
+public class RepaymentCreateManager {
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -50,20 +50,31 @@ public class RepayManage {
 			BeanUtils.copyProperties(reqDto, orderLogPay);
 			// 生成主键
 			String id = sequence.nextNo();
+			//还款订单编号
 			orderLogPay.setOrderId(id);
+			orderLogPay.setPrntOrderId(id);
 			//超时时间
 			String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
-			orderLogPay.setPayOrderOvertime(overTime);//订单超时时间
-			orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
+			//订单超时时间
+			orderLogPay.setPayOrderOvertime(overTime);
+			//请求时间
+			orderLogPay.setRequestTime(LocalDateTime.now());
 			PaymentOrderInfoDto paymentOrderInfoDto = reqDto.getOrderInfo();
 			BeanUtils.copyProperties(paymentOrderInfoDto, orderLogPay);
-			orderLogPay.setBizType("02");//支付类型 -还款
-			orderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 已取消
-			orderLogPay.setOrderStatusDesc("已下单");
+			//支付类型 -还款
+			orderLogPay.setBizType("02");
+			//1 已下单、2 支付中、3 已支付、 4 已取消
+			orderLogPay.setOrderStatus("1");
+			orderLogPay.setOrderStatusDesc("待支付");
+			//支付场景 04-手动还款
+			orderLogPay.setBizScenes("04");
 			orderLogPay.setCurrency("CNY");
 			orderLogPay.setDevcInfo(reqDto.getDevcInfo());
-			orderLogPay.setOrderSumAmt(paymentOrderInfoDto.getSumAmt());//订单总金额
-			orderLogPayService.saveInfo(orderLogPay);
+			//订单总金额
+			orderLogPay.setOrderSumAmt(paymentOrderInfoDto.getSumAmt());
+			orderLogPay.setOrderPayAmt(paymentOrderInfoDto.getSumAmt());
+			orderLogPay.setPayAmt(paymentOrderInfoDto.getSumAmt());
+			orderLogPayService.saveRepayInfo(orderLogPay);
 
 			List<PaymentOrderInfoDto.SubOrderList> orderInfoDtoList = reqDto.getOrderInfo().getSubOrderList();
 			for(int i=0; i<orderInfoDtoList.size(); i++){
@@ -78,21 +89,35 @@ public class RepayManage {
 				// 生成主键
 				String subId = sequence.nextNo();
 				subOrderLogPay.setOrderId(subId);
-				subOrderLogPay.setPrntOrderId(id);//父订单编号
+				//父订单编号
+				subOrderLogPay.setPrntOrderId(id);
 				subOrderLogPay.setOutOrderId(orderInfoDtoList.get(i).getSubOutOrdId());
-				subOrderLogPay.setPayOrderOvertime(orderLogPay.getPayOrderOvertime());//订单超时时间
-				subOrderLogPay.setRequestTime(LocalDateTime.now());//请求时间
+				//订单超时时间
+				subOrderLogPay.setPayOrderOvertime(orderLogPay.getPayOrderOvertime());
+				//请求时间
+				subOrderLogPay.setRequestTime(LocalDateTime.now());
 				subOrderLogPay.setFunderId(orderInfoDtoList.get(i).getFunderId());
-				subOrderLogPay.setBizType("02");//支付类型 -还款
-				subOrderLogPay.setOrderStatus("1");//1 已下单、2 支付中、3 已支付、 4 已取消
-				subOrderLogPay.setOrderStatusDesc("已下单");
+				//支付类型 -还款
+				subOrderLogPay.setBizType("02");
+				//1 待支付、2 支付中、3 已支付、 4 已取消
+				subOrderLogPay.setOrderStatus("1");
+				subOrderLogPay.setOrderStatusDesc("待支付");
+				//支付场景 04-手动还款
+				subOrderLogPay.setBizScenes("04");
 				subOrderLogPay.setDevcInfo(reqDto.getDevcInfo());
 				PaymentOrderInfoDto subPaymentOrderInfoDto = reqDto.getOrderInfo();
 				BeanUtils.copyProperties(subPaymentOrderInfoDto, subOrderLogPay);
-				subOrderLogPay.setRepayOriOrderId(orderInfoDtoList.get(i).getOriOrderId());//付款源订单号
-				subOrderLogPay.setIouId(orderInfoDtoList.get(i).getIouId());//借据号
-				subOrderLogPay.setRepayPlanId(orderInfoDtoList.get(i).getRepayPlanId());//还款订单编号
-				orderLogPayService.saveInfo(subOrderLogPay);
+				//子订单金额
+				subOrderLogPay.setPayAmt(orderInfoDtoList.get(i).getAmt());
+				subOrderLogPay.setOrderSumAmt(null);
+				subOrderLogPay.setOrderPayAmt(orderInfoDtoList.get(i).getAmt());
+				//支付源订单号
+				subOrderLogPay.setRepayOriOrderId(orderInfoDtoList.get(i).getOriOrderId());
+				//借据号
+				subOrderLogPay.setIouId(orderInfoDtoList.get(i).getIouId());
+				//还款订单编号
+				subOrderLogPay.setRepayPlanId(orderInfoDtoList.get(i).getRepayPlanId());
+				orderLogPayService.saveRepayInfo(subOrderLogPay);
 			}
 			//返回参数
 			OrderPaymentCreateRespDto orderPaymentCreateRespDto = new OrderPaymentCreateRespDto();

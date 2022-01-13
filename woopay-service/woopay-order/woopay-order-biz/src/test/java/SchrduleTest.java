@@ -1,5 +1,7 @@
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpUtil;
 import com.sunyard.woopay.service.order.WoopayOrderApplication;
-import com.sunyard.woopay.service.order.schedule.OrderCloseSchedule;
+import com.sunyard.woopay.service.order.schedule.*;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,8 +23,43 @@ public class SchrduleTest {
 	@Autowired
 	private OrderCloseSchedule orderCloseSchedule;
 
+	@Autowired
+	private PaySplitSchedule paySplitSchedule;
+
+	@Autowired
+	private RefundSplitSchedule refundSplitSchedule;
+
+	@Autowired
+	private GallerySplitSchedule gallerySplitSchedule;
+
+	@Autowired
+	private GallerySplitQuerySchedule gallerySplitQuerySchedule;
+
 	@Test
 	public void orderCloseTest(){
 		orderCloseSchedule.orderClose();
+	}
+
+	@Test
+	public void repayAcctTest(){
+		String apiUrl = "http://localhost:8083/trade/query";
+		HttpRequest post = HttpUtil.createPost(apiUrl);
+	}
+
+	@Test
+	public void paySplitTest(){
+		paySplitSchedule.splitAcctSchedule();
+	}
+
+	@Test
+	public void refundSplitTest(){ refundSplitSchedule.refundSplitSchedule();
+	}
+
+	@Test
+	public void gallerySplitTest(){ gallerySplitSchedule.gallerySplit();
+	}
+
+	@Test
+	public void gallerySplitQueryTest(){ gallerySplitQuerySchedule.gallerySplitQuery();
 	}
 }

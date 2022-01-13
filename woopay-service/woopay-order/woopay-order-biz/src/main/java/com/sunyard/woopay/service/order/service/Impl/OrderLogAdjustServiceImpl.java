@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.AdjustAcctStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
@@ -29,6 +30,7 @@ import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -45,6 +47,7 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogAdjust.setAdjustMktStatus("0");
 		orderLogAdjust.setAdjustAcctStatus("0");
+		orderLogAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.ADJUSTED.getCode());
 		orderLogAdjust.setCurrency("CNY");
 		orderLogAdjust.setDeletedFlag("0");//未删除标记
 		orderLogAdjust.setUpdatedTime(currentTime);
@@ -56,6 +59,7 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 	public List<OrderLogAdjust> queryByOrderId(String orderId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("ORDER_ID",orderId);
+		queryWrapper.eq("adjust_acct_status", AdjustAcctStatusEnum.ADJUSTED.getCode());
 		return baseMapper.selectList(queryWrapper);
 	}
 
@@ -88,7 +92,27 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		return queryOrderLogAdjustRespDto;
 	}
 
+	@Override
+	public List<OrderLogAdjust> getByAdjustMktId(String adjustMktId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("adjust_mkt_id",adjustMktId);
+		queryWrapper.eq("adjust_acct_status", AdjustAcctStatusEnum.ADJUSTED.getCode());
+		return baseMapper.selectList(queryWrapper);
+	}
 
 
+	@Override
+	public boolean returnByOrderId(String orderId) {
+		List<OrderLogAdjust> list = queryByOrderId(orderId);
+		List<OrderLogAdjust> finallyList = new ArrayList<>();
+		for(OrderLogAdjust orderLogAdjust : list){
+			OrderLogAdjust ord = new OrderLogAdjust();
+			ord.setAdjustId(orderLogAdjust.getAdjustId());
+			ord.setAdjustAcctStatus(AdjustAcctStatusEnum.BACK.getCode());
+			ord.setUpdatedTime(LocalDateTime.now());
+			finallyList.add(ord);
+		}
+		return super.updateBatchById(finallyList);
+	}
 
 }

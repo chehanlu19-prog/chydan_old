@@ -2,7 +2,9 @@ package com.sunyard.woopay.exchange.service.Impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -14,6 +16,8 @@ import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
@@ -25,6 +29,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -55,20 +60,41 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		//校验支付订单信息
 		R result= validateOrderInfo(reqContentDto);
 		if(result.isFail()){
-			orderAdjustRespDto.setResult("F");
-			orderAdjustRespDto.setResultMsg(result.getMsg());
-			return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
+			return ApiRespDto.fail("F",result.getMsg());
 		}
 		PayOrderQueryInfoRespDto orderLogPayDto = (PayOrderQueryInfoRespDto)result.getData();
 		//校验订单调整信息
+		Map<String,BigDecimal> map = new HashMap<>();//构建一个<机构号、营销总金额>的map，检查营销账户是否充足
 		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 		for(OrderAdjustDto adjustDto : orderAdjustList){
 			//校验订单调整信息
-			R res = validateAdjust(adjustDto,orderLogPayDto);
-			if(res.isFail()){
-				orderAdjustRespDto.setResult("F");
-				orderAdjustRespDto.setResultMsg(res.getMsg());
-				return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto));
+			R<ElecBookPo> r = accountServiceFeign.findOne(adjustDto.getOutAcctNo(), AcctBookTypeEnum.MKT_BOOK.getCode(), SecurityConstants.FROM_IN);
+			if(r.isFail()){
+				return ApiRespDto.fail("F",r.getMsg());
+			}
+			if(map.containsKey(r.getData().getBlngSrcId())){
+				BigDecimal amt = map.get(r.getData().getBlngSrcId());
+				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));
+			}else {
+				map.put(r.getData().getBlngSrcId(),new BigDecimal(adjustDto.getAdjustAmt()));
+			}
+		}
+
+		//检查营销账户是否充足
+		for (Map.Entry<String, BigDecimal> entry : map.entrySet()) {
+			log.info("查询该机构的营销账簿信息");
+			BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
+			bookQueryReqDto.setBlngSrcId(entry.getKey());
+			bookQueryReqDto.setBookType(AcctBookTypeEnum.MKT_BOOK.getCode());
+			R<BookQueryRespDto> bookQueryRespDtoR = accountServiceFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+			if(bookQueryRespDtoR.isFail()){
+				return ApiRespDto.fail("F",bookQueryRespDtoR.getMsg());
+			}
+			if(!bookQueryRespDtoR.getData().getStatus().equals(AcctBookStatusEnum.NORMAL.getCode())){
+				return ApiRespDto.fail("F","营销账簿状态异常");
+			}
+			if(bookQueryRespDtoR.getData().getUsableAmt().compareTo(entry.getValue())==-1){
+				return ApiRespDto.fail("F","营销账户余额不足");
 			}
 		}
 
@@ -115,24 +141,12 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			return r;
 		}
 		PayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
-		if(!orderLogPayRespDto.getOrderStatus().equals("1")){
-			return R.failed("订单状态异常");
+		if(!orderLogPayRespDto.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
+			return R.failed("该订单为非可调整状态");
 		}
 		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
 		return R.ok(orderLogPayRespDto);
 	}
 
-	/**
-	 * 校验订单调整信息
-	 */
-	private R validateAdjust(OrderAdjustDto adjustDto,PayOrderQueryInfoRespDto orderLogPay) {
-		//去账户中心查询营销账簿信息
-		R<ElecBookPo> r = accountServiceFeign.findOne(adjustDto.getOutAcctNo(), AcctBookTypeEnum.MKT_BOOK.getCode(), SecurityConstants.FROM_IN);
-		log.info("账户中心查询结果：【{}】", r);
-		if(r.isFail()){
-			return r;
-		}
-		return R.ok(r);
-	}
 
 }

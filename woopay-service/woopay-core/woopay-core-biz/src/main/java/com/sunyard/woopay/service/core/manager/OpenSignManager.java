@@ -152,7 +152,7 @@ public class OpenSignManager {
         try {
             // 1、查询商户信息
             CoreOrganInfo coreOrganInfo = coreOrganInfoService.getById(incomeApplyInfoDto.getOrganId());
-            if(null == coreOrganInfo){
+            if (null == coreOrganInfo) {
                 return R.failed("未查询到商户记录！");
             }
             // 2、查询收单通道，暂不支持多通道
@@ -161,7 +161,7 @@ public class OpenSignManager {
             queryWrapper.orderByAsc("GALLERY_ID");
             CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoService.getOne(queryWrapper);
             log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
-            if(null == coreAcqGalleryInfo){
+            if (null == coreAcqGalleryInfo) {
                 return R.failed("未查询到收单通道！");
             }
             // 3、组装请求参数
@@ -170,14 +170,14 @@ public class OpenSignManager {
             // 4、调用账户中心-商户进件申请接口
             R result = accountServiceFeign.incomeApply(userIncomeApplyReqDto);
             log.info("商户进件申请，调用账户中心，回执：{}", JSONUtil.toJsonStr(result));
-            if(result.isFail()){
+            if (result.isFail()) {
                 log.error("商户进件申请失败，原因：{}", JSONUtil.toJsonStr(result));
                 return R.failed(result.getMsg());
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
-                if(StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")){
-					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
-					coreOrganInfoService.updateById(coreOrganInfo);
+                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")) {
+                    coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
+                    coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("商户进件受理成功！");
                 } else {
                     return R.failed(respDto.getResultMsg());
