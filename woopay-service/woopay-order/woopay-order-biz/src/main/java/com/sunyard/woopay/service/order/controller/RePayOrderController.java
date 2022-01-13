@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
+import com.sunyard.woopay.service.order.dto.req.AdjustCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.RePayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.manager.RepayOrderManager;
 import io.swagger.annotations.Api;
@@ -59,5 +60,19 @@ public class RePayOrderController {
 	public R updateOrderRepayStatus(@RequestBody RePayOrderQueryReqDto req) {
 		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
 		return repayOrderManager.rePayOrderQueryInfo(req);
+	}
+
+	/**
+	 * 创建订单调整表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "创建订单调整表", notes = "创建订单调整表")
+	@PostMapping( value = "/adjust/create" )
+	@ParamVerify
+	public R repayAdjustCreate(@RequestBody AdjustCreateReqDto req) {
+		log.info("创建订单调整表请求参数:{}", JSON.toJSON(req));
+		return repayOrderManager.repayAdjustCreate(req);
 	}
 }
