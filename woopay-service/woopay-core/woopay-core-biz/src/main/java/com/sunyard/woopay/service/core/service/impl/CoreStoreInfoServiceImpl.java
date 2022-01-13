@@ -193,13 +193,15 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			log.info("商户异常，请联系管理员！");
 			return R.failed("商户异常，请联系管理员！");
 		}
+		makeExcelUpload(storeVOList,file.getOriginalFilename());
+		log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
 		//记录文件日志
 		CoreBizFile coreBizFile=new CoreBizFile();
 		String fileId=sequence.nextNo();
 		coreBizFile.setId(fileId);
 		coreBizFile.setBucketName(ossProperties.getBucketName());
 		coreBizFile.setBizDate(DateUtils.getDate());
-		coreBizFile.setBizFile(file.getName());
+		coreBizFile.setBizFile(file.getOriginalFilename());
 		coreBizFile.setBizType("01");
 		coreBizFile.setDeletedFlag("0");
 		coreBizFile.setStatus("0");
@@ -207,13 +209,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		coreBizFile.setOrganId(woopayUser.getOrganId());
 		coreBizFile.setCreatedTime(LocalDateTime.now());
 		coreBizFile.setUpdatedTime(LocalDateTime.now());
-//		coreBizFileMapper.insert(coreBizFile);
 		log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
-		//
-		InputStream is=file.getInputStream();
-		Boolean result=ossService.upload(file.getOriginalFilename(),file.getInputStream());
-
-
 
 		// 通用校验获取失败的数据
 		List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
@@ -319,6 +315,27 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 		}
 		return filename;
+	}
+
+	public String makeExcelUpload(List<StoreExcelVo> storeVOList,String fileName){
+		try {
+			ByteArrayOutputStream os = new ByteArrayOutputStream();
+			log.info("需要导入的门店条数: " + storeVOList.size() + "条。");
+
+			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelErrorVo.class).sheet("门店失败记录");
+			excelWriter.doWrite(storeVOList);
+			byte[] content = os.toByteArray();
+			InputStream is = new ByteArrayInputStream(content);
+			//上传至oss文件服务器
+			Boolean result=ossService.upload(fileName,is);
+			if(! result){
+				throw new RuntimeException("文件上传文件服务器失败！");
+			}
+
+		}finally {
+
+		}
+		return fileName;
 	}
 
 	public String makeExcelSucc(int count,int succCount){
