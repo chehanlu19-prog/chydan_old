@@ -1,16 +1,22 @@
 import cn.hutool.http.HttpUtil;
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.mq.servcie.RabbitService;
+import com.sunyard.woopay.service.channel.cpcn.WoopayChannelCpcnApplication;
 import com.sunyard.woopay.service.channel.cpcn.config.MqExchangeConfig;
 import com.sunyard.woopay.service.channel.cpcn.config.OrderNotifyQueueConfig;
 import com.sunyard.woopay.service.channel.cpcn.service.NotifyService;
+import com.sunyard.woopay.service.channel.cpcn.tools.PageMessageTool;
+import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import cpcn.institution.tools.util.Base64;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
 import payment.api.notice.NoticeResponse;
 
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -22,7 +28,7 @@ import java.util.Map;
  **/
 @Slf4j
 @Component
-//@SpringBootTest(classes = WoopayChannelCpcnApplication.class)
+@SpringBootTest(classes = WoopayChannelCpcnApplication.class)
 public class NotifyTest {
 
 	@Autowired
@@ -87,5 +93,26 @@ public class NotifyTest {
 		log.debug("notify response message=[{}]", resMessage);
 		// 生成发送报文
 		System.out.println(resMessage);
+	}
+
+	@Test
+	public void sendRepayMessage() throws Exception {
+		PayNotifyDto payNotifyDto = new PayNotifyDto();
+		payNotifyDto.setTxSN("534044626814763008");
+		payNotifyDto.setOrderNo("534031636560347136");
+		payNotifyDto.setAmount("25");
+		payNotifyDto.setStatus("30");
+		payNotifyDto.setPaymentWay("80");
+		payNotifyDto.setPayeeUserFee("25");
+		payNotifyDto.setPayerUserFee("25");
+		payNotifyDto.setResponseTime(String.valueOf(new Date()));
+		payNotifyDto.setResponseCode("2000");
+		payNotifyDto.setResponseMessage("OK.");
+		String message = JSONUtil.toJsonStr(payNotifyDto);
+		//组装队列消息
+		String messageDto = new PageMessageTool().pageMessageDto(message);
+		log.info("发送通知json数据={}",messageDto);
+		//发送通知消息
+		rabbitService.send(messageDto, mqExchangeConfig.getExchangeName(), config.getRouteKey());
 	}
 }
