@@ -1,10 +1,25 @@
 <template>
   <div class="mod-config">
     <basic-container>
+      <el-form :inline="true" :model="searchForm" class="demo-form-inline" label-width="80px">
+        <el-form-item label="门店编号:">
+          <el-input v-model="searchForm.storeId" placeholder="请输入门店编号"></el-input>
+        </el-form-item>
+        <el-form-item label="门店名称:">
+          <el-input v-model="searchForm.storeName" placeholder="请输入门店名称"></el-input>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" @click="searchDataList">搜索</el-button>
+          <el-button @click="resetForm" icon="el-icon-delete">清空</el-button>
+        </el-form-item>
+      </el-form>
+
       <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
         <el-form-item>
           <el-button v-if="permissions.core_corestoreinfo_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>
-          <el-button v-if="permissions.core_corestoreinfo_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>
+          <el-button v-if="permissions.core_corestoreinfo_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导入模板下载</el-button>
+          <el-button v-if="permissions.core_corestoreinfo_export"   @click="exportExcel()">批量生成静态码</el-button>
+          <el-button v-if="permissions.core_corestoreinfo_export"  @click="exportExcel()">批量导出静态码</el-button>
         </el-form-item>
       </el-form>
 
@@ -14,17 +29,14 @@
                 border
                 v-loading="dataListLoading">
                       <el-table-column
-                    prop="id"
-                    header-align="center"
-                    align="center"
-                    label="编号">
+                        type="index" width="50" label="序号" align="center">
             </el-table-column>
-                      <el-table-column
+                    <!--  <el-table-column
                     prop="organtId"
                     header-align="center"
                     align="center"
                     label="机构编号">
-            </el-table-column>
+            </el-table-column>-->
                       <el-table-column
                     prop="deptId"
                     header-align="center"
@@ -71,9 +83,12 @@
                     prop="status"
                     header-align="center"
                     align="center"
-                    label="状态：00-正常 01-关闭">
+                    label="状态">
+                        <template slot-scope="scope">
+                          <span>{{scope.row.status=='00'?'正常':'关闭'}}</span>
+                        </template>
             </el-table-column>
-                      <el-table-column
+                      <!--<el-table-column
                     prop="deletedFlag"
                     header-align="center"
                     align="center"
@@ -90,14 +105,19 @@
                     header-align="center"
                     align="center"
                     label="更新时间">
-            </el-table-column>
+            </el-table-column>-->
                     <el-table-column
                   header-align="center"
                   align="center"
-                  label="操作">
+                  label="操作" width="200">
             <template slot-scope="scope">
               <el-button v-if="permissions.core_corestoreinfo_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
               <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">删除</el-button>
+              <div>
+                <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">生成静态码</el-button>
+                <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">导出静态码</el-button>
+              </div>
+
             </template>
           </el-table-column>
         </el-table>
@@ -137,7 +157,8 @@
         pageSize: 10,
         totalPage: 0,
         dataListLoading: false,
-        addOrUpdateVisible: false
+        addOrUpdateVisible: false,
+        blngSrcIdList:[]
       }
     },
     components: {
@@ -150,6 +171,13 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      searchDataList(){
+        this.pageIndex=1;
+        this.getDataList();
+      },
+      resetForm(){
+        this.$refs.searchForm.resetFields()
+      },
       // 获取数据列表
       getDataList () {
         this.dataListLoading = true

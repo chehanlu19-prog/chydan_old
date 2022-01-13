@@ -3,12 +3,18 @@
     :title="!dataForm.id ? '新增' : '修改'"
     :close-on-click-modal="false"
     :visible.sync="visible">
-    <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="80px">
-    <el-form-item label="机构编号" prop="organtId">
+    <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="100px">
+   <!-- <el-form-item label="机构编号" prop="organtId">
       <el-input v-model="dataForm.organtId" placeholder="机构编号"></el-input>
-    </el-form-item>
-    <el-form-item label="部门编号" prop="deptId">
-      <el-input v-model="dataForm.deptId" placeholder="部门编号"></el-input>
+    </el-form-item>-->
+    <el-form-item label="所属部门" prop="deptId">
+      <avue-input-tree
+        style="width: 100%"
+        v-model="dataForm.deptId"
+        :dic="treeDeptData"
+        :props="defaultProps"
+        placeholder="请选择所属部门"
+      />
     </el-form-item>
     <el-form-item label="门店编号" prop="storeId">
       <el-input v-model="dataForm.storeId" placeholder="门店编号"></el-input>
@@ -16,22 +22,27 @@
     <el-form-item label="门店名称" prop="storeName">
       <el-input v-model="dataForm.storeName" placeholder="门店名称"></el-input>
     </el-form-item>
-    <el-form-item label="门店地址" prop="storeAddr">
-      <el-input v-model="dataForm.storeAddr" placeholder="门店地址"></el-input>
-    </el-form-item>
-    <el-form-item label="门店电话" prop="storePhone">
-      <el-input v-model="dataForm.storePhone" placeholder="门店电话"></el-input>
-    </el-form-item>
     <el-form-item label="门店联系人" prop="contactPerson">
       <el-input v-model="dataForm.contactPerson" placeholder="门店联系人"></el-input>
     </el-form-item>
     <el-form-item label="门店联系人手机号" prop="contactPersonPhone">
       <el-input v-model="dataForm.contactPersonPhone" placeholder="门店联系人手机号"></el-input>
     </el-form-item>
-    <el-form-item label="状态：00-正常 01-关闭" prop="status">
-      <el-input v-model="dataForm.status" placeholder="状态：00-正常 01-关闭"></el-input>
+    <el-form-item label="门店电话" prop="storePhone">
+      <el-input v-model="dataForm.storePhone" placeholder="门店电话"></el-input>
     </el-form-item>
-    <el-form-item label="删除标记：0 正常 1 删除" prop="deletedFlag">
+    <el-form-item label="门店地址" prop="storeAddr">
+      <el-input v-model="dataForm.storeAddr"  type="textarea"
+                :autosize="{ minRows: 2, maxRows: 4}" placeholder="门店地址请至少输入五个字符"></el-input>
+    </el-form-item>
+
+    <el-form-item label="状态" prop="status" v-if="dataForm.id">
+      <el-select v-model="dataForm.status" placeholder="请选择">
+        <el-option label="正常" value="00"></el-option>
+        <el-option label="关闭" value="01"></el-option>
+      </el-select>
+    </el-form-item>
+   <!-- <el-form-item label="删除标记：0 正常 1 删除" prop="deletedFlag">
       <el-input v-model="dataForm.deletedFlag" placeholder="删除标记：0 正常 1 删除"></el-input>
     </el-form-item>
     <el-form-item label="创建时间" prop="createdTime">
@@ -39,7 +50,7 @@
     </el-form-item>
     <el-form-item label="更新时间" prop="updatedTime">
       <el-input v-model="dataForm.updatedTime" placeholder="更新时间"></el-input>
-    </el-form-item>
+    </el-form-item>-->
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="visible = false">取消</el-button>
@@ -50,15 +61,29 @@
 
 <script>
     import {getObj, addObj, putObj} from '@/api/core/corestoreinfo'
+    import { mapState } from "vuex";
+    import { fetchTree } from "@/api/admin/dept";
+    import { isvalidatemobile } from "@/util/validate";
 
     export default {
     data () {
+      const validatePhone = (rule, value, callback) => {
+        if(value){
+          if (isvalidatemobile(value)[0]) {
+            callback(new Error(isvalidatemobile(value)[1]));
+          } else {
+            callback();
+          }
+        }else{
+          callback();
+        }
+
+      };
       return {
         visible: false,
         canSubmit: false,
         dataForm: {
           id: 0,
-          organtId: '',
           deptId: '',
           storeId: '',
           storeName: '',
@@ -67,9 +92,6 @@
           contactPerson: '',
           contactPersonPhone: '',
           status: '',
-          deletedFlag: '',
-          createdTime: '',
-          updatedTime: ''
         },
         dataRule: {
           organtId: [
@@ -85,21 +107,23 @@
             { required: true, message: '门店名称不能为空', trigger: 'blur' }
           ],
           storeAddr: [
-            { required: true, message: '门店地址不能为空', trigger: 'blur' }
+            { required: false, message: '门店地址不能为空', trigger: 'blur' },
+            {min:5,message: '至少五个字符'}
           ],
-          storePhone: [
+        /*  storePhone: [
             { required: true, message: '门店电话不能为空', trigger: 'blur' }
-          ],
+          ],*/
           contactPerson: [
             { required: true, message: '门店联系人不能为空', trigger: 'blur' }
           ],
           contactPersonPhone: [
-            { required: true, message: '门店联系人手机号不能为空', trigger: 'blur' }
+            { required: true, message: '门店联系人手机号不能为空', trigger: 'blur' },
+            { validator: validatePhone, trigger: 'blur' }
           ],
           status: [
-            { required: true, message: '状态：00-正常 01-关闭不能为空', trigger: 'blur' }
+            { required: true, message: '状态不能为空', trigger: 'blur' }
           ],
-          deletedFlag: [
+         /* deletedFlag: [
             { required: true, message: '删除标记：0 正常 1 删除不能为空', trigger: 'blur' }
           ],
           createdTime: [
@@ -107,12 +131,33 @@
           ],
           updatedTime: [
             { required: true, message: '更新时间不能为空', trigger: 'blur' }
-          ]
-        }
+          ]*/
+        },
+        treeDeptData: [],
+        defaultProps: {
+          label: "name",
+          value: "id"
+        },
       }
     },
-    methods: {
-      init (id) {
+      computed: {
+        ...mapState({
+          userInfo: (state) => state.user.userInfo,
+        }),
+      },
+      created() {
+        this.getTreeselect()
+      },
+      methods: {
+      getTreeselect() {
+        fetchTree({
+          organId:this.userInfo.organId,
+          organType:this.userInfo.organType
+        }).then(response => {
+          this.treeDeptData = response.data.data || []
+        });
+      },
+      async init (id) {
         this.dataForm.id = id || 0;
         this.visible = true;
         this.canSubmit = true;
