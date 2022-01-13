@@ -27,8 +27,8 @@
 
       <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
         <el-form-item>
-          <el-button v-if="permissions.core_corebizfile_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>
-          <el-button v-if="permissions.core_corebizfile_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>
+<!--          <el-button v-if="permissions.core_corebizfile_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>-->
+<!--          <el-button v-if="permissions.core_corebizfile_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>-->
         </el-form-item>
       </el-form>
 
@@ -127,8 +127,9 @@
                   align="center"
                   label="操作">
             <template slot-scope="scope">
-              <el-button v-if="permissions.core_corebizfile_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
-              <el-button v-if="permissions.core_corebizfile_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">删除</el-button>
+<!--              <el-button v-if="permissions.core_corebizfile_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>-->
+<!--              <el-button v-if="permissions.core_corebizfile_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">删除</el-button>-->
+              <el-button type="text" size="small" icon="el-icon-download" @click="download(scope.row, scope.index)">下载</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -242,7 +243,14 @@
       //  导出excel
       exportExcel() {
         this.downBlobFile('/core/corebizfile/export', this.searchForm,'corebizfile.xlsx')
-      }
+      },
+      download: function(row, index) {
+        this.downBlobFile(
+          "/core/corebizfile/" + row.bucketName + "/" + row.resultFile,
+          this.searchForm,
+          row.resultFile
+        );
+      },
     }
   }
 </script>
