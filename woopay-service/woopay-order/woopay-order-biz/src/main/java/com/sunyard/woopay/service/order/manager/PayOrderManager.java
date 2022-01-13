@@ -193,12 +193,15 @@ public class PayOrderManager {
             if (StringUtils.isNotEmpty(reqDto.getPrntOrderId())) {
                 queryWrapper.eq("prnt_order_id", reqDto.getPrntOrderId());
             }
+			PayOrderQueryInfoListRespDto listRespDto = new PayOrderQueryInfoListRespDto();
             List<OrderLogPay> list = orderLogPayService.list(queryWrapper);
             List<PayOrderQueryInfoRespDto> respDtos = new ArrayList<>();
             for (OrderLogPay orderLogPay : list) {
-                respDtos.add(orderRespDto(orderLogPay));
+				PayOrderQueryInfoRespDto queryInfoRespDto = orderRespDto(orderLogPay);
+				respDtos.add(queryInfoRespDto);
             }
-            return R.ok(respDtos);
+			listRespDto.setPayOrderQueryInfoRespDtoList(respDtos);
+            return R.ok(listRespDto);
         } catch (Exception e) {
             log.error("查询订单列表，发送请求失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());

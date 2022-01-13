@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RepayPlanStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -15,7 +16,7 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
-import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
@@ -33,11 +34,9 @@ import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.order.dto.req.*;
-import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
-import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
-import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
-import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
+import com.sunyard.woopay.service.order.dto.resp.*;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import net.logstash.logback.encoder.org.apache.commons.lang.StringEscapeUtils;
@@ -89,6 +88,9 @@ public class GalleryRepayOrderManager {
 	@Value("${woopay.platformName}")
 	private String platformName;
 
+	@Value("${pay.method.query.funderId}")
+	private String funderId ;
+
 	public ApiRespDto<String> galleryRepayOrderCreate(OrderRepaymentPayReqDto reqContentDto) {
 		try{
 			reqContentDto.validateParam();
@@ -97,7 +99,7 @@ public class GalleryRepayOrderManager {
 			//去支付通道下支付订单
 			OrderPayRespDto orderPayRespDto = customerPay(orderLogPayDto,reqContentDto);
 			log.info("下单结果：【{}】", orderPayRespDto);
-			return ApiRespDto.success(ResponseDto.successResp(null));
+			return ApiRespDto.success(ResponseDto.successResp(orderPayRespDto));
 		}catch (Exception e){
 			log.error("通道下单异常失败！！！", e);
 			return ApiRespDto.fail(RespCode.FAIL.value(), e.getMessage());
@@ -117,7 +119,7 @@ public class GalleryRepayOrderManager {
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
-		log.info("收到订单服务返回的支付订单信息：【{}】", respDto);
+		log.info("收到订单服务返回的父支付订单信息：【{}】", respDto);
 
 		//校验查询出来的订单信息
 		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getPayAmt())!=0){
@@ -146,27 +148,32 @@ public class GalleryRepayOrderManager {
 			log.info("查询并遍历子订单信息");
 			PayOrdQryBatchReqDto payOrdQryBatchReqDto = new PayOrdQryBatchReqDto();
 			payOrdQryBatchReqDto.setPrntOrderId(respDto.getOrderId());
-			R<List<PayOrderQueryInfoRespDto>> r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
+			R r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
 			log.info("获取到的子支付订单信息：【{}】", r3.getData());
 			if(r3.isFail()){
 				throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 			}
-			if(r3.getData().size() == 0){
+			if(r3.getData() == null){
 				throw new OrderPayDealException(OrderPayDealError.NO_SH_REPAY_ORDER_ERROR);
 			}
-			List<PayOrderQueryInfoRespDto> orderLogPayList = r3.getData();
+			PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
+			List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
 			for(PayOrderQueryInfoRespDto orderLogPay : orderLogPayList) {
 				if (!orderLogPay.getPrntOrderId().equals(orderLogPay.getOrderId())){
 					//根据还款计划编号查询借据和还款计划信息
+					log.info("子订单对应的借据还款计划查询入参：repayPlanId={}",orderLogPay.getRepayPlanId());
 					R r = intoFeign.queryRepaymentById(orderLogPay.getRepayPlanId());
 					if (r.isFail()) {
 						String msg = "还款计划不存在，还款计划编号：" + orderLogPay.getRepayPlanId();
 						throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
 					}
 					RepayPlanListRespDto repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);
-					if (!RepayPlanStatusEnum.NOT_REPAY.getCode().equals(repayPlanListRespDto.getRepayStatus())){
+					log.info("子订单对应的借据还款计划：{}",repayPlanListRespDto);
+					if (!RepayPlanStatusEnum.NOT_REPAY.getCode().equals(repayPlanListRespDto.getRepayStatus()) || !RepayPlanStatusEnum.OVERDUE.getCode().equals(repayPlanListRespDto.getRepayStatus())){
 						throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
 					}
+					respDto.setMerchantId(orderLogPay.getMerchantId());
+					respDto.setFunderId(orderLogPay.getFunderId());
 				}
 			}
 		}
@@ -211,12 +218,11 @@ public class GalleryRepayOrderManager {
 		OrderColseDto.setTxSN(sequence.nextNo());
 		log.info("订单关闭输入信息：【{}】", OrderColseDto);
 		R r = cpcnServiceFeign.orderColse(OrderColseDto);
-		log.info("订单关闭返回结果：{}",r);
 		if(r.isFail() || r.getData()==null){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_CLOSE_ERROR);
 		}
 		OrderColseResDto orderColseResDto = ConvertUtils.convertData(r.getData(),OrderColseResDto.class);
-		log.info("支付通道返回信息:{}",r);
+		log.info("订单关闭返回结果:{}",orderColseResDto);
 		//关单状态，10=关单成功，20=关单失败
 		if(orderColseResDto.getStatus().equals("20")){
 			throw new OrderPayDealException(orderColseResDto.getResponseCode(),orderColseResDto.getResponseMessage());
@@ -264,8 +270,8 @@ public class GalleryRepayOrderManager {
 		payApiDto.setGoodsName(orderLogPay.getSubject());
 		//设置收款用户信息参数
 		ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
-		elecAcctQueryReqDto.setBlngSrcTp("M");
-		elecAcctQueryReqDto.setBlngSrcId(orderLogPay.getMerchantId());
+		elecAcctQueryReqDto.setBlngSrcTp("F");
+		elecAcctQueryReqDto.setBlngSrcId(funderId);
 		elecAcctQueryReqDto.setGalleryId(orderLogPay.getGalleryId());
 		log.info("查询商户收款户信息入参：{}",elecAcctQueryReqDto);
 		R res = accountServiceFeign.queryElecAcct(elecAcctQueryReqDto);
@@ -302,32 +308,35 @@ public class GalleryRepayOrderManager {
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
 			PayOrdQryBatchReqDto payOrdQryBatchReqDto = new PayOrdQryBatchReqDto();
 			payOrdQryBatchReqDto.setPrntOrderId(orderLogPay.getOrderId());
-			R<List<OrderLogPay>> r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
+			R r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
 			log.info("分账-获取到的子支付订单信息：【{}】", r3.getData());
 			if(r3.isFail()){
 				throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 			}
-			if(r3.getData().size() == 0){
+			if(r3.getData() == null){
 				throw new OrderPayDealException(OrderPayDealError.NO_SH_REPAY_ORDER_ERROR);
 			}
-			List<OrderLogPay> orderLogPayList = r3.getData();
-			for(OrderLogPay subOrder : orderLogPayList) {
-				ElecAcctQueryReqDto elecAcctQueryReqDto1 = new ElecAcctQueryReqDto();
-				elecAcctQueryReqDto1.setBlngSrcTp("F");
-				elecAcctQueryReqDto1.setBlngSrcId(subOrder.getFunderId());
-				elecAcctQueryReqDto1.setGalleryId(subOrder.getGalleryId());
-				R r4 = accountServiceFeign.queryElecAcct(elecAcctQueryReqDto1);
-				if(r4.isFail()){
-					throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_MAIN_ERROR);
+			PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
+			List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
+			for(PayOrderQueryInfoRespDto subOrder : orderLogPayList) {
+				if (!subOrder.getOrderId().equals(subOrder.getPrntOrderId())){
+					ElecAcctQueryReqDto elecAcctQueryReqDto1 = new ElecAcctQueryReqDto();
+					elecAcctQueryReqDto1.setBlngSrcTp("F");
+					elecAcctQueryReqDto1.setBlngSrcId(subOrder.getFunderId());
+					elecAcctQueryReqDto1.setGalleryId(subOrder.getGalleryId());
+					R r4 = accountServiceFeign.queryElecAcct(elecAcctQueryReqDto1);
+					if(r4.isFail()){
+						throw new OrderPayDealException(OrderPayDealError.NO_ACCT_INFO_MAIN_ERROR);
+					}
+					ElecAcctQueryRespDto elecAcctQueryRespDto1 = ConvertUtils.convertData(r4.getData(), ElecAcctQueryRespDto.class);
+					log.info("分账-查询账簿信息结果：【电子账簿信息{}】",elecAcctQueryRespDto1);
+					SplitItem splitMchFee = new SplitItem();
+					splitMchFee.setSplitTxSN(sequence.nextNo());
+					splitMchFee.setSplitUserID(elecAcctQueryRespDto1.getOutUserId());
+					//如果是单笔还款，则分账金额=父订单实付金额，如果是多笔，则分账金额为子订单对应还款计划金额
+					splitMchFee.setSplitAmount(String.valueOf(subOrder.getPayAmt()));
+					splitItems.add(splitMchFee);
 				}
-				ElecAcctQueryRespDto elecAcctQueryRespDto1 = ConvertUtils.convertData(r4.getData(), ElecAcctQueryRespDto.class);
-				log.info("分账-查询账簿信息结果：【电子账簿信息{}】",elecAcctQueryRespDto1);
-				SplitItem splitMchFee = new SplitItem();
-				splitMchFee.setSplitTxSN(sequence.nextNo());
-				splitMchFee.setSplitUserID(elecAcctQueryRespDto1.getOutUserId());
-				//如果是单笔还款，则分账金额=父订单实付金额，如果是多笔，则分账金额为子订单对应还款计划金额
-				splitMchFee.setSplitAmount(String.valueOf(subOrder.getPayAmt()));
-				splitItems.add(splitMchFee);
 			}
 			//分账结算域
 			payApiDto.setSplitItemsList(splitItems);
@@ -385,13 +394,23 @@ public class GalleryRepayOrderManager {
 			GalleryLogUpdateReqDto reqDto = new GalleryLogUpdateReqDto();
 			reqDto.setGalleryOrderId(galleryOrderId);
 			reqDto.setTrxStatus(GalleryOrderStatusEnum.PAYTING.getCode());
+			log.info("更新通道流水状态为支付中,galleryOrderId={}",galleryOrderId);
 			woopayOrderFeign.galleryLogUpdate(reqDto);
 			//更新支付流水状态为：支付中
-			PayOrderUpdateReqDto payReqDto = new PayOrderUpdateReqDto();
-			payReqDto.setOrderId(orderLogPay.getOrderId());
-			payReqDto.setOrderStatus(OrderStatusEnum.PAYING.getCode());
-			payReqDto.setOrderStatusDesc(OrderStatusEnum.PAYING.getMsg());
-			woopayOrderFeign.updateById(payReqDto);
+			PayOrdQryBatchReqDto payOrdQryBatchReqDto = new PayOrdQryBatchReqDto();
+			payOrdQryBatchReqDto.setPrntOrderId(orderLogPay.getOrderId());
+			R r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
+			log.info("更新支付流水状态-获取到的子支付订单信息：【{}】", r3.getData());
+			PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
+			List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
+			for(PayOrderQueryInfoRespDto subOrder : orderLogPayList) {
+				PayOrderUpdateReqDto payReqDto = new PayOrderUpdateReqDto();
+				payReqDto.setOrderId(subOrder.getOrderId());
+				payReqDto.setOrderStatus(OrderStatusEnum.PAYING.getCode());
+				payReqDto.setOrderStatusDesc(OrderStatusEnum.PAYING.getMsg());
+				log.info("更新支付流水状态为支付中,orderId={}",subOrder.getOrderId());
+				woopayOrderFeign.updateById(payReqDto);
+			}
 			//组装返回报文信息
 			orderPayRespDto.setResult("S");//处理结果
 			orderPayRespDto.setResultMsg(payApiResDto1.getResponseMessage());//结果描述
@@ -403,7 +422,7 @@ public class GalleryRepayOrderManager {
 	}
 
 	/**
-	 * 去订单中心新增支付订单流水信息
+	 * 去订单中心新增支付通道流水信息
 	 * @param payApiDto
 	 * @param orderLogPay
 	 * @return
@@ -419,19 +438,33 @@ public class GalleryRepayOrderManager {
 		//付款方名称
 		galleryCreateReqDto.setPyerName(orderLogPay.getCustomerName());
 		//收款方编号
-		galleryCreateReqDto.setPyeeNo(orderLogPay.getMerchantId());
+		galleryCreateReqDto.setPyeeNo(orderLogPay.getFunderId());
 		//收款方账号
 		galleryCreateReqDto.setPyeeId(payApiDto.getPayeeAccountNumber());
+		// 查询商户信息
+		log.info("查询商户信息入参，funderId={}",orderLogPay.getFunderId());
+		R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("f", orderLogPay.getFunderId()));
+		log.info("查询商户信息出参{}",r.getData());
+		CoreOrganInfo coreOrganInfo = r.getData();
+		if (coreOrganInfo == null) {
+			throw new BusinessProcessFailException(com.sunyard.woopay.common.core.util.enums.OrderPayDealError.MERCHANT_NOT_EXIST);
+		}
+		// 校验商户状态
+		if (!StringUtils.equals("00", coreOrganInfo.getStatus())) {
+			throw new BusinessProcessFailException(com.sunyard.woopay.common.core.util.enums.OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
+		}
 		//收款方名称
-		galleryCreateReqDto.setPyeeName(orderLogPay.getMerchantName());
+		galleryCreateReqDto.setPyeeName(coreOrganInfo.getName());
 		//交易金额
 		galleryCreateReqDto.setAmt(orderLogPay.getPayAmt());
 		galleryCreateReqDto.setRemark(JSONUtil.toJsonStr(payApiDto.getSplitItemsList()));
+		log.info("通道订单登记入参{}",galleryCreateReqDto);
 		R result = woopayOrderFeign.galleryCreate(galleryCreateReqDto);
 		if(result.isFail()){
 			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
 		}
 		GalleryCreateRespDto galleryCreateRespDto = ConvertUtils.convertData(result.getData(), GalleryCreateRespDto.class);
+		log.info("通道订单登记出参{}",galleryCreateRespDto);
 		return galleryCreateRespDto.getGalleryOrderId();
 	}
 }
