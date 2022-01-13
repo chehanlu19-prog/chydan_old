@@ -12,9 +12,10 @@ public enum QueryTypeEnum implements EnumAware {
 
 	QUERY_ALL("0", "查询所有"),
 	WAIT_PAYMENT("1", "待支付"),
-	WAIT_REIMBURSEMENT("3", "待还款"),
-	COMPLETED("6", "已完成"),
-	OVERDUE("7", "已逾期");
+	QUERY_REPAY_ALL("4", "查询所有待还款"),
+	QUERY_REPAY_DAYS("5", "查询14天内待还款"),
+	COMPLETED("7", "已完成"),
+	OVERDUE("8", "已逾期");
 
     private String code;
     private String msg;
