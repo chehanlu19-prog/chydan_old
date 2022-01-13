@@ -58,6 +58,14 @@
       <template slot-scope="scope" slot="retailerIdCardTna">
         <UPLOAD :imgData.sync="formDataOpenAccount.retailerIdCardTna" :disabled="true"/>
       </template>
+	  
+	  <template slot-scope="scope" slot="consigneeFace">
+	    <UPLOAD :imgData.sync="formDataOpenAccount.consigneeFace"/>
+	  </template>
+	  <template slot-scope="scope" slot="consigneeTna">
+	    <UPLOAD :imgData.sync="formDataOpenAccount.consigneeTna"/>
+	  </template>
+	  
       <!-- 跳转签约地址 -->
       <template slot-scope="scope" slot="redirectUrl">
         <span class="redirect-url" @click="jumpUrl">前往签约</span>
@@ -131,7 +139,7 @@ export default {
           await this.resolutionApplyData(res.data.data.apply);
           // 给一些默认值
           // 微信进件的模板编号默认
-          this.formDataOpenAccount.protocolNumber = "000110"
+          this.formDataOpenAccount.protocolNumber = ""
           this.formDataOpenAccount.organId = row.organId;
           this.openVisible = true;
           this.changeRule(0, true);
@@ -326,4 +334,5 @@ export default {
     cursor: pointer;
     border-bottom: 1px solid #409EFF;
   }
+  
 </style>
