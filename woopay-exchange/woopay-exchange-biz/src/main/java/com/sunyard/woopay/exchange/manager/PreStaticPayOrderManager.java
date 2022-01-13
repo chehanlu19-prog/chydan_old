@@ -140,15 +140,14 @@ public class PreStaticPayOrderManager {
         redisService.set(token, cache, cache.getActiveTime());
         //创建data信息
         String data = createPrecreateOrderData(orderDto, payStaticOrderCreateReqDto,token, mechartCreditQuota);
-        String url = cashierUrl + "?data=" + data;
+//        String url = cashierUrl + "?data=" + data;
         //返回成功信息
-        PrecreatePayOrderRespDto precreatePayOrderRespDto = new PrecreatePayOrderRespDto();
-        precreatePayOrderRespDto.setResult("S");
-        precreatePayOrderRespDto.setResultMsg("通过");
-        precreatePayOrderRespDto.setAppId(appId);
-        precreatePayOrderRespDto.setUrl(url);
+        PrecreateStaticPayOrderRespDto precreateStaticPayOrderRespDto = new PrecreateStaticPayOrderRespDto();
+        precreateStaticPayOrderRespDto.setResult("S");
+        precreateStaticPayOrderRespDto.setResultMsg("通过");
+        precreateStaticPayOrderRespDto.setData(data);
 		log.info("<========================静态码支付订单预创建结束========================>");
-        return ApiRespDto.success(ResponseDto.successResp(precreatePayOrderRespDto));
+        return ApiRespDto.success(ResponseDto.successResp(precreateStaticPayOrderRespDto));
     }
 
     private CustNameResultDto queryCustName(String customerId) {
