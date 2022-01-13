@@ -48,4 +48,6 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 
 	@Async
 	R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) throws IOException;
+
+	List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId);
 }

@@ -21,8 +21,16 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
+import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
+import com.sunyard.woopay.service.core.dto.req.StatCodeSaveDto;
+import com.sunyard.woopay.service.core.dto.resp.StaticCodeFlagRespDto;
+import com.sunyard.woopay.service.core.manager.CoreCodeInfoManager;
 import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
@@ -30,6 +38,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -40,87 +49,110 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/corecodeinfo" )
+@RequestMapping("/corecodeinfo")
 @Api(value = "corecodeinfo", tags = "静态码信息表管理")
 public class CoreCodeInfoController {
 
-    private final  CoreCodeInfoService coreCodeInfoService;
+	private final CoreCodeInfoService coreCodeInfoService;
 
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param coreCodeInfo 静态码信息表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('core_corecodeinfo_view')" )
-    public R getCoreCodeInfoPage(Page page, CoreCodeInfo coreCodeInfo) {
-        return R.ok(coreCodeInfoService.page(page, Wrappers.query(coreCodeInfo)));
-    }
+	@Autowired
+	private CoreCodeInfoManager coreCodeInfoManager;
 
-
-    /**
-     * 通过id查询静态码信息表
-     * @param id id
-     * @return R
-     */
-    @ApiOperation(value = "通过id查询", notes = "通过id查询")
-    @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('core_corecodeinfo_view')" )
-    public R getById(@PathVariable("id" ) String id) {
-        return R.ok(coreCodeInfoService.getById(id));
-    }
-
-    /**
-     * 新增静态码信息表
-     * @param coreCodeInfo 静态码信息表
-     * @return R
-     */
-    @ApiOperation(value = "新增静态码信息表", notes = "新增静态码信息表")
-    @SysLog("新增静态码信息表" )
-    @PostMapping
-    @PreAuthorize("@pms.hasPermission('core_corecodeinfo_add')" )
-    public R save(@RequestBody CoreCodeInfo coreCodeInfo) {
-        return R.ok(coreCodeInfoService.save(coreCodeInfo));
-    }
-
-    /**
-     * 修改静态码信息表
-     * @param coreCodeInfo 静态码信息表
-     * @return R
-     */
-    @ApiOperation(value = "修改静态码信息表", notes = "修改静态码信息表")
-    @SysLog("修改静态码信息表" )
-    @PutMapping
-    @PreAuthorize("@pms.hasPermission('core_corecodeinfo_edit')" )
-    public R updateById(@RequestBody CoreCodeInfo coreCodeInfo) {
-        return R.ok(coreCodeInfoService.updateById(coreCodeInfo));
-    }
-
-    /**
-     * 通过id删除静态码信息表
-     * @param id id
-     * @return R
-     */
-    @ApiOperation(value = "通过id删除静态码信息表", notes = "通过id删除静态码信息表")
-    @SysLog("通过id删除静态码信息表" )
-    @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('core_corecodeinfo_del')" )
-    public R removeById(@PathVariable String id) {
-        return R.ok(coreCodeInfoService.removeById(id));
-    }
+	/**
+	 * 分页查询
+	 *
+	 * @param page         分页对象
+	 * @param coreCodeInfo 静态码信息表
+	 * @return
+	 */
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/page")
+	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_view')")
+	public R getCoreCodeInfoPage(Page page, CoreCodeInfo coreCodeInfo) {
+		return R.ok(coreCodeInfoService.page(page, Wrappers.query(coreCodeInfo)));
+	}
 
 
-    /**
-     * 导出excel 表格
-     * @param coreCodeInfo 查询条件
-     * @return excel 文件流
-     */
-    @ResponseExcel
-    @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('core_corecodeinfo_export')" )
-    public List<CoreCodeInfo> export(CoreCodeInfo coreCodeInfo) {
-        return coreCodeInfoService.list(Wrappers.query(coreCodeInfo));
-    }
+	/**
+	 * 通过id查询静态码信息表
+	 *
+	 * @param id id
+	 * @return R
+	 */
+	@ApiOperation(value = "通过id查询", notes = "通过id查询")
+	@GetMapping("/{id}")
+	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_view')")
+	public R getById(@PathVariable("id") String id) {
+		return R.ok(coreCodeInfoService.getById(id));
+	}
+
+	/**
+	 * 新增静态码信息表
+	 *
+	 * @param statCodeSaveDto 静态码信息表
+	 * @return R
+	 */
+	@ApiOperation(value = "新增静态码信息表", notes = "新增静态码信息表")
+	@SysLog("新增静态码信息表")
+	@PostMapping
+	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_add')")
+	public R save(@RequestBody StatCodeSaveDto statCodeSaveDto) {
+		return coreCodeInfoManager.saveStatCodeInfo(statCodeSaveDto);
+	}
+
+	/**
+	 * 修改静态码信息表
+	 *
+	 * @param coreCodeInfo 静态码信息表
+	 * @return R
+	 */
+	@ApiOperation(value = "修改静态码信息表", notes = "修改静态码信息表")
+	@SysLog("修改静态码信息表")
+	@PutMapping
+	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_edit')")
+	public R updateById(@RequestBody CoreCodeInfo coreCodeInfo) {
+		return R.ok(coreCodeInfoService.updateById(coreCodeInfo));
+	}
+
+	/**
+	 * 通过id删除静态码信息表
+	 *
+	 * @param id id
+	 * @return R
+	 */
+	@ApiOperation(value = "通过id删除静态码信息表", notes = "通过id删除静态码信息表")
+	@SysLog("通过id删除静态码信息表")
+	@DeleteMapping("/{id}")
+	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_del')")
+	public R removeById(@PathVariable String id) {
+		return R.ok(coreCodeInfoService.removeById(id));
+	}
+
+
+	/**
+	 * 导出excel 表格
+	 *
+	 * @param coreCodeInfo 查询条件
+	 * @return excel 文件流
+	 */
+	@ResponseExcel
+	@GetMapping("/export")
+	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_export')")
+	public List<CoreCodeInfo> export(CoreCodeInfo coreCodeInfo) {
+		return coreCodeInfoService.list(Wrappers.query(coreCodeInfo));
+	}
+
+	@PostMapping("/download")
+	@Inner(value = false)
+	public void downloadCode(@RequestBody StatCodeDownloadReqDto statCodeDownloadReqDto, HttpServletResponse httpResponse) {
+		coreCodeInfoManager.downloadStaticCode(statCodeDownloadReqDto, httpResponse);
+	}
+
+	@PostMapping(value = "allStoreStaticCodeGeneQuery")
+	@Inner(value = false)
+	public R<StaticCodeFlagRespDto> allStoreStaticCodeGeneQuery() {
+		WoopayUser woopayUser= SecurityUtils.getUser();
+		return coreCodeInfoManager.allStoreStaticCodeGeneQuery(woopayUser);
+	}
+
 }
