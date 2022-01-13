@@ -260,7 +260,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 				//校验非空
 				if(StringUtils.isEmpty(excel.getStoreId())){
 					errorMsg.append("门店编号不能为空");
-					errorMsgResult.add(String.format("%s 门店编号不能为空"));
+//					errorMsgResult.add(String.format("%s 门店编号不能为空"));
 				}else {
 					// 校验门店是否已存在
 					QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
@@ -270,24 +270,24 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 					CoreStoreInfo resultStore=baseMapper.selectOne(queryWrapper);
 					if (resultStore!=null){
 						errorMsg.append("门店编号已存在");
-						errorMsgResult.add(String.format("%s 门店编号已存在",excel.getStoreId()));
+//						errorMsgResult.add(String.format("%s 门店编号已存在",excel.getStoreId()));
 					}
 				}
 				if(StringUtils.isEmpty(excel.getStoreName())){
 					errorMsg.append("门店名称不能为空");
-					errorMsgResult.add(String.format("%s 门店名称不能为空"));
+//					errorMsgResult.add(String.format("%s 门店名称不能为空"));
 				}
 				if(StringUtils.isEmpty(excel.getDeptId())){
 					errorMsg.append("部门编号不能为空");
-					errorMsgResult.add(String.format("%s 部门编号不能为空"));
+//					errorMsgResult.add(String.format("%s 部门编号不能为空"));
 				}
 				if(StringUtils.isEmpty(excel.getContactPerson())){
 					errorMsg.append("门店联系人不能为空");
-					errorMsgResult.add(String.format("%s 门店联系人不能为空"));
+//					errorMsgResult.add(String.format("%s 门店联系人不能为空"));
 				}
 				if(StringUtils.isEmpty(excel.getContactPersonPhone())){
 					errorMsg.append("门店联系人手机号不能为空");
-					errorMsgResult.add(String.format("%s 门店联系人手机号不能为空"));
+//					errorMsgResult.add(String.format("%s 门店联系人手机号不能为空"));
 				}
 
 				// 数据合法情况
@@ -304,7 +304,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 				}
 				else {
 					// 数据不合法情况
-					errorMessageList.add(new ErrorMessage((long) (i + 2), errorMsgResult));
+//					errorMessageList.add(new ErrorMessage((long) (i + 2), errorMsgResult));
 					failMessageList.add(errorMsg);
 					StoreExcelErrorVo storeExcelErrorVo=new StoreExcelErrorVo();
 					storeExcelErrorVo=BeanUtils.copyProperties(excel,StoreExcelErrorVo.class);
@@ -322,9 +322,10 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 					coreBizFile.setStatus("1");
 					coreBizFileService.updateById(coreBizFile);
 				}else{
+
 					coreBizFile.setStatus("2");
 					coreBizFileService.updateById(coreBizFile);
-					return R.failed("");
+					return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
 				}
 			}
 //
