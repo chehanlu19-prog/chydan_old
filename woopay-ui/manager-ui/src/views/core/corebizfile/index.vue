@@ -20,7 +20,7 @@
                     label="编号">
             </el-table-column>
                       <el-table-column
-                    prop="organtId"
+                    prop="organId"
                     header-align="center"
                     align="center"
                     label="机构编号">
