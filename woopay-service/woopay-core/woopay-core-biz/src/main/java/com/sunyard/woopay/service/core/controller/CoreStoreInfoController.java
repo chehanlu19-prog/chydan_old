@@ -30,6 +30,7 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelPo;
+import com.sunyard.woopay.service.core.service.CoreBizFileService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +49,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 门店信息表
@@ -63,6 +65,8 @@ import java.util.List;
 public class CoreStoreInfoController {
 
     private final  CoreStoreInfoService coreStoreInfoService;
+
+	private final CoreBizFileService coreBizFileService;
 
     /**
      * 分页查询
@@ -178,9 +182,10 @@ public class CoreStoreInfoController {
 	 */
 	@PostMapping("/import")
 //	@PreAuthorize("@pms.hasPermission('sys_log_export')")
-	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult, @RequestPart("file")MultipartFile file) throws IOException {
+	public R importStore(@RequestExcel List<StoreExcelVo> excelVOList, BindingResult bindingResult, @RequestPart("file")MultipartFile file,HttpServletResponse response) throws IOException {
 		WoopayUser woopayUser= SecurityUtils.getUser();
-		return coreStoreInfoService.importStore(excelVOList, bindingResult,woopayUser,file);
+		R r= coreStoreInfoService.importStore(excelVOList, bindingResult,woopayUser,file);
+		return r;
 	}
 
 
