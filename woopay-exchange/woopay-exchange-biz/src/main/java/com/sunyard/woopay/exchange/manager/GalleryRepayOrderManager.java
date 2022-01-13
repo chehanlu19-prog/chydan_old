@@ -169,7 +169,7 @@ public class GalleryRepayOrderManager {
 					}
 					RepayPlanListRespDto repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);
 					log.info("子订单对应的借据还款计划：{}",repayPlanListRespDto);
-					if (!RepayPlanStatusEnum.NOT_REPAY.getCode().equals(repayPlanListRespDto.getRepayStatus()) || !RepayPlanStatusEnum.OVERDUE.getCode().equals(repayPlanListRespDto.getRepayStatus())){
+					if (!RepayPlanStatusEnum.NOT_REPAY.getCode().equals(repayPlanListRespDto.getRepayStatus()) && !RepayPlanStatusEnum.OVERDUE.getCode().equals(repayPlanListRespDto.getRepayStatus())){
 						throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
 					}
 					respDto.setMerchantId(orderLogPay.getMerchantId());

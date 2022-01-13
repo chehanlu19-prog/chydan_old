@@ -33,7 +33,7 @@ public class QueryRepayOrderReqDto implements ApiReqContentDto {
 
 	@Override
 	public void validateParam() {
-		if(StringUtils.isEmpty(orderId) && StringUtils.isEmpty(orderId)){
+		if(StringUtils.isEmpty(orderId) && StringUtils.isEmpty(outOrderId)){
 			throw new ParamValidateMissException(ParamValidateError.OUT_ORDER_ID_AND_ORDER_ID_ERROR);
 		}
 	}
