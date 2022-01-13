@@ -79,13 +79,22 @@ public interface WoopayOrderFeign {
     R payResultNotify(@RequestBody PayResultnNotifyReqDto reqDto);
 
     /**
-     * 创建订单调整记录表
+     * 创建支付订单调整记录表
      *
      * @param reqDto
      * @return
      */
     @PostMapping("/ord/adjust/create")
-    R adjustCreate(@RequestBody AdjustCreateReqDto reqDto);
+    R payAdjustCreate(@RequestBody AdjustCreateReqDto reqDto);
+
+	/**
+	 * 创建还款订单调整记录表
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@PostMapping("/order/adjust/create")
+	R repayAdjustCreate(@RequestBody AdjustCreateReqDto reqDto);
 
     /**
      * 创建订单支付通道流水表
