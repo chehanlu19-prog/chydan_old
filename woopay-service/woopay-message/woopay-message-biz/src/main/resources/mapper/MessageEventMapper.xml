@@ -23,58 +23,88 @@
 
 <mapper namespace="com.sunyard.woopay.service.message.mapper.MessageEventMapper">
 
-    <resultMap id="messageEventMap" type="com.sunyard.woopay.service.message.entity.MessageEvent">
-        <id property="eventId" column="event_id"/>
-        <result property="eventName" column="event_name"/>
-        <result property="eventDescription" column="event_description"/>
-        <result property="basicParamId" column="basic_param_id"/>
-        <result property="routeParamId" column="route_param_id"/>
-        <result property="encryptParamId" column="encrypt_param_id"/>
-        <result property="metaData" column="meta_data"/>
-        <result property="createTime" column="create_time"/>
-        <result property="updateTime" column="update_time"/>
-        <association property="basicParam" javaType="com.sunyard.woopay.service.message.entity.MessageEventBasicParam">
-            <id property="basicParamId" column="basic_param_id"/>
-            <result property="basicParamName" column="basic_param_name"/>
-            <result property="isRetry" column="is_retry"/>
-            <result property="retryUpperLimit" column="retry_upper_limit"/>
-            <result property="retryRule" column="retry_rule"/>
-            <result property="waitResponse" column="wait_response"/>
-            <result property="isNotify" column="is_notify"/>
-            <result property="nofityUrl" column="nofity_url"/>
-            <result property="metaData" column="b_meta_data"/>
-            <result property="createTime" column="b_create_time"/>
-            <result property="updateTime" column="b_update_time"/>
-        </association>
-        <association property="routeParam" javaType="com.sunyard.woopay.service.message.entity.MessageEventRouteParam">
-            <id property="routeParamId" column="route_param_id"/>
-            <result property="routeParamName" column="route_param_name"/>
-            <result property="routeComponent" column="route_component"/>
-            <result property="routeType" column="route_type"/>
-            <result property="routeDestination" column="route_destination"/>
-            <result property="metaData" column="r_meta_data"/>
-            <result property="createTime" column="r_create_time"/>
-            <result property="updateTime" column="r_update_time"/>
-        </association>
-        <association property="encryptParam" javaType="com.sunyard.woopay.service.message.entity.MessageEventEncryptParam">
-            <id property="encryptParamId" column="encrypt_param_id"/>
-            <result property="encryptParamName" column="encrypt_param_name"/>
-            <result property="encryptType" column="encrypt_type"/>
-            <result property="encryptUrl" column="encrypt_url"/>
-            <result property="metaData" column="e_meta_data"/>
-            <result property="createTime" column="e_create_time"/>
-            <result property="updateTime" column="e_update_time"/>
-        </association>
-    </resultMap>
+  <resultMap id="messageEventMap" type="com.sunyard.woopay.service.message.entity.MessageEvent">
+	  <id property="eventId" column="event_id"/>
+	  <result property="eventName" column="event_name"/>
+	  <result property="eventDescription" column="event_description"/>
+	  <result property="metaData" column="meta_data"/>
+	  <result property="createdTime" column="created_time"/>
+	  <result property="updatedTime" column="updated_time"/>
+	  <association property="encryptRule" javaType="com.sunyard.woopay.service.message.entity.EncryptRule">
+		  <id property="encryptRuleId" column="encrypt_rule_id"/>
+		  <result property="encryptRuleName" column="encrypt_rule_name"/>
+		  <result property="encryptType" column="encrypt_type"/>
+		  <result property="encryptColumn" column="encrypt_column"/>
+		  <result property="metaData" column="meta_data"/>
+	  </association>
+	  <association property="signRule" javaType="com.sunyard.woopay.service.message.entity.SignRule">
+		  <id property="signRuleId" column="sign_rule_id"/>
+		  <result property="signRuleName" column="sign_rule_name"/>
+		  <result property="signType" column="sign_type"/>
+		  <result property="orderRule" column="order_rule"/>
+		  <result property="signColumn" column="sign_column"/>
+		  <result property="signKey" column="sign_key"/>
+		  <result property="metaData" column="meta_data"/>
+	  </association>
+	  <association property="retryRule" javaType="com.sunyard.woopay.service.message.entity.RetryRule">
+		  <id property="retryRuleId" column="retry_rule_id"/>
+		  <result property="retryRuleName" column="retry_rule_name"/>
+		  <result property="isRetry" column="is_retry"/>
+		  <result property="retryUpperLimit" column="retry_upper_limit"/>
+		  <result property="retryRule" column="retry_rule"/>
+		  <result property="metaData" column="meta_data"/>
+	  </association>
+	  <association property="dataRule" javaType="com.sunyard.woopay.service.message.entity.DataRule">
+		  <id property="dataRuleId" column="data_rule_id"/>
+		  <result property="dataRuleName" column="data_rule_name"/>
+		  <result property="dataType" column="data_type"/>
+		  <result property="judgeType" column="judge_type"/>
+		  <result property="respDataKey" column="resp_data_key"/>
+		  <result property="respDataValue" column="resp_data_value"/>
+		  <result property="metaData" column="meta_data"/>
+	  </association>
+	  <association property="routeRule" javaType="com.sunyard.woopay.service.message.entity.RouteRule">
+		  <id property="routeRuleId" column="route_rule_id"/>
+		  <result property="routeRuleName" column="route_rule_name"/>
+		  <result property="routeComponent" column="route_component"/>
+		  <result property="routeType" column="route_type"/>
+		  <result property="routeDestination" column="route_destination"/>
+		  <result property="metaData" column="meta_data"/>
+	  </association>
+	  <association property="smsTemplate" javaType="com.sunyard.woopay.service.message.entity.SmsTemplate">
+		  <id property="templateId" column="template_id"/>
+		  <result property="templateName" column="template_name"/>
+		  <result property="templateContent" column="template_content"/>
+		  <result property="metaData" column="meta_data"/>
+	  </association>
+  </resultMap>
 
-    <select id="findOneById" parameterType="map" resultMap="messageEventMap">
-      SELECT m.*,b.basic_param_name,b.is_retry,b.retry_upper_limit,b.retry_rule,b.wait_response,b.is_notify,
-        b.nofity_url,b.meta_data b_meta_data,b.create_time b_create_time,b.update_time b_update_time,r.route_param_name,
-        r.route_component,r.route_type,r.route_destination,r.meta_data r_meta_data,r.create_time r_create_time,
-        r.update_time r_update_time,e.encrypt_param_name,e.encrypt_type,e.encrypt_url,e.meta_data e_meta_data,
-        e.create_time e_create_time,e.update_time e_update_time
-      FROM message_event m,message_event_basic_param b,message_event_route_param r,message_event_encrypt_param e
-      WHERE m.basic_param_id=b.basic_param_id AND m.route_param_id=r.route_param_id AND m.encrypt_param_id=e.encrypt_param_id
-          AND m.event_id=#{eventId}
-    </select>
+
+	<select id="findOneById" parameterType="java.lang.String" resultMap="messageEventMap">
+		SELECT m.*,
+
+		a.encrypt_rule_name,a.encrypt_type,a.encrypt_column,a.meta_data,
+
+		b.sign_rule_name,b.sign_type,b.order_rule,b.sign_column,b.sign_key,b.meta_data,
+
+		c.retry_rule_name,c.is_retry,c.retry_upper_limit,c.retry_rule,c.meta_data,
+
+		d.data_rule_name,d.data_type,d.judge_type,d.resp_data_key,d.resp_data_value,d.meta_data,
+
+		e.route_rule_name,e.route_component,e.route_type,e.route_destination,e.meta_data,
+
+		f.template_name,f.template_content,f.meta_data
+
+		FROM message_event m,encrypt_rule a,sign_rule b,retry_rule c,data_rule d,route_rule e,sms_template f
+
+		WHERE m.encrypt_rule_id=a.encrypt_rule_id
+		  AND m.sign_rule_id=b.sign_rule_id
+		  AND m.retry_rule_id=c.retry_rule_id
+		  AND m.data_rule_id=d.data_rule_id
+		  AND m.route_rule_id=e.route_rule_id
+		  AND m.sms_template_id=f.sms_template_id
+		  AND m.event_id=#{eventId}
+	</select>
+
+
 </mapper>

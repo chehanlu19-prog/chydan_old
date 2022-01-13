@@ -17,3 +17,23 @@ spring:
     exclude: org.springframework.cloud.gateway.config.GatewayAutoConfiguration,org.springframework.cloud.gateway.config.GatewayClassPathWarningAutoConfiguration
   profiles:
     active: @profiles.active@
+
+#notify:
+#  exchange:
+#    name: message_notify_exchange
+#    durable: true
+#    type: x-delayed-message
+#    auto_delete: false
+#  queue:
+#    name: message_notify_queue
+#    durable: true
+#  route:
+#    key: message_notify_key
+#
+#sms:
+#  industry:
+#    url: https://sendapi.fulongzy.com/index/send/getSmsBuiness
+#    appid: appid
+#    appkey: appkey
+#    signature_id: signature_id
+#    develop_no: develop_no
