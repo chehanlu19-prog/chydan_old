@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -112,7 +113,14 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		}
 		reqDto.setOrderId(reqContentDto.getOrderId());
 		reqDto.setAdjustList(list);
-		R r = woopayOrderFeign.adjustCreate(reqDto);
+		R r = new R();
+		if(orderLogPayDto.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+			r = woopayOrderFeign.payAdjustCreate(reqDto);
+		}else if(orderLogPayDto.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+			r = woopayOrderFeign.repayAdjustCreate(reqDto);
+		}else {
+			return ApiRespDto.fail("F","该订单的业务类型不支持营销调整");
+		}
 		//生成返回信息
 		if(r.isFail()){
 			orderAdjustRespDto.setResult("F");
@@ -141,10 +149,13 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			return r;
 		}
 		PayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
 		if(!orderLogPayRespDto.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
 			return R.failed("该订单为非可调整状态");
 		}
-		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
+		if(orderLogPayRespDto.getBizType().equals(BizTypeEnum.ALL.getCode())){
+			return R.failed("全额支付时不允许进行营销调整！");
+		}
 		return R.ok(orderLogPayRespDto);
 	}
 

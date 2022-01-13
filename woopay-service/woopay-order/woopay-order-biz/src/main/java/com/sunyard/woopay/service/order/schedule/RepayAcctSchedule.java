@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.order.schedule;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.service.order.manager.ExecutePayAcct;
 import com.sunyard.woopay.service.order.manager.ExecuteRepayAcct;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.xxl.job.core.handler.annotation.XxlJob;
@@ -25,9 +24,6 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class RepayAcctSchedule {
-
-	@Autowired
-	private ExecutePayAcct executePayAcct;
 
 	@Autowired
 	private ExecuteRepayAcct executeRepayAcct;

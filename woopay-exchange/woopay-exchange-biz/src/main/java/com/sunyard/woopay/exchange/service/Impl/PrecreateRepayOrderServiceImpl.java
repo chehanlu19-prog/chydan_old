@@ -89,11 +89,11 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 	@Value("${order.over.time:60}")
 	private String overTime;
 
-//	@Value("${pay.method.query:funderId: 523900339468894208}")
-	private String funderId = "523900339468894208";
+	@Value("${pay.method.query.funderId}")
+	private String funderId ;
 
-//	@Value("${pay.method.query:galleryId: 517796156869181440}")
-	private String galleryId = "517796156869181440";
+	@Value("${pay.method.query.galleryId}")
+	private String galleryId ;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")

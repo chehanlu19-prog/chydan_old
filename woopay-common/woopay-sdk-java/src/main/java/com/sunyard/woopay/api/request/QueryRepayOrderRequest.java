@@ -17,11 +17,6 @@ import lombok.Data;
 public class QueryRepayOrderRequest implements WoopayRequestContent<QueryRepayOrderResponse> {
 
     /**
-     * 子外部订单号
-     */
-    private String subOutOrdId;
-
-    /**
      * 平台订单号
      */
     private String orderId;

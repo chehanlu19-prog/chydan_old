@@ -29,11 +29,11 @@ public class Txn3003Demo {
     public void pagingQueryPayOrderRequest() throws Exception {
 		PagingQueryPayOrderRequest parameterRequest = new PagingQueryPayOrderRequest();
 		//用户ID
-		parameterRequest.setUserId("9b9fbaa569f44620bc1a2ee6869d1bb2");
+		parameterRequest.setUserId("3b5b884183cd4a059f06854923def918");
 		//商户号
 		parameterRequest.setMerchantId("523578740114980864");
 		//查询类型
-		parameterRequest.setQueryType(QueryTypeEnum.QUERY_ALL.getCode());
+		parameterRequest.setQueryType(QueryTypeEnum.QUERY_REPAY_ALL.getCode());
 		//当前页数
 		parameterRequest.setPageNo(1);
 		//查询笔数
