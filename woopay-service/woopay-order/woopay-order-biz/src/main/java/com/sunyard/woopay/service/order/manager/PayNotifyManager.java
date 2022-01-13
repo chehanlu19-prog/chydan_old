@@ -14,6 +14,7 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
+import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
@@ -36,6 +37,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -260,11 +262,6 @@ public class PayNotifyManager {
 			orderLogPay.setRespCode(reqDto.getRespCode());
 			orderLogPay.setRespMsg(reqDto.getRespMsg());
 			orderLogPay.setOrderPayTime(reqDto.getResponseTime());
-			if(BizTypeEnum.ALL.getCode().equals(ordPay.getBizType())){
-				orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());
-			}else if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
-				orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
-			}
 			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
 				orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
 				orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
@@ -273,6 +270,26 @@ public class PayNotifyManager {
 			if(!orderLogPayService.updateById(orderLogPay)){
 				throw new OrderException("更新支付通道流水表失败");
 			}
+		}
+
+		//调信贷接口更新还款计划表
+		UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
+		List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanList = new ArrayList<>();
+		for (OrderLogPay orderLogPay:orderLogList ) {
+			if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
+				UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
+				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
+				repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
+				repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
+				repayPlan.setRepayOrderId(orderLogPay.getRepayOriOrderId());
+				repayPlanList.add(repayPlan);
+			}
+		}
+		updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
+		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
+		if(res.isFail()){
+			log.info("调信贷中心更新借据及还款计划失败，原因：【{}】",res.getMsg());
+			throw new OrderException("调信贷中心解除冻结服务失败原因"+res.getMsg());
 		}
 	}
 
@@ -315,7 +332,6 @@ public class PayNotifyManager {
 			repayReqDto.setRepayList(stageInfoDtos);
 		}
 		return repayReqDto;
-
 	}
 
 

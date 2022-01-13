@@ -135,11 +135,25 @@ public class ExchangeApiController {
      */
     @ApiSign
     @Inner(value = false)
-    @PostMapping(value = "order/adjust")
+    @PostMapping(value = "order/pay/adjust")
     public ApiRespDto<String> orderAdjust(@RequestBody ApiReqDto<OrderAdjustReqDto> reqDto) {
         log.info("支付订单调整请求参数:{}", JSON.toJSON(reqDto));
         return orderAdjustService.service(reqDto);
     }
+
+	/**
+	 * 还款订单调整
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/repayment/adjust")
+	public ApiRespDto<String> repayAdjust(@RequestBody ApiReqDto<OrderAdjustReqDto> reqDto) {
+		log.info("还款订单调整请求参数:{}", JSON.toJSON(reqDto));
+		return orderAdjustService.service(reqDto);
+	}
 
     /**
      * 通道订单创建

@@ -19,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +46,6 @@ public class PagingQueryPayOrderServiceImpl extends AbstractCommonReqService<Pag
 
 		PagingQueryPayOrderRespDto pagingRespDto = new PagingQueryPayOrderRespDto();
 		QueryReqDto reqDto = new QueryReqDto();
-		DecimalFormat df = new DecimalFormat("#0.00");
 		BeanUtils.copyProperties(reqContentDto,reqDto);
 		reqDto.setCustomerId(reqContentDto.getUserId());
 		R r = woopayOrderFeign.custOrderListQuery(reqDto);
@@ -69,8 +67,8 @@ public class PagingQueryPayOrderServiceImpl extends AbstractCommonReqService<Pag
 		for(OrderRepayInfoDto orderRepayInfoDto : queryRespDto.getOrderInfoList()){
 			PagingOrderRepayInfoDto pagingOrderRepayInfoDto = new PagingOrderRepayInfoDto();
 			BeanUtils.copyProperties(orderRepayInfoDto,pagingOrderRepayInfoDto);
-			pagingOrderRepayInfoDto.setPayAmt(df.format(orderRepayInfoDto.getPayAmt()));
-			pagingOrderRepayInfoDto.setPaySumAmt(df.format(orderRepayInfoDto.getPaySumAmt()));
+			pagingOrderRepayInfoDto.setPayAmt(String.valueOf(orderRepayInfoDto.getPayAmt()));
+			pagingOrderRepayInfoDto.setPaySumAmt(String.valueOf(orderRepayInfoDto.getPaySumAmt()));
 			if(orderRepayInfoDto.getRepayPlanList() != null){
 				pagingOrderRepayInfoDto.setRepayPlanList(orderRepayInfoDto.getRepayPlanList());
 			}

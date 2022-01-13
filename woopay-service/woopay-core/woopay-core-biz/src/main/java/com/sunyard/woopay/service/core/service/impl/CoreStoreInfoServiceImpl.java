@@ -322,7 +322,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			ByteArrayOutputStream os = new ByteArrayOutputStream();
 			log.info("需要导入的门店条数: " + storeVOList.size() + "条。");
 
-			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelErrorVo.class).sheet("门店失败记录");
+			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelVo.class).sheet("门店失败记录");
 			excelWriter.doWrite(storeVOList);
 			byte[] content = os.toByteArray();
 			InputStream is = new ByteArrayInputStream(content);
