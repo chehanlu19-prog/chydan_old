@@ -1,11 +1,11 @@
 <template>
   <div class="mod-config">
     <basic-container>
-      <el-form :inline="true" :model="searchForm" class="demo-form-inline" label-width="80px">
-        <el-form-item label="门店编号:">
+      <el-form :inline="true" ref="searchForm" :model="searchForm" class="demo-form-inline" label-width="80px">
+        <el-form-item label="门店编号:" prop="storeId">
           <el-input v-model="searchForm.storeId" placeholder="请输入门店编号"></el-input>
         </el-form-item>
-        <el-form-item label="门店名称:">
+        <el-form-item label="门店名称:" prop="storeName">
           <el-input v-model="searchForm.storeName" placeholder="请输入门店名称"></el-input>
         </el-form-item>
         <el-form-item>
@@ -25,7 +25,7 @@
             size="small"
             icon="el-icon-upload"
             @click="excelimport"
-          >导入
+          >导入门店
           </el-button>
         </el-form-item>
       </el-form>
@@ -62,30 +62,31 @@
                     align="center"
                     label="门店名称">
             </el-table-column>
+            <el-table-column
+              prop="contactPerson"
+              header-align="center"
+              align="center"
+              label="门店联系人">
+            </el-table-column>
+            <el-table-column
+              prop="contactPersonPhone"
+              header-align="center"
+              align="center"
+              label="门店联系人手机号">
+            </el-table-column>
+            <el-table-column
+              prop="storePhone"
+              header-align="center"
+              align="center"
+              label="门店电话">
+            </el-table-column>
                       <el-table-column
                     prop="storeAddr"
                     header-align="center"
                     align="center"
                     label="门店地址">
             </el-table-column>
-                      <el-table-column
-                    prop="storePhone"
-                    header-align="center"
-                    align="center"
-                    label="门店电话">
-            </el-table-column>
-                      <el-table-column
-                    prop="contactPerson"
-                    header-align="center"
-                    align="center"
-                    label="门店联系人">
-            </el-table-column>
-                      <el-table-column
-                    prop="contactPersonPhone"
-                    header-align="center"
-                    align="center"
-                    label="门店联系人手机号">
-            </el-table-column>
+
                       <el-table-column
                     prop="status"
                     header-align="center"
@@ -121,8 +122,8 @@
               <el-button v-if="permissions.core_corestoreinfo_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
               <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">删除</el-button>
               <div>
-                <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">生成静态码</el-button>
-                <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">导出静态码</el-button>
+                <el-button  type="text" size="small" icon="el-icon-menu" @click="deleteHandle(scope.row.id)">生成静态码</el-button>
+                <el-button d type="text" size="small" icon="el-icon-download" @click="deleteHandle(scope.row.id)">导出静态码</el-button>
               </div>
 
             </template>
@@ -165,7 +166,10 @@
         dataForm: {
           key: ''
         },
-        searchForm: {},
+        searchForm: {
+          storeId:undefined,
+          storeName:undefined
+        },
         dataList: [],
         pageIndex: 1,
         pageSize: 10,
@@ -199,7 +203,7 @@
         fetchList(Object.assign({
           current: this.pageIndex,
           size: this.pageSize
-        })).then(response => {
+        },this.searchForm)).then(response => {
           this.dataList = response.data.data.records
           this.totalPage = response.data.data.total
         })
@@ -225,20 +229,18 @@
       },
       // 删除
       deleteHandle (id) {
-        this.$confirm('是否确认删除ID为' + id, '提示', {
+        this.$confirm('是否确认删除？', '提示', {
           confirmButtonText: '确定',
           cancelButtonText: '取消',
           type: 'warning'
         }).then(function () {
           return delObj(id)
-        }).then(data => {
-
-          if(data.data.code===0){
-            this.$notify.success(data.data.data.data)
+        }).then(res => {
+          if(res.data.data.success){
+            this.$message.success(res.data.data.data)
             this.getDataList()
           }else {
-            this.$notify.error(data.data.data.data)
-            this.getDataList()
+            this.$message.error(res.data.data.msg)
           }
         })
       },
