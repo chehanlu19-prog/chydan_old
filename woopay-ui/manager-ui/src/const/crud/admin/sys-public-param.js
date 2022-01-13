@@ -47,7 +47,7 @@ export const tableOption = {
       rules: [
         { required: true, message: '请输名称', trigger: 'blur' },
         { max: 30, message: '长度在 30 个字符', trigger: 'blur' },
-        { validator: rule.validatorNameCn, trigger: 'blur'}
+       /* { validator: rule.validatorNameCn, trigger: 'blur'}*/
       ]
     },
     {
