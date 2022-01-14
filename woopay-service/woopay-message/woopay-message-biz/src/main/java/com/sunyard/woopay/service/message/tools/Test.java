@@ -17,11 +17,11 @@ public class Test {
 		String apiUrl = "http://localhost:9007/message/notify/sendNotify";
 
 		JSONObject request = new JSONObject();
-		request.put("eventId","EventId_00001");
+		request.put("eventId","EventId_00004");//支付结果通知测试
 
 
 		JSONObject eventParam = new JSONObject();
-		eventParam.put("address","www.baidu.com");
+		eventParam.put("address","17557289139");
 		eventParam.put("signKey","");
 		eventParam.put("encryptKey","");
 
@@ -31,9 +31,10 @@ public class Test {
 		signRSAParam.put("receiverPubKey","dsfasfs");
 		eventParam.put("signRSAParam",signRSAParam);
 		JSONObject templateParam = new JSONObject();
-		templateParam.put("user","fsfs");
-		templateParam.put("amt","1.0");
-		templateParam.put("soft","sdf");
+		templateParam.put("brandName","耐克品牌旗舰店");
+		templateParam.put("orderAmt","1.00");
+		templateParam.put("nextDate","20220115");
+		templateParam.put("homeAddr","www.baidu.com");
 		eventParam.put("signRSAParam",templateParam);
 		JSONObject wechatParam = new JSONObject();
 		wechatParam.put("appId","43");
@@ -42,8 +43,8 @@ public class Test {
 		wechatParam.put("templateId","erw");
 		eventParam.put("wechatParam",wechatParam);
 		JSONObject content = new JSONObject();
-		content.put("a","1");
-		content.put("b","2");
+//		content.put("a","1");
+//		content.put("b","2");
 		String eventContent = JSONObject.toJSONString(content);
 
 		eventParam.put("templateParam",templateParam);

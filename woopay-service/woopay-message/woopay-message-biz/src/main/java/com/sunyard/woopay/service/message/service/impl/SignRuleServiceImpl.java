@@ -17,6 +17,7 @@
 package com.sunyard.woopay.service.message.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.SignRule;
 import com.sunyard.woopay.service.message.mapper.SignRuleMapper;
 import com.sunyard.woopay.service.message.service.SignRuleService;
@@ -31,4 +32,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> implements SignRuleService {
 
+	/**
+	 * 校验是否需要签名
+	 * @param messageEvent
+	 * @return
+	 */
+	@Override
+	public Boolean validateSign(MessageEvent messageEvent) {
+		Boolean isSign = false;
+		if(messageEvent.getSignRule() !=null && "0".equals(messageEvent.getSignRule().getSignType())){
+			isSign = true;
+		}
+		return isSign;
+	}
 }

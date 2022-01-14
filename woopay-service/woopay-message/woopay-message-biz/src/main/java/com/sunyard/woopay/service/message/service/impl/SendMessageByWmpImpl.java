@@ -10,10 +10,13 @@ import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * @author wd
@@ -29,6 +32,9 @@ public class SendMessageByWmpImpl implements SendMessageByRouteService {
 	@Autowired
 	private SendMessageService sendMessageService;
 
+	@Value("${wechat.getAccessTokenUrl}")
+	private String getAccessTokenUrl;
+
 	@Override
 	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
 		MessageNotifyResult result = null;
@@ -38,7 +44,6 @@ public class SendMessageByWmpImpl implements SendMessageByRouteService {
 			String secret = messageNotify.getEventParam().getWechatParam().getSecret();
 			String touser = messageNotify.getEventParam().getWechatParam().getOpenId();
 			String templateId = messageNotify.getEventParam().getWechatParam().getTemplateId();
-			String getAccessTokenUrl = "https://api.weixin.qq.com/cgi-bin/token?";
 			String param  = "grant_type=client_credential&appid="+appid+"&secret="+secret;
 			//(1)通过特定接口获取访问小程序的凭证
 			String access_token = HttpTools.sendGet(getAccessTokenUrl,param);
@@ -46,7 +51,8 @@ public class SendMessageByWmpImpl implements SendMessageByRouteService {
 			reqObj.put("access_token ",access_token);
 			reqObj.put("touser",touser);
 			reqObj.put("template_id",templateId);
-			reqObj.put("data",messageNotify.getEventParam().getTemplateParam());
+			Map<String,Object> data = deal(messageNotify.getEventParam().getTemplateParam());
+			reqObj.put("data",data);
 			reqObj.put("touser",touser);
 			String sendJson = JSONUtil.toJsonStr(reqObj);
 			//发送小程序通知
@@ -64,5 +70,18 @@ public class SendMessageByWmpImpl implements SendMessageByRouteService {
 			log.error("小程序通知消息发送失败，失败原因：{}",e.getMessage());
 		}
 		return sendMessageService.dealSendResult(result,messageNotify);
+	}
+
+	/**
+	 * 处理小程序通知的模板参数内容
+	 * @param templateParam
+	 * @return
+	 */
+	private Map<String, Object> deal(Map<String, String> templateParam) {
+		Map<String,Object> data = new HashMap<>();
+		for(String key:templateParam.keySet()){
+			data.put(key,JSONUtil.parseObj(templateParam.get(key)));
+		}
+		return data;
 	}
 }
