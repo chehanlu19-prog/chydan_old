@@ -70,11 +70,7 @@ public class MessageNotifyManager {
         // 参数校验
         messageNotifyRequest.validateParam();
         // 查询事件信息
-		Long start = System.currentTimeMillis();
         MessageEvent messageEvent = messageEventService.findOne(messageNotifyRequest.getEventId());
-		Long end = System.currentTimeMillis();
-		Date date = new Date(end-start);
-		log.info("=====================>查询时间：", DateUtils.format(date,DateUtils.STYLE_YYYYMMDDHHMMSS_24));
         if(messageEvent == null){
         	throw new MessageNotifyException(BizException.MESSAGEEVENT_NO_ERROR);
 		}
