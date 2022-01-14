@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
+import com.sunyard.woopay.service.message.entity.DataRule;
 import com.sunyard.woopay.service.message.entity.NotifyLog;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
 import com.sunyard.woopay.service.message.entity.RouteRule;
@@ -57,18 +58,31 @@ public class SendMessageServiceImpl implements SendMessageService {
 		// 判断是否正常收到应答，判定成功的方式: 0-通讯 1-返回值
 		if (result.isResult()) {
 			if("0".equals(messageNotify.getMessageEvent().getDataRule().getJudgeType())){
+				//根据状态码判断响应结果
+
 
 			}else if("1".equals(messageNotify.getMessageEvent().getDataRule().getJudgeType())){
+				//根据返回值判断响应结果
+				DataRule dataRule = messageNotify.getMessageEvent().getDataRule();
+				if(StringUtils.isEmpty(dataRule.getRespDataKey())){
+					//如果应答数据key为空,即直接返回响应结果
+					if(result.getReturnMessage().equals(dataRule.getRespDataValue())){
+						//返回成功
+						result = new MessageNotifyResult(true,"消息发送成功！");
+					}
+				}else{
+					//如果应答数据key不为空,即返回响应结果为json字符串
+					if(JSONUtil.isJson(result.getReturnMessage())){
+						JSONObject resJson = (JSONObject) JSONUtil.parse(result.getReturnMessage());
+						if(resJson.containsKey(dataRule.getRespDataKey()) && resJson.get(dataRule.getRespDataKey()).equals(dataRule.getRespDataValue())){
+							//返回成功
+							result = new MessageNotifyResult(true,"消息发送成功！");
+						}
+					}
 
+				}
 			}
 			log.info("返回信息:{}", result.getReturnMessage());
-			if (!JSONUtil.isJson(result.getReturnMessage())) {
-				result.setResult(false);
-			} else {
-				JSONObject response = JSONUtil.parseObj(result.getReturnMessage());
-				String resultMsg = (String) response.get("result");
-				result.setResult(StringUtils.equalsIgnoreCase(resultMsg, "S"));
-			}
 		}
 		// 记录发送日志
 		recordLog(messageNotify, result);

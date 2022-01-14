@@ -65,28 +65,29 @@ public class MessageNotifyManager {
         verifyLegality(messageNotifyRequest, messageEvent);
 		//一. 解析加密规则
 		String encryptType = messageEvent.getEncryptRule().getEncryptType();
-
 		String messageContent = messageNotifyRequest.getEventContent();
-
-		//获取加密字段:a.b.c
-		String encryptKey = messageNotifyRequest.getEventParam().getEncryptKey();
-
-		JSONObject jsonObject = JSONUtil.parseObj(messageContent);
-		//对加密字段进行加密
-		messageContent = encryptData(jsonObject,encryptKey,encryptType);
-
+		if(!"0".equals(encryptType)){
+			//获取加密字段:a.b.c
+			String encryptKey = messageNotifyRequest.getEventParam().getEncryptKey();
+			JSONObject jsonObject = JSONUtil.parseObj(messageContent);
+			//对加密字段进行加密
+			messageContent = encryptData(jsonObject,encryptKey,encryptType);
+		}
 		//二. 解析签名规则
 		String signType = messageEvent.getSignRule().getSignType();
 		// 获取签名处理服务
-		SignService signService = SignServiceFactory.getService(signType);
-		//json字符串转化为map
-		Map<String,String> contentMap = JSON.parseObject(messageContent,Map.class);
-		// 签名
-		String sign = signService.sign(AnnotationUtils.read(contentMap, SignField.class),new SignKeys());
-		contentMap.put(messageNotifyRequest.getEventParam().getSignKey(),sign);
-		log.info("SDK签名:{}", sign);
+		if(!"0".equals(signType)){
+			SignService signService = SignServiceFactory.getService(signType);
+			//json字符串转化为map
+			Map<String,String> contentMap = JSON.parseObject(messageContent,Map.class);
+			// 签名
+			String sign = signService.sign(AnnotationUtils.read(contentMap, SignField.class),new SignKeys());
+			contentMap.put(messageNotifyRequest.getEventParam().getSignKey(),sign);
+			log.info("SDK签名:{}", sign);
+			messageContent = JSONUtil.toJsonStr(contentMap);
+		}
         // 组装任务
-		NotifyTask task = pack(messageNotifyRequest,messageEvent);
+		NotifyTask task = pack(messageNotifyRequest,messageEvent,messageContent);
         // 记录任务
         boolean result = notifyTaskService.save(task);
         if (!result) {
@@ -166,12 +167,12 @@ public class MessageNotifyManager {
 
 	}
 
-	private NotifyTask pack(MessageNotifyRequestDto messageNotifyRequest, MessageEvent messageEvent) {
+	private NotifyTask pack(MessageNotifyRequestDto messageNotifyRequest, MessageEvent messageEvent,String messageContent) {
 		NotifyTask task = new NotifyTask();
         task.setTaskId(sequence.nextNo());
         task.setEventId(messageEvent.getEventId());
         task.setTaskParam(JSONUtil.toJsonStr(messageNotifyRequest.getEventParam()));
-        task.setContent(messageNotifyRequest.getEventContent());
+        task.setContent(messageContent);
         task.setDestination(messageNotifyRequest.getEventParam().getAddress());//目标地址
         task.setResult("A");
         task.setMsg("未执行");

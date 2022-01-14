@@ -102,7 +102,7 @@
 		  AND m.retry_rule_id=c.retry_rule_id
 		  AND m.data_rule_id=d.data_rule_id
 		  AND m.route_rule_id=e.route_rule_id
-		  AND m.sms_template_id=f.sms_template_id
+		  AND m.template_id=f.template_id
 		  AND m.event_id=#{eventId}
 	</select>
 
