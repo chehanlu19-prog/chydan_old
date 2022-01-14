@@ -191,29 +191,57 @@ public class OpenImageFileManager {
                 businessLicenseCopy.setImageType("20");
                 businessLicenseCopy.setImageContent(loadImageFile(reqDto.getBusinessInfo().getCopy()));
                 imageInfos.add(businessLicenseCopy);
-
-                // 法人证件照人像面
-                ImageInfo legalPersonIdCardCopy = new ImageInfo();
-                legalPersonIdCardCopy.setImageType("10");
-                legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
-                imageInfos.add(legalPersonIdCardCopy);
-                // 法人证件照国徽面
-                ImageInfo legalPersonIdCardNational = new ImageInfo();
-                legalPersonIdCardNational.setImageType("11");
-                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getNational()));
-                imageInfos.add(legalPersonIdCardNational);
-
                 // 基本开户证明
                 ImageInfo openProveImageFileCopy = new ImageInfo();
                 openProveImageFileCopy.setImageType("21");
                 openProveImageFileCopy.setImageContent(loadImageFile(reqDto.getOpenProveImageFileCopy()));
                 imageInfos.add(openProveImageFileCopy);
 
+                String legalPersonFrontImageType = null;
+                String legalPersonReverseImageType = null;
+                switch (reqDto.getLegalPersonInfo().getType()){
+                    // 身份证
+                    case "0":
+                        legalPersonFrontImageType = "10";
+                        legalPersonReverseImageType = "11";
+                        break;
+                    //  外国护照
+                    case "2":
+                        legalPersonFrontImageType = "60";
+                        legalPersonReverseImageType = "61";
+                        break;
+                    //  港澳居民来往内地通行证
+                    case "5":
+                        legalPersonFrontImageType = "50";
+                        legalPersonReverseImageType = "51";
+                        break;
+                    //  台湾居民来往大陆通行证
+                    case "6":
+                        legalPersonFrontImageType = "55";
+                        legalPersonReverseImageType = "56";
+                        break;
+                    default:
+                        legalPersonFrontImageType = "10";
+                        legalPersonReverseImageType = "11";
+                        break;
+                }
+                // 法人证件照人像面
+                ImageInfo legalPersonIdCardCopy = new ImageInfo();
+                legalPersonIdCardCopy.setImageType(legalPersonFrontImageType);
+                legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getCopy()));
+                imageInfos.add(legalPersonIdCardCopy);
+                // 法人证件照国徽面
+                ImageInfo legalPersonIdCardNational = new ImageInfo();
+                legalPersonIdCardNational.setImageType(legalPersonReverseImageType);
+                legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getLegalPersonInfo().getNational()));
+                imageInfos.add(legalPersonIdCardNational);
+
+
                 // 经办人证件照人像面
                 ImageInfo consigneePersonInfoCopy = new ImageInfo();
                 consigneePersonInfoCopy.setImageType("13");
                 consigneePersonInfoCopy.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getCopy()));
-                imageInfos.add(legalPersonIdCardCopy);
+                imageInfos.add(consigneePersonInfoCopy);
                 // 经办人证件照国徽面
                 ImageInfo consigneePersonInfoNational = new ImageInfo();
                 consigneePersonInfoNational.setImageType("14");
