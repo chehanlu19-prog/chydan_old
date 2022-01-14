@@ -219,6 +219,7 @@ public class OpenImageFileManager {
                 consigneePersonInfoNational.setImageType("14");
                 consigneePersonInfoNational.setImageContent(loadImageFile(reqDto.getConsigneePersonInfo().getNational()));
                 imageInfos.add(consigneePersonInfoNational);
+
                 photoCopyCollectDto.setImageInfoList(imageInfos);
 
             } else if(StringUtils.equals("01", reqDto.getAcctType())){

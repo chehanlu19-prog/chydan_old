@@ -310,8 +310,6 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 	 */
 	@Override
 	public R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo) {
-
-
 		try {
 			CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
 			coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
@@ -325,9 +323,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 				log.error("开户申请失败，原因：{}", JSONUtil.toJsonStr(dto));
 				return R.failed(r.getMsg());
 			} else {
-
 				OpenAccountRespDto respDto = ConvertUtils.convertData(r.getData(), OpenAccountRespDto.class);
-				if(StringUtils.equals(respDto.getResult(), "S")){
+				if(StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")){
 					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
 					coreOrganInfoMapper.updateById(coreOrganInfo);
 					return R.ok("开户申请成功！");
