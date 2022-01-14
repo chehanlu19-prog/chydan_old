@@ -29,7 +29,7 @@ public class OrderRepaymentPayReqDto implements ApiReqContentDto {
     @NotNull
     @MaxLength(64)
     @ApiModelProperty(value = "客户编号")
-    private String customer;
+    private String customerId;
 
     /**
      * 订单编号
