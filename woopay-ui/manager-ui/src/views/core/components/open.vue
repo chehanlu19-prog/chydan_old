@@ -70,6 +70,9 @@
       <template slot-scope="scope" slot="redirectUrl">
         <span class="redirect-url" @click="jumpUrl">前往签约</span>
       </template>
+	   <template slot-scope="scope" slot="menuForm" v-if="tabsActives==0">
+	        <el-button @click="retrySubmit">补发提交</el-button>
+	    </template>
     </avue-form>
   </el-dialog>
 </template>
@@ -86,7 +89,8 @@ import {
   bindBankCardComfirm,
   accountOpen,
   signApply,
-  incomeApply
+  incomeApply,
+  uploadImagerRetry
 } from "@/api/core/coreorganexpandinfo";
 import store from "@/store";
 import UPLOAD from "../components/upload.vue"
@@ -231,7 +235,7 @@ export default {
       this.changeRule(tabs.index, false);
     },
     // 组装数据
-    formatData(tabsActives) {
+    formatData(tabsActives,type) {
       let data = {};
       let submitUrl = "";
         switch (tabsActives) {
@@ -240,7 +244,11 @@ export default {
             data = {
               organId: this.formDataOpenAccount.organId,
             };
-            submitUrl = uploadImage;
+			if(type=='retry'){
+				submitUrl = uploadImagerRetry;
+			}else{
+				submitUrl = uploadImage;
+			}
             break;
           case 1:
             // 绑卡提交
@@ -320,6 +328,24 @@ export default {
           console.log(err);
         });
     },
+	//补发提交
+	retrySubmit(){
+		this.formatData(this.tabsActives,'retry')
+		  .submitUrl(this.formatData(this.tabsActives,'retry').data)
+		  .then((res) => {
+		    if (res.data.code == "0") {
+		      this.$message.success("成功");
+		    } else {
+		      this.$message.warning("失败:" + res.data.msg);
+		    }
+		  })
+		  .finally(() => {
+		    done();
+		  })
+		  .catch((err) => {
+		    console.log(err);
+		  });
+	},
     close() {
       this.$refs.formDataOpenAccount.clearValidate();
       this.$refs.formDataOpenAccount.resetFields();
