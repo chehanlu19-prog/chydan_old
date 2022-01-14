@@ -54,7 +54,7 @@ public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo
      * @param coreOrganExpandInfo
      * @return
      */
-    R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo);
+    R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo, String isRetryUpload);
 
     /**
      * 绑卡

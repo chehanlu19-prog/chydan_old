@@ -39,6 +39,9 @@ public class ImageFileCollectReqDto implements Serializable,Validate {
     @ApiModelProperty(value="开通账户类型：00-企业 01-个体")
     private String acctType;
 
+    @ApiModelProperty(value="补发证件照：00-是 01-否")
+    private String isRetry;
+
     /**
      * 企业开户域
      */

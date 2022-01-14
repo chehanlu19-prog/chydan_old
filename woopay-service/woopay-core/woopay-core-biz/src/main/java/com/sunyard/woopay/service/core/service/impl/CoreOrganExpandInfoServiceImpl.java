@@ -186,7 +186,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
     //影印件上传
     @Override
-    public R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo) {
+    public R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo, String isRetryUpload) {
         CoreOrganExpandInfo info = new CoreOrganExpandInfo();
 
         CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
@@ -214,6 +214,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             CoreOrganExpandInfo legal = this.find(coreOrganExpandInfo.getOrganId(), "LegalPerson");
             LegalPersonPo legalPersonPo = JSONUtil.toBean(JSONUtil.toJsonStr(legal.getParamValue()), LegalPersonPo.class);
             ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo, legalPersonPo);
+            dto.setIsRetry(isRetryUpload);
             R r = accountServiceFeign.imageFileCollect(dto);
             log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
             if (r.isFail()) {
