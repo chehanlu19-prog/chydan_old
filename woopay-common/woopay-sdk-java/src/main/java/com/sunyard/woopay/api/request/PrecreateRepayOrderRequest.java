@@ -19,30 +19,30 @@ import java.util.List;
 @Data
 public class PrecreateRepayOrderRequest implements WoopayRequestContent<PrecreateRepayOrderResponse> {
 
-    /**
-     * 外部订单号
-     */
-    private String outOrderId;
+	/**
+	 * 外部订单号
+	 */
+	private String outOrderId;
 
-    /**
-     * 业务渠道
-     */
-    private String bizChannel;
+	/**
+	 * 业务渠道
+	 */
+	private String bizChannel;
 
-    /**
-     * ip及其他设备信息
-     */
-    private String devcInfo;
+	/**
+	 * ip及其他设备信息
+	 */
+	private String devcInfo;
 
-    /**
-     * 支付超时时间
-     */
-    private String overTime;
+	/**
+	 * 支付超时时间
+	 */
+	private String overTime;
 
-    /**
-     * 客户编号
-     */
-    private String customerId;
+	/**
+	 * 客户编号
+	 */
+	private String customerId;
 
 	/**
 	 * 订单总金额
@@ -52,7 +52,7 @@ public class PrecreateRepayOrderRequest implements WoopayRequestContent<Precreat
 	/**
 	 * 子订单条数
 	 */
-	private int num;
+	private int subOrderSize;
 
 	/**
 	 * 子订单列表
