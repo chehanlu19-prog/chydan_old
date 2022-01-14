@@ -142,33 +142,33 @@ public class CoreInnerInvokeManager {
 		return R.failed("查询客户信息失败");
 	}
 
-	public R<CoreStoreResultDto> queryStoreByCode(CodeStoreDto reqDto) {
-		log.info("内部接口-二维码查询门店信息入参 {}", JSONUtil.toJsonStr(reqDto));
+	public R<CoreStoreResultDto>  queryStoreByCode(CodeStoreDto reqDto) {
+		log.info("二维码查询门店信息入参 {}", JSONUtil.toJsonStr(reqDto));
 		QueryWrapper<CoreCodeInfo> queryWrapperCode = new QueryWrapper<>();
 		queryWrapperCode.eq("DELETED_FLAG", "0");
 		queryWrapperCode.eq("CODE_ID", reqDto.getCodeId());
 		CoreCodeInfo resultCode = coreCodeInfoService.getBaseMapper().selectOne(queryWrapperCode);
-		log.info("查询二维码信息,{}",resultCode);
+		log.info("二维码信息,{}",JSONUtil.toJsonStr(resultCode));
 		if (resultCode == null) {
-			return R.failed("二维码查询门店信息失败!该二维码已删除");
+			return R.failed("二维码查询门店信息失败!该二维码不存在");
 		}
 		if(resultCode.getStatus().equals("01")){
 			return R.failed("二维码查询门店信息失败!该二维码已失效");
 		}
 
 		QueryWrapper<CoreCodeBindInfo> queryWrapperBind=new QueryWrapper<>();
-		queryWrapperBind.eq("DELETED_FLAG", "0");
-		queryWrapperBind.eq("CODE_ID",reqDto.getCodeId());
+		queryWrapperBind.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+		queryWrapperBind.eq("CODE_ID",resultCode.getId());
 		CoreCodeBindInfo resultBind=coreCodeBindInfoService.getBaseMapper().selectOne(queryWrapperBind);
-		log.info("根据二维码信息查询绑定关系，【{}】",resultBind);
+		log.info("根据二维码信息查询绑定关系，【{}】",JSONUtil.toJsonStr(resultBind));
 		if(resultBind == null){
 			return R.failed("二维码查询门店信息失败！门店绑定已失效");
 		}
 		QueryWrapper<CoreStoreInfo> queryWrapperStore=new QueryWrapper<>();
-		queryWrapperStore.eq("DELETED_FLAG", "0");
-		queryWrapperStore.eq("STORE_ID",resultBind.getStoreId());
+		queryWrapperStore.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+		queryWrapperStore.eq("ID",resultBind.getStoreId());
 		CoreStoreInfo resultStore=coreStoreInfoService.getBaseMapper().selectOne(queryWrapperStore);
-		log.info("根据绑定关系查询门店信息，【{}】",resultStore);
+		log.info("根据绑定关系查询门店信息，【{}】",JSONUtil.toJsonStr(resultStore));
 		if(resultStore == null){
 			return R.failed("二维码查询门店信息失败！该门店不存在");
 		}
@@ -183,6 +183,7 @@ public class CoreInnerInvokeManager {
 			coreStoreResultDto.setOrganId(resultStore.getOrganId());
 			return R.ok(coreStoreResultDto);
 		}
+		log.info("二维码查询门结束======================");
 		return R.failed("二维码查询门店信息失败");
 	}
 }

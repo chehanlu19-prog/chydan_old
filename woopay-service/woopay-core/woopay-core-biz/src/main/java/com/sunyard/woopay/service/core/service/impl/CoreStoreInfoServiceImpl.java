@@ -189,7 +189,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		log.info("查找静态码绑定记录、静态码数据，同步删除。（伪删除）");
 		QueryWrapper<CoreCodeBindInfo> queryWrapperBind=new QueryWrapper<>();
 		queryWrapperBind.eq("DELETED_FLAG", "0");
-		queryWrapperBind.eq("STORE_ID",coreStoreInfo.getStoreId());
+		queryWrapperBind.eq("STORE_ID",coreStoreInfo.getId());
 		CoreCodeBindInfo resultBind=coreCodeBindInfoMapper.selectOne(queryWrapperBind);
 		if(resultBind!=null){
 			coreCodeBindInfoMapper.updateDel(resultBind);
