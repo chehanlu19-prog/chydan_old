@@ -330,7 +330,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             } else {
 
                 OpenAccountRespDto respDto = ConvertUtils.convertData(r.getData(), OpenAccountRespDto.class);
-                if (StringUtils.equals(respDto.getResult(), "S")) {
+                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")) {
                     coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.OPEN_APPLY.getCode());
                     coreOrganInfoMapper.updateById(coreOrganInfo);
                     return R.ok("开户申请成功！");
