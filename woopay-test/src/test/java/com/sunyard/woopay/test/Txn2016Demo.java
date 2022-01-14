@@ -34,6 +34,7 @@ public class Txn2016Demo {
 		List<SubscribeRequest.SubscribeList> list = new ArrayList<>();
 		SubscribeRequest.SubscribeList subscribeList = new SubscribeRequest.SubscribeList();
 		subscribeList.setCustomerId("541756e8ec3e45b9be9d2a39fb11f5bd");
+		subscribeList.setSubscribeType("1");
 		subscribeList.setAppId("1111111");
 		subscribeList.setOpenId("1111");
 		subscribeList.setSecret("000000");
