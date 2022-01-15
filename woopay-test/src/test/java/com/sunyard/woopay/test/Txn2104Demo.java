@@ -6,6 +6,7 @@ import com.sunyard.woopay.api.WoopayResponse;
 import com.sunyard.woopay.api.enums.SourceEnum;
 import com.sunyard.woopay.api.request.QueryCodeStoreRequest;
 import com.sunyard.woopay.api.request.RefundOrderRequest;
+import com.sunyard.woopay.api.response.QueryCodeStoreResponse;
 import com.sunyard.woopay.api.response.RefundOrderResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
@@ -30,10 +31,10 @@ public class Txn2104Demo {
     public void refundOrderRequest() throws Exception {
         QueryCodeStoreRequest queryCodeStoreRequest = new QueryCodeStoreRequest();
         //二维码编号
-        queryCodeStoreRequest.setCodeId("123456");
+        queryCodeStoreRequest.setCodeId("534302117662294016");
 
         WoopayResponse response = woopayClient.execute(queryCodeStoreRequest);
-		RefundOrderResponse refundOrderResponse = (RefundOrderResponse) response.getData();
+		QueryCodeStoreResponse refundOrderResponse = (QueryCodeStoreResponse) response.getData();
 		log.info("应答数据:[{}]", JSONUtil.toJsonStr(refundOrderResponse));
     }
 }
