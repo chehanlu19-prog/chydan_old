@@ -41,7 +41,7 @@ public class MessageNotifyResponseDto {
      * @return
      */
     public static MessageNotifyResponseDto ok(String taskId) {
-        return new MessageNotifyResponseDto("S", "消息已受理", taskId);
+        return new MessageNotifyResponseDto("S", "发送消息中心成功", taskId);
     }
 
 
@@ -50,6 +50,6 @@ public class MessageNotifyResponseDto {
      * @return
      */
     public static MessageNotifyResponseDto failed() {
-        return new MessageNotifyResponseDto("F", "消息未能受理", null);
+        return new MessageNotifyResponseDto("F", "发送消息中心失败", null);
     }
 }

@@ -1,35 +1,47 @@
 package com.sunyard.woopay.credit.schedule;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
+import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
+import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
+import com.sunyard.woopay.credit.service.CrReissueInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
+import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
+import com.sunyard.woopay.service.message.dto.EventParam;
+import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
+import com.sunyard.woopay.service.message.dto.WechatParam;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import com.xxl.job.core.handler.annotation.XxlJob;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 /**
  * @description:通知资方失败补偿类
@@ -38,16 +50,36 @@ import java.util.List;
  **/
 @Slf4j
 @Service
-@AllArgsConstructor
 public class CompensateSchedule {
 	private final CrIouInfoService crIouInfoService;
 	private final CrRepaymentPlanService crRepaymentPlanService;
+	private final CrReissueInfoService crReissueInfoService;
 	@Autowired
 	private final FunderManager funderManager;
 	@Autowired
 	private final NotifyManager notifyManager;
 	@Autowired
 	private WoopayOrderFeign woopayOrderFeign;
+	@Autowired
+	private final CrSubscribeRegInfoService crSubscribeRegInfoService;
+	@Autowired(required = false)
+	private CoreFeign coreFeign;
+	@Autowired(required = false)
+	private MessageNotifyFeign messageNotifyFeign;
+
+	@Value("${sendMsg.appletUrl}")
+	private String appletUrl;
+	@Value("${query.times}")
+	private String times;
+
+	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, CrSubscribeRegInfoService crSubscribeRegInfoService) {
+		this.crIouInfoService = crIouInfoService;
+		this.crRepaymentPlanService = crRepaymentPlanService;
+		this.crReissueInfoService = crReissueInfoService;
+		this.funderManager = funderManager;
+		this.notifyManager = notifyManager;
+		this.crSubscribeRegInfoService = crSubscribeRegInfoService;
+	}
 
 	/**
 	 * 放款通知资方失败 补偿
@@ -56,24 +88,22 @@ public class CompensateSchedule {
 	public void loadNotifyCpt(){
 		try {
 			log.info("放款通知资方失败补偿");
-			//查询所有放款通知资方失败的借据
-			QueryWrapper wrapper = new QueryWrapper();
-			wrapper.eq("bill_status","3");
-			List<CrIouInfo> crIouInfoList = crIouInfoService.list(wrapper);
-			if(crIouInfoList.size() <= 0 ){
-				log.info("无状态为放款通知资方失败的借据");
-			}
-			for(CrIouInfo iouInfoList:crIouInfoList){
-				log.info("借据信息{}"+iouInfoList);
+			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.LOAN_NOTIFY_FUNDER.getCode());
+			ressiueQuery.le("reissue_times",times);
+			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
+			for(CrReissueInfo reissueInfo:reissueInfoList){
+				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
+				log.info("借据信息{}"+iouInfo);
 				//资方
 				CustLoanNotify custLoanNotify = new CustLoanNotify();
-				BeanUtils.copyProperties(iouInfoList,custLoanNotify);
-				custLoanNotify.setOrderId(iouInfoList.getPayOrderNo());
+				BeanUtils.copyProperties(iouInfo,custLoanNotify);
+				custLoanNotify.setOrderId(iouInfo.getPayOrderNo());
 				custLoanNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
-				custLoanNotify.setLoanAmt(iouInfoList.getBorrowAmt().toString());
+				custLoanNotify.setLoanAmt(iouInfo.getBorrowAmt().toString());
 				//根据借据号查询借据还款计划
 				QueryWrapper wrapperRepay = new QueryWrapper();
-				wrapperRepay.eq("iou_id",iouInfoList.getIouId());
+				wrapperRepay.eq("iou_id",iouInfo.getIouId());
 				List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(wrapperRepay);
 				if(crRepaymentPlanList.size() <= 0 ){
 					throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
@@ -83,7 +113,7 @@ public class CompensateSchedule {
 					BeanUtils.copyProperties(list,custLoanNotify);
 					RepayPlanListDto repayPlanListDto = new RepayPlanListDto();
 					BeanUtils.copyProperties(list,repayPlanListDto);
-					repayPlanListDto.setBorrowDate(iouInfoList.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					repayPlanListDto.setBorrowDate(iouInfo.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					repayPlanListDto.setPlanRepayDate(list.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					repayPlanListDto.setPlanRepayAmt(String.valueOf(list.getPlanRepayAmt()));
 					repayPlanListDto.setCurrentDay(String.valueOf(list.getCurrentDay()));
@@ -95,15 +125,14 @@ public class CompensateSchedule {
 					}
 					repayPlanList.add(repayPlanListDto);
 				}
-				custLoanNotify.setGalleryOrderId(iouInfoList.getGalleryId());
+				custLoanNotify.setGalleryOrderId(iouInfo.getGalleryId());
 				custLoanNotify.setRepayPlanList(repayPlanList);
 				log.info("放款通知资方入参：{}",custLoanNotify);
 				FunderInterDto funderInterDto = new FunderInterDto();
 				funderInterDto.setCustLoanNotify(custLoanNotify);
 				ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-				if("S".equals(resultRespDto.getResult())){
-					notifyManager.updateCrIouInfo(iouInfoList.getPayOrderNo(),"2",iouInfoList.getGalleryId());
-					log.info("放款通知通知资方失败补偿成功");
+				if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
+					updateReissue(reissueInfo,false);
 				}
 			}
 		} catch (Exception e) {
@@ -119,27 +148,25 @@ public class CompensateSchedule {
 	public void custRefundNotifyCpt(){
 		try {
 			log.info("客户退款通知资方失败补偿");
-			//查询借据状态为客户退款成功，通知资方失败
-			QueryWrapper wrapper = new QueryWrapper();
-			wrapper.eq("bill_status","10");
-			List<CrIouInfo> crIouInfoList = crIouInfoService.list(wrapper);
-			if(crIouInfoList.size() <= 0 ){
-				log.info("无状态为客户退款成功，通知资方失败的借据");
-				return;
-			}
-			for(CrIouInfo list:crIouInfoList){
+			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.CUST_REFUND_NOTIFY_FUNDER.getCode());
+			ressiueQuery.le("reissue_times",times);
+			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
+			for(CrReissueInfo reissueInfo:reissueInfoList){
+				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
+				log.info("借据信息{}"+iouInfo);
 				//根据支付订单编号查询还款订单
 				QueryWrapper orderWrapper = new QueryWrapper();
-				orderWrapper.eq("pay_order_id",list.getPayOrderNo());
+				orderWrapper.eq("pay_order_id",iouInfo.getPayOrderNo());
 				List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(orderWrapper);
 				if(crRepaymentPlanList.size()<=0){
 					log.info("根据支付订单编号查询还款计划失败");
 					continue;
 				}
 				CustRefundNotify custRefundNotify = new CustRefundNotify();
-				custRefundNotify.setOrderId(list.getPayOrderNo());
-				custRefundNotify.setCustomerId(list.getCustomerId());
-				custRefundNotify.setRefundAmt(list.getRepayAmt().toString());
+				custRefundNotify.setOrderId(iouInfo.getPayOrderNo());
+				custRefundNotify.setCustomerId(iouInfo.getCustomerId());
+				custRefundNotify.setRefundAmt(iouInfo.getRepayAmt().toString());
 				List<CustRefundNotify.RepayPlanListDto> repayPlanList = new ArrayList<>();
 				for(CrRepaymentPlan repayList:crRepaymentPlanList){
 					if(null != repayList.getActualRepayAmt()){
@@ -155,10 +182,8 @@ public class CompensateSchedule {
 				funderInterDto.setCustRefundNotify(custRefundNotify);
 				ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 				log.info("客户退款通知资方出参：{}",resultRespDto);
-				if("S".equals(resultRespDto.getResult())){
-					//更新该订单下所有借据状态为为-已退款，通知资方成功
-					notifyManager.updateCrIouInfo(list.getPayOrderNo(),"9","");
-					log.info("客户退款通知资方失败补偿完成");
+				if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
+					updateReissue(reissueInfo,false);
 				}
 			}
 		} catch (Exception e) {
@@ -174,20 +199,20 @@ public class CompensateSchedule {
 	public void mchRefundNotifyCpt(){
 		try {
 			log.info("商户退款通知资方失败补偿");
-			//查询借据状态为商户退款成功，通知资方失败
-			QueryWrapper wrapper = new QueryWrapper();
-			wrapper.eq("bill_status","8");
-			List<CrIouInfo> crIouInfoList = crIouInfoService.list(wrapper);
-			if(crIouInfoList.size() <= 0 ){
-				log.info("无状态为商户退款成功，通知资方失败的借据");
-				return;
-			}
-			for(CrIouInfo list:crIouInfoList){
+			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
+			ressiueQuery.le("reissue_times",times);
+			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
+			for(CrReissueInfo reissueInfo:reissueInfoList) {
+				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
+				log.info("借据信息{}" + iouInfo);
 				MchRefundNotifyReqDto mchRefundNotifyReqDto = new MchRefundNotifyReqDto();
-				mchRefundNotifyReqDto.setOrderId(list.getPayOrderNo());
-				mchRefundNotifyReqDto.setGalleryOrderId(list.getGalleryId());
-				mchRefundNotifyReqDto.setRefundAmt(list.getBorrowAmt().toString());
-				notifyManager.mchRefundNotifyFunder(list,mchRefundNotifyReqDto);
+				mchRefundNotifyReqDto.setOrderId(iouInfo.getPayOrderNo());
+				mchRefundNotifyReqDto.setGalleryOrderId(iouInfo.getGalleryId());
+				mchRefundNotifyReqDto.setRefundAmt(iouInfo.getBorrowAmt().toString());
+				if(!notifyManager.mchRefundNotifyFunder(iouInfo,mchRefundNotifyReqDto)){
+					updateReissue(reissueInfo,false);
+				}
 			}
 			log.info("商户退款通知资方失败补偿完成");
 		} catch (Exception e) {
@@ -202,14 +227,13 @@ public class CompensateSchedule {
 	@XxlJob("repaymentNotifyCptHandler")
 	public void repaymentNotifyCpt(){
 		try {
-			log.info("客户还款通知资方失败补偿");
-			QueryWrapper orderWrapper = new QueryWrapper();
-			orderWrapper.eq("repay_status","6");
-			List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(orderWrapper);
-			if(crRepaymentPlanList.size()<=0){
-				log.info("无还款通知资方失败的还款计划");
-			}
-			for(CrRepaymentPlan repaymentPlan:crRepaymentPlanList){
+			log.info("商户退款通知资方失败补偿");
+			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
+			ressiueQuery.le("reissue_times",times);
+			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
+			for(CrReissueInfo reissueInfo:reissueInfoList) {
+				CrRepaymentPlan repaymentPlan = crRepaymentPlanService.getById(reissueInfo.getOrgnReissueNo());
 				UpdatePaymentPlanReqDto  dto = new UpdatePaymentPlanReqDto();
 				List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanLists = new ArrayList<>();
 				UpdatePaymentPlanReqDto.RepayPlanList repayPlanList = new UpdatePaymentPlanReqDto.RepayPlanList();
@@ -219,7 +243,9 @@ public class CompensateSchedule {
 				repayPlanList.setRepayAmt(repaymentPlan.getActualRepayAmt().toString());
 				repayPlanLists.add(repayPlanList);
 				dto.setRepayPlanList(repayPlanLists);
-				notifyManager.repaymentNotify(dto);
+				if(!notifyManager.repaymentNotify(dto,false)){
+					updateReissue(reissueInfo,false);
+				}
 			}
 			log.info("客户还款通知资方失败补偿完成");
 		} catch (Exception e) {
@@ -240,18 +266,21 @@ public class CompensateSchedule {
 			//根据当前时间与计划还款日期对比 计算出逾期时间
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.in("repay_status", CreditRepayStatusEnum.NO_REPAY.getCode(),CreditRepayStatusEnum.OVERDUE.getCode());
-//			queryWrapper.le("DATE_FORMAT(PLAN_REPAY_DATE,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
+			LocalDateTime nowDate = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN);
 			for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
-				if(LocalDateTime.now().isAfter(repaymentPlan.getPlanRepayDate())){//当前时间>计划时间
+				//计划时间-当前时间<0 逾期通知 当前时间上午十点
+				if(repaymentPlan.getPlanRepayDate().isBefore(nowDate)){
 					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
 					crRepaymentPlan.setRepayPlanId(repaymentPlan.getRepayPlanId());
 					crRepaymentPlan.setRepayStatus(CreditRepayStatusEnum.OVERDUE.getCode());
-					crRepaymentPlan.setOverdueDay(Integer.parseInt(String.valueOf(Duration.between(LocalDateTime.now(), repaymentPlan.getPlanRepayDate()).toDays())));
-					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.now().plusDays(1));//还款提醒开始时间
+					crRepaymentPlan.setOverdueDay(Integer.parseInt(String.valueOf(Duration.between(repaymentPlan.getPlanRepayDate(),LocalDateTime.now()).toDays())));
+					//还款提醒开始时间
+					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusHours(10));
+					crRepaymentPlan.setTemplateId(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
 					crRepaymentPlanService.updateById(crRepaymentPlan);
-					if(Duration.between(LocalDateTime.now(), repaymentPlan.getPlanRepayDate()).toDays()<=1){
+					if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()<=1){
 						PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 						payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
 						payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
@@ -262,16 +291,259 @@ public class CompensateSchedule {
 						}
 					}
 				}
-				if(Duration.between(LocalDateTime.now(), repaymentPlan.getPlanRepayDate()).toDays()<3){//距离逾期还有三天
+				//计划时间-当前时间=1 待付款提醒 计划还款日前一天上午十点
+				if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()==1){
 					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
 					crRepaymentPlan.setRepayPlanId(repaymentPlan.getRepayPlanId());
-					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.now().plusDays(1));//还款提醒开始时间
+					//还款提醒开始时间
+					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusHours(10));
+					crRepaymentPlan.setTemplateId(CreditTemplateTypeEnum.PENGING_REPAY.getCode());
+					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
+					crRepaymentPlanService.updateById(crRepaymentPlan);
+				}
+				//计划时间-当前时间=0 逾期预警 计划还款日下午九点
+				if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()==0){
+					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
+					crRepaymentPlan.setRepayPlanId(repaymentPlan.getRepayPlanId());
+					//还款提醒开始时间
+					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusHours(21));
+					crRepaymentPlan.setTemplateId(CreditTemplateTypeEnum.OVERDUE_WARN.getCode());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 				}
 			}
+			log.info("计算还款逾期跑批结束");
 		} catch (Exception e) {
 			log.error("还款逾期费用自动跑批异常");
 		}
 	}
+
+	/**
+	 * 发送还款通知
+	 * 每天9：50/20：50的时候开始轮询
+	 */
+	public void repaymentNotify(){
+		try {
+			log.info("开始发送还款通知");
+			LocalDateTime runningTime = null;
+			LocalDateTime currentZero = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN);
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.in("repay_status", CreditRepayStatusEnum.NO_REPAY.getCode(),CreditRepayStatusEnum.OVERDUE.getCode());
+			if(LocalDateTime.now().isBefore(currentZero.plusHours(12))){
+				runningTime = currentZero.plusHours(10);
+				queryWrapper.eq("repay_reming_start_time",currentZero.plusHours(10));
+			}else{
+				runningTime = currentZero.plusHours(21);
+				queryWrapper.eq("repay_reming_start_time",currentZero.plusHours(21));
+			}
+			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
+			for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
+				if(repaymentPlan.getRepayRemingStartTime().equals(runningTime)){
+					//根据支付订单编号查询借据信息
+					CrIouInfo iouInfo = crIouInfoService.getById(repaymentPlan.getIouId());
+					if(null == iouInfo){
+						log.info("根据支付订单编号查询借据信息失败");
+						continue;
+					}
+					//客户是否订阅了小程序通知
+					QueryWrapper queryWrapper1 = new QueryWrapper();
+					queryWrapper1.eq("customer_id",iouInfo.getCustomerId());
+					queryWrapper1.eq("operation_type","1");
+					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
+					if(null != crSubscribeRegInfo){
+						log.info("该用户订阅了小程序提醒");
+						//小程序通知
+						if(!AppletSendMsg(iouInfo,repaymentPlan,crSubscribeRegInfo)){
+							//失败进入补发
+							notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.APPLET.getCode());
+							continue;
+						}
+					}
+					//短信通知
+					if(!PhoneSendMsg(iouInfo,repaymentPlan)){
+						//失败进入补发
+						notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.PHONE.getCode());
+						continue;
+					}
+				}
+			}
+			log.info("发送还款通知完成");
+		} catch (Exception e) {
+			log.error("还款通知发送异常");
+		}
+	}
+
+	/**
+	 * 小程序信息发消息中心
+	 */
+	public boolean AppletSendMsg(CrIouInfo iouInfo,CrRepaymentPlan repaymentPlan,CrSubscribeRegInfo crSubscribeRegInfo){
+		try {
+			log.info("小程序信息发消息中心开始");
+			boolean flag = true;
+			//根据支付订单编号查询源支付订单
+			log.info("查询源支付订单入参{}"+repaymentPlan.getPayOrderId());
+			R orderResult = woopayOrderFeign.payOrderQueryInfo(PayOrderQueryReqDto.build(repaymentPlan.getPayOrderId(),""));
+			log.info("查询支付订单返回参数"+orderResult.getData());
+			if(orderResult.isFail()){
+				log.info("查询源支付订单失败");
+				flag = false;
+			}
+			PayOrderQueryInfoRespDto payOrderQueryInfoRespDto  = ConvertUtils.convertData(orderResult.getData(),PayOrderQueryInfoRespDto.class);
+			log.info("查询源支付订单出参{}"+payOrderQueryInfoRespDto);
+			MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
+			sendNotifyReqDto.setEventId("");
+			EventParam eventParam = new EventParam();
+			eventParam.setAddress(appletUrl);
+			Map map = new HashMap<>();
+			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateId())){
+				map.put("tip",JSONUtil.toJsonStr(AppletMsgValueDto.build("您有一笔待还款订单可以还款，请尽快支付")));
+				map.put("subject",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getSubject())));
+				map.put("repayAmount",JSONUtil.toJsonStr(AppletMsgValueDto.build(repaymentPlan.getPlanRepayAmt().toString())));
+				map.put("merchantName",JSONUtil.toJsonStr(AppletMsgValueDto.build(iouInfo.getMerchantName())));
+			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateId())){
+				map.put("tip",JSONUtil.toJsonStr(AppletMsgValueDto.build("您有一笔待还款订单可以还款，请尽快支付")));
+				map.put("subject",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getSubject())));
+				map.put("repayAmount",JSONUtil.toJsonStr(AppletMsgValueDto.build(repaymentPlan.getPlanRepayAmt().toString())));
+				map.put("orderSumAmt",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getOrderSumAmt().toString())));
+			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateId())){
+
+			}
+			eventParam.setTemplateParam(map);
+			WechatParam wechatParam = new WechatParam();
+			wechatParam.setAppId(crSubscribeRegInfo.getAppid());
+			wechatParam.setSecret(crSubscribeRegInfo.getSecret());
+			wechatParam.setOpenId(crSubscribeRegInfo.getOpenid());
+			eventParam.setWechatParam(wechatParam);
+			sendNotifyReqDto.setEventParam(eventParam);
+			//TODO 调消息中心
+			log.info("调消息中心入参数{}"+sendNotifyReqDto);
+			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto);
+			if(r.isFail() || null == r.getData()){
+				return false;
+			}
+			return flag;
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("小程序信息发消息中心异常");
+			return false;
+		}
+	}
+
+	/**
+	 * 短信发消息中心
+	 */
+	public boolean PhoneSendMsg(CrIouInfo iouInfo,CrRepaymentPlan repaymentPlan){
+		try {
+			boolean flag = true;
+			log.info("");
+			//查询用户手机号
+			CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
+			coreCustomerInf.setCustomerId(iouInfo.getCustomerId());
+			R<CoreCustomerInf> r1 = coreFeign.queryCustomerInfByCondition(coreCustomerInf);
+			CoreCustomerInf coreCustomerInfo = r1.getData();
+			if(null == coreCustomerInfo){
+				log.info("用户信息不存在");
+				flag = false;
+			}
+			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
+			sendMessageNotifyReqDto.setEventId("");
+			EventParam eventParam = new EventParam();
+			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
+			Map map = new HashMap();
+			map.put("brandName",iouInfo.getMerchantName());
+			map.put("homeAddr","");//TODO
+			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateId())){
+				map.put("payTimes",repaymentPlan.getCurrentDay().toString());
+			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateId())){
+				map.put("payAmount",repaymentPlan.getPlanRepayAmt().toString());
+			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateId())){
+				map.put("payAmount",repaymentPlan.getPlanRepayAmt().add(repaymentPlan.getOverdueAmt()).toString());
+			}
+			eventParam.setTemplateParam(map);
+			sendMessageNotifyReqDto.setEventParam(eventParam);
+
+			//TODO 调消息中心
+			log.info("调消息中心入参数{}"+sendMessageNotifyReqDto);
+			R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			if(r.isFail() || null == r.getData()){
+				return false;
+			}
+			return flag;
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("短信发消息中心异常");
+			return false;
+		}
+	}
+
+	/**
+	 * 短信/小程序消息失败补偿
+	 */
+	public void sendMsgFailedCpt(){
+		try {
+			log.info("短信消息发送失败补偿");
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
+			queryWrapper.in("reissue_mode",CreditReissueModeEnum.APPLET.getCode(),CreditReissueModeEnum.PHONE.getCode());
+			queryWrapper.le("reissue_times",times);
+			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(queryWrapper);
+			for(CrReissueInfo reissueInfo:reissueInfoList){
+				//根据还款计划编号查询还款计划
+				CrRepaymentPlan repaymentPlan = crRepaymentPlanService.getById(reissueInfo.getOrgnReissueNo());
+				if(null == repaymentPlan){
+					log.error("根据源补发查询还款计划失败");
+					updateReissue(reissueInfo,false);
+					continue;
+				}
+				//根据借据号查询借据
+				CrIouInfo iouInfo = crIouInfoService.getById(repaymentPlan.getIouId());
+				if(null == iouInfo){
+					log.error("根据源补发查询还款计划失败");
+					updateReissue(reissueInfo,false);
+					continue;
+				}
+				if(CreditReissueModeEnum.APPLET.getCode().equals(reissueInfo.getReissueMode())){
+					QueryWrapper queryWrapper1 = new QueryWrapper();
+					queryWrapper1.eq("customer_id",iouInfo.getCustomerId());
+					queryWrapper1.eq("operation_type","1");
+					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
+					//小程序通知
+					if(!AppletSendMsg(iouInfo,repaymentPlan,crSubscribeRegInfo)){
+						updateReissue(reissueInfo,false);
+						continue;
+					}
+				}else{
+					//短信通知
+					if(!PhoneSendMsg(iouInfo,repaymentPlan)){
+						updateReissue(reissueInfo,false);
+						continue;
+					}
+				}
+				updateReissue(reissueInfo,true);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error("短信消息发送失败补偿异常");
+		}
+	}
+
+	/**
+	 * 更新补发信息
+	 * @param reissueInfo
+	 * @param flag
+	 * @return
+	 */
+	public boolean updateReissue(CrReissueInfo reissueInfo,boolean flag){
+		CrReissueInfo updateReissue = new CrReissueInfo();
+		BeanUtils.copyProperties(reissueInfo,updateReissue);
+		if(flag){
+			updateReissue.setReissueType(CreditReissueTypeEnum.SUCCESS.getCode());
+		}else{
+			updateReissue.setReissueType(CreditReissueTypeEnum.FAILD.getCode());
+			updateReissue.setReissueTimes(reissueInfo.getReissueTimes()+1);
+		}
+		updateReissue.setUpdatedTime(LocalDateTime.now());
+		return crReissueInfoService.updateById(updateReissue);
+	}
+
 }

@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.CoreBizFile;
 import com.sunyard.woopay.service.core.service.CoreBizFileService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,6 +31,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -56,7 +58,7 @@ public class CoreBizFileController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('core_corebizfile_view')" )
     public R getCoreBizFilePage(Page page, CoreBizFile coreBizFile) {
-        return R.ok(coreBizFileService.page(page, Wrappers.query(coreBizFile)));
+        return R.ok(coreBizFileService.pageInfo(page, coreBizFile));
     }
 
 
@@ -123,4 +125,17 @@ public class CoreBizFileController {
     public List<CoreBizFile> export(CoreBizFile coreBizFile) {
         return coreBizFileService.list(Wrappers.query(coreBizFile));
     }
+
+	/**
+	 * 获取文件
+	 * @param bucket 桶名称
+	 * @param fileName 文件空间/名称
+	 * @param response
+	 * @return
+	 */
+	@Inner(false)
+	@GetMapping("/{bucket}/{fileName}")
+	public void file(@PathVariable String bucket, @PathVariable String fileName, HttpServletResponse response) {
+		coreBizFileService.getFile(bucket, fileName, response);
+	}
 }

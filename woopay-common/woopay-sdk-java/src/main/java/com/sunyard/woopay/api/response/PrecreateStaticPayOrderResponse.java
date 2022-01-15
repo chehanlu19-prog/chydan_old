@@ -24,4 +24,9 @@ public class PrecreateStaticPayOrderResponse extends WoopayResponseContent {
 	 */
 	private String resultMsg;
 
+	/**
+	 * 返回数据
+	 */
+	private String data;
+
 }

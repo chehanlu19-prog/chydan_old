@@ -1,12 +1,13 @@
 package com.sunyard.woopay.service.message.dto;
 
 import com.sunyard.woopay.service.message.entity.MessageEvent;
-import com.sunyard.woopay.service.message.entity.MessageEventNotifyTask;
+import com.sunyard.woopay.service.message.entity.NotifyTask;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.util.Map;
 
 /**
  * @author Nemo
@@ -20,21 +21,38 @@ public class MessageNotify implements Serializable {
     /**
      * 消息通知任务
      */
-    private MessageEventNotifyTask messageEventNotifyTask;
+    private NotifyTask notifyTask;
 
     /**
      * 消息事件
      */
     private MessageEvent messageEvent;
 
-    /**
+	/**
+	 * 事件内容
+	 */
+	private String eventContent;
+
+	/**
+	 * 事件参数
+	 */
+	private EventParam eventParam;
+
+	/**
+	 * 模板内容
+	 */
+	private Map<String,String> templateParam;
+ 	/**
      * 已通知次数
      */
     private int notifyCount;
 
-    public MessageNotify(MessageEventNotifyTask messageEventNotifyTask, MessageEvent messageEvent) {
-        this.messageEventNotifyTask = messageEventNotifyTask;
+    public MessageNotify(NotifyTask notifyTask,MessageEvent messageEvent,MessageNotifyRequestDto messageNotifyRequestDto) {
+        this.notifyTask = notifyTask;
         this.messageEvent = messageEvent;
+        this.eventContent = messageNotifyRequestDto.getEventContent();
+        this.eventParam = messageNotifyRequestDto.getEventParam();
+        this.templateParam = messageNotifyRequestDto.getEventParam().getTemplateParam();
     }
 
     /**

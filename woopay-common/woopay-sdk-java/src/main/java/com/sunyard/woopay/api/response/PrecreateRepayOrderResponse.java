@@ -3,6 +3,8 @@ package com.sunyard.woopay.api.response;
 import com.sunyard.woopay.api.WoopayResponseContent;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @ClassName PrecreateRepayOrderResponse
  * @PACKAGE_NAME: com.sunyard.woopay.api.response
@@ -26,12 +28,24 @@ public class PrecreateRepayOrderResponse extends WoopayResponseContent {
 	private String resultMsg;
 
 	/**
-	 * woopay的appId
+	 * 订单编号
 	 */
-	private String appId;
+	private String orderId;
 
 	/**
-	 * 收银台地址
+	 * 支付方式列表
 	 */
-	private String url;
+	List<CorePayMethInfo> payMethList;
+
+	@Data
+	public static class CorePayMethInfo{
+		/**
+		 * 支付方式编号
+		 */
+		private String payMethId;
+		/**
+		 * 支付方式名称
+		 */
+		private String payMethName;
+	}
 }

@@ -33,10 +33,10 @@ public class GalleryRePayOrderTest {
 
 		//请求报文体
 		Map < String, Object > bizContent = new HashMap <>( );
-		bizContent.put( "outOrderId" , "ff4e5c5fd092437b8f3db22a510d6e49");
-		bizContent.put( "payAmt" , "100" );
+		bizContent.put( "outOrderId" , "e5a132739b4a4174aa53c4e84e3419f4");
+		bizContent.put( "payAmt" , "0.25" );
 		bizContent.put( "payMethId" , "00" );
-		bizContent.put( "customer" , "10002" );
+		bizContent.put( "customerId" , "3b5b884183cd4a059f06854923def918" );
 
 		//组装后的报文
 		request.put( "bizContent" , JSON.toJSONString(bizContent) );

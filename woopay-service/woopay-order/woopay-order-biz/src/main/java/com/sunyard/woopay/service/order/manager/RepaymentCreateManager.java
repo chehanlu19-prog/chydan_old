@@ -102,6 +102,9 @@ public class RepaymentCreateManager {
 				//1 待支付、2 支付中、3 已支付、 4 已取消
 				subOrderLogPay.setOrderStatus("1");
 				subOrderLogPay.setOrderStatusDesc("待支付");
+				subOrderLogPay.setRespCode(null);
+				subOrderLogPay.setRespMsg(null);
+				subOrderLogPay.setQuotaUpdateStatus(null);
 				//支付场景 04-手动还款
 				subOrderLogPay.setBizScenes("04");
 				subOrderLogPay.setDevcInfo(reqDto.getDevcInfo());

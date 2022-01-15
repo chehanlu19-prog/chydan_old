@@ -141,9 +141,9 @@ public class PayOrderController {
 	@ApiOperation(value = "创建订单调整表", notes = "创建订单调整表")
 	@PostMapping( value = "/adjust/create" )
 	@ParamVerify
-	public R adjustCreate(@RequestBody AdjustCreateReqDto req) {
+	public R payAdjustCreate(@RequestBody AdjustCreateReqDto req) {
 		log.info("创建订单调整表请求参数:{}", JSON.toJSON(req));
-		return payOrderManager.adjustCreate(req);
+		return payOrderManager.payAdjustCreate(req);
 	}
 
 	/**

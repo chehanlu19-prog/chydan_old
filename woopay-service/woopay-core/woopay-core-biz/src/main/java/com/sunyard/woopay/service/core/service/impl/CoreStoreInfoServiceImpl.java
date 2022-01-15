@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.core.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
@@ -27,8 +28,11 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.vo.ErrorMessage;
@@ -36,6 +40,7 @@ import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreBizFile;
 import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
@@ -45,6 +50,7 @@ import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelErrorVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelSuccVo;
+import com.sunyard.woopay.service.core.service.CoreBizFileService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,10 +62,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import javax.servlet.http.HttpServletResponse;
+import java.io.*;
+import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -90,7 +95,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	private  CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Autowired
-	private CoreBizFileMapper coreBizFileMapper;
+	private CoreBizFileService coreBizFileService;
 
 	@Autowired
 	private OssService ossService;
@@ -101,10 +106,22 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 	@Override
 	public Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo) {
+		WoopayUser woopayUser=SecurityUtils.getUser();
+		QueryWrapper<CoreOrganInfo> queryWrapperOrgan=new QueryWrapper<>();
+		queryWrapperOrgan.eq("organ_id",woopayUser.getOrganId());
+		queryWrapperOrgan.eq("deleted_flag","0");
+		queryWrapperOrgan.eq("status","00");
+		CoreOrganInfo coreOrganInfo=coreOrganInfoMapper.selectOne(queryWrapperOrgan);
+		if(coreOrganInfo==null){
+			throw new RuntimeException("该商户异常！请联系管理员");
+		}
 		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
-		queryWrapper.eq(coreStoreInfo.getOrganId()!=null,"organ_id",coreStoreInfo.getOrganId()).
-				eq(coreStoreInfo.getStoreId()!=null,"store_id",coreStoreInfo.getStoreId()).
-				likeLeft(coreStoreInfo.getStoreName()!=null,"store_name",coreStoreInfo.getStoreName()).orderByAsc("id");
+
+		if(!woopayUser.getOrganType().equals(BlngSrcTpEnum.PLATFORM.getCode())){
+			queryWrapper.eq("organ_id",woopayUser.getOrganId());
+		}
+		queryWrapper.likeRight(coreStoreInfo.getStoreId()!=null,"store_id",coreStoreInfo.getStoreId()).
+				likeRight(coreStoreInfo.getStoreName()!=null,"store_name",coreStoreInfo.getStoreName()).orderByAsc("id");
 		queryWrapper.eq("DELETED_FLAG","0");
 		return baseMapper.selectPage(page,queryWrapper);
 	}
@@ -112,8 +129,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	@Override
 	public R<String> saveInfo(CoreStoreInfo coreStoreInfo) {
 		//首先判断商户是否正常
+		WoopayUser woopayUser= SecurityUtils.getUser();
 		QueryWrapper<CoreOrganInfo> queryWrapperOrgan=new QueryWrapper<>();
-		queryWrapperOrgan.eq("organ_id",coreStoreInfo.getOrganId());
+		queryWrapperOrgan.eq("organ_id",woopayUser.getOrganId());
 		queryWrapperOrgan.eq("deleted_flag","0");
 		queryWrapperOrgan.eq("status","00");
 		CoreOrganInfo coreOrganInfo=coreOrganInfoMapper.selectOne(queryWrapperOrgan);
@@ -124,11 +142,14 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
 		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
 		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
+		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 		CoreStoreInfo result=baseMapper.selectOne(queryWrapper);
 		if (result!=null){
-			return R.failed("新增失败！编号【{"+coreStoreInfo.getStoreId()+"}】商户门店已创建！",coreStoreInfo.getStoreId());
+			return R.failed("新增失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
-		coreStoreInfo.setStoreId(sequence.nextNo());
+//		coreStoreInfo.setStoreId(sequence.nextNo());
+		coreStoreInfo.setId(sequence.nextNo());
+		coreStoreInfo.setOrganId(woopayUser.getOrganId());
 		coreStoreInfo.setCreatedTime(LocalDateTime.now());
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
 		coreStoreInfo.setDeletedFlag("0");
@@ -145,9 +166,10 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
 		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
 		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
+		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 		CoreStoreInfo result=baseMapper.selectOne(queryWrapper);
 		if (result!=null&&!result.getId().equals(coreStoreInfo.getId())){
-			return R.failed("修改失败！编号【{"+coreStoreInfo.getStoreId()+"}】商户门店已创建！");
+			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"门店已创建！");
 		}
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
 		if (!this.updateById(coreStoreInfo)){
@@ -167,20 +189,24 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		log.info("查找静态码绑定记录、静态码数据，同步删除。（伪删除）");
 		QueryWrapper<CoreCodeBindInfo> queryWrapperBind=new QueryWrapper<>();
 		queryWrapperBind.eq("DELETED_FLAG", "0");
-		queryWrapperBind.eq("STORE_ID",coreStoreInfo.getStoreId());
+		queryWrapperBind.eq("STORE_ID",coreStoreInfo.getId());
 		CoreCodeBindInfo resultBind=coreCodeBindInfoMapper.selectOne(queryWrapperBind);
-		coreCodeBindInfoMapper.updateDel(resultBind);
-		coreCodeInfoMapper.updateDel(resultBind.getCodeId());
+		if(resultBind!=null){
+			coreCodeBindInfoMapper.updateDel(resultBind);
+			coreCodeInfoMapper.updateDel(resultBind.getCodeId());
+		}
+//		coreCodeBindInfoMapper.updateDel(resultBind);
+//		coreCodeInfoMapper.updateDel(resultBind.getCodeId());
 		return R.ok("门店信息删除成功！");
 	}
 
 	@Override
-	@Async
-	public R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) throws IOException{
+	public R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) {
 		int count=storeVOList.size();
 		int succCount=0;
 		int failCount=0;
-
+		String filename=getDateTime()+".xlsx";
+		Map<String,String > resultMap=new HashMap<>();
 		log.info("======================门店信息批量导入开始====================》");
 		log.info("操作员信息：【{}】",woopayUser);
 		QueryWrapper<CoreOrganInfo> queryWrapperOrgan=new QueryWrapper<>();
@@ -193,175 +219,199 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			log.info("商户异常，请联系管理员！");
 			return R.failed("商户异常，请联系管理员！");
 		}
-		makeExcelUpload(storeVOList,file.getOriginalFilename());
-		log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
-		//记录文件日志
-		CoreBizFile coreBizFile=new CoreBizFile();
-		String fileId=sequence.nextNo();
-		coreBizFile.setId(fileId);
-		coreBizFile.setBucketName(ossProperties.getBucketName());
-		coreBizFile.setBizDate(DateUtils.getDate());
-		coreBizFile.setBizFile(file.getOriginalFilename());
-		coreBizFile.setBizType("01");
-		coreBizFile.setDeletedFlag("0");
-		coreBizFile.setStatus("0");
-		coreBizFile.setTotalCnt(String.valueOf(count));
-		coreBizFile.setOrganId(woopayUser.getOrganId());
-		coreBizFile.setCreatedTime(LocalDateTime.now());
-		coreBizFile.setUpdatedTime(LocalDateTime.now());
-		log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
+		ByteArrayOutputStream os;
+		try {
+			makeExcelUpload(storeVOList,file.getOriginalFilename());
+			log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
+			//记录文件日志
+			CoreBizFile coreBizFile=new CoreBizFile();
+			String fileId=sequence.nextNo();
+			coreBizFile.setId(fileId);
+			coreBizFile.setBucketName(ossProperties.getBucketName());
+			coreBizFile.setBizDate(DateUtils.getDate());
+			coreBizFile.setBizFile(file.getOriginalFilename());
+			coreBizFile.setBizType("01");
+			coreBizFile.setDeletedFlag("0");
+			coreBizFile.setStatus("0");
+			coreBizFile.setTotalCnt(String.valueOf(count));
+			coreBizFile.setOrganId(woopayUser.getOrganId());
+			coreBizFile.setCreatedTime(LocalDateTime.now());
+			coreBizFile.setUpdatedTime(LocalDateTime.now());
+			coreBizFile.setResultFile(filename);
+			coreBizFile.setHandleCnt(String.valueOf(succCount));
+			coreBizFileService.save(coreBizFile);
+			log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
 
-		// 通用校验获取失败的数据
-		List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
-		List<StringBuffer> failMessageList=new ArrayList<>();
+			// 通用校验获取失败的数据
+			List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
+			List<StringBuffer> failMessageList=new ArrayList<>();
 
-		// 个性化校验逻辑
-		List<StoreExcelErrorVo> storeFailList=new ArrayList<>();
-		List<StoreExcelVo> storeSuccList=new ArrayList<>();
-		if(storeVOList.size()<=0){
+			// 个性化校验逻辑
+			List<StoreExcelErrorVo> storeFailList=new ArrayList<>();
+			List<StoreExcelVo> storeSuccList=new ArrayList<>();
+			if(storeVOList.size()<=0){
 
-		}
-		log.info("执行数据校验========");
-		// 执行数据插入操作
-		for (int i = 0; i < storeVOList.size(); i++) {
-			StoreExcelVo excel = storeVOList.get(i);
-			StringBuffer errorMsg =new StringBuffer();
-			//校验非空
-			if(StringUtils.isEmpty(excel.getStoreId())){
-				errorMsg.append("门店编号不能为空");
-			}else {
-				// 校验门店是否已存在
-				QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
-				queryWrapper.eq("organ_id",woopayUser.getOrganId());
-				queryWrapper.eq("store_id",excel.getStoreId());
-				CoreStoreInfo resultStore=baseMapper.selectOne(queryWrapper);
-				if (resultStore!=null){
-					errorMsg.append("门店编号已存在");
+			}
+			log.info("执行数据校验========");
+			// 执行数据插入操作
+			for (int i = 0; i < storeVOList.size(); i++) {
+				StoreExcelVo excel = storeVOList.get(i);
+				StringBuffer errorMsg =new StringBuffer();
+				Set<String> errorMsgResult = new HashSet<>();
+				//校验非空
+				if(StringUtils.isEmpty(excel.getStoreId())){
+					errorMsg.append("门店编号不能为空");
+//					errorMsgResult.add(String.format("%s 门店编号不能为空"));
+				}else {
+					// 校验门店是否已存在
+					QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+					queryWrapper.eq("organ_id",woopayUser.getOrganId());
+					queryWrapper.eq("store_id",excel.getStoreId());
+					queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+					CoreStoreInfo resultStore=baseMapper.selectOne(queryWrapper);
+					if (resultStore!=null){
+						errorMsg.append("门店编号已存在");
+//						errorMsgResult.add(String.format("%s 门店编号已存在",excel.getStoreId()));
+					}
 				}
-			}
-			if(StringUtils.isEmpty(excel.getStoreName())){
-				errorMsg.append("门店名称不能为空");
-			}
-			if(StringUtils.isEmpty(excel.getDeptId())){
-				errorMsg.append("部门编号不能为空");
-			}
-			if(StringUtils.isEmpty(excel.getContactPerson())){
-				errorMsg.append("门店联系人不能为空");
-			}
-			if(StringUtils.isEmpty(excel.getContactPersonPhone())){
-				errorMsg.append("门店联系人手机号不能为空");
-			}
+				if(StringUtils.isEmpty(excel.getStoreName())){
+					errorMsg.append("门店名称不能为空");
+//					errorMsgResult.add(String.format("%s 门店名称不能为空"));
+				}
+				if(StringUtils.isEmpty(excel.getDeptId())){
+					errorMsg.append("部门编号不能为空");
+//					errorMsgResult.add(String.format("%s 部门编号不能为空"));
+				}
+				if(StringUtils.isEmpty(excel.getContactPerson())){
+					errorMsg.append("门店联系人不能为空");
+//					errorMsgResult.add(String.format("%s 门店联系人不能为空"));
+				}
+				if(StringUtils.isEmpty(excel.getContactPersonPhone())){
+					errorMsg.append("门店联系人手机号不能为空");
+//					errorMsgResult.add(String.format("%s 门店联系人手机号不能为空"));
+				}
 
-			// 数据合法情况
-			if (StringUtils.isEmpty(errorMsg.toString())) {
+				// 数据合法情况
+				if (StringUtils.isEmpty(errorMsg.toString())) {
 //				CoreStoreInfo coreStoreInfo= new CoreStoreInfo();
 //				coreStoreInfo=BeanUtils.copyProperties(excel,CoreStoreInfo.class);
-				excel.setId(sequence.nextNo());
-				excel.setOrganId(woopayUser.getOrganId());
-				excel.setCreatedTime(LocalDateTime.now());
-				excel.setUpdatedTime(LocalDateTime.now());
-				excel.setDeletedFlag("0");
-				excel.setStatus("00");
-				storeSuccList.add(excel);
-			}
-			else {
-				// 数据不合法情况
-				failMessageList.add(errorMsg);
-				StoreExcelErrorVo storeExcelErrorVo=new StoreExcelErrorVo();
-				storeExcelErrorVo=BeanUtils.copyProperties(excel,StoreExcelErrorVo.class);
-				storeExcelErrorVo.setFailReason(errorMsg.toString());
-				storeFailList.add(storeExcelErrorVo);
-			}
+					excel.setId(sequence.nextNo());
+					excel.setOrganId(woopayUser.getOrganId());
+					excel.setCreatedTime(LocalDateTime.now());
+					excel.setUpdatedTime(LocalDateTime.now());
+					excel.setDeletedFlag("0");
+					excel.setStatus("00");
+					storeSuccList.add(excel);
+				}
+				else {
+					// 数据不合法情况
+//					errorMessageList.add(new ErrorMessage((long) (i + 2), errorMsgResult));
+					failMessageList.add(errorMsg);
+					StoreExcelErrorVo storeExcelErrorVo=new StoreExcelErrorVo();
+					storeExcelErrorVo=BeanUtils.copyProperties(excel,StoreExcelErrorVo.class);
+					storeExcelErrorVo.setFailReason(errorMsg.toString());
+					storeFailList.add(storeExcelErrorVo);
+				}
 
-		}
-		//记录成功的条数进行入库
-		if(storeSuccList.size()>0){
-			succCount=storeSuccList.size();
-			batchSave(storeSuccList);
-		}
+			}
+			//记录成功的条数进行入库
+			if(storeSuccList.size()>0){
+				succCount=storeSuccList.size();
+				//导入失败
+				coreBizFile.setHandleCnt(String.valueOf(succCount));
+				if(batchSave(storeSuccList)){
+					coreBizFile.setStatus("1");
+					coreBizFileService.updateById(coreBizFile);
+				}else{
+
+					coreBizFile.setStatus("2");
+					coreBizFileService.updateById(coreBizFile);
+					return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
+				}
+			}
 //
-		String resultFileName;
-		if (CollUtil.isNotEmpty(failMessageList)) {
+
+			if (CollUtil.isNotEmpty(failMessageList)) {
 //			return R.failed(errorMessageList);
-			resultFileName=makeExcelFail(storeFailList);
-		}else {
-			resultFileName=makeExcelSucc(count,succCount);
+				os=makeExcelFail(storeFailList,filename);
+			}else {
+				os=makeExcelSucc(count,succCount,filename);
+			}
+			log.info("生成的结果文件上传到oss服务器");
+			byte[] content = os.toByteArray();
+			InputStream is = new ByteArrayInputStream(content);
+			Boolean result=ossService.upload(filename,is);
+//		if (flag){
+//			coreBizFile.setStatus("1");
+//			coreBizFileService.updateInfo(coreBizFile);
+//		}
+			log.info("======================门店信息批量导入结束====================》，");
+			resultMap.put("filename",filename);
+			resultMap.put("bucket",ossProperties.getBucketName());
+			return R.ok(resultMap);
+		}catch (Exception e){
+			throw new RuntimeException("导入失败！请稍后再试");
 		}
-		coreBizFile.setResultFile(resultFileName);
-		coreBizFile.setHandleCnt(String.valueOf(succCount));
-		coreBizFileMapper.insert(coreBizFile);
-		log.info("======================门店信息批量导入结束====================》，");
-		return R.ok();
 	}
 
 
-	public String makeExcelFail(List<StoreExcelErrorVo> storeExcelErrorVos){
-		String filename=getDateTime()+".xlsx";
+	public ByteArrayOutputStream makeExcelFail(List<StoreExcelErrorVo> storeExcelErrorVos,String filename){
+		log.info("上传导入结果文件到oss服务器");
+//		String filename=getDateTime()+".xlsx";
 		try {
 			ByteArrayOutputStream os = new ByteArrayOutputStream();
 			log.info("导入失败的门店条数: " + storeExcelErrorVos.size() + "条。");
 
 			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelErrorVo.class).sheet("门店失败记录");
 			excelWriter.doWrite(storeExcelErrorVos);
-			byte[] content = os.toByteArray();
-			InputStream is = new ByteArrayInputStream(content);
-			//上传至oss文件服务器
-			Boolean result=ossService.upload(filename,is);
-			if(! result){
-				throw new RuntimeException("文件上传文件服务器失败！");
-			}
+//			byte[] content = os.toByteArray();
+//			InputStream is = new ByteArrayInputStream(content);
+//			//上传至oss文件服务器
+//			Boolean result=ossService.upload(filename,is);
 
-		}finally {
-
+			return os;
+		}catch (Exception e){
+			throw new RuntimeException("文件上传文件服务器失败！");
 		}
-		return filename;
 	}
 
-	public String makeExcelUpload(List<StoreExcelVo> storeVOList,String fileName){
+	public Boolean makeExcelUpload(List<StoreExcelVo> storeVOList,String fileName){
 		try {
 			ByteArrayOutputStream os = new ByteArrayOutputStream();
 			log.info("需要导入的门店条数: " + storeVOList.size() + "条。");
 
-			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelErrorVo.class).sheet("门店失败记录");
+			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelVo.class).sheet("门店失败记录");
 			excelWriter.doWrite(storeVOList);
 			byte[] content = os.toByteArray();
 			InputStream is = new ByteArrayInputStream(content);
 			//上传至oss文件服务器
 			Boolean result=ossService.upload(fileName,is);
-			if(! result){
-				throw new RuntimeException("文件上传文件服务器失败！");
-			}
-
-		}finally {
-
+			return result;
+		}catch (Exception e){
+			throw new RuntimeException("文件上传文件服务器失败！");
 		}
-		return fileName;
 	}
 
-	public String makeExcelSucc(int count,int succCount){
+	public ByteArrayOutputStream makeExcelSucc(int count, int succCount, String filename){
+		log.info("生产导入成功结果文件");
 		StoreExcelSuccVo storeExcelSuccVo=new StoreExcelSuccVo();
 		List<StoreExcelSuccVo> list=new ArrayList<>();
 		storeExcelSuccVo.setTitleNum(String.valueOf(count));
 		storeExcelSuccVo.setSuccNum(String.valueOf(succCount));
 		storeExcelSuccVo.setFaillNum(String.valueOf(count-succCount));
 		list.add(storeExcelSuccVo);
-		String filename=getDateTime()+".xlsx";
 		try {
 			ByteArrayOutputStream os = new ByteArrayOutputStream();
 			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelSuccVo.class).sheet("门店导入结果记录");
 			excelWriter.doWrite(list);
-			byte[] content = os.toByteArray();
-			InputStream is = new ByteArrayInputStream(content);
+//			byte[] content = os.toByteArray();
+//			InputStream is = new ByteArrayInputStream(content);
 			//上传至oss文件服务器
-			Boolean result=ossService.upload(filename,is);
-			if(! result){
-				throw new RuntimeException("文件上传文件服务器失败！");
-			}
+//			Boolean result=ossService.upload(filename,is);
+			return os;
+		}catch (Exception e){
+			throw new RuntimeException("生产导入成功结果文件失败！");
 		}
-		finally {
-
-		}
-		return filename;
 	}
 
 	/**
@@ -371,9 +421,17 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	 */
 	@Transactional(rollbackFor = Exception.class)
 	public boolean batchSave(List<StoreExcelVo> storeExcelVos){
-		baseMapper.insertBatch(storeExcelVos);
-		return true;
+//		baseMapper.insertBatch(storeExcelVos);
+		log.info("正确入库的门店条数：{}条",storeExcelVos.size());
+		return SqlHelper.retBool(baseMapper.insertBatch(storeExcelVos));
 	}
 
 
+	@Override
+	public List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId) {
+		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("ORGAN_ID", organId);
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+		return baseMapper.selectList(queryWrapper);
+	}
 }
