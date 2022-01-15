@@ -19,8 +19,16 @@ package com.sunyard.woopay.service.core.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
 import com.sunyard.woopay.data.mapper.CoreCodeInfoMapper;
+import com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto;
+import com.sunyard.woopay.data.po.StoreStaticCodeDto;
 import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 静态码信息表
@@ -30,5 +38,31 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CoreCodeInfoServiceImpl extends ServiceImpl<CoreCodeInfoMapper, CoreCodeInfo> implements CoreCodeInfoService {
+
+	@Autowired
+	private CoreCodeInfoMapper coreCodeInfoMapper;
+
+	/**
+	 * 根据条件查询所有静态二维码信息
+	 * @param organId
+	 * @param storeId
+	 * @return
+	 */
+	@Override
+	public List<StoreStaticCodeDto> queryAllStaticCodeInfoByCondition(String organId, String storeId) {
+		List<StoreStaticCodeDto> coreCodeInfoList = coreCodeInfoMapper.querAllStaticCodeInfoByCondition(organId, storeId);
+		return coreCodeInfoList;
+	}
+
+	@Override
+	@Transactional
+	public int saveStaticCodeInfo(CoreCodeInfo coreCodeInfo) {
+		return baseMapper.insert(coreCodeInfo);
+	}
+
+	@Override
+	public StaticCodeFilePathQueryDto queryStaticCodeFile(String storeId) {
+		return coreCodeInfoMapper.queryStaticCodeFile(storeId);
+	}
 
 }

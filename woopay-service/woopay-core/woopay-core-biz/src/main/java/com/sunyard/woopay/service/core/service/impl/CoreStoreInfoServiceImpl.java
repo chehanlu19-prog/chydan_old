@@ -28,6 +28,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.mysql.cj.x.protobuf.MysqlxExpr;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -426,12 +427,4 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		return SqlHelper.retBool(baseMapper.insertBatch(storeExcelVos));
 	}
 
-
-	@Override
-	public List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId) {
-		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("ORGAN_ID", organId);
-		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
-		return baseMapper.selectList(queryWrapper);
-	}
 }
