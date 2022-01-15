@@ -58,7 +58,7 @@ CREATE TABLE `woopayx`.`core_biz_file` (
 COMMENT = '业务文件表';
 
 ALTER TABLE `woopayx`.`sys_dept` 
-ADD COLUMN `type` CHAR(2) NULL COMMENT '部门类型' AFTER `organ_type`;
+ADD COLUMN `dept_type` CHAR(2) NULL COMMENT '部门类型' AFTER `organ_type`;
 
 ALTER TABLE `woopayx`.`sys_role` 
 ADD COLUMN `organ_id` VARCHAR(32) NULL COMMENT '机构编号' AFTER `tenant_id`,
