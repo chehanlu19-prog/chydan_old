@@ -19,8 +19,13 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
+import com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto;
+import com.sunyard.woopay.data.po.StoreStaticCodeDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 静态码信息表
@@ -32,4 +37,8 @@ import org.apache.ibatis.annotations.Param;
 public interface CoreCodeInfoMapper extends WoopayBaseMapper<CoreCodeInfo> {
 
 	int updateDel(@Param("codeId")String codeId);
+
+	List<StoreStaticCodeDto> querAllStaticCodeInfoByCondition(@Param("organId") String organId, @Param("storeId") String storeId);
+
+	StaticCodeFilePathQueryDto queryStaticCodeFile(@Param("storeId") String storeId);
 }

@@ -25,6 +25,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
+import com.sunyard.woopay.service.core.dto.req.ReGeneStaticCodeReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeSaveDto;
 import com.sunyard.woopay.service.core.dto.resp.StaticCodeFlagRespDto;
@@ -97,9 +98,17 @@ public class CoreCodeInfoController {
 	@PostMapping
 	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_add')")
 	public R save(@RequestBody StatCodeSaveDto statCodeSaveDto) {
-		return coreCodeInfoManager.saveStatCodeInfo(statCodeSaveDto);
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		return coreCodeInfoManager.saveStatCodeInfo(woopayUser, statCodeSaveDto);
 	}
 
+	@ApiOperation(value = "重新生成静态二维码", notes = "重新生成静态二维码")
+	@SysLog("重新生成静态二维码")
+	@PostMapping(value = "reGenerate")
+	public R reGenerate(@RequestBody ReGeneStaticCodeReqDto reqDto) {
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		return coreCodeInfoManager.reGenerateStatCodeInfo(woopayUser, reqDto);
+	}
 	/**
 	 * 修改静态码信息表
 	 *
@@ -142,16 +151,20 @@ public class CoreCodeInfoController {
 		return coreCodeInfoService.list(Wrappers.query(coreCodeInfo));
 	}
 
+	/**
+	 * 下载二维码
+	 * @param statCodeDownloadReqDto
+	 * @param httpResponse
+	 */
 	@PostMapping("/download")
-	@Inner(value = false)
 	public void downloadCode(@RequestBody StatCodeDownloadReqDto statCodeDownloadReqDto, HttpServletResponse httpResponse) {
-		coreCodeInfoManager.downloadStaticCode(statCodeDownloadReqDto, httpResponse);
+		WoopayUser user = SecurityUtils.getUser();
+		coreCodeInfoManager.downloadStaticCode(user, statCodeDownloadReqDto, httpResponse);
 	}
 
 	@PostMapping(value = "allStoreStaticCodeGeneQuery")
-	@Inner(value = false)
 	public R<StaticCodeFlagRespDto> allStoreStaticCodeGeneQuery() {
-		WoopayUser woopayUser= SecurityUtils.getUser();
+		WoopayUser woopayUser = SecurityUtils.getUser();
 		return coreCodeInfoManager.allStoreStaticCodeGeneQuery(woopayUser);
 	}
 

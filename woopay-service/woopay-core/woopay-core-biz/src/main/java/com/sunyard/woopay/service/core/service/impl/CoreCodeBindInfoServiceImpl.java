@@ -22,6 +22,8 @@ import com.sunyard.woopay.data.mapper.CoreCodeBindInfoMapper;
 import com.sunyard.woopay.service.core.service.CoreCodeBindInfoService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * 静态码绑定关系表
  *
@@ -30,5 +32,4 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CoreCodeBindInfoServiceImpl extends ServiceImpl<CoreCodeBindInfoMapper, CoreCodeBindInfo> implements CoreCodeBindInfoService {
-
 }
