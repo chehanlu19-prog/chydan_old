@@ -49,7 +49,7 @@ public class MessageNotifyController {
      * 发布消息
      *
      * @param messageNotifyRequest 消息事件通知请求
-     * @return MessageNotifyResponseDto 消息中心响应结果
+     * @return R 消息中心响应结果
      */
     @ApiOperation(value = "发布消息", notes = "发布消息通知任务")
     @PostMapping("/notify/sendNotify")
