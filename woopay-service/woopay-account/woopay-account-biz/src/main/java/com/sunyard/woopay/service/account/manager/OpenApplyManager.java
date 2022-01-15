@@ -2,7 +2,6 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
@@ -93,10 +92,9 @@ public class OpenApplyManager {
             Map<String, AcctOpenProcessEnum> openAcctProcessEnumMap = AcctOpenProcessEnum.getList();
             for(AcctOpenProcessEnum map : openAcctProcessEnumMap.values()){
                 Boolean status = false;
-                // 只校验影印件采集、电子账户绑卡、开户申请
-                if(!StringUtils.equals(map.getCode(), AcctOpenProcessEnum.BIND_CARD.getCode())
-                        && !StringUtils.equals(map.getCode(), AcctOpenProcessEnum.IMAGE_COLLECT.getCode())
-                        && !StringUtils.equals(map.getCode(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
+                // 只校验影印件采集、电子账户绑卡（确认）、开户申请
+                if(StringUtils.equals(map.getCode(), AcctOpenProcessEnum.SIGN_APPLY.getCode())
+                        && StringUtils.equals(map.getCode(), AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode())){
                     continue;
                 }
                 log.info("执行业务校验，业务类型：{}，业务描述：{} ", map.getCode(), map.getMsg());
@@ -284,14 +282,18 @@ public class OpenApplyManager {
                 openAccountDto.setLegalPersonExpiryDate(reqDto.getLegalPersonInfo().getExpiryDate());
                 openAccountDto.setLegalPersonContactNumber(reqDto.getLegalPersonInfo().getContactNumber());
                 openAccountDto.setLegalPersonEmail(reqDto.getLegalPersonInfo().getEmail());
-                // 经办人信息域 ConsigneePersonInfo
-                /*openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
-                openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
-                openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
-                openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
-                openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
-                openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());*/
-
+                /**
+                 * 经办人信息域 ConsigneePersonInfo
+                 * 法人证件类型为港澳居民来往内地通行证、台湾居民来往大陆通行证、外国护照时，必填；
+                 */
+                if(!StringUtils.equals(reqDto.getLegalPersonInfo().getType(), "0")){
+                    openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
+                    openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
+                    openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());
+                    openAccountDto.setConsigneeIssDate(reqDto.getConsigneePersonInfo().getIssDate());
+                    openAccountDto.setConsigneeExpiryDate(reqDto.getConsigneePersonInfo().getExpiryDate());
+                    openAccountDto.setConsigneeContactNumber(reqDto.getConsigneePersonInfo().getContactNumber());
+                }
                 // 控股人信息域 ControlerPersonInfo
                 /*if(null != reqDto.getControlerPersonInfo()){
                     openAccountDto.setShareholder(reqDto.getControlerPersonInfo().getShareholder());

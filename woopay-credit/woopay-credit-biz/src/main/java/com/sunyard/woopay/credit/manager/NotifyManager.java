@@ -198,8 +198,9 @@ public class NotifyManager {
 	 * @return
 	 */
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+			key = "${mq.config.biz_order_cust_refund_notify.queue.routeKey}",
+			value = @Queue(value = "${mq.config.biz_order_cust_refund_notify.queue.name}", durable = "true"),
+			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
 	public void custResultNotify(Message message, Channel channel) throws IOException {
 		try {
@@ -329,8 +330,9 @@ public class NotifyManager {
 	 * @return
 	 */
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_biz_order_mch_refund_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+			key = "${mq.config.biz_order_mch_refund_notify.queue.routeKey}",
+			value = @Queue(value = "${mq.config.biz_order_mch_refund_notify.queue.name}", durable = "true"),
+			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
 	public void mchResultNotify(Message message, Channel channel) throws IOException {
 		try {
