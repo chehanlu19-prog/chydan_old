@@ -7,6 +7,8 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.credit.dto.resp.FunderBorrowApplyRespDto;
+import com.sunyard.woopay.credit.dto.resp.QuatoIsEnoughRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -149,7 +151,7 @@ public interface IntoFeign {
 	/**
 	 * 还款更新借据及还款计划
 	 */
-	@PostMapping("/cr/repayment/notify")
+	@PostMapping("/cr/repayment/plan/update")
 	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto);
 
 	/**
@@ -169,4 +171,18 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/credit/repayment/without/repay")
 	R UpdateRepayPlanWithoutRepay(@RequestParam("payOrderId") String payOrderId);
+
+
+	/**
+	 * 判断额度是否足够
+	 */
+	@PostMapping("/cr/quato/is/enough")
+	R<QuatoIsEnoughRespDto> quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto);
+
+
+	/**
+	 * 资方申请借款
+	 */
+	@PostMapping("/funder/funder/borrow/apply")
+	R<FunderBorrowApplyRespDto> funderBorrowApply(@RequestBody FunderBorrowApplyReqDto reqDto);
 }

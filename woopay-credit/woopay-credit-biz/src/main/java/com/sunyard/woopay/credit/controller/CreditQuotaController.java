@@ -217,4 +217,16 @@ public class CreditQuotaController {
 		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
 		return subscribeManager.subscribe(reqDto);
 	}
+
+
+	/**
+	 * 判断额度是否足够
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "判断额度是否足够", notes = "判断额度是否足够")
+	@PostMapping(value = "/quato/is/enough")
+	public R quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
+		log.info("判断额度是否足够请求参数:{}", JSON.toJSON(reqDto));
+		return creditQuotaManager.quatoIsEnough(reqDto);
+	}
 }
