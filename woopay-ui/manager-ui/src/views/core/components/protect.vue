@@ -4,12 +4,12 @@
       :option="protectAccountOption">
       <!-- 企业用户 -->
       <!--经办人身份证正反面-->
-      <!-- <template slot-scope="scope" slot="consigneeFace">
+      <template slot-scope="scope" slot="consigneeFace">
         <UPLOAD :imgData.sync="formDataProtectAccount.consigneeFace"/>
       </template>
       <template slot-scope="scope" slot="consigneeTna">
         <UPLOAD :imgData.sync="formDataProtectAccount.consigneeTna"/>
-      </template> -->
+      </template>
       <!-- 统⼀社会代码征 -->
       <template slot-scope="scope" slot="unifiedSocialCreditImage">
         <UPLOAD :imgData.sync="formDataProtectAccount.unifiedSocialCreditImage"/>
@@ -179,10 +179,10 @@
               consigneeContactNumber: '',
             }
             //经办人影印件
-            // const ConsigneePhoto = {
-            //   consigneeFace: '',
-            //   consigneeTna: '',
-            // }
+            const ConsigneePhoto = {
+              consigneeFace: '',
+              consigneeTna: '',
+            }
             //企业开户影印件
             const CorporationPhoto = {
               unifiedSocialCreditImage: '',
@@ -200,7 +200,7 @@
                 LegalPerson: packageData(LegalPerson, this.formDataProtectAccount),
                 CorporationPhoto: packageData(CorporationPhoto, this.formDataProtectAccount),
                 Consignee: packageData(Consignee, this.formDataProtectAccount),
-                // ConsigneePhoto: packageData(ConsigneePhoto, this.formDataProtectAccount),
+                ConsigneePhoto: packageData(ConsigneePhoto, this.formDataProtectAccount),
               }
             };
             break;

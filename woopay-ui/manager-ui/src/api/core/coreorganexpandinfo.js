@@ -72,6 +72,14 @@ export function uploadImage(data){
     data: data
   })
 }
+//影印件采集补交
+export function uploadImagerRetry(data){
+  return request({
+    url: '/core/coreorganexpandinfo/retry/uploadImage',
+    method: 'post',
+    data: data
+  })
+}
 
 //绑卡提交(organId必传)
 export function bindBankCard(data){

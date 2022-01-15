@@ -4,24 +4,25 @@ import { pickerOptionsBeforeIncludeToday,pickerOptionsAfterIncludeTodayExtra } f
 
 var validateName = (rule, value, callback) => {
   if (window.boxType === 'edit') callback()
-  let name = /^[\u4E00-\u9FA5A-Za-z0-9_]+$/
+  /*let name = /^[\u4E00-\u9FA5（）()A-Za-z0-9_]+$/
   if (value && (!(name).test(value))) {
     callback(new Error('请输入中文、英文、数字包括下划线'))
   } else {
-    if (value.length > 32) {
-      callback(new Error("长度不能超过32位！"));
-    } else {
-      var data = { name: value }
-      checkName(data).then(response => {
-        // if (window.boxType === 'edit') callback()
-        const result = response.data.data
-        if (result) {
-          callback(new Error('该名称已经存在！'))
-        } else {
-          callback()
-        }
-      })
-    }
+
+  }*/
+  if (value.length > 32) {
+    callback(new Error("长度不能超过32位！"));
+  } else {
+    var data = { name: value }
+    checkName(data).then(response => {
+      // if (window.boxType === 'edit') callback()
+      const result = response.data.data
+      if (result) {
+        callback(new Error('该名称已经存在！'))
+      } else {
+        callback()
+      }
+    })
   }
 }
 
@@ -1057,6 +1058,36 @@ export const tableOptionCorporation = {
             }],
 
         },
+		//经办⼈影印件：ConsigneePhoto
+		{
+		  "type": "upload",
+		  "label": "经办人证件人像面",
+		  "prop": "consigneeFace",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传证件人像面',
+		    }],
+		},
+		{
+		  "type": "upload",
+		  "label": "经办人证件国徽面",
+		  "prop": "consigneeTna",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传经办人证件国徽面',
+		    }
+		  ]
+		}
       ]
     },
 ],
@@ -1685,6 +1716,36 @@ export const openAccountCorporationOption = {
             }],
 
         },
+		//经办⼈影印件：ConsigneePhoto
+		{
+		  "type": "upload",
+		  "label": "经办人证件人像面",
+		  "prop": "consigneeFace",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传证件人像面',
+		    }],
+		},
+		{
+		  "type": "upload",
+		  "label": "经办人证件国徽面",
+		  "prop": "consigneeTna",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传经办人证件国徽面',
+		    }
+		  ]
+		}
       ]
     },{
       "label": '绑卡提交',
