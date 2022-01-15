@@ -54,8 +54,8 @@ public class MessageNotifyController {
     @ApiOperation(value = "发布消息", notes = "发布消息通知任务")
     @PostMapping("/notify/sendNotify")
     @Inner(value = false)
-    public MessageNotifyResponseDto sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest) {
-        return messageNotifyManager.postMessage(messageNotifyRequest);
+    public R sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest) {
+        return R.ok(messageNotifyManager.postMessage(messageNotifyRequest));
     }
 
 }
