@@ -192,7 +192,7 @@
         })
       },
       messageResult(res){
-        if(res.data.data.success){
+        if(res.data.data.code == 0){
           this.$message.success(res.data.data.data)
           this.visible = false
           this.$emit('refreshDataList')
