@@ -90,12 +90,27 @@ public class SysDept extends Model<SysDept> {
 	@ApiModelProperty(value = "删除标记,1:已删除,0:正常")
 	private String delFlag;
 
+	/**
+	 * 机构类型
+	 */
 	@ApiModelProperty(value = "机构类型")
 	private String organType;
 
+	/**
+	 * 机构id
+	 */
 	@ApiModelProperty(value = "机构id")
 	private String organId;
 
+	/**
+	 * 机构名称
+	 */
 	@ApiModelProperty(value = "机构名称")
 	private String organName;
+
+	/**
+	 * 部门类型
+	 */
+	@ApiModelProperty(value = "部门类型")
+	private String deptType;
 }
