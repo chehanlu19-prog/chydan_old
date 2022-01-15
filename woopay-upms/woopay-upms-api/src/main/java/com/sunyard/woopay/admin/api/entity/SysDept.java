@@ -112,5 +112,5 @@ public class SysDept extends Model<SysDept> {
 	 * 部门类型
 	 */
 	@ApiModelProperty(value = "部门类型")
-	private String type;
+	private String deptType;
 }

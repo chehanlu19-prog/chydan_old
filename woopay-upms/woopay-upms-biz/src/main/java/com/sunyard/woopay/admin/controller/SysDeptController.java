@@ -26,6 +26,7 @@ import com.sunyard.woopay.admin.service.SysDeptRelationService;
 import com.sunyard.woopay.admin.service.SysDeptService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import io.swagger.annotations.Api;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -68,9 +69,10 @@ public class SysDeptController {
      *
      * @return 树形菜单
      */
+    @Inner(value = false)
     @GetMapping(value = "/tree")
-    public R getTree(@RequestParam(value = "organType", required = false) String organType, @RequestParam(value = "organId", required = false) String organId) {
-        return R.ok(sysDeptService.selectTree(organType, organId));
+    public R getTree(@RequestParam(value = "organType", required = false) String organType, @RequestParam(value = "organId", required = false) String organId, @RequestParam(value = "deptType", required = false) String deptType) {
+        return R.ok(sysDeptService.selectTree(organType, organId, deptType));
     }
 
     /**
