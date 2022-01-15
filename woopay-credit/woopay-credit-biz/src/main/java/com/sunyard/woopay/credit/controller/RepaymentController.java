@@ -103,4 +103,16 @@ public class RepaymentController {
 		log.info("查询14天内的还款计划");
 		return repaymentManage.repayPlanQueryWithin14Days();
 	}
+
+	/**
+	 * 无还款时退款更新还款计划及借据
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "无还款时退款更新还款计划及借据", notes = "无还款时退款更新还款计划及借据")
+	@PostMapping(value = "/repayment/without/repay")
+	public R UpdateRepayPlanWithoutRepay(@RequestParam("payOrderId") String payOrderId) {
+		log.info("无还款时退款更新还款计划及借据:{}", payOrderId);
+		return repaymentManage.UpdateRepayPlanWithoutRepay(payOrderId);
+	}
 }

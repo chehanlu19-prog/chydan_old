@@ -149,7 +149,7 @@ public interface IntoFeign {
 	/**
 	 * 还款更新借据及还款计划
 	 */
-	@PostMapping("/cr/repayment/plan/update")
+	@PostMapping("/cr/repayment/notify")
 	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto);
 
 	/**
@@ -163,4 +163,10 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/credit/repayment/within/14days")
 	R repayPlanQueryWithin14Days();
+
+	/**
+	 * 无还款时退款更新还款计划及借据
+	 */
+	@PostMapping("/credit/repayment/without/repay")
+	R UpdateRepayPlanWithoutRepay(@RequestParam("payOrderId") String payOrderId);
 }
