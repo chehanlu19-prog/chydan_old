@@ -31,6 +31,9 @@
                        @row-update="handleUpdate"
                        @row-save="handleSave"
                        @row-del="rowDel">
+              <template slot-scope="scope" slot="menu">
+                <el-button icon="el-icon-menu" type="text" size="small" v-if="scope.row.orderStatus=='3'" @click="refund(scope.row)">退款</el-button>
+              </template>
             </avue-crud>
         </basic-container>
     </div>
@@ -85,6 +88,18 @@
                 }).catch(() => {
                     this.tableLoading=false
                 })
+            },
+            refund(row){
+              this.$confirm('<span style="color:#F04134">退款发起后无法取消</span>，请谨慎操作', '您确定退款吗？', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning',
+                dangerouslyUseHTMLString: true
+              }).then(function () {
+
+              }).then(data => {
+
+              })
             },
             rowDel: function (row, index) {
                 this.$confirm('是否确认删除ID为' + row.orderId, '提示', {

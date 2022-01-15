@@ -33,6 +33,12 @@
 			<el-form-item label="部门名称" prop="name">
 				<el-input v-model="form.name" placeholder="请输入部门名称" />
 			</el-form-item>
+      <el-form-item label="部门类型" prop="deptType">
+        <el-select v-model="form.deptType" clearable placeholder="请选择">
+          <el-option v-for="item in deptTypeList" :key="item.value" :label="item.label"
+                     :value="item.value" />
+        </el-select>
+      </el-form-item>
 			<el-form-item label="排序" prop="sort">
 				<el-input-number v-model="form.sort" controls-position="right" :min="0" />
 			</el-form-item>
@@ -54,9 +60,11 @@
   import {
     getPTSelectDic
   } from '@/api/core/coreorganinfo'
+
 	import Treeselect from "@riophae/vue-treeselect"
 	import TableForm from './'
 	import "@riophae/vue-treeselect/dist/vue-treeselect.css"
+  import {mapState} from 'vuex'
 
 	export default {
 		name: "DeptForm",
@@ -64,6 +72,7 @@
 			Treeselect,
 			TableForm
 		},
+    props:['deptTypeList'],
 		data() {
 			return {
 				// 遮罩层
@@ -92,6 +101,7 @@
 					organId: undefined,
 					organName: undefined,
 					name: undefined,
+          deptType:undefined,
 					sort: 999
 				},
 				// 表单校验
@@ -105,7 +115,12 @@
 						required: true,
 						message: "部门顺序不能为空",
 						trigger: "blur"
-					}]
+					}],
+          deptType: [{
+            required: true,
+            message: "部门类型不能为空",
+            trigger: "change"
+          }],
 				}
 			};
 		},
@@ -129,8 +144,10 @@
         deep:true
       }
     },*/
-    created() {
-
+    computed: {
+      ...mapState({
+        userInfo: (state) => state.user.userInfo,
+      }),
     },
 		methods: {
       async getOrgan(v){
@@ -145,25 +162,33 @@
         this.loading = false;
         this.options= res.data.data;
       },
-			init(isEdit, id) {
-
-				if (id !== null) {
-					this.form.parentId = id;
-				}
+			init(type, row) {
 				this.visible = true;
         this.options= [];
         this.deptOptions=[];
 				// this.getTreeselect();
-				this.$nextTick(() => {
-					this.$refs['dataForm'].resetFields()
-					if (isEdit) {
-						getObj(id).then(async response => {
+				this.$nextTick(async () => {
+          this.$refs['dataForm'].resetFields()
+          if (row.id !== null) {
+            this.form.parentId = row.id;
+          }
+					if (type=='2') {//修改
+						getObj(row.id).then(async response => {
 						  await this.getOrgan(response.data.data.organType)
               await this.selectFunction(response.data.data.organId)
               this.form = response.data.data
 						});
-					} else {
+					} else if(type=='1') {//子部门新增
+            await this.getOrgan(row.organType)
+            await this.selectFunction(row.organId)
+            this.form.deptId = undefined;
+            this.form.organType = row.organType;
+            this.form.parentId = row.id;
+          } else {//新增 反显当前登录人的机构和机构类型
+            await this.getOrgan(this.userInfo.organType)
+            await this.selectFunction(this.userInfo.organId)
 						this.form.deptId = undefined;
+            this.form.organType = this.userInfo.organType;
 					}
 				})
 			},
