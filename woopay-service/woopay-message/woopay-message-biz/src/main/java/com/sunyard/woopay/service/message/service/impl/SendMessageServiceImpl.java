@@ -131,7 +131,7 @@ public class SendMessageServiceImpl implements SendMessageService {
 
     private void updateTaskStatus(NotifyTask notifyTask, MessageNotifyResult result) {
 		notifyTask.setResult("D");
-		notifyTask.setResult(result.getReturnMessage());
+		notifyTask.setMsg(result.getReturnMessage());
 		notifyTaskService.updateById(notifyTask);
     }
 
@@ -146,7 +146,7 @@ public class SendMessageServiceImpl implements SendMessageService {
         log.setNotifyDate(DateUtils.getDate());
         log.setNotifyTime(DateUtils.getTime());
         log.setResult("F");
-		log.setMsg("通知发送失败！");
+		log.setMsg(result.getReturnMessage());
 		if (result.isResult()) {
 			log.setResult("S");
 			log.setMsg("通知发送成功！");

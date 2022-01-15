@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -50,16 +51,15 @@ public class ReadMessageFromQueueServiceImpl {
 	@Autowired
 	private ServiceComFactory serviceFactory;
 
-
+    @Autowired
+	private SendMessageQueryConfig sendMessageQueryConfig;
 
 	/**
      * 读取消息并通知
      * @param channel
      * @param message
      */
-	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "message_notify_queue", durable = "true"),
-			exchange = @Exchange(name = "notifyExchange", type = "x-delayed-message")))
+	@RabbitListener(queues="${notify.queue.name}")
 	@RabbitHandler
     public void notify( Channel channel, Message message) throws IOException {
 		MessageNotify messageNotify = new MessageNotify();

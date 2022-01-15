@@ -21,6 +21,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.AES;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.exception.ApiException;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sign.util.RsaUtils;
 import com.sunyard.woopay.service.message.entity.EncryptRule;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
@@ -49,7 +50,7 @@ public class EncryptRuleServiceImpl extends ServiceImpl<EncryptRuleMapper, Encry
 	@Override
 	public Boolean validateEncrypt(MessageEvent messageEvent) {
 		Boolean isEncrypt = false;
-		if(messageEvent.getEncryptRule() !=null && "0".equals(messageEvent.getEncryptRule().getEncryptType())){
+		if(messageEvent.getEncryptRule() !=null && !"0".equals(messageEvent.getEncryptRule().getEncryptType())){
 			isEncrypt = true;
 		}
 		return isEncrypt;
@@ -65,6 +66,9 @@ public class EncryptRuleServiceImpl extends ServiceImpl<EncryptRuleMapper, Encry
 	 */
 	@Override
 	public String encrypt(JSONObject jsonObject, EncryptRule encryptRule, String encryptKey) {
+		if(StringUtils.isEmpty(encryptKey)){
+			throw new MessageNotifyException("encryptKey_no_error","加密字段不能为空");
+		}
 		//判断加密字段在消息内容的json中的层级结构：加密字段的传输规则：a.b.c
 		if(encryptKey.contains(".")){
 			String [] arr = encryptKey.split(".");

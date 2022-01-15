@@ -1,4 +1,5 @@
-package com.sunyard.woopay.service.message.tools;
+package messageTest;
+
 
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.HttpTools;
@@ -6,11 +7,11 @@ import com.sunyard.woopay.common.core.util.HttpTools;
 /**
  * @author wd
  * @program: woopay
- * @description:
+ * @description: 短信通知测试
  * @date 2022-01-13 17:42:09
  * @Version 1.0
  */
-public class Test {
+public class MessageSmsTest {
 
 	public static void main(String[] args) {
 

@@ -40,7 +40,7 @@ public class SignRuleServiceImpl extends ServiceImpl<SignRuleMapper, SignRule> i
 	@Override
 	public Boolean validateSign(MessageEvent messageEvent) {
 		Boolean isSign = false;
-		if(messageEvent.getSignRule() !=null && "0".equals(messageEvent.getSignRule().getSignType())){
+		if(messageEvent.getSignRule() !=null && !"0".equals(messageEvent.getSignRule().getSignType())){
 			isSign = true;
 		}
 		return isSign;

@@ -53,17 +53,18 @@ public class SendMessageByWmpImpl implements SendMessageByRouteService {
 			reqObj.put("template_id",templateId);
 			Map<String,Object> data = deal(messageNotify.getEventParam().getTemplateParam());
 			reqObj.put("data",data);
-			reqObj.put("touser",touser);
 			String sendJson = JSONUtil.toJsonStr(reqObj);
+			log.info("=================》消息中心开始发送消息到小程序，发送的请求参数为：{}",sendJson);
 			//发送小程序通知
 			String resultMessage = HttpTools.doPost(messageNotify.getMessageEvent().getEventDescription(),sendJson);
+			log.info("=================》收到小程序返回消息中心的返回结果：{}",resultMessage);
 			//处理小程序返回结果通知
-			if("0".equals(JSONUtil.parseObj(resultMessage).get("errCode").toString())){
+			if(messageNotify.getMessageEvent().getDataRule().getRespDataValue().equals(JSONUtil.parseObj(resultMessage).get(messageNotify.getMessageEvent().getDataRule().getRespDataKey()).toString())){
 				//小程序通知发送成功
 				result = new MessageNotifyResult(true, "通知发送成功！");
 			}else{
-				result = new MessageNotifyResult(false, JSONUtil.parseObj(resultMessage).get("errMsg").toString());
-				log.error("通知消息发送小程序失败，失败码：{}，失败原因：{}",JSONUtil.parseObj(resultMessage).get("errCode").toString(),JSONUtil.parseObj(resultMessage).get("errMsg").toString());
+				result = new MessageNotifyResult(false, JSONUtil.parseObj(resultMessage).get(messageNotify.getMessageEvent().getDataRule().getRespDataValue()).toString());
+				log.error("通知消息发送小程序失败，失败码：{}，失败原因：{}",JSONUtil.parseObj(resultMessage).get(messageNotify.getMessageEvent().getDataRule().getRespDataKey()).toString(),JSONUtil.parseObj(resultMessage).get(messageNotify.getMessageEvent().getDataRule().getRespDataValue()).toString());
 			}
 		}catch (Exception e){
 			result = new MessageNotifyResult(false, e.getMessage().substring(0,120));

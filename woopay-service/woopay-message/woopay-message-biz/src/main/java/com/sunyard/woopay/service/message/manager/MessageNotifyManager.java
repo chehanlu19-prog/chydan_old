@@ -66,7 +66,7 @@ public class MessageNotifyManager {
      * @return
      */
     public MessageNotifyResponseDto postMessage(MessageNotifyRequestDto messageNotifyRequest) {
-        log.info("收到消息通知请求:{}", JSONUtil.toJsonStr(messageNotifyRequest));
+        log.info("收到内部服务消息通知发送请求:{}", JSONUtil.toJsonStr(messageNotifyRequest));
         // 参数校验
         messageNotifyRequest.validateParam();
         // 查询事件信息
@@ -83,6 +83,9 @@ public class MessageNotifyManager {
 		String messageContent = messageNotifyRequest.getEventContent();
 		if(isEncrypt){
 			//需要加密
+			if(StringUtils.isEmpty(messageContent)){
+				throw new MessageNotifyException("messageContent_no_error","消息内容不能为空");
+			}
 			messageContent = encryptRuleService.encrypt(JSONUtil.parseObj(messageContent),messageEvent.getEncryptRule(),messageNotifyRequest.getEventParam().getEncryptKey());
 		}
 		//是否签名校验
@@ -93,7 +96,7 @@ public class MessageNotifyManager {
 			Map<String,String> contentMap = JSON.parseObject(messageContent,Map.class);
 			// 签名
 			String sign = signService.sign(AnnotationUtils.read(contentMap, SignField.class),new SignKeys());
-			contentMap.put(messageNotifyRequest.getEventParam().getSignKey(),sign);
+			contentMap.put(messageEvent.getSignRule().getSignKey(),sign);
 			log.info("SDK签名:{}", sign);
 			messageContent = JSONUtil.toJsonStr(contentMap);
 		}
