@@ -135,10 +135,10 @@ public class GalleryRepayOrderManager {
 			throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
 		}
 		//根据客户号查询客户名称
-		respDto.setCustomerId(reqContentDto.getCustomer());
+		respDto.setCustomerId(reqContentDto.getCustomerId());
 		CustNameResultDto custNameResultDto = new CustNameResultDto();
 		CustNameQueryDto custNameQueryDto = new CustNameQueryDto();
-		custNameQueryDto.setCustomerId(reqContentDto.getCustomer());
+		custNameQueryDto.setCustomerId(reqContentDto.getCustomerId());
 		R r1 = coreFeign.queryCustNameById(custNameQueryDto);
 		if(r1.isSuccess()){
 			custNameResultDto = ConvertUtils.convertData(r1.getData(),CustNameResultDto.class);

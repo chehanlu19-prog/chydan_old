@@ -113,14 +113,14 @@ public class PrecStaticreatePayOrderTest {
 		System.out.println( "请求信息:" + JSON.toJSONString( request ) );
 
 		//发送
-		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
-		System.out.println( "返回消息:" + respMsg );
-		JSONObject respJson = JSON.parseObject( respMsg );
-		// 判断返回码
-		if ( !"10000".equals( respJson.get( "code" ) ) ) {
-			// 查看错误原因
-			return;
-		}
+//		String respMsg = HttpTools.doPost( apiUrl , JSON.toJSONString( request ) );
+//		System.out.println( "返回消息:" + respMsg );
+//		JSONObject respJson = JSON.parseObject( respMsg );
+//		// 判断返回码
+//		if ( !"10000".equals( respJson.get( "code" ) ) ) {
+//			// 查看错误原因
+//			return;
+//		}
 		// 验证签名
 //		boolean verifyResult = ApiSignTools.verify(respJson);
 //		System.out.println("验签结果:" + verifyResult);

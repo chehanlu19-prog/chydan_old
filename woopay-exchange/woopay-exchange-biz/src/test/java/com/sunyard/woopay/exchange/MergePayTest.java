@@ -19,8 +19,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest(classes = WoopayExchangeApplication.class)
 public class MergePayTest {
 
-    @Autowired
-    private SignService signService;
+//    @Autowired
+//    private SignService signService;
 
     @Test
     public void test() {
