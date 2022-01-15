@@ -13,7 +13,7 @@ public enum ParamException implements EnumAware {
     LACK_EVENT_ID("LACK_EVENT_ID", "必须输入事件编号(eventId)"),
     LACK_SYSTEM_ID("LACK_SYSTEM_ID", "必须输入系统编号(systemId)"),
     LACK_MESSAGE_CONTENT("LACK_MESSAGE_CONTENT", "必须输入消息内容(content)"),
-    LACK_DESTINATION("LACK_DESTINATION", "动态路由目标必须输入目标地址(destination)"),
+    LACK_DESTINATION("LACK_DESTINATION", "动态路由目标必须输入目标地址(eventParam.address)"),
     LACK_VERSION("LACK_VERSION", "必须输入服务版本号(version)"),
     LACK_BIZ_CONTENT("LACK_BIZ_CONTENT", "必须输入业务参数(bizContent)"),
     LACK_SIGN("LACK_SIGN", "必须输入签名(sign)"),

@@ -41,7 +41,7 @@ public interface SysDeptService extends IService<SysDept> {
      * @param organType
      * @param organId
 	 */
-	List<Tree<Integer>> selectTree(String organType, String organId);
+	List<Tree<Integer>> selectTree(String organType, String organId, String deptType);
 
 	/**
 	 * 添加信息部门

@@ -140,20 +140,10 @@ private static final long serialVersionUID = 1L;
     @ApiModelProperty(value="还款状态")
     private String repayStatus;
 	/**
-	 * 还款通知状态
+	 * 模版类型
 	 */
-	@ApiModelProperty(value="还款状态")
-	private String repaynotifyStatus;
-	/**
-	 * 还款通知次数
-	 */
-	@ApiModelProperty(value="还款通知次数")
-	private int repaynotifyTimes;
-	/**
-	 * 模版Id
-	 */
-	@ApiModelProperty(value="模版Id")
-	private String templateId;
+	@ApiModelProperty(value="模版类型")
+	private String templateType;
     /**
      * 创建时间
      */

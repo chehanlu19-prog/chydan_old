@@ -35,6 +35,6 @@
             </resultMap>
 
 	<update id="updateDel" parameterType="String">
-		update core_code_info set deleted_flag='1' where code_id=#{codeId}
+		update core_code_info set deleted_flag='1' where id=#{codeId}
 	</update>
 </mapper>

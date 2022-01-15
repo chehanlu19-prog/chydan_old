@@ -26,16 +26,11 @@ import org.springframework.stereotype.Repository;
  * 消息事件
  *
  * @author pigx code generator
- * @date 2021-04-08 20:14:48
+ * @date 2022-01-10 08:59:58
  */
-@Repository
 @Mapper
 public interface MessageEventMapper extends WoopayBaseMapper<MessageEvent> {
 
-    /**
-     * 根据事件编号查询事件相关信息
-     * @param eventId
-     * @return
-     */
-    MessageEvent findOneById(String eventId);
+	MessageEvent findOneById(String eventId);
+
 }

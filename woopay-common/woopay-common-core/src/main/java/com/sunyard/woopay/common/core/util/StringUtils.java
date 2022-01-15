@@ -1,9 +1,6 @@
 package com.sunyard.woopay.common.core.util;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -717,4 +714,36 @@ public class StringUtils {
     public static boolean outLengthRange(String param, int minLength, int maxLength) {
         return isEmpty(param) || param.length() < minLength || param.length() > maxLength;
     }
+
+
+	/**
+	 * 根据map替换处理模板中的字段
+	 * @param content
+	 * @param contentParamMap
+	 * @return
+	 */
+    public static String dealTemplate(String content,Map contentParamMap){
+		Scanner sc = new Scanner(content);
+		StringBuffer buf = new StringBuffer();
+		try{
+			Pattern p = Pattern.compile("[$]([^$]*?)[$]");
+			while (sc.hasNext()) {
+				System.out.println(sc.toString());
+				Matcher m = p.matcher(sc.nextLine());
+				while (m.find()) {
+					//查找并替换参数
+					System.out.println(m.group(1));
+					//从map中根据key获取值
+					m.appendReplacement(buf, contentParamMap.get(m.group(1)) != null ? contentParamMap.get(m.group(1)).toString() : "");
+				}
+				m.appendTail(buf);
+			}
+		}catch(Exception e){
+			e.printStackTrace();
+		}finally{
+			sc.close();
+		}
+		return buf.toString();
+	}
+
 }

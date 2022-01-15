@@ -24,4 +24,19 @@ public class QueryCodeStoreResponse extends WoopayResponseContent {
 	 */
 	private String resultMsg;
 
+	/**
+	 *机构编号（商户号）
+	 */
+	private String organId;
+
+	/**
+	 *门店编号
+	 */
+	private String storeId;
+
+	/**
+	 * 门店名称
+	 */
+	private String storeName;
+
 }

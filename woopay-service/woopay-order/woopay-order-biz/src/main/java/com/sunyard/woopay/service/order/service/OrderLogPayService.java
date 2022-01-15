@@ -64,8 +64,6 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus,long queryNum);
 
-	int getChildNum(String orderId);
-
 	OrderLogPay payOrderQueryByPlanId(String repayPlanId);
 
 	boolean saveRepayInfo(OrderLogPay orderLogPay);

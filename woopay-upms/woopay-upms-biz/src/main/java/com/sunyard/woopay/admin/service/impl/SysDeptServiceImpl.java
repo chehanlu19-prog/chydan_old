@@ -125,13 +125,13 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
      * @return 树
      */
     @Override
-    public List<Tree<Integer>> selectTree(String organType, String organId) {
+    public List<Tree<Integer>> selectTree(String organType, String organId, String deptType) {
         // 查询全部部门
         List<SysDept> deptAllList = null;
-        if (StringUtils.isEmpty(organType) || StringUtils.isEmpty(organId)) {
+        if (StringUtils.isEmpty(organType) || StringUtils.isEmpty(organId) || StringUtils.isEmpty(deptType)) {
             deptAllList = deptMapper.selectList(Wrappers.emptyWrapper());
         } else {
-            deptAllList = deptMapper.selectList(Wrappers.<SysDept>lambdaQuery().eq(SysDept::getOrganType, organType).eq(SysDept::getOrganId, organId));
+            deptAllList = deptMapper.selectList(Wrappers.<SysDept>lambdaQuery().eq(SysDept::getOrganType, organType).eq(SysDept::getOrganId, organId).eq(SysDept::getDeptType, deptType));
         }
         // 查询数据权限内部门
         List<Integer> deptOwnIdList = deptMapper.selectListByScope(Wrappers.emptyWrapper(), new DataScope()).stream()
@@ -152,6 +152,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
                     extra.put("createTime", dept.getCreateTime());
                     extra.put("organType", dept.getOrganType());
                     extra.put("organId", dept.getOrganId());
+                    extra.put("deptType", dept.getDeptType());
                     extra.put("organName", dept.getOrganName());
                     treeNode.setExtra(extra);
                     return treeNode;

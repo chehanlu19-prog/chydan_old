@@ -4,7 +4,10 @@ import com.sunyard.woopay.common.core.annotation.Amount;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -26,7 +29,7 @@ public class OrderRepaymentPayReqDto implements ApiReqContentDto {
     @NotNull
     @MaxLength(64)
     @ApiModelProperty(value = "客户编号")
-    private String customer;
+    private String customerId;
 
     /**
      * 订单编号
@@ -71,6 +74,12 @@ public class OrderRepaymentPayReqDto implements ApiReqContentDto {
     public void validateParam() {
         //必输性校验
         ParamValidateUtils.validate(this);
+        if ("00".equals(payMethId)){
+			//用户id
+			if(StringUtils.isEmpty(openId)){
+				throw new ParamValidateMissException(ParamValidateError.OPEN_ID_NO_ERROR);
+			}
+		}
     }
 
 }

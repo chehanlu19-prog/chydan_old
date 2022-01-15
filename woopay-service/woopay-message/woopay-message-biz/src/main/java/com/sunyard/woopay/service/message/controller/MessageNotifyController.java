@@ -17,8 +17,6 @@
 
 package com.sunyard.woopay.service.message.controller;
 
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -26,7 +24,6 @@ import com.sunyard.woopay.service.message.manager.MessageNotifyManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,11 +36,10 @@ import org.springframework.web.bind.annotation.RestController;
  * @author pigx code generator
  * @date 2021-04-08 20:14:47
  */
-@Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/message/notify")
-@Api(value = "messageeventnotifytask", tags = "消息事件通知任务管理")
+@RequestMapping("/message")
+@Api(value = "message", tags = "消息事件通知任务管理")
 public class MessageNotifyController {
 
     private final MessageNotifyManager messageNotifyManager;
@@ -55,21 +51,10 @@ public class MessageNotifyController {
      * @return R
      */
     @ApiOperation(value = "发布消息", notes = "发布消息通知任务")
-//    @SysLog("发布消息")
-    @PostMapping("/postMessage")
-    @Inner(false)
-    public R postMessage(@RequestBody MessageNotifyRequestDto messageNotifyRequest) {
+    @PostMapping("/notify/sendNotify")
+    @Inner(value = false)
+    public R sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest) {
         return R.ok(messageNotifyManager.postMessage(messageNotifyRequest));
     }
 
-
-    @ApiOperation(value = "发布消息", notes = "发布消息通知任务")
-    @PostMapping("/test")
-    @Inner(false)
-    public JSONObject test(@RequestBody JSONObject request) {
-        log.info("收到消息通知:{}", JSONUtil.toJsonStr(request));
-        JSONObject result = new JSONObject();
-        result.set("result", "S");
-        return result;
-    }
 }
