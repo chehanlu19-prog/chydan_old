@@ -166,6 +166,12 @@ public interface IntoFeign {
 	@PostMapping("/credit/repayment/within/14days")
 	R repayPlanQueryWithin14Days();
 
+	/**
+	 * 无还款时退款更新还款计划及借据
+	 */
+	@PostMapping("/credit/repayment/without/repay")
+	R UpdateRepayPlanWithoutRepay(@RequestParam("payOrderId") String payOrderId);
+
 
 	/**
 	 * 判断额度是否足够

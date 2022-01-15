@@ -250,12 +250,15 @@ public class PayNotifyManager {
 			throw new OrderException("更新还款支付通道流水表失败");
 		}
 
+		//调信贷接口更新还款计划表
+		UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
+		List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanList = new ArrayList<>();
 		//通过订单号查询还款订单列表
 		QueryWrapper Wrapper = new QueryWrapper();
 		Wrapper.eq("prnt_order_id",ordPay.getOrderId());
 		List<OrderLogPay> orderLogList =orderLogPayService.list(Wrapper);
 		for (OrderLogPay orderLogPay:orderLogList ) {
-			orderLogPay.setOrderId(ordPay.getOrderId());
+//			orderLogPay.setOrderId(ordPay.getOrderId());
 			orderLogPay.setOrderStatus(reqDto.getOrderStatus());
 			orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
 			orderLogPay.setPayAmt(reqDto.getPayAmt());
@@ -277,12 +280,6 @@ public class PayNotifyManager {
 					orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
 				}
 			}
-		}
-
-		//调信贷接口更新还款计划表
-		UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
-		List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanList = new ArrayList<>();
-		for (OrderLogPay orderLogPay:orderLogList ) {
 			if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 				UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
 				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
@@ -296,7 +293,7 @@ public class PayNotifyManager {
 		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
 		if(res.isFail()){
 			log.info("调信贷中心更新借据及还款计划失败，原因：【{}】",res.getMsg());
-			throw new OrderException("调信贷中心解除冻结服务失败原因"+res.getMsg());
+			throw new OrderException("调信贷中心更新借据及还款计划失败原因"+res.getMsg());
 		}
 	}
 

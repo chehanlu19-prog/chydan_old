@@ -277,7 +277,7 @@ public class CompensateSchedule {
 					crRepaymentPlan.setOverdueDay(Integer.parseInt(String.valueOf(Duration.between(repaymentPlan.getPlanRepayDate(),LocalDateTime.now()).toDays())));
 					//还款提醒开始时间
 					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusHours(10));
-					crRepaymentPlan.setTemplateId(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode());
+					crRepaymentPlan.setTemplateType(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 					if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()<=1){
@@ -297,7 +297,7 @@ public class CompensateSchedule {
 					crRepaymentPlan.setRepayPlanId(repaymentPlan.getRepayPlanId());
 					//还款提醒开始时间
 					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusHours(10));
-					crRepaymentPlan.setTemplateId(CreditTemplateTypeEnum.PENGING_REPAY.getCode());
+					crRepaymentPlan.setTemplateType(CreditTemplateTypeEnum.PENGING_REPAY.getCode());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 				}
@@ -307,7 +307,7 @@ public class CompensateSchedule {
 					crRepaymentPlan.setRepayPlanId(repaymentPlan.getRepayPlanId());
 					//还款提醒开始时间
 					crRepaymentPlan.setRepayRemingStartTime(LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusHours(21));
-					crRepaymentPlan.setTemplateId(CreditTemplateTypeEnum.OVERDUE_WARN.getCode());
+					crRepaymentPlan.setTemplateType(CreditTemplateTypeEnum.OVERDUE_WARN.getCode());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 				}
@@ -391,21 +391,21 @@ public class CompensateSchedule {
 			PayOrderQueryInfoRespDto payOrderQueryInfoRespDto  = ConvertUtils.convertData(orderResult.getData(),PayOrderQueryInfoRespDto.class);
 			log.info("查询源支付订单出参{}"+payOrderQueryInfoRespDto);
 			MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
-			sendNotifyReqDto.setEventId("");
+			sendNotifyReqDto.setEventId("EventId_00001");
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(appletUrl);
 			Map map = new HashMap<>();
-			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateId())){
+			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				map.put("tip",JSONUtil.toJsonStr(AppletMsgValueDto.build("您有一笔待还款订单可以还款，请尽快支付")));
 				map.put("subject",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getSubject())));
 				map.put("repayAmount",JSONUtil.toJsonStr(AppletMsgValueDto.build(repaymentPlan.getPlanRepayAmt().toString())));
 				map.put("merchantName",JSONUtil.toJsonStr(AppletMsgValueDto.build(iouInfo.getMerchantName())));
-			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateId())){
+			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
 				map.put("tip",JSONUtil.toJsonStr(AppletMsgValueDto.build("您有一笔待还款订单可以还款，请尽快支付")));
 				map.put("subject",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getSubject())));
 				map.put("repayAmount",JSONUtil.toJsonStr(AppletMsgValueDto.build(repaymentPlan.getPlanRepayAmt().toString())));
 				map.put("orderSumAmt",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getOrderSumAmt().toString())));
-			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateId())){
+			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
 
 			}
 			eventParam.setTemplateParam(map);
@@ -446,17 +446,17 @@ public class CompensateSchedule {
 				flag = false;
 			}
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-			sendMessageNotifyReqDto.setEventId("");
+			sendMessageNotifyReqDto.setEventId("EventId_00001");
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
 			map.put("homeAddr","");//TODO
-			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateId())){
+			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				map.put("payTimes",repaymentPlan.getCurrentDay().toString());
-			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateId())){
+			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
 				map.put("payAmount",repaymentPlan.getPlanRepayAmt().toString());
-			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateId())){
+			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
 				map.put("payAmount",repaymentPlan.getPlanRepayAmt().add(repaymentPlan.getOverdueAmt()).toString());
 			}
 			eventParam.setTemplateParam(map);

@@ -12,15 +12,15 @@ public enum CreditBillStatusEnum implements EnumAware {
 
     CREDITED("0", "已生成"),
 	LOANED("1", "已放款"),
-	LOAN_NOTIFY_SUCCESS("2", "已放款，通知资方成功"),
-	LOAN_NOTIFY_FAIL("3", "已放款，通知资方失败"),
+//	LOAN_NOTIFY_SUCCESS("2", "已放款，通知资方成功"),
+//	LOAN_NOTIFY_FAIL("3", "已放款，通知资方失败"),
     PART_REPAY("4", "部分还款"),
 	REPAID("5", "已还款"),
-	MCH_REFUND_SUCCESS("6", "商户退款成功"),
-	MCH_REFUND_NOTIFY_SUCCESS("7", "商户退款成功，通知资方成功"),
-	MCH_REFUND_NOTIFY_FAIL("8", "商户退款成功，通知资方失败"),
-	CUST_REFUND_NOTIFY_SUCCESS("9", "客户已退款，通知资方成功"),
-	CUST_REFUND_NOTIFY_FAIL("10", "客户已退款，通知资方失败");
+	REFUND_SUCCESS("6", "退款成功");
+//	MCH_REFUND_NOTIFY_SUCCESS("7", "商户退款成功，通知资方成功"),
+//	MCH_REFUND_NOTIFY_FAIL("8", "商户退款成功，通知资方失败"),
+//	CUST_REFUND_NOTIFY_SUCCESS("9", "客户已退款，通知资方成功"),
+//	CUST_REFUND_NOTIFY_FAIL("10", "客户已退款，通知资方失败");
 
     private String code;
     private String msg;
