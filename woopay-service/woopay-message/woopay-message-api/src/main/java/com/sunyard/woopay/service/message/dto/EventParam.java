@@ -24,8 +24,8 @@ public class EventParam {
 	@ApiModelProperty(value="目标地址")
 	private String address;
 
-	@ApiModelProperty(value="签名字段")
-	private String signKey;
+//	@ApiModelProperty(value="签名字段")
+//	private String signKey;
 
 	@ApiModelProperty(value="加密字段")
 	private String encryptKey;

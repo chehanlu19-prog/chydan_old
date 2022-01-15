@@ -21,10 +21,10 @@ import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
-import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -98,7 +98,6 @@ public class RepaymentPlanManage {
 					repayPlanListRespDto.setCustomerName(list.getCustomerName());
 					repayPlanListRespDto.setFunderName(list.getFunderName());
 					repayPlanListRespDto.setBorrowDate(String.valueOf(list.getBorrowDate()));
-//					LocalDateTime now =  LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(1411);//TODO
 					LocalDateTime startTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(30);
 					LocalDateTime endTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(1410);
 					/** 如果当前时间在
@@ -214,6 +213,28 @@ public class RepaymentPlanManage {
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 
+	}
+
+	/**
+	 * 无还款时退款更新还款计划及借据
+	 */
+	public R UpdateRepayPlanWithoutRepay(String payOrderId){
+		try {
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("pay_order_id",payOrderId);
+			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
+			for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
+				CrRepaymentPlan updateRepayPlan = new CrRepaymentPlan();
+				BeanUtils.copyProperties(repaymentPlan,updateRepayPlan);
+				updateRepayPlan.setRepayStatus(CreditRepayStatusEnum.REFUND_SUCCESS.getCode());
+				updateRepayPlan.setUpdatedTime(LocalDateTime.now());
+				crRepaymentPlanService.updateById(updateRepayPlan);
+			}
+			return R.ok();
+		} catch (Exception e) {
+			log.error("无还款时退款更新还款计划及借据，处理异常失败！！！", e);
+			return R.failed(RespCode.FAIL.value(), e.getMessage());
+		}
 	}
 
 	/**
@@ -378,7 +399,6 @@ public class RepaymentPlanManage {
 			return false;
 		}
 	}
-	//TODO 未还款但是已经退款状态未更新
 
 	/**
 	 * 将Date转为LocalDateTime

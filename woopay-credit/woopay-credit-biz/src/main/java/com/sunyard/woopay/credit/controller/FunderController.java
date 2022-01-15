@@ -4,7 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.CustRepaymentNotifyReqDto;
-import com.sunyard.woopay.credit.dto.req.CustomerInCome;
+import com.sunyard.woopay.credit.dto.req.FunderBorrowApplyReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantIncome;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import io.swagger.annotations.Api;
@@ -55,4 +55,18 @@ public class FunderController {
 		log.info("客户还款通知请求参数:{}", JSON.toJSON(req));
 		return funderManager.custRepaymentNotify(req);
 	}
+
+
+	/**
+	 * 资方申请借款
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "资方申请借款", notes = "资方申请借款")
+	@PostMapping(value = "/funder/borrow/apply")
+	public R funderBorrowApply(@RequestBody FunderBorrowApplyReqDto reqDto) {
+		log.info("资方申请借款请求参数:{}", JSON.toJSON(reqDto));
+		return funderManager.funderBorrowApply(reqDto);
+	}
+
+
 }

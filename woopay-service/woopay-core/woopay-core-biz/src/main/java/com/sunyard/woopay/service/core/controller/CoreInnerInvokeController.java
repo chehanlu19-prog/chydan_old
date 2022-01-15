@@ -144,9 +144,9 @@ public class CoreInnerInvokeController {
 	@PostMapping(value = "/queryStoreByCode")
 	@Inner(value = false)
 	R<CoreStoreInfo> queryStaticStore(@RequestBody CoreStoreInfo coreStoreInfo) {
-//		log.info("二维码查询门店信息请求参数 {}", JSONUtil.toJsonStr(coreStoreInfo));
-//		R<CoreStoreInfo> result = coreStoreInfoService.g;
-//		log.info("二维码查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
-//		return result;
+		log.info("查询门店信息请求参数 {}", JSONUtil.toJsonStr(coreStoreInfo));
+		R<CoreStoreInfo> result = coreInnerInvokeManager.queryStaticStore(coreStoreInfo);
+		log.info("查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
 	}
 }

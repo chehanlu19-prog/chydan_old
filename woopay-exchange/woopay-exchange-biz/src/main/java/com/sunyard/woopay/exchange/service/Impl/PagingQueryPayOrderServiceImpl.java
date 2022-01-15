@@ -68,7 +68,7 @@ public class PagingQueryPayOrderServiceImpl extends AbstractCommonReqService<Pag
 			PagingOrderRepayInfoDto pagingOrderRepayInfoDto = new PagingOrderRepayInfoDto();
 			BeanUtils.copyProperties(orderRepayInfoDto,pagingOrderRepayInfoDto);
 			pagingOrderRepayInfoDto.setPayAmt(String.valueOf(orderRepayInfoDto.getPayAmt()));
-			pagingOrderRepayInfoDto.setPaySumAmt(String.valueOf(orderRepayInfoDto.getPaySumAmt()));
+			pagingOrderRepayInfoDto.setPaySumAmt(String.valueOf(orderRepayInfoDto.getPaySumAmt().setScale(2)));
 			if(orderRepayInfoDto.getRepayPlanList() != null){
 				pagingOrderRepayInfoDto.setRepayPlanList(orderRepayInfoDto.getRepayPlanList());
 			}

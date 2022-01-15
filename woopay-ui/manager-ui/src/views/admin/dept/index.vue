@@ -4,7 +4,7 @@
       <el-form :inline="true">
         <el-form-item>
           <el-button v-if="permissions.sys_menu_add" icon="el-icon-plus" type="primary"
-                     @click="addOrUpdateHandle(false)">
+                     @click="addOrUpdateHandle('0',{})">
             添加
           </el-button>
         </el-form-item>
@@ -18,6 +18,11 @@
         default-expand-all
         :tree-props="{children: 'children'}">
         <el-table-column prop="name" label="部门名称" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="deptType" label="部门类型">
+          <template slot-scope="scope">
+            {{caldeptType(scope.row.deptType)}}
+          </template>
+        </el-table-column>
 		<el-table-column prop="organType" label="机构类型">
       <template slot-scope="scope">
         <span>{{scope.row.organType=='p'?'平台':scope.row.organType=='F'?'资方':'商户'}}</span>
@@ -32,13 +37,13 @@
               size="small"
               type="text"
               icon="el-icon-plus"
-              @click="addOrUpdateHandle(false,scope.row.id)"
+              @click="addOrUpdateHandle('1',scope.row)"
               v-if="permissions.sys_dept_add">新增
             </el-button>
             <el-button size="small"
                        type="text"
                        icon="el-icon-edit"
-                       @click="addOrUpdateHandle(true,scope.row.id)"
+                       @click="addOrUpdateHandle('2',scope.row)"
                        v-if="permissions.sys_dept_edit">修改
             </el-button>
             <el-button
@@ -52,13 +57,16 @@
         </el-table-column>
       </el-table>
 
-      <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getList"></table-form>
+      <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getList" :deptTypeList="deptTypeList"></table-form>
     </div>
   </basic-container>
 </template>
 
 <script>
 import {delObj, fetchTree} from '@/api/admin/dept'
+import {
+  remote,
+} from '@/api/admin/dict'
 import TableForm from './dept-form'
 import {mapGetters} from 'vuex'
 
@@ -72,19 +80,38 @@ export default {
       loading: true,
       //表格树数据
       deptList: [],
+      deptTypeList:[]
     };
   },
   created() {
     this.getList();
+    this.getdeptTypeList();
   },
   computed: {
     ...mapGetters(['permissions']),
   },
   methods: {
-    addOrUpdateHandle(isEdit, id) {
+    caldeptType(deptType){
+      let obj = this.deptTypeList.find(item=>item.value==deptType)
+      if(obj){
+        return obj.label
+      }else{
+        return deptType
+      }
+    },
+    getdeptTypeList(){
+      remote('dept_type').then(response => {
+        const code = response.data.code
+        if (code === 0) {
+          const _data = response.data.data
+          this.deptTypeList = _data
+        }
+      })
+    },
+    addOrUpdateHandle(type, row) {
       this.addOrUpdateVisible = true
       this.$nextTick(() => {
-        this.$refs.addOrUpdate.init(isEdit, id)
+        this.$refs.addOrUpdate.init(type, row)
       })
     },
     getList() {

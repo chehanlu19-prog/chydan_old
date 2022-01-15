@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.message.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.SignRule;
 
 /**
@@ -29,4 +30,5 @@ import com.sunyard.woopay.service.message.entity.SignRule;
  */
 public interface SignRuleService extends IService<SignRule> {
 
+    Boolean validateSign(MessageEvent messageEvent);
 }

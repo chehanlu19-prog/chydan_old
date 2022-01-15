@@ -47,6 +47,8 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 
 	R<String> deleteInfo(String id);
 
+	CoreStoreInfo getCoreStore(CoreStoreInfo coreStoreInfo);
+
 	R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) throws IOException;
 
 	List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId);

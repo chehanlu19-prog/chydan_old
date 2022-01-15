@@ -23,5 +23,5 @@ public interface MessageNotifyFeign {
      * @return
      */
     @PostMapping("/message/notify/sendNotify")
-    R<MessageNotifyResponseDto> sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest);
+    MessageNotifyResponseDto sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest);
 }

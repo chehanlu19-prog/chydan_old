@@ -201,6 +201,15 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	}
 
 	@Override
+	public CoreStoreInfo getCoreStore(CoreStoreInfo coreStoreInfo) {
+		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
+		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
+		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
 	public R importStore(List<StoreExcelVo> storeVOList, BindingResult bindingResult, WoopayUser woopayUser, MultipartFile file) {
 		int count=storeVOList.size();
 		int succCount=0;

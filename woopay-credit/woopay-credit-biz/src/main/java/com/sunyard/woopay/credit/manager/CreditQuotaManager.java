@@ -554,4 +554,47 @@ public class CreditQuotaManager {
 			throw new CreditException("",e.getMessage());
 		}
 	}
+
+
+
+
+	/**
+	 * 判断额度是否足够
+	 * 1.查询支付订单信息
+	 * 2.查询商户授信额度和客户授信额度
+	 * 3.比较额度，额度充足则客分期，否则全额
+	 */
+	public R quatoIsEnough(QuatoIsEnoughReqDto reqDto) {
+		log.info("开始判断该订单额度是否足够：{}",reqDto);
+		QuatoIsEnoughRespDto respDto = new QuatoIsEnoughRespDto();
+		//查询订单表信息
+		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+		payOrderQueryReqDto.setOrderId(reqDto.getOrderId());
+		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
+		if(r.isFail()){
+			return R.failed("订单信息查询失败！");
+		}
+		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+		//取借款总金额
+		BigDecimal repayAmt = new BigDecimal(0);
+		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
+			List<CaclStageRuleRespDto.RepayListDto> stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), CaclStageRuleRespDto.RepayListDto.class);
+			// 首付
+			CaclStageRuleRespDto.RepayListDto repayListDto = stageInfoDtos.get(0);
+			// 计算借款总金额
+			repayAmt = orderLogPay.getOrderSumAmt().subtract(new BigDecimal(repayListDto.getPlanRepayAmt()));
+		}else {
+			return R.failed("订单信息中的分期信息不存在！");
+		}
+		log.info("该订单借款总金额：{}",repayAmt);
+		//客户授信额度判断
+		CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(UserTypeEnum.CUST_TYPE.getCode(),orderLogPay.getCustomerId());
+		log.info("该客户的额度信息：{}",crUserCreditInfo);
+		if(crUserCreditInfo!=null && crUserCreditInfo.getUsableQuota().compareTo(repayAmt) >= 0){
+			respDto.setCanStage("Y");
+		}else {
+			respDto.setCanStage("N");
+		}
+		return R.ok(respDto);
+	}
 }

@@ -28,5 +28,9 @@
 			<groupId>com.sunyard</groupId>
 			<artifactId>woopay-common-feign</artifactId>
 		</dependency>
-	</dependencies>
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+        </dependency>
+    </dependencies>
 </project>

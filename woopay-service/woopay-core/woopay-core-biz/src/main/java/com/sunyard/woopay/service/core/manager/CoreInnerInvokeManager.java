@@ -186,4 +186,12 @@ public class CoreInnerInvokeManager {
 		log.info("二维码查询门结束======================");
 		return R.failed("二维码查询门店信息失败");
 	}
+
+	public R<CoreStoreInfo> queryStaticStore(CoreStoreInfo coreStoreInfo){
+		CoreStoreInfo result=coreStoreInfoService.getCoreStore(coreStoreInfo);
+		if(result==null){
+			R.failed("门店不存在！");
+		}
+		return R.ok(result);
+	}
 }
