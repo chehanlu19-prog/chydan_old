@@ -21,7 +21,9 @@ package com.sunyard.woopay.admin.service;
 
 import cn.hutool.core.lang.tree.Tree;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.admin.api.dto.SysDeptDto;
 import com.sunyard.woopay.admin.api.entity.SysDept;
+import com.sunyard.woopay.common.core.util.R;
 
 import java.util.List;
 
@@ -63,5 +65,7 @@ public interface SysDeptService extends IService<SysDept> {
 	 * @return 成功、失败
 	 */
 	Boolean updateDeptById(SysDept sysDept);
+
+	R<SysDept> getDeptInfo(SysDeptDto sysDeptDto);
 
 }
