@@ -223,7 +223,6 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 				sysUser.setOrganType("");
 			}
 		}
-
 		this.updateById(sysUser);
 
 		sysUserRoleService

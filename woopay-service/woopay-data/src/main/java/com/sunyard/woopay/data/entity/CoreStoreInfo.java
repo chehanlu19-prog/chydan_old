@@ -60,12 +60,6 @@ public class CoreStoreInfo extends Model<CoreStoreInfo> {
     private String deptId;
 
     /**
-     * 部门名称
-     */
-    @ApiModelProperty(value="部门名称")
-    private String deptName;
-
-    /**
      * 门店编号
      */
     @ApiModelProperty(value="门店编号")
