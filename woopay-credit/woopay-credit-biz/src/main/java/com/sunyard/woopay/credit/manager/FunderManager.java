@@ -130,23 +130,6 @@ public class FunderManager {
 	}
 
 	/**
-	 * 客户还款
-	 * @return
-	 */
-	public R custRepaymentNotify(CustRepaymentNotifyReqDto reqDto){
-		try {
-			//参数校验
-			reqDto.validateParam();
-
-			return R.ok();
-		} catch (Exception e) {
-			log.info("客户还款通知异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
-		}
-	}
-
-
-	/**
 	 * 资方申请借款
 	 * @return
 	 */

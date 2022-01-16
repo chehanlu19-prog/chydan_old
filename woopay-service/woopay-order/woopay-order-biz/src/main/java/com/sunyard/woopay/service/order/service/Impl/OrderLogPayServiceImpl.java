@@ -191,6 +191,13 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	 */
 	@Override
 	public QueryOrderLogPayRespDto queryOrderLogPayPage(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
+		// 获取当前登录用户信息
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(woopayUser == null || woopayUser.getOrganId() == null || woopayUser.getOrganType() == null){
+			// 登录用户信息未获取到，返回访问权限不足
+			return null;
+		}
+		// 订单查询条件
 		QueryWrapper queryWrapper = new QueryWrapper();
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOrderId())){
 			queryWrapper.like("order_id",queryOrderLogPayReqDto.getOrderId());

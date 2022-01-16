@@ -34,9 +34,8 @@ import java.time.LocalDateTime;
  * @date 2022-01-10 14:37:29
  */
 @Data
-@TableName("core_store_info")
+@ApiModel(value = "门店信息传输对象")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "门店信息表")
 public class CoreStoreInfo extends Model<CoreStoreInfo> {
 
     private static final long serialVersionUID = 1L;
