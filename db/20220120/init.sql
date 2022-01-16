@@ -1,0 +1,2 @@
+/* 机构密钥功能修复*/
+UPDATE core_organ_key_conf c,(select conf_id from core_organ_key_conf where sys_key is not null) t SET c.ORGAN_KEY = c.sys_key, c.sys_key=null, c.ext_param=null WHERE c.conf_id = t.conf_id;

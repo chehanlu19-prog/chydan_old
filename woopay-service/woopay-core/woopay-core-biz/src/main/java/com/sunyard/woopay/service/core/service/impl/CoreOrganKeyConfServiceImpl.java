@@ -95,12 +95,12 @@ public class CoreOrganKeyConfServiceImpl extends ServiceImpl<CoreOrganKeyConfMap
                 md5Data.put("key", MD5Utils.MD5(MD5Utils.MD5(StringUtils.createId())));
                 coreOrganKeyConf.setOrganKey(JSONUtil.toJsonStr(md5Data));
                 //暂时先给扩展参数字段存放密钥信息
-                coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
+//                coreOrganKeyConf.setExtParam(JSONUtil.toJsonStr(md5Data));
                 //生成系统秘钥
-                Map<String, Object> sysKeyMap = new HashMap<>();
-				sysKeyMap.put("key",MD5Utils.MD5(StringUtils.createId()));
-				sysKeyMap.put("signType","MD5");
-				coreOrganKeyConf.setSysKey(JSONUtil.toJsonStr(sysKeyMap));
+//                Map<String, Object> sysKeyMap = new HashMap<>();
+//				sysKeyMap.put("key",MD5Utils.MD5(StringUtils.createId()));
+//                sysKeyMap.put("signType","MD5");
+//				coreOrganKeyConf.setSysKey(JSONUtil.toJsonStr(sysKeyMap));
             }
         } catch (Exception e) {
             throw new RuntimeException("生成秘钥对出现异常:", e);
