@@ -1058,6 +1058,36 @@ export const tableOptionCorporation = {
             }],
 
         },
+		//经办⼈影印件：ConsigneePhoto
+		{
+		  "type": "upload",
+		  "label": "经办人证件人像面",
+		  "prop": "consigneeFace",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传证件人像面',
+		    }],
+		},
+		{
+		  "type": "upload",
+		  "label": "经办人证件国徽面",
+		  "prop": "consigneeTna",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传经办人证件国徽面',
+		    }
+		  ]
+		}
       ]
     },
 ],
@@ -1686,6 +1716,36 @@ export const openAccountCorporationOption = {
             }],
 
         },
+		//经办⼈影印件：ConsigneePhoto
+		{
+		  "type": "upload",
+		  "label": "经办人证件人像面",
+		  "prop": "consigneeFace",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传证件人像面',
+		    }],
+		},
+		{
+		  "type": "upload",
+		  "label": "经办人证件国徽面",
+		  "prop": "consigneeTna",
+		  formslot: true,
+		  action: "/admin/sys-file/upload",
+		  listType: 'picture-img',
+		  span: 24,
+		  "rules": [
+		    {
+		      required: false,
+		      message: '请上传经办人证件国徽面',
+		    }
+		  ]
+		}
       ]
     },{
       "label": '绑卡提交',

@@ -141,7 +141,7 @@ public class CoreInnerInvokeController {
 
 
 	@ApiOperation(value = "内部接口-查询门店信息")
-	@PostMapping(value = "/queryStoreByCode")
+	@PostMapping(value = "/query/store")
 	@Inner(value = false)
 	R<CoreStoreInfo> queryStaticStore(@RequestBody CoreStoreInfo coreStoreInfo) {
 		log.info("查询门店信息请求参数 {}", JSONUtil.toJsonStr(coreStoreInfo));

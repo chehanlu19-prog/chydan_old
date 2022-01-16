@@ -69,7 +69,6 @@ public class SysDeptController {
      *
      * @return 树形菜单
      */
-    @Inner(value = false)
     @GetMapping(value = "/tree")
     public R getTree(@RequestParam(value = "organType", required = false) String organType, @RequestParam(value = "organId", required = false) String organId, @RequestParam(value = "deptType", required = false) String deptType) {
         return R.ok(sysDeptService.selectTree(organType, organId, deptType));
@@ -125,5 +124,16 @@ public class SysDeptController {
         return R.ok(
                 relationService.list(Wrappers.<SysDeptRelation>lambdaQuery().eq(SysDeptRelation::getAncestor, deptId)));
     }
+
+	/**
+	 * 查收子级列表
+	 *
+	 * @return 返回子级
+	 */
+	@Inner(value = false)
+	@PostMapping(value = "/deptInner/query")
+	public R<SysDept> getDeptInfo(@Valid @RequestBody SysDept sysDept) {
+		return sysDeptService.getDeptInfo(sysDept);
+	}
 
 }

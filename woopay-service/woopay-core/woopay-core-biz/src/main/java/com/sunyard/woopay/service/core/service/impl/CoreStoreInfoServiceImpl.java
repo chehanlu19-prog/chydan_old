@@ -447,4 +447,12 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectList(queryWrapper);
 	}
+
+	@Override
+	public List<CoreStoreInfo> queryStoreInfoListByDeptId(String deptId) {
+		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("DEPT_ID", deptId);
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+		return baseMapper.selectList(queryWrapper);
+	}
 }

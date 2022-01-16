@@ -34,9 +34,8 @@ import java.time.LocalDateTime;
  * @date 2022-01-10 14:37:29
  */
 @Data
-@TableName("core_store_info")
+@ApiModel(value = "门店信息传输对象")
 @EqualsAndHashCode(callSuper = true)
-@ApiModel(value = "门店信息表")
 public class CoreStoreInfo extends Model<CoreStoreInfo> {
 
     private static final long serialVersionUID = 1L;
@@ -59,6 +58,12 @@ public class CoreStoreInfo extends Model<CoreStoreInfo> {
      */
     @ApiModelProperty(value="部门编号")
     private String deptId;
+
+    /**
+     * 部门名称
+     */
+    @ApiModelProperty(value="部门名称")
+    private String deptName;
 
     /**
      * 门店编号
@@ -119,5 +124,12 @@ public class CoreStoreInfo extends Model<CoreStoreInfo> {
      */
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
+
+	/**
+	 * 静态码标记 0-未生成 1-已生成
+	 */
+	@ApiModelProperty(value = "静态码标记")
+	private String staticCodeFlag;
+
 
 }

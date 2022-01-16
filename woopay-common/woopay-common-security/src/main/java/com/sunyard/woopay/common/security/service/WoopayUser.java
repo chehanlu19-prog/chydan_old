@@ -84,6 +84,12 @@ public class WoopayUser extends User {
 	private String organType;
 
 	/**
+	 * 门店编号
+	 */
+	@Getter
+	private String storeId;
+
+	/**
 	 * Construct the <code>User</code> with the details required by
 	 * {@link DaoAuthenticationProvider}.
 	 * @param id 用户ID

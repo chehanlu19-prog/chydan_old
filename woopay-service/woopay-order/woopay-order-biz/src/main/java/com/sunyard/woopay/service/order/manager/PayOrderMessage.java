@@ -48,7 +48,7 @@ public class PayOrderMessage {
 		//判断 线上订单/线下静态码订单
 		if("03".equals(orderLogPay.getBizScenes())){//客户主扫静态码--发送短信
 			log.info("客户主扫静态码---发送短信至门店,门店信息:门店编号【{}】，门店名称【{}】",orderLogPay.getStoreId(),orderLogPay.getStoreName());
-			MessageNotifyResponseDto result=phoneSendMsg(orderLogPay);
+			R result=phoneSendMsg(orderLogPay);
 
 
 		}else if("00".equals(orderLogPay.getBizScenes())){//线上支付
@@ -60,7 +60,7 @@ public class PayOrderMessage {
 	/**
 	 * 短信发消息中心
 	 */
-	public MessageNotifyResponseDto phoneSendMsg(OrderLogPay orderLogPay){
+	public R phoneSendMsg(OrderLogPay orderLogPay){
 		try {
 
 			CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
@@ -97,9 +97,9 @@ public class PayOrderMessage {
 			sendMessageNotifyReqDto.setEventParam(eventParam);
 			log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
 
-			MessageNotifyResponseDto dto = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
-			log.info("调消息中心出参,{}",dto);
-			return dto;
+			R result = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			log.info("调消息中心出参,{}",result);
+			return result;
 		} catch (Exception e) {
 			e.printStackTrace();
 			log.error("短信发消息中心异常");

@@ -54,4 +54,10 @@ public class UserDTO extends SysUser {
 	@ApiModelProperty(value = "新密码")
 	private String newpassword1;
 
+	/**
+	 * 门店名称
+	 */
+	@ApiModelProperty(value = "门店名称")
+	private String storeName;
+
 }

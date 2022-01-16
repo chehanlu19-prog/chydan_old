@@ -37,6 +37,7 @@ public class ZipUtils {
                 }
                 fis.close();
                 zos.closeEntry();
+				file.delete();
 
             } catch (IOException e) {
                 e.printStackTrace();

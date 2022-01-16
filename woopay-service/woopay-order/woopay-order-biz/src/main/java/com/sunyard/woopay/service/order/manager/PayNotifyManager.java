@@ -50,296 +50,301 @@ import java.util.List;
 @AllArgsConstructor
 public class PayNotifyManager {
 
-	@Autowired
-	private IntoFeign intoFeign;
+    @Autowired
+    private IntoFeign intoFeign;
 
-	private final OrderLogPayService orderLogPayService;
+    private final OrderLogPayService orderLogPayService;
 
-	private final OrderLogGalleryService orderLogGalleryService;
-	private final AdjustReturnManage adjustReturnManage;
-	private final OrderLogAdjustService orderLogAdjustService;
+    private final OrderLogGalleryService orderLogGalleryService;
+    private final AdjustReturnManage adjustReturnManage;
+    private final OrderLogAdjustService orderLogAdjustService;
 
 	private final PayOrderMessage payOrderMessage;
 
-	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_pay_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
-	@RabbitHandler
-	public void getPayResultNotify(Message message, Channel channel) throws IOException {
-		log.info("接收到支付结果通知消息:{}",new String(message.getBody()));
-		MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
-		PayNotifyDto payNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),PayNotifyDto.class);
-		try {
-			PayResultnNotifyReqDto reqDto = new PayResultnNotifyReqDto();
-			if("30".equals(payNotifyDto.getStatus())){
-				reqDto.setOrderStatus("3");
-			}else if("40".equals(payNotifyDto.getStatus())){
-				reqDto.setOrderStatus("4");
-			}else if("50".equals(payNotifyDto.getStatus())){
-				reqDto.setOrderStatus("5");
-			}
+    @RabbitListener(bindings = @QueueBinding(
+            key = "${mq.config.pay_notify.queue.routeKey}",
+            value = @Queue(value = "${mq.config.pay_notify.queue.name}", durable = "true"),
+            exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
+    @RabbitHandler
+    public void getPayResultNotify(Message message, Channel channel) throws IOException {
+        log.info("接收到支付结果通知消息:{}", new String(message.getBody()));
+        MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()), MessageDto.class);
+        PayNotifyDto payNotifyDto = JSONUtil.toBean(messageDto.getMessageData(), PayNotifyDto.class);
+        try {
+            PayResultnNotifyReqDto reqDto = new PayResultnNotifyReqDto();
+            if ("30".equals(payNotifyDto.getStatus())) {
+                reqDto.setOrderStatus("3");
+            } else if ("40".equals(payNotifyDto.getStatus())) {
+                reqDto.setOrderStatus("4");
+            } else if ("50".equals(payNotifyDto.getStatus())) {
+                reqDto.setOrderStatus("5");
+            }
+            reqDto.setRespMsg(payNotifyDto.getResponseMessage());
+            reqDto.setRespCode(payNotifyDto.getResponseCode());
+            reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
+            reqDto.setGalleryPayNo(payNotifyDto.getTxSN());
+            reqDto.setResponseTime(payNotifyDto.getResponseTime());
+            reqDto.setOrderId(payNotifyDto.getOrderNo());
+            payResultnNotify(reqDto);
+            // 确认消息，从队列移除
+            channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
+        } catch (Exception e) {
+            //重新回到队列
+            //requeue =true 重回队列，false 丢弃
+            channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
+        }
+    }
 
-			reqDto.setRespMsg(payNotifyDto.getResponseMessage());
-			reqDto.setRespCode(payNotifyDto.getResponseCode());
-			reqDto.setPayAmt(new BigDecimal(payNotifyDto.getAmount()));
-			reqDto.setGalleryPayNo(payNotifyDto.getTxSN());
-			reqDto.setResponseTime(payNotifyDto.getResponseTime());
-			reqDto.setOrderId(payNotifyDto.getOrderNo());
-			payResultnNotify(reqDto);
-			// 确认消息，从队列移除
-			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
-		} catch (Exception e) {
-			//重新回到队列
-			//requeue =true 重回队列，false 丢弃
-			channel.basicReject(message.getMessageProperties().getDeliveryTag(), false);
-		}
-	}
-	/**
-	 * 支付结果通知
-	 * 1.入参校验
-	 * 2.更新支付订单流水表和订单支付通道流水表的订单状态
-	 * 3.如果支付失败，则调信贷中心，额度接除冻结
-	 * 4.调消息中心，通知商户或者woopay支付结果
-	 * @param reqDto
-	 * @return
-	 */
-	public R payResultnNotify(PayResultnNotifyReqDto reqDto) {
-		try {
-			log.info("收到支付结果通知入参：{}",reqDto);
-			reqDto.validateParam();
-			OrderLogGallery orderLogGallery=orderLogGalleryService.getById(reqDto.getGalleryPayNo());
-			if(orderLogGallery==null){
-				log.info("未查询到通道支付流水！");
-				return R.failed("未查询到通道支付流水");
-			}
-			if(!GalleryOrderStatusEnum.PAYTING.getCode().equals(orderLogGallery.getTrxStatus())&&!GalleryOrderStatusEnum.WAIT_PAY.getCode().equals(orderLogGallery.getTrxStatus())){
-				log.info("该通道流水已经交易完成");
-				return R.ok("该通道流水已经交易完成");
-			}
-			OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderLogGallery.getOrderId(),null);
-			if(orderLogPay==null){
-				log.info("未查询到支付订单！");
-				return R.failed("未查询到支付订单");
-			}
-			if(!OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus())&&!OrderStatusEnum.WAIT_PAY.getCode().equals(orderLogPay.getOrderStatus())){
-				log.info("该支付流水已经交易完成");
-				return R.ok("该支付流水已经交易完成");
-			}
-			//如果订单支付场景和业务类型为还款
-			if(BizTypeEnum.REPAY.getCode().equals(orderLogPay.getBizType()) && "04".equals(orderLogPay.getBizScenes())){
-				log.info("更新还款订单支付流水表，和还款订单支付通道流水表的订单状态，实付金额");
-				repayResultHandle(reqDto, orderLogPay);
-				return R.ok();
-			}
-			log.info("更新订单支付流水表，和订单支付通道流水表的订单状态，实付金额");
-			updataStatus(reqDto,orderLogPay);
-			OrderLogPay creditOrdPay = new OrderLogPay();
-			boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true:false;
-			if(!successFlag){
-				//调信贷解除额度冻结
-				creditQuotaChange(orderLogPay);
-				//更新订单表额度冻结状态
-				creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DISMISS.getCode());
+    /**
+     * 支付结果通知
+     * 1.入参校验
+     * 2.更新支付订单流水表和订单支付通道流水表的订单状态
+     * 3.如果支付失败，则调信贷中心，额度接除冻结
+     * 4.调消息中心，通知商户或者woopay支付结果
+     *
+     * @param reqDto
+     * @return
+     */
+    public R payResultnNotify(PayResultnNotifyReqDto reqDto) {
+        try {
+            log.info("收到支付结果通知入参：{}", reqDto);
+            reqDto.validateParam();
+            OrderLogGallery orderLogGallery = orderLogGalleryService.getById(reqDto.getGalleryPayNo());
+            if (orderLogGallery == null) {
+                log.info("未查询到通道支付流水！");
+                return R.failed("未查询到通道支付流水");
+            }
+            if (!GalleryOrderStatusEnum.PAYTING.getCode().equals(orderLogGallery.getTrxStatus()) && !GalleryOrderStatusEnum.WAIT_PAY.getCode().equals(orderLogGallery.getTrxStatus())) {
+                log.info("该通道流水已经交易完成");
+                return R.ok("该通道流水已经交易完成");
+            }
+            OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderLogGallery.getOrderId(), null);
+            if (orderLogPay == null) {
+                log.info("未查询到支付订单！");
+                return R.failed("未查询到支付订单");
+            }
+            if (!OrderStatusEnum.PAYING.getCode().equals(orderLogPay.getOrderStatus()) && !OrderStatusEnum.WAIT_PAY.getCode().equals(orderLogPay.getOrderStatus())) {
+                log.info("该支付流水已经交易完成");
+                return R.ok("该支付流水已经交易完成");
+            }
+            //如果订单支付场景和业务类型为还款
+            if (BizTypeEnum.REPAY.getCode().equals(orderLogPay.getBizType()) && "04".equals(orderLogPay.getBizScenes())) {
+                log.info("更新还款订单支付流水表，和还款订单支付通道流水表的订单状态，实付金额");
+                repayResultHandle(reqDto, orderLogPay);
+                return R.ok();
+            }
+            log.info("更新订单支付流水表，和订单支付通道流水表的订单状态，实付金额");
+            updataStatus(reqDto, orderLogPay);
+            OrderLogPay creditOrdPay = new OrderLogPay();
+            boolean successFlag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode()) ? true : false;
+            if (!successFlag) {
+                //调信贷解除额度冻结
+                creditQuotaChange(orderLogPay);
+                //更新订单表额度冻结状态
+                creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DISMISS.getCode());
 
-				//通知营销中心回退优惠券，并修改订单调整表的状态
-				R r = adjustReturnManage.adjustReturn(reqDto.getOrderId());
-				if(r.isSuccess()){
-					orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
-				}
-			}
-			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
-				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);
-				log.info("调【信贷中心】生成借据还款计划及额度扣除服务入参：{}",repayReqDto);
-				R result = intoFeign.planCreat(repayReqDto,SecurityConstants.FROM_IN);
-				log.info("调【信贷中心】生成借据还款计划及额度扣除服务出参：{}",result);
-				if (!result.isSuccess()){
-					throw new OrderException("调【信贷中心】生成借据还款计划及额度扣除服务失败：{}",result.getMsg());
-				}
-				LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(result.getData(),LoanNotifyRespDto.class);
-				//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除
-				creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DEDUCT.getCode());
-				creditOrdPay.setIouId(loanNotifyRespDto.getIouId());
-				creditOrdPay.setIouSumAmt(orderLogPay.getFunderPayAmt());
-				//1 全额无借据、2 未生成、3 已生成
-				creditOrdPay.setIouCreateStatus("3");
-			}
-			//更新订单表的额度变更状态
-			creditOrdPay.setOrderId(orderLogPay.getOrderId());
-			creditOrdPay.setUpdatedTime(LocalDateTime.now());
-			//商家分账金额
-			BigDecimal spiltAmt = orderLogPay.getPlatFeeAmt().add(orderLogPay.getGalleryFeeAmt()).add(orderLogPay.getRefundPreAmt());
-			//商家到账金额
-			creditOrdPay.setMerchantActualAmt(orderLogPay.getOrderSumAmt().subtract(spiltAmt));
-			log.info("更新支付订单流水表的额度变更状态入参:{}",creditOrdPay);
-			if(!orderLogPayService.updateById(creditOrdPay)){
-				log.info("更新支付订单流水表的额度变更状态失败！");
-			}
-			//todo 调消息中心，通知商户或者woopay支付结果
-			payOrderMessage.sendToMessageNotify(orderLogPay);
-			return R.ok();
-		} catch (Exception e) {
-			log.error("支付结果通知失败！", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
-		}
-	}
+                //通知营销中心回退优惠券，并修改订单调整表的状态
+                R r = adjustReturnManage.adjustReturn(reqDto.getOrderId());
+                if (r.isSuccess()) {
+                    orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
+                }
+            }
+            if (successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())) {
+                RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay, orderLogGallery);
+                log.info("调【信贷中心】生成借据还款计划及额度扣除服务入参：{}", repayReqDto);
+                R result = intoFeign.planCreat(repayReqDto, SecurityConstants.FROM_IN);
+                log.info("调【信贷中心】生成借据还款计划及额度扣除服务出参：{}", result);
+                if (!result.isSuccess()) {
+                    throw new OrderException("调【信贷中心】生成借据还款计划及额度扣除服务失败：{}", result.getMsg());
+                }
+                LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(result.getData(), LoanNotifyRespDto.class);
+                //更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除
+                creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DEDUCT.getCode());
+                creditOrdPay.setIouId(loanNotifyRespDto.getIouId());
+                creditOrdPay.setIouSumAmt(orderLogPay.getFunderPayAmt());
+                //1 全额无借据、2 未生成、3 已生成
+                creditOrdPay.setIouCreateStatus("3");
+            }
+            //更新订单表的额度变更状态
+            creditOrdPay.setOrderId(orderLogPay.getOrderId());
+            creditOrdPay.setUpdatedTime(LocalDateTime.now());
+            //商家分账金额
+            BigDecimal spiltAmt = orderLogPay.getPlatFeeAmt().add(orderLogPay.getGalleryFeeAmt()).add(orderLogPay.getRefundPreAmt());
+            //商家到账金额
+            creditOrdPay.setMerchantActualAmt(orderLogPay.getOrderSumAmt().subtract(spiltAmt));
+            log.info("更新支付订单流水表的额度变更状态入参:{}", creditOrdPay);
+            if (!orderLogPayService.updateById(creditOrdPay)) {
+                log.info("更新支付订单流水表的额度变更状态失败！");
+            }
+            //todo 调消息中心，通知商户或者woopay支付结果
+			payOrderMessage.phoneSendMsg(orderLogPay);
+            return R.ok();
+        } catch (Exception e) {
+            log.error("支付结果通知失败！", e);
+            return R.failed(RespCode.FAIL.value(), e.getMessage());
+        }
+    }
 
 
-	/**
-	 * 更新支付通道流水表和订单支付流水表
-	 * 并查询订单信息
-	 * @param reqDto
-	 * @return
-	 */
-	@Transactional(rollbackFor = {Exception.class} )
-	public void updataStatus(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
-		OrderLogGallery orderLogGallery = new OrderLogGallery();
-		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
-			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
-		}else{
-			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
-		}
-		orderLogGallery.setActualAmt(reqDto.getPayAmt());
-		orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
-		orderLogGallery.setRespCode(reqDto.getRespCode());
-		orderLogGallery.setRespMsg(reqDto.getRespMsg());
-		log.info("更新支付通道流水表状态入参：{}",orderLogGallery);
-		if(!orderLogGalleryService.updateByOrderInfo(orderLogGallery)){
-			throw new OrderException("更新支付通道流水表失败");
-		}
+    /**
+     * 更新支付通道流水表和订单支付流水表
+     * 并查询订单信息
+     *
+     * @param reqDto
+     * @return
+     */
+    @Transactional(rollbackFor = {Exception.class})
+    public void updataStatus(PayResultnNotifyReqDto reqDto, OrderLogPay ordPay) {
+        OrderLogGallery orderLogGallery = new OrderLogGallery();
+        if (!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())) {
+            orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
+        } else {
+            orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
+        }
+        orderLogGallery.setActualAmt(reqDto.getPayAmt());
+        orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
+        orderLogGallery.setRespCode(reqDto.getRespCode());
+        orderLogGallery.setRespMsg(reqDto.getRespMsg());
+        log.info("更新支付通道流水表状态入参：{}", orderLogGallery);
+        if (!orderLogGalleryService.updateByOrderInfo(orderLogGallery)) {
+            throw new OrderException("更新支付通道流水表失败");
+        }
 
-		OrderLogPay orderLogPay = new OrderLogPay();
-		orderLogPay.setOrderId(ordPay.getOrderId());
-		orderLogPay.setOrderStatus(reqDto.getOrderStatus());
-		orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
-		orderLogPay.setPayAmt(reqDto.getPayAmt());
-		orderLogPay.setRespCode(reqDto.getRespCode());
-		orderLogPay.setRespMsg(reqDto.getRespMsg());
-		orderLogPay.setOrderPayTime(reqDto.getResponseTime());
-		if(BizTypeEnum.ALL.getCode().equals(ordPay.getBizType())){
-			orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());
-		}else if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
-			orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
-		}
-		if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
-			orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
-			orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
-		}
-		log.info("更新支付订单流水表的支付状态入参:{}",orderLogPay);
-		if(!orderLogPayService.updateById(orderLogPay)){
-			throw new OrderException("更新支付通道流水表失败");
-		}
-	}
+        OrderLogPay orderLogPay = new OrderLogPay();
+        orderLogPay.setOrderId(ordPay.getOrderId());
+        orderLogPay.setOrderStatus(reqDto.getOrderStatus());
+        orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
+        orderLogPay.setPayAmt(reqDto.getPayAmt());
+        orderLogPay.setRespCode(reqDto.getRespCode());
+        orderLogPay.setRespMsg(reqDto.getRespMsg());
+        orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+        if (BizTypeEnum.ALL.getCode().equals(ordPay.getBizType())) {
+            orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());
+        } else if (BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())) {
+            orderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
+        }
+        if (reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())) {
+            orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0, 8));
+            orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8, 14));
+        }
+        log.info("更新支付订单流水表的支付状态入参:{}", orderLogPay);
+        if (!orderLogPayService.updateById(orderLogPay)) {
+            throw new OrderException("更新支付通道流水表失败");
+        }
+    }
 
-	/**
-	 * 更新还款通道流水表和还款订单支付流水表
-	 * 并查询订单信息
-	 * @param reqDto
-	 * @return
-	 */
-	@Transactional(rollbackFor = {Exception.class} )
-	public void repayResultHandle(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
-		OrderLogGallery orderLogGallery = new OrderLogGallery();
-		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
-			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
-		}else{
-			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
-		}
-		orderLogGallery.setActualAmt(reqDto.getPayAmt());
-		orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
-		orderLogGallery.setRespCode(reqDto.getRespCode());
-		orderLogGallery.setRespMsg(reqDto.getRespMsg());
-		log.info("更新还款支付通道流水表状态入参：{}",orderLogGallery);
-		if(!orderLogGalleryService.updateByOrderInfo(orderLogGallery)){
-			throw new OrderException("更新还款支付通道流水表失败");
-		}
+    /**
+     * 更新还款通道流水表和还款订单支付流水表
+     * 并查询订单信息
+     *
+     * @param reqDto
+     * @return
+     */
+    @Transactional(rollbackFor = {Exception.class})
+    public void repayResultHandle(PayResultnNotifyReqDto reqDto, OrderLogPay ordPay) {
+        OrderLogGallery orderLogGallery = new OrderLogGallery();
+        if (!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())) {
+            orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
+        } else {
+            orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
+        }
+        orderLogGallery.setActualAmt(reqDto.getPayAmt());
+        orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
+        orderLogGallery.setRespCode(reqDto.getRespCode());
+        orderLogGallery.setRespMsg(reqDto.getRespMsg());
+        log.info("更新还款支付通道流水表状态入参：{}", orderLogGallery);
+        if (!orderLogGalleryService.updateByOrderInfo(orderLogGallery)) {
+            throw new OrderException("更新还款支付通道流水表失败");
+        }
 
-		//调信贷接口更新还款计划表
-		UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
-		List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanList = new ArrayList<>();
-		//通过订单号查询还款订单列表
-		QueryWrapper Wrapper = new QueryWrapper();
-		Wrapper.eq("prnt_order_id",ordPay.getOrderId());
-		List<OrderLogPay> orderLogList =orderLogPayService.list(Wrapper);
-		for (OrderLogPay orderLogPay:orderLogList ) {
+        //调信贷接口更新还款计划表
+        UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
+        List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanList = new ArrayList<>();
+        //通过订单号查询还款订单列表
+        QueryWrapper Wrapper = new QueryWrapper();
+        Wrapper.eq("prnt_order_id", ordPay.getOrderId());
+        List<OrderLogPay> orderLogList = orderLogPayService.list(Wrapper);
+        for (OrderLogPay orderLogPay : orderLogList) {
 //			orderLogPay.setOrderId(ordPay.getOrderId());
-			orderLogPay.setOrderStatus(reqDto.getOrderStatus());
-			orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
-			orderLogPay.setPayAmt(reqDto.getPayAmt());
-			orderLogPay.setRespCode(reqDto.getRespCode());
-			orderLogPay.setRespMsg(reqDto.getRespMsg());
-			orderLogPay.setOrderPayTime(reqDto.getResponseTime());
-			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
-				orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
-				orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
-			}
-			log.info("更新还款支付订单流水表的支付状态入参:{}",orderLogPay);
-			if(!orderLogPayService.updateById(orderLogPay)){
-				throw new OrderException("更新还款支付通道流水表失败");
-			}
-			if(!reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
-				//通知营销中心回退优惠券，并修改订单调整表的状态
-				R r = adjustReturnManage.adjustReturn(reqDto.getOrderId());
-				if(r.isSuccess()){
-					orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
-				}
-			}
-			if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
-				UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
-				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
-				repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
-				repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
-				repayPlan.setRepayOrderId(orderLogPay.getRepayOriOrderId());
-				repayPlanList.add(repayPlan);
-			}
-		}
-		updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
-		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
-		if(res.isFail()){
-			log.info("调信贷中心更新借据及还款计划失败，原因：【{}】",res.getMsg());
-			throw new OrderException("调信贷中心更新借据及还款计划失败原因"+res.getMsg());
-		}
-	}
+            orderLogPay.setOrderStatus(reqDto.getOrderStatus());
+            orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
+            orderLogPay.setPayAmt(reqDto.getPayAmt());
+            orderLogPay.setRespCode(reqDto.getRespCode());
+            orderLogPay.setRespMsg(reqDto.getRespMsg());
+            orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+            if (reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())) {
+                orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0, 8));
+                orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8, 14));
+            }
+            log.info("更新还款支付订单流水表的支付状态入参:{}", orderLogPay);
+            if (!orderLogPayService.updateById(orderLogPay)) {
+                throw new OrderException("更新还款支付通道流水表失败");
+            }
+            if (!reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())) {
+                //通知营销中心回退优惠券，并修改订单调整表的状态
+                R r = adjustReturnManage.adjustReturn(reqDto.getOrderId());
+                if (r.isSuccess()) {
+                    orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
+                }
+            }
+            if (!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())) {
+                UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
+                repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
+                repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
+                repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
+                repayPlan.setRepayOrderId(orderLogPay.getRepayOriOrderId());
+                repayPlanList.add(repayPlan);
+            }
+        }
+        updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
+        R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
+        if (res.isFail()) {
+            log.info("调信贷中心更新借据及还款计划失败，原因：【{}】", res.getMsg());
+            throw new OrderException("调信贷中心更新借据及还款计划失败原因" + res.getMsg());
+        }
+    }
 
-	/**
-	 * 支付失败则调信贷中心解除冻结
-	 * 支付成功则生成还款计划及借据，扣除额度
-	 * @param ordPay
-	 * @return
-	 */
-	public void creditQuotaChange(OrderLogPay ordPay) {
-		if(ordPay.getQuotaUpdateStatus().equals(QuotaChangeEnum.DISMISS.getCode())){
-			log.info("已对该笔订单进行额度解冻，不再调信贷系统！");
-			return;
-		}
-		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
-		changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
-		changeReqDto.setCustomerId(ordPay.getCustomerId());
-		changeReqDto.setMerchantId(ordPay.getMerchantId());
-		changeReqDto.setChangeType(QuotaChangeEnum.DISMISS.getCode());
-		log.info("调信贷中心解除冻结入参:{}",changeReqDto);
-		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
-		if(result.isFail()){
-			log.info("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
-			throw new OrderException("调信贷中心解除冻结服务失败原因"+result.getMsg());
-		}
-	}
+    /**
+     * 支付失败则调信贷中心解除冻结
+     * 支付成功则生成还款计划及借据，扣除额度
+     *
+     * @param ordPay
+     * @return
+     */
+    public void creditQuotaChange(OrderLogPay ordPay) {
+        if (ordPay.getQuotaUpdateStatus().equals(QuotaChangeEnum.DISMISS.getCode())) {
+            log.info("已对该笔订单进行额度解冻，不再调信贷系统！");
+            return;
+        }
+        QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
+        changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
+        changeReqDto.setCustomerId(ordPay.getCustomerId());
+        changeReqDto.setMerchantId(ordPay.getMerchantId());
+        changeReqDto.setChangeType(QuotaChangeEnum.DISMISS.getCode());
+        log.info("调信贷中心解除冻结入参:{}", changeReqDto);
+        R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
+        if (result.isFail()) {
+            log.info("调信贷中心解除冻结服务失败原因：【{}】", result.getMsg());
+            throw new OrderException("调信贷中心解除冻结服务失败原因" + result.getMsg());
+        }
+    }
 
-	public RepaymentPlanCreateReqDto loanNotifyReqDto(OrderLogPay orderLogPay, OrderLogGallery orderLogGallery){
-		//生成还款计划
-		RepaymentPlanCreateReqDto repayReqDto = new RepaymentPlanCreateReqDto();
-		BeanUtils.copyProperties(orderLogPay,repayReqDto);
-		repayReqDto.setGalleryName("");
-		repayReqDto.setGalleryOrderId(orderLogGallery.getGalleryOrderId());
-		repayReqDto.setBorrowDate(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-		repayReqDto.setLoanAmt(orderLogPay.getFunderPayAmt().toString());
-		JSONUtil.toJsonStr(orderLogPay.getStageInfo());
-		//分期信息
-		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
-			List<CaclStageRuleRespDto.RepayListDto> stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), CaclStageRuleRespDto.RepayListDto.class);
-			repayReqDto.setRepayList(stageInfoDtos);
-		}
-		return repayReqDto;
-	}
+    public RepaymentPlanCreateReqDto loanNotifyReqDto(OrderLogPay orderLogPay, OrderLogGallery orderLogGallery) {
+        //生成还款计划
+        RepaymentPlanCreateReqDto repayReqDto = new RepaymentPlanCreateReqDto();
+        BeanUtils.copyProperties(orderLogPay, repayReqDto);
+        repayReqDto.setGalleryName("");
+        repayReqDto.setGalleryOrderId(orderLogGallery.getGalleryOrderId());
+        repayReqDto.setBorrowDate(orderLogPay.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        repayReqDto.setLoanAmt(orderLogPay.getFunderPayAmt().toString());
+        JSONUtil.toJsonStr(orderLogPay.getStageInfo());
+        //分期信息
+        if (StringUtils.isNotEmpty(orderLogPay.getStageInfo())) {
+            List<CaclStageRuleRespDto.RepayListDto> stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), CaclStageRuleRespDto.RepayListDto.class);
+            repayReqDto.setRepayList(stageInfoDtos);
+        }
+        return repayReqDto;
+    }
 
 
 }

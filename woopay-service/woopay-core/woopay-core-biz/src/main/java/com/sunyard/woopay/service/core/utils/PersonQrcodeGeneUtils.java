@@ -21,6 +21,14 @@ public class PersonQrcodeGeneUtils {
         return image;
     }
 
+	/**
+	 *
+	 * @param image 二维码图片
+	 * @param bgPath 背景图片路径
+	 * @param text 静态码中的文字内容
+	 * @param savePath 保存静态码路径
+	 * @return
+	 */
     public static boolean generateStaticCode(BufferedImage image, String bgPath, String text, String savePath) {
 
         try {

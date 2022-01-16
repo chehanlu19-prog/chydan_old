@@ -22,7 +22,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -33,47 +32,55 @@ import java.util.Map;
  */
 public interface CoreOrganExpandInfoService extends IService<CoreOrganExpandInfo> {
 
-	/**
-	 * 新增
-	 * @param coreOrganExpandInfo
-	 * @return
-	 */
+    /**
+     * 新增
+     *
+     * @param coreOrganExpandInfo
+     * @return
+     */
     R saveInfo(CoreOrganExpandInfo coreOrganExpandInfo);
 
-	/**
-	 * 获取开户弹窗数据
-	 * @param organId
-	 * @return
-	 */
-	Map<String, Object> getOpenWindowData(String organId);
+    /**
+     * 获取开户弹窗数据
+     *
+     * @param organId
+     * @return
+     */
+    Map<String, Object> getOpenWindowData(String organId);
 
-	/**
-	 * 影印件采集
-	 * @param coreOrganExpandInfo
-	 * @return
-	 */
-	R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo);
+    /**
+     * 影印件采集
+     *
+     * @param coreOrganExpandInfo
+     * @return
+     */
+    R uploadImage(CoreOrganExpandInfo coreOrganExpandInfo, String isRetryUpload);
 
-	/**
-	 * 绑卡
-	 * @param coreOrganExpandInfo
-	 * @return
-	 */
-	R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo);
+    /**
+     * 绑卡
+     *
+     * @param coreOrganExpandInfo
+     * @return
+     */
+    R bindBankCard(CoreOrganExpandInfo coreOrganExpandInfo);
 
 
-	/**
-	 * 绑卡确认
-	 * @param bindConfirmDto
-	 * @return
-	 */
-	R bindCardConfirm(BindConfirmDto bindConfirmDto);
+    /**
+     * 绑卡确认
+     *
+     * @param bindConfirmDto
+     * @return
+     */
+    R bindCardConfirm(BindConfirmDto bindConfirmDto);
 
-	/**
-	 * 开户申请
-	 * @return
-	 */
-	R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo);
+    /**
+     * 开户申请
+     *
+     * @return
+     */
+    R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo);
+
+    CoreOrganExpandInfo find(String organId, String paramName);
 
 
 }
