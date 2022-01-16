@@ -28,8 +28,13 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.admin.api.dto.SysDeptDto;
+import com.sunyard.woopay.admin.api.entity.SysDept;
+import com.sunyard.woopay.admin.api.feign.RemoteDeptService;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.exception.BizException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
@@ -60,6 +65,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -67,6 +73,7 @@ import java.io.*;
 import java.rmi.RemoteException;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static com.sunyard.woopay.common.core.util.DateUtils.getDateTime;
 
@@ -103,6 +110,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	public final OssProperties ossProperties;
 
 	public final OssTemplate minioTemplate;
+
+	@Autowired
+	private RemoteDeptService remoteDeptService;
 
 	@Override
 	public Page<CoreStoreInfo> pageInfo(Page page,CoreStoreInfo coreStoreInfo) {
@@ -202,9 +212,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	@Override
 	public CoreStoreInfo getCoreStore(String storeId,String organId,String storeName) {
 		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
-		queryWrapper.eq(storeId!=null,"store_id",storeId).
-				eq(organId!=null,"organ_id",organId).
-				eq(storeName!=null,"store_name",storeName);
+		queryWrapper.eq(StringUtils.isNotEmpty(storeId),"store_id",storeId).
+				eq(StringUtils.isNotEmpty(organId),"organ_id",organId).
+				eq(StringUtils.isNotEmpty(storeName),"store_name",storeName);
 		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectOne(queryWrapper);
 	}
@@ -229,27 +239,29 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			return R.failed("商户异常，请联系管理员！");
 		}
 		ByteArrayOutputStream os;
+
+		//记录文件日志
+		CoreBizFile coreBizFile=new CoreBizFile();
+		String fileId=sequence.nextNo();
+		coreBizFile.setId(fileId);
+		coreBizFile.setBucketName(ossProperties.getBucketName());
+		coreBizFile.setBizDate(DateUtils.getDate());
+		coreBizFile.setBizFile(file.getOriginalFilename());
+		coreBizFile.setBizType("01");
+		coreBizFile.setDeletedFlag("0");
+		coreBizFile.setStatus("0");
+		coreBizFile.setTotalCnt(String.valueOf(count));
+		coreBizFile.setOrganId(woopayUser.getOrganId());
+		coreBizFile.setCreatedTime(LocalDateTime.now());
+		coreBizFile.setUpdatedTime(LocalDateTime.now());
+		coreBizFile.setResultFile(filename);
+		coreBizFile.setHandleCnt(String.valueOf(succCount));
+		coreBizFileService.save(coreBizFile);
+		log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
 		try {
 			makeExcelUpload(storeVOList,file.getOriginalFilename());
 			log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
-			//记录文件日志
-			CoreBizFile coreBizFile=new CoreBizFile();
-			String fileId=sequence.nextNo();
-			coreBizFile.setId(fileId);
-			coreBizFile.setBucketName(ossProperties.getBucketName());
-			coreBizFile.setBizDate(DateUtils.getDate());
-			coreBizFile.setBizFile(file.getOriginalFilename());
-			coreBizFile.setBizType("01");
-			coreBizFile.setDeletedFlag("0");
-			coreBizFile.setStatus("0");
-			coreBizFile.setTotalCnt(String.valueOf(count));
-			coreBizFile.setOrganId(woopayUser.getOrganId());
-			coreBizFile.setCreatedTime(LocalDateTime.now());
-			coreBizFile.setUpdatedTime(LocalDateTime.now());
-			coreBizFile.setResultFile(filename);
-			coreBizFile.setHandleCnt(String.valueOf(succCount));
-			coreBizFileService.save(coreBizFile);
-			log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
+
 
 			// 通用校验获取失败的数据
 			List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
@@ -288,20 +300,39 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 //					errorMsgResult.add(String.format("%s 门店名称不能为空"));
 				}else {
 					if (getCoreStore(null,woopayUser.getOrganId(),excel.getStoreName())!=null){
-						return R.failed("%s 门店名重复！",excel.getStoreName());
+						errorMsg.append(excel.getStoreName()+"门店名重复！");
 					}
 				}
 				if(StringUtils.isEmpty(excel.getDeptId())){
-					errorMsg.append("部门编号不能为空");
+					errorMsg.append("部门编号不能为空！");
 //					errorMsgResult.add(String.format("%s 部门编号不能为空"));
+				}else {
+					// TODO 导入的部门编号/部门名称 暂定为部门编号
+					SysDeptDto sysDeptDto=new SysDeptDto();
+					sysDeptDto.setOrganId(woopayUser.getOrganId());
+					sysDeptDto.setDeptId(Integer.valueOf(excel.getDeptId()));
+					//sysDeptDto.setName(Integer.valueOf(excel.getDeptName()));
+					SysDept result=remoteDeptService.queryDept(sysDeptDto,SecurityConstants.FROM_IN).getData();
+					if (result==null){
+						errorMsg.append("部门信息有误，请核对部门编号！");
+						continue;
+					}
+					//TODO 如果导入文件是根据部门名称来的 通过查到的部门信息
+					//excel.setDeptId(String.valueOf(result.getDeptId()));
+					log.info("部门信息：{}",result);
+
 				}
 				if(StringUtils.isEmpty(excel.getContactPerson())){
-					errorMsg.append("门店联系人不能为空");
+					errorMsg.append("门店联系人不能为空！");
 //					errorMsgResult.add(String.format("%s 门店联系人不能为空"));
 				}
 				if(StringUtils.isEmpty(excel.getContactPersonPhone())){
-					errorMsg.append("门店联系人手机号不能为空");
+					errorMsg.append("门店联系人手机号不能为空！");
 //					errorMsgResult.add(String.format("%s 门店联系人手机号不能为空"));
+				}else {
+					if(!Pattern.compile("^[1]\\d{10}$").matcher(excel.getContactPersonPhone()).matches()){
+						errorMsg.append("门店联系手机号格式不正确！");
+					}
 				}
 
 				// 数据合法情况
@@ -354,16 +385,18 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			byte[] content = os.toByteArray();
 			InputStream is = new ByteArrayInputStream(content);
 			Boolean result=ossService.upload(filename,is);
-//		if (flag){
-//			coreBizFile.setStatus("1");
-//			coreBizFileService.updateInfo(coreBizFile);
-//		}
+			//更新导入记录状态为-成功
+			coreBizFile.setStatus("1");
+			coreBizFileService.updateInfo(coreBizFile);
+
 			log.info("======================门店信息批量导入结束====================》，");
 			resultMap.put("filename",filename);
 			resultMap.put("bucket",ossProperties.getBucketName());
 			return R.ok(resultMap);
 		}catch (Exception e){
-			throw new RuntimeException("导入失败！请稍后再试");
+			coreBizFile.setStatus("2");
+			coreBizFileService.updateInfo(coreBizFile);
+			throw new BizException("1","导入失败！请稍后再试");
 		}
 	}
 
@@ -384,7 +417,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 			return os;
 		}catch (Exception e){
-			throw new RuntimeException("文件上传文件服务器失败！");
+			throw new BizException("1","文件上传文件服务器失败！");
 		}
 	}
 
@@ -401,7 +434,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			Boolean result=ossService.upload(fileName,is);
 			return result;
 		}catch (Exception e){
-			throw new RuntimeException("文件上传文件服务器失败！");
+			throw new BizException("1","文件上传文件服务器失败！");
 		}
 	}
 
@@ -423,7 +456,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 //			Boolean result=ossService.upload(filename,is);
 			return os;
 		}catch (Exception e){
-			throw new RuntimeException("生产导入成功结果文件失败！");
+			throw new BizException("1","生产导入成功结果文件失败！");
 		}
 	}
 

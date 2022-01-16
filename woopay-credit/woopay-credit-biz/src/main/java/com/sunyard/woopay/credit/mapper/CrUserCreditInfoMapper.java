@@ -18,8 +18,12 @@
 package com.sunyard.woopay.credit.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.credit.dto.QuotaChangeDto;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
+import com.sunyard.woopay.data.entity.AcctInfoMain;
 import org.apache.ibatis.annotations.Mapper;
+
+import java.util.List;
 
 /**
  * 用户授信信息表
@@ -30,4 +34,38 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CrUserCreditInfoMapper extends WoopayBaseMapper<CrUserCreditInfo> {
 
+	/**
+	 * 商户额度冻结
+	 * @param quotaChangeDto
+	 * @return
+	 */
+	int quotaChangeByMchFreeze(QuotaChangeDto quotaChangeDto);
+
+	/**
+	 * 商户额度解除冻结
+	 * @param quotaChangeDto
+	 * @return
+	 */
+	int quotaChangeByMchDismiss(QuotaChangeDto quotaChangeDto);
+
+	/**
+	 * 商户额度扣除
+	 * @param quotaChangeDto
+	 * @return
+	 */
+	int quotaChangeByMchDeduct(QuotaChangeDto quotaChangeDto);
+
+	/**
+	 * 客户额度扣除
+	 * @param quotaChangeDto
+	 * @return
+	 */
+	int quotaChangeByCustDeduct(QuotaChangeDto quotaChangeDto);
+
+	/**
+	 * 商户及客户的额度恢复
+	 * @param quotaChangeList
+	 * @return
+	 */
+	int quotaChangeByRecover(List<QuotaChangeDto> quotaChangeList);
 }

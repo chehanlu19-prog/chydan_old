@@ -201,7 +201,7 @@ public class CreditQuotaController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "还款时更新还款计划", notes = "还款时更新还款计划")
-	@PostMapping(value = "/repayment/notify")
+	@PostMapping(value = "/repayment/plan/update")
 	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto) {
 		log.info("还款时更新还款计划请求参数:{}", JSON.toJSON(reqDto));
 		return notifyManager.repaymentPlanUpdate(reqDto);

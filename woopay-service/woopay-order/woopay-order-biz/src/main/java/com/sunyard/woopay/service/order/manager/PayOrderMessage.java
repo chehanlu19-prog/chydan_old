@@ -2,6 +2,9 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
+import com.sunyard.woopay.common.core.constant.enums.BizSysTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditTemplateTypeEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -43,18 +46,21 @@ public class PayOrderMessage {
 	@Autowired
 	private CoreFeign coreFeign;
 
-	public void sendToMessageNotify(OrderLogPay orderLogPay){
+	public R sendToMessageNotify(OrderLogPay orderLogPay){
 		log.info("<<=====================================支付结果通知发送至消息服务");
+		R result=new R<>();
 		//判断 线上订单/线下静态码订单
-		if("03".equals(orderLogPay.getBizScenes())){//客户主扫静态码--发送短信
+		if(orderLogPay.getBizScenes().equals(BizScenesEnum.INITIATIVE_SCAN_STATIC.getCode())){//客户主扫静态码--发送短信
 			log.info("客户主扫静态码---发送短信至门店,门店信息:门店编号【{}】，门店名称【{}】",orderLogPay.getStoreId(),orderLogPay.getStoreName());
-			R result=phoneSendMsg(orderLogPay);
+			result=phoneSendMsg(orderLogPay);
 
 
-		}else if("00".equals(orderLogPay.getBizScenes())){//线上支付
+		}else if(BizScenesEnum.ONLINE.getCode().equals(orderLogPay.getBizScenes())){//线上支付
+			result=sendMsgNotifyUrl(orderLogPay);
 
 		}
 		log.info("支付结果通知发送至消息服务结束=====================================>>");
+		return result;
 	}
 
 	/**
@@ -110,43 +116,47 @@ public class PayOrderMessage {
 	/**
 	 * http发消息中心
 	 */
-	public MessageNotifyResponseDto sendMsgNotifyUrl(OrderLogPay orderLogPay){
+	public R sendMsgNotifyUrl(OrderLogPay orderLogPay){
 		try {
 
-			CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
-			coreStoreInfo.setStoreId(orderLogPay.getStoreId());
-			coreStoreInfo.setOrganId(orderLogPay.getSourceId());
-			log.info("调核心服务查询门店入参：{}",coreStoreInfo);
-			R<CoreStoreInfo> r=coreFeign.queryStaticStore(coreStoreInfo);
-			log.info("调核心服务查询门店出参：{}", r);
-			if (!r.isSuccess()){
-				throw new OrderException("调核心服务查询门店返回错误:"+r.getMsg());
-			}
-			CoreStoreInfo store=r.getData();
+//			CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
+//			coreStoreInfo.setStoreId(orderLogPay.getStoreId());
+//			coreStoreInfo.setOrganId(orderLogPay.getSourceId());
+//			log.info("调核心服务查询门店入参：{}",coreStoreInfo);
+//			R<CoreStoreInfo> r=coreFeign.queryStaticStore(coreStoreInfo);
+//			log.info("调核心服务查询门店出参：{}", r);
+//			if (!r.isSuccess()){
+//				throw new OrderException("调核心服务查询门店返回错误:"+r.getMsg());
+//			}
+//			CoreStoreInfo store=r.getData();
 			//判断分期/全额付
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			// TODO 支付结果通知模版-分期/全额付 (预留)
-			sendMessageNotifyReqDto.setEventId("EventId_00006");
-			EventParam eventParam = new EventParam();
-			//门店联系人手机号
-			eventParam.setAddress(store.getContactPersonPhone());
-			Map map = new HashMap();
-			map.put("brandName",store.getStoreName());
-			map.put("orderAmt",orderLogPay.getOrderSumAmt());
-			//获取还款计划
-			if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
-				List<StageInfoDto> stageInfoList= JSONUtil.toBean(orderLogPay.getStageInfo(),List.class);
-				map.put("nextDate",DateUtils.formatDateTime(stageInfoList.get(0).getPlanRepayDate(),DateUtils.STYLE_SIMPLE_DATE,DateUtils.STYLE_YYYYMMDD));
-			}else {
-				map.put("nextDate","");
-			}
-			map.put("homeAddr","");
+//			if(orderLogPay.getBizType().equals(BizTypeEnum.)){
+				sendMessageNotifyReqDto.setEventId("EventId_00006");
+				EventParam eventParam = new EventParam();
+				//门店联系人手机号
+				eventParam.setAddress(orderLogPay.getNotifyUrl());
+				Map map = new HashMap();
+				map.put("brandName",orderLogPay.getMerchantName());
+				map.put("orderAmt",orderLogPay.getOrderSumAmt());
+				//获取还款计划
+				if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
+					String stafeInfo=orderLogPay.getStageInfo();
+ 					List<StageInfoDto> stageInfoList= JSONUtil.toBean(JSONUtil.toJsonStr(stafeInfo),List.class);
+					map.put("nextDate",DateUtils.formatDateTime(stageInfoList.get(0).getPlanRepayDate(),DateUtils.STYLE_SIMPLE_DATE,DateUtils.STYLE_YYYYMMDD));
+				}else {
+					map.put("nextDate","");
+				}
+				map.put("homeAddr","");
 
-			eventParam.setTemplateParam(map);
-			sendMessageNotifyReqDto.setEventParam(eventParam);
+				eventParam.setTemplateParam(map);
+				sendMessageNotifyReqDto.setEventParam(eventParam);
+//			}
+
 			log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
 
-			MessageNotifyResponseDto dto = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			R dto = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
 			log.info("调消息中心出参,{}",dto);
 			return dto;
 		} catch (Exception e) {
