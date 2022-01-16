@@ -8,10 +8,10 @@ serviceAddress: localhost:8001
 signType: MD5
 sourceType: M
 # 加密方式
-encryptType:
-#encryptType: base64
+#encryptType:
+encryptType: base64
 #商户编号
-#sourceId: 521717730756263936
 sourceId: 523578740114980864
+#sourceId: 9999
 #ND5加密秘钥
-md5Key: cdd96f8a413c1b95de56f81d4af351a5
+md5Key: c60cf4c9668b21eadb5c5116e3fec549

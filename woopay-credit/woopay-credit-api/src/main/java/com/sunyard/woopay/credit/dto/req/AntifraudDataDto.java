@@ -59,6 +59,27 @@ public class AntifraudDataDto implements ApiReqContentDto {
 	@ApiModelProperty("WIFI名称")
 	private String wifiName;
 
+	@ApiModelProperty("登录时间 YYYY-MM-DD hh24:mm:ss")
+	private String loginTime;
+
+	@ApiModelProperty("当日密码错误次数")
+	private String passwordErrorNum;
+
+	@ApiModelProperty("当日验证码错误次数")
+	private String msgErrorNum;
+
+	@ApiModelProperty("当日验证码超时次数")
+	private String msgTimeoutNum;
+
+	@ApiModelProperty("当月因密码输入错误当日无法申请次数")
+	private String passwordMonthErrorNum;
+
+	@ApiModelProperty("当月因验证码输入错误当日无法申请次数")
+	private String msgMonthErrorNum;
+
+	@ApiModelProperty("当月因验证码超时当日无法申请次数")
+	private String msgMonthTimeoutNum;
+
 	@Override
 	public void validateParam() {
 		if(StringUtils.isEmpty(imei)){
@@ -91,31 +112,30 @@ public class AntifraudDataDto implements ApiReqContentDto {
 		if(StringUtils.isEmpty(wifiName)){
 			this.wifiName = null;
 		}
+		if(StringUtils.isEmpty(loginTime)){
+			this.loginTime = null;
+		}
+		if(StringUtils.isEmpty(passwordErrorNum)){
+			this.passwordErrorNum = null;
+		}
+		if(StringUtils.isEmpty(msgErrorNum)){
+			this.msgErrorNum = null;
+		}
+		if(StringUtils.isEmpty(msgTimeoutNum)){
+			this.msgTimeoutNum = null;
+		}
+		if(StringUtils.isEmpty(passwordMonthErrorNum)){
+			this.passwordMonthErrorNum = null;
+		}
+		if(StringUtils.isEmpty(msgMonthErrorNum)){
+			this.msgMonthErrorNum = null;
+		}
+		if(StringUtils.isEmpty(msgMonthTimeoutNum)){
+			this.msgMonthTimeoutNum = null;
+		}
 	}
 
-	//YYYY-MM-DD hh24:mm:ss
-	/*@ApiModelProperty("登录时间")
-	private String loginTime;
-
-	@ApiModelProperty("当日密码错误次数")
-	private String passwordErrorNum;
-
-	@ApiModelProperty("当日验证码错误次数")
-	private String msgErrorNum;
-
-	@ApiModelProperty("当日验证码超时次数")
-	private String msgTimeoutNum;
-
-	@ApiModelProperty("当月因密码输入错误当日无法申请次数")
-	private String passwordMonthErrorNum;
-
-	@ApiModelProperty("当月因验证码输入错误当日无法申请次数")
-	private String msgMonthErrorNum;
-
-	@ApiModelProperty("当月因验证码超时当日无法申请次数")
-	private String msgMonthTimeoutNum;
-
-	*//**
+	/**
 	 * 0：否
 	 * 1：是
 	 *//*
