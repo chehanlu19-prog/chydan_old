@@ -48,6 +48,7 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.StoreExcelVo;
+import com.sunyard.woopay.service.core.dto.CoreStoreInfoDto;
 import com.sunyard.woopay.service.core.entity.StoreExcelErrorVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelSuccVo;
 import com.sunyard.woopay.service.core.service.CoreBizFileService;
@@ -431,6 +432,14 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	public List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId) {
 		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("ORGAN_ID", organId);
+		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
+		return baseMapper.selectList(queryWrapper);
+	}
+
+	@Override
+	public List<CoreStoreInfo> queryStoreInfoListByDeptId(String deptId) {
+		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
+		queryWrapper.eq("DEPT_ID", deptId);
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectList(queryWrapper);
 	}

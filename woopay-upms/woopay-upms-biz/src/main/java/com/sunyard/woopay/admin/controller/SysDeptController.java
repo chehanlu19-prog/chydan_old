@@ -69,7 +69,6 @@ public class SysDeptController {
      *
      * @return 树形菜单
      */
-    @Inner(value = false)
     @GetMapping(value = "/tree")
     public R getTree(@RequestParam(value = "organType", required = false) String organType, @RequestParam(value = "organId", required = false) String organId, @RequestParam(value = "deptType", required = false) String deptType) {
         return R.ok(sysDeptService.selectTree(organType, organId, deptType));
