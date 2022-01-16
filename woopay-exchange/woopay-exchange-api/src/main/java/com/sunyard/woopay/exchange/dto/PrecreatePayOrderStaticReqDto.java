@@ -107,15 +107,15 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
     @NotNull
     @Validated
     @ApiModelProperty(value = "订单信息")
-    private PrecreatePayOrderReqOrderInfoDto orderInfo;
+    private PrecreateStaticOrderReqOrderInfoDto orderInfo;
 
     /**
      * 商品信息
      */
-    @NotNull
+//    @NotNull
     @Validated
     @ApiModelProperty(value = "商品信息")
-    private List<GoodInfo> goodInfoList;
+    private List<StaticGoodInfo> goodInfoList;
 
     /**
      * 商户备用字段
