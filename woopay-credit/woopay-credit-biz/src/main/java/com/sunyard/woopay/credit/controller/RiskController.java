@@ -1,12 +1,15 @@
 package com.sunyard.woopay.credit.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.RiskInterfaceReqDto;
-import com.sunyard.woopay.credit.dto.resp.RiskInterfaceRespDto;
+import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
 import com.sunyard.woopay.credit.manager.RiskManager;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,5 +35,17 @@ public class RiskController {
 			log.info("调风控失败");
 			return R.failed("调风控失败");
 		}
+	}
+
+	/**
+	 * 风控支用接口
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "风控支用接口", notes = "风控支用接口")
+	@PostMapping(value = "/risk/spend")
+	public R riskSpend(@RequestBody RiskSpendReqDto req) {
+		log.info("风控支用接口入参:{}", JSON.toJSON(req));
+		return riskManage.riskSpend(req);
 	}
 }
