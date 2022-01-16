@@ -615,7 +615,7 @@ public class NotifyManager {
 		crReissueInfo.setReissueId(sequence.nextNo());
 		crReissueInfo.setOrgnReissueNo(orgnReissueType);
 		crReissueInfo.setReissueMode(reissueMode);
-		crReissueInfo.setReissueTimes(1);
+		crReissueInfo.setReissueTimes(0);
 		crReissueInfo.setReissueType(CreditReissueTypeEnum.FAILD.getCode());
 		crReissueInfo.setCreatedTime(LocalDateTime.now());
 		return crReissueInfoService.save(crReissueInfo);
