@@ -31,7 +31,7 @@
               <el-col :span="12">
                 <div class="borderRight texC">
                   <span class="mi-topT">余额</span>
-                  <div class="mi-Title2">{{dataRow.usableAmt}}</div>
+                  <div class="mi-Title2">{{calcBookType('01')+calcBookType('07')}}</div>
                 </div>
               </el-col>
               <el-col :span="12">
@@ -48,8 +48,8 @@
               </el-col>
             </el-row>
             <div class="actionDiv texC">
-              <el-button type="primary">充值</el-button>
-              <el-button >提现</el-button>
+              <el-button type="primary" @click="pushMoney">充值</el-button>
+              <el-button @click="withdrawal">提现</el-button>
             </div>
           </div>
         </el-col>
@@ -59,12 +59,12 @@
               <el-col :span="24">
                 <div class=" texC">
                   <span class="mi-topT">退款备付金账簿</span>
-                  <div class="mi-Title2">{{calcBookType('02')}}</div>
+                  <div class="mi-Title2">{{calcBookType('02')+calcBookType('06')}}</div>
                 </div>
               </el-col>
             </el-row>
             <div class="actionDiv texC">
-              <el-button type="primary">充值</el-button>
+              <el-button type="primary" @click="pushMoney">充值</el-button>
             </div>
           </div>
         </el-col>
@@ -79,77 +79,40 @@
               </el-col>
             </el-row>
             <div class="actionDiv texC">
-              <el-button type="primary">充值</el-button>
+              <el-button type="primary" @click="pushMoney">充值</el-button>
             </div>
           </div>
         </el-col>
       </el-row>
 
-      <el-divider>资金操作记录</el-divider>
+      <el-divider></el-divider>
+
+      <el-row type="flex" justify="space-between" style="margin-bottom: 20px">
+        <div>资金操作记录</div>
+        <div class="lookAll" @click="lookAll">查看全部</div>
+      </el-row>
 
       <div class="avue-crud">
-        <el-table :data="dataList" border row-key="unid" v-loading="dataListLoading"
-          :tree-props="{children: 'children', hasChildren: 'hasChildren'}">
-          <el-table-column type="index" width="50" label="序号" align="center">
+        <el-table :data="dataList" border v-loading="dataListLoading">
+          <el-table-column type="index" header-align="center" align="center" label="序号">
           </el-table-column>
-          <el-table-column prop="blngSrcTp" header-align="center" align="center" label="机构类型"
-            :formatter="blngSrcTpFormat">
+          <el-table-column prop="createdTime" header-align="center" align="center" label="操作日期">
           </el-table-column>
-          <el-table-column prop="blngSrcId" header-align="center" align="center" label="机构编号">
+          <el-table-column prop="operatorName" header-align="center" align="center" label="操作人">
           </el-table-column>
-          <!-- 晚点给字典 -->
-          <el-table-column prop="acctNo" header-align="center" align="center" :formatter="acctNoFormat" label="机构名称">
-          </el-table-column>
-          <el-table-column prop="acctNo" header-align="center" align="center" label="账户号">
-          </el-table-column>
-          <el-table-column prop="bookNo" header-align="center" align="center" label="电子账簿号">
-          </el-table-column>
-          <el-table-column prop="bookType" header-align="center" align="center" label="账簿类型"
-            :formatter="bookTypeFormat">
-          </el-table-column>
-          <!-- 使用字典 -->
-          <el-table-column prop="galleryId" header-align="center" align="center" :formatter="galleryIdFormat"
-            label="通道名称">
-
-          </el-table-column>
-          <!-- 暂时没有 -->
-          <!--  <el-table-column prop="acctName" header-align="center" align="center" label="通道用户号">
-          </el-table-column> -->
-
-          <el-table-column prop="totalAmt" header-align="center" align="center" label="总金额">
-          </el-table-column>
-          <el-table-column prop="usableAmt" header-align="center" align="center" label="可用余额">
-          </el-table-column>
-          <el-table-column prop="pendAmt" header-align="center" align="center" label="在途余额">
-          </el-table-column>
-
-
-          <el-table-column prop="status" header-align="center" align="center" label="账户状态" :formatter="stuatusFormat">
-          </el-table-column>
-          <el-table-column prop="status" label="账簿状态" header-align="center" align="center"
-            :formatter="bookstatusFormat">
-          </el-table-column>
-
-          <el-table-column header-align="center" align="center" label="操作" fixed="right" width="180">
+          <el-table-column prop="actionType" header-align="center" align="center" label="操作类型">
             <template slot-scope="scope">
-              <!-- {{scope.row}} -->
-             <!-- <el-button type="text" size="small" icon="el-icon-edit" v-if="scope.row.children"
-                @click="openChildren(scope.row)">提现
-              </el-button> -->
-              <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row)">详情
-              </el-button>
-              <!-- <el-button type="text" size="small" icon="el-icon-delete"
-                @click="deleteHandle(scope.row.acctNo)">删除</el-button> -->
+              {{scope.row.actionType==0?'充值':scope.row.actionType==1?'提现':'未知'}}
+            </template>
+          </el-table-column>
+          <el-table-column prop="actionAmt" header-align="center" align="center" label="操作金额">
+          </el-table-column>
+          <el-table-column prop="orderStatus" header-align="center" align="center" label="订单状态">
+            <template slot-scope="scope">
+              {{scope.row.orderStatus==0?'已下单':scope.row.orderStatus==1?'通道处理中':scope.row.orderStatus==2?'通道处理完成':scope.row.orderStatus==3?'账户处理中':scope.row.orderStatus==4?'已完成':scope.row.orderStatus==5?'已关闭':scope.row.orderStatus==6?'已失败':'未知'}}
             </template>
           </el-table-column>
         </el-table>
-
-        <div class="avue-crud__pagination">
-          <el-pagination @size-change="sizeChangeHandle" @current-change="currentChangeHandle" :current-page="pageIndex"
-                         :page-sizes="[10, 20, 50, 100]" :page-size="pageSize" :total="totalPage" background
-                         layout="total, sizes, prev, pager, next, jumper">
-          </el-pagination>
-        </div>
       </div>
     </basic-container>
 
@@ -159,22 +122,19 @@
 <script>
   import {
     fetchListMF,
-    delObj
   } from '@/api/account/acctinfomain'
 
   import {
-    addObjBook
-  } from '@/api/account/acctinfoelecbook'
+    fetchListM,
+  } from '@/api/order/orderlogfund'
+
   import {
     remote
   } from '@/api/admin/dict'
   import {
     getPTSelectDic
   } from '@/api/core/coreorganinfo'
-  import {
-    getList
-  } from '@/api/core/coreacqgalleryinfo'
-  import TableForm from './acctinfomain-form'
+
   import {
     mapGetters
   } from 'vuex'
@@ -232,9 +192,6 @@
         dataRow:{}
       }
     },
-    components: {
-      TableForm
-    },
     created() {
       this.getDataList();
       this.getDict();
@@ -243,6 +200,15 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      lookAll(){
+        this.$router.push('/order/orderlogfund/merchant/index')
+      },
+      pushMoney(){
+        this.$message.error('功能暂未开通！')
+      },
+      withdrawal(){
+        this.$message.error('功能暂未开通！')
+      },
       calcBookType(type){
         //01 余额账簿 02退款备付金账簿 03营销账簿 04服务费账簿 05资金账簿 06冻结账簿 07在途账簿 字典配置
         for(let item of this.dataRow.children){
@@ -252,20 +218,6 @@
         }
       },
       getDict() {
-       /* remote('core_organ_type').then(response => {
-          const code = response.data.code
-          if (code === 0) {
-            const _data = response.data.data
-            this.blngSrcTpData = _data
-          }
-        })
-        remote('acct_book_status').then(response => {
-          const code = response.data.code
-          if (code === 0) {
-            const _data = response.data.data
-            this.accbookstatusData = _data
-          }
-        })*/
         remote('acct_main_status').then(response => {
           const code = response.data.code
           if (code === 0) {
@@ -273,23 +225,6 @@
             this.statusData = _data0
           }
         })
-       /* //账户类型
-        remote('acct_type').then(response => {
-          const code = response.data.code
-          if (code === 0) {
-            const _data0 = response.data.data
-            this.acctypeData = _data0
-          }
-        })
-        //子账户类型
-        remote('book_type').then(response => {
-          const code = response.data.code
-          if (code === 0) {
-            const _data0 = response.data.data
-            this.booktypeData = _data0;
-            this.booktypeDatas= _data0;
-          }
-        })*/
 
         getPTSelectDic({
           type: 'M'
@@ -298,44 +233,7 @@
           this.acctNoData = _data1;
 
         })
-
-     /*   getList().then(res => {
-          const _data2 = res.data.data
-          this.galleryData = _data2
-
-        })*/
       },
-     /* bookstatusFormat(row, column) {
-       if(row.children){
-        return '/'
-       }else{
-
-         let a = this.accbookstatusData.find(item => item.value == row.status)
-         return a ? a.label : ''
-       }
-      },
-      bookTypeFormat(row, column) {
-        if(row.children){
-         return '/'
-        }else{
-        let a = this.booktypeData.find(item => item.value == row.bookType)
-        return a ? a.label : ''
-        }
-
-      },
-      blngSrcTpFormat(row, column) {
-        let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
-        return a ? a.label : ''
-      },
-      galleryIdFormat(row, column) {
-       if(row.children){
-          let a1 = this.galleryData.find(item => item.galleryId == row.galleryId)
-          return a1 ? a1.galleryName : '';
-
-        }else{
-       return '/'
-        }
-      },*/
       acctNoFormat(row, column) {
         let a2 = this.acctNoData.find(item => item.organId == row.blngSrcId)
         return a2 ? a2.name : ''
@@ -362,14 +260,19 @@
       // 获取数据列表
       getDataList() {
         this.dataListLoading = true
+        fetchListM({
+          current: this.pageIndex,
+          size: this.pageSize,
+        }).then(response => {
+          this.dataListLoading = false
+          this.dataList = response.data.data.records
+        })
+
         fetchListMF(Object.assign({
           current: this.pageIndex,
           size: this.pageSize
         }, this.formInline)).then(response => {
-          this.dataListLoading = false;
-          this.dataList = response.data.data.records
           this.dataRow = response.data.data.records[0];
-          this.totalPage = response.data.data.total
         })
 
       },
@@ -377,6 +280,11 @@
   }
 </script>
 <style scoped>
+  .lookAll{
+    font-size: 14px;
+    color: #1890FF;
+    cursor: pointer;
+  }
   .mT8{
     margin-top: 8px;
   }

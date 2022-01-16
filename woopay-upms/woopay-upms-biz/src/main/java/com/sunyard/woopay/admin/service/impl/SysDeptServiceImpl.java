@@ -26,12 +26,14 @@ import cn.hutool.core.lang.tree.TreeUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.admin.api.dto.SysDeptDto;
 import com.sunyard.woopay.admin.api.entity.SysDept;
 import com.sunyard.woopay.admin.api.entity.SysDeptRelation;
 import com.sunyard.woopay.admin.mapper.SysDeptMapper;
 import com.sunyard.woopay.admin.service.SysDeptRelationService;
 import com.sunyard.woopay.admin.service.SysDeptService;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.datascope.DataScope;
 import lombok.AllArgsConstructor;
@@ -119,7 +121,17 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
         return Boolean.TRUE;
     }
 
-    /**
+	@Override
+	public R<SysDept> getDeptInfo(SysDeptDto sysDeptDto) {
+		QueryWrapper<SysDept> sysDeptQueryWrapper=new QueryWrapper<>();
+		sysDeptQueryWrapper.eq(sysDeptDto.getDeptId()!=null,"dept_id",sysDeptDto.getDeptId())
+				.eq(sysDeptDto.getName()!=null,"name",sysDeptDto.getName())
+				.eq(sysDeptDto.getOrganId()!=null,"organ_id",sysDeptDto.getOrganId());
+		sysDeptQueryWrapper.eq("del_flag",DeletedFlagEnum.DEFAULT.getCode());
+		return R.ok(this.getOne(sysDeptQueryWrapper));
+	}
+
+	/**
      * 查询全部部门树
      *
      * @param organType

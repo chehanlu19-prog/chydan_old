@@ -13,6 +13,6 @@ public class StaticCodeFlagRespDto {
 
 
 	@ApiModelProperty(value = "未生成静态码门店数量")
-	private int num;
+	private int notGenerateNum;
 
 }

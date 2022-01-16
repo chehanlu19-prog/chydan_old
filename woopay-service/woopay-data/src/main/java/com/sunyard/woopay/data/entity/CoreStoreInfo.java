@@ -122,8 +122,6 @@ public class CoreStoreInfo extends Model<CoreStoreInfo> {
 	/**
 	 * 静态码标记 0-未生成 1-已生成
 	 */
-	@ApiModelProperty(value = "静态码标记")
+	@ApiModelProperty(value = "静态码标记 0-未生成 1-已生成")
 	private String staticCodeFlag;
-
-
 }

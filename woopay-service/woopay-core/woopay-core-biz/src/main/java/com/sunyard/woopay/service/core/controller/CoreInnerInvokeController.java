@@ -12,6 +12,7 @@ import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
+import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
 import com.sunyard.woopay.service.core.service.PayMethodService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -39,6 +40,9 @@ public class CoreInnerInvokeController {
 
     @Autowired
     private CoreInnerInvokeManager coreInnerInvokeManager;
+
+	@Autowired
+	private CoreStoreInfoService coreStoreInfoService;
 
 	@Autowired
 	private PayMethodService payMethodService;
@@ -132,6 +136,17 @@ public class CoreInnerInvokeController {
 		log.info("二维码查询门店信息请求参数 {}", JSONUtil.toJsonStr(reqDto));
 		R<CoreStoreResultDto> result = coreInnerInvokeManager.queryStoreByCode(reqDto);
 		log.info("二维码查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
+	}
+
+
+	@ApiOperation(value = "内部接口-查询门店信息")
+	@PostMapping(value = "/query/store")
+	@Inner(value = false)
+	R<CoreStoreInfo> queryStaticStore(@RequestBody CoreStoreInfo coreStoreInfo) {
+		log.info("查询门店信息请求参数 {}", JSONUtil.toJsonStr(coreStoreInfo));
+		R<CoreStoreInfo> result = coreInnerInvokeManager.queryStaticStore(coreStoreInfo);
+		log.info("查询门店信息返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
 	}
 }

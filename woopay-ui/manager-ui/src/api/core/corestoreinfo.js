@@ -54,3 +54,45 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+//根据部门获取门店所有
+export function getStoreByDeptId(deptId) {
+  return request({
+    url: '/core/corestoreinfo/store/' + deptId,
+    method: 'get'
+  })
+}
+
+/*
+* 静态码*/
+export function codeDownload(obj) {
+  return request({
+    url: '/core/corecodeinfo/download',
+    method: 'post',
+    data: obj
+  })
+}
+
+export function codeGene(obj) {
+  return request({
+    url: '/core/corecodeinfo/generate',
+    method: 'post',
+    data: obj
+  })
+}
+
+export function codeRegene(obj) {
+  return request({
+    url: '/core/corecodeinfo/reGenerate',
+    method: 'post',
+    data: obj
+  })
+}
+
+export function codeGeneQuery(obj) {
+  return request({
+    url: '/core/corecodeinfo/allStoreStaticCodeGeneQuery',
+    method: 'post',
+    data: obj
+  })
+}
