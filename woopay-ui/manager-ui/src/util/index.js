@@ -391,6 +391,43 @@ export function downBlobFile(url, query, fileName) {
   });
 }
 
+/**
+ *
+ * @param url 目标下载接口
+ * @param query 查询参数
+ * @param fileName 文件名称
+ * @returns {*}
+ */
+export function downBlobFilePost(url, query) {
+  return request({
+    url: url,
+    method: "post",
+    responseType: "blob",
+    data: query
+  }).then(response => {
+    // 处理返回的文件流
+    const blob = response.data;
+    if (blob && blob.size === 0) {
+      this.$notify.error("内容为空，无法下载");
+      return;
+    }
+
+    let content = response.headers['content-disposition'].split(';') // 从响应头中拿到文件名
+    let fileName = content[1].split('=')[1] // 从响应头中拿到文件名
+    fileName = window.decodeURIComponent(fileName)
+
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    window.setTimeout(function() {
+      window.URL.revokeObjectURL(blob);
+      document.body.removeChild(link);
+    }, 0);
+  });
+}
+
 export function getQueryString(url, paraName) {
   const arrObj = url.split("?");
   if (arrObj.length > 1) {

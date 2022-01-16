@@ -147,7 +147,7 @@ public class CoreCodeInfoControllerTest {
 				"11", "11", true, true, true,
 				true, new ArrayList<>(), "523578740114980864", "22", "23");
 
-		R<StaticCodeFlagRespDto> staticCodeFlagRespDtoR = coreCodeInfoManager.allStoreStaticCodeGeneQuery(woopayUser);
+		R<StaticCodeFlagRespDto> staticCodeFlagRespDtoR = coreCodeInfoManager.queryNotGenerateStaticCodeNum(woopayUser);
 		Assertions.assertEquals(Integer.valueOf("1"), staticCodeFlagRespDtoR.getCode());
 		StaticCodeFlagRespDto data = staticCodeFlagRespDtoR.getData();
 		log.info(JSONUtil.toJsonStr(data));

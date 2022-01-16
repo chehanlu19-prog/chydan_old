@@ -54,3 +54,11 @@ export function putObj(obj) {
     data: obj
   })
 }
+//商户资金水流查看
+export function fetchListM(query) {
+  return request({
+    url: '/order/orderlogfund/page',
+    method: 'get',
+    params: query
+  })
+}
