@@ -9,7 +9,7 @@ import './error' // 日志
 import './cache'//页面缓冲
 import router from './router/router'
 import store from './store'
-import {loadStyle, downBlobFile} from './util'
+import {loadStyle, downBlobFile,downBlobFilePost} from './util'
 import {validatenull} from './util/validate'
 import * as urls from '@/config/env'
 import {iconfontUrl, iconfontVersion} from '@/config/env'
@@ -23,6 +23,7 @@ import basicContainer from './components/basic-container/main'
 // 挂载常用全局方法，import 引入
 Vue.prototype.validatenull = validatenull
 Vue.prototype.downBlobFile = downBlobFile
+Vue.prototype.downBlobFilePost = downBlobFilePost
 
 // 插件 json 展示
 Vue.use(router)

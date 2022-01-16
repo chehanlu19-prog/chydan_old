@@ -47,13 +47,6 @@ export const tableOption = {
       { validator: rule.validatorKey, trigger: 'blur'}
     ],
     'search': true,
-  }, {
-    label: '机构编号',
-    prop: 'organId',
-    span: 24,
-    editDisabled: true,
-    rules: [
-    ],
   },
     {
     width: 120,
