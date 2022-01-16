@@ -91,7 +91,7 @@ public class CoreCodeInfoManager {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-
+	@Transactional
 	public R<String> saveStatCodeInfo(WoopayUser woopayUser, StatCodeSaveDto statCodeSaveDto) {
 
 		if (Objects.isNull(woopayUser) || Objects.isNull(woopayUser.getOrganId())) {
@@ -101,6 +101,7 @@ public class CoreCodeInfoManager {
 
 		QueryWrapper<CoreOrganInfo> organQueryWrapper = new QueryWrapper<>();
 		organQueryWrapper.eq("organ_id", woopayUser.getOrganId());
+		organQueryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 		CoreOrganInfo coreOrganInfo = coreOrganInfoService.getBaseMapper().selectOne(organQueryWrapper);
 		if (coreOrganInfo == null) {
 			R.failed("机构信息不存在！");
@@ -118,6 +119,7 @@ public class CoreCodeInfoManager {
 			queryWrapper.eq("store_id", statCodeSaveDto.getStoreId());
 			queryWrapper.eq("organ_id",woopayUser.getOrganId());
 			queryWrapper.eq("static_code_flag", StaticCodeFlagEnum.NOT_GENERATE.getFlag());
+			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 			CoreStoreInfo coreStoreInfo = coreStoreInfoService.getBaseMapper().selectOne(queryWrapper);
 			storeList.add(coreStoreInfo);
 			if (storeList.size() == 0) {
@@ -128,6 +130,7 @@ public class CoreCodeInfoManager {
 			QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
 			queryWrapper.eq("organ_id",woopayUser.getOrganId());
 			queryWrapper.eq("static_code_flag", StaticCodeFlagEnum.NOT_GENERATE.getFlag());
+			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 			storeList = coreStoreInfoService.getBaseMapper().selectList(queryWrapper);
 			if (storeList.size() == 0) {
 				return R.failed("所有门店二维码已生成过，无需再生成");
@@ -203,7 +206,7 @@ public class CoreCodeInfoManager {
 		return R.ok();
 	}
 
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(rollbackFor = Exception.class)
 	public void generateStaticCodePicAndSave(WoopayUser woopayUser, String temBgPicSavePath, CoreStoreInfo coreStoreInfo){
 
 		// 1.新增数据记录到静态码数据表
@@ -356,25 +359,24 @@ public class CoreCodeInfoManager {
 	 *
 	 * @return
 	 */
-	public R<StaticCodeFlagRespDto> allStoreStaticCodeGeneQuery(WoopayUser woopayUser) {
+	public R<StaticCodeFlagRespDto> queryNotGenerateStaticCodeNum(WoopayUser woopayUser) {
 		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("organ_id", woopayUser.getOrganId());
-		Integer countStore = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
+		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
+		Integer totalStore = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
 
 		// 门店二维码生成标记
 		queryWrapper.eq("static_code_flag", "1");
-		Integer alreadyGenerate = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
-
-		int didNotGenerate = countStore - alreadyGenerate;
+		Integer alreadyGenerateNum = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
+		int notGenerateNum = totalStore - alreadyGenerateNum;
 
 		StaticCodeFlagRespDto resp = new StaticCodeFlagRespDto();
-		if (didNotGenerate == 0) {
-			resp.setFlag(String.valueOf(true));
-			return R.ok(resp);
-		}
+		resp.setNotGenerateNum(notGenerateNum);
 		resp.setFlag(String.valueOf(false));
-		resp.setNum(didNotGenerate);
-		return R.failed(resp);
+		if (notGenerateNum == 0) {
+			resp.setFlag(String.valueOf(true));
+		}
+		return R.ok(resp);
 	}
 
 	@Transactional
