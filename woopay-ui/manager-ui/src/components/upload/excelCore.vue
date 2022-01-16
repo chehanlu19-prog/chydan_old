@@ -37,7 +37,7 @@
         </div>
       </el-upload>
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitFileForm">确 定</el-button>
+        <el-button type="primary" @click="submitFileForm" :loading="buttonloading">确 定</el-button>
         <el-button @click="upload.open = false">取 消</el-button>
       </div>
     </el-dialog>
@@ -95,7 +95,8 @@ export default {
       },
       errorVisible: false,
       errorData: [],
-      searchForm:{}
+      searchForm:{},
+      buttonloading:false
     };
   },
   computed: {
@@ -115,6 +116,7 @@ export default {
       this.upload.isUploading = true;
     },
     handleFileSuccess(response) {
+      this.buttonloading = false;
       this.upload.isUploading = false;
       this.upload.open = false;
       this.$refs.upload.clearFiles();
@@ -133,11 +135,13 @@ export default {
       }
     },
     submitFileForm() {
+      this.buttonloading = true;
       this.$refs.upload.submit();
     },
     show() {
       this.upload.isUploading = false;
       this.upload.open = true;
+      this.buttonloading = false;
     },
     download(data) {
       this.downBlobFile(

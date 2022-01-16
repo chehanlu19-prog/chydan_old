@@ -72,7 +72,7 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="6">
-                    <el-form-item label="选择机构:" prop="organId">
+                    <el-form-item label="所属机构:" prop="organId">
                       <el-select v-model="searchForm.organId" clearable filterable placeholder="请选择"
                                  :loading="loading" @change="selectFunction">
                         <el-option v-for="item in options" :key="item.organId" :label="item.name" :value="item.organId" />
@@ -182,8 +182,24 @@
                 :node-click="getNodeData"
                 :dic="treeDeptData"
                 :props="defaultProps"
-                placeholder="请选择所属部门"
+                placeholder="请选择所属部门" @change="selectStore"
               />
+            </template>
+            <template slot="storeIdForm" slot-scope="scope" v-if="form.deptId">
+              <el-select v-model="form.storeId" filterable prop="storeId" clearable placeholder="请选择所属门店">
+                <el-option
+                  v-for="item in storeOptions"
+                  :key="item.id"
+                  :label="item.storeName"
+                  :value="item.id"
+                ></el-option>
+              </el-select>
+             <!-- <avue-select
+                v-model="form.storeId"
+                :dic="storeOptions"
+                :props="storeProps"
+                placeholder="请选择所属门店"
+              />-->
             </template>
             <template slot="roleForm" slot-scope="scope">
               <avue-select
@@ -211,6 +227,7 @@
 
 <script>
 import { addObj, delObj, fetchList, putObj } from "@/api/admin/user";
+import {getStoreByDeptId} from '@/api/core/corestoreinfo'
 import { deptRoleList } from "@/api/admin/role";
 import { fetchTree } from "@/api/admin/dept";
 import { tableOption } from "@/const/crud/admin/user";
@@ -266,6 +283,10 @@ export default {
         label: "roleName",
         value: "roleId"
       },
+      storeProps: {
+        label: "storeName",
+        value: "storeId"
+      },
       defaultProps: {
         label: "name",
         value: "id"
@@ -283,7 +304,8 @@ export default {
       },
       rolesOptions: [],
       organNameOptions:[],
-      excelUpload: false
+      excelUpload: false,
+      storeOptions:[]
     };
   },
   computed: {
@@ -301,6 +323,12 @@ export default {
     this.init();
   },
   methods: {
+    selectStore(){
+      this.form.storeId=''
+      getStoreByDeptId(this.form.deptId).then(response => {
+        this.storeOptions = response.data.data;
+      });
+    },
     selectName(v,s){
       // console.log(v,"1")
       console.log(v,"2")
@@ -426,14 +454,18 @@ export default {
       }
       show();
     },
-    handleUpdate(row, index) {
-      this.$refs.crud.rowEdit(row, index);
-      this.form.password = undefined;
+    async handleUpdate(row, index) {
+      await this.$refs.crud.rowEdit(row, index);
+      this.$nextTick(() => {
+        this.form.password = undefined;
+        this.form.storeId = row.storeId;
+      })
     },
     create(row, done, loading) {
       if (this.form.phone && this.form.phone.indexOf("*") > 0) {
         this.form.phone = undefined;
       }
+      delete this.form.storeName
       addObj(this.form)
         .then(() => {
           this.getList(this.page);
@@ -448,6 +480,7 @@ export default {
       if (this.form.phone && this.form.phone.indexOf("*") > 0) {
         this.form.phone = undefined;
       }
+      delete this.form.storeName
       putObj(this.form)
         .then(() => {
           this.getList(this.page);

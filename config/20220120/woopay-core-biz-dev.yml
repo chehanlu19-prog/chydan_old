@@ -1,0 +1,5 @@
+# 静态码配置 临时文件保存目录、二维码链接、云霖下载图片地址
+staticCode:
+  tempDir: /home/paymng/tempfile/static-code
+  url: https://sit-qrcode-miniapp.chydan.com/home/index?type=static
+  yunlinBpUrl : https://chaidan-minapp-api.hzyunlin.com/api/front/subject/get

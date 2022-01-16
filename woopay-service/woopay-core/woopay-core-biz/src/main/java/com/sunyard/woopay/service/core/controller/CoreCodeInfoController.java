@@ -21,7 +21,6 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
@@ -95,8 +94,8 @@ public class CoreCodeInfoController {
 	 */
 	@ApiOperation(value = "新增静态码信息表", notes = "新增静态码信息表")
 	@SysLog("新增静态码信息表")
-	@PostMapping
-	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_add')")
+	@PostMapping("generate")
+	@PreAuthorize("@pms.hasPermission('core_staticcode_gene')")
 	public R save(@RequestBody StatCodeSaveDto statCodeSaveDto) {
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		return coreCodeInfoManager.saveStatCodeInfo(woopayUser, statCodeSaveDto);
@@ -105,6 +104,7 @@ public class CoreCodeInfoController {
 	@ApiOperation(value = "重新生成静态二维码", notes = "重新生成静态二维码")
 	@SysLog("重新生成静态二维码")
 	@PostMapping(value = "reGenerate")
+	@PreAuthorize("@pms.hasPermission('core_staticcode_regenerate')")
 	public R reGenerate(@RequestBody ReGeneStaticCodeReqDto reqDto) {
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		return coreCodeInfoManager.reGenerateStatCodeInfo(woopayUser, reqDto);
@@ -156,16 +156,19 @@ public class CoreCodeInfoController {
 	 * @param statCodeDownloadReqDto
 	 * @param httpResponse
 	 */
+	@ApiOperation(value = "下载静态码",notes = "下载静态码")
 	@PostMapping("/download")
+	@PreAuthorize("@pms.hasPermission('core_staticcode_download')")
 	public void downloadCode(@RequestBody StatCodeDownloadReqDto statCodeDownloadReqDto, HttpServletResponse httpResponse) {
 		WoopayUser user = SecurityUtils.getUser();
 		coreCodeInfoManager.downloadStaticCode(user, statCodeDownloadReqDto, httpResponse);
 	}
 
+	@ApiOperation(value = "查询未生成静态码门店数量",notes = "查询未生成静态码门店数量")
 	@PostMapping(value = "allStoreStaticCodeGeneQuery")
-	public R<StaticCodeFlagRespDto> allStoreStaticCodeGeneQuery() {
+	public R<StaticCodeFlagRespDto> queryNotGenerateStaticCodeNum() {
 		WoopayUser woopayUser = SecurityUtils.getUser();
-		return coreCodeInfoManager.allStoreStaticCodeGeneQuery(woopayUser);
+		return coreCodeInfoManager.queryNotGenerateStaticCodeNum(woopayUser);
 	}
 
 }

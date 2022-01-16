@@ -25,7 +25,7 @@
 
   <resultMap id="coreBizFileMap" type="com.sunyard.woopay.data.entity.CoreBizFile">
                   <id property="id" column="id"/>
-                        <result property="organtId" column="organt_id"/>
+                        <result property="organId" column="organ_id"/>
                         <result property="bizDate" column="biz_date"/>
                         <result property="bizType" column="biz_type"/>
                         <result property="bucketName" column="bucket_name"/>

@@ -73,7 +73,7 @@ public class Txn2105Demo {
 		WoopayResponse response = woopayClient.execute(payOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 		PrecreateStaticPayOrderResponse content = (PrecreateStaticPayOrderResponse) response.getData();
-		log.info("token:[{}]", readToken(content.getData()));
+		log.info("data:[{}]", readToken(new String(Base64.getDecoder().decode(content.getData().getBytes("UTF8")))));
 	}
 
 	// data实际为前端页面解析

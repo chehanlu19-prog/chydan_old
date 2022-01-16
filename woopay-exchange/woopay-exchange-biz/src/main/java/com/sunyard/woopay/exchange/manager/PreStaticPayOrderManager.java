@@ -304,14 +304,14 @@ public class PreStaticPayOrderManager {
         // 场景信息
 		payStaticOrderCreateReqDto.setScenesInfo(reqContentDto.getScenesInfo() == null ? null : ScenesInfoDto.build(reqContentDto.getScenesInfo().getStoreId(), reqContentDto.getScenesInfo().getStoreName()));
         // 判断商户是否禁用分期，未禁用默认分期
-        if (StringUtils.equals(reqContentDto.getOrderInfo().getDisableStg(), "1")) {
+		//TODO 静态码订单默认全额付，也计算分期数据。最终有信贷确认是否全额还是分期
+        //if (StringUtils.equals(reqContentDto.getOrderInfo().getDisableStg(), "1")) {
             // 全额付
 			payStaticOrderCreateReqDto.setBizType("00");
             orderInfoDto.setOrderPayAmt(orderInfoDto.getOrderSumAmt());
-        } else {
+        //} else {
             // 分期付
 			boolean canStage = false;
-
 			List<CaclStageRuleRespDto.RepayListDto> stageList = null;
             //计算分期信息
 			CaclStageRuleRespDto caclStageRuleRespDto = calcStageInfo(organInfo, orderInfoDto);
@@ -343,7 +343,7 @@ public class PreStaticPayOrderManager {
 				orderInfoDto.setStageInfo(JSONUtil.toJsonStr(stageList));
 			}
 
-        }
+//        }
 
 		payStaticOrderCreateReqDto.setOrderInfo(orderInfoDto);
 		payStaticOrderCreateReqDto.setGoodInfoList(reqContentDto.getGoodInfoList());
