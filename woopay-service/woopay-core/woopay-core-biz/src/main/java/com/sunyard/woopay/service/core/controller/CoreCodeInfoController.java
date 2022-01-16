@@ -166,7 +166,6 @@ public class CoreCodeInfoController {
 
 	@ApiOperation(value = "查询未生成静态码门店数量",notes = "查询未生成静态码门店数量")
 	@PostMapping(value = "allStoreStaticCodeGeneQuery")
-	@PreAuthorize("@pms.hasPermission('queryNotGenerateStaticCodeNum')")
 	public R<StaticCodeFlagRespDto> queryNotGenerateStaticCodeNum() {
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		return coreCodeInfoManager.queryNotGenerateStaticCodeNum(woopayUser);

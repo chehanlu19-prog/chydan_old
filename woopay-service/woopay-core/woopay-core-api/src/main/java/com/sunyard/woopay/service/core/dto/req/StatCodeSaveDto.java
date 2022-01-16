@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.core.dto.req;
 
-import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.Validate;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
