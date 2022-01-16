@@ -5,6 +5,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.entity.*;
@@ -188,7 +189,14 @@ public class CoreInnerInvokeManager {
 	}
 
 	public R<CoreStoreInfo> queryStaticStore(CoreStoreInfo coreStoreInfo){
-		CoreStoreInfo result=coreStoreInfoService.getCoreStore(coreStoreInfo);
+		log.info("内部接口查询门店信息入参 {}", JSONUtil.toJsonStr(coreStoreInfo));
+		if(StringUtils.isEmpty(coreStoreInfo.getStoreId())){
+			R.failed(RespCode.FAIL.value(), "门店编号不能为空");
+		}
+		if(StringUtils.isEmpty(coreStoreInfo.getOrganId())){
+			R.failed(RespCode.FAIL.value(), "机构编号不能为空");
+		}
+		CoreStoreInfo result=coreStoreInfoService.getCoreStore(coreStoreInfo.getStoreId(),coreStoreInfo.getOrganId(),null);
 		if(result==null){
 			R.failed("门店不存在！");
 		}

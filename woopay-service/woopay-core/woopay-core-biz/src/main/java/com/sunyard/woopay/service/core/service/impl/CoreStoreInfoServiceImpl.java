@@ -113,17 +113,13 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		queryWrapperOrgan.eq("status","00");
 		CoreOrganInfo coreOrganInfo=coreOrganInfoMapper.selectOne(queryWrapperOrgan);
 		if(coreOrganInfo==null){
-			throw new RuntimeException("该商户异常！请联系管理员");
+			throw new RuntimeException("登录账号所属商户异常！请联系管理员");
 		}
-		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
 
 		if(!woopayUser.getOrganType().equals(BlngSrcTpEnum.PLATFORM.getCode())){
-			queryWrapper.eq("organ_id",woopayUser.getOrganId());
+			coreStoreInfo.setOrganId(woopayUser.getOrganId());
 		}
-		queryWrapper.likeRight(coreStoreInfo.getStoreId()!=null,"store_id",coreStoreInfo.getStoreId()).
-				likeRight(coreStoreInfo.getStoreName()!=null,"store_name",coreStoreInfo.getStoreName()).orderByAsc("id");
-		queryWrapper.eq("DELETED_FLAG","0");
-		return baseMapper.selectPage(page,queryWrapper);
+		return baseMapper.selectListPage(page,coreStoreInfo);
 	}
 
 	@Override
@@ -139,13 +135,12 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			return R.failed("新增失败！商户异常，请检查商户");
 		}
 		//去重复，一个商户下门店编号不允许重复
-		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
-		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
-		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
-		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
-		CoreStoreInfo result=baseMapper.selectOne(queryWrapper);
-		if (result!=null){
-			return R.failed("新增失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+
+		if (getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)!=null){
+			return R.failed("新增失败！门店编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+		}
+		if (getCoreStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())!=null){
+			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
 //		coreStoreInfo.setStoreId(sequence.nextNo());
 		coreStoreInfo.setId(sequence.nextNo());
@@ -162,14 +157,18 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 	@Override
 	public R<String> updateInfo(CoreStoreInfo coreStoreInfo) {
+		WoopayUser woopayUser= SecurityUtils.getUser();
 		//去重复，一个商户下门店编号不允许重复
 		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
 		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
 		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
 		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 		CoreStoreInfo result=baseMapper.selectOne(queryWrapper);
-		if (result!=null&&!result.getId().equals(coreStoreInfo.getId())){
+		if (getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)!=null){
 			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"门店已创建！");
+		}
+		if (getCoreStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())!=null){
+			return R.failed("修改失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
 		if (!this.updateById(coreStoreInfo)){
@@ -201,11 +200,12 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	}
 
 	@Override
-	public CoreStoreInfo getCoreStore(CoreStoreInfo coreStoreInfo) {
+	public CoreStoreInfo getCoreStore(String storeId,String organId,String storeName) {
 		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
-		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
+		queryWrapper.eq(storeId!=null,"store_id",storeId).
+				eq(organId!=null,"organ_id",organId).
+				eq(storeName!=null,"store_name",storeName);
 		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
-		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
 		return baseMapper.selectOne(queryWrapper);
 	}
 
@@ -286,6 +286,10 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 				if(StringUtils.isEmpty(excel.getStoreName())){
 					errorMsg.append("门店名称不能为空");
 //					errorMsgResult.add(String.format("%s 门店名称不能为空"));
+				}else {
+					if (getCoreStore(null,woopayUser.getOrganId(),excel.getStoreName())!=null){
+						return R.failed("%s 门店名重复！",excel.getStoreName());
+					}
 				}
 				if(StringUtils.isEmpty(excel.getDeptId())){
 					errorMsg.append("部门编号不能为空");
