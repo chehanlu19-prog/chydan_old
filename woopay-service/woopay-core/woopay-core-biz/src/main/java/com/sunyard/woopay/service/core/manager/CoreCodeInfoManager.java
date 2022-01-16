@@ -91,7 +91,7 @@ public class CoreCodeInfoManager {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-
+	@Transactional
 	public R<String> saveStatCodeInfo(WoopayUser woopayUser, StatCodeSaveDto statCodeSaveDto) {
 
 		if (Objects.isNull(woopayUser) || Objects.isNull(woopayUser.getOrganId())) {
@@ -203,7 +203,7 @@ public class CoreCodeInfoManager {
 		return R.ok();
 	}
 
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional(rollbackFor = Exception.class)
 	public void generateStaticCodePicAndSave(WoopayUser woopayUser, String temBgPicSavePath, CoreStoreInfo coreStoreInfo){
 
 		// 1.新增数据记录到静态码数据表
@@ -356,25 +356,23 @@ public class CoreCodeInfoManager {
 	 *
 	 * @return
 	 */
-	public R<StaticCodeFlagRespDto> allStoreStaticCodeGeneQuery(WoopayUser woopayUser) {
+	public R<StaticCodeFlagRespDto> queryNotGenerateStaticCodeNum(WoopayUser woopayUser) {
 		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
 		queryWrapper.eq("organ_id", woopayUser.getOrganId());
-		Integer countStore = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
+		Integer totalStore = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
 
 		// 门店二维码生成标记
 		queryWrapper.eq("static_code_flag", "1");
-		Integer alreadyGenerate = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
-
-		int didNotGenerate = countStore - alreadyGenerate;
+		Integer alreadyGenerateNum = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
+		int notGenerateNum = totalStore - alreadyGenerateNum;
 
 		StaticCodeFlagRespDto resp = new StaticCodeFlagRespDto();
-		if (didNotGenerate == 0) {
-			resp.setFlag(String.valueOf(true));
-			return R.ok(resp);
-		}
+		resp.setNotGenerateNum(notGenerateNum);
 		resp.setFlag(String.valueOf(false));
-		resp.setNum(didNotGenerate);
-		return R.failed(resp);
+		if (notGenerateNum == 0) {
+			resp.setFlag(String.valueOf(true));
+		}
+		return R.ok(resp);
 	}
 
 	@Transactional
