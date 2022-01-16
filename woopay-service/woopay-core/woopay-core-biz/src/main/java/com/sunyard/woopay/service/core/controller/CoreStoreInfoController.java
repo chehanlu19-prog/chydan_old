@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.RequestExcel;
+import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.service.WoopayUser;
@@ -32,14 +33,13 @@ import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelPo;
 import com.sunyard.woopay.service.core.service.CoreBizFileService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.access.prepost.PreAuthorize;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import lombok.RequiredArgsConstructor;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,7 +49,6 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 门店信息表
@@ -94,7 +93,21 @@ public class CoreStoreInfoController {
         return R.ok(coreStoreInfoService.getById(id));
     }
 
-    /**
+
+	/**
+	 * 通过部门编号，获取门店信息
+	 * @param deptId
+	 * @return
+	 */
+	@ApiOperation(value = "通过deptId查询", notes = "通过deptId查询")
+	@GetMapping("/store/{deptId}" )
+	@PreAuthorize("@pms.hasPermission('core_corestoreinfo_view')" )
+	public R getBydeptId(@PathVariable("deptId" ) String deptId) {
+		return R.ok(coreStoreInfoService.queryStoreInfoListByDeptId(deptId));
+	}
+
+
+	/**
      * 新增门店信息表
      * @param coreStoreInfo 门店信息表
      * @return R

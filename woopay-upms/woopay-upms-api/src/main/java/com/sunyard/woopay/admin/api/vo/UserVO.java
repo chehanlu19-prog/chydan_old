@@ -137,12 +137,33 @@ public class UserVO implements Serializable {
 	@ApiModelProperty(value = "拥有的角色列表")
 	private List<SysRole> roleList;
 
+	/**
+	 * 机构类型
+	 */
 	@ApiModelProperty(value = "机构类型")
 	private String organType;
 
+	/**
+	 * 机构id
+	 */
 	@ApiModelProperty(value = "机构id")
 	private String organId;
 
+	/**
+	 * 机构名称
+	 */
 	@ApiModelProperty(value = "机构名称")
 	private String organName;
+
+	/**
+	 * 门店id
+	 */
+	@ApiModelProperty(value = "门店id")
+	private String storeId;
+
+	/**
+	 * 门店名称
+	 */
+	@ApiModelProperty(value = "门店名称")
+	private String storeName;
 }
