@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.message.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.HttpTools;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -7,6 +8,7 @@ import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.dto.SmsReqDto;
 import com.sunyard.woopay.service.message.dto.SmsRespDto;
+import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
 import lombok.extern.slf4j.Slf4j;
@@ -58,13 +60,12 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 		log.info("=====》发送短信请求信息：{}",reqJson);
 		String resultStr = HttpTools.doPost(url,reqJson);
 		log.info("=====》收到短信发送结果信息：{}",resultStr);
-		SmsRespDto smsRespDto =  JsonUtil.jsonStrToBean(resultStr,SmsRespDto.class);
-		if("200".equals(smsRespDto.getCode())){
-			result = new MessageNotifyResult(true, "通知发送成功！");
-		}else{
-			result = new MessageNotifyResult(false, smsRespDto.getData().getMessage_info());
-			log.error("通知消息短信发送失败，失败码：{}，失败原因：{}",smsRespDto.getCode(),smsRespDto,smsRespDto.getData().getMessage_info());
+		if(StringUtils.isEmpty(resultStr)){
+			throw new MessageNotifyException("send_no_result","消息中心请求短信平台无响应结果");
 		}
+		SmsRespDto smsRespDto = JsonUtil.jsonStrToBean(resultStr,SmsRespDto.class);
+        //处理短信平台响应结果
+		result = MessageNotifyResult.deal(smsRespDto,messageNotify,resultStr);
 		return sendMessageService.dealSendResult(result,messageNotify);
 	}
 

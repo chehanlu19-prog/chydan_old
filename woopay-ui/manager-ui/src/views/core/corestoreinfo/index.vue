@@ -122,8 +122,8 @@
               <el-button v-if="permissions.core_corestoreinfo_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
               <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">删除</el-button>
               <div>
-                <el-button  type="text" size="small" icon="el-icon-menu" @click="deleteHandle(scope.row.id)">生成静态码</el-button>
-                <el-button d type="text" size="small" icon="el-icon-download" @click="deleteHandle(scope.row.id)">导出静态码</el-button>
+                <el-button  type="text" size="small" icon="el-icon-menu">生成收款码</el-button>
+                <el-button d type="text" size="small" icon="el-icon-download">导出收款码</el-button>
               </div>
 
             </template>
@@ -235,7 +235,7 @@
         }).then(function () {
           return delObj(id)
         }).then(res => {
-          if(res.data.data.success){
+          if(res.data.data.code == 0){
             this.$message.success(res.data.data.data)
             this.getDataList()
           }else {

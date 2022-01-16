@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -64,7 +65,9 @@ public class RepayOrderManager {
 			if (orderLogPay == null) {
 				return R.failed("未查询到订单信息！");
 			}
-			int childNum = orderLogPayService.getChildNum(orderLogPay.getOrderId());
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("prnt_order_id",orderLogPay.getOrderId());
+			int childNum = orderLogPayService.count(queryWrapper)-1;
 			RePayOrderQueryInfoRespDto respDto = orderRespDto(orderLogPay);
 			respDto.setSubOrderSize(String.valueOf(childNum));
 			log.info("还款订单信息查询出参respDto:{}", respDto);

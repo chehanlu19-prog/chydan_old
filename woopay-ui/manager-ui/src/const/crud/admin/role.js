@@ -48,6 +48,24 @@ export const tableOption = {
     ],
     'search': true,
   }, {
+    label: '机构编号',
+    prop: 'organId',
+    span: 24,
+    editDisabled: true,
+    rules: [
+    ],
+  },
+    {
+    width: 120,
+    label: '机构类型',
+    prop: 'organType',
+    type: 'select',
+    span: 24,
+    rules: [
+      { required: true, message: '请选择机构类型', trigger: 'change'}
+    ],
+    "dicUrl": '/admin/dict/type/core_organ_type',
+  },  {
     width: 150,
     label: '角色描述',
     prop: 'roleDesc',

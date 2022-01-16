@@ -11,10 +11,6 @@ import lombok.Data;
 @ApiModel(value = "静态码生成")
 public class StatCodeSaveDto implements Validate {
 
-	@NotNull
-	@ApiModelProperty(value = "机构号", required = true)
-	private String organId;
-
 	@ApiModelProperty(value = "门店号", required = false)
 	private String storeId;
 

@@ -197,13 +197,13 @@ public class CreditQuotaController {
 	}
 
 	/**
-	 * 客户还款通知
+	 * 还款时更新还款计划
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "客户还款通知", notes = "客户还款通知")
+	@ApiOperation(value = "还款时更新还款计划", notes = "还款时更新还款计划")
 	@PostMapping(value = "/repayment/notify")
 	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto) {
-		log.info("客户还款通知请求参数:{}", JSON.toJSON(reqDto));
+		log.info("还款时更新还款计划请求参数:{}", JSON.toJSON(reqDto));
 		return notifyManager.repaymentPlanUpdate(reqDto);
 	}
 
@@ -216,5 +216,17 @@ public class CreditQuotaController {
 	public R subscribe(@RequestBody SubscribeReqDto reqDto) {
 		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
 		return subscribeManager.subscribe(reqDto);
+	}
+
+
+	/**
+	 * 判断额度是否足够
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "判断额度是否足够", notes = "判断额度是否足够")
+	@PostMapping(value = "/quato/is/enough")
+	public R quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
+		log.info("判断额度是否足够请求参数:{}", JSON.toJSON(reqDto));
+		return creditQuotaManager.quatoIsEnough(reqDto);
 	}
 }

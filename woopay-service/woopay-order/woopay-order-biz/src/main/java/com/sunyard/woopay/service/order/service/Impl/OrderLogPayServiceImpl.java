@@ -287,11 +287,6 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public int getChildNum(String orderId) {
-		return baseMapper.getChildNum(orderId);
-	}
-
-	@Override
 	public OrderLogPay payOrderQueryByPlanId(String repayPlanId) {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("repay_plan_id",repayPlanId);

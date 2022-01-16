@@ -44,7 +44,7 @@ public class RePayOrderController {
 	@PostMapping( value = "/repay/query/info" )
 	@ParamVerify
 	public R rePayOrderQueryInfo(@RequestBody RePayOrderQueryReqDto req) {
-		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		log.info("还款订单查询请求参数:{}", JSON.toJSON(req));
 		return repayOrderManager.rePayOrderQueryInfo(req);
 	}
 

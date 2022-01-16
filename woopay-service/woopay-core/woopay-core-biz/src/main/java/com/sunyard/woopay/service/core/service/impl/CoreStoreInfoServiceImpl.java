@@ -48,7 +48,6 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.StoreExcelVo;
-import com.sunyard.woopay.service.core.dto.CoreStoreInfoDto;
 import com.sunyard.woopay.service.core.entity.StoreExcelErrorVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelSuccVo;
 import com.sunyard.woopay.service.core.service.CoreBizFileService;

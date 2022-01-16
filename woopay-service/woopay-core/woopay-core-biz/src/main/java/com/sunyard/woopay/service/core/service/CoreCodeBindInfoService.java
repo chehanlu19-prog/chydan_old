@@ -20,6 +20,8 @@ package com.sunyard.woopay.service.core.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
 
+import java.util.List;
+
 /**
  * 静态码绑定关系表
  *

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
@@ -74,7 +75,7 @@ public class QuerySchedule {
 		}
 		for(OrderLogPay orderLogPay :orderList){
 			try{
-				String galleryId = galleryOrderId(orderLogPay.getOrderId(),"P");
+				String galleryId = galleryOrderId(orderLogPay.getOrderId(),orderLogPay.getBizType());
 				if(StringUtils.isEmpty(galleryId)){
 					log.info("未查询到支付中的原通道流水号");
 					continue;
@@ -90,6 +91,13 @@ public class QuerySchedule {
 					continue;
 				}
 				PayQueryResDto respDto = ConvertUtils.convertData(result1.getData(),PayQueryResDto.class);
+//				PayQueryResDto respDto = new PayQueryResDto();
+//				respDto.setTxSN("534693487572942848");
+//				respDto.setAmount("2.00");
+//				respDto.setResponseCode("30");
+//				respDto.setResponseMessage("支付成功");
+//				respDto.setResponseTime("20220115130010332");
+//				respDto.setStatus("30");
 
 				PayResultnNotifyReqDto respDto1 = new PayResultnNotifyReqDto();
 				respDto1.setGalleryPayNo(respDto.getTxSN());
@@ -192,8 +200,10 @@ public class QuerySchedule {
 		//查询通道流水信息-查询原通道流水号
 		GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
 		reqDto.setOrderId(orderId);
-		if(StringUtils.isNotEmpty(type)){
+		if(BizTypeEnum.ALL.getCode().equals(type) || BizTypeEnum.STAGE.getCode().equals(type)){
 			reqDto.setOrderType("00");//支付订单
+		}else if(BizTypeEnum.REPAY.getCode().equals(type)){
+			reqDto.setOrderType("06");//还款订单
 		}else {
 			reqDto.setOrderType("01");//退款
 		}

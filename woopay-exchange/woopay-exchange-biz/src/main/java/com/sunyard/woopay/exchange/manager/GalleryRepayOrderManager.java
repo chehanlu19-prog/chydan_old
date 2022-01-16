@@ -78,9 +78,6 @@ public class GalleryRepayOrderManager {
     @Autowired(required = false)
     private AccountServiceFeign accountServiceFeign;
 
-	@Autowired(required = false)
-	private TxnBaseFeign txnBaseFeign;
-
 	//商户APPID
 	@Value("${woopay.appId.applet}")
 	private String appId;
@@ -135,10 +132,10 @@ public class GalleryRepayOrderManager {
 			throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
 		}
 		//根据客户号查询客户名称
-		respDto.setCustomerId(reqContentDto.getCustomer());
+		respDto.setCustomerId(reqContentDto.getCustomerId());
 		CustNameResultDto custNameResultDto = new CustNameResultDto();
 		CustNameQueryDto custNameQueryDto = new CustNameQueryDto();
-		custNameQueryDto.setCustomerId(reqContentDto.getCustomer());
+		custNameQueryDto.setCustomerId(reqContentDto.getCustomerId());
 		R r1 = coreFeign.queryCustNameById(custNameQueryDto);
 		if(r1.isSuccess()){
 			custNameResultDto = ConvertUtils.convertData(r1.getData(),CustNameResultDto.class);
@@ -189,7 +186,7 @@ public class GalleryRepayOrderManager {
 		//查询通道流水信息-查询原通道流水号
 		GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
 		reqDto.setOrderId(ordPay.getOrderId());
-		reqDto.setOrderType("02");//支付订单
+		reqDto.setOrderType("06");//还款单
 		log.info("订单关闭入参{}"+reqDto);
 		R result= woopayOrderFeign.galleryLogQuery(reqDto);
 		if(result.isFail()){
@@ -414,8 +411,8 @@ public class GalleryRepayOrderManager {
 			orderPayRespDto.setResult("S");//处理结果
 			orderPayRespDto.setResultMsg(payApiResDto.getResponseMessage());//结果描述
 			orderPayRespDto.setPrepayId(payApiResDto.getQRAuthCode());//支付指令串
-			orderPayRespDto.setReturnUrl(orderLogPay.getReturnUrl());//返回地址
-			orderPayRespDto.setQuitUrl(orderLogPay.getQuitUrl());//中断地址
+//			orderPayRespDto.setReturnUrl(orderLogPay.getReturnUrl());//返回地址
+//			orderPayRespDto.setQuitUrl(orderLogPay.getQuitUrl());//中断地址
 		}
 		return orderPayRespDto;
 	}
@@ -432,7 +429,7 @@ public class GalleryRepayOrderManager {
 		//订单号
 		galleryCreateReqDto.setOrderId(orderLogPay.getOrderId());
 		//订单类别
-		galleryCreateReqDto.setOrderType("02");
+		galleryCreateReqDto.setOrderType("06");
 		//付款方编号
 		galleryCreateReqDto.setPyerNo(orderLogPay.getCustomerId());
 		//付款方名称

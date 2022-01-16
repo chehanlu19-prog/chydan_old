@@ -188,17 +188,31 @@ public class RefundNotifyManager {
 					notifyService.sendMessage(JSONUtil.toJsonStr(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId())));
 				}else if(orderLogRefund.getRefundType().equals("00")
 						&& BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
-					//调信贷中心 恢复额度
-					creditQuotaRecover(orderLogPay);
-					OrderLogPay creditOrdPay = new OrderLogPay();
-					//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除 03 恢复额度
-					creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.RECOVER.getCode());
-					//更新订单表的额度变更状态
-					creditOrdPay.setOrderId(orderLogPay.getOrderId());
-					creditOrdPay.setUpdatedTime(LocalDateTime.now());
-					log.info("更新支付订单流水表的额度恢复入参:{}",creditOrdPay);
-					if(!orderLogPayService.updateById(creditOrdPay)){
-						log.info("更新支付订单流水表的额度变更状态失败！");
+					//TODO 根据退款父订单号、退款状态（退分期）查询是否存在还款单，若不存在还款单则恢复额度
+					QueryWrapper orderQuery = new QueryWrapper();
+					orderQuery.eq("prnt_refund_id",orderLogRefund.getPrntRefundId());
+					orderQuery.eq("refund_type","01");
+					List<OrderLogPay> logPay = orderLogPayService.list(orderQuery);
+					if(logPay.size()<=0){
+						//调信贷中心 恢复额度
+						creditQuotaRecover(orderLogPay);
+						OrderLogPay creditOrdPay = new OrderLogPay();
+						//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除 03 恢复额度
+						creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.RECOVER.getCode());
+						//更新订单表的额度变更状态
+						creditOrdPay.setOrderId(orderLogPay.getOrderId());
+						creditOrdPay.setUpdatedTime(LocalDateTime.now());
+						log.info("更新支付订单流水表的额度恢复入参:{}",creditOrdPay);
+						if(!orderLogPayService.updateById(creditOrdPay)){
+							log.info("更新支付订单流水表的额度变更状态失败！");
+						}
+						//调信贷中心更新还款计划状态为已退款
+						R result = intoFeign.UpdateRepayPlanWithoutRepay(orderLogRefund.getRefundOriOrderId());
+						if(result.isFail()){
+							log.info("调信贷中心更新还款计划状态为已退款服务失败原因：【{}】",result.getMsg());
+							throw new OrderException("调信贷中心更新还款计划状态为已退款服务失败原因"+result.getMsg());
+						}
+
 					}
 				}
 			}
@@ -234,8 +248,9 @@ public class RefundNotifyManager {
 	}
 
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_refund_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	        key = "${mq.config.refund_notify.queue.routeKey}",
+			value = @Queue(value = "${mq.config.refund_notify.queue.name}", durable = "true"),
+			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
 	public void getRefundResultNotify(Message message,Channel channel) throws IOException {
 		try {

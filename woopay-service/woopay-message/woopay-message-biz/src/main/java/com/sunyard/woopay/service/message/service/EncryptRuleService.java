@@ -18,8 +18,10 @@
 package com.sunyard.woopay.service.message.service;
 
 
+import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.service.message.entity.EncryptRule;
+import com.sunyard.woopay.service.message.entity.MessageEvent;
 
 /**
  * 加密规则
@@ -29,4 +31,8 @@ import com.sunyard.woopay.service.message.entity.EncryptRule;
  */
 public interface EncryptRuleService extends IService<EncryptRule> {
 
+    Boolean validateEncrypt(MessageEvent messageEvent);
+
+
+	String encrypt(JSONObject parseObj, EncryptRule encryptRule, String encryptKey);
 }
