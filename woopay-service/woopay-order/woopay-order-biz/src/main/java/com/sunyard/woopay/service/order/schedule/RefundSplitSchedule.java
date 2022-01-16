@@ -4,12 +4,14 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
+import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
 import com.sunyard.woopay.service.order.manager.ExecuteRefundSplit;
 import com.sunyard.woopay.service.order.service.*;
 import com.xxl.job.core.context.XxlJobHelper;
@@ -20,8 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -47,6 +47,8 @@ public class RefundSplitSchedule {
 
 	@Autowired
 	private PaySplitSchedule paySplitSchedule;
+
+	private final AdjustReturnManage adjustReturnManage;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
@@ -129,6 +131,10 @@ public class RefundSplitSchedule {
 		return mchRefundNotifyReqDto;
 	}
 
+	/**
+	 * 退款分账成功后，通知消息中心，优惠券归还
+	 * @param orderLogRefund
+	 */
 	public void notifyMkt(OrderLogRefund orderLogRefund){
 		//根据支付订单号查询营销调整流水
 		QueryWrapper splitWrapper = new QueryWrapper();
@@ -138,20 +144,16 @@ public class RefundSplitSchedule {
 			log.info("无营销调整，无需通知营销中心");
 			return;
 		}
-		//todo 调优惠券归还接口
-
-		//批量更新订单调整表状态：已退回
-		List<OrderLogAdjust> updAdjust = new ArrayList<>();
-		for(OrderLogAdjust orderLogAdjust :orderLogAdjustList){
-			OrderLogAdjust ordAdj = new OrderLogAdjust();
-			ordAdj.setAdjustId(orderLogAdjust.getAdjustId());
-			ordAdj.setAdjustAcctStatus("2");//1-已调整、2 已退回
-			ordAdj.setUpdatedTime(LocalDateTime.now());
-			updAdjust.add(ordAdj);
+		//通知营销中心回退优惠券，并修改订单调整表的状态
+		R r = adjustReturnManage.adjustReturn(orderLogRefund.getRefundOriOrderId());
+		if(!r.isSuccess()){
+			log.info("调消息中心，通知营销中心优惠券归还接口失败！！");
+			return;
 		}
-		if(!orderLogAdjustService.updateBatchById(updAdjust)){
+		if(!orderLogAdjustService.returnByOrderId(orderLogRefund.getRefundOriOrderId())){
 			log.info("批量更新订单调整表状态为已退回时失败！");
 		}
+
 	}
 
 }
