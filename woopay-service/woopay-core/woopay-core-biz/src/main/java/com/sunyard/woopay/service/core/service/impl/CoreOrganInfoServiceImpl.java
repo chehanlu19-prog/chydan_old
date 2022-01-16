@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.data.resolver.ParamResolver;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
@@ -79,6 +80,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
     @Override
     public Page<CoreOrganInfo> pageList(Page page, CoreOrganInfo coreOrganInfo) {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("organ_id", SecurityUtils.getUser().getOrganId());
 		queryWrapper.like(coreOrganInfo.getName()!=null,"name",coreOrganInfo.getName())
 				.eq(coreOrganInfo.getType()!=null,"type",coreOrganInfo.getType())
 				.eq(coreOrganInfo.getStatus()!=null,"status",coreOrganInfo.getStatus());

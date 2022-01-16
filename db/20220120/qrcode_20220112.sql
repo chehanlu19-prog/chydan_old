@@ -68,4 +68,9 @@ ADD COLUMN `organ_type` CHAR(2) NULL COMMENT '机构类型' AFTER `organ_id`;
 ALTER TABLE `woopayx`.`sys_user` 
 ADD COLUMN `store_id` VARCHAR(32) NULL COMMENT '门店编号' AFTER `organ_type`;
 
+/*退款表，增加门店编号、门店名称*/
+ALTER TABLE `woopayx`.`order_log_refund`
+ADD COLUMN `store_id` VARCHAR(64) NULL COMMENT '门店编号' AFTER `notify_credit_status`;
 
+ALTER TABLE `woopayx`.`order_log_refund`
+ADD COLUMN `store_name` VARCHAR(64) NULL COMMENT '门店名称' AFTER `store_id`;
