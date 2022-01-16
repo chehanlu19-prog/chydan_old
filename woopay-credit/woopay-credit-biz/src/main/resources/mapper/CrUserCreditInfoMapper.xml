@@ -51,4 +51,56 @@
                         <result property="updatedTime" column="UPDATED_TIME"/>
                         <result property="deletedFlag" column="DELETED_FLAG"/>
             </resultMap>
+
+	<!--商户额度冻结-->
+	<update id="quotaChangeByMchFreeze" parameterType="com.sunyard.woopay.credit.dto.QuotaChangeDto">
+		UPDATE cr_user_credit_info
+		<set>
+			UPDATED_TIME = now(),
+			USABLE_QUOTA = USABLE_QUOTA - #{changeAmout,jdbcType=DECIMAL},
+			FREEZE_QUOTA = FREEZE_QUOTA + #{changeAmout,jdbcType=DECIMAL}
+		</set>
+		WHERE USER_CREDIT_ID = #{userCreditId,jdbcType=VARCHAR}
+	</update>
+	<!--商户解除额度冻结-->
+	<update id="quotaChangeByMchDismiss" parameterType="com.sunyard.woopay.credit.dto.QuotaChangeDto">
+		UPDATE cr_user_credit_info
+		<set>
+			UPDATED_TIME = now(),
+			USABLE_QUOTA = USABLE_QUOTA + #{changeAmout,jdbcType=DECIMAL},
+			FREEZE_QUOTA = FREEZE_QUOTA - #{changeAmout,jdbcType=DECIMAL}
+		</set>
+		WHERE USER_CREDIT_ID = #{userCreditId,jdbcType=VARCHAR}
+	</update>
+	<!--商户的额度扣除-->
+	<update id="quotaChangeByMchDeduct" parameterType="com.sunyard.woopay.credit.dto.QuotaChangeDto">
+		UPDATE cr_user_credit_info
+		<set>
+			UPDATED_TIME = now(),
+			FREEZE_QUOTA = FREEZE_QUOTA - #{changeAmout,jdbcType=DECIMAL}
+		</set>
+		WHERE USER_CREDIT_ID = #{userCreditId,jdbcType=VARCHAR}
+	</update>
+	<!--客户的额度扣除-->
+	<update id="quotaChangeByCustDeduct" parameterType="com.sunyard.woopay.credit.dto.QuotaChangeDto">
+		UPDATE cr_user_credit_info
+		<set>
+			UPDATED_TIME = now(),
+			USABLE_QUOTA = USABLE_QUOTA - #{changeAmout,jdbcType=DECIMAL}
+		</set>
+		WHERE USER_CREDIT_ID = #{userCreditId,jdbcType=VARCHAR}
+	</update>
+	<!--商户及客户的额度恢复-->
+	<update id="quotaChangeByRecover" parameterType="java.util.List">
+		<foreach collection="list" item="item" index="index" separator=";">
+			UPDATE cr_user_credit_info
+			<set>
+				UPDATED_TIME = now(),
+				USABLE_QUOTA = USABLE_QUOTA + #{item.changeAmout,jdbcType=DECIMAL}
+			</set>
+			WHERE USER_CREDIT_ID = #{item.userCreditId,jdbcType=VARCHAR}
+		</foreach>
+	</update>
+
+
 </mapper>

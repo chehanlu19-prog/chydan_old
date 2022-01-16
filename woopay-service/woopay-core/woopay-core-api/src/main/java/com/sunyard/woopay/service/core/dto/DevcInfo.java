@@ -84,6 +84,30 @@ public class DevcInfo implements ApiReqContentDto {
 	@ApiModelProperty(value = "WIFI名称")
 	private String wifiName;
 
+	@NotNull
+	@ApiModelProperty("登录时间 格式: YYYY-MM-DD hh24:mm:ss")
+	private String loginTime;
+
+	@ApiModelProperty("当日密码错误次数")
+	private String passwordErrorNum;
+
+	@ApiModelProperty("当日验证码错误次数")
+	private String msgErrorNum;
+
+	@ApiModelProperty("当日验证码超时次数")
+	private String msgTimeoutNum;
+
+	@ApiModelProperty("当月因密码输入错误当日无法申请次数")
+	private String passwordMonthErrorNum;
+
+	@ApiModelProperty("当月因验证码输入错误当日无法申请次数")
+	private String msgMonthErrorNum;
+
+	@ApiModelProperty("当月因验证码超时当日无法申请次数")
+	private String msgMonthTimeoutNum;
+
+
+
 	@Override
 	public void validateParam() {
 		if (StringUtils.isEmpty(this.ip)) {
