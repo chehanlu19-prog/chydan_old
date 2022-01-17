@@ -67,6 +67,10 @@ public class OrderLogFundDto extends Model<OrderLogFundDto> {
     @ApiModelProperty(value = "请求日期:yyyyMMdd")
     private String requestDate;
 
+    private String startDate;
+
+    private String endDate;
+
     /**
      * 请求时间:HHmmss
      */
@@ -103,6 +107,9 @@ public class OrderLogFundDto extends Model<OrderLogFundDto> {
     @ApiModelProperty(value = "操作金额")
     private BigDecimal actionAmt;
 
+    private BigDecimal startAmt;
+
+    private BigDecimal endAmt;
     /**
      * 手续费
      */
