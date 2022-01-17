@@ -54,7 +54,7 @@
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" @click="dataFormSubmit()" v-if="canSubmit">确定</el-button>
+      <el-button type="primary" @click="dataFormSubmit()" :loading="canSubmit">确定</el-button>
     </span>
   </el-dialog>
 </template>
@@ -160,7 +160,7 @@
       async init (id) {
         this.dataForm.id = id || 0;
         this.visible = true;
-        this.canSubmit = true;
+        this.canSubmit = false;
         this.$nextTick(() => {
           this.$refs['dataForm'].resetFields()
           if (this.dataForm.id) {
@@ -174,18 +174,18 @@
       dataFormSubmit () {
         this.$refs['dataForm'].validate((valid) => {
           if (valid) {
-            this.canSubmit = false;
+            this.canSubmit = true;
             if (this.dataForm.id) {
                 putObj(this.dataForm).then(data => {
                   this.messageResult(data)
                 }).catch(() => {
-                    this.canSubmit = true;
+                    this.canSubmit = false;
                 });
             } else {
                 addObj(this.dataForm).then(data => {
                  this.messageResult(data)
                 }).catch(() => {
-                    this.canSubmit = true;
+                    this.canSubmit = false;
                 });
             }
           }
@@ -193,10 +193,12 @@
       },
       messageResult(res){
         if(res.data.data.code == 0){
-          this.$message.success(res.data.data.data)
+          this.$message.success(res.data.data.data);
+          this.canSubmit = false;
           this.visible = false
           this.$emit('refreshDataList')
         }else {
+          this.canSubmit = false;
           this.$message.error(res.data.data.msg)
         }
       }
