@@ -42,6 +42,12 @@ public class InvokeRefundReqDto implements BaseReqContentDto {
 	@ApiModelProperty("通知地址")
 	private String notifyUrl;
 
+	@ApiModelProperty(value="门店编号")
+	private String storeId;
+
+	@ApiModelProperty(value="门店名称")
+	private String storeName;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("退款来源",source);

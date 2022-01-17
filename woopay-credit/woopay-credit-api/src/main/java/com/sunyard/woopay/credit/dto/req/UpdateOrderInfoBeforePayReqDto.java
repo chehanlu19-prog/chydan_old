@@ -7,6 +7,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
  *
  * @Auther: zyf
@@ -14,7 +16,7 @@ import lombok.Data;
  */
 @Data
 @ApiModel
-public class FunderBorrowApplyReqDto  implements ApiReqContentDto {
+public class UpdateOrderInfoBeforePayReqDto  implements ApiReqContentDto {
 
 	/**
 	 * 订单编号
@@ -22,6 +24,18 @@ public class FunderBorrowApplyReqDto  implements ApiReqContentDto {
 	@NotNull
 	@ApiModelProperty(value="订单编号")
 	private String orderId;
+
+	@NotNull
+	@ApiModelProperty(value="是否可分期")
+	private String canStage;
+
+	@NotNull
+	@ApiModelProperty(value="订单应付金额")
+	private BigDecimal orderPayAmt;
+
+	@NotNull
+	@ApiModelProperty(value="ip及设备信息")
+	private String devcInfo;
 
 	@Override
 	public void validateParam() {

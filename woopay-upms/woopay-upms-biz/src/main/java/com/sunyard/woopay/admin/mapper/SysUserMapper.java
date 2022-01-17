@@ -73,4 +73,11 @@ public interface SysUserMapper extends WoopayBaseMapper<SysUser> {
 	 */
 	List<UserVO> selectVoListByScope(@Param("query") UserDTO userDTO, DataScope dataScope);
 
+	/**
+	 * 更新用户信息
+	 * @param sysUser
+	 * @return
+	 */
+	int updateSysUserById(SysUser sysUser);
+
 }

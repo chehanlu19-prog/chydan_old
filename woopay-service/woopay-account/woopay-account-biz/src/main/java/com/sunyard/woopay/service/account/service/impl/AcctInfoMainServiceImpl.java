@@ -65,6 +65,7 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 
 	@Override
 	public Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
+    	acctInfoMainBookDto.setBlngSrcId(SecurityUtils.getUser().getOrganId());
 		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
 		List<AcctInfoMainBookDto> list=pageList.getRecords();
 		for(int i=0;i<list.size();i++){

@@ -230,4 +230,51 @@
 		</where>
 		ORDER BY u.create_time DESC
 	</select>
+
+	<update id="updateSysUserById" parameterType="com.sunyard.woopay.admin.api.entity.SysUser" >
+		UPDATE sys_user
+		SET
+		<if test="username!=null and username!=''">
+			username = #{username},
+		</if>
+		<if test="password!=null and password!=''">
+			password = #{password},
+		</if>
+		<if test="salt!=null and salt!=''">
+			salt = #{salt},
+		</if>
+		<if test="phone!=null and phone!=''">
+			phone = #{phone},
+		</if>
+		<if test="avatar!=null and avatar!=''">
+			avatar = #{avatar},
+		</if>
+		<if test="wxOpenid!=null and wxOpenid!=''">
+			wx_openid = #{wxOpenid},
+		</if>
+		<if test="miniOpenid!=null and miniOpenid!=''">
+			mini_openid = #{miniOpenid},
+		</if>
+		<if test="qqOpenid!=null and qqOpenid!=''">
+			qq_openid = #{qqOpenid},
+		</if>
+		<if test="giteeLogin!=null and giteeLogin!=''">
+			gitee_login = #{giteeLogin},
+		</if>
+		<if test="oscId!=null and oscId!=''">
+			osc_id = #{oscId},
+		</if>
+		<if test="tenantId!=null and tenantId!=''">
+			tenant_id = #{tenantId},
+		</if>
+		<if test="deptId!=null and deptId!=''">
+			dept_id = #{deptId},
+		</if>
+		<if test="lockFlag!=null and lockFlag!=''">
+			lock_flag = #{lockFlag},
+		</if>
+		store_id = #{storeId},
+		update_time = now()
+		WHERE user_id = #{userId}
+	</update>
 </mapper>

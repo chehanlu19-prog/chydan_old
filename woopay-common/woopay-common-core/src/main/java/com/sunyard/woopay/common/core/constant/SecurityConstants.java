@@ -221,6 +221,11 @@ public interface SecurityConstants {
 	String DETAILS_ORGAN_TYPE = "organType";
 
 	/**
+	 * 用户门店编号
+	 */
+	String DETAILS_STORE_ID = "storeId";
+
+	/**
 	 * 租户ID 字段
 	 */
 	String DETAILS_TENANT_ID = "tenantId";
