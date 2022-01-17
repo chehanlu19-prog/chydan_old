@@ -357,8 +357,8 @@ public class OpenBindCardManager {
             cardBindDto.setCity(bindBankCardReqDto.getBindBankCardInfo().getCity());
             cardBindDto.setProvince(bindBankCardReqDto.getBindBankCardInfo().getProvince());
             cardBindDto.setCNAPSCode(bindBankCardReqDto.getBindBankCardInfo().getBankBranchCode());
-            cardBindDto.setCredentialType(bindBankCardReqDto.getCredentialType());
-            cardBindDto.setCredentialNumber(bindBankCardReqDto.getCredentialNumber());
+            /*cardBindDto.setCredentialType(bindBankCardReqDto.getCredentialType());
+            cardBindDto.setCredentialNumber(bindBankCardReqDto.getCredentialNumber());*/
             log.info("发送绑卡请求至通道前置，参数：{}", JSONUtil.toJsonStr(cardBindDto));
             // 发送通道前置（中金）
             R result = cpcnServiceFeign.cardBind(cardBindDto);

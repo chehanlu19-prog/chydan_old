@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -50,36 +51,29 @@ public class ReadMessageFromQueueServiceImpl {
 	@Autowired
 	private ServiceComFactory serviceFactory;
 
-
+    @Autowired
+	private SendMessageQueryConfig sendMessageQueryConfig;
 
 	/**
      * 读取消息并通知
      * @param channel
      * @param message
      */
-	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "message_notify_queue", durable = "true"),
-			exchange = @Exchange(name = "notifyExchange", type = "x-delayed-message")))
+	@RabbitListener(queues="${notify.queue.name}")
 	@RabbitHandler
     public void notify( Channel channel, Message message) throws IOException {
 		MessageNotify messageNotify = new MessageNotify();
+		if (message.getMessageProperties().getDeliveryTag() >= 5) {
+			// 确认消息，从队列移除
+			channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
+			return;
+		}
+		String msg = new String(message.getBody(),"UTF-8");
+		log.info("收到消息队列中的消息: " +msg);
+		MessageDto messageDto = JSONUtil.toBean(msg, MessageDto.class);
+		String messageNotifyStr = messageDto.getMessageData();
+		messageNotify = JSONUtil.toBean(messageNotifyStr, MessageNotify.class);
 		try {
-		    if (message.getMessageProperties().getDeliveryTag() >= 5) {
-			   // 确认消息，从队列移除
-			   channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
-			   return;
-		    }
-			String msg = new String(message.getBody());
-
-			if (StringUtils.isNotEmpty(msg)) {
-				log.info("收到消息队列中的消息: " + new String(message.getBody(), "UTF-8"));
-				MessageDto messageDto = JSONUtil.toBean(msg, MessageDto.class);
-				String messageNotifyStr = messageDto.getMessageData();
-				messageNotify = JSONUtil.toBean(messageNotifyStr, MessageNotify.class);
-			}
-			log.info("收到消息队列中的消息:{}", JSONUtil.toJsonStr(messageNotify));
-			// 移除消息
-//			channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
 			// 发送规则
 			RouteRule routeRule = messageNotify.getMessageEvent().getRouteRule();
 			// 路由规则
@@ -87,7 +81,6 @@ public class ReadMessageFromQueueServiceImpl {
 			SendMessageByRouteService sendMessageByRouteService = serviceFactory.getBean(
 					"SendMessageByRouteService" + routeCompnent,
 					SendMessageByRouteService.class);
-			;
 			MessageNotifyResult result = sendMessageByRouteService.sendMessageByRoute(messageNotify);
 			// 消息发送成功后从队列中移除
 			if (result.isResult()) {
@@ -110,27 +103,18 @@ public class ReadMessageFromQueueServiceImpl {
 			log.info("存在重试次数");
 			// 下次通知时间 单位为秒
 			int nextTime = sendMessageService.getNextNotifyTime(messageNotify);
-//            sendMessageToQueueService.send(messageNotify, nextTime * 1000);
-			String sendMessage = JSONUtil.toJsonStr(messageNotify);
-			//组装队列消息
-			String messageDto = new PageMessageTool().pageMessageDto(sendMessage);
-			//发送通知消息
-			rabbitService.send(messageDto, mqExchangeConfig.getExchangeName(), config.getRouteKey());
-		} catch (UnsupportedEncodingException e) {
-			//重新回到队列
-			//requeue =true 重回队列，false 丢弃
-			channel.basicReject(message.getMessageProperties().getDeliveryTag(), true);
+			//组装回队列的消息
+			messageDto.setNotifyCount(messageNotify.getNotifyCount()+1);
+			String sendMessage = JSONUtil.toJsonStr(messageDto);
+			rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(),config.getRouteKey(),sendMessage,nextTime);
 		} catch (Exception e) {
 			// 是否剩余重试次数
 			boolean retryCount = sendMessageService.retryCountResidue(messageNotify);
 			if (retryCount) {
 				log.error("处理通知消息异常,重新放回队列,延时{}秒处理:", messageNotify.getNotifyCount() * 10, e);
-//                sendMessageToQueueService.send(messageNotify, messageNotify.getNotifyCount()*10*1000);
-				String sendMessage = JSONUtil.toJsonStr(messageNotify);
-				//组装队列消息
-				String messageDto = new PageMessageTool().pageMessageDto(sendMessage);
+				messageDto.setNotifyCount(messageNotify.getNotifyCount()+1);
 				//发送通知消息
-				rabbitService.send(messageDto, mqExchangeConfig.getExchangeName(), config.getRouteKey());
+				rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(),config.getRouteKey(),JSONUtil.toJsonStr(messageDto),messageNotify.getNotifyCount()*10*1000);
 			} else {
 				sendMessageService.failTask(messageNotify.getNotifyTask());
 			}

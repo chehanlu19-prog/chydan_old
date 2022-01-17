@@ -21,10 +21,10 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreCodeInfo;
+import com.sunyard.woopay.service.core.dto.req.ReGeneStaticCodeReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeSaveDto;
 import com.sunyard.woopay.service.core.dto.resp.StaticCodeFlagRespDto;
@@ -94,12 +94,21 @@ public class CoreCodeInfoController {
 	 */
 	@ApiOperation(value = "新增静态码信息表", notes = "新增静态码信息表")
 	@SysLog("新增静态码信息表")
-	@PostMapping
-	@PreAuthorize("@pms.hasPermission('core_corecodeinfo_add')")
+	@PostMapping("generate")
+	@PreAuthorize("@pms.hasPermission('core_staticcode_gene')")
 	public R save(@RequestBody StatCodeSaveDto statCodeSaveDto) {
-		return coreCodeInfoManager.saveStatCodeInfo(statCodeSaveDto);
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		return coreCodeInfoManager.saveStatCodeInfo(woopayUser, statCodeSaveDto);
 	}
 
+	@ApiOperation(value = "重新生成静态二维码", notes = "重新生成静态二维码")
+	@SysLog("重新生成静态二维码")
+	@PostMapping(value = "reGenerate")
+	@PreAuthorize("@pms.hasPermission('core_staticcode_regenerate')")
+	public R reGenerate(@RequestBody ReGeneStaticCodeReqDto reqDto) {
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		return coreCodeInfoManager.reGenerateStatCodeInfo(woopayUser, reqDto);
+	}
 	/**
 	 * 修改静态码信息表
 	 *
@@ -142,17 +151,24 @@ public class CoreCodeInfoController {
 		return coreCodeInfoService.list(Wrappers.query(coreCodeInfo));
 	}
 
+	/**
+	 * 下载二维码
+	 * @param statCodeDownloadReqDto
+	 * @param httpResponse
+	 */
+	@ApiOperation(value = "下载静态码",notes = "下载静态码")
 	@PostMapping("/download")
-	@Inner(value = false)
+	@PreAuthorize("@pms.hasPermission('core_staticcode_download')")
 	public void downloadCode(@RequestBody StatCodeDownloadReqDto statCodeDownloadReqDto, HttpServletResponse httpResponse) {
-		coreCodeInfoManager.downloadStaticCode(statCodeDownloadReqDto, httpResponse);
+		WoopayUser user = SecurityUtils.getUser();
+		coreCodeInfoManager.downloadStaticCode(user, statCodeDownloadReqDto, httpResponse);
 	}
 
+	@ApiOperation(value = "查询未生成静态码门店数量",notes = "查询未生成静态码门店数量")
 	@PostMapping(value = "allStoreStaticCodeGeneQuery")
-	@Inner(value = false)
-	public R<StaticCodeFlagRespDto> allStoreStaticCodeGeneQuery() {
-		WoopayUser woopayUser= SecurityUtils.getUser();
-		return coreCodeInfoManager.allStoreStaticCodeGeneQuery(woopayUser);
+	public R<StaticCodeFlagRespDto> queryNotGenerateStaticCodeNum() {
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		return coreCodeInfoManager.queryNotGenerateStaticCodeNum(woopayUser);
 	}
 
 }

@@ -46,18 +46,18 @@ public class Txn2105Demo {
 		payOrderRequest.setOutOrderId(orderId);
 		payOrderRequest.setBizChannel(BizChannelEnum.MCH_APP.getCode());
 		payOrderRequest.setBizScenes(BizScenesEnum.ONLINE.getCode());
-		payOrderRequest.setReturnUrl("http://www.baidu.com");
-		payOrderRequest.setQuitUrl("http://www.baidu.com");
-		payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/payResult/notify");
+//		payOrderRequest.setReturnUrl("http://www.baidu.com");
+//		payOrderRequest.setQuitUrl("http://www.baidu.com");
+//		payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/payResult/notify");
 		payOrderRequest.setOverTime("60");
 		PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderReqOrderInfoDto();
 		orderInfoDto.setSubject("测试");
 		orderInfoDto.setMerchantId("523578740114980864");
 		orderInfoDto.setInAcctNo("20001");
 		orderInfoDto.setSumAmt("100");
-		payOrderRequest.setCustomerId("10002");
+		payOrderRequest.setCustomerId("535417519008120832");
 		// 禁用分期标识
-		orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
+//		orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
 		payOrderRequest.setOrderInfo(orderInfoDto);
 		// 商户备注字段需上传会员及历史消费信息
 		payOrderRequest.setMerchantRemark(packMchRemark());
@@ -67,13 +67,17 @@ public class Txn2105Demo {
 		payOrderRequest.setScenesInfo(scenesInfoDto);
 		// 商品列表字段
 
-		payOrderRequest.setGoodInfoList(packGoodInfoList());
+//		payOrderRequest.setGoodInfoList(packGoodInfoList());
 		//推广信息
 		payOrderRequest.setPromotionInfo(promotionInfoDto());
+
+		//设备信息
+		payOrderRequest.setDevcInfo(devcInfoDto());
+
 		WoopayResponse response = woopayClient.execute(payOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 		PrecreateStaticPayOrderResponse content = (PrecreateStaticPayOrderResponse) response.getData();
-		log.info("token:[{}]", readToken(content.getData()));
+		log.info("data:[{}]", readToken(new String(Base64.getDecoder().decode(content.getData().getBytes("UTF8")))));
 	}
 
 	// data实际为前端页面解析
@@ -166,5 +170,11 @@ public class Txn2105Demo {
 		PromotionInfoDto dto=new PromotionInfoDto();
 		dto.setStaffId("11111");
 		return dto;
+	}
+
+	private DevcInfo devcInfoDto(){
+		DevcInfo devcInfo=new DevcInfo();
+		devcInfo.setIp("172.10.9.20");
+		return devcInfo;
 	}
 }

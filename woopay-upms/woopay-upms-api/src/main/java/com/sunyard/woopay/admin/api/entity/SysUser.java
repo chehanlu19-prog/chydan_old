@@ -171,6 +171,6 @@ public class SysUser implements Serializable {
 	 * 门店ID
 	 */
 	@ApiModelProperty(value = "门店ID")
-	private Integer storeId;
+	private String storeId;
 
 }

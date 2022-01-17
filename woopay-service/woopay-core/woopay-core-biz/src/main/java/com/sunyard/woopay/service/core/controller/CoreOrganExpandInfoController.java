@@ -142,9 +142,21 @@ public class CoreOrganExpandInfoController {
 	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)，code=0为成功，其他均为失败")
 	public R uploadImage(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
 		log.info("影印件采集提交：{}", JSONUtil.toJsonStr(coreOrganExpandInfo));
-		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo);
+		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo,"01");
 	}
 
+	/**
+	 * 影印件补发上传
+	 * @param coreOrganExpandInfo
+	 * @return
+	 */
+//	@Inner(value = false)
+	@PostMapping("/retry/uploadImage")
+	@ApiOperation(value = "影印件采集提交", notes = "影印件采集提交(organId必传)，code=0为成功，其他均为失败")
+	public R retryUploadImage(@RequestBody CoreOrganExpandInfo coreOrganExpandInfo){
+		log.info("影印件采集提交：{}", JSONUtil.toJsonStr(coreOrganExpandInfo));
+		return coreOrganExpandInfoService.uploadImage(coreOrganExpandInfo,"00");
+	}
 
 	/**
 	 * 绑卡提交

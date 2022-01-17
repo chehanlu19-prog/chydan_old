@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.message.controller;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
+import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.manager.MessageNotifyManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -48,7 +49,7 @@ public class MessageNotifyController {
      * 发布消息
      *
      * @param messageNotifyRequest 消息事件通知请求
-     * @return R
+     * @return R 消息中心响应结果
      */
     @ApiOperation(value = "发布消息", notes = "发布消息通知任务")
     @PostMapping("/notify/sendNotify")

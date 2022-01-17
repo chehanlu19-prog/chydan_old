@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.message.dto;
 
+import com.sunyard.woopay.service.message.constant.enums.SmsRespCodeEnum;
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,5 +20,6 @@ import lombok.NoArgsConstructor;
 public class SmsRespDto {
      private String code;
 
-     private SmsDataDto data;
+     private String task_no;
+
 }

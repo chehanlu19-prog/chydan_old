@@ -4,7 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -12,10 +11,12 @@ import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.credit.dto.QuotaChangeDto;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.enums.CreditError;
+import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
@@ -30,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -53,6 +55,9 @@ public class CreditQuotaManager {
 	private WoopayOrderFeign woopayOrderFeign;
 
 	@Autowired
+	private CrUserCreditInfoMapper crUserCreditInfoMapper;
+
+	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
@@ -71,10 +76,13 @@ public class CreditQuotaManager {
 			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(req.getQueryType(),req.getUserId());
 			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
 			if(crUserCreditInfo==null){
-				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
+				return ResponseDto.successResp(new ApiRespContentDto("NO","未查询到该用户的授信记录"));
 			}
-			respDto.setCanStage("Y");
-			if(StringUtils.isNotEmpty(req.getOrderId()) && UserTypeEnum.CUST_TYPE.getCode().equals(req.getQueryType())){
+			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(crUserCreditInfo.getCreditStatus())){
+				return ResponseDto.successResp(new ApiRespContentDto("NO","授信状态非最终状态"));
+			}
+
+			/*if(StringUtils.isNotEmpty(req.getOrderId()) && UserTypeEnum.CUST_TYPE.getCode().equals(req.getQueryType())){
 				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 				payOrderUpdateReqDto.setOrderId(req.getOrderId());
 				payOrderUpdateReqDto.setCustomerId(crUserCreditInfo.getCustomerId());
@@ -94,17 +102,11 @@ public class CreditQuotaManager {
 				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 					respDto.setCanStage("N");
 				}
-			}
-			BeanUtils.copyProperties(crUserCreditInfo,respDto);
+			}*/
+			//BeanUtils.copyProperties(crUserCreditInfo,respDto);
+			respDto.setCanStage("Y");
 			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
-//			respDto.setSpecifyQuota(String.valueOf(crUserCreditInfo.getSpecifyQuota()));
 			respDto.setUsableQuota(String.valueOf(crUserCreditInfo.getUsableQuota()));
-//			respDto.setOverQuota(String.valueOf(crUserCreditInfo.getOverQuota()));
-//			respDto.setCreditTime(String.valueOf(crUserCreditInfo.getCreditTime()));
-//			respDto.setEffectTime(String.valueOf(crUserCreditInfo.getEffectTime()));
-//			respDto.setInvalidTime(String.valueOf(crUserCreditInfo.getInvalidTime()));
-//			respDto.setCreatedTime(String.valueOf(crUserCreditInfo.getCreatedTime()));
-//			respDto.setUpdatedTime(String.valueOf(crUserCreditInfo.getUpdatedTime()));
 			respDto.setResult("S");
 			respDto.setResultMsg("查询成功");
 			return ResponseDto.successResp(respDto);
@@ -164,7 +166,7 @@ public class CreditQuotaManager {
 	public R customerCreditQuota(CustomerCreditQuotaReqDto req) {
 		try{
 			log.info("入参校验");
- 			req.validateParam();
+			req.validateParam();
 			//返回参数
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
 			respDto.setCanStage("Y");
@@ -179,11 +181,14 @@ public class CreditQuotaManager {
 				}
 			}else{
 				log.info("客户授信信息已存在!");
-				respDto.setDefaultQuota(creditInfo.getDefaultQuota().toString());
-				respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
-
+				if(CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(creditInfo.getCreditStatus())){
+					log.info("该客户已授信!");
+					respDto.setDefaultQuota(creditInfo.getDefaultQuota().toString());
+					respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
+					return R.ok(respDto);
+				}
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-				if(StringUtils.isNotEmpty(req.getOrderId())){
+			/*	if(StringUtils.isNotEmpty(req.getOrderId())){
 					R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
 					if(res.isFail()){
 						return R.failed("客户额度充足时，更新订单支付类型失败");
@@ -192,8 +197,8 @@ public class CreditQuotaManager {
 					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 						respDto.setCanStage("N");
 					}
-				}
-				return R.ok(respDto);
+				}*/
+
 			}
 			log.info("更新授信状态为授信中");
 			updateCrUserInfo(creditInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
@@ -232,8 +237,8 @@ public class CreditQuotaManager {
 				//todo 资方重复进件是否基于上次进件成功
 				respDto.setDefaultQuota(String.valueOf(creditAmt));
 				respDto.setUsableQuota(String.valueOf(creditAmt));
-
-				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
+				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+			/*	//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
 				if(StringUtils.isNotEmpty(req.getOrderId())){
 					R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
 					if(res.isFail()){
@@ -243,7 +248,7 @@ public class CreditQuotaManager {
 					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 						respDto.setCanStage("N");
 					}
-				}
+				}*/
 
 				return R.ok(respDto);
 			}
@@ -313,8 +318,10 @@ public class CreditQuotaManager {
 	}
 
 	//更新授信信息
-	public boolean updateCrUserInfo(CrUserCreditInfo crUserInfo,String status,BigDecimal defaultAmt,BigDecimal usableAmt) {
+	public boolean updateCrUserInfo(CrUserCreditInfo updateCreditInfo,String status,BigDecimal defaultAmt,BigDecimal usableAmt) {
 		//更新授信结果
+		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
+		crUserInfo.setUserCreditId(updateCreditInfo.getUserCreditId());
 		crUserInfo.setUpdatedTime(LocalDateTime.now());
 		crUserInfo.setCreditStatus(status);//已授信
 		if(defaultAmt.compareTo(BigDecimal.ZERO)>0){
@@ -355,15 +362,20 @@ public class CreditQuotaManager {
 	}
 
 	/**
-	 * 额度变更
+	 * 用户额度变更
+	 * @param req
+	 * @return
 	 */
+	@Transactional(rollbackFor = {Exception.class} )
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
-			//TODO 数据库自加自减
 			req.validateParam();
 			log.info("额度变更入参{}"+req);
 			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
 			String CUST_TYPE = UserTypeEnum.CUST_TYPE.getCode();
+			if(StringUtils.isEmpty(req.getMerchantId()) && StringUtils.isEmpty(req.getCustomerId())){
+				return R.failed("客户号和商户号不能同时为空！");
+			}
 			//根据商户号查询授信信息表
 			CrUserCreditInfo mchCreditInfo = null;
 			if(StringUtils.isNotEmpty(req.getMerchantId())){
@@ -371,6 +383,9 @@ public class CreditQuotaManager {
 				if(mchCreditInfo==null){
 					return R.failed("未查询到商户授信信息");
 				}
+			}
+			if(!CreditStatusEnum.CREDITED.getCode().equals(mchCreditInfo.getCreditStatus())){
+				return R.failed("该商户授信状态不正常，不能进行额度变更！");
 			}
 			CrUserCreditInfo custCreditInfo = null;
 			if(StringUtils.isNotEmpty(req.getCustomerId())){
@@ -380,11 +395,14 @@ public class CreditQuotaManager {
 					return R.failed("未查询到客户授信信息");
 				}
 			}
+			if(!CreditStatusEnum.CREDITED.getCode().equals(custCreditInfo.getCreditStatus())){
+				return R.failed("该客户授信状态不正常，不能进行额度变更！");
+			}
 			switch (req.getChangeType()) {
 				case "00":
-					return freezeQuota(req.getChangeAmout(),mchCreditInfo,custCreditInfo);
+					return freezeQuota(req.getChangeAmout(),mchCreditInfo);
 				case "01":
-					return dismissQuota(req.getChangeAmout(),mchCreditInfo,custCreditInfo);
+					return dismissQuota(req.getChangeAmout(),mchCreditInfo);
 				case "02":
 					return deductQuota(req.getChangeAmout(),mchCreditInfo,custCreditInfo);
 				case "03":
@@ -401,13 +419,21 @@ public class CreditQuotaManager {
 	/**
 	 * 冻结额度
 	 */
-	public R freezeQuota(BigDecimal freezeAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
+	public R freezeQuota(BigDecimal freezeAmt,CrUserCreditInfo mchCreditInfo) {
 		try{
+			if(null == mchCreditInfo) {
+				return R.ok();
+			}
 			//判断商户可用额度必须大于等于冻结额度
 			if(mchCreditInfo.getUsableQuota().compareTo(freezeAmt)==-1){
 				return R.failed("商户可用额度不足");
 			}
-			//判断客户可用额度必须大于等于冻结额度
+			QuotaChangeDto quotaChangeDto = new QuotaChangeDto();
+			quotaChangeDto.setUserCreditId(mchCreditInfo.getUserCreditId());
+			quotaChangeDto.setChangeAmout(freezeAmt);
+			crUserCreditInfoMapper.quotaChangeByMchFreeze(quotaChangeDto);
+
+			/*//判断客户可用额度必须大于等于冻结额度 后期修改---无需冻结客户额度
 			if(custCreditInfo.getUsableQuota().compareTo(freezeAmt)==-1){
 				return R.failed("客户可用额度不足");
 			}
@@ -415,10 +441,10 @@ public class CreditQuotaManager {
 			mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().subtract(freezeAmt));
 			mchCreditInfo.setFreezeQuota(mchCreditInfo.getFreezeQuota().add(freezeAmt));
 			crUserCreditInfoService.updateById(mchCreditInfo);
-			//客户可用额度=原可用额度-冻结额度，冻结额度=原冻结额度+冻结额度
+			//客户可用额度=原可用额度-冻结额度，冻结额度=原冻结额度+冻结额度 后期修改---无需冻结客户额度
 			custCreditInfo.setUsableQuota(custCreditInfo.getUsableQuota().subtract(freezeAmt));
 			custCreditInfo.setFreezeQuota(custCreditInfo.getFreezeQuota().add(freezeAmt));
-			crUserCreditInfoService.updateById(custCreditInfo);
+			crUserCreditInfoService.updateById(custCreditInfo);*/
 			return R.ok();
 		}catch (Exception e){
 			log.error("冻结额度失败！！！", e);
@@ -429,20 +455,26 @@ public class CreditQuotaManager {
 	/**
 	 * 解除额度冻结
 	 */
-	public R dismissQuota(BigDecimal dismissAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
+	public R dismissQuota(BigDecimal dismissAmt,CrUserCreditInfo mchCreditInfo) {
 		try{
 			if(mchCreditInfo.getFreezeQuota().subtract(dismissAmt).compareTo(BigDecimal.ZERO)<0){
 				log.info("解除额度大于冻结额度");
 				return R.failed("解除额度大于冻结额度！");
 			}
-			//商户可用额度=原可用额度+解除冻结额度，冻结额度=原冻结额度-解除冻结额度
+			if(null != mchCreditInfo) {
+				QuotaChangeDto quotaChangeDto = new QuotaChangeDto();
+				quotaChangeDto.setUserCreditId(mchCreditInfo.getUserCreditId());
+				quotaChangeDto.setChangeAmout(dismissAmt);
+				crUserCreditInfoMapper.quotaChangeByMchDismiss(quotaChangeDto);
+			}
+			/*//商户可用额度=原可用额度+解除冻结额度，冻结额度=原冻结额度-解除冻结额度
 			mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().add(dismissAmt));
 			mchCreditInfo.setFreezeQuota(mchCreditInfo.getFreezeQuota().subtract(dismissAmt));
 			crUserCreditInfoService.updateById(mchCreditInfo);
-			//客户可用额度=原可用额度+解除冻结额度，冻结额度=原冻结额度-解除冻结额度
+			//客户可用额度=原可用额度+解除冻结额度，冻结额度=原冻结额度-解除冻结额度 后期修改---无需解除冻结客户额度
 			custCreditInfo.setUsableQuota(custCreditInfo.getUsableQuota().add(dismissAmt));
 			custCreditInfo.setFreezeQuota(custCreditInfo.getFreezeQuota().subtract(dismissAmt));
-			crUserCreditInfoService.updateById(custCreditInfo);
+			crUserCreditInfoService.updateById(custCreditInfo);*/
 			return R.ok();
 		}catch (Exception e){
 			log.error("冻结额度失败！！！", e);
@@ -455,16 +487,38 @@ public class CreditQuotaManager {
 	 */
 	public R deductQuota(BigDecimal deductAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
-			if(mchCreditInfo.getFreezeQuota().subtract(deductAmt).compareTo(BigDecimal.ZERO)<0){
-				log.info("扣除额度大于冻结额度");
-				return R.failed("扣除额度大于冻结额度！");
+			if(StringUtils.isNotEmpty(mchCreditInfo.getMerchantId())){
+				if(mchCreditInfo.getFreezeQuota().subtract(deductAmt).compareTo(BigDecimal.ZERO)<0){
+					log.info("商户扣除额度大于冻结额度");
+					return R.failed("商户扣除额度大于冻结额度！");
+				}
 			}
-			//商户冻结额度=原冻结额度-扣除额度
+			if(StringUtils.isNotEmpty(mchCreditInfo.getMerchantId())){
+				if(mchCreditInfo.getUsableQuota().subtract(deductAmt).compareTo(BigDecimal.ZERO)<0){
+					log.info("客户扣除额度大于可用额度");
+					return R.failed("客户扣除额度大于可用额度！");
+				}
+			}
+			if(null != mchCreditInfo) {
+				QuotaChangeDto quotaChangeDtoMch = new QuotaChangeDto();
+				quotaChangeDtoMch.setUserCreditId(mchCreditInfo.getUserCreditId());
+				quotaChangeDtoMch.setChangeAmout(deductAmt);
+				crUserCreditInfoMapper.quotaChangeByMchDeduct(quotaChangeDtoMch);
+			}
+			if(null != custCreditInfo) {
+				QuotaChangeDto quotaChangeDtoCust = new QuotaChangeDto();
+				quotaChangeDtoCust.setUserCreditId(custCreditInfo.getUserCreditId());
+				quotaChangeDtoCust.setChangeAmout(deductAmt);
+				crUserCreditInfoMapper.quotaChangeByCustDeduct(quotaChangeDtoCust);
+			}
+
+	/*		//商户冻结额度=原冻结额度-扣除额度
 			mchCreditInfo.setFreezeQuota(mchCreditInfo.getFreezeQuota().subtract(deductAmt));
 			crUserCreditInfoService.updateById(mchCreditInfo);
-			//客户冻结额度=原冻结额度-扣除额度
-			custCreditInfo.setFreezeQuota(custCreditInfo.getFreezeQuota().subtract(deductAmt));
-			crUserCreditInfoService.updateById(custCreditInfo);
+			//客户冻结额度=原冻结额度-扣除额度----》变更 客户可用额度=原可用额度-扣除额度
+			//custCreditInfo.setFreezeQuota(custCreditInfo.getFreezeQuota().subtract(deductAmt));
+			custCreditInfo.setUsableQuota(custCreditInfo.getUsableQuota().subtract(deductAmt));
+			crUserCreditInfoService.updateById(custCreditInfo);*/
 			return R.ok();
 		}catch (Exception e){
 			log.error("冻结额度失败！！！", e);
@@ -477,8 +531,23 @@ public class CreditQuotaManager {
 	 */
 	public R recoverQuota(BigDecimal recoverAmt,CrUserCreditInfo mchCreditInfo,CrUserCreditInfo custCreditInfo) {
 		try{
+			List<QuotaChangeDto> quotaChangeDtoList = new ArrayList<>();
+			if(null != mchCreditInfo) {
+				QuotaChangeDto quotaChangeDtoMch = new QuotaChangeDto();
+				quotaChangeDtoMch.setUserCreditId(mchCreditInfo.getUserCreditId());
+				quotaChangeDtoMch.setChangeAmout(recoverAmt);
+				quotaChangeDtoList.add(quotaChangeDtoMch);
+			}
+			if(null != custCreditInfo) {
+				QuotaChangeDto quotaChangeDtoCust = new QuotaChangeDto();
+				quotaChangeDtoCust.setUserCreditId(custCreditInfo.getUserCreditId());
+				quotaChangeDtoCust.setChangeAmout(recoverAmt);
+				quotaChangeDtoList.add(quotaChangeDtoCust);
 
-			if(null != mchCreditInfo){
+			}
+			crUserCreditInfoMapper.quotaChangeByRecover(quotaChangeDtoList);
+
+		/*	if(null != mchCreditInfo){
 				//商户可用额度=原可用额度+恢复额度
 				mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().add(recoverAmt));
 				crUserCreditInfoService.updateById(mchCreditInfo);
@@ -487,7 +556,7 @@ public class CreditQuotaManager {
 				//客户可用额度=原可用额度+恢复额度
 				custCreditInfo.setUsableQuota(custCreditInfo.getUsableQuota().add(recoverAmt));
 				crUserCreditInfoService.updateById(custCreditInfo);
-			}
+			}*/
 			return R.ok();
 		}catch (Exception e){
 			log.error("冻结额度失败！！！", e);
@@ -515,7 +584,7 @@ public class CreditQuotaManager {
 				return R.failed("该客户未做授信，无法申请借款");
 			}
 			//冻结额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			/*QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
 			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
 			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
 			quotaChangeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
@@ -524,7 +593,7 @@ public class CreditQuotaManager {
 			log.info("冻结额度出参：{}",result);
 			if(result.isFail()){
 				throw new CreditException(CreditError.FREEZE_QUOTA_FAILD);
-			}
+			}*/
 			CustBorrowApply custBorrowApply = new CustBorrowApply();
 			if(StringUtils.isEmpty(reqDto.getCurrency())){
 				custBorrowApply.setCurrency("CNY");
@@ -596,5 +665,84 @@ public class CreditQuotaManager {
 			respDto.setCanStage("N");
 		}
 		return R.ok(respDto);
+	}
+
+
+
+	/**
+	 * 可支付时更新订单信息
+	 * @return
+	 */
+	public R updateOrderInfoBeforePay(UpdateOrderInfoBeforePayReqDto reqDto){
+		try {
+			log.info("开始该订单的资方申请借款：{}",reqDto);
+			UpdateOrderInfoBeforePayRespDto respDto = new UpdateOrderInfoBeforePayRespDto();
+			//查询订单表信息
+			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(reqDto.getOrderId());
+			R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
+			if(r.isFail()){
+				return R.failed("订单信息查询失败！");
+			}
+			if(reqDto.getCanStage().equals("N")){
+				log.info("全额付则更新ip及设备信息");
+				//更新订单表
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(reqDto.getOrderId());
+				payOrderUpdateReqDto.setDevcInfo(reqDto.getDevcInfo());
+				R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+				if(result.isFail()){
+					return R.failed("订单信息更新失败！");
+				}
+				return R.ok();
+			}
+
+			log.info("分期付则向资方申请借款");
+			PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+			// 计算借款总金额
+			BigDecimal repayAmt = orderLogPay.getOrderSumAmt().subtract(reqDto.getOrderPayAmt());
+			log.info("该订单借款总金额：{}",repayAmt);
+
+			CustBorrowApplyReqDto custBorrowApplyReqDto = new CustBorrowApplyReqDto();
+			BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
+			//设备信息
+			AntifraudDataDto antifraudDataDto = JSONUtil.toBean(reqDto.getDevcInfo(),AntifraudDataDto.class);
+			custBorrowApplyReqDto.setDevcInfo(antifraudDataDto);
+			custBorrowApplyReqDto.setBorrowAmt(repayAmt.toString());
+			//场景信息
+			ScenesInfo scenesInfo = new ScenesInfo();
+			scenesInfo.setStoreId(orderLogPay.getStoreId());//门店编号
+			scenesInfo.setStoreName(orderLogPay.getStoreName());//门店名称
+			custBorrowApplyReqDto.setScenesInfo(JSONUtil.toJsonStr(scenesInfo));
+			//订单信息
+			OrderInfoDto orderInfoDto = new OrderInfoDto();
+			BeanUtils.copyProperties(orderLogPay,orderInfoDto);
+			orderInfoDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());
+			orderInfoDto.setCreatedTime(orderLogPay.getCreatedTime());
+			custBorrowApplyReqDto.setOrderInfo(orderInfoDto);
+			log.info("客户借款申请入参：{}",custBorrowApplyReqDto);
+			R resultRespDto = borrowApply(custBorrowApplyReqDto);
+			log.info("客户借款申请出参：{}",resultRespDto);
+			if(null == resultRespDto || "F".equals(resultRespDto.isFail())){
+				return R.failed("客户借款申请失败！");
+			}else {
+				respDto.setCanStage("Y");
+				//更新订单表
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(reqDto.getOrderId());
+				payOrderUpdateReqDto.setBizType(BizTypeEnum.STAGE.getCode());
+				payOrderUpdateReqDto.setOrderPayAmt(reqDto.getOrderPayAmt());
+				payOrderUpdateReqDto.setPayAmt(reqDto.getOrderPayAmt());
+				payOrderUpdateReqDto.setDevcInfo(reqDto.getDevcInfo());
+				R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+				if(result.isFail()){
+					return R.failed("订单信息更新失败！");
+				}
+			}
+			return R.ok(respDto);
+		} catch (Exception e) {
+			log.info("资方申请借款失败",e);
+			return R.failed("客户借款申请失败！");
+		}
 	}
 }

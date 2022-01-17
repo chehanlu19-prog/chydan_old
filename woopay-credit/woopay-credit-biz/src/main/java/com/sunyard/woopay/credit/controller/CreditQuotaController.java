@@ -73,7 +73,9 @@ public class CreditQuotaController {
     @PostMapping(value = "/inner/user/quota/query")
     public ResponseDto userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req) {
         log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
-        return creditQuotaManager.userCreditQuotaQuery(req);
+		ResponseDto result = creditQuotaManager.userCreditQuotaQuery(req);
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(result));
+        return result;
     }
 
     /**
@@ -201,7 +203,7 @@ public class CreditQuotaController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "还款时更新还款计划", notes = "还款时更新还款计划")
-	@PostMapping(value = "/repayment/notify")
+	@PostMapping(value = "/repayment/plan/update")
 	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto) {
 		log.info("还款时更新还款计划请求参数:{}", JSON.toJSON(reqDto));
 		return notifyManager.repaymentPlanUpdate(reqDto);
@@ -228,5 +230,17 @@ public class CreditQuotaController {
 	public R quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
 		log.info("判断额度是否足够请求参数:{}", JSON.toJSON(reqDto));
 		return creditQuotaManager.quatoIsEnough(reqDto);
+	}
+
+
+	/**
+	 * 可支付时更新订单信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "可支付时更新订单信息", notes = "可支付时更新订单信息")
+	@PostMapping(value = "/update/orderInfo/before/pay")
+	public R updateOrderInfoBeforePay(@RequestBody UpdateOrderInfoBeforePayReqDto reqDto) {
+		log.info("可支付时更新订单信息请求参数:{}", JSON.toJSON(reqDto));
+		return creditQuotaManager.updateOrderInfoBeforePay(reqDto);
 	}
 }

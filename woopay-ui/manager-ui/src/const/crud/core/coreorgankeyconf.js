@@ -83,7 +83,7 @@ export const tableOption = {
       "label": "机构密钥",
       "prop": "organKey",
       "span": 12,
-      display:false,
+      // display:false,
       addDisplay:false,
       hide:true
 
@@ -99,6 +99,7 @@ export const tableOption = {
         },
         { max: 32, message: '长度在 32 个字符内', trigger: 'blur' }
       ],
+			display:false,
       addDisplay:false,
       hide:true
     },

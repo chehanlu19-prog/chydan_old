@@ -23,13 +23,17 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.tree.Tree;
 import cn.hutool.core.lang.tree.TreeNode;
 import cn.hutool.core.lang.tree.TreeUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.admin.api.dto.SysDeptDto;
 import com.sunyard.woopay.admin.api.entity.SysDept;
 import com.sunyard.woopay.admin.api.entity.SysDeptRelation;
 import com.sunyard.woopay.admin.mapper.SysDeptMapper;
 import com.sunyard.woopay.admin.service.SysDeptRelationService;
 import com.sunyard.woopay.admin.service.SysDeptService;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.datascope.DataScope;
 import lombok.AllArgsConstructor;
@@ -117,7 +121,17 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
         return Boolean.TRUE;
     }
 
-    /**
+	@Override
+	public R<SysDept> getDeptInfo(SysDeptDto sysDeptDto) {
+		QueryWrapper<SysDept> sysDeptQueryWrapper=new QueryWrapper<>();
+		sysDeptQueryWrapper.eq(sysDeptDto.getDeptId()!=null,"dept_id",sysDeptDto.getDeptId())
+				.eq(sysDeptDto.getName()!=null,"name",sysDeptDto.getName())
+				.eq(sysDeptDto.getOrganId()!=null,"organ_id",sysDeptDto.getOrganId());
+		sysDeptQueryWrapper.eq("del_flag",DeletedFlagEnum.DEFAULT.getCode());
+		return R.ok(this.getOne(sysDeptQueryWrapper));
+	}
+
+	/**
      * 查询全部部门树
      *
      * @param organType
@@ -128,10 +142,16 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
     public List<Tree<Integer>> selectTree(String organType, String organId, String deptType) {
         // 查询全部部门
         List<SysDept> deptAllList = null;
-        if (StringUtils.isEmpty(organType) || StringUtils.isEmpty(organId) || StringUtils.isEmpty(deptType)) {
+        if (StringUtils.isEmpty(organType) || StringUtils.isEmpty(organId)) {
             deptAllList = deptMapper.selectList(Wrappers.emptyWrapper());
         } else {
-            deptAllList = deptMapper.selectList(Wrappers.<SysDept>lambdaQuery().eq(SysDept::getOrganType, organType).eq(SysDept::getOrganId, organId).eq(SysDept::getDeptType, deptType));
+            QueryWrapper<SysDept> queryWrapper = new QueryWrapper<>();
+            queryWrapper.eq("organ_type", organType);
+            queryWrapper.eq("organ_id", organId);
+            if(StringUtils.isNotEmpty(deptType)){
+                queryWrapper.eq("dept_type", deptType);
+            }
+            deptAllList = deptMapper.selectList(queryWrapper);
         }
         // 查询数据权限内部门
         List<Integer> deptOwnIdList = deptMapper.selectListByScope(Wrappers.emptyWrapper(), new DataScope()).stream()

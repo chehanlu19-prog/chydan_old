@@ -61,7 +61,7 @@ public interface CoreFeign {
 	R<CoreCustomerInf> queryCustomerInfByCondition(@RequestBody CoreCustomerInf reqDto);
 
 	/**
-	 * 查询客户信息
+	 * 根据静态码查询门店信息
 	 * @param reqDto
 	 * @return
 	 */
@@ -70,4 +70,7 @@ public interface CoreFeign {
 
 	@PostMapping(value = "/coreInnerInvoke/pay/meth/inner")
 	R<PayMethResultDto> queryPayMethodsInner(@RequestBody PayMethQueryDto apiReqDto);
+
+	@PostMapping(value = "/coreInnerInvoke/query/store")
+	R<CoreStoreInfo> queryStaticStore(@RequestBody CoreStoreInfo coreStoreInfo);
 }

@@ -1,39 +1,43 @@
 package com.sunyard.woopay.service.core.manager;
 
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpResponse;
+import cn.hutool.http.HttpUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.admin.api.entity.SysFile;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrganStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.StaticCodeStatus;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.security.service.WoopayUser;
-import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto;
+import com.sunyard.woopay.data.po.StoreStaticCodeDto;
+import com.sunyard.woopay.service.core.dto.req.ReGeneStaticCodeReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeSaveDto;
 import com.sunyard.woopay.service.core.dto.resp.StaticCodeFlagRespDto;
-import com.sunyard.woopay.service.core.service.CoreCodeBindInfoService;
-import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
-import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import com.sunyard.woopay.service.core.service.*;
 import com.sunyard.woopay.service.core.utils.ZipUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletResponse;
 import java.awt.image.BufferedImage;
 import java.io.*;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 import static com.sunyard.woopay.common.core.util.StringUtils.isNotEmpty;
 import static com.sunyard.woopay.service.core.utils.PersonQrcodeGeneUtils.generateQrCode;
@@ -42,11 +46,22 @@ import static com.sunyard.woopay.service.core.utils.PersonQrcodeGeneUtils.genera
 @Service
 @Slf4j
 public class CoreCodeInfoManager {
+	/**
+	 * 云霖背景图片下载地址
+	 */
+	@Value("${staticCode.yunlinBpUrl}")
+	private String yunlinBpUrl;
 
-//	@Value("${staticCode.url}")
+	/**
+	 * 静态二维码链接
+	 */
+	@Value("${staticCode.url}")
 	private String staticCodeUrl;
 
-//	@Value("${staticCode.tempDir}")
+	/**
+	 * 静态二维码本地服务器临时存放目录
+	 */
+	@Value("${staticCode.tempDir}")
 	private String staticCodeTempDir;
 
 	@Autowired
@@ -62,114 +77,167 @@ public class CoreCodeInfoManager {
 	private CoreStoreInfoService coreStoreInfoService;
 
 	@Autowired
-	private CoreCodeBindInfoService coreCodeBindInfoService;
+	private CoreCodeInfoService coreCodeInfoService;
+
+	@Autowired
+	private SysFileService sysFileService;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
+	public R<String> saveStatCodeInfo(WoopayUser woopayUser, StatCodeSaveDto statCodeSaveDto) {
 
-	public R<String> saveStatCodeInfo(StatCodeSaveDto statCodeSaveDto) {
-		WoopayUser woopayUser = SecurityUtils.getUser();
+		if (Objects.isNull(woopayUser) || Objects.isNull(woopayUser.getOrganId())) {
+			R.failed("登录信息异常，请重新登录");
+		}
+		log.info("静态码生成，机构号{}，请求参数{}", woopayUser.getOrganId(), JSONUtil.toJsonStr(statCodeSaveDto));
 
-		CoreOrganInfo coreOrganInfoQueryDto = new CoreOrganInfo();
-		coreOrganInfoQueryDto.setOrganId(statCodeSaveDto.getOrganId());
-		coreOrganInfoQueryDto.setType("M");
-		CoreOrganInfo coreOrganInfo = coreOrganInfoService.queryOrgInfo(coreOrganInfoQueryDto);
-
+		QueryWrapper<CoreOrganInfo> organQueryWrapper = new QueryWrapper<>();
+		organQueryWrapper.eq("organ_id", woopayUser.getOrganId());
+		organQueryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
+		CoreOrganInfo coreOrganInfo = coreOrganInfoService.getBaseMapper().selectOne(organQueryWrapper);
 		if (coreOrganInfo == null) {
 			R.failed("机构信息不存在！");
 		}
+
 		if (OrganStatusEnum.NORMAL.getStatus().equals(coreOrganInfo.getStatus())) {
-			R.failed("非正常机构状态！");
+			R.failed("非启用状态机构不允许生成静态码！");
 		}
 
+		// 判断批量生成还是单个生成
+		List<CoreStoreInfo> storeList = queryNeedGennerateStore(woopayUser, statCodeSaveDto);
+		if (Objects.isNull(storeList) || storeList.size() == 0) {
+			return R.failed("没有需要待生成的门店收款码！");
+		}
+
+		String temBgPicSavePath = null;
+		try {
+			// 获取背景图片(云霖提供)
+			temBgPicSavePath = downloadBgPic(woopayUser);
+
+			// 生成静态码
+			for (int i = 0; i < storeList.size(); i++) {
+				try {
+					coreCodeInfoService.generateStaticCodePicAndSave(woopayUser, temBgPicSavePath, storeList.get(i));
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+				log.info("商户：{}下的门店：{}生成静态码异常", woopayUser.getOrganId(), storeList.get(i).getOrganId());
+			}
+
+			// 删除临时文件
+			File temBgPicSaveFile = new File(temBgPicSavePath);
+			boolean delete = temBgPicSaveFile.delete();
+			log.info("删除临时商户静态码背景图片 {}", delete);
+			log.info("静态码生成成功，机构号{}", woopayUser.getOrganId());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return R.failed(e.getMessage());
+		}
+		return R.ok();
+	}
+
+	/**
+	 * 下载背景图片
+	 * @param woopayUser
+	 * @return
+	 */
+	private String downloadBgPic(WoopayUser woopayUser) throws Exception{
+		String downloadBackPicUrl = yunlinBpUrl + "?accountBookId=" + woopayUser.getOrganId();
+		log.info("从云霖获取商户：{}背景图片链接地址：{}", woopayUser.getOrganId(), downloadBackPicUrl);
+		HttpRequest httpRequest = HttpUtil.createGet(downloadBackPicUrl);
+		HttpResponse httpResponse = httpRequest.execute();
+		if (Objects.isNull(httpResponse)) {
+			throw new Exception("获取商户静态码背景图片异常 1");
+		}
+		String body = httpResponse.body();
+		if (StringUtils.isEmpty(body)) {
+			throw new Exception("获取商户静态码背景图片异常 2");
+		}
+		JSONObject jsonObject = JSONUtil.parseObj(body);
+		String yunlinBgPicPath = jsonObject.getStr("data");
+		log.info("商户：{} 获取到静态码背景图片下载地址 {}", woopayUser.getOrganId(), yunlinBgPicPath);
+
+		String bgPicName = woopayUser.getOrganId() + LocalDateTime.now().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
+		String temBgPicSavePath = staticCodeTempDir + bgPicName;
+		InputStream inputStream = null;
+		BufferedOutputStream outputStream = null;
+		try {
+			URL bpPicUrl = new URL(yunlinBgPicPath);
+			inputStream = bpPicUrl.openStream();
+			outputStream = new BufferedOutputStream(new FileOutputStream(temBgPicSavePath));
+
+			byte[] buffer = new byte[1024];
+			int read = inputStream.read(buffer);
+			while (read != -1) {
+				outputStream.write(buffer, 0, read);
+				read = inputStream.read(buffer);
+			}
+			outputStream.flush();
+		} catch (IOException e) {
+			e.printStackTrace();
+			throw new Exception("生成静态码异常-商户背景图片下载异常");
+		}finally {
+			if (outputStream != null) {
+				try {
+					outputStream.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+			if (inputStream != null) {
+				try {
+					inputStream.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		return temBgPicSavePath;
+	}
+
+	private List<CoreStoreInfo> queryNeedGennerateStore(WoopayUser woopayUser, StatCodeSaveDto statCodeSaveDto) {
 		List<CoreStoreInfo> storeList = new LinkedList<>();
 		if (isNotEmpty(statCodeSaveDto.getStoreId())) {
 			// 单个门店生成
 			QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
 			queryWrapper.eq("store_id", statCodeSaveDto.getStoreId());
+			queryWrapper.eq("organ_id", woopayUser.getOrganId());
+			queryWrapper.eq("static_code_flag", StaticCodeFlagEnum.NOT_GENERATE.getFlag());
+			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 			CoreStoreInfo coreStoreInfo = coreStoreInfoService.getBaseMapper().selectOne(queryWrapper);
 			storeList.add(coreStoreInfo);
 		} else {
 			// 批量生成
-			storeList = coreStoreInfoService.queryStoreInfoListByOrganId(statCodeSaveDto.getOrganId());
+			QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("organ_id", woopayUser.getOrganId());
+			queryWrapper.eq("static_code_flag", StaticCodeFlagEnum.NOT_GENERATE.getFlag());
+			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
+			storeList = coreStoreInfoService.getBaseMapper().selectList(queryWrapper);
 		}
-
-		// 获取背景图片(云霖提供) TODO
-		String bgPic = "F:\\codeImage\\bgImg.jpg";
-		// 跳转地址
-		staticCodeUrl = "https://open.weixin.qq.com/sns/getexpappinfo?appid=wxd6c1b326a0ad386d&path=pages%2Fhome%2Fhome.html#wechat-redirect";
-		staticCodeTempDir = "F:\\codeImageTmp";
-
-		for (CoreStoreInfo coreStoreInfo : storeList) {
-			// 1.新增数据记录到静态码数据表
-			String codeId = sequence.nextNo();
-			CoreCodeInfo coreCodeInfo = new CoreCodeInfo();
-			coreCodeInfo.setCodeId(codeId);
-			coreCodeInfo.setStatus(StaticCodeStatus.OPEN.getCode());
-			coreCodeInfo.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
-			coreOrganInfoService.saveInfo(coreOrganInfo);
-
-			// 2.静态码绑定门店
-			CoreCodeBindInfo coreCodeBindInfo = new CoreCodeBindInfo();
-			coreCodeBindInfo.setCodeId(codeId);
-			coreCodeBindInfo.setStoreId(coreStoreInfo.getStoreId());
-			coreCodeBindInfo.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
-			LocalDateTime localDateTime = LocalDateTime.now();
-			coreCodeBindInfoService.getBaseMapper().insert(coreCodeBindInfo);
-
-			// 3.静态码图片上传文件服务器
-			BufferedImage qrCode = generateQrCode(staticCodeUrl, 300, 300, 0);
-			String staticFileName = coreStoreInfo.getStoreName() + localDateTime.format
-					(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24))+".jpg";
-			String staticCodeTempFilePath = staticCodeTempDir+ File.separator+staticFileName;
-
-			generateStaticCode(qrCode, bgPic, coreStoreInfo.getStoreName(), staticCodeTempFilePath);
-			File file = new File(staticCodeTempFilePath);
-			boolean upload = ossService.upload(staticFileName, file);
-			// 4.文件上传后落库
-//			CoreBizFile coreBizFile=new CoreBizFile();
-			String fileId=sequence.nextNo();
-//			coreBizFile.setId(fileId);
-//			coreBizFile.setBucketName(ossProperties.getBucketName());
-//			coreBizFile.setBizDate(DateUtils.getDate());
-//			coreBizFile.setBizFile(staticFileName);
-//			coreBizFile.setBizType("02");
-//			coreBizFile.setDeletedFlag("0");
-//			coreBizFile.setStatus("0");
-//			coreBizFile.setTotalCnt("1");
-//			coreBizFile.setOrganId(woopayUser.getOrganId());
-//			coreBizFile.setCreatedTime(LocalDateTime.now());
-//			coreBizFile.setUpdatedTime(LocalDateTime.now());
-//			log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
-
-			SysFile sysFile = new SysFile();
-			sysFile.setId(Long.getLong(fileId));
-			sysFile.setFileName(staticFileName);
-			sysFile.setBucketName(ossProperties.getBucketName());
-			sysFile.setOriginal(staticFileName);
-			sysFile.setType("png");
-			sysFile.setFileSize(file.length());
-			sysFile.setCreateUser(woopayUser.getUsername());
-			sysFile.setCreateTime(LocalDateTime.now());
-			sysFile.setDelFlag(Integer.valueOf(DeletedFlagEnum.DEFAULT.getCode()));
-
-			// 5.更新门店二维码生成状态
-			coreStoreInfoService.getBaseMapper().updateById(coreStoreInfo);
-		}
-
-		return R.ok();
+		return storeList;
 	}
 
-	public void downloadStaticCode(StatCodeDownloadReqDto statCodeDownloadReqDto,
+	/**
+	 * 下载静态码图片
+	 * @param woopayUser
+	 * @param statCodeDownloadReqDto
+	 * @param response
+	 */
+	public void downloadStaticCode(WoopayUser woopayUser, StatCodeDownloadReqDto statCodeDownloadReqDto,
 								   HttpServletResponse response) {
-		WoopayUser user = SecurityUtils.getUser();
+		String storeId = null;
+		if (statCodeDownloadReqDto != null) {
+			storeId = statCodeDownloadReqDto.getStoreId();
+		}
+
+		log.info("商户{}下载静态二维码请求参数: {}", woopayUser.getOrganId(), isNotEmpty(storeId) ? storeId : " ");
+
+		List<StoreStaticCodeDto> coreCodeInfoList = coreCodeInfoService.queryAllStaticCodeInfoByCondition(woopayUser.getOrganId(), storeId);
 		InputStream fis = null;
-		String tempPath = "F:\\codeImageConcurrent1";
 		// 1.生成ZIP文件
-		String zipFileName = generateStaticZipCodeFile(user.getOrganId(),
-				statCodeDownloadReqDto.getStoreId(), tempPath);
+		String zipFileName = generateStaticZipCodeFile(coreCodeInfoList, woopayUser.getOrganName(), staticCodeTempDir);
 		File file = new File(zipFileName);
 		// 2.返回压缩包流文件
 		try {
@@ -180,7 +248,6 @@ public class CoreCodeInfoManager {
 			response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(file.getName(), "UTF-8"));
 			response.setHeader("Content-Length", "" + file.length());
 			response.setContentType("application/octet-stream");
-			response.setHeader("Access-Control-Allow-Origin", "*");
 
 			OutputStream oStream = new BufferedOutputStream(response.getOutputStream());
 			oStream.write(buffer);
@@ -190,7 +257,7 @@ public class CoreCodeInfoManager {
 			fis.close();
 
 			boolean delete = file.delete();
-			log.info("删除文件-------" + file.getName() + delete);
+			log.info("删除文件-------{},{}", file.getName(), delete);
 			return;
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
@@ -211,28 +278,25 @@ public class CoreCodeInfoManager {
 
 	/**
 	 * 生成ZIP压缩文件
-	 * @param organId 机构号
-	 * @param storeId 门店号
+	 *
 	 * @param temFolder 临时保存文件夹
 	 */
-	public String generateStaticZipCodeFile(String organId, String storeId,String temFolder) {
+	private String generateStaticZipCodeFile(List<StoreStaticCodeDto> storeStaticCodeList, String organName, String temFolder) {
 		// 1.从文件服务器下载所有需要的文件到临时目录
-		ArrayList<String> filesList = new ArrayList<>();
-		filesList.add("苹方.png");
-		filesList.add("飞跃(长沙悦方店)20220113140059.png");
-
+		String timeStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24));
+		String zipFileName = temFolder + File.separator + timeStr + organName + ".zip";
 
 		ArrayList<File> temFileList = new ArrayList<>();
-		String timeStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-		String zipFileName = temFolder + File.separator + timeStr + organId + ".zip";
-		for (int i = 0; i < filesList.size(); i++) {
-			File tempFile = ossService.download(filesList.get(i), temFolder);
-			temFileList.add(tempFile);
+		for (StoreStaticCodeDto storeStaticCodeDto : storeStaticCodeList) {
+			if (StringUtils.isNotEmpty(storeStaticCodeDto.getBucketName()) && StringUtils.isNotEmpty(storeStaticCodeDto.getFileName())) {
+				File tempFile = ossService.download(storeStaticCodeDto.getFileName(), temFolder);
+				ossService.download(storeStaticCodeDto.getBucketName(), storeStaticCodeDto.getFileName(), temFolder);
+				temFileList.add(tempFile);
+			}
 		}
 
 		// 2.打包zip文件
 		try {
-			zipFileName = "F:\\codeImageConcurrent1\\是否中文乱码的Ha.zip";
 			ZipUtils.genZip(temFileList, zipFileName);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -244,27 +308,93 @@ public class CoreCodeInfoManager {
 	/**
 	 * 查询是否所有门店已生成静态二维码
 	 *
-	 * @param woopayUser
 	 * @return
 	 */
-	public R<StaticCodeFlagRespDto> allStoreStaticCodeGeneQuery(WoopayUser woopayUser) {
+	public R<StaticCodeFlagRespDto> queryNotGenerateStaticCodeNum(WoopayUser woopayUser) {
 		QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
-		queryWrapper.eq("organId", woopayUser.getOrganId());
-		Integer countStore = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
+		queryWrapper.eq("organ_id", woopayUser.getOrganId());
+		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
+		Integer totalStore = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
 
 		// 门店二维码生成标记
-		// queryWrapper.eq();
-		Integer alreadyGenerate = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
-
-		int didNotGenerate = countStore - alreadyGenerate;
+		queryWrapper.eq("static_code_flag", "1");
+		Integer alreadyGenerateNum = coreStoreInfoService.getBaseMapper().selectCount(queryWrapper);
+		int notGenerateNum = totalStore - alreadyGenerateNum;
 
 		StaticCodeFlagRespDto resp = new StaticCodeFlagRespDto();
-		if (didNotGenerate == 0) {
-			resp.setFlag(String.valueOf(true));
-			return R.ok(resp);
-		}
+		resp.setNotGenerateNum(notGenerateNum);
 		resp.setFlag(String.valueOf(false));
-		resp.setNum(didNotGenerate);
-		return R.failed(resp);
+		if (notGenerateNum == 0) {
+			resp.setFlag(String.valueOf(true));
+		}
+		return R.ok(resp);
+	}
+
+	@Transactional
+	public R reGenerateStatCodeInfo(WoopayUser woopayUser, ReGeneStaticCodeReqDto reqDto) {
+		if (Objects.isNull(woopayUser) || Objects.isNull(woopayUser.getOrganId())) {
+			R.failed("登录信息异常，请重新登录");
+		}
+		log.info("静态码生成，机构号{}，请求参数{}", woopayUser.getOrganId(), JSONUtil.toJsonStr(reqDto));
+
+		QueryWrapper<CoreOrganInfo> organQueryWrapper = new QueryWrapper<>();
+		organQueryWrapper.eq("organ_id", woopayUser.getOrganId());
+		CoreOrganInfo coreOrganInfo = coreOrganInfoService.getBaseMapper().selectOne(organQueryWrapper);
+		if (coreOrganInfo == null) {
+			R.failed("机构信息不存在！");
+		}
+
+		if (OrganStatusEnum.NORMAL.getStatus().equals(coreOrganInfo.getStatus())) {
+			R.failed("非启用状态机构不允许生成静态码！");
+		}
+
+		try {
+			String temBgPicSavePath = downloadBgPic(woopayUser);
+			QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("organ_id", woopayUser.getOrganId());
+			queryWrapper.eq("store_id", reqDto.getStoreId());
+			CoreStoreInfo coreStoreInfo = coreStoreInfoService.getBaseMapper().selectOne(queryWrapper);
+
+
+			StaticCodeFilePathQueryDto staticCodeFilePathQueryDto = coreCodeInfoService.queryStaticCodeFile(coreStoreInfo.getId());
+			// 1.2 生成新的二维码图片
+			BufferedImage qrCode = generateQrCode(staticCodeUrl + "&code=" + staticCodeFilePathQueryDto.getCodeId(), 300, 300, 0);
+			String staticFileName = coreStoreInfo.getStoreName() + LocalDateTime.now().format
+					(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
+			String staticCodeTempFilePath = staticCodeTempDir + File.separator + staticFileName;
+			generateStaticCode(qrCode, temBgPicSavePath, coreStoreInfo.getStoreName(), staticCodeTempFilePath);
+			File tempFile = new File(staticCodeTempFilePath);
+			boolean upload = ossService.upload(staticFileName, tempFile);
+			if (!upload) {
+				log.info("上传文件服务器失败！文件名: {}", staticFileName);
+			} else {
+				log.info("上传文件服务器成功！文件名：{}", staticFileName);
+			}
+			tempFile.delete();
+
+
+			// 2. 查找原二维码文件的地址，删除在文件服务器上的文件
+			if (staticCodeFilePathQueryDto != null) {
+				boolean deleteFile = ossService.deleteFile(staticCodeFilePathQueryDto.getFileName(), staticCodeFilePathQueryDto.getBucketName());
+				log.info("删除原静态二维码图片 {}", deleteFile);
+			}
+
+			// 3. 更新文件记录表对应文件路径和名称
+			SysFile sysFile = new SysFile();
+			sysFile.setId(Long.valueOf(staticCodeFilePathQueryDto.getId()));
+			sysFile.setFileName(staticFileName);
+			sysFile.setBucketName(ossProperties.getBucketName());
+			sysFile.setUpdateTime(LocalDateTime.now());
+			sysFile.setUpdateUser(woopayUser.getUsername());
+			int result = sysFileService.getBaseMapper().updateById(sysFile);
+
+			if (result > 0) {
+				return R.ok("重新生成二维码成功");
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return R.failed("重新生成二维码失败");
 	}
 }

@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
+import com.sunyard.woopay.credit.dto.req.RefundReqDto;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
@@ -36,6 +37,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -113,6 +115,15 @@ public class RefundNotifyManager {
 			if (!updateRefundStatus(orderLogRefund,reqDto)){
 				return R.failed("更新退款订单流水号失败！");
 			}
+			//TODO 退还款通知信贷
+			log.info("退还款单的时候，需要调信贷，客户退款通知");
+			if(orderLogRefund.getRefundType().equals("01")){
+				NotifyService notifyService = notifyServiceMap.get("cust");
+				if(notifyService == null){
+					throw new RuntimeException("不支持该交易类型");
+				}
+				notifyService.sendMessage(JSONUtil.toJsonStr(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId())));
+			}
 			log.info("根据订单编号的父订单编号查询所有子退款订单！");
 			QueryWrapper fWrapper = new QueryWrapper();
 			fWrapper.eq("prnt_refund_id",orderLogRefund.getPrntRefundId());
@@ -124,10 +135,20 @@ public class RefundNotifyManager {
 			log.info("判断退款是否成功标志：",flag);
 			if(flag){
 				boolean prntFlag = true;
+				//还款订单信息
+				RefundReqDto.RefundOrderIdList refundOrderIdList = new RefundReqDto.RefundOrderIdList();
+				List<RefundReqDto.RefundOrderIdList> list = new ArrayList<>();
 				for(OrderLogRefund orderLogRefund1:orderLogRefundList){
 					if(!orderLogRefund1.getRefundId().equals(orderLogRefund1.getPrntRefundId())){
 						if(!RefundStatusEnum.REFUND_SUCCESS.getCode().equals(orderLogRefund1.getRefundStatus())){
 							prntFlag = false;
+						}
+						//当退款类型为还款时
+						if("01".equals(orderLogRefund1.getRefundType())){
+							OrderLogPay repayLog = orderLogPayService.getById(orderLogRefund1.getRefundOriOrderId());
+							refundOrderIdList.setRefundOrderId(orderLogRefund1.getRefundId());
+							refundOrderIdList.setRepayOrderId(repayLog.getRepayPlanId());
+							list.add(refundOrderIdList);
 						}
 					}
 				}
@@ -174,46 +195,21 @@ public class RefundNotifyManager {
 				log.info("更新主订单表的状态为-退款成功");
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 
-				log.info("退还款单的时候，需要调信贷，客户退款通知");
-				// todo 退还款时此处代码有问题，需修改
-				if(orderLogRefund.getRefundType().equals("01")){
-				/*	R refundNotify = intoFeign.custRefundNotify(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId()), SecurityConstants.FROM_IN);
-					if(refundNotify.isFail()){
-						return R.failed(RespCode.FAIL.value(), "调信贷中心：【客户退款通知失败】");
-					}*/
-					NotifyService notifyService = notifyServiceMap.get("cust");
-					if(notifyService == null){
-						throw new RuntimeException("不支持该交易类型");
-					}
-					notifyService.sendMessage(JSONUtil.toJsonStr(refundNotifyReqDto(orderLogRefund,orderLogGallery.getOrderId())));
-				}else if(orderLogRefund.getRefundType().equals("00")
-						&& BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
-					//TODO 根据退款父订单号、退款状态（退分期）查询是否存在还款单，若不存在还款单则恢复额度
-					QueryWrapper orderQuery = new QueryWrapper();
-					orderQuery.eq("prnt_refund_id",orderLogRefund.getPrntRefundId());
-					orderQuery.eq("refund_type","01");
-					List<OrderLogPay> logPay = orderLogPayService.list(orderQuery);
-					if(logPay.size()<=0){
-						//调信贷中心 恢复额度
-						creditQuotaRecover(orderLogPay);
-						OrderLogPay creditOrdPay = new OrderLogPay();
-						//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除 03 恢复额度
-						creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.RECOVER.getCode());
-						//更新订单表的额度变更状态
-						creditOrdPay.setOrderId(orderLogPay.getOrderId());
-						creditOrdPay.setUpdatedTime(LocalDateTime.now());
-						log.info("更新支付订单流水表的额度恢复入参:{}",creditOrdPay);
-						if(!orderLogPayService.updateById(creditOrdPay)){
-							log.info("更新支付订单流水表的额度变更状态失败！");
-						}
-						//调信贷中心更新还款计划状态为已退款
-						R result = intoFeign.UpdateRepayPlanWithoutRepay(orderLogRefund.getRefundOriOrderId());
-						if(result.isFail()){
-							log.info("调信贷中心更新还款计划状态为已退款服务失败原因：【{}】",result.getMsg());
-							throw new OrderException("调信贷中心更新还款计划状态为已退款服务失败原因"+result.getMsg());
-						}
-
-					}
+				//退款成功通知信贷
+				R result = intoFeign.refund(RefundReqDto.build(list,orderLogRefund.getRefundOriOrderId()));
+				if(result.isFail()){
+					log.info("退款成功通知信贷服务失败原因：【{}】",result.getMsg());
+					throw new OrderException("退款成功通知信贷服务失败原因"+result.getMsg());
+				}
+				OrderLogPay creditOrdPay = new OrderLogPay();
+				//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除 03 恢复额度
+				creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.RECOVER.getCode());
+				//更新订单表的额度变更状态
+				creditOrdPay.setOrderId(orderLogPay.getOrderId());
+				creditOrdPay.setUpdatedTime(LocalDateTime.now());
+				log.info("更新支付订单流水表的额度恢复入参:{}",creditOrdPay);
+				if(!orderLogPayService.updateById(creditOrdPay)){
+					log.info("更新支付订单流水表的额度变更状态失败！");
 				}
 			}
 			//TODO 调营销系统 营销回退
@@ -248,8 +244,9 @@ public class RefundNotifyManager {
 	}
 
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_refund_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+	        key = "${mq.config.refund_notify.queue.routeKey}",
+			value = @Queue(value = "${mq.config.refund_notify.queue.name}", durable = "true"),
+			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
 	public void getRefundResultNotify(Message message,Channel channel) throws IOException {
 		try {
@@ -332,6 +329,4 @@ public class RefundNotifyManager {
 		refundNotifyReqDto.setRepayOrderId(orderLogRefund.getRefundOriOrderId());
 		return refundNotifyReqDto;
 	}
-
-
 }

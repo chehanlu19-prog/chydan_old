@@ -65,35 +65,11 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
     @Autowired(required = false)
     private IntoFeign intoFeign;
 
-	@Autowired
-	private TokenService tokenService;
-
-	@Autowired
-	private RedisServiceImpl redisService;
-
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
 
-	/**
-	 * 收银台地址
-	 */
-	@Value("${woopay.cashier.url}")
-	private String cashierUrl;
-
-	/**
-	 * 收银台
-	 */
-	@Value("${woopay.appId.applet}")
-	private String appId;
-
 	@Value("${order.over.time:60}")
 	private String overTime;
-
-	@Value("${pay.method.query.funderId}")
-	private String funderId ;
-
-	@Value("${pay.method.query.galleryId}")
-	private String galleryId ;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -102,7 +78,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
     @Override
     public void bizValidate(ApiReqDto request, PrecreateRepayOrderReqDto reqContentDto, Map<String, Object> context) {
 		reqContentDto.validateParam();
-		DevcInfo devcInfo = JSONUtil.toBean(reqContentDto.getDevcInfo(),DevcInfo.class);
+		DevcInfo devcInfo = reqContentDto.getDevcInfo();
 		devcInfo.validateParam();
     	//验证主单请求订单号是否存在
         log.info("=================》请求订单服务查询主订单信息：【外部订单号：{}】", reqContentDto.getOutOrderId());
@@ -183,10 +159,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
         //去订单中心登记还款信息
         OrderPaymentCreateReqDto orderPaymentCreateReqDto = new OrderPaymentCreateReqDto();
         BeanUtils.copyProperties(reqContentDto, orderPaymentCreateReqDto);
-        try {
-            orderPaymentCreateReqDto.setDevcInfo(reqContentDto.getDevcInfo());
-        } catch (Exception e) {
-        }
+        orderPaymentCreateReqDto.setDevcInfo(JSONUtil.toJsonStr(reqContentDto.getDevcInfo()));
 		// 如果输入了客户号可查询客户名称,但是不能做强制校验
 		R<CustNameResultDto> custRes = coreFeign.queryCustNameById(CustNameQueryDto.build(reqContentDto.getCustomerId()));
 		if (custRes.isFail()) {
@@ -267,16 +240,18 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		//生成返回信息
 		RepayOrderCreateRespDto repayOrderCreateRespDto = new RepayOrderCreateRespDto();
 		PayMethQueryDto payMethQueryDto = new PayMethQueryDto();
-		payMethQueryDto.setOrganId(funderId);
+		payMethQueryDto.setOrganId(oriOrderLogPay.getFunderId());
 		payMethQueryDto.setType("F");
-		payMethQueryDto.setGalleryId(galleryId);
+		payMethQueryDto.setGalleryId(oriOrderLogPay.getGalleryId());
 		payMethQueryDto.setCustomerId(orderDto.getCustomerId());
 		payMethQueryDto.setPayChannel("02");
+		log.info("查询支付方式{}"+paymentOrderInfoDto);
 		R<PayMethResultDto> meth = coreFeign.queryPayMethodsInner(payMethQueryDto);
 		if(meth.isFail()){
+			log.info("查询支付方式失败");
 			repayOrderCreateRespDto.setResult("F");
 			repayOrderCreateRespDto.setResultMsg(meth.getMsg());
-			return ApiRespDto.success(ResponseDto.successResp(repayOrderCreateRespDto));
+			return ApiRespDto.fail(ResponseDto.successResp(repayOrderCreateRespDto));
 		}
 		PayMethResultDto payMethResultDto = meth.getData();
 		log.info("【查询支付方式信息：{}】", payMethResultDto);

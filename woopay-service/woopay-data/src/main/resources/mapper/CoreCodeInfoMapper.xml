@@ -37,4 +37,19 @@
 	<update id="updateDel" parameterType="String">
 		update core_code_info set deleted_flag='1' where id=#{codeId}
 	</update>
+
+	<select id="querAllStaticCodeInfoByCondition" parameterType="String" resultType="com.sunyard.woopay.data.po.StoreStaticCodeDto">
+		SELECT  cs.store_id,cs.organ_id,sf.file_name,sf.bucket_name FROM core_store_info cs
+		    LEFT JOIN core_code_bind_info ccb on cs.id = ccb.STORE_ID
+			LEFT JOIN sys_file sf on ccb.code_id = sf.id
+		where  cs.ORGAN_ID = #{organId}
+		  and cs.static_code_flag = '1'
+		<if test="storeId != null and storeId != ''">
+			  and cs.STORE_ID = #{storeId}
+		</if>
+	</select>
+
+	<select id="queryStaticCodeFile" parameterType="java.lang.String" resultType="com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto">
+		select ccb.store_id as storeId,sf.file_name,sf.bucket_name,sf.id as id,ccb.code_id from core_code_bind_info ccb left join sys_file sf on sf.id = ccb.code_id where ccb.store_id = #{storeId} and del_flag = '0'
+	</select>
 </mapper>

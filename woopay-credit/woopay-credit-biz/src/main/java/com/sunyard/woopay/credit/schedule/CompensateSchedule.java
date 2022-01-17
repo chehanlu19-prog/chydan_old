@@ -280,14 +280,14 @@ public class CompensateSchedule {
 					crRepaymentPlan.setTemplateType(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
 					crRepaymentPlanService.updateById(crRepaymentPlan);
-					if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()<=1){
+					if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()<=3){
 						PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 						payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
 						payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
 						//更新源订单表还款状态
 						R orderResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
 						if(orderResult.isFail()){
-							log.error("还款成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
+							log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
 						}
 					}
 				}
@@ -415,9 +415,9 @@ public class CompensateSchedule {
 			wechatParam.setOpenId(crSubscribeRegInfo.getOpenid());
 			eventParam.setWechatParam(wechatParam);
 			sendNotifyReqDto.setEventParam(eventParam);
-			//TODO 调消息中心
-			log.info("调消息中心入参数{}"+sendNotifyReqDto);
+			log.info("小程序调消息中心入参数{}"+sendNotifyReqDto);
 			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto);
+			log.info("短信调消息中心出参数{}"+r.getData());
 			if(r.isFail() || null == r.getData()){
 				return false;
 			}
@@ -446,7 +446,7 @@ public class CompensateSchedule {
 				flag = false;
 			}
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-			sendMessageNotifyReqDto.setEventId("EventId_00001");
+			sendMessageNotifyReqDto.setEventId("EventId_00004");
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
 			Map map = new HashMap();
@@ -461,10 +461,9 @@ public class CompensateSchedule {
 			}
 			eventParam.setTemplateParam(map);
 			sendMessageNotifyReqDto.setEventParam(eventParam);
-
-			//TODO 调消息中心
-			log.info("调消息中心入参数{}"+sendMessageNotifyReqDto);
+			log.info("短信调消息中心入参数{}"+sendMessageNotifyReqDto);
 			R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			log.info("短信调消息中心出参数{}"+r.getData());
 			if(r.isFail() || null == r.getData()){
 				return false;
 			}
@@ -540,8 +539,8 @@ public class CompensateSchedule {
 			updateReissue.setReissueType(CreditReissueTypeEnum.SUCCESS.getCode());
 		}else{
 			updateReissue.setReissueType(CreditReissueTypeEnum.FAILD.getCode());
-			updateReissue.setReissueTimes(reissueInfo.getReissueTimes()+1);
 		}
+		updateReissue.setReissueTimes(reissueInfo.getReissueTimes()+1);
 		updateReissue.setUpdatedTime(LocalDateTime.now());
 		return crReissueInfoService.updateById(updateReissue);
 	}

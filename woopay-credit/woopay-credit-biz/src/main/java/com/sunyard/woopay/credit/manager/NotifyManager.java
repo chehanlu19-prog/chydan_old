@@ -198,8 +198,9 @@ public class NotifyManager {
 	 * @return
 	 */
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_biz_order_cust_refund_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+			key = "${mq.config.biz_order_cust_refund_notify.queue.routeKey}",
+			value = @Queue(value = "${mq.config.biz_order_cust_refund_notify.queue.name}", durable = "true"),
+			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
 	public void custResultNotify(Message message, Channel channel) throws IOException {
 		try {
@@ -265,27 +266,27 @@ public class NotifyManager {
 			//退款金额
 			BigDecimal refundAmt = BigDecimal.ZERO;
 			//未还款金额
-			BigDecimal unRepayAmt = BigDecimal.ZERO;
+//			BigDecimal unRepayAmt = BigDecimal.ZERO;
 			for(CrRepaymentPlan list:crRepaymentPlanList){
 				if(CreditRepayStatusEnum.WAIT_REFUND.getCode().equals(list.getRepayStatus())){
 					return R.ok("还有退款中的还款订单");
 				}
-				if(CreditRepayStatusEnum.NO_REPAY.getCode().equals(list.getRepayStatus())){
-					unRepayAmt = unRepayAmt.add(list.getPlanRepayAmt());
-				}
+//				if(CreditRepayStatusEnum.NO_REPAY.getCode().equals(list.getRepayStatus())){
+//					unRepayAmt = unRepayAmt.add(list.getPlanRepayAmt());
+//				}
 				if(CreditRepayStatusEnum.REFUND_SUCCESS.getCode().equals(list.getRepayStatus())){
 					refundAmt = refundAmt.add(list.getActualRepayAmt());
 				}
 			}
 			//恢复未还款订单额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-			quotaChangeReqDto.setCustomerId(crRepaymentPlan.getCustomerId());
-			quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
-			quotaChangeReqDto.setChangeAmout(unRepayAmt);
-			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
-			if(result.isFail()){
-				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
-			}
+//			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+//			quotaChangeReqDto.setCustomerId(crRepaymentPlan.getCustomerId());
+//			quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+//			quotaChangeReqDto.setChangeAmout(unRepayAmt);
+//			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+//			if(result.isFail()){
+//				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
+//			}
 			//更新未还款借据还款计划
 			Boolean repaymentRefund = repaymentPlanManage.updateRepaymentRefund(crRepaymentPlan.getPayOrderId(),reqDto.getRefundOrderId(),"4");
 			if(!repaymentRefund){
@@ -329,8 +330,9 @@ public class NotifyManager {
 	 * @return
 	 */
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_biz_order_mch_refund_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+			key = "${mq.config.biz_order_mch_refund_notify.queue.routeKey}",
+			value = @Queue(value = "${mq.config.biz_order_mch_refund_notify.queue.name}", durable = "true"),
+			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
 	public void mchResultNotify(Message message, Channel channel) throws IOException {
 		try {
@@ -613,7 +615,7 @@ public class NotifyManager {
 		crReissueInfo.setReissueId(sequence.nextNo());
 		crReissueInfo.setOrgnReissueNo(orgnReissueType);
 		crReissueInfo.setReissueMode(reissueMode);
-		crReissueInfo.setReissueTimes(1);
+		crReissueInfo.setReissueTimes(0);
 		crReissueInfo.setReissueType(CreditReissueTypeEnum.FAILD.getCode());
 		crReissueInfo.setCreatedTime(LocalDateTime.now());
 		return crReissueInfoService.save(crReissueInfo);
