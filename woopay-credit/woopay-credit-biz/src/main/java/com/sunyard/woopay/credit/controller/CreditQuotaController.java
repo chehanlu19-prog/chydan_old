@@ -73,7 +73,9 @@ public class CreditQuotaController {
     @PostMapping(value = "/inner/user/quota/query")
     public ResponseDto userCreditQuotaQuery(@RequestBody CreditQuotaQueryReqDto req) {
         log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
-        return creditQuotaManager.userCreditQuotaQuery(req);
+		ResponseDto result = creditQuotaManager.userCreditQuotaQuery(req);
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(result));
+        return result;
     }
 
     /**
