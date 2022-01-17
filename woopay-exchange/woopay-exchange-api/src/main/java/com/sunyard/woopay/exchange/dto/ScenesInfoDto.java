@@ -23,7 +23,7 @@ public class ScenesInfoDto {
     /**
      * 门店编号
      */
-    @NotNull
+//    @NotNull
     @MaxLength(64)
     @ApiModelProperty(value = "门店编号")
     private String storeId;
@@ -31,7 +31,6 @@ public class ScenesInfoDto {
     /**
      * 门店名称
      */
-    @NotNull
     @MaxLength(256)
     @ApiModelProperty(value = "门店名称")
     private String storeName;

@@ -127,6 +127,7 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
     /**
      * 场景信息
      */
+	@NotNull
     @ApiModelProperty(value = "场景信息")
     @Validated
     private ScenesInfoDto scenesInfo;
@@ -148,6 +149,9 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
 		if(bizScenes.equals("00") && (merchantRemark == null || merchantRemark.getMbrInfo() == null || StringUtils.isEmpty(merchantRemark.getMbrInfo().getMbrId()))){
 			throw new ParamValidateMissException(ParamValidateError.MBR_ID_NO_ERROR);
 		}
+		if(StringUtils.isEmpty(customerId)||customerId==null){
+			throw new ParamValidateMissException(ParamValidateError.CUSTOMER_NO_ERROR);
+		}
 		if(returnUrl != null && !returnUrl.equals("") && (returnUrl.length()<8 || returnUrl.length()>255)){
 			throw new ParamValidateMissException(ParamValidateError.RETURNURL_ILL_ERROR);
 		}
@@ -159,6 +163,15 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
 		}
 		if(merchantRemark!=null && merchantRemark.getMbrInfo()!=null && merchantRemark.getMbrInfo().getMbrPhn()!=null && merchantRemark.getMbrInfo().getMbrPhn()!="" && !(RegularUtil.regularEx(Regulars.regEx5,merchantRemark.getMbrInfo().getMbrPhn()))){
 			throw new ParamValidateMissException(ParamValidateError.MOBILE_NUMBER_ERROR);
+		}
+		if(devcInfo==null){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_DEVC_INFO_ERROR);
+		}
+		if(StringUtils.isEmpty(devcInfo.getIp())||devcInfo.getIp()==null){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_DEVC_INFO_ERROR);
+		}
+		if(StringUtils.isEmpty(scenesInfo.getStoreId())||scenesInfo.getStoreId()==null){
+			throw new ParamValidateMissException(ParamValidateError.STORE_ID_ERROR);
 		}
     }
 

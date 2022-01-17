@@ -59,7 +59,7 @@ public class PayStaticOrderCreateReqDto implements BaseReqContentDto {
 	private String devcInfo;
 
 	@ApiModelProperty("订单信息")
-	private OrderInfoDto orderInfo;
+	private StaticOrderInfoDto orderInfo;
 
 	@ApiModelProperty("商品信息")
 	private List goodInfoList;
