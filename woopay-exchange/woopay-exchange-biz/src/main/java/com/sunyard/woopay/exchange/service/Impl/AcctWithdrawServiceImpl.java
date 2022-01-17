@@ -100,10 +100,10 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
 			//账户状态异常
 			throw new OrderPayDealException(OrderPayDealError.ACCT_NO_STATUS_ERROR);
 		}
-		if(withdrawElecBook.getUsableAmt().compareTo(reqContentDto.getAmt()) == -1){
-			//收款账簿可用余额小于提现金额
-			throw new OrderPayDealException(OrderPayDealError.LOW_USABLED_AMT_ERROR);
-		}
+//		if(withdrawElecBook.getUsableAmt().compareTo(reqContentDto.getAmt()) == -1){
+//			//收款账簿可用余额小于提现金额
+//			throw new OrderPayDealException(OrderPayDealError.LOW_USABLED_AMT_ERROR);
+//		}
 
 
 		//去订单中心生成提现订单
@@ -125,7 +125,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
 		orderLogWithdraw.setBlngSrcTp(reqContentDto.getBlngSrcTp());//所属源类型
 		orderLogWithdraw.setBlngSrcId(reqContentDto.getBlngSrcId());//所属源编号
 		orderLogWithdraw.setAcctNo(reqContentDto.getAcctNo());//账簿号
-		orderLogWithdraw.setAmt(reqContentDto.getAmt());//提现金额
+//		orderLogWithdraw.setAmt(reqContentDto.getAmt());//提现金额
 		orderLogWithdraw.setBkAcctId(reqContentDto.getBkAcctId());//银行收款账户编号
 		orderLogWithdraw.setCurrency("CNY");//币种
 		orderLogWithdraw.setOrderStatus("00");//订单状态-已受理
