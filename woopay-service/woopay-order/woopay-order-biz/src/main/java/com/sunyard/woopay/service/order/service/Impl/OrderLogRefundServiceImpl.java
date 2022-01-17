@@ -117,6 +117,12 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
 				queryWrapper.eq("store_id", woopayUser.getStoreId());
 			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreId())){
+				queryWrapper.eq("store_id", woopayUser.getStoreId());
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreName())){
+				queryWrapper.like("store_name", woopayUser.getStoreId());
+			}
 			queryWrapper.eq("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			queryWrapper.ne("refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
@@ -139,6 +145,12 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			}
 			if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
 				queryRefundReqDto.setStoreId(woopayUser.getStoreId());
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreId())){
+				queryRefundReqDto.setStoreId(queryOrderLogRefundReqDto.getStoreId());
+			}
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreName())){
+				queryRefundReqDto.setStoreName(queryOrderLogRefundReqDto.getStoreName());
 			}
 //			queryWrapper.orderByDesc("refund_id");
 			Page<OrderLogRefund> listPage = baseMapper.queryPage(page,queryRefundReqDto);

@@ -227,6 +227,12 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOrderStatus())){
 			queryWrapper.eq("order_status",queryOrderLogPayReqDto.getOrderStatus());
 		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getStoreId())){
+			queryWrapper.eq("store_id",queryOrderLogPayReqDto.getStoreId());
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getStoreName())){
+			queryWrapper.like("store_name",queryOrderLogPayReqDto.getStoreName());
+		}
 		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
 		queryWrapper.orderByDesc("order_id");
 		IPage<OrderLogPay> orderInfo = super.page(page, queryWrapper);

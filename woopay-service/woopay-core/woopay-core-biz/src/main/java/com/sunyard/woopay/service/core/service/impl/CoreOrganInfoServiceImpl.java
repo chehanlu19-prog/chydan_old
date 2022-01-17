@@ -85,7 +85,7 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 				.eq(coreOrganInfo.getType()!=null,"type",coreOrganInfo.getType())
 				.eq(coreOrganInfo.getStatus()!=null,"status",coreOrganInfo.getStatus());
 		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
-		queryWrapper.ne("type",ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
+//		queryWrapper.ne("type",ParamResolver.getStr("CORE_ORGAN_TYPE_P"));
 		queryWrapper.orderByDesc("organ_id");
         return baseMapper.selectPage(page,queryWrapper);
     }

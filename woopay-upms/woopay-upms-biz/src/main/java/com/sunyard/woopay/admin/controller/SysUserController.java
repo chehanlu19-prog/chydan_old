@@ -35,6 +35,7 @@ import com.sunyard.woopay.common.excel.annotation.RequestExcel;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -151,13 +152,15 @@ public class SysUserController {
 	}
 
 	/**
-	 * 分页查询用户
+	 * TODO 分页查询用户
 	 * @param page 参数集
 	 * @param userDTO 查询参数列表
 	 * @return 用户集合
 	 */
 	@GetMapping("/page")
 	public R getUserPage(Page page, UserDTO userDTO) {
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		userDTO.setOrganId(woopayUser.getOrganId());
 		return R.ok(userService.getUsersWithRolePage(page, userDTO));
 	}
 
