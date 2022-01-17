@@ -20,9 +20,12 @@ package com.sunyard.woopay.service.order.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.service.order.dto.OrderLogFundDto;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
@@ -60,7 +63,26 @@ public class OrderLogFundController {
     @GetMapping("/page")
     @PreAuthorize("@pms.hasPermission('data_orderlogfund_view')")
     public R getOrderLogFundPage(Page page, OrderLogFundDto orderLogFund) {
-        return R.ok(orderLogFundService.pageInfo(page,orderLogFund));
+        return R.ok(orderLogFundService.pageInfo(page, orderLogFund));
+    }
+
+    /**
+     * 分页查询
+     *
+     * @param page         分页对象
+     * @param orderLogFund 资金操作订单流水表
+     * @return
+     */
+    @ApiOperation(value = "商户分页查询", notes = "商户分页查询")
+    @GetMapping("/mchnt/page")
+    @PreAuthorize("@pms.hasPermission('mchnt_data_orderlogfund_view')")
+    public R getOrderLogFundPageWithMchnt(Page page, OrderLogFundDto orderLogFund) {
+        WoopayUser user = SecurityUtils.getUser();
+        if (!StringUtils.equals(user.getOrganType(), "M")) {
+            return R.failed("非法用户");
+        }
+        orderLogFund.setBlngSrcTp(user.getOrganType());
+        return R.ok(orderLogFundService.pageInfo(page, orderLogFund));
     }
 
 

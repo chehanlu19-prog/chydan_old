@@ -37,7 +37,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 操作者编号
 	 */
-	@NotNull
+//	@NotNull
 	@NotContainChinese
 	@NotContainSpecialChar
 	@RangeLength(max = 32)
@@ -111,8 +111,13 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
 			throw new ParamValidateMissException(ParamValidateError.NOTIFYURL_ILL_ERROR);
 		}
-		if(StringUtils.equals("01", this.source) && StringUtils.isEmpty(this.outRfndOrdId)){
-			ParamValidateUtils.throwMissParamException("outRfndOrdId");
+		if(StringUtils.equals("01", this.source)){
+			if(StringUtils.isEmpty(this.outRfndOrdId)){
+				ParamValidateUtils.throwMissParamException("outRfndOrdId");
+			}
+			if(StringUtils.isEmpty(this.operatorId)){
+				ParamValidateUtils.throwMissParamException("operatorId");
+			}
 		}
 		ParamValidateUtils.validate(this);
 	}
