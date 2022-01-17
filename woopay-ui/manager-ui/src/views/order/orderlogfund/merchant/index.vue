@@ -32,15 +32,15 @@
         </el-form-item>
 
         <el-form-item label="请求日期" prop="requestDate">
-          <el-date-picker value-format="yyyyMMdd" style="width: 174px;" start-placeholder="开始日期" end-placeholder="结束日期" align="right"
-                          v-model="dataForm.requestDate" type="datetimerange">
+          <el-date-picker value-format="yyyyMMdd" format="yyyy-MM-dd" style="width: 205px;" start-placeholder="开始日期" end-placeholder="结束日期" align="right"
+                          v-model="requestDate" type="daterange" @change="changeDate">
           </el-date-picker>
         </el-form-item>
         <el-form-item label="金额" prop="actionAmt">
           <el-row type="flex">
-            <el-input v-model="dataForm.minactionAmt" style="width:95px"></el-input>
+            <el-input v-model="dataForm.startAmt" style="width:95px"></el-input>
             <span style="margin: 0 5px">-</span>
-            <el-input v-model="dataForm.maxactionAmt" style="width:95px"> </el-input>
+            <el-input v-model="dataForm.endAmt" style="width:95px"> </el-input>
           </el-row>
 
         </el-form-item>
@@ -101,7 +101,7 @@
 
 <script>
   import {
-    fetchList,
+    fetchListM,
     delObj
   } from '@/api/order/orderlogfund'
 
@@ -121,9 +121,8 @@
           actionType: undefined,
           operatorName:undefined,
           orderStatus: undefined,
-          requestDate: undefined,
-          minactionAmt:undefined,
-          maxactionAmt:undefined
+          startAmt:undefined,
+          endAmt:undefined
         },
         searchForm: {},
         dataList: [],
@@ -134,6 +133,7 @@
         addOrUpdateVisible: false,
         blngSrcTpData: [],
         acctNoData: [],
+        requestDate:undefined
       }
     },
     created() {
@@ -144,7 +144,10 @@
       ...mapGetters(['permissions'])
     },
     methods: {
-
+      changeDate(val){
+        this.dataForm.startDate = val[0];
+        this.dataForm.endDate = val[1]
+      },
       blngSrcTpFormat(row, column) {
         let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
         return a ? a.label : ''
@@ -171,14 +174,17 @@
       },
       resetForm() {
         this.$refs.dataForm.resetFields();
-        this.dataForm.requestDate = undefined;
-        this.dataForm.requestDates = undefined;
+        this.dataForm.startDate = undefined;
+        this.dataForm.endDate = undefined;
+        this.requestDate=undefined;
+        this.dataForm.startAmt = undefined;
+        this.dataForm.endAmt = undefined;
         this.getDataList();
       },
       // 获取数据列表
       getDataList() {
         this.dataListLoading = true
-        fetchList(Object.assign({
+        fetchListM(Object.assign({
           current: this.pageIndex,
           size: this.pageSize,
         }, this.dataForm)).then(response => {

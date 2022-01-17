@@ -55,12 +55,25 @@ export const tableOption = {
       "label": "操作者",
       "prop": "operatorName",
       "span": 12
+    },	{
+      "type": "input",
+      "label": "门店编号",
+      "prop": "storeId",
+      "span": 12,
+      search:true
     },	  {
+      "type": "input",
+      "label": "门店名称",
+      "prop": "storeName",
+      "span": 12,
+      search:true
+    },  {
       "type": "input",
       "label": "操作来源",
       "prop": "source",
       "span": 12,
       'dicUrl': '/admin/dict/type/refund_source',
+      hide:true
     },	  {
       "type": "input",
       "label": "订单总金额",
