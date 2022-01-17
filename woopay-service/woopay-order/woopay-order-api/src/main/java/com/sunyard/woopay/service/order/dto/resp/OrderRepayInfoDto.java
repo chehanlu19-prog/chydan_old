@@ -45,6 +45,9 @@ public class OrderRepayInfoDto {
 	@ApiModelProperty(value = "还款状态")
 	private String repayStatus;
 
+	@ApiModelProperty(value = "商品数量")
+	private String quantity;
+
 	@ApiModelProperty(value = "商品信息")
 	private Object goodInfoList;
 

@@ -266,27 +266,27 @@ public class NotifyManager {
 			//退款金额
 			BigDecimal refundAmt = BigDecimal.ZERO;
 			//未还款金额
-			BigDecimal unRepayAmt = BigDecimal.ZERO;
+//			BigDecimal unRepayAmt = BigDecimal.ZERO;
 			for(CrRepaymentPlan list:crRepaymentPlanList){
 				if(CreditRepayStatusEnum.WAIT_REFUND.getCode().equals(list.getRepayStatus())){
 					return R.ok("还有退款中的还款订单");
 				}
-				if(CreditRepayStatusEnum.NO_REPAY.getCode().equals(list.getRepayStatus())){
-					unRepayAmt = unRepayAmt.add(list.getPlanRepayAmt());
-				}
+//				if(CreditRepayStatusEnum.NO_REPAY.getCode().equals(list.getRepayStatus())){
+//					unRepayAmt = unRepayAmt.add(list.getPlanRepayAmt());
+//				}
 				if(CreditRepayStatusEnum.REFUND_SUCCESS.getCode().equals(list.getRepayStatus())){
 					refundAmt = refundAmt.add(list.getActualRepayAmt());
 				}
 			}
 			//恢复未还款订单额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-			quotaChangeReqDto.setCustomerId(crRepaymentPlan.getCustomerId());
-			quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
-			quotaChangeReqDto.setChangeAmout(unRepayAmt);
-			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
-			if(result.isFail()){
-				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
-			}
+//			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+//			quotaChangeReqDto.setCustomerId(crRepaymentPlan.getCustomerId());
+//			quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+//			quotaChangeReqDto.setChangeAmout(unRepayAmt);
+//			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+//			if(result.isFail()){
+//				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
+//			}
 			//更新未还款借据还款计划
 			Boolean repaymentRefund = repaymentPlanManage.updateRepaymentRefund(crRepaymentPlan.getPayOrderId(),reqDto.getRefundOrderId(),"4");
 			if(!repaymentRefund){

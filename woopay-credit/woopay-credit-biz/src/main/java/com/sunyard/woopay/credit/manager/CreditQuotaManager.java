@@ -740,7 +740,7 @@ public class CreditQuotaManager {
 			return R.ok(respDto);
 		} catch (Exception e) {
 			log.info("资方申请借款失败",e);
-			return R.failed(RespCode.FAIL.value(),e.getMessage());
+			return R.failed("客户借款申请失败！");
 		}
 	}
 }

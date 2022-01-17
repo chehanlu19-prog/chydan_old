@@ -1,10 +1,14 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.RangeValues;
+import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
@@ -36,13 +40,16 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 	 * 业务渠道
 	 */
 	@ApiModelProperty(value="业务渠道")
+	@NotNull
+	@RangeValues({"03"})
 	private String bizChannel;
 
 	/**
 	 * ip及其他设备信息
 	 */
+	@Validated
 	@ApiModelProperty(value="ip及其他设备信息")
-	private String devcInfo;
+	private DevcInfo devcInfo;
 
 	/**
 	 * 支付超时时间
@@ -84,10 +91,6 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 		if(StringUtils.isEmpty(customerId)){
 			throw new ParamValidateMissException(OrderPayDealError.CUSTOMER_NOT_FIND);
 		}
-		//ip及其他设备信息
-		if(StringUtils.isEmpty(devcInfo)){
-			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_DEVC_INFO_ERROR);
-		}
 		//业务渠道
 		if( StringUtils.isEmpty(bizChannel)){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_BIZ_CHANNEL_ERROR);
@@ -117,8 +120,7 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 		if(subOrderSize != subOrderList.size()){
 			throw new ParamValidateIllegalException(ParamValidateError.SUB_LIST_NUM_ERROR);
 		}
-
-
+		ParamValidateUtils.validate(this);
 	}
 
 }

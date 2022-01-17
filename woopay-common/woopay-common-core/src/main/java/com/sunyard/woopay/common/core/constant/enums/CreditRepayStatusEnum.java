@@ -13,9 +13,9 @@ public enum CreditRepayStatusEnum implements EnumAware {
     NO_REPAY("0", "未还款"),
 	WAIT_REPAY("1", "还款中"),
 	REPAY_SUCCESS("2", "已还款"),
-	WAIT_REFUND("3", "退款中"),
-    REFUND_SUCCESS("4", "已退款"),
-	OVERDUE("5", "已逾期");
+	WAIT_REFUND("6", "退款中"),
+    REFUND_SUCCESS("3", "已退款"),
+	OVERDUE("4", "已逾期");
 
     private String code;
     private String msg;
