@@ -229,4 +229,16 @@ public class CreditQuotaController {
 		log.info("判断额度是否足够请求参数:{}", JSON.toJSON(reqDto));
 		return creditQuotaManager.quatoIsEnough(reqDto);
 	}
+
+
+	/**
+	 * 可支付时更新订单信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "可支付时更新订单信息", notes = "可支付时更新订单信息")
+	@PostMapping(value = "/update/orderInfo/before/pay")
+	public R updateOrderInfoBeforePay(@RequestBody UpdateOrderInfoBeforePayReqDto reqDto) {
+		log.info("可支付时更新订单信息请求参数:{}", JSON.toJSON(reqDto));
+		return creditQuotaManager.updateOrderInfoBeforePay(reqDto);
+	}
 }

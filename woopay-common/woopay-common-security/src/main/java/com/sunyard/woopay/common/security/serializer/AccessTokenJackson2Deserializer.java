@@ -1,6 +1,5 @@
 package com.sunyard.woopay.common.security.serializer;
 
-import cn.hutool.core.map.MapUtil;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -106,10 +105,11 @@ public final class AccessTokenJackson2Deserializer extends StdDeserializer<OAuth
 		String avatar = userNode.get(SecurityConstants.DETAILS_AVATAR).asText();
 		String organId = userNode.get(SecurityConstants.DETAILS_ORGAN_ID).asText();
 		String organName = userNode.get( SecurityConstants.DETAILS_ORGAN_NAME).asText();
-		String organType =userNode.get(SecurityConstants.DETAILS_ORGAN_TYPE).asText();
+		String organType = userNode.get(SecurityConstants.DETAILS_ORGAN_TYPE).asText();
+		String storeId = userNode.get(SecurityConstants.DETAILS_STORE_ID).asText();
 		WoopayUser woopayUser = new WoopayUser(userId, deptId, phone, avatar, tenantId, user.getUsername(), "N/A",
 				user.isEnabled(), user.isAccountNonExpired(), user.isCredentialsNonExpired(), user.isAccountNonLocked(),
-				user.getAuthorities(),organId,organName,organType);
+				user.getAuthorities(),organId,organName,organType,storeId);
 		additionalInformation.put(SecurityConstants.DETAILS_USER, woopayUser);
 
 		// 处理 license 等扩展字段 【去掉OAuth2AccessToken 字段避免重复】

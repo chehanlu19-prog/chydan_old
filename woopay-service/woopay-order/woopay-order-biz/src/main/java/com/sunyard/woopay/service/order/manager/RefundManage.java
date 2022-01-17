@@ -210,6 +210,8 @@ public class RefundManage {
         BeanUtils.copyProperties(reqDto, refund);
         refund.setRefundOriOrderId(ordPay.getOrderId());
         refund.setRefundType(refundType);
+        refund.setStoreId(reqDto.getStoreId());
+        refund.setStoreName(reqDto.getStoreName());
         if (StringUtils.isNotEmpty(prntRefundId)) {
             refund.setPrntRefundId(prntRefundId);
         } else {

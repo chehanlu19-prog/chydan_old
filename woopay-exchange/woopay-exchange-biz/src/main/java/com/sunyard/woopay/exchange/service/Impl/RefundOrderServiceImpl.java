@@ -101,10 +101,9 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
         InvokeRefundReqDto orderRefundCreateReqDto = getOrderLogRefund(payOrderQueryRespDto, reqContentDto);
         log.info("创建退款预下单，请求：{}", JSONUtil.toJsonStr(orderRefundCreateReqDto));
 
-        // 调用退款预下单接口
+ 		// 调用退款预下单接口
         R result = woopayOrderFeign.invokeRefund(orderRefundCreateReqDto);
         log.info("创建退款预下单，回执：{}", JSONUtil.toJsonStr(result));
-
         if (result.getCode() != CommonConstants.SUCCESS) {
             return ApiRespDto.fail(ResponseDto.failureResp(result.getCode() + "", result.getMsg()));
         }
@@ -137,6 +136,8 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
         prntOrderLogRefund.setOperatorId(reqContentDto.getOperatorId());//操作者编号
         prntOrderLogRefund.setOperatorName(reqContentDto.getOperatorName());//操作者名称
         prntOrderLogRefund.setReason(reqContentDto.getReason());//退款原因
+		prntOrderLogRefund.setStoreId(orderLogPay.getStoreId());
+		prntOrderLogRefund.setStoreName(orderLogPay.getStoreName());
         return prntOrderLogRefund;
     }
 
