@@ -4,7 +4,9 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.CanStageEnum;
+import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -23,6 +25,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
@@ -55,27 +58,22 @@ public class RiskManager {
 	public R<RiskSpendRespDto> riskSpend(RiskSpendReqDto req) {
 		try {
 			RiskSpendRespDto respDto = new RiskSpendRespDto();
-			respDto.setCanStage("N");
-			if(!riskSpendByBizType(req,"00")){
-				respDto.setCanPass("N");
+			respDto.setCanStage(CanStageEnum.NO.getCode());
+			respDto.setAllowPay(CanStageEnum.NO.getCode());
+			if(!riskSpendByBizType(req,"00")){//风控 + 全额
 				return R.ok(respDto);
 			}
-			if(BizTypeEnum.ALL.getCode().equals(req.getBizType())){
-				respDto.setCanPass("Y");
+			if(CanStageEnum.NO.getCode().equals(req.getCanStage())){
 				return R.ok(respDto);
-			}else if(BizTypeEnum.STAGE.getCode().equals(req.getBizType())){
-				if(!riskSpendByBizType(req,"01")){
-					respDto.setCanPass("N");
-					return R.ok(respDto);
-				}
-				if(riskSpendByBizType(req,"02")) {
-					respDto.setCanPass("Y");
-					respDto.setCanStage("Y");
-				}
-				return R.ok(respDto);
-			}else{
-				return R.failed("暂不支持该支付类型！");
 			}
+			if(!riskSpendByBizType(req,"01")){ //风控 + 分期主动
+				return R.ok(respDto);
+			}
+			respDto.setAllowPay(CanStageEnum.YES.getCode());
+			if(riskSpendByBizType(req,"02")) { //风控 + 分期被动
+				respDto.setCanStage(CanStageEnum.YES.getCode());
+			}
+			return R.ok(respDto);
 		}catch (Exception e) {
 			log.error("调信贷支用服务失败！", e);
 			return R.failed("调信贷支用服务失败！");
@@ -121,7 +119,10 @@ public class RiskManager {
 			String zrLoanOvd = "0";
 			List<HistoryDataDto> list = new ArrayList<>();
 			//根据客户号查询借据表
-			List<CrIouInfo> iouList = crIouInfoService.IouInfo(null,null,req.getCustomerId());
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+			queryWrapper.eq("customer_id",req.getCustomerId());
+			List<CrIouInfo> iouList = crIouInfoService.list(queryWrapper);
 			if(!iouList.isEmpty()) {
 				for (CrIouInfo crIouInfo : iouList) {
 					HistoryDataDto historyDataDto = new HistoryDataDto();
@@ -130,7 +131,7 @@ public class RiskManager {
 					historyDataDto.setHisLoanImei("");
 					historyDataDto.setHisLoanIp("");
 					list.add(historyDataDto);
-					if ("".equals(crIouInfo.getBillStatus())) {
+					if (CreditRepayStatusEnum.OVERDUE.getCode().equals(crIouInfo.getBillStatus())) {
 						zrLoanOvd = "1";
 					}
 				}

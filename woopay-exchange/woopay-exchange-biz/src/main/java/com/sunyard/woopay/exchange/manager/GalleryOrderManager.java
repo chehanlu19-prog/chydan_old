@@ -1,25 +1,22 @@
 package com.sunyard.woopay.exchange.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.AntifraudDataDto;
-import com.sunyard.woopay.credit.dto.req.CustBorrowApplyReqDto;
-import com.sunyard.woopay.credit.dto.req.OrderInfoDto;
+import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -27,7 +24,6 @@ import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
-import com.sunyard.woopay.exchange.dto.ScenesInfoDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
@@ -158,10 +154,10 @@ public class GalleryOrderManager {
 			custNameResultDto = ConvertUtils.convertData(r1.getData(),CustNameResultDto.class);
 			respDto.setCustomerName(custNameResultDto.getCustomerName());
 		}
-        //如果是支付单，则校验商户和客户的额度是否充足；如果是还款单付款，则去信贷中心查询借据和还款计划，确定可以还款
+        //如果是支付单，则校验商户和客户的额度是否充足
         if(respDto.getBizType().equals("01")){
-            log.info("进行分期支付，冻结额度信息");
-			borrowApply(respDto);
+            log.info("进行分期支付，冻结商户额度信息");
+			mchFreeze(respDto);
         }else if(respDto.getBizType().equals("00")){
 			log.info("进行全额支付");
         }
@@ -230,17 +226,29 @@ public class GalleryOrderManager {
 		}
 	}
 
-    /**
-     * 客户借款申请，冻结额度
-     */
-    private void borrowApply(PayOrderQueryInfoRespDto orderLogPay) {
-    	if(orderLogPay.getQuotaUpdateStatus()!=null && ("00").equals(orderLogPay.getQuotaUpdateStatus())){
-			log.info("已发起借款申请，不再重复发起！");
+	/**
+	 * 商户额度冻结
+	 */
+	private void mchFreeze(PayOrderQueryInfoRespDto orderLogPay) {
+		if(orderLogPay.getQuotaUpdateStatus()!=null && QuotaChangeEnum.FREEZE.getCode().equals(orderLogPay.getQuotaUpdateStatus())){
+			log.warn("已发起商户额度冻结，不再重复冻结！");
 			return;
 		}
-    	//计算贷款金额
+		//计算贷款金额
 		BigDecimal amt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt());
-        //调信贷接口进行额度冻结
+		//冻结商户额度
+		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
+		changeReqDto.setChangeAmout(amt);
+		changeReqDto.setCustomerId(orderLogPay.getCustomerId());
+		changeReqDto.setMerchantId(orderLogPay.getMerchantId());
+		changeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
+		log.info("调信贷中心解除冻结入参:{}",changeReqDto);
+		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
+		if(result.isFail()){
+			log.error("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
+			throw new OrderPayDealException(result.getCode()+"",result.getMsg());
+		}
+      /*  //调信贷接口进行额度冻结
 		CustBorrowApplyReqDto custBorrowApplyReqDto = new CustBorrowApplyReqDto();
 		BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
 		//设备信息
@@ -272,17 +280,17 @@ public class GalleryOrderManager {
 		log.info("客户借款申请出参：{}",borrowApplyResult);
 		if(!borrowApplyResult.isSuccess()){
 			throw new OrderPayDealException(borrowApplyResult.getCode()+"",borrowApplyResult.getMsg());
-		}
-        //更新订单中心的额度冻结状态
-        PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
-        payOrderUpdateReqDto.setQuotaUpdateStatus("00");
+		}*/
+		//更新订单中心的额度冻结状态
+		PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+		payOrderUpdateReqDto.setQuotaUpdateStatus(QuotaChangeEnum.FREEZE.getCode());
 		payOrderUpdateReqDto.setFunderPayAmt(amt);
-        payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
-        R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
-        if(!upResult.isSuccess()){
-            throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
-        }
-    }
+		payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
+		R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+		if(!upResult.isSuccess()){
+			throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
+		}
+	}
 
     /**
      * 校验还款信息:去信贷中心查询借据和还款计划，确定可以还款

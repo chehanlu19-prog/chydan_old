@@ -76,10 +76,13 @@ public class CreditQuotaManager {
 			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(req.getQueryType(),req.getUserId());
 			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
 			if(crUserCreditInfo==null){
-				return ResponseDto.successResp(new ApiRespContentDto("F","未查询到该用户的授信记录"));
+				return ResponseDto.successResp(new ApiRespContentDto("NO","未查询到该用户的授信记录"));
 			}
-			respDto.setCanStage("Y");
-			if(StringUtils.isNotEmpty(req.getOrderId()) && UserTypeEnum.CUST_TYPE.getCode().equals(req.getQueryType())){
+			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(crUserCreditInfo.getCreditStatus())){
+				return ResponseDto.successResp(new ApiRespContentDto("NO","授信状态非最终状态"));
+			}
+
+			/*if(StringUtils.isNotEmpty(req.getOrderId()) && UserTypeEnum.CUST_TYPE.getCode().equals(req.getQueryType())){
 				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 				payOrderUpdateReqDto.setOrderId(req.getOrderId());
 				payOrderUpdateReqDto.setCustomerId(crUserCreditInfo.getCustomerId());
@@ -99,17 +102,11 @@ public class CreditQuotaManager {
 				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 					respDto.setCanStage("N");
 				}
-			}
-			BeanUtils.copyProperties(crUserCreditInfo,respDto);
+			}*/
+			//BeanUtils.copyProperties(crUserCreditInfo,respDto);
+			respDto.setCanStage("Y");
 			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
-//			respDto.setSpecifyQuota(String.valueOf(crUserCreditInfo.getSpecifyQuota()));
 			respDto.setUsableQuota(String.valueOf(crUserCreditInfo.getUsableQuota()));
-//			respDto.setOverQuota(String.valueOf(crUserCreditInfo.getOverQuota()));
-//			respDto.setCreditTime(String.valueOf(crUserCreditInfo.getCreditTime()));
-//			respDto.setEffectTime(String.valueOf(crUserCreditInfo.getEffectTime()));
-//			respDto.setInvalidTime(String.valueOf(crUserCreditInfo.getInvalidTime()));
-//			respDto.setCreatedTime(String.valueOf(crUserCreditInfo.getCreatedTime()));
-//			respDto.setUpdatedTime(String.valueOf(crUserCreditInfo.getUpdatedTime()));
 			respDto.setResult("S");
 			respDto.setResultMsg("查询成功");
 			return ResponseDto.successResp(respDto);
@@ -184,11 +181,14 @@ public class CreditQuotaManager {
 				}
 			}else{
 				log.info("客户授信信息已存在!");
-				respDto.setDefaultQuota(creditInfo.getDefaultQuota().toString());
-				respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
-
+				if(CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(creditInfo.getCreditStatus())){
+					log.info("该客户已授信!");
+					respDto.setDefaultQuota(creditInfo.getDefaultQuota().toString());
+					respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
+					return R.ok(respDto);
+				}
 				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-				if(StringUtils.isNotEmpty(req.getOrderId())){
+			/*	if(StringUtils.isNotEmpty(req.getOrderId())){
 					R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
 					if(res.isFail()){
 						return R.failed("客户额度充足时，更新订单支付类型失败");
@@ -197,8 +197,8 @@ public class CreditQuotaManager {
 					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 						respDto.setCanStage("N");
 					}
-				}
-				return R.ok(respDto);
+				}*/
+
 			}
 			log.info("更新授信状态为授信中");
 			updateCrUserInfo(creditInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
@@ -237,8 +237,8 @@ public class CreditQuotaManager {
 				//todo 资方重复进件是否基于上次进件成功
 				respDto.setDefaultQuota(String.valueOf(creditAmt));
 				respDto.setUsableQuota(String.valueOf(creditAmt));
-
-				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
+				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+			/*	//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
 				if(StringUtils.isNotEmpty(req.getOrderId())){
 					R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
 					if(res.isFail()){
@@ -248,7 +248,7 @@ public class CreditQuotaManager {
 					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 						respDto.setCanStage("N");
 					}
-				}
+				}*/
 
 				return R.ok(respDto);
 			}
@@ -318,8 +318,10 @@ public class CreditQuotaManager {
 	}
 
 	//更新授信信息
-	public boolean updateCrUserInfo(CrUserCreditInfo crUserInfo,String status,BigDecimal defaultAmt,BigDecimal usableAmt) {
+	public boolean updateCrUserInfo(CrUserCreditInfo updateCreditInfo,String status,BigDecimal defaultAmt,BigDecimal usableAmt) {
 		//更新授信结果
+		CrUserCreditInfo crUserInfo = new CrUserCreditInfo();
+		crUserInfo.setUserCreditId(updateCreditInfo.getUserCreditId());
 		crUserInfo.setUpdatedTime(LocalDateTime.now());
 		crUserInfo.setCreditStatus(status);//已授信
 		if(defaultAmt.compareTo(BigDecimal.ZERO)>0){
