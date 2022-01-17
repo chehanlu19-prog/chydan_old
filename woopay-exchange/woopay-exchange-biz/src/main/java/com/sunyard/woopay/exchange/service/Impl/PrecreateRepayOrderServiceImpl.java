@@ -68,26 +68,8 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
 
-	/**
-	 * 收银台地址
-	 */
-	@Value("${woopay.cashier.url}")
-	private String cashierUrl;
-
-	/**
-	 * 收银台
-	 */
-	@Value("${woopay.appId.applet}")
-	private String appId;
-
 	@Value("${order.over.time:60}")
 	private String overTime;
-
-	@Value("${pay.method.query.funderId}")
-	private String funderId ;
-
-	@Value("${pay.method.query.galleryId}")
-	private String galleryId ;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -258,16 +240,18 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		//生成返回信息
 		RepayOrderCreateRespDto repayOrderCreateRespDto = new RepayOrderCreateRespDto();
 		PayMethQueryDto payMethQueryDto = new PayMethQueryDto();
-		payMethQueryDto.setOrganId(funderId);
+		payMethQueryDto.setOrganId(oriOrderLogPay.getFunderId());
 		payMethQueryDto.setType("F");
-		payMethQueryDto.setGalleryId(galleryId);
+		payMethQueryDto.setGalleryId(oriOrderLogPay.getGalleryId());
 		payMethQueryDto.setCustomerId(orderDto.getCustomerId());
 		payMethQueryDto.setPayChannel("02");
+		log.info("查询支付方式{}"+paymentOrderInfoDto);
 		R<PayMethResultDto> meth = coreFeign.queryPayMethodsInner(payMethQueryDto);
 		if(meth.isFail()){
+			log.info("查询支付方式失败");
 			repayOrderCreateRespDto.setResult("F");
 			repayOrderCreateRespDto.setResultMsg(meth.getMsg());
-			return ApiRespDto.success(ResponseDto.successResp(repayOrderCreateRespDto));
+			return ApiRespDto.fail(ResponseDto.successResp(repayOrderCreateRespDto));
 		}
 		PayMethResultDto payMethResultDto = meth.getData();
 		log.info("【查询支付方式信息：{}】", payMethResultDto);
