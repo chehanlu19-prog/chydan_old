@@ -12,16 +12,9 @@ import lombok.Data;
  */
 @Data
 @ApiModel
-public class FunderBorrowApplyRespDto extends ApiRespContentDto {
+public class UpdateOrderInfoBeforePayRespDto extends ApiRespContentDto {
 
 	@ApiModelProperty(value="是否可分期")
 	private String canStage;
-
-	//S-处理成功 F-处理失败
-	@ApiModelProperty(value = "借款处理结果")
-	private String applyResult;
-
-	@ApiModelProperty(value = "借款结果描述")
-	private String applyResultMsg;
 
 }

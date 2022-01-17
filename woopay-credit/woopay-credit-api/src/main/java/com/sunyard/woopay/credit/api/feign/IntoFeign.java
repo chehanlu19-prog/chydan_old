@@ -7,7 +7,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.credit.dto.resp.FunderBorrowApplyRespDto;
+import com.sunyard.woopay.credit.dto.resp.UpdateOrderInfoBeforePayRespDto;
 import com.sunyard.woopay.credit.dto.resp.QuatoIsEnoughRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -181,8 +181,8 @@ public interface IntoFeign {
 
 
 	/**
-	 * 资方申请借款
+	 * 可支付时更新订单信息
 	 */
-	@PostMapping("/funder/funder/borrow/apply")
-	R<FunderBorrowApplyRespDto> funderBorrowApply(@RequestBody FunderBorrowApplyReqDto reqDto);
+	@PostMapping("/cr/update/orderInfo/before/pay")
+	R<UpdateOrderInfoBeforePayRespDto> updateOrderInfoBeforePay(@RequestBody UpdateOrderInfoBeforePayReqDto reqDto);
 }
