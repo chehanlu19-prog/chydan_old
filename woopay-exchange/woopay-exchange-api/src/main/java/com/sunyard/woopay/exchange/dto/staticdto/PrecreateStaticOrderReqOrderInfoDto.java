@@ -1,4 +1,4 @@
-package com.sunyard.woopay.exchange.dto;
+package com.sunyard.woopay.exchange.dto.staticdto;
 
 import com.sunyard.woopay.common.core.annotation.Amount;
 import com.sunyard.woopay.common.core.annotation.MaxLength;

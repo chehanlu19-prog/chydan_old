@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.manager.GalleryOrderManager;
 import com.sunyard.woopay.exchange.manager.GalleryRepayOrderManager;
 import com.sunyard.woopay.exchange.manager.PrePayOrderManager;

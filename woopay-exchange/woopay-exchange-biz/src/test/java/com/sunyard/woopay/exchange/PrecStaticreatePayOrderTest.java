@@ -3,10 +3,8 @@ package com.sunyard.woopay.exchange;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.exchange.dto.CustHstCspInfo;
-import com.sunyard.woopay.exchange.dto.GoodInfo;
-import com.sunyard.woopay.exchange.dto.MbrInfo;
-import com.sunyard.woopay.exchange.dto.MerchantRemarkDto;
+import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.staticdto.StaticGoodInfo;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,9 +23,9 @@ public class PrecStaticreatePayOrderTest {
 		//公网访问测试环境：
 //		String apiUrl = "http://122.224.86.99:8781/trade/general/firstCreate";
 		//办公网访问测试环境：
-		String apiUrl = "http://47.103.34.255:9100/exchange/order/static/precreate";
+//		String apiUrl = "http://47.103.34.255:9100/exchange/order/static/precreate";
 		//本地测试环境
-//		String apiUrl = "http://localhost:8001/exchange/order/static/precreate";
+		String apiUrl = "http://localhost:8001/exchange/order/static/precreate";
 		Map < String, Object > request = new HashMap <>( );
 
 		//请求报文头
@@ -73,19 +71,16 @@ public class PrecStaticreatePayOrderTest {
 //		orderInfoDto.put( "disableStg" , "0" );
 		bizContent.put( "orderInfo" , orderInfoDto );
 
+
 		List<GoodInfo> goodInfoList = new ArrayList<>();
 		GoodInfo goodInfo = new GoodInfo();
 		goodInfo.setMrchntName("10");
 		goodInfo.setGoodName("商品一");
 		goodInfo.setGoodDesc("描述一");
 		goodInfo.setGoodPrice("300.00");
+		goodInfo.setGoodImage("http://www.tetet.com/index.html?q=1&m=test");
+
 		goodInfoList.add(goodInfo);
-		GoodInfo goodInfo1 = new GoodInfo();
-		goodInfo1.setMrchntName("品牌二");
-		goodInfo1.setGoodName("商品二");
-		goodInfo1.setGoodDesc("描述二");
-		goodInfo1.setGoodPrice("1.00");
-		goodInfoList.add(goodInfo1);
 		bizContent.put( "goodInfoList" , goodInfoList );
 
 		MerchantRemarkDto merchantRemarkDto = new MerchantRemarkDto();
@@ -101,11 +96,11 @@ public class PrecStaticreatePayOrderTest {
 		mbrInfo.setMbrRegTime("20221201 120000");
 		mbrInfo.setMbrLastActTime("20221201 120000");
 		merchantRemarkDto.setMbrInfo(mbrInfo);
-		bizContent.put("merchantRemark",merchantRemarkDto);
+//		bizContent.put("merchantRemark",merchantRemarkDto);
 
 		//场景信息
 		Map < String, String > scenesInfoDto = new HashMap <>( );
-		scenesInfoDto.put( "storeId" , "mendian_001" );
+		scenesInfoDto.put( "storeId" , "111121" );
 //		scenesInfoDto.put( "storeName" , "store001" );
 		bizContent.put( "scenesInfo" , scenesInfoDto );
 

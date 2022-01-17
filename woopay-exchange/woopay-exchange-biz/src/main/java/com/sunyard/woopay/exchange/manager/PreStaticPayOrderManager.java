@@ -20,8 +20,12 @@ import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
+import com.sunyard.woopay.exchange.dto.staticdto.PrecreateStaticOrderReqOrderInfoDto;
+import com.sunyard.woopay.exchange.dto.staticdto.PrecreateStaticPayOrderRespDto;
 import com.sunyard.woopay.exchange.redis.service.Impl.RedisServiceImpl;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
@@ -108,6 +112,8 @@ public class PreStaticPayOrderManager {
         log.info("查询商户进件和授信信息结果：{}", mechartCreditQuota);
         // 如果输入了客户号可查询客户名称,但是不能做强制校验
         CustNameResultDto custNameResultDto = queryCustName(reqContentDto.getCustomerId());
+		//TODO 门店信息校验
+		queryStoreInfo(reqContentDto.getScenesInfo().getStoreId(),reqContentDto.getOrderInfo());
         // 组装支付订单
 		PayStaticOrderCreateReqDto payStaticOrderCreateReqDto = createPayOrder(reqDto,reqContentDto, mechartCreditQuota, organInfo, custNameResultDto, coreAcqRoute);
         log.info("创建订单支付流水入参：{}", payStaticOrderCreateReqDto);
@@ -404,6 +410,22 @@ public class PreStaticPayOrderManager {
         return creditQuotaQueryRespDto;
     }
 
+	/**
+	 * 校验门店信息
+	 */
+	private void queryStoreInfo(String storeId , PrecreateStaticOrderReqOrderInfoDto orderInfoDto){
+		CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
+		coreStoreInfo.setStoreId(storeId);
+		coreStoreInfo.setOrganId(orderInfoDto.getMerchantId());
+		R r = coreFeign.queryStaticStore(coreStoreInfo);
+		if (r.isFail()) {
+			throw new BusinessProcessFailException("STORE_STATUS_ERROR",r.getMsg());
+		}
+		if (r.getData() == null) {
+			throw new BusinessProcessFailException(OrderPayDealError.STORE_ERROR);
+		}
+
+	}
 
 }
 

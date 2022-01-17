@@ -71,3 +71,7 @@ SELECT @parentId, 'core_corebizfile_export', '1', null, '1',  '0', '2018-05-15 2
 ALTER TABLE order_log_pay ADD COLUMN SOURCE_TYPE char(2) DEFAULT NULL COMMENT '发起方源类型';
 ALTER TABLE order_log_pay ADD COLUMN SOURCE_ID varchar(64) DEFAULT NULL COMMENT '发起方源编号';
 ALTER TABLE order_log_pay ADD COLUMN STAFF_ID varchar(64) DEFAULT NULL COMMENT '店员编号';
+
+----2022-01-17新增一个商品数量字段
+ALTER TABLE order_log_pay ADD COLUMN QUANTITY varchar(64) DEFAULT NULL COMMENT '商品数量';
+

@@ -91,7 +91,12 @@
         <result property="stageInfo" column="STAGE_INFO"/>
         <result property="tradingDate" column="TRADING_DATE"/>
         <result property="tradingTime" column="TRADING_TIME"/>
-    </resultMap>
+		<result property="sourceType" column="SOURCE_TYPE"/>
+		<result property="sourceId" column="SOURCE_ID"/>
+		<result property="staffId" column="STAFF_ID"/>
+		<result property="quantity" column="QUANTITY"/>
+
+	</resultMap>
     <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
         <result property="count" column="COUNT"/>
         <result property="sumAmt" column="SUM_AMT"/>

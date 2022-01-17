@@ -40,6 +40,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
+import java.time.LocalDateTime;
 
 /**
  * 业务文件表
@@ -96,10 +97,7 @@ public class CoreBizFileServiceImpl extends ServiceImpl<CoreBizFileMapper, CoreB
 
 	@Override
 	public Boolean updateInfo(CoreBizFile coreBizFile) {
-		QueryWrapper<CoreBizFile> coreBizFileQueryWrapper=new QueryWrapper<>();
-		coreBizFileQueryWrapper.eq("id",coreBizFile.getId());
-		coreBizFileQueryWrapper.eq("status",coreBizFile.getStatus());
-
-		return SqlHelper.retBool(baseMapper.update(coreBizFile,coreBizFileQueryWrapper));
+		coreBizFile.setUpdatedTime(LocalDateTime.now());
+		return SqlHelper.retBool(baseMapper.updateById(coreBizFile));
 	}
 }

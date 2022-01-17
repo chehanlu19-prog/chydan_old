@@ -67,6 +67,9 @@ public class PayOrderCreateReqDto implements BaseReqContentDto {
 	@ApiModelProperty("分期描述")
 	private String stageResult;
 
+	@ApiModelProperty("商品数量")
+	private String quantity;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("外部订单号",outOrderId);
