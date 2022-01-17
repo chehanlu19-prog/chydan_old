@@ -66,6 +66,7 @@ public enum OrderPayDealError implements EnumAware {
 	ORDER_FEE_AMT_DEAL_ERROR("40001050","订单手续费处理异常！"),
 	BIZ_SYS_FEE_CONF_NO_ERROR("40001051","系统费率配置不存在！"),
 	ORDER_SERVICE_ERROR("40001052","请求订单服务异常！"),
+	OUT_ORDER_NOT_EXIST("40001052","外部订单号不存在！"),
 	ROUTE_SERVICE_ERROR("40001053","请求路由服务异常！"),
 	INTO_SERVICE_ERROR("40001054","请求进件服务异常！"),
 	ALIPAY_SERVICE_ERROR("40001055","请求支付宝渠道服务异常！"),

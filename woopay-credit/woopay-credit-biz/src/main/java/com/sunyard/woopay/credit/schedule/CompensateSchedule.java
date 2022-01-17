@@ -415,7 +415,6 @@ public class CompensateSchedule {
 			wechatParam.setOpenId(crSubscribeRegInfo.getOpenid());
 			eventParam.setWechatParam(wechatParam);
 			sendNotifyReqDto.setEventParam(eventParam);
-			//TODO 调消息中心
 			log.info("小程序调消息中心入参数{}"+sendNotifyReqDto);
 			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto);
 			log.info("短信调消息中心出参数{}"+r.getData());
@@ -462,8 +461,6 @@ public class CompensateSchedule {
 			}
 			eventParam.setTemplateParam(map);
 			sendMessageNotifyReqDto.setEventParam(eventParam);
-
-			//TODO 调消息中心
 			log.info("短信调消息中心入参数{}"+sendMessageNotifyReqDto);
 			R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
 			log.info("短信调消息中心出参数{}"+r.getData());
