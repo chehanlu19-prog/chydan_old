@@ -33,13 +33,13 @@ public class QueryMktAcctRespDto extends ApiRespContentDto {
 	 * 账户营销余额
 	 */
 	@ApiModelProperty(value="账户营销余额")
-	private String usableAmt;
+	private String mktUsableAmt;
 
 	/**
 	 * 账户状态
 	 */
 	@ApiModelProperty(value="账户状态")
-	private String status;
+	private String acctStatus;
 
 
 

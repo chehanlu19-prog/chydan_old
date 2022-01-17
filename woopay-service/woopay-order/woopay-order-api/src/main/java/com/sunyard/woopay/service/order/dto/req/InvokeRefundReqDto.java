@@ -27,7 +27,7 @@ public class InvokeRefundReqDto implements BaseReqContentDto {
 	@ApiModelProperty("外部退款订单号")
 	private String outRefundId;
 
-	@ApiModelProperty("退款来源 00 商户系统  01 商户管理控制台")
+	@ApiModelProperty("退款来源 01 商户系统  02 商户管理控制台")
 	private String source;
 
 	@ApiModelProperty("操作者编号")
@@ -53,7 +53,9 @@ public class InvokeRefundReqDto implements BaseReqContentDto {
 		OrderException.isEmpty("退款来源",source);
 		OrderException.isEmpty("操作者编号",operatorId);
 		OrderException.isEmpty("退款原因",reason);
-		OrderException.isEmpty("外部退款订单号",outRefundId);
+		if(StringUtils.equals("01", this.source) ){
+			OrderException.isEmpty("外部退款订单号",outRefundId);
+		}
 		if(StringUtils.isEmpty(this.orderId) && StringUtils.isEmpty(this.outOrderId)){
 			throw OrderException.ORDER_OR_OUT_ORDER_NO_DATA;
 		}
