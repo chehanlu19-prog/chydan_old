@@ -106,9 +106,17 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 	 */
 	@Override
 	public QueryOrderLogRefundRespDto queryOrderLogRefundPage(Page page , QueryOrderLogRefundReqDto queryOrderLogRefundReqDto) {
+		// 获取当前登录用户信息
+		WoopayUser woopayUser = SecurityUtils.getUser();
 		QueryWrapper queryWrapper = new QueryWrapper();
 		QueryOrderLogRefundRespDto queryOrderLogRefundRespDto = new QueryOrderLogRefundRespDto();
 		if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getPrntRefundId())){//父订单号存在时，查询子订单信息
+			if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
+				queryWrapper.eq("merchant_id", woopayUser.getOrganId());
+			}
+			if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
+				queryWrapper.eq("store_id", woopayUser.getStoreId());
+			}
 			queryWrapper.eq("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			queryWrapper.ne("refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
@@ -126,7 +134,13 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 					queryRefundReqDto.setBeforeDate(queryOrderLogRefundReqDto.getReqTime().get(1).substring(0,10));
 				}
 			}
-			queryWrapper.orderByDesc("refund_id");
+			if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
+				queryRefundReqDto.setMerchantId(woopayUser.getOrganId());
+			}
+			if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
+				queryRefundReqDto.setStoreId(woopayUser.getStoreId());
+			}
+//			queryWrapper.orderByDesc("refund_id");
 			Page<OrderLogRefund> listPage = baseMapper.queryPage(page,queryRefundReqDto);
 			List<OrderLogRefund> list = listPage.getRecords();
 			queryOrderLogRefundRespDto.setList(list);

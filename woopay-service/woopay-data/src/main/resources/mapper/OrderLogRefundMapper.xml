@@ -64,6 +64,8 @@
         <result property="reserve2" column="RESERVE2"/>
         <result property="reserve3" column="RESERVE3"/>
         <result property="reserve4" column="RESERVE4"/>
+        <result property="storeId" column="STORE_ID"/>
+        <result property="storeName" column="STORE_NAME"/>
   </resultMap>
 
 
@@ -96,6 +98,9 @@
 			<if test="query.refundOriOrderId!=null and !(query.refundOriOrderId).equals('')">
 				and i.REFUND_ORI_ORDER_ID like concat('%',#{query.refundOriOrderId},'%')
 			</if>
+            <if test="query.storeId!=null and !(query.storeId).equals('')">
+                and i.STORE_ID like concat('%',#{query.storeId},'%')
+            </if>
 			and p.REFUND_ID = i.PRNT_REFUND_ID
 		</where>
 	</select>

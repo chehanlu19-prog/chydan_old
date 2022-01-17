@@ -115,7 +115,7 @@ public class WoopayUserDetailsServiceImpl implements WoopayUserDetailsService {
 
 		return new WoopayUser(user.getUserId(), user.getDeptId(), user.getPhone(), user.getAvatar(), user.getTenantId(),
 				user.getUsername(), SecurityConstants.BCRYPT + user.getPassword(), enabled, true, true,
-				!CommonConstants.STATUS_LOCK.equals(user.getLockFlag()), authorities,user.getOrganId(),user.getOrganName(),user.getOrganType());
+				!CommonConstants.STATUS_LOCK.equals(user.getLockFlag()), authorities, user.getOrganId(), user.getOrganName(), user.getOrganType(), user.getStoreId());
 	}
 
 }

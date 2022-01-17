@@ -93,8 +93,6 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="退款原因")
 	private String reason;
 
-
-
 	@Override
 	public void validateParam() {
 		//原支付订单号和原外部支付订单号必填一个

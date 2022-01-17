@@ -115,6 +115,8 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
 		prntOrderLogRefund.setOperatorId(reqContentDto.getOperatorId());//操作者编号
 		prntOrderLogRefund.setOperatorName(reqContentDto.getOperatorName());//操作者名称
 		prntOrderLogRefund.setReason(reqContentDto.getReason());//退款原因
+		prntOrderLogRefund.setStoreId(orderLogPay.getStoreId());
+		prntOrderLogRefund.setStoreName(orderLogPay.getStoreName());
 		return prntOrderLogRefund;
 	}
 
