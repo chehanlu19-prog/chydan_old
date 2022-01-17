@@ -24,6 +24,7 @@ import java.io.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @SpringBootTest
@@ -169,6 +170,20 @@ public class CoreCodeInfoControllerTest {
 
 		coreCodeInfoManager.reGenerateStatCodeInfo(woopayUser, reqDto);
 		log.info("重新生成二维码 结束");
+	}
+
+	@Test
+	public void 删除文件服务器已存在文件() {
+		String bucketName = "woopay-dev";
+		String fileName = "12320220117184620.png,模版1620220117184623.png,测试门第啊20220117184624.png,模版20220117184625.png,模版120220117184627.png";
+		List<String> fileNameList = Arrays.asList(fileName.split(","));
+		for (int i = 0; i < fileNameList.size(); i++) {
+			boolean result = ossService.deleteFile(bucketName, fileName);
+			log.info("删除文件{} ，结果{}", fileNameList.get(i), result);
+		}
+		log.info("删除文件服务器已生成的文件 结束");
+
+
 	}
 
 	public String generateStaticZipCodeFile(List<StoreStaticCodeDto> storeStaticCodeList, String organName, String temFolder) {
