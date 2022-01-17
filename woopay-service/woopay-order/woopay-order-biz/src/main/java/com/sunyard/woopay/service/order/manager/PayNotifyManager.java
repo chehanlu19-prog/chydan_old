@@ -60,8 +60,9 @@ public class PayNotifyManager {
 	private final OrderLogAdjustService orderLogAdjustService;
 
 	@RabbitListener(bindings = @QueueBinding(
-			value = @Queue(value = "woopay_queue_pay_notify", durable = "true"),
-			exchange = @Exchange(name = "woopay_exchange", type = "x-delayed-message")))
+			key = "${mq.config.pay_notify.queue.routeKey}",
+			value = @Queue(value = "${mq.config.pay_notify.queue.name}", durable = "true"),
+			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
 	public void getPayResultNotify(Message message, Channel channel) throws IOException {
 		log.info("接收到支付结果通知消息:{}",new String(message.getBody()));
