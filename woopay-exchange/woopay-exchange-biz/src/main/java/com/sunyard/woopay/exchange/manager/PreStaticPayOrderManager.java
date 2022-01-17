@@ -284,10 +284,13 @@ public class PreStaticPayOrderManager {
 		payStaticOrderCreateReqDto.setSourceId(reqDto.getSourceId());
 		payStaticOrderCreateReqDto.setSourceType(reqDto.getSourceType());
 		//推广信息
-		PromotionInfoDto promotionInfoDto=BeanUtils.copyProperties(reqContentDto.getPromotionInfo(),PromotionInfoDto.class);
+		/*PromotionInfoDto promotionInfoDto=BeanUtils.copyProperties(reqContentDto.getPromotionInfo(),PromotionInfoDto.class);
 		if(!promotionInfoDto.getStaffId().isEmpty()){//店员编号
 			payStaticOrderCreateReqDto.setStaffId(promotionInfoDto.getStaffId());
-		}
+		}*/
+		if(reqContentDto.getPromotionInfo() != null && StringUtils.isNotEmpty(reqContentDto.getPromotionInfo().getStaffId())){
+            payStaticOrderCreateReqDto.setStaffId(reqContentDto.getPromotionInfo().getStaffId());
+        }
 
         // 订单信息
         OrderInfoDto orderInfoDto = BeanUtils.copyProperties(reqContentDto.getOrderInfo(), OrderInfoDto.class);
