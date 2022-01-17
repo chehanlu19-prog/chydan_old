@@ -84,6 +84,11 @@ public class PrecreatePayOrderRequest implements WoopayRequestContent<PrecreateP
      */
     private ScenesInfoDto scenesInfo;
 
+	/**
+	 * 商品数量
+	 */
+	private String quantity;
+
     @Override
     public String getTxnCode() {
         return "2001";

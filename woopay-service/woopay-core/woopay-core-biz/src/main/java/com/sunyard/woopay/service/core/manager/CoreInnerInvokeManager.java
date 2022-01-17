@@ -200,6 +200,9 @@ public class CoreInnerInvokeManager {
 		if(result==null){
 			R.failed("门店不存在！");
 		}
+		if(result.getStatus().equals("01")){
+			R.failed("门店已经关闭！");
+		}
 		return R.ok(result);
 	}
 }

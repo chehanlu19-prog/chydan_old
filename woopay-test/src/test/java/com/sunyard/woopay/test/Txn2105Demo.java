@@ -62,12 +62,12 @@ public class Txn2105Demo {
 		// 商户备注字段需上传会员及历史消费信息
 		payOrderRequest.setMerchantRemark(packMchRemark());
 		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
-		scenesInfoDto.setStoreId("10001");
+		scenesInfoDto.setStoreId("1001");
 		scenesInfoDto.setStoreName("上海路1号店");
 		payOrderRequest.setScenesInfo(scenesInfoDto);
 		// 商品列表字段
 
-//		payOrderRequest.setGoodInfoList(packGoodInfoList());
+		payOrderRequest.setGoodInfoList(packGoodInfoList());
 		//推广信息
 		payOrderRequest.setPromotionInfo(promotionInfoDto());
 
@@ -77,7 +77,7 @@ public class Txn2105Demo {
 		WoopayResponse response = woopayClient.execute(payOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 		PrecreateStaticPayOrderResponse content = (PrecreateStaticPayOrderResponse) response.getData();
-		log.info("data:[{}]", readToken(new String(Base64.getDecoder().decode(content.getData().getBytes("UTF8")))));
+		log.info("data:[{}]", new String(Base64.getDecoder().decode(content.getData().getBytes("UTF8"))));
 	}
 
 	// data实际为前端页面解析
@@ -103,7 +103,7 @@ public class Txn2105Demo {
 		// 商品名称
 		good.set("goodName", "男运动鞋");
 		// 商品图片
-		good.set("goodImage", Base64.getEncoder().encodeToString("图片1.jpg".getBytes("UTF-8")));
+		good.set("goodImage", "http://www.tetet.com/index.html?q=1&m=test");
 		// 商品描述
 		good.set("goodDesc", "绝对防水登山鞋38码");
 		// 商品价格
@@ -115,7 +115,7 @@ public class Txn2105Demo {
 		// 商品名称
 		good2.set("goodName", "男运动鞋2");
 		// 商品图片
-		good2.set("goodImage", Base64.getEncoder().encodeToString("图片1.jpg".getBytes("UTF-8")));
+		good2.set("goodImage", "http://www.tetet.com/index.html?q=1&m=test");
 		// 商品描述
 		good2.set("goodDesc", "绝对防水登山鞋38码2");
 		// 商品价格

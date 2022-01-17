@@ -163,6 +163,7 @@ public enum ParamValidateError implements EnumAware {
     PARAM_LENGTH_ERROR("PARAM_LENGTH_ERROR", "参数【%s】的长度错误"),
     PARAM_ILLEGAL_CHARACTER("PARAM_ILLEGAL_CHARACTER", "参数【%s】存在非法字符"),
     PARAM_MISS_ERROR("PARAM_MISS_ERROR", "参数【%s】必输"),
+	QUANTITY_NOT_MATCH("40002011", "商品数量必须是正整数"),
     ;
     private String code;
     private String msg;
