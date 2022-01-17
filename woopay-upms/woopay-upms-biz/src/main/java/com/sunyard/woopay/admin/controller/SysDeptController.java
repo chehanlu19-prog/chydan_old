@@ -144,4 +144,22 @@ public class SysDeptController {
 		return sysDeptService.getDeptInfo(sysDeptDto);
 	}
 
+    /**
+     * 查询部门信息
+     * @param sysDeptDto
+     * @return
+     */
+    @PostMapping(value = "/query/all")
+    public R querySysDepts(@Valid @RequestBody SysDeptDto sysDeptDto) {
+        if(StringUtils.isEmpty(sysDeptDto.getOrganId())){
+            return R.failed("机构编号不能为空");
+        }
+        if(StringUtils.isEmpty(sysDeptDto.getName())){
+            return R.failed("部门名称不能为空");
+        }
+        return R.ok(sysDeptService.list(Wrappers.<SysDept>lambdaQuery()
+                        .eq(SysDept::getOrganId, sysDeptDto.getOrganId())
+                        .eq(SysDept::getName, sysDeptDto.getName())));
+    }
+
 }
