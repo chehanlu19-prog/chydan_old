@@ -13,6 +13,7 @@ CREATE TABLE `woopayx`.`core_store_info` (
   `deleted_flag` CHAR(1) NOT NULL COMMENT '删除标记：0-正常 1-删除',
   `created_time` DATETIME NOT NULL COMMENT '创建时间',
   `updated_time` DATETIME NOT NULL COMMENT '更新时间',
+  `static_code_flag` CHAR(1) NOT NULL COMMENT '静态二维码生成标记 0-未生成 1-已生成' DEFAULT '0',
   PRIMARY KEY (`id`))
 COMMENT = '门店信息表';
 

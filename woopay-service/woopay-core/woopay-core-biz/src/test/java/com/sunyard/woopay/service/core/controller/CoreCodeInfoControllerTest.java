@@ -47,7 +47,7 @@ public class CoreCodeInfoControllerTest {
 
 		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
 				"11", "11", true, true, true,
-				true, new ArrayList<>(), "523578740114980864", "22", "23");
+				true, new ArrayList<>(), "523578740114980864", "22", "23","");
 		coreCodeInfoManager.saveStatCodeInfo(woopayUser, statCodeSaveDto);
 
 		log.info("完成所有门店静态码生成");
@@ -62,7 +62,7 @@ public class CoreCodeInfoControllerTest {
 
 		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
 				"11", "11", true, true, true,
-				true, new ArrayList<>(), "523578740114980864", "22", "23");
+				true, new ArrayList<>(), "523578740114980864", "22", "23","");
 
 		coreCodeInfoManager.saveStatCodeInfo(woopayUser, statCodeSaveDto);
 
@@ -76,7 +76,7 @@ public class CoreCodeInfoControllerTest {
 		// 模拟请求参数
 		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
 				"11", "11", true, true, true,
-				true, new ArrayList<>(), "523578740114980864", "22", "23");
+				true, new ArrayList<>(), "523578740114980864", "22", "23","");
 		StatCodeDownloadReqDto statCodeDownloadReqDto = new StatCodeDownloadReqDto();
 
 		// 选取部分代码进行测试
@@ -111,7 +111,7 @@ public class CoreCodeInfoControllerTest {
 		// 模拟请求参数
 		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
 				"11", "11", true, true, true,
-				true, new ArrayList<>(), "523578740114980864", "22", "23");
+				true, new ArrayList<>(), "523578740114980864", "22", "23","");
 		StatCodeDownloadReqDto statCodeDownloadReqDto = new StatCodeDownloadReqDto();
 		statCodeDownloadReqDto.setStoreId("111114");
 
@@ -145,12 +145,14 @@ public class CoreCodeInfoControllerTest {
 		log.info("商户下存在门店未生成二维码 开始");
 		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
 				"11", "11", true, true, true,
-				true, new ArrayList<>(), "523578740114980864", "22", "23");
+				true, new ArrayList<>(), "523578740114980864", "22", "23","");
 
 		R<StaticCodeFlagRespDto> staticCodeFlagRespDtoR = coreCodeInfoManager.queryNotGenerateStaticCodeNum(woopayUser);
 		Assertions.assertEquals(Integer.valueOf("1"), staticCodeFlagRespDtoR.getCode());
 		StaticCodeFlagRespDto data = staticCodeFlagRespDtoR.getData();
 		log.info(JSONUtil.toJsonStr(data));
+
+		Assertions.assertTrue(!Boolean.valueOf(data.getFlag()));
 
 		log.info("商户下存在门店未生成二维码 成功结束");
 	}
@@ -160,7 +162,7 @@ public class CoreCodeInfoControllerTest {
 		log.info("重新生成二维码 开始");
 		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
 				"11", "11", true, true, true,
-				true, new ArrayList<>(), "523578740114980864", "22", "23");
+				true, new ArrayList<>(), "523578740114980864", "22", "23","");
 
 		ReGeneStaticCodeReqDto reqDto = new ReGeneStaticCodeReqDto();
 		reqDto.setStoreId("111114");
