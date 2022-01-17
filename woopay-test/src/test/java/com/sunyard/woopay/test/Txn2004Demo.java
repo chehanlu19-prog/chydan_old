@@ -50,6 +50,7 @@ public class Txn2004Demo {
 		subOrderList.add(subDto);
 		payOrderRequest.setSubOrderList(subOrderList);
 
+
         // 商品列表字段
         WoopayResponse response = woopayClient.execute(payOrderRequest);
         System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
