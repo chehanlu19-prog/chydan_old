@@ -345,12 +345,13 @@ public class GalleryOrderManager {
         payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
 		payApiDto.setOrderNo(orderLogPay.getOrderId());
         //设置商品名称：使用订单中商品信息list的第一条数据的商品名称
-        JSONArray jsonArray = JSONArray.parseArray(orderLogPay.getGoodInfoList());
-        if(jsonArray.size()==0){
-			orderPayRespDto.setResult("F");//处理结果
-			orderPayRespDto.setResultMsg("订单中的商品信息不全");//结果描述
-			return orderPayRespDto;
-        }
+		// 2022-01-17 不判断商品信息list是否大于0
+//        JSONArray jsonArray = JSONArray.parseArray(orderLogPay.getGoodInfoList());
+//        if(jsonArray.size()==0){
+//			orderPayRespDto.setResult("F");//处理结果
+//			orderPayRespDto.setResultMsg("订单中的商品信息不全");//结果描述
+//			return orderPayRespDto;
+//        }
 //        GoodInfo goodInfo = ConvertUtils.convertData((JSONObject) jsonArray.get(0),GoodInfo.class);
 //        payApiDto.setGoodsName(goodInfo.getGoodName());
 

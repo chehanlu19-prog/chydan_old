@@ -113,7 +113,7 @@ public enum ParamValidateError implements EnumAware {
 	MBR_ID_NO_ERROR("40001071", "线上交易时会员编号不能为空"),
 	ORDER_PAY_NO_DEVC_INFO_ERROR("40001072", "ip及其他设备信息不能为空"),
 	OPEN_ID_NO_ERROR("40001073", "openId不能为空"),
-
+	STORE_ID_ERROR("40001074", "storeId门店编号不能为空"),
 
     //woopay新增参数非法
     OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),
