@@ -4,7 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -583,7 +582,7 @@ public class CreditQuotaManager {
 				return R.failed("该客户未做授信，无法申请借款");
 			}
 			//冻结额度
-			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			/*QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
 			quotaChangeReqDto.setCustomerId(reqDto.getCustomerId());
 			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
 			quotaChangeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
@@ -592,7 +591,7 @@ public class CreditQuotaManager {
 			log.info("冻结额度出参：{}",result);
 			if(result.isFail()){
 				throw new CreditException(CreditError.FREEZE_QUOTA_FAILD);
-			}
+			}*/
 			CustBorrowApply custBorrowApply = new CustBorrowApply();
 			if(StringUtils.isEmpty(reqDto.getCurrency())){
 				custBorrowApply.setCurrency("CNY");
@@ -664,5 +663,84 @@ public class CreditQuotaManager {
 			respDto.setCanStage("N");
 		}
 		return R.ok(respDto);
+	}
+
+
+
+	/**
+	 * 可支付时更新订单信息
+	 * @return
+	 */
+	public R updateOrderInfoBeforePay(UpdateOrderInfoBeforePayReqDto reqDto){
+		try {
+			log.info("开始该订单的资方申请借款：{}",reqDto);
+			UpdateOrderInfoBeforePayRespDto respDto = new UpdateOrderInfoBeforePayRespDto();
+			//查询订单表信息
+			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(reqDto.getOrderId());
+			R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
+			if(r.isFail()){
+				return R.failed("订单信息查询失败！");
+			}
+			if(reqDto.getCanStage().equals("N")){
+				log.info("全额付则更新ip及设备信息");
+				//更新订单表
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(reqDto.getOrderId());
+				payOrderUpdateReqDto.setDevcInfo(reqDto.getDevcInfo());
+				R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+				if(result.isFail()){
+					return R.failed("订单信息更新失败！");
+				}
+				return R.ok();
+			}
+
+			log.info("分期付则向资方申请借款");
+			PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+			// 计算借款总金额
+			BigDecimal repayAmt = orderLogPay.getOrderSumAmt().subtract(reqDto.getOrderPayAmt());
+			log.info("该订单借款总金额：{}",repayAmt);
+
+			CustBorrowApplyReqDto custBorrowApplyReqDto = new CustBorrowApplyReqDto();
+			BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
+			//设备信息
+			AntifraudDataDto antifraudDataDto = JSONUtil.toBean(reqDto.getDevcInfo(),AntifraudDataDto.class);
+			custBorrowApplyReqDto.setDevcInfo(antifraudDataDto);
+			custBorrowApplyReqDto.setBorrowAmt(repayAmt.toString());
+			//场景信息
+			ScenesInfo scenesInfo = new ScenesInfo();
+			scenesInfo.setStoreId(orderLogPay.getStoreId());//门店编号
+			scenesInfo.setStoreName(orderLogPay.getStoreName());//门店名称
+			custBorrowApplyReqDto.setScenesInfo(JSONUtil.toJsonStr(scenesInfo));
+			//订单信息
+			OrderInfoDto orderInfoDto = new OrderInfoDto();
+			BeanUtils.copyProperties(orderLogPay,orderInfoDto);
+			orderInfoDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());
+			orderInfoDto.setCreatedTime(orderLogPay.getCreatedTime());
+			custBorrowApplyReqDto.setOrderInfo(orderInfoDto);
+			log.info("客户借款申请入参：{}",custBorrowApplyReqDto);
+			R resultRespDto = borrowApply(custBorrowApplyReqDto);
+			log.info("客户借款申请出参：{}",resultRespDto);
+			if(null == resultRespDto || "F".equals(resultRespDto.isFail())){
+				return R.failed("客户借款申请失败！");
+			}else {
+				respDto.setCanStage("Y");
+				//更新订单表
+				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+				payOrderUpdateReqDto.setOrderId(reqDto.getOrderId());
+				payOrderUpdateReqDto.setBizType(BizTypeEnum.STAGE.getCode());
+				payOrderUpdateReqDto.setOrderPayAmt(reqDto.getOrderPayAmt());
+				payOrderUpdateReqDto.setPayAmt(reqDto.getOrderPayAmt());
+				payOrderUpdateReqDto.setDevcInfo(reqDto.getDevcInfo());
+				R result = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+				if(result.isFail()){
+					return R.failed("订单信息更新失败！");
+				}
+			}
+			return R.ok(respDto);
+		} catch (Exception e) {
+			log.info("资方申请借款失败",e);
+			return R.failed(RespCode.FAIL.value(),e.getMessage());
+		}
 	}
 }
