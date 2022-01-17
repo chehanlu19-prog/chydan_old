@@ -59,7 +59,12 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 		//查询类型
 		if( StringUtils.isEmpty(queryType)){
 			throw new ParamValidateMissException(ParamValidateError.QUERY_TYPE_NO_ERROR);
-		}//当前页数
+		}else{
+			if(!"0".equals(queryType) && !"1".equals(queryType) && !"4".equals(queryType) && !"5".equals(queryType)
+			&& !"7".equals(queryType) && !"8".equals(queryType)){
+				throw new ParamValidateMissException(ParamValidateError.QUERY_TYPE_NO_EXIST);
+			}
+		}
 		if(pageNo<0){
 			throw new ParamValidateMissException(ParamValidateError.PAGE_NO_ILL);
 		}

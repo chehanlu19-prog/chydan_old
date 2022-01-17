@@ -216,24 +216,53 @@ public class RepaymentPlanManage {
 	}
 
 	/**
-	 * 无还款时退款更新还款计划及借据
+	 * 退款成功
+	 * 1.更新借据及还款计划
+	 * 2.恢复商户及客户额度（客户未还款额度）
 	 */
-	public R UpdateRepayPlanWithoutRepay(String payOrderId){
+	@Transactional(rollbackFor = {Exception.class} )
+	public R refund(RefundReqDto reqDto){
 		try {
+			reqDto.validateParam();
 			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("pay_order_id",payOrderId);
+			queryWrapper.eq("pay_order_id",reqDto.getPayOrderId());
 			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
+			BigDecimal unRepayAmt = null;
 			for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
+				if(CreditRepayStatusEnum.NO_REPAY.getCode().equals(repaymentPlan.getRepayStatus())){
+					unRepayAmt = unRepayAmt.add(repaymentPlan.getPlanRepayAmt());
+				}
 				CrRepaymentPlan updateRepayPlan = new CrRepaymentPlan();
 				BeanUtils.copyProperties(repaymentPlan,updateRepayPlan);
+				for(RefundReqDto.RefundOrderIdList list:reqDto.getRefundOrderIdList()){
+					if(reqDto.getRefundOrderIdList().size()>0){
+						//如果该笔订单发生过还款 则更新退款订单号
+						if(repaymentPlan.getRepayPlanId().equals(list.getRepayOrderId())){
+							updateRepayPlan.setRefundOrderId(list.getRefundOrderId());
+						}
+					}
+				}
 				updateRepayPlan.setRepayStatus(CreditRepayStatusEnum.REFUND_SUCCESS.getCode());
 				updateRepayPlan.setUpdatedTime(LocalDateTime.now());
 				crRepaymentPlanService.updateById(updateRepayPlan);
 			}
+			QueryWrapper iouWrapper = new QueryWrapper();
+			iouWrapper.eq("pay_order_no",reqDto.getPayOrderId());
+			CrIouInfo iouInfo = crIouInfoService.getOne(queryWrapper);
+			//恢复未还款的商户及客户额度
+			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			quotaChangeReqDto.setMerchantId(iouInfo.getMerchantId());
+			quotaChangeReqDto.setCustomerId(iouInfo.getCustomerId());
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+			quotaChangeReqDto.setChangeAmout(unRepayAmt);
+			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+			if(result.isFail()){
+				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
+			}
 			return R.ok();
 		} catch (Exception e) {
-			log.error("无还款时退款更新还款计划及借据，处理异常失败！！！", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
+			log.info("退款成功通知", e);
+			throw new CreditException("",e.getMessage());
 		}
 	}
 

@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
@@ -41,8 +42,9 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 	/**
 	 * ip及其他设备信息
 	 */
+	@Validated
 	@ApiModelProperty(value="ip及其他设备信息")
-	private String devcInfo;
+	private DevcInfo devcInfo;
 
 	/**
 	 * 支付超时时间
@@ -84,13 +86,17 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 		if(StringUtils.isEmpty(customerId)){
 			throw new ParamValidateMissException(OrderPayDealError.CUSTOMER_NOT_FIND);
 		}
-		//ip及其他设备信息
+		/*//ip及其他设备信息
 		if(StringUtils.isEmpty(devcInfo)){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_DEVC_INFO_ERROR);
-		}
+		}*/
 		//业务渠道
 		if( StringUtils.isEmpty(bizChannel)){
 			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_BIZ_CHANNEL_ERROR);
+		}else{
+			if(!"03".equals(bizChannel)){
+				throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_BIZ_CHANNEL_ERROR);
+			}
 		}
 		//规则校验
 		//外部订单号只能是字母数字下划线

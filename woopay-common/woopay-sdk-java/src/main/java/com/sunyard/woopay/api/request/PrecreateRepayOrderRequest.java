@@ -1,6 +1,7 @@
 package com.sunyard.woopay.api.request;
 
 import com.sunyard.woopay.api.WoopayRequestContent;
+import com.sunyard.woopay.api.dto.DevcInfo;
 import com.sunyard.woopay.api.response.PrecreateRepayOrderResponse;
 import lombok.Data;
 
@@ -32,7 +33,7 @@ public class PrecreateRepayOrderRequest implements WoopayRequestContent<Precreat
 	/**
 	 * ip及其他设备信息
 	 */
-	private String devcInfo;
+	private DevcInfo devcInfo;
 
 	/**
 	 * 支付超时时间

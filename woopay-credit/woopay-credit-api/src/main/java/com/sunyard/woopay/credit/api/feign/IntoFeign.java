@@ -167,10 +167,10 @@ public interface IntoFeign {
 	R repayPlanQueryWithin14Days();
 
 	/**
-	 * 无还款时退款更新还款计划及借据
+	 * 退款成功
 	 */
-	@PostMapping("/credit/repayment/without/repay")
-	R UpdateRepayPlanWithoutRepay(@RequestParam("payOrderId") String payOrderId);
+	@PostMapping("/credit/repayment/refund")
+	R refund(@RequestBody RefundReqDto reqDto);
 
 
 	/**

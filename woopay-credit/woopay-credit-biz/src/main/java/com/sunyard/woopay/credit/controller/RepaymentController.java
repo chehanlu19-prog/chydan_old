@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.credit.dto.req.RefundReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.manager.NotifyManager;
@@ -105,14 +106,14 @@ public class RepaymentController {
 	}
 
 	/**
-	 * 无还款时退款更新还款计划及借据
+	 * 退款成功
 	 * @return
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "无还款时退款更新还款计划及借据", notes = "无还款时退款更新还款计划及借据")
-	@PostMapping(value = "/repayment/without/repay")
-	public R UpdateRepayPlanWithoutRepay(@RequestParam("payOrderId") String payOrderId) {
-		log.info("无还款时退款更新还款计划及借据:{}", payOrderId);
-		return repaymentManage.UpdateRepayPlanWithoutRepay(payOrderId);
+	@ApiOperation(value = "退款成功", notes = "退款成功")
+	@PostMapping(value = "/repayment/refund")
+	public R refund(@RequestBody RefundReqDto reqDto) {
+		log.info("退款成功:{}", reqDto);
+		return repaymentManage.refund(reqDto);
 	}
 }
