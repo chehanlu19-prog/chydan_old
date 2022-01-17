@@ -30,8 +30,8 @@ import java.util.List;
 
 /**
  * @Description:静态码订单支付相关服务
- * @Auther: li.xiang
- * @create: 2021/11/28
+ * @Auther: hwx
+ * @create: 2022-01-17
  */
 @Slf4j
 @Service
@@ -70,7 +70,7 @@ public class PayStaticOrderManager {
             orderLogPay.setPayOrderOvertime(overTime);//订单超时时间
             orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
             orderLogPay.setDevcInfo(reqDto.getDevcInfo());
-            OrderInfoDto orderInfo = reqDto.getOrderInfo();
+            StaticOrderInfoDto orderInfo = reqDto.getOrderInfo();
             BeanUtils.copyProperties(orderInfo, orderLogPay);
 			if(reqDto.getScenesInfo()!=null){
             BeanUtils.copyProperties(reqDto.getScenesInfo(), orderLogPay);

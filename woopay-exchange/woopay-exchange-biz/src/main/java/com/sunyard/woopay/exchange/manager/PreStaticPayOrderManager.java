@@ -92,7 +92,7 @@ public class PreStaticPayOrderManager {
      */
     public ApiRespDto preOrderCreateStatic(ApiReqDto reqDto, PrecreatePayOrderStaticReqDto reqContentDto) throws Exception {
 		log.info("<========================静态码支付订单预创建开始========================>");
-//		reqContentDto.validateParam();
+		reqContentDto.validateParam();
         // 参数校验
         log.info("判断外部订单号是否重复!");
         validateDuplicate(reqContentDto.getOutOrderId(),reqDto.getSourceId());
@@ -293,17 +293,17 @@ public class PreStaticPayOrderManager {
         }
 
         // 订单信息
-        OrderInfoDto orderInfoDto = BeanUtils.copyProperties(reqContentDto.getOrderInfo(), OrderInfoDto.class);
+        StaticOrderInfoDto staticOrderInfoDto = BeanUtils.copyProperties(reqContentDto.getOrderInfo(), StaticOrderInfoDto.class);
         // 处理金额,设置小数位统一格式
-        orderInfoDto.setOrderSumAmt(new BigDecimal(reqContentDto.getOrderInfo().getSumAmt()).setScale(2));//订单总金额
+		staticOrderInfoDto.setOrderSumAmt(new BigDecimal(reqContentDto.getOrderInfo().getSumAmt()).setScale(2));//订单总金额
         // 商户名称和客户名称
-        orderInfoDto.setMerchantName(organInfo.getName());
+		staticOrderInfoDto.setMerchantName(organInfo.getName());
         // 客户名称不做强制规定
 		payStaticOrderCreateReqDto.setCustomerName(custNameResultDto == null ? null : custNameResultDto.getCustomerName());
         // 写入资方信息
-        orderInfoDto.setFunderId(coreAcqRoute.getFunderId());
+		staticOrderInfoDto.setFunderId(coreAcqRoute.getFunderId());
         // TODO 写入资方名称
-        orderInfoDto.setGalleryId(coreAcqRoute.getGalleryId());
+		staticOrderInfoDto.setGalleryId(coreAcqRoute.getGalleryId());
         // 场景信息
 		payStaticOrderCreateReqDto.setScenesInfo(reqContentDto.getScenesInfo() == null ? null : ScenesInfoDto.build(reqContentDto.getScenesInfo().getStoreId(), reqContentDto.getScenesInfo().getStoreName()));
         // 判断商户是否禁用分期，未禁用默认分期
@@ -311,13 +311,13 @@ public class PreStaticPayOrderManager {
         //if (StringUtils.equals(reqContentDto.getOrderInfo().getDisableStg(), "1")) {
             // 全额付
 			payStaticOrderCreateReqDto.setBizType("00");
-            orderInfoDto.setOrderPayAmt(orderInfoDto.getOrderSumAmt());
+			staticOrderInfoDto.setOrderPayAmt(staticOrderInfoDto.getOrderSumAmt());
         //} else {
             // 分期付
 			boolean canStage = false;
 			List<CaclStageRuleRespDto.RepayListDto> stageList = null;
             //计算分期信息
-			CaclStageRuleRespDto caclStageRuleRespDto = calcStageInfo(organInfo, orderInfoDto);
+			CaclStageRuleRespDto caclStageRuleRespDto = calcStageInfo(organInfo, staticOrderInfoDto);
 			payStaticOrderCreateReqDto.setStageResult(caclStageRuleRespDto.getStageResult());
 			if (StringUtils.equals(caclStageRuleRespDto.getIsStage(), "0")) { //0-可分期 1-不可分期
 				stageList = caclStageRuleRespDto.getRepayList();
@@ -325,7 +325,7 @@ public class PreStaticPayOrderManager {
 					throw new BusinessProcessFailException(OrderPayDealError.STAGE_CALC_ABNORMAL);
 				}
 				// 计算商户额度是否足够
-				canStage = calcCanStage(stageList, custCrDto, orderInfoDto.getOrderSumAmt());
+				canStage = calcCanStage(stageList, custCrDto, staticOrderInfoDto.getOrderSumAmt());
 			}
             /*if (!canStage) {
                 // 全额付
@@ -340,15 +340,15 @@ public class PreStaticPayOrderManager {
 
 			//修改内容：预下单时，应付金额仍是总金额，bizType支付类型仍是全额付
 			payStaticOrderCreateReqDto.setBizType(BizTypeEnum.ALL.getCode());
-			orderInfoDto.setOrderPayAmt(orderInfoDto.getOrderSumAmt());
-			orderInfoDto.setPayAmt(orderInfoDto.getOrderSumAmt());
+			staticOrderInfoDto.setOrderPayAmt(staticOrderInfoDto.getOrderSumAmt());
+			staticOrderInfoDto.setPayAmt(staticOrderInfoDto.getOrderSumAmt());
 			if(canStage){
-				orderInfoDto.setStageInfo(JSONUtil.toJsonStr(stageList));
+				staticOrderInfoDto.setStageInfo(JSONUtil.toJsonStr(stageList));
 			}
 
 //        }
 
-		payStaticOrderCreateReqDto.setOrderInfo(orderInfoDto);
+		payStaticOrderCreateReqDto.setOrderInfo(staticOrderInfoDto);
 		payStaticOrderCreateReqDto.setGoodInfoList(reqContentDto.getGoodInfoList());
 		payStaticOrderCreateReqDto.setMerchantRemark(JSONUtil.toJsonStr(reqContentDto.getMerchantRemark()));
         if (StringUtils.isEmpty(payStaticOrderCreateReqDto.getOverTime())) {
@@ -371,11 +371,11 @@ public class PreStaticPayOrderManager {
 	/**
 	 * 计算分期
 	 * @param organInfo
-	 * @param orderInfoDto
+	 * @param staticOrderInfoDto
 	 * @return
 	 */
-    private CaclStageRuleRespDto calcStageInfo(CoreOrganInfo organInfo, OrderInfoDto orderInfoDto) {
-        R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", organInfo.getOrganId(), orderInfoDto.getOrderSumAmt().toString()));
+    private CaclStageRuleRespDto calcStageInfo(CoreOrganInfo organInfo, StaticOrderInfoDto staticOrderInfoDto) {
+        R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", organInfo.getOrganId(), staticOrderInfoDto.getOrderSumAmt().toString()));
         if (caclStageRuleRespDtoR.isFail()) {
             throw new BusinessProcessFailException(OrderPayDealError.STAGE_CALC_ABNORMAL);
         }
