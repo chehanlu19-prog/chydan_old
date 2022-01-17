@@ -114,7 +114,7 @@ public class GalleryRepayOrderManager {
 		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		R result = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(result.isFail()){
-			throw new OrderPayDealException(OrderPayDealError.ORDER_SERVICE_ERROR);
+			throw new OrderPayDealException(OrderPayDealError.OUT_ORDER_NOT_EXIST);
 		}
 		PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的父支付订单信息：【{}】", respDto);
@@ -380,7 +380,7 @@ public class GalleryRepayOrderManager {
 			return orderPayRespDto;
 		}
 		PayApiResDto payApiResDto = ConvertUtils.convertData(r.getData(),PayApiResDto.class);
-		log.info("支付通道返回信息:{}",r);
+		log.info("支付通道返回信息:{}",payApiResDto);
 		//10=未支付 20=支付处理中 30=支付成功 40=支付失败 50=订单关闭
 		if(payApiResDto.getStatus().equals("40") || payApiResDto.getStatus().equals("50")){
 			orderPayRespDto.setResult("F");//处理结果

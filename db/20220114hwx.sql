@@ -23,6 +23,18 @@ SELECT @parentId, 'core_corestoreinfo_del', '1', null, '1',  '0', '2018-05-15 21
 insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
 SELECT @parentId, 'core_corestoreinfo_export', '1', null, '1',  '0', '2018-05-15 21:35:18', '3', '2018-07-29 13:38:59', '导入导出', 1;
 
+-- 静态码权限
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'core_staticcode_gene', '1', null, '1',  '0', '2022-01-16 10:29:49', '5', '2022-01-16 10:29:49', '静态二维码生成', 1;
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'core_staticcode_gene', '1', null, '1',  '0', '2022-01-16 10:29:49', '6', '2022-01-16 10:29:49', '静态二维码批量生成', 1;
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'core_staticcode_download', '1', null, '1',  '0', '2022-01-16 10:29:49', '7', '2022-01-16 10:29:49', '静态二维码下载', 1;
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'core_staticcode_download', '1', null, '1',  '0', '2022-01-16 10:29:49', '8', '2022-01-16 10:29:49', '静态二维码批量下载', 1;
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'core_staticcode_regenerate', '1', null, '1',  '0', '2022-01-16 10:29:49', '9', '2022-01-16 10:29:49', '静态二维码重新生成', 1;
+
 -- 该脚本不要直接执行， 注意维护菜单的父节点ID 默认 父节点1000 , 默认租户 1
 
 -- 菜单SQL

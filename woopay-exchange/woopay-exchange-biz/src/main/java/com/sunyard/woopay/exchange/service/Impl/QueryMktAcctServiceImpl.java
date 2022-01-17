@@ -56,7 +56,10 @@ public class QueryMktAcctServiceImpl extends AbstractCommonReqService<QueryMktAc
 			return ApiRespDto.success(ResponseDto.successResp(queryMktAcctRespDto));
 		}
 		BeanUtils.copyProperties(bookQueryRespDtoR.getData(),queryMktAcctRespDto);
-		queryMktAcctRespDto.setUsableAmt(String.valueOf(bookQueryRespDtoR.getData().getUsableAmt()));
+		queryMktAcctRespDto.setMktUsableAmt(String.valueOf(bookQueryRespDtoR.getData().getUsableAmt()));
+		queryMktAcctRespDto.setAcctStatus(bookQueryRespDtoR.getData().getStatus());
+		queryMktAcctRespDto.setResult("S");
+		queryMktAcctRespDto.setResultMsg("查询成功");
 		return ApiRespDto.success(ResponseDto.successResp(queryMktAcctRespDto));
 	}
 

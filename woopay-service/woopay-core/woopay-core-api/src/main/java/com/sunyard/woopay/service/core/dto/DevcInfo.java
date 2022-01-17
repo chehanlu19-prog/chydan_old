@@ -113,5 +113,8 @@ public class DevcInfo implements ApiReqContentDto {
 		if (StringUtils.isEmpty(this.ip)) {
 			throw new ParamValidateMissException("MISSING PARAM IP ","ip信息不能为空");
 		}
+		if (StringUtils.isEmpty(this.loginTime)) {
+			throw new ParamValidateMissException("MISSING PARAM loginTime ","登录时间不能为空！");
+		}
 	}
 }

@@ -49,7 +49,7 @@
             </el-row>
             <div class="actionDiv texC">
               <el-button type="primary" @click="pushMoney">充值</el-button>
-              <el-button @click="withdrawal">提现</el-button>
+              <el-button @click="withdrawal(calcBookType('01'))">提现</el-button>
             </div>
           </div>
         </el-col>
@@ -114,6 +114,9 @@
           </el-table-column>
         </el-table>
       </div>
+
+      <!--提现-->
+      <table-form v-if="addOrUpdateVisible" ref="addOrUpdate" @refreshDataList="getDataList"></table-form>
     </basic-container>
 
   </div>
@@ -134,6 +137,8 @@
   import {
     getPTSelectDic
   } from '@/api/core/coreorganinfo'
+
+  import tableForm from './withdrawal-form'
 
   import {
     mapGetters
@@ -189,8 +194,11 @@
           blngSrcTp: ''
         },
         dialogVisible: false,
-        dataRow:{}
+        dataRow:{},
       }
+    },
+    components:{
+      tableForm
     },
     created() {
       this.getDataList();
@@ -206,7 +214,11 @@
       pushMoney(){
         this.$message.error('功能暂未开通！')
       },
-      withdrawal(){
+      withdrawal(yue){
+       /* this.addOrUpdateVisible = true
+        this.$nextTick(() => {
+          this.$refs.addOrUpdate.init(yue)
+        })*/
         this.$message.error('功能暂未开通！')
       },
       calcBookType(type){

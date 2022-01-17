@@ -81,6 +81,7 @@ public enum ParamValidateError implements EnumAware {
     //woopay新增请求参数非空校验异常
     ORDER_PAY_NO_OUT_ORDER_ID_ERROR("40001040", "外部订单号不能为空"),
     ORDER_PAY_NO_BIZ_CHANNEL_ERROR("40001041", "业务渠道不能为空"),
+	ORDER_PAY_BIZ_CHANNEL_ERROR("40001041", "业务渠道输入值错误，只能是03"),
     ORDER_PAY_NO_BIZ_SENCES_ERROR("40001042", "支付场景不能为空"),
     ORDER_INFO_SUBJECT_NULL_ERROR("40001043", "订单标题不能为空"),
     ORDER_INFO_MERCHANT_ID_NULL_ERROR("40001044", "商户编号不能为空"),
@@ -107,6 +108,7 @@ public enum ParamValidateError implements EnumAware {
     ORDER_INFO_DISABLE_STG_NULL_ERROR("40001065", "禁用分期标识不能为空"),
     USER_ID_NO_ERROR("40001066", "用户id不能为空"),
     QUERY_TYPE_NO_ERROR("40001067", "查询类型不能为空"),
+	QUERY_TYPE_NO_EXIST("40001067", "查询类型不存在"),
     PAGE_NO_ILL("40001068", "当前页数必须是正整数"),
     PAGE_SIZE_ILL("40001069", "查询笔数必须是正整数"),
 	IS_EXIST_HIS_TRANS_NO_ERROR("40001070", "线上交易时是否存在历史消费不能为空"),

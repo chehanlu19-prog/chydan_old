@@ -76,7 +76,7 @@
               align="center"
               label="是否已生成收款码">
               <template slot-scope="scope">
-                <span>{{scope.row.staticCodeFlag=='0'?'否':'是'}}</span>
+                <span>{{scope.row.staticCodeFlag=='1'?'是':'否'}}</span>
               </template>
             </el-table-column>
             <!--<el-table-column
@@ -139,7 +139,7 @@
               <el-button v-if="permissions.core_corestoreinfo_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
               <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">删除</el-button>
               <div>
-                <el-button  v-if="permissions.core_staticcode_gene && scope.row.staticCodeFlag=='0'"  @click="codeGeneAll(scope.row)" type="text" size="small" icon="el-icon-menu" :loading="scope.row.loading">生成收款码</el-button>
+                <el-button  v-if="permissions.core_staticcode_gene && scope.row.staticCodeFlag!='1'"  @click="codeGeneAll(scope.row)" type="text" size="small" icon="el-icon-menu" :loading="scope.row.loading">生成收款码</el-button>
                 <el-button  v-if="permissions.core_staticcode_regenerate && scope.row.staticCodeFlag=='1'"  @click="codeRegene(scope.row)" type="text" size="small" icon="el-icon-refresh" :loading="scope.row.loading">重新生成收款码</el-button>
                 <el-button v-if="permissions.core_staticcode_download && scope.row.staticCodeFlag=='1'" @click="codeDownloadAll(scope.row)" type="text" size="small" icon="el-icon-download" :loading="scope.row.loading">导出收款码</el-button>
               </div>

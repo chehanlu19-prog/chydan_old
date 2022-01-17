@@ -3,18 +3,17 @@ package com.sunyard.woopay.exchange.controller.outer;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
-import com.sunyard.woopay.exchange.manager.GalleryOrderManager;
-import com.sunyard.woopay.exchange.manager.GalleryRepayOrderManager;
-import com.sunyard.woopay.exchange.manager.PrePayOrderManager;
-import com.sunyard.woopay.exchange.manager.PreStaticPayOrderManager;
-import com.sunyard.woopay.exchange.manager.RechargeManager;
-import com.sunyard.woopay.exchange.manager.SubscribeManager;
+import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -90,29 +89,29 @@ public class ExchangeApiController {
     @Autowired
     private GalleryOrderManager galleryOrderManager;
 
-	@Autowired
-	private GalleryRepayOrderManager galleryRepayOrderManager;
+    @Autowired
+    private GalleryRepayOrderManager galleryRepayOrderManager;
 
     @Autowired
     private RechargeManager rechargeManager;
 
     @Autowired
-	private SubscribeManager subscribeManager;
+    private SubscribeManager subscribeManager;
 
-	@Autowired
-	private PreStaticPayOrderManager preOrderCreateStatic;
+    @Autowired
+    private PreStaticPayOrderManager preOrderCreateStatic;
 
-	@Autowired
-	@Qualifier(value = "queryPayOrderInfoService")
-	private AbstractCommonReqService queryPayOrderInfoService;
+    @Autowired
+    @Qualifier(value = "queryPayOrderInfoService")
+    private AbstractCommonReqService queryPayOrderInfoService;
 
-	@Autowired
-	@Qualifier(value = "queryMktAcctService")
-	private AbstractCommonReqService queryMktAcctService;
+    @Autowired
+    @Qualifier(value = "queryMktAcctService")
+    private AbstractCommonReqService queryMktAcctService;
 
-	@Autowired
-	@Qualifier(value = "queryCodeStoreService")
-	private AbstractCommonReqService queryCodeStoreService;
+    @Autowired
+    @Qualifier(value = "queryCodeStoreService")
+    private AbstractCommonReqService queryCodeStoreService;
 
     /**
      * 支付订单预创建
@@ -142,19 +141,19 @@ public class ExchangeApiController {
         return orderAdjustService.service(reqDto);
     }
 
-	/**
-	 * 还款订单调整
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "order/repayment/adjust")
-	public ApiRespDto<String> repayAdjust(@RequestBody ApiReqDto<OrderAdjustReqDto> reqDto) {
-		log.info("还款订单调整请求参数:{}", JSON.toJSON(reqDto));
-		return orderAdjustService.service(reqDto);
-	}
+    /**
+     * 还款订单调整
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @Inner(value = false)
+    @PostMapping(value = "order/repayment/adjust")
+    public ApiRespDto<String> repayAdjust(@RequestBody ApiReqDto<OrderAdjustReqDto> reqDto) {
+        log.info("还款订单调整请求参数:{}", JSON.toJSON(reqDto));
+        return orderAdjustService.service(reqDto);
+    }
 
     /**
      * 通道订单创建
@@ -170,19 +169,19 @@ public class ExchangeApiController {
         return galleryOrderManager.galleryOrderCreate(reqDto.getContent());
     }
 
-	/**
-	 * 订阅通知
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "subscribe")
-	public ApiRespDto<String> subscribe(@RequestBody ApiReqDto<SubscribeDto> reqDto) {
-		log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
-		return subscribeManager.subscribe(reqDto.getContent());
-	}
+    /**
+     * 订阅通知
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @Inner(value = false)
+    @PostMapping(value = "subscribe")
+    public ApiRespDto<String> subscribe(@RequestBody ApiReqDto<SubscribeDto> reqDto) {
+        log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
+        return subscribeManager.subscribe(reqDto.getContent());
+    }
 
     /**
      * 支付订单查询-SDK
@@ -198,19 +197,19 @@ public class ExchangeApiController {
         return queryPayOrderService.service(reqDto);
     }
 
-	/**
-	 * 支付订单查询
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "/order/pay/query")
-	public ApiRespDto<String> queryPayOrderInfo(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
-		log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
-		return queryPayOrderInfoService.service(reqDto);
-	}
+    /**
+     * 支付订单查询
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @Inner(value = false)
+    @PostMapping(value = "/order/pay/query")
+    public ApiRespDto<String> queryPayOrderInfo(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
+        log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
+        return queryPayOrderInfoService.service(reqDto);
+    }
 
     /**
      * 还款订单预创建
@@ -226,19 +225,19 @@ public class ExchangeApiController {
         return precreateRepayOrderService.service(reqDto);
     }
 
-	/**
-	 * 还款通道订单创建
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "order/repayment/pay")
-	public ApiRespDto<String> galleryRepayOrderCreate(@RequestBody ApiReqDto<OrderRepaymentPayReqDto> reqDto) {
-		log.info("通道订单创建请求参数:{}", JSON.toJSON(reqDto));
-		return galleryRepayOrderManager.galleryRepayOrderCreate(reqDto.getContent());
-	}
+    /**
+     * 还款通道订单创建
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @Inner(value = false)
+    @PostMapping(value = "order/repayment/pay")
+    public ApiRespDto<String> galleryRepayOrderCreate(@RequestBody ApiReqDto<OrderRepaymentPayReqDto> reqDto) {
+        log.info("通道订单创建请求参数:{}", JSON.toJSON(reqDto));
+        return galleryRepayOrderManager.galleryRepayOrderCreate(reqDto.getContent());
+    }
 
     /**
      * 还款订单查询
@@ -375,65 +374,79 @@ public class ExchangeApiController {
         return ApiRespDto.success().build(rechargeManager.service(reqDto));
     }
 
-    @ApiOperation(value = "记账交易", notes = "记账交易")
+    @ApiOperation(value = "管理控制台充值", notes = "管理控制台充值")
     @PostMapping(value = "/order/inner/recharge")
     public ApiRespDto<OrderPayRechargeRespContent> rechargeInner(@RequestBody ApiReqDto<OrderPayRechargeReqContent> reqDto) {
         reqDto.getContent().validateParam();
         if (StringUtils.isEmpty(reqDto.getReqDate())) {
             ParamValidateUtils.throwMissParamException("reqDate");
         }
-        if(StringUtils.isEmpty(reqDto.getReqTime())){
+        if (StringUtils.isEmpty(reqDto.getReqTime())) {
             ParamValidateUtils.throwMissParamException("reqTime");
         }
         return ApiRespDto.success().build(rechargeManager.service(reqDto));
     }
 
+    /**
+     * 订单退款-管理控制台
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台退款", notes = "管理控制台退款")
+    @PostMapping(value = "/order/inner/refund")
+    public ApiRespDto<RefundOrderRespDto> refundOrderInner(@RequestBody ApiReqDto<RefundOrderReqDto> reqDto) {
+        log.info("控制台订单退款请求参数:{}", JSON.toJSON(reqDto));
+        if (StringUtils.isEmpty(reqDto.getReqDate())) {
+            ParamValidateUtils.throwMissParamException("reqDate");
+        }
+        if (StringUtils.isEmpty(reqDto.getReqTime())) {
+            ParamValidateUtils.throwMissParamException("reqTime");
+        }
+        return refundOrderService.service(reqDto);
+    }
+
+    /**
+     * 营销账簿信息查询
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @Inner(value = false)
+    @PostMapping(value = "/mkt/acct/query")
+    public ApiRespDto<String> queryMktAcct(@RequestBody ApiReqDto<QueryMktAcctReqDto> reqDto) {
+        log.info("营销账簿信息查询请求参数:{}", JSON.toJSON(reqDto));
+        return queryMktAcctService.service(reqDto);
+    }
 
 
-
-	/**
-	 * 营销账簿信息查询
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@ApiSign
-	@Inner(value = false)
-	@PostMapping(value = "/mkt/acct/query")
-	public ApiRespDto<String> queryMktAcct(@RequestBody ApiReqDto<QueryMktAcctReqDto> reqDto) {
-		log.info("营销账簿信息查询请求参数:{}", JSON.toJSON(reqDto));
-		return queryMktAcctService.service(reqDto);
-	}
-
+    /**
+     * 静态码订单预创建
+     *
+     * @param reqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiSign
+    @PostMapping(value = "order/static/precreate")
+    public ApiRespDto<String> preOrderCreateStatic(@RequestBody ApiReqDto<PrecreatePayOrderStaticReqDto> reqDto) throws Exception {
+        log.info("静态码订单预创建请求参数:{}", JSON.toJSON(reqDto));
+        return preOrderCreateStatic.preOrderCreateStatic(reqDto, reqDto.getContent());
+    }
 
 
-
-	/**
-	 * 静态码订单预创建
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiSign
-	@PostMapping(value = "order/static/precreate")
-	public ApiRespDto<String> preOrderCreateStatic(@RequestBody ApiReqDto<PrecreatePayOrderStaticReqDto> reqDto) throws Exception {
-		log.info("静态码订单预创建请求参数:{}", JSON.toJSON(reqDto));
-		return preOrderCreateStatic.preOrderCreateStatic(reqDto, reqDto.getContent());
-	}
-
-
-	/**
-	 * 二维码信息查询
-	 *
-	 * @param reqDto
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiSign
-	@PostMapping(value = "qr/query")
-	public ApiRespDto<String> preCodeStore(@RequestBody ApiReqDto<QueryCodeStoreDto> reqDto) throws Exception {
-		log.info("二维码信息查询请求参数:{}", JSON.toJSON(reqDto));
-		return queryCodeStoreService.service(reqDto);
-	}
+    /**
+     * 二维码信息查询
+     *
+     * @param reqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiSign
+    @PostMapping(value = "qr/query")
+    public ApiRespDto<String> preCodeStore(@RequestBody ApiReqDto<QueryCodeStoreDto> reqDto) throws Exception {
+        log.info("二维码信息查询请求参数:{}", JSON.toJSON(reqDto));
+        return queryCodeStoreService.service(reqDto);
+    }
 }
