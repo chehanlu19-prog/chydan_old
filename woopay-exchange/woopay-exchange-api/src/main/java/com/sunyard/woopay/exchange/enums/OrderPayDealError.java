@@ -55,6 +55,7 @@ public enum OrderPayDealError implements EnumAware {
 	MCH_PAY_CHN_ORDER_ACCT_STATUS_ERROR("40001041", "商户线上渠道支付订单记账状态异常"),
 
 	ORDER_REF_AMT_MORE_THAN_ORDER_AMT_ERROR("40001042", "请求退款金额超过原主订单剩余待退金额"),
+	ORDER_REF_DIFF_USER_ORGAN("40002042", "申请退款用户与订单所属机构不一致"),
 	ORDER_HAS_BEEN_REFUND_ERROR("40001043","该笔订单已退款"),
 	ORDER_TXN_AMT_DIF_REF_AMT_ERROR("40001044","请求退款金额与商户支付不一致"),
 	REQ_REF_ORDID_IS_REPEAT_ERROR("40001045","请求退款订单号已存在"),
