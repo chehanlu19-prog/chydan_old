@@ -6,7 +6,9 @@ import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrganStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.StaticCodeFlagEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -14,14 +16,19 @@ import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.CoreStoreInfo;
+import com.sunyard.woopay.data.entity.SysFile;
 import com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto;
 import com.sunyard.woopay.data.po.StoreStaticCodeDto;
 import com.sunyard.woopay.service.core.dto.req.ReGeneStaticCodeReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeSaveDto;
 import com.sunyard.woopay.service.core.dto.resp.StaticCodeFlagRespDto;
-import com.sunyard.woopay.service.core.service.*;
+import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
+import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import com.sunyard.woopay.service.core.service.SysFileService;
 import com.sunyard.woopay.service.core.utils.ZipUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,11 +40,13 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.servlet.http.HttpServletResponse;
 import java.awt.image.BufferedImage;
 import java.io.*;
-import java.net.URL;
 import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Objects;
 
 import static com.sunyard.woopay.common.core.util.StringUtils.isNotEmpty;
 import static com.sunyard.woopay.service.core.utils.PersonQrcodeGeneUtils.generateQrCode;
@@ -161,39 +170,7 @@ public class CoreCodeInfoManager {
 
 		String bgPicName = woopayUser.getOrganId() + LocalDateTime.now().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
 		String temBgPicSavePath = staticCodeTempDir + bgPicName;
-		InputStream inputStream = null;
-		BufferedOutputStream outputStream = null;
-		try {
-			URL bpPicUrl = new URL(yunlinBgPicPath);
-			inputStream = bpPicUrl.openStream();
-			outputStream = new BufferedOutputStream(new FileOutputStream(temBgPicSavePath));
-
-			byte[] buffer = new byte[1024];
-			int read = inputStream.read(buffer);
-			while (read != -1) {
-				outputStream.write(buffer, 0, read);
-				read = inputStream.read(buffer);
-			}
-			outputStream.flush();
-		} catch (IOException e) {
-			e.printStackTrace();
-			throw new Exception("生成静态码异常-商户背景图片下载异常");
-		}finally {
-			if (outputStream != null) {
-				try {
-					outputStream.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
-			if (inputStream != null) {
-				try {
-					inputStream.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
-		}
+		HttpUtil.downloadFileFromUrl(yunlinBgPicPath, new File(temBgPicSavePath));
 		return temBgPicSavePath;
 	}
 
@@ -207,7 +184,9 @@ public class CoreCodeInfoManager {
 			queryWrapper.eq("static_code_flag", StaticCodeFlagEnum.NOT_GENERATE.getFlag());
 			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 			CoreStoreInfo coreStoreInfo = coreStoreInfoService.getBaseMapper().selectOne(queryWrapper);
-			storeList.add(coreStoreInfo);
+			if (coreStoreInfo != null) {
+				storeList.add(coreStoreInfo);
+			}
 		} else {
 			// 批量生成
 			QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
