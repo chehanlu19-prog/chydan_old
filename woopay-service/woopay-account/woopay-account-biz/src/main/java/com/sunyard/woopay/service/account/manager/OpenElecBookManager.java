@@ -99,9 +99,6 @@ public class OpenElecBookManager {
                 if (null == acctInfoMain) {
                     return R.failed("未查询到电子账户记录【"+elecBookReqDto+"】！");
                 }
-                /*if (!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
-                    return R.failed("电子账户【"+acctInfoMain.getAcctNo()+"】状态非正常！");
-                }*/
                 // 2、查询电子账簿
                 QueryWrapper queryWrapper = new QueryWrapper();
                 queryWrapper.eq("acct_no", acctInfoMain.getAcctNo());
@@ -113,9 +110,6 @@ public class OpenElecBookManager {
                     return R.failed("未查询到电子账簿记录【"+elecBookReqDto+"】！");
                 }
                 for (AcctInfoElecBook acctInfoElecBook : elecBooks) {
-                    /*if (!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())) {
-                        return R.failed("电子账簿【"+acctInfoElecBook.getBookNo()+"】状态非正常！");
-                    }*/
                     // 转换应答DTO
                     BookBatchQueryRespDto.ElecBookRespDto elecBookRespDto = new BookBatchQueryRespDto.ElecBookRespDto();
                     BeanUtils.copyProperties(acctInfoElecBook, elecBookRespDto);
@@ -221,7 +215,6 @@ public class OpenElecBookManager {
         try {
             log.info("收到电子账簿创建请求:{}", JSONUtil.toJsonStr(elecBookCreateReqDto));
             elecBookCreateReqDto.validateParam();
-
             // 查询电子账户信息
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda().eq(AcctInfoMain::getAcctNo, elecBookCreateReqDto.getAcctNo()));
@@ -263,16 +256,6 @@ public class OpenElecBookManager {
     }
 
     /**
-     * @param acctNo
-     * @param bookType
-     * @return
-     */
-    public ElecBookPo queryElecBook(String acctNo, String bookType) {
-        return acctInfoElecBookService.queryElecBook(acctNo, bookType);
-    }
-
-
-    /**
      * 查询电子账簿
      * @param bookQueryReqDto
      * @return
@@ -303,5 +286,15 @@ public class OpenElecBookManager {
             log.error("查询电子账簿信息，处理异常失败！！！", e);
             return R.failed(e.getMessage());
         }
+    }
+
+    /**
+     * 根据电子账户号+账簿类型，查询电子账簿
+     * @param acctNo
+     * @param bookType
+     * @return
+     */
+    public ElecBookPo queryElecBook(String acctNo, String bookType) {
+        return acctInfoElecBookService.queryElecBook(acctNo, bookType);
     }
 }
