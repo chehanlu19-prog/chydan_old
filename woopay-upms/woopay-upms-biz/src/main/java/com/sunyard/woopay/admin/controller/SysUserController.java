@@ -28,7 +28,9 @@ import com.sunyard.woopay.admin.api.entity.SysUser;
 import com.sunyard.woopay.admin.api.vo.UserExcelVO;
 import com.sunyard.woopay.admin.mapper.SysUserMapper;
 import com.sunyard.woopay.admin.service.SysUserService;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.data.datascope.DataScope;
 import com.sunyard.woopay.common.data.datascope.DataScopeFuncEnum;
 import com.sunyard.woopay.common.excel.annotation.RequestExcel;
@@ -160,7 +162,9 @@ public class SysUserController {
 	@GetMapping("/page")
 	public R getUserPage(Page page, UserDTO userDTO) {
 		WoopayUser woopayUser = SecurityUtils.getUser();
-		userDTO.setOrganId(woopayUser.getOrganId());
+		if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+			userDTO.setOrganId(woopayUser.getOrganId());
+		}
 		return R.ok(userService.getUsersWithRolePage(page, userDTO));
 	}
 

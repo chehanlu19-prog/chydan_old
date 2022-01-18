@@ -41,12 +41,9 @@ public class AcctSplitServiceImpl implements AcctSplitService {
     public void spilt(List<AcctLogTrade> acctLogTradeList,
                       List<AcctInfoMain> inMainList, List<AcctInfoMain> outMainList,
                       List<AcctInfoElecBook> inBookList, List<AcctInfoElecBook> outBookList) {
-        log.info("登记更新分账数据 acctLogTrade：{}", JSONUtil.toJsonStr(acctLogTradeList));
-        log.info("登记更新分账数据 inMainList：{}", JSONUtil.toJsonStr(inMainList));
-        log.info("登记更新分账数据 outMainList：{}", JSONUtil.toJsonStr(outMainList));
-        log.info("登记更新分账数据 inBookList：{}", JSONUtil.toJsonStr(inBookList));
-        log.info("登记更新分账数据 outBookList：{}", JSONUtil.toJsonStr(outBookList));
-
+        log.info("登记更新分账数据 acctLogTrade：{}，inMainList：{}，outMainList：{}，inBookList：{}，outBookList：{}",
+                JSONUtil.toJsonStr(acctLogTradeList),JSONUtil.toJsonStr(inMainList),
+                JSONUtil.toJsonStr(outMainList),JSONUtil.toJsonStr(inBookList),JSONUtil.toJsonStr(outBookList));
         acctInfoMainMapper.updateUsableAmtIn(inMainList);
         acctInfoMainMapper.updateUsableAmtOut(outMainList);
         acctInfoElecBookMapper.updateUsableAmtIn(inBookList);

@@ -22,12 +22,14 @@ package com.sunyard.woopay.admin.controller;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.nacos.common.utils.StringUtils;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.admin.api.entity.SysRole;
 import com.sunyard.woopay.admin.api.vo.RoleVO;
 import com.sunyard.woopay.admin.service.SysRoleService;
 import com.sunyard.woopay.common.core.constant.CacheConstants;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.service.WoopayUser;
@@ -108,7 +110,12 @@ public class SysRoleController {
 	 */
 	@GetMapping("/list")
 	public R listRoles() {
-		return R.ok(sysRoleService.list(Wrappers.emptyWrapper()));
+		QueryWrapper queryWrapper = new QueryWrapper();
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+			queryWrapper.eq("organ_type", woopayUser.getOrganType());
+		}
+		return R.ok(sysRoleService.list(queryWrapper));
 	}
 
 	/**
@@ -120,10 +127,9 @@ public class SysRoleController {
 	@GetMapping("/page")
 	public R getRolePage(Page page, SysRole role) {
 		WoopayUser woopayUser = SecurityUtils.getUser();
-		/*if(StringUtils.equals(woopayUser.getOrganType(), )){
-
-		}*/
-		role.setOrganType(woopayUser.getOrganType());
+		if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+			role.setOrganType(woopayUser.getOrganType());
+		}
 		return R.ok(sysRoleService.page(page, Wrappers.query(role)));
 	}
 

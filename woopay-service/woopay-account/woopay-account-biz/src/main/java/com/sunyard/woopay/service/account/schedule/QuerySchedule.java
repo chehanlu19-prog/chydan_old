@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.account.schedule;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -99,9 +100,9 @@ public class QuerySchedule {
                 log.error("调用通道前置中心，查询开户申请结果失败，原因：{}", JSONUtil.toJsonStr(result));
             }
             if(StringUtils.equals(result.getData().getStatus(), "30")){
-                acctLogApply.setApplyStatus("S");
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
             } else if(StringUtils.equals(result.getData().getStatus(), "40")){
-                acctLogApply.setApplyStatus("F");
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
             } else {
                 return;
             }
@@ -134,16 +135,16 @@ public class QuerySchedule {
             log.info("调用通道前置中心，查询绑卡结果：{}", JSONUtil.toJsonStr(result));
             if(result.isFail()){
                 log.error("调用通道前置中心，查询绑卡结果失败，原因：{}", JSONUtil.toJsonStr(result));
-            }
-            if(StringUtils.equals(result.getData().getStatus(), "30")){
-                acctLogApply.setApplyStatus("S");
-            } else if(StringUtils.equals(result.getData().getStatus(), "40")){
-                acctLogApply.setApplyStatus("F");
-            } else {
                 return;
             }
             acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
-            acctLogApplyService.update(acctLogApply);
+            if(StringUtils.equals(result.getData().getStatus(), "30")){
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
+                acctLogApplyService.update(acctLogApply);
+            } else if(StringUtils.equals(result.getData().getStatus(), "40")){
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+                acctLogApplyService.update(acctLogApply);
+            }
         } catch (Exception e){
             log.error("调用通道前置中心，查询绑卡结果，执行异常失败！！！", e);
         }
@@ -165,7 +166,7 @@ public class QuerySchedule {
                 log.error("调用通道前置中心，查询签约入网申请结果失败，原因：{}", result.getMsg());
             }
             if(StringUtils.equals(result.getData().getStatus(), "20")){
-                acctLogApply.setApplyStatus("S");
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
                 acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
                 // 更新申请流水记录
                 acctLogApplyService.update(acctLogApply);
@@ -191,28 +192,31 @@ public class QuerySchedule {
             if(result.isFail()){
                 log.info("调用通道前置中心，商户进件结果失败，原因：{}", result.getMsg());
             }
-            if(StringUtils.equals(result.getData().getStatus(), "50")){
-                acctLogApply.setApplyStatus("F");
-            } else {
-                if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"20")){
-                    acctLogApply.setApplyStatus("S");
-                } else if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"10")){
-                    acctLogApply.setApplyStatus("p");
-                } else {
-                    return;
-                }
-            }
-            // 更新申请流水记录
             acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
-            acctLogApplyService.update(acctLogApply);
-            // 查询电子账户
-            AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
-                    Wrappers.<AcctInfoMain>query().lambda()
-                            .eq(AcctInfoMain::getBlngSrcTp, acctLogApply.getBlngSrcTp())
-                            .eq(AcctInfoMain::getBlngSrcId, acctLogApply.getBlngSrcId())
-                            .eq(AcctInfoMain::getGalleryId, acctLogApply.getGalleryId()));
-            acctInfoMain.setStatus("00");
-            acctInfoMainService.updateById(acctInfoMain);
+            if(StringUtils.equals(result.getData().getStatus(), "50")){
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+                // 更新申请流水记录
+                acctLogApplyService.update(acctLogApply);
+                return;
+            }
+            // 处理进件结果状态
+            if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"20")){
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
+                // 查询电子账户
+                AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
+                        Wrappers.<AcctInfoMain>query().lambda()
+                                .eq(AcctInfoMain::getBlngSrcTp, acctLogApply.getBlngSrcTp())
+                                .eq(AcctInfoMain::getBlngSrcId, acctLogApply.getBlngSrcId())
+                                .eq(AcctInfoMain::getGalleryId, acctLogApply.getGalleryId()));
+                acctInfoMain.setStatus("00");
+                acctInfoMainService.updateById(acctInfoMain);
+                // 更新申请流水记录
+                acctLogApplyService.update(acctLogApply);
+            } else if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"10")){
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
+                // 更新申请流水记录
+                acctLogApplyService.update(acctLogApply);
+            }
         } catch (Exception e){
             log.error("调用通道前置中心，商户进件结果，执行异常失败！！！", e);
         }

@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.account.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
@@ -62,7 +63,7 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
         acctInfoElecBook.setUsableAmt(BigDecimal.ZERO);
         acctInfoElecBook.setStatus("00");
         acctInfoElecBook.setCurrency("CNY");
-		acctInfoElecBook.setDeletedFlag("0");
+		acctInfoElecBook.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         LocalDateTime currentTime = LocalDateTime.now();
         acctInfoElecBook.setCreatedTime(currentTime);
         acctInfoElecBook.setUpdatedTime(currentTime);

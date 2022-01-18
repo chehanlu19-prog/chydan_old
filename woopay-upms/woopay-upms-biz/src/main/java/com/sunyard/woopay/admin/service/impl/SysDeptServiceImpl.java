@@ -142,12 +142,14 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDept> impl
     public List<Tree<Integer>> selectTree(String organType, String organId, String deptType) {
         // 查询全部部门
         List<SysDept> deptAllList = null;
-        if (StringUtils.isEmpty(organType) || StringUtils.isEmpty(organId)) {
+        if (StringUtils.isEmpty(organType) && StringUtils.isEmpty(organId)) {
             deptAllList = deptMapper.selectList(Wrappers.emptyWrapper());
         } else {
             QueryWrapper<SysDept> queryWrapper = new QueryWrapper<>();
             queryWrapper.eq("organ_type", organType);
-            queryWrapper.eq("organ_id", organId);
+            if(StringUtils.isNotEmpty(organId)){
+                queryWrapper.eq("organ_id", organId);
+            }
             if(StringUtils.isNotEmpty(deptType)){
                 queryWrapper.eq("dept_type", deptType);
             }

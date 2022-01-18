@@ -114,14 +114,20 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
 				queryWrapper.eq("merchant_id", woopayUser.getOrganId());
 			}
-			if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
-				queryWrapper.eq("store_id", woopayUser.getStoreId());
-			}
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreId())){
 				queryWrapper.eq("store_id", woopayUser.getStoreId());
 			}
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreName())){
 				queryWrapper.like("store_name", woopayUser.getStoreId());
+			}
+			if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+				if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
+					queryWrapper.eq("merchant_id", woopayUser.getOrganId());
+				}
+				// 查询门店信息
+				if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
+					queryWrapper.eq("store_id", woopayUser.getStoreId());
+				}
 			}
 			queryWrapper.eq("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			queryWrapper.ne("refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
@@ -140,12 +146,16 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 					queryRefundReqDto.setBeforeDate(queryOrderLogRefundReqDto.getReqTime().get(1).substring(0,10));
 				}
 			}
-			if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
-				queryRefundReqDto.setMerchantId(woopayUser.getOrganId());
+
+			if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+				if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
+					queryRefundReqDto.setMerchantId(woopayUser.getOrganId());
+				}
+				if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
+					queryRefundReqDto.setStoreId(woopayUser.getStoreId());
+				}
 			}
-			if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
-				queryRefundReqDto.setStoreId(woopayUser.getStoreId());
-			}
+
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreId())){
 				queryRefundReqDto.setStoreId(queryOrderLogRefundReqDto.getStoreId());
 			}
