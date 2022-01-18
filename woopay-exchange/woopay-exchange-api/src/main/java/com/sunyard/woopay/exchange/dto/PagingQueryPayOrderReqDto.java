@@ -33,7 +33,6 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 	 * 商户号
 	 */
 	@ApiModelProperty(value ="商户号")
-	@NotNull
 	@NotContainSpecialChar
 	private String merchantId;
 

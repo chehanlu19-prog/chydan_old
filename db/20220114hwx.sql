@@ -85,5 +85,5 @@ ALTER TABLE order_log_pay ADD COLUMN SOURCE_ID varchar(64) DEFAULT NULL COMMENT 
 ALTER TABLE order_log_pay ADD COLUMN STAFF_ID varchar(64) DEFAULT NULL COMMENT '店员编号';
 
 ----2022-01-17新增一个商品数量字段
-ALTER TABLE order_log_pay ADD COLUMN QUANTITY varchar(64) DEFAULT NULL COMMENT '商品数量';
+ALTER TABLE order_log_pay ADD COLUMN quantity varchar(64) DEFAULT NULL COMMENT '商品数量';
 
