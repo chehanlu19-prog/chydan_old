@@ -165,14 +165,14 @@ public class QuerySchedule {
 					log.info("调通道前置发起退款查询失败，失败原因：{}",result1.getMsg());
 					continue;
 				}
-//				RefundQueryResDto respDto = ConvertUtils.convertData(result1.getData(),RefundQueryResDto.class);
-				RefundQueryResDto respDto = new RefundQueryResDto();
+				RefundQueryResDto respDto = ConvertUtils.convertData(result1.getData(),RefundQueryResDto.class);
+	/*			RefundQueryResDto respDto = new RefundQueryResDto();
 				respDto.setTxSN("534693487572942848");
 				respDto.setAmount("2.00");
 				respDto.setResponseCode("30");
 				respDto.setResponseMessage("支付成功");
 				respDto.setResponseTime("20220115130010332");
-				respDto.setStatus("20");
+				respDto.setStatus("20");*/
 				/**
 				 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
 				 */

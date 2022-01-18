@@ -11,12 +11,13 @@ import java.util.Map;
 public enum OrderTypeEnum implements EnumAware {
 
     PAY("00", "支付"),
-    REFUND("01", "退款"),
+    REFUND("01", "退支付"),
     RECHARGE("02", "充值"),
 	WITHDRAM("03", "提现"),
     SPLIT("04", "分账"),
     LOAN("05", "放款"),
-    REPAY("06", "还款");
+    REPAY("06", "还款"),
+	REFUND_REPAY("07", "退还款");
 
     private String code;
     private String msg;
