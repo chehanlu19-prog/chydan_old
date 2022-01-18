@@ -49,20 +49,20 @@ public class Txn2105Demo {
 //		payOrderRequest.setReturnUrl("http://www.baidu.com");
 //		payOrderRequest.setQuitUrl("http://www.baidu.com");
 //		payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/payResult/notify");
-		payOrderRequest.setOverTime("60");
+		payOrderRequest.setOverTime("");
 		PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderReqOrderInfoDto();
 		orderInfoDto.setSubject("测试");
 		orderInfoDto.setMerchantId("523578740114980864");
 		orderInfoDto.setInAcctNo("20001");
 		orderInfoDto.setSumAmt("100");
-		payOrderRequest.setCustomerId("535417519008120832");
+		payOrderRequest.setCustomerId("ae1e356cec2f4bcb93270c5c6ce2196b");
 		// 禁用分期标识
 //		orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
 		payOrderRequest.setOrderInfo(orderInfoDto);
 		// 商户备注字段需上传会员及历史消费信息
 		payOrderRequest.setMerchantRemark(packMchRemark());
 		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
-		scenesInfoDto.setStoreId("1001");
+		scenesInfoDto.setStoreId("111121");
 		scenesInfoDto.setStoreName("上海路1号店");
 		payOrderRequest.setScenesInfo(scenesInfoDto);
 		// 商品列表字段

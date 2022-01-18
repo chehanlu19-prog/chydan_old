@@ -4,7 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.util.HttpTools;
-import com.sunyard.woopay.common.core.util.JsonUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -12,7 +11,7 @@ import java.util.Map;
 /**
  * @author wd
  * @program: woopay
- * @description: 微信小程序通知测试
+ * @description: 微信小程序通知测试   获取access_token成功，通知到微信小程序失败，配置参数问题
  * @date 2022-01-15 09:22:08
  * @Version 1.0
  */

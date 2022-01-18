@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 /**
  * @author wd
  * @program: woopay
@@ -17,7 +19,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "RSA签名参数")
-public class SignRSAParam {
+public class SignRSAParam implements Serializable {
 
 	@ApiModelProperty(value="我方私钥")
 	private String ourPriKey;
