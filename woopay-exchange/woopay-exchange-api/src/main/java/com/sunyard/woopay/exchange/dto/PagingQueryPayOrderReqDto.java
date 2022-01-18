@@ -49,7 +49,6 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 	 * 当前页数
 	 */
 	@ApiModelProperty(value="当前页数")
-	@NotNull
 	@IsInteger
 	private int pageNo;
 
@@ -57,7 +56,6 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 	 * 查询笔数
 	 */
 	@ApiModelProperty(value="查询笔数")
-	@NotNull
 	@IsInteger
 	private int pageSize;
 

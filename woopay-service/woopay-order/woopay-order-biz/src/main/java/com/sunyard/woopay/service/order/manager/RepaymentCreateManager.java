@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -84,19 +85,31 @@ public class RepaymentCreateManager {
 				if(orderLogPay==null){
 					return  R.failed("未查询到订单信息！");
 				}
-				BeanUtils.copyProperties(getOrderLogPay, subOrderLogPay);
+//				BeanUtils.copyProperties(getOrderLogPay, subOrderLogPay);
 				BeanUtils.copyProperties(reqDto, subOrderLogPay);
 				// 生成主键
 				String subId = sequence.nextNo();
 				subOrderLogPay.setOrderId(subId);
 				//父订单编号
 				subOrderLogPay.setPrntOrderId(id);
-				subOrderLogPay.setOutOrderId(orderInfoDtoList.get(i).getSubOutOrdId());
+//				subOrderLogPay.setOutOrderId(orderInfoDtoList.get(i).getSubOutOrdId());
 				//订单超时时间
 				subOrderLogPay.setPayOrderOvertime(orderLogPay.getPayOrderOvertime());
 				//请求时间
 				subOrderLogPay.setRequestTime(LocalDateTime.now());
 				subOrderLogPay.setFunderId(orderInfoDtoList.get(i).getFunderId());
+				subOrderLogPay.setMerchantId(getOrderLogPay.getMerchantId());
+				subOrderLogPay.setMerchantName(getOrderLogPay.getMerchantName());
+				subOrderLogPay.setStoreId(getOrderLogPay.getStoreId());
+				subOrderLogPay.setStoreName(getOrderLogPay.getStoreName());
+				subOrderLogPay.setFunderId(getOrderLogPay.getFunderId());
+				subOrderLogPay.setFunderName(getOrderLogPay.getFunderName());
+				subOrderLogPay.setPlatFeeAmt(BigDecimal.valueOf(0.00));
+				subOrderLogPay.setGalleryFeeAmt(BigDecimal.valueOf(0.00));
+				subOrderLogPay.setReconStatus("0");
+				subOrderLogPay.setPayOrderOvertime(overTime);
+				subOrderLogPay.setGoodInfoList(getOrderLogPay.getGoodInfoList());
+				subOrderLogPay.setMerchantRemark(getOrderLogPay.getMerchantRemark());
 				//支付类型 -还款
 				subOrderLogPay.setBizType("02");
 				//1 待支付、2 支付中、3 已支付、 4 已取消
