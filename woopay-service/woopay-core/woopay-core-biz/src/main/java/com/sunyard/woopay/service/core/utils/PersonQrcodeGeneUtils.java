@@ -41,23 +41,23 @@ public class PersonQrcodeGeneUtils {
             // 二维码距离背景图片横坐标（X）的距离，居中显示
             int distanceX = (bgWidth - qrWidth) / 2;
             // 二维码距离背景图片纵坐标（Y）的距离
-            int distanceY = 160;
+            int distanceY = 575;
             // 基于背景图片对象backgroundImage打开绘图
             Graphics2D rng = backgroundImage.createGraphics();
             rng.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_ATOP));
             rng.drawImage(image, distanceX, distanceY, null);
 
             //设置字体
-            Font font = new Font("PingFang SC", Font.BOLD, 28);
+            Font font = new Font("PingFang SC", Font.BOLD, 48);
             rng.setFont(font);
-            rng.setColor(Color.CYAN);
+            rng.setColor(new Color(121, 199, 152));
             // 获取当前文字的对象
             FontMetrics metrics = rng.getFontMetrics(font);
             // 文字在图片中的坐标
             //当前文字对象到横坐标（X）的距离
             int startX = (bgWidth - metrics.stringWidth(text)) / 2;
             //当前文字对象到纵坐标（Y）的距离
-            int startY = backgroundImage.getHeight() - 240;
+            int startY = backgroundImage.getHeight() - 270;
             rng.drawString(text, startX, startY);
 
             // 处理绘图
