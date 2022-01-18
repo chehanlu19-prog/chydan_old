@@ -93,29 +93,29 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     @Override
     public List<AcctLogApply> queryByNotFinishApplyStatus() {
         QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.in("apply_status",AcctApplyStatusEnum.INIT.getCode(),AcctApplyStatusEnum.PROCESS.getCode());
-        queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+        queryWrapper.in("apply_status", AcctApplyStatusEnum.INIT.getCode(), AcctApplyStatusEnum.PROCESS.getCode());
+        queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
         return super.list(queryWrapper);
     }
 
     @Override
     public List<ApplyLogQueryRespDto> batchQuery(ApplyLogQueryReqDto applyLogQueryReqDto) {
         QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.in("blng_src_id",applyLogQueryReqDto.getBlngSrcId());
-        queryWrapper.in("blng_src_tp",applyLogQueryReqDto.getBlngSrcTp());
-        queryWrapper.in("gallery_id",applyLogQueryReqDto.getGalleryId());
-        queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+        queryWrapper.in("blng_src_id", applyLogQueryReqDto.getBlngSrcId());
+        queryWrapper.in("blng_src_tp", applyLogQueryReqDto.getBlngSrcTp());
+        queryWrapper.in("gallery_id", applyLogQueryReqDto.getGalleryId());
+        queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
         List<AcctLogApply> acctLogApplyList = super.list(queryWrapper);
 
         List<ApplyLogQueryRespDto> applyLogQueryRespDtos = new ArrayList<>();
-        for(AcctLogApply acctLogApply : acctLogApplyList){
+        for (AcctLogApply acctLogApply : acctLogApplyList) {
             ApplyLogQueryRespDto respDto = new ApplyLogQueryRespDto();
             BeanUtils.copyProperties(applyLogQueryReqDto, respDto);
             BeanUtils.copyProperties(acctLogApply, respDto);
-            if(!StringUtils.equals(acctLogApply.getApplyStatus(),AcctApplyStatusEnum.SUCCESS.getCode())){
+            if (!StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())) {
                 JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
                 String msg = jsonObject.getStr("msg");
-                if(StringUtils.isEmpty(msg)){
+                if (StringUtils.isEmpty(msg)) {
                     msg = JSONUtil.parseObj(jsonObject.getStr("data")).getStr("responseMessage");
                 }
                 respDto.setApplyMsg(msg);
@@ -125,5 +125,14 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
             applyLogQueryRespDtos.add(respDto);
         }
         return applyLogQueryRespDtos;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveBindCard(AcctLogApply acctLogApply) {
+        // 更新绑卡流水为成功
+        this.update(acctLogApply);
+        // 插入绑定
+        return false;
     }
 }

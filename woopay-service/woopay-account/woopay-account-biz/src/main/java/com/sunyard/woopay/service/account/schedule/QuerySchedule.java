@@ -140,7 +140,7 @@ public class QuerySchedule {
             acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
             if(StringUtils.equals(result.getData().getStatus(), "30")){
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
-                acctLogApplyService.update(acctLogApply);
+                acctLogApplyService.saveBindCard(acctLogApply);
             } else if(StringUtils.equals(result.getData().getStatus(), "40")){
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
                 acctLogApplyService.update(acctLogApply);

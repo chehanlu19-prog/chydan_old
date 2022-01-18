@@ -66,4 +66,11 @@ public interface AcctLogApplyService extends IService<AcctLogApply> {
      * @return
      */
     List<ApplyLogQueryRespDto> batchQuery(ApplyLogQueryReqDto applyLogQueryReqDto);
+
+    /**
+     * 保存绑定卡信息
+     * @param acctLogApply
+     * @return
+     */
+    boolean saveBindCard(AcctLogApply acctLogApply);
 }
