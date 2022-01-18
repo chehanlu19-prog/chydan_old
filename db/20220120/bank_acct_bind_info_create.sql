@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS `woopayx`.`bank_acct_bind_info` (
   `blng_src_id` VARCHAR(32) NOT NULL COMMENT '所属源编号：机构编号或客户编号',
   `blng_src_name` VARCHAR(128) NULL COMMENT '所属源名称：机构名称或客户名称',
   `gallery_id` VARCHAR(32) NOT NULL COMMENT '通道编号',
+  `bank_id` VARCHAR(32) NOT NULL COMMENT '银行编码',
   `bank_name` VARCHAR(128) NOT NULL COMMENT '开户行名称',
   `bank_acct_no` VARCHAR(32) NOT NULL COMMENT '银行账户号',
   `bank_acct_name` VARCHAR(128) NULL,
@@ -18,3 +19,22 @@ CREATE TABLE IF NOT EXISTS `woopayx`.`bank_acct_bind_info` (
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COMMENT = '银行账户绑定信息表';
+
+
+insert into bank_acct_bind_info (
+`bind_log_id`,
+`bind_type`,
+`blng_src_tp`,
+`blng_src_id`,
+`blng_src_name`,
+`gallery_id`,
+`bank_id`,
+`bank_name`,
+`bank_acct_no`,
+`bank_acct_name`,
+`bank_phone`,
+`card_type`,
+`bind_status`,
+`created_time`,
+`updated_time`)
+ SELECT a.APPLY_ID, '0', a.blng_src_tp, a.blng_src_id, a.blng_src_name, a.gallery_id,  JSON_UNQUOTE(json_extract(c.param_value, '$.bankID')), cc.BANK_NAME ,JSON_UNQUOTE(json_extract(a.APPLY_DATA, '$.bindBankCardInfo.bankAcctNo')), JSON_UNQUOTE(json_extract(a.APPLY_DATA, '$.bindBankCardInfo.name')), JSON_UNQUOTE(json_extract(a.APPLY_DATA, '$.bindBankCardInfo.bankPhoneNumber')), '10', '0', now(), now() FROM woopayx.acct_log_apply a left join core_organ_expand_info c on a.blng_src_id = c.organ_id left join core_open_bank_code cc on cc.bank_id=JSON_UNQUOTE(json_extract(c.param_value, '$.bankID')) where a.APPLY_TYPE='02' and a.APPLY_STATUS='S' and c.param_name='BankAccount';
