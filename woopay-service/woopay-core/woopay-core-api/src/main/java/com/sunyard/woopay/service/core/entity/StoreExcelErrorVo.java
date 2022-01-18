@@ -145,6 +145,9 @@ public class StoreExcelErrorVo {
     private LocalDateTime updatedTime;
 
 	@ExcelProperty(value = "导入失败原因")
-	private String failReason;
+	private String errorMsg;
+
+	@ExcelIgnore
+	private Integer rowNum;
 
 }
