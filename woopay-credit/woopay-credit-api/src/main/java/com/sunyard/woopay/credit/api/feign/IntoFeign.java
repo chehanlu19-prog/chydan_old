@@ -188,4 +188,11 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/credit/risk/spend")
 	R<RiskSpendRespDto> riskSpend(@RequestBody RiskSpendReqDto reqDto);
+
+	/**
+	 * 借款申请取消通知
+	 * @return
+	 */
+	@PostMapping("/cr/customer/borrow/cancel")
+	R borrowCancel(@RequestBody CustBorrowCancelReqDto req);
 }
