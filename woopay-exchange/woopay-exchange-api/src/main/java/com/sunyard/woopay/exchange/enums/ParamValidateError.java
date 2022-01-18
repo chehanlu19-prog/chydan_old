@@ -116,8 +116,10 @@ public enum ParamValidateError implements EnumAware {
 	ORDER_PAY_NO_DEVC_INFO_ERROR("40001072", "ip及其他设备信息不能为空"),
 	OPEN_ID_NO_ERROR("40001073", "openId不能为空"),
 	STORE_ID_ERROR("40001074", "storeId门店编号不能为空"),
+	IP_FORMAT_ERROR("40001075", "ip地址格式不正确"),
 
-    //woopay新增参数非法
+
+	//woopay新增参数非法
     OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),
     OVER_TIME_ILL_ERROR("40002012", "支付超时时间{overTime}不合法"),
     OVER_TIME_LENGTH_ILL_ERROR("40002013", "支付超时时间不能小于5分钟，不能大于1440分钟！"),

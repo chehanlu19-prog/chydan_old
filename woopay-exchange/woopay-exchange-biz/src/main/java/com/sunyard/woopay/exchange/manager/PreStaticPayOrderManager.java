@@ -161,6 +161,10 @@ public class PreStaticPayOrderManager {
             return null;
         }
         R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(customerId));
+		CustNameResultDto result=r1.getData();
+		if (result == null) {
+			throw new BusinessProcessFailException("CUSTOMERID_NOT_FOUND_ERROR","客户不存在！");
+		}
         return r1.getData();
     }
 
