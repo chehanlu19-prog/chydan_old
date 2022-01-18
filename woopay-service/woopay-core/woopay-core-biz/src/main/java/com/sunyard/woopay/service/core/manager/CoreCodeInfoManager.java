@@ -47,6 +47,11 @@ import static com.sunyard.woopay.service.core.utils.PersonQrcodeGeneUtils.genera
 @Service
 @Slf4j
 public class CoreCodeInfoManager {
+	/**
+	 * 云霖背景图片下载地址
+	 */
+	@Value("${staticCode.yunlinBpUrl}")
+	private String yunlinBpUrl;
 
 	/**
 	 * 静态二维码链接
@@ -59,12 +64,6 @@ public class CoreCodeInfoManager {
 	 */
 	@Value("${staticCode.tempDir}")
 	private String staticCodeTempDir;
-
-	/**
-	 * 云霖背景图片下载地址
-	 */
-	@Value("${staticCode.yunlinBpUrl}")
-	private String yunlinBpUrl;
 
 	@Autowired
 	private OssService ossService;
@@ -79,9 +78,6 @@ public class CoreCodeInfoManager {
 	private CoreStoreInfoService coreStoreInfoService;
 
 	@Autowired
-	private CoreCodeBindInfoService coreCodeBindInfoService;
-
-	@Autowired
 	private CoreCodeInfoService coreCodeInfoService;
 
 	@Autowired
@@ -91,7 +87,6 @@ public class CoreCodeInfoManager {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	@Transactional
 	public R<String> saveStatCodeInfo(WoopayUser woopayUser, StatCodeSaveDto statCodeSaveDto) {
 
 		if (Objects.isNull(woopayUser) || Objects.isNull(woopayUser.getOrganId())) {
@@ -191,7 +186,7 @@ public class CoreCodeInfoManager {
 
 		for (CoreStoreInfo coreStoreInfo : storeList) {
 			try {
-				generateStaticCodePicAndSave(woopayUser, temBgPicSavePath, coreStoreInfo);
+				coreCodeInfoService.generateStaticCodePicAndSave(woopayUser, temBgPicSavePath, coreStoreInfo);
 			} catch (Exception e) {
 				e.printStackTrace();
 				log.info("商户：{}下的门店：{}生成静态码异常", woopayUser.getOrganId(), coreStoreInfo.getOrganId());
@@ -204,74 +199,6 @@ public class CoreCodeInfoManager {
 		log.info("删除临时商户静态码背景图片 {}", delete);
 		log.info("静态码生成成功，机构号{}", woopayUser.getOrganId());
 		return R.ok();
-	}
-
-	@Transactional(rollbackFor = Exception.class)
-	public void generateStaticCodePicAndSave(WoopayUser woopayUser, String temBgPicSavePath, CoreStoreInfo coreStoreInfo){
-
-		// 1.新增数据记录到静态码数据表
-		String codeId = sequence.nextNo();
-		CoreCodeInfo coreCodeInfo = new CoreCodeInfo();
-		// 静态码主键ID
-		String staticCodePrimaryId = sequence.nextNo();
-		coreCodeInfo.setId(staticCodePrimaryId);
-		coreCodeInfo.setCodeId(codeId);
-
-		coreCodeInfo.setStatus(StaticCodeStatus.OPEN.getCode());
-		coreCodeInfo.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
-		coreCodeInfo.setCreatedTime(LocalDateTime.now());
-		coreCodeInfo.setUpdatedTime(LocalDateTime.now());
-		coreCodeInfoService.saveStaticCodeInfo(coreCodeInfo);
-
-		// 2.静态码绑定门店
-		CoreCodeBindInfo coreCodeBindInfo = new CoreCodeBindInfo();
-		coreCodeBindInfo.setCodeId(staticCodePrimaryId);
-		coreCodeBindInfo.setStoreId(coreStoreInfo.getId());
-		coreCodeBindInfo.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
-		LocalDateTime localDateTime = LocalDateTime.now();
-		coreCodeBindInfo.setCreatedTime(localDateTime);
-		coreCodeBindInfo.setUpdatedTime(localDateTime);
-		coreCodeBindInfoService.getBaseMapper().insert(coreCodeBindInfo);
-
-		// 3.静态码图片上传文件服务器
-		staticCodeUrl = staticCodeUrl + "&code=" + codeId;
-		// 3.1 生成二维码
-		BufferedImage qrCode = generateQrCode(staticCodeUrl, 300, 300, 0);
-		String staticFileName = coreStoreInfo.getStoreName() + LocalDateTime.now().format
-				(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
-		String staticCodeTempFilePath = staticCodeTempDir + File.separator + staticFileName;
-
-		// 3.2 背景图片嵌入二维码
-		generateStaticCode(qrCode, temBgPicSavePath, coreStoreInfo.getStoreName(), staticCodeTempFilePath);
-		File tempFile = new File(staticCodeTempFilePath);
-		boolean upload = ossService.upload(staticFileName, tempFile);
-		if (!upload) {
-			log.info("上传文件服务器失败！文件名: {}", staticFileName);
-		} else {
-			log.info("上传文件服务器成功！文件名：{}", staticFileName);
-		}
-		tempFile.delete();
-		// 4.文件上传后落库
-		SysFile sysFile = new SysFile();
-		sysFile.setId(Long.valueOf(staticCodePrimaryId));
-		sysFile.setFileName(staticFileName);
-		sysFile.setBucketName(ossProperties.getBucketName());
-		sysFile.setOriginal(staticFileName);
-		sysFile.setType("png");
-		sysFile.setFileSize(tempFile.length());
-		sysFile.setCreateUser(woopayUser.getUsername());
-		sysFile.setCreateTime(LocalDateTime.now());
-		sysFile.setDelFlag(Integer.valueOf(DeletedFlagEnum.DEFAULT.getCode()));
-		sysFileService.getBaseMapper().insert(sysFile);
-
-		// 5.更新二维码信息，加入二维码链接和文件名
-		coreCodeInfo.setCodeImg(staticFileName);
-		coreCodeInfo.setCodeLink(staticFileName);
-		coreCodeInfoService.updateById(coreCodeInfo);
-
-		// 6.更新门店二维码生成状态
-		coreStoreInfo.setStaticCodeFlag(StaticCodeFlagEnum.GENERATED.getFlag());
-		coreStoreInfoService.getBaseMapper().updateById(coreStoreInfo);
 	}
 
 	public void downloadStaticCode(WoopayUser woopayUser, StatCodeDownloadReqDto statCodeDownloadReqDto,
