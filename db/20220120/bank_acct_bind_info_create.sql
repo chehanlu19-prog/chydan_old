@@ -5,7 +5,6 @@ CREATE TABLE IF NOT EXISTS `woopayx`.`bank_acct_bind_info` (
   `blng_src_id` VARCHAR(32) NOT NULL COMMENT '所属源编号：机构编号或客户编号',
   `blng_src_name` VARCHAR(128) NULL COMMENT '所属源名称：机构名称或客户名称',
   `gallery_id` VARCHAR(32) NOT NULL COMMENT '通道编号',
-  `bank_acct_type` CHAR(2) NULL COMMENT '银行账户类型：00-个人  01-企业',
   `bank_name` VARCHAR(128) NOT NULL COMMENT '开户行名称',
   `bank_acct_no` VARCHAR(32) NOT NULL COMMENT '银行账户号',
   `bank_acct_name` VARCHAR(128) NULL,
