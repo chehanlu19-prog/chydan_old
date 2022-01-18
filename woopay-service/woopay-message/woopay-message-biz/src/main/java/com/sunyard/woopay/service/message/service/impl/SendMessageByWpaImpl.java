@@ -22,6 +22,6 @@ public class SendMessageByWpaImpl implements SendMessageByRouteService {
 
 	@Override
 	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
-		return null;
+		return new MessageNotifyResult(false,"暂不支持公众号发送通知！");
 	}
 }

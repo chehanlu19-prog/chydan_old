@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.account.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -56,7 +58,7 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
         acctInfoMain.setPendAmt(BigDecimal.ZERO);
         acctInfoMain.setStatus("I");
         acctInfoMain.setCurrency("CNY");
-		acctInfoMain.setDeletedFlag("0");
+		acctInfoMain.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         LocalDateTime currentTime = LocalDateTime.now();
         acctInfoMain.setCreatedTime(currentTime);
         acctInfoMain.setUpdatedTime(currentTime);
@@ -65,7 +67,10 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 
 	@Override
 	public Page<AcctInfoMainBookDto> pageInfo(Page page, AcctInfoMainBookDto acctInfoMainBookDto) {
-    	acctInfoMainBookDto.setBlngSrcId(SecurityUtils.getUser().getOrganId());
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+			acctInfoMainBookDto.setBlngSrcId(SecurityUtils.getUser().getOrganId());
+		}
 		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
 		List<AcctInfoMainBookDto> list=pageList.getRecords();
 		for(int i=0;i<list.size();i++){

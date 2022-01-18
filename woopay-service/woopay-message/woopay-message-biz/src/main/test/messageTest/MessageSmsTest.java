@@ -7,7 +7,7 @@ import com.sunyard.woopay.common.core.util.HttpTools;
 /**
  * @author wd
  * @program: woopay
- * @description: 短信通知测试
+ * @description: 短信通知测试  通过
  * @date 2022-01-13 17:42:09
  * @Version 1.0
  */
@@ -18,7 +18,8 @@ public class MessageSmsTest {
 		String apiUrl = "http://localhost:9007/message/notify/sendNotify";
 
 		JSONObject request = new JSONObject();
-		request.put("eventId","EventId_00004");//支付结果通知测试
+		//支付结果通知测试
+		request.put("eventId","EventId_00004");
 
 
 		JSONObject eventParam = new JSONObject();

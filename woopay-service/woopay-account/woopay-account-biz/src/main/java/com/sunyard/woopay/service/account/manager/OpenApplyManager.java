@@ -93,8 +93,9 @@ public class OpenApplyManager {
             for(AcctOpenProcessEnum map : openAcctProcessEnumMap.values()){
                 Boolean status = false;
                 // 只校验影印件采集、电子账户绑卡（确认）、开户申请
-                if(StringUtils.equals(map.getCode(), AcctOpenProcessEnum.SIGN_APPLY.getCode())
-                        && StringUtils.equals(map.getCode(), AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode())){
+                if(!StringUtils.equals(map.getCode(), AcctOpenProcessEnum.BIND_CARD.getCode())
+                        && !StringUtils.equals(map.getCode(), AcctOpenProcessEnum.IMAGE_COLLECT.getCode())
+                        && !StringUtils.equals(map.getCode(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
                     continue;
                 }
                 log.info("执行业务校验，业务类型：{}，业务描述：{} ", map.getCode(), map.getMsg());

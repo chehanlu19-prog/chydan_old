@@ -112,23 +112,29 @@
 			<artifactId>junit</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
-			<groupId>com.sunyard</groupId>
-			<artifactId>woopay-common-sign</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
-        </dependency>
-		<dependency>
-			<groupId>com.sunyard</groupId>
-			<artifactId>woopay-common-mq</artifactId>
-			<version>1.0.0-SNAPSHOT</version>
-		</dependency>
         <dependency>
             <groupId>com.alipay.sofa</groupId>
             <artifactId>jraft-core</artifactId>
             <version>1.3.2</version>
             <scope>compile</scope>
         </dependency>
-    </dependencies>
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-test</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-test</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-test</artifactId>
+		</dependency>
+	</dependencies>
     <build>
         <plugins>
             <plugin>

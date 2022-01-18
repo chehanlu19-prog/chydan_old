@@ -18,6 +18,7 @@ import com.sunyard.woopay.service.account.service.AcctTradeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -52,7 +53,7 @@ public class TradeRecodManager {
      * @param reqDto
      * @return
      */
-//    @Klock
+//    @Klock(keys = {"#reqDto.blngSrcId"})
     public R<AmtTradeAcctRespDto> recordAcctHandler(AmtTradeAcctReqDto reqDto){
         try {
             log.info("收到记账请求:{}", JSONUtil.toJsonStr(reqDto));
@@ -69,17 +70,11 @@ public class TradeRecodManager {
             if(null == acctInfoMain){
                 return R.failed("未查询到电子账户记录！【"+reqDto+"】");
             }
-            /*if(!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
-                return R.failed("电子账户状态异常，不允许记账！【"+reqDto+"】");
-            }*/
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
             if(null == acctInfoElecBook){
                 return R.failed("未查询到电子账簿记录！【"+reqDto+"】");
             }
-            /*if(!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
-                return R.failed("电子账簿状态异常，不允许记账！【"+reqDto+"】");
-            }*/
             // 记账流水
             acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);
             log.info("记账流水：{}", JSONUtil.toJsonStr(acctLogTrade));

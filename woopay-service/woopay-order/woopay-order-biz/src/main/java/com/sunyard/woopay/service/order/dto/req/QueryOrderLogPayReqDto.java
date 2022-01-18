@@ -51,5 +51,16 @@ public class QueryOrderLogPayReqDto {
 	@ApiModelProperty(value = "订单状态")
 	private String orderStatus;
 
+	/**
+	 * 门店编号
+	 */
+	@ApiModelProperty(value="门店编号")
+	private String storeId;
+
+	/**
+	 * 门店名称
+	 */
+	@ApiModelProperty(value="门店名称")
+	private String storeName;
 
 }

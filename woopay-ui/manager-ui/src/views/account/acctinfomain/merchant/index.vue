@@ -31,7 +31,7 @@
               <el-col :span="12">
                 <div class="borderRight texC">
                   <span class="mi-topT">余额</span>
-                  <div class="mi-Title2">{{calcBookType('01')+calcBookType('07')}}</div>
+                  <div class="mi-Title2">{{addNum(calcBookType('01'),calcBookType('07'))}}</div>
                 </div>
               </el-col>
               <el-col :span="12">
@@ -59,7 +59,7 @@
               <el-col :span="24">
                 <div class=" texC">
                   <span class="mi-topT">退款备付金账簿</span>
-                  <div class="mi-Title2">{{calcBookType('02')+calcBookType('06')}}</div>
+                  <div class="mi-Title2">{{addNum(calcBookType('02'),calcBookType('06'))}}</div>
                 </div>
               </el-col>
             </el-row>
@@ -208,6 +208,32 @@
       ...mapGetters(['permissions'])
     },
     methods: {
+      addNum(num1,num2){
+        if(!num1){
+          num1=0
+        }
+        if(!num2){
+          num2=0
+        }
+        const arr = [num1, num2]
+        const fieldArr = []
+        for (var i = 0; i < arr.length; i++) {
+          var m, field;
+          try {
+            field = arr[i].toString().split('.')[1].length;
+          } catch (e) {
+            field = 0;
+          }
+          fieldArr.push(field)
+        }
+        m = Math.pow(10, Math.max(...fieldArr));
+        let add = 0
+        arr.forEach(function (item) {
+          add = add + item * m
+        })
+        let sum = Math.round(add) / m
+        return sum
+      },
       lookAll(){
         this.$router.push('/order/orderlogfund/merchant/index')
       },
@@ -225,7 +251,11 @@
         //01 余额账簿 02退款备付金账簿 03营销账簿 04服务费账簿 05资金账簿 06冻结账簿 07在途账簿 字典配置
         for(let item of this.dataRow.children){
           if(type==item.bookType){
-            return item.usableAmt
+            if(item.usableAmt){
+              return item.usableAmt
+            }else{
+              return 0
+            }
           }
         }
       },

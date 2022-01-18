@@ -322,6 +322,7 @@ public class CompensateSchedule {
 	 * 发送还款通知
 	 * 每天9：50/20：50的时候开始轮询
 	 */
+	@XxlJob("repaymentNotifyHandler")
 	public void repaymentNotify(){
 		try {
 			log.info("开始发送还款通知");
@@ -478,6 +479,7 @@ public class CompensateSchedule {
 	/**
 	 * 短信/小程序消息失败补偿
 	 */
+	@XxlJob("sendMsgFailedCptHandler")
 	public void sendMsgFailedCpt(){
 		try {
 			log.info("短信消息发送失败补偿");

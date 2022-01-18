@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
 import java.util.Map;
 
 /**
@@ -19,7 +20,7 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "任务参数")
-public class EventParam {
+public class EventParam implements Serializable {
 
 	@ApiModelProperty(value="目标地址")
 	private String address;
@@ -34,7 +35,7 @@ public class EventParam {
 	private SignRSAParam signRSAParam;
 
 	@ApiModelProperty(value="短信模板参数")
-	private Map<String,String> templateParam;
+	private Map<String,Object> templateParam;
 
 	@ApiModelProperty(value="微信相关参数")
 	private WechatParam wechatParam;

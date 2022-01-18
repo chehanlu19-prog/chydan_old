@@ -20,6 +20,8 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -55,8 +57,8 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         // 生成主键
         String id = sequence.nextNo();
         acctLogApply.setApplyId(id);
-        acctLogApply.setApplyStatus("I");
-        acctLogApply.setDeletedFlag("0");
+        acctLogApply.setApplyStatus(AcctApplyStatusEnum.INIT.getCode());
+        acctLogApply.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         LocalDateTime currentTime = LocalDateTime.now();
         acctLogApply.setUpdatedTime(currentTime);
         acctLogApply.setCreatedTime(currentTime);
@@ -76,13 +78,13 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         // 伪删除上次申请记录
         LocalDateTime currentTime = LocalDateTime.now();
         oldAcctLogApply.setUpdatedTime(currentTime);
-        oldAcctLogApply.setDeletedFlag("1");
+        oldAcctLogApply.setDeletedFlag(DeletedFlagEnum.DELETED.getCode());
         super.updateById(oldAcctLogApply);
         // 再次新增申请记录
         String id = sequence.nextNo();
         newAcctLogApply.setApplyId(id);
-        newAcctLogApply.setApplyStatus("I");
-        newAcctLogApply.setDeletedFlag("0");
+        newAcctLogApply.setApplyStatus(AcctApplyStatusEnum.INIT.getCode());
+        newAcctLogApply.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         newAcctLogApply.setCreatedTime(currentTime);
         newAcctLogApply.setUpdatedTime(currentTime);
         return super.save(newAcctLogApply);
@@ -91,8 +93,8 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     @Override
     public List<AcctLogApply> queryByNotFinishApplyStatus() {
         QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.in("apply_status","I","P","B");
-        queryWrapper.eq("deleted_flag","0");
+        queryWrapper.in("apply_status",AcctApplyStatusEnum.INIT.getCode(),AcctApplyStatusEnum.PROCESS.getCode());
+        queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
         return super.list(queryWrapper);
     }
 
@@ -102,7 +104,7 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         queryWrapper.in("blng_src_id",applyLogQueryReqDto.getBlngSrcId());
         queryWrapper.in("blng_src_tp",applyLogQueryReqDto.getBlngSrcTp());
         queryWrapper.in("gallery_id",applyLogQueryReqDto.getGalleryId());
-        queryWrapper.eq("deleted_flag","0");
+        queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
         List<AcctLogApply> acctLogApplyList = super.list(queryWrapper);
 
         List<ApplyLogQueryRespDto> applyLogQueryRespDtos = new ArrayList<>();
@@ -110,7 +112,7 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
             ApplyLogQueryRespDto respDto = new ApplyLogQueryRespDto();
             BeanUtils.copyProperties(applyLogQueryReqDto, respDto);
             BeanUtils.copyProperties(acctLogApply, respDto);
-            if(!StringUtils.equals(acctLogApply.getApplyStatus(),"S")){
+            if(!StringUtils.equals(acctLogApply.getApplyStatus(),AcctApplyStatusEnum.SUCCESS.getCode())){
                 JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
                 String msg = jsonObject.getStr("msg");
                 if(StringUtils.isEmpty(msg)){
