@@ -26,10 +26,12 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
+import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.mapper.AcctLogApplyMapper;
 import com.sunyard.woopay.service.account.dto.req.ApplyLogQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
+import com.sunyard.woopay.service.account.service.BankAcctBindInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -51,6 +53,9 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     @Autowired
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
+
+    @Autowired
+    private BankAcctBindInfoService bankAcctBindInfoService;
 
     @Override
     public Boolean insert(AcctLogApply acctLogApply) {
@@ -132,7 +137,25 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     public boolean saveBindCard(AcctLogApply acctLogApply) {
         // 更新绑卡流水为成功
         this.update(acctLogApply);
-        // 插入绑定
-        return false;
+        BankAcctBindInfo bankAcctBindInfo = new BankAcctBindInfo();
+        bankAcctBindInfo.setBindLogId(acctLogApply.getApplyId());
+        // 提现绑卡
+        bankAcctBindInfo.setBindType("0");
+        bankAcctBindInfo.setBlngSrcTp(acctLogApply.getBlngSrcTp());
+        bankAcctBindInfo.setBlngSrcId(acctLogApply.getBlngSrcId());
+        bankAcctBindInfo.setBlngSrcName(acctLogApply.getBlngSrcName());
+        bankAcctBindInfo.setGalleryId(acctLogApply.getGalleryId());
+        JSONObject applyData = JSONUtil.parseObj(acctLogApply.getApplyData());
+        bankAcctBindInfo.setBankId(applyData.getJSONObject("bindBankCardInfo").getStr("bankCode"));
+        bankAcctBindInfo.setBankAcctNo(applyData.getJSONObject("bindBankCardInfo").getStr("bankAcctNo"));
+        bankAcctBindInfo.setBankAcctName(applyData.getJSONObject("bindBankCardInfo").getStr("name"));
+        bankAcctBindInfo.setBankPhone(applyData.getJSONObject("bindBankCardInfo").getStr("bankPhoneNumber"));
+        bankAcctBindInfo.setCardType("10");
+        bankAcctBindInfo.setBindStatus("0");
+        LocalDateTime now = LocalDateTime.now();
+        bankAcctBindInfo.setCreatedTime(now);
+        bankAcctBindInfo.setUpdatedTime(now);
+        // 插入绑定银行账户
+        return bankAcctBindInfoService.save(bankAcctBindInfo);
     }
 }

@@ -39,6 +39,7 @@ import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.*;
 import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 import com.sunyard.woopay.service.core.entity.*;
+import com.sunyard.woopay.service.core.service.CoreOpenBankCodeService;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -77,6 +78,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
     @Autowired
     private CoreAcqGalleryInfoMapper coreAcqGalleryInfoMapper;
 
+    @Autowired
+    private CoreOpenBankCodeService coreOpenBankCodeService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
