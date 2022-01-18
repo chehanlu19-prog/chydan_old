@@ -89,17 +89,6 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 	private QueryPayOrderRespDto pageQueryPayOrderRespDto(PayOrderQueryInfoRespDto orderLogPay) {
 		QueryPayOrderRespDto queryPayOrderRespDto = new QueryPayOrderRespDto();
 
-		//根据订单号查询还款计划
-		RepaymentPlanReqDto reqDto1 = new RepaymentPlanReqDto();
-		reqDto1.setOrderId(orderLogPay.getOrderId());
-		ResponseDto result = intoFeign.repaymentPlanQueryInner(reqDto1);
-		if (result.isFail()) {
-			log.info("查询还款计划失败");
-			return null;
-		}
-		PaymentPlanRespDto respDtos = ConvertUtils.convertData(result.getBizContent(), PaymentPlanRespDto.class);
-		List<RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
-
 		BeanUtils.copyProperties(orderLogPay,queryPayOrderRespDto);
 
 		//客户信息
@@ -163,9 +152,34 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 			queryPayOrderRespDto.setMerchantRemark(merchantRemark);
 		}
 
-		//还款计划列表
+		//如果有还款计划
+		if(null != orderLogPay.getIouId()){
+			List<QueryPayOrderRespDto.RepayPlanDtoList> repayPlanDtos = queryRepayPlanList(orderLogPay.getOrderId());
+			queryPayOrderRespDto.setRepayPlanList(repayPlanDtos);
+		}
+
+		return queryPayOrderRespDto;
+	}
+
+	/**
+	 * 查询还款计划
+	 * @param orderId
+	 * @return
+	 */
+	public List<QueryPayOrderRespDto.RepayPlanDtoList> queryRepayPlanList(String orderId){
 		List<QueryPayOrderRespDto.RepayPlanDtoList> repayPlanDtos = new ArrayList<>();
-		if(repayList.size() > 0){
+		//根据订单号查询还款计划
+		RepaymentPlanReqDto reqDto1 = new RepaymentPlanReqDto();
+		reqDto1.setOrderId(orderId);
+		ResponseDto result = intoFeign.repaymentPlanQueryInner(reqDto1);
+		if (result.isFail()) {
+			log.info("查询还款计划失败");
+			return null;
+		}
+		PaymentPlanRespDto respDtos = ConvertUtils.convertData(result.getBizContent(), PaymentPlanRespDto.class);
+		List<RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
+		//还款计划列表
+		if(null != repayList && repayList.size() > 0){
 			for(RepayPlanListRespDto list:repayList){
 				QueryPayOrderRespDto.RepayPlanDtoList repayPlanDto = new QueryPayOrderRespDto.RepayPlanDtoList();
 				BeanUtils.copyProperties(list,repayPlanDto);
@@ -186,9 +200,8 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 				repayPlanDto.setActualRepayDate(list.getActualRepayDate());
 				repayPlanDtos.add(repayPlanDto);
 			}
-			queryPayOrderRespDto.setRepayPlanList(repayPlanDtos);
 		}
-		return queryPayOrderRespDto;
+		return repayPlanDtos;
 	}
 
 }
