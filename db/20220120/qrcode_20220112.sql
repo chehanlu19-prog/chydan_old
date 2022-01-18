@@ -22,8 +22,8 @@ COMMENT = '门店信息表';
 CREATE TABLE `woopayx`.`core_code_info` (
   `id` VARCHAR(32) NOT NULL COMMENT '编号',
   `code_id` VARCHAR(32) NOT NULL COMMENT '二维码编号',
-  `code_img` VARCHAR(32) NOT NULL COMMENT '二维码图片',
-  `code_link` VARCHAR(255) NOT NULL COMMENT '二维码链接',
+  `code_img` VARCHAR(32) COMMENT '二维码图片',
+  `code_link` VARCHAR(255) COMMENT '二维码链接',
   `status` CHAR(2) NOT NULL COMMENT '状态：00-正常   01-关闭',
   `deleted_flag` CHAR(1) NOT NULL COMMENT '删除标记：0-正常 1-删除',
   `created_time` DATETIME NOT NULL COMMENT '创建时间',
