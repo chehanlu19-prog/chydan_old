@@ -9,7 +9,7 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
  * @date 2022-01-14 14:18:38
  * @Version 1.0
  */
-public enum BizException implements EnumAware {
+public enum BizExceptionEnum implements EnumAware {
 
 	MESSAGEEVENT_NO_ERROR("no_messageEvent","消息事件未配置"),
 
@@ -19,7 +19,7 @@ public enum BizException implements EnumAware {
 	private String code;
 	private String msg;
 
-	BizException(String code, String name) {
+	BizExceptionEnum(String code, String name) {
 		this.code = code;
 		this.msg = name;
 	}

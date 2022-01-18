@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 /**
  * @author wd
  * @program: woopay
@@ -17,7 +19,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "微信通知参数")
-public class WechatParam {
+public class WechatParam implements Serializable{
 
 	@ApiModelProperty(value="小程序id")
 	private String appId;
