@@ -148,10 +148,10 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		}
 		//去重复，一个商户下门店编号不允许重复
 
-		if (getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)!=null){
+		if (countStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)){
 			return R.failed("新增失败！门店编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
-		if (getCoreStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())!=null){
+		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())){
 			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
 //		coreStoreInfo.setStoreId(sequence.nextNo());
@@ -180,7 +180,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		if (getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)!=null){
 			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"门店已创建！");
 		}
-		if (getCoreStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())!=null){
+		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())){
 			return R.failed("修改失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
@@ -497,5 +497,15 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		queryWrapper.eq("DEPT_ID", deptId);
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectList(queryWrapper);
+	}
+
+	@Override
+	public Boolean countStore(String storeId, String organId, String storeName) {
+		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+		queryWrapper.eq(StringUtils.isNotEmpty(storeId),"store_id",storeId).
+				eq(StringUtils.isNotEmpty(organId),"organ_id",organId).
+				eq(StringUtils.isNotEmpty(storeName),"store_name",storeName);
+		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 	}
 }
