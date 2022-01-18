@@ -1,0 +1,9 @@
+spring:
+  klock:
+      address: 172.30.63.209:6379
+      password: Chydan2021
+      database: 1
+      #获取锁最长阻塞时间
+      waitTime: 60
+      #已获取锁后自动释放时间
+      leaseTime: 60
