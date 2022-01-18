@@ -5,8 +5,6 @@ import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.account.dto.resp.BookBatchQueryRespDto;
@@ -20,7 +18,6 @@ import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,13 +34,6 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class ExecutePayLoan {
-
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
-
-	@Autowired
-	private IntoFeign intoFeign;
 
 	@Autowired
 	private AccountManage accountManage;
@@ -75,11 +65,9 @@ public class ExecutePayLoan {
 		for (BookBatchQueryRespDto.ElecBookRespDto elecBook: mElecBookList) {
 			switch (elecBook.getBookType()) {
 				case "07": //商户在途账户
-					//BeanUtils.copyProperties(elecBook, mchAcctElecBook);
 					mchAcctElecBook = elecBook;
 					break;
 				case "05"://资方账户
-					//BeanUtils.copyProperties(elecBook, funderElecBook);
 					funderElecBook = elecBook;
 					break;
 				default:
@@ -100,10 +88,6 @@ public class ExecutePayLoan {
 		}
 		//生成放款分账流水
 		OrderLogSplit platSplit = executePaySplitDetail.splitCreate("02",ordPay.getFunderPayAmt(),ordPay.getOrderId(),funderElecBook,mchAcctElecBook);
-		if(!orderLogSplitService.saveInfo(platSplit)){
-			log.info("登记分账流水信息失败！");
-			throw new OrderException("登记分账流水信息失败");
-		}
 		//更新分账流水状态为：分账中
 		boolean updateSplitFlag = orderLogSplitService.updateSplitStatus(platSplit, SplitStatusEnum.SPLITING.getCode());
 		if(!updateSplitFlag){
