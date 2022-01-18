@@ -4,8 +4,6 @@ import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
 
-import java.util.Map;
-
 /**
  * 发送消息
  *
@@ -19,7 +17,7 @@ public interface SendMessageService {
 	 * @param messageNotify
 	 * @return
 	 */
-	MessageNotifyResult dealSendResult(MessageNotifyResult result,MessageNotify messageNotify);
+	MessageNotifyResult dealSendResult(MessageNotifyResult result, MessageNotify messageNotify);
 
     /**
      * 判断是否重发

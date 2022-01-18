@@ -35,6 +35,7 @@
 		  <result property="encryptRuleName" column="encrypt_rule_name"/>
 		  <result property="encryptType" column="encrypt_type"/>
 		  <result property="encryptColumn" column="encrypt_column"/>
+		  <result property="decryptColumn" column="decrypt_column"/>
 		  <result property="metaData" column="meta_data"/>
 	  </association>
 	  <association property="signRule" javaType="com.sunyard.woopay.service.message.entity.SignRule">
@@ -44,6 +45,7 @@
 		  <result property="orderRule" column="order_rule"/>
 		  <result property="signColumn" column="sign_column"/>
 		  <result property="signKey" column="sign_key"/>
+		  <result property="signRule" column="sign_rule"/>
 		  <result property="metaData" column="meta_data"/>
 	  </association>
 	  <association property="retryRule" javaType="com.sunyard.woopay.service.message.entity.RetryRule">
@@ -83,9 +85,9 @@
 	<select id="findOneById" parameterType="java.lang.String" resultMap="messageEventMap">
 		SELECT m.*,
 
-		a.encrypt_rule_name,a.encrypt_type,a.encrypt_column,a.meta_data,
+		a.encrypt_rule_name,a.encrypt_type,a.encrypt_column,a.decrypt_column,a.meta_data,
 
-		b.sign_rule_name,b.sign_type,b.order_rule,b.sign_column,b.sign_key,b.meta_data,
+		b.sign_rule_name,b.sign_type,b.order_rule,b.sign_column,b.sign_key,b.sign_rule,b.meta_data,
 
 		c.retry_rule_name,c.is_retry,c.retry_upper_limit,c.retry_rule,c.meta_data,
 
