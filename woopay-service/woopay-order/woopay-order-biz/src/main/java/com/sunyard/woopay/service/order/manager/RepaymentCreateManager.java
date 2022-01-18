@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -110,6 +112,8 @@ public class RepaymentCreateManager {
 				subOrderLogPay.setPayOrderOvertime(overTime);
 				subOrderLogPay.setGoodInfoList(getOrderLogPay.getGoodInfoList());
 				subOrderLogPay.setMerchantRemark(getOrderLogPay.getMerchantRemark());
+				subOrderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());
+				subOrderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());
 				//支付类型 -还款
 				subOrderLogPay.setBizType("02");
 				//1 待支付、2 支付中、3 已支付、 4 已取消

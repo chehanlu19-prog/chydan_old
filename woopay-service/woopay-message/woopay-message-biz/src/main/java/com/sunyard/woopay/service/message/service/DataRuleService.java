@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.message.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.service.message.dto.MessageNotify;
+import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.DataRule;
 
 /**
@@ -28,5 +30,7 @@ import com.sunyard.woopay.service.message.entity.DataRule;
  * @date 2022-01-10 08:59:58
  */
 public interface DataRuleService extends IService<DataRule> {
+
+	MessageNotifyResult sendMessageByDataRule(MessageNotify messageNotify, String reqContent);
 
 }

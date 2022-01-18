@@ -8,7 +8,7 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
  * @Date 2020/2/25 17:06
  * @Version 1.0
  */
-public enum ParamException implements EnumAware {
+public enum ParamExceptionEnum implements EnumAware {
 
     LACK_EVENT_ID("LACK_EVENT_ID", "必须输入事件编号(eventId)"),
     LACK_SYSTEM_ID("LACK_SYSTEM_ID", "必须输入系统编号(systemId)"),
@@ -26,7 +26,7 @@ public enum ParamException implements EnumAware {
     private String code;
     private String msg;
 
-    ParamException(String code, String name) {
+    ParamExceptionEnum(String code, String name) {
         this.code = code;
         this.msg = name;
     }

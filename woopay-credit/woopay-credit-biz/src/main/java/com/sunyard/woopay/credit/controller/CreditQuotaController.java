@@ -243,4 +243,18 @@ public class CreditQuotaController {
 		log.info("可支付时更新订单信息请求参数:{}", JSON.toJSON(reqDto));
 		return creditQuotaManager.updateOrderInfoBeforePay(reqDto);
 	}
+
+
+	/**
+	 * 借款申请取消通知
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "借款申请取消通知", notes = "借款申请取消通知")
+	@PostMapping(value = "/customer/borrow/cancel")
+	public R borrowCancel(@RequestBody CustBorrowCancelReqDto req) {
+		log.info("借款申请取消通知请求参数:{}", JSON.toJSON(req));
+		return creditQuotaManager.borrowCancel(req);
+	}
 }

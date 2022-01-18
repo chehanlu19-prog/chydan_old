@@ -1,14 +1,11 @@
 package com.sunyard.woopay.service.message.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.util.HttpTools;
 import com.sunyard.woopay.common.core.util.JsonUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.dto.SmsReqDto;
-import com.sunyard.woopay.service.message.dto.SmsRespDto;
-import com.sunyard.woopay.service.message.exception.MessageNotifyException;
+import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +43,8 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 	@Value("${sms.industry.develop_no}")
 	private String develop_no;
 
+	@Autowired
+	private DataRuleService dataRuleService;
 
 
 	@Override
@@ -57,15 +56,14 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 		smsReqDto.validateParam();
 		//3.发送短信
 		String reqJson = JsonUtil.beanToJsonAsStr(smsReqDto);
-		log.info("=====》发送短信请求信息：{}",reqJson);
-		String resultStr = HttpTools.doPost(url,reqJson);
-		log.info("=====》收到短信发送结果信息：{}",resultStr);
-		if(StringUtils.isEmpty(resultStr)){
-			throw new MessageNotifyException("send_no_result","消息中心请求短信平台无响应结果");
-		}
-		SmsRespDto smsRespDto = JsonUtil.jsonStrToBean(resultStr,SmsRespDto.class);
-        //处理短信平台响应结果
-		result = MessageNotifyResult.deal(smsRespDto,messageNotify,resultStr);
+		//短信通知将发向短信平台的请求参数放置到事件内容中
+		messageNotify.setEventContent(reqJson);
+		//通知目标地址临时修改为指定配置地址
+		messageNotify.getEventParam().setAddress(url);
+		log.info("=====》发送短信平台进行发短信通知给手机号为【{}】的请求信息：{}",messageNotify.getNotifyTask().getDestination(),reqJson);
+		result = dataRuleService.sendMessageByDataRule(messageNotify,reqJson);
+		String resultStr = result.getReturnMessage();
+		log.info("=====》收到短信平台的响应结果信息：{}",resultStr);
 		return sendMessageService.dealSendResult(result,messageNotify);
 	}
 

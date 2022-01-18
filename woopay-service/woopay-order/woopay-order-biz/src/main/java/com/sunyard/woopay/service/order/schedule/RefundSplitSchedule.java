@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.schedule;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
@@ -60,7 +61,7 @@ public class RefundSplitSchedule {
 	@XxlJob("refundSplitHandler")
 	public void refundSplitSchedule(){
 		log.info("退款分账定时任务开始：");
-		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.queryByOrderStatus("",SplitStatusEnum.WAIT_SPLIT.getCode(),"","00");
+		List<OrderLogRefund> orderLogRefundList = orderLogRefundService.queryByOrderStatus(RefundStatusEnum.WAIT_REFUND.getCode(),SplitStatusEnum.WAIT_SPLIT.getCode(),null,null);
 		if(orderLogRefundList.isEmpty()){
 			log.info("未查询到待退款的订单列表！");
 			return;
@@ -73,7 +74,7 @@ public class RefundSplitSchedule {
 				}
 				//1.根据源支付订单号，源外部订单号查询支付订单流水号
 				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
-				log.info("退款原订单信息：{}",orderLogPay);
+				//2.原支付订单必须先记账完成，才能开始退款分账
 				if(!ChargeOffStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getChargeOffStatus())){
 					log.info("原交易订单未记账成功，等待记账成功后再处理！");
 					continue;

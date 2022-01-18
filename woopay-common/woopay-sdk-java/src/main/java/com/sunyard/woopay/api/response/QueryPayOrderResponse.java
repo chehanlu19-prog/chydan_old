@@ -92,6 +92,31 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 	private ScenesInfoDto scenesInfoDto;
 
 	/**
+	 * 通道编号
+	 */
+	private String galleryId;
+
+	/**
+	 * 订单状态
+	 */
+	private String orderStatus;
+
+	/**
+	 * 订单还款状态
+	 */
+	private String repayStatus;
+
+	/**
+	 * 订单创建时间
+	 */
+	private String createdTime;
+
+	/**
+	 * 订单支付时间
+	 */
+	private String orderPayTime;
+
+	/**
 	 * 分期信息
 	 */
 	private List<StageInfoDto> stageInfoDtos;

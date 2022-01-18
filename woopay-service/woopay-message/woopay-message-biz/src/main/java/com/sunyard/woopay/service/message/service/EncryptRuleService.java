@@ -18,21 +18,34 @@
 package com.sunyard.woopay.service.message.service;
 
 
-import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.service.message.dto.SignRSAParam;
 import com.sunyard.woopay.service.message.entity.EncryptRule;
-import com.sunyard.woopay.service.message.entity.MessageEvent;
 
 /**
- * 加密规则
- *
- * @author pigx code generator
- * @date 2022-01-10 08:59:58
+ * @author wd
+ * @program: woopay
+ * @description: 加解密类型枚举
+ * @date 2022-01-16 10:01:13
+ * @Version 1.0
  */
 public interface EncryptRuleService extends IService<EncryptRule> {
 
-    Boolean validateEncrypt(MessageEvent messageEvent);
+	/**
+	 * 加密
+	 * @param signRSAParam
+	 * @param encryptRule
+	 * @param contentJson
+	 * @return
+	 */
+	String encryptReqParam(SignRSAParam signRSAParam,EncryptRule encryptRule, String contentJson);
 
-
-	String encrypt(JSONObject parseObj, EncryptRule encryptRule, String encryptKey);
+	/**
+	 * 解密
+	 * @param signRSAParam
+	 * @param encryptRule
+	 * @param contentJson
+	 * @return
+	 */
+	String decryptRespParam(SignRSAParam signRSAParam,EncryptRule encryptRule,String contentJson);
 }

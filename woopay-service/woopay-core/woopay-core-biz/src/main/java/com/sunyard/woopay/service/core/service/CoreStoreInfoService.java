@@ -54,4 +54,6 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 	List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId);
 
 	List<CoreStoreInfo> queryStoreInfoListByDeptId(String deptId);
+
+	Boolean countStore(String storeId,String organId,String storeName);
 }

@@ -7,7 +7,7 @@ INSERT INTO woopayx_message.message_event
 VALUES('EventId_00005', '优惠券归还', '发送优惠券归还给营销中心', 'EN_0001', 'sign_0005', '0002', 'dataRule0003', '0001', '0001', NULL, '2022-01-15 17:23:19', NULL);
 
 INSERT INTO woopayx_message.sign_rule
-(`sign_rule_id`, `sign_rule_name`, `sign_type`, `order_rule`, `sign_column`, `sign_key`, `meta_data`)
-VALUES('sign_0005', 'MD5有密钥', '2', '1', 'sign', 'FF4F61C9F3AC6EFC59CBDFA73B739A0E', NULL);
+(`sign_rule_id`, `sign_rule_name`, `sign_type`, `sign_rule`, `order_rule`, `sign_column`, `sign_key`, `meta_data`)
+VALUES('sign_0005', 'MD5有密钥', '2', '2', '1', 'sign', 'FF4F61C9F3AC6EFC59CBDFA73B739A0E', NULL);
 
 

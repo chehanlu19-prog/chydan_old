@@ -1,5 +1,7 @@
 package com.sunyard.woopay.common.core.util;
 
+import cn.hutool.json.JSONUtil;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
@@ -167,8 +169,8 @@ public class MapUtils {
         Set<Map.Entry<String, String>> set = parameters.entrySet();
         for (Iterator iterator = set.iterator(); iterator.hasNext(); ) {
             Map.Entry<String, String> entry = (Map.Entry<String, String>) iterator.next();
-            if (StringUtils.isEmpty(entry.getValue())) {
-                iterator.remove();
+            if (StringUtils.isEmpty(JSONUtil.toJsonStr(entry.getValue()))) {
+				iterator.remove();
             }
         }
     }
