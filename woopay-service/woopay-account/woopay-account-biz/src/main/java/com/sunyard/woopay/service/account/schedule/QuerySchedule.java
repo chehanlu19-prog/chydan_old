@@ -212,6 +212,7 @@ public class QuerySchedule {
                 acctInfoMainService.updateById(acctInfoMain);
                 // 更新申请流水记录
                 acctLogApplyService.update(acctLogApply);
+
             } else if(StringUtils.equals(result.getData().getStatus(),"40") && StringUtils.equals(result.getData().getAuthStatus(),"10")){
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 // 更新申请流水记录
