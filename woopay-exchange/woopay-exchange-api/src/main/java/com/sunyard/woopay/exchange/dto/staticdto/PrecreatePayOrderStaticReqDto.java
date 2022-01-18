@@ -1,4 +1,4 @@
-package com.sunyard.woopay.exchange.dto;
+package com.sunyard.woopay.exchange.dto.staticdto;
 
 import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
@@ -7,6 +7,10 @@ import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.dto.DevcInfo;
+import com.sunyard.woopay.exchange.dto.MerchantRemarkDto;
+import com.sunyard.woopay.exchange.dto.PromotionInfoDto;
+import com.sunyard.woopay.exchange.dto.ScenesInfoDto;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

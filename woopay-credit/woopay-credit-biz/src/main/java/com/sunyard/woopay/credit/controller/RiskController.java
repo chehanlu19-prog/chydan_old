@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.RiskInterfaceReqDto;
 import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
+import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.credit.manager.RiskManager;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -44,7 +45,7 @@ public class RiskController {
 	@Inner(value = false)
 	@ApiOperation(value = "风控支用接口", notes = "风控支用接口")
 	@PostMapping(value = "/risk/spend")
-	public R riskSpend(@RequestBody RiskSpendReqDto req) {
+	public R<RiskSpendRespDto> riskSpend(@RequestBody RiskSpendReqDto req) {
 		log.info("风控支用接口入参:{}", JSON.toJSON(req));
 		return riskManage.riskSpend(req);
 	}

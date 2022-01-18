@@ -54,3 +54,12 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+//退款
+export function refundOrder(obj) {
+  return request({
+    url: '/exchange/exchange/order/inner/refund',
+    method: 'post',
+    data: obj
+  })
+}

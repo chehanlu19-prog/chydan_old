@@ -37,6 +37,7 @@
                         <result property="deletedFlag" column="deleted_flag"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
+	  					<result property="staticCodeFlag" column="static_code_flag"/>
             </resultMap>
 	<resultMap id="coreStorePoMap" type="com.sunyard.woopay.data.po.CoreStoreInfoPo">
 		<id property="id" column="id"/>
@@ -53,10 +54,11 @@
 		<result property="deletedFlag" column="deleted_flag"/>
 		<result property="createdTime" column="created_time"/>
 		<result property="updatedTime" column="updated_time"/>
+		<result property="staticCodeFlag" column="static_code_flag"/>
 	</resultMap>
 	<insert id="insertBatch" parameterType="List">
 		insert into core_store_info (id, organ_id, dept_id, store_id, store_name, store_addr, store_phone, contact_person,
-									 contact_person_phone, status, deleted_flag, created_time, updated_time)
+									 contact_person_phone, status, deleted_flag, created_time, updated_time,static_code_flag)
 		values
 		<foreach collection="list" item="item" index="index" separator=",">
 			(#{item.id},
@@ -71,13 +73,14 @@
 			 #{item.status},
 			 #{item.deletedFlag},
 			 #{item.createdTime},
-			#{item.updatedTime})</foreach>
+			#{item.updatedTime},
+			 '0')</foreach>
 	</insert>
 
 	<select id="selectListPage" parameterType="com.sunyard.woopay.data.entity.CoreStoreInfo" resultMap="coreStorePoMap">
 		select
 			a.id, a.organ_id,b.dept_id, b.name as dept_name, a.store_id, a.store_name, a.store_addr, a.store_phone, a.contact_person,
-			a.contact_person_phone, a.status, a.deleted_flag, a.created_time, a.updated_time
+			a.contact_person_phone, a.status, a.deleted_flag, a.created_time, a.updated_time,a.static_code_flag
 		from core_store_info a left join sys_dept b on a.dept_id=b.dept_id
 		<where>
 			a.deleted_flag ='0'

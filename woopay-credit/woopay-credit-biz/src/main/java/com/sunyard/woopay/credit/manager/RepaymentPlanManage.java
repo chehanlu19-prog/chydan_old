@@ -212,28 +212,47 @@ public class RepaymentPlanManage {
 			log.error("根据还款计划编号查询还款计划，处理异常失败！！！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
-
 	}
 
 	/**
-	 * 无还款时退款更新还款计划及借据
+	 * 退款成功
+	 * 1.更新借据及还款计划
+	 * 2.恢复商户及客户额度（客户未还款额度）
 	 */
-	public R UpdateRepayPlanWithoutRepay(String payOrderId){
+	@Transactional(rollbackFor = {Exception.class} )
+	public R refund(RefundReqDto reqDto){
 		try {
+			reqDto.validateParam();
 			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("pay_order_id",payOrderId);
+			queryWrapper.eq("pay_order_id",reqDto.getPayOrderId());
+			queryWrapper.in("repay_status",CreditRepayStatusEnum.NO_REPAY.getCode(),CreditRepayStatusEnum.OVERDUE.getCode());
 			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
+			BigDecimal unRepayAmt = null;
 			for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
+				unRepayAmt = unRepayAmt.add(repaymentPlan.getPlanRepayAmt());
 				CrRepaymentPlan updateRepayPlan = new CrRepaymentPlan();
 				BeanUtils.copyProperties(repaymentPlan,updateRepayPlan);
 				updateRepayPlan.setRepayStatus(CreditRepayStatusEnum.REFUND_SUCCESS.getCode());
 				updateRepayPlan.setUpdatedTime(LocalDateTime.now());
 				crRepaymentPlanService.updateById(updateRepayPlan);
 			}
+			QueryWrapper iouWrapper = new QueryWrapper();
+			iouWrapper.eq("pay_order_no",reqDto.getPayOrderId());
+			CrIouInfo iouInfo = crIouInfoService.getOne(queryWrapper);
+			//恢复未还款的商户及客户额度
+			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
+			quotaChangeReqDto.setMerchantId(iouInfo.getMerchantId());
+			quotaChangeReqDto.setCustomerId(iouInfo.getCustomerId());
+			quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+			quotaChangeReqDto.setChangeAmout(unRepayAmt);
+			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
+			if(result.isFail()){
+				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
+			}
 			return R.ok();
 		} catch (Exception e) {
-			log.error("无还款时退款更新还款计划及借据，处理异常失败！！！", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
+			log.info("退款成功通知", e);
+			throw new CreditException("",e.getMessage());
 		}
 	}
 
@@ -362,47 +381,7 @@ public class RepaymentPlanManage {
 	}
 
 	/**
-	 * 客户退款通知更新还款计划
-	 * @param payOrderId 支付订单编号
-	 * @param refundOrderId 还款订单编号
-	 * @return
-	 */
-	public boolean updateRepaymentRefund(String payOrderId,String refundOrderId,String status){
-		try {
-			//更新还款计划
-			QueryWrapper wrapper = new QueryWrapper();
-			wrapper.eq("pay_order_id",payOrderId);
-			List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(wrapper);
-			if(crRepaymentPlanList.size() <= 0 ){
-				return false;
-			}
-			for(CrRepaymentPlan list:crRepaymentPlanList){
-				if("0".equals(list.getRepayStatus())){
-					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-					crRepaymentPlan.setRepayPlanId(list.getRepayPlanId());
-					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
-					crRepaymentPlan.setRepayStatus(status);
-					crRepaymentPlan.setRefundOrderId(refundOrderId);
-					crRepaymentPlanService.updateById(crRepaymentPlan);
-				}
-				if("4".equals(list.getRepayStatus())){
-					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-					crRepaymentPlan.setRepayPlanId(list.getRepayPlanId());
-					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
-					crRepaymentPlan.setRepayStatus(status);
-					crRepaymentPlanService.updateById(crRepaymentPlan);
-				}
-			}
-			return true;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return false;
-		}
-	}
-
-	/**
 	 * 将Date转为LocalDateTime
-	 *
 	 * @param date
 	 * @return
 	 */

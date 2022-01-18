@@ -1,11 +1,13 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.service.core.dto.req.CoreCreditQuotaQueryReqDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
@@ -45,9 +47,25 @@ public class CoreUserQuotaController {
     @Inner(value = false)
     public ApiRespDto<UserQuotaResultDto> apply(@RequestBody ApiReqDto<UserQuotaDto> apiReqDto) {
 		log.info("核心-用户授信 请求参数 {}", JSONUtil.toJsonStr(apiReqDto));
-		ApiRespDto<UserQuotaResultDto> result = userQuotaService.apply(apiReqDto);
+		ApiRespDto<UserQuotaResultDto> result = userQuotaService.userApply(apiReqDto);
 		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
 		return result;
     }
+
+	/**
+	 * 用户授信信息查询
+	 * @param apiReqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
+	@PostMapping(value = "/query")
+	public ApiRespDto<UserQuotaResultDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto) {
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(apiReqDto));
+		ApiRespDto<UserQuotaResultDto> result = userQuotaService.userCreditQuotaQuery(apiReqDto);
+		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
+	}
 
 }

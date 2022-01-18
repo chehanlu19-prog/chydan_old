@@ -52,10 +52,10 @@ public class Txn2001Demo {
         payOrderRequest.setOverTime("60");
         PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderReqOrderInfoDto();
         orderInfoDto.setSubject("测试");
-        orderInfoDto.setMerchantId("9999");
+        orderInfoDto.setMerchantId("523578740114980864");
         orderInfoDto.setInAcctNo("20001");
         orderInfoDto.setSumAmt("100");
-        payOrderRequest.setCustomerId("10002");
+        payOrderRequest.setCustomerId("535417519008120832");
         // 禁用分期标识
         orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
         payOrderRequest.setOrderInfo(orderInfoDto);
@@ -68,6 +68,8 @@ public class Txn2001Demo {
         // 商品列表字段
 
         payOrderRequest.setGoodInfoList(packGoodInfoList());
+		//商品数量字段 非必传
+		payOrderRequest.setQuantity("2");
         WoopayResponse response = woopayClient.execute(payOrderRequest);
         System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
         PrecreatePayOrderResponse content = (PrecreatePayOrderResponse) response.getData();

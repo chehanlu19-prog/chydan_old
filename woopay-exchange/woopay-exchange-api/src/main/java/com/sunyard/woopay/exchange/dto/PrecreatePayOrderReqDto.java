@@ -117,6 +117,14 @@ public class PrecreatePayOrderReqDto implements ApiReqContentDto {
     @ApiModelProperty(value = "商品信息")
     private List<GoodInfo> goodInfoList;
 
+	/**
+	 * 商品数量
+	 */
+	@Validated
+	@MaxLength(64)
+	@ApiModelProperty(value = "商品数量")
+	private String quantity ;
+
     /**
      * 商户备用字段
      */

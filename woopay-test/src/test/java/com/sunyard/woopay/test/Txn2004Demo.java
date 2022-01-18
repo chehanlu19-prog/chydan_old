@@ -3,6 +3,7 @@ package com.sunyard.woopay.test;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
+import com.sunyard.woopay.api.dto.DevcInfo;
 import com.sunyard.woopay.api.enums.BizChannelEnum;
 import com.sunyard.woopay.api.request.PrecreateRepayOrderRequest;
 import com.sunyard.woopay.api.response.PrecreateRepayOrderResponse;
@@ -44,6 +45,10 @@ public class Txn2004Demo {
 		payOrderRequest.setSumAmt(new BigDecimal("0.25"));
 		payOrderRequest.setCustomerId("3b5b884183cd4a059f06854923def918");
 		payOrderRequest.setSubOrderSize(1);
+		DevcInfo devcInfo = new DevcInfo();
+		devcInfo.setDeviceName("iphone 11");
+		devcInfo.setIp("127.0.0.1");
+		payOrderRequest.setDevcInfo(devcInfo);
 		List<PrecreateRepayOrderRequest.SubRrecreateRepayOrderInfoDto> subOrderList = new ArrayList<>();
 		PrecreateRepayOrderRequest.SubRrecreateRepayOrderInfoDto subDto = new PrecreateRepayOrderRequest.SubRrecreateRepayOrderInfoDto();
 		subDto.setRepayPlanId("528657962693033985");

@@ -30,6 +30,7 @@ import com.sunyard.woopay.admin.api.feign.RemoteDeptService;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.constant.enums.StaticCodeFlagEnum;
 import com.sunyard.woopay.common.core.exception.BizException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -128,6 +129,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public R<String> saveInfo(CoreStoreInfo coreStoreInfo) {
 		//首先判断商户是否正常
 		WoopayUser woopayUser= SecurityUtils.getUser();
@@ -153,6 +155,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		coreStoreInfo.setCreatedTime(LocalDateTime.now());
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
 		coreStoreInfo.setDeletedFlag("0");
+		coreStoreInfo.setStaticCodeFlag(StaticCodeFlagEnum.NOT_GENERATE.getFlag());
 		coreStoreInfo.setStatus("00");
 		if (!this.save(coreStoreInfo)){
 			return R.failed("门店创建失败！");
@@ -254,9 +257,13 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		coreBizFileService.save(coreBizFile);
 		log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
 		try {
-			makeExcelUpload(storeVOList,file.getOriginalFilename());
+			Boolean resultUpload=makeExcelUpload(storeVOList,file.getOriginalFilename());
+			if(!resultUpload){
+				log.info("导入失败！导入文件名{},错误信息{}",file.getOriginalFilename(),"OSS文件服务器异常");
+				coreBizFile.setStatus("2");
+				coreBizFileService.updateInfo(coreBizFile);
+			}
 			log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
-
 
 			// 通用校验获取失败的数据
 			List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
@@ -273,8 +280,27 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			for (int i = 0; i < storeVOList.size(); i++) {
 				StoreExcelVo excel = storeVOList.get(i);
 				StringBuffer errorMsg =new StringBuffer();
-				Set<String> errorMsgResult = new HashSet<>();
+//				Set<String> errorMsgResult = new HashSet<>();
 				//校验非空
+				if(StringUtils.isEmpty(excel.getDeptId())){
+					errorMsg.append("部门编号不能为空！");
+//					errorMsgResult.add(String.format("%s 部门编号不能为空"));
+				}else {
+					// TODO 导入的部门编号/部门名称 暂定为部门编号
+					SysDeptDto sysDeptDto=new SysDeptDto();
+					sysDeptDto.setOrganId(woopayUser.getOrganId());
+					sysDeptDto.setDeptId(Integer.valueOf(excel.getDeptId()));
+					//sysDeptDto.setName(Integer.valueOf(excel.getDeptName()));
+					SysDept result=remoteDeptService.queryDept(sysDeptDto,SecurityConstants.FROM_IN).getData();
+					if (result==null){
+						errorMsg.append("部门信息有误，请核对部门编号！");
+						continue;
+					}
+					//TODO 如果导入文件是根据部门名称来的 通过查到的部门信息
+					//excel.setDeptId(String.valueOf(result.getDeptId()));
+					log.info("部门信息：{}",result);
+
+				}
 				if(StringUtils.isEmpty(excel.getStoreId())){
 					errorMsg.append("门店编号不能为空");
 //					errorMsgResult.add(String.format("%s 门店编号不能为空"));
@@ -298,25 +324,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 						errorMsg.append(excel.getStoreName()+"门店名重复！");
 					}
 				}
-				if(StringUtils.isEmpty(excel.getDeptId())){
-					errorMsg.append("部门编号不能为空！");
-//					errorMsgResult.add(String.format("%s 部门编号不能为空"));
-				}else {
-					// TODO 导入的部门编号/部门名称 暂定为部门编号
-					SysDeptDto sysDeptDto=new SysDeptDto();
-					sysDeptDto.setOrganId(woopayUser.getOrganId());
-					sysDeptDto.setDeptId(Integer.valueOf(excel.getDeptId()));
-					//sysDeptDto.setName(Integer.valueOf(excel.getDeptName()));
-					SysDept result=remoteDeptService.queryDept(sysDeptDto,SecurityConstants.FROM_IN).getData();
-					if (result==null){
-						errorMsg.append("部门信息有误，请核对部门编号！");
-						continue;
-					}
-					//TODO 如果导入文件是根据部门名称来的 通过查到的部门信息
-					//excel.setDeptId(String.valueOf(result.getDeptId()));
-					log.info("部门信息：{}",result);
 
-				}
 				if(StringUtils.isEmpty(excel.getContactPerson())){
 					errorMsg.append("门店联系人不能为空！");
 //					errorMsgResult.add(String.format("%s 门店联系人不能为空"));
@@ -354,6 +362,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 			}
 			//记录成功的条数进行入库
+			log.info("记录成功的条数进行入库");
 			if(storeSuccList.size()>0){
 				succCount=storeSuccList.size();
 				//导入失败
@@ -362,14 +371,13 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 					coreBizFile.setStatus("1");
 					coreBizFileService.updateById(coreBizFile);
 				}else{
-
+					log.info("导入失败！错误信息");
 					coreBizFile.setStatus("2");
 					coreBizFileService.updateById(coreBizFile);
 					return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
 				}
 			}
 //
-
 			if (CollUtil.isNotEmpty(failMessageList)) {
 //			return R.failed(errorMessageList);
 				os=makeExcelFail(storeFailList,filename);
@@ -380,6 +388,12 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			byte[] content = os.toByteArray();
 			InputStream is = new ByteArrayInputStream(content);
 			Boolean result=ossService.upload(filename,is);
+			if(!result){
+				log.info("导入失败！导入文件名{},错误信息{}",filename,"OSS文件服务器异常");
+				coreBizFile.setStatus("2");
+				coreBizFileService.updateInfo(coreBizFile);
+				return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
+			}
 			//更新导入记录状态为-成功
 			coreBizFile.setStatus("1");
 			coreBizFileService.updateInfo(coreBizFile);
@@ -389,9 +403,11 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			resultMap.put("bucket",ossProperties.getBucketName());
 			return R.ok(resultMap);
 		}catch (Exception e){
+			log.info("导入失败！错误信息{}",e.getMessage());
 			coreBizFile.setStatus("2");
 			coreBizFileService.updateInfo(coreBizFile);
-			throw new BizException("1","导入失败！请稍后再试");
+//			throw new BizException("1","导入失败！请稍后再试");
+			return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
 		}
 	}
 
@@ -405,11 +421,6 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelErrorVo.class).sheet("门店失败记录");
 			excelWriter.doWrite(storeExcelErrorVos);
-//			byte[] content = os.toByteArray();
-//			InputStream is = new ByteArrayInputStream(content);
-//			//上传至oss文件服务器
-//			Boolean result=ossService.upload(filename,is);
-
 			return os;
 		}catch (Exception e){
 			throw new BizException("1","文件上传文件服务器失败！");
@@ -460,7 +471,6 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	 * @param storeExcelVos
 	 * @return
 	 */
-	@Transactional(rollbackFor = Exception.class)
 	public boolean batchSave(List<StoreExcelVo> storeExcelVos){
 //		baseMapper.insertBatch(storeExcelVos);
 		log.info("正确入库的门店条数：{}条",storeExcelVos.size());

@@ -66,8 +66,8 @@
         </el-form-item>
 
         <el-form-item label="请求日期" prop="requestDate">
-          <el-date-picker value-format="yyyyMMdd" style="width: 174px;" v-model="dataForm.requestDate" type="date"
-            placeholder="选择日期">
+          <el-date-picker value-format="yyyyMMdd" format="yyyy-MM-dd" style="width: 205px;" start-placeholder="开始日期" end-placeholder="结束日期" align="right"
+                          v-model="requestDate" type="daterange" @change="changeDate">
           </el-date-picker>
         </el-form-item>
 
@@ -203,8 +203,7 @@
           blngSrcId: undefined,
           acctNo: undefined,
           operatorSource: undefined,
-          orderStatus: undefined,
-          requestDate: undefined,
+          orderStatus: undefined
         },
         searchForm: {},
         dataList: [],
@@ -215,6 +214,7 @@
         addOrUpdateVisible: false,
         blngSrcTpData: [],
         acctNoData: [],
+        requestDate:undefined
       }
     },
     components: {
@@ -228,7 +228,10 @@
       ...mapGetters(['permissions'])
     },
     methods: {
-
+      changeDate(val){
+        this.dataForm.startDate = val[0];
+        this.dataForm.endDate = val[1]
+      },
       blngSrcTpFormat(row, column) {
         let a = this.blngSrcTpData.find(item => item.value == row.blngSrcTp)
         return a ? a.label : ''
@@ -255,8 +258,9 @@
       },
       resetForm() {
         this.$refs.dataForm.resetFields();
-        this.dataForm.requestDate = undefined;
-        this.dataForm.requestDates = undefined;
+        this.dataForm.startDate = undefined;
+        this.dataForm.endDate = undefined;
+        this.requestDate=undefined;
         this.getDataList();
       },
       // 获取数据列表

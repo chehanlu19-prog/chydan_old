@@ -5,10 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
-import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
-import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.credit.dto.resp.UpdateOrderInfoBeforePayRespDto;
-import com.sunyard.woopay.credit.dto.resp.QuatoIsEnoughRespDto;
+import com.sunyard.woopay.credit.dto.resp.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -167,10 +164,10 @@ public interface IntoFeign {
 	R repayPlanQueryWithin14Days();
 
 	/**
-	 * 无还款时退款更新还款计划及借据
+	 * 退款成功
 	 */
-	@PostMapping("/credit/repayment/without/repay")
-	R UpdateRepayPlanWithoutRepay(@RequestParam("payOrderId") String payOrderId);
+	@PostMapping("/credit/repayment/refund")
+	R refund(@RequestBody RefundReqDto reqDto);
 
 
 	/**
@@ -185,4 +182,10 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/update/orderInfo/before/pay")
 	R<UpdateOrderInfoBeforePayRespDto> updateOrderInfoBeforePay(@RequestBody UpdateOrderInfoBeforePayReqDto reqDto);
+
+	/**
+	 * 风控支用接口
+	 */
+	@PostMapping("/credit/risk/spend")
+	R<RiskSpendRespDto> riskSpend(@RequestBody RiskSpendReqDto reqDto);
 }

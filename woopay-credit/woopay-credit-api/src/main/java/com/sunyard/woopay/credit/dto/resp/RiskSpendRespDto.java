@@ -14,7 +14,7 @@ import lombok.Data;
 public class RiskSpendRespDto {
 
 	@ApiModelProperty("是否通过")
-	private String canPass;//Y 通过 N 拒绝
+	private String allowPay;//Y 通过 N 拒绝
 
 	@ApiModelProperty("是否可分期")
 	private String canStage;//Y 可分期 N 不可分期

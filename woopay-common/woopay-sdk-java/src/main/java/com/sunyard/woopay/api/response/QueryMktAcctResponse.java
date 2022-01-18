@@ -28,10 +28,20 @@ public class QueryMktAcctResponse extends WoopayResponseContent {
 	/**
 	 * 账户营销余额
 	 */
-	private String usableAmt;
+	private String mktUsableAmt;
 
 	/**
 	 * 账户状态
 	 */
-	private String status;
+	private String acctStatus;
+
+	/**
+	 * 处理结果
+	 */
+	private String result;
+
+	/**
+	 * 结果描述
+	 */
+	private String resultMsg;
 }

@@ -410,6 +410,7 @@ public class PayOrderManager {
             for (OrderLogPay orderLogPay : orderList) {
                 OrderRepayInfoDto oderRepayDto = new OrderRepayInfoDto();
                 BeanUtils.copyProperties(orderLogPay, oderRepayDto);
+                oderRepayDto.setQuantity(String.valueOf(orderList.size()));
                 oderRepayDto.setPaySumAmt(orderLogPay.getOrderSumAmt());
                 if (!repayList.isEmpty()) {
                     List repayPlanList = new ArrayList();

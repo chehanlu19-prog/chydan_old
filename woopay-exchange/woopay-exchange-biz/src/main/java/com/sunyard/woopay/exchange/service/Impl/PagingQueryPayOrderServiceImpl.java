@@ -43,7 +43,7 @@ public class PagingQueryPayOrderServiceImpl extends AbstractCommonReqService<Pag
 
 	@Override
 	public ApiRespDto doBiz(ApiReqDto request, PagingQueryPayOrderReqDto reqContentDto, Map<String, Object> context) {
-
+		reqContentDto.validateParam();
 		PagingQueryPayOrderRespDto pagingRespDto = new PagingQueryPayOrderRespDto();
 		QueryReqDto reqDto = new QueryReqDto();
 		BeanUtils.copyProperties(reqContentDto,reqDto);
@@ -77,7 +77,4 @@ public class PagingQueryPayOrderServiceImpl extends AbstractCommonReqService<Pag
 		pagingRespDto.setOrderInfoList(pagingOrderRepayInfoDtoList);
 		return ApiRespDto.success(ResponseDto.successResp(pagingRespDto));
 	}
-
-
-
 }
