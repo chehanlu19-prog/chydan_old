@@ -53,7 +53,7 @@ public class TradeRecodManager {
      * @param reqDto
      * @return
      */
-    @Klock(keys = {"#reqDto.blngSrcId"})
+//    @Klock(keys = {"#reqDto.blngSrcId"})
     public R<AmtTradeAcctRespDto> recordAcctHandler(AmtTradeAcctReqDto reqDto){
         try {
             log.info("收到记账请求:{}", JSONUtil.toJsonStr(reqDto));

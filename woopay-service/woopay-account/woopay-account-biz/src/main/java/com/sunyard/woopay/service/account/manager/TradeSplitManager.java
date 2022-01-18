@@ -59,7 +59,7 @@ public class TradeSplitManager {
      * @param reqDto
      * @return
      */
-    @Klock(keys = {"#reqDto.blngSrcId"})
+//    @Klock(keys = {"#reqDto.blngSrcId"})
     public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto reqDto){
         try {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(reqDto));
