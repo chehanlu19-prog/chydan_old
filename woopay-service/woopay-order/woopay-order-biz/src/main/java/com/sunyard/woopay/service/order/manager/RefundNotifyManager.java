@@ -131,19 +131,10 @@ public class RefundNotifyManager {
 			if(flag){
 				boolean prntFlag = true;
 				//还款订单信息
-				RefundReqDto.RefundOrderIdList refundOrderIdList = new RefundReqDto.RefundOrderIdList();
-				List<RefundReqDto.RefundOrderIdList> list = new ArrayList<>();
 				for(OrderLogRefund orderLogRefund1:orderLogRefundList){
 					if(!orderLogRefund1.getRefundId().equals(orderLogRefund1.getPrntRefundId())){
 						if(!RefundStatusEnum.REFUND_SUCCESS.getCode().equals(orderLogRefund1.getRefundStatus())){
 							prntFlag = false;
-						}
-						//当退款类型为还款时
-						if("01".equals(orderLogRefund1.getRefundType())){
-							OrderLogPay repayLog = orderLogPayService.getById(orderLogRefund1.getRefundOriOrderId());
-							refundOrderIdList.setRefundOrderId(orderLogRefund1.getRefundId());
-							refundOrderIdList.setRepayOrderId(repayLog.getRepayPlanId());
-							list.add(refundOrderIdList);
 						}
 					}
 				}
@@ -191,7 +182,7 @@ public class RefundNotifyManager {
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 
 				//退款成功通知信贷
-				R result = intoFeign.refund(RefundReqDto.build(list,orderLogRefund.getRefundOriOrderId()));
+				R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()));
 				if(result.isFail()){
 					log.info("退款成功通知信贷服务失败原因：【{}】",result.getMsg());
 					throw new OrderException("退款成功通知信贷服务失败原因"+result.getMsg());
@@ -217,7 +208,6 @@ public class RefundNotifyManager {
 	/**
 	 * 支付失败则调信贷中心解除冻结
 	 * 支付成功则生成还款计划及借据，扣除额度
-	 * @param ordPay
 	 * @return
 	 */
 	public void creditQuotaRecover(OrderLogPay ordPay) {
