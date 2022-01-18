@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -68,7 +69,6 @@ public class RefundManage {
      * @param reqDto
      * @return
      */
-    @Transactional(rollbackFor = {Exception.class})
     public R invokeRefund(InvokeRefundReqDto reqDto) {
         try {
             //1.入参校验
@@ -137,8 +137,11 @@ public class RefundManage {
      * 创建子退款订单流水
      * 首付退款子单 还款子单
      */
+	@Transactional(rollbackFor = {Exception.class})
     public R executeRefundCreate(InvokeRefundReqDto reqDto, OrderLogPay ordPay) {
         try {
+			//更新原支付订单及还款订单的状态为退款中
+			orderLogPayService.updateOrderStatus(ordPay.getOrderId(),OrderStatusEnum.REFUNDING.getCode(),OrderStatusEnum.REFUNDING.getMsg());
             //生成退款主订单 订单应退总金额 = 订单实付金额
             OrderLogRefund mainRefund = createRefundDto(reqDto, ordPay, "", "");
             log.info("退款流水:{}", JSONUtil.toJsonStr(mainRefund));
@@ -153,7 +156,7 @@ public class RefundManage {
             RepaymentPlanReqDto reqDto1 = new RepaymentPlanReqDto();
             reqDto1.setCustomerId(ordPay.getCustomerId());
             reqDto1.setOrderId(ordPay.getOrderId());
-            reqDto1.setRepayStatus("2");//查询已还款的状态
+            reqDto1.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());//查询已还款的状态
             ResponseDto result = intoFeign.repaymentPlanQueryInner(reqDto1);
             if (result.isFail()) {
                 return R.failed("查询还款计划失败，失败原因：{}", result.getMsg());
@@ -175,7 +178,9 @@ public class RefundManage {
                 if (!repayLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())) {
                     return R.failed("原还款订单非支付完成的状态，不能退款！");
                 }
-                // 生成退款子订单-还款单退款
+				//更新原还款订单的状态为退款中
+				orderLogPayService.updateOrderStatus(repayDto.getPayOrderId(),OrderStatusEnum.REFUNDING.getCode(),OrderStatusEnum.REFUNDING.getMsg());
+				// 生成退款子订单-还款单退款
                 orderLogRefundService.saveInfo(createRefundDto(reqDto, repayLogPay, mainRefund.getRefundId(), "01"));
                 repayAmt = repayAmt.add(repayDto.getActualRepayAmt());
             }

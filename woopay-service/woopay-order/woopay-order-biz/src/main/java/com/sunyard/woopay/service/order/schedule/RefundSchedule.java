@@ -87,6 +87,10 @@ public class RefundSchedule {
 				queryWrapper.eq("order_type", oriOrderType);
 				queryWrapper.eq("trx_status",GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
 				OrderLogGallery oriOrderLogGallery=orderLogGalleryService.getOne(queryWrapper);
+				if(oriOrderLogGallery == null){
+					log.info("原通道流水为空！");
+					continue;
+				}
 				//创建通道流水
 				OrderLogGallery refundLogGallery =orderLogGalleryCreate(orderLogRefund,oriOrderLogGallery);
 				if(!orderLogGalleryService.saveInfo(refundLogGallery)){
@@ -108,8 +112,15 @@ public class RefundSchedule {
 					//更新通道流水为支付中
 					if(!orderLogGalleryService.updateGalleryStatus(refundLogGallery, GalleryOrderStatusEnum.PAYTING.getCode())){
 						log.info("更新通道流水表失败");
+						continue;
 					}
+					//更新子退款订单的退款状态为退款中
 					if(!orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","")){
+						log.info("更新退款流水表失败");
+						continue;
+					}
+					//更新父退款订单的退款状态为退款中
+					if(!orderLogRefundService.updateRefundStatus(orderLogRefund.getPrntRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","")){
 						log.info("更新退款流水表失败");
 						continue;
 					}

@@ -104,20 +104,15 @@ public class RefundNotifyManager {
 				return R.failed("未查询到原订单");
 			}
 			//更新通道流水为支付成功、支付失败
-			log.info("更新退款通道流水状态！");
-			boolean galleryFlag = updateGalleryStatus(orderLogGallery,reqDto);
-			log.info("更新退款订单的通道流水状态结果：{}",galleryFlag);
-			if (!galleryFlag){
+			if (!updateGalleryStatus(orderLogGallery,reqDto)){
 				return R.failed("更新通道订单流水失败！");
 			}
 			//更新退款订单状态，支付成功、支付失败
-			log.info("更新退款订单流水状态！");
 			if (!updateRefundStatus(orderLogRefund,reqDto)){
 				return R.failed("更新退款订单流水号失败！");
 			}
-			//TODO 退还款通知信贷
 			log.info("退还款单的时候，需要调信贷，客户退款通知");
-			if(orderLogRefund.getRefundType().equals("01")){
+			if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
 				NotifyService notifyService = notifyServiceMap.get("cust");
 				if(notifyService == null){
 					throw new RuntimeException("不支持该交易类型");
@@ -132,7 +127,7 @@ public class RefundNotifyManager {
 				return R.failed("未查到父退款订单信息！");
 			}
 			boolean flag = reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode());
-			log.info("判断退款是否成功标志：",flag);
+			log.info("判断退款是否成功标志：{}",flag);
 			if(flag){
 				boolean prntFlag = true;
 				//还款订单信息
@@ -153,10 +148,10 @@ public class RefundNotifyManager {
 					}
 				}
 				if(prntFlag){
-					//orderLogRefundService.updateRefundStatus(orderLogRefund.getPrntRefundId(),RefundStatusEnum.REFUND_SUCCESS.getCode(),null,null,null);
 					OrderLogRefund prntUpdRefund = new OrderLogRefund();
 					prntUpdRefund.setRefundId(orderLogRefund.getPrntRefundId());
 					prntUpdRefund.setRefundStatus(RefundStatusEnum.REFUND_SUCCESS.getCode());
+					prntUpdRefund.setRefundStatusDesc(RefundStatusEnum.REFUND_SUCCESS.getMsg());
 					prntUpdRefund.setUpdatedTime(LocalDateTime.now());
 					String refundTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmssSSS"));
 					prntUpdRefund.setRefundTime(refundTime);
@@ -287,12 +282,15 @@ public class RefundNotifyManager {
 		OrderLogRefund orderLogFund1 = new OrderLogRefund();
 		orderLogFund1.setRefundId(orderLogRefund.getRefundId());
 		orderLogFund1.setRefundStatus(reqDto.getOrderStatus());
-		orderLogFund1.setRefundStatusDesc(reqDto.getResponseMessage());
+		orderLogFund1.setRefundStatusDesc(RefundStatusEnum.get(reqDto.getOrderStatus()).getMsg());
+		if(!RefundStatusEnum.REFUND_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
+			orderLogFund1.setRefundStatus(RefundStatusEnum.REFUND_FAILD.getCode());
+			orderLogFund1.setRefundStatusDesc(RefundStatusEnum.REFUND_FAILD.getMsg());
+		}
 		orderLogFund1.setRefundTime(reqDto.getResponseTime());
 		orderLogFund1.setRespCode(reqDto.getResponseCode());
 		orderLogFund1.setRespMsg(reqDto.getResponseMessage());
 		orderLogFund1.setUpdatedTime(LocalDateTime.now());
-		log.info("更新退款订单的状态orderLogFund1入参：{}",orderLogFund1);
 		return orderLogRefundService.updateById(orderLogFund1);
 	}
 

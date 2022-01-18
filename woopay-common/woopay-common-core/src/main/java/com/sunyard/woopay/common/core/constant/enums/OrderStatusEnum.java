@@ -15,7 +15,8 @@ public enum OrderStatusEnum implements EnumAware {
     PAY_SUCCESS("3", "支付成功"),
 	PAY_FAILD("4", "支付失败"),
     PAY_CANCEL("5", "已取消"),
-	REFUND_SUCCESS("6", "退款成功");
+	REFUND_SUCCESS("6", "退款成功"),
+	REFUNDING("7", "退款中");
 
     private String code;
     private String msg;
