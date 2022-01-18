@@ -73,6 +73,9 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			if(r.isFail()){
 				return ApiRespDto.fail("F",r.getMsg());
 			}
+			if(r.getData()==null){
+				return ApiRespDto.fail("F","该出账账簿号不存在");
+			}
 			if(map.containsKey(r.getData().getBlngSrcId())){
 				BigDecimal amt = map.get(r.getData().getBlngSrcId());
 				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));
