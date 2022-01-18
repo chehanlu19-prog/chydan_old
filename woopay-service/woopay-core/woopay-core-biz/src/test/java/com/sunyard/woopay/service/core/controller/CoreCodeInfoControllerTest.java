@@ -59,7 +59,7 @@ public class CoreCodeInfoControllerTest {
 		log.info("生成单个门店静态码");
 
 		StatCodeSaveDto statCodeSaveDto = new StatCodeSaveDto();
-		statCodeSaveDto.setStoreId("111114");
+		statCodeSaveDto.setStoreId("111112");
 
 		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
 				"11", "11", true, true, true,
@@ -175,8 +175,7 @@ public class CoreCodeInfoControllerTest {
 	@Test
 	public void 删除文件服务器已存在文件() {
 		String bucketName = "woopay-dev";
-		String fileName =
-				"12320220117185712.png,模版1620220117185714.png,测试门第啊20220117185716.png,模版20220117185717.png,模版120220117185719.png,模版220220117190316.png,模版320220117185723.png,模版420220117185724.png,模版520220117185725.png,模版620220117185727.png,模版720220117185728.png,模版820220117185729.png,模版920220117185731.png,模版1020220117185732.png,模版1120220117185733.png,模版1220220117185735.png,模版1320220117185736.png,模版1420220117185737.png,模版1520220117185739.png,1234520220117185740.png,下沙店120220117185741.png,下沙店220220117185742.png";
+		String fileName = "12320220117202523.png,模版1620220117202525.png,测试门第啊20220117202527.png,模版20220117202528.png,模版120220117202529.png,模版220220118124532.png,模版320220117202533.png,模版420220117202534.png,模版520220117202535.png,模版620220117202536.png,模版720220117202537.png,模版820220117202538.png,模版920220117202540.png,模版1020220117202541.png,模版1120220117202542.png,模版1220220117202543.png,模版1320220117202544.png,模版1420220117202546.png,模版1520220117202547.png,1234520220117202548.png,下沙店120220117202549.png,下沙店220220117202550.png,模版1620220118124228.png";
 		List<String> fileNameList = Arrays.asList(fileName.split(","));
 		for (int i = 0; i < fileNameList.size(); i++) {
 			boolean result = ossService.deleteFile(bucketName, fileName);

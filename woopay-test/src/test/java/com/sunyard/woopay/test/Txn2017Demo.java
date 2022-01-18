@@ -1,5 +1,6 @@
 package com.sunyard.woopay.test;
 
+import cn.hutool.core.lang.Assert;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
 import com.sunyard.woopay.api.WoopayResponse;
@@ -31,6 +32,8 @@ public class Txn2017Demo {
 		parameterRequest.setOrganId("523578740114980864");
         WoopayResponse response = woopayClient.execute(parameterRequest);
 		QueryMktAcctResponse queryMktAcctResponse = (QueryMktAcctResponse) response.getData();
+		Assert.notNull(queryMktAcctResponse, "查询营销账户信息出现异常");
+		Assert.notEmpty(queryMktAcctResponse.getAcctNo(), "未查询到数据");
 		log.info("应答数据:[{}]", JSONUtil.toJsonStr(queryMktAcctResponse));
     }
 }
