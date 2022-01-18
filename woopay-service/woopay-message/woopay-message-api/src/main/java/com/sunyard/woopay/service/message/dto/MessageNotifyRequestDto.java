@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.message.dto;
 
 import com.sunyard.woopay.common.core.dto.Validate;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.message.constant.enums.ParamException;
+import com.sunyard.woopay.service.message.constant.enums.ParamExceptionEnum;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -44,7 +44,7 @@ public class MessageNotifyRequestDto implements Serializable, Validate {
 	@Override
 	public void validateParam() {
 		if (StringUtils.isEmpty(eventId)) {
-			throw new MessageNotifyException(ParamException.LACK_EVENT_ID);
+			throw new MessageNotifyException(ParamExceptionEnum.LACK_EVENT_ID);
 		}
 	}
 }

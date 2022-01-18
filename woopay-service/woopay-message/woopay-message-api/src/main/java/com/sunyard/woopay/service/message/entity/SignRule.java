@@ -53,9 +53,9 @@ public class SignRule extends Model<SignRule> {
     private String signRuleName;
 
     /**
-     * 签名类型： 0-无签名  1-MD5无密钥 2-MD5有密钥 3-RSA
+     * 签名类型： 1-MD5无密钥 2-MD5有密钥 3-RSA
      */
-    @ApiModelProperty(value="签名类型： 0-无签名  1-MD5无密钥 2-MD5有密钥 3-RSA")
+    @ApiModelProperty(value="签名类型：1-MD5无密钥 2-MD5有密钥 3-RSA")
     private String signType;
 
     /**
@@ -75,6 +75,12 @@ public class SignRule extends Model<SignRule> {
      */
     @ApiModelProperty(value="当密钥值需要放入签名串中使用时，需要指定字段key")
     private String signKey;
+
+	/**
+	 * 签名规则：0-请求参数和响应参数都不签名 1-对请求和响应参数都签名 2-只对请求参数签名  3-只对响应参数签名
+	 */
+	@ApiModelProperty(value="签名规则：0-请求参数和响应参数都不签名 1-对请求和响应参数都签名 2-只对请求参数签名  3-只对响应参数签名")
+	private String signRule;
 
     /**
      * 自定义字段

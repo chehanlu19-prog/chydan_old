@@ -1,13 +1,12 @@
 package com.sunyard.woopay.service.message;
 
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
-import com.sunyard.woopay.common.mq.servcie.impl.RabbitServiceImpl;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
+import com.sunyard.woopay.service.message.rabbitMq.servcie.impl.RabbitServiceImpl;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.web.servlet.ServletComponentScan;
-import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
 

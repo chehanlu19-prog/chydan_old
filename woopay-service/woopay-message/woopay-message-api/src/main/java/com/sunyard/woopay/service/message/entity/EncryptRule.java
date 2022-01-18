@@ -64,6 +64,12 @@ public class EncryptRule extends Model<EncryptRule> {
     @ApiModelProperty(value="加密的字段名，数据格式为JSON时，必须指定")
     private String encryptColumn;
 
+	/**
+	 * 解密的字段名，数据格式为JSON时，必须指定
+	 */
+	@ApiModelProperty(value="解密的字段名，数据格式为JSON时，必须指定")
+	private String decryptColumn;
+
     /**
      * 自定义数据
      */

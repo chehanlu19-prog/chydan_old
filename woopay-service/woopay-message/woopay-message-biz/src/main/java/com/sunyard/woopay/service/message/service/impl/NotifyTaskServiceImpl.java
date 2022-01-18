@@ -21,14 +21,14 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.service.message.config.MessageNotifyMQConfig;
 import com.sunyard.woopay.service.message.config.SendMessageQueryConfig;
+import com.sunyard.woopay.service.message.constant.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
 import com.sunyard.woopay.service.message.mapper.NotifyTaskMapper;
+import com.sunyard.woopay.service.message.rabbitMq.servcie.RabbitService;
 import com.sunyard.woopay.service.message.service.NotifyTaskService;
-import com.sunyard.woopay.common.mq.servcie.RabbitService;
-import com.sunyard.woopay.service.message.tools.PageMessageTool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -55,14 +55,13 @@ public class NotifyTaskServiceImpl extends ServiceImpl<NotifyTaskMapper, NotifyT
 	@Override
 	public void execute(NotifyTask task, MessageEvent messageEvent, MessageNotifyRequestDto messageNotifyRequestDto) {
 		MessageNotify messageNotify = new MessageNotify(task, messageEvent,messageNotifyRequestDto);
-		String message = JSONUtil.toJsonStr(messageNotify);
-		//组装队列消息
-		String messageDto = new PageMessageTool().pageMessageDto(message);
+		String messageContent = JSONUtil.toJsonStr(messageNotify);
         //发送通知消息
-		rabbitService.send(messageDto, mqExchangeConfig.getExchangeName(), config.getRouteKey());
-		// 更新任务状态
-		task.setResult("B");
-		task.setDestination("已进入消息队列");
+		rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(), config.getRouteKey(), messageContent, 0);
+		// 更新任务状态(消息进入队列)
+		task.setResult(TaskDealResultEnum.EXECUTETING.getCode());
+		task.setMsg(TaskDealResultEnum.EXECUTETING.getMsg());
+		task.setSendCnt(1);
 		this.updateById(task);
 	}
 }

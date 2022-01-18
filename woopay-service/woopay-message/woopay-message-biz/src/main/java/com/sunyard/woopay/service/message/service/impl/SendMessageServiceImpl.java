@@ -1,28 +1,21 @@
 package com.sunyard.woopay.service.message.service.impl;
 
 import cn.hutool.core.util.NumberUtil;
-import cn.hutool.http.HttpUtil;
-import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.service.message.constant.enums.NotifyResultEnum;
+import com.sunyard.woopay.service.message.constant.enums.RetryTypeEnum;
+import com.sunyard.woopay.service.message.constant.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
-import com.sunyard.woopay.service.message.entity.DataRule;
 import com.sunyard.woopay.service.message.entity.NotifyLog;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
-import com.sunyard.woopay.service.message.entity.RouteRule;
+import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.factory.ServiceComFactory;
 import com.sunyard.woopay.service.message.service.*;
-
 import lombok.extern.slf4j.Slf4j;
-
-
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.DefaultHttpClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -49,40 +42,18 @@ public class SendMessageServiceImpl implements SendMessageService {
 	@Autowired
 	private ServiceComFactory serviceFactory;
 
+	@Autowired
+	private EncryptRuleService encryptRuleService;
+
+	@Autowired
+	private SignRuleService signRuleService;
+
+
+
 	@Override
-    public MessageNotifyResult dealSendResult(MessageNotifyResult result,MessageNotify messageNotify) {
+    public MessageNotifyResult dealSendResult(MessageNotifyResult result, MessageNotify messageNotify) {
 		if (result == null) {
 			result = new MessageNotifyResult(false, "通知消息发送失败");
-		}
-		messageNotify.setNotifyCount(messageNotify.getNotifyCount() + 1);
-		// 判断是否正常收到应答，判定成功的方式: 0-通讯 1-返回值
-		if (result.isResult()) {
-			if("0".equals(messageNotify.getMessageEvent().getDataRule().getJudgeType())){
-				//根据状态码判断响应结果
-
-
-			}else if("1".equals(messageNotify.getMessageEvent().getDataRule().getJudgeType())){
-				//根据返回值判断响应结果
-				DataRule dataRule = messageNotify.getMessageEvent().getDataRule();
-				if(StringUtils.isEmpty(dataRule.getRespDataKey())){
-					//如果应答数据key为空,即直接返回响应结果
-					if(result.getReturnMessage().equals(dataRule.getRespDataValue())){
-						//返回成功
-						result = new MessageNotifyResult(true,"消息发送成功！");
-					}
-				}else{
-					//如果应答数据key不为空,即返回响应结果为json字符串
-					if(JSONUtil.isJson(result.getReturnMessage())){
-						JSONObject resJson = (JSONObject) JSONUtil.parse(result.getReturnMessage());
-						if(resJson.containsKey(dataRule.getRespDataKey()) && resJson.get(dataRule.getRespDataKey()).equals(dataRule.getRespDataValue())){
-							//返回成功
-							result = new MessageNotifyResult(true,"消息发送成功！");
-						}
-					}
-
-				}
-			}
-			log.info("返回信息:{}", result.getReturnMessage());
 		}
 		// 记录发送日志
 		recordLog(messageNotify, result);
@@ -90,48 +61,22 @@ public class SendMessageServiceImpl implements SendMessageService {
 		if (result.isResult()) {
 			updateTaskStatus(messageNotify.getNotifyTask(), result);
 		}
-
-
-		//一. 数据规则
-//		String dataType = messageNotify.getMessageEvent().getDataRule().getDataType();
-//		String judgeType = messageNotify.getMessageEvent().getDataRule().getJudgeType();
-//		if("0".equals(dataType)){
-//			// JSON类型
-//			if("0".equals(judgeType)){
-//				//根据通讯状态码判断
-//				HttpClient client = new DefaultHttpClient();
-//
-//				HttpGet httpGet = new HttpGet(messageNotify.getMessageEvent().getEventDescription());
-//
-//				HttpResponse resp = client.execute(httpGet);
-//
-//				int statusCode = resp.getStatusLine().getStatusCode();
-//
-//				if(200<=statusCode && statusCode<300){
-//					//通讯成功
-//					result.setResult(true);
-//				}else{
-//					//通讯失败
-//					result.setResult(false);
-//				}
-//			}else{
-//
-//
-//			}
-//
-//		}else if("1".equals(dataType)){
-//			//String类型
-//
-//		}
-
-
-		// 是否回写内部系统,通过配置获取feign, feign统一继承一个接口, 接口提供执行方法
+		//验签
+		boolean signResult = signRuleService.validateSign(messageNotify.getMessageEvent().getSignRule(),result.getReturnMessage());
+		if (!signResult) {
+			throw new MessageNotifyException("validateSign_fail","验签失败");
+		}
+		//解密
+		String resultJsonStr = encryptRuleService.decryptRespParam(messageNotify.getEventParam().getSignRSAParam(),messageNotify.getMessageEvent().getEncryptRule(),result.getReturnMessage());
+		result.setReturnMessage(resultJsonStr);
 		return result;
     }
 
     private void updateTaskStatus(NotifyTask notifyTask, MessageNotifyResult result) {
-		notifyTask.setResult("D");
-		notifyTask.setMsg(result.getReturnMessage());
+		notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
+		notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
+		notifyTask.setMetaData(result.getReturnMessage());
+		notifyTask.setUpdatedTime(LocalDateTime.now());
 		notifyTaskService.updateById(notifyTask);
     }
 
@@ -145,11 +90,11 @@ public class SendMessageServiceImpl implements SendMessageService {
         log.setDestination(messageNotify.getMessageEvent().getEventDescription());
         log.setNotifyDate(DateUtils.getDate());
         log.setNotifyTime(DateUtils.getTime());
-        log.setResult("F");
+        log.setResult(NotifyResultEnum.NOTIFY_FAIL.getCode());
 		log.setMsg(result.getReturnMessage());
 		if (result.isResult()) {
-			log.setResult("S");
-			log.setMsg("通知发送成功！");
+			log.setResult(NotifyResultEnum.NOTIFY_SUCCESS.getCode());
+			log.setMsg(NotifyResultEnum.NOTIFY_SUCCESS.getMsg());
 		}
 		log.setMetaData(messageNotify.getMessageEvent().getMetaData());
 		log.setCreatedTime(LocalDateTime.now());
@@ -160,7 +105,7 @@ public class SendMessageServiceImpl implements SendMessageService {
     @Override
     public boolean retry(MessageNotify messageNotify) {
         String isRetry = messageNotify.getMessageEvent().getRetryRule().getIsRetry();
-        return !StringUtils.equalsIgnoreCase(isRetry, "N");
+        return !StringUtils.equalsIgnoreCase(isRetry, RetryTypeEnum.NO_RETRY.getCode());
     }
 
     @Override
@@ -168,7 +113,7 @@ public class SendMessageServiceImpl implements SendMessageService {
         String isRetry = messageNotify.getMessageEvent().getRetryRule().getIsRetry();
         String retryRule = messageNotify.getMessageEvent().getRetryRule().getRetryRule();
         switch (isRetry) {
-            case "A":
+			case "A":
 				//固定间隔重试
                 return NumberUtil.parseInt(retryRule);
             case "B":
@@ -185,8 +130,9 @@ public class SendMessageServiceImpl implements SendMessageService {
 
     @Override
     public boolean failTask(NotifyTask task) {
-        task.setResult("C");
+        task.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
         task.setMsg("超出通知次数");
+		task.setUpdatedTime(LocalDateTime.now());
         return notifyTaskService.updateById(task);
     }
 
