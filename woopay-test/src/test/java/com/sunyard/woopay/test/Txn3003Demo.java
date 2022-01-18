@@ -33,7 +33,7 @@ public class Txn3003Demo {
         //用户ID
         parameterRequest.setUserId("3b5b884183cd4a059f06854923def918");
         //商户号
-        parameterRequest.setMerchantId("523578740114980864");
+//        parameterRequest.setMerchantId("523578740114980864");
         //查询类型
         parameterRequest.setQueryType(QueryTypeEnum.QUERY_REPAY_ALL.getCode());
         //当前页数
