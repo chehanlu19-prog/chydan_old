@@ -209,7 +209,7 @@ public class CoreCodeInfoManager {
 
 			StaticCodeFilePathQueryDto staticCodeFilePathQueryDto = coreCodeInfoService.queryStaticCodeFile(coreStoreInfo.getId());
 			// 1.2 生成新的二维码图片
-			BufferedImage qrCode = generateQrCode(staticCodeUrl + "&code=" + staticCodeFilePathQueryDto.getCodeId(), 300, 300, 0);
+			BufferedImage qrCode = generateQrCode(staticCodeUrl + "&code=" + staticCodeFilePathQueryDto.getCodeId(), 618, 608, 0);
 			String staticFileName = coreStoreInfo.getStoreName() + LocalDateTime.now().format
 					(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
 			String staticCodeTempFilePath = staticCodeTempDir + File.separator + staticFileName;
@@ -301,6 +301,7 @@ public class CoreCodeInfoManager {
 			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 			CoreStoreInfo coreStoreInfo = coreStoreInfoService.getBaseMapper().selectOne(queryWrapper);
 			if (coreStoreInfo != null) {
+				storeList = new ArrayList<>();
 				storeList.add(coreStoreInfo);
 			}
 		} else {
