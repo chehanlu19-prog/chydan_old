@@ -1,0 +1,1 @@
+update cr_user_credit_info set CREDIT_STATUS='05' WHERE CREDIT_STATUS='03';

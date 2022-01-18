@@ -21,6 +21,7 @@ import com.sunyard.woopay.service.account.service.AcctSplitService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -55,17 +56,17 @@ public class TradeSplitManager {
 
     /**
      * 资金分账
-     * @param amtSplitAcctReqDto
+     * @param reqDto
      * @return
      */
-//    @Klock
-    public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto amtSplitAcctReqDto){
+    @Klock(keys = {"#reqDto.blngSrcId"})
+    public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto reqDto){
         try {
-            log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(amtSplitAcctReqDto));
+            log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
-            amtSplitAcctReqDto.validateParam();
+            reqDto.validateParam();
             // 分账处理
-            for(AmtSplitAcctReqDto.SplitInfo splitInfo : amtSplitAcctReqDto.getSplitInfos()){
+            for(AmtSplitAcctReqDto.SplitInfo splitInfo : reqDto.getSplitInfos()){
                 log.info("执行分账，数据：{}", JSONUtil.toJsonStr(splitInfo));
                 List<AcctInfoMain> inMainList = new ArrayList<>();// 进账电子账户
                 List<AcctInfoMain> outMainList = new ArrayList<>();// 出账电子账户
@@ -124,7 +125,7 @@ public class TradeSplitManager {
                 acctSplitService.spilt(acctLogTradeList, inMainList, outMainList, inBookList, outBookList);
             }
             // 应答回执明细
-            List<AmtSplitAcctRespDto.SplitInfo> splitInfos = amtSplitAcctReqDto.getSplitInfos()
+            List<AmtSplitAcctRespDto.SplitInfo> splitInfos = reqDto.getSplitInfos()
                     .stream()
                     .map(obj -> {
                         AmtSplitAcctRespDto.SplitInfo splitInfo = new AmtSplitAcctRespDto.SplitInfo();

@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
@@ -78,7 +79,7 @@ public class RefundManage {
             if (orderLogPay == null) {
                 return R.failed("未查询到订单信息！");
             }
-            if (StringUtils.equals("02", reqDto.getSource())) {
+            if (StringUtils.equals("01", reqDto.getSource())) {
                 //判重 根据外部订单号查询退款订单表，
                 QueryWrapper queryWrapper = new QueryWrapper();
                 queryWrapper.eq("out_refund_id", reqDto.getOutRefundId());
@@ -140,6 +141,7 @@ public class RefundManage {
         try {
             //生成退款主订单 订单应退总金额 = 订单实付金额
             OrderLogRefund mainRefund = createRefundDto(reqDto, ordPay, "", "");
+            log.info("退款流水:{}", JSONUtil.toJsonStr(mainRefund));
             orderLogRefundService.saveInfo(mainRefund);
             // 生成退款子订单-支付单退款
             orderLogRefundService.saveInfo(createRefundDto(reqDto, ordPay, mainRefund.getRefundId(), "00"));
@@ -199,6 +201,7 @@ public class RefundManage {
      * @return
      */
     public OrderLogRefund createRefundDto(InvokeRefundReqDto reqDto, OrderLogPay ordPay, String prntRefundId, String refundType) {
+        log.info("生成退款流水的依据:{}", JSONUtil.toJsonStr(reqDto));
         //生成退款主订单
         OrderLogRefund refund = new OrderLogRefund();
         String id = sequence.nextNo();

@@ -131,19 +131,19 @@ public class OpenBindCardManager {
     private R buildBindCardConfirmResponse(R result, AcctLogApply acctLogApply) {
         BindBankCardConfirmRespDto bindBankCardConfirmRespDto = new BindBankCardConfirmRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
-            bindBankCardConfirmRespDto.setResult("F");
+            bindBankCardConfirmRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
             bindBankCardConfirmRespDto.setResultMsg(result.getMsg());
             acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
         } else {
             CardBindConfirmResDto cardBindConfirmResDto = ConvertUtils.convertData(result.getData(), CardBindConfirmResDto.class);
             if(StringUtils.equals(cardBindConfirmResDto.getStatus(), "30")){
                 // 确认成功
-                bindBankCardConfirmRespDto.setResult("S");
+                bindBankCardConfirmRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
             }  else {
                 // 确认失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
-                bindBankCardConfirmRespDto.setResult("F");
+                bindBankCardConfirmRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
                 bindBankCardConfirmRespDto.setResultMsg(cardBindConfirmResDto.getResponseMessage());
             }
         }
@@ -270,7 +270,7 @@ public class OpenBindCardManager {
         // 解析通道前置回执明细
         BindBankCardRespDto bindBankCardRespDto = new BindBankCardRespDto();
         if(result.getCode() != CommonConstants.SUCCESS){
-            bindBankCardRespDto.setResult("F");
+            bindBankCardRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
             bindBankCardRespDto.setResultMsg(result.getMsg());
             return R.failed(bindBankCardRespDto);
         }
@@ -281,7 +281,7 @@ public class OpenBindCardManager {
                 // 处理中
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 acctLogApply.setGalleryId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult("S");
+                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 break;
             case "15":
                 // 待短信验证
@@ -289,30 +289,30 @@ public class OpenBindCardManager {
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
                 // 更新开户流程绑卡状态
                 acctLogApplyService.update(acctLogApply);
-                bindBankCardRespDto.setResult("S");
+                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 break;
             case "17":
                 // 待被动打款验证
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult("S");
+                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 break;
             case "18":
                 // 被动已打款待验证
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult("S");
+                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 break;
             case "30":
                 // 成功
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
                 acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult("S");
+                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 break;
             case "40":
                 // 失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
-                bindBankCardRespDto.setResult("F");
+                bindBankCardRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
                 bindBankCardRespDto.setResultMsg(cardBindResDto.getResponseMessage());
                 break;
             default:
