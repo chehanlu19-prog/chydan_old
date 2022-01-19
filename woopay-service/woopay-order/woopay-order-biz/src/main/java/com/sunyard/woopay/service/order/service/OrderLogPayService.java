@@ -72,4 +72,7 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> querySubList(String prntOrderId);
 
+	void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag);
+
+	List<OrderLogPay> selectOrdersByReserve1(String reserve1);
 }

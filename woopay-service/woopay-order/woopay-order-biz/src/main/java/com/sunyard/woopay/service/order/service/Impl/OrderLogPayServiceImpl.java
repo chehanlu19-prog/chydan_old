@@ -28,7 +28,6 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
-import com.sunyard.woopay.data.po.OrderLogRepayQueryDto;
 import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
@@ -67,6 +66,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
+		//增加贷中心更新借据及还款计划结果标志位初始状态
+		orderLogPay.setReserve1(RepaymentPlanUpdateFlagEnum.INIT.getCode());
 		return super.save(orderLogPay);
 	}
 
@@ -324,6 +325,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
+		//增加贷中心更新借据及还款计划结果标志位初始状态
+		orderLogPay.setReserve1(RepaymentPlanUpdateFlagEnum.INIT.getCode());
 		return super.save(orderLogPay);
 	}
 
@@ -384,4 +387,22 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		return baseMapper.selectList(queryWrapper);
 	}
+
+	@Override
+	public void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag) {
+		for(OrderLogPay orderLogPay:repaymentPlanUpdateOrders){
+			orderLogPay.setReserve1(flag);
+			baseMapper.updateById(orderLogPay);
+		}
+	}
+
+	@Override
+	public List<OrderLogPay> selectOrdersByReserve1(String reserve1) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(reserve1)) {
+			queryWrapper.eq("RESERVE1", reserve1);
+		}
+		return baseMapper.selectList(queryWrapper);
+	}
+
 }

@@ -34,6 +34,9 @@ public class SchrduleTest {
 	@Autowired
 	private GallerySplitQuerySchedule gallerySplitQuerySchedule;
 
+	@Autowired
+	private UpdateRepaymentPlanSchedule updateRepaymentPlanSchedule;
+
 	@Test
 	public void orderCloseTest(){
 		orderCloseSchedule.orderClose();
@@ -60,5 +63,10 @@ public class SchrduleTest {
 
 	@Test
 	public void gallerySplitQueryTest(){ gallerySplitQuerySchedule.gallerySplitQuery();
+	}
+
+	@Test
+	public void updateRepaymentPlan(){
+		updateRepaymentPlanSchedule.updateRepaymentPlan();
 	}
 }
