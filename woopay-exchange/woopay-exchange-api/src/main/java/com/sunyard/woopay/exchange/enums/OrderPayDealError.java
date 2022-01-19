@@ -97,6 +97,7 @@ public enum OrderPayDealError implements EnumAware {
 	//woopay新增
 	SOURCE_Id_NO_ERROR("40001078","业务系统信息不存在！"),
 	OUT_ORDER_ID_IS_REPEAT("40001079","外部订单号重复"),
+	ORDER_ID_NOT_EXIST("40001079","平台订单号与外部订单号必须输入一个"),
 	ORI_PAY_ORDER_NO_ERROR("40001080","原支付订单不存在"),
 	ORI_PAY_ORDER_REFUNDED_ERROR("40001081","原支付订单已被退款"),
 	NO_SH_REPAY_ORDER_ERROR("40001082","不存在需支付的还款订单信息"),

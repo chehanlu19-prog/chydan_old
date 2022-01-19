@@ -314,7 +314,7 @@ public class PayNotifyManager {
 			}
 		}
 		updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
-		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
+		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto,SecurityConstants.FROM_IN);
 		if(res.isFail()){
 			log.info("调信贷中心更新借据及还款计划失败，原因：【{}】",res.getMsg());
 			throw new OrderException("调信贷中心更新借据及还款计划失败原因"+res.getMsg());
