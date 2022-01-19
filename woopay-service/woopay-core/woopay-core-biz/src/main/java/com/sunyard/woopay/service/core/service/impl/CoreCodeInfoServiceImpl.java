@@ -110,12 +110,6 @@ public class CoreCodeInfoServiceImpl extends ServiceImpl<CoreCodeInfoMapper, Cor
 	}
 
 	@Override
-	@Transactional
-	public int saveStaticCodeInfo(CoreCodeInfo coreCodeInfo) {
-		return baseMapper.insert(coreCodeInfo);
-	}
-
-	@Override
 	public StaticCodeFilePathQueryDto queryStaticCodeFile(String storeId) {
 		return coreCodeInfoMapper.queryStaticCodeFile(storeId);
 	}
@@ -150,7 +144,7 @@ public class CoreCodeInfoServiceImpl extends ServiceImpl<CoreCodeInfoMapper, Cor
 		// 3.静态码图片上传文件服务器
 		staticCodeUrl = staticCodeUrl + "&code=" + codeId;
 		// 3.1 生成二维码
-		BufferedImage qrCode = generateQrCode(staticCodeUrl, 300, 300, 0);
+		BufferedImage qrCode = generateQrCode(staticCodeUrl, 616, 608, 0);
 		String staticFileName = coreStoreInfo.getStoreName() + LocalDateTime.now().format
 				(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
 		String staticCodeTempFilePath = staticCodeTempDir + File.separator + staticFileName;

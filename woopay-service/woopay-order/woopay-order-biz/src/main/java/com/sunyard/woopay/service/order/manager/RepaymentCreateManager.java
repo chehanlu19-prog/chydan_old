@@ -94,7 +94,7 @@ public class RepaymentCreateManager {
 				subOrderLogPay.setOrderId(subId);
 				//父订单编号
 				subOrderLogPay.setPrntOrderId(id);
-//				subOrderLogPay.setOutOrderId(orderInfoDtoList.get(i).getSubOutOrdId());
+				subOrderLogPay.setOutOrderId(orderInfoDtoList.get(i).getSubOutOrdId());
 				//订单超时时间
 				subOrderLogPay.setPayOrderOvertime(orderLogPay.getPayOrderOvertime());
 				//请求时间
