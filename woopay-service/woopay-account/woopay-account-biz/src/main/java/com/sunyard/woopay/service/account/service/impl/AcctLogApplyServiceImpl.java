@@ -147,6 +147,7 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         bankAcctBindInfo.setGalleryId(acctLogApply.getGalleryId());
         JSONObject applyData = JSONUtil.parseObj(acctLogApply.getApplyData());
         bankAcctBindInfo.setBankId(applyData.getJSONObject("bindBankCardInfo").getStr("bankCode"));
+        bankAcctBindInfo.setBankName(applyData.getJSONObject("bindBankCardInfo").getStr("bankName"));
         bankAcctBindInfo.setBankAcctNo(applyData.getJSONObject("bindBankCardInfo").getStr("bankAcctNo"));
         bankAcctBindInfo.setBankAcctName(applyData.getJSONObject("bindBankCardInfo").getStr("name"));
         bankAcctBindInfo.setBankPhone(applyData.getJSONObject("bindBankCardInfo").getStr("bankPhoneNumber"));

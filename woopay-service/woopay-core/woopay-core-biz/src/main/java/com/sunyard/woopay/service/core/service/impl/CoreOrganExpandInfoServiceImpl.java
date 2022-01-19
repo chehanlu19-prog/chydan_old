@@ -482,6 +482,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         BindBankCardInfo bindBankCardInfo = new BindBankCardInfo();
 
         bindBankCardInfo.setBankCode(bankCardPo.getBankID());
+        bindBankCardInfo.setBankName(bankCardPo.getBankName());
         bindBankCardInfo.setBankPhoneNumber(bankCardPo.getBankPhoneNumber());
         bindBankCardInfo.setBankBranchName(bankCardPo.getBranchName());
 //		bindBankCardInfo.setBankBranchCode(bankCardPo.getCnapsCode());

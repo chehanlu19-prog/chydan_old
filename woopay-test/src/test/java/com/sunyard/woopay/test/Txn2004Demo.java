@@ -48,13 +48,13 @@ public class Txn2004Demo {
 		DevcInfo devcInfo = new DevcInfo();
 		devcInfo.setDeviceName("iphone 11");
 		devcInfo.setIp("127.0.0.1");
+		devcInfo.setLoginTime("2022-01-18 21:23:50");
 		payOrderRequest.setDevcInfo(devcInfo);
 		List<PrecreateRepayOrderRequest.SubRrecreateRepayOrderInfoDto> subOrderList = new ArrayList<>();
 		PrecreateRepayOrderRequest.SubRrecreateRepayOrderInfoDto subDto = new PrecreateRepayOrderRequest.SubRrecreateRepayOrderInfoDto();
 		subDto.setRepayPlanId("528657962693033985");
 		subOrderList.add(subDto);
 		payOrderRequest.setSubOrderList(subOrderList);
-
 
         // 商品列表字段
         WoopayResponse response = woopayClient.execute(payOrderRequest);

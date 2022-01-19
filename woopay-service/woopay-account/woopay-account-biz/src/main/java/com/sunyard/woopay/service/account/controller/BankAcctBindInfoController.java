@@ -23,10 +23,12 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
+import com.sunyard.woopay.service.account.manager.BankAcctBindInfoManager;
 import com.sunyard.woopay.service.account.service.BankAcctBindInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -45,6 +47,9 @@ import java.util.List;
 public class BankAcctBindInfoController {
 
     private final BankAcctBindInfoService bankAcctBindInfoService;
+
+    @Autowired
+    private BankAcctBindInfoManager bankAcctBindInfoManager;
 
     /**
      * 分页查询
@@ -128,5 +133,18 @@ public class BankAcctBindInfoController {
     @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_export')")
     public List<BankAcctBindInfo> export(BankAcctBindInfo bankAcctBindInfo) {
         return bankAcctBindInfoService.list(Wrappers.query(bankAcctBindInfo));
+    }
+
+    /**
+     * 查询商户提现绑卡列表
+     *
+     * @param bankAcctBindInfo 银行账户绑定信息表
+     * @return
+     */
+    @ApiOperation(value = "查询机构提现绑卡列表", notes = "查询商户提现绑卡列表")
+    @GetMapping("/selectOrganWithdraw")
+    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_view')")
+    public R selectOrganWithdraw(BankAcctBindInfo bankAcctBindInfo) {
+        return R.ok(bankAcctBindInfoManager.selectOrganWithdraw(bankAcctBindInfo));
     }
 }
