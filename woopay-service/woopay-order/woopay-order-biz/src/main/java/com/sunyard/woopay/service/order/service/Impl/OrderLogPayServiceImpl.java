@@ -100,16 +100,21 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
 			if(QueryTypeEnum.WAIT_REPAY.getCode().equals(orderStatus)){//待还款
-				OrderLogRepayQueryDto orderLogRepayQueryDto = new OrderLogRepayQueryDto();
-				orderLogRepayQueryDto.setMerchantId(merchantId);
-				orderLogRepayQueryDto.setCustomerId(customerId);
+				//TODO 查询待还款的时候 需要查询待还款/部分还款/已逾期
+				queryWrapper.in("repay_status",RepayStatusEnum.WAIT_REPAY.getCode(),RepayStatusEnum.PART_REPAY.getCode(),RepayStatusEnum.OVERDUE.getCode());
+				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+				queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());
+				orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
+//				OrderLogRepayQueryDto orderLogRepayQueryDto = new OrderLogRepayQueryDto();
+//				orderLogRepayQueryDto.setMerchantId(merchantId);
+//				orderLogRepayQueryDto.setCustomerId(customerId);
 				//订单状态:已完成
-				orderLogRepayQueryDto.setOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode());
+//				orderLogRepayQueryDto.setOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode());
 				//还款状态：待还款
-				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
+//				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
 				//分期支付
-				orderLogRepayQueryDto.setBizType(BizTypeEnum.STAGE.getCode());
-				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
+//				orderLogRepayQueryDto.setBizType(BizTypeEnum.STAGE.getCode());
+//				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
 				return orderInfo.getRecords();
 			}else{
 				if(QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)){//已完成

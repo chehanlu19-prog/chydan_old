@@ -99,6 +99,7 @@ public class RepaymentPlanManage {
 					repayPlanListRespDto.setFunderName(list.getFunderName());
 					repayPlanListRespDto.setBorrowDate(list.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					repayPlanListRespDto.setPlanRepayDate(repaymentPlanlist.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					repayPlanListRespDto.setCurrentDay(repaymentPlanlist.getCurrentDay().toString());
 					LocalDateTime startTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(30);
 					LocalDateTime endTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(1410);
 					/** 如果当前时间在
