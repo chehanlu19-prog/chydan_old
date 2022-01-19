@@ -535,7 +535,8 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	private StoreImportVerifyHandler storeImportVerifyHandler;
 
 	@Override
-	public R importStorePoi(WoopayUser woopayUser, MultipartFile file) {
+	public R importStorePoi(MultipartFile file) {
+		WoopayUser woopayUser=SecurityUtils.getUser();
 		log.info("======================门店信息批量导入开始====================》");
 		log.info("操作员信息：【{}】",woopayUser);
 		String filename="结果文件"+getDateTime()+".xlsx";
