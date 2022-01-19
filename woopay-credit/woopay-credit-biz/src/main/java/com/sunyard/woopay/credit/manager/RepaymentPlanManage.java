@@ -242,7 +242,7 @@ public class RepaymentPlanManage {
 			}
 			QueryWrapper iouWrapper = new QueryWrapper();
 			iouWrapper.eq("pay_order_no",reqDto.getPayOrderId());
-			CrIouInfo iouInfo = crIouInfoService.getOne(queryWrapper);
+			CrIouInfo iouInfo = crIouInfoService.getOne(iouWrapper);
 			//恢复未还款的商户及客户额度
 			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
 			quotaChangeReqDto.setMerchantId(iouInfo.getMerchantId());
