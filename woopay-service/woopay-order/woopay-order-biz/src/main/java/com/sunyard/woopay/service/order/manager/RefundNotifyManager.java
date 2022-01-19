@@ -164,7 +164,7 @@ public class RefundNotifyManager {
 					}
 
 					log.info("更新主订单表的状态为-退款成功");
-					orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
+					orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getMsg());
 					//通知商家退款结果
 					R notifyMerResult = notifyMerchant(orderLogRefund);
 					if(!notifyMerResult.isSuccess()){
@@ -378,7 +378,7 @@ public class RefundNotifyManager {
 		messageNotifyRequestDto.setEventParam(eventParam);
 		messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(request));
 		// 组装请求
-		R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto);
+		R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto,SecurityConstants.FROM_IN);
 		log.info("通知消息中心【商户退款结果】结果：{}",resultMess);
 
 		return R.ok();
