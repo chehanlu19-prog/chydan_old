@@ -13,7 +13,7 @@
             <el-row type="flex" justify="end">
               <div class="borderRight mi-rightDiv">
                 <span class="mi-topT">总金额</span>
-                <div class="mi-Title2">{{dataRow.totalAmt}}</div>
+                <div class="mi-Title2">{{fixedNum(dataRow.totalAmt,2)}}</div>
               </div>
               <div class="mi-rightDiv">
                 <span class="mi-topT">账户状态</span>
@@ -241,20 +241,29 @@
         this.$message.error('功能暂未开通！')
       },
       withdrawal(yue){
-       /* this.addOrUpdateVisible = true
+        this.addOrUpdateVisible = true
         this.$nextTick(() => {
           this.$refs.addOrUpdate.init(yue)
-        })*/
-        this.$message.error('功能暂未开通！')
+        })
+      },
+      fixedNum(s,n){//固定两位小数
+        n = n > 0 && n <= 20 ? n : 2;
+        s = parseFloat((s + "").replace(/[^\d\.-]/g, "")).toFixed(n) + "";
+        let l = s.split(".")[0].split("").reverse(), r = s.split(".")[1];
+        let t = "";
+        for (let i = 0; i < l.length; i++) {
+          t += l[i] + ((i + 1) % 3 == 0 && (i + 1) != l.length ? "," : "");
+        }
+        return t.split("").reverse().join("") + "." + r;
       },
       calcBookType(type){
         //01 余额账簿 02退款备付金账簿 03营销账簿 04服务费账簿 05资金账簿 06冻结账簿 07在途账簿 字典配置
         for(let item of this.dataRow.children){
           if(type==item.bookType){
             if(item.usableAmt){
-              return item.usableAmt
+              return this.fixedNum(item.usableAmt)
             }else{
-              return 0
+              return 0.00
             }
           }
         }
