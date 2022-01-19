@@ -49,8 +49,8 @@ public class MchInPartResultListener {
             exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
     @RabbitHandler
     public void getMchInPartNotify(Message message, Channel channel) throws IOException {
-        log.info("接收到支付结果通知消息:{}",new String(message.getBody()));
         try {
+            log.info("接收到支付结果通知消息:{}",new String(message.getBody()));
             // 解析通知消息
             MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
             MchInPartNotifyDto mchInPartNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),MchInPartNotifyDto.class);
