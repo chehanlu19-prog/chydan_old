@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -59,7 +58,7 @@ public class TradeSplitManager {
      * @param reqDto
      * @return
      */
-//    @Klock(keys = {"#reqDto.blngSrcId"})
+    @Klock(keys = {"#reqDto.blngSrcId","#reqDto.trxScenes"})
     public R<AmtSplitAcctRespDto> splitAcctHandler(AmtSplitAcctReqDto reqDto){
         try {
             log.info("收到资金分账请求:{}", JSONUtil.toJsonStr(reqDto));
@@ -73,13 +72,10 @@ public class TradeSplitManager {
                 List<AcctInfoElecBook> inBookList = new ArrayList<>();// 进账电子账簿
                 List<AcctInfoElecBook> outBookList = new ArrayList<>();// 出账电子账簿
                 List<AcctLogTrade> acctLogTradeList = new ArrayList<>();// 记账流水数据
-
                 // 查询记账流水
-                QueryWrapper queryWrapper = new QueryWrapper();
-                queryWrapper.eq("order_id", splitInfo.getSplitId());
-                List<AcctLogTrade> tradeList = acctLogTradeService.list(queryWrapper);
-                // 校验是否已完成分账
+                List<AcctLogTrade> tradeList = acctLogTradeService.list(Wrappers.<AcctLogTrade>query().lambda().eq(AcctLogTrade::getOrderId, splitInfo.getSplitId()));
                 if(tradeList.size() > 0){
+                    // 存在记录说明已完成分账
                     continue;
                 }
                 // 校验付款人电子账簿

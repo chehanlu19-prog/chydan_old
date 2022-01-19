@@ -74,3 +74,22 @@ ADD COLUMN `STORE_ID` VARCHAR(64) NULL COMMENT '门店编号' AFTER `NOTIFY_CRED
 
 ALTER TABLE `woopayx`.`order_log_refund`
 ADD COLUMN `STORE_NAME` VARCHAR(64) NULL COMMENT '门店名称' AFTER `STORE_ID`;
+
+INSERT INTO `woopayx`.`sys_dict_item` (`id`, `dict_id`, `value`, `label`, `type`
+  , `description`, `sort`, `create_time`, `update_time`, `remarks`
+  , `del_flag`, `tenant_id`)
+VALUES ('1397', '226', '00', '普通部门', 'dept_type'
+  , '普通部门', '0', '2022-01-15 14:58:28', '2022-01-15 14:58:28', ''
+  , '0', '1');
+
+INSERT INTO `woopayx`.`sys_dict_item` (`id`, `dict_id`, `value`, `label`, `type`
+  , `description`, `sort`, `create_time`, `update_time`, `remarks`
+  , `del_flag`, `tenant_id`)
+VALUES ('1398', '226', '00', '线下门店部门', 'dept_type'
+  , '线下门店部门', '1', '2022-01-15 14:58:28', '2022-01-15 14:58:28', ''
+  , '0', '1');
+
+INSERT INTO `woopayx`.`sys_dict` (`id`, `type`, `description`, `create_time`, `update_time`
+  , `remarks`, `system`, `del_flag`, `tenant_id`)
+VALUES ('226', 'dept_type', '部门类型', '2022-01-15 14:58:28', '2022-01-15 14:58:28'
+  , '', '0', '0', '1');
