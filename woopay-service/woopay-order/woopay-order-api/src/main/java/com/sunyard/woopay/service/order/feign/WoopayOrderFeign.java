@@ -31,7 +31,7 @@ public interface WoopayOrderFeign {
      * @return
      */
     @PostMapping("/ord/pay/update")
-    R updateById(@RequestBody PayOrderUpdateReqDto reqDto);
+    R updateById(@RequestBody PayOrderUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 创建支付订单流水表
