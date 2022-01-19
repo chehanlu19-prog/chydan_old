@@ -153,7 +153,7 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		}
 
 		//如果有还款计划
-		if(null != orderLogPay.getIouId()){
+		if(StringUtils.isNotEmpty(orderLogPay.getIouId())){
 			List<QueryPayOrderRespDto.RepayPlanDtoList> repayPlanDtos = queryRepayPlanList(orderLogPay.getOrderId());
 			queryPayOrderRespDto.setRepayPlanList(repayPlanDtos);
 		}
@@ -178,18 +178,13 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 		}
 		PaymentPlanRespDto respDtos = ConvertUtils.convertData(result.getBizContent(), PaymentPlanRespDto.class);
 		List<RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
+		log.info("还款计划{}"+repayList);
 		//还款计划列表
 		if(null != repayList && repayList.size() > 0){
 			for(RepayPlanListRespDto list:repayList){
 				QueryPayOrderRespDto.RepayPlanDtoList repayPlanDto = new QueryPayOrderRespDto.RepayPlanDtoList();
 				BeanUtils.copyProperties(list,repayPlanDto);
 				repayPlanDto.setPlanRepayAmt(list.getPlanRepayAmt().toString());
-				if(null != list.getCurrentDay()){
-					repayPlanDto.setCurrentDay(list.getCurrentDay().toString());
-				}
-				if(null != list.getOverdueDay()){
-					repayPlanDto.setOverdueDay(list.getOverdueDay().toString());
-				}
 				if(null != list.getOverdueAmt()){
 					repayPlanDto.setOverdueAmt(list.getOverdueAmt().toString());
 				}
