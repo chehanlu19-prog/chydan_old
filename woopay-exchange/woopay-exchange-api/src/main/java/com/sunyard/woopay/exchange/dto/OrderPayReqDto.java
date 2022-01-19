@@ -3,8 +3,12 @@ package com.sunyard.woopay.exchange.dto;
 import com.sunyard.woopay.common.core.annotation.Amount;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.Validated;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -66,11 +70,27 @@ public class OrderPayReqDto implements ApiReqContentDto {
     @ApiModelProperty(value = "用户id")
     private String openId;
 
+	/**
+	 * ip及其他设备信息
+	 */
+	@Validated
+	@ApiModelProperty(value="ip及其他设备信息")
+	private DevcInfo devcInfo;
 
     @Override
     public void validateParam() {
         //必输性校验
         ParamValidateUtils.validate(this);
+
+		if(devcInfo==null){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_DEVC_INFO_ERROR);
+		}
+		if(StringUtils.isEmpty(devcInfo.getIp())||devcInfo.getIp()==null){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_DEVC_INFO_ERROR);
+		}
+		if(StringUtils.isEmpty(devcInfo.getLoginTime())||devcInfo.getLoginTime()==null){
+			throw new ParamValidateMissException(ParamValidateError.ORDER_PAY_NO_LOGIN_TIME_ERROR);
+		}
     }
 
 }
