@@ -281,6 +281,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			corePayMethInfo.setPayMethName(info.getPayMethName());
 			payMethList1.add(corePayMethInfo);
 		}
+		repayOrderCreateRespDto.setOutOrderId(orderDto.getOutOrderId());
 		repayOrderCreateRespDto.setPayMethList(payMethList1);
 		repayOrderCreateRespDto.setOrderId(orderDto.getOrderId());
 		repayOrderCreateRespDto.setResult("S");

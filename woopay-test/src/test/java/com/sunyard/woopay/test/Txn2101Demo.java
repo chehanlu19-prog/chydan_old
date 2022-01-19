@@ -30,11 +30,12 @@ public class Txn2101Demo {
     public void test() throws Exception {
 		GalleryRepayOrderRequest payOrderRequest = new GalleryRepayOrderRequest();
         // 外部订单号
-        payOrderRequest.setOutOrderId("e5a132739b4a4174aa53c4e84e3419f4");
+        payOrderRequest.setOutOrderId("8d3ed0830dcb4753949587206741c143");
+        payOrderRequest.setOrderId("536118870218375168");
 		payOrderRequest.setCustomerId("3b5b884183cd4a059f06854923def918");
 		payOrderRequest.setPayAmt("0.25");
 		payOrderRequest.setPayMethId("00");
-		payOrderRequest.setOpenId("0001");
+		payOrderRequest.setOpenId("o1clR5Nrb95C1D-NXr55kSaxz268");
 
         // 商品列表字段
         WoopayResponse response = woopayClient.execute(payOrderRequest);
