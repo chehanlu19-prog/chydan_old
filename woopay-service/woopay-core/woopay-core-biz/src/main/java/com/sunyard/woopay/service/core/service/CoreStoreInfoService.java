@@ -56,4 +56,6 @@ public interface CoreStoreInfoService extends IService<CoreStoreInfo> {
 	List<CoreStoreInfo> queryStoreInfoListByDeptId(String deptId);
 
 	Boolean countStore(String storeId,String organId,String storeName);
+
+	R importStorePoi(WoopayUser woopayUser, MultipartFile file) ;
 }

@@ -143,4 +143,12 @@ public class StoreExcelVo  {
 	@ExcelIgnore
     private LocalDateTime updatedTime;
 
+	/**
+	 * 更新时间
+	 */
+	@ExcelIgnore
+	private String errorMsg;
+
+	private Integer rowNum;
+
 }

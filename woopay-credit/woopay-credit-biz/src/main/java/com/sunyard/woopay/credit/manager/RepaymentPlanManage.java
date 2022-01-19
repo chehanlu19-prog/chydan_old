@@ -231,7 +231,7 @@ public class RepaymentPlanManage {
 			queryWrapper.eq("pay_order_id",reqDto.getPayOrderId());
 			queryWrapper.in("repay_status",CreditRepayStatusEnum.NO_REPAY.getCode(),CreditRepayStatusEnum.OVERDUE.getCode());
 			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
-			BigDecimal unRepayAmt = null;
+			BigDecimal unRepayAmt = BigDecimal.ZERO;
 			for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
 				unRepayAmt = unRepayAmt.add(repaymentPlan.getPlanRepayAmt());
 				CrRepaymentPlan updateRepayPlan = new CrRepaymentPlan();

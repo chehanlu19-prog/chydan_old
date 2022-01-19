@@ -83,6 +83,10 @@ public class FunderManager {
 				log.info("客户还款通知调用资方接口");
 				response = funderClient.funderExecute(funderInter.getRepaymentNotify());
 			}
+			if(null != funderInter.getCustBorrowCancel()){
+				log.info("借款申请取消通知资方接口");
+				response = funderClient.funderExecute(funderInter.getCustBorrowCancel());
+			}
 			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			if(!"10000".equals(response.getCode())){
 				log.info("调用资方接口失败");

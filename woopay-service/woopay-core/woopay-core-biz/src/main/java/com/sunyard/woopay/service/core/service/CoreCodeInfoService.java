@@ -37,8 +37,6 @@ public interface CoreCodeInfoService extends IService<CoreCodeInfo> {
 
     List<StoreStaticCodeDto> queryAllStaticCodeInfoByCondition(String organId, String storeId);
 
-	int saveStaticCodeInfo(CoreCodeInfo coreCodeInfo);
-
 	StaticCodeFilePathQueryDto queryStaticCodeFile(String storeId);
 
 	void generateStaticCodePicAndSave(WoopayUser woopayUser, String temBgPicSavePath, CoreStoreInfo coreStoreInfo);
