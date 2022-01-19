@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
@@ -115,6 +116,9 @@ public class PrecreateRepayOrderReqDto implements ApiReqContentDto {
 		//订单总金额>0
 		if(sumAmt == null || sumAmt.compareTo(BigDecimal.ZERO)<=0){
 			throw new ParamValidateIllegalException(ParamValidateError.AMT_LESS_ZERO_ERROR);
+		}
+		if(CollectionUtils.isEmpty(subOrderList)){
+			throw new ParamValidateIllegalException(ParamValidateError.SUB_LIST_NUM_MISS);
 		}
 		//子订单信息数目
 		if(subOrderSize != subOrderList.size()){

@@ -15,6 +15,8 @@ public class BindBankCardInfo {
 
     @ApiModelProperty(value = "绑定银行 ID")
     private String bankCode;
+    @ApiModelProperty(value = "绑定银行名称")
+    private String bankName;
     @ApiModelProperty(value = "银行账户名称")
     private String name;
     @ApiModelProperty(value = "银行账户号")
