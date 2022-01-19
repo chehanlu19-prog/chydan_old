@@ -15,7 +15,9 @@ public enum AcctTradeEnum implements EnumAware {
     REFUND("02", "退款"),
     SPLIT("03", "分账"),
     WITHDRAWAL("04", "提现"),
-    RECHARGE("05", "充值");
+    RECHARGE("05", "充值"),
+    REPAY("06", "还款"),
+    REPAY_REFUND("07", "还款退款");
 
     private String code;
     private String msg;

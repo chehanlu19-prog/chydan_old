@@ -13,34 +13,10 @@ import com.sunyard.woopay.data.entity.AcctLogTrade;
 public interface AcctTradeService {
 
     /**
-     * 支付
+     * 记账
      * @param acctLogTrade
      * @param acctInfoMain
      * @param acctInfoElecBook
      */
-    void pay(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook);
-
-    /**
-     * 退款
-     * @param acctLogTrade
-     * @param acctInfoMain
-     * @param acctInfoElecBook
-     */
-    void refund(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook);
-
-    /**
-     * 提现
-     * @param acctLogTrade
-     * @param acctInfoMain
-     * @param acctInfoElecBook
-     */
-    void withdrawal(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook);
-
-    /**
-     * 充值
-     * @param acctLogTrade
-     * @param acctInfoMain
-     * @param acctInfoElecBook
-     */
-    void recharge(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook);
+    void trade(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook);
 }

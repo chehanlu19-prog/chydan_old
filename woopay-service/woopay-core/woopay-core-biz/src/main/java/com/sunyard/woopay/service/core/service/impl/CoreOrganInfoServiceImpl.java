@@ -127,6 +127,10 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 	@Override
 	public List<CoreOrganInfo> selectDic(String type) {
 		QueryWrapper queryWrapper=new QueryWrapper();
+        WoopayUser woopayUser = SecurityUtils.getUser();
+        if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+            queryWrapper.eq("organ_id", SecurityUtils.getUser().getOrganId());
+        }
 		queryWrapper.eq("DELETED_FLAG",DeletedFlagEnum.DEFAULT.getCode());
 		if(!type.equals("")){
 			queryWrapper.eq(type!=null,"type",type);
