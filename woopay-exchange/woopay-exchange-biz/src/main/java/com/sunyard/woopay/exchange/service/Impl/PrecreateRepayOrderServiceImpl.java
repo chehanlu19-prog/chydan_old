@@ -168,12 +168,15 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			}
 			//计算还款计划表中计划还款金额总和
 			sumAmt = sumAmt.add(repayPlanListRespDto.getPlanRepayAmt());
+			//判断客户号是否与原支付单一致
+			if(!reqContentDto.getCustomerId().equals(oriOrderLogPay.getCustomerId())){
+				return ApiRespDto.fail(OrderPayDealError.ORDER_CUSTOMER_ID_ERROR.getCode(),OrderPayDealError.ORDER_CUSTOMER_ID_ERROR.getMsg());
+			}
 		}
 
 		if (sumAmt.compareTo(reqContentDto.getSumAmt()) != 0) {
 			return ApiRespDto.fail("40002105", "订单总金额和子订单金额总和不一致");
 		}
-
 		//去订单中心登记还款信息
 		OrderPaymentCreateReqDto orderPaymentCreateReqDto = new OrderPaymentCreateReqDto();
 		BeanUtils.copyProperties(reqContentDto, orderPaymentCreateReqDto);

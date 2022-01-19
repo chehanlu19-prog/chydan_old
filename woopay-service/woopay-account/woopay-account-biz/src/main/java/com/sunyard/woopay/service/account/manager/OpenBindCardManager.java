@@ -53,6 +53,177 @@ public class OpenBindCardManager {
     private AcctInfoMainService acctInfoMainService;
 
     /**
+     * 绑定银行卡
+     * @param reqDto
+     * @return
+     */
+    public R bindBankCardHandler(BindBankCardReqDto reqDto){
+        try {
+            log.info("收到绑定银行卡请求:{}", JSONUtil.toJsonStr(reqDto));
+            // 请求参数校验
+            reqDto.validateParam();
+            // 查询电子账户
+            AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
+            log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
+            if(null == acctInfoMain){
+                // 创建电子账户信息
+                acctInfoMain = saveAcctMain(reqDto);
+                log.info("创建电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
+            } else {
+                if(StringUtils.equals(acctInfoMain.getStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
+                    return R.failed("电子账户已经完成开户申请！！！");
+                }
+            }
+            // 查询绑卡进度
+            AcctLogApply acctLogApply = queryApplyLog(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId(),AcctOpenProcessEnum.BIND_CARD.getCode());
+            log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
+            if(null != acctLogApply){
+                if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
+                    return R.failed("电子账户已经完成绑卡操作！");
+                }
+                // 再次提交，先伪删除上次申请记录，再新增本次申请记录
+                AcctLogApply newAcctLogApply = new AcctLogApply();
+                BeanUtils.copyProperties(reqDto, newAcctLogApply);
+                newAcctLogApply.setApplyData(JSONUtil.toJsonStr(reqDto));
+                newAcctLogApply.setApplyType(AcctOpenProcessEnum.BIND_CARD.getCode());
+                newAcctLogApply.setGalleryReqId(sequence.nextNo());
+                acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
+                acctLogApply = newAcctLogApply;
+            } else {
+                // 初次提交，新增申请记录
+                acctLogApply = new AcctLogApply();
+                BeanUtils.copyProperties(reqDto, acctLogApply);
+                acctLogApply.setApplyData(JSONUtil.toJsonStr(reqDto));
+                acctLogApply.setApplyType(AcctOpenProcessEnum.BIND_CARD.getCode());
+                acctLogApply.setGalleryReqId(sequence.nextNo());
+                acctLogApplyService.insert(acctLogApply);
+            }
+            // 发送绑卡请求至通道前置
+            R result = sendCardBindRequest(reqDto, acctInfoMain, acctLogApply);
+            // 处理回执结果，封装应答
+            return buildResponse(result, acctLogApply);
+
+        } catch (Exception e) {
+            log.error("绑定银行卡请求，处理异常失败！！！", e);
+            return R.failed(RespCode.FAIL.value(), e.getMessage());
+        }
+    }
+
+    /**
+     * 创建电子账户
+     * @param bindBankCardReqDto
+     * @return
+     */
+    private AcctInfoMain saveAcctMain(BindBankCardReqDto bindBankCardReqDto) {
+        AcctInfoMain acctInfoMain = new AcctInfoMain();
+        BeanUtils.copyProperties(bindBankCardReqDto, AcctInfoMain.class);
+        acctInfoMain.setAcctNo(sequence.nextNo());
+        acctInfoMain.setBlngSrcId(bindBankCardReqDto.getBlngSrcId());
+        acctInfoMain.setBlngSrcTp(bindBankCardReqDto.getBlngSrcTp());
+        acctInfoMain.setGalleryId(bindBankCardReqDto.getGalleryId());
+        acctInfoMain.setAcctType(bindBankCardReqDto.getAcctType());
+        acctInfoMain.setAcctName(bindBankCardReqDto.getBlngSrcName());
+        acctInfoMain.setOutUserId(sequence.nextNo());
+        acctInfoMainService.insert(acctInfoMain);
+        return acctInfoMain;
+    }
+
+    /**
+     * 处理回执结果，封装应答
+     * @param result
+     * @param acctLogApply
+     * @return
+     */
+    private R buildResponse(R result, AcctLogApply acctLogApply) {
+        BindBankCardRespDto bindBankCardRespDto = new BindBankCardRespDto();
+        if(result.isFail()){
+            bindBankCardRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
+            bindBankCardRespDto.setResultMsg(result.getMsg());
+            return R.failed(bindBankCardRespDto);
+        }
+        // 解析通道前置回执明细
+        CardBindResDto cardBindResDto = ConvertUtils.convertData(result.getData(), CardBindResDto.class);
+        acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
+
+        // 校验通道业务状态
+        if(StringUtils.equals(cardBindResDto.getStatus(), "10")
+                || StringUtils.equals(cardBindResDto.getStatus(), "15")
+                || StringUtils.equals(cardBindResDto.getStatus(), "17")
+                || StringUtils.equals(cardBindResDto.getStatus(), "18")){
+            // 10-处理中，15-待短信验证，17-待被动打款验证，18-被动已打款待验证
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
+            acctLogApply.setGalleryId(cardBindResDto.getBindingTxSN());
+            bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
+
+        } else if(StringUtils.equals(cardBindResDto.getStatus(), "30")){
+            // 成功
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
+            acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
+            bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
+
+        } else if(StringUtils.equals(cardBindResDto.getStatus(), "30")){
+            // 失败
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+            bindBankCardRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
+            bindBankCardRespDto.setResultMsg(cardBindResDto.getResponseMessage());
+        }
+        // 更新开户流程绑卡状态
+        acctLogApplyService.update(acctLogApply);
+        return R.ok(bindBankCardRespDto);
+    }
+
+    /**
+     * 组装参数，发送绑卡请求至通道前置
+     * @param bindBankCardReqDto
+     * @param acctInfoMain
+     * @return
+     */
+    private R sendCardBindRequest(BindBankCardReqDto bindBankCardReqDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
+        try {
+            // 组装请求参数
+            CardBindDto cardBindDto = new CardBindDto();
+            // 银行账户绑定流水号
+            cardBindDto.setBindingTxSN(acctLogApply.getGalleryReqId());
+            cardBindDto.setUserID(acctInfoMain.getOutUserId());
+            cardBindDto.setBankAccountName(bindBankCardReqDto.getBindBankCardInfo().getName());
+            cardBindDto.setBankAccountNumber(bindBankCardReqDto.getBindBankCardInfo().getBankAcctNo());
+            cardBindDto.setBankCardType("10");
+            cardBindDto.setOperationFlag("10");
+            cardBindDto.setBankID(bindBankCardReqDto.getBindBankCardInfo().getBankCode());
+            cardBindDto.setBankPhoneNumber(bindBankCardReqDto.getBindBankCardInfo().getBankPhoneNumber());
+            // 判断绑卡用户类型
+            if(StringUtils.equals(bindBankCardReqDto.getAcctType(), "00")){
+                // 小额打款
+                cardBindDto.setBindingWay("20");
+                cardBindDto.setBankAccountType("12");
+            } else if(StringUtils.equals(bindBankCardReqDto.getAcctType(), "01")){
+                // 短信验证
+                cardBindDto.setBindingWay("10");
+                cardBindDto.setBankAccountType("11");
+            }
+            cardBindDto.setBranchName(bindBankCardReqDto.getBindBankCardInfo().getBankBranchName());
+            cardBindDto.setCity(bindBankCardReqDto.getBindBankCardInfo().getCity());
+            cardBindDto.setProvince(bindBankCardReqDto.getBindBankCardInfo().getProvince());
+            cardBindDto.setCNAPSCode(bindBankCardReqDto.getBindBankCardInfo().getBankBranchCode());
+            /*cardBindDto.setCredentialType(bindBankCardReqDto.getCredentialType());
+            cardBindDto.setCredentialNumber(bindBankCardReqDto.getCredentialNumber());*/
+            log.info("发送绑卡请求至通道前置，参数：{}", JSONUtil.toJsonStr(cardBindDto));
+            // 发送通道前置（中金）
+            R result = cpcnServiceFeign.cardBind(cardBindDto);
+            log.info("发送绑卡请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
+            return result;
+
+        } catch (Exception e) {
+            log.error("发送绑卡请求至通道前置，发送请求失败！！！", e);
+            return R.failed(RespCode.FAIL.value(), e.getMessage());
+        }
+    }
+
+
+
+
+
+    /**
      * 绑卡确认申请
      * @param reqDto
      * @return
@@ -130,24 +301,29 @@ public class OpenBindCardManager {
      */
     private R buildBindCardConfirmResponse(R result, AcctLogApply acctLogApply) {
         BindBankCardConfirmRespDto bindBankCardConfirmRespDto = new BindBankCardConfirmRespDto();
-        if(result.getCode() != CommonConstants.SUCCESS){
+        if(result.isFail()){
             bindBankCardConfirmRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
             bindBankCardConfirmRespDto.setResultMsg(result.getMsg());
             acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
         } else {
             CardBindConfirmResDto cardBindConfirmResDto = ConvertUtils.convertData(result.getData(), CardBindConfirmResDto.class);
             if(StringUtils.equals(cardBindConfirmResDto.getStatus(), "30")){
-                // 确认成功
+                // 成功
                 bindBankCardConfirmRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
-            }  else {
-                // 确认失败
+            } else if(StringUtils.equals(cardBindConfirmResDto.getStatus(), "40")){
+                // 失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
                 bindBankCardConfirmRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
                 bindBankCardConfirmRespDto.setResultMsg(cardBindConfirmResDto.getResponseMessage());
+            } else {
+                // 处理中
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
+                bindBankCardConfirmRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
+                bindBankCardConfirmRespDto.setResultMsg(cardBindConfirmResDto.getResponseMessage());
             }
         }
-        acctLogApply.setGalleryBackOtherData(JSONUtil.toJsonStr(result));
+        acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
         acctLogApplyService.update(acctLogApply);
         return R.ok(bindBankCardConfirmRespDto);
     }
@@ -179,193 +355,6 @@ public class OpenBindCardManager {
 
         } catch (Exception e) {
             log.error("发送绑卡确认请求至通道前置，发送请求失败！！！", e);
-            return R.failed(RespCode.FAIL.value(), e.getMessage());
-        }
-    }
-
-
-    /**
-     * 绑定银行卡
-     * @param reqDto
-     * @return
-     */
-    public R bindBankCardHandler(BindBankCardReqDto reqDto){
-        try {
-            log.info("收到绑定银行卡请求:{}", JSONUtil.toJsonStr(reqDto));
-            // 请求参数校验
-            reqDto.validateParam();
-            // 查询电子账户
-            AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
-            log.info("查询电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
-            if(null == acctInfoMain){
-                // 创建电子账户信息
-                acctInfoMain = saveAcctMain(reqDto);
-                log.info("创建电子账户记录：{}", JSONUtil.toJsonStr(acctInfoMain));
-            } else {
-                if(StringUtils.equals(acctInfoMain.getStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
-                    return R.failed("电子账户已经完成开户申请！！！");
-                }
-            }
-            // 查询绑卡进度
-            AcctLogApply acctLogApply = queryApplyLog(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId(),AcctOpenProcessEnum.BIND_CARD.getCode());
-            log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
-            if(null != acctLogApply){
-                // 校验绑卡是否已经完成
-                if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
-                    return R.failed("电子账户已经完成绑卡操作！");
-                }
-                // 再次提交，先伪删除上次申请记录，再新增本次申请记录
-                AcctLogApply newAcctLogApply = new AcctLogApply();
-                BeanUtils.copyProperties(reqDto, newAcctLogApply);
-                newAcctLogApply.setApplyData(JSONUtil.toJsonStr(reqDto));
-                newAcctLogApply.setApplyType(AcctOpenProcessEnum.BIND_CARD.getCode());
-                newAcctLogApply.setGalleryReqId(sequence.nextNo());
-                acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
-                acctLogApply = newAcctLogApply;
-            } else {
-                // 初次提交，新增申请记录
-                acctLogApply = new AcctLogApply();
-                BeanUtils.copyProperties(reqDto, acctLogApply);
-                acctLogApply.setApplyData(JSONUtil.toJsonStr(reqDto));
-                acctLogApply.setApplyType(AcctOpenProcessEnum.BIND_CARD.getCode());
-                acctLogApply.setGalleryReqId(sequence.nextNo());
-                acctLogApplyService.insert(acctLogApply);
-            }
-            // 发送绑卡请求至通道前置
-            R result = sendCardBindRequest(reqDto, acctInfoMain, acctLogApply);
-            // 处理回执结果，封装应答
-            return buildResponse(result, acctLogApply);
-        } catch (Exception e) {
-            log.error("绑定银行卡请求，处理异常失败！！！", e);
-            return R.failed(RespCode.FAIL.value(), e.getMessage());
-        }
-    }
-
-    /**
-     * 创建电子账户
-     * @param bindBankCardReqDto
-     * @return
-     */
-    private AcctInfoMain saveAcctMain(BindBankCardReqDto bindBankCardReqDto) {
-        AcctInfoMain acctInfoMain = new AcctInfoMain();
-        BeanUtils.copyProperties(bindBankCardReqDto, AcctInfoMain.class);
-        acctInfoMain.setAcctNo(sequence.nextNo());
-        acctInfoMain.setBlngSrcId(bindBankCardReqDto.getBlngSrcId());
-        acctInfoMain.setBlngSrcTp(bindBankCardReqDto.getBlngSrcTp());
-        acctInfoMain.setGalleryId(bindBankCardReqDto.getGalleryId());
-        acctInfoMain.setAcctType(bindBankCardReqDto.getAcctType());
-        acctInfoMain.setAcctName(bindBankCardReqDto.getBlngSrcName());
-        acctInfoMain.setOutUserId(sequence.nextNo());
-        acctInfoMainService.insert(acctInfoMain);
-        return acctInfoMain;
-    }
-
-    /**
-     * 处理回执结果，封装应答
-     * @param result
-     * @param acctLogApply
-     * @return
-     */
-    private R buildResponse(R result, AcctLogApply acctLogApply) {
-        // 解析通道前置回执明细
-        BindBankCardRespDto bindBankCardRespDto = new BindBankCardRespDto();
-        if(result.getCode() != CommonConstants.SUCCESS){
-            bindBankCardRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
-            bindBankCardRespDto.setResultMsg(result.getMsg());
-            return R.failed(bindBankCardRespDto);
-        }
-        CardBindResDto cardBindResDto = ConvertUtils.convertData(result.getData(), CardBindResDto.class);
-        acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
-        switch (cardBindResDto.getStatus()) {
-            case "10":
-                // 处理中
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-                acctLogApply.setGalleryId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
-                break;
-            case "15":
-                // 待短信验证
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-                acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
-                // 更新开户流程绑卡状态
-                acctLogApplyService.update(acctLogApply);
-                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
-                break;
-            case "17":
-                // 待被动打款验证
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-                acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
-                break;
-            case "18":
-                // 被动已打款待验证
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-                acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
-                break;
-            case "30":
-                // 成功
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
-                acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
-                bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
-                break;
-            case "40":
-                // 失败
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
-                bindBankCardRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
-                bindBankCardRespDto.setResultMsg(cardBindResDto.getResponseMessage());
-                break;
-            default:
-                return R.failed("绑卡结果解析失败！");
-        }
-
-        // 更新开户流程绑卡状态
-        acctLogApplyService.update(acctLogApply);
-        return R.ok(bindBankCardRespDto);
-    }
-
-    /**
-     * 组装参数，发送绑卡请求至通道前置
-     * @param bindBankCardReqDto
-     * @param acctInfoMain
-     * @return
-     */
-    private R sendCardBindRequest(BindBankCardReqDto bindBankCardReqDto, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
-        try {
-            // 组装请求参数
-            CardBindDto cardBindDto = new CardBindDto();
-            // 银行账户绑定流水号
-            cardBindDto.setBindingTxSN(acctLogApply.getGalleryReqId());
-            cardBindDto.setUserID(acctInfoMain.getOutUserId());
-            cardBindDto.setBankAccountName(bindBankCardReqDto.getBindBankCardInfo().getName());
-            cardBindDto.setBankAccountNumber(bindBankCardReqDto.getBindBankCardInfo().getBankAcctNo());
-            cardBindDto.setBankCardType("10");
-            cardBindDto.setOperationFlag("10");
-            cardBindDto.setBankID(bindBankCardReqDto.getBindBankCardInfo().getBankCode());
-            cardBindDto.setBankPhoneNumber(bindBankCardReqDto.getBindBankCardInfo().getBankPhoneNumber());
-            // 判断绑卡用户类型
-            if(StringUtils.equals(bindBankCardReqDto.getAcctType(), "00")){
-                // 小额打款
-                cardBindDto.setBindingWay("20");
-                cardBindDto.setBankAccountType("12");
-            } else if(StringUtils.equals(bindBankCardReqDto.getAcctType(), "01")){
-                // 短信验证
-                cardBindDto.setBindingWay("10");
-                cardBindDto.setBankAccountType("11");
-            }
-            cardBindDto.setBranchName(bindBankCardReqDto.getBindBankCardInfo().getBankBranchName());
-            cardBindDto.setCity(bindBankCardReqDto.getBindBankCardInfo().getCity());
-            cardBindDto.setProvince(bindBankCardReqDto.getBindBankCardInfo().getProvince());
-            cardBindDto.setCNAPSCode(bindBankCardReqDto.getBindBankCardInfo().getBankBranchCode());
-            /*cardBindDto.setCredentialType(bindBankCardReqDto.getCredentialType());
-            cardBindDto.setCredentialNumber(bindBankCardReqDto.getCredentialNumber());*/
-            log.info("发送绑卡请求至通道前置，参数：{}", JSONUtil.toJsonStr(cardBindDto));
-            // 发送通道前置（中金）
-            R result = cpcnServiceFeign.cardBind(cardBindDto);
-            log.info("发送绑卡请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
-            return result;
-        } catch (Exception e) {
-            log.error("发送绑卡请求至通道前置，发送请求失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }

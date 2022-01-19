@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.account.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.*;
@@ -97,7 +98,7 @@ public class OpenImageFileManager {
             log.info("发送影印件采集请求至通道前置，参数：{}", JSONUtil.toJsonStr(photoCopyCollectDto));
 
             // 调用前置通道接口
-            R result = executeSendRequest(photoCopyCollectDto);
+            R result = cpcnServiceFeign.photoCopyCollect(photoCopyCollectDto);
             log.info("发送影印件采集请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
 
             // 处理回执结果，封装应答
@@ -117,44 +118,29 @@ public class OpenImageFileManager {
      */
     private R buildResponse(R result, AcctLogApply acctLogApply) {
         ImageFileCollectRespDto imageFileCollectResp = new ImageFileCollectRespDto();
-        if(result.getCode() != CommonConstants.SUCCESS){
-            acctLogApply.setApplyStatus("F");
-            imageFileCollectResp.setResult("F");
+        if(result.isFail()){
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+            imageFileCollectResp.setResult(AcctApplyStatusEnum.FAILED.getCode());
             imageFileCollectResp.setResultMsg(result.getMsg());
         } else {
             // 解析通道前置回执明细数据
             PhotoCopyCollectResDto photoCopyCollectResDto = ConvertUtils.convertData(result.getData(), PhotoCopyCollectResDto.class);
             if(StringUtils.equals(photoCopyCollectResDto.getStatus(), "20")){
-                // 更新开户流程 -> 影印件上传状态、返回交易流水
-                acctLogApply.setApplyStatus("S");
+                // 采集成功
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
                 acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
                 imageFileCollectResp.setResult("S");
                 imageFileCollectResp.setImagefileTxSn(photoCopyCollectResDto.getTxSN());
             } else {
-                acctLogApply.setApplyStatus("F");
+                // 采集失败
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
                 imageFileCollectResp.setResult("F");
                 imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
             }
-//            acctLogApply.setGalleryBackId(photoCopyCollectResDto.getTxSN());
         }
         acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
         acctLogApplyService.update(acctLogApply);
         return R.ok(imageFileCollectResp);
-    }
-
-    /**
-     * 发送影印件采集请求到前置通道
-     * @param photoCopyCollectDto
-     * @return
-     */
-    private R executeSendRequest(PhotoCopyCollectDto photoCopyCollectDto) {
-        try {
-            R result = cpcnServiceFeign.photoCopyCollect(photoCopyCollectDto);
-            return result;
-        } catch (Exception e) {
-            log.error("影印件采集上送前置通道，发送请求失败！！！", e);
-            return R.failed(RespCode.FAIL.value(), e.getMessage());
-        }
     }
 
     /**

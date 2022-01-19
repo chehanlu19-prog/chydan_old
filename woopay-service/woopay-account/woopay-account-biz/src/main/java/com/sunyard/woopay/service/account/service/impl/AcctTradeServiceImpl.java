@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.account.service.impl;
 
 import com.sunyard.woopay.common.core.constant.enums.AcctAmtTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
-import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogTrade;
@@ -38,92 +38,33 @@ public class AcctTradeServiceImpl implements AcctTradeService {
 
     @Override
     @Transactional
-    public void pay(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
-        // 电子账户
+    public void trade(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
         List<AcctInfoMain> acctInfoMainList = new ArrayList<>();
-        acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoMainList.add(acctInfoMain);
-        acctInfoMainMapper.updateUsableAmtIn(acctInfoMainList);
-        // 电子账簿
         List<AcctInfoElecBook> acctInfoElecBookList = new ArrayList<>();
-        acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoElecBookList.add(acctInfoElecBook);
-        acctInfoElecBookMapper.updateUsableAmtIn(acctInfoElecBookList);
-        // 账务流水
+        if(StringUtils.equals(acctLogTrade.getAcctDrctn(), AcctDrctnEnum.IN.getCode())){
+            // 电子账户入账
+            acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
+            acctInfoMainList.add(acctInfoMain);
+            acctInfoMainMapper.updateUsableAmtIn(acctInfoMainList);
+            // 电子账簿入账
+            acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
+            acctInfoElecBookList.add(acctInfoElecBook);
+            acctInfoElecBookMapper.updateUsableAmtIn(acctInfoElecBookList);
+            acctLogTrade.setAcctDrctn(AcctDrctnEnum.IN.getCode());
+        } else {
+            // 电子账户出账
+            acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
+            acctInfoMainList.add(acctInfoMain);
+            acctInfoMainMapper.updateUsableAmtOut(acctInfoMainList);
+            // 电子账簿出账
+            acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
+            acctInfoElecBookList.add(acctInfoElecBook);
+            acctInfoElecBookMapper.updateUsableAmtOut(acctInfoElecBookList);
+            acctLogTrade.setAcctDrctn(AcctDrctnEnum.OUT.getCode());
+        }
         LocalDateTime currentTime = LocalDateTime.now();
         acctLogTrade.setCreatedTime(currentTime);
         acctLogTrade.setUpdatedTime(currentTime);
-        acctLogTrade.setAcctDrctn(AcctDrctnEnum.IN.getCode());
-        acctLogTrade.setTrxScenes(AcctTrxScenesEnum.PAY.getCode());
-        acctLogTrade.setAcctAmtType(AcctAmtTypeEnum.USABLE.getCode());
-        acctLogTradeMapper.insert(acctLogTrade);
-    }
-
-    @Override
-    @Transactional
-    public void refund(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
-        // 电子账户
-        List<AcctInfoMain> acctInfoMainList = new ArrayList<>();
-        acctInfoMainList.add(acctInfoMain);
-        acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoMainMapper.updateUsableAmtOut(acctInfoMainList);
-        // 电子账簿
-        List<AcctInfoElecBook> acctInfoElecBookList = new ArrayList<>();
-        acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoElecBookList.add(acctInfoElecBook);
-        acctInfoElecBookMapper.updateUsableAmtOut(acctInfoElecBookList);
-        // 账务流水
-        LocalDateTime currentTime = LocalDateTime.now();
-        acctLogTrade.setCreatedTime(currentTime);
-        acctLogTrade.setUpdatedTime(currentTime);
-        acctLogTrade.setAcctDrctn(AcctDrctnEnum.OUT.getCode());
-        acctLogTrade.setTrxScenes(AcctTrxScenesEnum.REFUND.getCode());
-        acctLogTrade.setAcctAmtType(AcctAmtTypeEnum.USABLE.getCode());
-        acctLogTradeMapper.insert(acctLogTrade);
-    }
-
-    @Override
-    @Transactional
-    public void withdrawal(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
-        // 电子账户（可用）
-        List<AcctInfoMain> acctInfoMainList = new ArrayList<>();
-        acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoMainList.add(acctInfoMain);
-        acctInfoMainMapper.updateUsableAmtOut(acctInfoMainList);
-        // 电子账簿（可用）
-        List<AcctInfoElecBook> acctInfoElecBookList = new ArrayList<>();
-        acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoElecBookList.add(acctInfoElecBook);
-        acctInfoElecBookMapper.updateUsableAmtOut(acctInfoElecBookList);
-        // 账务流水
-        LocalDateTime currentTime = LocalDateTime.now();
-        acctLogTrade.setCreatedTime(currentTime);
-        acctLogTrade.setUpdatedTime(currentTime);
-        acctLogTrade.setTrxScenes(AcctTrxScenesEnum.PAY.getCode());
-        acctLogTrade.setAcctDrctn(AcctDrctnEnum.OUT.getCode());
-        acctLogTrade.setAcctAmtType(AcctAmtTypeEnum.USABLE.getCode());
-        acctLogTradeMapper.insert(acctLogTrade);
-    }
-
-    @Override
-    @Transactional
-    public void recharge(AcctLogTrade acctLogTrade, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
-        // 电子账户
-        List<AcctInfoMain> acctInfoMainList = new ArrayList<>();
-        acctInfoMain.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoMainList.add(acctInfoMain);
-        acctInfoMainMapper.updateUsableAmtIn(acctInfoMainList);
-        // 电子账簿
-        List<AcctInfoElecBook> acctInfoElecBookList = new ArrayList<>();
-        acctInfoElecBook.setUsableAmt(acctLogTrade.getAcctAmt());
-        acctInfoElecBookList.add(acctInfoElecBook);
-        acctInfoElecBookMapper.updateUsableAmtIn(acctInfoElecBookList);
-        // 账务流水
-        LocalDateTime currentTime = LocalDateTime.now();
-        acctLogTrade.setCreatedTime(currentTime);
-        acctLogTrade.setUpdatedTime(currentTime);
-        acctLogTrade.setAcctDrctn(AcctDrctnEnum.IN.getCode());
-        acctLogTrade.setTrxScenes(AcctTrxScenesEnum.RECHARGE.getCode());
         acctLogTrade.setAcctAmtType(AcctAmtTypeEnum.USABLE.getCode());
         acctLogTradeMapper.insert(acctLogTrade);
     }

@@ -12,7 +12,7 @@
       </el-form-item>
       <el-form-item label="提现方式" prop="payMethId">
         <el-select :disabled="disabled" v-model="dataForm.payMethId" placeholder="请选择银行卡" style="width:100%">
-          <el-option v-for="(item,index) in paymethodList" :key="index" :label="item.payMethName" :value="item.payMethId">
+          <el-option v-for="(item,index) in cardList" :key="index" :label="item.cardName" :value="item.bindLogId">
           </el-option>
         </el-select>
       </el-form-item>
@@ -27,18 +27,35 @@
     </el-form>
     <span slot="footer" class="dialog-footer">
       <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" @click="dataFormSubmit()" :loading="loading">确定</el-button>
+      <el-button type="primary" @click="dataFormSubmit" :loading="loading">确定</el-button>
     </span>
   </el-dialog>
 </template>
 
 <script>
   import {
-    
+    selectOrganWithdraw
   } from '@/api/account/acctinfoelecbook'
+  import { mapState } from 'vuex'
 
   export default {
     data() {
+      const validmoeney = (rule, value, callback) => {
+        if(value){
+          if(value){
+            callback();
+          }
+          /*let reg = /^[A-Za-z0-9]+$/;
+          if(!reg.test(value)){
+            callback('请输入数字或英文字母！');
+          }else{
+            callback();
+          }*/
+        }else{
+          callback('提现金额不能为空');
+        }
+
+      };
       return {
         visible: false,
         dataForm: {
@@ -47,20 +64,39 @@
         dataRule: {
           moeney: [
             { required: true, message: '提现金额不能为空', trigger: 'blur' },
+            { validator: validmoeney, trigger: 'blur' },
           ],
           payMethId: [
             { required: true, message: '请选择提现方式', trigger: 'change' }
           ],
         },
         loading:false,
-        paymethodList:[{
-          payMethName:'银行卡',
-          payMethId:'0'
-        }],
+        cardList:[],
         yue:''
       }
     },
+    created() {
+      this.getOrganWithdraw()
+    },
+    computed: {
+      ...mapState({
+        userInfo: (state) => state.user.userInfo,
+      }),
+    },
     methods: {
+      getOrganWithdraw(){
+        selectOrganWithdraw({
+          blngSrcTp: this.userInfo.organType,
+          blngSrcId: this.userInfo.organId
+        }).then(response => {
+          const code = response.data.code
+          if (code === 0) {
+            if(response.data.data){
+              this.cardList = response.data.data || [];
+            }
+          }
+        })
+      },
       init(yue) {
         this.visible = true;
         this.yue = yue;

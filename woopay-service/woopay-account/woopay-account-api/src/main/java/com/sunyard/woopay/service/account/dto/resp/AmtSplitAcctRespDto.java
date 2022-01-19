@@ -20,12 +20,6 @@ import java.util.List;
 @ApiModel(value = "资金分账响应DTO")
 public class AmtSplitAcctRespDto {
 
-    @ApiModelProperty(value = "分账结果, S-成功 F-失败")
-    private String result;
-
-    @ApiModelProperty(value = "分账结果描述")
-    private String resultMsg;
-
     @ApiModelProperty(value="分账指令串")
     private List<SplitInfo> splitInfos;
 
@@ -47,7 +41,16 @@ public class AmtSplitAcctRespDto {
         @ApiModelProperty(value="分账金额")
         private String splitAmount;
 
+        @ApiModelProperty(value="分账状态：S-成功 F-失败")
+        private String splitStatus;
+
         @ApiModelProperty(value="分账描述")
         private String description;
     }
+
+    /*@ApiModelProperty(value = "分账结果, S-成功 F-失败")
+    private String result;
+
+    @ApiModelProperty(value = "分账结果描述")
+    private String resultMsg;*/
 }

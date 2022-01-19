@@ -6,7 +6,7 @@ set @parentIdd = @@identity;
 
 -- 菜单SQL
 insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-values ( @parentIdd, '/core/corestoreinfo/index', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '门店信息表管理', 1);
+values ( @parentIdd, '/core/corestoreinfo/index', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '门店管理', 1);
 
 -- 按钮父菜单ID
 set @parentId = @@identity;
@@ -34,28 +34,6 @@ insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del
 SELECT @parentId, 'core_staticcode_download', '1', null, '1',  '0', '2022-01-16 10:29:49', '8', '2022-01-16 10:29:49', '静态二维码批量下载', 1;
 insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
 SELECT @parentId, 'core_staticcode_regenerate', '1', null, '1',  '0', '2022-01-16 10:29:49', '9', '2022-01-16 10:29:49', '静态二维码重新生成', 1;
-
--- 该脚本不要直接执行， 注意维护菜单的父节点ID 默认 父节点1000 , 默认租户 1
-
--- 菜单SQL
-insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-values ( @parentIdd, '/core/corecodeinfo/index', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '静态二维码表管理', 1);
-
--- 按钮父菜单ID
-set @parentId = @@identity;
-
--- 菜单对应按钮SQL
-insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-SELECT @parentId, 'core_corecodeinfo_view', '1', null, '1',  '0', '2018-05-15 21:35:18', '0', '2018-07-29 13:38:59', '静态二维码表查看', 1;
-insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-SELECT @parentId, 'core_corecodeinfo_add', '1', null, '1',  '0', '2018-05-15 21:35:18', '1', '2018-07-29 13:38:59', '静态二维码表新增', 1;
-insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`,  `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-SELECT @parentId, 'core_corecodeinfo_edit', '1', null, '1',  '0', '2018-05-15 21:35:18', '2', '2018-07-29 13:38:59', '静态二维码表修改', 1;
-insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-SELECT @parentId, 'core_corecodeinfo_del', '1', null, '1',  '0', '2018-05-15 21:35:18', '3', '2018-07-29 13:38:59', '静态二维码表删除', 1;
-insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-SELECT @parentId, 'core_corecodeinfo_export', '1', null, '1',  '0', '2018-05-15 21:35:18', '3', '2018-07-29 13:38:59', '导入导出', 1;
-
 
 -- 该脚本不要直接执行， 注意维护菜单的父节点ID 默认 父节点1000 , 默认租户 1
 

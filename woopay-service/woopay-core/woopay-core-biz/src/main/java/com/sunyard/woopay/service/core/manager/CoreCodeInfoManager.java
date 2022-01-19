@@ -7,7 +7,6 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrganStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.StaticCodeFlagEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.FileUtils;
@@ -45,10 +44,10 @@ import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
+import static com.sunyard.woopay.common.core.util.StringUtils.isEmpty;
 import static com.sunyard.woopay.common.core.util.StringUtils.isNotEmpty;
 import static com.sunyard.woopay.service.core.utils.PersonQrcodeGeneUtils.generateQrCode;
 import static com.sunyard.woopay.service.core.utils.PersonQrcodeGeneUtils.generateStaticCode;
@@ -205,6 +204,7 @@ public class CoreCodeInfoManager {
 			QueryWrapper<CoreStoreInfo> queryWrapper = new QueryWrapper<>();
 			queryWrapper.eq("organ_id", woopayUser.getOrganId());
 			queryWrapper.eq("store_id", reqDto.getStoreId());
+			queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 			CoreStoreInfo coreStoreInfo = coreStoreInfoService.getBaseMapper().selectOne(queryWrapper);
 
 			StaticCodeFilePathQueryDto staticCodeFilePathQueryDto = coreCodeInfoService.queryStaticCodeFile(coreStoreInfo.getId());
@@ -250,16 +250,19 @@ public class CoreCodeInfoManager {
 		return R.failed("重新生成二维码失败");
 	}
 
-	private void checkOrganInfo(WoopayUser woopayUser) {
+	private void checkOrganInfo(WoopayUser woopayUser) throws Exception{
 		if (isNotLoggedIn(woopayUser)) {
-			R.failed("登录信息异常，请重新登录");
+			throw new Exception("登录信息异常，请重新登录");
 		}
 		CoreOrganInfo coreOrganInfo = getCoreOrganInfo(woopayUser);
 		if (coreOrganInfo == null) {
-			R.failed("机构信息不存在！");
+			throw new Exception("机构信息不存在！");
+		}
+		if (coreOrganInfo.isPlatFormType() || coreOrganInfo.isFunderType()) {
+			throw new Exception("非商户下登录用户无法生成收款码！");
 		}
 		if (!coreOrganInfo.isNormelStatus()) {
-			R.failed("非启用状态机构不允许生成静态码！");
+			throw new Exception("非启用状态机构不允许生成静态码！");
 		}
 	}
 
@@ -283,6 +286,9 @@ public class CoreCodeInfoManager {
 		JSONObject jsonObject = JSONUtil.parseObj(body);
 		String yunlinBgPicPath = jsonObject.getStr("data");
 		log.info("商户：{} 获取到静态码背景图片下载地址 {}", woopayUser.getOrganId(), yunlinBgPicPath);
+		if (isEmpty(yunlinBgPicPath)) {
+			throw new Exception("商户背景图片获取失败，地址为空");
+		}
 
 		String bgPicName = woopayUser.getOrganId() + LocalDateTime.now().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24)) + ".png";
 		String temBgPicSavePath = staticCodeTempDir + File.separator + bgPicName;

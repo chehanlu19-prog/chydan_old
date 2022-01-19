@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -80,7 +80,7 @@ public class OpenIncomeManager {
                             .eq(AcctLogApply::getGalleryId, userIncomeApplyReqDto.getGalleryId()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
             if(null != acctLogApply){
-                if(StringUtils.equals(acctLogApply.getApplyStatus(), "S")){
+                if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                     return R.failed("电子账户已经完成签约申请操作！");
                 }
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
@@ -121,19 +121,20 @@ public class OpenIncomeManager {
      */
     private R buildResponse(R result, AcctInfoMain acctInfoMain, AcctLogApply acctLogApply) {
         UserIncomeApplyRespDto userIncomeApplyRespDto = new UserIncomeApplyRespDto();
-        if(result.getCode() != CommonConstants.SUCCESS){
-            acctLogApply.setApplyStatus("F");
-            userIncomeApplyRespDto.setResult("F");
+        if(result.isFail()){
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+            userIncomeApplyRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
             userIncomeApplyRespDto.setResultMsg(result.getMsg());
         } else {
             // 解析通道前置回执明细数据
             MerchantIntoPieceResDto intoPieceResDto = ConvertUtils.convertData(result.getData(), MerchantIntoPieceResDto.class);
+            // 进件状态：20 - 受理成功 50 - 失败
             if(StringUtils.equals(intoPieceResDto.getStatus(), "20")){
-                acctLogApply.setApplyStatus("P");
-                userIncomeApplyRespDto.setResult("P");
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
+                userIncomeApplyRespDto.setResult(AcctApplyStatusEnum.PROCESS.getCode());
             } else {
-                acctLogApply.setApplyStatus("F");
-                userIncomeApplyRespDto.setResult("F");
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+                userIncomeApplyRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
                 userIncomeApplyRespDto.setResultMsg(intoPieceResDto.getResponseMessage());
             }
         }

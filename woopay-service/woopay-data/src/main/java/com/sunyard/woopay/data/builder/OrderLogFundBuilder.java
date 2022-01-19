@@ -335,6 +335,17 @@ public class OrderLogFundBuilder extends OrderLogFund {
     }
 
     /**
+     * 提现方式
+     *
+     * @param withdrawType
+     * @return
+     */
+    public OrderLogFundBuilder reserve1(String withdrawType) {
+        this.setReserve1(withdrawType);
+        return this;
+    }
+
+    /**
      * 记账状态
      *
      * @param acctStatus

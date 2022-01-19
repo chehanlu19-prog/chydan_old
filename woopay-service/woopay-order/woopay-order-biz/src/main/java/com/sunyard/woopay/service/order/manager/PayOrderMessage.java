@@ -103,7 +103,7 @@ public class PayOrderMessage {
 			sendMessageNotifyReqDto.setEventParam(eventParam);
 			log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
 
-			R result = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			R result = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
 			log.info("调消息中心出参,{}",result);
 			return result;
 		} catch (Exception e) {
@@ -145,7 +145,7 @@ public class PayOrderMessage {
 
 			log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
 
-			R dto = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			R dto = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
 			log.info("调消息中心出参,{}",dto);
 			return dto;
 		} catch (Exception e) {

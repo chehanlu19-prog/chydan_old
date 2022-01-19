@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.csp.sentinel.util.StringUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -16,11 +17,17 @@ import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.channel.dto.notify.RefundNotifyDto;
+import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
+import com.sunyard.woopay.service.message.dto.EventParam;
+import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.dto.req.NotifyMchRefundReqDto;
 import com.sunyard.woopay.service.order.dto.req.OrderRefundQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderRefundQueryRespDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.sendMerchant.FunderRequest;
+import com.sunyard.woopay.service.order.sendMerchant.config.FunderConfig;
+import com.sunyard.woopay.service.order.sendMerchant.util.DateUtil;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -34,10 +41,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
@@ -64,6 +72,10 @@ public class RefundNotifyManager {
 	@Autowired
 	private RefundManage refundManage;
 
+	@Autowired
+	private MessageNotifyFeign messageNotifyFeign;
+
+	private final FunderConfig funderConfig;
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogGalleryService orderLogGalleryService;
@@ -151,35 +163,30 @@ public class RefundNotifyManager {
 						return R.failed("更新父退款订单状态失败！");
 					}
 
-					//查询父退款订单信息
-					OrderRefundQueryReqDto refundQueryReqDto = new OrderRefundQueryReqDto();
-					refundQueryReqDto.setRefundId(orderLogRefund.getPrntRefundId());
-					R result = refundManage.queryOrderRefund(refundQueryReqDto);
+					log.info("更新主订单表的状态为-退款成功");
+					orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getMsg());
+					//通知商家退款结果
+					R notifyMerResult = notifyMerchant(orderLogRefund);
+					if(!notifyMerResult.isSuccess()){
+						return notifyMerResult;
+					}
+					//退款成功通知信贷
+					R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()),SecurityConstants.FROM_IN);
+					log.info("退款成功通知信贷服务出参：【{}】",result);
 					if(!result.isSuccess()){
-						return R.failed("查询父退款订单信息失败！");
+						throw new OrderException("退款成功通知信贷服务失败原因"+result.getMsg());
 					}
-					OrderRefundQueryRespDto respDto = (OrderRefundQueryRespDto)result.getData();
-					//通知商家退款成功
-					NotifyMchRefundReqDto refundReqDto = new NotifyMchRefundReqDto();
-					BeanUtils.copyProperties(respDto,refundReqDto);
-					refundReqDto.setRfndOrdId(respDto.getRefundId());
-					refundReqDto.setOutRfndOrdId(respDto.getOutRefundId());
-					refundReqDto.setCustomerPayAmt(respDto.getOrderShRefundAmt().toString());
-					refundReqDto.setCustomerRefundedAmt(respDto.getOrderShRefundAmt().toString());
-					refundReqDto.setBillDate(respDto.getRefundTime().substring(0,8));
-					if(respDto.getMchRefundAmt() != null){
-						refundReqDto.setApplyAmt(respDto.getMchRefundAmt().toString());
-						refundReqDto.setRefundedAmt(respDto.getMchRefundAmt().toString());
+					OrderLogPay creditOrdPay = new OrderLogPay();
+					//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除 03 恢复额度
+					creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.RECOVER.getCode());
+					//更新订单表的额度变更状态
+					creditOrdPay.setOrderId(orderLogPay.getOrderId());
+					creditOrdPay.setUpdatedTime(LocalDateTime.now());
+					log.info("更新支付订单流水表的额度恢复入参:{}",creditOrdPay);
+					if(!orderLogPayService.updateById(creditOrdPay)){
+						log.info("更新支付订单流水表的额度变更状态失败！");
 					}
-					refundReqDto.setFinishedTime(respDto.getRefundTime());
-					refundReqDto.setOrderStatus(respDto.getRefundStatus());
-					log.info("通知商家退款结果入参：{}",refundReqDto);
-					R notifyResult = notifyMerchant.notifyMerchantRefund(refundReqDto);
-					log.info("通知商家退款结果出参：{}",notifyResult);
 				}
-				//更新主订单表的状态为-退款成功
-				log.info("更新主订单表的状态为-退款成功");
-				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 
 				//退款成功通知信贷
 				R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()),SecurityConstants.FROM_IN);
@@ -229,7 +236,7 @@ public class RefundNotifyManager {
 	}
 
 	@RabbitListener(bindings = @QueueBinding(
-	        key = "${mq.config.refund_notify.queue.routeKey}",
+			key = "${mq.config.refund_notify.queue.routeKey}",
 			value = @Queue(value = "${mq.config.refund_notify.queue.name}", durable = "true"),
 			exchange = @Exchange(name = "${mq.config.exchange.name}", type = "x-delayed-message", arguments = @Argument(name = "x-delayed-type", value = "direct"))))
 	@RabbitHandler
@@ -307,7 +314,7 @@ public class RefundNotifyManager {
 	}
 
 	/**
-	 * 客户退款通知
+	 * 组装客户退款通知--信贷
 	 * @return
 	 */
 	public CustRefundNotifyReqDto refundNotifyReqDto(OrderLogRefund orderLogRefund,String galleryOrderId){
@@ -316,5 +323,64 @@ public class RefundNotifyManager {
 		refundNotifyReqDto.setRefundOrderId(orderLogRefund.getRefundId());
 		refundNotifyReqDto.setRepayOrderId(orderLogRefund.getRefundOriOrderId());
 		return refundNotifyReqDto;
+	}
+
+	/**
+	 * 退款成功通知商家
+	 * @param orderLogRefund
+	 * @return
+	 * @throws UnsupportedEncodingException
+	 */
+	private R notifyMerchant(OrderLogRefund orderLogRefund) throws UnsupportedEncodingException {
+		//查询父退款订单信息
+		OrderRefundQueryReqDto refundQueryReqDto = new OrderRefundQueryReqDto();
+		refundQueryReqDto.setRefundId(orderLogRefund.getPrntRefundId());
+		R result = refundManage.queryOrderRefund(refundQueryReqDto);
+		if(!result.isSuccess()){
+			return R.failed("查询父退款订单信息失败！");
+		}
+		OrderRefundQueryRespDto respDto = (OrderRefundQueryRespDto)result.getData();
+
+		//通知商家退款成功
+		NotifyMchRefundReqDto refundReqDto = new NotifyMchRefundReqDto();
+		BeanUtils.copyProperties(respDto,refundReqDto);
+		refundReqDto.setRfndOrdId(respDto.getRefundId());
+		refundReqDto.setOutRfndOrdId(respDto.getOutRefundId());
+		refundReqDto.setCustomerPayAmt(respDto.getOrderShRefundAmt().toString());
+		refundReqDto.setCustomerRefundedAmt(respDto.getOrderShRefundAmt().toString());
+		refundReqDto.setBillDate(respDto.getRefundTime().substring(0,8));
+		if(respDto.getMchRefundAmt() != null){
+			refundReqDto.setApplyAmt(respDto.getMchRefundAmt().toString());
+			refundReqDto.setRefundedAmt(respDto.getMchRefundAmt().toString());
+		}
+		refundReqDto.setFinishedTime(respDto.getRefundTime());
+		refundReqDto.setOrderStatus(respDto.getRefundStatus());
+		log.info("通知商家退款结果入参：{}",refundReqDto);
+
+		FunderRequest request = new FunderRequest();
+		request.setVersion(funderConfig.getApiVersion());
+		request.setSignType(funderConfig.getSignType());
+		request.setReqDate(DateUtil.getDate());
+		request.setReqTime(DateUtil.getTime());
+		request.setSourceType(funderConfig.getSourceType());
+		request.setSourceId(funderConfig.getSourceId());
+		request.setTransCode(refundReqDto.getTxnCode());
+		String plaintext = JSONUtil.toJsonStr(refundReqDto);
+		if (StringUtil.isEmpty(funderConfig.getEncryptType())) {
+			request.setBizContent(plaintext);
+		}else if (StringUtil.equalsIgnoreCase("base64", funderConfig.getEncryptType())) {
+			request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
+		}
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		messageNotifyRequestDto.setEventId("EventId_00003");
+		EventParam eventParam = new EventParam();
+		eventParam.setAddress(orderLogRefund.getNotifyUrl());
+		messageNotifyRequestDto.setEventParam(eventParam);
+		messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(request));
+		// 组装请求
+		R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto,SecurityConstants.FROM_IN);
+		log.info("通知消息中心【商户退款结果】结果：{}",resultMess);
+
+		return R.ok();
 	}
 }

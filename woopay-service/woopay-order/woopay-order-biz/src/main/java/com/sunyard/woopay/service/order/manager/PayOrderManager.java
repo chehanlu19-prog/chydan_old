@@ -288,10 +288,13 @@ public class PayOrderManager {
 			}
 
             //更新支付订单表状态
-			orderLogPay.setGoodInfoList(null);
-			orderLogPay.setMerchantRemark(null);
-			orderLogPay.setDevcInfo(null);
-            orderLogPayService.updateById(orderLogPay);
+			OrderLogPay orderLogPayUpdate = new OrderLogPay();
+			orderLogPayUpdate.setOrderId(orderLogPay.getOrderId());
+			orderLogPayUpdate.setOrderSumAjustAmt(orderLogPay.getOrderSumAjustAmt());
+			orderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt());
+			orderLogPayUpdate.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
+			orderLogPayUpdate.setStageInfo(orderLogPay.getStageInfo());
+            orderLogPayService.updateById(orderLogPayUpdate);
 
             AdjustCreateRespDto adjustCreateRespDto = new AdjustCreateRespDto();
             adjustCreateRespDto.setOrderId(orderLogPay.getOrderId());
