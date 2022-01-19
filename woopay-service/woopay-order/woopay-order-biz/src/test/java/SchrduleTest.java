@@ -29,9 +29,6 @@ public class SchrduleTest {
 	private RefundSplitSchedule refundSplitSchedule;
 
 	@Autowired
-	private RepayAcctSchedule repayAcctSchedule;
-
-	@Autowired
 	private GallerySplitSchedule gallerySplitSchedule;
 
 	@Autowired
@@ -40,11 +37,6 @@ public class SchrduleTest {
 	@Test
 	public void orderCloseTest(){
 		orderCloseSchedule.orderClose();
-	}
-
-	@Test
-	public void repayAcctTest(){
-		repayAcctSchedule.invokeRepayAcct();
 	}
 
 	public static void main(String[] args) {

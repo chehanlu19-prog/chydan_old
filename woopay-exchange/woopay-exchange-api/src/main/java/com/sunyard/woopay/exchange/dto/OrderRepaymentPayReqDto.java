@@ -32,12 +32,18 @@ public class OrderRepaymentPayReqDto implements ApiReqContentDto {
     private String customerId;
 
     /**
-     * 订单编号
+     * 外部订单编号
      */
-    @NotNull
     @MaxLength(64)
     @ApiModelProperty(value = "原预下单外部订单号")
     private String outOrderId;
+
+	/**
+	 * 平台订单编号
+	 */
+	@MaxLength(64)
+	@ApiModelProperty(value = "平台订单号")
+	private String orderId;
 
     /**
      * 实付金额
