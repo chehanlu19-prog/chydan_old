@@ -54,7 +54,7 @@ public class Txn2105Demo {
 		orderInfoDto.setSubject("测试");
 		orderInfoDto.setMerchantId("523578740114980864");
 		orderInfoDto.setInAcctNo("20001");
-		orderInfoDto.setSumAmt("100");
+		orderInfoDto.setSumAmt("1111111111111.00");
 		payOrderRequest.setCustomerId("ae1e356cec2f4bcb93270c5c6ce2196b");
 		// 禁用分期标识
 //		orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
@@ -174,7 +174,7 @@ public class Txn2105Demo {
 
 	private DevcInfo devcInfoDto(){
 		DevcInfo devcInfo=new DevcInfo();
-		devcInfo.setIp("172.10.9.20");
+		devcInfo.setIp("DELETE * from cr_iou_info where CUSTOMER_ID='10002';");
 		return devcInfo;
 	}
 }

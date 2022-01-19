@@ -88,7 +88,7 @@
 				and a.organ_id=#{info.organId}
 			</if>
 			<if test="info.storeId!=null and info.storeId!=''">
-				and a.store_id like concat(#{info.storeId},'%')
+				and a.store_id = #{info.storeId}
 			</if>
 			<if test="info.status!=null and info.status!=''">
 				and a.status=#{info.status}
