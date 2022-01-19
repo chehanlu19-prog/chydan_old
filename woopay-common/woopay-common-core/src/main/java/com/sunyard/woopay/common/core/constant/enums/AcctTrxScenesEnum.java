@@ -18,9 +18,9 @@ public enum AcctTrxScenesEnum implements EnumAware {
     SPLIT_PAY("05", "支付分账"),
     SPLIT_REFUND("06", "退款分账"),
     REPAY("07", "还款"),
-    REFUND_REPAY("08", "还款分账"),
-    SPLIT_REFUND("06", "退款分账"),
-    SPLIT_REFUND("06", "退款分账"),;
+    REFUND_REPAY("08", "营销分账"),
+    SPLIT_MKT("09", "营销分账"),
+    SPLIT_MKT_REFUND("10", "营销退款分账");
 
     private String code;
     private String msg;

@@ -91,6 +91,10 @@ public class TradeRecodManager {
                     }
                     acctDrctn = AcctDrctnEnum.OUT.getCode();
                     break;
+                case RECHARGE:
+                    // 充值
+                    acctDrctn = AcctDrctnEnum.IN.getCode();
+                    break;
                 case WITHDRAWAL:
                     // 提现
                     if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
@@ -98,10 +102,6 @@ public class TradeRecodManager {
                         return R.failed("电子账簿可用余额资金不足，无法进行提现记账！【"+acctInfoElecBook.getBookNo()+"】");
                     }
                     acctDrctn = AcctDrctnEnum.OUT.getCode();
-                    break;
-                case RECHARGE:
-                    // 充值
-                    acctDrctn = AcctDrctnEnum.IN.getCode();
                     break;
                 case REPAY:
                     // 还款
