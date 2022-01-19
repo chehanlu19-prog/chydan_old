@@ -122,16 +122,16 @@ export default {
       this.$refs.upload.clearFiles();
 
       // 校验失败
-      if (response.code === 1) {
+      if (response.code === 0) {
+        this.$message.success(response.msg);
+        this.download(response.data)
+        // 刷新表格
+        this.$emit("refreshDataList");
+      } else {
         this.$message.error("导入失败，以下数据不合法");
         this.errorVisible = true;
         this.errorData = response.data;
         this.$refs.upload.clearFiles();
-      } else {
-        this.$message.success("导入成功,返回结果文件");
-        this.download(response.data)
-        // 刷新表格
-        this.$emit("refreshDataList");
       }
     },
     submitFileForm() {

@@ -84,12 +84,14 @@ public class CoreBizFileServiceImpl extends ServiceImpl<CoreBizFileMapper, CoreB
 
 	@Override
 	public Page<CoreBizFile> pageInfo(Page page, CoreBizFile coreBizFile) {
-		WoopayUser woopayUser= SecurityUtils.getUser();
+//		WoopayUser woopayUser= SecurityUtils.getUser();
 		QueryWrapper<CoreBizFile> coreBizFileQueryWrapper=new QueryWrapper<>();
-		if (!woopayUser.getOrganType().equals(BlngSrcTpEnum.PLATFORM.getCode())){
-			coreBizFileQueryWrapper.eq("organ_id",woopayUser.getOrganId());
-		}
-		coreBizFileQueryWrapper.eq(coreBizFile.getBizDate()!=null,"biz_date",coreBizFile.getBizDate()).
+//		if (!woopayUser.getOrganType().equals(BlngSrcTpEnum.PLATFORM.getCode())){
+//			coreBizFileQueryWrapper.eq("organ_id",woopayUser.getOrganId());
+//		}
+		coreBizFileQueryWrapper.
+				eq(coreBizFile.getOrganId()!=null,"organ_id",coreBizFile.getOrganId()).
+				eq(coreBizFile.getBizDate()!=null,"biz_date",coreBizFile.getBizDate()).
 				eq(coreBizFile.getStatus()!=null,"status",coreBizFile.getStatus()).orderByDesc("id");
 
 		return baseMapper.selectPage(page,coreBizFileQueryWrapper);
