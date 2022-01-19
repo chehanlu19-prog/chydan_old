@@ -71,6 +71,18 @@ public class CoreCodeInfoControllerTest {
 	}
 
 	@Test
+	public void  非商户机构下用户生成静态码报错() {
+		log.info("非商户机构下用户生成静态码 ....");
+		StatCodeSaveDto statCodeSaveDto = new StatCodeSaveDto();
+		WoopayUser woopayUser = new WoopayUser(11, 11, "11", "11", 11,
+				"11", "11", true, true, true,
+				true, new ArrayList<>(), "10000", "22", "23", "");
+
+		coreCodeInfoManager.saveStatCodeInfo(woopayUser, statCodeSaveDto);
+
+		log.info("非商户机构下用户生成静态码 ... 结束");
+	}
+	@Test
 	public void 批量下载门店静态码() {
 		log.info("批量下载门店静态码 开始  。。。。。。");
 

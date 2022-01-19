@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.Pattern;
 import com.sunyard.woopay.common.core.annotation.RangeLength;
 import com.sunyard.woopay.common.core.constant.enums.OrganStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -128,4 +129,27 @@ private static final long serialVersionUID = 1L;
 		}
 		return false;
 	}
+
+	public boolean isMerchantType() {
+		if (OrganTypeEnum.MERCHANT.getType().equals(this.type)) {
+			return true;
+		}
+		return false;
+	}
+
+	public boolean isFunderType() {
+		if (OrganTypeEnum.FUNDER.getType().equals(this.type)) {
+			return true;
+		}
+		return false;
+	}
+
+	public boolean isPlatFormType() {
+		if (OrganTypeEnum.PLATFORM.getType().equals(this.type)) {
+			return true;
+		}
+		return false;
+	}
     }
+
+
