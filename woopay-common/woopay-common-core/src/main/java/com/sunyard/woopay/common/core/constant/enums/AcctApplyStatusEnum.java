@@ -13,6 +13,7 @@ public enum AcctApplyStatusEnum implements EnumAware {
 
     INIT("I", "初始"),
     PROCESS("P", "处理中"),
+    ACCEPT("A", "受理成功"),
     SUCCESS("S", "成功"),
     FAILED("F", "失败"),;
 
