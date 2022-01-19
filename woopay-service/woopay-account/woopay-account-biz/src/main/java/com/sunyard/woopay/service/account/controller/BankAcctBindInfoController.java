@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
+import com.sunyard.woopay.service.account.dto.req.BankAcctBindReqDto;
 import com.sunyard.woopay.service.account.manager.BankAcctBindInfoManager;
 import com.sunyard.woopay.service.account.service.BankAcctBindInfoService;
 import io.swagger.annotations.Api;
@@ -138,13 +139,13 @@ public class BankAcctBindInfoController {
     /**
      * 查询商户提现绑卡列表
      *
-     * @param bankAcctBindInfo 银行账户绑定信息表
+     * @param bankAcctBindDto 银行账户绑定信息表
      * @return
      */
     @ApiOperation(value = "查询机构提现绑卡列表", notes = "查询商户提现绑卡列表")
-    @GetMapping("/selectOrganWithdraw")
-    @PreAuthorize("@pms.hasPermission('data_bankacctbindinfo_view')")
-    public R selectOrganWithdraw(BankAcctBindInfo bankAcctBindInfo) {
-        return R.ok(bankAcctBindInfoManager.selectOrganWithdraw(bankAcctBindInfo));
+//    @Inner(false)
+    @PostMapping("/selectOrganWithdraw")
+    public R selectOrganWithdraw(@RequestBody BankAcctBindReqDto bankAcctBindDto) {
+        return R.ok(bankAcctBindInfoManager.selectOrganWithdraw(bankAcctBindDto));
     }
 }
