@@ -28,6 +28,6 @@ public class InvokeRefundRespDto {
 	private String refundStatus;
 
 	@ApiModelProperty("订单应退金额")
-	private BigDecimal orderShRefundAmt;
+	private String orderShRefundAmt;
 
 }

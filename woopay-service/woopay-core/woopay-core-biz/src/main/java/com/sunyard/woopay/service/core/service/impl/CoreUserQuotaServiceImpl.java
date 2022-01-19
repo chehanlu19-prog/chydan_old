@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CanStageEnum;
+import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -432,6 +433,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		payOrderUpdateReqDto.setBizType(BizTypeEnum.STAGE.getCode());
 		payOrderUpdateReqDto.setOrderPayAmt(onePayAmount);
 		payOrderUpdateReqDto.setPayAmt(onePayAmount);
+		payOrderUpdateReqDto.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		return payOrderUpdateReqDto;
 	}
 

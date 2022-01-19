@@ -126,6 +126,7 @@ public class RefundManage {
             OrderLogRefund orderLogRefund = (OrderLogRefund) result.getData();
             BeanUtils.copyProperties(orderLogRefund, invokeRefundRespDto);
             invokeRefundRespDto.setOrderId(orderLogRefund.getRefundOriOrderId());
+			invokeRefundRespDto.setOrderShRefundAmt(orderLogRefund.getOrderShRefundAmt().toString());
             return R.ok(invokeRefundRespDto);
         } catch (Exception e) {
             log.error("订单退款，发送请求失败！！！", e);
