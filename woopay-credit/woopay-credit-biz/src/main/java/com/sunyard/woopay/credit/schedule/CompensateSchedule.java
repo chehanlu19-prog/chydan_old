@@ -287,7 +287,7 @@ public class CompensateSchedule {
 					payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
 					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
 					//更新源订单表还款状态
-					R orderResult = woopayOrderFeign.updateById(payOrderUpdateReqDto,SecurityConstants.FROM_IN);
+					R orderResult = woopayOrderFeign.updateByIdAddFromIn(payOrderUpdateReqDto,SecurityConstants.FROM_IN);
 					if(orderResult.isFail()){
 						log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
 					}
