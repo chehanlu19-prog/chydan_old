@@ -22,7 +22,12 @@ public class GalleryRepayOrderRequest implements WoopayRequestContent<GalleryOrd
 	private String customerId;
 
 	/**
-	 * 订单编号
+	 * 平台订单编号
+	 */
+	private String orderId;
+
+	/**
+	 * 外部订单编号
 	 */
 	private String outOrderId;
 

@@ -182,7 +182,7 @@ public class RefundNotifyManager {
 				orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getResponseMessage());
 
 				//退款成功通知信贷
-				R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()));
+				R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()),SecurityConstants.FROM_IN);
 				if(result.isFail()){
 					log.info("退款成功通知信贷服务失败原因：【{}】",result.getMsg());
 					throw new OrderException("退款成功通知信贷服务失败原因"+result.getMsg());

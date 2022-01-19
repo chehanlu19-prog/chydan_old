@@ -33,6 +33,11 @@ public class PrecreateRepayOrderResponse extends WoopayResponseContent {
 	private String orderId;
 
 	/**
+	 * 外部订单编号
+	 */
+	private String outOrderId;
+
+	/**
 	 * 支付方式列表
 	 */
 	List<CorePayMethInfo> payMethList;

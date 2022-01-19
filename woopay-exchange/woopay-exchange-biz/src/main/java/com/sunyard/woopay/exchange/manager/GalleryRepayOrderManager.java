@@ -110,10 +110,11 @@ public class GalleryRepayOrderManager {
 		//查询订单中心的订单信息，校验订单状态为未支付
 		log.info("请求订单服务查询支付订单信息：原预下单外部订单号【{}】", reqContentDto.getOutOrderId());
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		R result = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(result.isFail()){
-			throw new OrderPayDealException(OrderPayDealError.OUT_ORDER_NOT_EXIST);
+			throw new OrderPayDealException(OrderPayDealError.ORDER_ID_NOT_EXIST);
 		}
 		PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的父支付订单信息：【{}】", respDto);
