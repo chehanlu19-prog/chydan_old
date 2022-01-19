@@ -2,7 +2,6 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
-import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -79,7 +78,7 @@ public class TradeRecodManager {
             }
             // 记账处理
             String acctDrctn;
-            switch (AcctTradeEnum.get(reqDto.getTrxScenes())) {
+            switch (AcctTrxScenesEnum.get(reqDto.getTrxScenes())) {
                 case PAY:
                     // 支付
                     acctDrctn = AcctDrctnEnum.IN.getCode();
@@ -107,8 +106,8 @@ public class TradeRecodManager {
                     // 还款
                     acctDrctn = AcctDrctnEnum.IN.getCode();
                     break;
-                case REPAY_REFUND:
-                    // 还款退款
+                case REFUND_REPAY:
+                    // 退还款
                     if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
                         // 校验退还款金额，是否大于电子账簿可用余额
                         return R.failed("电子账簿可用余额资金不足，无法进行退还款记账！【"+acctInfoElecBook.getBookNo()+"】");
