@@ -147,7 +147,7 @@ public class OpenBindCardManager {
                 bindBankCardConfirmRespDto.setResultMsg(cardBindConfirmResDto.getResponseMessage());
             }
         }
-        acctLogApply.setGalleryBackOtherData(JSONUtil.toJsonStr(result));
+        acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
         acctLogApplyService.update(acctLogApply);
         return R.ok(bindBankCardConfirmRespDto);
     }
