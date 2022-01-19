@@ -24,6 +24,6 @@ public class BankAcctBindInfoManager {
         condition.setBlngSrcTp(bankAcctBindInfo.getBlngSrcTp());
         condition.setBlngSrcId(bankAcctBindInfo.getBlngSrcId());
         condition.setBindStatus("0");
-
+        return null;
     }
 }
