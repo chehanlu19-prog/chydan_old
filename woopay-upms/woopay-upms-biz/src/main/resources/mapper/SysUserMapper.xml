@@ -192,6 +192,9 @@
 			<if test="query.deptId != null and query.deptId != ''">
 				AND u.dept_id = #{query.deptId}
 			</if>
+			<if test="query.organId != null and query.organId != ''">
+				AND u.organ_id = #{query.organId}
+			</if>
 		</where>
 		ORDER BY u.create_time DESC
 	</select>

@@ -4,10 +4,13 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
+import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
+import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenCache;
@@ -24,6 +27,7 @@ import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderDataDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderRespDto;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import com.sunyard.woopay.exchange.redis.service.Impl.RedisServiceImpl;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
@@ -96,6 +100,10 @@ public class PrePayOrderManager {
      */
     public ApiRespDto preOrderCreate(ApiReqDto reqDto, PrecreatePayOrderReqDto reqContentDto) throws Exception {
 //		reqContentDto.validateParam();
+		//商品数量只能是非零整数
+		if(StringUtils.isNotEmpty(reqContentDto.getQuantity()) && !RegularUtil.regularEx(Regulars.regEx1,reqContentDto.getQuantity())){
+			throw new ParamValidateIllegalException(ParamValidateError.QUANTITY_NOT_MATCH);
+		}
         // 参数校验
         log.info("判断外部订单号是否重复!");
         validateDuplicate(reqContentDto.getOutOrderId());
@@ -282,6 +290,7 @@ public class PrePayOrderManager {
         if (reqContentDto.getDevcInfo() != null) {
             payOrderCreateReqDto.setDevcInfo(JSONObject.toJSONString(reqContentDto.getDevcInfo()));
         }
+		//商品数量
         // 订单信息
         OrderInfoDto orderInfoDto = BeanUtils.copyProperties(reqContentDto.getOrderInfo(), OrderInfoDto.class);
         // 处理金额,设置小数位统一格式

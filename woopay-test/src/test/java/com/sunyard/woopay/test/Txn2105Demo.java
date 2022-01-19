@@ -49,25 +49,25 @@ public class Txn2105Demo {
 //		payOrderRequest.setReturnUrl("http://www.baidu.com");
 //		payOrderRequest.setQuitUrl("http://www.baidu.com");
 //		payOrderRequest.setNotifyUrl("http://10.204.63.156:6062/payResult/notify");
-		payOrderRequest.setOverTime("60");
+		payOrderRequest.setOverTime("");
 		PrecreatePayOrderReqOrderInfoDto orderInfoDto = new PrecreatePayOrderReqOrderInfoDto();
 		orderInfoDto.setSubject("测试");
 		orderInfoDto.setMerchantId("523578740114980864");
 		orderInfoDto.setInAcctNo("20001");
 		orderInfoDto.setSumAmt("100");
-		payOrderRequest.setCustomerId("535417519008120832");
+		payOrderRequest.setCustomerId("ae1e356cec2f4bcb93270c5c6ce2196b");
 		// 禁用分期标识
 //		orderInfoDto.setDisableStg(DisableStgEnum.NON_PROHIBITED_STAGING.getCode());
 		payOrderRequest.setOrderInfo(orderInfoDto);
 		// 商户备注字段需上传会员及历史消费信息
 		payOrderRequest.setMerchantRemark(packMchRemark());
 		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
-		scenesInfoDto.setStoreId("10001");
+		scenesInfoDto.setStoreId("111121");
 		scenesInfoDto.setStoreName("上海路1号店");
 		payOrderRequest.setScenesInfo(scenesInfoDto);
 		// 商品列表字段
 
-//		payOrderRequest.setGoodInfoList(packGoodInfoList());
+		payOrderRequest.setGoodInfoList(packGoodInfoList());
 		//推广信息
 		payOrderRequest.setPromotionInfo(promotionInfoDto());
 
@@ -77,7 +77,7 @@ public class Txn2105Demo {
 		WoopayResponse response = woopayClient.execute(payOrderRequest);
 		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 		PrecreateStaticPayOrderResponse content = (PrecreateStaticPayOrderResponse) response.getData();
-		log.info("data:[{}]", readToken(new String(Base64.getDecoder().decode(content.getData().getBytes("UTF8")))));
+		log.info("data:[{}]", new String(Base64.getDecoder().decode(content.getData().getBytes("UTF8"))));
 	}
 
 	// data实际为前端页面解析
@@ -103,7 +103,7 @@ public class Txn2105Demo {
 		// 商品名称
 		good.set("goodName", "男运动鞋");
 		// 商品图片
-		good.set("goodImage", Base64.getEncoder().encodeToString("图片1.jpg".getBytes("UTF-8")));
+		good.set("goodImage", "http://www.tetet.com/index.html?q=1&m=test");
 		// 商品描述
 		good.set("goodDesc", "绝对防水登山鞋38码");
 		// 商品价格
@@ -115,7 +115,7 @@ public class Txn2105Demo {
 		// 商品名称
 		good2.set("goodName", "男运动鞋2");
 		// 商品图片
-		good2.set("goodImage", Base64.getEncoder().encodeToString("图片1.jpg".getBytes("UTF-8")));
+		good2.set("goodImage", "http://www.tetet.com/index.html?q=1&m=test");
 		// 商品描述
 		good2.set("goodDesc", "绝对防水登山鞋38码2");
 		// 商品价格

@@ -76,7 +76,9 @@ public enum OrderPayDealError implements EnumAware {
     MERCHANT_ID_REPEAT_ERROR("40001048", "子单中的收款方用户号重复！"),
     ROUTE_NO_ERROR("40001049", "路由信息不存在！"),
     ORDER_FEE_AMT_DEAL_ERROR("40001050", "订单手续费处理异常！"),
-    BIZ_SYS_FEE_CONF_NO_ERROR("40001051", "系统费率配置不存在！"),;
+    BIZ_SYS_FEE_CONF_NO_ERROR("40001051", "系统费率配置不存在！"),
+	STORE_ERROR("40001052","门店不存在！");
+
     private String code;
     private String msg;
 

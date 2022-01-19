@@ -16,11 +16,10 @@
  */
 package com.sunyard.woopay.service.core.service.impl;
 
+import cn.afterturn.easypoi.excel.ExcelImportUtil;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.write.builder.ExcelWriterSheetBuilder;
@@ -34,10 +33,12 @@ import com.sunyard.woopay.admin.api.feign.RemoteDeptService;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.constant.enums.StaticCodeFlagEnum;
 import com.sunyard.woopay.common.core.exception.BizException;
+import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.vo.ErrorMessage;
@@ -51,26 +52,35 @@ import com.sunyard.woopay.data.entity.CoreBizFile;
 import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
-import com.sunyard.woopay.data.mapper.*;
+import com.sunyard.woopay.data.mapper.CoreCodeBindInfoMapper;
+import com.sunyard.woopay.data.mapper.CoreCodeInfoMapper;
+import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
+import com.sunyard.woopay.data.mapper.CoreStoreInfoMapper;
 import com.sunyard.woopay.data.po.StoreExcelVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelErrorVo;
 import com.sunyard.woopay.service.core.entity.StoreExcelSuccVo;
 import com.sunyard.woopay.service.core.service.CoreBizFileService;
+import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import com.sunyard.woopay.service.core.service.CoreStoreInfoService;
+import com.sunyard.woopay.service.core.threadexcel.StoreImportVerifyHandler;
+import com.sunyard.woopay.service.core.threadexcel.StoreInputPo;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.multipart.MultipartFile;
 
+
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.rmi.RemoteException;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -102,6 +112,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	private  CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Autowired
+	private CoreOrganInfoService coreOrganInfoService;
+
+	@Autowired
 	private CoreBizFileService coreBizFileService;
 
 	@Autowired
@@ -125,7 +138,6 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		if(coreOrganInfo==null){
 			throw new RuntimeException("登录账号所属商户异常！请联系管理员");
 		}
-
 		if(!woopayUser.getOrganType().equals(BlngSrcTpEnum.PLATFORM.getCode())){
 			coreStoreInfo.setOrganId(woopayUser.getOrganId());
 		}
@@ -133,6 +145,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public R<String> saveInfo(CoreStoreInfo coreStoreInfo) {
 		//首先判断商户是否正常
 		WoopayUser woopayUser= SecurityUtils.getUser();
@@ -146,10 +159,10 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		}
 		//去重复，一个商户下门店编号不允许重复
 
-		if (getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)!=null){
+		if (countStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)){
 			return R.failed("新增失败！门店编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
-		if (getCoreStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())!=null){
+		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())){
 			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
 //		coreStoreInfo.setStoreId(sequence.nextNo());
@@ -158,6 +171,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		coreStoreInfo.setCreatedTime(LocalDateTime.now());
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
 		coreStoreInfo.setDeletedFlag("0");
+		coreStoreInfo.setStaticCodeFlag(StaticCodeFlagEnum.NOT_GENERATE.getFlag());
 		coreStoreInfo.setStatus("00");
 		if (!this.save(coreStoreInfo)){
 			return R.failed("门店创建失败！");
@@ -177,7 +191,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		if (getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)!=null){
 			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"门店已创建！");
 		}
-		if (getCoreStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())!=null){
+		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())){
 			return R.failed("修改失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
 		}
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
@@ -259,9 +273,13 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		coreBizFileService.save(coreBizFile);
 		log.info("导入文件记录做入库：【{}】", JSONUtil.toJsonStr(coreBizFile));
 		try {
-			makeExcelUpload(storeVOList,file.getOriginalFilename());
+			Boolean resultUpload=makeExcelUpload(storeVOList,file.getOriginalFilename());
+			if(!resultUpload){
+				log.info("导入失败！导入文件名{},错误信息{}",file.getOriginalFilename(),"OSS文件服务器异常");
+				coreBizFile.setStatus("2");
+				coreBizFileService.updateInfo(coreBizFile);
+			}
 			log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
-
 
 			// 通用校验获取失败的数据
 			List<ErrorMessage> errorMessageList = (List<ErrorMessage>) bindingResult.getTarget();
@@ -278,8 +296,27 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			for (int i = 0; i < storeVOList.size(); i++) {
 				StoreExcelVo excel = storeVOList.get(i);
 				StringBuffer errorMsg =new StringBuffer();
-				Set<String> errorMsgResult = new HashSet<>();
+//				Set<String> errorMsgResult = new HashSet<>();
 				//校验非空
+				if(StringUtils.isEmpty(excel.getDeptId())){
+					errorMsg.append("部门编号不能为空！");
+//					errorMsgResult.add(String.format("%s 部门编号不能为空"));
+				}else {
+					// TODO 导入的部门编号/部门名称 暂定为部门编号
+					SysDeptDto sysDeptDto=new SysDeptDto();
+					sysDeptDto.setOrganId(woopayUser.getOrganId());
+					sysDeptDto.setDeptId(Integer.valueOf(excel.getDeptId()));
+					//sysDeptDto.setName(Integer.valueOf(excel.getDeptName()));
+					SysDept result=remoteDeptService.queryDept(sysDeptDto,SecurityConstants.FROM_IN).getData();
+					if (result==null){
+						errorMsg.append("部门信息有误，请核对部门编号！");
+						continue;
+					}
+					//TODO 如果导入文件是根据部门名称来的 通过查到的部门信息
+					//excel.setDeptId(String.valueOf(result.getDeptId()));
+					log.info("部门信息：{}",result);
+
+				}
 				if(StringUtils.isEmpty(excel.getStoreId())){
 					errorMsg.append("门店编号不能为空");
 //					errorMsgResult.add(String.format("%s 门店编号不能为空"));
@@ -303,25 +340,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 						errorMsg.append(excel.getStoreName()+"门店名重复！");
 					}
 				}
-				if(StringUtils.isEmpty(excel.getDeptId())){
-					errorMsg.append("部门编号不能为空！");
-//					errorMsgResult.add(String.format("%s 部门编号不能为空"));
-				}else {
-					// TODO 导入的部门编号/部门名称 暂定为部门编号
-					SysDeptDto sysDeptDto=new SysDeptDto();
-					sysDeptDto.setOrganId(woopayUser.getOrganId());
-					sysDeptDto.setDeptId(Integer.valueOf(excel.getDeptId()));
-					//sysDeptDto.setName(Integer.valueOf(excel.getDeptName()));
-					SysDept result=remoteDeptService.queryDept(sysDeptDto,SecurityConstants.FROM_IN).getData();
-					if (result==null){
-						errorMsg.append("部门信息有误，请核对部门编号！");
-						continue;
-					}
-					//TODO 如果导入文件是根据部门名称来的 通过查到的部门信息
-					//excel.setDeptId(String.valueOf(result.getDeptId()));
-					log.info("部门信息：{}",result);
 
-				}
 				if(StringUtils.isEmpty(excel.getContactPerson())){
 					errorMsg.append("门店联系人不能为空！");
 //					errorMsgResult.add(String.format("%s 门店联系人不能为空"));
@@ -353,12 +372,13 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 					failMessageList.add(errorMsg);
 					StoreExcelErrorVo storeExcelErrorVo=new StoreExcelErrorVo();
 					storeExcelErrorVo=BeanUtils.copyProperties(excel,StoreExcelErrorVo.class);
-					storeExcelErrorVo.setFailReason(errorMsg.toString());
+					storeExcelErrorVo.setErrorMsg(errorMsg.toString());
 					storeFailList.add(storeExcelErrorVo);
 				}
 
 			}
 			//记录成功的条数进行入库
+			log.info("记录成功的条数进行入库");
 			if(storeSuccList.size()>0){
 				succCount=storeSuccList.size();
 				//导入失败
@@ -367,14 +387,13 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 					coreBizFile.setStatus("1");
 					coreBizFileService.updateById(coreBizFile);
 				}else{
-
+					log.info("导入失败！错误信息");
 					coreBizFile.setStatus("2");
 					coreBizFileService.updateById(coreBizFile);
 					return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
 				}
 			}
 //
-
 			if (CollUtil.isNotEmpty(failMessageList)) {
 //			return R.failed(errorMessageList);
 				os=makeExcelFail(storeFailList,filename);
@@ -385,6 +404,12 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			byte[] content = os.toByteArray();
 			InputStream is = new ByteArrayInputStream(content);
 			Boolean result=ossService.upload(filename,is);
+			if(!result){
+				log.info("导入失败！导入文件名{},错误信息{}",filename,"OSS文件服务器异常");
+				coreBizFile.setStatus("2");
+				coreBizFileService.updateInfo(coreBizFile);
+				return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
+			}
 			//更新导入记录状态为-成功
 			coreBizFile.setStatus("1");
 			coreBizFileService.updateInfo(coreBizFile);
@@ -394,9 +419,11 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			resultMap.put("bucket",ossProperties.getBucketName());
 			return R.ok(resultMap);
 		}catch (Exception e){
+			log.info("导入失败！错误信息{}",e.getMessage());
 			coreBizFile.setStatus("2");
 			coreBizFileService.updateInfo(coreBizFile);
-			throw new BizException("1","导入失败！请稍后再试");
+//			throw new BizException("1","导入失败！请稍后再试");
+			return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
 		}
 	}
 
@@ -410,11 +437,6 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 
 			ExcelWriterSheetBuilder excelWriter = EasyExcel.write(os, StoreExcelErrorVo.class).sheet("门店失败记录");
 			excelWriter.doWrite(storeExcelErrorVos);
-//			byte[] content = os.toByteArray();
-//			InputStream is = new ByteArrayInputStream(content);
-//			//上传至oss文件服务器
-//			Boolean result=ossService.upload(filename,is);
-
 			return os;
 		}catch (Exception e){
 			throw new BizException("1","文件上传文件服务器失败！");
@@ -465,13 +487,23 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	 * @param storeExcelVos
 	 * @return
 	 */
-	@Transactional(rollbackFor = Exception.class)
 	public boolean batchSave(List<StoreExcelVo> storeExcelVos){
 //		baseMapper.insertBatch(storeExcelVos);
 		log.info("正确入库的门店条数：{}条",storeExcelVos.size());
 		return SqlHelper.retBool(baseMapper.insertBatch(storeExcelVos));
 	}
 
+
+	/**
+	 *
+	 * @param storeExcelVos
+	 * @return
+	 */
+	public boolean insertBatchSave(List<CoreStoreInfo> storeExcelVos){
+//		baseMapper.insertBatch(storeExcelVos);
+		log.info("正确入库的门店条数：{}条",storeExcelVos.size());
+		return SqlHelper.retBool(baseMapper.insertBatchSomeColumn(storeExcelVos));
+	}
 
 	@Override
 	public List<CoreStoreInfo> queryStoreInfoListByOrganId(String organId) {
@@ -487,5 +519,252 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		queryWrapper.eq("DEPT_ID", deptId);
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 		return baseMapper.selectList(queryWrapper);
+	}
+
+	@Override
+	public Boolean countStore(String storeId, String organId, String storeName) {
+		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+		queryWrapper.eq(StringUtils.isNotEmpty(storeId),"store_id",storeId).
+				eq(StringUtils.isNotEmpty(organId),"organ_id",organId).
+				eq(StringUtils.isNotEmpty(storeName),"store_name",storeName);
+		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
+	}
+
+	@Resource
+	private StoreImportVerifyHandler storeImportVerifyHandler;
+
+	@Override
+	public R importStorePoi(WoopayUser woopayUser, MultipartFile file) {
+		log.info("======================门店信息批量导入开始====================》");
+		log.info("操作员信息：【{}】",woopayUser);
+		String filename="结果文件"+getDateTime()+".xlsx";
+		int succCount=0;
+		ByteArrayOutputStream os=null;
+		CoreOrganInfo coreOrganInfo=new CoreOrganInfo();
+		coreOrganInfo.setOrganId(woopayUser.getOrganId());
+		coreOrganInfo.setType(woopayUser.getOrganType());
+		coreOrganInfo=coreOrganInfoService.queryOrgInfo(coreOrganInfo);
+		log.info("校验操作员所属商户是否正常：【{}】",JSONUtil.toJsonStr(coreOrganInfo));
+		if(coreOrganInfo==null){
+			log.info("商户异常，请联系管理员！");
+			return R.failed("商户异常，请联系管理员！");
+		}
+		CoreBizFile coreBizFile=new CoreBizFile();
+		//上传导入文件至oss服务器
+		try {
+			log.info("导入的文件【{}】进行初筛",file.getOriginalFilename());
+			ExcelImportResult<StoreInputPo> excelImportResult=excelVerify(file);
+			List<StoreInputPo> failResults=excelImportResult.getFailList();
+			List<StoreInputPo> succResults=excelImportResult.getList();
+			int countSum=failResults.size()+succResults.size();
+
+			//记录文件日志
+
+			String fileId=sequence.nextNo();
+			coreBizFile.setId(fileId);
+			coreBizFile.setBucketName(ossProperties.getBucketName());
+			coreBizFile.setBizDate(DateUtils.getDate());
+			coreBizFile.setBizFile(file.getOriginalFilename());
+			coreBizFile.setBizType("01");
+			coreBizFile.setDeletedFlag("0");
+			coreBizFile.setStatus("0");
+			coreBizFile.setTotalCnt(String.valueOf(countSum));
+			coreBizFile.setOrganId(woopayUser.getOrganId());
+			coreBizFile.setCreatedTime(LocalDateTime.now());
+			coreBizFile.setUpdatedTime(LocalDateTime.now());
+			coreBizFile.setResultFile(filename);
+			coreBizFile.setHandleCnt("0");
+			coreBizFileService.save(coreBizFile);
+			log.info("上传导入文件到oss文件服务器：【{}】", file.getOriginalFilename());
+			boolean imResult=ossService.upload(file.getOriginalFilename(),file.getInputStream());
+			if(!imResult){
+				log.info("导入失败！导入文件名{},错误信息{}",file.getOriginalFilename(),"OSS文件服务器异常");
+				coreBizFile.setStatus("2");
+				coreBizFileService.updateInfo(coreBizFile);
+				return  R.failed("OSS文件服务器异常");
+			}
+			log.info("执行数据校验与数据库比对========");
+
+
+			List<StoreInputPo>  verifyResults=new ArrayList<>();
+			//总数
+			// 执行数据插入操作
+			for (int i = 0; i < succResults.size(); i++) {
+				StoreInputPo excel = succResults.get(i);
+				StringBuffer errorMsg =new StringBuffer();
+
+				// TODO 导入的部门编号/部门名称 暂定为部门编号
+				SysDeptDto sysDeptDto=new SysDeptDto();
+				sysDeptDto.setOrganId(woopayUser.getOrganId());
+				sysDeptDto.setDeptId(Integer.valueOf(excel.getDeptId()));
+				//sysDeptDto.setName(Integer.valueOf(excel.getDeptName()));
+				SysDept result=remoteDeptService.queryDept(sysDeptDto,SecurityConstants.FROM_IN).getData();
+				if (result==null){
+					errorMsg.append("部门信息有误，请核对部门编号！");
+//					continue;
+				}
+				//TODO 如果导入文件是根据部门名称来的 通过查到的部门信息
+				//excel.setDeptId(String.valueOf(result.getDeptId()));
+				log.info("部门信息：{}",result);
+
+
+
+				// 校验门店是否已存在
+				QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
+				queryWrapper.eq("organ_id",woopayUser.getOrganId());
+				queryWrapper.eq("store_id",excel.getStoreId());
+				queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+				CoreStoreInfo resultStore=baseMapper.selectOne(queryWrapper);
+				if (resultStore!=null){
+					errorMsg.append("门店编号已存在");
+//						errorMsgResult.add(String.format("%s 门店编号已存在",excel.getStoreId()));
+				}
+
+
+				if (getCoreStore(null,"523578740114980864",excel.getStoreName())!=null){
+					errorMsg.append(excel.getStoreName()+"门店名重复！");
+				}
+
+
+//				if(StringUtils.isEmpty(excel.getContactPerson())){
+//					errorMsg.append("门店联系人不能为空！");
+////					errorMsgResult.add(String.format("%s 门店联系人不能为空"));
+//				}
+//				if(StringUtils.isEmpty(excel.getContactPersonPhone())){
+//					errorMsg.append("门店联系人手机号不能为空！");
+////					errorMsgResult.add(String.format("%s 门店联系人手机号不能为空"));
+//				}else {
+//					if(!Pattern.compile("^[1]\\d{10}$").matcher(excel.getContactPersonPhone()).matches()){
+//						errorMsg.append("门店联系手机号格式不正确！");
+//					}
+//				}
+
+				// 数据合法情况
+				if (StringUtils.isEmpty(errorMsg.toString())) {
+					excel.setId(sequence.nextNo());
+					excel.setOrganId(woopayUser.getOrganId());
+					excel.setDeletedFlag("0");
+					excel.setStatus("00");
+					verifyResults.add(excel);
+				}
+				else {
+					// 数据不合法情况
+					StoreExcelErrorVo storeExcelErrorVo=new StoreExcelErrorVo();
+					excel.setErrorMsg(errorMsg.toString());
+					failResults.add(excel);
+				}
+
+			}
+			log.info("记录成功的条数进行入库");
+			if(verifyResults.size()>0){
+				succCount=verifyResults.size();
+				//导入失败
+				coreBizFile.setHandleCnt(String.valueOf(succCount));
+				//lambda表达式转换list
+				List<StoreExcelVo> storeSuccList= new ArrayList<>();
+				verifyResults.stream()
+						.filter(elt -> elt != null)
+						.forEach(elt -> {
+							StoreExcelVo storeExcelVo=ConvertUtils.convertData(elt,StoreExcelVo.class);
+							storeExcelVo.setCreatedTime(LocalDateTime.now());
+							storeExcelVo.setUpdatedTime(LocalDateTime.now());
+							storeSuccList.add(storeExcelVo);
+						});
+
+				if(batchSave(storeSuccList)){
+					coreBizFile.setStatus("1");
+					coreBizFileService.updateById(coreBizFile);
+				}else{
+					log.info("导入失败！错误信息");
+					coreBizFile.setStatus("2");
+					coreBizFileService.updateById(coreBizFile);
+					return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
+				}
+			}
+//
+			if (CollUtil.isNotEmpty(failResults)) {
+//			return R.failed(errorMessageList);
+				List<StoreExcelErrorVo> storeFailList= new ArrayList<>();
+				failResults.stream()
+						.filter(elt -> elt != null)
+						.forEach(elt -> {
+							StoreExcelErrorVo storeExcelErrorVo=ConvertUtils.convertData(elt,StoreExcelErrorVo.class);
+							storeExcelErrorVo.setCreatedTime(LocalDateTime.now());
+							storeExcelErrorVo.setUpdatedTime(LocalDateTime.now());
+							storeFailList.add((storeExcelErrorVo));
+						});
+				os=makeExcelFail(storeFailList,filename);
+			}else {
+				os=makeExcelSucc(countSum,succCount,filename);
+			}
+			log.info("生成的结果文件上传到oss服务器");
+			byte[] content = os.toByteArray();
+			InputStream is = new ByteArrayInputStream(content);
+			Boolean result=ossService.upload(filename,is);
+			if(!result){
+				log.info("导入失败！导入文件名{},错误信息{}",filename,"OSS文件服务器异常");
+				coreBizFile.setStatus("2");
+				coreBizFileService.updateInfo(coreBizFile);
+				return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
+			}
+			//更新导入记录状态为-成功
+			coreBizFile.setStatus("1");
+			coreBizFileService.updateInfo(coreBizFile);
+
+			log.info("======================门店信息批量导入结束====================》，");
+			Map<String,String> resultMap=new HashMap<>();
+			resultMap.put("filename",filename);
+			resultMap.put("bucket",ossProperties.getBucketName());
+			return R.ok(resultMap);
+		} catch (IOException e) {
+			e.printStackTrace();
+			log.info("导入失败！错误信息{}",e.getMessage());
+			coreBizFile.setStatus("2");
+			coreBizFileService.updateInfo(coreBizFile);
+			return R.failed("导入失败！系统异常，请联系管理员或稍后再试！");
+		}
+
+	}
+
+	/**
+	 * excel文件初筛
+	 * @param file
+	 * @return
+	 */
+	public ExcelImportResult<StoreInputPo> excelVerify(MultipartFile file){
+		ExcelImportResult<StoreInputPo> result = null;
+		try {
+			ImportParams params = new ImportParams();
+			// 开启Excel校验
+			params.setNeedVerify(true);
+			params.setVerifyHandler(storeImportVerifyHandler);
+			result = ExcelImportUtil.importExcelMore(file.getInputStream(),
+					StoreInputPo.class, params);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}finally {
+			// 清除threadLocal 防止内存泄漏
+			ThreadLocal<List<StoreInputPo>> threadLocal = storeImportVerifyHandler.getThreadLocal();
+			if (threadLocal != null) {
+				threadLocal.remove();
+			}
+		}
+
+//		log.info("是否校验失败: " + result.isVerifyFail());
+		log.info("校验失败的集合条数:{}",result.getFailList().size());
+		log.info("校验通过的集合条数:{}",result.getList().size());
+
+		// 合并结果集
+		List<StoreInputPo> resultList = new ArrayList<>();
+		resultList.addAll(result.getFailList());
+		resultList.addAll(result.getList());
+		for (StoreInputPo inputEntity : resultList) {
+			StringJoiner joiner = new StringJoiner(",");
+			joiner.add(inputEntity.getErrorMsg());
+			inputEntity.setErrorMsg(joiner.toString());
+		}
+
+		return result;
 	}
 }

@@ -12,11 +12,13 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.CustBorrowCancelReqDto;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
@@ -141,9 +143,29 @@ public class PayNotifyManager {
 				creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DISMISS.getCode());
 
 				//通知营销中心回退优惠券，并修改订单调整表的状态
-				R r = adjustReturnManage.adjustReturn(reqDto.getOrderId());
-				if(r.isSuccess()){
-					orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
+				List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(orderLogPay.getOrderId());
+				if (list.size() != 0) {
+					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
+					R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
+					if(r.isSuccess()){
+						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送成功！");
+						orderLogAdjustService.returnByOrderId(orderLogPay.getOrderId());
+					}else {
+						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
+					}
+				}
+
+				//分期付的支付订单关闭时，发借款申请取消通知
+				log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行借款申请取消通知发送！");
+				if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+					CustBorrowCancelReqDto custBorrowCancelReqDto = new CustBorrowCancelReqDto();
+					custBorrowCancelReqDto.setOrderId(orderLogPay.getOrderId());
+					R r1 = intoFeign.borrowCancel(custBorrowCancelReqDto);
+					if(r1.isFail()){
+						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
+					}else {
+						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
+					}
 				}
 			}
 			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
@@ -273,11 +295,13 @@ public class PayNotifyManager {
 			if(!orderLogPayService.updateById(orderLogPay)){
 				throw new OrderException("更新还款支付通道流水表失败");
 			}
-			if(!reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+			if(!orderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
 				//通知营销中心回退优惠券，并修改订单调整表的状态
-				R r = adjustReturnManage.adjustReturn(reqDto.getOrderId());
-				if(r.isSuccess()){
-					orderLogAdjustService.returnByOrderId(reqDto.getOrderId());
+				R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
+				if(r.isFail()){
+					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
+				}else {
+					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
 				}
 			}
 			if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){

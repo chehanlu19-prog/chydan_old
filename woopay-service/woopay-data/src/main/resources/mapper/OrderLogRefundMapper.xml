@@ -99,7 +99,10 @@
 				and i.REFUND_ORI_ORDER_ID like concat('%',#{query.refundOriOrderId},'%')
 			</if>
             <if test="query.storeId!=null and !(query.storeId).equals('')">
-                and i.STORE_ID like concat('%',#{query.storeId},'%')
+                and i.STORE_ID = #{query.storeId}
+            </if>
+            <if test="query.storeName!=null and !(query.storeName).equals('')">
+                and i.STORE_NAME like concat('%',#{query.storeName},'%')
             </if>
 			and p.REFUND_ID = i.PRNT_REFUND_ID
 		</where>

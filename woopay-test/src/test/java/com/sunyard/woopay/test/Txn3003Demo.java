@@ -1,5 +1,6 @@
 package com.sunyard.woopay.test;
 
+import cn.hutool.core.lang.Assert;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.api.WoopayClient;
@@ -23,7 +24,7 @@ public class Txn3003Demo {
     private WoopayClient woopayClient;
 
     /**
-     * 用户订单列表查询
+     * 用户订单列表查询-查询所有待还款
      *
      * @throws Exception
      */
@@ -42,6 +43,85 @@ public class Txn3003Demo {
         parameterRequest.setPageSize(100);
         WoopayResponse response = woopayClient.execute(parameterRequest);
         PagingQueryPayOrderResponse pagingQueryPayOrderResponse = (PagingQueryPayOrderResponse) response.getData();
+        Assert.notNull(pagingQueryPayOrderResponse, "查询所有待还款出现异常");
+        Assert.notEmpty(pagingQueryPayOrderResponse.getOrderInfoList(), "未查询到数据");
+        log.info("应答数据:[{}]", JSONUtil.toJsonStr(pagingQueryPayOrderResponse));
+
+    }
+
+    @Test
+    public void pagingQueryPayOrderRequestNoMchnt() throws Exception {
+        PagingQueryPayOrderRequest parameterRequest = new PagingQueryPayOrderRequest();
+        //用户ID
+        parameterRequest.setUserId("3b5b884183cd4a059f06854923def918");
+        //查询类型
+        parameterRequest.setQueryType(QueryTypeEnum.QUERY_REPAY_ALL.getCode());
+        //当前页数
+        parameterRequest.setPageNo(1);
+        //查询笔数
+        parameterRequest.setPageSize(100);
+        WoopayResponse response = woopayClient.execute(parameterRequest);
+        PagingQueryPayOrderResponse pagingQueryPayOrderResponse = (PagingQueryPayOrderResponse) response.getData();
+        Assert.notNull(pagingQueryPayOrderResponse, "查询所有待还款出现异常");
+        log.info("应答数据:[{}]", JSONUtil.toJsonStr(pagingQueryPayOrderResponse));
+
+    }
+
+    @Test
+    public void pagingQueryPayOrderRequestNoPage() throws Exception {
+        PagingQueryPayOrderRequest parameterRequest = new PagingQueryPayOrderRequest();
+        //用户ID
+        parameterRequest.setUserId("3b5b884183cd4a059f06854923def918");
+        //查询类型
+        parameterRequest.setQueryType(QueryTypeEnum.QUERY_REPAY_ALL.getCode());
+        WoopayResponse response = woopayClient.execute(parameterRequest);
+        PagingQueryPayOrderResponse pagingQueryPayOrderResponse = (PagingQueryPayOrderResponse) response.getData();
+        Assert.notNull(pagingQueryPayOrderResponse, "查询所有待还款出现异常");
+        log.info("应答数据:[{}]", JSONUtil.toJsonStr(pagingQueryPayOrderResponse));
+    }
+
+    @Test
+    public void pagingQueryPayOrderRequestNoPageNo() throws Exception {
+        PagingQueryPayOrderRequest parameterRequest = new PagingQueryPayOrderRequest();
+        //用户ID
+        parameterRequest.setUserId("3b5b884183cd4a059f06854923def918");
+        //查询类型
+        parameterRequest.setQueryType(QueryTypeEnum.QUERY_REPAY_ALL.getCode());
+        //查询笔数
+        parameterRequest.setPageSize(100);
+        WoopayResponse response = woopayClient.execute(parameterRequest);
+        PagingQueryPayOrderResponse pagingQueryPayOrderResponse = (PagingQueryPayOrderResponse) response.getData();
+        Assert.notNull(pagingQueryPayOrderResponse, "查询所有待还款出现异常");
+        log.info("应答数据:[{}]", JSONUtil.toJsonStr(pagingQueryPayOrderResponse));
+    }
+
+    @Test
+    public void pagingQueryPayOrderRequestNoPageSize() throws Exception {
+        PagingQueryPayOrderRequest parameterRequest = new PagingQueryPayOrderRequest();
+        //用户ID
+        parameterRequest.setUserId("3b5b884183cd4a059f06854923def918");
+        //查询类型
+        parameterRequest.setQueryType(QueryTypeEnum.QUERY_REPAY_ALL.getCode());
+        //当前页数
+        parameterRequest.setPageNo(1);
+        WoopayResponse response = woopayClient.execute(parameterRequest);
+        PagingQueryPayOrderResponse pagingQueryPayOrderResponse = (PagingQueryPayOrderResponse) response.getData();
+        Assert.notNull(pagingQueryPayOrderResponse, "查询所有待还款出现异常");
+        log.info("应答数据:[{}]", JSONUtil.toJsonStr(pagingQueryPayOrderResponse));
+    }
+
+    @Test
+    public void pagingQueryPayOrderRequestPageNoIsNegative() throws Exception {
+        PagingQueryPayOrderRequest parameterRequest = new PagingQueryPayOrderRequest();
+        //用户ID
+        parameterRequest.setUserId("3b5b884183cd4a059f06854923def918");
+        //查询类型
+        parameterRequest.setQueryType(QueryTypeEnum.QUERY_REPAY_ALL.getCode());
+        //当前页数
+        parameterRequest.setPageNo(-1);
+        WoopayResponse response = woopayClient.execute(parameterRequest);
+        PagingQueryPayOrderResponse pagingQueryPayOrderResponse = (PagingQueryPayOrderResponse) response.getData();
+        Assert.notNull(pagingQueryPayOrderResponse, "查询所有待还款出现异常");
         log.info("应答数据:[{}]", JSONUtil.toJsonStr(pagingQueryPayOrderResponse));
     }
 
@@ -137,7 +217,7 @@ public class Txn3003Demo {
     }
 
 
-    public static void main(String[] args) {
+    public static void main2(String[] args) {
         String contentJson = "{\"eventId\":\"EventId_00001\",\"eventParam\":{\"address\":\"https://api.weixin.qq.com/cgi-bin/message/subscribe/send\",\"signKey\":\"\",\"templateParam\":{\"value\":\"594564654465465465465\"}}}";
         JSONObject jsonObject = JSONUtil.parseObj(contentJson);
         //获取加密字段名

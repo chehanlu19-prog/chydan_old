@@ -384,7 +384,7 @@ public class CreditQuotaManager {
 					return R.failed("未查询到商户授信信息");
 				}
 			}
-			if(!CreditStatusEnum.CREDITED.getCode().equals(mchCreditInfo.getCreditStatus())){
+			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(mchCreditInfo.getCreditStatus())){
 				return R.failed("该商户授信状态不正常，不能进行额度变更！");
 			}
 			CrUserCreditInfo custCreditInfo = null;
@@ -395,7 +395,7 @@ public class CreditQuotaManager {
 					return R.failed("未查询到客户授信信息");
 				}
 			}
-			if(!CreditStatusEnum.CREDITED.getCode().equals(custCreditInfo.getCreditStatus())){
+			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(custCreditInfo.getCreditStatus())){
 				return R.failed("该客户授信状态不正常，不能进行额度变更！");
 			}
 			switch (req.getChangeType()) {
@@ -745,4 +745,30 @@ public class CreditQuotaManager {
 			return R.failed("客户借款申请失败！");
 		}
 	}
+
+
+	/**
+	 * 借款申请取消通知
+	 * @return
+	 */
+	public R borrowCancel(CustBorrowCancelReqDto reqDto){
+		try {
+			log.info("开始借款申请取消通知：{}",reqDto);
+			log.info("借款申请取消通知入参：{}",reqDto.getOrderId());
+			FunderInterDto funderInterDto = new FunderInterDto();
+			CustBorrowCancel custBorrowCancel = new CustBorrowCancel();
+			custBorrowCancel.setOrderId(reqDto.getOrderId());
+			funderInterDto.setCustBorrowCancel(custBorrowCancel);
+			ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
+			log.info("借款申请取消通知出参：{}",resultRespDto);
+			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
+				throw new CreditException(CreditError.NOTIFY_FUNDER_FAILD);
+			}
+			return R.ok();
+		} catch (Exception e) {
+			log.info("借款申请取消通知失败",e);
+			return R.failed("借款申请取消通知失败！");
+		}
+	}
+
 }

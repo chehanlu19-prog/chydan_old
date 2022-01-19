@@ -109,6 +109,12 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	private String orderStatus;
 
 	/**
+	 * 订单还款状态
+	 */
+	@ApiModelProperty(value="订单还款状态")
+	private String repayStatus;
+
+	/**
 	 * 订单创建时间
 	 */
 	@ApiModelProperty(value="订单创建时间")
@@ -136,5 +142,93 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 	@ApiModelProperty(value="分期信息")
 	private List<StageInfoDto> stageInfoDtos;
 
+	@ApiModelProperty(value = "还款计划列表")
+	private List<RepayPlanDtoList> repayPlanList;
+
+	@Data
+	public static class RepayPlanDtoList{
+		/**
+		 * 还款计划编号
+		 */
+		@ApiModelProperty(value="还款计划编号")
+		private String repayPlanId;
+		/**
+		 * 支付订单编号
+		 */
+		@ApiModelProperty(value="支付订单编号")
+		private String payOrderId;
+		/**
+		 * 客户编号
+		 */
+		@ApiModelProperty(value="客户编号")
+		private String customerId;
+		/**
+		 * 资方编号
+		 */
+		@ApiModelProperty(value="资方编号")
+		private String funderId;
+		/**
+		 * 币种
+		 */
+		@ApiModelProperty(value="币种")
+		private String currency;
+		/**
+		 * 计划还款日期
+		 */
+		@ApiModelProperty(value="计划还款日期")
+		private String planRepayDate;
+		/**
+		 * 计划还款金额
+		 */
+		@ApiModelProperty(value="计划还款金额")
+		private String planRepayAmt;
+		/**
+		 * 当前期数
+		 */
+		@ApiModelProperty(value="当前期数")
+		private String currentDay;
+		/**
+		 * 逾期天数
+		 */
+		@ApiModelProperty(value="逾期天数")
+		private String overdueDay;
+		/**
+		 * 逾期金额
+		 */
+		@ApiModelProperty(value="逾期金额")
+		private String overdueAmt;
+		/**
+		 * 实际还款日期
+		 */
+		@ApiModelProperty(value="实际还款日期")
+		private String actualRepayDate;
+		/**
+		 * 实际还款金额
+		 */
+		@ApiModelProperty(value="实际还款金额")
+		private String actualRepayAmt;
+		/**
+		 * 还款状态
+		 */
+		@ApiModelProperty(value="还款状态")
+		private String repayStatus;
+		/**
+		 * 借款日期
+		 */
+		@ApiModelProperty(value="借款日期")
+		private String borrowDate;
+
+		/**
+		 * 客户名称
+		 */
+		@ApiModelProperty(value="客户名称")
+		private String customerName;
+
+		/**
+		 * 资方名称
+		 */
+		@ApiModelProperty(value="资方名称")
+		private String funderName;
+	}
 
 }

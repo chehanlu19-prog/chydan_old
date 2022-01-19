@@ -22,6 +22,6 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 
 	@Override
 	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
-		return null;
+		return new MessageNotifyResult(false,"暂不支持邮件发送通知！");
 	}
 }

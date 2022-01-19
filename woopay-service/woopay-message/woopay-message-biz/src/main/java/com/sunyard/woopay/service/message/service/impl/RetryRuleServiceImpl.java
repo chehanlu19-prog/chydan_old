@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.service.message.entity.RetryRule;
 import com.sunyard.woopay.service.message.mapper.RetryRuleMapper;
 import com.sunyard.woopay.service.message.service.RetryRuleService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
  * @author pigx code generator
  * @date 2022-01-10 08:59:58
  */
+@Slf4j
 @Service
 public class RetryRuleServiceImpl extends ServiceImpl<RetryRuleMapper, RetryRule> implements RetryRuleService {
 

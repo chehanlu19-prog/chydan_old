@@ -191,16 +191,18 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	 */
 	@Override
 	public QueryOrderLogPayRespDto queryOrderLogPayPage(Page page, QueryOrderLogPayReqDto queryOrderLogPayReqDto) {
-		// 获取当前登录用户信息
-		WoopayUser woopayUser = SecurityUtils.getUser();
 		// 订单查询条件
 		QueryWrapper queryWrapper = new QueryWrapper();
-		if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
-			queryWrapper.eq("merchant_id", woopayUser.getOrganId());
-		}
-		// 查询门店信息
-		if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
-			queryWrapper.eq("store_id", woopayUser.getStoreId());
+
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+			if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
+				queryWrapper.eq("merchant_id", woopayUser.getOrganId());
+			}
+			// 查询门店信息
+			if(StringUtils.isNotEmpty(woopayUser.getStoreId())){
+				queryWrapper.eq("store_id", woopayUser.getStoreId());
+			}
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOrderId())){
 			queryWrapper.like("order_id",queryOrderLogPayReqDto.getOrderId());
@@ -226,6 +228,12 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getOrderStatus())){
 			queryWrapper.eq("order_status",queryOrderLogPayReqDto.getOrderStatus());
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getStoreId())){
+			queryWrapper.eq("store_id",queryOrderLogPayReqDto.getStoreId());
+		}
+		if(StringUtils.isNotEmpty(queryOrderLogPayReqDto.getStoreName())){
+			queryWrapper.like("store_name",queryOrderLogPayReqDto.getStoreName());
 		}
 		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
 		queryWrapper.orderByDesc("order_id");

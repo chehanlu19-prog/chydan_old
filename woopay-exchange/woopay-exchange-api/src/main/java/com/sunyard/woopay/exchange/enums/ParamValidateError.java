@@ -116,8 +116,10 @@ public enum ParamValidateError implements EnumAware {
 	ORDER_PAY_NO_DEVC_INFO_ERROR("40001072", "ip及其他设备信息不能为空"),
 	OPEN_ID_NO_ERROR("40001073", "openId不能为空"),
 	STORE_ID_ERROR("40001074", "storeId门店编号不能为空"),
+	IP_FORMAT_ERROR("40001075", "ip地址格式不正确"),
 
-    //woopay新增参数非法
+
+	//woopay新增参数非法
     OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),
     OVER_TIME_ILL_ERROR("40002012", "支付超时时间{overTime}不合法"),
     OVER_TIME_LENGTH_ILL_ERROR("40002013", "支付超时时间不能小于5分钟，不能大于1440分钟！"),
@@ -163,6 +165,7 @@ public enum ParamValidateError implements EnumAware {
     PARAM_LENGTH_ERROR("PARAM_LENGTH_ERROR", "参数【%s】的长度错误"),
     PARAM_ILLEGAL_CHARACTER("PARAM_ILLEGAL_CHARACTER", "参数【%s】存在非法字符"),
     PARAM_MISS_ERROR("PARAM_MISS_ERROR", "参数【%s】必输"),
+	QUANTITY_NOT_MATCH("40002011", "商品数量必须是正整数"),
     ;
     private String code;
     private String msg;

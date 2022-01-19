@@ -19,16 +19,18 @@ package com.sunyard.woopay.service.message.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.SignRule;
 
 /**
- * 签名规则
- *
- * @author pigx code generator
- * @date 2022-01-10 08:59:58
+ * @author wd
+ * @program: woopay
+ * @description: 签名业务实现
+ * @date 2022-01-16 10:01:13
+ * @Version 1.0
  */
 public interface SignRuleService extends IService<SignRule> {
 
-    Boolean validateSign(MessageEvent messageEvent);
+    String sign(SignRule signRule, String enventContent);
+
+    Boolean validateSign(SignRule signRule, String resultJson);
 }

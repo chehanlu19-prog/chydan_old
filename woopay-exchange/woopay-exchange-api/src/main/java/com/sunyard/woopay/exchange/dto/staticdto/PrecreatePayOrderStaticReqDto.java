@@ -1,12 +1,17 @@
-package com.sunyard.woopay.exchange.dto;
+package com.sunyard.woopay.exchange.dto.staticdto;
 
 import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.RegularUtil;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateIllegalException;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.dto.DevcInfo;
+import com.sunyard.woopay.exchange.dto.MerchantRemarkDto;
+import com.sunyard.woopay.exchange.dto.PromotionInfoDto;
+import com.sunyard.woopay.exchange.dto.ScenesInfoDto;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -90,7 +95,8 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
     /**
      * 支付超时时间
      */
-    @IsInteger(min = 5, max = 1440)
+//    @IsInteger(min = 5, max = 1440)
+	@Validated
     @ApiModelProperty(value = "支付超时时间")
     private String overTime;
 
@@ -172,6 +178,13 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
 		}
 		if(StringUtils.isEmpty(scenesInfo.getStoreId())||scenesInfo.getStoreId()==null){
 			throw new ParamValidateMissException(ParamValidateError.STORE_ID_ERROR);
+		}
+		if(StringUtils.isNotEmpty(devcInfo.getIp())&&RegularUtil.regularEx(Regulars.regEx8,devcInfo.getIp())){
+			throw new ParamValidateMissException(ParamValidateError.IP_FORMAT_ERROR);
+		}
+		//支付超时时间只能是非零整数
+		if(StringUtils.isNotEmpty(overTime) && !RegularUtil.regularEx(Regulars.regEx1,overTime)){
+			throw new ParamValidateIllegalException(ParamValidateError.OVER_TIME_ILL_ERROR);
 		}
     }
 

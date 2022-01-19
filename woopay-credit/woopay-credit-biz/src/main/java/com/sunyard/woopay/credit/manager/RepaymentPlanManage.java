@@ -97,7 +97,8 @@ public class RepaymentPlanManage {
 					BeanUtils.copyProperties(repaymentPlanlist,repayPlanListRespDto);
 					repayPlanListRespDto.setCustomerName(list.getCustomerName());
 					repayPlanListRespDto.setFunderName(list.getFunderName());
-					repayPlanListRespDto.setBorrowDate(String.valueOf(list.getBorrowDate()));
+					repayPlanListRespDto.setBorrowDate(list.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					repayPlanListRespDto.setPlanRepayDate(repaymentPlanlist.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					LocalDateTime startTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(30);
 					LocalDateTime endTime = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN).plusMinutes(1410);
 					/** 如果当前时间在
@@ -120,6 +121,9 @@ public class RepaymentPlanManage {
 					}else{
 						repayPlanListRespDto.setOverdueDay(String.valueOf(repaymentPlanlist.getOverdueDay()));
 						repayPlanListRespDto.setOverdueAmt(repaymentPlanlist.getOverdueAmt());
+						if(null!=repaymentPlanlist.getActualRepayDate()){
+							repayPlanListRespDto.setActualRepayDate(repaymentPlanlist.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+						}
 					}
 					repayPlanList.add(repayPlanListRespDto);
 				}
@@ -212,7 +216,6 @@ public class RepaymentPlanManage {
 			log.error("根据还款计划编号查询还款计划，处理异常失败！！！", e);
 			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
-
 	}
 
 	/**
@@ -226,22 +229,13 @@ public class RepaymentPlanManage {
 			reqDto.validateParam();
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("pay_order_id",reqDto.getPayOrderId());
+			queryWrapper.in("repay_status",CreditRepayStatusEnum.NO_REPAY.getCode(),CreditRepayStatusEnum.OVERDUE.getCode());
 			List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
-			BigDecimal unRepayAmt = null;
+			BigDecimal unRepayAmt = BigDecimal.ZERO;
 			for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
-				if(CreditRepayStatusEnum.NO_REPAY.getCode().equals(repaymentPlan.getRepayStatus())){
-					unRepayAmt = unRepayAmt.add(repaymentPlan.getPlanRepayAmt());
-				}
+				unRepayAmt = unRepayAmt.add(repaymentPlan.getPlanRepayAmt());
 				CrRepaymentPlan updateRepayPlan = new CrRepaymentPlan();
 				BeanUtils.copyProperties(repaymentPlan,updateRepayPlan);
-				for(RefundReqDto.RefundOrderIdList list:reqDto.getRefundOrderIdList()){
-					if(reqDto.getRefundOrderIdList().size()>0){
-						//如果该笔订单发生过还款 则更新退款订单号
-						if(repaymentPlan.getRepayPlanId().equals(list.getRepayOrderId())){
-							updateRepayPlan.setRefundOrderId(list.getRefundOrderId());
-						}
-					}
-				}
 				updateRepayPlan.setRepayStatus(CreditRepayStatusEnum.REFUND_SUCCESS.getCode());
 				updateRepayPlan.setUpdatedTime(LocalDateTime.now());
 				crRepaymentPlanService.updateById(updateRepayPlan);
@@ -391,47 +385,7 @@ public class RepaymentPlanManage {
 	}
 
 	/**
-	 * 客户退款通知更新还款计划
-	 * @param payOrderId 支付订单编号
-	 * @param refundOrderId 还款订单编号
-	 * @return
-	 */
-	public boolean updateRepaymentRefund(String payOrderId,String refundOrderId,String status){
-		try {
-			//更新还款计划
-			QueryWrapper wrapper = new QueryWrapper();
-			wrapper.eq("pay_order_id",payOrderId);
-			List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(wrapper);
-			if(crRepaymentPlanList.size() <= 0 ){
-				return false;
-			}
-			for(CrRepaymentPlan list:crRepaymentPlanList){
-				if("0".equals(list.getRepayStatus())){
-					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-					crRepaymentPlan.setRepayPlanId(list.getRepayPlanId());
-					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
-					crRepaymentPlan.setRepayStatus(status);
-					crRepaymentPlan.setRefundOrderId(refundOrderId);
-					crRepaymentPlanService.updateById(crRepaymentPlan);
-				}
-				if("4".equals(list.getRepayStatus())){
-					CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-					crRepaymentPlan.setRepayPlanId(list.getRepayPlanId());
-					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
-					crRepaymentPlan.setRepayStatus(status);
-					crRepaymentPlanService.updateById(crRepaymentPlan);
-				}
-			}
-			return true;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return false;
-		}
-	}
-
-	/**
 	 * 将Date转为LocalDateTime
-	 *
 	 * @param date
 	 * @return
 	 */

@@ -29,4 +29,6 @@ import com.sunyard.woopay.service.message.entity.RetryRule;
  */
 public interface RetryRuleService extends IService<RetryRule> {
 
+
+
 }

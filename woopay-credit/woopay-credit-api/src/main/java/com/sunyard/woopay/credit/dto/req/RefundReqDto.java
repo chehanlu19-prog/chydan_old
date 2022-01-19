@@ -20,33 +20,15 @@ import java.util.List;
 @NoArgsConstructor
 public class RefundReqDto implements ApiReqContentDto {
 
-	@ApiModelProperty("退款订单号")
-	private List<RefundOrderIdList> refundOrderIdList;
-
 	@ApiModelProperty("支付订单号")
 	private String payOrderId;
-
-	@Data
-	public static class RefundOrderIdList implements ApiReqContentDto{
-		@ApiModelProperty("退款订单号")
-		private String refundOrderId;
-
-		@ApiModelProperty("还款计划编号")
-		private String repayOrderId;
-
-		@Override
-		public void validateParam() {
-			IntoException.isEmpty("退款订单号",refundOrderId);
-			IntoException.isEmpty("还款计划编号",repayOrderId);
-		}
-	}
 
 	@Override
 	public void validateParam() {
 		IntoException.isEmpty("支付订单号",payOrderId);
 	}
 
-	public static RefundReqDto build(List refundOrderIdList, String payOrderId) {
-		return new RefundReqDto(refundOrderIdList, payOrderId);
+	public static RefundReqDto build(String payOrderId) {
+		return new RefundReqDto(payOrderId);
 	}
 }

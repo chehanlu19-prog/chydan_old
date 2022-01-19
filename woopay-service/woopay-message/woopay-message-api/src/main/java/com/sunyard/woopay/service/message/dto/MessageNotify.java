@@ -41,13 +41,13 @@ public class MessageNotify implements Serializable {
 	/**
 	 * 模板内容
 	 */
-	private Map<String,String> templateParam;
+	private Map<String,Object> templateParam;
  	/**
      * 已通知次数
      */
     private int notifyCount;
 
-    public MessageNotify(NotifyTask notifyTask,MessageEvent messageEvent,MessageNotifyRequestDto messageNotifyRequestDto) {
+    public MessageNotify(NotifyTask notifyTask, MessageEvent messageEvent, MessageNotifyRequestDto messageNotifyRequestDto) {
         this.notifyTask = notifyTask;
         this.messageEvent = messageEvent;
         this.eventContent = messageNotifyRequestDto.getEventContent();
