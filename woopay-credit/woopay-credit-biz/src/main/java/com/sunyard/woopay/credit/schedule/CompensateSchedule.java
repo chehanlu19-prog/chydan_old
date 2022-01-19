@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -417,7 +418,7 @@ public class CompensateSchedule {
 			eventParam.setWechatParam(wechatParam);
 			sendNotifyReqDto.setEventParam(eventParam);
 			log.info("小程序调消息中心入参数{}"+sendNotifyReqDto);
-			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto);
+			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);
 			log.info("短信调消息中心出参数{}"+r.getData());
 			if(r.isFail() || null == r.getData()){
 				return false;
@@ -463,7 +464,7 @@ public class CompensateSchedule {
 			eventParam.setTemplateParam(map);
 			sendMessageNotifyReqDto.setEventParam(eventParam);
 			log.info("短信调消息中心入参数{}"+sendMessageNotifyReqDto);
-			R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
 			log.info("短信调消息中心出参数{}"+r.getData());
 			if(r.isFail() || null == r.getData()){
 				return false;

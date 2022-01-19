@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
@@ -87,7 +88,7 @@ public class AdjustReturnManage {
 			messageNotifyRequestDto.setEventParam(eventParam);
 			messageNotifyRequestDto.setEventContent(content);
 			log.info("组装的消息中心请求数据：{}", messageNotifyRequestDto);
-			R r = messageNotifyFeign.sendNotify(messageNotifyRequestDto);
+			R r = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 			log.info("接收到的响应结果：{}", r);
 			if (r==null || r.isFail()) {
 				return R.failed("通知营销中心失败");

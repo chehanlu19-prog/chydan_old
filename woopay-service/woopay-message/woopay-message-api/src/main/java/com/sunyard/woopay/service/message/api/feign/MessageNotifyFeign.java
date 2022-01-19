@@ -1,11 +1,12 @@
 package com.sunyard.woopay.service.message.api.feign;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
-import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 /**
  * @author wd
@@ -23,5 +24,6 @@ public interface MessageNotifyFeign {
      * @return
      */
     @PostMapping("/message/notify/sendNotify")
-    R sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest);
+    R sendNotify(@RequestBody MessageNotifyRequestDto messageNotifyRequest,@RequestHeader(SecurityConstants.FROM) String from);
+
 }
