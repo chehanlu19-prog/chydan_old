@@ -176,4 +176,28 @@ public class OrderLogFundController {
         orderLogFund.setUpdatedTime(LocalDateTime.now());
         return R.ok(orderLogFundService.updateById(orderLogFund));
     }
+
+    @Inner(value = false)
+    @ApiOperation(value = "查询提现订单", notes = "查询提现订单")
+    @RequestMapping(value = "/withdraw/query")
+    public R<OrderLogFund> queryWithdraw(@RequestParam("outOrderId") String outOrderId) {
+        return R.ok(orderLogFundService.queryRecharge(outOrderId));
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "记录提现订单", notes = "记录提现订单")
+    @PostMapping(value = "/withdraw/save")
+    R<Boolean> saveWithdraw(@RequestBody OrderLogFund orderLogFund) {
+        orderLogFund.setCreatedTime(LocalDateTime.now());
+        orderLogFund.setUpdatedTime(LocalDateTime.now());
+        return R.ok(orderLogFundService.save(orderLogFund));
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "更新提现订单", notes = "更新提现订单")
+    @PostMapping(value = "/withdraw/update")
+    R<Boolean> updateWithdraw(@RequestBody OrderLogFund orderLogFund) {
+        orderLogFund.setUpdatedTime(LocalDateTime.now());
+        return R.ok(orderLogFundService.updateById(orderLogFund));
+    }
 }

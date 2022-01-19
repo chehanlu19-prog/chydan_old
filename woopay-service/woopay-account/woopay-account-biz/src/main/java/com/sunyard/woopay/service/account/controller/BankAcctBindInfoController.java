@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.service.account.dto.req.BankAcctBindReqDto;
 import com.sunyard.woopay.service.account.manager.BankAcctBindInfoManager;
@@ -147,5 +148,19 @@ public class BankAcctBindInfoController {
     @PostMapping("/selectOrganWithdraw")
     public R selectOrganWithdraw(@RequestBody BankAcctBindReqDto bankAcctBindDto) {
         return R.ok(bankAcctBindInfoManager.selectOrganWithdraw(bankAcctBindDto));
+    }
+
+
+    /**
+     * 通过id查询银行账户绑定信息表
+     *
+     * @param bindLogId id
+     * @return R
+     */
+    @ApiOperation(value = "通过id查询", notes = "通过id查询")
+    @Inner(false)
+    @PostMapping("/queryById")
+    public R<BankAcctBindInfo> queryById(@RequestParam("bindLogId") String bindLogId) {
+        return R.ok(bankAcctBindInfoService.getById(bindLogId));
     }
 }

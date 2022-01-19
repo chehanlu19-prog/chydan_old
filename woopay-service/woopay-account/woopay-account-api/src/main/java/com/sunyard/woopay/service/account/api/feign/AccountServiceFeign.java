@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
@@ -84,7 +85,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/elec/book/query/batch")
-    R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto,@RequestHeader(SecurityConstants.FROM) String from);
+    R batchQueryElecBook(@RequestBody BookBatchQueryReqDto bookBatchQueryReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 电子账簿查询
@@ -102,7 +103,7 @@ public interface AccountServiceFeign {
      * @return
      */
     @PostMapping("/elec/book/query")
-    R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto,@RequestHeader(SecurityConstants.FROM) String from);
+    R queryElecBook(@RequestBody ElecBookBatchQueryReqDto elecBookBatchQueryReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 电子账簿创建
@@ -124,6 +125,7 @@ public interface AccountServiceFeign {
 
     /**
      * 电子账簿查询
+     *
      * @param bookQueryReqDto
      * @return
      */
@@ -150,14 +152,16 @@ public interface AccountServiceFeign {
 
     /**
      * 批量查询申请流水
+     *
      * @param applyLogQueryReqDto
      * @return
      */
-    @PostMapping("/acctlogapply/batch/query/apply" )
+    @PostMapping("/acctlogapply/batch/query/apply")
     R<List<ApplyLogQueryRespDto>> queryApplyLog(@RequestBody ApplyLogQueryReqDto applyLogQueryReqDto);
 
     /**
      * 电子账簿查询
+     *
      * @param acctNo
      * @param bookType
      * @return
@@ -167,6 +171,7 @@ public interface AccountServiceFeign {
 
     /**
      * 统计商户在途账簿记账日内退款出金总额
+     *
      * @param blngSrcId
      * @param blngSrcTp
      * @param acctDate
@@ -175,4 +180,7 @@ public interface AccountServiceFeign {
      */
     @PostMapping("/acct/count/out/pendAmt")
     R<CollectionPo> countOutPendAmt(@RequestParam("blngSrcId") String blngSrcId, @RequestParam("blngSrcTp") String blngSrcTp, @RequestParam("acctDate") String acctDate, @RequestHeader(SecurityConstants.FROM) String from);
+
+    @PostMapping("/bankacctbindinfo/queryById")
+    R<BankAcctBindInfo> queryById(@RequestParam("bindLogId") String bindLogId, @RequestHeader(SecurityConstants.FROM) String from);
 }

@@ -35,9 +35,9 @@ public class ExchangeApiController {
     @Qualifier(value = "orderAdjustService")
     private AbstractCommonReqService orderAdjustService;
 
-	@Autowired
-	@Qualifier(value = "orderRepayAdjustService")
-	private AbstractCommonReqService orderRepayAdjustService;
+    @Autowired
+    @Qualifier(value = "orderRepayAdjustService")
+    private AbstractCommonReqService orderRepayAdjustService;
 
     @Autowired
     @Qualifier(value = "queryPayOrderService")
@@ -320,6 +320,25 @@ public class ExchangeApiController {
     @PostMapping(value = "/acct/withdraw")
     public ApiRespDto<String> acctWithdraw(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
         log.info("提现请求参数:{}", JSON.toJSON(reqDto));
+        return acctWithdrawService.service(reqDto);
+    }
+
+    /**
+     * 订单退款-管理控制台
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台提现", notes = "管理控制台提现")
+    @PostMapping(value = "/acct/inner/withdraw")
+    public ApiRespDto<RefundOrderRespDto> acctWithdrawInner(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
+        log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
+        if (StringUtils.isEmpty(reqDto.getReqDate())) {
+            ParamValidateUtils.throwMissParamException("reqDate");
+        }
+        if (StringUtils.isEmpty(reqDto.getReqTime())) {
+            ParamValidateUtils.throwMissParamException("reqTime");
+        }
         return acctWithdrawService.service(reqDto);
     }
 

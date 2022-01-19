@@ -93,6 +93,14 @@ public class AcctWithdrawReqDto implements ApiReqContentDto {
     @ApiModelProperty(value = "操作者名称")
     private String operatorName;
 
+    /**
+     * 提现方式
+     */
+    @NotNull
+    @RangeValues({"0", "1"})
+    @ApiModelProperty(value = "提现方式:0-快速到账 1-普通到账")
+    private String withdrawType;
+
 
     @Override
     public void validateParam() {
