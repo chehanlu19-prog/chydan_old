@@ -6,7 +6,7 @@ set @parentIdd = @@identity;
 
 -- 菜单SQL
 insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
-values ( @parentIdd, '/core/corestoreinfo/index', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '门店信息表管理', 1);
+values ( @parentIdd, '/core/corestoreinfo/index', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '门店管理', 1);
 
 -- 按钮父菜单ID
 set @parentId = @@identity;
