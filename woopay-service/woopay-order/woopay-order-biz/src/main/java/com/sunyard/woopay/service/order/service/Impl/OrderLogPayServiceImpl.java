@@ -58,7 +58,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
-		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
+		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.NO_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());//0-不涉及 1-待还款 2-已完成 3-部分还款 4-已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
 		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
