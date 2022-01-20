@@ -328,14 +328,14 @@ public class OrderLogPay extends Model<OrderLogPay> {
     @ApiModelProperty(value = "备注")
     private Object remark;
     /**
-     * 备用1
+     * 调信贷中心更新借据及还款计划结果标志 I-初始状态  S-更新成功  F-更新失败  见：RepaymentPlanUpdateFlagEnum枚举
      */
-    @ApiModelProperty(value = "备用1")
+    @ApiModelProperty(value = "调信贷中心更新借据及还款计划结果标志：I-初始状态 S-更新成功  F-更新失败")
     private String reserve1;
     /**
-     * 备用2
+     * 通道支付流水号
      */
-    @ApiModelProperty(value = "备用2")
+    @ApiModelProperty(value = "通道支付流水号")
     private String reserve2;
     /**
      * 备用3

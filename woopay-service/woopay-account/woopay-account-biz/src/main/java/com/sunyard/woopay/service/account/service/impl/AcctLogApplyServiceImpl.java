@@ -117,15 +117,18 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
             ApplyLogQueryRespDto respDto = new ApplyLogQueryRespDto();
             BeanUtils.copyProperties(applyLogQueryReqDto, respDto);
             BeanUtils.copyProperties(acctLogApply, respDto);
-            if (!StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())) {
+            // 根据状态，返回提示信息
+            if (StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())) {
+                respDto.setApplyMsg("申请成功");
+            } else if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.ACCEPT.getCode())){
+                respDto.setApplyMsg("受理成功");
+            } else {
                 JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
                 String msg = jsonObject.getStr("msg");
                 if (StringUtils.isEmpty(msg)) {
                     msg = JSONUtil.parseObj(jsonObject.getStr("data")).getStr("responseMessage");
                 }
                 respDto.setApplyMsg(msg);
-            } else {
-                respDto.setApplyMsg("申请成功");
             }
             applyLogQueryRespDtos.add(respDto);
         }
