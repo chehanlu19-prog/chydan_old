@@ -225,7 +225,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
                 return R.failed(r.getMsg());
             } else {
                 ImageFileCollectRespDto respDto = ConvertUtils.convertData(r.getData(), ImageFileCollectRespDto.class);
-                if (StringUtils.equals(respDto.getResult(), "S")) {
+                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "A")) {
                     coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
                     coreOrganInfoMapper.updateById(coreOrganInfo);
 //					this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
@@ -260,7 +260,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             } else {
                 BindBankCardRespDto respDto = ConvertUtils.convertData(r.getData(), BindBankCardRespDto.class);
 //				UserSignApplyRespDto respDto = ConvertUtils.convertData(r.getData(), UserSignApplyRespDto.class);
-                if (StringUtils.equals(respDto.getResult(), "S")) {
+                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "A")) {
                     coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.BIND_CARD.getCode());
                     coreOrganInfoMapper.updateById(coreOrganInfo);
 
@@ -317,8 +317,6 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
      */
     @Override
     public R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo) {
-
-
         try {
             CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
             coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
