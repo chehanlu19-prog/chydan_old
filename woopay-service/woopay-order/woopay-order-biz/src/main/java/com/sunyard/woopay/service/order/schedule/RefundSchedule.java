@@ -83,7 +83,7 @@ public class RefundSchedule {
 				}
 				//根据订单号查原支付或还款的通道流水
 				QueryWrapper queryWrapper = new QueryWrapper();
-				queryWrapper.eq("order_id",orderLogPay.getOrderId());
+				queryWrapper.eq("order_id",orderLogPay.getPrntOrderId());
 				queryWrapper.eq("order_type", oriOrderType);
 				queryWrapper.eq("trx_status",GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
 				OrderLogGallery oriOrderLogGallery=orderLogGalleryService.getOne(queryWrapper);

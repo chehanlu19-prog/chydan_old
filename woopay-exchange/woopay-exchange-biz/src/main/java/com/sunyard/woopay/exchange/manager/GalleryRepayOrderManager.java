@@ -426,6 +426,7 @@ public class GalleryRepayOrderManager {
 				PayOrderUpdateReqDto payReqDto = new PayOrderUpdateReqDto();
 				payReqDto.setOrderId(subOrder.getOrderId());
 				payReqDto.setOrderStatus(OrderStatusEnum.PAYING.getCode());
+				payReqDto.setGalleryId(galleryOrderId);
 				payReqDto.setOrderStatusDesc(OrderStatusEnum.PAYING.getMsg());
 				log.info("更新支付流水状态为支付中,orderId={}",subOrder.getOrderId());
 				woopayOrderFeign.updateById(payReqDto);
