@@ -1,7 +1,10 @@
 package com.sunyard.woopay.exchange.dto;
 
 import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.Pattern;
+import com.sunyard.woopay.common.core.annotation.RangeLength;
 import com.sunyard.woopay.common.core.annotation.Validated;
+import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
@@ -25,6 +28,8 @@ public class OrderAdjustReqDto implements ApiReqContentDto {
 	 * 订单编号
 	 */
 	@NotNull
+	@Pattern(regexp = Regulars.regEx2)
+	@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="订单编号")
 	private String orderId;
 
