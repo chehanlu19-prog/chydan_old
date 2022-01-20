@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
@@ -332,6 +333,10 @@ public class RefundNotifyManager {
 	 * @throws UnsupportedEncodingException
 	 */
 	private R notifyMerchant(OrderLogRefund orderLogRefund) throws UnsupportedEncodingException {
+		if(StringUtils.isEmpty(orderLogRefund.getNotifyUrl())){
+			log.info("商家退款通知地址为空，不发送消息通知！");
+			return R.ok();
+		}
 		//查询父退款订单信息
 		OrderRefundQueryReqDto refundQueryReqDto = new OrderRefundQueryReqDto();
 		refundQueryReqDto.setRefundId(orderLogRefund.getPrntRefundId());

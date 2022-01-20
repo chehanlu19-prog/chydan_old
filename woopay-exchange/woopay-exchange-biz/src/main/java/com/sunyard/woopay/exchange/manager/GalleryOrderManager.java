@@ -17,12 +17,15 @@ import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
 import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecAcctQueryRespDto;
 import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
@@ -38,6 +41,7 @@ import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringEscapeUtils;
@@ -392,12 +396,36 @@ public class GalleryOrderManager {
 			payApiDto.setPayeeAccountNumber("");
 			//组分账结算域
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
-			//手续费分账结算域-金额为0时则不送手续费的分账结算域
+		/*	//注释原代码
 			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)==1){
 				SplitItem splitGalleryFee = new SplitItem();
 				splitGalleryFee.setSplitTxSN(sequence.nextNo());
 				splitGalleryFee.setSplitUserID("007441");
 				splitGalleryFee.setSplitAccountNumber("0001");
+				splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
+				splitItems.add(splitGalleryFee);
+			}*/
+			//手续费分账结算域-金额为0时则不送手续费的分账结算域
+			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)==1){
+				R coreResult = coreFeign.getPTDetail(SecurityConstants.FROM_IN);
+				log.info("查平台信息出参{}",coreResult);
+				if(coreResult.isFail() || coreResult.getData() == null){
+					throw new OrderException("查平台信息失败"+coreResult.getMsg());
+				}
+				CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
+				//查询营销付款账户
+				BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
+				bookQueryReqDto.setBlngSrcId(coreOrganInfo.getOrganId());
+				bookQueryReqDto.setBookType(AcctBookTypeEnum.CHANNEL_FEE_BOOK.getCode());
+				log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
+				R<BookQueryRespDto> platResult = accountServiceFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+				log.info("营销查询付款账户信息出参：{}",platResult);
+				if(platResult.isFail() || platResult.getData() == null){
+					throw new OrderException("查询到平台通道手续费账户信息："+platResult.getMsg());
+				}
+				SplitItem splitGalleryFee = new SplitItem();
+				splitGalleryFee.setSplitTxSN(sequence.nextNo());
+				splitGalleryFee.setSplitUserID(platResult.getData().getOutUserId());
 				splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
 				splitItems.add(splitGalleryFee);
 			}
