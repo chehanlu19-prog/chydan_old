@@ -413,7 +413,7 @@ public class GalleryOrderManager {
 				if(coreResult.isFail() || coreResult.getData() == null){
 					throw new OrderException("查平台信息失败"+coreResult.getMsg());
 				}
-//				CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
+				//CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
 				Map coreOrganInfo = (Map) coreResult.getData();
 				//查询营销付款账户
 				BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();

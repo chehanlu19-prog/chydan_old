@@ -163,7 +163,7 @@ public class PayNotifyManager {
 				if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
 					CustBorrowCancelReqDto custBorrowCancelReqDto = new CustBorrowCancelReqDto();
 					custBorrowCancelReqDto.setOrderId(orderLogPay.getOrderId());
-					R r1 = intoFeign.borrowCancel(custBorrowCancelReqDto);
+					R r1 = intoFeign.borrowCancel(custBorrowCancelReqDto,SecurityConstants.FROM_IN);
 					if(r1.isFail()){
 						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
 					}else {
