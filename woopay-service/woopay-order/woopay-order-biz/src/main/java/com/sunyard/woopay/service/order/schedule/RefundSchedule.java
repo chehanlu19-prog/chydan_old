@@ -2,10 +2,7 @@ package com.sunyard.woopay.service.order.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -13,7 +10,11 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.channel.dto.request.RefundDto;
+import com.sunyard.woopay.service.channel.dto.request.SplitItem;
 import com.sunyard.woopay.service.channel.dto.response.RefundResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
@@ -32,6 +33,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -52,6 +54,9 @@ public class RefundSchedule {
 
 	@Autowired
 	private RefundNotifyManager refundNotifyManager;
+
+	@Autowired
+	private AccountServiceFeign accountFeign;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
@@ -75,16 +80,15 @@ public class RefundSchedule {
 			try {
 				//1.根据源支付订单号，源外部订单号查询支付订单流水号
 				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
-				String oriOrderType = "";
-				if(orderLogRefund.getRefundType().equals("00")){ //退支付单
-					oriOrderType = OrderTypeEnum.PAY.getCode();
-				}else if(orderLogRefund.getRefundType().equals("01")) { //退还款单
-					oriOrderType = OrderTypeEnum.REPAY.getCode();
-				}
 				//根据订单号查原支付或还款的通道流水
 				QueryWrapper queryWrapper = new QueryWrapper();
-				queryWrapper.eq("order_id",orderLogPay.getPrntOrderId());
-				queryWrapper.eq("order_type", oriOrderType);
+				if(orderLogRefund.getRefundType().equals("00")){ //退支付单
+					queryWrapper.eq("order_type", OrderTypeEnum.PAY.getCode());
+					queryWrapper.eq("order_id",orderLogPay.getOrderId());
+				}else if(orderLogRefund.getRefundType().equals("01")) { //退还款单
+					queryWrapper.eq("order_id",orderLogPay.getPrntOrderId());
+					queryWrapper.eq("order_type", OrderTypeEnum.REPAY.getCode());
+				}
 				queryWrapper.eq("trx_status",GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
 				OrderLogGallery oriOrderLogGallery=orderLogGalleryService.getOne(queryWrapper);
 				if(oriOrderLogGallery == null){
@@ -98,7 +102,7 @@ public class RefundSchedule {
 					continue;
 				}
 				//中金退款-商户退回客户首付金额
-				RefundDto refundDto=refundDto(orderLogRefund,refundLogGallery.getGalleryOrderId(),oriOrderLogGallery.getGalleryOrderId(),orderLogPay);
+				RefundDto refundDto=refundDto(orderLogRefund,refundLogGallery.getGalleryOrderId(),oriOrderLogGallery,orderLogPay);
 				log.info("中金通道退款入参：{}",refundDto);
 				R result = cpcnServiceFeign.refund(refundDto, SecurityConstants.FROM_IN);
 				log.info("中金通道退款出参：{}",result);
@@ -142,12 +146,37 @@ public class RefundSchedule {
 		log.info("执行中金退款结束：");
 	}
 
-	public RefundDto refundDto(OrderLogRefund orderLogRefund,String galleryOrderId,String oriGalleryOrderId,OrderLogPay orderLogPay){
+	public RefundDto refundDto(OrderLogRefund orderLogRefund,String galleryOrderId,OrderLogGallery oriOrderLogGallery,OrderLogPay orderLogPay){
 		RefundDto refundDto = new RefundDto();
 		refundDto.setTxSN(galleryOrderId);//退款交易流水号
-		refundDto.setPaymentTxSN(oriGalleryOrderId);//原支付交易流水号
+		refundDto.setPaymentTxSN(oriOrderLogGallery.getGalleryOrderId());//原支付交易流水号
 		refundDto.setSourceTxTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));//原支付交易时间,格式：yyyyMMdd
 		refundDto.setAmount(orderLogRefund.getOrderShRefundAmt().toString());//退款金额，单位：分，不能大于可退款金额
+
+		//退还款时，需组分账结算域，确认那个资方作为付款方
+		if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
+			//查询营销付款账户
+			BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
+			bookQueryReqDto.setBlngSrcId(orderLogRefund.getFunderId());
+			bookQueryReqDto.setBookType(AcctBookTypeEnum.FUNDER_BOOK.getCode());
+			log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
+			R<BookQueryRespDto> funderResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+			log.info("营销查询付款账户信息出参：{}",funderResult);
+			if(funderResult.isFail()){
+				throw new OrderException(funderResult.getMsg());
+			}
+			if(funderResult.getData() == null){
+				throw new OrderException("未查询到资方账户信息！");
+			}
+			ArrayList<SplitItem> splitItems = new ArrayList<>();
+			SplitItem splitMchFee = new SplitItem();
+			splitMchFee.setSplitTxSN(galleryOrderId);
+			splitMchFee.setSplitUserID(funderResult.getData().getOutUserId());
+			splitMchFee.setSplitAmount(orderLogRefund.getOrderShRefundAmt().toString());
+			splitItems.add(splitMchFee);
+			refundDto.setSplitItemsList(splitItems);
+		}
+
 		return refundDto;
 	}
 	/**
