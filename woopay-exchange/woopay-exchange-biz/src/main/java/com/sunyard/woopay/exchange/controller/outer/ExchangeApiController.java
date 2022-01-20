@@ -320,6 +320,9 @@ public class ExchangeApiController {
     @PostMapping(value = "/acct/withdraw")
     public ApiRespDto<String> acctWithdraw(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
         log.info("提现请求参数:{}", JSON.toJSON(reqDto));
+        if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "0")) {
+            ParamValidateUtils.throwIllegalParamException("operatorSource");
+        }
         return acctWithdrawService.service(reqDto);
     }
 
@@ -338,6 +341,9 @@ public class ExchangeApiController {
         }
         if (StringUtils.isEmpty(reqDto.getReqTime())) {
             ParamValidateUtils.throwMissParamException("reqTime");
+        }
+        if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "1")) {
+            ParamValidateUtils.throwIllegalParamException("operatorSource");
         }
         return acctWithdrawService.service(reqDto);
     }

@@ -33,14 +33,14 @@ public interface WoopayOrderFeign {
     @PostMapping("/ord/pay/update")
     R updateById(@RequestBody PayOrderUpdateReqDto reqDto);
 
-	/**
-	 * 修改支付订单流水表
-	 *
-	 * @param reqDto 有From_in
-	 * @return
-	 */
-	@PostMapping("/ord/pay/update")
-	R updateByIdAddFromIn(@RequestBody PayOrderUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+    /**
+     * 修改支付订单流水表
+     *
+     * @param reqDto 有From_in
+     * @return
+     */
+    @PostMapping("/ord/pay/update")
+    R updateByIdAddFromIn(@RequestBody PayOrderUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 创建支付订单流水表
@@ -249,7 +249,7 @@ public interface WoopayOrderFeign {
     R payStaticOrderQueryInfo(@RequestBody PayStaticOrderQueryReqDto reqDto);
 
     @RequestMapping(value = "/orderlogfund/withdraw/query")
-    R<OrderLogFund> queryWithdraw(String outOrderId);
+    R<OrderLogFund> queryWithdraw(@RequestParam("outOrderId") String outOrderId);
 
 
     @PostMapping(value = "/orderlogfund/withdraw/save")

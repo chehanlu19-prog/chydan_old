@@ -10,12 +10,14 @@ import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * @author pigx archetype
  *         <p>
  *         项目启动类
  */
+@EnableAsync
 @EnableWoopaySwagger2
 @SpringCloudApplication
 @EnableWoopayFeignClients

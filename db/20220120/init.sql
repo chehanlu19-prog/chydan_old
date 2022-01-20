@@ -16,3 +16,13 @@ INSERT INTO `sys_menu` VALUES (11603,'订单调整记录表查看','order_orderl
 
 /*删除原营销订单管理*/
 DELETE FROM sys_menu WHERE menu_id in (select menu_id from (SELECT menu_id FROM woopayx.sys_menu where menu_id=10450 or parent_id=10450) as temp);
+
+ALTER TABLE `woopayx`.`order_log_fund`
+CHANGE COLUMN `RESERVE1` `RESERVE1` VARCHAR(64) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_0900_ai_ci' NULL DEFAULT NULL COMMENT '提现方式:0-快速到账 1-普通到账' ;
+
+ALTER TABLE `woopayx`.`order_log_fund`
+ADD UNIQUE INDEX `order_log_fund_idx_1` (`OUT_ORDER_ID` ASC, `action_type` ASC) VISIBLE;
+
+ALTER TABLE `woopayx`.`order_log_fund`
+ADD INDEX `order_log_fund_idx_2` (`action_type` ASC, `BLNG_SRC_ID` ASC) INVISIBLE;
+

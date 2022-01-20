@@ -181,7 +181,7 @@ public class OrderLogFundController {
     @ApiOperation(value = "查询提现订单", notes = "查询提现订单")
     @RequestMapping(value = "/withdraw/query")
     public R<OrderLogFund> queryWithdraw(@RequestParam("outOrderId") String outOrderId) {
-        return R.ok(orderLogFundService.queryRecharge(outOrderId));
+        return R.ok(orderLogFundService.queryWithdraw(outOrderId));
     }
 
     @Inner(value = false)
