@@ -26,7 +26,7 @@
 		<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
 			<!--日志文件输出的文件名-->
 			<FileNamePattern>${LOG_HOME}/%d{yyyy-MM-dd}/${APP_NAME}.%i.log</FileNamePattern>
-			<maxFileSize>5MB</maxFileSize>
+			<maxFileSize>50MB</maxFileSize>
 			<MaxHistory>30</MaxHistory>
 			<totalSizeCap>10GB</totalSizeCap>
 		</rollingPolicy>
