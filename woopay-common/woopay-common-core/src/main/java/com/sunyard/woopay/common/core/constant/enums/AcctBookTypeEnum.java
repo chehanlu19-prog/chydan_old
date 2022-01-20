@@ -16,7 +16,8 @@ public enum AcctBookTypeEnum implements EnumAware {
 	PLAT_BOOK("04", "服务费账簿"),
 	FUNDER_BOOK("05", "资方账簿"),
     FREE_BOOK("06", "冻结账簿"),
-    PEND_BOOK("07", "在途账簿");
+    PEND_BOOK("07", "在途账簿"),
+    CHANNEL_FEE_BOOK("08", "通道手续费账簿");
 
     private String code;
     private String msg;

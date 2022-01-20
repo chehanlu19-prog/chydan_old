@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -215,6 +216,9 @@ public class OpenElecBookManager {
         try {
             log.info("收到电子账簿创建请求:{}", JSONUtil.toJsonStr(elecBookCreateReqDto));
             elecBookCreateReqDto.validateParam();
+            if(AcctBookTypeEnum.get(elecBookCreateReqDto.getBookType()) == null){
+                return R.failed("暂不支持该类型电子账簿创建！");
+            }
             // 查询电子账户信息
             AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
                     Wrappers.<AcctInfoMain>query().lambda().eq(AcctInfoMain::getAcctNo, elecBookCreateReqDto.getAcctNo()));
@@ -225,15 +229,10 @@ public class OpenElecBookManager {
             // 校验电子账簿是否已经完成创建
             List<AcctInfoElecBook> acctInfoElecBooks = acctInfoElecBookService.list(
                     Wrappers.<AcctInfoElecBook>query().lambda()
-                            .eq(AcctInfoElecBook::getAcctNo, elecBookCreateReqDto.getAcctNo()));
-            for (AcctInfoElecBook elecBook : acctInfoElecBooks) {
-                // 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿
-                if (StringUtils.equals(elecBook.getBookType(), elecBookCreateReqDto.getBookType())
-                        && (StringUtils.equals(elecBook.getBookType(), "01") || StringUtils.equals(elecBook.getBookType(), "02") ||
-                        StringUtils.equals(elecBook.getBookType(), "03") || StringUtils.equals(elecBook.getBookType(), "04") ||
-                        StringUtils.equals(elecBook.getBookType(), "05"))){
-                    return R.failed("电子账簿已创建，不可重复创建！");
-                }
+                            .eq(AcctInfoElecBook::getAcctNo, elecBookCreateReqDto.getAcctNo())
+                            .eq(AcctInfoElecBook::getBookType, elecBookCreateReqDto.getBookType()));
+            if(acctInfoElecBooks.size() > 0){
+                return R.failed("电子账簿已创建，不可重复创建！");
             }
             // 创建电子账簿
             AcctInfoElecBook acctInfoElecBook = new AcctInfoElecBook();
