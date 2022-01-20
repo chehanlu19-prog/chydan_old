@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.service.Impl;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
@@ -17,13 +18,14 @@ import com.sunyard.woopay.data.builder.OrderLogFundBuilder;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.data.entity.OrderLogWithdraw;
 import com.sunyard.woopay.exchange.dto.AcctWithdrawReqDto;
+import com.sunyard.woopay.exchange.dto.AcctWithdrawRespDto;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
-import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
@@ -33,7 +35,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
@@ -58,6 +59,9 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
     @Autowired
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
+
+    @Autowired
+    private AsynWithdrawService asynWithdrawService;
 
     @Override
     public void bizValidate(ApiReqDto request, AcctWithdrawReqDto reqContentDto, Map<String, Object> context) {
@@ -139,14 +143,31 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
             log.error("订单服务下单-(提现)失败:{}", r.getMsg());
             throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
+        AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
         // 下单成功后先去账户中心扣除提现金额
-//        accountServiceFeign.tradeAcctRecord()
-//        saveAcctWithdraw(withdrawElecBook, reqContentDto);
+        R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
+        if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
+            throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
+        }
+        // 记账成功更新提现状态
+        orderLogFund.setAcctStatus("1");
+        woopayOrderFeign.updateWithdraw(orderLogFund);
+        // 异步发送中金执行提现
+        asynWithdrawService.execute(orderLogFund, bookQueryRespDto);
+        AcctWithdrawRespDto result = new AcctWithdrawRespDto(orderLogFund.getOutOrderId(), orderLogFund.getOrderId(), orderLogFund.getActionAmt(), orderLogFund.getAcctStatus());
+        return ApiRespDto.success().build(result);
+    }
 
-        //调通道前置接口去提现
-        // TODO: 2021/12/1
-
-        return null;
+    private AmtTradeAcctReqDto pack(OrderLogFund orderLogFund, BookQueryRespDto bookQueryRespDto) {
+        AmtTradeAcctReqDto condition = new AmtTradeAcctReqDto();
+        condition.setBlngSrcTp(orderLogFund.getBlngSrcTp());
+        condition.setBlngSrcId(orderLogFund.getBlngSrcId());
+        condition.setGalleryId(bookQueryRespDto.getGalleryId());
+        condition.setBookType(orderLogFund.getBookType());
+        condition.setTrxScenes(AcctTrxScenesEnum.WITHDRAWAL.getCode());
+        condition.setOrderId(orderLogFund.getOrderId());
+        condition.setAcctAmt(orderLogFund.getActionAmt().toString());
+        return condition;
     }
 
     private OrderLogFund pack(ApiReqDto request, AcctWithdrawReqDto reqContentDto, BookQueryRespDto bookQueryRespDto, CoreOrganInfo coreOrganInfo, BankAcctBindInfo bankAcctBindInfo) {
@@ -201,27 +222,6 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
                 .bankId(bankAcctBindInfo.getBankId())
                 .reserve1(reqContentDto.getWithdrawType())
                 .build();
-
     }
-
-    //在订单中心生成提现订单
-    private void saveAcctWithdraw(ElecBookBatchQueryRespDto.ElecBook withdrawElecBook, AcctWithdrawReqDto reqContentDto) {
-        OrderLogWithdraw orderLogWithdraw = new OrderLogWithdraw();
-        orderLogWithdraw.setOrderId("");//订单编号
-        orderLogWithdraw.setOutOrderId(reqContentDto.getOutWithdrawId());//外部订单编号
-        orderLogWithdraw.setRequestTime(LocalDateTime.now());//请求时间
-        orderLogWithdraw.setBizScenes("06");//支付场景-提现
-        orderLogWithdraw.setBlngSrcTp(reqContentDto.getBlngSrcTp());//所属源类型
-        orderLogWithdraw.setBlngSrcId(reqContentDto.getBlngSrcId());//所属源编号
-        orderLogWithdraw.setAcctNo(reqContentDto.getAcctNo());//账簿号
-//		orderLogWithdraw.setAmt(reqContentDto.getAmt());//提现金额
-        orderLogWithdraw.setBkAcctId(reqContentDto.getBindLogId());//银行收款账户编号
-        orderLogWithdraw.setCurrency("CNY");//币种
-        orderLogWithdraw.setOrderStatus("00");//订单状态-已受理
-        orderLogWithdraw.setCreatedTime(LocalDateTime.now());//创建时间
-        //调用订单中心提现订单创建接口
-        // TODO: 2021/12/8
-    }
-
 
 }

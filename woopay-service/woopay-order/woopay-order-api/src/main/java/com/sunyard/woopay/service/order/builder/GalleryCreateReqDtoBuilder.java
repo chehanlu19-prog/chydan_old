@@ -19,7 +19,7 @@ public class GalleryCreateReqDtoBuilder extends GalleryCreateReqDto {
         return new GalleryCreateReqDtoBuilder();
     }
 
-    public static GalleryCreateReqDtoBuilder init(OrderLogFund orderLogFund, ElecBookPo elecBookPo) {
+    public static GalleryCreateReqDtoBuilder initRecharge(OrderLogFund orderLogFund, ElecBookPo elecBookPo) {
         GalleryCreateReqDtoBuilder builder = instance();
         builder.setOrderId(orderLogFund.getOrderId());
         builder.setOrderType("02");
@@ -36,4 +36,13 @@ public class GalleryCreateReqDtoBuilder extends GalleryCreateReqDto {
     public GalleryCreateReqDto build() {
         return BeanUtils.copyProperties(this, GalleryCreateReqDto.class);
     }
+
+    public static GalleryCreateReqDtoBuilder initWithdraw(OrderLogFund orderLogFund) {
+        GalleryCreateReqDtoBuilder builder = instance();
+        builder.setOrderId(orderLogFund.getOrderId());
+        builder.setOrderType("02");
+        builder.setPyerNo(orderLogFund.getBlngSrcId());
+        builder.setPyeeNo(orderLogFund.getBlngSrcId());
+        builder.setAmt(orderLogFund.getActionAmt());
+        return builder;    }
 }
