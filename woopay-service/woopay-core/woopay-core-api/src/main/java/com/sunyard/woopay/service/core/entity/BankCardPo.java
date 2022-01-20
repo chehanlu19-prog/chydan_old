@@ -13,6 +13,10 @@ public class BankCardPo {
 	 */
 	@ApiModelProperty(value = "银行编码")
 	private String bankID;
+
+	@ApiModelProperty(value = "银行名称")
+	private String bankName;
+
 	private String userID;
 
 	@ApiModelProperty(value = "城市")

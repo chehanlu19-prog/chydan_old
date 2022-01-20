@@ -1,4 +1,7 @@
 
+-- ----------------------------
+-- 门店信息表
+-- ----------------------------
 CREATE TABLE `woopayx`.`core_store_info` (
   `ID` VARCHAR(32) NOT NULL,
   `ORGAN_ID` VARCHAR(32) NOT NULL COMMENT '机构编号',
@@ -17,7 +20,9 @@ CREATE TABLE `woopayx`.`core_store_info` (
 COMMENT = '门店信息表';
 
 
-
+-- ----------------------------
+-- 二维码信息表
+-- ----------------------------
 CREATE TABLE `woopayx`.`core_code_info` (
   `ID` VARCHAR(32) NOT NULL COMMENT '编号',
   `CODE_ID` VARCHAR(32) NOT NULL COMMENT '二维码编号',
@@ -30,7 +35,9 @@ CREATE TABLE `woopayx`.`core_code_info` (
   PRIMARY KEY (`ID`))
 COMMENT = '静态二维码表';
 
-
+-- ----------------------------
+-- 门店二维码绑定关系表
+-- ----------------------------
 CREATE TABLE `woopayx`.`core_code_bind_info` (
   `STORE_ID` VARCHAR(32) NOT NULL COMMENT '门店编号（主键）',
   `CODE_ID` VARCHAR(32) NOT NULL COMMENT '二维码编号',
@@ -39,7 +46,9 @@ CREATE TABLE `woopayx`.`core_code_bind_info` (
   `UPDATED_TIME` DATETIME NULL COMMENT '更新时间')
 COMMENT = '静态码绑定关系表';
 
-
+-- ----------------------------
+-- 业务文件表
+-- ----------------------------
 CREATE TABLE `woopayx`.`core_biz_file` (
   `ID` VARCHAR(32) NOT NULL COMMENT '编号',
   `ORGAN_ID` VARCHAR(32) NOT NULL COMMENT '机构编号',
@@ -57,39 +66,36 @@ CREATE TABLE `woopayx`.`core_biz_file` (
   PRIMARY KEY (`ID`))
 COMMENT = '业务文件表';
 
+-- ----------------------------
+-- 部门表，增加部门类型字段
+-- ----------------------------
 ALTER TABLE `woopayx`.`sys_dept` 
 ADD COLUMN `DEPT_TYPE` CHAR(2) NULL COMMENT '部门类型' AFTER `ORGAN_TYPE`;
 
+-- ----------------------------
+-- 角色表，增加机构编号、机构类型字段
+-- ----------------------------
 ALTER TABLE `woopayx`.`sys_role` 
 ADD COLUMN `ORGAN_ID` VARCHAR(32) NULL COMMENT '机构编号' AFTER `TENANT_ID`,
 ADD COLUMN `ORGAN_TYPE` CHAR(2) NULL COMMENT '机构类型' AFTER `ORGAN_ID`;
 
-
+-- ----------------------------
+-- 用户表，增加门店编号字段
+-- ----------------------------
 ALTER TABLE `woopayx`.`sys_user` 
 ADD COLUMN `STORE_ID` VARCHAR(32) NULL COMMENT '门店编号' AFTER `ORGAN_TYPE`;
 
-/*退款表，增加门店编号、门店名称*/
+-- ----------------------------
+-- 退款订单日志表，增加门店编号、门店名称字段
+-- ----------------------------
 ALTER TABLE `woopayx`.`order_log_refund`
 ADD COLUMN `STORE_ID` VARCHAR(64) NULL COMMENT '门店编号' AFTER `NOTIFY_CREDIT_STATUS`;
-
 ALTER TABLE `woopayx`.`order_log_refund`
 ADD COLUMN `STORE_NAME` VARCHAR(64) NULL COMMENT '门店名称' AFTER `STORE_ID`;
 
-INSERT INTO `woopayx`.`sys_dict_item` (`id`, `dict_id`, `value`, `label`, `type`
-  , `description`, `sort`, `create_time`, `update_time`, `remarks`
-  , `del_flag`, `tenant_id`)
-VALUES ('1397', '226', '00', '普通部门', 'dept_type'
-  , '普通部门', '0', '2022-01-15 14:58:28', '2022-01-15 14:58:28', ''
-  , '0', '1');
-
-INSERT INTO `woopayx`.`sys_dict_item` (`id`, `dict_id`, `value`, `label`, `type`
-  , `description`, `sort`, `create_time`, `update_time`, `remarks`
-  , `del_flag`, `tenant_id`)
-VALUES ('1398', '226', '00', '线下门店部门', 'dept_type'
-  , '线下门店部门', '1', '2022-01-15 14:58:28', '2022-01-15 14:58:28', ''
-  , '0', '1');
-
-INSERT INTO `woopayx`.`sys_dict` (`id`, `type`, `description`, `create_time`, `update_time`
-  , `remarks`, `system`, `del_flag`, `tenant_id`)
-VALUES ('226', 'dept_type', '部门类型', '2022-01-15 14:58:28', '2022-01-15 14:58:28'
-  , '', '0', '0', '1');
+-- ----------------------------
+-- 数据字典表，增加部门类型字段，00-普通门店，01-线下门店
+-- ----------------------------
+INSERT INTO `woopayx`.`sys_dict_item` (`id`, `dict_id`, `value`, `label`, `type`, `description`, `sort`, `create_time`, `update_time`, `remarks`, `del_flag`, `tenant_id`) VALUES ('1397', '226', '00', '普通部门', 'dept_type', '普通部门', '0', '2022-01-15 14:58:28', '2022-01-15 14:58:28', '', '0', '1');
+INSERT INTO `woopayx`.`sys_dict_item` (`id`, `dict_id`, `value`, `label`, `type`, `description`, `sort`, `create_time`, `update_time`, `remarks`, `del_flag`, `tenant_id`) VALUES ('1398', '226', '01', '线下门店部门', 'dept_type', '线下门店部门', '1', '2022-01-15 14:58:28', '2022-01-15 14:58:28', '', '0', '1');
+INSERT INTO `woopayx`.`sys_dict` (`id`, `type`, `description`, `create_time`, `update_time`, `remarks`, `system`, `del_flag`, `tenant_id`) VALUES ('226', 'dept_type', '部门类型', '2022-01-15 14:58:28', '2022-01-15 14:58:28', '', '0', '0', '1');

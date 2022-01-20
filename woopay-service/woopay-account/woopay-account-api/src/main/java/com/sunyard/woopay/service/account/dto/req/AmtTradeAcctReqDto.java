@@ -35,7 +35,7 @@ public class AmtTradeAcctReqDto implements Serializable,Validate {
     private String bookType;
 
     @NotNull
-    @ApiModelProperty(value="交易场景：01-支付 02-退款 03-充值 04-提现")
+    @ApiModelProperty(value="交易场景")
     private String trxScenes;
 
     @NotNull

@@ -55,6 +55,9 @@ public class PayNotifyManager {
 	@Autowired
 	private IntoFeign intoFeign;
 
+	@Autowired
+	private PayOrderMessage payOrderMessage;
+
 	private final OrderLogPayService orderLogPayService;
 
 	private final OrderLogGalleryService orderLogGalleryService;
@@ -196,6 +199,7 @@ public class PayNotifyManager {
 				log.info("更新支付订单流水表的额度变更状态失败！");
 			}
 			//todo 调消息中心，通知商户或者woopay支付结果
+			payOrderMessage.sendToMessageNotify(orderLogPay);
 			return R.ok();
 		} catch (Exception e) {
 			log.error("支付结果通知失败！", e);
@@ -289,6 +293,7 @@ public class PayNotifyManager {
 			orderLogPay.setRespMsg(reqDto.getRespMsg());
 			orderLogPay.setOrderPayTime(reqDto.getResponseTime());
 			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+				orderLogPay.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());
 				orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
 				orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
 			}
@@ -310,7 +315,7 @@ public class PayNotifyManager {
 				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
 				repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
 				repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
-				repayPlan.setRepayOrderId(orderLogPay.getRepayOriOrderId());
+				repayPlan.setRepayOrderId(orderLogPay.getOrderId());
 				repayPlanList.add(repayPlan);
 				//临时存放通道支付流水号
 				orderLogPay.setReserve2(reqDto.getGalleryPayNo());

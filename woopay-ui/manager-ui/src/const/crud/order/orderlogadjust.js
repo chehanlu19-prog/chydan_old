@@ -14,7 +14,7 @@ export const tableOption = {
 	  {
       "type": "input",
       "label": "订单调整编号",
-      "prop": "agjustId",
+      "prop": "adjustId",
       "span": 12
     },	  {
       "type": "input",

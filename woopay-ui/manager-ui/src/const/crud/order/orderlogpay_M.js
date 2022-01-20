@@ -27,6 +27,7 @@ export const tableOption = {
       "prop": "outOrderId",
       "span": 12,
       search:true,
+      searchLabelWidth:100,
     },	  {
       "type": "select",
       "label": "业务渠道",

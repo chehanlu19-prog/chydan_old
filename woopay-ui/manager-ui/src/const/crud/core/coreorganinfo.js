@@ -488,6 +488,11 @@ export const tableOptionCorporation = {
               message: '请选择绑定银行',
             }],
         },
+		{
+		  "type": "input",
+		  "prop": "bankName",
+          display:false
+		},
         {
           "type": "input",
           "label": "支行名称",

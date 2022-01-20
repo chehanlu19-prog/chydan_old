@@ -160,10 +160,10 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		//去重复，一个商户下门店编号不允许重复
 
 		if (countStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null,null)){
-			return R.failed("新增失败！门店编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+			return R.failed("新增失败！门店编号【"+coreStoreInfo.getStoreId()+"】"+"商户门店已创建！");
 		}
 		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName(),null)){
-			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"商户门店已创建！");
 		}
 //		coreStoreInfo.setStoreId(sequence.nextNo());
 		coreStoreInfo.setId(sequence.nextNo());
@@ -189,10 +189,10 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
 		CoreStoreInfo result=getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null);
 		if (result!=null&&!result.getId().equals(coreStoreInfo.getId())){
-			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"门店已创建！");
+			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+"门店已创建！");
 		}
 		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName(),coreStoreInfo.getId())){
-			return R.failed("修改失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+			return R.failed("修改失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"商户门店已创建！");
 		}
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
 		if (!this.updateById(coreStoreInfo)){
@@ -658,7 +658,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 				}
 
 			}
-			log.info("记录成功的条数进行入库");
+			log.info("记录成功的条数进行入库,条数:{}条",verifyResults.size());
 			if(verifyResults.size()>0){
 				succCount=verifyResults.size();
 				//导入失败
@@ -718,7 +718,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			Map<String,String> resultMap=new HashMap<>();
 			resultMap.put("filename",filename);
 			resultMap.put("bucket",ossProperties.getBucketName());
-			return R.ok(resultMap);
+			return R.ok(resultMap,"需要导入门店总数："+countSum+"条,导入成功数："+succCount+"条！请查看结果文件");
 		} catch (IOException e) {
 			e.printStackTrace();
 			log.info("导入失败！错误信息{}",e.getMessage());
