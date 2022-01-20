@@ -208,9 +208,9 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		paymentOrderInfoDto.setSumAmt(reqContentDto.getSumAmt());
 		paymentOrderInfoDto.setNum(String.valueOf(reqContentDto.getSubOrderSize()));
 		List<PaymentOrderInfoDto.SubOrderList> subOrderList = new ArrayList<>();
-		PaymentOrderInfoDto.SubOrderList subOrder = new PaymentOrderInfoDto.SubOrderList();
 		List<SubRrecreateRepayOrderInfoDto> subRrecreateRepayOrderInfoDtoList = reqContentDto.getSubOrderList();
 		for (SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfo : subRrecreateRepayOrderInfoDtoList) {
+			PaymentOrderInfoDto.SubOrderList subOrder = new PaymentOrderInfoDto.SubOrderList();
 			//根据还款计划编号查询借据和还款计划信息
 			R r = intoFeign.queryRepaymentById(subRrecreateRepayOrderInfo.getRepayPlanId());
 			repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);

@@ -92,9 +92,9 @@ public class QueryPayOrderInfoServiceImpl extends AbstractCommonReqService<Query
 		queryPayOrderRespOrderInfoDto.setMerchantName(orderLogPay.getMerchantName());//商户名称
 		queryPayOrderRespOrderInfoDto.setDisableStg(orderLogPay.getDisableStg());//禁用分期标识
 		queryPayOrderInfoRespDto.setOrderInfo(queryPayOrderRespOrderInfoDto);
-
-		queryPayOrderInfoRespDto.setBillDate(orderLogPay.getOrderPayTime().substring(0,8));
-
+		if(StringUtils.isNotEmpty(orderLogPay.getOrderPayTime())){
+			queryPayOrderInfoRespDto.setBillDate(orderLogPay.getOrderPayTime().substring(0,8));
+		}
 		return queryPayOrderInfoRespDto;
 	}
 
