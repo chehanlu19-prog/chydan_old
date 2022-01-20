@@ -53,6 +53,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description:支付通道下单
@@ -412,10 +413,11 @@ public class GalleryOrderManager {
 				if(coreResult.isFail() || coreResult.getData() == null){
 					throw new OrderException("查平台信息失败"+coreResult.getMsg());
 				}
-				CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
+//				CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
+				Map coreOrganInfo = (Map) coreResult.getData();
 				//查询营销付款账户
 				BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
-				bookQueryReqDto.setBlngSrcId(coreOrganInfo.getOrganId());
+				bookQueryReqDto.setBlngSrcId(coreOrganInfo.get("organId").toString());
 				bookQueryReqDto.setBookType(AcctBookTypeEnum.CHANNEL_FEE_BOOK.getCode());
 				log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
 				R<BookQueryRespDto> platResult = accountServiceFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
