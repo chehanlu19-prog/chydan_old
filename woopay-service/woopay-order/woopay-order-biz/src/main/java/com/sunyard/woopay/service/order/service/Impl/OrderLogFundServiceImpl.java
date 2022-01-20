@@ -126,4 +126,9 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
                 .orderByDesc("order_id");
         return this.page(page, queryWrapper);
     }
+
+    @Override
+    public OrderLogFund queryWithdraw(String outOrderId) {
+        return baseMapper.selectOne(Wrappers.<OrderLogFund>lambdaQuery().eq(OrderLogFund::getOutOrderId, outOrderId).eq(OrderLogFund::getActionType, "1"));
+    }
 }

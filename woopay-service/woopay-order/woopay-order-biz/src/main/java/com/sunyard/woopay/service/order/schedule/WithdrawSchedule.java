@@ -85,7 +85,7 @@ public class WithdrawSchedule {
         for (OrderLogFundPo orderLogFundPo : result) {
             i++;
             log.info("第[{}]笔同步查询开始", i + "");
-            RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto = new RechargeOrWithDrawalQueryDto(orderLogFundPo.getGalleryOrderId(), "4641");
+            RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto = new RechargeOrWithDrawalQueryDto(orderLogFundPo.getGalleryOrderId(), "4643");
             R<RechargeOrWithDrawalQueryResDto> r = cpcnServiceFeign.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto, SecurityConstants.FROM_IN);
             if (r.isFail()) {
                 // 查询失败,下次继续
@@ -103,7 +103,8 @@ public class WithdrawSchedule {
 
             // 明确成功
             if (StringUtils.equals("30", status)) {
-                orderLogFundPo.setOrderStatus("2");
+                orderLogFundPo.setOrderStatus("4");
+                orderLogFundPo.setOrderStatusDesc("处理完成");
                 orderLogFundPo.setTrxStatus("3");
                 orderLogFundPo.setUpdatedTime(LocalDateTime.now());
                 // 更新充值订单和通道订单为明确成功, 未记账

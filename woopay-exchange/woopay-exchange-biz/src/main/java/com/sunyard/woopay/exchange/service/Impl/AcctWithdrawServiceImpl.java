@@ -8,8 +8,11 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.core.util.enums.SystemError;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -118,6 +121,9 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
     }
 
     private void validateDuplicate(String outOrderId) {
+        if (StringUtils.isEmpty(outOrderId)) {
+            ParamValidateUtils.throwMissParamException("outWithdrawId");
+        }
         R<OrderLogFund> r = woopayOrderFeign.queryWithdraw(outOrderId);
         if (r.isFail()) {
             log.error("查询提现订单失败, 应答码[{}], 应答信息[{}]", r.getCode(), r.getMsg());
@@ -126,7 +132,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         }
         if (r.getData() != null) {
             // 查询失败, 订单服务异常
-            throw new BusinessProcessFailException(com.sunyard.woopay.common.core.util.enums.OrderPayDealError.REQ_ORDID_IS_REPEAT);
+            throw new OrderPayDealException(OrderPayDealError.ORDER_REQ_REPEAT_ERROR);
         }
     }
 
