@@ -272,6 +272,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			return R.failed("访问权限不足");
 		}
 		queryOrderLogPayReqDto.setMerchantId(organId);
+		//区分线上00/线下10
 		//进行查询
 		return R.ok(queryOrderLogPayPage(page, queryOrderLogPayReqDto));
 	}

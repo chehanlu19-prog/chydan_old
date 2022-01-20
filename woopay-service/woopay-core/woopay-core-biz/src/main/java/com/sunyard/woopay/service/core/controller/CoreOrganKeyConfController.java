@@ -57,7 +57,7 @@ public class CoreOrganKeyConfController {
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_view')" )
     public R getCoreOrganKeyConfPage(Page page, CoreOrganKeyConf coreOrganKeyConf) {
 		coreOrganKeyConf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
-		coreOrganKeyConf.setOrganId(SecurityUtils.getUser().getOrganId());
+//		coreOrganKeyConf.setOrganId(SecurityUtils.getUser().getOrganId());
         return R.ok(coreOrganKeyConfService.page(page, Wrappers.query(coreOrganKeyConf)));
     }
 

@@ -55,7 +55,7 @@ public class CorePayMethInfoController {
     @PreAuthorize("@pms.hasPermission('core_corepaymethinfo_view')" )
     public R getCorePayMethInfoPage(Page page, CorePayMethInfo corePayMethInfo) {
 		corePayMethInfo.setDeletedFlag("0");
-        return R.ok(corePayMethInfoService.page(page, Wrappers.query(corePayMethInfo).orderByDesc("created_time")));
+        return R.ok(corePayMethInfoService.page(page, Wrappers.query(corePayMethInfo).orderByDesc("pay_meth_id")));
     }
 
 
