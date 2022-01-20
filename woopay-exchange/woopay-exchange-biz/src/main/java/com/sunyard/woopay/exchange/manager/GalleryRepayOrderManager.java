@@ -320,8 +320,10 @@ public class GalleryRepayOrderManager {
 			PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
 			List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
 			Map<String,FunderInfoDto> map = new HashMap<>();
+			//组分账结算域 计算每个资方需要收的金额
 			for(PayOrderQueryInfoRespDto subOrder : orderLogPayList) {
 				if(subOrder.getOrderId().equals(subOrder.getPrntOrderId())){
+					log.info("组分账结算域时，该笔订单为父订单，不进行金额计算");
 					continue;
 				}
 				boolean flag = true;
@@ -426,7 +428,7 @@ public class GalleryRepayOrderManager {
 				PayOrderUpdateReqDto payReqDto = new PayOrderUpdateReqDto();
 				payReqDto.setOrderId(subOrder.getOrderId());
 				payReqDto.setOrderStatus(OrderStatusEnum.PAYING.getCode());
-				payReqDto.setGalleryId(galleryOrderId);
+//				payReqDto.setGalleryId(galleryOrderId);
 				payReqDto.setOrderStatusDesc(OrderStatusEnum.PAYING.getMsg());
 				log.info("更新支付流水状态为支付中,orderId={}",subOrder.getOrderId());
 				woopayOrderFeign.updateById(payReqDto);
