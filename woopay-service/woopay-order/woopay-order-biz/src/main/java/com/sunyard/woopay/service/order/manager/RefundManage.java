@@ -158,7 +158,9 @@ public class RefundManage {
             reqDto1.setCustomerId(ordPay.getCustomerId());
             reqDto1.setOrderId(ordPay.getOrderId());
             reqDto1.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());//查询已还款的状态
+			log.info("查询还款计划入参{}:",reqDto1);
             ResponseDto result = intoFeign.repaymentPlanQueryInner(reqDto1);
+			log.info("查询还款计划出参{}:",result);
             if (result.isFail()) {
                 return R.failed("查询还款计划失败，失败原因：{}", result.getMsg());
             }
@@ -172,7 +174,7 @@ public class RefundManage {
             BigDecimal repayAmt = new BigDecimal(0.00);
             for (RepayPlanListRespDto repayDto : repayList) {
                 //根据还款订单号查询支付订单表
-                OrderLogPay repayLogPay = orderLogPayService.queryByOrderId(repayDto.getPayOrderId(), "");
+                OrderLogPay repayLogPay = orderLogPayService.queryByOrderId(repayDto.getRepayOrderId(), "");
                 if (repayLogPay == null) {
                     return R.failed("未查询到还款订单信息！");
                 }
@@ -180,15 +182,18 @@ public class RefundManage {
                     return R.failed("原还款订单非支付完成的状态，不能退款！");
                 }
 				//更新原还款订单的状态为退款中
-				orderLogPayService.updateOrderStatus(repayDto.getPayOrderId(),OrderStatusEnum.REFUNDING.getCode(),OrderStatusEnum.REFUNDING.getMsg());
+				orderLogPayService.updateOrderStatus(repayDto.getRepayOrderId(),OrderStatusEnum.REFUNDING.getCode(),OrderStatusEnum.REFUNDING.getMsg());
 				// 生成退款子订单-还款单退款
                 orderLogRefundService.saveInfo(createRefundDto(reqDto, repayLogPay, mainRefund.getRefundId(), "01"));
                 repayAmt = repayAmt.add(repayDto.getActualRepayAmt());
             }
             if (repayAmt.compareTo(new BigDecimal(0.00)) > 0) {
                 //更新退款订单主表的应退总金额
-                mainRefund.setOrderShRefundAmt(mainRefund.getOrderShRefundAmt().add(repayAmt));
-                orderLogRefundService.updateById(mainRefund);
+				OrderLogRefund repayRefund = new OrderLogRefund();
+				repayRefund.setRefundId(mainRefund.getRefundId());
+				repayRefund.setOrderShRefundAmt(mainRefund.getOrderShRefundAmt().add(repayAmt));
+                orderLogRefundService.updateById(repayRefund);
+				mainRefund.setOrderShRefundAmt(mainRefund.getOrderShRefundAmt().add(repayAmt));
             }
             return R.ok(mainRefund);
         } catch (Exception e) {
