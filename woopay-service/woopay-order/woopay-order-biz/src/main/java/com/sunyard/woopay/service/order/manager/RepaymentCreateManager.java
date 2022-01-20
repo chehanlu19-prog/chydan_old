@@ -128,6 +128,7 @@ public class RepaymentCreateManager {
 				//1 待支付、2 支付中、3 已支付、 4 已取消
 				subOrderLogPay.setOrderStatus("1");
 				subOrderLogPay.setOrderStatusDesc("待支付");
+				subOrderLogPay.setCurrency("CNY");
 				subOrderLogPay.setRespCode(null);
 				subOrderLogPay.setRespMsg(null);
 				subOrderLogPay.setQuotaUpdateStatus(null);
@@ -137,8 +138,8 @@ public class RepaymentCreateManager {
 				PaymentOrderInfoDto subPaymentOrderInfoDto = reqDto.getOrderInfo();
 				BeanUtils.copyProperties(subPaymentOrderInfoDto, subOrderLogPay);
 				//子订单金额
+				subOrderLogPay.setOrderSumAmt(orderInfoDtoList.get(i).getAmt());
 				subOrderLogPay.setPayAmt(orderInfoDtoList.get(i).getAmt());
-				subOrderLogPay.setOrderSumAmt(null);
 				subOrderLogPay.setOrderPayAmt(orderInfoDtoList.get(i).getAmt());
 				//支付源订单号
 				subOrderLogPay.setRepayOriOrderId(orderInfoDtoList.get(i).getOriOrderId());
