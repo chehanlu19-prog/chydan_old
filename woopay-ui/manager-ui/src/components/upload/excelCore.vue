@@ -121,15 +121,25 @@ export default {
       this.upload.open = false;
       this.$refs.upload.clearFiles();
 
-      // 校验失败
+      // 导入成功
       if (response.code === 0) {
-        this.$message.success(response.msg);
+        // this.$message.success(response.msg);
+        this.$message({
+          type:"info",
+          message:response.msg,
+          duration:5000
+        })
         this.download(response.data)
         // 刷新表格
         this.$emit("refreshDataList");
       } else {
-        this.$message.error("导入失败，以下数据不合法");
-        this.errorVisible = true;
+        // this.$message.error(response.msg);
+        this.$message({
+          type:"warning",
+          message:response.msg,
+          duration:5000
+        })
+        // this.errorVisible = true;
         this.errorData = response.data;
         this.$refs.upload.clearFiles();
       }

@@ -561,6 +561,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			List<StoreInputPo> succResults=excelImportResult.getList();
 			int countSum=failResults.size()+succResults.size();
 
+			if((failResults.size()==0&&succResults.size()==0)){
+				return  R.failed("导入失败！导入文件门店数据不能为空");
+			}
 			//记录文件日志
 
 			String fileId=sequence.nextNo();
