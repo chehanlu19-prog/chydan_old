@@ -155,7 +155,7 @@ public class GalleryOrderManager {
         }else if(respDto.getBizType().equals("00")){
 			log.info("进行全额支付");
         	//风险控制--风控支用
-			if(r1.isSuccess() && StringUtils.isNotEmpty(coreCustomerInfResp.getIdCardInfo())){
+			if(r1.isSuccess() && coreCustomerInfResp.getIdCardInfo() !=null){
 				riskSpend(respDto,coreCustomerInfResp,reqContentDto);
 			}
 
