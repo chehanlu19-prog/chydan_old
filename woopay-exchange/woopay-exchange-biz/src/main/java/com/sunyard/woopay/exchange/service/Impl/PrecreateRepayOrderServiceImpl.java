@@ -221,8 +221,6 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
 			oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
 			log.info("原支付订单查询结果：【原支付订单：{}】", oriOrderLogPay);
-			//子外部订单号
-			subOrder.setSubOutOrdId(sequence.nextNo());
 			//资方编号
 			subOrder.setFunderId(repayPlanListRespDto.getFunderId());
 			//订单金额
