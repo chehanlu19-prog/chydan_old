@@ -41,4 +41,9 @@ public class AcctWithdrawRespDto {
     @ApiModelProperty(value = "交易状态")
     private String status;
 
+    /**
+     * 描述
+     */
+    private String message;
+
 }

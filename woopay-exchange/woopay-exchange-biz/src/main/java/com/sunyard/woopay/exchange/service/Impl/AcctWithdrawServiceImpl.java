@@ -160,7 +160,7 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         woopayOrderFeign.updateWithdraw(orderLogFund);
         // 异步发送中金执行提现
         asynWithdrawService.execute(orderLogFund, bookQueryRespDto);
-        AcctWithdrawRespDto result = new AcctWithdrawRespDto(orderLogFund.getOutOrderId(), orderLogFund.getOrderId(), orderLogFund.getActionAmt(), orderLogFund.getAcctStatus());
+        AcctWithdrawRespDto result = new AcctWithdrawRespDto(orderLogFund.getOutOrderId(), orderLogFund.getOrderId(), orderLogFund.getActionAmt(), orderLogFund.getAcctStatus(), "提现申请已受理");
         return ApiRespDto.success().build(result);
     }
 
