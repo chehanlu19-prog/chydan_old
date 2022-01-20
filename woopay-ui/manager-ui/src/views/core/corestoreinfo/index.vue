@@ -136,6 +136,8 @@
                   align="center"
                   label="操作" width="200">
             <template slot-scope="scope">
+              <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row.id,'view')">详情
+              </el-button>
               <el-button v-if="permissions.core_corestoreinfo_edit" type="text" size="small" icon="el-icon-edit" @click="addOrUpdateHandle(scope.row.id)">修改</el-button>
               <el-button v-if="permissions.core_corestoreinfo_del" type="text" size="small" icon="el-icon-delete" @click="deleteHandle(scope.row.id)">删除</el-button>
               <div>
@@ -337,10 +339,10 @@
         this.getDataList()
       },
       // 新增 / 修改
-      addOrUpdateHandle (id) {
+      addOrUpdateHandle (id,type) {
         this.addOrUpdateVisible = true
         this.$nextTick(() => {
-          this.$refs.addOrUpdate.init(id)
+          this.$refs.addOrUpdate.init(id,type)
         })
       },
       // 删除

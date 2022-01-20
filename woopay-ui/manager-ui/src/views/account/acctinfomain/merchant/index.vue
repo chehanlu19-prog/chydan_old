@@ -49,7 +49,7 @@
             </el-row>
             <div class="actionDiv texC">
               <el-button type="primary" @click="pushMoney">充值</el-button>
-              <el-button @click="withdrawal(calcBookType('01'))">提现</el-button>
+              <el-button @click="withdrawal(dataRow,calcBookType('01'))">提现</el-button>
             </div>
           </div>
         </el-col>
@@ -89,7 +89,7 @@
 
       <el-row type="flex" justify="space-between" style="margin-bottom: 20px">
         <div>资金操作记录</div>
-        <div class="lookAll" @click="lookAll">查看全部</div>
+        <div class="lookAll"><span @click="getDataList">刷新</span>  |  <span @click="lookAll">查看全部</span></div>
       </el-row>
 
       <div class="avue-crud">
@@ -238,12 +238,12 @@
         this.$router.push('/order/orderlogfund/merchant/index')
       },
       pushMoney(){
-        this.$message.error('功能暂未开通！')
+        this.$message.warning('敬请期待！')
       },
-      withdrawal(yue){
+      withdrawal(data,yue){
         this.addOrUpdateVisible = true
         this.$nextTick(() => {
-          this.$refs.addOrUpdate.init(yue)
+          this.$refs.addOrUpdate.init(data,yue)
         })
       },
       fixedNum(s,n){//固定两位小数
@@ -257,16 +257,19 @@
         return t.split("").reverse().join("") + "." + r;
       },
       calcBookType(type){
-        //01 余额账簿 02退款备付金账簿 03营销账簿 04服务费账簿 05资金账簿 06冻结账簿 07在途账簿 字典配置
-        for(let item of this.dataRow.children){
-          if(type==item.bookType){
-            if(item.usableAmt){
-              return this.fixedNum(item.usableAmt)
-            }else{
-              return 0.00
+        if(this.dataRow.children){
+          //01 余额账簿 02退款备付金账簿 03营销账簿 04服务费账簿 05资金账簿 06冻结账簿 07在途账簿 字典配置
+          for(let item of this.dataRow.children){
+            if(type==item.bookType){
+              if(item.usableAmt){
+                return this.fixedNum(item.usableAmt)
+              }else{
+                return 0.00
+              }
             }
           }
         }
+
       },
       getDict() {
         remote('acct_main_status').then(response => {

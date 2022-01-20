@@ -77,3 +77,11 @@ export function selectOrganWithdraw(obj) {
     data: obj
   })
 }
+//提现
+export function withdraw(obj) {
+  return request({
+    url: '/exchange/exchange/acct/inner/withdraw',
+    method: 'post',
+    data: obj
+  })
+}

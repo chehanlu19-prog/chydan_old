@@ -1,9 +1,9 @@
 <template>
   <el-dialog
-    :title="!dataForm.id ? '新增' : '修改'"
+    :title="dialogType=='view'?'门店详情':!dataForm.id ? '新增' : '修改'"
     :close-on-click-modal="false"
     :visible.sync="visible">
-    <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="100px">
+    <el-form :model="dataForm" :rules="dialogType=='view'?{}:dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="100px">
    <!-- <el-form-item label="机构编号" prop="organtId">
       <el-input v-model="dataForm.organtId" placeholder="机构编号"></el-input>
     </el-form-item>-->
@@ -13,31 +13,31 @@
         v-model="dataForm.deptId"
         :dic="treeDeptData"
         :props="defaultProps"
-        placeholder="请选择所属部门"
+        placeholder="请选择所属部门" :disabled="dialogType=='view'"
       />
     </el-form-item>
     <el-form-item label="门店编号" prop="storeId">
-      <el-input v-model="dataForm.storeId" placeholder="门店编号" :disabled="dataForm.id"></el-input>
+      <el-input v-model="dataForm.storeId" placeholder="门店编号" :disabled="dialogType=='view'?true:!dataForm.id?false:true"></el-input>
     </el-form-item>
     <el-form-item label="门店名称" prop="storeName">
-      <el-input v-model="dataForm.storeName" placeholder="门店名称"></el-input>
+      <el-input v-model="dataForm.storeName"  :disabled="dialogType=='view'" placeholder="门店名称"></el-input>
     </el-form-item>
     <el-form-item label="门店联系人" prop="contactPerson">
-      <el-input v-model="dataForm.contactPerson" placeholder="门店联系人"></el-input>
+      <el-input v-model="dataForm.contactPerson"  :disabled="dialogType=='view'" placeholder="门店联系人"></el-input>
     </el-form-item>
     <el-form-item label="门店联系人手机号" prop="contactPersonPhone">
-      <el-input v-model="dataForm.contactPersonPhone" placeholder="门店联系人手机号"></el-input>
+      <el-input v-model="dataForm.contactPersonPhone"  :disabled="dialogType=='view'" placeholder="门店联系人手机号"></el-input>
     </el-form-item>
     <el-form-item label="门店电话" prop="storePhone">
-      <el-input v-model="dataForm.storePhone" placeholder="门店电话"></el-input>
+      <el-input v-model="dataForm.storePhone" :disabled="dialogType=='view'" :placeholder="dialogType=='view'?'':'门店电话'"></el-input>
     </el-form-item>
     <el-form-item label="门店地址" prop="storeAddr">
       <el-input v-model="dataForm.storeAddr"  type="textarea"
-                :autosize="{ minRows: 2, maxRows: 4}" placeholder="门店地址请至少输入五个字符"></el-input>
+                :autosize="{ minRows: 2, maxRows: 4}"  :disabled="dialogType=='view'" :placeholder="dialogType=='view'?'':'门店地址请至少输入五个字符'"></el-input>
     </el-form-item>
 
     <el-form-item label="状态" prop="status" v-if="dataForm.id">
-      <el-select v-model="dataForm.status" placeholder="请选择">
+      <el-select v-model="dataForm.status" placeholder="请选择" :disabled="dialogType=='view'">
         <el-option label="正常" value="00"></el-option>
         <el-option label="关闭" value="01"></el-option>
       </el-select>
@@ -53,8 +53,8 @@
     </el-form-item>-->
     </el-form>
     <span slot="footer" class="dialog-footer">
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" @click="dataFormSubmit()" :loading="canSubmit">确定</el-button>
+      <el-button @click="visible = false">{{dialogType=='view'?'关闭':'取消'}}</el-button>
+      <el-button type="primary" @click="dataFormSubmit()" v-if="dialogType!='view'" :loading="canSubmit">确定</el-button>
     </span>
   </el-dialog>
 </template>
@@ -172,6 +172,7 @@
           label: "name",
           value: "id"
         },
+        dialogType:''
       }
     },
       computed: {
@@ -191,7 +192,8 @@
           this.treeDeptData = response.data.data || []
         });
       },
-      async init (id) {
+      async init (id,type) {
+        this.dialogType = type;
         this.dataForm.id = id || 0;
         this.visible = true;
         this.canSubmit = false;
