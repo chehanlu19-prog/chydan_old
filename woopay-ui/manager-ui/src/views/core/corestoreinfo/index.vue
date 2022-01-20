@@ -168,7 +168,7 @@
       <excel-upload-core
         ref="excelUpload"
         title="门店信息导入"
-        url="/core/corestoreinfo/import"
+        url="/core/corestoreinfo/upload"
       ></excel-upload-core>
     </basic-container>
   </div>

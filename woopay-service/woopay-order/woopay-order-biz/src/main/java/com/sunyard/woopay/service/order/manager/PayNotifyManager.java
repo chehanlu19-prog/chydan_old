@@ -55,6 +55,9 @@ public class PayNotifyManager {
 	@Autowired
 	private IntoFeign intoFeign;
 
+	@Autowired
+	private PayOrderMessage payOrderMessage;
+
 	private final OrderLogPayService orderLogPayService;
 
 	private final OrderLogGalleryService orderLogGalleryService;
@@ -196,6 +199,7 @@ public class PayNotifyManager {
 				log.info("更新支付订单流水表的额度变更状态失败！");
 			}
 			//todo 调消息中心，通知商户或者woopay支付结果
+			payOrderMessage.sendToMessageNotify(orderLogPay);
 			return R.ok();
 		} catch (Exception e) {
 			log.error("支付结果通知失败！", e);
@@ -276,6 +280,7 @@ public class PayNotifyManager {
 		//调信贷接口更新还款计划表
 		UpdatePaymentPlanReqDto updatePaymentPlanReqDto = new UpdatePaymentPlanReqDto();
 		List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanList = new ArrayList<>();
+		List<OrderLogPay> repaymentPlanUpdateOrders = new ArrayList<>();
 		//通过订单号查询还款订单列表
 		QueryWrapper Wrapper = new QueryWrapper();
 		Wrapper.eq("prnt_order_id",ordPay.getOrderId());
@@ -288,6 +293,7 @@ public class PayNotifyManager {
 			orderLogPay.setRespMsg(reqDto.getRespMsg());
 			orderLogPay.setOrderPayTime(reqDto.getResponseTime());
 			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+				orderLogPay.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());
 				orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
 				orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
 			}
@@ -309,15 +315,23 @@ public class PayNotifyManager {
 				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
 				repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
 				repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
-				repayPlan.setRepayOrderId(orderLogPay.getRepayOriOrderId());
+				repayPlan.setRepayOrderId(orderLogPay.getOrderId());
 				repayPlanList.add(repayPlan);
+				//临时存放通道支付流水号
+				orderLogPay.setReserve2(reqDto.getGalleryPayNo());
+				repaymentPlanUpdateOrders.add(orderLogPay);
 			}
 		}
 		updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
-		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto);
-		if(res.isFail()){
-			log.info("调信贷中心更新借据及还款计划失败，原因：【{}】",res.getMsg());
-			throw new OrderException("调信贷中心更新借据及还款计划失败原因"+res.getMsg());
+		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto,SecurityConstants.FROM_IN);
+		if(res.isSuccess()){
+			//根据调信贷中心更新借据及还款计划结果更新其调信贷中心更新借据及还款计划结果标志
+			orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode());
+			log.info("===========================>调信贷中心更新借据及还款计划成功！");
+		}else{
+			log.info("===========================>调信贷中心更新借据及还款计划失败，原因：【{}】",res.getMsg());
+			orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode());
+			throw new OrderException("调信贷中心更新借据及还款计划失败原因:"+res.getMsg());
 		}
 	}
 

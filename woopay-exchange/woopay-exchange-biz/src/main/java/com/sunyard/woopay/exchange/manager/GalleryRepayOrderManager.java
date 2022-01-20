@@ -20,6 +20,7 @@ import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.exchange.dto.DevcInfo;
+import com.sunyard.woopay.exchange.dto.FunderInfoDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.dto.OrderRepaymentPayReqDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
@@ -47,7 +48,9 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @Description:
@@ -110,10 +113,11 @@ public class GalleryRepayOrderManager {
 		//查询订单中心的订单信息，校验订单状态为未支付
 		log.info("请求订单服务查询支付订单信息：原预下单外部订单号【{}】", reqContentDto.getOutOrderId());
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 		payOrderQueryReqDto.setOutOrderId(reqContentDto.getOutOrderId());
 		R result = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(result.isFail()){
-			throw new OrderPayDealException(OrderPayDealError.OUT_ORDER_NOT_EXIST);
+			throw new OrderPayDealException(OrderPayDealError.ORDER_ID_NOT_EXIST);
 		}
 		PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的父支付订单信息：【{}】", respDto);
@@ -315,8 +319,23 @@ public class GalleryRepayOrderManager {
 			}
 			PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
 			List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
+			Map<String,FunderInfoDto> map = new HashMap<>();
 			for(PayOrderQueryInfoRespDto subOrder : orderLogPayList) {
-				if (!subOrder.getOrderId().equals(subOrder.getPrntOrderId())){
+				if(subOrder.getOrderId().equals(subOrder.getPrntOrderId())){
+					continue;
+				}
+				boolean flag = true;
+				if(!map.isEmpty()){
+					for(Map.Entry<String,FunderInfoDto> entry:map.entrySet()){
+						if(entry.getKey().equals(subOrder.getFunderId())){
+							FunderInfoDto funderInfoDto = entry.getValue();
+							funderInfoDto.setFunderPayAmount(funderInfoDto.getFunderPayAmount().add(subOrder.getPayAmt()));
+							map.put(subOrder.getFunderId(),funderInfoDto);
+							flag = false;
+						}
+					}
+				}
+				if(flag){
 					ElecAcctQueryReqDto elecAcctQueryReqDto1 = new ElecAcctQueryReqDto();
 					elecAcctQueryReqDto1.setBlngSrcTp("F");
 					elecAcctQueryReqDto1.setBlngSrcId(subOrder.getFunderId());
@@ -327,13 +346,19 @@ public class GalleryRepayOrderManager {
 					}
 					ElecAcctQueryRespDto elecAcctQueryRespDto1 = ConvertUtils.convertData(r4.getData(), ElecAcctQueryRespDto.class);
 					log.info("分账-查询账簿信息结果：【电子账簿信息{}】",elecAcctQueryRespDto1);
-					SplitItem splitMchFee = new SplitItem();
-					splitMchFee.setSplitTxSN(sequence.nextNo());
-					splitMchFee.setSplitUserID(elecAcctQueryRespDto1.getOutUserId());
-					//如果是单笔还款，则分账金额=父订单实付金额，如果是多笔，则分账金额为子订单对应还款计划金额
-					splitMchFee.setSplitAmount(String.valueOf(subOrder.getPayAmt()));
-					splitItems.add(splitMchFee);
+					FunderInfoDto funderInfoDto = new FunderInfoDto();
+					funderInfoDto.setOutUserId(elecAcctQueryRespDto1.getOutUserId());
+					funderInfoDto.setFunderId(subOrder.getFunderId());
+					funderInfoDto.setFunderPayAmount(subOrder.getPayAmt());
+					map.put(subOrder.getFunderId(),funderInfoDto);
 				}
+			}
+			for(Map.Entry<String,FunderInfoDto> entry:map.entrySet()){
+				SplitItem splitMchFee = new SplitItem();
+				splitMchFee.setSplitTxSN(sequence.nextNo());
+				splitMchFee.setSplitUserID(entry.getValue().getOutUserId());
+				splitMchFee.setSplitAmount(entry.getValue().getFunderPayAmount().toString());
+				splitItems.add(splitMchFee);
 			}
 			//分账结算域
 			payApiDto.setSplitItemsList(splitItems);
@@ -401,6 +426,7 @@ public class GalleryRepayOrderManager {
 				PayOrderUpdateReqDto payReqDto = new PayOrderUpdateReqDto();
 				payReqDto.setOrderId(subOrder.getOrderId());
 				payReqDto.setOrderStatus(OrderStatusEnum.PAYING.getCode());
+				payReqDto.setGalleryId(galleryOrderId);
 				payReqDto.setOrderStatusDesc(OrderStatusEnum.PAYING.getMsg());
 				log.info("更新支付流水状态为支付中,orderId={}",subOrder.getOrderId());
 				woopayOrderFeign.updateById(payReqDto);

@@ -25,8 +25,9 @@ public enum OrderPayDealError implements EnumAware {
     ORDER_REQ_REPEAT_ERROR("40001012", "请求订单号重复"),
 	ORDER_NO_ERROR("40001013", "订单信息不存在"),
 	ORDER_SETTLE_TYPE_ERROR("40001014", "订单结算类型错误"),
-	CREATE_TOKEN_ERROR("40001015", "TOKEN生成异常"),
-	UPDATE_ORDER_STATUS_ERROR("40001016", "订单状态更新失败"),
+	ORDER_RISK_ERROR("40001015", "订单风控失败，不能支付"),
+	ORDER_CUSTOMER_ID_ERROR("40001016", "还款单的客户号与原支付单的客户号不一致！"),
+
 
 	ORDER_DATA_INSERT_ERROR("40001017", "下单数据入库发生异常"),
 	REQ_ORDID_IS_REPEAT("40001019","请求订单号重复"),
@@ -97,6 +98,7 @@ public enum OrderPayDealError implements EnumAware {
 	//woopay新增
 	SOURCE_Id_NO_ERROR("40001078","业务系统信息不存在！"),
 	OUT_ORDER_ID_IS_REPEAT("40001079","外部订单号重复"),
+	ORDER_ID_NOT_EXIST("40001079","平台订单号与外部订单号必须输入一个"),
 	ORI_PAY_ORDER_NO_ERROR("40001080","原支付订单不存在"),
 	ORI_PAY_ORDER_REFUNDED_ERROR("40001081","原支付订单已被退款"),
 	NO_SH_REPAY_ORDER_ERROR("40001082","不存在需支付的还款订单信息"),

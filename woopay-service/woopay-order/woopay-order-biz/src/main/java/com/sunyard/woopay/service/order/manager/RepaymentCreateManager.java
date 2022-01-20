@@ -1,6 +1,8 @@
 package com.sunyard.woopay.service.order.manager;
 
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepaymentPlanUpdateFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -20,6 +22,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -57,7 +61,10 @@ public class RepaymentCreateManager {
 			orderLogPay.setOrderId(id);
 			orderLogPay.setPrntOrderId(id);
 			//超时时间
-			String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
+			//String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
+			String overTimeNum = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
+			String overTime = LocalDateTime.now().plus(Long.parseLong(overTimeNum), ChronoUnit.MINUTES).format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss"));
+
 			//订单超时时间
 			orderLogPay.setPayOrderOvertime(overTime);
 			//请求时间
@@ -77,6 +84,8 @@ public class RepaymentCreateManager {
 			orderLogPay.setOrderSumAmt(paymentOrderInfoDto.getSumAmt());
 			orderLogPay.setOrderPayAmt(paymentOrderInfoDto.getSumAmt());
 			orderLogPay.setPayAmt(paymentOrderInfoDto.getSumAmt());
+			//增加贷中心更新借据及还款计划结果标志位初始状态
+			orderLogPay.setReserve1(RepaymentPlanUpdateFlagEnum.INIT.getCode());
 			orderLogPayService.saveRepayInfo(orderLogPay);
 
 			List<PaymentOrderInfoDto.SubOrderList> orderInfoDtoList = reqDto.getOrderInfo().getSubOrderList();
@@ -119,6 +128,7 @@ public class RepaymentCreateManager {
 				//1 待支付、2 支付中、3 已支付、 4 已取消
 				subOrderLogPay.setOrderStatus("1");
 				subOrderLogPay.setOrderStatusDesc("待支付");
+				subOrderLogPay.setCurrency("CNY");
 				subOrderLogPay.setRespCode(null);
 				subOrderLogPay.setRespMsg(null);
 				subOrderLogPay.setQuotaUpdateStatus(null);
@@ -128,8 +138,8 @@ public class RepaymentCreateManager {
 				PaymentOrderInfoDto subPaymentOrderInfoDto = reqDto.getOrderInfo();
 				BeanUtils.copyProperties(subPaymentOrderInfoDto, subOrderLogPay);
 				//子订单金额
+				subOrderLogPay.setOrderSumAmt(orderInfoDtoList.get(i).getAmt());
 				subOrderLogPay.setPayAmt(orderInfoDtoList.get(i).getAmt());
-				subOrderLogPay.setOrderSumAmt(null);
 				subOrderLogPay.setOrderPayAmt(orderInfoDtoList.get(i).getAmt());
 				//支付源订单号
 				subOrderLogPay.setRepayOriOrderId(orderInfoDtoList.get(i).getOriOrderId());
@@ -137,6 +147,7 @@ public class RepaymentCreateManager {
 				subOrderLogPay.setIouId(orderInfoDtoList.get(i).getIouId());
 				//还款订单编号
 				subOrderLogPay.setRepayPlanId(orderInfoDtoList.get(i).getRepayPlanId());
+				subOrderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
 				orderLogPayService.saveRepayInfo(subOrderLogPay);
 			}
 			//返回参数

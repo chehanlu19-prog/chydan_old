@@ -159,11 +159,11 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		}
 		//去重复，一个商户下门店编号不允许重复
 
-		if (countStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)){
-			return R.failed("新增失败！门店编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+		if (countStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null,null)){
+			return R.failed("新增失败！门店编号【"+coreStoreInfo.getStoreId()+"】"+"商户门店已创建！");
 		}
-		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())){
-			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName(),null)){
+			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"商户门店已创建！");
 		}
 //		coreStoreInfo.setStoreId(sequence.nextNo());
 		coreStoreInfo.setId(sequence.nextNo());
@@ -187,12 +187,12 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		queryWrapper.eq("organ_id",coreStoreInfo.getOrganId());
 		queryWrapper.eq("store_id",coreStoreInfo.getStoreId());
 		queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
-		CoreStoreInfo result=baseMapper.selectOne(queryWrapper);
-		if (getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null)!=null){
-			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+coreStoreInfo.getStoreName()+"门店已创建！");
+		CoreStoreInfo result=getCoreStore(coreStoreInfo.getStoreId(),woopayUser.getOrganId(),null);
+		if (result!=null&&!result.getId().equals(coreStoreInfo.getId())){
+			return R.failed("修改失败！编号【"+coreStoreInfo.getStoreId()+"】"+"门店已创建！");
 		}
-		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName())){
-			return R.failed("修改失败！门店名【"+coreStoreInfo.getStoreName()+"】"+coreStoreInfo.getStoreName()+"商户门店已创建！");
+		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName(),coreStoreInfo.getId())){
+			return R.failed("修改失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"商户门店已创建！");
 		}
 		coreStoreInfo.setUpdatedTime(LocalDateTime.now());
 		if (!this.updateById(coreStoreInfo)){
@@ -522,11 +522,12 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	}
 
 	@Override
-	public Boolean countStore(String storeId, String organId, String storeName) {
+	public Boolean countStore(String storeId, String organId, String storeName,String id) {
 		QueryWrapper<CoreStoreInfo> queryWrapper=new QueryWrapper<>();
 		queryWrapper.eq(StringUtils.isNotEmpty(storeId),"store_id",storeId).
 				eq(StringUtils.isNotEmpty(organId),"organ_id",organId).
-				eq(StringUtils.isNotEmpty(storeName),"store_name",storeName);
+				eq(StringUtils.isNotEmpty(storeName),"store_name",storeName)
+						.ne(StringUtils.isNotEmpty(id),"id",id);
 		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
 		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
 	}
@@ -535,7 +536,8 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 	private StoreImportVerifyHandler storeImportVerifyHandler;
 
 	@Override
-	public R importStorePoi(WoopayUser woopayUser, MultipartFile file) {
+	public R importStorePoi(MultipartFile file) {
+		WoopayUser woopayUser=SecurityUtils.getUser();
 		log.info("======================门店信息批量导入开始====================》");
 		log.info("操作员信息：【{}】",woopayUser);
 		String filename="结果文件"+getDateTime()+".xlsx";
@@ -559,6 +561,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			List<StoreInputPo> succResults=excelImportResult.getList();
 			int countSum=failResults.size()+succResults.size();
 
+			if((failResults.size()==0&&succResults.size()==0)){
+				return  R.failed("导入失败！导入文件门店数据不能为空");
+			}
 			//记录文件日志
 
 			String fileId=sequence.nextNo();
@@ -656,7 +661,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 				}
 
 			}
-			log.info("记录成功的条数进行入库");
+			log.info("记录成功的条数进行入库,条数:{}条",verifyResults.size());
 			if(verifyResults.size()>0){
 				succCount=verifyResults.size();
 				//导入失败
@@ -716,7 +721,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 			Map<String,String> resultMap=new HashMap<>();
 			resultMap.put("filename",filename);
 			resultMap.put("bucket",ossProperties.getBucketName());
-			return R.ok(resultMap);
+			return R.ok(resultMap,"需要导入门店总数："+countSum+"条,导入成功数："+succCount+"条！请查看结果文件");
 		} catch (IOException e) {
 			e.printStackTrace();
 			log.info("导入失败！错误信息{}",e.getMessage());

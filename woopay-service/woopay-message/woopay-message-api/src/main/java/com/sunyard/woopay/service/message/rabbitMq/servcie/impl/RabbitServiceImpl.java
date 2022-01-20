@@ -105,11 +105,11 @@ public class RabbitServiceImpl implements RabbitService<String>, RabbitTemplate.
 
     @Override
     public void sendMsgDelay(String exchangeName, String routeKey, String msg, Integer delay) {
-        log.info("RabbitServiceImpl.sendMsgDelay 开始发送消息:{}" + msg);
+        log.info("RabbitServiceImpl.sendMsgDelay 开始向队列中插入消息:{}" + msg);
         rabbitTemplate.convertAndSend(exchangeName, routeKey, msg, message -> {
             message.getMessageProperties().setDelay(delay * 60 * 1000);
             return message;
         });
-        log.info("RabbitServiceImpl.sendMsgDelay 消息发送完毕！");
+        log.info("RabbitServiceImpl.sendMsgDelay 消息已成功放入队列！");
     }
 }

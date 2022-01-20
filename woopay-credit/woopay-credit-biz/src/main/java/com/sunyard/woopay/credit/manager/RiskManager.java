@@ -63,13 +63,14 @@ public class RiskManager {
 			if(!riskSpendByBizType(req,"00")){//风控 + 全额
 				return R.ok(respDto);
 			}
+			respDto.setAllowPay(CanStageEnum.YES.getCode());
 			if(CanStageEnum.NO.getCode().equals(req.getCanStage())){
 				return R.ok(respDto);
 			}
 			if(!riskSpendByBizType(req,"01")){ //风控 + 分期主动
+				respDto.setAllowPay(CanStageEnum.NO.getCode());
 				return R.ok(respDto);
 			}
-			respDto.setAllowPay(CanStageEnum.YES.getCode());
 			if(riskSpendByBizType(req,"02")) { //风控 + 分期被动
 				respDto.setCanStage(CanStageEnum.YES.getCode());
 			}

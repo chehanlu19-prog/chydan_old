@@ -183,14 +183,17 @@ public class TravelToBalanceSchedule {
             // 分账异常，结束，执行下一条
             return;
         }
-        if(r3.getData().getResult().equals("S")){
-            // 分账成功
-            orderLogSettle.setSettleStatus("2");
-        } else {
-            // 分账失败
-            orderLogSettle.setSettleStatus("1");
+        List<AmtSplitAcctRespDto.SplitInfo> splitInfoList = r3.getData().getSplitInfos();
+        for(AmtSplitAcctRespDto.SplitInfo splitInfo1 : splitInfoList){
+            if(splitInfo1.getSplitStatus().equals("S")){
+                // 分账成功
+                orderLogSettle.setSettleStatus("2");
+            } else {
+                // 分账失败
+                orderLogSettle.setSettleStatus("1");
+            }
+            orderLogSettle.setStatusMsg(splitInfo1.getDescription());
         }
-        orderLogSettle.setStatusMsg(r3.getData().getResultMsg());
         // 6. 分账成功, 更新订单状态为完成, 分账失败记录为未结算, 流程结束
         R<Boolean> r4 = woopayOrderReconFeign.updateSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
         if(r4.isFail()){

@@ -172,7 +172,6 @@ public class CoreStoreInfoController {
 	 * @return excel 文件流
 	 */
 	@GetMapping("/exportTemplate")
-	@Inner(value = false)
 	@ApiOperation(value = "下载门店导入模版", notes = "下载门店导入模版")
 	public void exportModel(HttpServletResponse response) throws IOException {
 		log.info("导出门店导入模版");
@@ -215,10 +214,10 @@ public class CoreStoreInfoController {
 	 * @return R
 	 */
 	@PostMapping("/upload")
-	@Inner(value = false)
-	public Boolean upload(@RequestParam("file") MultipartFile multipartFile) throws Exception {
-		coreStoreInfoService.importStorePoi(null,multipartFile);
-		return true;
+	@ApiOperation(value = "批量导入门店", notes = "批量导入门店")
+	public R upload(@RequestParam("file") MultipartFile multipartFile) throws Exception {
+		R r=coreStoreInfoService.importStorePoi(multipartFile);
+		return r;
 	}
 
 

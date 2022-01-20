@@ -3,13 +3,9 @@ package com.sunyard.woopay.exchange.controller.outer;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.core.exception.AuthValidateException;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.common.security.service.WoopayUser;
-import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
@@ -38,6 +34,10 @@ public class ExchangeApiController {
     @Autowired
     @Qualifier(value = "orderAdjustService")
     private AbstractCommonReqService orderAdjustService;
+
+    @Autowired
+    @Qualifier(value = "orderRepayAdjustService")
+    private AbstractCommonReqService orderRepayAdjustService;
 
     @Autowired
     @Qualifier(value = "queryPayOrderService")
@@ -152,7 +152,7 @@ public class ExchangeApiController {
     @PostMapping(value = "order/repayment/adjust")
     public ApiRespDto<String> repayAdjust(@RequestBody ApiReqDto<OrderAdjustReqDto> reqDto) {
         log.info("还款订单调整请求参数:{}", JSON.toJSON(reqDto));
-        return orderAdjustService.service(reqDto);
+        return orderRepayAdjustService.service(reqDto);
     }
 
     /**
@@ -320,6 +320,31 @@ public class ExchangeApiController {
     @PostMapping(value = "/acct/withdraw")
     public ApiRespDto<String> acctWithdraw(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
         log.info("提现请求参数:{}", JSON.toJSON(reqDto));
+        if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "0")) {
+            ParamValidateUtils.throwIllegalParamException("operatorSource");
+        }
+        return acctWithdrawService.service(reqDto);
+    }
+
+    /**
+     * 订单退款-管理控制台
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台提现", notes = "管理控制台提现")
+    @PostMapping(value = "/acct/inner/withdraw")
+    public ApiRespDto<RefundOrderRespDto> acctWithdrawInner(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
+        log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
+        if (StringUtils.isEmpty(reqDto.getReqDate())) {
+            ParamValidateUtils.throwMissParamException("reqDate");
+        }
+        if (StringUtils.isEmpty(reqDto.getReqTime())) {
+            ParamValidateUtils.throwMissParamException("reqTime");
+        }
+        if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "1")) {
+            ParamValidateUtils.throwIllegalParamException("operatorSource");
+        }
         return acctWithdrawService.service(reqDto);
     }
 

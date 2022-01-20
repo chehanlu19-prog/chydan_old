@@ -5,7 +5,9 @@ import com.sunyard.woopay.common.core.dto.Validate;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 
@@ -15,6 +17,8 @@ import java.io.Serializable;
  * @date 2022-01-10 14:41:04
  */
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 @ApiModel(value = "电子账簿查询请求DTO")
 public class BookQueryReqDto implements Serializable,Validate {
 

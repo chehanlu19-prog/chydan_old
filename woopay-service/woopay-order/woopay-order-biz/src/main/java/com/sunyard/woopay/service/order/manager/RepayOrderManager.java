@@ -168,18 +168,18 @@ public class RepayOrderManager {
 			}
 
 			//更新支付订单表状态
-			orderLogPay.setGoodInfoList(null);
-			orderLogPay.setMerchantRemark(null);
-			orderLogPay.setDevcInfo(null);
-			orderLogPayService.updateById(orderLogPay);
+			OrderLogPay orderLogPayUpdate = new OrderLogPay();
+			orderLogPayUpdate.setOrderId(orderLogPay.getOrderId());
+			orderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt());
+			orderLogPayUpdate.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
+			orderLogPayService.updateById(orderLogPayUpdate);
 
 			//还款订单时，同时更新还款子订单信息
-			subOrder.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
-			subOrder.setPayAmt(orderLogPay.getPayAmt());
-			subOrder.setGoodInfoList(null);
-			subOrder.setMerchantRemark(null);
-			subOrder.setDevcInfo(null);
-			orderLogPayService.updateById(subOrder);
+			OrderLogPay subOrderLogPayUpdate = new OrderLogPay();
+			subOrderLogPayUpdate.setOrderId(subOrder.getOrderId());
+			subOrderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt());
+			subOrderLogPayUpdate.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
+			orderLogPayService.updateById(subOrderLogPayUpdate);
 
 			AdjustCreateRespDto adjustCreateRespDto = new AdjustCreateRespDto();
 			adjustCreateRespDto.setOrderId(orderLogPay.getOrderId());

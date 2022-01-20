@@ -24,6 +24,12 @@ public class RepayOrderCreateRespDto extends ApiRespContentDto {
 	@ApiModelProperty(value="订单编号")
 	private String orderId;
 
+	/**
+	 * 外部订单编号
+	 */
+	@ApiModelProperty(value="外部订单编号")
+	private String outOrderId;
+
 	@ApiModelProperty(value = "支付方式列表")
 	List<CorePayMethInfo> payMethList;
 }

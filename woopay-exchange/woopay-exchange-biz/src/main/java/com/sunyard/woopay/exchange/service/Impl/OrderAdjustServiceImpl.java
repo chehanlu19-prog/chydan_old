@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @Description 订单调整
+ * @Description 支付订单调整
  * @Author : zyf
  * @Date : 2021/11/26 17:20
  * @Version : 1.0
@@ -75,6 +75,9 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			}
 			if(r.getData()==null){
 				return ApiRespDto.fail("F","该出账账簿号不存在");
+			}
+			if(new BigDecimal(adjustDto.getAdjustAmt()).compareTo(new BigDecimal(0))<=0){
+				return ApiRespDto.fail("F","调整金额必须大于0");
 			}
 			if(map.containsKey(r.getData().getBlngSrcId())){
 				BigDecimal amt = map.get(r.getData().getBlngSrcId());
@@ -120,7 +123,7 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		if(orderLogPayDto.getBizType().equals(BizTypeEnum.STAGE.getCode())){
 			r = woopayOrderFeign.payAdjustCreate(reqDto);
 		}else if(orderLogPayDto.getBizType().equals(BizTypeEnum.REPAY.getCode())){
-			r = woopayOrderFeign.repayAdjustCreate(reqDto);
+			return ApiRespDto.fail("F","该订单非分期支付订单");
 		}else {
 			return ApiRespDto.fail("F","该订单的业务类型不支持营销调整");
 		}

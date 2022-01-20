@@ -134,7 +134,7 @@ public class RechargeManager {
     }
 
     private GalleryCreateReqDto packOrderLogGallery(OrderLogFund orderLogFund, ElecBookPo elecBookPo) {
-        return GalleryCreateReqDtoBuilder.init(orderLogFund, elecBookPo).build();
+        return GalleryCreateReqDtoBuilder.initRecharge(orderLogFund, elecBookPo).build();
     }
 
     private OrderLogFund packOrderLog(ApiReqDto<OrderPayRechargeReqContent> reqDto, ElecBookPo elecBookPo) {

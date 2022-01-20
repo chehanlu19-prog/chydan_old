@@ -13,11 +13,9 @@ public enum RepayPlanStatusEnum implements EnumAware {
     NOT_REPAY("0", "未还款"),
 //	INTO_REPAY("1", "还款中"),
 	REPAY_OVER("2", "已还款"),
-    REFUNDING("3", "退款中"),
-    REFUND("4", "已退款"),
-	OVERDUE("5", "已逾期"),
-    REFUND_TO_REPORT_SUCCESS("6", "还款通知消息中心成功"),
-	REFUND_TO_REPORT_FILD("7", "还款通知消息中心失败");
+    REFUNDING("6", "退款中"),
+    REFUND("3", "已退款"),
+	OVERDUE("4", "已逾期");
 
     private String code;
     private String msg;

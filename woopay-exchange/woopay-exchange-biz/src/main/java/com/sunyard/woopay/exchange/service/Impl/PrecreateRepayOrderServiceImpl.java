@@ -144,7 +144,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			log.info("原支付订单查询结果：【原支付订单：{}】", oriOrderLogPay);
 			if (RepayStatusEnum.REPAY_SUCCESS.getCode().equals(oriOrderLogPay.getRepayStatus()) || RepayPlanStatusEnum.REPAY_OVER.getCode().equals(repayPlanListRespDto.getRepayStatus())) {
 				//原支付订单还款状态为已完成
-				String msg = "该订单已还款，原支付订单号：" + repayPlanListRespDto.getPayOrderId();
+				String msg = "该订单已还款，原支付订单号：【{}】" + repayPlanListRespDto.getPayOrderId()+"还款订单号：【{}】"+repayPlanListRespDto.getRepayPlanId();
 				return ApiRespDto.fail("40001098", msg);
 			}
 			if (OrderStatusEnum.REFUND_SUCCESS.getCode().equals(oriOrderLogPay.getOrderStatus()) || RepayPlanStatusEnum.REFUND.getCode().equals(repayPlanListRespDto.getRepayStatus())) {
@@ -168,12 +168,15 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			}
 			//计算还款计划表中计划还款金额总和
 			sumAmt = sumAmt.add(repayPlanListRespDto.getPlanRepayAmt());
+			//判断客户号是否与原支付单一致
+			if(!reqContentDto.getCustomerId().equals(oriOrderLogPay.getCustomerId())){
+				return ApiRespDto.fail(OrderPayDealError.ORDER_CUSTOMER_ID_ERROR.getCode(),OrderPayDealError.ORDER_CUSTOMER_ID_ERROR.getMsg());
+			}
 		}
 
 		if (sumAmt.compareTo(reqContentDto.getSumAmt()) != 0) {
 			return ApiRespDto.fail("40002105", "订单总金额和子订单金额总和不一致");
 		}
-
 		//去订单中心登记还款信息
 		OrderPaymentCreateReqDto orderPaymentCreateReqDto = new OrderPaymentCreateReqDto();
 		BeanUtils.copyProperties(reqContentDto, orderPaymentCreateReqDto);
@@ -205,9 +208,9 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		paymentOrderInfoDto.setSumAmt(reqContentDto.getSumAmt());
 		paymentOrderInfoDto.setNum(String.valueOf(reqContentDto.getSubOrderSize()));
 		List<PaymentOrderInfoDto.SubOrderList> subOrderList = new ArrayList<>();
-		PaymentOrderInfoDto.SubOrderList subOrder = new PaymentOrderInfoDto.SubOrderList();
 		List<SubRrecreateRepayOrderInfoDto> subRrecreateRepayOrderInfoDtoList = reqContentDto.getSubOrderList();
 		for (SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfo : subRrecreateRepayOrderInfoDtoList) {
+			PaymentOrderInfoDto.SubOrderList subOrder = new PaymentOrderInfoDto.SubOrderList();
 			//根据还款计划编号查询借据和还款计划信息
 			R r = intoFeign.queryRepaymentById(subRrecreateRepayOrderInfo.getRepayPlanId());
 			repayPlanListRespDto = ConvertUtils.convertData(r.getData(), RepayPlanListRespDto.class);
@@ -281,6 +284,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			corePayMethInfo.setPayMethName(info.getPayMethName());
 			payMethList1.add(corePayMethInfo);
 		}
+		repayOrderCreateRespDto.setOutOrderId(orderDto.getOutOrderId());
 		repayOrderCreateRespDto.setPayMethList(payMethList1);
 		repayOrderCreateRespDto.setOrderId(orderDto.getOrderId());
 		repayOrderCreateRespDto.setResult("S");

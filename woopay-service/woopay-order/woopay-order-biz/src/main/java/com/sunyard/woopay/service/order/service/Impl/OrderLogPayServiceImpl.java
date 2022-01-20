@@ -28,7 +28,6 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
-import com.sunyard.woopay.data.po.OrderLogRepayQueryDto;
 import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogPayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogPayRespDto;
@@ -58,7 +57,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	public boolean saveInfo(OrderLogPay orderLogPay) {
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogPay.setSplitStatus(SplitStatusEnum.WAIT_SPLIT.getCode());//待分账
-		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
+		orderLogPay.setFunderPayStatus(FunderPayStatusEnum.NO_FUNDER_PAY.getCode());//待垫资
 		orderLogPay.setRepayStatus(RepayStatusEnum.NO_REPAY.getCode());//0-不涉及 1-待还款 2-已完成 3-部分还款 4-已逾期
 		orderLogPay.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());//已下单
 		orderLogPay.setChargeOffStatus(ChargeOffStatusEnum.WAIT_ACCT.getCode());//落账处理状态
@@ -67,6 +66,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
+		//增加贷中心更新借据及还款计划结果标志位初始状态
+		orderLogPay.setReserve1(RepaymentPlanUpdateFlagEnum.INIT.getCode());
 		return super.save(orderLogPay);
 	}
 
@@ -100,16 +101,21 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
 			if(QueryTypeEnum.WAIT_REPAY.getCode().equals(orderStatus)){//待还款
-				OrderLogRepayQueryDto orderLogRepayQueryDto = new OrderLogRepayQueryDto();
-				orderLogRepayQueryDto.setMerchantId(merchantId);
-				orderLogRepayQueryDto.setCustomerId(customerId);
+				//TODO 查询待还款的时候 需要查询待还款/部分还款/已逾期
+				queryWrapper.in("repay_status",RepayStatusEnum.WAIT_REPAY.getCode(),RepayStatusEnum.PART_REPAY.getCode(),RepayStatusEnum.OVERDUE.getCode());
+				queryWrapper.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+				queryWrapper.eq("biz_type",BizTypeEnum.STAGE.getCode());
+				orderInfo =super.page(new Page(pageNo,pageSize), queryWrapper);
+//				OrderLogRepayQueryDto orderLogRepayQueryDto = new OrderLogRepayQueryDto();
+//				orderLogRepayQueryDto.setMerchantId(merchantId);
+//				orderLogRepayQueryDto.setCustomerId(customerId);
 				//订单状态:已完成
-				orderLogRepayQueryDto.setOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode());
+//				orderLogRepayQueryDto.setOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode());
 				//还款状态：待还款
-				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
+//				orderLogRepayQueryDto.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
 				//分期支付
-				orderLogRepayQueryDto.setBizType(BizTypeEnum.STAGE.getCode());
-				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
+//				orderLogRepayQueryDto.setBizType(BizTypeEnum.STAGE.getCode());
+//				orderInfo = baseMapper.queryPage(new Page(pageNo, pageSize), orderLogRepayQueryDto);
 				return orderInfo.getRecords();
 			}else{
 				if(QueryTypeEnum.REPAY_SUCCESS.getCode().equals(orderStatus)){//已完成
@@ -319,6 +325,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogPay.setUpdatedTime(currentTime);
 		orderLogPay.setCreatedTime(currentTime);
+		//增加贷中心更新借据及还款计划结果标志位初始状态
+		orderLogPay.setReserve1(RepaymentPlanUpdateFlagEnum.INIT.getCode());
 		return super.save(orderLogPay);
 	}
 
@@ -379,4 +387,23 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		return baseMapper.selectList(queryWrapper);
 	}
+
+	@Override
+	public void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag) {
+		for(OrderLogPay orderLogPay:repaymentPlanUpdateOrders){
+			orderLogPay.setReserve1(flag);
+			baseMapper.updateById(orderLogPay);
+		}
+	}
+
+	@Override
+	public List<OrderLogPay> selectOrdersByReserve1(String reserve1) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		if(StringUtils.isNotEmpty(reserve1)) {
+			queryWrapper.eq("RESERVE1", reserve1);
+			queryWrapper.in("order_status", OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.REFUND_SUCCESS.getCode());
+		}
+		return baseMapper.selectList(queryWrapper);
+	}
+
 }

@@ -149,7 +149,7 @@ public interface IntoFeign {
 	 * 还款更新借据及还款计划
 	 */
 	@PostMapping("/cr/repayment/plan/update")
-	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto);
+	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
 	 * 订阅通知
@@ -167,7 +167,7 @@ public interface IntoFeign {
 	 * 退款成功
 	 */
 	@PostMapping("/credit/repayment/refund")
-	R refund(@RequestBody RefundReqDto reqDto);
+	R refund(@RequestBody RefundReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 
 	/**

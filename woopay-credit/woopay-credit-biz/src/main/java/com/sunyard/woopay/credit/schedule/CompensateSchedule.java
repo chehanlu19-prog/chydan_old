@@ -1,7 +1,8 @@
 package com.sunyard.woopay.credit.schedule;
 
-import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -280,15 +281,15 @@ public class CompensateSchedule {
 					crRepaymentPlan.setTemplateType(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode());
 					crRepaymentPlan.setUpdatedTime(LocalDateTime.now());
 					crRepaymentPlanService.updateById(crRepaymentPlan);
-					if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()<=3){
-						PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
-						payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
-						payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
-						//更新源订单表还款状态
-						R orderResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
-						if(orderResult.isFail()){
-							log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
-						}
+
+					//更新源支付订单还款状态
+					PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+					payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
+					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
+					//更新源订单表还款状态
+					R orderResult = woopayOrderFeign.updateByIdAddFromIn(payOrderUpdateReqDto,SecurityConstants.FROM_IN);
+					if(orderResult.isFail()){
+						log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
 					}
 				}
 				//计划时间-当前时间=1 待付款提醒 计划还款日前一天上午十点
@@ -395,29 +396,66 @@ public class CompensateSchedule {
 			sendNotifyReqDto.setEventId("EventId_00001");
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(appletUrl);
-			Map map = new HashMap<>();
+			Map<String,Object> templateParam = new HashMap<>();
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
-				map.put("tip",JSONUtil.toJsonStr(AppletMsgValueDto.build("您有一笔待还款订单可以还款，请尽快支付")));
-				map.put("subject",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getSubject())));
-				map.put("repayAmount",JSONUtil.toJsonStr(AppletMsgValueDto.build(repaymentPlan.getPlanRepayAmt().toString())));
-				map.put("merchantName",JSONUtil.toJsonStr(AppletMsgValueDto.build(iouInfo.getMerchantName())));
-			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
-				map.put("tip",JSONUtil.toJsonStr(AppletMsgValueDto.build("您有一笔待还款订单可以还款，请尽快支付")));
-				map.put("subject",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getSubject())));
-				map.put("repayAmount",JSONUtil.toJsonStr(AppletMsgValueDto.build(repaymentPlan.getPlanRepayAmt().toString())));
-				map.put("orderSumAmt",JSONUtil.toJsonStr(AppletMsgValueDto.build(payOrderQueryInfoRespDto.getOrderSumAmt().toString())));
-			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
+				JSONObject thing12 = new JSONObject();
+				thing12.put("value","您有一笔待还款订单可以还款，请尽快支付");
+				templateParam.put("thing12",thing12);
 
+				JSONObject amount1 = new JSONObject();
+				amount1.put("value",payOrderQueryInfoRespDto.getSubject());
+				templateParam.put("amount1",amount1);
+
+				JSONObject thing3 = new JSONObject();
+				thing3.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				templateParam.put("thing3",thing3);
+
+				JSONObject thing9 = new JSONObject();
+				thing9.put("value",iouInfo.getMerchantName());
+				templateParam.put("thing9",thing9);
+			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
+				JSONObject thing4 = new JSONObject();
+				thing4.put("value","您有一笔待还款订单可以还款，请尽快支付");
+				templateParam.put("thing4",thing4);
+
+				JSONObject thing6 = new JSONObject();
+				thing6.put("value",payOrderQueryInfoRespDto.getSubject());
+				templateParam.put("thing6",thing6);
+
+				JSONObject amount2 = new JSONObject();
+				amount2.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				templateParam.put("amount2",amount2);
+
+				JSONObject amount5 = new JSONObject();
+				amount5.put("value",payOrderQueryInfoRespDto.getOrderSumAmt().toString());
+				templateParam.put("amount5",amount5);
+			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
+				JSONObject thing1 = new JSONObject();
+				thing1.put("value","你的订单支付已逾期，请尽快付款！");
+				templateParam.put("thing1",thing1);
+
+				JSONObject thing2 = new JSONObject();
+				thing2.put("value",payOrderQueryInfoRespDto.getSubject());
+				templateParam.put("thing2",thing2);
+
+				JSONObject amount3 = new JSONObject();
+				amount3.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				templateParam.put("amount3",amount3);
+
+				JSONObject time4 = new JSONObject();
+				time4.put("value",repaymentPlan.getPlanRepayDate().plusDays(repaymentPlan.getOverdueDay()).toString());
+				templateParam.put("time4",time4);
 			}
-			eventParam.setTemplateParam(map);
+			eventParam.setTemplateParam(templateParam);
 			WechatParam wechatParam = new WechatParam();
 			wechatParam.setAppId(crSubscribeRegInfo.getAppid());
 			wechatParam.setSecret(crSubscribeRegInfo.getSecret());
 			wechatParam.setOpenId(crSubscribeRegInfo.getOpenid());
+			wechatParam.setTemplateId(crSubscribeRegInfo.getTemplateId());
 			eventParam.setWechatParam(wechatParam);
 			sendNotifyReqDto.setEventParam(eventParam);
-			log.info("小程序调消息中心入参数{}"+sendNotifyReqDto);
-			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto);
+			log.info("小程序调消息中心入参数{}"+JSONObject.toJSONString(sendNotifyReqDto));
+			R r = messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);
 			log.info("短信调消息中心出参数{}"+r.getData());
 			if(r.isFail() || null == r.getData()){
 				return false;
@@ -447,23 +485,26 @@ public class CompensateSchedule {
 				flag = false;
 			}
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-			sendMessageNotifyReqDto.setEventId("EventId_00004");
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
+//			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
 			map.put("homeAddr","");//TODO
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
+				sendMessageNotifyReqDto.setEventId("EventId_00006");
 				map.put("payTimes",repaymentPlan.getCurrentDay().toString());
 			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
+				sendMessageNotifyReqDto.setEventId("EventId_00007");
 				map.put("payAmount",repaymentPlan.getPlanRepayAmt().toString());
 			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
+				sendMessageNotifyReqDto.setEventId("EventId_00008");
 				map.put("payAmount",repaymentPlan.getPlanRepayAmt().add(repaymentPlan.getOverdueAmt()).toString());
 			}
 			eventParam.setTemplateParam(map);
 			sendMessageNotifyReqDto.setEventParam(eventParam);
 			log.info("短信调消息中心入参数{}"+sendMessageNotifyReqDto);
-			R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto);
+			R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
 			log.info("短信调消息中心出参数{}"+r.getData());
 			if(r.isFail() || null == r.getData()){
 				return false;
