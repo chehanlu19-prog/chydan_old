@@ -351,6 +351,13 @@ public class CompensateSchedule {
 					QueryWrapper queryWrapper1 = new QueryWrapper();
 					queryWrapper1.eq("customer_id",iouInfo.getCustomerId());
 					queryWrapper1.eq("operation_type","1");
+					if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
+						queryWrapper1.eq("template_id",CreditTemplateIdEnum.PENGING_REPAY.getCode());
+					}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
+						queryWrapper1.eq("template_id",CreditTemplateIdEnum.OVERDUE_WARN.getCode());
+					}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
+						queryWrapper1.eq("template_id",CreditTemplateIdEnum.OVERDUE_NOTIFY.getCode());
+					}
 					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
 					if(null != crSubscribeRegInfo){
 						log.info("该用户订阅了小程序提醒");
@@ -486,11 +493,12 @@ public class CompensateSchedule {
 			}
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			EventParam eventParam = new EventParam();
-			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
-//			eventParam.setAddress("15216036017");
+//			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
+			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
-			map.put("homeAddr","");//TODO
+//			map.put("homeAddr","");
+			map.put("homeAddr","www.baidu.com");//TODO
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00006");
 				map.put("payTimes",repaymentPlan.getCurrentDay().toString());
