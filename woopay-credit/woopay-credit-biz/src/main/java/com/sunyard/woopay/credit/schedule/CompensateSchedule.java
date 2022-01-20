@@ -398,53 +398,53 @@ public class CompensateSchedule {
 			eventParam.setAddress(appletUrl);
 			Map<String,Object> templateParam = new HashMap<>();
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
-				JSONObject tip = new JSONObject();
-				tip.put("value","您有一笔待还款订单可以还款，请尽快支付");
-				templateParam.put("tip",tip);
+				JSONObject thing12 = new JSONObject();
+				thing12.put("value","您有一笔待还款订单可以还款，请尽快支付");
+				templateParam.put("thing12",thing12);
 
-				JSONObject subject = new JSONObject();
-				subject.put("value",payOrderQueryInfoRespDto.getSubject());
-				templateParam.put("subject",subject);
+				JSONObject amount1 = new JSONObject();
+				amount1.put("value",payOrderQueryInfoRespDto.getSubject());
+				templateParam.put("amount1",amount1);
 
-				JSONObject repayAmount = new JSONObject();
-				repayAmount.put("value",repaymentPlan.getPlanRepayAmt().toString());
-				templateParam.put("repayAmount",repayAmount);
+				JSONObject thing3 = new JSONObject();
+				thing3.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				templateParam.put("thing3",thing3);
 
-				JSONObject merchantName = new JSONObject();
-				merchantName.put("value",iouInfo.getMerchantName());
-				templateParam.put("merchantName",merchantName);
+				JSONObject thing9 = new JSONObject();
+				thing9.put("value",iouInfo.getMerchantName());
+				templateParam.put("thing9",thing9);
 			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
-				JSONObject tip = new JSONObject();
-				tip.put("value","您有一笔待还款订单可以还款，请尽快支付");
-				templateParam.put("tip",tip);
+				JSONObject thing4 = new JSONObject();
+				thing4.put("value","您有一笔待还款订单可以还款，请尽快支付");
+				templateParam.put("thing4",thing4);
 
-				JSONObject subject = new JSONObject();
-				subject.put("value",payOrderQueryInfoRespDto.getSubject());
-				templateParam.put("subject",subject);
+				JSONObject thing6 = new JSONObject();
+				thing6.put("value",payOrderQueryInfoRespDto.getSubject());
+				templateParam.put("thing6",thing6);
 
-				JSONObject repayAmount = new JSONObject();
-				repayAmount.put("value",repaymentPlan.getPlanRepayAmt().toString());
-				templateParam.put("repayAmount",repayAmount);
+				JSONObject amount2 = new JSONObject();
+				amount2.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				templateParam.put("amount2",amount2);
 
-				JSONObject orderSumAmt = new JSONObject();
-				orderSumAmt.put("value",payOrderQueryInfoRespDto.getOrderSumAmt().toString());
-				templateParam.put("orderSumAmt",orderSumAmt);
+				JSONObject amount5 = new JSONObject();
+				amount5.put("value",payOrderQueryInfoRespDto.getOrderSumAmt().toString());
+				templateParam.put("amount5",amount5);
 			}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
-				JSONObject tip = new JSONObject();
-				tip.put("value","您的订单付款即将逾期，请尽快按期支付！");
-				templateParam.put("tip",tip);
+				JSONObject thing1 = new JSONObject();
+				thing1.put("value","你的订单支付已逾期，请尽快付款！");
+				templateParam.put("thing1",thing1);
 
-				JSONObject subject = new JSONObject();
-				subject.put("value",payOrderQueryInfoRespDto.getSubject());
-				templateParam.put("subject",subject);
+				JSONObject thing2 = new JSONObject();
+				thing2.put("value",payOrderQueryInfoRespDto.getSubject());
+				templateParam.put("thing2",thing2);
 
-				JSONObject repayAmount = new JSONObject();
-				repayAmount.put("value",repaymentPlan.getPlanRepayAmt().toString());
-				templateParam.put("repayAmount",repayAmount);
+				JSONObject amount3 = new JSONObject();
+				amount3.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				templateParam.put("amount3",amount3);
 
-				JSONObject orderSumAmt = new JSONObject();
-				orderSumAmt.put("value",payOrderQueryInfoRespDto.getOrderSumAmt().toString());
-				templateParam.put("orderSumAmt",orderSumAmt);
+				JSONObject time4 = new JSONObject();
+				time4.put("value",repaymentPlan.getPlanRepayDate().plusDays(repaymentPlan.getOverdueDay()).toString());
+				templateParam.put("time4",time4);
 			}
 			eventParam.setTemplateParam(templateParam);
 			WechatParam wechatParam = new WechatParam();

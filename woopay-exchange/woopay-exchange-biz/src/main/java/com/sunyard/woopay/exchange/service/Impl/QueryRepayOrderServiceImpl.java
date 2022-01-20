@@ -58,11 +58,12 @@ public class QueryRepayOrderServiceImpl extends AbstractCommonReqService<QueryRe
 		}
 		RePayOrderQueryInfoRespDto orderLogPay  = ConvertUtils.convertData(r.getData(),RePayOrderQueryInfoRespDto.class);
 		log.info("收到订单服务返回的还款订单信息：【{}】", orderLogPay);
-		DecimalFormat df = new DecimalFormat("#0.00");
 		BeanUtils.copyProperties(orderLogPay,queryRepayOrderInfoRespDto);
-		queryRepayOrderInfoRespDto.setOrderPayAmt(df.format(orderLogPay.getOrderPayAmt()));
-		queryRepayOrderInfoRespDto.setOrderMktAmt(df.format(orderLogPay.getOrderPayAjustAmt()));
-		queryRepayOrderInfoRespDto.setSumAmt(df.format(orderLogPay.getOrderSumAmt()));
+		queryRepayOrderInfoRespDto.setOrderPayAmt(orderLogPay.getOrderPayAmt().toString());
+		queryRepayOrderInfoRespDto.setOrderMktAmt(orderLogPay.getOrderPayAjustAmt().toString());
+		if(null !=orderLogPay.getOrderSumAmt()){
+			queryRepayOrderInfoRespDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());
+		}
 		log.info("组装完成的返回数据：【{}】", queryRepayOrderInfoRespDto);
 		queryRepayOrderInfoRespDto.setResult("S");
 		queryRepayOrderInfoRespDto.setResultMsg("查询成功");

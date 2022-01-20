@@ -150,6 +150,13 @@ public class QuerySchedule {
                 // 失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
                 acctLogApplyService.update(acctLogApply);
+
+            } else if(StringUtils.equals(result.getData().getBindingStatus(), "15")
+                    || StringUtils.equals(result.getData().getBindingStatus(), "17")
+                    || StringUtils.equals(result.getData().getBindingStatus(), "18")){
+                // 失败
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
+                acctLogApplyService.update(acctLogApply);
             } else {
                 return;
             }
