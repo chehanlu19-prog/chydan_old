@@ -286,19 +286,21 @@ public class PayNotifyManager {
 		Wrapper.eq("prnt_order_id",ordPay.getOrderId());
 		List<OrderLogPay> orderLogList =orderLogPayService.list(Wrapper);
 		for (OrderLogPay orderLogPay:orderLogList ) {
-			orderLogPay.setOrderStatus(reqDto.getOrderStatus());
-			orderLogPay.setOrderStatusDesc(reqDto.getRespMsg());
-			orderLogPay.setPayAmt(reqDto.getPayAmt());
-			orderLogPay.setRespCode(reqDto.getRespCode());
-			orderLogPay.setRespMsg(reqDto.getRespMsg());
-			orderLogPay.setOrderPayTime(reqDto.getResponseTime());
+			OrderLogPay updatePayOrder = new OrderLogPay();
+			updatePayOrder.setOrderId(orderLogPay.getOrderId());
+			updatePayOrder.setOrderStatus(reqDto.getOrderStatus());
+			updatePayOrder.setOrderStatusDesc(reqDto.getRespMsg());
+			updatePayOrder.setPayAmt(reqDto.getPayAmt());
+			updatePayOrder.setRespCode(reqDto.getRespCode());
+			updatePayOrder.setRespMsg(reqDto.getRespMsg());
+			updatePayOrder.setOrderPayTime(reqDto.getResponseTime());
 			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
-				orderLogPay.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());
-				orderLogPay.setTradingDate(reqDto.getResponseTime().substring(0,8));
-				orderLogPay.setTradingTime(reqDto.getResponseTime().substring(8,14));
+				updatePayOrder.setRepayStatus(RepayStatusEnum.REPAY_SUCCESS.getCode());
+				updatePayOrder.setTradingDate(reqDto.getResponseTime().substring(0,8));
+				updatePayOrder.setTradingTime(reqDto.getResponseTime().substring(8,14));
 			}
-			log.info("更新还款支付订单流水表的支付状态入参:{}",orderLogPay);
-			if(!orderLogPayService.updateById(orderLogPay)){
+			log.info("更新还款支付订单流水表的支付状态入参:{}",updatePayOrder);
+			if(!orderLogPayService.updateById(updatePayOrder)){
 				throw new OrderException("更新还款支付通道流水表失败");
 			}
 			if(!orderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
