@@ -410,11 +410,11 @@ public class CompensateSchedule {
 				templateParam.put("thing12",thing12);
 
 				JSONObject amount1 = new JSONObject();
-				amount1.put("value",payOrderQueryInfoRespDto.getSubject());
+				amount1.put("value",repaymentPlan.getPlanRepayAmt().toString());
 				templateParam.put("amount1",amount1);
 
 				JSONObject thing3 = new JSONObject();
-				thing3.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				thing3.put("value",payOrderQueryInfoRespDto.getSubject());
 				templateParam.put("thing3",thing3);
 
 				JSONObject thing9 = new JSONObject();
