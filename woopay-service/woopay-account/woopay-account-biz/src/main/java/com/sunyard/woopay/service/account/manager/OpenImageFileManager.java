@@ -134,7 +134,7 @@ public class OpenImageFileManager {
             } else {
                 // 采集失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
-                imageFileCollectResp.setResult("F");
+                imageFileCollectResp.setResult(AcctApplyStatusEnum.FAILED.getCode());
                 imageFileCollectResp.setResultMsg(photoCopyCollectResDto.getResponseMessage());
             }
         }

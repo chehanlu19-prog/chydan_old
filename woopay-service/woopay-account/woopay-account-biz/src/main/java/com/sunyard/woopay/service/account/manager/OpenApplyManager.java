@@ -106,26 +106,31 @@ public class OpenApplyManager {
                     }
                     status = true;
                     if(StringUtils.equals(obj.getApplyType(), AcctOpenProcessEnum.IMAGE_COLLECT.getCode())){
-                        if(StringUtils.equals(obj.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
-                            // 影印件采集，通道返回流水号
+                        // 校验影印件采集状态
+                        if(StringUtils.equals(obj.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())
+                                || StringUtils.equals(obj.getApplyStatus(), AcctApplyStatusEnum.ACCEPT.getCode())){
+                            // 通道流水号
                             openAccountDto.setImageCollectionTxSN(obj.getGalleryBackId());
                             break;
                         } else {
                             return R.failed("影印件采集未完成，请优先处理！");
                         }
                     } else if(StringUtils.equals(obj.getApplyType(), AcctOpenProcessEnum.BIND_CARD.getCode())){
+                        // 校验绑卡状态
                         if(StringUtils.equals(obj.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                             break;
                         } else {
                             return R.failed("账户绑卡未完成，请优先处理！");
                         }
                     } else if(StringUtils.equals(obj.getApplyType(), AcctOpenProcessEnum.BIND_CARD_CONFIRM.getCode())){
+                        // 校验绑卡确认状态
                         if(StringUtils.equals(obj.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                             break;
                         } else {
                             return R.failed("账户绑卡确认未完成，请优先处理！");
                         }
                     } else if(StringUtils.equals(obj.getApplyType(), AcctOpenProcessEnum.OPEN_APPLY.getCode())){
+                        // 校验开户申请状态
                         if(StringUtils.equals(obj.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                             return R.failed("电子账户已经完成开通，无需重复发起！");
                         } else if(StringUtils.equals(obj.getApplyStatus(), AcctApplyStatusEnum.PROCESS.getCode())){
@@ -147,8 +152,6 @@ public class OpenApplyManager {
                 return R.failed(record.getMsg());
             }
             acctLogApply = (AcctLogApply) record.getData();
-            log.info("登记开户申请流水：{}", JSONUtil.toJsonStr(record));
-
             // 组装通道前置服务接口参数
             openAccountDto = buildRequestParam(openAccountReqDto, openAccountDto, acctInfoMain, acctLogApply);
             log.info("发送开户请求至通道前置，参数：{}", JSONUtil.toJsonStr(openAccountDto));
