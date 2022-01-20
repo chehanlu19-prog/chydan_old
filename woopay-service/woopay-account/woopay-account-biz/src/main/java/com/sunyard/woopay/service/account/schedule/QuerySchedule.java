@@ -213,8 +213,6 @@ public class QuerySchedule {
             if (StringUtils.equals(result.getData().getStatus(), "50")) {
                 // 失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
-                // 更新申请流水记录
-                acctLogApplyService.update(acctLogApply);
 
             } else if (StringUtils.equals(result.getData().getStatus(), "40")) {
                 // 商户号授权状态:10=未授权 20=已授权
@@ -235,27 +233,9 @@ public class QuerySchedule {
             } else {
                 return;
             }
-            // 处理进件结果状态
-            if (StringUtils.equals(result.getData().getStatus(), "40") && StringUtils.equals(result.getData().getAuthStatus(), "20")) {
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
-                // 查询电子账户
-                AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
-                        Wrappers.<AcctInfoMain>query().lambda()
-                                .eq(AcctInfoMain::getBlngSrcTp, acctLogApply.getBlngSrcTp())
-                                .eq(AcctInfoMain::getBlngSrcId, acctLogApply.getBlngSrcId())
-                                .eq(AcctInfoMain::getGalleryId, acctLogApply.getGalleryId()));
-                acctInfoMain.setStatus("00");
-                acctInfoMainService.updateById(acctInfoMain);
-                // 更新申请流水记录
-                acctLogApplyService.update(acctLogApply);
-                // 更新申请流水记录
-                acctLogApplyService.update(acctLogApply);
+            // 更新申请流水记录
+            acctLogApplyService.update(acctLogApply);
 
-            } else if (StringUtils.equals(result.getData().getStatus(), "40") && StringUtils.equals(result.getData().getAuthStatus(), "10")) {
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-                // 更新申请流水记录
-                acctLogApplyService.update(acctLogApply);
-            }
         } catch (Exception e) {
             log.error("调用通道前置中心，商户进件结果，执行异常失败！！！", e);
         }
