@@ -144,7 +144,7 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 			log.info("原支付订单查询结果：【原支付订单：{}】", oriOrderLogPay);
 			if (RepayStatusEnum.REPAY_SUCCESS.getCode().equals(oriOrderLogPay.getRepayStatus()) || RepayPlanStatusEnum.REPAY_OVER.getCode().equals(repayPlanListRespDto.getRepayStatus())) {
 				//原支付订单还款状态为已完成
-				String msg = "该订单已还款，原支付订单号：" + repayPlanListRespDto.getPayOrderId();
+				String msg = "该订单已还款，原支付订单号：【{}】" + repayPlanListRespDto.getPayOrderId()+"还款订单号：【{}】"+repayPlanListRespDto.getRepayPlanId();
 				return ApiRespDto.fail("40001098", msg);
 			}
 			if (OrderStatusEnum.REFUND_SUCCESS.getCode().equals(oriOrderLogPay.getOrderStatus()) || RepayPlanStatusEnum.REFUND.getCode().equals(repayPlanListRespDto.getRepayStatus())) {
