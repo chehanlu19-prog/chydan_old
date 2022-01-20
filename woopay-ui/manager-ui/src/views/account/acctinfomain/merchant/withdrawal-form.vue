@@ -4,24 +4,26 @@
     :close-on-click-modal="false"
     :visible.sync="visible">
     <el-form :model="dataForm" :rules="dataRule" ref="dataForm" @keyup.enter.native="dataFormSubmit()" label-width="110px">
-      <el-form-item label="可用余额" prop="moeney">
+      <el-form-item label="可用余额" prop="money">
         <span>¥ {{yue}}</span>
       </el-form-item>
-      <el-form-item label="提现金额" prop="moeney">
-        <el-input v-model="dataForm.moeney" placeholder="请输入提现金额"></el-input>
+      <el-form-item label="提现金额" prop="amt">
+        <el-input v-model="dataForm.amt" placeholder="请输入提现金额"></el-input>
       </el-form-item>
-      <el-form-item label="提现方式" prop="payMethId">
-        <el-select :disabled="disabled" v-model="dataForm.payMethId" placeholder="请选择银行卡" style="width:100%">
+      <el-form-item label="提现方式" prop="bindLogId">
+        <el-select  v-model="dataForm.bindLogId" placeholder="请选择银行卡" style="width:100%">
           <el-option v-for="(item,index) in cardList" :key="index" :label="item.cardName" :value="item.bindLogId">
           </el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="备注" prop="decription">
-        <el-input type="textarea"
-                  :rows="4"
-                  placeholder="请输入内容"
-                  v-model="dataForm.decription">
-        </el-input>
+      <el-form-item label="到账时间" prop="withdrawType">
+        <el-select  v-model="dataForm.withdrawType" placeholder="请选择到账时间" style="width:100%">
+          <el-option  :label="dataForm.acctType=='00'?'快速到账（企业提现 2元/笔）':'快速到账（个体户提现 0.4元/笔）'" value="0"></el-option>
+          <el-option  :label="dataForm.acctType=='00'?'普通到账（企业提现 1元/笔）':'普通到账（个体户提现 0.2元/笔）'" value="1"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input type="textarea" :rows="4" placeholder="请输入内容" v-model="dataForm.remark"></el-input>
       </el-form-item>
 
     </el-form>
@@ -34,45 +36,60 @@
 
 <script>
   import {
-    selectOrganWithdraw
+    selectOrganWithdraw,withdraw
   } from '@/api/account/acctinfoelecbook'
   import { mapState } from 'vuex'
 
   export default {
     data() {
-      const validmoeney = (rule, value, callback) => {
+      let that = this;
+      const validamt = (rule, value, callback) => {
         if(value){
-          if(value){
-            callback();
-          }
-          /*let reg = /^[A-Za-z0-9]+$/;
+          let reg = /^(?!0+(?:\.0+)?$)(?:[1-9]\d*|0)(?:\.\d{1,2})?$/;
           if(!reg.test(value)){
-            callback('请输入数字或英文字母！');
+            callback('请输入最多两位小数的有效数字，并且大于0');
           }else{
-            callback();
-          }*/
+            if(Number(value)>Number(that.yue)){
+              callback('请注意提现金额不超过余额');
+            }else{
+              callback()
+            }
+          }
         }else{
           callback('提现金额不能为空');
         }
-
       };
       return {
         visible: false,
         dataForm: {
-
+          blngSrcTp: "",
+          blngSrcId: "",
+          acctNo: "",
+          bindLogId:'',
+          amt:'',
+          withdrawType:'',
+          money:'',
+          remark:''
         },
         dataRule: {
-          moeney: [
+          amt: [
             { required: true, message: '提现金额不能为空', trigger: 'blur' },
-            { validator: validmoeney, trigger: 'blur' },
+            { validator: validamt, trigger: 'blur' },
           ],
-          payMethId: [
+          bindLogId: [
             { required: true, message: '请选择提现方式', trigger: 'change' }
           ],
+          withdrawType: [
+            { required: true, message: '请选择到账时间', trigger: 'change' }
+          ],
+          remark:[
+            { required: false, message: '', trigger: 'blur' },
+            {max:255,message: '备注长度错误，最大长度为255位'}
+          ]
         },
         loading:false,
         cardList:[],
-        yue:''
+        yue:0
       }
     },
     created() {
@@ -97,23 +114,63 @@
           }
         })
       },
-      init(yue) {
-        this.visible = true;
+      init(data,yue) {
+        this.dataForm.blngSrcTp = data.blngSrcTp;
+        this.dataForm.blngSrcId = data.blngSrcId;
+        this.dataForm.acctNo = data.acctNo;
+        this.dataForm.acctType = data.acctType;
         this.yue = yue;
+        this.visible = true;
         this.$nextTick(() => {
           this.$refs['dataForm'].resetFields()
         })
+      },
+      getCurrentTime(data) {
+        //获取当前时间并打印
+        var _this = this;
+        let yy = new Date().getFullYear();
+        let mm = new Date().getMonth() + 1;
+        let dd = new Date().getDate();
+        let hh = new Date().getHours();
+        let mf = new Date().getMinutes() < 10 ? '0' + new Date().getMinutes() : new Date().getMinutes();
+        let ss = new Date().getSeconds() < 10 ? '0' + new Date().getSeconds() : new Date().getSeconds();
+        // 　　_this.gettime = yy+''+mm+''+dd+' '+hh+':'+mf+':'+ss;
+        _this.gettime = data == 1 ? yy + '' + mm + '' + dd : hh + '' + mf + '' + ss;
+        return _this.gettime;
       },
       // 表单提交
       dataFormSubmit() {
         this.$refs['dataForm'].validate((valid) => {
           if (valid) {
-            /*putObj(this.dataForm).then(data => {
-              this.$notify.success('修改成功')
-              this.visible = false
+            this.loading = true;
+            withdraw({
+              content: {
+                blngSrcTp: this.dataForm.blngSrcTp,
+                blngSrcId: this.dataForm.blngSrcId,
+                acctNo: this.dataForm.acctNo,
+                amt: this.dataForm.amt,
+                operatorSource: "1",
+                bindLogId: this.dataForm.bindLogId,
+                withdrawType: this.dataForm.withdrawType,
+                remark: this.dataForm.remark
+              },
+              reqDate: this.getCurrentTime(1),
+              reqTime: this.getCurrentTime(2),
+            }).then(res => {
+              if(res.data.code=='10000'){
+                if(res.data.content){
+                  let ret = res.data.content;
+                  this.$message.success(ret.message);
+                }
+              }else{
+                this.$message.error(res.data.subMsg)
+              }
+              this.visible = false;
+              this.loading = false;
               this.$emit('refreshDataList')
             }).catch(() => {
-            });*/
+              this.loading = false;
+            });
           }
         })
       }

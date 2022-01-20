@@ -45,7 +45,7 @@ public interface OrderLogFundService extends IService<OrderLogFund> {
 
     void close(OrderLogFundPo orderLogFundPo, String orderStatus, String orderStatusDesc);
 
-	Page<OrderLogFund> pageInfo(Page page, OrderLogFundDto orderLogFund);
+    Page<OrderLogFund> pageInfo(Page page, OrderLogFundDto orderLogFund);
 
     OrderLogFund queryWithdraw(String outOrderId);
 }

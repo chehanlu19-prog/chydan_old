@@ -2,7 +2,6 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sunyard.woopay.common.core.constant.CommonConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
@@ -146,14 +145,20 @@ public class OpenBindCardManager {
         acctLogApply.setGalleryBackData(JSONUtil.toJsonStr(result));
 
         // 校验通道业务状态
-        if(StringUtils.equals(cardBindResDto.getStatus(), "10")
-                || StringUtils.equals(cardBindResDto.getStatus(), "15")
+        if(StringUtils.equals(cardBindResDto.getStatus(), "10") ){
+            // 10-处理中
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
+            acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
+            bindBankCardRespDto.setResult(AcctApplyStatusEnum.PROCESS.getCode());
+
+        } else if(StringUtils.equals(cardBindResDto.getStatus(), "15")
                 || StringUtils.equals(cardBindResDto.getStatus(), "17")
                 || StringUtils.equals(cardBindResDto.getStatus(), "18")){
-            // 10-处理中，15-待短信验证，17-待被动打款验证，18-被动已打款待验证
-            acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-            acctLogApply.setGalleryId(cardBindResDto.getBindingTxSN());
-            bindBankCardRespDto.setResult(AcctApplyStatusEnum.SUCCESS.getCode());
+
+            // 15-待短信验证，17-待被动打款验证，18-被动已打款待验证
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
+            acctLogApply.setGalleryBackId(cardBindResDto.getBindingTxSN());
+            bindBankCardRespDto.setResult(AcctApplyStatusEnum.ACCEPT.getCode());
 
         } else if(StringUtils.equals(cardBindResDto.getStatus(), "30")){
             // 成功
