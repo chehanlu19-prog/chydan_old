@@ -63,4 +63,6 @@ public class QueryOrderLogPayReqDto {
 	@ApiModelProperty(value="门店名称")
 	private String storeName;
 
+	@ApiModelProperty(value = "支付场景 00线上 /线下 01被扫 02主扫动态码 03 主扫静态码")
+	private String bizScenes;
 }

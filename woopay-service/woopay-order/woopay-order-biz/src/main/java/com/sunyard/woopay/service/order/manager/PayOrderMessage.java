@@ -50,6 +50,7 @@ public class PayOrderMessage {
 		log.info("<<=====================================支付结果通知发送至消息服务");
 		R result=new R<>();
 		//判断 线上订单/线下静态码订单
+		log.info("订单信息：{}",orderLogPay);
 		if(orderLogPay.getBizScenes().equals(BizScenesEnum.INITIATIVE_SCAN_STATIC.getCode())){//客户主扫静态码--发送短信
 			log.info("静态码订单---发送短信至门店,门店信息:门店编号【{}】，门店名称【{}】",orderLogPay.getStoreId(),orderLogPay.getStoreName());
 			result=phoneSendMsg(orderLogPay);
@@ -72,7 +73,7 @@ public class PayOrderMessage {
 
 			CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
 			coreStoreInfo.setStoreId(orderLogPay.getStoreId());
-			coreStoreInfo.setOrganId(orderLogPay.getSourceId());
+			coreStoreInfo.setOrganId(orderLogPay.getMerchantId());
 			log.info("调核心服务查询门店入参：{}",coreStoreInfo);
 			R<CoreStoreInfo> r=coreFeign.queryStaticStore(coreStoreInfo);
 			log.info("调核心服务查询门店出参：{}", r);

@@ -65,3 +65,30 @@ ALTER TABLE order_log_pay ADD COLUMN STAFF_ID varchar(64) DEFAULT NULL COMMENT '
 ----2022-01-17新增一个商品数量字段
 ALTER TABLE order_log_pay ADD COLUMN quantity varchar(64) DEFAULT NULL COMMENT '商品数量';
 
+
+----2022-01-20新增支付订单管理 线上/线下
+--平台-线下
+----@inonlyid 要查看数据库对应的菜单id
+set @inonlyid = '';
+insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+values ( @inonlyid, '/order/orderlogpay/index1', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '线下订单查询', 1);
+set @parentId = @@identity;
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'order_orderlogpay_view', '1', null, '1',  '0', '2018-05-15 21:35:18', '0', '2018-07-29 13:38:59', '支付订单流水表查看
+', 1;
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'core_corebizfile_add', '1', null, '1',  '0', '2018-05-15 21:35:18', '1', '2018-07-29 13:38:59', '订单调整记录表查看', 1;
+
+--商户线下
+----@inonlyid 要查看数据库对应的菜单id
+set @inonlyid = '';
+insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+values ( @inonlyid, '/order/orderlogpay_M/index1', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '线下订单查询', 1);
+set @parentId = @@identity;
+insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
+SELECT @parentId, 'order_orderlogpayM_view', '1', null, '1',  '0', '2018-05-15 21:35:18', '0', '2018-07-29 13:38:59', '支付订单流水表查看
+', 1;
+
+
+--
+
