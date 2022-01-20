@@ -37,35 +37,31 @@ public class MessageWmpTest {
 
 		Map<String,Object> templateParam = new HashMap<>();
 
-		JSONObject goodsInfo = new JSONObject();
-		goodsInfo.put("value","保暖羽绒服");
-		templateParam.put("goodsInfo",goodsInfo);
+		JSONObject tip = new JSONObject();
+		tip.put("value","您有一笔待还款订单可以还款，请尽快支付");
+		templateParam.put("thing12",tip);
 
 		JSONObject payAmt = new JSONObject();
-		payAmt.put("value","￥2000.00");
-		templateParam.put("payAmt",payAmt);
-
-		JSONObject orderId = new JSONObject();
-		orderId.put("value","594564654465465465465");
-		templateParam.put("orderId",orderId);
-
-		JSONObject orderAmt = new JSONObject();
-		orderAmt.put("value","￥3000.00");
-		templateParam.put("orderAmt",orderAmt);
+		payAmt.put("value","￥13.50");
+		templateParam.put("amount1",payAmt);
 
 		JSONObject goodsName = new JSONObject();
-		goodsName.put("value","天鹅羽绒服");
-		templateParam.put("goodsName",goodsName);
+		goodsName.put("value","达利园小面包");
+		templateParam.put("thing3",goodsName);
+
+		JSONObject merchantName = new JSONObject();
+		merchantName.put("value","上海酷椰科技有限公司");
+		templateParam.put("thing9",merchantName);
 
 
 		eventParam.put("templateParam",templateParam);
 
 
 		Map<String,Object> wechatParam = new HashMap<>();
-		wechatParam.put("appId","wxd6c1b326a0ad386d");
-		wechatParam.put("openId","gh_5b3a2d5c772b");
-		wechatParam.put("secret","49ba5b5ed336e181be5ddf0e94a13354");
-		wechatParam.put("templateId","EQ1zaeLVGyRl6rdoJIT3JFv1588q5ZHTiJRtW_C920U");
+		wechatParam.put("appId","wx40bfc69c8f07ea78");
+		wechatParam.put("openId","o1clR5Nrb95C1D-NXr55kSaxz268");
+		wechatParam.put("secret","a7965622ccddc7163dd25bbe152aa167");
+		wechatParam.put("templateId","CJVre4xqDhCpHJUDVcQa9PFj-xnoLI0kXReCcAXmo9o");
 
 		eventParam.put("wechatParam",wechatParam);
 

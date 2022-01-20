@@ -119,6 +119,8 @@ public class ReadMessageFromQueueServiceImpl {
 			notifyTask.setNextNotifyTime(String.valueOf(nextTime));
 			notifyTask.setSendCnt(messageNotify.getNotifyCount());
 			notifyTask.setUpdatedTime(LocalDateTime.now());
+			notifyTask.setContent(messageNotify.getEventContent());
+			notifyTask.setMetaData(result.getReturnMessage());
 			notifyTaskMapper.updateById(notifyTask);
 			log.info("====================》消息已经失败第{}次，现已成功放回队列！！！",messageNotify.getNotifyCount());
 		} catch (Exception e) {
