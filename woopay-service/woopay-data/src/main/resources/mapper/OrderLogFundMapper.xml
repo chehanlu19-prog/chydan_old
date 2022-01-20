@@ -74,4 +74,8 @@
         DATE_ADD(f.CREATED_TIME,
         INTERVAL #{second} second) &lt; now();
     </select>
+
+    <select id="queryByTypeAndStatus" resultMap="orderLogFundPoMap" parameterType="map">
+        SELECT f.*, g.GALLERY_ORDER_ID, g.ORDER_TYPE, g.TRX_STATUS, g.RESP_CODE, g.RESP_MSG FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where f.action_type=#{actionType} and f.ORDER_STATUS=#{orderStatus}
+    </select>
 </mapper>

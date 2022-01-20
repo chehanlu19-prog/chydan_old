@@ -2,15 +2,11 @@ package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.builder.AmtTradeAcctReqDtoBuilder;
-import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.channel.dto.request.RechargeOrWithDrawalQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.RechargeOrWithDrawalQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
@@ -49,13 +45,8 @@ public class WithdrawSchedule {
     public void rechargePollHandler() {
         log.info("Start withdraw order polling!!");
         String param = XxlJobHelper.getJobParam(); // 获取参数
-        // 查询账户提现成功, 通道发送未执行的订单
-        List<OrderLogFundPo> result = orderLogFundService.queryByTypeAndStatusDelay("1", "0", 60);
-        if (CollectionUtils.isNotEmpty(result)) {
-            dealUnSend(result);
-        }
         // 查询提现中的订单
-        List<OrderLogFundPo> result2 = orderLogFundService.queryByTypeAndStatusDelay("1", "1", 10);
+        List<OrderLogFundPo> result2 = orderLogFundService.queryByTypeAndStatus("1", "1");
         if (CollectionUtils.isEmpty(result2)) {
             XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
             return;
@@ -64,20 +55,6 @@ public class WithdrawSchedule {
         // 查询通道获取最终结果
         syncResult(result2);
         XxlJobHelper.handleSuccess(); // v2.3.0 设置任务结果
-    }
-
-    /**
-     * 判断是否发送过通道
-     *
-     * @param result
-     */
-    private void dealUnSend(List<OrderLogFundPo> result) {
-        for (OrderLogFundPo orderLogFundPo : result) {
-            if (StringUtils.equals(orderLogFundPo.getAcctStatus(), "0")) {
-                // 直接关闭
-            }
-            // 重新发送
-        }
     }
 
     private void syncResult(List<OrderLogFundPo> result) {
@@ -124,39 +101,6 @@ public class WithdrawSchedule {
             }
 
         }
-    }
-
-    public void keepAccount(OrderLogFundPo orderLogFundPo) {
-        // 查询电子账簿信息
-        R<ElecBookPo> r = accountServiceFeign.findOne(orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType(), SecurityConstants.FROM_IN);
-        if (r.isFail()) {
-            log.warn("记账前查询电子账簿失败, 账户号:[{}], 账簿类型:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType());
-            return;
-        }
-        // 更新充值流水为记账处理中
-        orderLogFundPo.setOrderStatus("3");
-        orderLogFundPo.setUpdatedTime(LocalDateTime.now());
-        orderLogFundService.updateById(orderLogFundPo);
-        // 记账
-        R<AmtTradeAcctRespDto> r2 = accountServiceFeign.tradeAcctRecord(AmtTradeAcctReqDtoBuilder.instance()
-                .blngSrcTp(orderLogFundPo.getBlngSrcTp())
-                .blngSrcId(orderLogFundPo.getBlngSrcId())
-                .galleryId(r.getData().getGalleryId())
-                .bookType(orderLogFundPo.getBookType())
-                .trxScenes(AcctTrxScenesEnum.RECHARGE.getCode())
-                .orderId(orderLogFundPo.getOrderId())
-                .acctAmt(orderLogFundPo.getActionAmt().toString())
-                .build(), SecurityConstants.FROM_IN);
-        if (r2.isFail() || StringUtils.equals("F", r2.getData().getResult())) {
-            log.warn("充值记账失败, 账户号:[{}], 账簿类型:[{}], 订单流水号:[{}]", orderLogFundPo.getAcctNo(), orderLogFundPo.getBookType(), orderLogFundPo.getOrderId());
-            return;
-        }
-        // 记账成功, 更新充值流水
-        orderLogFundPo.setOrderStatus("4");
-        orderLogFundPo.setAcctStatus("1");
-        orderLogFundPo.setUpdatedTime(LocalDateTime.now());
-        orderLogFundService.updateById(orderLogFundPo);
-
     }
 }
 
