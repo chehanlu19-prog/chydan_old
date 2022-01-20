@@ -1,4 +1,3 @@
-import cn.hutool.http.HttpUtil;
 import com.sunyard.woopay.service.order.WoopayOrderApplication;
 import com.sunyard.woopay.service.order.schedule.*;
 import lombok.extern.slf4j.Slf4j;
@@ -37,16 +36,21 @@ public class SchrduleTest {
 	@Autowired
 	private UpdateRepaymentPlanSchedule updateRepaymentPlanSchedule;
 
+	@Autowired
+	private QuerySchedule querySchedule;
+
+
+
 	@Test
 	public void orderCloseTest(){
 		orderCloseSchedule.orderClose();
 	}
 
-	public static void main(String[] args) {
-		String apiUrl = "http://localhost:8083/ord1/repay/acct";
-		HttpUtil.post(apiUrl, (String) null);
-//		HttpRequest post = HttpUtil.createPost(apiUrl);
-	}
+//	public static void main(String[] args) {
+//		String apiUrl = "http://localhost:8083/ord1/repay/acct";
+//		HttpUtil.post(apiUrl, (String) null);
+////		HttpRequest post = HttpUtil.createPost(apiUrl);
+//	}
 
 	@Test
 	public void paySplitTest(){
@@ -68,5 +72,10 @@ public class SchrduleTest {
 	@Test
 	public void updateRepaymentPlan(){
 		updateRepaymentPlanSchedule.updateRepaymentPlan();
+	}
+
+	@Test
+	public void payResultQuery(){
+		querySchedule.payResultQuery();
 	}
 }
