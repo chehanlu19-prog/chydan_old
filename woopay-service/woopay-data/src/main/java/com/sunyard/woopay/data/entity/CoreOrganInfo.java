@@ -120,7 +120,7 @@ private static final long serialVersionUID = 1L;
 	/**
 	 * 用户类型
 	 */
-	@ApiModelProperty(value="用户类型：13-个体工商户 12-企业用户")
+	@ApiModelProperty(value="用户类型：01-个体工商户 00-企业用户")
 	private String userType;
 
 	public boolean isNormelStatus() {

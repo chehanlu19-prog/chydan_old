@@ -193,11 +193,11 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         if (StringUtils.equals(reqContentDto.getWithdrawType(), "0")) {
             // 快速到账
             switch (coreOrganInfo.getUserType()) {
-                case "12":
+                case "00":
                     // 企业快速提现
                     builder.feeAmt(new BigDecimal("2.00"));
                     break;
-                case "13":
+                case "01":
                     // 个体快速提现
                     builder.feeAmt(new BigDecimal("0.40"));
                     break;
@@ -208,12 +208,12 @@ public class AcctWithdrawServiceImpl extends AbstractCommonReqService<AcctWithdr
         } else {
             // 普通到账
             switch (coreOrganInfo.getUserType()) {
-                case "12":
-                    // 企业快速提现
+                case "00":
+                    // 企业普通到账
                     builder.feeAmt(new BigDecimal("1.00"));
                     break;
-                case "13":
-                    // 个体快速提现
+                case "01":
+                    // 个体普通到账
                     builder.feeAmt(new BigDecimal("0.20"));
                     break;
                 default:
