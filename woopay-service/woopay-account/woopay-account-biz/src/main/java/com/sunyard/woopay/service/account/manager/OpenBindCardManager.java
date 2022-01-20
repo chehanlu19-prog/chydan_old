@@ -80,6 +80,9 @@ public class OpenBindCardManager {
                 if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                     return R.failed("电子账户已经完成绑卡操作！");
                 }
+                if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.ACCEPT.getCode())){
+                    return R.failed("电子账户绑卡已受理成功！");
+                }
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
                 AcctLogApply newAcctLogApply = new AcctLogApply();
                 BeanUtils.copyProperties(reqDto, newAcctLogApply);
@@ -223,9 +226,6 @@ public class OpenBindCardManager {
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
-
-
-
 
 
     /**
