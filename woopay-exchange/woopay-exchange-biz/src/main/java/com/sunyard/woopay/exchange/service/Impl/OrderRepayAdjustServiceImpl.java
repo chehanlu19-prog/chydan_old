@@ -76,6 +76,9 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			if(r.getData()==null){
 				return ApiRespDto.fail("F","该出账账簿号不存在");
 			}
+			if(new BigDecimal(adjustDto.getAdjustAmt()).compareTo(new BigDecimal(0))<=0){
+				return ApiRespDto.fail("F","调整金额必须大于0");
+			}
 			if(map.containsKey(r.getData().getBlngSrcId())){
 				BigDecimal amt = map.get(r.getData().getBlngSrcId());
 				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));

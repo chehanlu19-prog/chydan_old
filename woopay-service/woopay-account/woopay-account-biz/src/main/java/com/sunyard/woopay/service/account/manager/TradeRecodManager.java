@@ -124,6 +124,7 @@ public class TradeRecodManager {
             acctTradeService.trade(tradeLog, acctInfoMain, acctInfoElecBook);
             // 返回记账结果
             return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
+
         } catch (Exception e) {
             log.error("电子账簿记账，执行异常失败！！！", e);
             return R.failed(e.getMessage());
