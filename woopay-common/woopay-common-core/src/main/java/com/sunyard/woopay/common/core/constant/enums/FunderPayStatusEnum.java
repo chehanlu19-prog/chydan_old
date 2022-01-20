@@ -10,6 +10,7 @@ import java.util.Map;
  */
 public enum FunderPayStatusEnum implements EnumAware {
 
+	NO_FUNDER_PAY("0", "不涉及"),
     WAIT_FUNDER_PAY("1", "待垫资"),
 	FUNDER_PAYING("2", "垫资中"),
 	FUNDER_PAY_SUCCESS("3", "已垫资"),

@@ -25,7 +25,7 @@ public enum OrderPayDealError implements EnumAware {
     ORDER_REQ_REPEAT_ERROR("40001012", "请求订单号重复"),
 	ORDER_NO_ERROR("40001013", "订单信息不存在"),
 	ORDER_SETTLE_TYPE_ERROR("40001014", "订单结算类型错误"),
-	CREATE_TOKEN_ERROR("40001015", "TOKEN生成异常"),
+	ORDER_RISK_ERROR("40001015", "订单风控失败，不能支付"),
 	ORDER_CUSTOMER_ID_ERROR("40001016", "还款单的客户号与原支付单的客户号不一致！"),
 
 

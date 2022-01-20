@@ -117,6 +117,7 @@ public enum ParamValidateError implements EnumAware {
 	OPEN_ID_NO_ERROR("40001073", "openId不能为空"),
 	STORE_ID_ERROR("40001074", "storeId门店编号不能为空"),
 	IP_FORMAT_ERROR("40001075", "ip地址格式不正确"),
+	ORDER_PAY_NO_LOGIN_TIME_ERROR("40001076", "登录时间不能为空"),
 
 
 	//woopay新增参数非法
@@ -132,6 +133,7 @@ public enum ParamValidateError implements EnumAware {
 	MOBILE_NUMBER_ERROR("20010019", "手机号码不符合规则"),
 	OUT_ORDER_ID_LENGTH_ERROR("40002012", "外部订单号{outOrderId}长度异常"),
 	ORDER_ID_LENGTH_ERROR("40002013", "订单号{orderId}长度异常"),
+	AMT_OUT_ERROR("4002016", "金额{orderInfo.sumAmt}超限"),
 
 
     //请求参数非法性校验

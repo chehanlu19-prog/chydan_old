@@ -113,7 +113,7 @@ public class RefundOrderServiceImpl extends AbstractCommonReqService<RefundOrder
         RefundOrderRespDto refundOrderRespDto = new RefundOrderRespDto();
         refundOrderRespDto.setOutRfndOrdId(orderRefundCreateRespDto.getOutRefundId());
         refundOrderRespDto.setRfndOrdId(orderRefundCreateRespDto.getRefundId());
-        refundOrderRespDto.setRfndAmt(String.valueOf(orderRefundCreateRespDto.getOrderShRefundAmt()));
+        refundOrderRespDto.setRfndAmt(orderRefundCreateRespDto.getOrderShRefundAmt());
         refundOrderRespDto.setOrderStatus(orderRefundCreateRespDto.getRefundStatus());
         return ApiRespDto.success(ResponseDto.successResp(refundOrderRespDto));
     }

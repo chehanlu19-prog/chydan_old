@@ -55,6 +55,9 @@ public class PayNotifyManager {
 	@Autowired
 	private IntoFeign intoFeign;
 
+	@Autowired
+	private PayOrderMessage payOrderMessage;
+
 	private final OrderLogPayService orderLogPayService;
 
 	private final OrderLogGalleryService orderLogGalleryService;
@@ -196,6 +199,7 @@ public class PayNotifyManager {
 				log.info("更新支付订单流水表的额度变更状态失败！");
 			}
 			//todo 调消息中心，通知商户或者woopay支付结果
+			payOrderMessage.sendToMessageNotify(orderLogPay);
 			return R.ok();
 		} catch (Exception e) {
 			log.error("支付结果通知失败！", e);

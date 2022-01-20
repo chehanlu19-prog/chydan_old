@@ -215,9 +215,9 @@ public class CoreStoreInfoController {
 	 */
 	@PostMapping("/upload")
 	@ApiOperation(value = "批量导入门店", notes = "批量导入门店")
-	public Boolean upload(@RequestParam("file") MultipartFile multipartFile) throws Exception {
-		coreStoreInfoService.importStorePoi(multipartFile);
-		return true;
+	public R upload(@RequestParam("file") MultipartFile multipartFile) throws Exception {
+		R r=coreStoreInfoService.importStorePoi(multipartFile);
+		return r;
 	}
 
 

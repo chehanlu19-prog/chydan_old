@@ -34,7 +34,7 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
      * 外部订单号
      */
     @NotNull
-    @Pattern(regexp = Regulars.regEx2)
+    @Pattern(regexp = Regulars.regEx2,message = "外部订单号格式不正确，支持数字，字母，下划线")
     @RangeLength(min = 12, max = 64)
     @ApiModelProperty(value = "外部订单号")
     private String outOrderId;
@@ -185,6 +185,16 @@ public class PrecreatePayOrderStaticReqDto implements ApiReqContentDto {
 		//支付超时时间只能是非零整数
 		if(StringUtils.isNotEmpty(overTime) && !RegularUtil.regularEx(Regulars.regEx1,overTime)){
 			throw new ParamValidateIllegalException(ParamValidateError.OVER_TIME_ILL_ERROR);
+		}
+		if(orderInfo.getSumAmt().split(".").length>0){
+			String[] amt=orderInfo.getSumAmt().split(".");
+			if(amt[0].length()>12){
+				throw new ParamValidateIllegalException(ParamValidateError.AMT_OUT_ERROR);
+			}
+		}else {
+			if(orderInfo.getSumAmt().length()>12){
+				throw new ParamValidateIllegalException(ParamValidateError.AMT_OUT_ERROR);
+			}
 		}
     }
 
