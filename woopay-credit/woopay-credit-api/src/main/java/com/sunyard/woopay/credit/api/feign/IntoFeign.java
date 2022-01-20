@@ -194,5 +194,5 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/customer/borrow/cancel")
-	R borrowCancel(@RequestBody CustBorrowCancelReqDto req);
+	R borrowCancel(@RequestBody CustBorrowCancelReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 }
