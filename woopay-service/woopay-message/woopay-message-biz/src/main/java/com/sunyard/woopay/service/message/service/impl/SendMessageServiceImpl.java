@@ -57,10 +57,9 @@ public class SendMessageServiceImpl implements SendMessageService {
 		}
 		// 记录发送日志
 		recordLog(messageNotify, result);
-		// 如果发送成功 更新任务状态
-		if (result.isResult()) {
-			updateTaskStatus(messageNotify.getNotifyTask(), result);
-		}
+		// 根据通知消息结果更新任务状态
+		updateTaskStatus(messageNotify, result);
+
 		//验签
 		boolean signResult = signRuleService.validateSign(messageNotify.getMessageEvent().getSignRule(),result.getReturnMessage());
 		if (!signResult) {
@@ -72,9 +71,17 @@ public class SendMessageServiceImpl implements SendMessageService {
 		return result;
     }
 
-    private void updateTaskStatus(NotifyTask notifyTask, MessageNotifyResult result) {
-		notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
-		notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
+    private void updateTaskStatus(MessageNotify messageNotify, MessageNotifyResult result) {
+		NotifyTask notifyTask = messageNotify.getNotifyTask();
+		if(result.isResult()){
+			notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
+			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
+		}else{
+			notifyTask.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
+			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_FAIL.getMsg());
+		}
+		//更新通知地址
+		notifyTask.setDestination(messageNotify.getEventParam().getAddress());
 		notifyTask.setMetaData(result.getReturnMessage());
 		notifyTask.setUpdatedTime(LocalDateTime.now());
 		notifyTaskService.updateById(notifyTask);
@@ -91,12 +98,12 @@ public class SendMessageServiceImpl implements SendMessageService {
         log.setNotifyDate(DateUtils.getDate());
         log.setNotifyTime(DateUtils.getTime());
         log.setResult(NotifyResultEnum.NOTIFY_FAIL.getCode());
-		log.setMsg(result.getReturnMessage());
+		log.setMsg(NotifyResultEnum.NOTIFY_FAIL.getMsg());
 		if (result.isResult()) {
 			log.setResult(NotifyResultEnum.NOTIFY_SUCCESS.getCode());
 			log.setMsg(NotifyResultEnum.NOTIFY_SUCCESS.getMsg());
 		}
-		log.setMetaData(messageNotify.getMessageEvent().getMetaData());
+		log.setMetaData(result.getReturnMessage());
 		log.setCreatedTime(LocalDateTime.now());
 		log.setUpdatedTime(LocalDateTime.now());
         notifyLogService.save(log);
