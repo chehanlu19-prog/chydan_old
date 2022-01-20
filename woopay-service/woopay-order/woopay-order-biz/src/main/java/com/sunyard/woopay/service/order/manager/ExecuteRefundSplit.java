@@ -163,7 +163,7 @@ public class ExecuteRefundSplit {
 	}
 
 	/**
-	 * 营销分账
+	 * 营销退款分账
 	 * @param orderLogRefund
 	 * @return
 	 */
@@ -183,8 +183,6 @@ public class ExecuteRefundSplit {
 			//查询营销付款账户
 			BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
 			bookQueryReqDto.setBlngSrcId(orderLogRefund.getMerchantId());
-			bookQueryReqDto.setBookType(AcctBookTypeEnum.PEND_BOOK.getCode());
-			bookQueryReqDto.setBlngSrcId(orderLogRefund.getMerchantId());
 			bookQueryReqDto.setBookType(AcctBookTypeEnum.REFUND_PRE_BOOK.getCode());
 			log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
 			R<BookQueryRespDto> mchResult = accountFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
@@ -194,8 +192,6 @@ public class ExecuteRefundSplit {
 			}
 			pyerElecBook = mchResult.getData();
 		}
-
-
 		for (OrderLogAdjust orderLogAdjust: list){
 			//查询原分账流水
 			QueryWrapper splitWrapper = new QueryWrapper();
