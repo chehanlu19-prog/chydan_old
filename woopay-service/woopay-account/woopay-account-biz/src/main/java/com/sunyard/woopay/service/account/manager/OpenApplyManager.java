@@ -295,7 +295,7 @@ public class OpenApplyManager {
                  * 经办人信息域 ConsigneePersonInfo
                  * 法人证件类型为港澳居民来往内地通行证、台湾居民来往大陆通行证、外国护照时，必填；
                  */
-                if(!StringUtils.equals(reqDto.getLegalPersonInfo().getType(), "0")){
+                if(null != reqDto.getConsigneePersonInfo()){
                     openAccountDto.setConsigneeName(reqDto.getConsigneePersonInfo().getName());
                     openAccountDto.setConsigneeCredentialType(reqDto.getConsigneePersonInfo().getType());
                     openAccountDto.setConsigneeCredentialNumber(reqDto.getConsigneePersonInfo().getNumber());

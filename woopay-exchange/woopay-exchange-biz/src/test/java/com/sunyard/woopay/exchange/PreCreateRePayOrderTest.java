@@ -41,8 +41,8 @@ public class PreCreateRePayOrderTest {
 		bizContent.put( "bizChannel" , "03" );
 		bizContent.put( "overTime" , "60" );
 		bizContent.put( "customerId" , "3b5b884183cd4a059f06854923def918" );
-		bizContent.put( "sumAmt" , "0.25" );
-		bizContent.put( "subOrderSize" , "1" );
+		bizContent.put( "sumAmt" , "0.5" );
+		bizContent.put( "subOrderSize" , "2" );
 
 		Map < String, String > devcInfo = new HashMap <>( );
 		devcInfo.put( "imei" , "111222" );
@@ -50,6 +50,7 @@ public class PreCreateRePayOrderTest {
 		devcInfo.put( "gpsLongitude" , "N30" );
 		devcInfo.put( "gpsLatitude" , "E80" );
 		devcInfo.put( "deviceType" , "2" );
+		devcInfo.put( "loginTime" , "2022=1-21 10:25:52" );
 		devcInfo.put( "deviceName" , "手机" );
 		devcInfo.put("networkType", "0" );
 		bizContent.put( "devcInfo" , devcInfo);
@@ -58,6 +59,9 @@ public class PreCreateRePayOrderTest {
 		SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfoDto = new SubRrecreateRepayOrderInfoDto();
 		subRrecreateRepayOrderInfoDto.setRepayPlanId("528657962693033985");
 		subOrderList.add(subRrecreateRepayOrderInfoDto);
+		SubRrecreateRepayOrderInfoDto subRrecreateRepayOrderInfoDto1 = new SubRrecreateRepayOrderInfoDto();
+		subRrecreateRepayOrderInfoDto1.setRepayPlanId("528657962693033985");
+		subOrderList.add(subRrecreateRepayOrderInfoDto1);
 		bizContent.put( "subOrderList" , subOrderList);
 
 		//组装后的报文
