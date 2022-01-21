@@ -391,7 +391,7 @@ public class CompensateSchedule {
 			boolean flag = true;
 			//根据支付订单编号查询源支付订单
 			log.info("查询源支付订单入参{}"+repaymentPlan.getPayOrderId());
-			R orderResult = woopayOrderFeign.payOrderQueryInfo(PayOrderQueryReqDto.build(repaymentPlan.getPayOrderId(),""));
+			R orderResult = woopayOrderFeign.payOrderQueryInfoAddFromIn(PayOrderQueryReqDto.build(repaymentPlan.getPayOrderId(),""),SecurityConstants.FROM_IN);
 			log.info("查询支付订单返回参数"+orderResult.getData());
 			if(orderResult.isFail()){
 				log.info("查询源支付订单失败");
@@ -485,7 +485,7 @@ public class CompensateSchedule {
 			//查询用户手机号
 			CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
 			coreCustomerInf.setCustomerId(iouInfo.getCustomerId());
-			R<CoreCustomerInf> r1 = coreFeign.queryCustomerInfByCondition(coreCustomerInf);
+			R<CoreCustomerInf> r1 = coreFeign.queryCustomerInfByConditionAddFromIn(coreCustomerInf,SecurityConstants.FROM_IN);
 			CoreCustomerInf coreCustomerInfo = r1.getData();
 			if(null == coreCustomerInfo){
 				log.info("用户信息不存在");
@@ -494,11 +494,9 @@ public class CompensateSchedule {
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
-//			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
 			map.put("homeAddr","");
-//			map.put("homeAddr","www.baidu.com");//TODO
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00006");
 				map.put("payTimes",repaymentPlan.getCurrentDay().toString());
