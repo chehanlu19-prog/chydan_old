@@ -1,18 +1,32 @@
 package com.sunyard.woopay.credit;
 
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.CreditBillStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sign.dto.SignKeys;
 import com.sunyard.woopay.common.sign.service.SignService;
 import com.sunyard.woopay.common.sign.service.impl.SignServiceMD5Impl;
 import com.sunyard.woopay.common.sign.util.MD5Utils;
+import com.sunyard.woopay.credit.entity.CrIouInfo;
+import com.sunyard.woopay.credit.service.CrIouInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
+@SpringBootTest
 public class TestSign {
+
+	@Autowired
+	private CrIouInfoService crIouInfoService;
 
 	@Test
 	public void testSign() throws Exception {
@@ -39,6 +53,20 @@ public class TestSign {
 		log.info("vsgin:{}",vsgin);
 		log.info("flag:{}",flag);
 
+	}
+
+	@Test
+	public void test02(){
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		queryWrapper.eq("customer_id","0999a7f6dde94380837a628e1927e81d");
+		queryWrapper.notIn("bill_status", CreditBillStatusEnum.REPAID.getCode(),CreditBillStatusEnum.REFUND_SUCCESS.getCode());
+		List<CrIouInfo> iouList = crIouInfoService.list(queryWrapper);
+		if(!iouList.isEmpty()) {
+			for (CrIouInfo crIouInfo : iouList) {
+				log.info("iouList={}", JSONUtil.toJsonStr(crIouInfo));
+			}
+		}
 	}
 
 }
