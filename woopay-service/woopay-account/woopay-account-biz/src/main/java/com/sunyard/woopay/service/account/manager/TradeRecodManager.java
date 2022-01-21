@@ -72,7 +72,7 @@ public class TradeRecodManager {
                 return R.failed("未查询到电子账簿记录！【"+reqDto+"】");
             }
             // 校验记账交易是否已完成
-            AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getOrderId());
+            AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
             if(null != acctLogTrade){
                 return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
             }

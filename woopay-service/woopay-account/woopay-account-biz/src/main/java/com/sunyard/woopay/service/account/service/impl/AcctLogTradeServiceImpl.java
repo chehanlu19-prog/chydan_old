@@ -66,10 +66,11 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
     }
 
     @Override
-    public AcctLogTrade findByCondition(String bookNo, String orderId) {
+    public AcctLogTrade findByCondition(String bookNo, String trxScenes, String orderId) {
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("book_no", bookNo);
         queryWrapper.eq("order_id", orderId);
+        queryWrapper.eq("trx_scenes", trxScenes);
         return super.getOne(queryWrapper);
     }
 }
