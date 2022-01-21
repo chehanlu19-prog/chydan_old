@@ -79,9 +79,6 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			if(new BigDecimal(adjustDto.getAdjustAmt()).compareTo(new BigDecimal(0))<=0){
 				return ApiRespDto.fail("F","调整金额必须大于0");
 			}
-			if(r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode()) && !r.getData().getBlngSrcId().equals(orderLogPayDto.getMerchantId())){
-				return ApiRespDto.fail("F","营销账户所属商户与订单商户不符");
-			}
 			if(!r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode()) && !r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.PLATFORM.getCode())){
 				return ApiRespDto.fail("F","目前只支持商户和平台的营销调整");
 			}
