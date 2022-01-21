@@ -218,7 +218,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             LegalPersonPo legalPersonPo = JSONUtil.toBean(JSONUtil.toJsonStr(legal.getParamValue()), LegalPersonPo.class);
             ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo, legalPersonPo);
             dto.setIsRetry(isRetryUpload);
-            R r = accountServiceFeign.imageFileCollect(dto);
+            R r = accountServiceFeign.retryImageFileCollect(dto);
             log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
             if (r.isFail()) {
                 log.error("影印件采集失败，原因：{}", JSONUtil.toJsonStr(r));

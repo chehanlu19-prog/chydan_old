@@ -50,7 +50,7 @@ public class OpenAndBindCardListener {
     @RabbitHandler
     public void getOpenAccOrBindCardNotify(Message message, Channel channel) throws IOException {
         try {
-            log.info("接收到支付结果通知消息:{}",new String(message.getBody()));
+            log.info("监听通道开户/绑卡结果通知消息:{}",new String(message.getBody()));
             MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
             OpenAccOrBindCardNotifyDto notifyDto =JSONUtil.toBean(messageDto.getMessageData(),OpenAccOrBindCardNotifyDto.class);
 
@@ -117,6 +117,7 @@ public class OpenAndBindCardListener {
                 return;
             }
             // 更新开户申请流水
+            acctLogApply.setGalleryBackOtherData(new String(message.getBody()));
             acctLogApply.setApplyStatus(status);
             acctLogApplyService.updateById(acctLogApply);
 
