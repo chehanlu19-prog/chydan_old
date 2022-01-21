@@ -62,4 +62,13 @@ public interface AcctLogTradeService extends IService<AcctLogTrade> {
      * @return
      */
     CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String acctDate);
+
+    /**
+     * 查询记账流水
+     * @param bookNo
+     * @param trxScenes
+     * @param orderId
+     * @return
+     */
+    AcctLogTrade findByCondition(String bookNo, String trxScenes, String orderId);
 }

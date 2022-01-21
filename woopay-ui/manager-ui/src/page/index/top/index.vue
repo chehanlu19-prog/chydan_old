@@ -18,7 +18,7 @@
       </div>
     </div>
     <div class="top-bar__right">
-      <el-tooltip
+      <!--<el-tooltip
         v-if="showColor"
         effect="dark"
         content="主题色"
@@ -26,7 +26,8 @@
         <div class="top-bar__item">
           <top-color/>
         </div>
-      </el-tooltip>
+      </el-tooltip>-->
+      <top-color style="display: none"/>
       <el-tooltip
         v-if="showDebug"
         :content="logsFlag?'没有错误日志':`${logsLen}条错误日志`"
@@ -45,15 +46,16 @@
           <top-lock/>
         </div>
       </el-tooltip>
-      <el-tooltip
+     <!-- <el-tooltip
         v-if="showTheme"
         effect="dark"
         content="特色主题"
         placement="bottom">
-        <div class="top-bar__item top-bar__item--show">
+        <div class="top-bar__item top-bar__item&#45;&#45;show">
           <top-theme/>
         </div>
-      </el-tooltip>
+      </el-tooltip>-->
+      <top-theme style="display: none"/>
       <el-tooltip
         v-if="showFullScreen"
         :content="isFullScreen?'退出全屏':'全屏'"
@@ -61,7 +63,7 @@
         placement="bottom">
         <div class="top-bar__item">
           <i
-            :class="isFullScreen?'icon-zuixiaohua':'icon-quanpingzuidahua'"
+            :class="isFullScreen?'icon-zuixiaohua topMenuIcon':'icon-quanpingzuidahua topMenuIcon' "
             @click="handleScreen"/>
         </div>
       </el-tooltip>
@@ -75,9 +77,9 @@
           class="top-bar__img">
       </el-tooltip>
       <el-dropdown>
-        <span class="el-dropdown-link">
+        <span class="el-dropdown-link topMenuIcon">
           {{ userInfo.username }}
-          <i class="el-icon-arrow-down el-icon--right"/>
+          <i class="el-icon-arrow-down el-icon--right topMenuIcon"/>
         </span>
         <el-dropdown-menu slot="dropdown">
           <el-dropdown-item divided>

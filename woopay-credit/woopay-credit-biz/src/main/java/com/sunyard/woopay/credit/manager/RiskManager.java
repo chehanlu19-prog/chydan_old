@@ -6,6 +6,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CanStageEnum;
+import com.sunyard.woopay.common.core.constant.enums.CreditBillStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.*;
@@ -123,11 +124,12 @@ public class RiskManager {
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			queryWrapper.eq("customer_id",req.getCustomerId());
+			queryWrapper.notIn("bill_status", CreditBillStatusEnum.REPAID.getCode(),CreditBillStatusEnum.REFUND_SUCCESS.getCode());
 			List<CrIouInfo> iouList = crIouInfoService.list(queryWrapper);
 			if(!iouList.isEmpty()) {
 				for (CrIouInfo crIouInfo : iouList) {
 					HistoryDataDto historyDataDto = new HistoryDataDto();
-					historyDataDto.setHisLoanTime(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("YYYY-MM-HH hh24:mm:ss")));
+					historyDataDto.setHisLoanTime(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD hh24:mm:ss")));
 					historyDataDto.setHisLoanAmount(crIouInfo.getBorrowAmt().toString());
 					historyDataDto.setHisLoanImei("");
 					historyDataDto.setHisLoanIp("");
@@ -137,7 +139,7 @@ public class RiskManager {
 					}
 				}
 			}
-				riskInterfaceReqDto.setHistoryData(list);
+			riskInterfaceReqDto.setHistoryData(list);
 			if("01".equals(type)){//分期主动 支用
 				riskInterfaceReqDto.setProdCode("WoopayDisburse4Initiative");
 				riskInterfaceReqDto.setScene("2");

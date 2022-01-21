@@ -13,7 +13,7 @@
             <el-row type="flex" justify="end">
               <div class="borderRight mi-rightDiv">
                 <span class="mi-topT">总金额</span>
-                <div class="mi-Title2">{{fixedNum(dataRow.totalAmt,2)}}</div>
+                <div class="mi-Title2">¥{{fixedNum(dataRow.totalAmt,2)}}</div>
               </div>
               <div class="mi-rightDiv">
                 <span class="mi-topT">账户状态</span>
@@ -31,18 +31,18 @@
               <el-col :span="12">
                 <div class="borderRight texC">
                   <span class="mi-topT">余额</span>
-                  <div class="mi-Title2">{{addNum(calcBookType('01'),calcBookType('07'))}}</div>
+                  <div class="mi-Title2">¥{{addNum(calcBookType('01'),calcBookType('07'))}}</div>
                 </div>
               </el-col>
               <el-col :span="12">
                 <div class=" texC">
                   <div class="tixianDiv">
-                    <span>可提现：</span>
-                    <span>{{calcBookType('01')}}</span>
+                    <span>可提现余额：</span>
+                    <span>¥{{calcBookType('01')}}</span>
                   </div>
                   <div class="tixianDiv mT8">
-                    <span>在途账簿：   </span>
-                    <span>{{calcBookType('07')}}</span>
+                    <span style="margin-left: -10px;">在途余额：   </span>
+                    <span>¥{{calcBookType('07')}}</span>
                   </div>
                 </div>
               </el-col>
@@ -58,8 +58,8 @@
             <el-row type="flex" class="p20 grayBox">
               <el-col :span="24">
                 <div class=" texC">
-                  <span class="mi-topT">退款备付金账簿</span>
-                  <div class="mi-Title2">{{addNum(calcBookType('02'),calcBookType('06'))}}</div>
+                  <span class="mi-topT">退款备付金</span>
+                  <div class="mi-Title2">¥{{addNum(calcBookType('02'),calcBookType('06'))}}</div>
                 </div>
               </el-col>
             </el-row>
@@ -73,8 +73,8 @@
             <el-row type="flex" class="p20 grayBox">
               <el-col :span="24">
                 <div class=" texC">
-                  <span class="mi-topT">营销账簿</span>
-                  <div class="mi-Title2">{{calcBookType('03')}}</div>
+                  <span class="mi-topT">营销充值余额</span>
+                  <div class="mi-Title2">¥{{calcBookType('03')}}</div>
                 </div>
               </el-col>
             </el-row>
@@ -247,6 +247,9 @@
         })
       },
       fixedNum(s,n){//固定两位小数
+        if(!s){
+          return 0.00
+        }
         n = n > 0 && n <= 20 ? n : 2;
         s = parseFloat((s + "").replace(/[^\d\.-]/g, "")).toFixed(n) + "";
         let l = s.split(".")[0].split("").reverse(), r = s.split(".")[1];
@@ -333,10 +336,11 @@
     }
   }
 </script>
-<style scoped>
+
+<style scoped type="scss">
   .lookAll{
     font-size: 14px;
-    color: #1890FF;
+    color: #00cc8f;
     cursor: pointer;
   }
   .mT8{

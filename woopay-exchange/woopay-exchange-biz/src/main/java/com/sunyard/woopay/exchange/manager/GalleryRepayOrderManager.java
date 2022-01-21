@@ -199,6 +199,9 @@ public class GalleryRepayOrderManager {
 		GalleryQueryListRespDto galleryrespDto =ConvertUtils.convertData(result.getData(),GalleryQueryListRespDto.class);
 		List<GalleryQueryRespDto> list = galleryrespDto.getGalleryQueryList();
 		for(GalleryQueryRespDto respDto:list){
+			if(respDto.getTrxStatus().equals(GalleryOrderStatusEnum.PAY_SUCCESS.getCode())){
+				throw new OrderPayDealException("","该笔订单已经完成支付，请勿重复支付!");
+			}
 			if(respDto.getTrxStatus().equals(GalleryOrderStatusEnum.PAYTING.getCode())){
 				log.info("调通道接口关闭订单！");
 				galleryOrderColse(ordPay,respDto.getGalleryOrderId());

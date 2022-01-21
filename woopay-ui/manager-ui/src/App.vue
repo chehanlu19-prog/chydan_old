@@ -13,6 +13,8 @@ export default {
   computed: {},
   watch: {},
   created() {
+    this.$store.commit('SET_THEME', '#00cc8f');
+    this.$store.commit('SET_THEME_NAME', 'theme-white')
   },
   methods: {}
 }
@@ -23,4 +25,8 @@ export default {
     height: 100%;
     overflow: hidden;
   }
+  .topMenuIcon{
+    color: rgba(0, 0, 0, 0.65)!important;
+  }
+
 </style>

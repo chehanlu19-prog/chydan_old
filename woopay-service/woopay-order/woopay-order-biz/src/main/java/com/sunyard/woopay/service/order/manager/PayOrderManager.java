@@ -279,7 +279,7 @@ public class PayOrderManager {
 			orderLogPay.setStageInfo(JSONUtil.toJsonStr(caclStageRuleRespDtoR.getData().getRepayList()));
 
 			//判断营销后的实付金额
-			if(orderLogPay.getPayAmt().compareTo(new BigDecimal(0.01))==-1){
+			if(orderLogPay.getPayAmt().compareTo(BigDecimal.ZERO)<=0){
 				log.info("计算营销后的实付金额过小，删除订单调整表里的数据");
 				for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
 					orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
