@@ -368,7 +368,7 @@ public class GalleryRepayOrderManager {
 			payApiDto.setRedirectSource("40");
 			//支付方式 51=小程序支付（PayType=31）
 			payApiDto.setPayWay("51");
-			payApiDto.setDeductionSettlementFlag("0001");
+//			payApiDto.setDeductionSettlementFlag("0001");
 			//用户ip，使用订单中IP及其他设备信息里的IP地址
 			if(StringUtils.isEmpty(orderLogPay.getDevcInfo())){
 				orderPayRespDto.setResult("F");//处理结果
