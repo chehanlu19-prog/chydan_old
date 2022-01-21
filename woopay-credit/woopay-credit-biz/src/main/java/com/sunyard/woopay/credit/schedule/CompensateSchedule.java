@@ -91,9 +91,12 @@ public class CompensateSchedule {
 			log.info("放款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.LOAN_NOTIFY_FUNDER.getCode());
-			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList){
+				if(reissueInfo.getReissueTimes()>=5){
+					continue;
+				}
+				updateReissue(reissueInfo,false);
 				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
 				log.info("借据信息{}"+iouInfo);
 				//资方
@@ -132,8 +135,8 @@ public class CompensateSchedule {
 				FunderInterDto funderInterDto = new FunderInterDto();
 				funderInterDto.setCustLoanNotify(custLoanNotify);
 				ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-				if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-					updateReissue(reissueInfo,false);
+				if(null != resultRespDto && "S".equals(resultRespDto.getResult())){
+					updateReissue(reissueInfo,true);
 				}
 			}
 		} catch (Exception e) {
@@ -151,9 +154,12 @@ public class CompensateSchedule {
 			log.info("客户退款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.CUST_REFUND_NOTIFY_FUNDER.getCode());
-			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList){
+				if(reissueInfo.getReissueTimes()>=5){
+					continue;
+				}
+				updateReissue(reissueInfo,false);
 				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
 				log.info("借据信息{}"+iouInfo);
 				//根据支付订单编号查询还款订单
@@ -183,8 +189,8 @@ public class CompensateSchedule {
 				funderInterDto.setCustRefundNotify(custRefundNotify);
 				ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
 				log.info("客户退款通知资方出参：{}",resultRespDto);
-				if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
-					updateReissue(reissueInfo,false);
+				if(null != resultRespDto && "S".equals(resultRespDto.getResult())){
+					updateReissue(reissueInfo,true);
 				}
 			}
 		} catch (Exception e) {
@@ -202,17 +208,20 @@ public class CompensateSchedule {
 			log.info("商户退款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
-			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
+				if(reissueInfo.getReissueTimes()>=5){
+					continue;
+				}
+				updateReissue(reissueInfo,false);
 				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
 				log.info("借据信息{}" + iouInfo);
 				MchRefundNotifyReqDto mchRefundNotifyReqDto = new MchRefundNotifyReqDto();
 				mchRefundNotifyReqDto.setOrderId(iouInfo.getPayOrderNo());
 				mchRefundNotifyReqDto.setGalleryOrderId(iouInfo.getGalleryId());
 				mchRefundNotifyReqDto.setRefundAmt(iouInfo.getBorrowAmt().toString());
-				if(!notifyManager.mchRefundNotifyFunder(iouInfo,mchRefundNotifyReqDto)){
-					updateReissue(reissueInfo,false);
+				if(notifyManager.mchRefundNotifyFunder(iouInfo,mchRefundNotifyReqDto)){
+					updateReissue(reissueInfo,true);
 				}
 			}
 			log.info("商户退款通知资方失败补偿完成");
@@ -231,9 +240,9 @@ public class CompensateSchedule {
 			log.info("客户还款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
-//			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
+				updateReissue(reissueInfo,false);
 				CrRepaymentPlan repaymentPlan = crRepaymentPlanService.getById(reissueInfo.getOrgnReissueNo());
 				UpdatePaymentPlanReqDto  dto = new UpdatePaymentPlanReqDto();
 				List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanLists = new ArrayList<>();
@@ -244,8 +253,8 @@ public class CompensateSchedule {
 				repayPlanList.setRepayAmt(repaymentPlan.getActualRepayAmt().toString());
 				repayPlanLists.add(repayPlanList);
 				dto.setRepayPlanList(repayPlanLists);
-				if(!notifyManager.repaymentNotify(dto,false)){
-					updateReissue(reissueInfo,false);
+				if(notifyManager.repaymentNotify(dto,false)){
+					updateReissue(reissueInfo,true);
 				}
 			}
 			log.info("客户还款通知资方失败补偿完成");
@@ -494,6 +503,7 @@ public class CompensateSchedule {
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
+//			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
 			map.put("homeAddr","");
@@ -533,22 +543,24 @@ public class CompensateSchedule {
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			queryWrapper.in("reissue_mode",CreditReissueModeEnum.APPLET.getCode(),CreditReissueModeEnum.PHONE.getCode());
-			queryWrapper.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(queryWrapper);
+			Boolean flag = true;
 			for(CrReissueInfo reissueInfo:reissueInfoList){
+				if(reissueInfo.getReissueTimes()>=5){
+					continue;
+				}
+				updateReissue(reissueInfo,false);
 				//根据还款计划编号查询还款计划
 				CrRepaymentPlan repaymentPlan = crRepaymentPlanService.getById(reissueInfo.getOrgnReissueNo());
 				if(null == repaymentPlan){
 					log.error("根据源补发查询还款计划失败");
-					updateReissue(reissueInfo,false);
-					continue;
+					flag = false;
 				}
 				//根据借据号查询借据
 				CrIouInfo iouInfo = crIouInfoService.getById(repaymentPlan.getIouId());
 				if(null == iouInfo){
 					log.error("根据源补发查询还款计划失败");
-					updateReissue(reissueInfo,false);
-					continue;
+					flag = false;
 				}
 				if(CreditReissueModeEnum.APPLET.getCode().equals(reissueInfo.getReissueMode())){
 					QueryWrapper queryWrapper1 = new QueryWrapper();
@@ -557,17 +569,15 @@ public class CompensateSchedule {
 					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
 					//小程序通知
 					if(!AppletSendMsg(iouInfo,repaymentPlan,crSubscribeRegInfo)){
-						updateReissue(reissueInfo,false);
-						continue;
+						flag = false;
 					}
 				}else{
 					//短信通知
 					if(!PhoneSendMsg(iouInfo,repaymentPlan)){
-						updateReissue(reissueInfo,false);
-						continue;
+						flag = false;
 					}
 				}
-				updateReissue(reissueInfo,true);
+				updateReissue(reissueInfo,flag);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -586,12 +596,9 @@ public class CompensateSchedule {
 		BeanUtils.copyProperties(reissueInfo,updateReissue);
 		if(flag){
 			updateReissue.setReissueType(CreditReissueTypeEnum.SUCCESS.getCode());
-		}else{
-			updateReissue.setReissueType(CreditReissueTypeEnum.FAILD.getCode());
 		}
 		updateReissue.setReissueTimes(reissueInfo.getReissueTimes()+1);
 		updateReissue.setUpdatedTime(LocalDateTime.now());
 		return crReissueInfoService.updateById(updateReissue);
 	}
-
 }
