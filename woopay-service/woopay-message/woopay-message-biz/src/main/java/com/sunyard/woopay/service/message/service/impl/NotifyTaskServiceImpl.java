@@ -61,7 +61,6 @@ public class NotifyTaskServiceImpl extends ServiceImpl<NotifyTaskMapper, NotifyT
 		// 更新任务状态(消息进入队列)
 		task.setResult(TaskDealResultEnum.EXECUTETING.getCode());
 		task.setMsg(TaskDealResultEnum.EXECUTETING.getMsg());
-		task.setSendCnt(1);
 		this.updateById(task);
 	}
 }

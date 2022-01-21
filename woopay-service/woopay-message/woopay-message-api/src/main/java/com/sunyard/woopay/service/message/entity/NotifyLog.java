@@ -60,7 +60,13 @@ public class NotifyLog extends Model<NotifyLog> {
     @ApiModelProperty(value="eventId")
     private String eventId;
 
-    /**
+	/**
+	 * 通知地址
+	 */
+	@ApiModelProperty(value="notifyAddr")
+	private String notifyAddr;
+
+	/**
      * 请求内容
      */
     @ApiModelProperty(value="请求内容")

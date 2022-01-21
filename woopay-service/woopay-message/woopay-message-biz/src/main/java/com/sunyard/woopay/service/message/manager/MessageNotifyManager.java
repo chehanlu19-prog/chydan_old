@@ -52,7 +52,8 @@ public class MessageNotifyManager {
      * @return
      */
     public MessageNotifyResponseDto postMessage(MessageNotifyRequestDto messageNotifyRequest) {
-        log.info("=================》收到内部服务消息通知发送请求:{}", JSONUtil.toJsonStr(messageNotifyRequest));
+    	String reqJson = JSONUtil.toJsonStr(messageNotifyRequest);
+        log.info("=================》收到内部服务消息通知发送请求:{}", reqJson);
         // 参数校验
         messageNotifyRequest.validateParam();
         // 查询事件信息
@@ -88,14 +89,14 @@ public class MessageNotifyManager {
 		NotifyTask task = new NotifyTask();
         task.setTaskId(sequence.nextNo());
         task.setEventId(messageEvent.getEventId());
-        task.setTaskParam(JSONUtil.toJsonStr(messageNotifyRequest.getEventParam()));
+        //暂存消息发送调用方的请求内容
+        task.setTaskParam(JSONUtil.toJsonStr(messageNotifyRequest));
         task.setContent(messageContent);
 		//目标地址
         task.setDestination(messageNotifyRequest.getEventParam().getAddress());
         task.setResult(TaskDealResultEnum.UNEXECUTETED.getCode());
         task.setMsg(TaskDealResultEnum.UNEXECUTETED.getMsg());
         task.setSendCnt(0);
-		task.setMetaData(messageEvent.getDataRule().getMetaData());
 		task.setCreatedTime(LocalDateTime.now());
 		task.setUpdatedTime(LocalDateTime.now());
         return task;

@@ -45,6 +45,7 @@ public class SendMessageByWmpImpl implements SendMessageByRouteService {
 		//暂将小程序通知消息相关信息存放到messageNotify.MessageEvent.MetaData中；
 		messageNotify.getMessageEvent().setMetaData(metaData);
 		messageNotify.getNotifyTask().setContent(sendJson);
+		messageNotify.getNotifyTask().setMetaData(metaData);
 		log.info("=================》消息中心开始发送消息到小程序，发送的请求参数为：{}",sendJson);
 		//发送小程序通知
 		result = dataRuleService.sendMessageByDataRule(messageNotify,sendJson);

@@ -87,15 +87,11 @@ public class ReadMessageFromQueueServiceImpl {
 			}
 			// 消息发送成功后从队列中移除
 			if (result.isResult()) {
-				//将解密后的报文更新到任务表中
-				notifyTask.setMetaData(result.getReturnMessage());
-				notifyTask.setUpdatedTime(LocalDateTime.now());
-				notifyTaskMapper.updateById(notifyTask);
 				log.info("任务编号为：{}的通知已经发送成功！！！",notifyTask.getTaskId());
 				return;
 			}
 			log.info("============================>消息发送失败!!!");
-			// 消息发送失败根据重试规则决定是否重试
+			// 消息发送失败根据重试规则决定是否重试 (retry = true 即需要重试)
 			boolean retry = sendMessageService.retry(messageNotify);
 			if (!retry) {
 				return;
@@ -119,8 +115,6 @@ public class ReadMessageFromQueueServiceImpl {
 			notifyTask.setNextNotifyTime(String.valueOf(nextTime));
 			notifyTask.setSendCnt(messageNotify.getNotifyCount());
 			notifyTask.setUpdatedTime(LocalDateTime.now());
-			notifyTask.setContent(messageNotify.getEventContent());
-			notifyTask.setMetaData(result.getReturnMessage());
 			notifyTaskMapper.updateById(notifyTask);
 			log.info("====================》消息已经失败第{}次，现已成功放回队列！！！",messageNotify.getNotifyCount());
 		} catch (Exception e) {

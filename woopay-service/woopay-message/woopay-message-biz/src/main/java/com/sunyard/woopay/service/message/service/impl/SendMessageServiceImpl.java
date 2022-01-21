@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.message.service.impl;
 
 import cn.hutool.core.util.NumberUtil;
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -80,9 +79,6 @@ public class SendMessageServiceImpl implements SendMessageService {
 			notifyTask.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
 			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_FAIL.getMsg());
 		}
-		//更新通知地址
-		notifyTask.setDestination(messageNotify.getEventParam().getAddress());
-		notifyTask.setMetaData(result.getReturnMessage());
 		notifyTask.setUpdatedTime(LocalDateTime.now());
 		notifyTaskService.updateById(notifyTask);
     }
@@ -92,8 +88,9 @@ public class SendMessageServiceImpl implements SendMessageService {
         log.setLogId(sequence.nextNo());
         log.setEventId(messageNotify.getMessageEvent().getEventId());
         log.setTaskId(messageNotify.getNotifyTask().getTaskId());
-        log.setReqContent(messageNotify.getEventContent());
-        log.setRespContent(JSONUtil.toJsonStr(result));
+        log.setNotifyAddr(messageNotify.getNotifyTask().getDestination());
+        log.setReqContent(messageNotify.getReqContent());
+        log.setRespContent(messageNotify.getRespContent());
         log.setDestination(messageNotify.getMessageEvent().getEventDescription());
         log.setNotifyDate(DateUtils.getDate());
         log.setNotifyTime(DateUtils.getTime());
@@ -103,7 +100,8 @@ public class SendMessageServiceImpl implements SendMessageService {
 			log.setResult(NotifyResultEnum.NOTIFY_SUCCESS.getCode());
 			log.setMsg(NotifyResultEnum.NOTIFY_SUCCESS.getMsg());
 		}
-		log.setMetaData(result.getReturnMessage());
+		//日志中该字段暂存请求参数
+		log.setMetaData(messageNotify.getNotifyTask().getTaskParam());
 		log.setCreatedTime(LocalDateTime.now());
 		log.setUpdatedTime(LocalDateTime.now());
         notifyLogService.save(log);
@@ -143,7 +141,12 @@ public class SendMessageServiceImpl implements SendMessageService {
         return notifyTaskService.updateById(task);
     }
 
-    @Override
+	/**
+	 * 是否剩余重试次数
+	 * @param messageNotify
+	 * @return
+	 */
+	@Override
     public boolean retryCountResidue(MessageNotify messageNotify) {
         String isRetry = messageNotify.getMessageEvent().getRetryRule().getIsRetry();
         switch (isRetry) {
