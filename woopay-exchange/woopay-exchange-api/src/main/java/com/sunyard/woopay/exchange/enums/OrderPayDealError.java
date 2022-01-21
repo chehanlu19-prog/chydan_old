@@ -126,6 +126,7 @@ public enum OrderPayDealError implements EnumAware {
 	CUSTOMER_NOT_FIND("40001053","客户ID不能为空"),
 	SUBSCRIBE_FAILD_PARAM_ERROR("40001053","订阅通知失败,参数值只能为1或2"),
 	CUSTOMER_INFO_NOT_FUNDER("40001054","用户信息不存在"),
+	REPAY_PLAN_ID_IS_REPEAT("40001055","有重复的还款计划编号"),
 
 
 

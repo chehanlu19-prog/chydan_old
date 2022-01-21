@@ -14,7 +14,6 @@ import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenCache;
 import com.sunyard.woopay.common.sign.dto.WoopayTokenInfo;
-import com.sunyard.woopay.common.sign.service.TokenService;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.data.entity.CorePayMethInfo;
@@ -26,7 +25,6 @@ import com.sunyard.woopay.exchange.dto.PrecreateRepayOrderReqDto;
 import com.sunyard.woopay.exchange.dto.SubRrecreateRepayOrderInfoDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.enums.ParamValidateError;
-import com.sunyard.woopay.exchange.redis.service.Impl.RedisServiceImpl;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
@@ -98,6 +96,13 @@ public class PrecreateRepayOrderServiceImpl extends AbstractCommonReqService<Pre
 		reqContentDto.validateParam();
 		DevcInfo devcInfo = reqContentDto.getDevcInfo();
 		devcInfo.validateParam();
+		log.info("请求的还款计划编号：{}",JSONUtil.toJsonStr(reqContentDto.getSubOrderList()));
+		//判断还款计划编号是否有重复
+		List<SubRrecreateRepayOrderInfoDto> infoDtoList = reqContentDto.getSubOrderList();
+		Set<SubRrecreateRepayOrderInfoDto> stringSet=new HashSet<>(infoDtoList);
+		if (infoDtoList.size() != stringSet.size()) {
+			throw new OrderPayDealException(OrderPayDealError.REPAY_PLAN_ID_IS_REPEAT);
+		}
 		//验证主单请求订单号是否存在
 		log.info("=================》请求订单服务查询主订单信息：【外部订单号：{}】", reqContentDto.getOutOrderId());
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
