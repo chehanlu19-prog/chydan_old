@@ -6,10 +6,8 @@ import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
-import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
-import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
-import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
-import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
+import com.sunyard.woopay.service.account.dto.resp.*;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 
@@ -183,4 +181,14 @@ public interface AccountServiceFeign {
 
     @PostMapping("/bankacctbindinfo/queryById")
     R<BankAcctBindInfo> queryById(@RequestParam("bindLogId") String bindLogId, @RequestHeader(SecurityConstants.FROM) String from);
+
+    /**
+     *
+     * @param amtTradeAcctBatchReqDto
+     * @return
+     */
+    @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
+    @PostMapping("/acct/trade/record/batch" )
+    R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
 }

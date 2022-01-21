@@ -228,10 +228,10 @@ public class CompensateSchedule {
 	@XxlJob("repaymentNotifyCptHandler")
 	public void repaymentNotifyCpt(){
 		try {
-			log.info("商户退款通知资方失败补偿");
+			log.info("客户还款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
-			ressiueQuery.le("reissue_times",times);
+//			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
 				CrRepaymentPlan repaymentPlan = crRepaymentPlanService.getById(reissueInfo.getOrgnReissueNo());
@@ -493,12 +493,12 @@ public class CompensateSchedule {
 			}
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			EventParam eventParam = new EventParam();
-//			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
-			eventParam.setAddress("15216036017");
+			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
+//			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
-//			map.put("homeAddr","");
-			map.put("homeAddr","www.baidu.com");//TODO
+			map.put("homeAddr","");
+//			map.put("homeAddr","www.baidu.com");//TODO
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00006");
 				map.put("payTimes",repaymentPlan.getCurrentDay().toString());

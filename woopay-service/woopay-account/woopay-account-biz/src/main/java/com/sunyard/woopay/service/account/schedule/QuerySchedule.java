@@ -235,9 +235,6 @@ public class QuerySchedule {
                     acctInfoMain.setStatus("00");
                     acctInfoMainService.updateById(acctInfoMain);
                     acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
-
-                } else if (StringUtils.equals(result.getData().getAuthStatus(), "10")) {
-                    acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
                 }
             } else {
                 return;

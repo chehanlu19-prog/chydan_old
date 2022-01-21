@@ -92,7 +92,7 @@ public class OpenSignManager {
             }
             UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
             log.info("签约请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(respDto));
-            if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")) {
+            if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P") || StringUtils.equals(respDto.getResult(), "A")) {
                 coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.SIGN_APPLY.getCode());
                 coreOrganInfoService.updateById(coreOrganInfo);
                 return R.ok("签约入网成功！");
@@ -178,7 +178,7 @@ public class OpenSignManager {
                 return R.failed(result.getMsg());
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
-                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")) {
+                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P") || StringUtils.equals(respDto.getResult(), "A")) {
                     coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
                     coreOrganInfoService.updateById(coreOrganInfo);
                     return R.ok("微信进件受理成功！");
