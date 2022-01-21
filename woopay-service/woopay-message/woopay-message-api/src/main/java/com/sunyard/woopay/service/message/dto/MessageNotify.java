@@ -42,6 +42,17 @@ public class MessageNotify implements Serializable {
 	 * 模板内容
 	 */
 	private Map<String,Object> templateParam;
+
+	/**
+	 * 发送到目标地址的请求报文
+	 */
+	private String reqContent;
+
+	/**
+	 * 通知目标地址返回的响应报文
+	 */
+	private String respContent;
+
  	/**
      * 已通知次数
      */
@@ -53,6 +64,7 @@ public class MessageNotify implements Serializable {
         this.eventContent = messageNotifyRequestDto.getEventContent();
         this.eventParam = messageNotifyRequestDto.getEventParam();
         this.templateParam = messageNotifyRequestDto.getEventParam().getTemplateParam();
+        this.notifyCount = 0;
     }
 
     /**

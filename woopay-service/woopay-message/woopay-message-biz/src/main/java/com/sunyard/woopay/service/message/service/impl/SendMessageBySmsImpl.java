@@ -81,6 +81,8 @@ public class SendMessageBySmsImpl implements SendMessageByRouteService {
 		smsReqDto.setDevelop_no(develop_no);
 		smsReqDto.setContent(content);
 		smsReqDto.setMobile(messageNotify.getNotifyTask().getDestination());
+		//记录短信发送的内容
+		messageNotify.getNotifyTask().setContent(content);
 		return smsReqDto;
 	}
 
