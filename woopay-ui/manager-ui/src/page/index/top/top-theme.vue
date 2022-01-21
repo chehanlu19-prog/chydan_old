@@ -22,7 +22,7 @@
 
     <span>
       <i
-        class="el-icon-view"
+        class="el-icon-view  topMenuIcon"
         @click="open"/>
     </span>
   </div>
