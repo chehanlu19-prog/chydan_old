@@ -15,7 +15,8 @@ public enum AcctOpenProcessEnum implements EnumAware {
     BIND_CARD_CONFIRM("03", "绑卡确认申请"),
     OPEN_APPLY("04", "开户申请"),
     SIGN_APPLY("05", "签约申请"),
-    INTO_PIECE_APPLY("06", "进件申请");
+    INTO_PIECE_APPLY("06", "进件申请"),
+    RETRY_IMAGE_COLLECT("07", "补发影印件");
 
     private String code;
     private String msg;

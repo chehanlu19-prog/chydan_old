@@ -69,6 +69,9 @@ public interface WoopayOrderFeign {
     @PostMapping("/ord/pay/query/info")
     R payOrderQueryInfo(@RequestBody PayOrderQueryReqDto reqDto);
 
+	@PostMapping("/ord/pay/query/info")
+	R payOrderQueryInfoAddFromIn(@RequestBody PayOrderQueryReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
     /**
      * 查询支付订单列表
      *

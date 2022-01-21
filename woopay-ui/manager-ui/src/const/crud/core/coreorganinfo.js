@@ -1664,6 +1664,13 @@ export const openAccountCorporationOption = {
           display: false
         },
         {
+          label: "结果描述",
+          prop: 'corporationPhotoNotifyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "upload",
           "label": "统⼀社会代码征",
           "prop": "unifiedSocialCreditImage",
@@ -2474,6 +2481,13 @@ export const openAccountCorporationOption = {
           display: false
         },
         {
+          label: "结果描述",
+          prop: 'bindingNotifyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "select",
           "label": "行业类别",
           "prop": "category",
@@ -2555,6 +2569,13 @@ export const openAccountRetailerOption = {
         {
           label: '申请结果',
           prop: 'corporationPhotoApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
+          label: "结果描述",
+          prop: 'corporationPhotoNotifyMsg',
           formslot:true,
           span: 24,
           display: false
@@ -3088,6 +3109,13 @@ export const openAccountRetailerOption = {
         {
           label: '申请结果',
           prop: 'bindingApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
+          label: "结果描述",
+          prop: 'bindingNotifyMsg',
           formslot:true,
           span: 24,
           display: false

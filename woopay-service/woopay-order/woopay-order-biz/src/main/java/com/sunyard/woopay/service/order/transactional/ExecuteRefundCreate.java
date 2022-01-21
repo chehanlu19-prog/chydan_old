@@ -152,6 +152,7 @@ public class ExecuteRefundCreate {
 		refund.setRespMsg("");
 		//订单应退总金额 = 订单实付金额
 		refund.setOrderShRefundAmt(ordPay.getPayAmt());
+		refund.setGalleryFeeAmt(ordPay.getGalleryFeeAmt());
 		return refund;
 	}
 

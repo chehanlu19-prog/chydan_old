@@ -50,6 +50,9 @@ public class ScheduleController {
 
 	@Autowired
 	private OrderCloseSchedule orderCloseSchedule;
+
+	@Autowired
+	private RefundAcctSchedule refundAcctSchedule;
 	/**
 	 * 支付记账
 	 * @return
@@ -158,4 +161,19 @@ public class ScheduleController {
 		log.info("订单关闭");
 		orderCloseSchedule.orderClose();
 	}
+
+	/**
+	 * 退款记账
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "退款记账", notes = "退款记账")
+	@PostMapping( value = "/refund/acct" )
+	public void invokeRefundAcct() {
+		log.info("退款记账");
+		refundAcctSchedule.invokeRefundAcct();
+	}
+
+
+
 }

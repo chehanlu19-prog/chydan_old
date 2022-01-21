@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * @author wd
  * @program: woopay
- * @description: 微信小程序通知测试   获取access_token成功，通知到微信小程序失败，配置参数问题
+ * @description: 微信小程序通知测试  通知测试成功
  * @date 2022-01-15 09:22:08
  * @Version 1.0
  */
@@ -59,7 +59,7 @@ public class MessageWmpTest {
 
 		Map<String,Object> wechatParam = new HashMap<>();
 		wechatParam.put("appId","wx40bfc69c8f07ea78");
-		wechatParam.put("openId","o1clR5Nrb95C1D-NXr55kSaxz268");
+		wechatParam.put("openId","o1clR5OwZghL7-jjJYS3R77NmNfA");
 		wechatParam.put("secret","a7965622ccddc7163dd25bbe152aa167");
 		wechatParam.put("templateId","CJVre4xqDhCpHJUDVcQa9PFj-xnoLI0kXReCcAXmo9o");
 
