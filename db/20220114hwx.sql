@@ -90,5 +90,7 @@ SELECT @parentId, 'order_orderlogpayM_view', '1', null, '1',  '0', '2018-05-15 2
 ', 1;
 
 
+UPDATE `woopayx`.`sys_menu` SET `name` = '线上订单查询' WHERE `menu_id` = 10505;
+
 --
 
