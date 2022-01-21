@@ -76,7 +76,7 @@ public class PayOrderMessage {
 			coreStoreInfo.setStoreId(orderLogPay.getStoreId());
 			coreStoreInfo.setOrganId(orderLogPay.getMerchantId());
 			log.info("调核心服务查询门店入参：{}",coreStoreInfo);
-			R<CoreStoreInfo> r=coreFeign.queryStaticStore(coreStoreInfo);
+			R<CoreStoreInfo> r=coreFeign.queryStaticStore(coreStoreInfo,SecurityConstants.FROM_IN);
 			log.info("调核心服务查询门店出参：{}", r);
 			if (!r.isSuccess()){
 				throw new OrderException("调核心服务查询门店返回错误:"+r.getMsg());

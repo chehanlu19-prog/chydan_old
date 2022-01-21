@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.manager;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
@@ -421,7 +422,7 @@ public class PreStaticPayOrderManager {
 		CoreStoreInfo coreStoreInfo=new CoreStoreInfo();
 		coreStoreInfo.setStoreId(storeId);
 		coreStoreInfo.setOrganId(orderInfoDto.getMerchantId());
-		R r = coreFeign.queryStaticStore(coreStoreInfo);
+		R r = coreFeign.queryStaticStore(coreStoreInfo, SecurityConstants.FROM_IN);
 		if (r.isFail()) {
 			throw new BusinessProcessFailException("STORE_STATUS_ERROR",r.getMsg());
 		}

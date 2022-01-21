@@ -72,5 +72,5 @@ public interface CoreFeign {
 	R<PayMethResultDto> queryPayMethodsInner(@RequestBody PayMethQueryDto apiReqDto);
 
 	@PostMapping(value = "/coreInnerInvoke/query/store")
-	R<CoreStoreInfo> queryStaticStore(@RequestBody CoreStoreInfo coreStoreInfo);
+	R<CoreStoreInfo> queryStaticStore(@RequestBody CoreStoreInfo coreStoreInfo,@RequestHeader(SecurityConstants.FROM) String from);
 }
