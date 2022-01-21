@@ -59,7 +59,7 @@ public class TestSign {
 	public void test02(){
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-		queryWrapper.eq("customer_id","0999a7f6dde94380837a628e1927e81d");
+		queryWrapper.eq("customer_id","db695e01c4b24c928c33b6acb6b0a338");
 		queryWrapper.notIn("bill_status", CreditBillStatusEnum.REPAID.getCode(),CreditBillStatusEnum.REFUND_SUCCESS.getCode());
 		List<CrIouInfo> iouList = crIouInfoService.list(queryWrapper);
 		if(!iouList.isEmpty()) {
