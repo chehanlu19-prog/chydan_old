@@ -56,9 +56,10 @@ public class PayOrderMessage {
 			result=phoneSendMsg(orderLogPay);
 
 
-		}else if(BizScenesEnum.ONLINE.getCode().equals(orderLogPay.getBizScenes())){//线上支付
-			log.info("线上订单---http通知商户",orderLogPay.getStoreId(),orderLogPay.getStoreName());
-			result=sendMsgNotifyUrl(orderLogPay);
+		}
+		else if(BizScenesEnum.ONLINE.getCode().equals(orderLogPay.getBizScenes())){//线上支付
+//			log.info("线上订单---http通知商户",orderLogPay.getStoreId(),orderLogPay.getStoreName());
+//			result=sendMsgNotifyUrl(orderLogPay);
 
 		}
 		log.info("支付结果通知发送至消息服务结束=====================================>>");
