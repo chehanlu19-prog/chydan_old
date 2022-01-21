@@ -60,11 +60,6 @@ public class TradeRecodManager {
             log.info("收到记账请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
             reqDto.validateParam();
-            // 校验记账交易是否已完成
-            AcctLogTrade acctLogTrade = acctLogTradeService.findByOrderId(reqDto.getOrderId());
-            if(null != acctLogTrade){
-                return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
-            }
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
@@ -75,6 +70,11 @@ public class TradeRecodManager {
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
             if(null == acctInfoElecBook){
                 return R.failed("未查询到电子账簿记录！【"+reqDto+"】");
+            }
+            // 校验记账交易是否已完成
+            AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+            if(null != acctLogTrade){
+                return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
             }
             // 记账处理
             String acctDrctn;
