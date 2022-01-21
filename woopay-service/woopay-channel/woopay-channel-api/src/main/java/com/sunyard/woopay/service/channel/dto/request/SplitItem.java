@@ -42,4 +42,6 @@ public class SplitItem {
     private String note;
     @ApiModelProperty(value = "人民银行联行号")
     private String cNAPSCode;
+	@ApiModelProperty(value = "原分账交易流水号")
+	private String splitPaymentTxSN;
 }
