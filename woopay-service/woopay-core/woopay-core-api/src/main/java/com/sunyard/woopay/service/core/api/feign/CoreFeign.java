@@ -60,6 +60,9 @@ public interface CoreFeign {
 	@PostMapping(value = "/coreInnerInvoke/queryCustomerInfByCondition")
 	R<CoreCustomerInf> queryCustomerInfByCondition(@RequestBody CoreCustomerInf reqDto);
 
+	@PostMapping(value = "/coreInnerInvoke/queryCustomerInfByCondition")
+	R<CoreCustomerInf> queryCustomerInfByConditionAddFromIn(@RequestBody CoreCustomerInf reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
 	/**
 	 * 根据静态码查询门店信息
 	 * @param reqDto

@@ -260,7 +260,6 @@ public class PayNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
-	@Transactional(rollbackFor = {Exception.class} )
 	public void repayResultHandle(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
