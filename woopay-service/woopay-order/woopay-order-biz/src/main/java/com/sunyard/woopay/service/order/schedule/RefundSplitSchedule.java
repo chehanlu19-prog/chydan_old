@@ -2,10 +2,14 @@ package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.RefundTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.CustRefundApplyReqDto;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -23,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -48,6 +53,9 @@ public class RefundSplitSchedule {
 
 	@Autowired
 	private PaySplitSchedule paySplitSchedule;
+
+	@Autowired
+	private IntoFeign intoFeign;
 
 	private final AdjustReturnManage adjustReturnManage;
 
@@ -79,6 +87,46 @@ public class RefundSplitSchedule {
 					log.info("原交易订单未记账成功，等待记账成功后再处理！");
 					continue;
 				}
+				if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
+					// 根据 父退款订单号+退款类型为退还款 查询所有还款退款订单
+					QueryWrapper<OrderLogRefund> refundQueryWrapper = new QueryWrapper<>();
+					refundQueryWrapper.eq("PRNT_REFUND_ID", orderLogRefund.getRefundId());
+					refundQueryWrapper.notIn("REFUND_ID",orderLogRefund.getRefundId());
+					refundQueryWrapper.eq("REFUND_TYPE", RefundTypeEnum.REFUND.getCode());
+					List<OrderLogRefund> repayRefundOrderList = orderLogRefundService.list(refundQueryWrapper);
+					if(!repayRefundOrderList.isEmpty()){
+						BigDecimal applyAmount = orderLogRefund.getOrderSumAmt();
+						//遍历 需要退款分账的退款订单 计算总还款金额
+						for (OrderLogRefund subRepayRefundOrder: repayRefundOrderList) {
+							applyAmount = applyAmount.add(subRepayRefundOrder.getOrderSumAmt());
+						}
+						CustRefundApplyReqDto custRefundApplyReqDto = new CustRefundApplyReqDto();
+						custRefundApplyReqDto.setOrderId(orderLogRefund.getRefundOriOrderId());
+						custRefundApplyReqDto.setRefundAmt(applyAmount.toString());
+						log.info("调信贷-客户退款申请入参：{}",custRefundApplyReqDto);
+						R result = intoFeign.custRefundApply(custRefundApplyReqDto, SecurityConstants.FROM_IN);
+						log.info("调信贷-客户退款申请出参：{}",result);
+						if (result.isFail()) {
+							log.error("调信贷-客户退款申请失败：{} 退款订单号{} ", result.getMsg(),orderLogRefund.getRefundId());
+							continue;
+						}
+					}
+				}else if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
+					QueryWrapper<OrderLogRefund> refundQueryWrapper = new QueryWrapper<>();
+					refundQueryWrapper.eq("PRNT_REFUND_ID", orderLogRefund.getRefundId());
+					refundQueryWrapper.eq("REFUND_TYPE", RefundTypeEnum.PAY.getCode());
+					OrderLogRefund payRefund = orderLogRefundService.getOne(refundQueryWrapper);
+					if(payRefund == null){
+						log.error("未查询到原还款订单对应的支付订单，分账失败， 退款订单号：{} ",orderLogRefund.getRefundId());
+						continue;
+					}
+					if(!SplitStatusEnum.ACCT_SUCCESS.getCode().equals(payRefund.getSplitStatus())){
+						log.error("原支付单分分账成功，等待原支付单分账成功后再分账，退款订单号：{} ",orderLogRefund.getRefundId());
+						continue;
+					}
+
+				}
+
 				//退款详细流程
 				Map resultMap = executeRefundSplit.refundSplitDetail(orderLogPay,orderLogRefund);
 				log.info("分账信息：{}",resultMap);
