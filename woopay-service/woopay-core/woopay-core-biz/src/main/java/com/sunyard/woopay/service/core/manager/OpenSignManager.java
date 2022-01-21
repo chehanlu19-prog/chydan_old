@@ -60,6 +60,7 @@ public class OpenSignManager {
 
     /**
      * 签约申请
+     *
      * @param signApplyInfoDto
      * @return
      */
@@ -68,7 +69,7 @@ public class OpenSignManager {
             log.info("接收到签约申请参数：{}", JSONUtil.toJsonStr(signApplyInfoDto));
             // 1、查询商户信息
             CoreOrganInfo coreOrganInfo = coreOrganInfoService.getById(signApplyInfoDto.getOrganId());
-            if(null == coreOrganInfo){
+            if (null == coreOrganInfo) {
                 return R.failed("未查询到商户记录！");
             }
             // 2、查询收单通道，暂不支持多通道
@@ -77,7 +78,7 @@ public class OpenSignManager {
             queryWrapper.orderByAsc("GALLERY_ID");
             CoreAcqGalleryInfo coreAcqGalleryInfo = coreAcqGalleryInfoService.getOne(queryWrapper);
             log.info("默认通道信息，{}", JSONUtil.toJsonStr(coreAcqGalleryInfo));
-            if(null == coreAcqGalleryInfo){
+            if (null == coreAcqGalleryInfo) {
                 return R.failed("未查询到收单通道！");
             }
             // 3、组装请求参数
@@ -85,20 +86,20 @@ public class OpenSignManager {
             log.info("签约请求，调用账户中心，参数：{}", JSONUtil.toJsonStr(userSignApplyReqDto));
             // 4、调用账户中心-签约申请接口
             R result = accountServiceFeign.signApply(userSignApplyReqDto);
-            log.info("签约请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(userSignApplyReqDto));
-            if(result.isFail()){
+            if (result.isFail()) {
                 log.error("签约申请失败，原因：{}", JSONUtil.toJsonStr(result));
                 return R.failed(result.getMsg());
-            } else {
-                UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
-                if(StringUtils.equals(respDto.getResult(), "S")){
-					coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.SIGN_APPLY.getCode());
-					coreOrganInfoService.updateById(coreOrganInfo);
-                    return R.ok("签约入网成功！");
-                } else {
-                    return R.failed(respDto.getResultMsg());
-                }
             }
+            UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
+            log.info("签约请求，调用账户中心，回执：{}", JSONUtil.toJsonStr(respDto));
+            if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")) {
+                coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.SIGN_APPLY.getCode());
+                coreOrganInfoService.updateById(coreOrganInfo);
+                return R.ok("签约入网成功！");
+            } else {
+                return R.failed(respDto.getResultMsg());
+            }
+
         } catch (Exception e) {
             log.error("签约申请，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
@@ -107,6 +108,7 @@ public class OpenSignManager {
 
     /**
      * 组装签约请求参数
+     *
      * @param coreOrganInfo
      * @param coreAcqGalleryInfo
      * @return
@@ -122,16 +124,16 @@ public class OpenSignManager {
         userSignApplyReqDto.setProtocolSignerType(signApplyInfoDto.getProtocolSignerType());
         userSignApplyReqDto.setProtocolSignPhoneNumber(signApplyInfoDto.getProtocolSignPhoneNumber());
         // 协议签署人类型为经办人时，需要传送
-        if(StringUtils.equals(signApplyInfoDto.getProtocolSignerType(), "20")){
+        if (StringUtils.equals(signApplyInfoDto.getProtocolSignerType(), "20")) {
             // 经办人信息域，从机构扩展信息取
-            QueryWrapper queryWrapperIDCard=new QueryWrapper();
-            queryWrapperIDCard.eq("organ_id",coreOrganInfo.getOrganId());
-            queryWrapperIDCard.eq("param_name","Consignee");
+            QueryWrapper queryWrapperIDCard = new QueryWrapper();
+            queryWrapperIDCard.eq("organ_id", coreOrganInfo.getOrganId());
+            queryWrapperIDCard.eq("param_name", "Consignee");
             CoreOrganExpandInfo coreOrganExpandInfo = coreOrganExpandInfoService.getOne(queryWrapperIDCard);
-            if(null == coreOrganExpandInfo){
+            if (null == coreOrganExpandInfo) {
                 throw new RuntimeException("经办人信息查询失败！");
             }
-            log.info("证件信息，{}",JSONUtil.toJsonStr(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue())));
+            log.info("证件信息，{}", JSONUtil.toJsonStr(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue())));
             ConsigneePo consigneePo = JSONUtil.toBean(JSONUtil.toJsonStr(coreOrganExpandInfo.getParamValue()), ConsigneePo.class);
             ConsigneePersonInfo consigneePersonInfo = new ConsigneePersonInfo();
             consigneePersonInfo.setContactNumber(consigneePo.getConsigneeContactNumber());
@@ -144,7 +146,8 @@ public class OpenSignManager {
 
 
     /**
-     * 商户进件申请
+     * 微信进件申请
+     *
      * @param incomeApplyInfoDto
      * @return
      */
@@ -169,28 +172,29 @@ public class OpenSignManager {
             log.info("商户进件申请，调用账户中心，参数：{}", JSONUtil.toJsonStr(userIncomeApplyReqDto));
             // 4、调用账户中心-商户进件申请接口
             R result = accountServiceFeign.incomeApply(userIncomeApplyReqDto);
-            log.info("商户进件申请，调用账户中心，回执：{}", JSONUtil.toJsonStr(result));
+            log.info("微信进件申请，调用账户中心，回执：{}", JSONUtil.toJsonStr(result));
             if (result.isFail()) {
-                log.error("商户进件申请失败，原因：{}", JSONUtil.toJsonStr(result));
+                log.error("微信进件申请失败，原因：{}", JSONUtil.toJsonStr(result));
                 return R.failed(result.getMsg());
             } else {
                 UserSignApplyRespDto respDto = ConvertUtils.convertData(result.getData(), UserSignApplyRespDto.class);
                 if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "P")) {
                     coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
                     coreOrganInfoService.updateById(coreOrganInfo);
-                    return R.ok("商户进件受理成功！");
+                    return R.ok("微信进件受理成功！");
                 } else {
                     return R.failed(respDto.getResultMsg());
                 }
             }
         } catch (Exception e) {
-            log.error("商户进件申请，处理异常失败！！！", e);
+            log.error("微信进件申请，处理异常失败！！！", e);
             return R.failed(RespCode.FAIL.value(), e.getMessage());
         }
     }
 
     /**
      * 组装商户进件数据
+     *
      * @param coreOrganInfo
      * @param coreAcqGalleryInfo
      * @param incomeApplyInfoDto
@@ -208,14 +212,14 @@ public class OpenSignManager {
         userIncomeApplyReqDto.setCategory(incomeApplyInfoDto.getCategory());
         // 开通支付方式集合
         List<UserIncomeApplyReqDto.AttachPayInfo> attachPayInfoList = new ArrayList<>();
-        Map<String, AcctPayTypeEnum> acctPayTypeEnumMap =  AcctPayTypeEnum.getList();
-        for(AcctPayTypeEnum map : acctPayTypeEnumMap.values()){
+        Map<String, AcctPayTypeEnum> acctPayTypeEnumMap = AcctPayTypeEnum.getList();
+        for (AcctPayTypeEnum map : acctPayTypeEnumMap.values()) {
             UserIncomeApplyReqDto.AttachPayInfo attachPayInfo = new UserIncomeApplyReqDto.AttachPayInfo();
             attachPayInfo.setPayType(map.getCode());
 //            attachPayInfo.setAuthPath(incomeApplyInfoDto.getAuthPath());
-            if(StringUtils.equals(map.getCode(), AcctPayTypeEnum.H5_PAY.getCode())){
+            if (StringUtils.equals(map.getCode(), AcctPayTypeEnum.H5_PAY.getCode())) {
                 attachPayInfo.setAppID(appIdH5);
-            } else if(StringUtils.equals(map.getCode(), AcctPayTypeEnum.APPLET_PAY.getCode())){
+            } else if (StringUtils.equals(map.getCode(), AcctPayTypeEnum.APPLET_PAY.getCode())) {
                 attachPayInfo.setAppID(appIdApplet);
             }
             attachPayInfoList.add(attachPayInfo);
