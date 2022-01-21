@@ -53,6 +53,9 @@ public class AcctTradeController {
     @Autowired
     private TradeRecodManager tradeRecodManager;
 
+//    @Autowired
+//    private TradeRecodBatchManager tradeRecodBatchManager;
+
     /**
      * 记账
      * @param amtTradeAcctReqDto
@@ -76,4 +79,16 @@ public class AcctTradeController {
     public R<AmtSplitAcctRespDto> tradeSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
         return tradeSplitManager.splitAcctHandler(amtSplitAcctReqDto);
     }
+
+    /**
+     * 批量记账
+     * @param amtTradeAcctBatchReqDto
+     * @return
+     */
+//    @Inner(value = false)
+//    @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
+//    @PostMapping("/trade/record/batch" )
+//    public R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto) {
+//        return tradeRecodBatchManager.recordAcctHandler(amtTradeAcctBatchReqDto);
+//    }
 }
