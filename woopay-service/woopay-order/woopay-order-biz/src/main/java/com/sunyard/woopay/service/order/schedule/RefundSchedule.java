@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
@@ -78,73 +79,79 @@ public class RefundSchedule {
 				log.info("该退款订单为父退款订单，无需处理！");
 				continue;
 			}
-			try {
-				//1.根据源支付订单号，源外部订单号查询支付订单流水号
-				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
-				//根据订单号查原支付或还款的通道流水
-				QueryWrapper queryWrapper = new QueryWrapper();
-				if(orderLogRefund.getRefundType().equals("00")){ //退支付单
-					queryWrapper.eq("order_type", OrderTypeEnum.PAY.getCode());
-					queryWrapper.eq("order_id",orderLogPay.getOrderId());
-				}else if(orderLogRefund.getRefundType().equals("01")) { //退还款单
-					queryWrapper.eq("order_id",orderLogPay.getPrntOrderId());
-					queryWrapper.eq("order_type", OrderTypeEnum.REPAY.getCode());
-				}
-				queryWrapper.eq("trx_status",GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
-				OrderLogGallery oriOrderLogGallery=orderLogGalleryService.getOne(queryWrapper);
-				if(oriOrderLogGallery == null){
-					log.info("原通道流水为空！");
-					continue;
-				}
-				//创建通道流水
-				OrderLogGallery refundLogGallery =orderLogGalleryCreate(orderLogRefund,oriOrderLogGallery);
-				if(!orderLogGalleryService.saveInfo(refundLogGallery)){
-					log.info("登记通道流水表失败");
-					continue;
-				}
-				//中金退款-商户退回客户首付金额
-				RefundDto refundDto=refundDto(orderLogRefund,refundLogGallery.getGalleryOrderId(),oriOrderLogGallery,orderLogPay);
-				log.info("中金通道退款入参：{}",refundDto);
-				R result = cpcnServiceFeign.refund(refundDto, SecurityConstants.FROM_IN);
-				log.info("中金通道退款出参：{}",result);
-				if(!result.isSuccess()){
-					log.info("调通道退款返回报错:{}",result.getMsg());
-					continue;
-				}
-				RefundResDto resDto = ConvertUtils.convertData(result.getData(),RefundResDto.class);
-				//退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
-				if(resDto.getStatus().equals("10")){
-					//更新通道流水为支付中
-					if(!orderLogGalleryService.updateGalleryStatus(refundLogGallery, GalleryOrderStatusEnum.PAYTING.getCode())){
-						log.info("更新通道流水表失败");
-						continue;
-					}
-					//更新子退款订单的退款状态为退款中
-					if(!orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","")){
-						log.info("更新退款流水表失败");
-						continue;
-					}
-					//更新父退款订单的退款状态为退款中
-					if(!orderLogRefundService.updateRefundStatus(orderLogRefund.getPrntRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","")){
-						log.info("更新退款流水表失败");
-						continue;
-					}
-				}else if(resDto.getStatus().equals("20")){
-					RefundResultNotifyReqDto notifyRespDto = new RefundResultNotifyReqDto();
-					notifyRespDto.setOrderStatus(RefundStatusEnum.REFUND_SUCCESS.getCode());
-					notifyRespDto.setRefundGalleryId(resDto.getTxSN());
-					notifyRespDto.setResponseTime(resDto.getResponseTime());
-					notifyRespDto.setResponseCode(resDto.getResponseCode());
-					notifyRespDto.setResponseMessage(resDto.getResponseMessage());
-					log.info("调退款结果通知服务入参：{}",notifyRespDto);
-					refundNotifyManager.refundResultNotify(notifyRespDto);
-				}
-			}catch (Exception e){
-				log.info("当前退款订单号【{}】退款失败",orderLogRefund.getRefundId(),e);
-				XxlJobHelper.log(e);
-			}
+			//通道退款
+			gallerRefund(orderLogRefund);
+
 		}
 		log.info("执行中金退款结束：");
+	}
+
+	public void gallerRefund(OrderLogRefund orderLogRefund){
+		try {
+			//1.根据源支付订单号，源外部订单号查询支付订单流水号
+			OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
+			//根据订单号查原支付或还款的通道流水
+			QueryWrapper queryWrapper = new QueryWrapper();
+			if(orderLogRefund.getRefundType().equals("00")){ //退支付单
+				queryWrapper.eq("order_type", OrderTypeEnum.PAY.getCode());
+				queryWrapper.eq("order_id",orderLogPay.getOrderId());
+			}else if(orderLogRefund.getRefundType().equals("01")) { //退还款单
+				queryWrapper.eq("order_id",orderLogPay.getPrntOrderId());
+				queryWrapper.eq("order_type", OrderTypeEnum.REPAY.getCode());
+			}
+			queryWrapper.eq("trx_status",GalleryOrderStatusEnum.PAY_SUCCESS.getCode());
+			OrderLogGallery oriOrderLogGallery=orderLogGalleryService.getOne(queryWrapper);
+			if(oriOrderLogGallery == null){
+				log.error("原通道流水为空！");
+				return;
+			}
+			//创建通道流水
+			OrderLogGallery refundLogGallery =orderLogGalleryCreate(orderLogRefund,oriOrderLogGallery);
+			if(!orderLogGalleryService.saveInfo(refundLogGallery)){
+				log.error("登记通道流水表失败");
+				return;
+			}
+			//中金退款-商户退回客户首付金额
+			RefundDto refundDto=refundDto(orderLogRefund,refundLogGallery.getGalleryOrderId(),oriOrderLogGallery,orderLogPay);
+			log.info("中金通道退款入参：{}",refundDto);
+			R result = cpcnServiceFeign.refund(refundDto, SecurityConstants.FROM_IN);
+			log.info("中金通道退款出参：{}",result);
+			if(!result.isSuccess()){
+				log.error("调通道退款返回报错:{}",result.getMsg());
+				return;
+			}
+			RefundResDto resDto = ConvertUtils.convertData(result.getData(),RefundResDto.class);
+			//退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
+			if(resDto.getStatus().equals("10")){
+				//更新通道流水为支付中
+				if(!orderLogGalleryService.updateGalleryStatus(refundLogGallery, GalleryOrderStatusEnum.PAYTING.getCode())){
+					log.error("更新通道流水表失败");
+					return;
+				}
+				//更新子退款订单的退款状态为退款中
+				if(!orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","")){
+					log.error("更新退款流水表失败");
+					return;
+				}
+				//更新父退款订单的退款状态为退款中
+				if(!orderLogRefundService.updateRefundStatus(orderLogRefund.getPrntRefundId(),RefundStatusEnum.REFUNDING.getCode(),"","","")){
+					log.error("更新退款流水表失败");
+					return;
+				}
+			}else if(resDto.getStatus().equals("20")){
+				RefundResultNotifyReqDto notifyRespDto = new RefundResultNotifyReqDto();
+				notifyRespDto.setOrderStatus(RefundStatusEnum.REFUND_SUCCESS.getCode());
+				notifyRespDto.setRefundGalleryId(resDto.getTxSN());
+				notifyRespDto.setResponseTime(resDto.getResponseTime());
+				notifyRespDto.setResponseCode(resDto.getResponseCode());
+				notifyRespDto.setResponseMessage(resDto.getResponseMessage());
+				log.info("调退款结果通知服务入参：{}",notifyRespDto);
+				refundNotifyManager.refundResultNotify(notifyRespDto);
+			}
+		}catch (Exception e){
+			log.info("当前退款订单号【{}】退款失败",orderLogRefund.getRefundId(),e);
+			XxlJobHelper.log(e);
+		}
 	}
 
 	public RefundDto refundDto(OrderLogRefund orderLogRefund,String galleryOrderId,OrderLogGallery oriOrderLogGallery,OrderLogPay orderLogPay){
@@ -153,9 +160,10 @@ public class RefundSchedule {
 		refundDto.setPaymentTxSN(oriOrderLogGallery.getGalleryOrderId());//原支付交易流水号
 		refundDto.setSourceTxTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));//原支付交易时间,格式：yyyyMMdd
 		refundDto.setAmount(orderLogRefund.getOrderShRefundAmt().toString());//退款金额，单位：分，不能大于可退款金额
-		ArrayList<SplitItem> splitItems = new ArrayList<>();
+		List<SplitItem> splitItemsList = JSON.parseArray(JSONUtil.toJsonStr(oriOrderLogGallery.getRemark()), SplitItem.class);
 		//退还款时，需组分账结算域，确认那个资方作为付款方
 		if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
+			ArrayList<SplitItem> splitItems = new ArrayList<>();
 			//查询营销付款账户
 			BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
 			bookQueryReqDto.setBlngSrcId(orderLogRefund.getFunderId());
@@ -171,13 +179,31 @@ public class RefundSchedule {
 			}
 			SplitItem splitMchFee = new SplitItem();
 			splitMchFee.setSplitTxSN(galleryOrderId);
+			for (SplitItem splitItem : splitItemsList){
+				if(funderResult.getData().getOutUserId().equals(splitItem.getSplitUserID())){
+					splitMchFee.setSplitPaymentTxSN(splitItem.getSplitTxSN());
+				}
+			}
+			if(StringUtils.isEmpty(splitMchFee.getSplitPaymentTxSN())){
+				log.error("未查询到原资方分账流水号!");
+				throw new OrderException("未查询到原资方分账流水号！");
+			}
 			splitMchFee.setSplitUserID(funderResult.getData().getOutUserId());
 			splitMchFee.setSplitAmount(orderLogRefund.getOrderShRefundAmt().toString());
 			splitItems.add(splitMchFee);
 			refundDto.setSplitItemsList(splitItems);
 		}else if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
-			ArrayList<SplitItem> splitItemsList = (ArrayList) JSONUtil.toList(JSONUtil.toJsonStr(oriOrderLogGallery.getRemark()), List.class);
-			refundDto.setSplitItemsList(splitItemsList);
+			//组退支付的分账结算域
+			ArrayList<SplitItem> splitItemsPay = new ArrayList<>();
+			for (SplitItem splitItem : splitItemsList){
+				SplitItem splitItemPay = new SplitItem();
+				splitItemPay.setSplitTxSN(sequence.nextNo());
+				splitItemPay.setSplitPaymentTxSN(splitItem.getSplitTxSN());
+				splitItemPay.setSplitAmount(splitItem.getSplitAmount());
+				splitItemPay.setSplitUserID(splitItem.getSplitUserID());
+				splitItemsPay.add(splitItemPay);
+			}
+			refundDto.setSplitItemsList(splitItemsPay);
 		}
 
 		return refundDto;

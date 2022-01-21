@@ -96,7 +96,7 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/customer/refund/apply")
-	R custRefundApply(@RequestBody CustRefundApplyReqDto req);
+	R custRefundApply(@RequestBody CustRefundApplyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 	/**
 	 * 客户退款通知
 	 * @return
