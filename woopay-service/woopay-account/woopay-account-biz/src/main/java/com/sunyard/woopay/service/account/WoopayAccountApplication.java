@@ -11,6 +11,7 @@ import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
  * @author pigx archetype
@@ -23,6 +24,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringCloudApplication
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
+@EnableTransactionManagement
 @MapperScan(basePackages={"com.sunyard.woopay.data.mapper"})
 @Import(SpringContextHolder.class)
 public class WoopayAccountApplication {
