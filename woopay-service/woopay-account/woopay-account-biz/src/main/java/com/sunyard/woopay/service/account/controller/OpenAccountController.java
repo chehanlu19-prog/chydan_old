@@ -58,6 +58,9 @@ public class OpenAccountController {
     @Autowired
     private OpenImageFileManager openImageFileManager;
 
+    @Autowired
+    private OpenRetryImageFileManager openRetryImageFileManager;
+
     /**
      * 影印件采集上传
      * @param imageFileCollectReqDto
@@ -68,6 +71,18 @@ public class OpenAccountController {
     @PostMapping("/account/imageFile/upload" )
     public R imageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto) {
         return openImageFileManager.imageFileCollectHandler(imageFileCollectReqDto);
+    }
+
+    /**
+     * 影印件补发
+     * @param imageFileCollectReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "补发影印件采集上传", notes = "补发影印件采集上传")
+    @PostMapping("/account/imageFile/upload/retry" )
+    public R retryImageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto) {
+        return openRetryImageFileManager.retryImageFileCollectHandler(imageFileCollectReqDto);
     }
 
     /**
