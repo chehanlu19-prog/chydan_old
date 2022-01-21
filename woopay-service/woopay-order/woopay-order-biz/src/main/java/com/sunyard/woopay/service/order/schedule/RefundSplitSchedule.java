@@ -113,11 +113,11 @@ public class RefundSplitSchedule {
 					}
 				}else if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
 					QueryWrapper<OrderLogRefund> refundQueryWrapper = new QueryWrapper<>();
-					refundQueryWrapper.eq("PRNT_REFUND_ID", orderLogRefund.getRefundId());
+					refundQueryWrapper.eq("PRNT_REFUND_ID", orderLogRefund.getPrntRefundId());
 					refundQueryWrapper.eq("REFUND_TYPE", RefundTypeEnum.PAY.getCode());
 					OrderLogRefund payRefund = orderLogRefundService.getOne(refundQueryWrapper);
 					if(payRefund == null){
-						log.error("未查询到原还款订单对应的支付订单，分账失败， 退款订单号：{} ",orderLogRefund.getRefundId());
+						log.error("未查询到原还款订单对应的支付退款订单，分账失败， 退款订单号：{} ",orderLogRefund.getRefundId());
 						continue;
 					}
 					if(!SplitStatusEnum.ACCT_SUCCESS.getCode().equals(payRefund.getSplitStatus())){
