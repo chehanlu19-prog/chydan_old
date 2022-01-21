@@ -4,8 +4,6 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.util.List;
-
 /**
  * 开户流水查询
  * @author daoq.c
@@ -33,8 +31,11 @@ public class ApplyLogQueryRespDto {
     @ApiModelProperty(value="申请数据")
     private String applyData;
 
-    @ApiModelProperty(value="通道返回数据")
+    @ApiModelProperty(value="申请结果描述")
     private String applyMsg;
+
+    @ApiModelProperty(value="通知结果描述")
+    private String notifyMsg;
 
     @ApiModelProperty(value="申请状态")
     private String applyStatus;

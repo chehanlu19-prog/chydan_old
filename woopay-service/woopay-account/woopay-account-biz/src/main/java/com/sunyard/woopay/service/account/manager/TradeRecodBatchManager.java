@@ -55,7 +55,7 @@ public class TradeRecodBatchManager {
                 throw new RuntimeException("批量记账失败，失败原因：" + result.getMsg());
             }
         }
-        return R.failed(new AmtTradeAcctBatchRespDto("S", "批量记账成功"));
+        return R.ok(new AmtTradeAcctBatchRespDto("S", "批量记账成功"));
     }
 
     /**

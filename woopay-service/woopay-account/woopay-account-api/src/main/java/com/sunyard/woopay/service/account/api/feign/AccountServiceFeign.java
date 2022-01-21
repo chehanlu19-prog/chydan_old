@@ -32,6 +32,15 @@ public interface AccountServiceFeign {
     R imageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto);
 
     /**
+     * 补发影印件采集上传
+     * @param imageFileCollectReqDto
+     * @return
+     */
+    @ApiOperation(value = "补发影印件采集上传", notes = "补发影印件采集上传")
+    @PostMapping("/open/account/imageFile/upload/retry" )
+    R retryImageFileCollect(@RequestBody ImageFileCollectReqDto imageFileCollectReqDto);
+
+    /**
      * 绑定银行卡
      *
      * @param bindBankCardReqDto

@@ -74,6 +74,7 @@ public class OpenImageFileManager {
                             .eq(AcctLogApply::getBlngSrcId, imageFileCollectReq.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, imageFileCollectReq.getGalleryId())
                             .eq(AcctLogApply::getApplyType, AcctOpenProcessEnum.IMAGE_COLLECT.getCode()));
+
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
             if(null == acctLogApply){
                 // 初次提交，新增申请记录
@@ -82,7 +83,6 @@ public class OpenImageFileManager {
                 acctLogApply.setApplyData(JSONUtil.toJsonStr(imageFileCollectReq));
                 acctLogApply.setApplyType(AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
                 acctLogApplyService.insert(acctLogApply);
-
             } else {
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
                 AcctLogApply newAcctLogApply = new AcctLogApply();
