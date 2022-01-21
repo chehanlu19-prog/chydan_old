@@ -171,7 +171,7 @@ public class OpenRetryImageFileManager {
                             .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
                             .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
                             .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
-            if(null==acctInfoMain || StringUtils.isNotEmpty(acctInfoMain.getOutUserId())){
+            if(null==acctInfoMain || StringUtils.isEmpty(acctInfoMain.getOutUserId())){
                 throw new RuntimeException("电子账户查询异常失败");
             }
             photoCopyCollectDto.setUserID(acctInfoMain.getOutUserId());
