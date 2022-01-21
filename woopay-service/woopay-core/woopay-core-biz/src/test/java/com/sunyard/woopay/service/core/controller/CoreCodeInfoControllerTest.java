@@ -1,12 +1,16 @@
 package com.sunyard.woopay.service.core.controller;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.po.StoreStaticCodeDto;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.ReGeneStaticCodeReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
 import com.sunyard.woopay.service.core.dto.req.StatCodeSaveDto;
@@ -14,6 +18,7 @@ import com.sunyard.woopay.service.core.dto.resp.StaticCodeFlagRespDto;
 import com.sunyard.woopay.service.core.manager.CoreCodeInfoManager;
 import com.sunyard.woopay.service.core.service.CoreCodeInfoService;
 import com.sunyard.woopay.service.core.utils.ZipUtils;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -39,6 +44,20 @@ public class CoreCodeInfoControllerTest {
 
 	@Autowired
 	private OssService ossService;
+
+	@Autowired
+	private CoreFeign coreFeign;
+
+
+	@Test
+	public void test(){
+		R coreResult = coreFeign.getPTDetail(SecurityConstants.FROM_IN);
+		log.info("查平台信息出参{}",coreResult);
+		if(coreResult.isFail() || coreResult.getData() == null){
+			throw new OrderException("查平台信息失败"+coreResult.getMsg());
+		}
+		CoreOrganInfo coreOrganInfo = ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
+	}
 
 	@Test
 	public void 批量生成静态二维码() {
@@ -222,4 +241,5 @@ public class CoreCodeInfoControllerTest {
 
 		return zipFileName;
 	}
+
 }

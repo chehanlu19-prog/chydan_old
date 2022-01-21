@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.schedule;
 
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
@@ -93,7 +94,7 @@ public class OrderCloseSchedule {
 				if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
 					CustBorrowCancelReqDto custBorrowCancelReqDto = new CustBorrowCancelReqDto();
 					custBorrowCancelReqDto.setOrderId(orderLogPay.getOrderId());
-					R r1 = intoFeign.borrowCancel(custBorrowCancelReqDto);
+					R r1 = intoFeign.borrowCancel(custBorrowCancelReqDto, SecurityConstants.FROM_IN);
 					if(r1.isFail()){
 						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
 					}else {

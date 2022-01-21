@@ -143,8 +143,8 @@ public class OpenSignApplyManager {
             if(StringUtils.equals(signApplyResDto.getStatus(), "10")){
                 // 受理成功
                 acctLogApply.setGalleryBackId(signApplyResDto.getApplyNo());
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-                userSignApplyRespDto.setResult(AcctApplyStatusEnum.PROCESS.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
+                userSignApplyRespDto.setResult(AcctApplyStatusEnum.ACCEPT.getCode());
             } else {
                 // 受理失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());

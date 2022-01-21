@@ -228,10 +228,10 @@ public class CompensateSchedule {
 	@XxlJob("repaymentNotifyCptHandler")
 	public void repaymentNotifyCpt(){
 		try {
-			log.info("商户退款通知资方失败补偿");
+			log.info("客户还款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
-			ressiueQuery.le("reissue_times",times);
+//			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
 				CrRepaymentPlan repaymentPlan = crRepaymentPlanService.getById(reissueInfo.getOrgnReissueNo());
@@ -351,6 +351,13 @@ public class CompensateSchedule {
 					QueryWrapper queryWrapper1 = new QueryWrapper();
 					queryWrapper1.eq("customer_id",iouInfo.getCustomerId());
 					queryWrapper1.eq("operation_type","1");
+					if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
+						queryWrapper1.eq("template_id",CreditTemplateIdEnum.PENGING_REPAY.getCode());
+					}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
+						queryWrapper1.eq("template_id",CreditTemplateIdEnum.OVERDUE_WARN.getCode());
+					}else if(CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())){
+						queryWrapper1.eq("template_id",CreditTemplateIdEnum.OVERDUE_NOTIFY.getCode());
+					}
 					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
 					if(null != crSubscribeRegInfo){
 						log.info("该用户订阅了小程序提醒");
@@ -403,11 +410,11 @@ public class CompensateSchedule {
 				templateParam.put("thing12",thing12);
 
 				JSONObject amount1 = new JSONObject();
-				amount1.put("value",payOrderQueryInfoRespDto.getSubject());
+				amount1.put("value",repaymentPlan.getPlanRepayAmt().toString());
 				templateParam.put("amount1",amount1);
 
 				JSONObject thing3 = new JSONObject();
-				thing3.put("value",repaymentPlan.getPlanRepayAmt().toString());
+				thing3.put("value",payOrderQueryInfoRespDto.getSubject());
 				templateParam.put("thing3",thing3);
 
 				JSONObject thing9 = new JSONObject();
@@ -490,7 +497,8 @@ public class CompensateSchedule {
 //			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
-			map.put("homeAddr","");//TODO
+			map.put("homeAddr","");
+//			map.put("homeAddr","www.baidu.com");//TODO
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00006");
 				map.put("payTimes",repaymentPlan.getCurrentDay().toString());

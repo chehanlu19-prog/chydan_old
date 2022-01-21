@@ -79,7 +79,8 @@
                 this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
-                    size: page.pageSize
+                    size: page.pageSize,
+                    bizScenes:'00' //00 线上  10线下
                 }, params, this.searchForm )).then(response => {
                   /*this.tableData = response.data.data
                   this.page.total = response.data.data.length*/
