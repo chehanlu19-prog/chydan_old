@@ -44,7 +44,7 @@
 			LEFT JOIN sys_file sf on ccb.code_id = sf.id
 		where  cs.ORGAN_ID = #{organId}
 		  and cs.static_code_flag = '1'
-		  and cs.deleted_flag='1'
+		  and cs.deleted_flag='0'
 		<if test="storeId != null and storeId != ''">
 			  and cs.STORE_ID = #{storeId}
 		</if>
