@@ -426,7 +426,7 @@ public class CreditQuotaManager {
 			}
 			//判断商户可用额度必须大于等于冻结额度
 			if(mchCreditInfo.getUsableQuota().compareTo(freezeAmt)==-1){
-				return R.failed("商户可用额度不足");
+				return R.failed("商户可用");
 			}
 			QuotaChangeDto quotaChangeDto = new QuotaChangeDto();
 			quotaChangeDto.setUserCreditId(mchCreditInfo.getUserCreditId());
@@ -435,7 +435,7 @@ public class CreditQuotaManager {
 
 			/*//判断客户可用额度必须大于等于冻结额度 后期修改---无需冻结客户额度
 			if(custCreditInfo.getUsableQuota().compareTo(freezeAmt)==-1){
-				return R.failed("客户可用额度不足");
+				return R.failed("客户可用");
 			}
 			//商户可用额度=原可用额度-冻结额度，冻结额度=原冻结额度+冻结额度
 			mchCreditInfo.setUsableQuota(mchCreditInfo.getUsableQuota().subtract(freezeAmt));
