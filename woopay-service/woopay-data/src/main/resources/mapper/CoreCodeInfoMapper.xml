@@ -51,6 +51,10 @@
 	</select>
 
 	<select id="queryStaticCodeFile" parameterType="java.lang.String" resultType="com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto">
-		select ccb.store_id as storeId,sf.file_name,sf.bucket_name,sf.id as id,ccb.code_id from core_code_bind_info ccb left join sys_file sf on sf.id = ccb.code_id where ccb.store_id = #{storeId} and del_flag = '0'
+		select ccb.store_id as storeId,sf.file_name,sf.bucket_name,sf.id as id,cci.code_id as codeId
+		from core_code_bind_info ccb
+		left join sys_file sf on sf.id = ccb.code_id
+		left join core_code_info cci on
+		cci.id = ccb.code_id where ccb.store_id = #{storeId} and del_flag = '0'
 	</select>
 </mapper>
