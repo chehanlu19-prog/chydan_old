@@ -66,6 +66,7 @@
     },
     methods: {
       async init(row) {
+        this.formDataProtectAccount = {};
         if (row.userType == "00" || row.userType == "01") {
           await this.$nextTick();
           await getOpenWindowData(row.organId)
@@ -191,7 +192,7 @@
               idCardFace: '',
               idCardTna: '',
             }
-			
+
             // 组装数据
             data = {
               organId: this.formDataProtectAccount.organId,

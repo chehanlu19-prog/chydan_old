@@ -1,6 +1,6 @@
 <template>
   <div>
-      <template v-if="userInfo.organType=='M'">
+      <template v-if="userInfo.organType=='M' || userInfo.organType=='F' ">
         <el-card class="mB20">
           <div class="dashboard mB20">工作台</div>
           {{hello()}}{{userInfo.organName}}，祝您生意兴隆！
@@ -22,12 +22,28 @@
                 <div>退款</div>
               </div>
             </el-col>
-            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6" >
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6" v-if="userInfo.organType=='M'">
               <div class="colDiv" @click="toLink('')">
                 <svg class="icon" aria-hidden="true">
                   <use xlink:href="#icon-duizhang-96"></use>
                 </svg>
                 <div>对账</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="permissions.account_acctinfomain_view_mf && userInfo.organType=='F'">
+              <div class="colDiv" @click="toLink('/account/acctinfomain/capital/index')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-chongzhi"></use>
+                </svg>
+                <div>充值</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="permissions.account_acctinfomain_view_mf && userInfo.organType=='M'">
+              <div class="colDiv" @click="toLink('/account/acctinfomain/merchant/index')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-chongzhi"></use>
+                </svg>
+                <div>充值</div>
               </div>
             </el-col>
           </el-row>

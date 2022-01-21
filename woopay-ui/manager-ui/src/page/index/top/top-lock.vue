@@ -1,6 +1,6 @@
 <template>
   <span>
-    <i  class="icon-suoping"
+    <i  class="icon-suoping topMenuIcon"
        @click="handleLock"></i>
     <el-dialog title="设置锁屏密码"
                :visible.sync="box"
