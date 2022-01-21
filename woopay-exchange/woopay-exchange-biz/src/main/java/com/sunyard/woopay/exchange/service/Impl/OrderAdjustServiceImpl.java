@@ -2,16 +2,14 @@ package com.sunyard.woopay.exchange.service.Impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.po.ElecBookPo;
+import com.sunyard.woopay.exchange.dto.ActualAdjustDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
 import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
@@ -67,6 +65,8 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		//校验订单调整信息
 		Map<String,BigDecimal> map = new HashMap<>();//构建一个<机构号、营销总金额>的map，检查营销账户是否充足
 		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
+		List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
+		BigDecimal allAmtSum = new BigDecimal(0);//调整列表中调整支付总金额的总和
 		for(OrderAdjustDto adjustDto : orderAdjustList){
 			//校验订单调整信息
 			R<ElecBookPo> r = accountServiceFeign.findOne(adjustDto.getOutAcctNo(), AcctBookTypeEnum.MKT_BOOK.getCode(), SecurityConstants.FROM_IN);
@@ -79,13 +79,66 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			if(new BigDecimal(adjustDto.getAdjustAmt()).compareTo(new BigDecimal(0))<=0){
 				return ApiRespDto.fail("F","调整金额必须大于0");
 			}
+			if(r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode()) && !r.getData().getBlngSrcId().equals(orderLogPayDto.getMerchantId())){
+				return ApiRespDto.fail("F","营销账户所属商户与订单商户不符");
+			}
+			if(!r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode()) && !r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.PLATFORM.getCode())){
+				return ApiRespDto.fail("F","目前只支持商户和平台的营销调整");
+			}
 			if(map.containsKey(r.getData().getBlngSrcId())){
-				BigDecimal amt = map.get(r.getData().getBlngSrcId());
-				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));
+				/*BigDecimal amt = map.get(r.getData().getBlngSrcId());
+				map.put(r.getData().getBlngSrcId(),amt.add(new BigDecimal(adjustDto.getAdjustAmt())));*/
+				return ApiRespDto.fail("F","一个营销账户所属机构，只能有一条营销调整数据");
 			}else {
 				map.put(r.getData().getBlngSrcId(),new BigDecimal(adjustDto.getAdjustAmt()));
 			}
+			if(map.size()>2){
+				return ApiRespDto.fail("F","目前只支持最多两个机构进行营销调整");
+			}
+			//生成营销总金额和实际营销调整信息
+			allAmtSum = allAmtSum.add(new BigDecimal(adjustDto.getAdjustAmt()));
+			ActualAdjustDto actualAdjustDto = new ActualAdjustDto();
+			actualAdjustDto.setAdjustMktId(adjustDto.getAdjustMktId());
+			actualAdjustDto.setAdjustMktAmt(new BigDecimal(adjustDto.getAdjustAmt()));
+			actualAdjustDto.setOutAcctNo(adjustDto.getOutAcctNo());
+			actualAdjustDto.setBlngSrcTp(r.getData().getBlngSrcTp());
+			actualAdjustDto.setBlngSrcId(r.getData().getBlngSrcId());
+			actualAdjustDtoList.add(actualAdjustDto);
 		}
+
+		//当订单总金额减去营销总金额小于0.04时，按出资比例调整营销金额，确保支付订单可分期
+		if(orderLogPayDto.getOrderSumAmt().subtract(allAmtSum).compareTo(new BigDecimal(0.04)) == -1){
+			BigDecimal actualAllAdjustAmt = orderLogPayDto.getOrderSumAmt().subtract(new BigDecimal(0.04)).setScale(2,BigDecimal.ROUND_HALF_UP);
+			if(actualAdjustDtoList.size()==1){
+				ActualAdjustDto actualAdjustDto = actualAdjustDtoList.get(0);
+				actualAdjustDto.setActualAdjustAmt(actualAllAdjustAmt);
+			}
+			if(actualAdjustDtoList.size()==2){
+				BigDecimal mAmt = new BigDecimal(0);//商户出资金额
+				BigDecimal pAmt = new BigDecimal(0);//平台出资金额
+				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
+					if(actualAdjustDto.getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode())){
+						mAmt = actualAdjustDto.getAdjustMktAmt();
+					}else {
+						pAmt = actualAdjustDto.getAdjustMktAmt();
+					}
+				}
+				mAmt = mAmt.multiply(actualAllAdjustAmt).divide(mAmt.add(pAmt),2, BigDecimal.ROUND_DOWN);
+				pAmt = actualAllAdjustAmt.subtract(mAmt);
+				for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
+					if(actualAdjustDto.getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode())){
+						actualAdjustDto.setActualAdjustAmt(mAmt);
+					}else {
+						actualAdjustDto.setActualAdjustAmt(pAmt);
+					}
+				}
+			}
+		}else {
+			for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
+				actualAdjustDto.setActualAdjustAmt(actualAdjustDto.getAdjustMktAmt());
+			}
+		}
+
 
 		//检查营销账户是否充足
 		for (Map.Entry<String, BigDecimal> entry : map.entrySet()) {
@@ -108,25 +161,19 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		//去订单中心记录订单调整信息
 		AdjustCreateReqDto reqDto = new AdjustCreateReqDto();
 		List<AdjustDto> list = new ArrayList<>();
-		for(OrderAdjustDto orderAdjustDto : reqContentDto.getAdjustList()){
+		for(ActualAdjustDto actualAdjustDto : actualAdjustDtoList){
 			AdjustDto adjustDto = new AdjustDto();
 			adjustDto.setAdjustSource("00");//调整流水源-00营销活动
-			adjustDto.setAdjustMktId(orderAdjustDto.getAdjustMktId());
-			adjustDto.setAdjustAmt(new BigDecimal(orderAdjustDto.getAdjustAmt()));
-			adjustDto.setOutAcctNo(orderAdjustDto.getOutAcctNo());
+			adjustDto.setAdjustMktId(actualAdjustDto.getAdjustMktId());
+			adjustDto.setAdjustAmt(actualAdjustDto.getActualAdjustAmt());
+			adjustDto.setAdjustMktAmt(String.valueOf(actualAdjustDto.getAdjustMktAmt()));//调整流水调整值--营销券的金额
+			adjustDto.setOutAcctNo(actualAdjustDto.getOutAcctNo());
 			adjustDto.setAdjustDrctn("0");//调整方向：0-减
 			list.add(adjustDto);
 		}
 		reqDto.setOrderId(reqContentDto.getOrderId());
 		reqDto.setAdjustList(list);
-		R r = new R();
-		if(orderLogPayDto.getBizType().equals(BizTypeEnum.STAGE.getCode())){
-			r = woopayOrderFeign.payAdjustCreate(reqDto);
-		}else if(orderLogPayDto.getBizType().equals(BizTypeEnum.REPAY.getCode())){
-			return ApiRespDto.fail("F","该订单非分期支付订单");
-		}else {
-			return ApiRespDto.fail("F","该订单的业务类型不支持营销调整");
-		}
+		R r = woopayOrderFeign.payAdjustCreate(reqDto);
 		//生成返回信息
 		if(r.isFail()){
 			orderAdjustRespDto.setResult("F");
@@ -159,8 +206,8 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		if(!orderLogPayRespDto.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
 			return R.failed("该订单为非可调整状态");
 		}
-		if(orderLogPayRespDto.getBizType().equals(BizTypeEnum.ALL.getCode())){
-			return R.failed("全额支付时不允许进行营销调整！");
+		if(!orderLogPayRespDto.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+			return R.failed("该接口只支持分期支付订单的营销调整！");
 		}
 		return R.ok(orderLogPayRespDto);
 	}
