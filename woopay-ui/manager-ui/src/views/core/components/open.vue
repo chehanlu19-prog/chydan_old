@@ -11,6 +11,13 @@
       <template slot-scope="scope" slot="corporationPhotoApplyMsg">
           <el-tag :type="formDataOpenAccount.corporationPhotoApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.corporationPhotoApplyMsg}}</el-tag>
       </template>
+
+      <!-- 影印件采集申请结果描述 -->
+      <template slot-scope="scope" slot="corporationPhotoNotifyMsg">
+        <span>{{formDataOpenAccount.corporationPhotoNotifyMsg}}</span>
+
+      </template>
+
       <!-- 绑卡提交申请结果 -->
       <template slot-scope="scope" slot="bankAccountApplyMsg">
         <el-tag :type="formDataOpenAccount.bankAccountApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.bankAccountApplyMsg}}</el-tag>
@@ -31,6 +38,12 @@
       <template slot-scope="scope" slot="bindingApplyMsg">
         <el-tag :type="formDataOpenAccount.bindingApplyStatus=='S'?'success':'warning'">{{formDataOpenAccount.bindingApplyMsg}}</el-tag>
       </template>
+
+      <!-- 微信进件申请结果描述 -->
+      <template slot-scope="scope" slot="bindingNotifyMsg">
+        <span>{{formDataOpenAccount.bindingNotifyMsg}}</span>
+      </template>
+
       <!-- 企业用户 -->
       <!-- 统⼀社会代码征 -->
       <template slot-scope="scope" slot="unifiedSocialCreditImage">
@@ -58,20 +71,20 @@
       <template slot-scope="scope" slot="retailerIdCardTna">
         <UPLOAD :imgData.sync="formDataOpenAccount.retailerIdCardTna" :disabled="true"/>
       </template>
-	  
+
 	  <template slot-scope="scope" slot="consigneeFace">
 	    <UPLOAD :imgData.sync="formDataOpenAccount.consigneeFace"/>
 	  </template>
 	  <template slot-scope="scope" slot="consigneeTna">
 	    <UPLOAD :imgData.sync="formDataOpenAccount.consigneeTna"/>
 	  </template>
-	  
+
       <!-- 跳转签约地址 -->
       <template slot-scope="scope" slot="redirectUrl">
         <span class="redirect-url" @click="jumpUrl">前往签约</span>
       </template>
 	   <template slot-scope="scope" slot="menuForm" v-if="tabsActives==0">
-	        <el-button @click="retrySubmit">补发提交</el-button>
+	        <el-button @click="retrySubmit" :loading="retryloading">补发提交</el-button>
 	    </template>
     </avue-form>
   </el-dialog>
@@ -105,6 +118,7 @@ export default {
       openAccountOption: "",
       formDataOpenAccount: {},
       tabsActives: 0,
+      retryloading:false
     };
   },
   watch: {
@@ -182,8 +196,10 @@ export default {
       if(data.length>0){
         data.forEach(item=>{
           if(item.applyType == '01'){ // 影印件申请结果
-            this.openAccountOption.group[0].column[0].display = true
-            this.formDataOpenAccount.corporationPhotoApplyMsg = item.applyMsg
+            this.openAccountOption.group[0].column[0].display = true;
+            this.openAccountOption.group[0].column[1].display = true;
+            this.formDataOpenAccount.corporationPhotoApplyMsg = item.applyMsg;
+            this.formDataOpenAccount.corporationPhotoNotifyMsg = item.notifyMsg;
             this.formDataOpenAccount.corporationPhotoApplyStatus = item.applyStatus
           }else if(item.applyType == '02'){ // 绑卡提交申请结果
             this.openAccountOption.group[1].column[0].display = true
@@ -202,8 +218,10 @@ export default {
             this.formDataOpenAccount.signApplyMsg = item.applyMsg
             this.formDataOpenAccount.signApplyStatus = item.applyStatus
           }else if(item.applyType == '06'){ // 微信进件申请结果
-            this.openAccountOption.group[5].column[0].display = true
-            this.formDataOpenAccount.bindingApplyMsg = item.applyMsg
+            this.openAccountOption.group[5].column[0].display = true;
+            this.openAccountOption.group[5].column[1].display = true;
+            this.formDataOpenAccount.bindingApplyMsg = item.applyMsg;
+            this.formDataOpenAccount.bindingNotifyMsg = item.notifyMsg;
             this.formDataOpenAccount.bindingApplyStatus = item.applyStatus
           }
         })
@@ -330,19 +348,19 @@ export default {
     },
 	//补发提交
 	retrySubmit(){
+      this.retryloading = true;
 		this.formatData(this.tabsActives,'retry')
 		  .submitUrl(this.formatData(this.tabsActives,'retry').data)
 		  .then((res) => {
+        this.retryloading = false;
 		    if (res.data.code == "0") {
 		      this.$message.success("成功");
 		    } else {
 		      this.$message.warning("失败:" + res.data.msg);
 		    }
 		  })
-		  .finally(() => {
-		    done();
-		  })
 		  .catch((err) => {
+        this.retryloading = false;
 		    console.log(err);
 		  });
 	},
@@ -360,5 +378,5 @@ export default {
     cursor: pointer;
     border-bottom: 1px solid #409EFF;
   }
-  
+
 </style>
