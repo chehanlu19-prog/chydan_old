@@ -93,7 +93,7 @@ public class PayOrderMessage {
 			eventParam.setAddress(store.getContactPersonPhone());
 			Map map = new HashMap();
 			map.put("orderAmt",orderLogPay.getOrderSumAmt());
-			map.put("orderId",orderLogPay.getOrderId());
+			map.put("orderId",orderLogPay.getOutOrderId());
 			log.info("短信发送模版入参{}",JSONUtil.toJsonStr(sendMessageNotifyReqDto));
 
 			eventParam.setTemplateParam(map);
