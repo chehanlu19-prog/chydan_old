@@ -55,7 +55,7 @@ public class CoreOrganBizConfController {
     @PreAuthorize("@pms.hasPermission('core_coreorganbizconf_view')" )
     public R getCoreOrganBizConfPage(Page page, CoreOrganBizConf coreOrganBizConf) {
 
-        return R.ok(coreOrganBizConfService.page(page, Wrappers.query(coreOrganBizConf).eq("deleted_flag","0").orderByDesc("created_time")));
+        return R.ok(coreOrganBizConfService.page(page, Wrappers.query(coreOrganBizConf).eq("deleted_flag","0").orderByDesc("id")));
     }
 
 

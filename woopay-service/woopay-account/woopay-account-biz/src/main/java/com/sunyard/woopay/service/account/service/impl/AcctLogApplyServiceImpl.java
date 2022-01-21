@@ -21,6 +21,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -98,7 +99,8 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     @Override
     public List<AcctLogApply> queryByNotFinishApplyStatus() {
         QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.in("apply_status", AcctApplyStatusEnum.INIT.getCode(), AcctApplyStatusEnum.PROCESS.getCode());
+        queryWrapper.notIn("apply_type", AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
+        queryWrapper.in("apply_status", AcctApplyStatusEnum.INIT.getCode(), AcctApplyStatusEnum.PROCESS.getCode(), AcctApplyStatusEnum.ACCEPT.getCode());
         queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
         return super.list(queryWrapper);
     }
@@ -119,9 +121,9 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
             BeanUtils.copyProperties(acctLogApply, respDto);
             // 根据状态，返回提示信息
             if (StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())) {
-                respDto.setApplyMsg("申请成功");
+                respDto.setApplyMsg("操作申请成功");
             } else if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.ACCEPT.getCode())){
-                respDto.setApplyMsg("受理成功");
+                respDto.setApplyMsg("操作受理成功");
             } else {
                 JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
                 String msg = jsonObject.getStr("msg");

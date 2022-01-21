@@ -35,4 +35,6 @@ import java.util.List;
 public interface OrderLogFundMapper extends WoopayBaseMapper<OrderLogFund> {
 
     List<OrderLogFundPo> queryByTypeAndStatusDelay(@Param("actionType") String actionType, @Param("orderStatus") String orderStatus, @Param("second") int second);
+
+    List<OrderLogFundPo> queryByTypeAndStatus(@Param("actionType") String actionType, @Param("orderStatus")String orderStatus);
 }

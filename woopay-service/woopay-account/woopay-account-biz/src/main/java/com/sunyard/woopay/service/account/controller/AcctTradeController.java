@@ -20,9 +20,12 @@ package com.sunyard.woopay.service.account.controller;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
+import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctBatchReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
+import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctBatchRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
+import com.sunyard.woopay.service.account.manager.TradeRecodBatchManager;
 import com.sunyard.woopay.service.account.manager.TradeRecodManager;
 import com.sunyard.woopay.service.account.manager.TradeSplitManager;
 import io.swagger.annotations.Api;
@@ -53,6 +56,9 @@ public class AcctTradeController {
     @Autowired
     private TradeRecodManager tradeRecodManager;
 
+    @Autowired
+    private TradeRecodBatchManager tradeRecodBatchManager;
+
     /**
      * 记账
      * @param amtTradeAcctReqDto
@@ -75,5 +81,17 @@ public class AcctTradeController {
     @PostMapping("/trade/split" )
     public R<AmtSplitAcctRespDto> tradeSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
         return tradeSplitManager.splitAcctHandler(amtSplitAcctReqDto);
+    }
+
+    /**
+     * 批量记账
+     * @param amtTradeAcctBatchReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
+    @PostMapping("/trade/record/batch" )
+    public R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto) {
+        return tradeRecodBatchManager.recordAcctHandler(amtTradeAcctBatchReqDto);
     }
 }

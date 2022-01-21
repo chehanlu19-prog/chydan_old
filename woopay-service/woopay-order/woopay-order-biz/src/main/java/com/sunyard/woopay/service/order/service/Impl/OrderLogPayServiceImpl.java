@@ -242,6 +242,13 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			queryWrapper.like("store_name",queryOrderLogPayReqDto.getStoreName());
 		}
 		queryWrapper.notIn("biz_type",BizTypeEnum.REPAY.getCode());//去掉还款的订单
+		//区分线上/线下
+		if(queryOrderLogPayReqDto.getBizScenes().equals(BizScenesEnum.ONLINE.getCode())){
+			//线上
+			queryWrapper.eq("biz_scenes",BizScenesEnum.ONLINE.getCode());
+		}else {
+			queryWrapper.ne("biz_scenes",BizScenesEnum.ONLINE.getCode());
+		}
 		queryWrapper.orderByDesc("order_id");
 		IPage<OrderLogPay> orderInfo = super.page(page, queryWrapper);
 		List<OrderLogPay> list = orderInfo.getRecords();
@@ -272,6 +279,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 			return R.failed("访问权限不足");
 		}
 		queryOrderLogPayReqDto.setMerchantId(organId);
+		//区分线上00/线下10
+
 		//进行查询
 		return R.ok(queryOrderLogPayPage(page, queryOrderLogPayReqDto));
 	}

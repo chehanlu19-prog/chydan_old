@@ -26,3 +26,6 @@ ADD UNIQUE INDEX `order_log_fund_idx_1` (`OUT_ORDER_ID` ASC, `action_type` ASC) 
 ALTER TABLE `woopayx`.`order_log_fund`
 ADD INDEX `order_log_fund_idx_2` (`action_type` ASC, `BLNG_SRC_ID` ASC) INVISIBLE;
 
+Executing:
+ALTER TABLE `woopayx`.`order_log_fund`
+ADD INDEX `order_log_fund_idex_3` (`action_type` ASC, `ORDER_STATUS` ASC) VISIBLE;

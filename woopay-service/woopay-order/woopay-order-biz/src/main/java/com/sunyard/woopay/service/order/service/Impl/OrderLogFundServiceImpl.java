@@ -59,7 +59,7 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
 
     @Override
     public List<OrderLogFundPo> queryByTypeAndStatus(String actionType, String orderStatus) {
-        return null;
+        return orderLogFundMapper.queryByTypeAndStatus(actionType, orderStatus);
     }
 
     @Override

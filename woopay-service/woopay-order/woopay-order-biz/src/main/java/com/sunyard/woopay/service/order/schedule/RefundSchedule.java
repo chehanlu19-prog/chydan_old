@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.schedule;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
@@ -152,7 +153,7 @@ public class RefundSchedule {
 		refundDto.setPaymentTxSN(oriOrderLogGallery.getGalleryOrderId());//原支付交易流水号
 		refundDto.setSourceTxTime(orderLogPay.getRequestTime().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));//原支付交易时间,格式：yyyyMMdd
 		refundDto.setAmount(orderLogRefund.getOrderShRefundAmt().toString());//退款金额，单位：分，不能大于可退款金额
-
+		ArrayList<SplitItem> splitItems = new ArrayList<>();
 		//退还款时，需组分账结算域，确认那个资方作为付款方
 		if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
 			//查询营销付款账户
@@ -168,13 +169,15 @@ public class RefundSchedule {
 			if(funderResult.getData() == null){
 				throw new OrderException("未查询到资方账户信息！");
 			}
-			ArrayList<SplitItem> splitItems = new ArrayList<>();
 			SplitItem splitMchFee = new SplitItem();
 			splitMchFee.setSplitTxSN(galleryOrderId);
 			splitMchFee.setSplitUserID(funderResult.getData().getOutUserId());
 			splitMchFee.setSplitAmount(orderLogRefund.getOrderShRefundAmt().toString());
 			splitItems.add(splitMchFee);
 			refundDto.setSplitItemsList(splitItems);
+		}else if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
+			ArrayList<SplitItem> splitItemsList = (ArrayList) JSONUtil.toList(JSONUtil.toJsonStr(oriOrderLogGallery.getRemark()), List.class);
+			refundDto.setSplitItemsList(splitItemsList);
 		}
 
 		return refundDto;
