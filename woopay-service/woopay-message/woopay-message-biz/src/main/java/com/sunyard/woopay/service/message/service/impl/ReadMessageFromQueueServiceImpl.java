@@ -105,31 +105,29 @@ public class ReadMessageFromQueueServiceImpl {
 				sendMessageService.failTask(messageNotify.getNotifyTask());
 				return;
 			}
-			//计数回队列的消息通知次数
-			messageNotify.setNotifyCount(messageNotify.getNotifyCount()+1);
 			// 下次通知时间 单位为秒
 			int nextTime = sendMessageService.getNextNotifyTime(messageNotify);
 			log.info("还存在重试次数，下一次重试时间为{}分钟以后！！！",nextTime);
 			rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(),config.getRouteKey(),JSONUtil.toJsonStr(messageNotify),nextTime);
 			//更新任务表中通知的次数
 			notifyTask.setNextNotifyTime(String.valueOf(nextTime));
-			notifyTask.setSendCnt(messageNotify.getNotifyCount());
 			notifyTask.setUpdatedTime(LocalDateTime.now());
 			notifyTaskMapper.updateById(notifyTask);
 			log.info("====================》消息已经失败第{}次，现已成功放回队列！！！",messageNotify.getNotifyCount());
 		} catch (Exception e) {
+			log.error("消息中心处理消息发送出现异常！！！");
 			// 是否剩余重试次数
 			boolean retryCount = sendMessageService.retryCountResidue(messageNotify);
 			if (retryCount) {
-				log.error("处理通知消息异常,重新放回队列,延时{}秒处理:", messageNotify.getNotifyCount() * 10, e);
 				messageNotify.setNotifyCount(messageNotify.getNotifyCount()+1);
+				log.error("处理通知消息异常,重新放回队列,延时{}秒处理:", messageNotify.getNotifyCount() * 60, e);
 				//发送通知消息
-				rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(),config.getRouteKey(),JSONUtil.toJsonStr(messageNotify),messageNotify.getNotifyCount()*10*1000);
+				rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(),config.getRouteKey(),JSONUtil.toJsonStr(messageNotify),messageNotify.getNotifyCount());
 				log.info("====================》处理消息队列中的消息出现异常，现已第{}次放回队列！！！",messageNotify.getNotifyCount());
 			} else {
 				sendMessageService.failTask(messageNotify.getNotifyTask());
 			}
+			log.info("=============================================》消息中心处理发送任务id为：【{}】消息通知完毕！！！",messageNotify.getNotifyTask().getTaskId());
 		}
-
 	}
 }
