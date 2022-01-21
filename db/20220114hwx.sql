@@ -89,7 +89,9 @@ insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del
 SELECT @parentId, 'order_orderlogpayM_view', '1', null, '1',  '0', '2018-05-15 21:35:18', '0', '2018-07-29 13:38:59', '支付订单流水表查看
 ', 1;
 
-
+---平台
+UPDATE `woopayx`.`sys_menu` SET `name` = '线上订单查询' WHERE `menu_id` = 10439;
+---商户
 UPDATE `woopayx`.`sys_menu` SET `name` = '线上订单查询' WHERE `menu_id` = 10505;
 
 --
