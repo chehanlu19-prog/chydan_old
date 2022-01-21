@@ -130,8 +130,8 @@ public class OpenIncomeManager {
             MerchantIntoPieceResDto intoPieceResDto = ConvertUtils.convertData(result.getData(), MerchantIntoPieceResDto.class);
             // 进件状态：20 - 受理成功 50 - 失败
             if(StringUtils.equals(intoPieceResDto.getStatus(), "20")){
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.PROCESS.getCode());
-                userIncomeApplyRespDto.setResult(AcctApplyStatusEnum.PROCESS.getCode());
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
+                userIncomeApplyRespDto.setResult(AcctApplyStatusEnum.ACCEPT.getCode());
             } else {
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
                 userIncomeApplyRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
