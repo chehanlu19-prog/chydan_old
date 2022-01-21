@@ -93,7 +93,7 @@ public class OpenAndBindCardListener {
                     if(StringUtils.isNotEmpty(notifyDto.getRejectImageType())){
                         status = AcctApplyStatusEnum.FAILED.getCode();
                     } else {
-                        return;
+                        status = AcctApplyStatusEnum.SUCCESS.getCode();
                     }
                     break;
                 default:

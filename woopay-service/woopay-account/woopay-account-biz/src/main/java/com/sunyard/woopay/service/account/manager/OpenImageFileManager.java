@@ -152,22 +152,8 @@ public class OpenImageFileManager {
     private PhotoCopyCollectDto buildReqParam(ImageFileCollectReqDto reqDto, AcctLogApply acctLogApply) {
         try {
             PhotoCopyCollectDto photoCopyCollectDto = new PhotoCopyCollectDto();
-            // 判断是否补发证件照，默认全部补发
-            if(StringUtils.equals(reqDto.getIsRetry(), "00")){
-                AcctInfoMain acctInfoMain = acctInfoMainService.getOne(
-                        Wrappers.<AcctInfoMain>query().lambda()
-                                .eq(AcctInfoMain::getBlngSrcTp, reqDto.getBlngSrcTp())
-                                .eq(AcctInfoMain::getBlngSrcId, reqDto.getBlngSrcId())
-                                .eq(AcctInfoMain::getGalleryId, reqDto.getGalleryId()));
-                if(null!=acctInfoMain && StringUtils.isNotEmpty(acctInfoMain.getOutUserId())){
-                    photoCopyCollectDto.setUserID(acctInfoMain.getOutUserId());
-                    // 11-壹企付-实名用户补充影印件
-                    photoCopyCollectDto.setBusinessType("11");
-                }
-            } else {
-                // 10-壹企付-开户上传身份影印图片（默认）
-                photoCopyCollectDto.setBusinessType("10");
-            }
+            // 10-壹企付-开户上传身份影印图片（默认）
+            photoCopyCollectDto.setBusinessType("10");
             // 交易流水号
             photoCopyCollectDto.setTxSN(sequence.nextNo());
             // 影印件采集存放集合

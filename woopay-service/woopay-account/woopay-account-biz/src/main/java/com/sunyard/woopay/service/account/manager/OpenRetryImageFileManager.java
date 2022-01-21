@@ -62,7 +62,7 @@ public class OpenRetryImageFileManager {
      */
     public R retryImageFileCollectHandler(ImageFileCollectReqDto imageFileCollectReq){
         try {
-            log.info("收到影印件上传请求:{}", JSONUtil.toJsonStr(imageFileCollectReq));
+            log.info("收到影印件补发上传请求:{}", JSONUtil.toJsonStr(imageFileCollectReq));
             // 请求参数校验
             imageFileCollectReq.validateParam();
 
