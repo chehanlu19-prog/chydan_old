@@ -76,6 +76,7 @@ public class RefundSplitSchedule {
 		}
 		for(OrderLogRefund orderLogRefund : orderLogRefundList){
 			try {
+				log.info("退款订单号：【{}】开始退款分账",orderLogRefund.getRefundId());
 				if(orderLogRefund.getRefundId().equals(orderLogRefund.getPrntRefundId())){
 					log.info("该退款订单为父退款订单，无需处理！");
 					continue;
@@ -135,7 +136,7 @@ public class RefundSplitSchedule {
 				OrderLogSplit loanSplit = (OrderLogSplit) resultMap.get("loanSplit");
 				//调支付通道进行支付分账处理
 				if(!paySplitSchedule.gallerySplit(galleryList)){
-					log.info("通道分账失败！");
+					log.error("通道分账失败！");
 					continue;
 				}
 				//更新退款订单表的分账状态为：已分账
@@ -162,7 +163,7 @@ public class RefundSplitSchedule {
 					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
 				}
 			}catch (Exception e){
-				log.info("当前退款订单号【{}】分账失败",orderLogRefund.getRefundId(),e);
+				log.error("当前退款订单号【{}】分账失败",orderLogRefund.getRefundId(),e);
 				XxlJobHelper.log(e);
 			}
 		}
@@ -196,11 +197,11 @@ public class RefundSplitSchedule {
 		//通知营销中心回退优惠券，并修改订单调整表的状态
 		R r = adjustReturnManage.adjustReturn(orderLogRefund.getRefundOriOrderId());
 		if(!r.isSuccess()){
-			log.info("调消息中心，通知营销中心优惠券归还接口失败！！");
+			log.error("调消息中心，通知营销中心优惠券归还接口失败！！");
 			return;
 		}
 		if(!orderLogAdjustService.returnByOrderId(orderLogRefund.getRefundOriOrderId())){
-			log.info("批量更新订单调整表状态为已退回时失败！");
+			log.error("批量更新订单调整表状态为已退回时失败！");
 		}
 
 	}

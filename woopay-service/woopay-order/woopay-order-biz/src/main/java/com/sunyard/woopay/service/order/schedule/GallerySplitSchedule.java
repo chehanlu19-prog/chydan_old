@@ -10,6 +10,7 @@ import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,7 @@ public class GallerySplitSchedule {
 	/**
 	 * 中金通道分账补偿机制
 	 */
+	@XxlJob("gallerySplitHandler")
 	public void gallerySplit(){
 		log.info("通道分账补偿服务开始！");
 		QueryWrapper queryWrapper = new QueryWrapper();

@@ -75,6 +75,7 @@ public class RefundSchedule {
 			return;
 		}
 		for(OrderLogRefund orderLogRefund : orderLogRefundList){
+			log.info("退款订单号：【{}】开始退款",orderLogRefund.getRefundId());
 			if(orderLogRefund.getRefundId().equals(orderLogRefund.getPrntRefundId())){
 				log.info("该退款订单为父退款订单，无需处理！");
 				continue;
@@ -149,7 +150,7 @@ public class RefundSchedule {
 				refundNotifyManager.refundResultNotify(notifyRespDto);
 			}
 		}catch (Exception e){
-			log.info("当前退款订单号【{}】退款失败",orderLogRefund.getRefundId(),e);
+			log.error("当前退款订单号【{}】退款失败",orderLogRefund.getRefundId(),e);
 			XxlJobHelper.log(e);
 		}
 	}
@@ -231,7 +232,7 @@ public class RefundSchedule {
 			orderLogGallery.setActualAmt(orderLogRefund.getOrderShRefundAmt());//实际到账金额
 			return orderLogGallery;
 		} catch (Exception e) {
-			log.info("创建退款订单的通道支付流水失败");
+			log.error("创建退款订单的通道支付流水失败");
 			throw new OrderException("创建退款订单的通道支付流水失败");
 		}
 	}
