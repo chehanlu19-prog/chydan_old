@@ -427,7 +427,8 @@ public class NotifyManager {
 					throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
 				}
 				if(CreditRepayStatusEnum.REPAY_SUCCESS.getCode().equals(crRepaymentPlanQuery.getRepayStatus())){
-					throw new CreditException(CreditError.HAS_BEEN_REPAID);
+					log.info("该笔还款计划已经还款");
+					return R.ok();
 				}
 				//根据借据号查询借据信息
 				QueryWrapper wrapper = new QueryWrapper();
