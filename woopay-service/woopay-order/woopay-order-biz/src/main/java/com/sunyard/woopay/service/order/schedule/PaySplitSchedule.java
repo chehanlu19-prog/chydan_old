@@ -62,6 +62,7 @@ public class PaySplitSchedule {
 		}
 		for(OrderLogPay ordPay :orderList){
 			try {
+				log.info("订单号：【{}】开始支付分账",ordPay.getOrderId());
 				if(BizTypeEnum.REPAY.getCode().equals(ordPay.getBizType()) && ordPay.getOrderId().equals(ordPay.getPrntOrderId())){
 					log.info("父还款订单，无需支付分账");
 					continue;
@@ -109,7 +110,7 @@ public class PaySplitSchedule {
 		Wrapper.eq("prnt_order_id",orderLogPay.getPrntOrderId());
 		List<OrderLogPay> orderLogList =orderLogPayService.list(Wrapper);
 		if(orderLogList.size()<=0){
-			log.info("未查询到还款订单信息!");
+			log.error("未查询到还款订单信息!");
 			return false;
 		}
 		//判断是否所有的子订单都已经记账完成

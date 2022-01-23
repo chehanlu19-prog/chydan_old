@@ -78,7 +78,7 @@ public class OrderCloseSchedule {
 
 				//当改订单使用过优惠券时，通知营销中心回退优惠券，并修改订单调整表的状态
 				List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(orderLogPay.getOrderId());
-				if (list.size() != 0) {
+				if (!list.isEmpty()) {
 					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
 					R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
 					if(r.isSuccess()){

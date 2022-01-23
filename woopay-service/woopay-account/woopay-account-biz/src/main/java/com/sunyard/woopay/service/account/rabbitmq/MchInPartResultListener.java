@@ -50,7 +50,7 @@ public class MchInPartResultListener {
     @RabbitHandler
     public void getMchInPartNotify(Message message, Channel channel) throws IOException {
         try {
-            log.info("接收到支付结果通知消息:{}",new String(message.getBody()));
+            log.info("监听商户进件结果通知消息:{}",new String(message.getBody()));
             // 解析通知消息
             MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
             MchInPartNotifyDto mchInPartNotifyDto =JSONUtil.toBean(messageDto.getMessageData(),MchInPartNotifyDto.class);
@@ -79,15 +79,15 @@ public class MchInPartResultListener {
             }
             // 判断商户进件结果通知状态，更新进件流水
             if(StringUtils.equals(mchInPartNotifyDto.getStatus(),"40") && StringUtils.equals(mchInPartNotifyDto.getAuthStatus(),"20")){
-                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
                 acctInfoMain.setStatus("00");
                 acctInfoMainService.updateById(acctInfoMain);
                 // 更新申请流水记录
+                acctLogApply.setGalleryBackOtherData(new String(message.getBody()));
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.SUCCESS.getCode());
                 acctLogApplyService.update(acctLogApply);
                 // 确认消息，从队列移除
                 channel.basicAck(message.getMessageProperties().getDeliveryTag(), true);
             }
-
         } catch (Exception e) {
             //重新回到队列
             //requeue =true 重回队列，false 丢弃

@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
 import com.sunyard.woopay.common.core.constant.enums.BizSysTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditTemplateTypeEnum;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -58,6 +59,7 @@ public class PayOrderMessage {
 
 		}
 		else if(BizScenesEnum.ONLINE.getCode().equals(orderLogPay.getBizScenes())){//线上支付
+			//TODO 暂不需要
 //			log.info("线上订单---http通知商户",orderLogPay.getStoreId(),orderLogPay.getStoreName());
 //			result=sendMsgNotifyUrl(orderLogPay);
 
@@ -91,32 +93,30 @@ public class PayOrderMessage {
 			eventParam.setAddress(store.getContactPersonPhone());
 			Map map = new HashMap();
 			map.put("orderAmt",orderLogPay.getOrderSumAmt());
-			map.put("orderId",orderLogPay.getOrderId());
+			map.put("orderId",orderLogPay.getOutOrderId());
 			log.info("短信发送模版入参{}",JSONUtil.toJsonStr(sendMessageNotifyReqDto));
-			// TODO 获取还款计划暂时不需要
-//			if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
-//				List<StageInfoDto> stageInfoList= JSONUtil.toBean(orderLogPay.getStageInfo(),List.class);
-//				map.put("nextDate",DateUtils.formatDateTime(stageInfoList.get(0).getPlanRepayDate(),DateUtils.STYLE_SIMPLE_DATE,DateUtils.STYLE_YYYYMMDD));
-//			}else {
-//				map.put("nextDate","");
-//			}
 
 			eventParam.setTemplateParam(map);
 			sendMessageNotifyReqDto.setEventParam(eventParam);
 			log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
 
 			R result = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
+			MessageNotifyResponseDto dto= ConvertUtils.convertData(result.getData(),MessageNotifyResponseDto.class);
+			//TODO 后续补偿机制 发送失败的订单放入队列，由消息中心统一处理
+			if (dto.getResult().equals("F")){
+				log.info("短信发送至消息中心失败，订单信息{}",JSONUtil.toJsonStr(orderLogPay));
+			}
 			log.info("调消息中心出参,{}",result);
 			return result;
 		} catch (Exception e) {
 			e.printStackTrace();
-			log.error("短信发消息中心异常");
+			log.error("短信发消息中心异常,发送失败的订单{}",JSONUtil.toJsonStr(orderLogPay));
 			throw  new MessageNotifyException("notify_no_found","短信发消息中心异常");
 		}
 	}
 
 	/**
-	 * http发消息中心
+	 * http发消息中心  暂不需要
 	 */
 	public R sendMsgNotifyUrl(OrderLogPay orderLogPay){
 		try {

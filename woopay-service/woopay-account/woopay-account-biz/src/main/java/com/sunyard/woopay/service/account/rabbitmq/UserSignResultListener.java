@@ -44,7 +44,7 @@ public class UserSignResultListener {
     @RabbitHandler
     public void getUserSignNotify(Message message, Channel channel) throws IOException {
         try {
-            log.info("接收到用户签约结果通知消息:{}",new String(message.getBody()));
+            log.info("监听用户签约结果通知:{}",new String(message.getBody()));
             MessageDto messageDto = JSONUtil.toBean(new String(message.getBody()),MessageDto.class);
             UserSignNotifyDto notifyDto =JSONUtil.toBean(messageDto.getMessageData(),UserSignNotifyDto.class);
 

@@ -120,6 +120,9 @@ public class DataRuleServiceImpl extends ServiceImpl<DataRuleMapper, DataRule> i
 		}catch (Exception e){
 			log.error("根据数据规则发送消息出现未知异常！异常原因：{}",e.getMessage());
 			result = new MessageNotifyResult(false, "消息通知发送失败！失败原因："+e.getMessage());
+		}finally {
+			messageNotify.setReqContent(reqContent);
+			messageNotify.setRespContent(result.getReturnMessage());
 		}
 		return result;
 	}

@@ -55,11 +55,13 @@ public class SendMessageServiceImpl implements SendMessageService {
 		if (result == null) {
 			result = new MessageNotifyResult(false, "通知消息发送失败");
 		}
+		log.info("开始统计通知次数...............");
+		//刷新通知次数
+		messageNotify.setNotifyCount(messageNotify.getNotifyCount()+1);
 		// 记录发送日志
 		recordLog(messageNotify, result);
 		// 根据通知消息结果更新任务状态
 		updateTaskStatus(messageNotify, result);
-
 		//验签
 		boolean signResult = signRuleService.validateSign(messageNotify.getMessageEvent().getSignRule(),result.getReturnMessage());
 		if (!signResult) {
@@ -73,6 +75,7 @@ public class SendMessageServiceImpl implements SendMessageService {
 
     private void updateTaskStatus(MessageNotify messageNotify, MessageNotifyResult result) {
 		NotifyTask notifyTask = messageNotify.getNotifyTask();
+		notifyTask.setSendCnt(messageNotify.getNotifyCount());
 		if(result.isResult()){
 			notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
 			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());
@@ -80,33 +83,34 @@ public class SendMessageServiceImpl implements SendMessageService {
 			notifyTask.setResult(TaskDealResultEnum.NOTIFY_FAIL.getCode());
 			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_FAIL.getMsg());
 		}
-		//更新通知地址
-		notifyTask.setDestination(messageNotify.getEventParam().getAddress());
-		notifyTask.setMetaData(result.getReturnMessage());
 		notifyTask.setUpdatedTime(LocalDateTime.now());
+		log.info("===========》开始更新通知任务【notifyTask】，任务详情内容为：{}", JSONUtil.toJsonStr(notifyTask));
 		notifyTaskService.updateById(notifyTask);
     }
 
     private void recordLog(MessageNotify messageNotify, MessageNotifyResult result) {
-        NotifyLog log = new NotifyLog();
-        log.setLogId(sequence.nextNo());
-        log.setEventId(messageNotify.getMessageEvent().getEventId());
-        log.setTaskId(messageNotify.getNotifyTask().getTaskId());
-        log.setReqContent(messageNotify.getEventContent());
-        log.setRespContent(JSONUtil.toJsonStr(result));
-        log.setDestination(messageNotify.getMessageEvent().getEventDescription());
-        log.setNotifyDate(DateUtils.getDate());
-        log.setNotifyTime(DateUtils.getTime());
-        log.setResult(NotifyResultEnum.NOTIFY_FAIL.getCode());
-		log.setMsg(NotifyResultEnum.NOTIFY_FAIL.getMsg());
+        NotifyLog notifyLog = new NotifyLog();
+		notifyLog.setLogId(sequence.nextNo());
+		notifyLog.setEventId(messageNotify.getMessageEvent().getEventId());
+		notifyLog.setTaskId(messageNotify.getNotifyTask().getTaskId());
+		notifyLog.setNotifyAddr(messageNotify.getNotifyTask().getDestination());
+		notifyLog.setReqContent(messageNotify.getReqContent());
+		notifyLog.setRespContent(messageNotify.getRespContent());
+		notifyLog.setDestination(messageNotify.getMessageEvent().getEventDescription());
+		notifyLog.setNotifyDate(DateUtils.getDate());
+		notifyLog.setNotifyTime(DateUtils.getTime());
+		notifyLog.setResult(NotifyResultEnum.NOTIFY_FAIL.getCode());
+		notifyLog.setMsg(NotifyResultEnum.NOTIFY_FAIL.getMsg());
 		if (result.isResult()) {
-			log.setResult(NotifyResultEnum.NOTIFY_SUCCESS.getCode());
-			log.setMsg(NotifyResultEnum.NOTIFY_SUCCESS.getMsg());
+			notifyLog.setResult(NotifyResultEnum.NOTIFY_SUCCESS.getCode());
+			notifyLog.setMsg(NotifyResultEnum.NOTIFY_SUCCESS.getMsg());
 		}
-		log.setMetaData(result.getReturnMessage());
-		log.setCreatedTime(LocalDateTime.now());
-		log.setUpdatedTime(LocalDateTime.now());
-        notifyLogService.save(log);
+		//日志中该字段暂存请求参数
+		notifyLog.setMetaData(messageNotify.getNotifyTask().getTaskParam());
+		notifyLog.setCreatedTime(LocalDateTime.now());
+		notifyLog.setUpdatedTime(LocalDateTime.now());
+		log.info("===========》开始记录通知日志【notifyLog】，日志内容为：{}", JSONUtil.toJsonStr(notifyLog));
+        notifyLogService.save(notifyLog);
     }
 
     @Override
@@ -143,7 +147,12 @@ public class SendMessageServiceImpl implements SendMessageService {
         return notifyTaskService.updateById(task);
     }
 
-    @Override
+	/**
+	 * 是否剩余重试次数
+	 * @param messageNotify
+	 * @return
+	 */
+	@Override
     public boolean retryCountResidue(MessageNotify messageNotify) {
         String isRetry = messageNotify.getMessageEvent().getRetryRule().getIsRetry();
         switch (isRetry) {

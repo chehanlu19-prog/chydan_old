@@ -147,7 +147,7 @@ public class PayNotifyManager {
 
 				//通知营销中心回退优惠券，并修改订单调整表的状态
 				List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(orderLogPay.getOrderId());
-				if (list.size() != 0) {
+				if (!list.isEmpty()) {
 					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
 					R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
 					if(r.isSuccess()){
@@ -260,7 +260,6 @@ public class PayNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
-	@Transactional(rollbackFor = {Exception.class} )
 	public void repayResultHandle(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
@@ -303,15 +302,32 @@ public class PayNotifyManager {
 			if(!orderLogPayService.updateById(updatePayOrder)){
 				throw new OrderException("更新还款支付通道流水表失败");
 			}
-			if(!orderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+
+
+			if(!reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+				List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(orderLogPay.getOrderId());
+				if (!list.isEmpty()) {
+					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
+					R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
+					if(r.isSuccess()){
+						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送成功！");
+						orderLogAdjustService.returnByOrderId(orderLogPay.getOrderId());
+					}else {
+						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
+					}
+				}
+			}
+
+
+				/*if(!reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
 				//通知营销中心回退优惠券，并修改订单调整表的状态
 				R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
 				if(r.isFail()){
 					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
 				}else {
 					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
-				}
-			}
+				}*/
+
 			if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 				UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
 				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
@@ -321,11 +337,13 @@ public class PayNotifyManager {
 				repayPlanList.add(repayPlan);
 				//临时存放通道支付流水号
 				orderLogPay.setReserve2(reqDto.getGalleryPayNo());
-				repaymentPlanUpdateOrders.add(orderLogPay);
+				repaymentPlanUpdateOrders.add(updatePayOrder);
 			}
 		}
 		updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
+		log.info("调信贷中心更新借据及还款计划入参：{}",updatePaymentPlanReqDto);
 		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto,SecurityConstants.FROM_IN);
+		log.info("调信贷中心更新借据及还款计划出参：{}",res);
 		if(res.isSuccess()){
 			//根据调信贷中心更新借据及还款计划结果更新其调信贷中心更新借据及还款计划结果标志
 			orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode());
