@@ -9,6 +9,7 @@ import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
 import com.sunyard.woopay.service.order.manager.PayStaticOrderManager;
+import com.sunyard.woopay.service.order.manager.QueryPayResultManager;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
@@ -16,10 +17,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -46,6 +44,9 @@ public class PayOrderController {
 
 	@Autowired
 	private PayNotifyManager payNotifyManager;
+
+	@Autowired
+	private QueryPayResultManager queryPayResultManager;
 
 	@Autowired
 	private OrderLogPayService orderLogPayService;
@@ -280,6 +281,18 @@ public class PayOrderController {
 	public R payStaticOrderQueryInfo(@RequestBody PayStaticOrderQueryReqDto req) {
 		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
 		return payStaticOrderManager.payStaticOrderQueryInfo(req);
+	}
+
+	/**
+	 * 根据订单号主动查询支付结果
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据订单号主动查询支付结果", notes = "根据订单号主动查询支付结果")
+	@PostMapping( value = "/query/pay/result" )
+	@ParamVerify
+	public R queryPayResult(@RequestParam("orderId") String orderId) {
+		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(orderId));
+		return queryPayResultManager.queryPayResult(orderId);
 	}
 
 }

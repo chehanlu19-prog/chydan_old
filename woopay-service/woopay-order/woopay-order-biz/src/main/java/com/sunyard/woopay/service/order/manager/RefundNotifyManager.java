@@ -141,6 +141,7 @@ public class RefundNotifyManager {
 			}
 			boolean flag = reqDto.getOrderStatus().equals(RefundStatusEnum.REFUND_SUCCESS.getCode());
 			log.info("判断退款是否成功标志：{}",flag);
+			OrderLogRefund prntOrdRefund = new OrderLogRefund();
 			if(flag){
 				boolean prntFlag = true;
 				//还款订单信息
@@ -149,6 +150,8 @@ public class RefundNotifyManager {
 						if(!RefundStatusEnum.REFUND_SUCCESS.getCode().equals(orderLogRefund1.getRefundStatus())){
 							prntFlag = false;
 						}
+					}else{
+						prntOrdRefund = orderLogRefund1;
 					}
 				}
 				if(prntFlag){
@@ -163,9 +166,8 @@ public class RefundNotifyManager {
 					if (!prntUpdFlag){
 						return R.failed("更新父退款订单状态失败！");
 					}
-
-					log.info("更新主订单表的状态为-退款成功");
-					orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getMsg());
+					log.info("更新主订单表的状态为退款成功，退款原支付订单号：{}",prntOrdRefund.getRefundOriOrderId());
+					orderLogPayService.updateOrderStatus(prntOrdRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getMsg());
 					//通知商家退款结果
 					R notifyMerResult = notifyMerchant(orderLogRefund);
 					if(!notifyMerResult.isSuccess()){
@@ -189,7 +191,7 @@ public class RefundNotifyManager {
 					}
 				}
 
-				//退款成功通知信贷
+			/*	//退款成功通知信贷
 				R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()),SecurityConstants.FROM_IN);
 				if(result.isFail()){
 					log.info("退款成功通知信贷服务失败原因：【{}】",result.getMsg());
@@ -204,7 +206,7 @@ public class RefundNotifyManager {
 				log.info("更新支付订单流水表的额度恢复入参:{}",creditOrdPay);
 				if(!orderLogPayService.updateById(creditOrdPay)){
 					log.info("更新支付订单流水表的额度变更状态失败！");
-				}
+				}*/
 			}
 			//TODO 调营销系统 营销回退
 			return R.ok();

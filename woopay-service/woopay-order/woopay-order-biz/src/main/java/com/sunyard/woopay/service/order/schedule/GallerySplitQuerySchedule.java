@@ -11,6 +11,7 @@ import com.sunyard.woopay.service.channel.dto.request.PayQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.PayQueryResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,7 @@ public class GallerySplitQuerySchedule {
 	/**
 	 * 中金通道分账结果查询
 	 */
+	@XxlJob("gallerySplitQueryHandler")
 	public void gallerySplitQuery(){
 		log.info("通道分账结果查询服务开始！");
 		QueryWrapper queryWrapper = new QueryWrapper();

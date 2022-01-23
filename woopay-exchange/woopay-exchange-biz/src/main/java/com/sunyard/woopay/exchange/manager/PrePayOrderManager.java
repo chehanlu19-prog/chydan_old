@@ -324,7 +324,8 @@ public class PrePayOrderManager {
 					throw new BusinessProcessFailException(OrderPayDealError.STAGE_CALC_ABNORMAL);
 				}
 				// 计算商户额度是否足够
-				canStage = calcCanStage(stageList, custCrDto, orderInfoDto.getOrderSumAmt());
+//				canStage = calcCanStage(stageList, custCrDto, orderInfoDto.getOrderSumAmt());
+                canStage = true;
 			}
             /*if (!canStage) {
                 // 全额付

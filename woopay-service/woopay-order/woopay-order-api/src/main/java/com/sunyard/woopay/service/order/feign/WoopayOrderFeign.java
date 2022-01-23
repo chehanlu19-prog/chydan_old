@@ -7,6 +7,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
@@ -260,4 +261,11 @@ public interface WoopayOrderFeign {
 
     @PostMapping(value = "/orderlogfund/withdraw/update")
     R<Boolean> updateWithdraw(@RequestBody OrderLogFund orderLogFund);
+
+	/**
+	 * 根据订单号主动查询支付结果
+	 * @return
+	 */
+	@PostMapping(value = "/ord/query/pay/result")
+	R<PayOrderQueryInfoRespDto> queryPayResult(@RequestParam("orderId") String orderId);
 }

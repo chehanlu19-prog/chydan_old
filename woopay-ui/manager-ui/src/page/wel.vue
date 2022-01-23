@@ -14,12 +14,36 @@
             <span style="margin-left: 10px">快捷操作</span>
           </div>
           <el-row :gutter="10">
-            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="permissions.order_orderlogpayM_view">
-              <div class="colDiv" @click="toLink('/order/orderlogpay_M/index')">
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="menuList.indexOf('/order/orderlogpay_M/index')!=-1 && !menuList.indexOf('/order/orderlogpay_M/index1')==-1">
+              <div class="colDiv"  @click="toLink('/order/orderlogpay_M/index')">
                 <svg class="icon" aria-hidden="true">
                   <use xlink:href="#icon-xianshangtuikuan"></use>
                 </svg>
                 <div>退款</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"   v-if="menuList.indexOf('/order/orderlogpay_M/index1')!=-1 && !menuList.indexOf('/order/orderlogpay_M/index')==-1">
+              <div class="colDiv" @click="toLink('/order/orderlogpay_M/index1')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-xianshangtuikuan"></use>
+                </svg>
+                <div>退款</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="menuList.indexOf('/order/orderlogpay_M/index')!=-1 && menuList.indexOf('/order/orderlogpay_M/index1')!=-1">
+              <div class="colDiv"  @click="toLink('/order/orderlogpay_M/index')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-xianshangtuikuan"></use>
+                </svg>
+                <div>{{menuList.indexOf('/order/orderlogpay_M/index')?'线上退款':'线下退款'}}</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="menuList.indexOf('/order/orderlogpay_M/index')!=-1 && menuList.indexOf('/order/orderlogpay_M/index1')!=-1">
+              <div class="colDiv"  @click="toLink('/order/orderlogpay_M/index1')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-xianshangtuikuan"></use>
+                </svg>
+                <div>{{menuList.indexOf('/order/orderlogpay_M/index1')?'线下退款':'线上退款'}}</div>
               </div>
             </el-col>
             <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6" v-if="userInfo.organType=='M'">
@@ -129,12 +153,19 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website','permissions']),
+    ...mapGetters(['website','permissions','menu']),
     ...mapState({
       userInfo: (state) => state.user.userInfo,
     }),
+    menuList() {
+      return this.ListData(this.menu,-1)
+    },
   },
   methods: {
+    ListData(data,pid){
+      return data.reduce((arr, { id, name, children = [],path }) =>
+        arr.concat([path], this.ListData(children, id)), [])
+    },
     toLink(path){
       if(path){
         this.$router.push(path)
