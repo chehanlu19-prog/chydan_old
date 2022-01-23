@@ -78,7 +78,11 @@ public class RefundManage {
                 if (outRefundedList != null) {
                     for (OrderLogRefund refunded : outRefundedList) {
                         if (refunded.getRefundId().equals(refunded.getPrntRefundId())) {
-                            BeanUtils.copyProperties(refunded, invokeRefundRespDto);
+							if(!reqDto.getOrderId().equals(refunded.getRefundOriOrderId())){
+								log.info("重复的外部退款订单，原支付订单号与当前上送的原支付订单号不一致！");
+								return R.failed("外部退款订单号【"+reqDto.getOutRefundId()+"】重复！");
+							}
+							BeanUtils.copyProperties(refunded, invokeRefundRespDto);
                             invokeRefundRespDto.setOrderId(refunded.getRefundOriOrderId());
                             return R.ok(invokeRefundRespDto);
                         }
