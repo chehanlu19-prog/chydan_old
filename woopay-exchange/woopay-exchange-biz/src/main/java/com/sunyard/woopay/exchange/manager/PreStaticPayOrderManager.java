@@ -23,7 +23,7 @@ import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.po.CustNameResultDto;
-import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.PrecreatePayOrderDataDto;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreateStaticOrderReqOrderInfoDto;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreateStaticPayOrderRespDto;
@@ -32,8 +32,10 @@ import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
-import com.sunyard.woopay.service.order.dto.req.*;
+import com.sunyard.woopay.service.order.dto.req.PayStaticOrderCreateReqDto;
+import com.sunyard.woopay.service.order.dto.req.PayStaticOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.ScenesInfoDto;
+import com.sunyard.woopay.service.order.dto.req.StaticOrderInfoDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
@@ -336,7 +338,8 @@ public class PreStaticPayOrderManager {
 					throw new BusinessProcessFailException(OrderPayDealError.STAGE_CALC_ABNORMAL);
 				}
 				// 计算商户额度是否足够
-				canStage = calcCanStage(stageList, custCrDto, staticOrderInfoDto.getOrderSumAmt());
+//				canStage = calcCanStage(stageList, custCrDto, staticOrderInfoDto.getOrderSumAmt());
+                canStage = true;
 			}
             /*if (!canStage) {
                 // 全额付

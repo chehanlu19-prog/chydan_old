@@ -338,9 +338,9 @@ public class OrderLogPay extends Model<OrderLogPay> {
     @ApiModelProperty(value = "通道支付流水号")
     private String reserve2;
     /**
-     * 备用3
+     * 订单超时时间
      */
-    @ApiModelProperty(value = "备用3")
+    @ApiModelProperty(value = "订单超时时间")
     private String reserve3;
     /**
      * 备用4

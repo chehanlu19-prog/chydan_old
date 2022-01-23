@@ -34,4 +34,5 @@ ADD INDEX `order_log_fund_idex_3` (`action_type` ASC, `ORDER_STATUS` ASC) VISIBL
 ALTER TABLE `woopayx`.`order_log_pay` ADD INDEX `order_log_pay_index_reserve1` (`RESERVE1` ASC) VISIBLE;
 ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `RESERVE1` `RESERVE1` CHAR(1) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT 'I' COMMENT '调信贷中心更新借据及还款计划结果标志：I-初始状态 S-更新成功  F-更新失败' ;
 ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `RESERVE2` `RESERVE2` VARCHAR(64) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '通道支付流水号' ;
+ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `RESERVE3` `RESERVE3` VARCHAR(8) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '订单超时时间' ;
 

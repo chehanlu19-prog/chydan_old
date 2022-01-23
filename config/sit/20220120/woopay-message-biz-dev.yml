@@ -1,0 +1,54 @@
+# 数据源
+spring:
+  redis:
+    host: woopay-redis
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      username: ${MYSQL_USER:root}
+      password: ${MYSQL_PWD:Mysql@1234}
+      url: jdbc:mysql://${MYSQL_HOST:woopay-mysql}:${MYSQL_PORT:3306}/${MYSQL_DB:woopayx_message}?characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=GMT%2B8&allowMultiQueries=true&allowPublicKeyRetrieval=true
+      stat-view-servlet:
+        enabled: true
+        allow: ""
+        url-pattern: /druid/*
+        #login-username: admin
+        #login-password: admin
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 10000
+          merge-sql: false
+        wall:
+          config:
+            multi-statement-allow: true
+
+##通知队列配置
+notify:
+  exchange:
+    name: notifyExchange
+    durable: true
+    type: x-delayed-message
+    auto_delete: false
+  queue:
+    name: message_notify_queue
+    durable: true
+  route:
+    key: message_notify_route
+## 短信接口相关配置
+sms:
+  industry:
+    url: https://sendapi.fulongzy.com/index/send/getSmsBuiness
+    appid: 61b704946bc61
+    appkey: b98947ddcccd43e75f04cf3d560601d5
+    signature_id: NlxBMAnU
+    develop_no:
+
+##微信相关配置参数
+##微信小程序接口凭证获取地址
+wechat:
+  getAccessTokenUrl: https://api.weixin.qq.com/cgi-bin/token
+  ##小程序密钥
+  AppSecret: 49ba5b5ed336e181be5ddf0e94a13354

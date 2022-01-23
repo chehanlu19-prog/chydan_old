@@ -32,6 +32,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -107,6 +108,7 @@ public class PayNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
+	@Klock(keys = {"#reqDto.orderId"})
 	public R payResultnNotify(PayResultnNotifyReqDto reqDto) {
 		try {
 			log.info("收到支付结果通知入参：{}",reqDto);
@@ -180,6 +182,10 @@ public class PayNotifyManager {
 					throw new OrderException("调【信贷中心】生成借据还款计划及额度扣除服务失败：{}",result.getMsg());
 				}
 				LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(result.getData(),LoanNotifyRespDto.class);
+				//因为支付结果查询的时候未生成借据及还款计划的时候，会去生成借据及还款计划，所以这边要判断是否已经生成
+				if("20001".equals(loanNotifyRespDto.getResultCode())){
+					log.info("该订单已经生成借据及还款计划还款");
+				}
 				//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除
 				creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DEDUCT.getCode());
 				creditOrdPay.setIouId(loanNotifyRespDto.getIouId());
