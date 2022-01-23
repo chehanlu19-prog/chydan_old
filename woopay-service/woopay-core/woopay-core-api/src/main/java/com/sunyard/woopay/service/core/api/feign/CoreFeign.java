@@ -5,8 +5,8 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
-import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.CodeStoreDto;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -76,4 +76,13 @@ public interface CoreFeign {
 
 	@PostMapping(value = "/coreInnerInvoke/query/store")
 	R<CoreStoreInfo> queryStaticStore(@RequestBody CoreStoreInfo coreStoreInfo,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询通道信息
+	 * @param reqDto
+	 * @param from
+	 * @return
+	 */
+	@PostMapping(value = "/coreInnerInvoke/queryAcqRouteInfo")
+	R<CoreAcqRoute> queryAcqRouteInfo(@RequestBody AcqRuleQueryDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 }

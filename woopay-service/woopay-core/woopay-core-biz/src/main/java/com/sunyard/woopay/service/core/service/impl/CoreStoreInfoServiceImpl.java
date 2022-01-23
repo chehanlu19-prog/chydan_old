@@ -671,7 +671,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 				verifyResults.stream()
 						.filter(elt -> elt != null)
 						.forEach(elt -> {
-							StoreExcelVo storeExcelVo=ConvertUtils.convertData(elt,StoreExcelVo.class);
+							StoreExcelVo storeExcelVo=BeanUtils.copyProperties(elt,StoreExcelVo.class);
 							storeExcelVo.setCreatedTime(LocalDateTime.now());
 							storeExcelVo.setUpdatedTime(LocalDateTime.now());
 							storeSuccList.add(storeExcelVo);

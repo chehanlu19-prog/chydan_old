@@ -1,0 +1,7 @@
+runBatch:
+  nearOverdue: 3
+sendMsg:
+  appletUrl: https://api.weixin.qq.com/cgi-bin/message/subscribe/send
+query:
+  days: 14
+  times: 5

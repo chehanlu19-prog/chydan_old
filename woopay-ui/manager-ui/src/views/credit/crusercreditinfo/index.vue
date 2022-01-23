@@ -60,8 +60,8 @@
             ...mapGetters(['permissions']),
             permissionList() {
                 return {
-                    addBtn: this.vaildData(this.permissions.credit_crusercreditinfo_add, false),
-                    delBtn: this.vaildData(this.permissions.credit_crusercreditinfo_del, false),
+                    addBtn: false,//this.vaildData(this.permissions.credit_crusercreditinfo_add, false)
+                    delBtn: false,//this.vaildData(this.permissions.credit_crusercreditinfo_del, false)
                     editBtn: this.vaildData(this.permissions.credit_crusercreditinfo_edit, false)
                 };
             }
@@ -71,7 +71,8 @@
                 this.tableLoading = true
                 fetchList(Object.assign({
                     current: page.currentPage,
-                    size: page.pageSize
+                    size: page.pageSize,
+                    type:'C'
                 }, params, this.searchForm )).then(response => {
                     this.tableData = response.data.data.records
                     this.page.total = response.data.data.total

@@ -88,6 +88,17 @@ public class CoreInnerInvokeController {
 
     }
 
+	@ApiOperation(value = "内部接口-查询商户路由")
+	@PostMapping(value = "/queryAcqRouteInfo")
+	@Inner(value = false)
+	public R<CoreAcqRoute> queryAcqRouteInf(@RequestBody AcqRuleQueryDto reqDto) {
+		log.info("查询商户路由 请求参数 {}", JSONUtil.toJsonStr(reqDto));
+		R<CoreAcqRoute> result = coreInnerInvokeManager.queryAcqRouteInfByMerchantId(reqDto);
+		log.info("查询商户路由 返回参数 {}", JSONUtil.toJsonStr(result));
+		return result;
+
+	}
+
     @ApiOperation(value = "内部接口-支付方式查询")
 	@PostMapping(value = "/queryPayMethInfoByConditon")
 	@Inner(value = false)
