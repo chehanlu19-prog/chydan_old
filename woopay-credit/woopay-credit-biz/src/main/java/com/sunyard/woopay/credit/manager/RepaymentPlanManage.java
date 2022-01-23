@@ -25,6 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -265,17 +266,22 @@ public class RepaymentPlanManage {
 	 * 生成借据及还款计划+扣除额度
 	 * @return
 	 */
+	@Klock(keys = {"#reqDto.orderId"})
 	@Transactional(rollbackFor = {Exception.class} )
 	public R planCreat(RepaymentPlanCreateReqDto reqDto){
 		try {
 			reqDto.validateParam();
+			LoanNotifyRespDto loanNotifyRespDto = new LoanNotifyRespDto();
 			log.info("生成借据及还款计划入参{}"+reqDto);
 			//判断订单号是否已经生成借据及通知资方
 			QueryWrapper wrapper1 = new QueryWrapper();
 			wrapper1.eq("pay_order_no",reqDto.getOrderId());
 			CrIouInfo crIouInfo = crIouInfoService.getOne(wrapper1);
 			if(null != crIouInfo){
-				throw new CreditException(CreditError.IOU_EXIST);
+				loanNotifyRespDto.setResultCode("20001");
+				loanNotifyRespDto.setResultMsg("该借据已经生成");
+				return R.ok(loanNotifyRespDto);
+//				throw new CreditException(CreditError.IOU_EXIST);
 			}
 			log.info("生成借据及还款计划");
 			CreatePaymentPlanReqDto createPaymentPlanReqDto = new CreatePaymentPlanReqDto();
@@ -312,7 +318,6 @@ public class RepaymentPlanManage {
 			if(result.isFail()){
 				throw new CreditException(CreditError.DEDUCT_FAILD);
 			}
-			LoanNotifyRespDto loanNotifyRespDto = new LoanNotifyRespDto();
 			loanNotifyRespDto.setIouId(repaymentPlanIouId);
 			return R.ok(loanNotifyRespDto);
 		}catch (Exception e) {

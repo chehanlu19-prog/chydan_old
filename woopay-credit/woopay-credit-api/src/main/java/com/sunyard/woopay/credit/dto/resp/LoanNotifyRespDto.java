@@ -13,4 +13,10 @@ public class LoanNotifyRespDto {
 
 	@ApiModelProperty(value = "借据号")
 	private String iouId;
+
+	@ApiModelProperty(value = "返回码")
+	private String resultCode;
+
+	@ApiModelProperty(value = "返回描述")
+	private String resultMsg;
 }
