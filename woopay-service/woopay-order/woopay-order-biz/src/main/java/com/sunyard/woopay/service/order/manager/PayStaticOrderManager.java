@@ -70,7 +70,8 @@ public class PayStaticOrderManager {
             //String overTime = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
 			String overTimeNum = StringUtils.isEmpty(reqDto.getOverTime()) ? "30" : reqDto.getOverTime();
 			String overTime = LocalDateTime.now().plus(Long.parseLong(overTimeNum), ChronoUnit.MINUTES).format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss"));
-            orderLogPay.setPayOrderOvertime(overTime);//订单超时时间
+			orderLogPay.setReserve3(overTimeNum);//订单超时时间
+			orderLogPay.setPayOrderOvertime(overTime);//订单超时时间-具体日期
             orderLogPay.setRequestTime(LocalDateTime.now());//请求时间
             orderLogPay.setDevcInfo(reqDto.getDevcInfo());
             StaticOrderInfoDto orderInfo = reqDto.getOrderInfo();
