@@ -51,7 +51,11 @@ public class ExchangeApiController {
     @Qualifier(value = "queryRepayOrderService")
     private AbstractCommonReqService queryRepayOrderService;
 
-    @Autowired
+	@Autowired
+	@Qualifier(value = "queryOrderRepayPlanService")
+	private AbstractCommonReqService queryOrderRepayPlanService;
+
+	@Autowired
     @Qualifier(value = "refundOrderService")
     private AbstractCommonReqService refundOrderService;
 
@@ -196,6 +200,20 @@ public class ExchangeApiController {
         log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
         return queryPayOrderService.service(reqDto);
     }
+
+	/**
+	 * 支付订单查询-SDK-解决无还款计划生成问题
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "/order/pay/queryInfo/result")
+	public ApiRespDto<String> queryOrderRepayPlan(@RequestBody ApiReqDto<QueryPayOrderReqDto> reqDto) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(reqDto));
+		return queryOrderRepayPlanService.service(reqDto);
+	}
 
     /**
      * 支付订单查询
