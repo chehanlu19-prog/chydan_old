@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.credit.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 
@@ -43,5 +44,7 @@ public interface CrUserCreditInfoService extends IService<CrUserCreditInfo> {
 	Boolean saveInfo(CrUserCreditInfo crUserCreditInfo);
 
 	Boolean userCreditIsExist(CrUserCreditInfo crUserCreditInfo);
+
+	Page<CrUserCreditInfo> pageInfo(Page page,CrUserCreditInfo crUserCreditInfo);
 
 }

@@ -30,7 +30,8 @@ public class StoreImportVerifyHandler implements IExcelVerifyHandler<StoreInputP
 
 		threadLocalVal.forEach(e -> {
 			if (e.equals(storeInputPo)) {
-				joiner.add("门店编号["+storeInputPo.getStoreId()+"]或名称["+storeInputPo.getStoreName()+"]重复");
+				String s = "门店编号或名称重复";
+				e.setErrorMsg(s);
 			}
 		});
 		// 添加本行数据对象到ThreadLocal中
