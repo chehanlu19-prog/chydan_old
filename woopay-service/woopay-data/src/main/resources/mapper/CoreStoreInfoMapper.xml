@@ -69,7 +69,7 @@
 			 #{item.storeAddr},
 			 #{item.storePhone},
 			 #{item.contactPerson},
-			 #{item.contactPerson},
+			 #{item.contactPersonPhone},
 			 #{item.status},
 			 #{item.deletedFlag},
 			 #{item.createdTime},
