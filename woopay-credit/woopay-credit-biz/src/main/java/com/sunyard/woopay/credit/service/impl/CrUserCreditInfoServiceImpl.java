@@ -17,6 +17,7 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
@@ -93,6 +94,17 @@ public class CrUserCreditInfoServiceImpl extends ServiceImpl<CrUserCreditInfoMap
 		queryWrapper.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 
 		return SqlHelper.retBool(baseMapper.selectCount(queryWrapper));
+	}
+
+	@Override
+	public Page<CrUserCreditInfo> pageInfo(Page page,CrUserCreditInfo crUserCreditInfo) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq(crUserCreditInfo.getType()!=null,"type",crUserCreditInfo.getType())
+				.eq(crUserCreditInfo.getCreditStatus()!=null,"credit_status",crUserCreditInfo.getCreditStatus())
+				.likeRight(crUserCreditInfo.getCustomerName()!=null,"customer_name",crUserCreditInfo.getCustomerName())
+				.eq(crUserCreditInfo.getCustomerId()!=null,"customer_id",crUserCreditInfo.getCustomerId()).orderByDesc("user_credit_id");
+		queryWrapper.eq("deleted_flag",DeletedFlagEnum.DEFAULT.getCode());
+		return baseMapper.selectPage(page,queryWrapper);
 	}
 
 }

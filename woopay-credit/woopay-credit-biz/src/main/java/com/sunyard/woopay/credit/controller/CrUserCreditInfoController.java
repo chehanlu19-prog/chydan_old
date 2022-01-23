@@ -56,7 +56,7 @@ public class CrUserCreditInfoController {
     @GetMapping("/page" )
     @PreAuthorize("@pms.hasPermission('credit_crusercreditinfo_view')" )
     public R getCrUserCreditInfoPage(Page page, CrUserCreditInfo crUserCreditInfo) {
-        return R.ok(crUserCreditInfoService.page(page, Wrappers.query(crUserCreditInfo)));
+        return R.ok(crUserCreditInfoService.pageInfo(page, crUserCreditInfo));
     }
 
 

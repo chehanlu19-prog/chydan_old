@@ -15,7 +15,7 @@ public enum CreditStatusEnum implements EnumAware {
 	CREDIT_FUNDER_FAILD("02", " 授信成功通知资金方失败"),
 	CREDITED("03", " 已授信"),
 	CREDIT_FAILD("04", "授信失败"),
-	CREDIT_FUNDER_SUCC("05", " 授信成功通知资金方失败"),
+	CREDIT_FUNDER_SUCC("05", " 授信成功通知资金方成功"),
 	UNDELETED("0","未删除"),
     DELETED("1","已删除");
 
