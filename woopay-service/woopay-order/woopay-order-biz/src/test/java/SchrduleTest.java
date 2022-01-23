@@ -39,6 +39,9 @@ public class SchrduleTest {
 	@Autowired
 	private QuerySchedule querySchedule;
 
+	@Autowired
+	private RefundAcctSchedule refundAcctSchedule;
+
 
 
 	@Test
@@ -78,4 +81,11 @@ public class SchrduleTest {
 	public void payResultQuery(){
 		querySchedule.payResultQuery();
 	}
+
+	@Test
+	public void invokeRefundAcct(){
+		refundAcctSchedule.invokeRefundAcct();
+	}
+
+
 }

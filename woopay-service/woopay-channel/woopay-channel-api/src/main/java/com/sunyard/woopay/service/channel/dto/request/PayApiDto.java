@@ -33,6 +33,8 @@ public class PayApiDto {
     private String payeeUserID;
     @ApiModelProperty(value = "收款用户账号")
     private String payeeAccountNumber;
+	@ApiModelProperty(value = "交易失效时间 扫码支付默认为 24 小时（24*60分钟），单位：分钟")
+	private String expirePeriod;
 	/**
 	 * 支付方式:
 	 * 00=余额支付，10=快捷支付，80-跳转支付
