@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @Import({SpringContextHolder.class,RabbitServiceImpl.class})
 public class WoopayCreditApplication {
     public static void main(String[] args) {
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayCreditApplication.class, args);
     }
 }

@@ -22,6 +22,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @Import(RabbitServiceImpl.class)
 public class WoopayChannelCpcnApplication {
     public static void main(String[] args) {
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayChannelCpcnApplication.class, args);
     }
 }

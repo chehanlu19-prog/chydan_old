@@ -26,7 +26,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @ComponentScan(excludeFilters = {@ComponentScan.Filter(type = FilterType.ANNOTATION, classes = IgnoreScan.class)})
 public class WoopayExchangeApplication {
     public static void main(String[] args) {
-
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayExchangeApplication.class, args);
     }
 }

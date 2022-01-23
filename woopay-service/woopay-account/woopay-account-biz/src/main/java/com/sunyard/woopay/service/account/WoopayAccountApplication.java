@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @Import(SpringContextHolder.class)
 public class WoopayAccountApplication {
     public static void main(String[] args) {
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayAccountApplication.class, args);
     }
 }
