@@ -1,3 +1,7 @@
+order:
+  default:
+    query_day: 14
+    galleryId: 517796156869181440
 # 优惠券退回
 adjust:
   return:

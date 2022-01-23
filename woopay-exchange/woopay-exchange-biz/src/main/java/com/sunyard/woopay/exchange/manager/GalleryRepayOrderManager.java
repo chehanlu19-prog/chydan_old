@@ -272,6 +272,7 @@ public class GalleryRepayOrderManager {
 		payApiDto.setOrderNo(orderLogPay.getOrderId());
 		//设置商品名称：使用订单中商品信息list的第一条数据的商品名称
 		payApiDto.setGoodsName(orderLogPay.getSubject());
+		payApiDto.setExpirePeriod(orderLogPay.getReserve3());
 		//设置收款用户信息参数
 		ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
 		elecAcctQueryReqDto.setBlngSrcTp("F");
