@@ -162,7 +162,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreName())){
 				queryRefundReqDto.setStoreName(queryOrderLogRefundReqDto.getStoreName());
 			}
-//			queryWrapper.orderByDesc("refund_id");
+			queryWrapper.orderByDesc("refund_id");
 			Page<OrderLogRefund> listPage = baseMapper.queryPage(page,queryRefundReqDto);
 			List<OrderLogRefund> list = listPage.getRecords();
 			queryOrderLogRefundRespDto.setList(list);
