@@ -54,48 +54,33 @@ public class TradeRecodManagerNew {
      * @param reqDto
      * @return
      */
-    public R<AmtTradeAcctRespDto> recordAcctHandler(AmtTradeAcctReqDto reqDto){
-        // 查询电子账户
-        AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
-        log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
-        if(null == acctInfoMain){
-            return R.failed("未查询到电子账户记录！【"+reqDto+"】");
-        }
-        // 查询电子账簿
-        AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
-        if(null == acctInfoElecBook){
-            return R.failed("未查询到电子账簿记录！【"+reqDto+"】");
-        }
-        // 校验记账交易是否已完成
-        AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
-        if(null != acctLogTrade){
-            return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
-        }
+    public R<AmtTradeAcctRespDto> executeRecord(AmtTradeAcctReqDto reqDto){
+        log.info("执行记账，参数：{}", JSONUtil.toJsonStr(reqDto));
         // 记账处理
         switch (AcctTrxScenesEnum.get(reqDto.getTrxScenes())) {
             case PAY:
-                // 支付
-                executePay(reqDto, acctInfoMain, acctInfoElecBook);
+                // 支付记账
+                executePay(reqDto);
                 break;
             case REFUND:
-                // 退款
-                executeRefund(reqDto, acctInfoMain, acctInfoElecBook);
+                // 退款记账
+                executeRefund(reqDto);
                 break;
             case RECHARGE:
-                // 充值
-                executeRecharge(reqDto, acctInfoMain, acctInfoElecBook);
+                // 充值记账
+                executeRecharge(reqDto);
                 break;
             case WITHDRAWAL:
-                // 提现
-                executeWithdrawal(reqDto, acctInfoMain, acctInfoElecBook);
+                // 提现记账
+                executeWithdrawal(reqDto);
                 break;
             case REPAY:
-                // 还款
-                executeRepay(reqDto, acctInfoMain, acctInfoElecBook);
+                // 还款记账
+                executeRepay(reqDto);
                 break;
             case REFUND_REPAY:
-                // 退还款
-                executeRefundRepay(reqDto, acctInfoMain, acctInfoElecBook);
+                // 退还款记账
+                executeRefundRepay(reqDto);
                 break;
             default:
                 return R.failed("记账类型错误，不允许记账！！！");
@@ -107,11 +92,25 @@ public class TradeRecodManagerNew {
     /**
      * 退还款
      * @param reqDto
-     * @param acctInfoMain
-     * @param acctInfoElecBook
      */
     @Klock(keys = {"#reqDto.blngSrcId","#reqDto.trxScenes"})
-    private void executeRefundRepay(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
+    private void executeRefundRepay(AmtTradeAcctReqDto reqDto) {
+        // 查询电子账户
+        AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
+        log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
+        if(null == acctInfoMain){
+            throw new RuntimeException("未查询到电子账户记录！【"+reqDto+"】");
+        }
+        // 查询电子账簿
+        AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
+        if(null == acctInfoElecBook){
+            throw new RuntimeException("未查询到电子账簿记录！【"+reqDto+"】");
+        }
+        // 校验记账交易是否已完成
+        AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+        if(null != acctLogTrade){
+            return;
+        }
         if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
             // 校验退还款金额，是否大于电子账簿可用余额
             throw new RuntimeException("电子账簿可用余额资金不足，无法进行退还款记账！【"+acctInfoElecBook.getBookNo()+"】");
@@ -127,10 +126,24 @@ public class TradeRecodManagerNew {
     /**
      * 还款
      * @param reqDto
-     * @param acctInfoMain
-     * @param acctInfoElecBook
      */
-    private void executeRepay(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
+    private void executeRepay(AmtTradeAcctReqDto reqDto) {
+        // 查询电子账户
+        AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
+        log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
+        if(null == acctInfoMain){
+            throw new RuntimeException("未查询到电子账户记录！【"+reqDto+"】");
+        }
+        // 查询电子账簿
+        AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
+        if(null == acctInfoElecBook){
+            throw new RuntimeException("未查询到电子账簿记录！【"+reqDto+"】");
+        }
+        // 校验记账交易是否已完成
+        AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+        if(null != acctLogTrade){
+            return;
+        }
         String acctDrctn = AcctDrctnEnum.IN.getCode();
         // 记账流水
         AcctLogTrade tradeLog = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook, acctDrctn);
@@ -142,11 +155,25 @@ public class TradeRecodManagerNew {
     /**
      * 提现
      * @param reqDto
-     * @param acctInfoMain
-     * @param acctInfoElecBook
      */
     @Klock(keys = {"#reqDto.blngSrcId","#reqDto.trxScenes"})
-    private void executeWithdrawal(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook) {
+    private void executeWithdrawal(AmtTradeAcctReqDto reqDto) {
+        // 查询电子账户
+        AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
+        log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
+        if(null == acctInfoMain){
+            throw new RuntimeException("未查询到电子账户记录！【"+reqDto+"】");
+        }
+        // 查询电子账簿
+        AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
+        if(null == acctInfoElecBook){
+            throw new RuntimeException("未查询到电子账簿记录！【"+reqDto+"】");
+        }
+        // 校验记账交易是否已完成
+        AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+        if(null != acctLogTrade){
+            return;
+        }
         if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
             // 校验提现金额，是否大于电子账簿可用余额
             throw new RuntimeException("电子账簿可用余额资金不足，无法进行提现记账！【"+acctInfoElecBook.getBookNo()+"】");
@@ -162,10 +189,24 @@ public class TradeRecodManagerNew {
     /**
      * 支付
      * @param reqDto
-     * @param acctInfoMain
-     * @param acctInfoElecBook
      */
-    private void executePay(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook){
+    private void executePay(AmtTradeAcctReqDto reqDto){
+        // 查询电子账户
+        AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
+        log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
+        if(null == acctInfoMain){
+            throw new RuntimeException("未查询到电子账户记录！【"+reqDto+"】");
+        }
+        // 查询电子账簿
+        AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
+        if(null == acctInfoElecBook){
+            throw new RuntimeException("未查询到电子账簿记录！【"+reqDto+"】");
+        }
+        // 校验记账交易是否已完成
+        AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+        if(null != acctLogTrade){
+            return;
+        }
         // 支付
         String acctDrctn = AcctDrctnEnum.IN.getCode();
         // 记账流水
@@ -178,11 +219,25 @@ public class TradeRecodManagerNew {
     /**
      * 退款
      * @param reqDto
-     * @param acctInfoMain
-     * @param acctInfoElecBook
      */
     @Klock(keys = {"#reqDto.blngSrcId","#reqDto.trxScenes"})
-    private void executeRefund(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook){
+    private void executeRefund(AmtTradeAcctReqDto reqDto){
+        // 查询电子账户
+        AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
+        log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
+        if(null == acctInfoMain){
+            throw new RuntimeException("未查询到电子账户记录！【"+reqDto+"】");
+        }
+        // 查询电子账簿
+        AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
+        if(null == acctInfoElecBook){
+            throw new RuntimeException("未查询到电子账簿记录！【"+reqDto+"】");
+        }
+        // 校验记账交易是否已完成
+        AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+        if(null != acctLogTrade){
+            return;
+        }
         if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
             throw new RuntimeException("电子账簿可用余额资金不足，无法进行退款记账！【"+acctInfoElecBook.getBookNo()+"】");
         }
@@ -198,10 +253,24 @@ public class TradeRecodManagerNew {
     /**
      * 充值
      * @param reqDto
-     * @param acctInfoMain
-     * @param acctInfoElecBook
      */
-    private void executeRecharge(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook){
+    private void executeRecharge(AmtTradeAcctReqDto reqDto){
+        // 查询电子账户
+        AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
+        log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
+        if(null == acctInfoMain){
+            throw new RuntimeException("未查询到电子账户记录！【"+reqDto+"】");
+        }
+        // 查询电子账簿
+        AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
+        if(null == acctInfoElecBook){
+            throw new RuntimeException("未查询到电子账簿记录！【"+reqDto+"】");
+        }
+        // 校验记账交易是否已完成
+        AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+        if(null != acctLogTrade){
+            return;
+        }
         // 充值
         String acctDrctn = AcctDrctnEnum.IN.getCode();
         // 记账流水
