@@ -162,7 +162,7 @@
             </template>
             <template slot="organNameForm" slot-scope="scope">
               <avue-select
-                  v-model="form.organName"
+                  v-model="form.organId"
                   :dic="organNameOptions"
                   :props="organNameProps"
                   placeholder="请选择机构"
