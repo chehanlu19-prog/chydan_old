@@ -361,65 +361,63 @@ ADD COLUMN `store_name` VARCHAR(64) NULL COMMENT '门店名称' AFTER `store_id`
 
 ALTER TABLE `woopayx`.`acct_log_apply` CHANGE COLUMN `apply_status` `apply_status` VARCHAR(2) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NOT NULL COMMENT '申请状态:I-初始 A-已受理 S-成功 F-失败  P-处理中';
 
-ALTER TABLE `woopayx`.`acct_log_apply` CHANGE COLUMN `acct_type` `ACCT_TYPE` VARCHAR(2) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NOT NULL COMMENT '账户类型（00-企业，01-个体, 02-个人）' ;
+ALTER TABLE `woopayx`.`acct_log_apply` CHANGE COLUMN `acct_type` `acct_type` VARCHAR(2) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NOT NULL COMMENT '账户类型（00-企业，01-个体, 02-个人）' ;
 
 ALTER TABLE `woopayx`.`order_log_fund`
-CHANGE COLUMN `RESERVE1` `RESERVE1` VARCHAR(64) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '提现方式:0-快速到账 1-普通到账' ;
+CHANGE COLUMN `reserve1` `reserve1` VARCHAR(64) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '提现方式:0-快速到账 1-普通到账' ;
 
 ALTER TABLE `woopayx`.`order_log_fund`
-ADD UNIQUE INDEX `order_log_fund_idx_1` (`OUT_ORDER_ID` ASC, `action_type` ASC) VISIBLE;
+ADD UNIQUE INDEX `order_log_fund_idx_1` (`out_order_id` ASC, `action_type` ASC) VISIBLE;
 
 ALTER TABLE `woopayx`.`order_log_fund`
-ADD INDEX `order_log_fund_idx_2` (`action_type` ASC, `BLNG_SRC_ID` ASC) INVISIBLE;
+ADD INDEX `order_log_fund_idx_2` (`action_type` ASC, `blng_src_id` ASC) INVISIBLE;
 
 
 ALTER TABLE `woopayx`.`order_log_fund`
-ADD INDEX `order_log_fund_idex_3` (`action_type` ASC, `ORDER_STATUS` ASC) VISIBLE;
+ADD INDEX `order_log_fund_idex_3` (`action_type` ASC, `order_status` ASC) VISIBLE;
 
 /*设置更新信贷借据及还款计划结果标志*/
-ALTER TABLE `woopayx`.`order_log_pay` ADD INDEX `order_log_pay_index_reserve1` (`RESERVE1` ASC) VISIBLE;
-ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `RESERVE1` `RESERVE1` CHAR(1) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT 'I' COMMENT '调信贷中心更新借据及还款计划结果标志：I-初始状态 S-更新成功  F-更新失败' ;
-ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `RESERVE2` `RESERVE2` VARCHAR(64) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '通道支付流水号' ;
-ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `RESERVE3` `RESERVE3` VARCHAR(8) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '订单超时时间' ;
+ALTER TABLE `woopayx`.`order_log_pay` ADD INDEX `order_log_pay_index_reserve1` (`reserve1` ASC) VISIBLE;
+ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `reserve1` `reserve1` CHAR(1) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT 'I' COMMENT '调信贷中心更新借据及还款计划结果标志：I-初始状态 S-更新成功  F-更新失败' ;
+ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `reserve2` `reserve2` VARCHAR(64) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '通道支付流水号' ;
+ALTER TABLE `woopayx`.`order_log_pay` CHANGE COLUMN `reserve3` `reserve3` VARCHAR(8) CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci' NULL DEFAULT NULL COMMENT '订单超时时间' ;
 
 
-ALTER TABLE `woopayx`.`order_log_pay` ADD COLUMN SOURCE_TYPE char(2) DEFAULT NULL COMMENT '发起方源类型';
-ALTER TABLE `woopayx`.`order_log_pay` ADD COLUMN SOURCE_ID varchar(64) DEFAULT NULL COMMENT '发起方源编号';
-ALTER TABLE `woopayx`.`order_log_pay` ADD COLUMN STAFF_ID varchar(64) DEFAULT NULL COMMENT '店员编号';
+ALTER TABLE `woopayx`.`order_log_pay` ADD COLUMN source_type char(2) DEFAULT NULL COMMENT '发起方源类型';
+ALTER TABLE `woopayx`.`order_log_pay` ADD COLUMN source_id varchar(64) DEFAULT NULL COMMENT '发起方源编号';
+ALTER TABLE `woopayx`.`order_log_pay` ADD COLUMN staff_id varchar(64) DEFAULT NULL COMMENT '店员编号';
 
 -- 2022-01-17新增一个商品数量字段
 ALTER TABLE `woopayx`.`order_log_pay` ADD COLUMN quantity varchar(64) DEFAULT NULL COMMENT '商品数量';
 
-CREATE TABLE IF NOT EXISTS `woopayx`.`bank_acct_bind_info` (
-  `bind_log_id` VARCHAR(64) NOT NULL COMMENT '主键',
-  `bind_type` CHAR(1) NOT NULL COMMENT '绑定类型：0-提现 1-快捷',
-  `blng_src_tp` VARCHAR(2) NOT NULL COMMENT '所属源类型：M-商户 P-平台 F-资方 I-个人',
-  `blng_src_id` VARCHAR(32) NOT NULL COMMENT '所属源编号：机构编号或客户编号',
-  `blng_src_name` VARCHAR(128) NULL COMMENT '所属源名称：机构名称或客户名称',
-  `gallery_id` VARCHAR(32) NOT NULL COMMENT '通道编号',
-  `bank_id` VARCHAR(32) NOT NULL COMMENT '银行编码',
-  `bank_name` VARCHAR(128) NOT NULL COMMENT '开户行名称',
-  `bank_acct_no` VARCHAR(32) NOT NULL COMMENT '银行账户号',
-  `bank_acct_name` VARCHAR(128) NULL,
-  `bank_phone` VARCHAR(16) NULL COMMENT '银行预留手机号',
-  `card_type` CHAR(2) NOT NULL COMMENT '卡类型：10-借记账户 20-贷记账户',
-  `bind_status` CHAR(1) NOT NULL COMMENT '0-已绑定  1-已解绑',
-  `created_time` DATETIME NOT NULL COMMENT '创建时间',
-  `updated_time` DATETIME NOT NULL COMMENT '最后更新时间',
+CREATE TABLE `bank_acct_bind_info` (
+  `bind_log_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `bind_type` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `blng_src_tp` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `blng_src_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `blng_src_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `gallery_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `bank_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `bank_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `bank_acct_no` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `bank_acct_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `bank_phone` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `card_type` char(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `bind_status` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `created_time` datetime NOT NULL COMMENT '创建时间',
+  `updated_time` datetime NOT NULL COMMENT '最后更新时间',
   PRIMARY KEY (`bind_log_id`),
-  INDEX `bank_acct_bind_info_idx_1` (`bind_type` ASC, `blng_src_tp` ASC, `blng_src_id` ASC, `card_type` ASC, `bind_status` ASC) INVISIBLE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8mb4
-COMMENT = '银行账户绑定信息表';
+  KEY `bank_acct_bind_info_idx_1` (`bind_type`,`blng_src_tp`,`blng_src_id`,`card_type`,`bind_status`) /*!80000 INVISIBLE */
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='银行账户绑定信息表';
 
 
  -- 记账流水表，增加索引
 ALTER TABLE `woopayx`.`acct_log_trade`
-ADD INDEX `index2` (`BOOK_NO` ASC, `ORDER_ID` ASC, `TRX_SCENES` ASC) VISIBLE;
+ADD INDEX `index2` (`book_no` ASC, `order_id` ASC, `trx_scenes` ASC) VISIBLE;
 
 -- 开户申请流水表，增加索引
 ALTER TABLE `woopayx`.`acct_log_apply`
-ADD INDEX `index2` (`BLNG_SRC_ID` ASC, `BLNG_SRC_TP` ASC, `GALLERY_ID` ASC, `APPLY_TYPE` ASC, `DELETED_FLAG` ASC) VISIBLE;
+ADD INDEX `index2` (`blng_src_id` ASC, `blng_src_tp` ASC, `gallery_id` ASC, `apply_type` ASC, `deleted_flag` ASC) VISIBLE;
 
 
 --
@@ -441,7 +439,7 @@ CREATE TABLE `woopayx`.`sys_dict` (
   `tenant_id` int NOT NULL DEFAULT '0' COMMENT '所属租户',
   PRIMARY KEY (`id`),
   KEY `sys_dict_del_flag` (`del_flag`)
-) ENGINE=InnoDB AUTO_INCREMENT=228 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='字典表';
+) ENGINE=InnoDB AUTO_INCREMENT=228 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='字典表';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -470,7 +468,7 @@ CREATE TABLE `woopayx`.`sys_menu` (
   `del_flag` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT '0' COMMENT '删除标记',
   `tenant_id` int unsigned DEFAULT NULL COMMENT '租户ID',
   PRIMARY KEY (`menu_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11609 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='菜单权限表';
+) ENGINE=InnoDB AUTO_INCREMENT=11609 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='菜单权限表';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 
