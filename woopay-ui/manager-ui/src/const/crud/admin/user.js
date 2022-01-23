@@ -83,7 +83,7 @@ export const tableOption = {
   },{
     type: "select",
     label: '所属机构',
-    prop: 'organName',
+    prop: 'organId',
     dicUrl: '/core/coreorganinfo/all/selectDic',
     editDisabled: true,
     slot: true,
