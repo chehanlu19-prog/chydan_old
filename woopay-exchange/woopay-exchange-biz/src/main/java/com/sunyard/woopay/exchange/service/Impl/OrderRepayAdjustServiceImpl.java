@@ -19,7 +19,9 @@ import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrdQryBatchReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
@@ -78,6 +80,27 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			}
 			if(new BigDecimal(adjustDto.getAdjustAmt()).compareTo(new BigDecimal(0))<=0){
 				return ApiRespDto.fail("F","调整金额必须大于0");
+			}
+			//校验营销所属商户与订单商户是否相同
+			if(r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode())){
+				//查询子订单信息
+				PayOrdQryBatchReqDto payOrdQryBatchReqDto = new PayOrdQryBatchReqDto();
+				payOrdQryBatchReqDto.setPrntOrderId(orderLogPayDto.getOrderId());
+				R r1 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
+				if(r1.isFail()){
+					return ApiRespDto.fail("F","还款订单查询异常");
+				}
+				PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r1.getData(),PayOrderQueryInfoListRespDto.class);
+				List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
+				if(orderLogPayList.size() < 2){
+					return ApiRespDto.fail("F","还款订单生成异常");
+				}
+				for(PayOrderQueryInfoRespDto p : orderLogPayList){
+					//比较子订单的商户编号与营销户的商户编号
+					if(!p.getOrderId().equals(p.getPrntOrderId()) && !r.getData().getBlngSrcId().equals(p.getMerchantId())){
+						return ApiRespDto.fail("F","营销账户所属商户与订单商户不符");
+					}
+				}
 			}
 			if(!r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.MERCHANT.getCode()) && !r.getData().getBlngSrcTp().equals(BlngSrcTpEnum.PLATFORM.getCode())){
 				return ApiRespDto.fail("F","目前只支持商户和平台的营销调整");
