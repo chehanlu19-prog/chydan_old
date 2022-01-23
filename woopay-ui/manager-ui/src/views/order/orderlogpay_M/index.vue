@@ -32,7 +32,7 @@
                        @row-save="handleSave"
                        @row-del="rowDel">
               <template slot-scope="scope" slot="menu">
-                <el-button icon="el-icon-menu" type="text" size="small" v-if="scope.row.orderStatus=='3'" @click="refund(scope.row)">退款</el-button>
+                <el-button icon="el-icon-menu" type="text" size="small" v-if="scope.row.orderStatus=='3'" :loading="scope.row.loading" @click="refund(scope.row)">退款</el-button>
               </template>
             </avue-crud>
           <el-dialog title="退款理由" :close-on-click-modal="false" :visible.sync="dialogVisible" width="50%">
@@ -112,7 +112,12 @@
                 }, params, this.searchForm )).then(response => {
                  /* this.tableData = response.data.data
                   this.page.total = response.data.data.length*/
-                    this.tableData = response.data.data.list
+                    this.tableData = response.data.data.list;
+                    this.tableData.map(item => {
+                      //添加属性，设置默认值
+                      this.$set(item, 'loading', false)
+                      return item
+                    })
                     this.page.total = response.data.data.num
                     this.tableLoading = false
                 }).catch(() => {
@@ -161,6 +166,7 @@
                 return false;
               }
               this.loading=true;
+              this.dataRow.loading = true;
               refundOrder({
                 reqDate: this.getCurrentTime(1),
                 reqTime: this.getCurrentTime(2),
@@ -173,8 +179,8 @@
                   reason: reason
                 }
               }).then(res => {
-                console.log(res)
                 this.loading = false;
+                this.dataRow.loading = false;
                 this.dialogVisible = false;
                 if(res.data.code=='10000'){
                   this.$message.success('退款成功')
@@ -184,6 +190,7 @@
                 }
               }).catch(() => {
                 this.loading = false;
+                this.dataRow.loading = false;
               });
             },
             rowDel: function (row, index) {
