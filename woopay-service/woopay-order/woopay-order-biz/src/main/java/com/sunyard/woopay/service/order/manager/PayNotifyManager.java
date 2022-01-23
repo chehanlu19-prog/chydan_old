@@ -205,7 +205,7 @@ public class PayNotifyManager {
 				log.info("更新支付订单流水表的额度变更状态失败！");
 			}
 			//todo 调消息中心，通知商户或者woopay支付结果
-			if(reqDto.getOrderStatus().equals("3")){//支付成功发送短信
+			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){//支付成功发送短信
 				payOrderMessage.sendToMessageNotify(orderLogPay);
 			}
 			return R.ok();
