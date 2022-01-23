@@ -33,7 +33,7 @@ public class StoreInputPo implements IExcelDataModel, IExcelModel {
 	 */
 	@ApiModelProperty(value="部门编号")
 	@Excel(name = "部门编号")
-	@NotBlank(message = "[部门编号]不能为空")
+	@NotBlank(message = "部门编号不能为空")
 	private String deptId;
 
 	/**
@@ -41,7 +41,7 @@ public class StoreInputPo implements IExcelDataModel, IExcelModel {
 	 */
 	@ApiModelProperty(value="门店编号")
 	@Excel(name = "门店编号")
-	@NotBlank(message = "[门店编号]不能为空")
+	@NotBlank(message = "门店编号不能为空")
 	private String storeId;
 
 	/**
@@ -49,7 +49,7 @@ public class StoreInputPo implements IExcelDataModel, IExcelModel {
 	 */
 	@ApiModelProperty(value="门店名称")
 	@Excel(name = "门店名称")
-	@NotBlank(message = "[门店名称]不能为空")
+	@NotBlank(message = "门店名称不能为空")
 	private String storeName;
 
 	/**
@@ -71,7 +71,7 @@ public class StoreInputPo implements IExcelDataModel, IExcelModel {
 	 */
 	@ApiModelProperty(value="门店联系人")
 	@Excel(name = "门店联系人")
-	@NotBlank(message = "[门店联系人]不能为空")
+	@NotBlank(message = "门店联系人不能为空")
 	private String contactPerson;
 
 	/**
@@ -79,8 +79,8 @@ public class StoreInputPo implements IExcelDataModel, IExcelModel {
 	 */
 	@ApiModelProperty(value="门店联系人手机号")
 	@Excel(name = "门店联系人手机号")
-	@NotBlank(message = "[门店联系人手机号]不能为空")
-	@Pattern(regexp = "^[1]\\d{10}$",message = "门店联系手机号格式不正确")
+	@NotBlank(message = "门店联系人手机号不能为空")
+	@Pattern(regexp = "^[1]\\d{10}$",message = "格式不正确")
 	private String contactPersonPhone;
 
 
