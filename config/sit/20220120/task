@@ -1,6 +1,7 @@
+订单中心新增
 1. 提现轮询任务                       withdrawPollHandler         FIX_RATE：60
 2. 支付放款记账                       payLoanAcctHandler          0 0/5 * * * ? *
 3. 更新信贷中心借据及还款计划补偿      updateRepaymentPlanHandler      0 0/5 * * * ? *
-信贷中心
+信贷中心新增
 2. 逾期跑批                         caclOverDueAmtHandler           0 0 0 * * ?
 3. 还款通知资方补偿                     repaymentNotifyCptHandler       0 0 0/1 * * ?
