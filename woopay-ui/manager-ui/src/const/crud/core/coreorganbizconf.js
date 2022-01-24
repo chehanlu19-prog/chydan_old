@@ -62,7 +62,7 @@ export const tableOption = {
       "label": "支付产品类型",
       "prop": "payChannel",
       editDisabled: true,
-      "dicUrl": '/admin/dict/type/biz_channel',
+      "dicUrl": '/admin/dict/type/pay_channel',
       rules: [
         {
           required: true,

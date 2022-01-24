@@ -86,6 +86,7 @@ export const tableOption = {
     prop: 'organId',
     dicUrl: '/core/coreorganinfo/all/selectDic',
     editDisabled: true,
+    formslot: true,
     slot: true,
     props: {
           label: 'name',

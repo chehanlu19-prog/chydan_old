@@ -642,6 +642,25 @@ public class StringUtils {
         return str.replaceAll(regex, replaceTo).length();
     }
 
+    /**
+     * 获取字符串的字节长度
+     *
+     * @param str
+     * @return int
+     * @author zhangxin
+     * @date 2018/9/10 14:27
+     */
+    public static int getByteLength(String str, int length) {
+        if (isEmpty(str)) {
+            return 0;
+        }
+        // 该正则表达式表示双字节字符，用来匹配汉字
+        String regex = "[^\\x00-\\xff]";
+        // 遇到汉字替换为
+        String replaceTo = "**";
+        return str.replaceAll(regex, replaceTo).length();
+    }
+
     public static String getCardSeqId(String num) {
         int i = 1;
         if (num == null || num == "") {
@@ -694,6 +713,25 @@ public class StringUtils {
         Pattern p = Pattern.compile(regEx);
         Matcher m = p.matcher(str);
         return m.find();
+    }
+
+    /**
+     * 判断是否包含特殊字符
+     *
+     * @param str
+     * @return
+     */
+    public static boolean isContainSpecialCharCpcn(String str) {
+        String regEx = "[~@#$%^&*+';'<>/~！”\"‘]|\n|\r|\t";
+        Pattern p = Pattern.compile(regEx);
+        Matcher m = p.matcher(str);
+        return m.find();
+    }
+
+    public static void main(String[] args) {
+        String str = "开课";
+        boolean result = isContainSpecialCharCpcn(str);
+        System.out.println(result);
     }
 
     /**

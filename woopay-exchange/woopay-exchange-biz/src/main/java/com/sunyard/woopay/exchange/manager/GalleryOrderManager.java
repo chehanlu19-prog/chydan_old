@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -22,6 +23,7 @@ import com.sunyard.woopay.exchange.dto.DevcInfo;
 import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
 import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
@@ -355,11 +357,18 @@ public class GalleryOrderManager {
 //        GoodInfo goodInfo = ConvertUtils.convertData((JSONObject) jsonArray.get(0),GoodInfo.class);
 //        payApiDto.setGoodsName(goodInfo.getGoodName());
 
-		if(orderLogPay.getSubject().length() > 5){
+		// update by zhangxin at 20220124: 标题字段长度过长截取
+		int subjectByteLength = StringUtils.getByteLength(orderLogPay.getSubject());
+		if (subjectByteLength > 64) {
+			payApiDto.setGoodsName(orderLogPay.getSubject().substring(0, 32));
+		}else{
+			payApiDto.setGoodsName(orderLogPay.getSubject());
+		}
+		/*if(orderLogPay.getSubject().length() > 5){
 			payApiDto.setGoodsName(orderLogPay.getSubject().substring(0, 5));
 		} else {
 			payApiDto.setGoodsName(orderLogPay.getSubject());
-		}
+		}*/
         //设置收款用户信息参数
         ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
         elecAcctQueryReqDto.setBlngSrcTp("M");
