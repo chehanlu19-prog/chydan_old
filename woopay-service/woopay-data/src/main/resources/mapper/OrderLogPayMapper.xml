@@ -118,7 +118,7 @@
             #{item}
         </foreach>
     </select>
-    <select id="calcInAmt" resultMap="orderLogPayMap" parameterType="map">
+    <select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
         SELECT count(1) as COUNT, sum(IFNULL(ORDER_SUM_AMT, 0)-IFNULL(REFUND_PRE_AMT, 0)-IFNULL(PLAT_FEE_AMT, 0)-IFNULL(GALLERY_FEE_AMT, 0)) as SUM_AMT FROM order_log_pay where RECON_DATE = #{billDate} and MERCHANT_ID = #{organId}
     </select>
     <select id="queryPage" resultType="com.sunyard.woopay.data.entity.OrderLogPay">

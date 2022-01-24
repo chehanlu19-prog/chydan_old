@@ -120,7 +120,7 @@ public class AcctLogTradeController {
      */
     @Inner(value = false)
     @ApiOperation(value = "统计账户在途账簿出金", notes = "统计账户在途账簿出金")
-    @PostMapping("/count/out/pendAmt")
+    @RequestMapping("/count/out/pendAmt")
     public R<CollectionPo> countOutPendAmt(@RequestParam("blngSrcId") String blngSrcId, @RequestParam("blngSrcTp") String blngSrcTp, @RequestParam("galleryId") String galleryId, @RequestParam("acctDate") String acctDate) {
         return R.ok(acctLogTradeService.countOutPendAmt(blngSrcId, blngSrcTp, galleryId, acctDate));
     }
