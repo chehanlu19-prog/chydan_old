@@ -160,13 +160,13 @@
                 >删除
               </el-button>
             </template>
-            <template slot="organNameForm" slot-scope="scope">
+            <template slot="organIdForm" slot-scope="scope">
               <avue-select
                   v-model="form.organId"
                   :dic="organNameOptions"
                   :props="organNameProps"
                   placeholder="请选择机构"
-                  @change="selectName"
+                  @change="selectName" :disabled="form.userId?true:false"
                 />
                  </template>
             <template slot="deptIdForm" slot-scope="scope">
@@ -364,7 +364,7 @@ export default {
     },
     getTreeselect() {
       fetchTree({
-      organId:this.form.organName,
+      organId:this.form.organId,
       organType:this.form.organType
       }).then(response => {
       // fetchTree(this.searchForm).then(response => {
