@@ -58,10 +58,11 @@ public interface AcctLogTradeService extends IService<AcctLogTrade> {
      * 统计账户记账日在途账簿，退款出金
      * @param blngSrcId
      * @param blngSrcTp
+     * @param galleryId
      * @param acctDate
      * @return
      */
-    CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String acctDate);
+    CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String galleryId, String acctDate);
 
     /**
      * 查询记账流水
