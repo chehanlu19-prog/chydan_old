@@ -165,6 +165,9 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName(),null)){
 			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"商户门店已创建！");
 		}
+		if(StringUtils.isContainSpecialCharCpcn(coreOrganInfo.getName())){
+			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"存在非法字符！");
+		}
 //		coreStoreInfo.setStoreId(sequence.nextNo());
 		coreStoreInfo.setId(sequence.nextNo());
 		coreStoreInfo.setOrganId(woopayUser.getOrganId());
@@ -335,6 +338,8 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 				if(StringUtils.isEmpty(excel.getStoreName())){
 					errorMsg.append("门店名称不能为空");
 //					errorMsgResult.add(String.format("%s 门店名称不能为空"));
+				}else if(StringUtils.isContainSpecialCharCpcn(excel.getStoreName())){
+					errorMsg.append("门店名称存在非法字符");
 				}else {
 					if (getCoreStore(null,woopayUser.getOrganId(),excel.getStoreName())!=null){
 						errorMsg.append(excel.getStoreName()+"门店名重复！");
