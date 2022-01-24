@@ -61,6 +61,7 @@ public class TravelToBalanceSchedule {
      */
     @XxlJob("TravelToBalanceHandler")
     public boolean travelToBalanceHandler() {
+        log.info("====》执行T-1日，在途资金完成对账后结算至可用金额");
         String param = XxlJobHelper.getJobParam(); // 获取参数
         String organId = read(param, "organId");
         OrganInfoQueryDto condition = new OrganInfoQueryDto("M", null);
@@ -81,12 +82,14 @@ public class TravelToBalanceSchedule {
             return XxlJobHelper.handleFail("传入的billDate参数格式异常"); // v2.3.0 设置任务结果
         }
         travelToBalance(r.getData(), billDate);
+        log.info("====》资金划转任务，size:{}", r.getData().size());
         // 设置任务结果
         return XxlJobHelper.handleSuccess();
     }
 
     private void travelToBalance(List<CoreOrganInfo> organList, String billDate) {
         for (CoreOrganInfo organInfo : organList) {
+            log.info("====》资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
             travelToBalance(organInfo, billDate);
         }
     }
@@ -98,13 +101,14 @@ public class TravelToBalanceSchedule {
         if (orderLogSettle == null || StringUtils.isEmpty(orderLogSettle.getSettleStatus()) || StringUtils.equals(orderLogSettle.getSettleStatus(), "0")) {
             executeSettle(organInfo, billDate);
         } else if (StringUtils.equals(orderLogSettle.getSettleStatus(), "1")) {
-            log.error("商户:[{}],账单日期[{}],资金正在结算中, 不可重复发起", organInfo.getOrganId(), billDate);
+            log.error("====》商户:[{}],账单日期[{}],资金正在结算中, 不可重复发起", organInfo.getOrganId(), billDate);
         } else {
-            log.error("商户:[{}],账单日期[{}],资金已经结算完成, 不可重复发起", organInfo.getOrganId(), billDate);
+            log.error("====》商户:[{}],账单日期[{}],资金已经结算完成, 不可重复发起", organInfo.getOrganId(), billDate);
         }
     }
 
     private void executeSettle(CoreOrganInfo organInfo, String billDate) {
+        log.info("====》开始执行资金划转任务，商户：{}，结账日：{}", organInfo.getOrganId(), billDate);
         // 1. 计算当日入金额， 根据机构号、账单日期, 统计当日该机构所有支付订单信息
         R<CollectionPo> r = woopayOrderReconFeign.calcInAmt(organInfo.getOrganId(), billDate, SecurityConstants.FROM_IN);
         if (r.isFail()) {
@@ -121,7 +125,7 @@ public class TravelToBalanceSchedule {
         acqRuleQueryDto.setMerchantId(organInfo.getOrganId());
         R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfo(acqRuleQueryDto, SecurityConstants.FROM_IN);
         if(coreAcqRouteR.isFail() || coreAcqRouteR.getData()==null){
-            log.info("查询通道失败,失败原因：{}",coreAcqRouteR.getMsg());
+            log.info("====》查询通道失败,失败原因：{}",coreAcqRouteR.getMsg());
             throw new OrderException(coreAcqRouteR.getMsg());
         }
         // 2. 计算当日在途退款出账金额
@@ -147,6 +151,7 @@ public class TravelToBalanceSchedule {
                 .organId(organInfo.getOrganId())
                 .settleAmt(settleAmt).build();
         R<Boolean> r2 = woopayOrderReconFeign.recordSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
+        log.info("====》记录结算订单，结果：{}",JSONUtil.toJsonStr(r2));
         if (r2.isFail() || !r2.getData()) {
             // 订单记录失败, 结束, 执行下一条
             return;
@@ -158,12 +163,13 @@ public class TravelToBalanceSchedule {
         reqDto.setGalleryId(coreAcqRouteR.getData().getGalleryId());
         R acctResult = accountServiceFeign.queryElecBook(reqDto, SecurityConstants.FROM_IN);
         if(acctResult.isFail()){
-            log.info("查询商户的账簿信息失败,失败原因：{}",acctResult.getMsg());
+            log.info("====》查询商户的账簿信息失败,失败原因：{}",acctResult.getMsg());
             throw new OrderException(acctResult.getMsg());
         }
         ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = ConvertUtils.convertData(acctResult.getData(), ElecBookBatchQueryRespDto.class);
         List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = elecBookBatchQueryRespDto.getElecBooks();
-        log.info("查询商户的账簿信息返回结果：{}",acctResult.getData());
+        log.info("====》查询商户的账簿信息返回结果：{}",acctResult.getData());
+
         String recvBookNo = null;
         String payBookNo = null;
         for(ElecBookBatchQueryRespDto.ElecBook elecBook : mElecBookList){
@@ -188,7 +194,7 @@ public class TravelToBalanceSchedule {
         amtSplitAcctReqDto.setSplitInfos(splitInfos);
         // 调用分账接口，在途转余额
         R<AmtSplitAcctRespDto> r3 = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
-        log.info("调用分账，在途转余额：{}", JSONUtil.toJsonStr(r3));
+        log.info("====》调用分账，执行资金在途转余额：{}", JSONUtil.toJsonStr(r3));
         if(r3.isFail()){
             // 分账异常，结束，执行下一条
             return;
@@ -207,8 +213,9 @@ public class TravelToBalanceSchedule {
         // 6. 分账成功, 更新订单状态为完成, 分账失败记录为未结算, 流程结束
         R<Boolean> r4 = woopayOrderReconFeign.updateSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
         if(r4.isFail()){
-            log.error("商户:[{}],账单日期[{}],更新结算状态失败！", organInfo.getOrganId(), billDate);
+            log.error("====》商户:[{}],账单日期[{}],更新结算状态失败！", organInfo.getOrganId(), billDate);
         }
+        log.info("====》结束执行资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
     }
 
     private String read(String param, String organId) {
