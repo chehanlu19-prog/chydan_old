@@ -69,6 +69,23 @@ public class StringUtils {
     }
 
     /**
+     * 判断所有值都不为空
+     *
+     * @param str 需校验的字符串
+     * @return boolean 字符串为空返回true
+     * @author zhangxin
+     * @date 2018/8/2 16:59
+     */
+    public static boolean isNotEmpty(String... str) {
+        for (String a : str) {
+            if (isEmpty(a)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * 判断字符串不为空
      *
      * @param str 被校验字符串
@@ -716,34 +733,35 @@ public class StringUtils {
     }
 
 
-	/**
-	 * 根据map替换处理模板中的字段
-	 * @param content
-	 * @param contentParamMap
-	 * @return
-	 */
-    public static String dealTemplate(String content,Map contentParamMap){
-		Scanner sc = new Scanner(content);
-		StringBuffer buf = new StringBuffer();
-		try{
-			Pattern p = Pattern.compile("[$]([^$]*?)[$]");
-			while (sc.hasNext()) {
-				System.out.println(sc.toString());
-				Matcher m = p.matcher(sc.nextLine());
-				while (m.find()) {
-					//查找并替换参数
-					System.out.println(m.group(1));
-					//从map中根据key获取值
-					m.appendReplacement(buf, contentParamMap.get(m.group(1)) != null ? contentParamMap.get(m.group(1)).toString() : "");
-				}
-				m.appendTail(buf);
-			}
-		}catch(Exception e){
-			e.printStackTrace();
-		}finally{
-			sc.close();
-		}
-		return buf.toString();
-	}
+    /**
+     * 根据map替换处理模板中的字段
+     *
+     * @param content
+     * @param contentParamMap
+     * @return
+     */
+    public static String dealTemplate(String content, Map contentParamMap) {
+        Scanner sc = new Scanner(content);
+        StringBuffer buf = new StringBuffer();
+        try {
+            Pattern p = Pattern.compile("[$]([^$]*?)[$]");
+            while (sc.hasNext()) {
+                System.out.println(sc.toString());
+                Matcher m = p.matcher(sc.nextLine());
+                while (m.find()) {
+                    //查找并替换参数
+                    System.out.println(m.group(1));
+                    //从map中根据key获取值
+                    m.appendReplacement(buf, contentParamMap.get(m.group(1)) != null ? contentParamMap.get(m.group(1)).toString() : "");
+                }
+                m.appendTail(buf);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            sc.close();
+        }
+        return buf.toString();
+    }
 
 }
