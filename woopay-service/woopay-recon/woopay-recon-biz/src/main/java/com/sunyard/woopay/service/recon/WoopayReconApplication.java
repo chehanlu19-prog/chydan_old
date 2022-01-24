@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @MapperScan(basePackages = {"com.sunyard.woopay.data.mapper"})
 public class WoopayReconApplication {
     public static void main(String[] args) {
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayReconApplication.class, args);
     }
 }

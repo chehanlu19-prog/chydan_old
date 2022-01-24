@@ -26,7 +26,7 @@
 		<rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
 			<!--日志文件输出的文件名-->
 			<FileNamePattern>${LOG_HOME}/%d{yyyy-MM-dd}/${APP_NAME}.%i.log</FileNamePattern>
-			<maxFileSize>50MB</maxFileSize>
+			<maxFileSize>5MB</maxFileSize>
 			<MaxHistory>30</MaxHistory>
 			<totalSizeCap>10GB</totalSizeCap>
 		</rollingPolicy>
@@ -41,10 +41,11 @@
 		<!--</triggeringPolicy>-->
 	</appender>
 
+	<springProperty scope="context" name="LOG_HOST" source="log-host"/>
 	<!--输出到logstash的appender-->
 	<appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
 		<!--可以访问的logstash日志收集端口-->
-		<destination>172.30.63.206:4566</destination>
+		<destination>${LOG_HOST}:4569</destination>
 		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>
 	</appender>
 
@@ -52,7 +53,6 @@
 	<root level="${APP_LEVEL}">
 		<appender-ref ref="FILE" />
 		<appender-ref ref="STDOUT" />
-		<appender-ref ref="LOGSTASH" />
 	</root>
 
 	<logger name="druid.sql.DataSource" level="${APP_LEVEL}"/>

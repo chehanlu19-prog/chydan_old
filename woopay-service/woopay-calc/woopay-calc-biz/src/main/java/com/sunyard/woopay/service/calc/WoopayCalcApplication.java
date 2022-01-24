@@ -22,6 +22,7 @@ import org.springframework.context.annotation.Import;
 @MapperScan(basePackages={"com.sunyard.woopay.data.mapper"})
 public class WoopayCalcApplication {
     public static void main(String[] args) {
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayCalcApplication.class, args);
     }
 }
