@@ -69,6 +69,23 @@ public class StringUtils {
     }
 
     /**
+     * 判断所有值都不为空
+     *
+     * @param str 需校验的字符串
+     * @return boolean 字符串为空返回true
+     * @author zhangxin
+     * @date 2018/8/2 16:59
+     */
+    public static boolean isNotEmpty(String... str) {
+        for (String a : str) {
+            if (isEmpty(a)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * 判断字符串不为空
      *
      * @param str 被校验字符串
