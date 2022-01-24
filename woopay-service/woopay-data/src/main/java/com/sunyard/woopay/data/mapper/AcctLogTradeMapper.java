@@ -32,5 +32,5 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface AcctLogTradeMapper extends WoopayBaseMapper<AcctLogTrade> {
 
-    CollectionPo countOutPendAmt(@Param("blngSrcId") String blngSrcId, @Param("blngSrcTp") String blngSrcTp, @Param("acctDate") String acctDate);
+    CollectionPo countOutPendAmt(@Param("blngSrcId") String blngSrcId, @Param("blngSrcTp") String blngSrcTp, @Param("galleryId") String galleryId, @Param("acctDate") String acctDate);
 }

@@ -61,8 +61,8 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
     }
 
     @Override
-    public CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String acctDate) {
-        return baseMapper.countOutPendAmt(blngSrcId, blngSrcTp, acctDate);
+    public CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String galleryId, String acctDate) {
+        return baseMapper.countOutPendAmt(blngSrcId, blngSrcTp, galleryId, acctDate);
     }
 
     @Override

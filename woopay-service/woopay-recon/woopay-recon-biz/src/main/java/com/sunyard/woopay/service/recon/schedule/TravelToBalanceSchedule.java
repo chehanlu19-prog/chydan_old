@@ -10,6 +10,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogSettleBuilder;
+import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
 import com.sunyard.woopay.data.po.CollectionPo;
@@ -19,6 +20,7 @@ import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.feign.WoopayOrderReconFeign;
@@ -117,8 +119,16 @@ public class TravelToBalanceSchedule {
             return;
         }
         BigDecimal inAmt = r.getData().getSumAmt();
+        // 通道编号
+        AcqRuleQueryDto acqRuleQueryDto = new AcqRuleQueryDto();
+        acqRuleQueryDto.setMerchantId(organInfo.getOrganId());
+        R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfo(acqRuleQueryDto, SecurityConstants.FROM_IN);
+        if(coreAcqRouteR.isFail() || coreAcqRouteR.getData()==null){
+            log.info("查询通道失败,失败原因：{}",coreAcqRouteR.getMsg());
+            throw new OrderException(coreAcqRouteR.getMsg());
+        }
         // 2. 计算当日在途退款出账金额
-        R<CollectionPo> r1 = accountServiceFeign.countOutPendAmt(organInfo.getOrganId(), organInfo.getType(), billDate, SecurityConstants.FROM_IN);
+        R<CollectionPo> r1 = accountServiceFeign.countOutPendAmt(organInfo.getOrganId(), organInfo.getType(), coreAcqRouteR.getData().getGalleryId(), billDate, SecurityConstants.FROM_IN);
         if (r1.isFail()) {
             // 当前这笔统计失败, 直接返回结束,继续执行下一条
             return;
@@ -148,8 +158,7 @@ public class TravelToBalanceSchedule {
         ElecBookBatchQueryReqDto reqDto = new ElecBookBatchQueryReqDto();
         reqDto.setBlngSrcId(organInfo.getOrganId());
         reqDto.setBlngSrcTp(organInfo.getType());
-        // TODO 通道编号
-        reqDto.setGalleryId("");
+        reqDto.setGalleryId(coreAcqRouteR.getData().getGalleryId());
         R acctResult = accountServiceFeign.queryElecBook(reqDto, SecurityConstants.FROM_IN);
         if(acctResult.isFail()){
             log.info("查询商户的账簿信息失败,失败原因：{}",acctResult.getMsg());
@@ -178,6 +187,8 @@ public class TravelToBalanceSchedule {
         splitInfo.setRecvBookNo(recvBookNo);
         splitInfo.setPayBookNo(payBookNo);
         splitInfos.add(splitInfo);
+        amtSplitAcctReqDto.setSplitInfos(splitInfos);
+        // 调用分账接口，在途转余额
         R<AmtSplitAcctRespDto> r3 = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
         if(r3.isFail()){
             // 分账异常，结束，执行下一条
