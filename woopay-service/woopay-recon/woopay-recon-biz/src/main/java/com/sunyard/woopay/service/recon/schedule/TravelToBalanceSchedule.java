@@ -97,6 +97,7 @@ public class TravelToBalanceSchedule {
     private void travelToBalance(CoreOrganInfo organInfo, String billDate) {
         // 判断机构+日期是否已经做过结算
         OrderLogSettle orderLogSettle = woopayOrderReconFeign.findOne(organInfo.getOrganId(), billDate, SecurityConstants.FROM_IN);
+        log.info("====》判断机构+日期是否已经做过结算，结算单数据：【{}】", JSONUtil.toJsonStr(orderLogSettle));
         // 该日未结算或结算失败的商户需再次进行结算
         if (orderLogSettle == null || StringUtils.isEmpty(orderLogSettle.getSettleStatus()) || StringUtils.equals(orderLogSettle.getSettleStatus(), "0")) {
             executeSettle(organInfo, billDate);
@@ -151,7 +152,7 @@ public class TravelToBalanceSchedule {
                 .organId(organInfo.getOrganId())
                 .settleAmt(settleAmt).build();
         R<Boolean> r2 = woopayOrderReconFeign.recordSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
-        log.info("====》记录结算订单，结果：{}",JSONUtil.toJsonStr(r2));
+        log.info("====》记录结算订单，数据：【{}】，结果：【{}】",JSONUtil.toJsonStr(orderLogSettle), JSONUtil.toJsonStr(r2));
         if (r2.isFail() || !r2.getData()) {
             // 订单记录失败, 结束, 执行下一条
             return;
@@ -185,7 +186,7 @@ public class TravelToBalanceSchedule {
         List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
         AmtSplitAcctReqDto.SplitInfo splitInfo = new AmtSplitAcctReqDto.SplitInfo();
         splitInfo.setSplitId(orderLogSettle.getLogId());
-        splitInfo.setTrxScenes(AcctTrxScenesEnum.PAY.getCode());
+        splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
         splitInfo.setSplitAmount(orderLogSettle.getSettleAmt().toString());
         splitInfo.setDescription("在途转余额");
         splitInfo.setRecvBookNo(recvBookNo);
