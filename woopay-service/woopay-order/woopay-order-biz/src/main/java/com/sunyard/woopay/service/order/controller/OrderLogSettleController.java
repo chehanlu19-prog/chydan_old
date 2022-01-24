@@ -144,11 +144,13 @@ public class OrderLogSettleController {
         return R.ok(orderLogSettleService.calcInAmt(organId, billDate));
     }
 
+    @Inner(value = false)
     @PostMapping(value = "/recordSettleLog")
     R<Boolean> recordSettleLog(@RequestBody OrderLogSettle orderLogSettle) {
         return R.ok(orderLogSettleService.save(orderLogSettle));
     }
 
+    @Inner(value = false)
     @PostMapping(value = "/updateSettleLog")
     R<Boolean> updateSettleLog(@RequestBody OrderLogSettle orderLogSettle) {
         return R.ok(orderLogSettleService.updateById(orderLogSettle));
