@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  *         <p>
  *         订单服务项目启动类
  */
-//@EnableWoopayXxlJob
+@EnableWoopayXxlJob
 @EnableWoopaySwagger2
 @SpringCloudApplication
 @EnableWoopayFeignClients
