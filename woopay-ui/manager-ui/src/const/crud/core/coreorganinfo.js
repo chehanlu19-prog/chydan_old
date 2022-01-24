@@ -880,7 +880,7 @@ export const tableOptionCorporation = {
     },
     {
       icon: 'el-icon-edit-outline',
-      label: '经办⼈信息',
+      label: '经办人信息',
       arrow: false,
       prop: 'consignee',
       column: [
@@ -892,7 +892,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入姓名',
             }],
         },
@@ -904,7 +904,7 @@ export const tableOptionCorporation = {
           dicUrl: "/admin/dict/type/credential_type",
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请选择证件类型',
             }],
         },
@@ -915,7 +915,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入证件号码',
             }],
         },
@@ -929,7 +929,7 @@ export const tableOptionCorporation = {
           pickerOptions: pickerOptionsBeforeIncludeToday,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请选择证件发证日',
             }],
         },
@@ -943,7 +943,7 @@ export const tableOptionCorporation = {
           "pickerOptions": pickerOptionsAfterIncludeTodayExtra,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请选择证件有效期',
             }],
         },
@@ -954,7 +954,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入手机号码',
             }],
         }

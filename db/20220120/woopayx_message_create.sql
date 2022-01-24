@@ -1,6 +1,3 @@
-CREATE DATABASE  IF NOT EXISTS `woopayx_message`;
-USE `woopayx_message`;
-
 DROP TABLE IF EXISTS `woopayx_message`.`data_rule`;
 CREATE TABLE `woopayx_message`.`data_rule` (
   `data_rule_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '数据规则编号',

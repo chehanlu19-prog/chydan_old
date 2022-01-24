@@ -1,4 +1,3 @@
-USE `woopayx`;
 CREATE TABLE `cr_subscribe_reg_info` (
   `ID` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `SUBSCRIBE_TYPE` varchar(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
