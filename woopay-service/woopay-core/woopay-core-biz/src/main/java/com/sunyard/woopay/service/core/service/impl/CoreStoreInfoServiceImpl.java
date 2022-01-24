@@ -165,7 +165,7 @@ public class CoreStoreInfoServiceImpl extends ServiceImpl<CoreStoreInfoMapper, C
 		if (countStore(null,woopayUser.getOrganId(),coreStoreInfo.getStoreName(),null)){
 			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"商户门店已创建！");
 		}
-		if(StringUtils.isContainSpecialCharCpcn(coreOrganInfo.getName())){
+		if(StringUtils.isContainSpecialCharCpcn(coreStoreInfo.getStoreName())){
 			return R.failed("新增失败！门店名【"+coreStoreInfo.getStoreName()+"】"+"存在非法字符！");
 		}
 //		coreStoreInfo.setStoreId(sequence.nextNo());
