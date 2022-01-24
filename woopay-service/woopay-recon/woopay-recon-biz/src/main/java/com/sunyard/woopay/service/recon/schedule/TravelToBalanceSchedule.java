@@ -81,8 +81,8 @@ public class TravelToBalanceSchedule {
         } else if (!DateUtils.isValidDate(billDate, "yyyyMMdd")) {
             return XxlJobHelper.handleFail("传入的billDate参数格式异常"); // v2.3.0 设置任务结果
         }
-        travelToBalance(r.getData(), billDate);
         log.info("====》资金划转任务，size:{}", r.getData().size());
+        travelToBalance(r.getData(), billDate);
         // 设置任务结果
         return XxlJobHelper.handleSuccess();
     }
