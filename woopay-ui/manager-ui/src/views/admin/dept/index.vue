@@ -18,6 +18,7 @@
         default-expand-all
         :tree-props="{children: 'children'}">
         <el-table-column prop="name" label="部门名称" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="id" label="部门编号" :show-overflow-tooltip="true"></el-table-column>
         <el-table-column prop="deptType" label="部门类型">
           <template slot-scope="scope">
             {{caldeptType(scope.row.deptType)}}
