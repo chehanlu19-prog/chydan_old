@@ -178,7 +178,10 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		if(!"S".equals(result.getContent().getResult()) || StringUtils.isEmpty(quotaDto.getOrderId()) || "N".equals(result.getContent().getCanStage())){
 			return result;
 		}
-		return orderRiskControl(quotaDto,result.getContent());
+		UserQuotaResultDto resultDto = result.getContent();
+		resultDto.setResult("S");
+		resultDto.setResultMsg("通过");
+		return orderRiskControl(quotaDto,resultDto);
 
 	}
 
@@ -347,6 +350,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			UserQuotaDto userQuotaDto = new UserQuotaDto();
 			BeanUtils.copyProperties(quotaDto,userQuotaDto);
 			userQuotaDto.setApplyType(quotaDto.getQueryType());
+			userQuotaResultDto.setResult("S");
+			userQuotaResultDto.setResultMsg("授信查询成功");
 			return orderRiskControl(userQuotaDto,userQuotaResultDto);
 
 		} else if ("M".equals(quotaDto.getQueryType())) {
