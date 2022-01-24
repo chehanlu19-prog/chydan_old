@@ -109,15 +109,17 @@ public class TravelToBalanceSchedule {
     }
 
     private void executeSettle(CoreOrganInfo organInfo, String billDate) {
-        log.info("====》开始执行资金划转任务，商户：{}，结账日：{}", organInfo.getOrganId(), billDate);
+        log.info("====》开始执行资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
         // 1. 计算当日入金额， 根据机构号、账单日期, 统计当日该机构所有支付订单信息
         R<CollectionPo> r = woopayOrderReconFeign.calcInAmt(organInfo.getOrganId(), billDate, SecurityConstants.FROM_IN);
+        log.info("====》计算当日入金额，数据：[{}]", JSONUtil.toJsonStr(r));
         if (r.isFail()) {
             // 当前这笔统计失败, 直接返回结束,继续执行下一条
             return;
         }
         if (r.getData().getCount() == 0) {
             // 当日无入金,该笔不做处理,继续下一条
+            log.info("====》当日无入金,该笔不做处理,继续下一条");
             return;
         }
         BigDecimal inAmt = r.getData().getSumAmt();
@@ -125,12 +127,14 @@ public class TravelToBalanceSchedule {
         AcqRuleQueryDto acqRuleQueryDto = new AcqRuleQueryDto();
         acqRuleQueryDto.setMerchantId(organInfo.getOrganId());
         R<CoreAcqRoute> coreAcqRouteR = coreFeign.queryAcqRouteInfo(acqRuleQueryDto, SecurityConstants.FROM_IN);
+        log.info("====》查询通道数据：[{}]", JSONUtil.toJsonStr(coreAcqRouteR));
         if(coreAcqRouteR.isFail() || coreAcqRouteR.getData()==null){
             log.info("====》查询通道失败,失败原因：{}",coreAcqRouteR.getMsg());
             throw new OrderException(coreAcqRouteR.getMsg());
         }
         // 2. 计算当日在途退款出账金额
         R<CollectionPo> r1 = accountServiceFeign.countOutPendAmt(organInfo.getOrganId(), organInfo.getType(), coreAcqRouteR.getData().getGalleryId(), billDate, SecurityConstants.FROM_IN);
+        log.info("====》计算当日在途退款出账金额：[{}]", JSONUtil.toJsonStr(r1));
         if (r1.isFail()) {
             // 当前这笔统计失败, 直接返回结束,继续执行下一条
             return;
@@ -144,6 +148,7 @@ public class TravelToBalanceSchedule {
         BigDecimal settleAmt = inAmt.subtract(outAmt);
         if (settleAmt.compareTo(BigDecimal.ZERO) <= 0) {
             // 当日无结算金额
+            log.info("====》商户[{}]，当日无结算金额");
             return;
         }
         // 4. 记录结算订单
@@ -195,7 +200,7 @@ public class TravelToBalanceSchedule {
         amtSplitAcctReqDto.setSplitInfos(splitInfos);
         // 调用分账接口，在途转余额
         R<AmtSplitAcctRespDto> r3 = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
-        log.info("====》调用分账，执行资金在途转余额：{}", JSONUtil.toJsonStr(r3));
+        log.info("====》调用分账，执行资金在途转余额，结果：{}", JSONUtil.toJsonStr(r3));
         if(r3.isFail()){
             // 分账异常，结束，执行下一条
             return;
