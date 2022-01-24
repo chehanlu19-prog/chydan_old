@@ -4,10 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
-import com.sunyard.woopay.common.core.util.CollectionUtils;
-import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogSettleBuilder;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
@@ -98,12 +95,12 @@ public class TravelToBalanceSchedule {
         // 判断机构+日期是否已经做过结算
         OrderLogSettle orderLogSettle = woopayOrderReconFeign.findOne(organInfo.getOrganId(), billDate, SecurityConstants.FROM_IN);
         // 该日未结算或结算失败的商户需再次进行结算
-        if (orderLogSettle == null || StringUtils.equals(orderLogSettle.getSettleStatus(), "0")) {
+        if (orderLogSettle == null || StringUtils.isEmpty(orderLogSettle.getSettleStatus()) || StringUtils.equals(orderLogSettle.getSettleStatus(), "0")) {
             executeSettle(organInfo, billDate);
         } else if (StringUtils.equals(orderLogSettle.getSettleStatus(), "1")) {
-            log.error("商户:[{}],账单日期[{}],资金正在结算中, 不可重复发起");
+            log.error("商户:[{}],账单日期[{}],资金正在结算中, 不可重复发起", organInfo.getOrganId(), billDate);
         } else {
-            log.error("商户:[{}],账单日期[{}],资金已经结算完成, 不可重复发起");
+            log.error("商户:[{}],账单日期[{}],资金已经结算完成, 不可重复发起", organInfo.getOrganId(), billDate);
         }
     }
 
@@ -164,7 +161,8 @@ public class TravelToBalanceSchedule {
             log.info("查询商户的账簿信息失败,失败原因：{}",acctResult.getMsg());
             throw new OrderException(acctResult.getMsg());
         }
-        List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = (List<ElecBookBatchQueryRespDto.ElecBook>)  acctResult.getData();
+        ElecBookBatchQueryRespDto elecBookBatchQueryRespDto = ConvertUtils.convertData(acctResult.getData(), ElecBookBatchQueryRespDto.class);
+        List<ElecBookBatchQueryRespDto.ElecBook> mElecBookList = elecBookBatchQueryRespDto.getElecBooks();
         log.info("查询商户的账簿信息返回结果：{}",acctResult.getData());
         String recvBookNo = null;
         String payBookNo = null;
@@ -190,6 +188,7 @@ public class TravelToBalanceSchedule {
         amtSplitAcctReqDto.setSplitInfos(splitInfos);
         // 调用分账接口，在途转余额
         R<AmtSplitAcctRespDto> r3 = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
+        log.info("调用分账，在途转余额：{}", JSONUtil.toJsonStr(r3));
         if(r3.isFail()){
             // 分账异常，结束，执行下一条
             return;
