@@ -24,6 +24,7 @@ import org.springframework.context.annotation.Import;
 @Import(RabbitServiceImpl.class)
 public class WoopayMessageApplication {
     public static void main(String[] args) {
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayMessageApplication.class, args);
     }
 }
