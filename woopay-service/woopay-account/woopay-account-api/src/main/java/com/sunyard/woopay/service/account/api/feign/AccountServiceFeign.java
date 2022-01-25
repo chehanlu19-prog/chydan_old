@@ -185,7 +185,7 @@ public interface AccountServiceFeign {
      * @param from
      * @return
      */
-    @PostMapping("/acct/count/out/pendAmt")
+    @RequestMapping("/acctlogtrade/count/out/pendAmt")
     R<CollectionPo> countOutPendAmt(@RequestParam("blngSrcId") String blngSrcId, @RequestParam("blngSrcTp") String blngSrcTp, @RequestParam("galleryId") String galleryId, @RequestParam("acctDate") String acctDate, @RequestHeader(SecurityConstants.FROM) String from);
 
     @PostMapping("/bankacctbindinfo/queryById")
