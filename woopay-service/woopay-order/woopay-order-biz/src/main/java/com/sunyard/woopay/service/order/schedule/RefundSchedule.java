@@ -80,6 +80,27 @@ public class RefundSchedule {
 				log.info("该退款订单为父退款订单，无需处理！");
 				continue;
 			}
+			//查询所有退款订单
+			QueryWrapper prntWrapper = new QueryWrapper();
+			prntWrapper.eq("PRNT_REFUND_ID", orderLogRefund.getPrntRefundId());
+			List<OrderLogRefund> refundList =orderLogRefundService.list(prntWrapper);
+			log.info("所有退款订单：{}",JSONUtil.toJsonStr(refundList));
+			//判断分账标志
+			boolean prntFlag = true;
+			for(OrderLogRefund refund:refundList){
+				if(!refund.getRefundId().equals(refund.getPrntRefundId())){
+					if(!SplitStatusEnum.ACCT_SUCCESS.getCode().equals(refund.getSplitStatus())){
+						prntFlag = false;
+					}
+				}
+			}
+			log.info("所有退款订单的退款分账标志：{}",prntFlag);
+			//必须所有子退款单都分账完成后，才能进行退款
+			if(!prntFlag){
+				log.info("必须等所有子退款单都分账完成后，才能进行退款！");
+				continue;
+			}
+
 			//通道退款
 			gallerRefund(orderLogRefund);
 
