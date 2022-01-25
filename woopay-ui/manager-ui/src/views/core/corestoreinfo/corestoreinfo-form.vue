@@ -76,8 +76,13 @@
         if (!value) {
           callback();
         } else if (getStrLength(value) <= 24) {
-          callback();
-        } else {
+          let reg = /[<>"'~^#*;$+&%/]/;
+          if(reg.test(value)){
+            return callback(new Error('门店名称不能输入特殊字符'))
+          }else{
+            callback();
+          }
+        } else if (getStrLength(value) > 24) {
           return callback(new Error('门店名称长度错误，最大长度为24位'))
         }
       }

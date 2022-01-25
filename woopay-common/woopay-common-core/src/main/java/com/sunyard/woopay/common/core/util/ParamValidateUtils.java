@@ -82,7 +82,7 @@ public class ParamValidateUtils {
         }
         // 属性存在NotContainSpecialChar注解
         if (field.isAnnotationPresent(NotContainSpecialChar.class)) {
-            notContainSpecialChar(name, value);
+            notContainSpecialChar(field, name, value);
         }
         // 属性存在Pattern注解
         if (field.isAnnotationPresent(Pattern.class)) {
@@ -258,11 +258,15 @@ public class ParamValidateUtils {
         }
     }
 
-    private static void notContainSpecialChar(String name, Object value) {
+    private static void notContainSpecialChar(Field field, String name, Object value) {
         if (value == null) {
             return;
         }
-        if (StringUtils.isContainSpecialChar((String) value)) {
+        NotContainSpecialChar notContainSpecialChar = field.getAnnotation(NotContainSpecialChar.class);
+        if (!notContainSpecialChar.isCpcn() && StringUtils.isContainSpecialChar((String) value)) {
+            throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_CHARACTER, name);
+        }
+        if (StringUtils.isContainSpecialCharCpcn((String) value)) {
             throw new ParamValidateIllegalException(ParamValidateError.PARAM_ILLEGAL_CHARACTER, name);
         }
     }

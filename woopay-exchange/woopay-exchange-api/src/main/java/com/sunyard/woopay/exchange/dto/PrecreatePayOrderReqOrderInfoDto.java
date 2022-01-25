@@ -1,9 +1,6 @@
 package com.sunyard.woopay.exchange.dto;
 
-import com.sunyard.woopay.common.core.annotation.Amount;
-import com.sunyard.woopay.common.core.annotation.MaxLength;
-import com.sunyard.woopay.common.core.annotation.NotNull;
-import com.sunyard.woopay.common.core.annotation.RangeValues;
+import com.sunyard.woopay.common.core.annotation.*;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -27,6 +24,7 @@ public class PrecreatePayOrderReqOrderInfoDto {
      */
     @NotNull
     @MaxLength(255)
+    @NotContainSpecialChar(isCpcn = true)
     @ApiModelProperty(value = "订单标题")
     private String subject;
 

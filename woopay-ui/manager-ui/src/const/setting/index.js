@@ -56,7 +56,7 @@ export const option = (safe) => {
       click: ({ column }) => {
         _safe.set(column.prop)
       }
-    }, {
+    }, /*{
       label: '主题',
       prop: 'showTheme',
       type: 'switch',
@@ -74,7 +74,7 @@ export const option = (safe) => {
       click: ({ column }) => {
         _safe.set(column.prop)
       }
-    }, {
+    }, */{
       label: '全屏',
       prop: 'showFullScreen',
       type: 'switch',

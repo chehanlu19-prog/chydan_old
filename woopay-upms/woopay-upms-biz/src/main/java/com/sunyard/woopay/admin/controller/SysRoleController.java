@@ -75,6 +75,7 @@ public class SysRoleController {
 	@PreAuthorize("@pms.hasPermission('sys_role_add')")
 	@CacheEvict(value = CacheConstants.ROLE_DETAILS, allEntries = true)
 	public R save(@Valid @RequestBody SysRole sysRole) {
+		sysRole.setDelFlag("0");
 		return R.ok(sysRoleService.save(sysRole));
 	}
 
