@@ -101,6 +101,9 @@ public class ExecuteRefundSplit {
 				}else if(SplitStatusEnum.SPLIT_SUCCESS.getCode().equals(orderLogSplit.getSplitStatus())){
 					bookList.add(orderLogSplit);
 				}
+				if(SplitTypeEnum.REFUND_FUN.getCode().equals(orderLogSplit.getSplitType())){
+					funderRefundSplit = orderLogSplit;
+				}
 			}
 		}
 /*		log.info("营销退款分账");
