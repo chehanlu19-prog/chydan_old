@@ -90,6 +90,7 @@ public class CompensateSchedule {
 		try {
 			log.info("放款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.LOAN_NOTIFY_FUNDER.getCode());
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList){
@@ -153,6 +154,7 @@ public class CompensateSchedule {
 		try {
 			log.info("客户退款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.CUST_REFUND_NOTIFY_FUNDER.getCode());
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList){
@@ -207,6 +209,7 @@ public class CompensateSchedule {
 		try {
 			log.info("商户退款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
@@ -239,6 +242,7 @@ public class CompensateSchedule {
 		try {
 			log.info("客户还款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
+			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
@@ -368,20 +372,24 @@ public class CompensateSchedule {
 						queryWrapper1.eq("template_id",CreditTemplateIdEnum.OVERDUE_NOTIFY.getCode());
 					}
 					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
+					boolean flag = true;
 					if(null != crSubscribeRegInfo){
 						log.info("该用户订阅了小程序提醒");
 						//小程序通知
 						if(!AppletSendMsg(iouInfo,repaymentPlan,crSubscribeRegInfo)){
+							flag = false;
 							//失败进入补发
 							notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.APPLET.getCode());
 							continue;
 						}
 					}
-					//短信通知
-					if(!PhoneSendMsg(iouInfo,repaymentPlan)){
-						//失败进入补发
-						notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.PHONE.getCode());
-						continue;
+					if(flag){
+						//短信通知
+						if(!PhoneSendMsg(iouInfo,repaymentPlan)){
+							//失败进入补发
+							notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.PHONE.getCode());
+							continue;
+						}
 					}
 				}
 			}
