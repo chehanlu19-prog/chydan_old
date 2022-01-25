@@ -310,57 +310,54 @@ public class PayNotifyManager {
 			if(!orderLogPayService.updateById(updatePayOrder)){
 				throw new OrderException("更新还款支付通道流水表失败");
 			}
-
-
-			if(!reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
-				List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(orderLogPay.getOrderId());
-				if (!list.isEmpty()) {
-					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
-					R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
-					if(r.isSuccess()){
-						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送成功！");
-						orderLogAdjustService.returnByOrderId(orderLogPay.getOrderId());
-					}else {
-						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
-					}
+			//判断父单，如果还款成功则更新还款计划
+			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+				//如果支付成功，更新信贷
+				if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
+					UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
+					repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
+					repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
+					repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
+					repayPlan.setRepayOrderId(orderLogPay.getOrderId());
+					repayPlanList.add(repayPlan);
+					//临时存放通道支付流水号
+					orderLogPay.setReserve2(reqDto.getGalleryPayNo());
+					repaymentPlanUpdateOrders.add(updatePayOrder);
 				}
 			}
-
-
-				/*if(!reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
-				//通知营销中心回退优惠券，并修改订单调整表的状态
-				R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
-				if(r.isFail()){
-					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送失败！");
-				}else {
-					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
-				}*/
-
-			if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
-				UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
-				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
-				repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
-				repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
-				repayPlan.setRepayOrderId(orderLogPay.getOrderId());
-				repayPlanList.add(repayPlan);
-				//临时存放通道支付流水号
-				orderLogPay.setReserve2(reqDto.getGalleryPayNo());
-				repaymentPlanUpdateOrders.add(updatePayOrder);
+		}
+		//父单支付成功标志
+		boolean flag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode());
+		//还款成功，更新信贷还款计划
+		if(flag && null != repayPlanList && repayPlanList.size()>0){
+			log.info("当该还款订单支付成功后，调信贷更新还款计划及借据");
+			updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
+			log.info("调信贷中心更新借据及还款计划入参：{}",updatePaymentPlanReqDto);
+			R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto,SecurityConstants.FROM_IN);
+			log.info("调信贷中心更新借据及还款计划出参：{}",res);
+			if(res.isSuccess()){
+				//根据调信贷中心更新借据及还款计划结果更新其调信贷中心更新借据及还款计划结果标志
+				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode());
+			}else{
+				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode());
+				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
 		}
-		updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
-		log.info("调信贷中心更新借据及还款计划入参：{}",updatePaymentPlanReqDto);
-		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto,SecurityConstants.FROM_IN);
-		log.info("调信贷中心更新借据及还款计划出参：{}",res);
-		if(res.isSuccess()){
-			//根据调信贷中心更新借据及还款计划结果更新其调信贷中心更新借据及还款计划结果标志
-			orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode());
-			log.info("===========================>调信贷中心更新借据及还款计划成功！");
-		}else{
-			log.info("===========================>调信贷中心更新借据及还款计划失败，原因：【{}】",res.getMsg());
-			orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode());
-			throw new OrderException("调信贷中心更新借据及还款计划失败原因:"+res.getMsg());
+		if(!flag){
+			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(ordPay.getOrderId());
+			if (!list.isEmpty()) {
+				log.info("订单【"+ordPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
+				R r = adjustReturnManage.adjustReturn(ordPay.getOrderId());
+				if(r.isSuccess()){
+					log.info("订单【"+ordPay.getOrderId()+"】关闭时，优惠券回退发送成功！");
+					orderLogAdjustService.returnByOrderId(ordPay.getOrderId());
+				}else {
+					log.info("订单【"+ordPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
+				}
+			}
 		}
+
+
 	}
 
 	/**
