@@ -3,10 +3,7 @@ package com.sunyard.woopay.service.order.schedule;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.RefundTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundApplyReqDto;
@@ -153,14 +150,21 @@ public class RefundSplitSchedule {
 				//通知营销
 				notifyMkt(orderLogRefund);
 				//若资方放款成功则需要通知信贷中心，商户退款成功
-				if(loanSplit !=null){
+				log.info("分账信息resultMap：{}",resultMap);
+				if(!BizTypeEnum.REPAY.getCode().equals(orderLogPay.getBizType()) && loanSplit !=null){
 					//调信贷中心.商户退款通知接口
-					MchRefundNotifyReqDto reqDto = mchRefundNotifyReqDto(orderLogRefund,orderLogPay.getOrderId(),loanSplit.getSplitId());
-					NotifyService notifyService = notifyServiceMap.get("mch");
+					MchRefundNotifyReqDto reqDto = mchRefundNotifyReqDto(orderLogPay.getOrderId(),loanSplit);
+					log.info("调信贷中心.商户退款通知接口入参：{}",reqDto);
+					R result = intoFeign.mchRefundNotify(reqDto,SecurityConstants.FROM_IN);
+					log.info("调信贷中心.商户退款通知接口出参：{}",result);
+					if(!result.isSuccess()){
+						log.error("调信贷中心.商户退款通知接失败:{}",result.getMsg());
+					}
+					/*NotifyService notifyService = notifyServiceMap.get("mch");
 					if(notifyService == null){
 						throw new RuntimeException("不支持该交易类型");
 					}
-					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
+					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));*/
 				}
 			}catch (Exception e){
 				log.error("当前退款订单号【{}】分账失败",orderLogRefund.getRefundId(),e);
@@ -173,11 +177,11 @@ public class RefundSplitSchedule {
 	 * 商户退款通知
 	 * @return
 	 */
-	public MchRefundNotifyReqDto mchRefundNotifyReqDto(OrderLogRefund orderLogRefund, String orderId, String galleryOrderId){
+	public MchRefundNotifyReqDto mchRefundNotifyReqDto(String orderId, OrderLogSplit orderLogSplit){
 		MchRefundNotifyReqDto mchRefundNotifyReqDto = new MchRefundNotifyReqDto();
-		mchRefundNotifyReqDto.setGalleryOrderId(galleryOrderId);
+		mchRefundNotifyReqDto.setGalleryOrderId(orderLogSplit.getSplitId());
 		mchRefundNotifyReqDto.setOrderId(orderId);
-		mchRefundNotifyReqDto.setRefundAmt(orderLogRefund.getOrderShRefundAmt().toString());
+		mchRefundNotifyReqDto.setRefundAmt(orderLogSplit.getSplitAmt().toString());
 		return mchRefundNotifyReqDto;
 	}
 
