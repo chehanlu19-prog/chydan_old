@@ -92,7 +92,7 @@ public class RefundSplitSchedule {
 					List<OrderLogRefund> repayRefundOrderList = orderLogRefundService.list(refundQueryWrapper);
 					log.info("repayRefundOrderList:{}",repayRefundOrderList);
 					if(!repayRefundOrderList.isEmpty()){
-						BigDecimal applyAmount = orderLogRefund.getOrderSumAmt();
+						BigDecimal applyAmount = BigDecimal.ZERO;
 						//遍历 需要退款分账的退款订单 计算总还款金额
 						for (OrderLogRefund subRepayRefundOrder: repayRefundOrderList) {
 							applyAmount = applyAmount.add(subRepayRefundOrder.getOrderSumAmt());
