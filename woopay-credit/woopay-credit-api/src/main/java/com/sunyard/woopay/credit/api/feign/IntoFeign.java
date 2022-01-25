@@ -115,7 +115,7 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/merchant/refund/notify")
-	R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req);
+	R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 根据还款计划编号查询还款计划
