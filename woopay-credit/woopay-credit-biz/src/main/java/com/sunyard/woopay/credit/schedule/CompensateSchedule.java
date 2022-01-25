@@ -92,11 +92,10 @@ public class CompensateSchedule {
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.LOAN_NOTIFY_FUNDER.getCode());
+			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList){
-				if(reissueInfo.getReissueTimes()>=5){
-					continue;
-				}
+
 				updateReissue(reissueInfo,false);
 				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
 				log.info("借据信息{}"+iouInfo);
@@ -156,11 +155,9 @@ public class CompensateSchedule {
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.CUST_REFUND_NOTIFY_FUNDER.getCode());
+			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList){
-				if(reissueInfo.getReissueTimes()>=5){
-					continue;
-				}
 				updateReissue(reissueInfo,false);
 				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
 				log.info("借据信息{}"+iouInfo);
@@ -211,11 +208,9 @@ public class CompensateSchedule {
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
+			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
-				if(reissueInfo.getReissueTimes()>=5){
-					continue;
-				}
 				updateReissue(reissueInfo,false);
 				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
 				log.info("借据信息{}" + iouInfo);
@@ -244,6 +239,7 @@ public class CompensateSchedule {
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
+//			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
 				updateReissue(reissueInfo,false);
