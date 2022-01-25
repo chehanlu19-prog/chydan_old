@@ -192,7 +192,10 @@ public class RefundNotifyManager {
 						log.info("更新支付订单流水表的额度变更状态失败！");
 					}
 				}
-
+				if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
+					log.info("更新还款订单表的状态为退款成功，退款原支付订单号：{}",prntOrdRefund.getRefundOriOrderId());
+					orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getMsg());
+				}
 			/*	//退款成功通知信贷
 				R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()),SecurityConstants.FROM_IN);
 				if(result.isFail()){

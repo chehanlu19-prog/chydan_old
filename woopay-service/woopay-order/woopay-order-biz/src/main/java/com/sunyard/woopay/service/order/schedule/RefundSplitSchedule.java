@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.order.schedule;
 
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
@@ -88,10 +87,10 @@ public class RefundSplitSchedule {
 				if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
 					// 根据 父退款订单号+退款类型为退还款 查询所有还款退款订单
 					QueryWrapper<OrderLogRefund> refundQueryWrapper = new QueryWrapper<>();
-					refundQueryWrapper.eq("PRNT_REFUND_ID", orderLogRefund.getRefundId());
-					refundQueryWrapper.notIn("REFUND_ID",orderLogRefund.getRefundId());
+					refundQueryWrapper.eq("PRNT_REFUND_ID", orderLogRefund.getPrntRefundId());
 					refundQueryWrapper.eq("REFUND_TYPE", RefundTypeEnum.REFUND.getCode());
 					List<OrderLogRefund> repayRefundOrderList = orderLogRefundService.list(refundQueryWrapper);
+					log.info("repayRefundOrderList:{}",repayRefundOrderList);
 					if(!repayRefundOrderList.isEmpty()){
 						BigDecimal applyAmount = orderLogRefund.getOrderSumAmt();
 						//遍历 需要退款分账的退款订单 计算总还款金额
