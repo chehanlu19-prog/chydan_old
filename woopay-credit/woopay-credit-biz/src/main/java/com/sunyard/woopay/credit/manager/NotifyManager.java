@@ -257,6 +257,7 @@ public class NotifyManager {
             //根据支付订单编号查询还款订单
 			QueryWrapper orderWrapper = new QueryWrapper();
 			orderWrapper.eq("pay_order_id",crRepaymentPlan.getPayOrderId());
+			orderWrapper.isNotNull("repay_order_id");
 			List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(orderWrapper);
 			if(crRepaymentPlanList.size()<=0){
 				throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
@@ -264,11 +265,13 @@ public class NotifyManager {
 			//退款金额
 			BigDecimal refundAmt = BigDecimal.ZERO;
 			for(CrRepaymentPlan list:crRepaymentPlanList){
-				if(CreditRepayStatusEnum.WAIT_REFUND.getCode().equals(list.getRepayStatus())){
+				/*if(CreditRepayStatusEnum.WAIT_REFUND.getCode().equals(list.getRepayStatus())){
 					return R.ok("还有退款中的还款订单");
-				}
+				}*/
 				if(CreditRepayStatusEnum.REFUND_SUCCESS.getCode().equals(list.getRepayStatus())){
 					refundAmt = refundAmt.add(list.getActualRepayAmt());
+				}else{
+					return R.ok("还有退款中的还款订单");
 				}
 			}
 			//客户退款通知
