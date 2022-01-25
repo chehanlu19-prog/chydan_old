@@ -174,7 +174,9 @@ public class RefundNotifyManager {
 						return notifyMerResult;
 					}
 					//退款成功通知信贷
-					R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()),SecurityConstants.FROM_IN);
+					RefundReqDto refundReqDto = RefundReqDto.build(prntOrdRefund.getRefundOriOrderId());
+					log.info("退款成功通知信贷服务入参：【{}】",refundReqDto);
+					R result = intoFeign.refund(refundReqDto,SecurityConstants.FROM_IN);
 					log.info("退款成功通知信贷服务出参：【{}】",result);
 					if(!result.isSuccess()){
 						throw new OrderException("退款成功通知信贷服务失败原因"+result.getMsg());
