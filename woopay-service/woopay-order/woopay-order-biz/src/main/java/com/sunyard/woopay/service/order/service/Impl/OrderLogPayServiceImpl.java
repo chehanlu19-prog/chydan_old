@@ -417,7 +417,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         QueryWrapper queryWrapper = new QueryWrapper();
         if (StringUtils.isNotEmpty(reserve1)) {
             queryWrapper.eq("RESERVE1", reserve1);
-            queryWrapper.in("order_status", OrderStatusEnum.PAY_SUCCESS.getCode(), OrderStatusEnum.REFUND_SUCCESS.getCode());
+			queryWrapper.eq("order_status", OrderStatusEnum.PAY_SUCCESS.getCode());
         }
         return baseMapper.selectList(queryWrapper);
     }
