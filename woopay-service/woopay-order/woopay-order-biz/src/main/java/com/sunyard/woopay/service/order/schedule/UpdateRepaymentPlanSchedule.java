@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.RepaymentPlanUpdateFlagEnum;
+import com.sunyard.woopay.common.core.util.CollectionUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
@@ -46,6 +47,10 @@ public class UpdateRepaymentPlanSchedule {
 		 * 查询支付成功或支付失败的订单中更新信贷中心借据及还款计划失败的订单
 		 */
 		List<OrderLogPay> orderLogPays = orderLogPayService.selectOrdersByReserve1(RepaymentPlanUpdateFlagEnum.FAIL.getCode());
+		if(CollectionUtils.isEmpty(orderLogPays)){
+			log.info("===========================>无需要补偿的还款订单！");
+			return;
+		}
 		for( OrderLogPay orderLogPay : orderLogPays){
 			UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
 			repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
