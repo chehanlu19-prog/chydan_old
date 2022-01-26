@@ -138,12 +138,24 @@ public class RefundNotifyManager {
 			if(flag){
 				log.info("退还款单的时候，需要调信贷，客户退款通知");
 				if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
+					log.info("更新还款订单表的状态为退款成功，退款原支付订单号：{}",prntOrdRefund.getRefundOriOrderId());
+					orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getMsg());
+				}
+				CustRefundNotifyReqDto refundNotifyReqDto = refundNotifyReqDto(orderLogRefund,orderLogGallery.getGalleryOrderId());
+				log.info("调信贷客户退款通知服务入参：{}",refundNotifyReqDto);
+				R refundNotify = intoFeign.custRefundNotify(refundNotifyReqDto, SecurityConstants.FROM_IN);
+				log.info("调信贷客户退款通知服务入参：{}",refundNotifyReqDto);
+				if(refundNotify.isFail()){
+					log.error("更新还款订单表的状态为退款成功，退款原支付订单号：{}",prntOrdRefund.getRefundOriOrderId());
+					//return R.failed(RespCode.FAIL.value(), "调信贷中心：【客户退款通知失败】");
+				}
+			/*	if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
 					NotifyService notifyService = notifyServiceMap.get("cust");
 					if(notifyService == null){
 						throw new RuntimeException("不支持该交易类型");
 					}
 					notifyService.sendMessage(JSONUtil.toJsonStr(refundNotifyReqDto(orderLogRefund,orderLogGallery.getGalleryOrderId())));
-				}
+				}*/
 				//判断所有的退款单是否都退款完成
 				boolean prntFlag = true;
 				//还款订单信息
@@ -195,10 +207,7 @@ public class RefundNotifyManager {
 						log.info("更新支付订单流水表的额度变更状态失败！");
 					}
 				}
-				if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
-					log.info("更新还款订单表的状态为退款成功，退款原支付订单号：{}",prntOrdRefund.getRefundOriOrderId());
-					orderLogPayService.updateOrderStatus(orderLogRefund.getRefundOriOrderId(), OrderStatusEnum.REFUND_SUCCESS.getCode(),OrderStatusEnum.REFUND_SUCCESS.getMsg());
-				}
+
 			/*	//退款成功通知信贷
 				R result = intoFeign.refund(RefundReqDto.build(orderLogRefund.getRefundOriOrderId()),SecurityConstants.FROM_IN);
 				if(result.isFail()){
