@@ -164,7 +164,7 @@ public class Test01 {
 
     }
 
-    public static void main(String[] args) throws Exception {
+    /*public static void main(String[] args) throws Exception {
         //4600-影硬件采集
         PhotoCopyCollectDto postReqBody = new PhotoCopyCollectDto();
         postReqBody.setTxSN(GUIDGenerator.genGUID());//202111211724180132744288257
@@ -182,5 +182,16 @@ public class Test01 {
         log.info("请求参数{}", JSONUtil.toJsonStr(postReqBody));
         String response = HttpUtil.post("http://localhost:9090/photoCopyCollect", JSONUtil.toJsonStr(postReqBody));
         log.info("应答信息:{}", response);
-    }
+    }*/
+
+	public static void main(String[] args) throws Exception {
+		OrderColseDto orderColseDto = new OrderColseDto();
+		orderColseDto.setTxSN(GUIDGenerator.genGUID());
+		orderColseDto.setCloseType("10");
+		orderColseDto.setPaymentTxSN("538526273236893696");
+		log.info("请求参数{}", JSONUtil.toJsonStr(orderColseDto));
+		String response = HttpUtil.post("http://localhost:9090/orderColse", JSONUtil.toJsonStr(orderColseDto));
+		log.info("应答信息:{}", response);
+	}
+
 }
