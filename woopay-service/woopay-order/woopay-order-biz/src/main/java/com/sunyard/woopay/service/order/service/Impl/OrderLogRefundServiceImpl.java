@@ -117,7 +117,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreName())){
 				queryWrapper.like("store_name", queryOrderLogRefundReqDto.getStoreId());
 			}
-			if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+			if(StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.MERCHANT.getType())){
 				if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
 					queryWrapper.eq("merchant_id", woopayUser.getOrganId());
 				}
@@ -144,7 +144,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 				}
 			}
 
-			if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+			if(StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.MERCHANT.getType())){
 				if(StringUtils.isNotEmpty(woopayUser.getOrganId())){
 					queryRefundReqDto.setMerchantId(woopayUser.getOrganId());
 				}
