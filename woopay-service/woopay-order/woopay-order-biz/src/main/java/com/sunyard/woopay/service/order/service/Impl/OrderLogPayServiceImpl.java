@@ -205,7 +205,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         QueryWrapper queryWrapper = new QueryWrapper();
 
         WoopayUser woopayUser = SecurityUtils.getUser();
-        if (!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())) {
+        if (StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.MERCHANT.getType())) {
             if (StringUtils.isNotEmpty(woopayUser.getOrganId())) {
                 queryWrapper.eq("merchant_id", woopayUser.getOrganId());
             }
