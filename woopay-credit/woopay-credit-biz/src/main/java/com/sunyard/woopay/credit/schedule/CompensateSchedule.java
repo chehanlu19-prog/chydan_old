@@ -368,25 +368,22 @@ public class CompensateSchedule {
 						queryWrapper1.eq("template_id",CreditTemplateIdEnum.OVERDUE_NOTIFY.getCode());
 					}
 					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
-					boolean flag = true;
 					if(null != crSubscribeRegInfo){
 						log.info("该用户订阅了小程序提醒");
 						//小程序通知
 						if(!AppletSendMsg(iouInfo,repaymentPlan,crSubscribeRegInfo)){
-							flag = false;
 							//失败进入补发
 							notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.APPLET.getCode());
 							continue;
 						}
 					}
-					if(flag){
-						//短信通知
-						if(!PhoneSendMsg(iouInfo,repaymentPlan)){
-							//失败进入补发
-							notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.PHONE.getCode());
-							continue;
-						}
+					//短信通知
+					if(!PhoneSendMsg(iouInfo,repaymentPlan)){
+						//失败进入补发
+						notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.PHONE.getCode());
+						continue;
 					}
+
 				}
 			}
 			log.info("发送还款通知完成");
