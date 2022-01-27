@@ -238,7 +238,7 @@ public class CompensateSchedule {
 			log.info("客户还款通知资方失败补偿");
 			QueryWrapper ressiueQuery = new QueryWrapper();
 			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
-			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
+			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.REPAY_NOTIFY_FUNDER.getCode());
 //			ressiueQuery.le("reissue_times",times);
 			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
 			for(CrReissueInfo reissueInfo:reissueInfoList) {
