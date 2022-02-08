@@ -90,7 +90,7 @@
             }else{
               tableOption.column[0].cascaderItem=['organId'];
               tableOption.column[1].dicUrl="/core/coreorganinfo/selectDic?type={{key}}";
-              this.form.payChannel="miniapp";
+              this.form.payChannel="02";
                this.form.$payChannel="小程序";
               this.$set(this.form)
                done();

@@ -31,13 +31,13 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	@NotContainChinese
 	@NotContainSpecialChar
 	@RangeLength(min = 2, max = 2)
-	@ApiModelProperty(value="来源")
+	@ApiModelProperty(value="来源：01接口  02内管")
 	private String source;
 
 	/**
 	 * 操作者编号
 	 */
-	@NotNull
+//	@NotNull
 	@NotContainChinese
 	@NotContainSpecialChar
 	@RangeLength(max = 32)
@@ -69,7 +69,7 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	/**
 	 * 外部退款订单号
 	 */
-	@NotNull
+//	@NotNull
 	@Pattern(regexp = Regulars.regEx2)
 	@RangeLength(min = 12, max = 64)
 	@ApiModelProperty(value="外部退款订单号")
@@ -93,8 +93,6 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="退款原因")
 	private String reason;
 
-
-
 	@Override
 	public void validateParam() {
 		//原支付订单号和原外部支付订单号必填一个
@@ -112,6 +110,14 @@ public class RefundOrderReqDto implements ApiReqContentDto {
 		//通知地址长度校验
 		if(notifyUrl != null && !notifyUrl.equals("") && (notifyUrl.length()<8 || notifyUrl.length()>255)){
 			throw new ParamValidateMissException(ParamValidateError.NOTIFYURL_ILL_ERROR);
+		}
+		if(StringUtils.equals("01", this.source)){
+			if(StringUtils.isEmpty(this.outRfndOrdId)){
+				ParamValidateUtils.throwMissParamException("outRfndOrdId");
+			}
+			if(StringUtils.isEmpty(this.operatorId)){
+				ParamValidateUtils.throwMissParamException("operatorId");
+			}
 		}
 		ParamValidateUtils.validate(this);
 	}

@@ -61,7 +61,16 @@ public class AcctLogTradeServiceImpl extends ServiceImpl<AcctLogTradeMapper, Acc
     }
 
     @Override
-    public CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String acctDate) {
-        return baseMapper.countOutPendAmt(blngSrcId, blngSrcTp, acctDate);
+    public CollectionPo countOutPendAmt(String blngSrcId, String blngSrcTp, String galleryId, String acctDate) {
+        return baseMapper.countOutPendAmt(blngSrcId, blngSrcTp, galleryId, acctDate);
+    }
+
+    @Override
+    public AcctLogTrade findByCondition(String bookNo, String trxScenes, String orderId) {
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq("book_no", bookNo);
+        queryWrapper.eq("order_id", orderId);
+        queryWrapper.eq("trx_scenes", trxScenes);
+        return super.getOne(queryWrapper);
     }
 }

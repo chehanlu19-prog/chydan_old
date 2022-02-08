@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.message.service;
 
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
-import com.sunyard.woopay.service.message.entity.MessageEventNotifyTask;
+import com.sunyard.woopay.service.message.entity.NotifyTask;
 
 /**
  * 发送消息
@@ -11,13 +11,13 @@ import com.sunyard.woopay.service.message.entity.MessageEventNotifyTask;
  */
 public interface SendMessageService {
 
-    /**
-     * 发送消息到外部服务
-     *
-     * @param messageNotify
-     * @return
-     */
-    MessageNotifyResult sendOut(MessageNotify messageNotify);
+	/**
+	 * 处理消息发送结果
+	 * @param result
+	 * @param messageNotify
+	 * @return
+	 */
+	MessageNotifyResult dealSendResult(MessageNotifyResult result, MessageNotify messageNotify);
 
     /**
      * 判断是否重发
@@ -41,7 +41,7 @@ public interface SendMessageService {
      * @param task
      * @return
      */
-    boolean failTask(MessageEventNotifyTask task);
+    boolean failTask(NotifyTask task);
 
     /**
      * 是否剩余重试次数

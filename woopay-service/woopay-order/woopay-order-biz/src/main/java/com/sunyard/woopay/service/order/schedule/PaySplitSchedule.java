@@ -1,28 +1,26 @@
 package com.sunyard.woopay.service.order.schedule;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.manager.AccountManage;
 import com.sunyard.woopay.service.order.manager.ExecutePaySplitDetail;
-import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -38,16 +36,8 @@ import java.util.Map;
 @AllArgsConstructor
 public class PaySplitSchedule {
 
-
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
-
 	@Autowired
 	private CpcnServiceFeign cannelFeign;
-
-	@Autowired
-	private AccountServiceFeign accountFeign;
 
 	@Autowired
 	private AccountManage accountManage;
@@ -57,7 +47,6 @@ public class PaySplitSchedule {
 
 	private final OrderLogSplitService orderLogSplitService;
 	private final OrderLogPayService orderLogPayService;
-	private final OrderLogAdjustService orderLogAdjustService;
 	/**
 	 * 分账总流程
 	 * @return
@@ -66,18 +55,16 @@ public class PaySplitSchedule {
 	public void splitAcctSchedule(){
 		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
 		log.info("分账服务开始：");
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(),"",SplitStatusEnum.WAIT_SPLIT.getCode(),"");
+		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(),null,SplitStatusEnum.WAIT_SPLIT.getCode(),null);
 		if(orderList ==null || orderList.size()<=0){
 			log.info("未查询到可分账的订单列表！");
 			return;
 		}
 		for(OrderLogPay ordPay :orderList){
 			try {
-				//判断是否为全额付，全额付服务费退款备付金不做分账
-				if(ordPay.getBizType().equals(BizTypeEnum.ALL.getCode())){
-					log.info("该笔订单为全额付款订单，不做分账，订单号为{}",ordPay.getOrderId());
-					//更新支付订单表的订单状态为：已记账
-					orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
+				log.info("订单号：【{}】开始支付分账",ordPay.getOrderId());
+				if(BizTypeEnum.REPAY.getCode().equals(ordPay.getBizType()) && ordPay.getOrderId().equals(ordPay.getPrntOrderId())){
+					log.info("父还款订单，无需支付分账");
 					continue;
 				}
 				//登记分账流水表
@@ -96,6 +83,12 @@ public class PaySplitSchedule {
 				}
 				//更新支付订单表的订单状态为：已记账
 				orderLogPayService.updateSplitStatus(ordPay.getOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
+
+				//判断是否所有子单全部记账成功  根据订单编号的父订单编号查询所有子退款订单
+				if(checkAllRepayOrderStatus(ordPay,SplitStatusEnum.ACCT_SUCCESS.getCode())){
+					//更新支付订单表的订单状态为：已记账
+					orderLogPayService.updateSplitStatus(ordPay.getPrntOrderId(),SplitStatusEnum.ACCT_SUCCESS.getCode());
+				}
 			}catch (Exception e){
 				log.info("当前订单号【{}】分账失败",ordPay.getOrderId(),e);
 			}
@@ -103,6 +96,35 @@ public class PaySplitSchedule {
 		log.info("分账服务结束：");
 	}
 
+	/**
+	 * 检查还款订单的状态是否都分账成功
+	 * @param orderLogPay
+	 * @param targetStatus
+	 * @return
+	 */
+	public boolean checkAllRepayOrderStatus(OrderLogPay orderLogPay,String targetStatus){
+		if(!BizTypeEnum.REPAY.getCode().equals(orderLogPay.getBizType())){
+			return false;
+		}
+		QueryWrapper Wrapper = new QueryWrapper();
+		Wrapper.eq("prnt_order_id",orderLogPay.getPrntOrderId());
+		List<OrderLogPay> orderLogList =orderLogPayService.list(Wrapper);
+		if(orderLogList.size()<=0){
+			log.error("未查询到还款订单信息!");
+			return false;
+		}
+		//判断是否所有的子订单都已经记账完成
+		boolean prntFlag = true;
+		for(OrderLogPay ordPay:orderLogList){
+			if(ordPay.getOrderId().equals(ordPay.getPrntOrderId())){
+				continue;
+			}
+			if(!targetStatus.equals(ordPay.getSplitStatus())){
+				prntFlag = false;
+			}
+		}
+		return prntFlag;
+	}
 	/**
 	 * 通道支付分账
 	 * @param galleryList
@@ -148,6 +170,12 @@ public class PaySplitSchedule {
 		}
 		return successFlag;
 	}
+
+	/**
+	 * 组装余额转账入参
+	 * @param orderLogSplit
+	 * @return
+	 */
 	public PayApiDto payApiDto(OrderLogSplit orderLogSplit){
 		PayApiDto payApiDto = new PayApiDto();
 		payApiDto.setTxSN(orderLogSplit.getSplitId());//交易流水号

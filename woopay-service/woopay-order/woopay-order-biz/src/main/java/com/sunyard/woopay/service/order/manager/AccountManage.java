@@ -55,14 +55,43 @@ public class AccountManage {
 			 splitInfo.setPayBookNo(orderLogSplit.getPyerBookNo());
 			 splitInfo.setRecvBookNo(orderLogSplit.getPyeeBookNo());
 			 splitInfo.setSplitAmount(orderLogSplit.getSplitAmt().toString());
-			 if(orderLogSplit.getSplitType().equals(SplitTypeEnum.PLATFORM.getCode())
+			 switch (SplitTypeEnum.get(orderLogSplit.getSplitType())) {
+				 case PLATFORM:
+					 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
+					 break;
+				 case MCH_REFUND_COVER:
+					 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
+					 break;
+				 case FUN_LEND:
+					 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
+					 break;
+				 case MARK_LEND:
+					 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_MKT.getCode());
+					 break;
+				 case REFUND_FUN:
+					 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_REFUND.getCode());
+					 break;
+				 case REFUND_MCH:
+					 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_REFUND.getCode());
+					 break;
+				 case REFUND_MARK:
+					 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_MKT_REFUND.getCode());
+					 break;
+				 default:
+					 log.info("暂不支持该分账类型记账！");
+				 	return false;
+			 }
+			/* if(orderLogSplit.getSplitType().equals(SplitTypeEnum.PLATFORM.getCode())
 			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MCH_REFUND_COVER.getCode())
 			 ||orderLogSplit.getSplitType().equals(SplitTypeEnum.FUN_LEND.getCode())
 			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MARK_LEND.getCode())){
 				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
-			 }else{
+			 }else if(SplitTypeEnum.REFUND_FUN.getCode().equals(orderLogSplit.getSplitType())
+		 	|| SplitTypeEnum.REFUND_MCH.getCode().equals(orderLogSplit.getSplitType())){
 				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_REFUND.getCode());
-			 }
+			 }else if(SplitTypeEnum.REFUND_MARK.getCode().equals(orderLogSplit.getSplitType())){
+				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_MKT_REFUND.getCode());
+			 }*/
 			 splitInfos.add(splitInfo);
 		 }
 		 reqDto.setSplitInfos(splitInfos);
@@ -85,9 +114,8 @@ public class AccountManage {
 	public R queryElecBook(OrderLogPay orderLogPay,String orderType){
 		BookBatchQueryReqDto reqDto = new BookBatchQueryReqDto();
 		List<BookBatchQueryReqDto.ElecBookReqDto> elecBookList = new ArrayList<>();
-		//商户账簿信息 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿 06 冻结账簿 07 在途账簿
-		elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
-		if(orderType.equals(OrderTypeEnum.PAY.getCode())){ //00-支付 平台
+		if(orderType.equals(OrderTypeEnum.PAY.getCode())
+				&& BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){ //00-支付 平台
 			log.info("查平台信息!");
 			R coreResult = coreFeign.getPTDetail(SecurityConstants.FROM_IN);
 			log.info("查平台信息出参{}",coreResult);
@@ -95,9 +123,12 @@ public class AccountManage {
 				return R.failed("查平台信息失败");
 			}
 			Map coreOrganInfo = (Map) coreResult.getData();
+			//商户账簿信息 01-收款账簿，02-退款备付金账簿，03-营销账簿，04-服务费账簿，05-资金账簿 06 冻结账簿 07 在途账簿
+			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.PLATFORM.getCode(),coreOrganInfo.get("organId").toString(),orderLogPay.getGalleryId(),AcctBookTypeEnum.PLAT_BOOK.getCode()));
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(), AcctBookTypeEnum.PEND_BOOK.getCode()));
 		}else if(orderType.equals(OrderTypeEnum.REFUND.getCode())){ //01-退款 资方
+			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(),AcctBookTypeEnum.REFUND_PRE_BOOK.getCode()));
 			elecBookList.add(new BookBatchQueryReqDto.ElecBookReqDto(BlngSrcTpEnum.MERCHANT.getCode(),orderLogPay.getMerchantId(),orderLogPay.getGalleryId(), AcctBookTypeEnum.FREE_BOOK.getCode()));
 			//资方已放款完成
 			if (BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())

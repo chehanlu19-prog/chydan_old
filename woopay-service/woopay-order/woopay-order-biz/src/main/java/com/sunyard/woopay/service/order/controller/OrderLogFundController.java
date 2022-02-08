@@ -20,9 +20,12 @@ package com.sunyard.woopay.service.order.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.service.order.dto.OrderLogFundDto;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
@@ -60,7 +63,26 @@ public class OrderLogFundController {
     @GetMapping("/page")
     @PreAuthorize("@pms.hasPermission('data_orderlogfund_view')")
     public R getOrderLogFundPage(Page page, OrderLogFundDto orderLogFund) {
-        return R.ok(orderLogFundService.pageInfo(page,orderLogFund));
+        return R.ok(orderLogFundService.pageInfo(page, orderLogFund));
+    }
+
+    /**
+     * 分页查询
+     *
+     * @param page         分页对象
+     * @param orderLogFund 资金操作订单流水表
+     * @return
+     */
+    @ApiOperation(value = "商户分页查询", notes = "商户分页查询")
+    @GetMapping("/mchnt/page")
+    @PreAuthorize("@pms.hasPermission('mchnt_data_orderlogfund_view')")
+    public R getOrderLogFundPageWithMchnt(Page page, OrderLogFundDto orderLogFund) {
+        WoopayUser user = SecurityUtils.getUser();
+        if (!StringUtils.equals(user.getOrganType(), "M")) {
+            return R.failed("非法用户");
+        }
+        orderLogFund.setBlngSrcTp(user.getOrganType());
+        return R.ok(orderLogFundService.pageInfo(page, orderLogFund));
     }
 
 
@@ -151,6 +173,30 @@ public class OrderLogFundController {
     @ApiOperation(value = "更新充值订单", notes = "更新充值订单")
     @PostMapping(value = "/recharge/update")
     R<Boolean> updateOrderLogFund(@RequestBody OrderLogFund orderLogFund) {
+        orderLogFund.setUpdatedTime(LocalDateTime.now());
+        return R.ok(orderLogFundService.updateById(orderLogFund));
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "查询提现订单", notes = "查询提现订单")
+    @RequestMapping(value = "/withdraw/query")
+    public R<OrderLogFund> queryWithdraw(@RequestParam("outOrderId") String outOrderId) {
+        return R.ok(orderLogFundService.queryWithdraw(outOrderId));
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "记录提现订单", notes = "记录提现订单")
+    @PostMapping(value = "/withdraw/save")
+    R<Boolean> saveWithdraw(@RequestBody OrderLogFund orderLogFund) {
+        orderLogFund.setCreatedTime(LocalDateTime.now());
+        orderLogFund.setUpdatedTime(LocalDateTime.now());
+        return R.ok(orderLogFundService.save(orderLogFund));
+    }
+
+    @Inner(value = false)
+    @ApiOperation(value = "更新提现订单", notes = "更新提现订单")
+    @PostMapping(value = "/withdraw/update")
+    R<Boolean> updateWithdraw(@RequestBody OrderLogFund orderLogFund) {
         orderLogFund.setUpdatedTime(LocalDateTime.now());
         return R.ok(orderLogFundService.updateById(orderLogFund));
     }

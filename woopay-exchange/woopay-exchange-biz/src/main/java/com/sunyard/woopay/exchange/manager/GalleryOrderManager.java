@@ -1,34 +1,33 @@
 package com.sunyard.woopay.exchange.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
-import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
-import com.sunyard.woopay.credit.dto.req.AntifraudDataDto;
-import com.sunyard.woopay.credit.dto.req.CustBorrowApplyReqDto;
-import com.sunyard.woopay.credit.dto.req.OrderInfoDto;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
-import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
-import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.po.CustNameResultDto;
-import com.sunyard.woopay.exchange.dto.ScenesInfoDto;
-import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
+import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
+import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.exchange.dto.DevcInfo;
+import com.sunyard.woopay.exchange.dto.OrderPayReqDto;
+import com.sunyard.woopay.exchange.dto.OrderPayRespDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecAcctQueryRespDto;
 import com.sunyard.woopay.service.calc.api.feign.TxnBaseFeign;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
@@ -39,12 +38,12 @@ import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.dto.response.PayApiResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.CustNameQueryDto;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
+import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringEscapeUtils;
@@ -55,12 +54,11 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * @Description:
+ * @Description:支付通道下单
  * @Auther: li.xiang
  * @create: 2021/12/3
  */
@@ -135,7 +133,7 @@ public class GalleryOrderManager {
         log.info("收到订单服务返回的支付订单信息：【{}】", respDto);
 
         //校验查询出来的订单信息
-		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getOrderPayAmt())!=0){
+		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getPayAmt())!=0){
 			log.info("支付金额和订单应付金额不符");
 			throw new OrderPayDealException(OrderPayDealError.ORDER_PAY_AMT_ERROR);
 		}
@@ -148,20 +146,26 @@ public class GalleryOrderManager {
 		}
 		//根据客户号查询客户名称
 		respDto.setCustomerId(reqContentDto.getCustomer());
-		CustNameResultDto custNameResultDto = new CustNameResultDto();
-		CustNameQueryDto custNameQueryDto = new CustNameQueryDto();
-		custNameQueryDto.setCustomerId(reqContentDto.getCustomer());
-		R r1 = coreFeign.queryCustNameById(custNameQueryDto);
+		CoreCustomerInf coreCustomerInfResp = null;
+		CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
+		coreCustomerInf.setCustomerId(reqContentDto.getCustomer());
+		R<CoreCustomerInf> r1 = coreFeign.queryCustomerInfByCondition(coreCustomerInf);
 		if(r1.isSuccess()){
-			custNameResultDto = ConvertUtils.convertData(r1.getData(),CustNameResultDto.class);
-			respDto.setCustomerName(custNameResultDto.getCustomerName());
+			coreCustomerInfResp = r1.getData();
+			respDto.setCustomerName(coreCustomerInfResp.getCustomerName());
 		}
-        //如果是支付单，则校验商户和客户的额度是否充足；如果是还款单付款，则去信贷中心查询借据和还款计划，确定可以还款
+        //如果是支付单，则校验商户和客户的额度是否充足
         if(respDto.getBizType().equals("01")){
-            log.info("进行分期支付，冻结额度信息");
-			borrowApply(respDto);
+            log.info("进行分期支付");
+            //商户额度冻结
+			mchFreeze(respDto);
         }else if(respDto.getBizType().equals("00")){
 			log.info("进行全额支付");
+        	//风险控制--风控支用
+			if(r1.isSuccess() && coreCustomerInfResp.getIdCardInfo() !=null){
+				riskSpend(respDto,coreCustomerInfResp,reqContentDto);
+			}
+
         }
         return respDto;
     }
@@ -228,17 +232,57 @@ public class GalleryOrderManager {
 		}
 	}
 
-    /**
-     * 客户借款申请，冻结额度
-     */
-    private void borrowApply(PayOrderQueryInfoRespDto orderLogPay) {
-    	if(orderLogPay.getQuotaUpdateStatus()!=null && ("00").equals(orderLogPay.getQuotaUpdateStatus())){
-			log.info("已发起借款申请，不再重复发起！");
+	/**
+	 * 调风控支用接口---全额付时，需调风控支付接口
+	 */
+	private void riskSpend(PayOrderQueryInfoRespDto respDto,CoreCustomerInf customerInf,OrderPayReqDto reqContentDto){
+		RiskSpendReqDto riskSpendReqDto = new RiskSpendReqDto();
+		//证件信息
+		JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
+		riskSpendReqDto.setIdNo(idCardJson.getString("idNo"));
+		riskSpendReqDto.setPhoneNumber(customerInf.getPhoneNumber());
+		riskSpendReqDto.setCanStage("N");
+		riskSpendReqDto.setCustomerId(respDto.getCustomerId());
+		riskSpendReqDto.setCustomerName(respDto.getCustomerName());
+		riskSpendReqDto.setOrderId(respDto.getOrderId());
+		riskSpendReqDto.setOtherInfo(JSONUtil.toJsonStr(reqContentDto.getDevcInfo()));
+		//全额付，调分控支用接口，调借款申请借款，并更新订单信息为分期付
+		log.info("风控支用 请求信贷中心参数{}", JSONUtil.toJsonStr(riskSpendReqDto));
+		R<RiskSpendRespDto> resultBySpend = intoFeign.riskSpend(riskSpendReqDto);
+		log.info("风控支用 信贷中心返回结果{}", JSONUtil.toJsonStr(resultBySpend));
+		if(!resultBySpend.isSuccess()){
+			throw new OrderPayDealException(resultBySpend.getCode()+"",resultBySpend.getMsg());
+		}
+		//如果不能支付，报错风控支用失败，则直接返回
+		if(CanStageEnum.NO.getCode().equals(resultBySpend.getData().getAllowPay())){
+			log.info("风控支用接口返回结果：不能支付");
+			throw new OrderPayDealException(OrderPayDealError.ORDER_RISK_ERROR);
+		}
+
+	}
+	/**
+	 * 商户额度冻结
+	 */
+	private void mchFreeze(PayOrderQueryInfoRespDto orderLogPay) {
+		if(orderLogPay.getQuotaUpdateStatus()!=null && QuotaChangeEnum.FREEZE.getCode().equals(orderLogPay.getQuotaUpdateStatus())){
+			log.warn("已发起商户额度冻结，不再重复冻结！");
 			return;
 		}
-    	//计算贷款金额
+		//计算贷款金额
 		BigDecimal amt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt());
-        //调信贷接口进行额度冻结
+		//冻结商户额度
+		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
+		changeReqDto.setChangeAmout(amt);
+		changeReqDto.setCustomerId(orderLogPay.getCustomerId());
+		changeReqDto.setMerchantId(orderLogPay.getMerchantId());
+		changeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
+		log.info("调信贷中心解除冻结入参:{}",changeReqDto);
+		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
+		if(result.isFail()){
+			log.error("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
+			throw new OrderPayDealException(result.getCode()+"",result.getMsg());
+		}
+      /*  //调信贷接口进行额度冻结
 		CustBorrowApplyReqDto custBorrowApplyReqDto = new CustBorrowApplyReqDto();
 		BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
 		//设备信息
@@ -270,63 +314,22 @@ public class GalleryOrderManager {
 		log.info("客户借款申请出参：{}",borrowApplyResult);
 		if(!borrowApplyResult.isSuccess()){
 			throw new OrderPayDealException(borrowApplyResult.getCode()+"",borrowApplyResult.getMsg());
-		}
-        //更新订单中心的额度冻结状态
-        PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
-        payOrderUpdateReqDto.setQuotaUpdateStatus("00");
+		}*/
+		//更新订单中心的额度冻结状态
+		PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+		payOrderUpdateReqDto.setQuotaUpdateStatus(QuotaChangeEnum.FREEZE.getCode());
 		payOrderUpdateReqDto.setFunderPayAmt(amt);
-        payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
-        R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
-        if(!upResult.isSuccess()){
-            throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
-        }
-    }
-
-    /**
-     * 校验还款信息:去信贷中心查询借据和还款计划，确定可以还款
-     */
-    private PayOrderQueryInfoRespDto validateRepayInfo(PayOrderQueryInfoRespDto orderLogPay) {
-        //查询还款订单信息
-        List<OrderLogPay> orderLogPayRepayList = new ArrayList<>();
-        Map<String,Object> map = new HashMap<>();
-        map.put("repayOriOrderId",orderLogPay.getOrderId());
-        map.put("orderStatus","00");//查询已下单未支付的还款交易
-        // TODO: 2021/12/9
-        orderLogPayRepayList = null;//根据map查询订单信息，暂无接口，以后处理
-        if(orderLogPayRepayList == null || orderLogPayRepayList.size() == 0){
-            //不存在需支付的还款订单信息
-            throw new OrderPayDealException(OrderPayDealError.NO_SH_REPAY_ORDER_ERROR);
-        }
-        //查询借据和还款计划
-        RepaymentPlanReqDto repaymentPlanReqDto = new RepaymentPlanReqDto();
-        repaymentPlanReqDto.setOrderId(orderLogPay.getOrderId());
-        repaymentPlanReqDto.setCustomerId(orderLogPay.getCustomerId());
-        ResponseDto<List<RepayPlanListRespDto>> responseDto = intoFeign.repaymentPlanQueryInner(repaymentPlanReqDto);
-        if(responseDto == null){
-            //借据和还款计划查询失败
-            throw new OrderPayDealException(OrderPayDealError.CREDIT_SERVICE_ERROR);
-        }
-        List<RepayPlanListRespDto> repaymentPlanList = responseDto.getBizContent();
-        if(repaymentPlanList.size() == 0){
-            //还款订单对应的借据和还款计划不存在
-            throw new OrderPayDealException(OrderPayDealError.NO_REPAYMENT_PLAN_ERROR);
-        }
-        if(orderLogPayRepayList.size() != 1){
-            //借据还款计划生成异常
-            throw new OrderPayDealException(OrderPayDealError.REPAYMENT_PLAN_ERROR);
-        }
-        if(orderLogPayRepayList.size() != repaymentPlanList.size()){
-            //借据还款计划生成和还款订单信息不一致
-            throw new OrderPayDealException(OrderPayDealError.ORDER_INFO_AND_REPAYMENT_PLAN_ERROR);
-        }
-        return orderLogPay;
-    }
-
+		payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
+		R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+		if(!upResult.isSuccess()){
+			throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
+		}
+	}
 
     /**
      * 去支付通道下支付单
      */
-    private OrderPayRespDto customerPay( PayOrderQueryInfoRespDto orderLogPay,OrderPayReqDto reqContentDto) throws Exception {
+    private OrderPayRespDto customerPay( PayOrderQueryInfoRespDto orderLogPay,OrderPayReqDto reqContentDto) {
 		//计算各类费用
 		PayOrderQueryInfoRespDto feeDto =calclateFee(orderLogPay,reqContentDto);
 
@@ -334,7 +337,7 @@ public class GalleryOrderManager {
         PayApiDto payApiDto = new PayApiDto();
         //主要参数
         payApiDto.setPayerUserID(orderLogPay.getCustomerId());//付款用户 ID
-        payApiDto.setAmount(String.valueOf(orderLogPay.getOrderPayAmt()));//支付金额
+        payApiDto.setAmount(String.valueOf(orderLogPay.getPayAmt()));//支付金额
 		payApiDto.setGoodsTag("");//订单优惠标记
         payApiDto.setPlatformName(platformName);//平台名称
         payApiDto.setHasSubsequentSplit("");//是否有后续分账，1-否(默认)，2-是
@@ -342,21 +345,30 @@ public class GalleryOrderManager {
         payApiDto.setRemark("");//备注
         payApiDto.setDeductionSettlementFlag("");//实时扣收手续费挂账的结算标识
 		payApiDto.setOrderNo(orderLogPay.getOrderId());
+		payApiDto.setExpirePeriod(orderLogPay.getReserve3());
         //设置商品名称：使用订单中商品信息list的第一条数据的商品名称
-        JSONArray jsonArray = JSONArray.parseArray(orderLogPay.getGoodInfoList());
-        if(jsonArray.size()==0){
-			orderPayRespDto.setResult("F");//处理结果
-			orderPayRespDto.setResultMsg("订单中的商品信息不全");//结果描述
-			return orderPayRespDto;
-        }
+		// 2022-01-17 不判断商品信息list是否大于0
+//        JSONArray jsonArray = JSONArray.parseArray(orderLogPay.getGoodInfoList());
+//        if(jsonArray.size()==0){
+//			orderPayRespDto.setResult("F");//处理结果
+//			orderPayRespDto.setResultMsg("订单中的商品信息不全");//结果描述
+//			return orderPayRespDto;
+//        }
 //        GoodInfo goodInfo = ConvertUtils.convertData((JSONObject) jsonArray.get(0),GoodInfo.class);
 //        payApiDto.setGoodsName(goodInfo.getGoodName());
 
-		if(orderLogPay.getSubject().length() > 5){
+		// update by zhangxin at 20220124: 标题字段长度过长截取
+		int subjectByteLength = StringUtils.getByteLength(orderLogPay.getSubject());
+		if (subjectByteLength > 64) {
+			payApiDto.setGoodsName(orderLogPay.getSubject().substring(0, 32));
+		}else{
+			payApiDto.setGoodsName(orderLogPay.getSubject());
+		}
+		/*if(orderLogPay.getSubject().length() > 5){
 			payApiDto.setGoodsName(orderLogPay.getSubject().substring(0, 5));
 		} else {
 			payApiDto.setGoodsName(orderLogPay.getSubject());
-		}
+		}*/
         //设置收款用户信息参数
         ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
         elecAcctQueryReqDto.setBlngSrcTp("M");
@@ -395,12 +407,37 @@ public class GalleryOrderManager {
 			payApiDto.setPayeeAccountNumber("");
 			//组分账结算域
 			ArrayList<SplitItem> splitItems = new ArrayList<>();
-			//手续费分账结算域-金额为0时则不送手续费的分账结算域
+		/*	//注释原代码
 			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)==1){
 				SplitItem splitGalleryFee = new SplitItem();
 				splitGalleryFee.setSplitTxSN(sequence.nextNo());
 				splitGalleryFee.setSplitUserID("007441");
 				splitGalleryFee.setSplitAccountNumber("0001");
+				splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
+				splitItems.add(splitGalleryFee);
+			}*/
+			//手续费分账结算域-金额为0时则不送手续费的分账结算域
+			if(feeDto.getGalleryFeeAmt().compareTo(BigDecimal.ZERO)==1){
+				R coreResult = coreFeign.getPTDetail(SecurityConstants.FROM_IN);
+				log.info("查平台信息出参{}",coreResult);
+				if(coreResult.isFail() || coreResult.getData() == null){
+					throw new OrderException("查平台信息失败"+coreResult.getMsg());
+				}
+				//CoreOrganInfo coreOrganInfo =ConvertUtils.convertData(coreResult.getData(),CoreOrganInfo.class);
+				Map coreOrganInfo = (Map) coreResult.getData();
+				//查询营销付款账户
+				BookQueryReqDto bookQueryReqDto = new BookQueryReqDto();
+				bookQueryReqDto.setBlngSrcId(coreOrganInfo.get("organId").toString());
+				bookQueryReqDto.setBookType(AcctBookTypeEnum.CHANNEL_FEE_BOOK.getCode());
+				log.info("营销查询付款账户信息入参：{}",bookQueryReqDto);
+				R<BookQueryRespDto> platResult = accountServiceFeign.findElecBook(bookQueryReqDto, SecurityConstants.FROM_IN);
+				log.info("营销查询付款账户信息出参：{}",platResult);
+				if(platResult.isFail() || platResult.getData() == null){
+					throw new OrderException("查询到平台通道手续费账户信息："+platResult.getMsg());
+				}
+				SplitItem splitGalleryFee = new SplitItem();
+				splitGalleryFee.setSplitTxSN(sequence.nextNo());
+				splitGalleryFee.setSplitUserID(platResult.getData().getOutUserId());
 				splitGalleryFee.setSplitAmount(feeDto.getGalleryFeeAmt().toString());
 				splitItems.add(splitGalleryFee);
 			}
@@ -427,7 +464,7 @@ public class GalleryOrderManager {
             }*/
 			payApiDto.setRedirectSource("40");
 			payApiDto.setPayWay("51");
-			payApiDto.setDeductionSettlementFlag("0001");
+//			payApiDto.setDeductionSettlementFlag("0001");
             //用户ip，使用订单中IP及其他设备信息里的IP地址
             if(StringUtils.isEmpty(orderLogPay.getDevcInfo())){
 				orderPayRespDto.setResult("F");//处理结果

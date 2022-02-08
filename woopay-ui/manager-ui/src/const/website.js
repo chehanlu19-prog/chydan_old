@@ -1,5 +1,7 @@
 export default {
-  title: '拆蛋付管理中心',
+  title: '拆蛋管理中心',
+  titleM: '商户管理中心',
+  titleF: '资方管理中心',
   subtitle: 'woopay',
   copyright: 'Copyright © 2021 chydan.com. All rights reserved.',
   isFirstPage: true,// 配置首页不可关闭

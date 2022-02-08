@@ -1,0 +1,5 @@
+xxl:
+  job:
+    executor:
+      appname:   #若不配置则默认取当前服务名称
+      port: 9122

@@ -5,8 +5,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
-import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
-import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.credit.dto.resp.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -97,7 +96,7 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/customer/refund/apply")
-	R custRefundApply(@RequestBody CustRefundApplyReqDto req);
+	R custRefundApply(@RequestBody CustRefundApplyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 	/**
 	 * 客户退款通知
 	 * @return
@@ -116,15 +115,14 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/cr/merchant/refund/notify")
-	R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req);
+	R mchRefundNotify(@RequestBody MchRefundNotifyReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 根据还款计划编号查询还款计划
-     *
      * @return
      */
     @PostMapping("/credit/repayment/query/repayPlanId")
-    ResponseDto queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
+	R queryRepaymentById(@RequestParam("repayPlanId") String repayPlanId);
 
 
     /**
@@ -146,4 +144,55 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/credit/repayment/plan/create")
 	R planCreat(@RequestBody RepaymentPlanCreateReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 还款更新借据及还款计划
+	 */
+	@PostMapping("/cr/repayment/plan/update")
+	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 订阅通知
+	 */
+	@PostMapping("/cr/subscribe")
+	R subscribe(@RequestBody SubscribeReqDto reqDto);
+
+	/**
+	 * 查询14天内的待还款还款计划
+	 */
+	@PostMapping("/credit/repayment/within/14days")
+	R repayPlanQueryWithin14Days();
+
+	/**
+	 * 退款成功
+	 */
+	@PostMapping("/credit/repayment/refund")
+	R refund(@RequestBody RefundReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+
+	/**
+	 * 判断额度是否足够
+	 */
+	@PostMapping("/cr/quato/is/enough")
+	R<QuatoIsEnoughRespDto> quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto);
+
+
+	/**
+	 * 可支付时更新订单信息
+	 */
+	@PostMapping("/cr/update/orderInfo/before/pay")
+	R<UpdateOrderInfoBeforePayRespDto> updateOrderInfoBeforePay(@RequestBody UpdateOrderInfoBeforePayReqDto reqDto);
+
+	/**
+	 * 风控支用接口
+	 */
+	@PostMapping("/credit/risk/spend")
+	R<RiskSpendRespDto> riskSpend(@RequestBody RiskSpendReqDto reqDto);
+
+	/**
+	 * 借款申请取消通知
+	 * @return
+	 */
+	@PostMapping("/cr/customer/borrow/cancel")
+	R borrowCancel(@RequestBody CustBorrowCancelReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
 }

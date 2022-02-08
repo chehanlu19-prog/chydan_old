@@ -7,6 +7,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,15 @@ public interface WoopayOrderFeign {
      */
     @PostMapping("/ord/pay/update")
     R updateById(@RequestBody PayOrderUpdateReqDto reqDto);
+
+    /**
+     * 修改支付订单流水表
+     *
+     * @param reqDto 有From_in
+     * @return
+     */
+    @PostMapping("/ord/pay/update")
+    R updateByIdAddFromIn(@RequestBody PayOrderUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 创建支付订单流水表
@@ -60,13 +70,16 @@ public interface WoopayOrderFeign {
     @PostMapping("/ord/pay/query/info")
     R payOrderQueryInfo(@RequestBody PayOrderQueryReqDto reqDto);
 
+	@PostMapping("/ord/pay/query/info")
+	R payOrderQueryInfoAddFromIn(@RequestBody PayOrderQueryReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
     /**
      * 查询支付订单列表
      *
      * @param reqDto
      * @return
      */
-    @PostMapping("/ord/pay/batch")
+    @PostMapping("/ord/pay/query/batch")
     R payOrderQueryBatch(@RequestBody PayOrdQryBatchReqDto reqDto);
 
     /**
@@ -79,13 +92,22 @@ public interface WoopayOrderFeign {
     R payResultNotify(@RequestBody PayResultnNotifyReqDto reqDto);
 
     /**
-     * 创建订单调整记录表
+     * 创建支付订单调整记录表
      *
      * @param reqDto
      * @return
      */
     @PostMapping("/ord/adjust/create")
-    R adjustCreate(@RequestBody AdjustCreateReqDto reqDto);
+    R payAdjustCreate(@RequestBody AdjustCreateReqDto reqDto);
+
+    /**
+     * 创建还款订单调整记录表
+     *
+     * @param reqDto
+     * @return
+     */
+    @PostMapping("/order/adjust/create")
+    R repayAdjustCreate(@RequestBody AdjustCreateReqDto reqDto);
 
     /**
      * 创建订单支付通道流水表
@@ -145,7 +167,7 @@ public interface WoopayOrderFeign {
      *
      * @return
      */
-    @PostMapping("/order/payment/create")
+    @PostMapping("/order/repayment/create")
     R orderRepaymentCreate(@RequestBody OrderPaymentCreateReqDto req);
 
     /**
@@ -165,19 +187,85 @@ public interface WoopayOrderFeign {
 
     /**
      * 对账支付订单查询
+     *
      * @param pageQueryRecon
      * @param from
      * @return
      */
-    @PostMapping( value = "/ord/pay/recon/page/query" )
+    @PostMapping(value = "/ord/pay/recon/page/query")
     R<List<OrderLogPay>> payOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 对账退款订单查询
+     *
      * @param pageQueryRecon
      * @param from
      * @return
      */
-    @PostMapping( value = "/order/refund/recon/page/query" )
+    @PostMapping(value = "/order/refund/recon/page/query")
     R<List<OrderLogRefund>> refundOrderReconQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon, @RequestHeader(SecurityConstants.FROM) String from);
+
+    /**
+     * 还款订单查询
+     *
+     * @param req
+     * @return
+     */
+    @PostMapping(value = "/order/repay/query/info")
+    R rePayOrderQueryInfo(@RequestBody PayOrderQueryReqDto req);
+
+    /**
+     * 通过还款计划查询员订单信息
+     *
+     * @param pageQueryRecon
+     * @return
+     */
+    @PostMapping(value = "/ord/pay/query/repay/plan")
+    R<OrderLogPay> payOrderQueryByPlanId(@RequestBody String repayPlanId);
+
+
+    /**
+     * 查询静态码支付订单流水表---校验订单
+     *
+     * @param reqDto
+     * @return
+     */
+    @PostMapping("/ord/pay/static/query")
+    R payStaticOrderQuery(@RequestBody PayStaticOrderQueryReqDto reqDto);
+
+
+    /**
+     * 创建静态码支付订单流水表
+     *
+     * @param reqDto
+     * @return
+     */
+    @PostMapping("/ord/pay/static/create")
+    R payStaticOrderCreate(@RequestBody PayStaticOrderCreateReqDto reqDto);
+
+    /**
+     * 查询静态码支付订单流水表
+     *
+     * @param reqDto
+     * @return
+     */
+    @PostMapping("/ord/pay/static/query/info")
+    R payStaticOrderQueryInfo(@RequestBody PayStaticOrderQueryReqDto reqDto);
+
+    @RequestMapping(value = "/orderlogfund/withdraw/query")
+    R<OrderLogFund> queryWithdraw(@RequestParam("outOrderId") String outOrderId);
+
+
+    @PostMapping(value = "/orderlogfund/withdraw/save")
+    R<Boolean> saveWithdraw(@RequestBody OrderLogFund orderLogFund);
+
+    @PostMapping(value = "/orderlogfund/withdraw/update")
+    R<Boolean> updateWithdraw(@RequestBody OrderLogFund orderLogFund);
+
+	/**
+	 * 根据订单号主动查询支付结果
+	 * @return
+	 */
+	@PostMapping(value = "/ord/query/pay/result")
+	R<PayOrderQueryInfoRespDto> queryPayResult(@RequestParam("orderId") String orderId);
 }

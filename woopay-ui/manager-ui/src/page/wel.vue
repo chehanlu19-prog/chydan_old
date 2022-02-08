@@ -1,7 +1,82 @@
 <template>
   <div>
-    <basic-container>
-      <div class="banner-text">
+      <template v-if="userInfo.organType=='M' || userInfo.organType=='F' ">
+        <el-card class="mB20">
+          <div class="dashboard mB20">工作台</div>
+          {{hello()}}{{userInfo.organName}}，祝您生意兴隆！
+        </el-card>
+       <!-- <basic-container>-->
+        <el-card class="wl-card">
+          <div slot="header" class="clearfix">
+            <svg class="icon" aria-hidden="true">
+              <use xlink:href="#icon-kuaijie"></use>
+            </svg>
+            <span style="margin-left: 10px">快捷操作</span>
+          </div>
+          <el-row :gutter="10">
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="menuList.indexOf('/order/orderlogpay_M/index')!=-1 && menuList.indexOf('/order/orderlogpay_M/index1')==-1">
+              <div class="colDiv"  @click="toLink('/order/orderlogpay_M/index')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-xianshangtuikuan"></use>
+                </svg>
+                <div>退款</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"   v-if="menuList.indexOf('/order/orderlogpay_M/index1')!=-1 && menuList.indexOf('/order/orderlogpay_M/index')==-1">
+              <div class="colDiv" @click="toLink('/order/orderlogpay_M/index1')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-xianshangtuikuan"></use>
+                </svg>
+                <div>退款</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="menuList.indexOf('/order/orderlogpay_M/index')!=-1 && menuList.indexOf('/order/orderlogpay_M/index1')!=-1">
+              <div class="colDiv"  @click="toLink('/order/orderlogpay_M/index')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-xianshangtuikuan"></use>
+                </svg>
+                <div>{{menuList.indexOf('/order/orderlogpay_M/index')?'线上退款':'线下退款'}}</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="menuList.indexOf('/order/orderlogpay_M/index')!=-1 && menuList.indexOf('/order/orderlogpay_M/index1')!=-1">
+              <div class="colDiv"  @click="toLink('/order/orderlogpay_M/index1')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-xianshangtuikuan"></use>
+                </svg>
+                <div>{{menuList.indexOf('/order/orderlogpay_M/index1')?'线下退款':'线上退款'}}</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6" v-if="userInfo.organType=='M'">
+              <div class="colDiv" @click="toLink('')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-duizhang-96"></use>
+                </svg>
+                <div>对账</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="permissions.account_acctinfomain_view_mf && userInfo.organType=='F'">
+              <div class="colDiv" @click="toLink('/account/acctinfomain/capital/index')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-chongzhi"></use>
+                </svg>
+                <div>充值</div>
+              </div>
+            </el-col>
+            <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6"  v-if="permissions.account_acctinfomain_view_mf && userInfo.organType=='M'">
+              <div class="colDiv" @click="toLink('/account/acctinfomain/merchant/index')">
+                <svg class="icon" aria-hidden="true">
+                  <use xlink:href="#icon-chongzhi"></use>
+                </svg>
+                <div>充值</div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
+       <!-- </basic-container>-->
+      </template>
+      <template v-else>
+        <basic-container>
+        <div class="banner-text">
         <span>
           <a href="https://avue.top/#/pay" target="_blank">
             <img src="https://img.shields.io/badge/Avue-2.6.15-green.svg" alt="Build Status">
@@ -9,9 +84,9 @@
           <img src="https://img.shields.io/badge/Spring%20Boot-2.5.2.RELEASE-yellowgreen.svg" alt="Downloads">
           <img src="https://img.shields.io/badge/Spring%20Cloud-2020.0.3-blue.svg" alt="Coverage Status">
         </span>
-        <br>
+          <br>
 
-        <span>
+          <span>
           <el-collapse v-model="activeNames">
             <el-collapse-item  name="1">
               <div>基于Spring Cloud Gateway</div>
@@ -52,14 +127,18 @@
             </el-collapse-item>
           </el-collapse>
         </span>
-      </div>
+        </div>
+        </basic-container>
+      </template>
 
-    </basic-container>
+
+
+
   </div>
 </template>
 
 <script>
-import { mapGetters } from 'vuex'
+import { mapGetters,mapState } from 'vuex'
 
 export default {
   name: 'Wel',
@@ -74,9 +153,41 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['website'])
+    ...mapGetters(['website','permissions','menu']),
+    ...mapState({
+      userInfo: (state) => state.user.userInfo,
+    }),
+    menuList() {
+      return this.ListData(this.menu,-1)
+    },
   },
   methods: {
+    ListData(data,pid){
+      return data.reduce((arr, { id, name, children = [],path }) =>
+        arr.concat([path], this.ListData(children, id)), [])
+    },
+    toLink(path){
+      if(path){
+        this.$router.push(path)
+      }else{
+        this.$message.warning('敬请期待！')
+      }
+    },
+    hello(){
+      var now = new Date();
+      var hour = now.getHours();
+      var h = "您好！";
+      if(hour < 6){h = "凌晨好！"}
+      else if (hour < 9){h = "早上好！"}
+      else if (hour < 12){h = "上午好！"}
+      else if (hour < 14){h = "中午好！"}
+      else if (hour < 17){h = "下午好！"}
+      else if (hour < 19){h = "傍晚好！"}
+      else if (hour < 22){h = "晚上好！"}
+      else {h = "夜里好！"}
+
+      return h;
+    },
     getData() {
       if (this.count < this.DATA.length - 1) {
         this.count++
@@ -127,8 +238,40 @@ export default {
   }
 }
 </script>
+<style>
+  .icon {
+    width: 28px;
+    height: 28px;
+    vertical-align: -0.5em;
+    fill: currentColor;
+    overflow: hidden;
+  }
+</style>
 
 <style scoped="scoped" lang="scss">
+  .colDiv{
+    text-align: center;
+    padding: 20px;
+    cursor: pointer;
+    .icon{
+      width: 36px;
+      height: 36px;
+      margin-bottom: 10px;
+    }
+  }
+  .colDiv:hover{
+    box-shadow: 0 0 6px 0 #1890ff;
+  }
+  .wl-card{
+    margin: 20px;
+  }
+  .mB20{
+    margin-bottom: 20px;
+  }
+  .dashboard{
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
   .el-collapse-item__header {
     display: block !important;
   }

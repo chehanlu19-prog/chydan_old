@@ -76,7 +76,7 @@
                 }, params, this.searchForm )).then(response => {
                   let arr = [...response.data.data.records];
                   for(let item of arr){
-                    item.sysKey = JSON.parse(item.sysKey).key;
+                    item.organKey = JSON.parse(item.organKey).key;
                   }
                   this.tableData=arr
                     this.page.total = response.data.data.total

@@ -20,14 +20,21 @@
 package com.sunyard.woopay.admin.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.admin.api.dto.SysDeptDto;
 import com.sunyard.woopay.admin.api.entity.SysDept;
 import com.sunyard.woopay.admin.api.entity.SysDeptRelation;
 import com.sunyard.woopay.admin.service.SysDeptRelationService;
 import com.sunyard.woopay.admin.service.SysDeptService;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import io.swagger.annotations.Api;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,6 +53,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @RequestMapping("/dept")
 @Api(value = "dept", tags = "部门管理模块")
+@Slf4j
 public class SysDeptController {
 
     private final SysDeptRelationService relationService;
@@ -69,8 +77,12 @@ public class SysDeptController {
      * @return 树形菜单
      */
     @GetMapping(value = "/tree")
-    public R getTree(@RequestParam(value = "organType", required = false) String organType, @RequestParam(value = "organId", required = false) String organId) {
-        return R.ok(sysDeptService.selectTree(organType, organId));
+    public R getTree(@RequestParam(value = "organType", required = false) String organType, @RequestParam(value = "organId", required = false) String organId, @RequestParam(value = "deptType", required = false) String deptType) {
+        WoopayUser woopayUser = SecurityUtils.getUser();
+        if(!StringUtils.equals(woopayUser.getOrganType(), OrganTypeEnum.PLATFORM.getType())){
+            organType = woopayUser.getOrganType();
+        }
+        return R.ok(sysDeptService.selectTree(organType, organId, deptType));
     }
 
     /**
@@ -122,6 +134,39 @@ public class SysDeptController {
     public R getDescendantList(@PathVariable Integer deptId) {
         return R.ok(
                 relationService.list(Wrappers.<SysDeptRelation>lambdaQuery().eq(SysDeptRelation::getAncestor, deptId)));
+    }
+
+	/**
+	 * 内部接口-查询部门信息
+	 *
+	 * @return
+	 */
+	@Inner(value = false)
+	@PostMapping(value = "/deptInner/query")
+	public R<SysDept> getDeptInfo(@Valid @RequestBody SysDeptDto sysDeptDto) {
+		log.info("内部接口-查询部门信息入参，{}",sysDeptDto);
+		if(StringUtils.isEmpty(sysDeptDto.getOrganId())){
+			return R.failed("机构编号不能为空");
+		}
+		return sysDeptService.getDeptInfo(sysDeptDto);
+	}
+
+    /**
+     * 查询部门信息
+     * @param sysDeptDto
+     * @return
+     */
+    @PostMapping(value = "/query/all")
+    public R querySysDepts(@Valid @RequestBody SysDeptDto sysDeptDto) {
+        if(StringUtils.isEmpty(sysDeptDto.getOrganId())){
+            return R.failed("机构编号不能为空");
+        }
+        if(StringUtils.isEmpty(sysDeptDto.getName())){
+            return R.failed("部门名称不能为空");
+        }
+        return R.ok(sysDeptService.list(Wrappers.<SysDept>lambdaQuery()
+                        .eq(SysDept::getOrganId, sysDeptDto.getOrganId())
+                        .eq(SysDept::getName, sysDeptDto.getName())));
     }
 
 }

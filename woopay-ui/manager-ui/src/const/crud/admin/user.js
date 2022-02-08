@@ -83,16 +83,16 @@ export const tableOption = {
   },{
     type: "select",
     label: '所属机构',
-    prop: 'organName',
+    prop: 'organId',
     dicUrl: '/core/coreorganinfo/all/selectDic',
     editDisabled: true,
+    formslot: true,
     slot: true,
     props: {
           label: 'name',
           value: 'organId'
         },
-    search: true,
-    span: 24
+    span: 24,
   }, {
     label: '所属部门',
     prop: 'deptId',
@@ -105,7 +105,38 @@ export const tableOption = {
       required: true,
       message: '请选择部门',
       trigger: 'change'
-    }]
+    }],
+    control:(val,form)=>{
+      if(val){
+        return {
+          storeId:{
+            display:true
+          },
+        }
+      }else{
+        return {
+          storeId:{
+            display:false
+          },
+        }
+      }
+    },
+  },  {
+    label: '所属门店',
+    prop: 'storeId',
+    formslot: true,
+    slot: true,
+    overHidden: true,
+    span: 24,
+    rules: [],
+    hide:true,
+  },   {
+    label: '所属门店',
+    prop: 'storeName',
+    span: 24,
+    rules: [],
+    editDisplay:false,
+    addDisplay:false,
   }, {
     label: '手机号',
     prop: 'phone',
@@ -117,7 +148,7 @@ export const tableOption = {
       message: '长度在 11 个字符',
       trigger: 'blur'
     }]
-  }, {
+  },{
     label: '角色',
     prop: 'role',
     formslot: true,

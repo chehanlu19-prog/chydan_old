@@ -25,8 +25,9 @@ public enum OrderPayDealError implements EnumAware {
     ORDER_REQ_REPEAT_ERROR("40001012", "请求订单号重复"),
 	ORDER_NO_ERROR("40001013", "订单信息不存在"),
 	ORDER_SETTLE_TYPE_ERROR("40001014", "订单结算类型错误"),
-	CREATE_TOKEN_ERROR("40001015", "TOKEN生成异常"),
-	UPDATE_ORDER_STATUS_ERROR("40001016", "订单状态更新失败"),
+	ORDER_RISK_ERROR("40001015", "订单风控失败，不能支付"),
+	ORDER_CUSTOMER_ID_ERROR("40001016", "还款单的客户号与原支付单的客户号不一致！"),
+
 
 	ORDER_DATA_INSERT_ERROR("40001017", "下单数据入库发生异常"),
 	REQ_ORDID_IS_REPEAT("40001019","请求订单号重复"),
@@ -55,6 +56,7 @@ public enum OrderPayDealError implements EnumAware {
 	MCH_PAY_CHN_ORDER_ACCT_STATUS_ERROR("40001041", "商户线上渠道支付订单记账状态异常"),
 
 	ORDER_REF_AMT_MORE_THAN_ORDER_AMT_ERROR("40001042", "请求退款金额超过原主订单剩余待退金额"),
+	ORDER_REF_DIFF_USER_ORGAN("40002042", "申请退款用户与订单所属机构不一致"),
 	ORDER_HAS_BEEN_REFUND_ERROR("40001043","该笔订单已退款"),
 	ORDER_TXN_AMT_DIF_REF_AMT_ERROR("40001044","请求退款金额与商户支付不一致"),
 	REQ_REF_ORDID_IS_REPEAT_ERROR("40001045","请求退款订单号已存在"),
@@ -65,6 +67,7 @@ public enum OrderPayDealError implements EnumAware {
 	ORDER_FEE_AMT_DEAL_ERROR("40001050","订单手续费处理异常！"),
 	BIZ_SYS_FEE_CONF_NO_ERROR("40001051","系统费率配置不存在！"),
 	ORDER_SERVICE_ERROR("40001052","请求订单服务异常！"),
+	OUT_ORDER_NOT_EXIST("40001052","外部订单号不存在！"),
 	ROUTE_SERVICE_ERROR("40001053","请求路由服务异常！"),
 	INTO_SERVICE_ERROR("40001054","请求进件服务异常！"),
 	ALIPAY_SERVICE_ERROR("40001055","请求支付宝渠道服务异常！"),
@@ -95,6 +98,7 @@ public enum OrderPayDealError implements EnumAware {
 	//woopay新增
 	SOURCE_Id_NO_ERROR("40001078","业务系统信息不存在！"),
 	OUT_ORDER_ID_IS_REPEAT("40001079","外部订单号重复"),
+	ORDER_ID_NOT_EXIST("40001079","平台订单号与外部订单号必须输入一个"),
 	ORI_PAY_ORDER_NO_ERROR("40001080","原支付订单不存在"),
 	ORI_PAY_ORDER_REFUNDED_ERROR("40001081","原支付订单已被退款"),
 	NO_SH_REPAY_ORDER_ERROR("40001082","不存在需支付的还款订单信息"),
@@ -118,6 +122,11 @@ public enum OrderPayDealError implements EnumAware {
 	NO_IP_ERROR("40001100","ip及其他设备信息不存在"),
 	FREEZE_RUOTA_ERROR("40001101","额度冻结失败"),
 	CUST_BORROW_APPLY_FAIL("40001102","客户借款申请异常！"),
+	SUBSCRIBE_FAILD("40001052","订阅通知失败"),
+	CUSTOMER_NOT_FIND("40001053","客户ID不能为空"),
+	SUBSCRIBE_FAILD_PARAM_ERROR("40001053","订阅通知失败,参数值只能为1或2"),
+	CUSTOMER_INFO_NOT_FUNDER("40001054","用户信息不存在"),
+	REPAY_PLAN_ID_IS_REPEAT("40001055","有重复的还款计划编号"),
 
 
 

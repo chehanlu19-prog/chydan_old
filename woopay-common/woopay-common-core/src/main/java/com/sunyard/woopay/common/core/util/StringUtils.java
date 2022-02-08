@@ -1,9 +1,6 @@
 package com.sunyard.woopay.common.core.util;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -69,6 +66,23 @@ public class StringUtils {
             result = org.springframework.util.StringUtils.isEmpty(str);
         }
         return result;
+    }
+
+    /**
+     * 判断所有值都不为空
+     *
+     * @param str 需校验的字符串
+     * @return boolean 字符串为空返回true
+     * @author zhangxin
+     * @date 2018/8/2 16:59
+     */
+    public static boolean isNotEmpty(String... str) {
+        for (String a : str) {
+            if (isEmpty(a)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -628,6 +642,25 @@ public class StringUtils {
         return str.replaceAll(regex, replaceTo).length();
     }
 
+    /**
+     * 获取字符串的字节长度
+     *
+     * @param str
+     * @return int
+     * @author zhangxin
+     * @date 2018/9/10 14:27
+     */
+    public static int getByteLength(String str, int length) {
+        if (isEmpty(str)) {
+            return 0;
+        }
+        // 该正则表达式表示双字节字符，用来匹配汉字
+        String regex = "[^\\x00-\\xff]";
+        // 遇到汉字替换为
+        String replaceTo = "**";
+        return str.replaceAll(regex, replaceTo).length();
+    }
+
     public static String getCardSeqId(String num) {
         int i = 1;
         if (num == null || num == "") {
@@ -683,6 +716,25 @@ public class StringUtils {
     }
 
     /**
+     * 判断是否包含特殊字符
+     *
+     * @param str
+     * @return
+     */
+    public static boolean isContainSpecialCharCpcn(String str) {
+        String regEx = "[~@#$%^&*+';'<>/~！”\"‘]|\n|\r|\t";
+        Pattern p = Pattern.compile(regEx);
+        Matcher m = p.matcher(str);
+        return m.find();
+    }
+
+    public static void main(String[] args) {
+        String str = "开课";
+        boolean result = isContainSpecialCharCpcn(str);
+        System.out.println(result);
+    }
+
+    /**
      * 判断是否符合正则要求
      *
      * @param str
@@ -717,4 +769,37 @@ public class StringUtils {
     public static boolean outLengthRange(String param, int minLength, int maxLength) {
         return isEmpty(param) || param.length() < minLength || param.length() > maxLength;
     }
+
+
+    /**
+     * 根据map替换处理模板中的字段
+     *
+     * @param content
+     * @param contentParamMap
+     * @return
+     */
+    public static String dealTemplate(String content, Map contentParamMap) {
+        Scanner sc = new Scanner(content);
+        StringBuffer buf = new StringBuffer();
+        try {
+            Pattern p = Pattern.compile("[$]([^$]*?)[$]");
+            while (sc.hasNext()) {
+                System.out.println(sc.toString());
+                Matcher m = p.matcher(sc.nextLine());
+                while (m.find()) {
+                    //查找并替换参数
+                    System.out.println(m.group(1));
+                    //从map中根据key获取值
+                    m.appendReplacement(buf, contentParamMap.get(m.group(1)) != null ? contentParamMap.get(m.group(1)).toString() : "");
+                }
+                m.appendTail(buf);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            sc.close();
+        }
+        return buf.toString();
+    }
+
 }

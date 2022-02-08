@@ -2,8 +2,12 @@
   .avue-header,
   .avue-logo,
   .tags-container {
-      background-color: #409EFF;
+      background-image: linear-gradient(to right, #d0ff9a, #52ffeb);
+      /*background-color: #d0ff9a;*/
   }
+ /* .avue-logo{
+    background-color: #d0ff9a;
+  }*/
   .avue-sidebar--tip{
     background-color:transparent;
     color:#333;
@@ -13,14 +17,14 @@
   }
   .avue-logo_title{
     font-weight: 400;
-    color:#fff;
+    color:#000;
   }
   .logo_title,
   .avue-breadcrumb
   {
-      color: #fff ;
+      color: #000 ;
       i {
-          color: #fff;
+          color: #000;
       }
   }
   .avue-top{
@@ -45,7 +49,8 @@
         color:#666 ;
       }
       &.is-active{
-        background-color:#409EFF ;
+        background-image: linear-gradient(to right, #d0ff9a, #52ffeb);
+       /* background-color:#409EFF ;*/
         span,i {
           color:#fff ;
         }
@@ -73,7 +78,7 @@
       }
     }
     .el-menu-item.is-active,.el-submenu__title.is-active{
-      background-color:#409EFF ;
+      background-color:#00cc8f ;
       i,span{
         color:#fff ;
       }
@@ -81,7 +86,7 @@
         display: none;
       }
       &:hover{
-        background-color: #409EFF ;
+        background-color: #00cc8f ;
         i,span{
           color:#fff ;
         }

@@ -4,6 +4,9 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.exchange.dto.PrecreatePayOrderReqDto;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 /**
  * @author wd
  * @program: woopay
@@ -65,6 +68,14 @@ public class Test {
 //
 //	}
 
+	@org.junit.jupiter.api.Test
+	public void test(){
+		Date d = new Date();
+		System.out.println(d);
+		SimpleDateFormat sdf = new SimpleDateFormat("MM-dd");
+		String dateNowStr = sdf.format(new Date());
+		System.out.println("格式化后的日期：" + dateNowStr);
+	}
 
 	public static void main(String[] args) {
 		String jsonstr = "{\n" +

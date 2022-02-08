@@ -66,6 +66,7 @@
     },
     methods: {
       async init(row) {
+        this.formDataProtectAccount = {};
         if (row.userType == "00" || row.userType == "01") {
           await this.$nextTick();
           await getOpenWindowData(row.organId)
@@ -132,6 +133,7 @@
               bankAccountNumber: '',
               bankAccountName: '',
               bankID: '',
+              bankName:'',
               branchName: '',
               bankPhoneNumber: '',
               bankProvince: '',
@@ -190,6 +192,7 @@
               idCardFace: '',
               idCardTna: '',
             }
+
             // 组装数据
             data = {
               organId: this.formDataProtectAccount.organId,
@@ -272,6 +275,7 @@
        * 提交按钮
        **/
       handleSubmit(form, done) {
+        this.formDataProtectAccount.bankName = this.formDataProtectAccount.$bankID;
         addObjEx(this.formatData())
           .then((data) => {
             if (data.data.code == "0") {

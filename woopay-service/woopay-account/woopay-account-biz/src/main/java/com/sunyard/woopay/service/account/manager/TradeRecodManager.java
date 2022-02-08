@@ -1,7 +1,8 @@
 package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.common.core.constant.enums.AcctTradeEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -18,6 +19,7 @@ import com.sunyard.woopay.service.account.service.AcctTradeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -52,48 +54,45 @@ public class TradeRecodManager {
      * @param reqDto
      * @return
      */
+    @Klock(keys = {"#reqDto.blngSrcId","#reqDto.trxScenes"})
     public R<AmtTradeAcctRespDto> recordAcctHandler(AmtTradeAcctReqDto reqDto){
         try {
             log.info("收到记账请求:{}", JSONUtil.toJsonStr(reqDto));
             // 参数校验
             reqDto.validateParam();
-            // 校验记账交易是否已完成
-            AcctLogTrade acctLogTrade = acctLogTradeService.findByOrderId(reqDto.getOrderId());
-            if(null != acctLogTrade){
-                return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
-            }
             // 查询电子账户
             AcctInfoMain acctInfoMain = acctInfoMainService.findOne(reqDto.getBlngSrcId(),reqDto.getBlngSrcTp(),reqDto.getGalleryId());
             log.info("查询电子账户，回执：{}", JSONUtil.toJsonStr(acctInfoMain));
             if(null == acctInfoMain){
                 return R.failed("未查询到电子账户记录！【"+reqDto+"】");
             }
-            /*if(!StringUtils.equals(acctInfoMain.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
-                return R.failed("电子账户状态异常，不允许记账！【"+reqDto+"】");
-            }*/
             // 查询电子账簿
             AcctInfoElecBook acctInfoElecBook = acctInfoElecBookService.queryElecBook(acctInfoMain.getAcctNo(),reqDto.getBookType());
             if(null == acctInfoElecBook){
                 return R.failed("未查询到电子账簿记录！【"+reqDto+"】");
             }
-            /*if(!StringUtils.equals(acctInfoElecBook.getStatus(), AcctBookStatusEnum.NORMAL.getCode())){
-                return R.failed("电子账簿状态异常，不允许记账！【"+reqDto+"】");
-            }*/
-            // 记账流水
-            acctLogTrade = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook);
-            log.info("记账流水：{}", JSONUtil.toJsonStr(acctLogTrade));
+            // 校验记账交易是否已完成
+            AcctLogTrade acctLogTrade = acctLogTradeService.findByCondition(acctInfoElecBook.getBookNo(), reqDto.getTrxScenes(), reqDto.getOrderId());
+            if(null != acctLogTrade){
+                return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
+            }
             // 记账处理
-            switch (AcctTradeEnum.get(reqDto.getTrxScenes())) {
+            String acctDrctn;
+            switch (AcctTrxScenesEnum.get(reqDto.getTrxScenes())) {
                 case PAY:
                     // 支付
-                    acctTradeService.pay(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                    acctDrctn = AcctDrctnEnum.IN.getCode();
                     break;
                 case REFUND:
                     // 退款
                     if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
                         return R.failed("电子账簿可用余额资金不足，无法进行退款记账！【"+acctInfoElecBook.getBookNo()+"】");
                     }
-                    acctTradeService.refund(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                    acctDrctn = AcctDrctnEnum.OUT.getCode();
+                    break;
+                case RECHARGE:
+                    // 充值
+                    acctDrctn = AcctDrctnEnum.IN.getCode();
                     break;
                 case WITHDRAWAL:
                     // 提现
@@ -101,17 +100,31 @@ public class TradeRecodManager {
                         // 校验提现金额，是否大于电子账簿可用余额
                         return R.failed("电子账簿可用余额资金不足，无法进行提现记账！【"+acctInfoElecBook.getBookNo()+"】");
                     }
-                    acctTradeService.withdrawal(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                    acctDrctn = AcctDrctnEnum.OUT.getCode();
                     break;
-                case RECHARGE:
-                    // 充值
-                    acctTradeService.recharge(acctLogTrade, acctInfoMain, acctInfoElecBook);
+                case REPAY:
+                    // 还款
+                    acctDrctn = AcctDrctnEnum.IN.getCode();
+                    break;
+                case REFUND_REPAY:
+                    // 退还款
+                    if(new BigDecimal(reqDto.getAcctAmt()).compareTo(acctInfoElecBook.getUsableAmt()) == 1){
+                        // 校验退还款金额，是否大于电子账簿可用余额
+                        return R.failed("电子账簿可用余额资金不足，无法进行退还款记账！【"+acctInfoElecBook.getBookNo()+"】");
+                    }
+                    acctDrctn = AcctDrctnEnum.OUT.getCode();
                     break;
                 default:
                     return R.failed("记账类型错误，不允许记账！！！");
             }
+            // 记账流水
+            AcctLogTrade tradeLog = buildAcctTradeLog(reqDto, acctInfoMain, acctInfoElecBook, acctDrctn);
+            log.info("生成记账流水：{}", JSONUtil.toJsonStr(tradeLog));
+            // 发起记账
+            acctTradeService.trade(tradeLog, acctInfoMain, acctInfoElecBook);
             // 返回记账结果
             return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
+
         } catch (Exception e) {
             log.error("电子账簿记账，执行异常失败！！！", e);
             return R.failed(e.getMessage());
@@ -123,9 +136,10 @@ public class TradeRecodManager {
      * @param reqDto
      * @param acctInfoMain
      * @param acctInfoElecBook
+     * @param acctDrctn
      * @return
      */
-    private AcctLogTrade buildAcctTradeLog(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook){
+    private AcctLogTrade buildAcctTradeLog(AmtTradeAcctReqDto reqDto, AcctInfoMain acctInfoMain, AcctInfoElecBook acctInfoElecBook, String acctDrctn){
         // 新增保存记账流水
         AcctLogTrade acctLogTrade = new AcctLogTrade();
         BeanUtils.copyProperties(reqDto, acctLogTrade);
@@ -139,6 +153,7 @@ public class TradeRecodManager {
         acctLogTrade.setCurrency("CNY");
         acctLogTrade.setAcctDate(DateUtils.getDate());
         acctLogTrade.setAcctAmt(new BigDecimal(reqDto.getAcctAmt()));
+        acctLogTrade.setAcctDrctn(acctDrctn);
         return acctLogTrade;
     }
 

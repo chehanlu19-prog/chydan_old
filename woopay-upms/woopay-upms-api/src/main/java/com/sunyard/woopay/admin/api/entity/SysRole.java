@@ -91,4 +91,15 @@ public class SysRole extends Model<SysRole> {
 	@ApiModelProperty(value = "删除标记,1:已删除,0:正常")
 	private String delFlag;
 
+	/**
+	 * 机构类型
+	 */
+	@ApiModelProperty(value = "机构类型")
+	private String organType;
+
+	/**
+	 * 机构id
+	 */
+	@ApiModelProperty(value = "机构id")
+	private String organId;
 }

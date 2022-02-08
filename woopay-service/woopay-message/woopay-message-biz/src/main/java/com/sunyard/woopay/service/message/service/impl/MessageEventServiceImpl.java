@@ -16,10 +16,12 @@
  */
 package com.sunyard.woopay.service.message.service.impl;
 
+
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.mapper.MessageEventMapper;
 import com.sunyard.woopay.service.message.service.MessageEventService;
+import org.apache.ibatis.annotations.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,16 +29,16 @@ import org.springframework.stereotype.Service;
  * 消息事件
  *
  * @author pigx code generator
- * @date 2021-04-08 20:14:48
+ * @date 2022-01-10 08:59:58
  */
 @Service
 public class MessageEventServiceImpl extends ServiceImpl<MessageEventMapper, MessageEvent> implements MessageEventService {
 
-    @Autowired
-    private MessageEventMapper messageEventMapper;
+	@Autowired
+	private MessageEventMapper messageEventMapper;
 
-    @Override
-    public MessageEvent findOne(String eventId) {
-        return messageEventMapper.findOneById(eventId);
-    }
+	@Override
+	public MessageEvent findOne(String eventId) {
+		return messageEventMapper.findOneById(eventId);
+	}
 }

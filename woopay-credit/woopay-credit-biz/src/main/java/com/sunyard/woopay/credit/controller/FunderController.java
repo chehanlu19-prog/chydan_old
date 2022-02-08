@@ -3,8 +3,6 @@ package com.sunyard.woopay.credit.controller;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.credit.dto.req.CustRepaymentNotifyReqDto;
-import com.sunyard.woopay.credit.dto.req.CustomerInCome;
 import com.sunyard.woopay.credit.dto.req.MerchantIncome;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import io.swagger.annotations.Api;
@@ -43,16 +41,4 @@ public class FunderController {
 		return funderManager.merchantIncome(req);
 	}
 
-	/**
-	 * 客户还款
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "客户还款", notes = "客户还款")
-	@PostMapping(value = "/customer/repayment/notify")
-	public R custRepaymentNotify(@RequestBody CustRepaymentNotifyReqDto req) {
-		log.info("客户还款通知请求参数:{}", JSON.toJSON(req));
-		return funderManager.custRepaymentNotify(req);
-	}
 }

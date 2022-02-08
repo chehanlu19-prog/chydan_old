@@ -244,4 +244,14 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="备用4")
     private Object reserve4;
+    /**
+     * 门店编号
+     */
+    @ApiModelProperty(value = "门店编号")
+    private String storeId;
+    /**
+     * 门店名称
+     */
+    @ApiModelProperty(value = "门店名称")
+    private String storeName;
 }

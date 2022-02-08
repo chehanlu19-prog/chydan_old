@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.CoreCodeInfoMapper">
+
+  <resultMap id="coreCodeInfoMap" type="com.sunyard.woopay.data.entity.CoreCodeInfo">
+                  <id property="id" column="id"/>
+                        <result property="codeId" column="code_id"/>
+                        <result property="codeImg" column="code_img"/>
+                        <result property="codeLink" column="code_link"/>
+                        <result property="status" column="status"/>
+                        <result property="deletedFlag" column="deleted_flag"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<update id="updateDel" parameterType="String">
+		update core_code_info set deleted_flag='1' where id=#{codeId}
+	</update>
+
+	<select id="querAllStaticCodeInfoByCondition" parameterType="String" resultType="com.sunyard.woopay.data.po.StoreStaticCodeDto">
+		SELECT  cs.store_id,cs.organ_id,sf.file_name,sf.bucket_name FROM core_store_info cs
+		    LEFT JOIN core_code_bind_info ccb on cs.id = ccb.STORE_ID
+			LEFT JOIN sys_file sf on ccb.code_id = sf.id
+		where  cs.ORGAN_ID = #{organId}
+		  and cs.static_code_flag = '1'
+		  and cs.deleted_flag='0'
+		<if test="storeId != null and storeId != ''">
+			  and cs.STORE_ID = #{storeId}
+		</if>
+	</select>
+
+	<select id="queryStaticCodeFile" parameterType="java.lang.String" resultType="com.sunyard.woopay.data.po.StaticCodeFilePathQueryDto">
+		select ccb.store_id as storeId,sf.file_name,sf.bucket_name,sf.id as id,cci.code_id as codeId
+		from core_code_bind_info ccb
+		left join sys_file sf on sf.id = ccb.code_id
+		left join core_code_info cci on
+		cci.id = ccb.code_id where ccb.store_id = #{storeId} and del_flag = '0'
+	</select>
+</mapper>

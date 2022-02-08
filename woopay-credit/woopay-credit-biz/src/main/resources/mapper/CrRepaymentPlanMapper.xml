@@ -43,6 +43,7 @@
                         <result property="actualRepayAmt" column="ACTUAL_REPAY_AMT"/>
                         <result property="repayRemingStartTime" column="REPAY_REMING_START_TIME"/>
                         <result property="repayStatus" column="REPAY_STATUS"/>
+	  					<result property="templateType" column="TEMPLATE_TYPE"/>
                         <result property="createdTime" column="CREATED_TIME"/>
                         <result property="updatedTime" column="UPDATED_TIME"/>
             </resultMap>

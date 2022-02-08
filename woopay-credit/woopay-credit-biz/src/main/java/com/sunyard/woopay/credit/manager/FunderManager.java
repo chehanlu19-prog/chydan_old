@@ -4,7 +4,9 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
-import com.sunyard.woopay.credit.dto.req.*;
+import com.sunyard.woopay.credit.dto.req.CustomerInCome;
+import com.sunyard.woopay.credit.dto.req.FunderInterDto;
+import com.sunyard.woopay.credit.dto.req.MerchantIncome;
 import com.sunyard.woopay.credit.dto.resp.CustInComeRespDto;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.sendFunder.FunderClient;
@@ -24,6 +26,7 @@ import org.springframework.stereotype.Service;
 public class FunderManager {
 
 	private final FunderClient funderClient;
+
 	/**
 	 * 客户进件
 	 * @return
@@ -76,6 +79,14 @@ public class FunderManager {
 				log.info("商户退款通知调用资方接口");
 				response = funderClient.funderExecute(funderInter.getMchRefundNotify());
 			}
+			if(null != funderInter.getRepaymentNotify()){
+				log.info("客户还款通知调用资方接口");
+				response = funderClient.funderExecute(funderInter.getRepaymentNotify());
+			}
+			if(null != funderInter.getCustBorrowCancel()){
+				log.info("借款申请取消通知资方接口");
+				response = funderClient.funderExecute(funderInter.getCustBorrowCancel());
+			}
 			log.info("应答数据：{}", JSONUtil.toJsonStr(response));
 			if(!"10000".equals(response.getCode())){
 				log.info("调用资方接口失败");
@@ -102,22 +113,6 @@ public class FunderManager {
 		} catch (Exception e) {
 			log.info("商户进件失败",e);
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
-		}
-	}
-
-	/**
-	 * 客户还款
-	 * @return
-	 */
-	public R custRepaymentNotify(CustRepaymentNotifyReqDto reqDto){
-		try {
-			//参数校验
-			reqDto.validateParam();
-
-			return R.ok();
-		} catch (Exception e) {
-			log.info("客户还款通知异常", e);
-			return R.failed(RespCode.FAIL.value(), e.getMessage());
 		}
 	}
 }

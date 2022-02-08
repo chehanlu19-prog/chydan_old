@@ -328,19 +328,19 @@ public class OrderLogPay extends Model<OrderLogPay> {
     @ApiModelProperty(value = "备注")
     private Object remark;
     /**
-     * 备用1
+     * 调信贷中心更新借据及还款计划结果标志 I-初始状态  S-更新成功  F-更新失败  见：RepaymentPlanUpdateFlagEnum枚举
      */
-    @ApiModelProperty(value = "备用1")
+    @ApiModelProperty(value = "调信贷中心更新借据及还款计划结果标志：I-初始状态 S-更新成功  F-更新失败")
     private String reserve1;
     /**
-     * 备用2
+     * 通道支付流水号
      */
-    @ApiModelProperty(value = "备用2")
+    @ApiModelProperty(value = "通道支付流水号")
     private String reserve2;
     /**
-     * 备用3
+     * 订单超时时间
      */
-    @ApiModelProperty(value = "备用3")
+    @ApiModelProperty(value = "订单超时时间")
     private String reserve3;
     /**
      * 备用4
@@ -390,4 +390,27 @@ public class OrderLogPay extends Model<OrderLogPay> {
 	 */
 	@ApiModelProperty(value = "交易时间")
 	private String tradingTime;
+
+	/**
+	 * 发起方源类型
+	 */
+	@ApiModelProperty(value = "发起方源类型")
+	private String sourceType;
+
+
+	/**
+	 * 发起方源编号
+	 */
+	@ApiModelProperty(value = "发起方源编号")
+	private String sourceId;
+
+
+	/**
+	 * 店员编号
+	 */
+	@ApiModelProperty(value = "店员编号")
+	private String staffId;
+
+	@ApiModelProperty("商品数量")
+	private String quantity;
 }

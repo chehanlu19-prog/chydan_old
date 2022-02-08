@@ -1,14 +1,18 @@
 package com.sunyard.woopay.service.order.schedule;
 
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
 import com.sunyard.woopay.service.order.service.NotifyService;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
 import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import com.xxl.job.core.context.XxlJobHelper;
@@ -46,8 +50,12 @@ public class RefundSplitAcctSch {
 	@Autowired
 	private RefundSplitSchedule refundSplitSchedule;
 
+	@Autowired
+	private IntoFeign intoFeign;
+
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogSplitService orderLogSplitService;
+	private final OrderLogPayService orderLogPayService;
 
 	/**
 	 * 执行退款分账记账
@@ -57,7 +65,7 @@ public class RefundSplitAcctSch {
 		log.info("退款分账记账服务开始：");
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("split_status",SplitStatusEnum.SPLIT_SUCCESS.getCode());
-		queryWrapper.in("split_type","04","05");
+		queryWrapper.in("split_type","04","05","06");
 		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 2, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		List<OrderLogSplit> orderLogSplitList = orderLogSplitService.list(queryWrapper);
@@ -98,15 +106,28 @@ public class RefundSplitAcctSch {
 				if(orderAcctFlag){
 					//更新主退款订单表的分账状态为：已记账
 					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
+					//通知营销
+					refundSplitSchedule.notifyMkt(orderLogRefund);
 				}
+				//1.根据源支付订单号，源外部订单号查询支付订单流水号
+				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");
+
 				if(orderLogSplit.getSplitType().equals(SplitTypeEnum.REFUND_FUN.getCode())){
-					//调信贷中心.商户退款通知接口
-					MchRefundNotifyReqDto reqDto = refundSplitSchedule.mchRefundNotifyReqDto(orderLogRefund,orderLogSplit.getOrderId(),orderLogSplit.getSplitId());
+					MchRefundNotifyReqDto reqDto = refundSplitSchedule.mchRefundNotifyReqDto(orderLogPay.getOrderId(),orderLogSplit);
+					log.info("调信贷中心.商户退款通知接口入参：{}",reqDto);
+					R result = intoFeign.mchRefundNotify(reqDto, SecurityConstants.FROM_IN);
+					log.info("调信贷中心.商户退款通知接口出参：{}",result);
+					if(!result.isSuccess()){
+						log.error("调信贷中心.商户退款通知接失败:{}",result.getMsg());
+					}
+
+				/*	//调信贷中心.商户退款通知接口
+					MchRefundNotifyReqDto reqDto = refundSplitSchedule.mchRefundNotifyReqDto(orderLogSplit.getOrderId(),orderLogSplit);
 					NotifyService notifyService = notifyServiceMap.get("mch");
 					if(notifyService == null){
 						throw new RuntimeException("不支持该交易类型");
 					}
-					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));
+					notifyService.sendMessage(JSONUtil.toJsonStr(reqDto));*/
 				}
 			}catch (Exception e){
 				log.info("当前退款分账流水号【{}】分账失败",orderLogSplit.getSplitId(),e);

@@ -25,4 +25,10 @@ public class FunderInterDto {
 
 	@ApiModelProperty(value="客户退款申请")
 	public CustRefundApply custRefundApply;
+
+	@ApiModelProperty(value="客户还款通知")
+	public RepaymentNotify repaymentNotify;
+
+	@ApiModelProperty(value="借款申请取消通知")
+	public CustBorrowCancel custBorrowCancel;
 }

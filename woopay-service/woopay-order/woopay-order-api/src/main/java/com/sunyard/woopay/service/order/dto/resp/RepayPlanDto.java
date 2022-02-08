@@ -32,30 +32,15 @@ import java.math.BigDecimal;
 @ApiModel(value = "还款计划表")
 public class RepayPlanDto {
     /**
-     * 编号
+     * 还款计划编号
      */
-    @ApiModelProperty(value="编号")
+    @ApiModelProperty(value="还款计划编号")
     private String repayPlanId;
-    /**
-     * 借据号
-     */
-    @ApiModelProperty(value="借据号")
-    private String iouId;
     /**
      * 支付订单编号
      */
     @ApiModelProperty(value="支付订单编号")
     private String payOrderId;
-    /**
-     * 还款订单编号
-     */
-    @ApiModelProperty(value="还款订单编号")
-    private String repayOrderId;
-    /**
-     * 退款订单编号
-     */
-    @ApiModelProperty(value="退款订单编号")
-    private String refundOrderId;
     /**
      * 客户编号
      */
@@ -66,11 +51,6 @@ public class RepayPlanDto {
      */
     @ApiModelProperty(value="资方编号")
     private String funderId;
-    /**
-     * 通道编号
-     */
-    @ApiModelProperty(value="通道编号")
-    private String galleryId;
     /**
      * 币种
      */
@@ -111,11 +91,6 @@ public class RepayPlanDto {
      */
     @ApiModelProperty(value="实际还款金额")
     private BigDecimal actualRepayAmt;
-    /**
-     * 还款提醒开始时间
-     */
-    @ApiModelProperty(value="还款提醒开始时间")
-    private String repayRemingStartTime;
     /**
      * 还款状态
      */

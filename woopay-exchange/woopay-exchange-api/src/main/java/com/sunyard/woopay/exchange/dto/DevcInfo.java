@@ -1,8 +1,10 @@
 package com.sunyard.woopay.exchange.dto;
 
 import com.sunyard.woopay.common.core.annotation.NotContainChinese;
-import com.sunyard.woopay.common.core.annotation.RangeLength;
 import com.sunyard.woopay.common.core.annotation.RangeValues;
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -18,7 +20,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel(value = "设备信息")
-public class DevcInfo {
+public class DevcInfo implements ApiReqContentDto {
 
     /**
      * IMEI设备识别码
@@ -84,4 +86,35 @@ public class DevcInfo {
      */
     @ApiModelProperty(value = "WIFI名称")
     private String wifiName;
+
+	@ApiModelProperty("登录时间 格式: YYYY-MM-DD hh24:mm:ss")
+	private String loginTime;
+
+	@ApiModelProperty("当日密码错误次数")
+	private String passwordErrorNum;
+
+	@ApiModelProperty("当日验证码错误次数")
+	private String msgErrorNum;
+
+	@ApiModelProperty("当日验证码超时次数")
+	private String msgTimeoutNum;
+
+	@ApiModelProperty("当月因密码输入错误当日无法申请次数")
+	private String passwordMonthErrorNum;
+
+	@ApiModelProperty("当月因验证码输入错误当日无法申请次数")
+	private String msgMonthErrorNum;
+
+	@ApiModelProperty("当月因验证码超时当日无法申请次数")
+	private String msgMonthTimeoutNum;
+
+	@Override
+	public void validateParam() {
+		if (StringUtils.isEmpty(this.ip)) {
+			throw new ParamValidateMissException("MISSING PARAM IP ","ip信息不能为空");
+		}
+		if (StringUtils.isEmpty(this.loginTime)) {
+			throw new ParamValidateMissException("MISSING PARAM loginTime ","登录时间不能为空！");
+		}
+	}
 }

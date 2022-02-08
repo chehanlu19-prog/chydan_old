@@ -166,6 +166,11 @@ public class PayOrderQueryInfoRespDto  {
 	@ApiModelProperty(value="订单状态")
 	private String orderStatus;
 	/**
+	 * 还款状态
+	 */
+	@ApiModelProperty(value = "还款状态")
+	private String repayStatus;
+	/**
 	 * 订单状态备注
 	 */
 	@ApiModelProperty(value="订单状态备注")
@@ -340,6 +345,29 @@ public class PayOrderQueryInfoRespDto  {
 	 */
 	@ApiModelProperty(value = "退款备付金")
 	private BigDecimal refundPreAmt;
+
+	/**
+	 * 发起方源类型
+	 */
+	@ApiModelProperty(value = "发起方源类型")
+	private String sourceType;
+
+
+	/**
+	 * 发起方源编号
+	 */
+	@ApiModelProperty(value = "发起方源编号")
+	private String sourceId;
+
+
+	/**
+	 * 店员编号
+	 */
+	@ApiModelProperty(value = "店员编号")
+	private String staffId;
+
+	@ApiModelProperty("商品数量")
+	private String quantity;
 
 }
 

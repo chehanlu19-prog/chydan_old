@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreOrganKeyConf;
 import com.sunyard.woopay.service.core.service.CoreOrganKeyConfService;
 import io.swagger.annotations.Api;
@@ -56,6 +57,7 @@ public class CoreOrganKeyConfController {
     @PreAuthorize("@pms.hasPermission('core_coreorgankeyconf_view')" )
     public R getCoreOrganKeyConfPage(Page page, CoreOrganKeyConf coreOrganKeyConf) {
 		coreOrganKeyConf.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
+//		coreOrganKeyConf.setOrganId(SecurityUtils.getUser().getOrganId());
         return R.ok(coreOrganKeyConfService.page(page, Wrappers.query(coreOrganKeyConf)));
     }
 

@@ -29,6 +29,7 @@ public enum OrderPayDealError implements EnumAware {
     ORDER_DATA_INSERT_ERROR("40001017", "下单数据入库发生异常"),
     REQ_ORDID_IS_REPEAT("REQ_ORDID_IS_REPEAT", "请求订单号重复"),
     USER_NOT_LOGIN("USER_NOT_LOGIN", "用户未登录"),
+    USER_NO_AUTH("USER_NO_AUTH", "用户无权限"),
     BOOK_QUERY_FAIL("BOOK_QUERY_FAIL", "电子账簿查询失败"),
     BOOK_NOT_EXIST("BOOK_NOT_EXIST", "电子账簿不存在"),
     GALLERY_ORDER_FAIL("GALLERY_ORDER_FAIL", "通道下单失败"),
@@ -76,7 +77,9 @@ public enum OrderPayDealError implements EnumAware {
     MERCHANT_ID_REPEAT_ERROR("40001048", "子单中的收款方用户号重复！"),
     ROUTE_NO_ERROR("40001049", "路由信息不存在！"),
     ORDER_FEE_AMT_DEAL_ERROR("40001050", "订单手续费处理异常！"),
-    BIZ_SYS_FEE_CONF_NO_ERROR("40001051", "系统费率配置不存在！"),;
+    BIZ_SYS_FEE_CONF_NO_ERROR("40001051", "系统费率配置不存在！"),
+	STORE_ERROR("40001052","门店不存在！");
+
     private String code;
     private String msg;
 

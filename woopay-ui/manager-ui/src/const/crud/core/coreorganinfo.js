@@ -488,6 +488,11 @@ export const tableOptionCorporation = {
               message: '请选择绑定银行',
             }],
         },
+		{
+		  "type": "input",
+		  "prop": "bankName",
+          display:false
+		},
         {
           "type": "input",
           "label": "支行名称",
@@ -875,7 +880,7 @@ export const tableOptionCorporation = {
     },
     {
       icon: 'el-icon-edit-outline',
-      label: '经办⼈信息',
+      label: '经办人信息',
       arrow: false,
       prop: 'consignee',
       column: [
@@ -887,7 +892,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入姓名',
             }],
         },
@@ -899,7 +904,7 @@ export const tableOptionCorporation = {
           dicUrl: "/admin/dict/type/credential_type",
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请选择证件类型',
             }],
         },
@@ -910,7 +915,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入证件号码',
             }],
         },
@@ -924,7 +929,7 @@ export const tableOptionCorporation = {
           pickerOptions: pickerOptionsBeforeIncludeToday,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请选择证件发证日',
             }],
         },
@@ -938,7 +943,7 @@ export const tableOptionCorporation = {
           "pickerOptions": pickerOptionsAfterIncludeTodayExtra,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请选择证件有效期',
             }],
         },
@@ -949,7 +954,7 @@ export const tableOptionCorporation = {
           "span": 12,
           "rules": [
             {
-              required: true,
+              required: false,
               message: '请输入手机号码',
             }],
         }
@@ -1654,6 +1659,13 @@ export const openAccountCorporationOption = {
         {
           label: "申请结果",
           prop: 'corporationPhotoApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
+          label: "结果描述",
+          prop: 'corporationPhotoNotifyMsg',
           formslot:true,
           span: 24,
           display: false
@@ -2469,6 +2481,13 @@ export const openAccountCorporationOption = {
           display: false
         },
         {
+          label: "结果描述",
+          prop: 'bindingNotifyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
           "type": "select",
           "label": "行业类别",
           "prop": "category",
@@ -2550,6 +2569,13 @@ export const openAccountRetailerOption = {
         {
           label: '申请结果',
           prop: 'corporationPhotoApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
+          label: "结果描述",
+          prop: 'corporationPhotoNotifyMsg',
           formslot:true,
           span: 24,
           display: false
@@ -3083,6 +3109,13 @@ export const openAccountRetailerOption = {
         {
           label: '申请结果',
           prop: 'bindingApplyMsg',
+          formslot:true,
+          span: 24,
+          display: false
+        },
+        {
+          label: "结果描述",
+          prop: 'bindingNotifyMsg',
           formslot:true,
           span: 24,
           display: false

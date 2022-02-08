@@ -68,3 +68,20 @@ export function putObj(obj) {
     data: obj
   })
 }
+
+//提现方式
+export function selectOrganWithdraw(obj) {
+  return request({
+    url: '/account/bankacctbindinfo/selectOrganWithdraw',
+    method: 'post',
+    data: obj
+  })
+}
+//提现
+export function withdraw(obj) {
+  return request({
+    url: '/exchange/exchange/acct/inner/withdraw',
+    method: 'post',
+    data: obj
+  })
+}

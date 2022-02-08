@@ -26,82 +26,23 @@ import java.util.Map;
 @Configuration
 public class MessageNotifyMQConfig {
 
-    /**
-     * 消息通知交换机名称
-     */
-    @Value("${notify.exchange.name}")
-    private String notifyExchangeName;
+	/**
+	 * 交换机名称
+	 */
+	@Value("${notify.exchange.name}")
+	private String exchangeName;
 
-    /**
-     * 消息通知交换机是否持久化
-     */
-    @Value("${notify.exchange.durable}")
-    private boolean notifyExchangeDurable;
+	/**
+	 * 交换机是否持久化
+	 */
+	@Value("${notify.exchange.durable}")
+	private boolean exchangeDurable;
 
-    /**
-     * 交换机类型
-     */
-    @Value("${notify.exchange.type}")
-    private String notifyExchangeType;
-
-    /**
-     * 是否自动删除
-     */
-    @Value("${notify.exchange.auto_delete}")
-    private boolean notifyExchangeAutoDelete;
-
-    /**
-     * 消息通知队列名
-     */
-    @Value("${notify.queue.name}")
-    private String notifyQueueName;
-
-    /**
-     * 消息通知队列是否持久化
-     */
-    @Value("${notify.queue.durable}")
-    private boolean notifyQueueDurable;
-
-    /**
-     * 消息通知队列与交换机绑定的key
-     */
-    @Value("${notify.report.key}")
-    private String notifyRouteKey;
-
-    /**
-     * 订单信息存放别队列
-     *
-     * @return
-     */
-    @Bean
-    @Primary
-    public Queue notifyQueue() {
-        log.info("rabbitmq 开始加载持久化队列！");
-        // 队列的持久化
-        return new Queue(this.notifyQueueName, this.notifyQueueDurable);
-    }
-
-    /**
-     * Direct交换机
-     *
-     * @return
-     */
-    @Bean
-    @Primary
-    CustomExchange notifyExchange() {
-        Map<String, Object> args = new HashMap<>();
-        args.put("x-delayed-type", "direct");
-        // 属性参数 交换机名称 交换机类型 是否持久化 是否自动删除 配置参数
-        return new CustomExchange(this.notifyExchangeName, this.notifyExchangeType, this.notifyExchangeDurable, this.notifyExchangeAutoDelete, args);
-    }
-
-    /**
-     * 将队列和交换机绑定
-     *
-     * @return
-     */
-    @Bean
-    Binding bindingDirect() {
-        return BindingBuilder.bind(notifyQueue()).to(notifyExchange()).with(this.notifyRouteKey).noargs();
-    }
+	@Bean
+	public CustomExchange sendMessageByChannelExchange() {
+		Map<String, Object> map = new HashMap<String, Object>();
+		map.put("x-delayed-type", "direct");
+		return new CustomExchange(
+				exchangeName, "x-delayed-message", exchangeDurable, false, map);
+	}
 }

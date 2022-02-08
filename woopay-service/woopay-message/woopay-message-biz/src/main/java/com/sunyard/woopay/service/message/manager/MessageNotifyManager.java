@@ -3,17 +3,24 @@ package com.sunyard.woopay.service.message.manager;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.service.message.constant.enums.ParamException;
+import com.sunyard.woopay.service.message.constant.enums.BizExceptionEnum;
+import com.sunyard.woopay.service.message.constant.enums.ParamExceptionEnum;
+import com.sunyard.woopay.service.message.constant.enums.RouteAddrType;
+import com.sunyard.woopay.service.message.constant.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
-import com.sunyard.woopay.service.message.entity.MessageEventNotifyTask;
+import com.sunyard.woopay.service.message.entity.NotifyTask;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
-import com.sunyard.woopay.service.message.service.MessageEventNotifyTaskService;
+import com.sunyard.woopay.service.message.service.EncryptRuleService;
 import com.sunyard.woopay.service.message.service.MessageEventService;
+import com.sunyard.woopay.service.message.service.NotifyTaskService;
+import com.sunyard.woopay.service.message.service.SignRuleService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
 
 /**
  * @author Nemo
@@ -28,63 +35,100 @@ public class MessageNotifyManager {
     private MessageEventService messageEventService;
 
     @Autowired
-    private MessageEventNotifyTaskService messageEventNotifyTaskService;
+    private NotifyTaskService notifyTaskService;
+
+    @Autowired
+	private EncryptRuleService encryptRuleService;
+
+	@Autowired
+	private SignRuleService signRuleService;
 
     @Autowired
     private Sequence sequence;
 
     /**
      * 受理消息
-     *
      * @param messageNotifyRequest
      * @return
      */
     public MessageNotifyResponseDto postMessage(MessageNotifyRequestDto messageNotifyRequest) {
-        log.info("收到消息通知请求:{}", JSONUtil.toJsonStr(messageNotifyRequest));
+    	String reqJson = JSONUtil.toJsonStr(messageNotifyRequest);
+        log.info("=================》收到内部服务消息通知发送请求:{}", reqJson);
         // 参数校验
         messageNotifyRequest.validateParam();
         // 查询事件信息
         MessageEvent messageEvent = messageEventService.findOne(messageNotifyRequest.getEventId());
-        log.info("查询事件信息:{}", JSONUtil.toJsonStr(messageEvent));
+        if(messageEvent == null){
+        	throw new MessageNotifyException(BizExceptionEnum.MESSAGEEVENT_NO_ERROR);
+		}
+        log.info("根据事件编号：{}查询到事件信息:{}", messageNotifyRequest.getEventId(),JSONUtil.toJsonStr(messageEvent));
         // 业务校验
         verifyLegality(messageNotifyRequest, messageEvent);
-        // 组装任务
-        MessageEventNotifyTask task = pack(messageNotifyRequest, messageEvent);
+        //加密处理
+		String enventContent = encryptRuleService.encryptReqParam(messageNotifyRequest.getEventParam().getSignRSAParam(),messageEvent.getEncryptRule(),messageNotifyRequest.getEventContent());
+		//签名处理
+		enventContent = signRuleService.sign(messageEvent.getSignRule(),enventContent);
+		//更新消息请求内容
+		messageNotifyRequest.setEventContent(enventContent);
+        // 组装通知任务
+		NotifyTask task = pack(messageNotifyRequest,messageEvent,enventContent);
         // 记录任务
-        boolean result = messageEventNotifyTaskService.save(task);
+        boolean result = notifyTaskService.save(task);
         if (!result) {
             return MessageNotifyResponseDto.failed();
         }
         // 异步处理任务
-        messageEventNotifyTaskService.execute(task, messageEvent);
+		notifyTaskService.execute(task, messageEvent,messageNotifyRequest);
         // 同步返回受理结果
         return MessageNotifyResponseDto.ok(task.getTaskId());
     }
 
-    private MessageEventNotifyTask pack(MessageNotifyRequestDto messageNotifyRequest, MessageEvent messageEvent) {
-        MessageEventNotifyTask task = new MessageEventNotifyTask();
+
+
+	private NotifyTask pack(MessageNotifyRequestDto messageNotifyRequest, MessageEvent messageEvent,String messageContent) {
+		NotifyTask task = new NotifyTask();
         task.setTaskId(sequence.nextNo());
-        task.setContent(messageNotifyRequest.getContent());
-        task.setSystemId(messageNotifyRequest.getSystemId());
-        String destination = messageNotifyRequest.getDestination();
-        if (StringUtils.isEmpty(destination)) {
-            destination = messageEvent.getRouteParam().getRouteDestination();
-        }
-        task.setDestination(destination);
         task.setEventId(messageEvent.getEventId());
-        task.setResult("A");
-        task.setResultDescription("未执行");
+        //暂存消息发送调用方的请求内容
+        task.setTaskParam(JSONUtil.toJsonStr(messageNotifyRequest));
+        task.setContent(messageContent);
+		//目标地址
+        task.setDestination(messageNotifyRequest.getEventParam().getAddress());
+        task.setResult(TaskDealResultEnum.UNEXECUTETED.getCode());
+        task.setMsg(TaskDealResultEnum.UNEXECUTETED.getMsg());
+        task.setSendCnt(0);
+		task.setCreatedTime(LocalDateTime.now());
+		task.setUpdatedTime(LocalDateTime.now());
         return task;
     }
 
     private void verifyLegality(MessageNotifyRequestDto messageNotifyRequest, MessageEvent messageEvent) {
         // 事件编号是否存在
         if (messageEvent == null) {
-            throw new MessageNotifyException(ParamException.ILLEGAL_EVENT_ID);
+            throw new MessageNotifyException(ParamExceptionEnum.ILLEGAL_EVENT_ID);
         }
         // 动态路由目标, 必须通过接口发送目标地址
-        if (StringUtils.equalsIgnoreCase(messageEvent.getRouteParam().getRouteType(), "D") && StringUtils.isEmpty(messageNotifyRequest.getDestination())) {
-            throw new MessageNotifyException(ParamException.LACK_DESTINATION);
+        if (StringUtils.equalsIgnoreCase(messageEvent.getRouteRule().getRouteType(), RouteAddrType.DYNAMIC.getCode())
+				&& (messageNotifyRequest.getEventParam()==null ||
+				(messageNotifyRequest.getEventParam()!=null && StringUtils.isEmpty(messageNotifyRequest.getEventParam().getAddress())))) {
+            throw new MessageNotifyException(ParamExceptionEnum.LACK_DESTINATION);
         }
+
+		//检验各消息规则配置
+		if(messageEvent.getDataRule()==null){
+			throw new MessageNotifyException("dataRule_no_error","数据规则未配置");
+		}
+		if(messageEvent.getSignRule()==null){
+			throw new MessageNotifyException("signRule_no_error","签名规则未配置");
+		}
+		if(messageEvent.getRouteRule()==null){
+			throw new MessageNotifyException("routeRule_no_error","路由规则未配置");
+		}
+		if(messageEvent.getSmsTemplate()==null){
+			throw new MessageNotifyException("smsTemplate_no_error","短息模板规则未配置");
+		}
+		if(messageEvent.getRetryRule()==null){
+			throw new MessageNotifyException("retryRule_no_error","重试模板规则未配置");
+		}
     }
 }

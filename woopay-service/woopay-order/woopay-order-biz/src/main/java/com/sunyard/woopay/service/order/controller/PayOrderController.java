@@ -8,6 +8,8 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
 import com.sunyard.woopay.service.order.manager.PayOrderManager;
+import com.sunyard.woopay.service.order.manager.PayStaticOrderManager;
+import com.sunyard.woopay.service.order.manager.QueryPayResultManager;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
@@ -15,10 +17,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -38,10 +37,16 @@ public class PayOrderController {
 	private PayOrderManager payOrderManager;
 
 	@Autowired
+	private PayStaticOrderManager payStaticOrderManager;
+
+	@Autowired
 	private QuerySchedule querySchedule;
 
 	@Autowired
 	private PayNotifyManager payNotifyManager;
+
+	@Autowired
+	private QueryPayResultManager queryPayResultManager;
 
 	@Autowired
 	private OrderLogPayService orderLogPayService;
@@ -137,9 +142,9 @@ public class PayOrderController {
 	@ApiOperation(value = "创建订单调整表", notes = "创建订单调整表")
 	@PostMapping( value = "/adjust/create" )
 	@ParamVerify
-	public R adjustCreate(@RequestBody AdjustCreateReqDto req) {
+	public R payAdjustCreate(@RequestBody AdjustCreateReqDto req) {
 		log.info("创建订单调整表请求参数:{}", JSON.toJSON(req));
-		return payOrderManager.adjustCreate(req);
+		return payOrderManager.payAdjustCreate(req);
 	}
 
 	/**
@@ -219,6 +224,75 @@ public class PayOrderController {
 	public R<List<OrderLogPay>> payOrderPageQuery(@RequestBody OrderReconQueryReqDto pageQueryRecon) {
 		log.info("对账支付订单查询请求参数:{}", JSON.toJSON(pageQueryRecon));
 		return R.ok(orderLogPayService.pageQueryRecon(pageQueryRecon));
+	}
+
+	/**
+	 * 通过还款计划查询员订单信息
+	 * @param pageQueryRecon
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "通过还款计划查询员订单信息", notes = "通过还款计划查询员订单信息")
+	@PostMapping( value = "/pay/query/repay/plan" )
+	public R<OrderLogPay> payOrderQueryByPlanId(@RequestBody String repayPlanId) {
+		log.info("对账支付订单查询请求参数:{}", repayPlanId);
+		return R.ok(orderLogPayService.payOrderQueryByPlanId(repayPlanId));
+	}
+
+
+	/**
+	 * 静态码支付订单查询--校验订单是否有重复
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付订单查询--校验订单是否有重复", notes = "支付订单查询--校验订单是否有重复")
+	@PostMapping( value = "/pay/static/query" )
+	@ParamVerify
+	public R payStaticOrderQuery(@RequestBody PayStaticOrderQueryReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return payStaticOrderManager.payStaticOrderQuery(req);
+	}
+
+	/**
+	 * 静态码支付订单创建
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "静态码支付订单创建", notes = "静态码支付订单创建")
+	@PostMapping( value = "/pay/static/create" )
+	@ParamVerify
+	public R payStaticOrderUpdate(@RequestBody PayStaticOrderCreateReqDto req) {
+		log.info("支付订单创建请求参数:{}", JSON.toJSON(req));
+		return payStaticOrderManager.payStaticOrderCreate(req);
+	}
+
+
+	/**
+	 * 支付订单查询
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付订单查询", notes = "支付订单查询")
+	@PostMapping( value = "/pay/static/query/info" )
+	@ParamVerify
+	public R payStaticOrderQueryInfo(@RequestBody PayStaticOrderQueryReqDto req) {
+		log.info("支付订单查询请求参数:{}", JSON.toJSON(req));
+		return payStaticOrderManager.payStaticOrderQueryInfo(req);
+	}
+
+	/**
+	 * 根据订单号主动查询支付结果
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据订单号主动查询支付结果", notes = "根据订单号主动查询支付结果")
+	@PostMapping( value = "/query/pay/result" )
+	@ParamVerify
+	public R queryPayResult(@RequestParam("orderId") String orderId) {
+		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(orderId));
+		return queryPayResultManager.queryPayResult(orderId);
 	}
 
 }

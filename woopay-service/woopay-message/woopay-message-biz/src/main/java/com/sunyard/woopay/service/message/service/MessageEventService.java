@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.message.service;
 
+
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 
@@ -24,13 +25,9 @@ import com.sunyard.woopay.service.message.entity.MessageEvent;
  * 消息事件
  *
  * @author pigx code generator
- * @date 2021-04-08 20:14:48
+ * @date 2022-01-10 08:59:58
  */
 public interface MessageEventService extends IService<MessageEvent> {
-    /**
-     *
-     * @param eventId
-     * @return
-     */
-    MessageEvent findOne(String eventId);
+
+	MessageEvent findOne(String eventId);
 }

@@ -92,9 +92,39 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 	private ScenesInfoDto scenesInfoDto;
 
 	/**
+	 * 通道编号
+	 */
+	private String galleryId;
+
+	/**
+	 * 订单状态
+	 */
+	private String orderStatus;
+
+	/**
+	 * 订单还款状态
+	 */
+	private String repayStatus;
+
+	/**
+	 * 订单创建时间
+	 */
+	private String createdTime;
+
+	/**
+	 * 订单支付时间
+	 */
+	private String orderPayTime;
+
+	/**
 	 * 分期信息
 	 */
 	private List<StageInfoDto> stageInfoDtos;
+
+	/**
+	 * 还款计划列表
+	 */
+	private List<RepayPlanListRespDto> repayPlanList;
 
 	@Data
 	public static class StageInfoDto {
@@ -175,5 +205,73 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 		 * 门店名称
 		 */
 		private String storeName;
+	}
+	@Data
+	public static class RepayPlanListRespDto {
+		/**
+		 * 还款计划编号
+		 */
+		private String repayPlanId;
+		/**
+		 * 支付订单编号
+		 */
+		private String payOrderId;
+		/**
+		 * 客户编号
+		 */
+		private String customerId;
+		/**
+		 * 客户名称
+		 */
+		private String customerName;
+
+		/**
+		 * 资方名称
+		 */
+		private String funderName;
+		/**
+		 * 资方编号
+		 */
+		private String funderId;
+		/**
+		 * 币种
+		 */
+		private String currency;
+		/**
+		 * 计划还款日期
+		 */
+		private String planRepayDate;
+		/**
+		 * 计划还款金额
+		 */
+		private String planRepayAmt;
+		/**
+		 * 当前期数
+		 */
+		private String currentDay;
+		/**
+		 * 逾期天数
+		 */
+		private String overdueDay;
+		/**
+		 * 逾期金额
+		 */
+		private String overdueAmt;
+		/**
+		 * 实际还款日期
+		 */
+		private String actualRepayDate;
+		/**
+		 * 实际还款金额
+		 */
+		private String actualRepayAmt;
+		/**
+		 * 还款状态
+		 */
+		private String repayStatus;
+		/**
+		 * 借款日期
+		 */
+		private String borrowDate;
 	}
 }

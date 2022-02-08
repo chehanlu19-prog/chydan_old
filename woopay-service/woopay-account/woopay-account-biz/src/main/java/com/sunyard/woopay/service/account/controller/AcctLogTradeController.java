@@ -28,7 +28,6 @@ import com.sunyard.woopay.service.account.service.AcctLogTradeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -121,8 +120,8 @@ public class AcctLogTradeController {
      */
     @Inner(value = false)
     @ApiOperation(value = "统计账户在途账簿出金", notes = "统计账户在途账簿出金")
-    @PostMapping("/count/out/pendAmt")
-    public R<CollectionPo> countOutPendAmt(@Param("blngSrcId") String blngSrcId, @Param("blngSrcTp") String blngSrcTp, @Param("acctDate") String acctDate) {
-        return R.ok(acctLogTradeService.countOutPendAmt(blngSrcId, blngSrcTp, acctDate));
+    @RequestMapping("/count/out/pendAmt")
+    public R<CollectionPo> countOutPendAmt(@RequestParam("blngSrcId") String blngSrcId, @RequestParam("blngSrcTp") String blngSrcTp, @RequestParam("galleryId") String galleryId, @RequestParam("acctDate") String acctDate) {
+        return R.ok(acctLogTradeService.countOutPendAmt(blngSrcId, blngSrcTp, galleryId, acctDate));
     }
 }

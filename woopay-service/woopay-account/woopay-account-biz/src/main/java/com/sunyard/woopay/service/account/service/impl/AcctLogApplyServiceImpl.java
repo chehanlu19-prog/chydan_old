@@ -20,14 +20,19 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctLogApply;
+import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.mapper.AcctLogApplyMapper;
 import com.sunyard.woopay.service.account.dto.req.ApplyLogQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.ApplyLogQueryRespDto;
 import com.sunyard.woopay.service.account.service.AcctLogApplyService;
+import com.sunyard.woopay.service.account.service.BankAcctBindInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -50,13 +55,16 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
+    @Autowired
+    private BankAcctBindInfoService bankAcctBindInfoService;
+
     @Override
     public Boolean insert(AcctLogApply acctLogApply) {
         // 生成主键
         String id = sequence.nextNo();
         acctLogApply.setApplyId(id);
-        acctLogApply.setApplyStatus("I");
-        acctLogApply.setDeletedFlag("0");
+        acctLogApply.setApplyStatus(AcctApplyStatusEnum.INIT.getCode());
+        acctLogApply.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         LocalDateTime currentTime = LocalDateTime.now();
         acctLogApply.setUpdatedTime(currentTime);
         acctLogApply.setCreatedTime(currentTime);
@@ -76,13 +84,13 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         // 伪删除上次申请记录
         LocalDateTime currentTime = LocalDateTime.now();
         oldAcctLogApply.setUpdatedTime(currentTime);
-        oldAcctLogApply.setDeletedFlag("1");
+        oldAcctLogApply.setDeletedFlag(DeletedFlagEnum.DELETED.getCode());
         super.updateById(oldAcctLogApply);
         // 再次新增申请记录
         String id = sequence.nextNo();
         newAcctLogApply.setApplyId(id);
-        newAcctLogApply.setApplyStatus("I");
-        newAcctLogApply.setDeletedFlag("0");
+        newAcctLogApply.setApplyStatus(AcctApplyStatusEnum.INIT.getCode());
+        newAcctLogApply.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
         newAcctLogApply.setCreatedTime(currentTime);
         newAcctLogApply.setUpdatedTime(currentTime);
         return super.save(newAcctLogApply);
@@ -91,37 +99,74 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
     @Override
     public List<AcctLogApply> queryByNotFinishApplyStatus() {
         QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.in("apply_status","I","P","B");
-        queryWrapper.eq("deleted_flag","0");
+        queryWrapper.notIn("apply_type", AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
+        queryWrapper.in("apply_status", AcctApplyStatusEnum.INIT.getCode(), AcctApplyStatusEnum.PROCESS.getCode(), AcctApplyStatusEnum.ACCEPT.getCode());
+        queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
         return super.list(queryWrapper);
     }
 
     @Override
     public List<ApplyLogQueryRespDto> batchQuery(ApplyLogQueryReqDto applyLogQueryReqDto) {
         QueryWrapper queryWrapper = new QueryWrapper();
-        queryWrapper.in("blng_src_id",applyLogQueryReqDto.getBlngSrcId());
-        queryWrapper.in("blng_src_tp",applyLogQueryReqDto.getBlngSrcTp());
-        queryWrapper.in("gallery_id",applyLogQueryReqDto.getGalleryId());
-        queryWrapper.eq("deleted_flag","0");
+        queryWrapper.in("blng_src_id", applyLogQueryReqDto.getBlngSrcId());
+        queryWrapper.in("blng_src_tp", applyLogQueryReqDto.getBlngSrcTp());
+        queryWrapper.in("gallery_id", applyLogQueryReqDto.getGalleryId());
+        queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
         List<AcctLogApply> acctLogApplyList = super.list(queryWrapper);
 
         List<ApplyLogQueryRespDto> applyLogQueryRespDtos = new ArrayList<>();
-        for(AcctLogApply acctLogApply : acctLogApplyList){
+        for (AcctLogApply acctLogApply : acctLogApplyList) {
             ApplyLogQueryRespDto respDto = new ApplyLogQueryRespDto();
             BeanUtils.copyProperties(applyLogQueryReqDto, respDto);
             BeanUtils.copyProperties(acctLogApply, respDto);
-            if(!StringUtils.equals(acctLogApply.getApplyStatus(),"S")){
-                JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
-                String msg = jsonObject.getStr("msg");
-                if(StringUtils.isEmpty(msg)){
-                    msg = JSONUtil.parseObj(jsonObject.getStr("data")).getStr("responseMessage");
-                }
-                respDto.setApplyMsg(msg);
+            // 根据状态，返回提示信息
+            if (StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())) {
+                respDto.setApplyMsg("操作申请成功");
+            } else if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.ACCEPT.getCode())){
+                respDto.setApplyMsg("操作受理成功");
             } else {
-                respDto.setApplyMsg("申请成功");
+                // 申请结果描述
+                JSONObject jsonObject = JSONUtil.parseObj(acctLogApply.getGalleryBackData());
+                String applyMsg = jsonObject.getStr("msg");
+                if (StringUtils.isEmpty(applyMsg)) {
+                    applyMsg = JSONUtil.parseObj(jsonObject.getStr("data")).getStr("responseMessage");
+                }
+                respDto.setApplyMsg(applyMsg);
+                // 通知结果描述
+                JSONObject jsonObject1 = JSONUtil.parseObj(acctLogApply.getGalleryBackOtherData());
+                String notifyMsg = JSONUtil.parseObj(jsonObject1.getStr("messageData")).getStr("responseMessage");
+                respDto.setNotifyMsg(notifyMsg);
             }
             applyLogQueryRespDtos.add(respDto);
         }
         return applyLogQueryRespDtos;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean saveBindCard(AcctLogApply acctLogApply) {
+        // 更新绑卡流水为成功
+        this.update(acctLogApply);
+        BankAcctBindInfo bankAcctBindInfo = new BankAcctBindInfo();
+        bankAcctBindInfo.setBindLogId(acctLogApply.getApplyId());
+        // 提现绑卡
+        bankAcctBindInfo.setBindType("0");
+        bankAcctBindInfo.setBlngSrcTp(acctLogApply.getBlngSrcTp());
+        bankAcctBindInfo.setBlngSrcId(acctLogApply.getBlngSrcId());
+        bankAcctBindInfo.setBlngSrcName(acctLogApply.getBlngSrcName());
+        bankAcctBindInfo.setGalleryId(acctLogApply.getGalleryId());
+        JSONObject applyData = JSONUtil.parseObj(acctLogApply.getApplyData());
+        bankAcctBindInfo.setBankId(applyData.getJSONObject("bindBankCardInfo").getStr("bankCode"));
+        bankAcctBindInfo.setBankName(applyData.getJSONObject("bindBankCardInfo").getStr("bankName"));
+        bankAcctBindInfo.setBankAcctNo(applyData.getJSONObject("bindBankCardInfo").getStr("bankAcctNo"));
+        bankAcctBindInfo.setBankAcctName(applyData.getJSONObject("bindBankCardInfo").getStr("name"));
+        bankAcctBindInfo.setBankPhone(applyData.getJSONObject("bindBankCardInfo").getStr("bankPhoneNumber"));
+        bankAcctBindInfo.setCardType("10");
+        bankAcctBindInfo.setBindStatus("0");
+        LocalDateTime now = LocalDateTime.now();
+        bankAcctBindInfo.setCreatedTime(now);
+        bankAcctBindInfo.setUpdatedTime(now);
+        // 插入绑定银行账户
+        return bankAcctBindInfoService.save(bankAcctBindInfo);
     }
 }

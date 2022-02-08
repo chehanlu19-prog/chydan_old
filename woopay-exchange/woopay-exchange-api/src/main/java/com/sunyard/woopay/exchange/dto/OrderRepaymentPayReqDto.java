@@ -1,0 +1,91 @@
+package com.sunyard.woopay.exchange.dto;
+
+import com.sunyard.woopay.common.core.annotation.Amount;
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
+import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.exchange.enums.ParamValidateError;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+
+/**
+ * @Description 还款通道订单创建
+ * @Author : guangw.dang
+ * @Date : 2021/11/26 16:07
+ * @Version : 1.0
+ */
+@Data
+@ApiModel(value = "还款通道订单创建请求业务参数")
+public class OrderRepaymentPayReqDto implements ApiReqContentDto {
+
+    /**
+     * 客户编号
+     */
+    @NotNull
+    @MaxLength(64)
+    @ApiModelProperty(value = "客户编号")
+    private String customerId;
+
+    /**
+     * 外部订单编号
+     */
+    @MaxLength(64)
+    @ApiModelProperty(value = "原预下单外部订单号")
+    private String outOrderId;
+
+	/**
+	 * 平台订单编号
+	 */
+	@MaxLength(64)
+	@ApiModelProperty(value = "平台订单号")
+	private String orderId;
+
+    /**
+     * 实付金额
+     */
+    @NotNull
+    @Amount
+    @ApiModelProperty(value = "实付金额")
+    private String payAmt;
+
+    /**
+     * 支付方式编号
+     */
+    @NotNull
+    @MaxLength(32)
+    @ApiModelProperty(value = "支付方式编号")
+    private String payMethId;
+
+    /**
+     * 子支付方式编号
+     */
+    @MaxLength(32)
+    @ApiModelProperty(value = "子支付方式编号")
+    private String subMethId;
+
+    /**
+     * 用户id
+     */
+    @MaxLength(64)
+    @ApiModelProperty(value = "用户id")
+    private String openId;
+
+
+    @Override
+    public void validateParam() {
+        //必输性校验
+        ParamValidateUtils.validate(this);
+        if ("00".equals(payMethId)){
+			//用户id
+			if(StringUtils.isEmpty(openId)){
+				throw new ParamValidateMissException(ParamValidateError.OPEN_ID_NO_ERROR);
+			}
+		}
+    }
+
+}

@@ -27,7 +27,7 @@ public class QueryPayOrderRequest implements WoopayRequestContent<QueryPayOrderR
 
     @Override
     public String getTxnCode() {
-        return "2002";
+        return "2022";
     }
 
     @Override

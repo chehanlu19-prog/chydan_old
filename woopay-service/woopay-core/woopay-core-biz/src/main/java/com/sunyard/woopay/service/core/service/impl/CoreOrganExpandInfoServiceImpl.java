@@ -39,6 +39,7 @@ import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.*;
 import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 import com.sunyard.woopay.service.core.entity.*;
+import com.sunyard.woopay.service.core.service.CoreOpenBankCodeService;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -77,6 +78,8 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
     @Autowired
     private CoreAcqGalleryInfoMapper coreAcqGalleryInfoMapper;
 
+    @Autowired
+    private CoreOpenBankCodeService coreOpenBankCodeService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -214,15 +217,23 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             CoreOrganExpandInfo legal = this.find(coreOrganExpandInfo.getOrganId(), "LegalPerson");
             LegalPersonPo legalPersonPo = JSONUtil.toBean(JSONUtil.toJsonStr(legal.getParamValue()), LegalPersonPo.class);
             ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo, legalPersonPo);
-            dto.setIsRetry(isRetryUpload);
-            R r = accountServiceFeign.imageFileCollect(dto);
-            log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
+//            dto.setIsRetry(isRetryUpload);
+
+            R r = null;
+            if(StringUtils.equals("00", isRetryUpload)){
+                r = accountServiceFeign.retryImageFileCollect(dto);
+                log.info("补发影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
+            } else {
+                r = accountServiceFeign.imageFileCollect(dto);
+                log.info("影印件采集，调用账户中心，回执：{}", JSONUtil.toJsonStr(dto));
+            }
+
             if (r.isFail()) {
                 log.error("影印件采集失败，原因：{}", JSONUtil.toJsonStr(r));
                 return R.failed(r.getMsg());
             } else {
                 ImageFileCollectRespDto respDto = ConvertUtils.convertData(r.getData(), ImageFileCollectRespDto.class);
-                if (StringUtils.equals(respDto.getResult(), "S")) {
+                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "A")) {
                     coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.IMAGE_COLLECT.getCode());
                     coreOrganInfoMapper.updateById(coreOrganInfo);
 //					this.baseMapper.update(coreOrganExpandInfo,queryWrapper);
@@ -257,7 +268,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             } else {
                 BindBankCardRespDto respDto = ConvertUtils.convertData(r.getData(), BindBankCardRespDto.class);
 //				UserSignApplyRespDto respDto = ConvertUtils.convertData(r.getData(), UserSignApplyRespDto.class);
-                if (StringUtils.equals(respDto.getResult(), "S")) {
+                if (StringUtils.equals(respDto.getResult(), "S") || StringUtils.equals(respDto.getResult(), "A")) {
                     coreOrganInfo.setAcctStatus(AcctOpenProcessEnum.BIND_CARD.getCode());
                     coreOrganInfoMapper.updateById(coreOrganInfo);
 
@@ -314,8 +325,6 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
      */
     @Override
     public R openAccountApply(CoreOrganExpandInfo coreOrganExpandInfo) {
-
-
         try {
             CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
             coreOrganInfo = coreOrganInfoMapper.selectById(coreOrganExpandInfo.getOrganId());
@@ -479,6 +488,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         BindBankCardInfo bindBankCardInfo = new BindBankCardInfo();
 
         bindBankCardInfo.setBankCode(bankCardPo.getBankID());
+        bindBankCardInfo.setBankName(bankCardPo.getBankName());
         bindBankCardInfo.setBankPhoneNumber(bankCardPo.getBankPhoneNumber());
         bindBankCardInfo.setBankBranchName(bankCardPo.getBranchName());
 //		bindBankCardInfo.setBankBranchCode(bankCardPo.getCnapsCode());

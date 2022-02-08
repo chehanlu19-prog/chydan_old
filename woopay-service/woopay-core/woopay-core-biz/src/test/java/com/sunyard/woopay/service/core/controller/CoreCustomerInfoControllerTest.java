@@ -1,11 +1,15 @@
 package com.sunyard.woopay.service.core.controller;
 
+import cn.hutool.http.HttpUtil;
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.dto.CustomerSyncDto;
-import com.sunyard.woopay.service.core.manager.CoreInnerInvokeManager;
-import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
+import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
@@ -14,8 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Slf4j
@@ -70,5 +72,16 @@ class CoreCustomerInfoControllerTest {
 
 	@Test
 	void query() {
+		PayMethQueryDto payMethQueryDto = new PayMethQueryDto();
+		payMethQueryDto.setOrganId("523900339468894208");
+		payMethQueryDto.setType("F");
+		payMethQueryDto.setGalleryId("517796156869181440");
+		payMethQueryDto.setCustomerId("10002");
+		payMethQueryDto.setPayChannel("02");
+		String url = "http://localhost:9001//coreInnerInvoke/pay/meth/inner";
+		String res = HttpUtil.post(url, JSONUtil.toJsonStr(payMethQueryDto));
+		R r = JSONUtil.toBean(res, R.class);
+		PayMethResultDto payMethResultDto = ConvertUtils.convertData(r.getData(), PayMethResultDto.class);
+		log.info("【查询支付方式信息：{}】", payMethResultDto);
 	}
 }

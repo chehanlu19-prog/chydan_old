@@ -7,7 +7,7 @@ export const tableOption = {
   "menuAlign": "center",
   "align": "center",
   "searchMenuSpan": 6,
-  "menuWidth":100,
+  "menuWidth":130,
   labelWidth:"140",
   "column": [
 	  {
@@ -15,7 +15,7 @@ export const tableOption = {
       "label": "订单编号",
       "prop": "orderId",
       "span": 12,
-      search:true,
+      hide:true
     },	 /* {
       "type": "input",
       "label": "父订单编号",
@@ -27,18 +27,22 @@ export const tableOption = {
       "prop": "outOrderId",
       "span": 12,
       search:true,
+      searchLabelWidth:100,
     },	  {
       "type": "select",
       "label": "业务渠道",
       "prop": "bizChannel",
       "span": 12,
       'dicUrl': '/admin/dict/type/biz_channel',
+      hide:true,
+      display:false
     },	 {
       "type": "select",
       "label": "支付场景",
       "prop": "bizScenes",
       "span": 12,
       'dicUrl': '/admin/dict/type/biz_scenes',
+      hide:true,
     },	{
       "type": "select",
       "label": "支付类型",
@@ -55,13 +59,14 @@ export const tableOption = {
       startPlaceholder: '开始',
       endPlaceholder: '结束',
       search:true,
-      searchRange: true
+      searchRange: true,
+      display:false
     }, /* {
       "type": "input",
       "label": "商户名称",
       "prop": "merchantName",
       "span": 12,
-    },	*/	  {
+    },	*/	 /* {
       "type": "select",
       "label": "商户名称",
       "prop": "merchantId",
@@ -72,17 +77,7 @@ export const tableOption = {
         value: 'organId'
       },
        hide:true
-    },	  {
-      "type": "input",
-      "label": "客户编号",
-      "prop": "customerId",
-      "span": 12
-    },	  {
-      "type": "input",
-      "label": "客户名称",
-      "prop": "customerName",
-      "span": 12
-    },	  {
+    },*/		  {
       "type": "input",
       "label": "订单标题",
       "prop": "subject",
@@ -104,14 +99,14 @@ export const tableOption = {
       "label": "门店编号",
       "prop": "storeId",
       "span": 12,
-      hide:true
+      search:true
     },	  {
       "type": "input",
       "label": "门店名称",
       "prop": "storeName",
       "span": 12,
-      hide:true
-    },	  {
+      search:true
+    },	/*  {
       "type": "input",
       "label": "资金方编号",
       "prop": "funderId",
@@ -147,7 +142,7 @@ export const tableOption = {
       "prop": "ruleId",
       "span": 12,
       hide:true
-    },	  {
+    },	*/  {
       "type": "input",
       "label": "平台手续费",
       "prop": "platFeeAmt",
@@ -159,7 +154,7 @@ export const tableOption = {
       "prop": "galleryFeeAmt",
       "span": 12,
       hide:true
-    },	  {
+    },	  /*{
       "type": "input",
       "label": "商家到账金额",
       "prop": "merchantActualAmt",
@@ -220,7 +215,7 @@ export const tableOption = {
       "prop": "repayOriOrderId",
       "span": 12,
       hide:true
-    },	/*  {
+    },	*//*  {
       "type": "input",
       "label": "借据生成处理状态",
       "prop": "iouCreateStatus",
@@ -232,7 +227,7 @@ export const tableOption = {
       "prop": "chargeOffStatus",
       "span": 12,
       hide:true
-    },*/	  {
+    },*/	/*  {
       "type": "input",
       "label": "商品描述",
       "prop": "description",
@@ -256,7 +251,7 @@ export const tableOption = {
       "prop": "quotaUpdateStatus",
       "span": 12,
       hide:true
-    },	  {
+    },*/	  {
       "type": "input",
       "label": "创建时间",
       "prop": "createdTime",
@@ -268,12 +263,25 @@ export const tableOption = {
       "prop": "updatedTime",
       "span": 12,
       hide:true
-    },	/*  {
+    },
+    {
+      "type": "input",
+      "label": "客户编号",
+      "prop": "customerId",
+      "span": 12,
+      hide:true
+    },	  {
+      "type": "input",
+      "label": "客户名称",
+      "prop": "customerName",
+      "span": 12,
+      hide:true
+    },/*  {
       "type": "input",
       "label": "删除标记",
       "prop": "deletedFlag",
       "span": 12
-    },	*/  {
+    },	*/ /* {
       "type": "input",
       "label": "备注",
       "prop": "remark",
@@ -303,5 +311,5 @@ export const tableOption = {
       "prop": "reserve4",
       "span": 12,
       hide:true
-    }  ]
+    }  */]
 }

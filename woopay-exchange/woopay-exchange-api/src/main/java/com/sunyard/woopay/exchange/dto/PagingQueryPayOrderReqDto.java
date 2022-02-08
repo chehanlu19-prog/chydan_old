@@ -1,9 +1,11 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.IsInteger;
+import com.sunyard.woopay.common.core.annotation.NotContainSpecialChar;
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.RangeValues;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
-import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
-import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.exchange.enums.ParamValidateError;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -23,50 +25,44 @@ public class PagingQueryPayOrderReqDto implements ApiReqContentDto {
 	 * 用户id
 	 */
 	@ApiModelProperty(value="用户id")
+	@NotNull
+	@NotContainSpecialChar
 	private String userId;
 
 	/**
 	 * 商户号
 	 */
 	@ApiModelProperty(value ="商户号")
+	@NotContainSpecialChar
 	private String merchantId;
 
 	/**
 	 * 查询类型
 	 */
 	@ApiModelProperty(value="查询类型")
+	@NotNull
+	@RangeValues({"0","1","4","7","8"})
+	@NotContainSpecialChar
 	private String queryType;
 
 	/**
 	 * 当前页数
 	 */
 	@ApiModelProperty(value="当前页数")
+	@IsInteger
 	private int pageNo;
 
 	/**
 	 * 查询笔数
 	 */
 	@ApiModelProperty(value="查询笔数")
+	@IsInteger
 	private int pageSize;
 
 	@Override
 	public void validateParam() {
 		//必输性校验
-		//用户id
-		if(StringUtils.isEmpty(userId)){
-			throw new ParamValidateMissException(ParamValidateError.USER_ID_NO_ERROR);
-		}
-		//查询类型
-		if( StringUtils.isEmpty(queryType)){
-			throw new ParamValidateMissException(ParamValidateError.QUERY_TYPE_NO_ERROR);
-		}//当前页数
-		if(pageNo<0){
-			throw new ParamValidateMissException(ParamValidateError.PAGE_NO_ILL);
-		}
-		//查询笔数
-		if(pageSize<0){
-			throw new ParamValidateMissException(ParamValidateError.PAGE_SIZE_ILL);
-		}
+		ParamValidateUtils.validate(this);
 	}
 
 }

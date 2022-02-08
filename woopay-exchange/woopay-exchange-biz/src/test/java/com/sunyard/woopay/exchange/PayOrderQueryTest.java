@@ -23,7 +23,7 @@ public class PayOrderQueryTest {
 		Map < String, Object > bizContent = new HashMap <>( );
 
 //		bizContent.put("reqOrdId","8888800000000000000004");//请求订单号
-		bizContent.put( "payOrdId" , "29027180914671616" );//支付订单号
+		bizContent.put( "payOrdId" , "535513839064580096" );//支付订单号
 		bizContent.put( "sellerId" , "0000099" );//收款方用户号
 //		bizContent.put( "mchOrdId" , "999999999999990004" );//商户请求订单号
 //		bizContent.put( "mchPayOrdId" , "29027182177157121" );//商户支付订单号

@@ -81,6 +81,7 @@ public enum ParamValidateError implements EnumAware {
     //woopay新增请求参数非空校验异常
     ORDER_PAY_NO_OUT_ORDER_ID_ERROR("40001040", "外部订单号不能为空"),
     ORDER_PAY_NO_BIZ_CHANNEL_ERROR("40001041", "业务渠道不能为空"),
+	ORDER_PAY_BIZ_CHANNEL_ERROR("40001041", "业务渠道输入值错误，只能是03"),
     ORDER_PAY_NO_BIZ_SENCES_ERROR("40001042", "支付场景不能为空"),
     ORDER_INFO_SUBJECT_NULL_ERROR("40001043", "订单标题不能为空"),
     ORDER_INFO_MERCHANT_ID_NULL_ERROR("40001044", "商户编号不能为空"),
@@ -107,13 +108,19 @@ public enum ParamValidateError implements EnumAware {
     ORDER_INFO_DISABLE_STG_NULL_ERROR("40001065", "禁用分期标识不能为空"),
     USER_ID_NO_ERROR("40001066", "用户id不能为空"),
     QUERY_TYPE_NO_ERROR("40001067", "查询类型不能为空"),
+	QUERY_TYPE_NO_EXIST("40001067", "查询类型不存在"),
     PAGE_NO_ILL("40001068", "当前页数必须是正整数"),
     PAGE_SIZE_ILL("40001069", "查询笔数必须是正整数"),
 	IS_EXIST_HIS_TRANS_NO_ERROR("40001070", "线上交易时是否存在历史消费不能为空"),
 	MBR_ID_NO_ERROR("40001071", "线上交易时会员编号不能为空"),
+	ORDER_PAY_NO_DEVC_INFO_ERROR("40001072", "ip及其他设备信息不能为空"),
+	OPEN_ID_NO_ERROR("40001073", "openId不能为空"),
+	STORE_ID_ERROR("40001074", "storeId门店编号不能为空"),
+	IP_FORMAT_ERROR("40001075", "ip地址格式不正确"),
+	ORDER_PAY_NO_LOGIN_TIME_ERROR("40001076", "登录时间不能为空"),
 
 
-    //woopay新增参数非法
+	//woopay新增参数非法
     OUT_ORDER_ID_ILL_ERROR("40002011", "外部订单号{outOrderId}不合法"),
     OVER_TIME_ILL_ERROR("40002012", "支付超时时间{overTime}不合法"),
     OVER_TIME_LENGTH_ILL_ERROR("40002013", "支付超时时间不能小于5分钟，不能大于1440分钟！"),
@@ -122,9 +129,11 @@ public enum ParamValidateError implements EnumAware {
     DATE_ILL("20010016", "日期格式不合法"),
     ADJUST_SOURCE_AND_ADJUST_DRCTN_ILL("20010017", "调整来源和调整方向不符"),
     SUB_LIST_NUM_ERROR("20010018", "子订单数目不符"),
+    SUB_LIST_NUM_MISS("20010020", "必须输入子订单"),
 	MOBILE_NUMBER_ERROR("20010019", "手机号码不符合规则"),
 	OUT_ORDER_ID_LENGTH_ERROR("40002012", "外部订单号{outOrderId}长度异常"),
 	ORDER_ID_LENGTH_ERROR("40002013", "订单号{orderId}长度异常"),
+	AMT_OUT_ERROR("4002016", "金额{orderInfo.sumAmt}超限"),
 
 
     //请求参数非法性校验
@@ -159,6 +168,7 @@ public enum ParamValidateError implements EnumAware {
     PARAM_LENGTH_ERROR("PARAM_LENGTH_ERROR", "参数【%s】的长度错误"),
     PARAM_ILLEGAL_CHARACTER("PARAM_ILLEGAL_CHARACTER", "参数【%s】存在非法字符"),
     PARAM_MISS_ERROR("PARAM_MISS_ERROR", "参数【%s】必输"),
+	QUANTITY_NOT_MATCH("40002011", "商品数量必须是正整数"),
     ;
     private String code;
     private String msg;

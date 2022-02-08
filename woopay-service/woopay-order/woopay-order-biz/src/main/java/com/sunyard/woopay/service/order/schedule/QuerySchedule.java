@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.schedule;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.GalleryOrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.RefundStatusEnum;
@@ -74,10 +75,15 @@ public class QuerySchedule {
 		}
 		for(OrderLogPay orderLogPay :orderList){
 			try{
-				String galleryId = galleryOrderId(orderLogPay.getOrderId(),"P");
-				if(StringUtils.isEmpty(galleryId)){
-					log.info("未查询到支付中的原通道流水号");
+				String galleryId = "";
+				if(null != orderLogPay.getPrntOrderId() && !orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 					continue;
+				}else{
+					galleryId = galleryOrderId(orderLogPay.getOrderId(),orderLogPay.getBizType());
+					if(StringUtils.isEmpty(galleryId)){
+						log.info("未查询到支付中的原通道流水号");
+						continue;
+					}
 				}
 				PayQueryDto payQueryDto = new PayQueryDto();
 				payQueryDto.setTxSN(galleryId);
@@ -153,6 +159,7 @@ public class QuerySchedule {
 					continue;
 				}
 				RefundQueryResDto respDto = ConvertUtils.convertData(result1.getData(),RefundQueryResDto.class);
+
 				/**
 				 * 退款状态，10=受理成功，20=退款成功，30=退款失败，40=退票
 				 */
@@ -192,8 +199,10 @@ public class QuerySchedule {
 		//查询通道流水信息-查询原通道流水号
 		GalleryLogQueryReqDto reqDto = new GalleryLogQueryReqDto();
 		reqDto.setOrderId(orderId);
-		if(StringUtils.isNotEmpty(type)){
+		if(BizTypeEnum.ALL.getCode().equals(type) || BizTypeEnum.STAGE.getCode().equals(type)){
 			reqDto.setOrderType("00");//支付订单
+		}else if(BizTypeEnum.REPAY.getCode().equals(type)){
+			reqDto.setOrderType("06");//还款订单
 		}else {
 			reqDto.setOrderType("01");//退款
 		}

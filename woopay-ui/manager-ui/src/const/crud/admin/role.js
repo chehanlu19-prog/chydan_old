@@ -47,7 +47,18 @@ export const tableOption = {
       { validator: rule.validatorKey, trigger: 'blur'}
     ],
     'search': true,
-  }, {
+  },
+    {
+    width: 120,
+    label: '机构类型',
+    prop: 'organType',
+    type: 'select',
+    span: 24,
+    rules: [
+      { required: true, message: '请选择机构类型', trigger: 'change'}
+    ],
+    "dicUrl": '/admin/dict/type/core_organ_type',
+  },  {
     width: 150,
     label: '角色描述',
     prop: 'roleDesc',

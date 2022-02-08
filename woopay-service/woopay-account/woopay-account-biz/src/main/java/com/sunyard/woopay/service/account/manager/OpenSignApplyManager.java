@@ -2,7 +2,7 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sunyard.woopay.common.core.constant.CommonConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -77,7 +77,7 @@ public class OpenSignApplyManager {
                             .eq(AcctLogApply::getBlngSrcTp, userSignApplyReqDto.getBlngSrcTp())
                             .eq(AcctLogApply::getBlngSrcId, userSignApplyReqDto.getBlngSrcId())
                             .eq(AcctLogApply::getGalleryId, userSignApplyReqDto.getGalleryId()));
-            if(null==acctLogApply1 || !StringUtils.equals(acctLogApply1.getApplyStatus(), "S")){
+            if(null==acctLogApply1 || !StringUtils.equals(acctLogApply1.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                 return R.failed("电子账户未完成开户申请，请先完成开户！");
             }
             // 查询签约进度
@@ -90,7 +90,7 @@ public class OpenSignApplyManager {
                             .eq(AcctLogApply::getGalleryId, userSignApplyReqDto.getGalleryId()));
             log.info("电子账户开户进度：{}", JSONUtil.toJsonStr(acctLogApply));
             if(null != acctLogApply){
-                if(StringUtils.equals(acctLogApply.getApplyStatus(), "S")){
+                if(StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.SUCCESS.getCode())){
                     return R.failed("电子账户已经完成签约申请操作！");
                 }
                 // 再次提交，先伪删除上次申请记录，再新增本次申请记录
@@ -101,7 +101,6 @@ public class OpenSignApplyManager {
                 newAcctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.againInsert(acctLogApply, newAcctLogApply);
                 acctLogApply = newAcctLogApply;
-
             } else {
                 // 初次提交，新增申请记录
                 acctLogApply = new AcctLogApply();
@@ -111,15 +110,12 @@ public class OpenSignApplyManager {
                 acctLogApply.setGalleryReqId(sequence.nextNo());
                 acctLogApplyService.insert(acctLogApply);
             }
-
             // 组装通道请求参数
             SignApplyDto signApplyDto = buildSignApplyReqParam(userSignApplyReqDto,acctInfoMain,acctLogApply);
             log.info("发送签约申请请求至通道前置，参数：{}", JSONUtil.toJsonStr(signApplyDto));
-
             // 调用通道前置接口
             R result = cpcnServiceFeign.signApply(signApplyDto);
             log.info("发送签约申请请求至通道前置，回执：{}", JSONUtil.toJsonStr(result));
-
             // 处理回执结果，封装应答
             return buildResponse(result, acctLogApply);
 
@@ -137,21 +133,22 @@ public class OpenSignApplyManager {
      */
     private R buildResponse(R result, AcctLogApply acctLogApply){
         UserSignApplyRespDto userSignApplyRespDto = new UserSignApplyRespDto();
-        if(result.getCode() != CommonConstants.SUCCESS){
-            acctLogApply.setApplyStatus("F");
-            userSignApplyRespDto.setResult("F");
+        if(result.isFail()){
+            acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+            userSignApplyRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
             userSignApplyRespDto.setResultMsg(result.getMsg());
         } else {
             // 解析通道回执明细数据
             SignApplyResDto signApplyResDto = ConvertUtils.convertData(result.getData(), SignApplyResDto.class);
             if(StringUtils.equals(signApplyResDto.getStatus(), "10")){
                 // 受理成功
-                acctLogApply.setApplyStatus("S");
                 acctLogApply.setGalleryBackId(signApplyResDto.getApplyNo());
-                userSignApplyRespDto.setResult("S");
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
+                userSignApplyRespDto.setResult(AcctApplyStatusEnum.ACCEPT.getCode());
             } else {
-                acctLogApply.setApplyStatus("F");
-                userSignApplyRespDto.setResult("F");
+                // 受理失败
+                acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());
+                userSignApplyRespDto.setResult(AcctApplyStatusEnum.FAILED.getCode());
                 userSignApplyRespDto.setResultMsg(result.getMsg());
             }
         }
@@ -173,8 +170,11 @@ public class OpenSignApplyManager {
             signApplyDto.setApplyNo(acctLogApply.getGalleryReqId());
             signApplyDto.setUserID(acctInfoMain.getOutUserId());
             signApplyDto.setProtocolNumber(reqDto.getProtocolNumber());
+            // 操作类型，10-签约(默认)，20-绑卡并签约
             signApplyDto.setOperationType("10");
+            // 立即签约,10-是,20-否
             signApplyDto.setImmediatelySign("10");
+            // 协议签署人类型,10-企业法人,20-经办人,30-个体工商户自身
             String protocolSignerType = reqDto.getProtocolSignerType();
             if(StringUtils.equals(protocolSignerType, "20")){
                 signApplyDto.setAgentName(reqDto.getConsigneePersonInfo().getName());

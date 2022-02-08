@@ -3,8 +3,12 @@ package com.sunyard.woopay.service.message;
 import com.sunyard.woopay.common.feign.annotation.EnableWoopayFeignClients;
 import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
+import com.sunyard.woopay.service.message.rabbitMq.servcie.impl.RabbitServiceImpl;
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
-import org.springframework.cloud.client.SpringCloudApplication;
+import org.springframework.boot.web.servlet.ServletComponentScan;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Import;
 
 /**
  * @author pigx archetype
@@ -12,11 +16,15 @@ import org.springframework.cloud.client.SpringCloudApplication;
  *         项目启动类
  */
 @EnableWoopaySwagger2
-@SpringCloudApplication
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
+@ServletComponentScan
+@MapperScan("com.sunyard.woopay.service.message.mapper")
+@ComponentScan("com.sunyard.woopay.service.message")
+@Import(RabbitServiceImpl.class)
 public class WoopayMessageApplication {
     public static void main(String[] args) {
+        System.setProperty("nacos.logging.default.config.enabled","false");
         SpringApplication.run(WoopayMessageApplication.class, args);
     }
 }

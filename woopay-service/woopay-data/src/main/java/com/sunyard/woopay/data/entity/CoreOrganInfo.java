@@ -23,6 +23,8 @@ import com.baomidou.mybatisplus.extension.activerecord.Model;
 import com.sunyard.woopay.common.core.annotation.MaxLength;
 import com.sunyard.woopay.common.core.annotation.Pattern;
 import com.sunyard.woopay.common.core.annotation.RangeLength;
+import com.sunyard.woopay.common.core.constant.enums.OrganStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -118,6 +120,36 @@ private static final long serialVersionUID = 1L;
 	/**
 	 * 用户类型
 	 */
-	@ApiModelProperty(value="用户类型：13-个体工商户 12-企业用户")
+	@ApiModelProperty(value="用户类型：01-个体工商户 00-企业用户")
 	private String userType;
+
+	public boolean isNormelStatus() {
+		if (OrganStatusEnum.NORMAL.getStatus().equals(this.status)) {
+			return true;
+		}
+		return false;
+	}
+
+	public boolean isMerchantType() {
+		if (OrganTypeEnum.MERCHANT.getType().equals(this.type)) {
+			return true;
+		}
+		return false;
+	}
+
+	public boolean isFunderType() {
+		if (OrganTypeEnum.FUNDER.getType().equals(this.type)) {
+			return true;
+		}
+		return false;
+	}
+
+	public boolean isPlatFormType() {
+		if (OrganTypeEnum.PLATFORM.getType().equals(this.type)) {
+			return true;
+		}
+		return false;
+	}
     }
+
+

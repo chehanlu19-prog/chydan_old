@@ -223,8 +223,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 				sysUser.setOrganType("");
 			}
 		}
-
-		this.updateById(sysUser);
+		baseMapper.updateSysUserById(sysUser);
+//        this.updateById(sysUser);
 
 		sysUserRoleService
 				.remove(Wrappers.<SysUserRole>update().lambda().eq(SysUserRole::getUserId, userDto.getUserId()));

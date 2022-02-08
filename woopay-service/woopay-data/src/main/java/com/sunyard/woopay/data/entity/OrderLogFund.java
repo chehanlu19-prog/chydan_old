@@ -140,8 +140,9 @@ public class OrderLogFund extends Model<OrderLogFund> {
     private String orderStatusDesc;
 
     /**
-     * 资金状态
+     * 资金状态  0-默认未冻结  1-已冻结  该字段用于提现
      */
+
     @ApiModelProperty(value = "资金状态")
     private String fundStatus;
 
@@ -200,7 +201,7 @@ public class OrderLogFund extends Model<OrderLogFund> {
     private String remark;
 
     /**
-     * 备用1
+     * 提现方式:0-快速到账 1-普通到账
      */
     @ApiModelProperty(value = "备用1")
     private String reserve1;

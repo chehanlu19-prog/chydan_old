@@ -12,7 +12,7 @@ public enum RefundStatusEnum implements EnumAware {
 
     WAIT_REFUND("1", "已受理"),
 	REFUNDING("2", "退款中"),
-	REFUND_SUCCESS("3", "已退款"),
+	REFUND_SUCCESS("3", "退款成功"),
 	REFUND_PART("4", "部分退款"),
 	REFUND_FAILD("5", "退款失败");
 

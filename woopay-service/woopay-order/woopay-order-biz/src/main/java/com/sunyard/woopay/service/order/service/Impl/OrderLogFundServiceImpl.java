@@ -59,7 +59,7 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
 
     @Override
     public List<OrderLogFundPo> queryByTypeAndStatus(String actionType, String orderStatus) {
-        return null;
+        return orderLogFundMapper.queryByTypeAndStatus(actionType, orderStatus);
     }
 
     @Override
@@ -106,17 +106,29 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
         orderLogGalleryService.updateById(condition);
     }
 
-	@Override
-	public Page<OrderLogFund> pageInfo(Page page, OrderLogFundDto orderLogFund) {
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq((orderLogFund.getOrderId()!=null && !orderLogFund.getOutOrderId().isEmpty()),"order_id",orderLogFund.getOrderId())
-				.eq((orderLogFund.getActionType()!=null && !orderLogFund.getActionType().isEmpty()),"action_type",orderLogFund.getActionType())
-				.eq(orderLogFund.getBlngSrcId()!=null && !orderLogFund.getBlngSrcId().isEmpty(),"blng_src_id",orderLogFund.getBlngSrcId())
-				.eq(orderLogFund.getBlngSrcTp()!=null &&!orderLogFund.getBlngSrcTp().isEmpty(),"blng_src_tp",orderLogFund.getBlngSrcTp())
-				.eq(orderLogFund.getAcctNo()!=null && !orderLogFund.getAcctNo().isEmpty(),"acct_no",orderLogFund.getAcctNo())
-				.eq(orderLogFund.getOperatorSource()!=null && !orderLogFund.getOperatorSource().isEmpty(),"operator_source",orderLogFund.getOperatorSource())
-				.eq(orderLogFund.getOrderStatus()!=null && !orderLogFund.getOrderStatus().isEmpty(),"order_status",orderLogFund.getOrderStatus())
-				.eq(orderLogFund.getRequestDate()!=null && !orderLogFund.getRequestDate().isEmpty(),"request_date",orderLogFund.getRequestDate()).orderByDesc("order_id");
-		return this.page(page,queryWrapper);
-	}
+    @Override
+    public Page<OrderLogFund> pageInfo(Page page, OrderLogFundDto orderLogFund) {
+        // eq相等   ne、neq不相等，   gt大于， lt小于 gte、ge大于等于   lte、le 小于等于
+        QueryWrapper queryWrapper = new QueryWrapper();
+        queryWrapper.eq((orderLogFund.getOrderId() != null && !orderLogFund.getOutOrderId().isEmpty()), "order_id", orderLogFund.getOrderId())
+                .eq((orderLogFund.getActionType() != null && !orderLogFund.getActionType().isEmpty()), "action_type", orderLogFund.getActionType())
+                .eq(orderLogFund.getBlngSrcId() != null && !orderLogFund.getBlngSrcId().isEmpty(), "blng_src_id", orderLogFund.getBlngSrcId())
+                .eq(orderLogFund.getBlngSrcTp() != null && !orderLogFund.getBlngSrcTp().isEmpty(), "blng_src_tp", orderLogFund.getBlngSrcTp())
+                .eq(orderLogFund.getAcctNo() != null && !orderLogFund.getAcctNo().isEmpty(), "acct_no", orderLogFund.getAcctNo())
+                .eq(orderLogFund.getOperatorSource() != null && !orderLogFund.getOperatorSource().isEmpty(), "operator_source", orderLogFund.getOperatorSource())
+                .eq(orderLogFund.getOrderStatus() != null && !orderLogFund.getOrderStatus().isEmpty(), "order_status", orderLogFund.getOrderStatus())
+                .eq(orderLogFund.getRequestDate() != null && !orderLogFund.getRequestDate().isEmpty(), "request_date", orderLogFund.getRequestDate())
+                .ge(StringUtils.isNotEmpty(orderLogFund.getStartDate()), "request_date", orderLogFund.getStartDate())
+                .le(StringUtils.isNotEmpty(orderLogFund.getEndDate()), "request_date", orderLogFund.getEndDate())
+                .ge(orderLogFund.getStartAmt() != null, "action_amt", orderLogFund.getStartAmt())
+                .le(orderLogFund.getEndAmt() != null, "action_amt", orderLogFund.getEndAmt())
+                .like(StringUtils.isNotEmpty(orderLogFund.getOperatorName()), "operator_name", orderLogFund.getOperatorName())
+                .orderByDesc("order_id");
+        return this.page(page, queryWrapper);
+    }
+
+    @Override
+    public OrderLogFund queryWithdraw(String outOrderId) {
+        return baseMapper.selectOne(Wrappers.<OrderLogFund>lambdaQuery().eq(OrderLogFund::getOutOrderId, outOrderId).eq(OrderLogFund::getActionType, "1"));
+    }
 }

@@ -59,6 +59,16 @@ public class QueryRefundReqDto {
 	@ApiModelProperty(value="退款源订单号")
 	private String refundOriOrderId;
 
+	/**
+	 * 门店编号
+	 */
+	@ApiModelProperty(value="门店编号")
+	private String storeId;
 
+	/**
+	 * 门店名称
+	 */
+	@ApiModelProperty(value="门店名称")
+	private String storeName;
 
 }
