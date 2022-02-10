@@ -3,6 +3,7 @@ package com.sunyard.woopay.credit.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
@@ -17,7 +18,9 @@ import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
+import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
+import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -56,6 +59,9 @@ public class CreditQuotaManager {
 
 	@Autowired
 	private CrUserCreditInfoMapper crUserCreditInfoMapper;
+
+	@Autowired
+	private CrRepaymentPlanService crRepaymentPlanService;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -628,7 +634,7 @@ public class CreditQuotaManager {
 
 
 	/**
-	 * 判断额度是否足够
+	 * 判断额度是否足够及是否存在逾期订单
 	 * 1.查询支付订单信息
 	 * 2.查询商户授信额度和客户授信额度
 	 * 3.比较额度，额度充足则客分期，否则全额
@@ -644,6 +650,17 @@ public class CreditQuotaManager {
 			return R.failed("订单信息查询失败！");
 		}
 		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+
+		//新需求--若该客户存在已逾期订单，则返回全额支付 by xiangli
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("customer_id",orderLogPay.getCustomerId());
+		queryWrapper.eq("repay_status", CreditRepayStatusEnum.OVERDUE.getCode());
+		List<RepayPlan> repayPlanList = crRepaymentPlanService.list(queryWrapper);
+		if(!repayPlanList.isEmpty()){
+			log.info("存在逾期订单，需全额支付！");
+			respDto.setCanStage("N");
+			return R.ok(respDto);
+		}
 		//取借款总金额
 		BigDecimal repayAmt = new BigDecimal(0);
 		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
