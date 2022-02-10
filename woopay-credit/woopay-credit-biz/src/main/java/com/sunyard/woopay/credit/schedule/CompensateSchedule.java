@@ -73,6 +73,9 @@ public class CompensateSchedule {
 	@Value("${query.times}")
 	private String times;
 
+	@Value("${notify.appletUrl}")
+	private String notifyAppletUrl;
+
 	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, CrSubscribeRegInfoService crSubscribeRegInfoService) {
 		this.crIouInfoService = crIouInfoService;
 		this.crRepaymentPlanService = crRepaymentPlanService;
@@ -460,7 +463,7 @@ public class CompensateSchedule {
 				templateParam.put("amount3",amount3);
 
 				JSONObject time4 = new JSONObject();
-				time4.put("value",repaymentPlan.getPlanRepayDate().plusDays(repaymentPlan.getOverdueDay()).toString());
+				time4.put("value",repaymentPlan.getPlanRepayDate().format(DateTimeFormatter.ofPattern("yyyy年MM月dd日"))+" 23:59");
 				templateParam.put("time4",time4);
 			}
 			eventParam.setTemplateParam(templateParam);
@@ -507,7 +510,7 @@ public class CompensateSchedule {
 //			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
-			map.put("homeAddr","");
+			map.put("homeAddr",notifyAppletUrl);
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00006");
 				map.put("payTimes",repaymentPlan.getCurrentDay().toString());
