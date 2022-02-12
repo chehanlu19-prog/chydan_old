@@ -297,7 +297,7 @@ public class PayNotifyManager {
 			updatePayOrder.setOrderId(orderLogPay.getOrderId());
 			updatePayOrder.setOrderStatus(reqDto.getOrderStatus());
 			updatePayOrder.setOrderStatusDesc(reqDto.getRespMsg());
-			updatePayOrder.setPayAmt(reqDto.getPayAmt());
+//			updatePayOrder.setPayAmt(reqDto.getPayAmt());
 			updatePayOrder.setRespCode(reqDto.getRespCode());
 			updatePayOrder.setRespMsg(reqDto.getRespMsg());
 			updatePayOrder.setOrderPayTime(reqDto.getResponseTime());
