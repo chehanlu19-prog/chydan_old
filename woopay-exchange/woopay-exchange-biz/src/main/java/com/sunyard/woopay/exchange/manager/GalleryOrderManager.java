@@ -131,9 +131,25 @@ public class GalleryOrderManager {
         }
         PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
         log.info("收到订单服务返回的支付订单信息：【{}】", respDto);
+        BigDecimal payAmt = respDto.getPayAmt();
+		//如果支付类型为：全额付，更新支付订单的实付金额为订单总金额
+		if(BizTypeEnum.ALL.getCode().equals(respDto.getBizType()) && respDto.getOrderSumAjustAmt().compareTo(BigDecimal.ZERO)==1){
+			//更新订单中心的额度冻结状态
+			PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+			payOrderUpdateReqDto.setOrderPayAmt(respDto.getOrderSumAmt());
+			payOrderUpdateReqDto.setPayAmt(respDto.getOrderSumAmt());
+			payOrderUpdateReqDto.setOrderId(respDto.getOrderId());
+			payOrderUpdateReqDto.setOrderPayAjustAmt(BigDecimal.ZERO);
+			payOrderUpdateReqDto.setOrderSumAjustAmt(BigDecimal.ZERO);
+			R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
+			if(!upResult.isSuccess()){
+				throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
+			}
+			payAmt = respDto.getOrderSumAmt();
+		}
 
         //校验查询出来的订单信息
-		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getPayAmt())!=0){
+		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(payAmt)!=0){
 			log.info("支付金额和订单应付金额不符");
 			throw new OrderPayDealException(OrderPayDealError.ORDER_PAY_AMT_ERROR);
 		}
@@ -269,10 +285,10 @@ public class GalleryOrderManager {
 			return;
 		}
 		//计算贷款金额
-		BigDecimal amt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt());
+		//BigDecimal amt = orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderPayAmt());
 		//冻结商户额度
 		QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
-		changeReqDto.setChangeAmout(amt);
+		changeReqDto.setChangeAmout(orderLogPay.getFunderPayAmt());
 		changeReqDto.setCustomerId(orderLogPay.getCustomerId());
 		changeReqDto.setMerchantId(orderLogPay.getMerchantId());
 		changeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
@@ -282,43 +298,10 @@ public class GalleryOrderManager {
 			log.error("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
 			throw new OrderPayDealException(result.getCode()+"",result.getMsg());
 		}
-      /*  //调信贷接口进行额度冻结
-		CustBorrowApplyReqDto custBorrowApplyReqDto = new CustBorrowApplyReqDto();
-		BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
-		//设备信息
-		String devcInfo = StringEscapeUtils.unescapeJavaScript(orderLogPay.getDevcInfo());
-		if(StringUtils.isNotEmpty(devcInfo)){
-			if(devcInfo.startsWith("\"")){
-				devcInfo = devcInfo.substring(1,devcInfo.length());
-			}
-			if(devcInfo.endsWith("\"")){
-				devcInfo = devcInfo.substring(0,devcInfo.length()-1);
-			}
-			AntifraudDataDto devcInfo1=JSONUtil.toBean(devcInfo,AntifraudDataDto.class);
-			custBorrowApplyReqDto.setDevcInfo(devcInfo1);
-		}
-		custBorrowApplyReqDto.setBorrowAmt(amt.toString());
-		//场景信息
-		ScenesInfoDto scenesInfoDto = new ScenesInfoDto();
-		scenesInfoDto.setStoreId(orderLogPay.getStoreId());//门店编号
-		scenesInfoDto.setStoreName(orderLogPay.getStoreName());//门店名称
-		custBorrowApplyReqDto.setScenesInfo(JSONUtil.toJsonStr(scenesInfoDto));
-		//订单信息
-		OrderInfoDto orderInfoDto = new OrderInfoDto();
-		BeanUtils.copyProperties(orderLogPay,orderInfoDto);
-		orderInfoDto.setSumAmt(orderLogPay.getOrderSumAmt().toString());
-		orderInfoDto.setCreatedTime(orderLogPay.getCreatedTime());
-		custBorrowApplyReqDto.setOrderInfo(orderInfoDto);
-		log.info("客户借款申请入参：{}",custBorrowApplyReqDto);
-		R borrowApplyResult = intoFeign.borrowApply(custBorrowApplyReqDto);
-		log.info("客户借款申请出参：{}",borrowApplyResult);
-		if(!borrowApplyResult.isSuccess()){
-			throw new OrderPayDealException(borrowApplyResult.getCode()+"",borrowApplyResult.getMsg());
-		}*/
 		//更新订单中心的额度冻结状态
 		PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 		payOrderUpdateReqDto.setQuotaUpdateStatus(QuotaChangeEnum.FREEZE.getCode());
-		payOrderUpdateReqDto.setFunderPayAmt(amt);
+		//payOrderUpdateReqDto.setFunderPayAmt(amt);
 		payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
 		R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto);
 		if(!upResult.isSuccess()){
