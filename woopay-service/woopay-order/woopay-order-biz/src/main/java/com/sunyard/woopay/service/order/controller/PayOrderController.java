@@ -6,10 +6,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
-import com.sunyard.woopay.service.order.manager.PayNotifyManager;
-import com.sunyard.woopay.service.order.manager.PayOrderManager;
-import com.sunyard.woopay.service.order.manager.PayStaticOrderManager;
-import com.sunyard.woopay.service.order.manager.QueryPayResultManager;
+import com.sunyard.woopay.service.order.manager.*;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
@@ -47,6 +44,9 @@ public class PayOrderController {
 
 	@Autowired
 	private QueryPayResultManager queryPayResultManager;
+
+	@Autowired
+	private AdjustReturnManage adjustReturnManage;
 
 	@Autowired
 	private OrderLogPayService orderLogPayService;
@@ -145,6 +145,48 @@ public class PayOrderController {
 	public R payAdjustCreate(@RequestBody AdjustCreateReqDto req) {
 		log.info("创建订单调整表请求参数:{}", JSON.toJSON(req));
 		return payOrderManager.payAdjustCreate(req);
+	}
+
+	/**
+	 * 更新订单调整流水表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "更新订单调整流水表", notes = "更新订单调整流水表")
+	@PostMapping( value = "/adjust/update" )
+	@ParamVerify
+	public R updateAdjustById(@RequestBody AdjustUpdateReqDto req) {
+		log.info("更新订单调整流水表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.updateAdjustById(req);
+	}
+
+	/**
+	 * 查询订单调整流水表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询订单调整流水表", notes = "查询订单调整流水表")
+	@PostMapping( value = "/adjust/query" )
+	@ParamVerify
+	public R queryAdjust(@RequestBody AdjustUpdateReqDto req) {
+		log.info("查询订单调整流水表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.queryAdjust(req);
+	}
+
+	/**
+	 * 优惠券回退
+	 * @param
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "优惠券回退", notes = "优惠券回退")
+	@PostMapping( value = "/adjust/return" )
+	@ParamVerify
+	public R adjustReturn(@RequestBody String orderId) {
+		log.info("优惠券回退请求参数:{}", JSON.toJSON(orderId));
+		return adjustReturnManage.adjustReturn(orderId);
 	}
 
 	/**
