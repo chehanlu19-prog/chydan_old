@@ -107,6 +107,31 @@ public class PayOrderManager {
         return R.ok(orderLogPayService.updateById(orderLogPay));
     }
 
+	/**
+	 * 更新订单调整流水表
+	 * @param req
+	 * @return
+	 */
+	public R updateAdjustById(AdjustUpdateReqDto req) {
+		req.validateParam();
+		OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
+		BeanUtils.copyProperties(req, orderLogAdjust);
+		orderLogAdjust.setUpdatedTime(LocalDateTime.now());
+		return R.ok(orderLogAdjustService.updateById(orderLogAdjust));
+	}
+
+	/**
+	 * 更新订单调整流水表
+	 * @param req
+	 * @return
+	 */
+	public R queryAdjust(AdjustUpdateReqDto req) {
+		req.validateParam();
+		OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
+		BeanUtils.copyProperties(req, orderLogAdjust);
+		return R.ok(orderLogAdjustService.queryAdjust(orderLogAdjust));
+	}
+
     /**
      * 查询订单信息
      *

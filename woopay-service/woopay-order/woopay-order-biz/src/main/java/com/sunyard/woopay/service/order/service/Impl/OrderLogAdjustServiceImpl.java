@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.core.constant.enums.AdjustAcctStatusEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
+import com.sunyard.woopay.service.order.dto.req.AdjustUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogAdjustReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogAdjustRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
@@ -113,6 +114,28 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 			finallyList.add(ord);
 		}
 		return super.updateBatchById(finallyList);
+	}
+
+	@Override
+	public boolean adjustUpdate(AdjustUpdateReqDto reqDto) {
+		List<OrderLogAdjust> list = queryByOrderId(reqDto.getOrderId());
+		List<OrderLogAdjust> finallyList = new ArrayList<>();
+		for(OrderLogAdjust orderLogAdjust : list){
+			OrderLogAdjust ord = new OrderLogAdjust();
+			ord.setAdjustId(orderLogAdjust.getAdjustId());
+			ord.setAdjustAcctStatus(reqDto.getAdjustAcctStatus());
+			ord.setUpdatedTime(LocalDateTime.now());
+			finallyList.add(ord);
+		}
+		return super.updateBatchById(finallyList);
+	}
+
+	@Override
+	public List<OrderLogAdjust> queryAdjust(OrderLogAdjust orderLogAdjust) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("ORDER_ID",orderLogAdjust.getOrderId());
+		queryWrapper.eq("adjust_acct_status", orderLogAdjust.getAdjustAcctStatus());
+		return baseMapper.selectList(queryWrapper);
 	}
 
 }
