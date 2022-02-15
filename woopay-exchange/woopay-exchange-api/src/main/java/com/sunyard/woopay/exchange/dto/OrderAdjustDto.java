@@ -43,4 +43,10 @@ public class OrderAdjustDto{
 	@ApiModelProperty(value="出账账簿号")
 	private String outAcctNo;
 
+	/**
+	 * 调整状态
+	 */
+	@ApiModelProperty(value="调整状态")
+	private String status;
+
 }

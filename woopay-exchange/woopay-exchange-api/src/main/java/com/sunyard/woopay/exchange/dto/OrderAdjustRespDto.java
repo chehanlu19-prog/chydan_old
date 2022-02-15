@@ -4,7 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.math.BigDecimal;
+import java.util.List;
 
 
 /**
@@ -29,5 +29,7 @@ public class OrderAdjustRespDto {
 	@ApiModelProperty(value="结果描述")
 	private String resultMsg;
 
+	@ApiModelProperty(value="结果描述")
+	private List<OrderAdjustDto> adjustList;
 
 }

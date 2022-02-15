@@ -54,4 +54,7 @@ public interface OrderLogAdjustService extends IService<OrderLogAdjust> {
 	//通过支付订单号查询已调整状态的调整订单
 	List<OrderLogAdjust> queryAdjust(OrderLogAdjust orderLogAdjust);
 
+	//通过调整流水号查询已调整状态的调整订单
+	List<OrderLogAdjust> getByAdjustMktIdList(String adjustMktId);
+
 }

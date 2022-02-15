@@ -12,7 +12,8 @@ public enum AdjustAcctStatusEnum implements EnumAware {
 
 	REGISTERED("0", "已登记"),
     ADJUSTED("1", "已调整"),
-    BACK("2", "已退回");
+	BACK("2", "已退回"),
+	CLOSED("3", "已关闭");
 
     private String code;
     private String msg;
