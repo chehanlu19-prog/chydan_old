@@ -390,12 +390,13 @@ public class RefundNotifyManager {
 		request.setSourceType(funderConfig.getSourceType());
 		request.setSourceId(funderConfig.getSourceId());
 		request.setTransCode(refundReqDto.getTxnCode());
-		String plaintext = JSONUtil.toJsonStr(refundReqDto);
-		if (StringUtil.isEmpty(funderConfig.getEncryptType())) {
+		request.setBizContent(JSONUtil.toJsonStr(refundReqDto));
+		//String plaintext = JSONUtil.toJsonStr(refundReqDto);
+	/*	if (StringUtil.isEmpty(funderConfig.getEncryptType())) {
 			request.setBizContent(plaintext);
 		}else if (StringUtil.equalsIgnoreCase("base64", funderConfig.getEncryptType())) {
 			request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
-		}
+		}*/
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId("EventId_00003");
 		EventParam eventParam = new EventParam();
