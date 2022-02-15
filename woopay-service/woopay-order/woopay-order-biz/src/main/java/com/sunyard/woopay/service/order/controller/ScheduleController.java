@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.order.controller;
 
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
 import com.sunyard.woopay.service.order.manager.RefundManage;
 import com.sunyard.woopay.service.order.schedule.*;
 import io.swagger.annotations.Api;
@@ -53,6 +54,9 @@ public class ScheduleController {
 
 	@Autowired
 	private RefundAcctSchedule refundAcctSchedule;
+
+	@Autowired
+	private AdjustReturnManage adjustReturnManage;
 	/**
 	 * 支付记账
 	 * @return
@@ -173,7 +177,17 @@ public class ScheduleController {
 		log.info("退款记账");
 		refundAcctSchedule.invokeRefundAcct();
 	}
-
+	/**
+	 * 通知营销
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "通知营销", notes = "通知营销")
+	@PostMapping( value = "/notify/mkt" )
+	public void notifyMkt(String orderId,String adjustAcctStatus) {
+		log.info("通知营销");
+		adjustReturnManage.notifyMkt(orderId,adjustAcctStatus);
+	}
 
 
 }
