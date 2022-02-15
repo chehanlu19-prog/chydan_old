@@ -4,10 +4,12 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.manager.*;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
+import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -50,6 +52,9 @@ public class PayOrderController {
 
 	@Autowired
 	private OrderLogPayService orderLogPayService;
+
+	@Autowired
+	private OrderLogAdjustService orderLogAdjustService;
 
 	/**
 	 * 更新支付订单流水表
@@ -187,6 +192,18 @@ public class PayOrderController {
 	public R adjustReturn(@RequestBody String orderId) {
 		log.info("优惠券回退请求参数:{}", JSON.toJSON(orderId));
 		return adjustReturnManage.adjustReturn(orderId);
+	}
+
+	/**
+	 * 根据调整流水号查调整流水表
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据调整流水号查调整流水表", notes = "根据调整流水号查调整流水表")
+	@PostMapping( value = "/query/adjust/mk" )
+	@ParamVerify
+	public R<List<OrderLogAdjust>> getByAdjustMkList(@RequestParam("adjustMkId") String adjustMkId) {
+		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(adjustMkId));
+		return R.ok(orderLogAdjustService.getByAdjustMktIdList(adjustMkId));
 	}
 
 	/**
