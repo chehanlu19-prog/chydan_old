@@ -9,10 +9,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
@@ -21,9 +18,9 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.core.dto.DevcInfo;
-import com.sunyard.woopay.service.core.dto.req.CoreCreditQuotaQueryReqDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
+import com.sunyard.woopay.service.core.dto.req.CoreCreditQuotaQueryReqDto;
 import com.sunyard.woopay.service.core.service.UserQuotaService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
@@ -193,6 +190,20 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 	 */
 	public ApiRespDto<UserQuotaResultDto> orderRiskControl(UserQuotaDto quotaDto,UserQuotaResultDto resultDto){
 		resultDto.setAllowPay(CanStageEnum.YES.getCode());
+		//根据订单号查询订单信息
+		R r = woopayOrderFeign.payOrderQueryInfo(PayOrderQueryReqDto.build(quotaDto.getOrderId(),null));
+		if(!r.isSuccess()){
+			return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "查询订单信息失败！")));
+		}
+		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+		if(!quotaDto.getUserId().equals(orderLogPay.getCustomerId())){
+			return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "请求参数【客户号】与订单流水中的客户号不一致！")));
+		}
+		//若订单号对应流水的支付类型已经为分期支付，则直接返回成功。
+		if(BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
+			log.info("原支付流水已经授信成功，不再重复授信！");
+			return ApiRespDto.success(ResponseDto.successResp(resultDto));
+		}
 		//2.授信成功，且可分期时，调信贷接口，判断额度是否足够
 		//调信贷判断额度是否足够
 		QuatoIsEnoughReqDto reqDto = new QuatoIsEnoughReqDto();
@@ -215,9 +226,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		}
 		//证件信息
 		JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
-		//根据订单号查询订单信息
-		R r = woopayOrderFeign.payOrderQueryInfo(PayOrderQueryReqDto.build(quotaDto.getOrderId(),null));
-		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+
+		//获取订单分期信息，订单实付金额 贷款金额 订单应付金额
 		List<CaclStageRuleRespDto.RepayListDto> stageInfoDtos = new ArrayList<>();
 		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())) {
 			stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), CaclStageRuleRespDto.RepayListDto.class);
@@ -227,13 +237,34 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		}
 		BigDecimal loanAmount = BigDecimal.ZERO;
 		BigDecimal onePayAmount = BigDecimal.ZERO;
+		BigDecimal oneOrderPayAmount = BigDecimal.ZERO;
 		for(CaclStageRuleRespDto.RepayListDto repayListDto : stageInfoDtos ){
 			if("0".equals(repayListDto.getStagePhase())){
 				onePayAmount = new BigDecimal(repayListDto.getPlanRepayAmt());
+				oneOrderPayAmount = new BigDecimal(repayListDto.getPlanRepayAmt());
 			}else{
 				loanAmount = loanAmount.add(new BigDecimal(repayListDto.getPlanRepayAmt()));
 			}
 		}
+		//若订单存在营销，则重新计算分期信息,重新获取订单应付金额
+		if(orderLogPay.getOrderSumAjustAmt().compareTo(BigDecimal.ZERO)==1){
+			R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().toString()));
+			if (caclStageRuleRespDtoR.isFail()) {
+				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "分期信息计算异常！")));
+			}
+			CaclStageRuleRespDto caclstageInfo = caclStageRuleRespDtoR.getData();
+			if (!StringUtils.equals(caclstageInfo.getIsStage(), "0")) { //0-可分期 1-不可分期
+				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "信贷返回订单总金额不可分期！")));
+
+			}
+			List<CaclStageRuleRespDto.RepayListDto> stageList = caclstageInfo.getRepayList();
+			if (CollectionUtils.isEmpty(stageList)) {
+				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "获取分期信息结果为空！")));
+			}
+			oneOrderPayAmount = new BigDecimal(stageList.get(0).getPlanRepayAmt());
+
+		}
+
 		//分期付，调分控支用接口，调借款申请借款，并更新订单信息为分期付
 		RiskSpendReqDto riskSpendReqDto = riskSpendReqDto(resultDto.getCanStage(),quotaDto,idCardJson,customerInf,loanAmount,resultDto);
 		log.info("风控支用 请求信贷中心参数{}", JSONUtil.toJsonStr(riskSpendReqDto));
@@ -254,7 +285,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户借款申请失败：" + borrowApplyResult.getMsg())));
 		}
 		//借款申请成功后，更新订单中心分期信息
-		R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto(orderLogPay,onePayAmount));
+		R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto(orderLogPay,onePayAmount,loanAmount,oneOrderPayAmount));
 		if(!upResult.isSuccess()){
 			return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "更新订单信息失败：" + upResult.getMsg())));
 		}
@@ -432,11 +463,12 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 	 * @param onePayAmount
 	 * @return
 	 */
-	public PayOrderUpdateReqDto payOrderUpdateReqDto(PayOrderQueryInfoRespDto orderLogPay,BigDecimal onePayAmount){
+	public PayOrderUpdateReqDto payOrderUpdateReqDto(PayOrderQueryInfoRespDto orderLogPay,BigDecimal onePayAmount,BigDecimal loanAmount,BigDecimal oneOrderPayAmount){
 		PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
 		payOrderUpdateReqDto.setOrderId(orderLogPay.getOrderId());
 		payOrderUpdateReqDto.setBizType(BizTypeEnum.STAGE.getCode());
-		payOrderUpdateReqDto.setOrderPayAmt(onePayAmount);
+		payOrderUpdateReqDto.setFunderPayAmt(loanAmount);
+		payOrderUpdateReqDto.setOrderPayAmt(oneOrderPayAmount);
 		payOrderUpdateReqDto.setPayAmt(onePayAmount);
 		payOrderUpdateReqDto.setFunderPayStatus(FunderPayStatusEnum.WAIT_FUNDER_PAY.getCode());//待垫资
 		return payOrderUpdateReqDto;
