@@ -103,17 +103,32 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 
 
 	@Override
-	public boolean returnByOrderId(String orderId) {
-		List<OrderLogAdjust> list = queryByOrderId(orderId);
+	public boolean returnByOrderId(String orderId,String adjustAcctStatus) {
+		//List<OrderLogAdjust> list = queryByOrderId(orderId);
+		String status = null;
+		if(AdjustAcctStatusEnum.ADJUSTED.getCode().equals(adjustAcctStatus)){
+			status = AdjustAcctStatusEnum.REGISTERED.getCode();
+		}else if (AdjustAcctStatusEnum.BACK.getCode().equals(adjustAcctStatus)){
+			status = AdjustAcctStatusEnum.ADJUSTED.getCode();
+		}
+		List<OrderLogAdjust> list = getByOrderIdAndStatus(orderId,status);
 		List<OrderLogAdjust> finallyList = new ArrayList<>();
 		for(OrderLogAdjust orderLogAdjust : list){
 			OrderLogAdjust ord = new OrderLogAdjust();
 			ord.setAdjustId(orderLogAdjust.getAdjustId());
-			ord.setAdjustAcctStatus(AdjustAcctStatusEnum.BACK.getCode());
+			ord.setAdjustAcctStatus(adjustAcctStatus);
 			ord.setUpdatedTime(LocalDateTime.now());
 			finallyList.add(ord);
 		}
 		return super.updateBatchById(finallyList);
+	}
+
+	@Override
+	public List<OrderLogAdjust> getByOrderIdAndStatus(String orderId, String adjustAcctStatus) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("ORDER_ID",orderId);
+		queryWrapper.eq("adjust_acct_status", adjustAcctStatus);
+		return baseMapper.selectList(queryWrapper);
 	}
 
 	@Override

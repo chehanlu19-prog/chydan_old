@@ -147,7 +147,8 @@ public class RefundSplitSchedule {
 				//更新退款订单表的记账状态为：已记账
 				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 				//通知营销
-				notifyMkt(orderLogRefund);
+				//notifyMkt(orderLogRefund);
+				adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.BACK.getCode());
 				//若资方放款成功则需要通知信贷中心，商户退款成功
 				log.info("分账信息resultMap：{}",resultMap);
 				if(!BizTypeEnum.REPAY.getCode().equals(orderLogPay.getBizType()) && loanSplit !=null){
@@ -182,31 +183,6 @@ public class RefundSplitSchedule {
 		mchRefundNotifyReqDto.setOrderId(orderId);
 		mchRefundNotifyReqDto.setRefundAmt(orderLogSplit.getSplitAmt().toString());
 		return mchRefundNotifyReqDto;
-	}
-
-	/**
-	 * 退款分账成功后，通知消息中心，优惠券归还
-	 * @param orderLogRefund
-	 */
-	public void notifyMkt(OrderLogRefund orderLogRefund){
-		//根据支付订单号查询营销调整流水
-		QueryWrapper splitWrapper = new QueryWrapper();
-		splitWrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
-		List<OrderLogAdjust> orderLogAdjustList = orderLogAdjustService.list(splitWrapper);
-		if(orderLogAdjustList.isEmpty()){
-			log.info("无营销调整，无需通知营销中心");
-			return;
-		}
-		//通知营销中心回退优惠券，并修改订单调整表的状态
-		R r = adjustReturnManage.adjustReturn(orderLogRefund.getRefundOriOrderId());
-		if(!r.isSuccess()){
-			log.error("调消息中心，通知营销中心优惠券归还接口失败！！");
-			return;
-		}
-		if(!orderLogAdjustService.returnByOrderId(orderLogRefund.getRefundOriOrderId())){
-			log.error("批量更新订单调整表状态为已退回时失败！");
-		}
-
 	}
 
 }
