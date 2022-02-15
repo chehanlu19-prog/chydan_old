@@ -89,6 +89,7 @@ public class AdjustManage {
 
 			OrderLogAdjust orderLogAdjust=listMk.get(0);
 			if(AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
+				log.info("优惠券已经被使用，调整流水编号：{}",adjustDto.getAdjustMktId());
 				usedFlag=true;
 			}else if(AdjustAcctStatusEnum.REGISTERED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
 				PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
@@ -105,6 +106,9 @@ public class AdjustManage {
 				}else if(oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())) {
 					//TODO 待支付，直接关闭订单
 					closeOrderWaitPay(oriOrderLogPay);
+				}else if(oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
+					//TODO 支付中，调中金关单
+					closeOrderPaying(oriOrderLogPay);
 				}
 			}
 			if(usedFlag){
@@ -149,29 +153,6 @@ public class AdjustManage {
 			if(updateOrderResult.isFail()){
 				log.info("更新订单【"+ordLogPay.getOrderId()+"】状态为:订单关闭时失败！");
 				return R.failed();
-			}
-
-			//当改订单使用过优惠券时，通知营销中心回退优惠券，并修改订单调整表的状态
-			AdjustUpdateReqDto queryAdjust = new AdjustUpdateReqDto();
-			queryAdjust.setOrderId(ordPay.getOrderId());
-			R<List<OrderLogAdjust>> queryAdjustRes = woopayOrderFeign.queryAdjust(queryAdjust);
-			if(queryAdjustRes.isFail()){
-				log.error("查询订单调整状态失败");
-				return R.failed();
-			}
-			List<OrderLogAdjust> adjustList = queryAdjustRes.getData();
-			if (!adjustList.isEmpty()) {
-				log.info("订单【"+ordPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
-				R r = woopayOrderFeign.adjustReturn(ordPay.getOrderId());
-				if(r.isFail()){
-					log.info("订单【"+ordPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
-					return R.failed();
-				}
-				log.info("订单【"+ordPay.getOrderId()+"】关闭时，优惠券回退发送成功！");
-				AdjustUpdateReqDto updateAdjust = new AdjustUpdateReqDto();
-				updateAdjust.setOrderId(ordPay.getOrderId());
-				updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.BACK.getCode());
-				woopayOrderFeign.updateAdjustById(updateAdjust);
 			}
 			log.info("当该订单为分期支付单，通知资方取消借款申请，解除额度冻结！");
 			if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){

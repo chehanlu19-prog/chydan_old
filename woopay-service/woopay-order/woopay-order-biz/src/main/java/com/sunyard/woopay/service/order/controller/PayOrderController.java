@@ -167,34 +167,6 @@ public class PayOrderController {
 	}
 
 	/**
-	 * 查询订单调整流水表
-	 * @param req
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "查询订单调整流水表", notes = "查询订单调整流水表")
-	@PostMapping( value = "/adjust/query" )
-	@ParamVerify
-	public R queryAdjust(@RequestBody AdjustUpdateReqDto req) {
-		log.info("查询订单调整流水表请求参数:{}", JSON.toJSON(req));
-		return payOrderManager.queryAdjust(req);
-	}
-
-	/**
-	 * 优惠券回退
-	 * @param
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "优惠券回退", notes = "优惠券回退")
-	@PostMapping( value = "/adjust/return" )
-	@ParamVerify
-	public R adjustReturn(@RequestBody String orderId) {
-		log.info("优惠券回退请求参数:{}", JSON.toJSON(orderId));
-		return adjustReturnManage.adjustReturn(orderId);
-	}
-
-	/**
 	 * 根据调整流水号查调整流水表
 	 */
 	@Inner(value = false)
@@ -287,7 +259,7 @@ public class PayOrderController {
 
 	/**
 	 * 通过还款计划查询员订单信息
-	 * @param pageQueryRecon
+	 * @param repayPlanId
 	 * @return
 	 */
 	@Inner(value = false)

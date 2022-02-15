@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
@@ -70,8 +71,8 @@ public interface WoopayOrderFeign {
     @PostMapping("/ord/pay/query/info")
     R payOrderQueryInfo(@RequestBody PayOrderQueryReqDto reqDto);
 
-	@PostMapping("/ord/pay/query/info")
-	R payOrderQueryInfoAddFromIn(@RequestBody PayOrderQueryReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+    @PostMapping("/ord/pay/query/info")
+    R payOrderQueryInfoAddFromIn(@RequestBody PayOrderQueryReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * 查询支付订单列表
@@ -108,6 +109,22 @@ public interface WoopayOrderFeign {
      */
     @PostMapping("/order/adjust/create")
     R repayAdjustCreate(@RequestBody AdjustCreateReqDto reqDto);
+
+    /**
+     * 更新订单调整流水表
+     *
+     * @param reqDto
+     * @return
+     */
+    @PostMapping("/ord/adjust/update")
+    R updateAdjustById(@RequestBody AdjustUpdateReqDto reqDto);
+
+    /**
+     * 根据调整流水号查调整流水表
+     * @return
+     */
+    @PostMapping(value = "/ord/query/adjust/mk")
+    R<List<OrderLogAdjust>> queryByAdjustMkId(@RequestParam("adjustMktId") String adjustMktId);
 
     /**
      * 创建订单支付通道流水表
@@ -262,10 +279,11 @@ public interface WoopayOrderFeign {
     @PostMapping(value = "/orderlogfund/withdraw/update")
     R<Boolean> updateWithdraw(@RequestBody OrderLogFund orderLogFund);
 
-	/**
-	 * 根据订单号主动查询支付结果
-	 * @return
-	 */
-	@PostMapping(value = "/ord/query/pay/result")
-	R<PayOrderQueryInfoRespDto> queryPayResult(@RequestParam("orderId") String orderId);
+    /**
+     * 根据订单号主动查询支付结果
+     * @return
+     */
+    @PostMapping(value = "/ord/query/pay/result")
+    R<PayOrderQueryInfoRespDto> queryPayResult(@RequestParam("orderId") String orderId);
+
 }
