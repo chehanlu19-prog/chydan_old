@@ -268,14 +268,14 @@ public class PayOrderManager {
 
 			log.info("开始处理支付订单调整");
 			for (AdjustDto adjustDto : reqDto.getAdjustList()) {
-				List<OrderLogAdjust> adjustList = orderLogAdjustService.getByAdjustMktId(adjustDto.getAdjustMktId());
-				if (adjustList.size() != 0) {
-					log.info("该调整流水已被使用，删除订单调整表里的数据");
-					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
-						orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
-					}
-					return R.failed("该调整流水已被使用！");
-				}
+//				List<OrderLogAdjust> adjustList = orderLogAdjustService.getByAdjustMktId(adjustDto.getAdjustMktId());
+//				if (adjustList.size() != 0) {
+//					log.info("该调整流水已被使用，删除订单调整表里的数据");
+//					for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
+//						orderLogAdjustService.removeById(orderLogAdjust.getAdjustId());
+//					}
+//					return R.failed("该调整流水已被使用！");
+//				}
 				//登记订单调整表
 				String id = sequence.nextNo();
 				OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
