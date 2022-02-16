@@ -56,12 +56,13 @@ public class AdjustManage {
 
 	public ResponseDto<MkAdjustRespDto> execute(OrderAdjustReqDto reqContentDto) {
 		//根据订单编号查询订单流水
+		log.info("《========================营销调整开始，调整流水入参{}",reqContentDto);
 		ResponseDto responseDto =new ResponseDto<>();
 		try {
 			PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
 			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-			if (r1.isFail() || null !=r1.getData()) {
+			if (r1.isFail() || null ==r1.getData()) {
 				String msg = "支付订单不存在，支付订单号：" + reqContentDto.getOrderId();
 			   return ResponseDto.failureResp(OrderPayDealError.ORDER_NO_ERROR.getCode(),OrderPayDealError.ORDER_NO_ERROR.getCode());
 			}
@@ -76,6 +77,7 @@ public class AdjustManage {
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
 			List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 			responseDto=marketing(orderAdjustList,customerId);
+			log.info("《========================营销调整结束，调整流水入参{}",reqContentDto);
 			return responseDto;
 		}catch (Exception e ) {
 			log.error("营销调整异常,{}", e.getMessage());
@@ -110,6 +112,7 @@ public class AdjustManage {
 
 			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
 			if (r1.isFail()) {
+				log.info("支付订单查询结果：【支付订单不存在：{}】", orderLogAdjust.getOrderId());
 				String msg = "支付订单不存在，支付订单号：" + orderLogAdjust.getOrderId();
 				mkAdjustRespDto.setResult("ORDER_PAYORDER_NO_EXIST");
 				mkAdjustRespDto.setResultMsg("支付单号不存在");
@@ -118,9 +121,9 @@ public class AdjustManage {
 			PayOrderQueryInfoRespDto oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
 			log.info("支付订单查询结果：【支付订单：{}】", oriOrderLogPay);
 
-			if(AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
+			if(AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustAcctStatus())){
 				//调整状态为 已调整 返回 优惠券已使用
-				log.info("优惠券已经被使用，调整流水编号：{}",adjustDto.getAdjustMktId());
+				log.info("营销已经被使用，调整流水编号：{}",adjustDto.getAdjustMktId());
 				MkadjustDto mkadjustDto=new MkadjustDto();
 				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
 				mkAdjustRespDto.setAdjustList(adjustListResult);
@@ -128,14 +131,16 @@ public class AdjustManage {
 				mkAdjustRespDto.setResultMsg("营销已经使用");
 				return ResponseDto.successResp(mkAdjustRespDto);
 //				usedFlag=false;
-			}else if(AdjustAcctStatusEnum.REGISTERED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
+			}else if(AdjustAcctStatusEnum.REGISTERED.getCode().equals(orderLogAdjust.getAdjustAcctStatus())){
 				switch(oriOrderLogPay.getOrderStatus()) {
 					case "3":
 						//TODO 支付成功，返回优惠券已使用
+						log.info("调整流水【{}】的原订单【{}】已经支付成功",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
 						usedFlag = false;
 						break;
 					case "1":
 						//TODO 待支付，直接关闭订单 返回优惠券已使用
+						log.info("调整流水【{}】的原订单【{}】为待支付，进行关单处理",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
 						R closeWaitPay = closeOrderWaitPay(oriOrderLogPay);
 						if(closeWaitPay.isFail()){
 							usedFlag = false;
@@ -143,6 +148,7 @@ public class AdjustManage {
 						break;
 					case "2":
 						//TODO 支付中，调中金关单 返回优惠券已使用
+						log.info("调整流水【{}】的原订单【{}】在支付中，进行关单处理",adjustDto.getAdjustMktId(),oriOrderLogPay.getOrderId());
 						R closePaying = closeOrderPaying(oriOrderLogPay);
 						if(closePaying.isFail()){
 							usedFlag = false;
@@ -155,6 +161,7 @@ public class AdjustManage {
 //				mkAdjustRespDto.setResult("F");
 				//    OrderAdjustDto orderAdjustDto=new OrderAdjustDto();
 				//    orderAdjustDto.setAdjustMktId(orderLogAdjust.getAdjustMktId());
+				log.info("该营销不能使用，调整流水编号：{}",adjustDto.getAdjustMktId());
 				MkadjustDto mkadjustDto=new MkadjustDto();
 				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
 //				mkAdjustRespDto.setAdjustList(adjustListResult);
@@ -169,6 +176,7 @@ public class AdjustManage {
 		}
 		//		mkAdjustRespDto.setResult("S");
 		mkAdjustRespDto.setResult("S");
+		log.info("营销可使用，调整流水编号：{}",regListResult);
 //		mkAdjustRespDto.setAdjustList(regListResult);
 		return ResponseDto.successResp(mkAdjustRespDto);
 	}
