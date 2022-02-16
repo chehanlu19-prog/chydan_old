@@ -219,9 +219,9 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 		if(!orderLogPayRespDto.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
 			return R.failed("该订单为非可调整状态");
 		}
-		if(!orderLogPayRespDto.getBizType().equals(BizTypeEnum.STAGE.getCode())){
-			return R.failed("该接口只支持分期支付订单的营销调整！");
-		}
+//		if(!orderLogPayRespDto.getBizType().equals(BizTypeEnum.STAGE.getCode())){
+//			return R.failed("该接口只支持分期支付订单的营销调整！");
+//		}
 		return R.ok(orderLogPayRespDto);
 	}
 
