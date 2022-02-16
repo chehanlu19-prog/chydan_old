@@ -7,19 +7,20 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustBorrowCancelReqDto;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
-import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.dto.MkAdjustRespDto;
+import com.sunyard.woopay.exchange.dto.MkadjustDto;
+import com.sunyard.woopay.exchange.dto.OrderAdjustDto;
+import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
 import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.*;
-import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -214,6 +215,7 @@ public class AdjustManage {
 					log.error("更新支付订单状态失败");
 					return R.failed("更新支付订单状态失败");
 				}
+				updateAdjust(ordPay);
 			}
 			return R.ok();
 		}catch(Exception e){
@@ -376,19 +378,30 @@ public class AdjustManage {
 				log.error("更新支付订单状态失败");
 				return R.failed("更新支付订单状态失败");
 			}
-			log.info("订单【"+ordPay.getOrderId()+"】关闭时，更新调整订单为已关闭！");
-			AdjustUpdateReqDto updateAdjust = new AdjustUpdateReqDto();
-			updateAdjust.setOrderId(ordPay.getOrderId());
-			updateAdjust.setAdjustMktStatus(AdjustAcctStatusEnum.CLOSED.getCode());
-			R updateAdj = woopayOrderFeign.updateAdjustById(updateAdjust);
-			if(updateAdj.isFail()){
-				log.error("更新订单调整表状态为已关闭失败");
-				return R.failed("更新订单调整表状态为已关闭失败");
-			}
+			updateAdjust(ordPay);
 			return R.ok();
 		}catch (Exception e){
 			log.error("解除额度冻结异常");
 			return R.failed("解除额度冻结异常");
 		}
 	}
+
+	/**
+	 * 更新订单调整为已关闭
+	 * @param ordPay
+	 * @return
+	 */
+	public R updateAdjust(PayOrderQueryInfoRespDto ordPay){
+		log.info("订单【"+ordPay.getOrderId()+"】关闭时，更新调整订单为已关闭！");
+		AdjustUpdateReqDto updateAdjust = new AdjustUpdateReqDto();
+		updateAdjust.setOrderId(ordPay.getOrderId());
+		updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
+		R updateAdj = woopayOrderFeign.updateAdjustById(updateAdjust);
+		if(updateAdj.isFail()){
+			log.error("更新订单调整表状态为已关闭失败");
+			return R.failed();
+		}
+		return R.ok();
+	}
+
 }

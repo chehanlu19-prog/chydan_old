@@ -100,7 +100,7 @@ public class OrderCloseSchedule {
 						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
 					}
 				}
-
+				payNotifyManager.updateAdjustOrder(orderLogPay);
 			}catch (Exception e){
 				log.info("当前订单号【{}】关闭失败",orderLogPay.getOrderId(),e);
 			}
