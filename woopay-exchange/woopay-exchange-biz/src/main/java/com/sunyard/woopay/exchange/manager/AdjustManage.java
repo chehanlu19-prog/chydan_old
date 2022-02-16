@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.manager;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
@@ -57,6 +58,7 @@ public class AdjustManage {
 	public ResponseDto<MkAdjustRespDto> execute(OrderAdjustReqDto reqContentDto) {
 		//根据订单编号查询订单流水
 		log.info("《========================营销调整开始，调整流水入参{}",reqContentDto);
+		MkAdjustRespDto mkAdjustRespDto=new MkAdjustRespDto();
 		ResponseDto responseDto =new ResponseDto<>();
 		try {
 			PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
@@ -70,10 +72,16 @@ public class AdjustManage {
 			log.info("支付订单查询结果：【支付订单：{}】", payOrderQueryInfoRespDto);
 			String customerId=payOrderQueryInfoRespDto.getCustomerId();
 			//根据订单号，查询该笔订单是否已被调整过
-//		List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
-//		if (list.size() != 0) {
-//			return R.failed("该笔订单已进行营销调整，不能重复发起！");
-//		}
+			R<List<OrderLogAdjust>> result = woopayOrderFeign.queryByOrderId(reqContentDto.getOrderId());
+			if(result.isSuccess()){
+				List<OrderLogAdjust> list=result.getData();
+				if (result.getData().size() != 0) {
+					log.info("该笔订单已进行营销调整，不能重复发起！{}",responseDto);
+					mkAdjustRespDto.setResult(BizDealError.ORDER_MKT_ORDER_ADJUSTED.getCode());
+					mkAdjustRespDto.setResultMsg(BizDealError.ORDER_MKT_ORDER_ADJUSTED.getMsg());
+					return ResponseDto.successResp("该笔订单已进行营销调整，不能重复发起！");
+				}
+			}
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
 			List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 			responseDto=marketing(orderAdjustList,customerId);
@@ -114,8 +122,8 @@ public class AdjustManage {
 			if (r1.isFail()) {
 				log.info("支付订单查询结果：【支付订单不存在：{}】", orderLogAdjust.getOrderId());
 				String msg = "支付订单不存在，支付订单号：" + orderLogAdjust.getOrderId();
-				mkAdjustRespDto.setResult("ORDER_PAYORDER_NO_EXIST");
-				mkAdjustRespDto.setResultMsg("支付单号不存在");
+				mkAdjustRespDto.setResult(BizDealError.ORDER_NO_ERROR.getCode());
+				mkAdjustRespDto.setResultMsg(BizDealError.ORDER_NO_ERROR.getMsg());
 				return ResponseDto.successResp(mkAdjustRespDto);
 			}
 			PayOrderQueryInfoRespDto oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
@@ -127,8 +135,8 @@ public class AdjustManage {
 				MkadjustDto mkadjustDto=new MkadjustDto();
 				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
 				mkAdjustRespDto.setAdjustList(adjustListResult);
-				mkAdjustRespDto.setResult("ORDER_MKT_USERD");
-				mkAdjustRespDto.setResultMsg("营销已经使用");
+				mkAdjustRespDto.setResult(BizDealError.ORDER_MKT_USERD.getCode());
+				mkAdjustRespDto.setResultMsg(BizDealError.ORDER_MKT_USERD.getMsg());
 				return ResponseDto.successResp(mkAdjustRespDto);
 //				usedFlag=false;
 			}else if(AdjustAcctStatusEnum.REGISTERED.getCode().equals(orderLogAdjust.getAdjustAcctStatus())){
@@ -165,8 +173,8 @@ public class AdjustManage {
 				MkadjustDto mkadjustDto=new MkadjustDto();
 				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
 //				mkAdjustRespDto.setAdjustList(adjustListResult);
-				mkAdjustRespDto.setResult("ORDER_MKT_USERD");
-				mkAdjustRespDto.setResultMsg("营销已经使用");
+				mkAdjustRespDto.setResult(BizDealError.ORDER_MKT_USERD.getCode());
+				mkAdjustRespDto.setResultMsg(BizDealError.ORDER_MKT_USERD.getMsg());
 				return ResponseDto.successResp(mkAdjustRespDto);
 			}else {
 				MkadjustDto mkadjustDto=new MkadjustDto();

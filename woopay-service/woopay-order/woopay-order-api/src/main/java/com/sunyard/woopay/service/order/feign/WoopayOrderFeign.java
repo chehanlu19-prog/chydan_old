@@ -286,4 +286,10 @@ public interface WoopayOrderFeign {
     @PostMapping(value = "/ord/query/pay/result")
     R<PayOrderQueryInfoRespDto> queryPayResult(@RequestParam("orderId") String orderId);
 
+    /**
+     * 根据订单号查询已调整的营调整流水
+     * @return
+     */
+    @PostMapping(value = "/query/mkt/result")
+    R<List<OrderLogAdjust>> queryByOrderId(@RequestParam("orderId") String orderId);
 }
