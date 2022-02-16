@@ -72,13 +72,12 @@ public class AdjustManage {
 //		if (list.size() != 0) {
 //			return R.failed("该笔订单已进行营销调整，不能重复发起！");
 //		}
-
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
 			List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 			apiRespDto=marketing(orderAdjustList,customerId);
 			return apiRespDto;
-		}catch (Exception e ){
-			log.error("营销调整异常,{}",e.getMessage());
+		}catch (Exception e ) {
+			log.error("营销调整异常,{}", e.getMessage());
 			return ApiRespDto.fail(RespCode.FAIL.value(), e.getMessage());
 		}
 
@@ -93,7 +92,7 @@ public class AdjustManage {
 		List<MkadjustDto> regListResult=new ArrayList<>();
 
 		MkAdjustRespDto mkAdjustRespDto=new MkAdjustRespDto();
-
+		String resMsg = "";
 		for(OrderAdjustDto adjustDto : orderAdjustList){
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
 			R<List<OrderLogAdjust>> r=woopayOrderFeign.queryByAdjustMkId(adjustDto.getAdjustMktId());
@@ -122,26 +121,25 @@ public class AdjustManage {
 				log.info("优惠券已经被使用，调整流水编号：{}",adjustDto.getAdjustMktId());
 				usedFlag=false;
 			}else if(AdjustAcctStatusEnum.REGISTERED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
-
 				switch(oriOrderLogPay.getOrderStatus()) {
 					case "3":
 						usedFlag = false;
 						break;
 					case "1":
 						//TODO 待支付，直接关闭订单
-						R r2=closeOrderWaitPay(oriOrderLogPay);
-						if(r2.getCode()!=0){
+						R closeWaitPay = closeOrderWaitPay(oriOrderLogPay);
+						if(closeWaitPay.isFail()){
 							usedFlag = false;
-							resutlMsg=r2.getMsg();
+							resMsg = closeWaitPay.getMsg();
 						}
 						break;
 
 					case "2":
 						//TODO 支付中，调中金关单
-						R r3=closeOrderPaying(oriOrderLogPay);
-						if(r3.getCode()!=0){
+						R closePaying = closeOrderPaying(oriOrderLogPay);
+						if(closePaying.isFail()){
 							usedFlag = false;
-							resutlMsg=r3.getMsg();
+							resMsg = closePaying.getMsg();
 						}
 						break;
 					default:break;
@@ -175,25 +173,23 @@ public class AdjustManage {
 	 */
 	private R closeOrderWaitPay(PayOrderQueryInfoRespDto ordPay){
 		try{
-			PayOrderUpdateReqDto ordLogPay = new PayOrderUpdateReqDto();
-			if(QuotaChangeEnum.FREEZE.getCode().equals(ordPay.getQuotaUpdateStatus())){
-				//执行订单关闭事务
-				creditQuotaChange(ordPay);
-				ordLogPay.setQuotaUpdateStatus("01");//额度恢复
-			}
-			//更新订单表的额度变更状态为：取消冻结，订单状态：订单关闭
-			ordLogPay.setOrderId(ordPay.getOrderId());
-			ordLogPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
-			ordLogPay.setOrderStatusDesc(OrderStatusEnum.PAY_CANCEL.getMsg());
-			log.info("更新支付订单流水表的支付状态入参:{}",ordLogPay);
-			R updateOrderResult = woopayOrderFeign.updateById(ordLogPay);
-			if(updateOrderResult.isFail()){
-				log.info("更新订单【"+ordLogPay.getOrderId()+"】状态为:订单关闭时失败！");
-				return R.failed();
-			}
 			log.info("当该订单为分期支付单，通知资方取消借款申请，解除额度冻结！");
 			if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
-				closeOrderNotify(ordPay);
+				R closeRes = closeOrderNotify(ordPay);
+				if(closeRes.isFail()){
+					log.info("通知资方取消借款申请，解除额度冻结失败！");
+					return R.failed("通知资方取消借款申请，解除额度冻结失败");
+				}
+			}else{
+				PayOrderUpdateReqDto creditOrdPay = new PayOrderUpdateReqDto();
+				creditOrdPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
+				creditOrdPay.setOrderId(ordPay.getOrderId());
+				log.info("更新支付订单流水表的额度变更状态入参:{}",creditOrdPay);
+				R payOrderResult = woopayOrderFeign.updateById(creditOrdPay);
+				if(payOrderResult.isFail()){
+					log.error("更新支付订单状态失败");
+					return R.failed("更新支付订单状态失败");
+				}
 			}
 			return R.ok();
 		}catch(Exception e){
@@ -220,7 +216,7 @@ public class AdjustManage {
 			R result= woopayOrderFeign.galleryLogQuery(reqDto);
 			if(result.isFail()){
 				log.error("查询原通道流水号失败!");
-				return R.failed();
+				return R.failed("查询原通道流水号失败");
 			}
 			log.info("查询通道流水信息返回结果：{}",result);
 			GalleryQueryListRespDto galleryrespDto = ConvertUtils.convertData(result.getData(),GalleryQueryListRespDto.class);
@@ -231,6 +227,7 @@ public class AdjustManage {
 					R galleryOrderColse = galleryOrderColse(ordPay,respDto.getGalleryOrderId());
 					if(galleryOrderColse.isFail()){
 						log.error("关单失败");
+						return R.failed("关单失败");
 					}
 					log.info("当该订单为分期支付单，通知资方取消借款申请，解除额度冻结！");
 					if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
@@ -239,11 +236,6 @@ public class AdjustManage {
 							log.error("通知资方借款申请取消失败");
 							return R.failed("通知资方借款申请取消失败");
 						}
-						log.info("订单【"+ordPay.getOrderId()+"】关闭时，更新调整订单为已关闭！");
-						AdjustUpdateReqDto updateAdjust = new AdjustUpdateReqDto();
-						updateAdjust.setOrderId(ordPay.getOrderId());
-						updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
-						woopayOrderFeign.updateAdjustById(updateAdjust);
 					}
 				}
 			}
@@ -279,7 +271,7 @@ public class AdjustManage {
 			//关单状态，10=关单成功，20=关单失败
 			if(orderColseResDto.getStatus().equals("20")){
 				log.info("营销调整关闭订单中金返回关单失败");
-				return R.failed();
+				return R.failed("营销调整关闭订单中金返回关单失败");
 			}
 			//更新通道流水表状态为支付失败
 			GalleryLogUpdateReqDto reqDto = new GalleryLogUpdateReqDto();
@@ -292,18 +284,7 @@ public class AdjustManage {
 			log.info("更新通道流水表状态输出信息：【{}】", galleryResult);
 			if(!galleryResult.isSuccess()){
 				log.info("营销调整更新通道流水表失败");
-				return R.failed();
-			}
-			//更新订单流水表状态为待支付
-			PayOrderUpdateReqDto orderReqDto = new PayOrderUpdateReqDto();
-			orderReqDto.setOrderStatus(OrderStatusEnum.WAIT_PAY.getCode());
-			orderReqDto.setOrderId(respDto.getOrderId());
-			log.info("更新订单流水表状态输入信息：【{}】", orderReqDto);
-			R orderResult = woopayOrderFeign.updateById(orderReqDto);
-			log.info("更新订单流水表状态输出信息：【{}】", orderResult);
-			if(!orderResult.isSuccess()){
-				log.error("营销调整更新订单流水表失败");
-				return R.failed();
+				return R.failed("营销调整更新通道流水表失败");
 			}
 			return R.ok();
 		}catch (Exception e){
@@ -330,7 +311,7 @@ public class AdjustManage {
 			R dismissCreditRes = creditQuotaChange(ordPay);
 			if(dismissCreditRes.isFail()){
 				log.error("订单解除额度冻结失败");
-				return R.failed();
+				return R.failed("订单解除额度冻结失败");
 			}
 			return R.ok();
 		}catch (Exception e){
@@ -359,16 +340,27 @@ public class AdjustManage {
 			R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 			if(result.isFail()){
 				log.info("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
-				return R.failed();
+				return R.failed("调信贷中心解除冻结服务失败原因：【{}】",result.getMsg());
 			}
 			PayOrderUpdateReqDto creditOrdPay = new PayOrderUpdateReqDto();
 			//更新订单表额度冻结状态
 			creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DISMISS.getCode());
+			creditOrdPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
 			creditOrdPay.setOrderId(ordPay.getOrderId());
 			log.info("更新支付订单流水表的额度变更状态入参:{}",creditOrdPay);
 			R payOrderResult = woopayOrderFeign.updateById(creditOrdPay);
 			if(payOrderResult.isFail()){
-				return R.failed();
+				log.error("更新支付订单状态失败");
+				return R.failed("更新支付订单状态失败");
+			}
+			log.info("订单【"+ordPay.getOrderId()+"】关闭时，更新调整订单为已关闭！");
+			AdjustUpdateReqDto updateAdjust = new AdjustUpdateReqDto();
+			updateAdjust.setOrderId(ordPay.getOrderId());
+			updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
+			R updateAdj = woopayOrderFeign.updateAdjustById(updateAdjust);
+			if(updateAdj.isFail()){
+				log.error("更新订单调整表状态为已关闭失败");
+				return R.failed("更新订单调整表状态为已关闭失败");
 			}
 			return R.ok();
 		}catch (Exception e){

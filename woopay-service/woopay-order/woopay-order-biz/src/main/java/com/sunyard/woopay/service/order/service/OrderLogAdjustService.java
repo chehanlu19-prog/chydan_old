@@ -46,10 +46,12 @@ public interface OrderLogAdjustService extends IService<OrderLogAdjust> {
 	List<OrderLogAdjust> getByAdjustMktId(String adjustMktId);
 
 	//通过订单号将调整订单状态置为已回退
-	boolean returnByOrderId(String orderId);
+	boolean returnByOrderId(String orderId,String adjustAcctStatus);
+
+	List<OrderLogAdjust> getByOrderIdAndStatus(String orderId,String adjustAcctStatus);
 
 	//通过订单号将调整订单状态
-	boolean adjustUpdate(AdjustUpdateReqDto reqDto);
+	boolean adjustUpdate(OrderLogAdjust orderLogAdjust);
 
 	//通过支付订单号查询已调整状态的调整订单
 	List<OrderLogAdjust> queryAdjust(OrderLogAdjust orderLogAdjust);
