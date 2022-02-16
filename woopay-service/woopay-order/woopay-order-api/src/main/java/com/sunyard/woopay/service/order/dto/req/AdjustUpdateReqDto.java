@@ -144,9 +144,9 @@ public class AdjustUpdateReqDto implements BaseReqContentDto {
 
 	@Override
 	public void validateParam() {
-		if (StringUtils.isEmpty(adjustId)) {
-			throw OrderException.ADJUST_ID_NO_DATA;
-		}
+//		if (StringUtils.isEmpty(adjustId)) {
+//			throw OrderException.ADJUST_ID_NO_DATA;
+//		}
 	}
 
 }
