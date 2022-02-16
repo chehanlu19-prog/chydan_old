@@ -29,7 +29,5 @@ public class OrderAdjustRespDto {
 	@ApiModelProperty(value="结果描述")
 	private String resultMsg;
 
-	@ApiModelProperty(value="结果描述")
-	private List<OrderAdjustDto> adjustList;
 
 }

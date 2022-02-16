@@ -6,24 +6,24 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustBorrowCancelReqDto;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
-import com.sunyard.woopay.exchange.dto.ActualAdjustDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
+import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.*;
+import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.klock.annotation.Klock;
@@ -53,30 +53,45 @@ public class AdjustManage {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	public void execute(OrderAdjustReqDto reqContentDto) {
+	public ApiRespDto execute(OrderAdjustReqDto reqContentDto) {
 		//根据订单编号查询订单流水
-		PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
-		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-		R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-		if (r1.isFail()) {
-			String msg = "支付订单不存在，支付订单号：" + reqContentDto.getOrderId();
-//			return ApiRespDto.fail("40001080", msg);
+		ApiRespDto apiRespDto =new ApiRespDto<>();
+		try {
+			PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+			if (r1.isFail()) {
+				String msg = "支付订单不存在，支付订单号：" + reqContentDto.getOrderId();
+//			   return ApiRespDto.ok("40001080", msg);
+			}
+			PayOrderQueryInfoRespDto payOrderQueryInfoRespDto = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
+			log.info("支付订单查询结果：【支付订单：{}】", payOrderQueryInfoRespDto);
+			String customerId=payOrderQueryInfoRespDto.getCustomerId();
+			//根据订单号，查询该笔订单是否已被调整过
+//		List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
+//		if (list.size() != 0) {
+//			return R.failed("该笔订单已进行营销调整，不能重复发起！");
+//		}
+			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
+			List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
+			apiRespDto=marketing(orderAdjustList,customerId);
+			return apiRespDto;
+		}catch (Exception e ) {
+			log.error("营销调整异常,{}", e.getMessage());
+			return ApiRespDto.fail(RespCode.FAIL.value(), e.getMessage());
 		}
-		PayOrderQueryInfoRespDto payOrderQueryInfoRespDto = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
-		log.info("支付订单查询结果：【支付订单：{}】", payOrderQueryInfoRespDto);
-		String customerId=payOrderQueryInfoRespDto.getCustomerId();
 
-		//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
-		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
-		List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
-		marketing(orderAdjustList,customerId);
 	}
 
 	@Klock(keys = {"#customerId"})
 	private ApiRespDto marketing(List<OrderAdjustDto> orderAdjustList, String customerId){
-//		List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
-		List<OrderAdjustDto> adjustListResult=new ArrayList<>();
+		//  List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
+		//已调整的调整流水列表
+		List<MkadjustDto> adjustListResult=new ArrayList<>();
+		//已登记的调整流水列表
+		List<MkadjustDto> regListResult=new ArrayList<>();
 
+		MkAdjustRespDto mkAdjustRespDto=new MkAdjustRespDto();
 		String resMsg = "";
 		for(OrderAdjustDto adjustDto : orderAdjustList){
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
@@ -85,59 +100,70 @@ public class AdjustManage {
 			if(listMk.isEmpty()){
 				continue;
 			}
-			//判断是否使用的优惠券的标识
-			boolean usedFlag=false;
-
+			//判断是否能使用的优惠券的标识
+			boolean usedFlag=true;
+			String resutlMsg="";
 			OrderLogAdjust orderLogAdjust=listMk.get(0);
+
+			//根据
+			PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
+			payOrderQueryReqDto.setOrderId(orderLogAdjust.getOrderId());
+
+			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+			if (r1.isFail()) {
+				String msg = "支付订单不存在，支付订单号：" + orderLogAdjust.getOrderId();
+				return ApiRespDto.fail("40001080", msg);
+			}
+			PayOrderQueryInfoRespDto oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
+			log.info("支付订单查询结果：【支付订单：{}】", oriOrderLogPay);
+
 			if(AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
 				log.info("优惠券已经被使用，调整流水编号：{}",adjustDto.getAdjustMktId());
-				usedFlag=true;
+				usedFlag=false;
 			}else if(AdjustAcctStatusEnum.REGISTERED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
-				PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
-				payOrderQueryReqDto.setOrderId(orderLogAdjust.getOrderId());
-				R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-				if (r1.isFail()) {
-					String msg = "原支付订单不存在，原支付订单号：" + orderLogAdjust.getOrderId();
-					return ApiRespDto.fail("40001080", msg);
-				}
-				PayOrderQueryInfoRespDto oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
-				log.info("原支付订单查询结果：【原支付订单：{}】", oriOrderLogPay);
-				if(oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())) {
-					usedFlag = true;
-				}else if(oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())) {
-					//待支付，直接关闭订单
-					R closeWaitPay = closeOrderWaitPay(oriOrderLogPay);
-					if(closeWaitPay.isFail()){
+				switch(oriOrderLogPay.getOrderStatus()) {
+					case "3":
 						usedFlag = false;
-						resMsg = closeWaitPay.getMsg();
-					}
-				}else if(oriOrderLogPay.getOrderStatus().equals(OrderStatusEnum.PAYING.getCode())){
-					//支付中，直接关闭订单
-					R closePaying = closeOrderPaying(oriOrderLogPay);
-					if(closePaying.isFail()){
-						usedFlag = false;
-						resMsg = closePaying.getMsg();
-					}
+						break;
+					case "1":
+						//TODO 待支付，直接关闭订单
+						R closeWaitPay = closeOrderWaitPay(oriOrderLogPay);
+						if(closeWaitPay.isFail()){
+							usedFlag = false;
+							resMsg = closeWaitPay.getMsg();
+						}
+						break;
+
+					case "2":
+						//TODO 支付中，调中金关单
+						R closePaying = closeOrderPaying(oriOrderLogPay);
+						if(closePaying.isFail()){
+							usedFlag = false;
+							resMsg = closePaying.getMsg();
+						}
+						break;
+					default:break;
 				}
 			}
-			if(usedFlag){
-				OrderAdjustRespDto orderAdjustRespDto=new OrderAdjustRespDto();
-				orderAdjustRespDto.setResult("F");
-//				OrderAdjustDto orderAdjustDto=new OrderAdjustDto();
-//				orderAdjustDto.setAdjustMktId(orderLogAdjust.getAdjustMktId());
-				adjustDto.setStatus(orderLogAdjust.getAdjustMktStatus());
-				adjustListResult.add(adjustDto);
-				orderAdjustRespDto.setAdjustList(adjustListResult);
-				return ApiRespDto.fail(ResponseDto.successResp(orderAdjustRespDto));
+			if(!usedFlag){
+//				mkAdjustRespDto.setResult("F");
+				//    OrderAdjustDto orderAdjustDto=new OrderAdjustDto();
+				//    orderAdjustDto.setAdjustMktId(orderLogAdjust.getAdjustMktId());
+				MkadjustDto mkadjustDto=new MkadjustDto();
+				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
+				mkAdjustRespDto.setAdjustList(adjustListResult);
+				mkAdjustRespDto.setResultCode("F");
+				return ApiRespDto.success(ResponseDto.successResp(mkAdjustRespDto));
 			}else {
-				adjustDto.setStatus(orderLogAdjust.getAdjustMktStatus());
+				MkadjustDto mkadjustDto=new MkadjustDto();
+				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
+				regListResult.add(mkadjustDto);
 			}
 		}
-
-		OrderAdjustRespDto orderAdjustRespDto1=new OrderAdjustRespDto();
-		orderAdjustRespDto1.setResult("S");
-		orderAdjustRespDto1.setAdjustList(orderAdjustList);
-		return ApiRespDto.success(ResponseDto.successResp(orderAdjustRespDto1));
+		//		mkAdjustRespDto.setResult("S");
+		mkAdjustRespDto.setResultCode("S");
+		mkAdjustRespDto.setAdjustList(regListResult);
+		return ApiRespDto.success(ResponseDto.successResp(mkAdjustRespDto));
 	}
 
 	/**
