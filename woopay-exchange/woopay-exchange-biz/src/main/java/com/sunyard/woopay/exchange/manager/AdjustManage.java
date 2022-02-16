@@ -61,7 +61,7 @@ public class AdjustManage {
 			PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
 			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-			if (r1.isFail()) {
+			if (r1.isFail() || null !=r1.getData()) {
 				String msg = "支付订单不存在，支付订单号：" + reqContentDto.getOrderId();
 			   return ResponseDto.failureResp(OrderPayDealError.ORDER_NO_ERROR.getCode(),OrderPayDealError.ORDER_NO_ERROR.getCode());
 			}
@@ -81,7 +81,6 @@ public class AdjustManage {
 			log.error("营销调整异常,{}", e.getMessage());
 			return ResponseDto.failureResp(null,null);
 		}
-
 	}
 
 	@Klock(keys = {"#customerId"})
@@ -93,7 +92,6 @@ public class AdjustManage {
 		List<MkadjustDto> regListResult=new ArrayList<>();
 
 		MkAdjustRespDto mkAdjustRespDto=new MkAdjustRespDto();
-		String resMsg = "";
 		for(OrderAdjustDto adjustDto : orderAdjustList){
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
 			R<List<OrderLogAdjust>> r=woopayOrderFeign.queryByAdjustMkId(adjustDto.getAdjustMktId());
@@ -141,16 +139,13 @@ public class AdjustManage {
 						R closeWaitPay = closeOrderWaitPay(oriOrderLogPay);
 						if(closeWaitPay.isFail()){
 							usedFlag = false;
-							resMsg = closeWaitPay.getMsg();
 						}
 						break;
-
 					case "2":
 						//TODO 支付中，调中金关单 返回优惠券已使用
 						R closePaying = closeOrderPaying(oriOrderLogPay);
 						if(closePaying.isFail()){
 							usedFlag = false;
-							resMsg = closePaying.getMsg();
 						}
 						break;
 					default:break;
@@ -209,7 +204,6 @@ public class AdjustManage {
 			return R.failed("关闭待支付订单异常");
 		}
 	}
-
 
 	/**
 	 * 订单关闭-支付中
