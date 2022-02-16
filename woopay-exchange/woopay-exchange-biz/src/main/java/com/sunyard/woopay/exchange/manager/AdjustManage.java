@@ -72,6 +72,7 @@ public class AdjustManage {
 			log.info("支付订单查询结果：【支付订单：{}】", payOrderQueryInfoRespDto);
 			String customerId=payOrderQueryInfoRespDto.getCustomerId();
 			//根据订单号，查询该笔订单是否已被调整过
+			//TODO 需要调整 订单号维度查询调整流水 登记或调整状态的流水处理
 			R<List<OrderLogAdjust>> result = woopayOrderFeign.queryByOrderId(reqContentDto.getOrderId());
 			if(result.isSuccess()){
 				List<OrderLogAdjust> list=result.getData();
@@ -79,7 +80,7 @@ public class AdjustManage {
 					log.info("该笔订单已进行营销调整，不能重复发起！{}",responseDto);
 					mkAdjustRespDto.setResult(BizDealError.ORDER_MKT_ORDER_ADJUSTED.getCode());
 					mkAdjustRespDto.setResultMsg(BizDealError.ORDER_MKT_ORDER_ADJUSTED.getMsg());
-					return ResponseDto.successResp("该笔订单已进行营销调整，不能重复发起！");
+					return ResponseDto.successResp(mkAdjustRespDto);
 				}
 			}
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
@@ -184,7 +185,7 @@ public class AdjustManage {
 		}
 		//		mkAdjustRespDto.setResult("S");
 		mkAdjustRespDto.setResult("S");
-		log.info("营销可使用，调整流水编号：{}",regListResult);
+		log.info("营销可使用{}",orderAdjustList);
 //		mkAdjustRespDto.setAdjustList(regListResult);
 		return ResponseDto.successResp(mkAdjustRespDto);
 	}
