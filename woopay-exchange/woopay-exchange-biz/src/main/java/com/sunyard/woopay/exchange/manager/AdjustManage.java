@@ -176,11 +176,11 @@ public class AdjustManage {
 				mkAdjustRespDto.setResult(BizDealError.ORDER_MKT_USERD.getCode());
 				mkAdjustRespDto.setResultMsg(BizDealError.ORDER_MKT_USERD.getMsg());
 				return ResponseDto.successResp(mkAdjustRespDto);
-			}else {
+			}
+//			else {
 				MkadjustDto mkadjustDto=new MkadjustDto();
 				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
-				regListResult.add(mkadjustDto);
-			}
+//			}
 		}
 		//		mkAdjustRespDto.setResult("S");
 		mkAdjustRespDto.setResult("S");
