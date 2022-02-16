@@ -161,4 +161,12 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		return baseMapper.selectList(queryWrapper);
 	}
 
+	@Override
+	public List<OrderLogAdjust> AdjustMktIdList(String orderId) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("order_id",orderId);
+		queryWrapper.in("adjust_acct_status", AdjustAcctStatusEnum.REGISTERED.getCode(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+		return baseMapper.selectList(queryWrapper);
+	}
+
 }
