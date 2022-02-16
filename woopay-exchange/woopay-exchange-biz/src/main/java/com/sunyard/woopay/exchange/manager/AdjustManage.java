@@ -208,6 +208,7 @@ public class AdjustManage {
 			}else{
 				PayOrderUpdateReqDto creditOrdPay = new PayOrderUpdateReqDto();
 				creditOrdPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
+				creditOrdPay.setOrderStatusDesc("已取消");
 				creditOrdPay.setOrderId(ordPay.getOrderId());
 				log.info("更新支付订单流水表的状态入参:{}",creditOrdPay);
 				R payOrderResult = woopayOrderFeign.updateById(creditOrdPay);
@@ -371,6 +372,7 @@ public class AdjustManage {
 			//更新订单表额度冻结状态
 			creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DISMISS.getCode());
 			creditOrdPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
+			creditOrdPay.setOrderStatusDesc("已取消");
 			creditOrdPay.setOrderId(ordPay.getOrderId());
 			log.info("更新支付订单流水表的额度变更状态入参:{}",creditOrdPay);
 			R payOrderResult = woopayOrderFeign.updateById(creditOrdPay);

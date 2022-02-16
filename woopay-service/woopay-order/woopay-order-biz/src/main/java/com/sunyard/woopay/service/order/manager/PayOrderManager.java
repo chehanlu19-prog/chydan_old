@@ -113,6 +113,7 @@ public class PayOrderManager {
 	 * @return
 	 */
 	public R updateAdjust(AdjustUpdateReqDto req) {
+		log.info("更新订单调整流水表");
 		req.validateParam();
 		OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
 		BeanUtils.copyProperties(req, orderLogAdjust);
