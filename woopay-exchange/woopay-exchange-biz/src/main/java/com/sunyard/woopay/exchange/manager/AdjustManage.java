@@ -385,7 +385,7 @@ public class AdjustManage {
 		log.info("订单【"+ordPay.getOrderId()+"】关闭时，更新调整订单为已关闭！");
 		AdjustUpdateReqDto updateAdjust = new AdjustUpdateReqDto();
 		updateAdjust.setOrderId(ordPay.getOrderId());
-		updateAdjust.setAdjustMktStatus(AdjustAcctStatusEnum.CLOSED.getCode());
+		updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
 		R updateAdj = woopayOrderFeign.updateAdjustById(updateAdjust);
 		if(updateAdj.isFail()){
 			log.error("更新订单调整表状态为已关闭失败");
