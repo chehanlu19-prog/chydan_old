@@ -163,7 +163,7 @@ public class PayOrderController {
 	@ParamVerify
 	public R updateAdjustById(@RequestBody AdjustUpdateReqDto req) {
 		log.info("更新订单调整流水表请求参数:{}", JSON.toJSON(req));
-		return payOrderManager.updateAdjustById(req);
+		return payOrderManager.updateAdjust(req);
 	}
 
 	/**
