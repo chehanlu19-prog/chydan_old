@@ -132,13 +132,13 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 	}
 
 	@Override
-	public boolean adjustUpdate(AdjustUpdateReqDto reqDto) {
-		List<OrderLogAdjust> list = queryByOrderId(reqDto.getOrderId());
+	public boolean adjustUpdate(OrderLogAdjust orderLogAdjust) {
+		List<OrderLogAdjust> list = queryByOrderId(orderLogAdjust.getOrderId());
 		List<OrderLogAdjust> finallyList = new ArrayList<>();
-		for(OrderLogAdjust orderLogAdjust : list){
+		for(OrderLogAdjust logAdjust : list){
 			OrderLogAdjust ord = new OrderLogAdjust();
 			ord.setAdjustId(orderLogAdjust.getAdjustId());
-			ord.setAdjustAcctStatus(reqDto.getAdjustAcctStatus());
+			ord.setAdjustAcctStatus(logAdjust.getAdjustAcctStatus());
 			ord.setUpdatedTime(LocalDateTime.now());
 			finallyList.add(ord);
 		}

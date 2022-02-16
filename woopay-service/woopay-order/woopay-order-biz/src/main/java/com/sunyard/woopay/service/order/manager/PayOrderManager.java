@@ -112,12 +112,12 @@ public class PayOrderManager {
 	 * @param req
 	 * @return
 	 */
-	public R updateAdjustById(AdjustUpdateReqDto req) {
+	public R updateAdjust(AdjustUpdateReqDto req) {
 		req.validateParam();
 		OrderLogAdjust orderLogAdjust = new OrderLogAdjust();
 		BeanUtils.copyProperties(req, orderLogAdjust);
 		orderLogAdjust.setUpdatedTime(LocalDateTime.now());
-		return R.ok(orderLogAdjustService.updateById(orderLogAdjust));
+		return R.ok(orderLogAdjustService.adjustUpdate(orderLogAdjust));
 	}
 
 	/**
