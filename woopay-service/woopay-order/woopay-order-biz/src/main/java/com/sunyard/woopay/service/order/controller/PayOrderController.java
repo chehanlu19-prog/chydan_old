@@ -173,9 +173,9 @@ public class PayOrderController {
 	@ApiOperation(value = "根据调整流水号查调整流水表", notes = "根据调整流水号查调整流水表")
 	@PostMapping( value = "/query/adjust/mk" )
 	@ParamVerify
-	public R<List<OrderLogAdjust>> getByAdjustMkList(@RequestParam("adjustMkId") String adjustMkId) {
-		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(adjustMkId));
-		return R.ok(orderLogAdjustService.getByAdjustMktIdList(adjustMkId));
+	public R<List<OrderLogAdjust>> getByAdjustMkList(@RequestParam("adjustMktId") String adjustMktId) {
+		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(adjustMktId));
+		return R.ok(orderLogAdjustService.getByAdjustMktIdList(adjustMktId));
 	}
 
 	/**
