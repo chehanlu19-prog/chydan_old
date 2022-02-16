@@ -18,11 +18,13 @@ import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
@@ -62,6 +64,7 @@ public class PayNotifyManager {
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
+	private final OrderLogAdjustService orderLogAdjustService;
 
 	@RabbitListener(bindings = @QueueBinding(
 			key = "${mq.config.pay_notify.queue.routeKey}",
@@ -156,6 +159,8 @@ public class PayNotifyManager {
 						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
 					}
 				}
+				//查询该订单是否有营销 如果有营销就关闭营销
+				updateAdjustOrder(orderLogPay);
 			}
 			//todo 调消息中心，通知商户或者woopay支付结果
 			if(successFlag) {
@@ -394,5 +399,27 @@ public class PayNotifyManager {
 			repayReqDto.setRepayList(stageInfoDtos);
 		}
 		return repayReqDto;
+	}
+
+	/**
+	 * 如果该订单存在营销，更新调整订单为已关闭
+	 * @param ordPay
+	 * @return
+	 */
+	public void updateAdjustOrder(OrderLogPay ordPay) {
+		log.info("查询关闭订单是否存在营销");
+		List<OrderLogAdjust> logAdjustList = orderLogAdjustService.AdjustMktIdList(ordPay.getOrderId());
+		if (!logAdjustList.isEmpty()) {
+			log.info("该订单存在营销，关闭营销订单");
+			for (OrderLogAdjust logAdjust : logAdjustList) {
+				log.info("订单【" + ordPay.getOrderId() + "】关闭时，更新调整订单为已关闭！");
+				OrderLogAdjust updateAdjust = new OrderLogAdjust();
+				updateAdjust.setAdjustId(logAdjust.getAdjustId());
+				updateAdjust.setOrderId(ordPay.getOrderId());
+				updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
+				updateAdjust.setUpdatedTime(LocalDateTime.now());
+				orderLogAdjustService.updateById(updateAdjust);
+			}
+		}
 	}
 }
