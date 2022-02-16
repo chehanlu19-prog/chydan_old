@@ -199,7 +199,7 @@ public class AdjustManage {
 				PayOrderUpdateReqDto creditOrdPay = new PayOrderUpdateReqDto();
 				creditOrdPay.setOrderStatus(OrderStatusEnum.PAY_CANCEL.getCode());
 				creditOrdPay.setOrderId(ordPay.getOrderId());
-				log.info("更新支付订单流水表的额度变更状态入参:{}",creditOrdPay);
+				log.info("更新支付订单流水表的状态入参:{}",creditOrdPay);
 				R payOrderResult = woopayOrderFeign.updateById(creditOrdPay);
 				if(payOrderResult.isFail()){
 					log.error("更新支付订单状态失败");
@@ -370,7 +370,7 @@ public class AdjustManage {
 			log.info("订单【"+ordPay.getOrderId()+"】关闭时，更新调整订单为已关闭！");
 			AdjustUpdateReqDto updateAdjust = new AdjustUpdateReqDto();
 			updateAdjust.setOrderId(ordPay.getOrderId());
-			updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
+			updateAdjust.setAdjustMktStatus(AdjustAcctStatusEnum.CLOSED.getCode());
 			R updateAdj = woopayOrderFeign.updateAdjustById(updateAdjust);
 			if(updateAdj.isFail()){
 				log.error("更新订单调整表状态为已关闭失败");
