@@ -66,6 +66,7 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			return ApiRespDto.fail("F",result.getMsg());
 		}
 		PayOrderQueryInfoRespDto orderLogPayDto = (PayOrderQueryInfoRespDto)result.getData();
+		//校验订单调整信息
 		reqContentDto.setOrderId(orderLogPayDto.getOrderId());
 		ResponseDto responseDto=adjustManage.execute(reqContentDto);
 		if(responseDto.getCode().equals(RespCode.SUCCESS.code())){
@@ -73,8 +74,10 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 			if(!mkAdjustRespDto.getResult().equals("S")){
 				return ApiRespDto.success(responseDto);
 			}
+		}else {
+			return ApiRespDto.success(responseDto);
 		}
-		//校验订单调整信息
+
 		Map<String,BigDecimal> map = new HashMap<>();//构建一个<机构号、营销总金额>的map，检查营销账户是否充足
 		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 		List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();

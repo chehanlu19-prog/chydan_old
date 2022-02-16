@@ -72,6 +72,8 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			if(!mkAdjustRespDto.getResult().equals("S")){
 				return ApiRespDto.success(responseDto);
 			}
+		}else {
+			return ApiRespDto.success(responseDto);
 		}
 
 		Map<String,BigDecimal> map = new HashMap<>();//构建一个<机构号、营销总金额>的map，检查营销账户是否充足
