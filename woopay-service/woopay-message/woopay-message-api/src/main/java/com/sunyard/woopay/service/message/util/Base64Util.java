@@ -22,7 +22,7 @@ public class Base64Util {
 			return null;
 		String res = "";
 		try {
-			res = new sun.misc.BASE64Encoder().encode(s.getBytes("GBK"));
+			res = new sun.misc.BASE64Encoder().encode(s.getBytes("UTF-8"));
 		} catch (UnsupportedEncodingException e) {
 			e.printStackTrace();
 		}
@@ -40,7 +40,7 @@ public class Base64Util {
 		BASE64Decoder decoder = new BASE64Decoder();
 		try {
 			byte[] b = decoder.decodeBuffer(s);
-			return new String(b,"GBK");
+			return new String(b,"UTF-8");
 		} catch (Exception e) {
 			return null;
 		}
