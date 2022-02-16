@@ -13,6 +13,7 @@ import com.sunyard.woopay.credit.dto.req.CustBorrowCancelReqDto;
 import com.sunyard.woopay.credit.dto.req.QuotaChangeReqDto;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.service.channel.dto.request.OrderColseDto;
 import com.sunyard.woopay.service.channel.dto.response.OrderColseResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
@@ -53,16 +54,16 @@ public class AdjustManage {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 
-	public ApiRespDto execute(OrderAdjustReqDto reqContentDto) {
+	public ResponseDto<MkAdjustRespDto> execute(OrderAdjustReqDto reqContentDto) {
 		//根据订单编号查询订单流水
-		ApiRespDto apiRespDto =new ApiRespDto<>();
+		ResponseDto responseDto =new ResponseDto<>();
 		try {
 			PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
 			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
 			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
 			if (r1.isFail() || null !=r1.getData()) {
 				String msg = "支付订单不存在，支付订单号：" + reqContentDto.getOrderId();
-//			   return ApiRespDto.ok("40001080", msg);
+			   return ResponseDto.failureResp(OrderPayDealError.ORDER_NO_ERROR.getCode(),OrderPayDealError.ORDER_NO_ERROR.getCode());
 			}
 			PayOrderQueryInfoRespDto payOrderQueryInfoRespDto = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
 			log.info("支付订单查询结果：【支付订单：{}】", payOrderQueryInfoRespDto);
@@ -74,16 +75,16 @@ public class AdjustManage {
 //		}
 			//根据调整流水号查询订单调整表，若已调整，返回优惠券已使用
 			List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
-			apiRespDto=marketing(orderAdjustList,customerId);
-			return apiRespDto;
+			responseDto=marketing(orderAdjustList,customerId);
+			return responseDto;
 		}catch (Exception e ) {
 			log.error("营销调整异常,{}", e.getMessage());
-			return ApiRespDto.fail(RespCode.FAIL.value(), e.getMessage());
+			return ResponseDto.failureResp(null,null);
 		}
 	}
 
 	@Klock(keys = {"#customerId"})
-	private ApiRespDto marketing(List<OrderAdjustDto> orderAdjustList, String customerId){
+	private ResponseDto<MkAdjustRespDto> marketing(List<OrderAdjustDto> orderAdjustList, String customerId){
 		//  List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
 		//已调整的调整流水列表
 		List<MkadjustDto> adjustListResult=new ArrayList<>();
@@ -110,28 +111,38 @@ public class AdjustManage {
 			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
 			if (r1.isFail()) {
 				String msg = "支付订单不存在，支付订单号：" + orderLogAdjust.getOrderId();
-				return ApiRespDto.fail("40001080", msg);
+				mkAdjustRespDto.setResult("ORDER_PAYORDER_NO_EXIST");
+				mkAdjustRespDto.setResultMsg("支付单号不存在");
+				return ResponseDto.successResp(mkAdjustRespDto);
 			}
 			PayOrderQueryInfoRespDto oriOrderLogPay = ConvertUtils.convertData(r1.getData(), PayOrderQueryInfoRespDto.class);
 			log.info("支付订单查询结果：【支付订单：{}】", oriOrderLogPay);
 
 			if(AdjustAcctStatusEnum.ADJUSTED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
+				//调整状态为 已调整 返回 优惠券已使用
 				log.info("优惠券已经被使用，调整流水编号：{}",adjustDto.getAdjustMktId());
-				usedFlag=false;
+				MkadjustDto mkadjustDto=new MkadjustDto();
+				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
+				mkAdjustRespDto.setAdjustList(adjustListResult);
+				mkAdjustRespDto.setResult("ORDER_MKT_USERD");
+				mkAdjustRespDto.setResultMsg("营销已经使用");
+				return ResponseDto.successResp(mkAdjustRespDto);
+//				usedFlag=false;
 			}else if(AdjustAcctStatusEnum.REGISTERED.getCode().equals(orderLogAdjust.getAdjustMktStatus())){
 				switch(oriOrderLogPay.getOrderStatus()) {
 					case "3":
+						//TODO 支付成功，返回优惠券已使用
 						usedFlag = false;
 						break;
 					case "1":
-						//TODO 待支付，直接关闭订单
+						//TODO 待支付，直接关闭订单 返回优惠券已使用
 						R closeWaitPay = closeOrderWaitPay(oriOrderLogPay);
 						if(closeWaitPay.isFail()){
 							usedFlag = false;
 						}
 						break;
 					case "2":
-						//TODO 支付中，调中金关单
+						//TODO 支付中，调中金关单 返回优惠券已使用
 						R closePaying = closeOrderPaying(oriOrderLogPay);
 						if(closePaying.isFail()){
 							usedFlag = false;
@@ -146,9 +157,10 @@ public class AdjustManage {
 				//    orderAdjustDto.setAdjustMktId(orderLogAdjust.getAdjustMktId());
 				MkadjustDto mkadjustDto=new MkadjustDto();
 				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
-				mkAdjustRespDto.setAdjustList(adjustListResult);
-				mkAdjustRespDto.setResultCode("F");
-				return ApiRespDto.success(ResponseDto.successResp(mkAdjustRespDto));
+//				mkAdjustRespDto.setAdjustList(adjustListResult);
+				mkAdjustRespDto.setResult("ORDER_MKT_USERD");
+				mkAdjustRespDto.setResultMsg("营销已经使用");
+				return ResponseDto.successResp(mkAdjustRespDto);
 			}else {
 				MkadjustDto mkadjustDto=new MkadjustDto();
 				BeanUtils.copyProperties(orderLogAdjust,mkadjustDto);
@@ -156,9 +168,9 @@ public class AdjustManage {
 			}
 		}
 		//		mkAdjustRespDto.setResult("S");
-		mkAdjustRespDto.setResultCode("S");
-		mkAdjustRespDto.setAdjustList(regListResult);
-		return ApiRespDto.success(ResponseDto.successResp(mkAdjustRespDto));
+		mkAdjustRespDto.setResult("S");
+//		mkAdjustRespDto.setAdjustList(regListResult);
+		return ResponseDto.successResp(mkAdjustRespDto);
 	}
 
 	/**

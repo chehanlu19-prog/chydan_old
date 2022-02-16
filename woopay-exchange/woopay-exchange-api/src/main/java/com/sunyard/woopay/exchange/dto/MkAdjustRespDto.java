@@ -30,7 +30,13 @@ public class MkAdjustRespDto {
 	/**
 	 * 处理结果
 	 */
-	@ApiModelProperty(value="业务处理返回码")
-	private String resultCode;
+	@ApiModelProperty(value="处理结果")
+	private String result;
+
+	/**
+	 * 处理结果
+	 */
+	@ApiModelProperty(value="处理结果描述")
+	private String resultMsg;
 
 }

@@ -8,11 +8,11 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.ApiRespCode;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.data.po.ElecBookPo;
-import com.sunyard.woopay.exchange.dto.ActualAdjustDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
+import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.manager.AdjustManage;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
@@ -48,6 +48,9 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 	@Autowired(required = false)
 	private AccountServiceFeign accountServiceFeign;
 
+	@Autowired
+	private AdjustManage adjustManage;
+
 	@Override
 	public void bizValidate(ApiReqDto request, OrderAdjustReqDto reqContentDto, Map<String, Object> context) {
 
@@ -62,7 +65,17 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			return ApiRespDto.fail("F",result.getMsg());
 		}
 		PayOrderQueryInfoRespDto orderLogPayDto = (PayOrderQueryInfoRespDto)result.getData();
-		//校验订单调整信息
+		// TODO 校验订单调整信息
+		ResponseDto responseDto=adjustManage.execute(reqContentDto);
+		if(responseDto.getCode().equals(RespCode.SUCCESS.code())){
+			MkAdjustRespDto mkAdjustRespDto=(MkAdjustRespDto) responseDto.getBizContent();
+			if(!mkAdjustRespDto.getResult().equals("S")){
+				return ApiRespDto.success(responseDto);
+			}
+		}else {
+			return ApiRespDto.success(responseDto);
+		}
+
 		Map<String,BigDecimal> map = new HashMap<>();//构建一个<机构号、营销总金额>的map，检查营销账户是否充足
 		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 		List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
