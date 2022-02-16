@@ -326,4 +326,15 @@ public class PayOrderController {
 		return queryPayResultManager.queryPayResult(orderId);
 	}
 
+	/**
+	 * 根据订单号查询已调整的营调整流水
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据订单号查询已调整的营调整流水", notes = "根据订单号查询已调整的营调整流水")
+	@PostMapping( value = "/query/mkt/result" )
+	@ParamVerify
+	public R<List<OrderLogAdjust>> queryByOrderId(@RequestParam("orderId") String orderId) {
+		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(orderId));
+		return R.ok(orderLogAdjustService.queryByOrderId(orderId));
+	}
 }

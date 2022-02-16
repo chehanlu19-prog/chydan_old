@@ -49,6 +49,7 @@ public enum BizDealError implements EnumAware {
 	NO_IP_ERROR("NO_IP_ERROR","ip及其他设备信息不存在"),
 	ORDER_MKT_USERD("ORDER_MKT_USERD","营销已使用"),
 	ORDER_REF_DIFF_USER_ORGAN("ORDER_REF_DIFF_USER_ORGAN", "申请退款用户与订单所属机构不一致"),
+	ORDER_MKT_ORDER_ADJUSTED("ORDER_MKT_ORDER_ADJUSTED","该笔订单已进行营销调整，不能重复发起"),
 
 	//核心相关
 	CUSTOMER_NOT_FIND("CUSTOMER_NOT_FIND","客户ID不能为空"),
