@@ -48,7 +48,7 @@ public class OrderLogAdjustServiceImpl extends ServiceImpl<OrderLogAdjustMapper,
 		java.time.LocalDateTime currentTime = LocalDateTime.now();
 		orderLogAdjust.setAdjustMktStatus("0");
 		orderLogAdjust.setAdjustAcctStatus("0");
-		orderLogAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.ADJUSTED.getCode());
+		orderLogAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.REGISTERED.getCode());
 		orderLogAdjust.setCurrency("CNY");
 		orderLogAdjust.setDeletedFlag("0");//未删除标记
 		orderLogAdjust.setUpdatedTime(currentTime);
