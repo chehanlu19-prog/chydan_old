@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
@@ -110,7 +111,7 @@ public class CreditQuotaManager {
 				}
 			}*/
 			//BeanUtils.copyProperties(crUserCreditInfo,respDto);
-			respDto.setCanStage("Y");
+			//respDto.setCanStage("Y");
 			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
 			respDto.setUsableQuota(String.valueOf(crUserCreditInfo.getUsableQuota()));
 			respDto.setResult("S");
@@ -270,7 +271,7 @@ public class CreditQuotaManager {
 			respDto.setDefaultQuota(String.valueOf(creditAmt));
 			respDto.setUsableQuota(String.valueOf(creditAmt));
 
-			//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
+/*			//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
 			if(StringUtils.isNotEmpty(req.getOrderId())){
 				R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
 				if(res.isFail()){
@@ -280,7 +281,7 @@ public class CreditQuotaManager {
 				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
 					respDto.setCanStage("N");
 				}
-			}
+			}*/
 
 			return R.ok(respDto);
 		}catch (Exception e){
@@ -639,15 +640,15 @@ public class CreditQuotaManager {
 	 * 2.查询商户授信额度和客户授信额度
 	 * 3.比较额度，额度充足则客分期，否则全额
 	 */
-	public R quatoIsEnough(QuatoIsEnoughReqDto reqDto) {
+	public ResponseDto quatoIsEnough(QuatoIsEnoughReqDto reqDto) {
 		log.info("开始判断该订单额度是否足够：{}",reqDto);
-		QuatoIsEnoughRespDto respDto = new QuatoIsEnoughRespDto();
+	/*	QuatoIsEnoughRespDto respDto = new QuatoIsEnoughRespDto();*/
 		//查询订单表信息
 		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
 		payOrderQueryReqDto.setOrderId(reqDto.getOrderId());
 		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 		if(r.isFail()){
-			return R.failed("订单信息查询失败！");
+			return ResponseDto.failureResp(BizDealError.ORDER_QUERY_ERROR.getCode(),BizDealError.ORDER_QUERY_ERROR.getMsg());
 		}
 		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
 
@@ -658,8 +659,9 @@ public class CreditQuotaManager {
 		List<RepayPlan> repayPlanList = crRepaymentPlanService.list(queryWrapper);
 		if(!repayPlanList.isEmpty()){
 			log.info("存在逾期订单，需全额支付！");
-			respDto.setCanStage("N");
-			return R.ok(respDto);
+			//respDto.setCanStage("N");
+			//return R.ok(respDto);
+			return ResponseDto.failureResp(BizDealError.CR_ALL_IS_EXIST_OVERDUE.getCode(),BizDealError.CR_ALL_IS_EXIST_OVERDUE.getMsg());
 		}
 		//取借款总金额
 		BigDecimal repayAmt = new BigDecimal(0);
@@ -670,18 +672,20 @@ public class CreditQuotaManager {
 			// 计算借款总金额
 			repayAmt = orderLogPay.getOrderSumAmt().subtract(new BigDecimal(repayListDto.getPlanRepayAmt()));
 		}else {
-			return R.failed("订单信息中的分期信息不存在！");
+			return ResponseDto.failureResp(BizDealError.CR_STAGE_IS_NULL.getCode(), BizDealError.CR_STAGE_IS_NULL.getMsg());
 		}
 		log.info("该订单借款总金额：{}",repayAmt);
 		//客户授信额度判断
 		CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(UserTypeEnum.CUST_TYPE.getCode(),orderLogPay.getCustomerId());
 		log.info("该客户的额度信息：{}",crUserCreditInfo);
 		if(crUserCreditInfo!=null && crUserCreditInfo.getUsableQuota().compareTo(repayAmt) >= 0){
-			respDto.setCanStage("Y");
+			//respDto.setCanStage("Y");
+			return ResponseDto.successResp(new ApiRespContentDto("S","额度足够"));
 		}else {
-			respDto.setCanStage("N");
+			return ResponseDto.failureResp(BizDealError.CR_ALL_QUOTA_NO_ENOUGH.getCode(),BizDealError.CR_ALL_QUOTA_NO_ENOUGH.getMsg());
+			//respDto.setCanStage("N");
 		}
-		return R.ok(respDto);
+		//return R.ok(respDto);
 	}
 
 

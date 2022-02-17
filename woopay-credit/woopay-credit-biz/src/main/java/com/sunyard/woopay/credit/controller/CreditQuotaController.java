@@ -227,7 +227,7 @@ public class CreditQuotaController {
 	@Inner(value = false)
 	@ApiOperation(value = "判断额度是否足够", notes = "判断额度是否足够")
 	@PostMapping(value = "/quato/is/enough")
-	public R quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
+	public ResponseDto quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
 		log.info("判断额度是否足够请求参数:{}", JSON.toJSON(reqDto));
 		return creditQuotaManager.quatoIsEnough(reqDto);
 	}
