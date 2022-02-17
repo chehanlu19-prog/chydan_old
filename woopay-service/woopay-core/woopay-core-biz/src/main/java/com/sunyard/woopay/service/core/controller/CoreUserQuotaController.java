@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
@@ -63,9 +64,9 @@ public class CoreUserQuotaController {
 	@PostMapping(value = "/query")
 	public ApiRespDto<UserQuotaResultDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto) {
 		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(apiReqDto));
-		ApiRespDto<UserQuotaResultDto> result = userQuotaService.userCreditQuotaQuery(apiReqDto);
+		ResponseDto<UserQuotaResultDto> result = userQuotaService.userCreditQuotaQuery(apiReqDto);
 		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
-		return result;
+		return ApiRespDto.success(result);
 	}
 
 }
