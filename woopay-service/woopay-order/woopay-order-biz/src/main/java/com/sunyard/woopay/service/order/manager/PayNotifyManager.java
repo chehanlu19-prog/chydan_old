@@ -169,7 +169,8 @@ public class PayNotifyManager {
 				//若存在营销，调小程序：订单支付成功通知接口
 				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
 
-			}else if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
+			}
+			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);
 				log.info("调【信贷中心】生成借据还款计划及额度扣除服务入参：{}",repayReqDto);
 				R result = intoFeign.planCreat(repayReqDto,SecurityConstants.FROM_IN);
@@ -415,7 +416,7 @@ public class PayNotifyManager {
 				log.info("订单【" + ordPay.getOrderId() + "】关闭时，更新调整订单为已关闭！");
 				OrderLogAdjust updateAdjust = new OrderLogAdjust();
 				updateAdjust.setAdjustId(logAdjust.getAdjustId());
-				updateAdjust.setOrderId(ordPay.getOrderId());
+//				updateAdjust.setOrderId(ordPay.getOrderId());
 				updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
 				updateAdjust.setUpdatedTime(LocalDateTime.now());
 				orderLogAdjustService.updateById(updateAdjust);

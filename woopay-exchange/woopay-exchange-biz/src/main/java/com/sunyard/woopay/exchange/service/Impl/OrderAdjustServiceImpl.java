@@ -73,6 +73,8 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 				return ApiRespDto.success(responseDto);
 			}
 		}else {
+			responseDto.setSubCode("40001");
+			responseDto.setSubMsg("支付营销处理异常");
 			return ApiRespDto.success(responseDto);
 		}
 

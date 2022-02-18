@@ -75,6 +75,8 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 				return ApiRespDto.success(responseDto);
 			}
 		}else {
+			responseDto.setSubCode("40001");
+			responseDto.setSubMsg("还款营销处理异常");
 			return ApiRespDto.success(responseDto);
 		}
 

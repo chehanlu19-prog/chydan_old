@@ -87,6 +87,20 @@ public class PayOrderController {
 	}
 
 	/**
+	 * 恢复源还款订单流水表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "恢复源还款订单流水表", notes = "恢复源还款订单流水表")
+	@PostMapping( value = "/repay/update" )
+	@ParamVerify
+	public R updateRepayOrder(@RequestBody PayOrderUpdateReqDto req) {
+		log.info("恢复源还款订单流水表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.updateRepayOrder(req);
+	}
+
+	/**
 	 * 支付订单查询
 	 * @param req
 	 * @return
