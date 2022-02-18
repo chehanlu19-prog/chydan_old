@@ -279,17 +279,17 @@ public class PayOrderManager {
     public R payAdjustCreate(AdjustCreateReqDto reqDto) {
         try {
             //参数校验
-			log.info("订单中心开始进行支付订单营销调整");
+			log.info("订单中心开始进行支付订单营销调整:{}"+reqDto);
             reqDto.validateParam();
             for (AdjustDto adjustDto : reqDto.getAdjustList()) {
                 adjustDto.validateParam();
             }
 
 			//根据订单号，查询该笔订单是否已被调整过
-			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
-			if (list.size() != 0) {
-				return R.failed("该笔订单已进行营销调整，不能重复发起！");
-			}
+//			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(reqDto.getOrderId());
+//			if (list.size() != 0) {
+//				return R.failed("该笔订单已进行营销调整，不能重复发起！");
+//			}
 
             //查询支付订单信息
             OrderLogPay orderLogPay = orderLogPayService.getById(reqDto.getOrderId());
@@ -333,9 +333,11 @@ public class PayOrderManager {
 				}
 				return R.failed("当前状态不可分期！");
 			}
+			int listSize = caclStageRuleRespDtoR.getData().getRepayList().size();
 			BigDecimal payAmt = new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt());
 			orderLogPay.setPayAmt(payAmt);
-			orderLogPay.setOrderPayAjustAmt(orderLogPay.getOrderPayAmt().subtract(payAmt));
+			//当前订单调整金额=总调整金额/分期数
+			orderLogPay.setOrderPayAjustAmt(adjustAllAmtSum.divide(new BigDecimal(listSize)));
 			orderLogPay.setStageInfo(JSONUtil.toJsonStr(caclStageRuleRespDtoR.getData().getRepayList()));
 
 			//判断营销后的实付金额
@@ -351,7 +353,8 @@ public class PayOrderManager {
 			OrderLogPay orderLogPayUpdate = new OrderLogPay();
 			orderLogPayUpdate.setOrderId(orderLogPay.getOrderId());
 			orderLogPayUpdate.setOrderSumAjustAmt(orderLogPay.getOrderSumAjustAmt());
-			orderLogPayUpdate.setOrderPayAmt(orderLogPay.getPayAmt());
+			//订单应付金额为订单总金额-营销
+			orderLogPayUpdate.setOrderPayAmt(orderLogPay.getOrderSumAmt().subtract(orderLogPay.getOrderSumAjustAmt()));
 			orderLogPayUpdate.setPayAmt(orderLogPay.getPayAmt());
 			orderLogPayUpdate.setOrderPayAjustAmt(orderLogPay.getOrderPayAjustAmt());
 			orderLogPayUpdate.setStageInfo(orderLogPay.getStageInfo());
