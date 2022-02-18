@@ -131,7 +131,6 @@ public class GalleryOrderManager {
         }
         PayOrderQueryInfoRespDto respDto  = ConvertUtils.convertData(result.getData(),PayOrderQueryInfoRespDto.class);
         log.info("收到订单服务返回的支付订单信息：【{}】", respDto);
-        BigDecimal payAmt = respDto.getPayAmt();
 		//如果支付类型为：全额付，更新支付订单的实付金额为订单总金额
 		if(BizTypeEnum.ALL.getCode().equals(respDto.getBizType()) && respDto.getOrderSumAjustAmt().compareTo(BigDecimal.ZERO)==1){
 			//更新订单中心的额度冻结状态
@@ -145,11 +144,14 @@ public class GalleryOrderManager {
 			if(!upResult.isSuccess()){
 				throw new OrderPayDealException(upResult.getCode()+"",upResult.getMsg());
 			}
-			payAmt = respDto.getOrderSumAmt();
+			respDto.setOrderPayAmt(respDto.getOrderSumAmt());
+			respDto.setPayAmt(respDto.getOrderSumAmt());
+			respDto.setOrderPayAjustAmt(BigDecimal.ZERO);
+			respDto.setOrderSumAjustAmt(BigDecimal.ZERO);
 		}
 
         //校验查询出来的订单信息
-		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(payAmt)!=0){
+		if(new BigDecimal(reqContentDto.getPayAmt()).compareTo(respDto.getPayAmt())!=0){
 			log.info("支付金额和订单应付金额不符");
 			throw new OrderPayDealException(OrderPayDealError.ORDER_PAY_AMT_ERROR);
 		}
@@ -428,7 +430,7 @@ public class GalleryOrderManager {
 			SplitItem splitMchFee = new SplitItem();
 			splitMchFee.setSplitTxSN(sequence.nextNo());
 			splitMchFee.setSplitUserID(elecAcctQueryRespDto.getOutUserId());
-			splitMchFee.setSplitAmount(orderLogPay.getOrderPayAmt().subtract(feeDto.getGalleryFeeAmt()).toString());
+			splitMchFee.setSplitAmount(orderLogPay.getPayAmt().subtract(feeDto.getGalleryFeeAmt()).toString());
 			splitItems.add(splitMchFee);
 			payApiDto.setSplitItemsList(splitItems);//分账结算域
 
