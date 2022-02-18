@@ -56,6 +56,9 @@ public class PayOrderController {
 	@Autowired
 	private OrderLogAdjustService orderLogAdjustService;
 
+	@Autowired
+	private PayOrderMessage payOrderMessage;
+
 	/**
 	 * 更新支付订单流水表
 	 * @param req
@@ -336,5 +339,19 @@ public class PayOrderController {
 	public R<List<OrderLogAdjust>> queryByOrderId(@RequestParam("orderId") String orderId) {
 		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(orderId));
 		return R.ok(orderLogAdjustService.queryByOrderId(orderId));
+	}
+
+	/**
+	 * 支付结果结果通知
+	 * @param orderLogPay
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付结果结果通知", notes = "支付结果结果通知")
+	@PostMapping( value = "/pay/notice" )
+	@ParamVerify
+	public R refundResultNotify(@RequestBody OrderLogPay orderLogPay) {
+		log.info("退款结果通知请求参数:{}", JSON.toJSON(orderLogPay));
+		return payOrderMessage.sendToMessageNotify(orderLogPay);
 	}
 }

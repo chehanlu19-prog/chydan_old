@@ -89,6 +89,8 @@ public class PayOrderManager {
             orderLogPay.setOrderStatusDesc("已下单");
             orderLogPay.setCurrency("CNY");
             orderLogPay.setDevcInfo(reqDto.getDevcInfo());
+            //TODO 线上订单新增商品数量
+            orderLogPay.setQuantity(String.valueOf(reqDto.getGoodInfoList().size()));
             orderLogPayService.saveInfo(orderLogPay);
             PayOrderCreateRespDto respDto = new PayOrderCreateRespDto();
             respDto.setOrderId(id);

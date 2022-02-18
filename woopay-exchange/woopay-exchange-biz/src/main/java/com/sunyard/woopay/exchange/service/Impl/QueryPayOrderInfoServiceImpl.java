@@ -7,10 +7,11 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.exchange.dto.CustomerInfoDto;
-import com.sunyard.woopay.exchange.dto.QueryPayOrderInfoRespDto;
-import com.sunyard.woopay.exchange.dto.QueryPayOrderReqDto;
-import com.sunyard.woopay.exchange.dto.QueryPayOrderRespOrderInfoDto;
+import com.sunyard.woopay.credit.api.feign.IntoFeign;
+import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
+import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
+import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -19,6 +20,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -34,6 +37,9 @@ public class QueryPayOrderInfoServiceImpl extends AbstractCommonReqService<Query
 
 	@Autowired(required = false)
 	private WoopayOrderFeign woopayOrderFeign;
+
+	@Autowired(required = false)
+	private IntoFeign intoFeign;
 
 	@Override
 	public void bizValidate(ApiReqDto request, QueryPayOrderReqDto reqContentDto, Map<String, Object> context) {
@@ -96,6 +102,44 @@ public class QueryPayOrderInfoServiceImpl extends AbstractCommonReqService<Query
 			queryPayOrderInfoRespDto.setBillDate(orderLogPay.getOrderPayTime().substring(0,8));
 		}
 		return queryPayOrderInfoRespDto;
+	}
+
+	/**
+	 * 查询还款计划
+	 * @param orderId
+	 * @return
+	 */
+	public List<QueryPayOrderInfoRespDto.RepayPlanDtoList> queryRepayPlanList(String orderId){
+		List<QueryPayOrderInfoRespDto.RepayPlanDtoList> repayPlanDtos = new ArrayList<>();
+		//根据订单号查询还款计划
+		RepaymentPlanReqDto reqDto1 = new RepaymentPlanReqDto();
+		reqDto1.setOrderId(orderId);
+		ResponseDto result = intoFeign.repaymentPlanQueryInner(reqDto1);
+		if (result.isFail()) {
+			log.info("查询还款计划失败");
+			return null;
+		}
+		PaymentPlanRespDto respDtos = ConvertUtils.convertData(result.getBizContent(), PaymentPlanRespDto.class);
+		List<RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
+		log.info("还款计划{}"+repayList);
+		//还款计划列表
+		if(null != repayList && repayList.size() > 0){
+			for(RepayPlanListRespDto list:repayList){
+				QueryPayOrderInfoRespDto.RepayPlanDtoList repayPlanDto = new QueryPayOrderInfoRespDto.RepayPlanDtoList();
+				BeanUtils.copyProperties(list,repayPlanDto);
+				repayPlanDto.setPlanRepayAmt(list.getPlanRepayAmt().toString());
+				if(null != list.getOverdueAmt()){
+					repayPlanDto.setOverdueAmt(list.getOverdueAmt().toString());
+				}
+				if(null != list.getActualRepayAmt()){
+					repayPlanDto.setActualRepayAmt(list.getActualRepayAmt().toString());
+				}
+				repayPlanDto.setPlanRepayDate(list.getPlanRepayDate());
+				repayPlanDto.setActualRepayDate(list.getActualRepayDate());
+				repayPlanDtos.add(repayPlanDto);
+			}
+		}
+		return repayPlanDtos;
 	}
 
 }

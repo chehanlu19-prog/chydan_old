@@ -29,7 +29,7 @@ public class PayOrderSmsTest {
 	@Test
 	public void mchSendMessage(){
 		//5353949074
-		OrderLogPay orderLogPay=orderLogPayService.getById("536610793924329472");
+		OrderLogPay orderLogPay=orderLogPayService.getById("546743252515028992");
 		R r= payOrderMessage.sendToMessageNotify(orderLogPay);
 		log.info(r.getMsg());
 //		R r=payOrderMessage.sendToMessageNotify(orderLogPay);
