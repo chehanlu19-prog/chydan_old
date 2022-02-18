@@ -204,6 +204,12 @@ public class PayOrderUpdateReqDto implements BaseReqContentDto {
 	@ApiModelProperty(value = "设备信息")
 	private String devcInfo;
 
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value = "分期信息")
+	private String stageInfo;
+
 	@Override
 	public void validateParam() {
 		if(StringUtils.isEmpty(orderId)){
