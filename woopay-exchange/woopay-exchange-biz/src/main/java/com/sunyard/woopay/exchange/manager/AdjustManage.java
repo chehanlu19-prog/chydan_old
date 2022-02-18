@@ -71,7 +71,7 @@ public class AdjustManage {
 		try {
 			PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
 			payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-			R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+			R r1 = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 			if (r1.isFail() || null ==r1.getData()) {
 			   return ResponseDto.failureResp(OrderPayDealError.ORDER_NO_ERROR.getCode(),OrderPayDealError.ORDER_NO_ERROR.getCode());
 			}
@@ -121,7 +121,7 @@ public class AdjustManage {
 				//根据订单号查询原支付订单
 				PayOrderQueryReqDto payOrderQueryReqDto=new PayOrderQueryReqDto();
 				payOrderQueryReqDto.setOrderId(orderLogAdjust.getOrderId());
-				R r1 = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+				R r1 = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
 				if (r1.isFail()) {
 					log.info("支付订单查询结果：【支付订单不存在：{}】", orderLogAdjust.getOrderId());
 					mkAdjustRespDto.setResult(BizDealError.ORDER_NO_ERROR.getCode());
@@ -331,7 +331,7 @@ public class AdjustManage {
 	 */
 	public R creditQuotaChange(PayOrderQueryInfoRespDto ordPay) {
 		try{
-			if(ordPay.getQuotaUpdateStatus().equals(QuotaChangeEnum.DISMISS.getCode())){
+			if(QuotaChangeEnum.DISMISS.getCode().equals(ordPay.getQuotaUpdateStatus())){
 				log.info("已对该笔订单进行额度解冻，不再调信贷系统！");
 				return R.ok();
 			}
@@ -378,6 +378,8 @@ public class AdjustManage {
 			}
 			payOrderUpdateReqDto.setOrderPayAmt(logPay.getOrderSumAmt());
 			payOrderUpdateReqDto.setPayAmt(logPay.getOrderSumAmt());
+			payOrderUpdateReqDto.setOrderPayAjustAmt(BigDecimal.ZERO);
+			payOrderUpdateReqDto.setOrderSumAjustAmt(BigDecimal.ZERO);
 			//如果是分期付订单，恢复应付金额，实付金额，
 			if(BizTypeEnum.STAGE.getCode().equals(logPay.getBizType())){
 				log.info("恢复分期订单源流水");
@@ -389,7 +391,7 @@ public class AdjustManage {
 				}
 				BigDecimal payAmt = new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt());
 				payOrderUpdateReqDto.setStageInfo(JSONUtil.toJsonStr(caclStageRuleRespDtoR.getData().getRepayList()));
-				payOrderUpdateReqDto.setOrderPayAmt(payAmt);
+				payOrderUpdateReqDto.setOrderPayAmt(logPay.getOrderSumAmt());
 				payOrderUpdateReqDto.setPayAmt(payAmt);
 			}else if(BizTypeEnum.REPAY.getCode().equals(logPay.getBizType())){
 				log.info("恢复还款订单源流水");
