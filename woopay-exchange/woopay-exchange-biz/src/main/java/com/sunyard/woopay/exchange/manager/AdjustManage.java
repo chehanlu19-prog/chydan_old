@@ -189,8 +189,7 @@ public class AdjustManage {
 	@Transactional(rollbackFor = Exception.class)
 	public void closeOrderWaitPay(PayOrderQueryInfoRespDto ordPay){
 		try{
-			if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())
-					&& ordPay.getQuotaUpdateStatus().equals(QuotaChangeEnum.FREEZE.getCode())){
+			if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
 				log.info("当前订单为分期付订单");
 				R dismissCreditRes = creditQuotaChange(ordPay);
 				if(dismissCreditRes.isFail()){
@@ -258,8 +257,7 @@ public class AdjustManage {
 						throw new OrderPayDealException(galleryOrderColse.getCode()+"",galleryOrderColse.getMsg());
 					}
 					log.info("当该订单为分期支付单，解除额度冻结！");
-					if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())
-							&& ordPay.getQuotaUpdateStatus().equals(QuotaChangeEnum.FREEZE.getCode())){
+					if(BizTypeEnum.STAGE.getCode().equals(ordPay.getBizType())){
 						R dismissCreditRes = creditQuotaChange(ordPay);
 						if(dismissCreditRes.isFail()){
 							log.error("订单解除额度冻结失败");
@@ -333,6 +331,10 @@ public class AdjustManage {
 	 */
 	public R creditQuotaChange(PayOrderQueryInfoRespDto ordPay) {
 		try{
+			if(ordPay.getQuotaUpdateStatus().equals(QuotaChangeEnum.DISMISS.getCode())){
+				log.info("已对该笔订单进行额度解冻，不再调信贷系统！");
+				return R.ok();
+			}
 			QuotaChangeReqDto changeReqDto = new QuotaChangeReqDto();
 			changeReqDto.setChangeAmout(ordPay.getFunderPayAmt());
 			changeReqDto.setCustomerId(ordPay.getCustomerId());
