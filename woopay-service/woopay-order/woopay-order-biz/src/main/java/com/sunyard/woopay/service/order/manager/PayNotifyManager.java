@@ -415,7 +415,7 @@ public class PayNotifyManager {
 				log.info("订单【" + ordPay.getOrderId() + "】关闭时，更新调整订单为已关闭！");
 				OrderLogAdjust updateAdjust = new OrderLogAdjust();
 				updateAdjust.setAdjustId(logAdjust.getAdjustId());
-				updateAdjust.setOrderId(ordPay.getOrderId());
+//				updateAdjust.setOrderId(ordPay.getOrderId());
 				updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
 				updateAdjust.setUpdatedTime(LocalDateTime.now());
 				orderLogAdjustService.updateById(updateAdjust);
