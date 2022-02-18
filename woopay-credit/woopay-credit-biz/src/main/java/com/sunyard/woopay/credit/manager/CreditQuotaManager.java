@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
@@ -373,6 +374,7 @@ public class CreditQuotaManager {
 	 * @param req
 	 * @return
 	 */
+	@TxTransaction
 	@Transactional(rollbackFor = {Exception.class} )
 	public R quotaChange(QuotaChangeReqDto req) {
 		try{
