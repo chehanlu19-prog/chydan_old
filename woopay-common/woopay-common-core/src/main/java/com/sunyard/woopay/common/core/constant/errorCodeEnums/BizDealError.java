@@ -26,6 +26,7 @@ public enum BizDealError implements EnumAware {
 	USER_IS_BLACKLIST_ERROR("USER_IS_BLACKLIST_ERROR","该用户存在交易风险隐患！"),
 
 	//订单相关
+	ORDER_NOT_ADJUST("ORDER_NOT_ADJUST", "订单非可调整状态"),
 	ORDER_CLOSE_ERROR("ORDER_CLOSE_ERROR", "订单关闭失败"),
 	ORDER_STATUS_ERROR("ORDER_STATUS_ERROR", "当前订单状态非待支付状态，不能发起支付"),
 	OUT_ORDER_ID_IS_REPEAT("OUT_ORDER_ID_IS_REPEAT","外部订单号重复"),
@@ -51,6 +52,8 @@ public enum BizDealError implements EnumAware {
 	ORDER_MKT_USERD("ORDER_MKT_USERD","营销已使用"),
 	ORDER_REF_DIFF_USER_ORGAN("ORDER_REF_DIFF_USER_ORGAN", "申请退款用户与订单所属机构不一致"),
 	ORDER_MKT_ORDER_ADJUSTED("ORDER_MKT_ORDER_ADJUSTED","该笔订单已进行营销调整，不能重复发起"),
+	ADJUST_AMOUNT_ILLEGEL("ADJUST_AMOUNT_ILLEGEL","调整金额不合法"),
+	ADJUST_TOO_MANY("ADJUST_TOO_MANY","目前只支持最多两个机构进行营销调整"),
 
 	//核心相关
 	CUSTOMER_NOT_FIND("CUSTOMER_NOT_FIND","客户ID不能为空"),
@@ -68,6 +71,7 @@ public enum BizDealError implements EnumAware {
 	//账户中心相关
 	ACCT_OUT_NO_NO_ERROR("ACCT_OUT_NO_NO_ERROR","不存在该出账账簿号"),
 	ACCT_OUT_NO_TYPE_ERROR("ACCT_OUT_NO_TYPE_ERROR","该出账账簿号不是营销账簿"),
+	ACCT_OUT_NO_MCH_ERROR("ACCT_OUT_NO_MCH_ERROR","该营销账簿与订单商户不符"),
 	ACCT_NO_STATUS_ERROR("ACCT_NO_STATUS_ERROR","账户状态异常"),
 	NO_ACCT_INFO_MAIN_ERROR("NO_ACCT_INFO_MAIN_ERROR","账户信息查询结果为空"),
 	ACCT_INFO_MAIN_NUM_ERROR("ACCT_INFO_MAIN_NUM_ERROR","账户信息数量异常"),
@@ -75,6 +79,9 @@ public enum BizDealError implements EnumAware {
 	ACCT_ELEC_BOOK_AND_SOURCE_ID_ERROR("ACCT_ELEC_BOOK_AND_SOURCE_ID_ERROR","电子账簿信息和所属源不匹配"),
 	ACCT_ELEC_BOOK_TYPE_ERROR("ACCT_ELEC_BOOK_TYPE_ERROR","电子账簿类型不符"),
 	ACCT_ELEC_USABLED_AMT_ERROR("ACCT_ELEC_USABLED_AMT_ERROR","电子账簿余额不足"),
+	ACCT_OUT_NOT_ILLEGEL("ACCT_OUT_NOT_ILLEGEL","目前只支持商户和平台的营销调整"),
+	ACCT_OUT_TOO_MUCH_ILLEGEL("ACCT_OUT_TOO_MUCH_ILLEGEL","一个营销账户所属机构，只能有一条营销调整数据"),
+
 
 	//信贷中心相关
 	NO_SH_REPAY_ORDER_ERROR("NO_SH_REPAY_ORDER_ERROR","不存在需支付的还款订单信息"),
