@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.codingapi.tx.annotation.TxTransaction;
+import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -325,6 +326,16 @@ public class PayOrderManager {
 				adjustAllAmtSum = adjustAllAmtSum.add(adjustDto.getAdjustAmt());
 				orderLogPay.setOrderSumAjustAmt(orderLogPay.getOrderSumAjustAmt().add(adjustDto.getAdjustAmt()));
 			}
+			//当订单为全额时，计算源分期信息
+			BigDecimal oriPayAmt = BigDecimal.ZERO;
+			if(BizTypeEnum.ALL.getCode().equals(orderLogPay.getBizType())){
+				R<CaclStageRuleRespDto> oriCaclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().toString()));
+				if(oriCaclStageRuleRespDtoR.isFail() || StringUtils.equals(oriCaclStageRuleRespDtoR.getData().getIsStage(), "1")){
+					log.info("当订单为全额时，计算源分期信息,生成新的分期信息失败");
+					return R.failed("当前状态不可分期！");
+				}
+				oriPayAmt = new BigDecimal(oriCaclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt());
+			}
 
 			//支付订单调整时，更新分期支付订单的分期信息和应付金额
 			R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().subtract(adjustAllAmtSum).toString()));
@@ -335,11 +346,14 @@ public class PayOrderManager {
 				}
 				return R.failed("当前状态不可分期！");
 			}
-			int listSize = caclStageRuleRespDtoR.getData().getRepayList().size();
 			BigDecimal payAmt = new BigDecimal(caclStageRuleRespDtoR.getData().getRepayList().get(0).getPlanRepayAmt());
+			//当前订单调整金额=原应付金额-营销后的应付金额
+			if(BizTypeEnum.ALL.getCode().equals(orderLogPay.getBizType())){
+				orderLogPay.setOrderPayAjustAmt(oriPayAmt.subtract(payAmt));
+			}else{
+				orderLogPay.setOrderPayAjustAmt(orderLogPay.getPayAmt().subtract(payAmt));
+			}
 			orderLogPay.setPayAmt(payAmt);
-			//当前订单调整金额=总调整金额/分期数
-			orderLogPay.setOrderPayAjustAmt(adjustAllAmtSum.divide(new BigDecimal(listSize)));
 			orderLogPay.setStageInfo(JSONUtil.toJsonStr(caclStageRuleRespDtoR.getData().getRepayList()));
 
 			//判断营销后的实付金额
