@@ -122,7 +122,7 @@ public class PreStaticPayOrderManager {
         log.info("创建订单支付流水入参：{}", payStaticOrderCreateReqDto);
         R createResult = woopayOrderFeign.payStaticOrderCreate(payStaticOrderCreateReqDto);
         if (createResult.isFail()) {
-			return ApiRespDto.fail(ResponseDto.failureResp("F", createResult.getMsg()));
+			return ApiRespDto.fail(ResponseDto.failureResp(createResult.getCode() + "", createResult.getMsg()));
 //            return ApiRespDto.fail(createResult.getCode() + "", createResult.getMsg());
         }
         log.info("创建订单支付流水出参：{}", createResult.getData());
@@ -132,7 +132,7 @@ public class PreStaticPayOrderManager {
 		payStaticOrderQueryReqDto.setSourceId(payStaticOrderCreateReqDto.getSourceId());
         R orderQueryResault = woopayOrderFeign.payStaticOrderQueryInfo(payStaticOrderQueryReqDto);
         if (orderQueryResault.isFail()) {
-			return ApiRespDto.fail(ResponseDto.failureResp("F",orderQueryResault.getMsg()));
+			return ApiRespDto.fail(ResponseDto.failureResp(orderQueryResault.getCode() + "",orderQueryResault.getMsg()));
 //            return ApiRespDto.fail(orderQueryResault.getCode() + "", orderQueryResault.getMsg());
         }
         PayOrderQueryInfoRespDto orderDto = ConvertUtils.convertData(orderQueryResault.getData(), PayOrderQueryInfoRespDto.class);

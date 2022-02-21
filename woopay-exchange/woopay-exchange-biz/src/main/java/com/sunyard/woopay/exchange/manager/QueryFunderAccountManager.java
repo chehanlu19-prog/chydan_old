@@ -49,7 +49,7 @@ public class QueryFunderAccountManager {
 		elecAcctQueryReqDto.setBlngSrcId(reqContentDto.getBlngSrcId());
 		result = accountServiceFeign.queryElecAcct(elecAcctQueryReqDto);
 		if(result.isFail()){
-			return ApiRespDto.fail(ResponseDto.failureResp("F",result.getMsg()));
+			return ApiRespDto.fail(ResponseDto.failureResp(result.getCode()+"",result.getMsg()));
 //			return ApiRespDto.fail(result.getCode()+"",result.getMsg());
 		}
 
