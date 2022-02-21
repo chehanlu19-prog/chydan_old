@@ -228,6 +228,7 @@ public class RepaymentPlanManage {
 	@Transactional(rollbackFor = {Exception.class} )
 	public R refund(RefundReqDto reqDto){
 		try {
+			log.info("客户退款成功，更新未还款还款计划及恢复额度");
 			reqDto.validateParam();
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("pay_order_id",reqDto.getPayOrderId());
@@ -278,6 +279,7 @@ public class RepaymentPlanManage {
 			wrapper1.eq("pay_order_no",reqDto.getOrderId());
 			CrIouInfo crIouInfo = crIouInfoService.getOne(wrapper1);
 			if(null != crIouInfo){
+				loanNotifyRespDto.setIouId(crIouInfo.getIouId());
 				loanNotifyRespDto.setResultCode("20001");
 				loanNotifyRespDto.setResultMsg("该借据已经生成");
 				return R.ok(loanNotifyRespDto);
