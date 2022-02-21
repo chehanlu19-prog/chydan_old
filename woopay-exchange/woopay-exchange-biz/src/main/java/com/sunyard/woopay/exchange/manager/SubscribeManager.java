@@ -43,40 +43,40 @@ public class SubscribeManager {
 	 * @return
 	 */
 	public ApiRespDto subscribe(SubscribeDto subscribeDto){
-		try {
-			SubscribeRespDto subscribeRespDto = new SubscribeRespDto();
-			subscribeDto.validateParam();
-			List<SubscribeList> subscribeDtoList = subscribeDto.getSubscribeList();
-			for(SubscribeList subscribe:subscribeDtoList){
-				subscribe.validateParam();
-				if(!"1".equals(subscribe.getSubscribeType()) && !"2".equals(subscribe.getSubscribeType())){
-					throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getCode(),OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getMsg());
-				}
-				if(!"1".equals(subscribe.getOperationType()) && !"2".equals(subscribe.getOperationType())){
-					throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getCode(),OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getMsg());
-				}
-				//判断用户是否存在
-				R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(subscribe.getCustomerId()));
-				if(null == r1.getData()){
-					throw new OrderPayDealException(OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg());
-				}
+		/*try {*/
+		SubscribeRespDto subscribeRespDto = new SubscribeRespDto();
+		subscribeDto.validateParam();
+		List<SubscribeList> subscribeDtoList = subscribeDto.getSubscribeList();
+		for(SubscribeList subscribe:subscribeDtoList){
+			subscribe.validateParam();
+			if(!"1".equals(subscribe.getSubscribeType()) && !"2".equals(subscribe.getSubscribeType())){
+				throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getCode(),OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getMsg());
 			}
-			//去信贷中心保存订阅通知
-			SubscribeReqDto subscribeReqDto = BeanUtils.copyProperties(subscribeDto,SubscribeReqDto.class);
-			subscribeReqDto.setSubscribeList(subscribeDtoList);
-			log.info("订阅通知信贷入参{}"+subscribeReqDto);
-			R r = intoFeign.subscribe(subscribeReqDto);
-			log.info("订阅通知信贷出参{}"+r.getData());
-			if (r.isFail()) {
-				throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD.getCode(),r.getMsg());
+			if(!"1".equals(subscribe.getOperationType()) && !"2".equals(subscribe.getOperationType())){
+				throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getCode(),OrderPayDealError.SUBSCRIBE_FAILD_PARAM_ERROR.getMsg());
 			}
-			subscribeRespDto.setResult("S");
-			subscribeRespDto.setResultMsg("操作成功");
-			return ApiRespDto.success(ResponseDto.successResp(subscribeRespDto));
-		} catch (Exception e) {
+			//判断用户是否存在
+			R<CustNameResultDto> r1 = coreFeign.queryCustNameById(CustNameQueryDto.build(subscribe.getCustomerId()));
+			if(null == r1.getData()){
+				throw new OrderPayDealException(OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),OrderPayDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg());
+			}
+		}
+		//去信贷中心保存订阅通知
+		SubscribeReqDto subscribeReqDto = BeanUtils.copyProperties(subscribeDto,SubscribeReqDto.class);
+		subscribeReqDto.setSubscribeList(subscribeDtoList);
+		log.info("订阅通知信贷入参{}"+subscribeReqDto);
+		R r = intoFeign.subscribe(subscribeReqDto);
+		log.info("订阅通知信贷出参{}"+r.getData());
+		if (r.isFail()) {
+			throw new OrderPayDealException(OrderPayDealError.SUBSCRIBE_FAILD.getCode(),r.getMsg());
+		}
+		subscribeRespDto.setResult("S");
+		subscribeRespDto.setResultMsg("操作成功");
+		return ApiRespDto.success(ResponseDto.successResp(subscribeRespDto));
+		/*} catch (Exception e) {
 			log.error("订阅通知异常失败！！！", e);
 			return ApiRespDto.fail(RespCode.FAIL.value(), e.getMessage());
-		}
+		}*/
 	}
 
 }

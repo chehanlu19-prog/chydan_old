@@ -124,7 +124,8 @@ public class PrePayOrderManager {
         log.info("创建订单支付流水入参：{}", payOrderCreateReqDto);
         R createResult = woopayOrderFeign.payOrderCreate(payOrderCreateReqDto);
         if (createResult.isFail()) {
-            return ApiRespDto.fail(createResult.getCode() + "", createResult.getMsg());
+			return ApiRespDto.fail(ResponseDto.failureResp("F", createResult.getMsg()));
+//            return ApiRespDto.fail(createResult.getCode() + "", createResult.getMsg());
         }
         log.info("创建订单支付流水出参：{}", createResult.getData());
         //查询订单信息
@@ -132,7 +133,8 @@ public class PrePayOrderManager {
         payOrderQueryReqDto.setOutOrderId(payOrderCreateReqDto.getOutOrderId());
         R orderQueryResault = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
         if (orderQueryResault.isFail()) {
-            return ApiRespDto.fail(orderQueryResault.getCode() + "", orderQueryResault.getMsg());
+			return ApiRespDto.fail(ResponseDto.failureResp("F", orderQueryResault.getMsg()));
+//            return ApiRespDto.fail(orderQueryResault.getCode() + "", orderQueryResault.getMsg());
         }
         PayOrderQueryInfoRespDto orderDto = ConvertUtils.convertData(orderQueryResault.getData(), PayOrderQueryInfoRespDto.class);
         log.info("订单查询结果：{}", orderDto);
@@ -141,7 +143,8 @@ public class PrePayOrderManager {
         String token = tokenService.sign(woopayTokenInfo);
         if (StringUtils.isEmpty(token)) {
             log.error("token生成异常！");
-            return ApiRespDto.fail("40001015", "token生成异常");
+			return ApiRespDto.fail(ResponseDto.failureResp("40001015", "token生成异常"));
+//            return ApiRespDto.fail("40001015", "token生成异常");
         }
         // 存放token
         WoopayTokenCache cache = packWoopayTokenCache(reqContentDto, woopayTokenInfo, orderDto, token);
