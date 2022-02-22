@@ -21,6 +21,7 @@ public enum OrderPayDealError implements EnumAware {
 
 	ORDER_REF_DIFF_USER_ORGAN("40002042", "申请退款用户与订单所属机构不一致"),
 	ORDER_SERVICE_ERROR("40001052","请求订单服务异常！"),
+	ORDER_UPDATE_ERROR("40001055","更新订单信息异常！"),
 	BASE_TEX_SERVICE_ERROR("40001057","请求基础交易服务异常！"),
 	USER_IS_BLACKLIST_ERROR("40001076","该用户存在交易风险隐患！"),
 
@@ -39,7 +40,7 @@ public enum OrderPayDealError implements EnumAware {
 	SUBSCRIBE_FAILD_PARAM_ERROR("40001053","订阅通知失败,参数值只能为1或2"),
 	CUSTOMER_INFO_NOT_FUNDER("40001054","用户信息不存在"),
 	REPAY_PLAN_ID_IS_REPEAT("40001055","有重复的还款计划编号"),
-
+	REPAY_PLAN_CREATE_ERROR("40001058","生成借据还款计划及额度扣除异常"),
 
 
 
