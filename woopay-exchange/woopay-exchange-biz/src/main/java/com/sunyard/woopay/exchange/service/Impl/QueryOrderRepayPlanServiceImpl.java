@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrderStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -21,9 +22,11 @@ import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
 import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
 import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
 import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.enums.OrderPayDealError;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.order.dto.req.GalleryLogQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.GalleryQueryRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -186,10 +189,29 @@ public class QueryOrderRepayPlanServiceImpl extends AbstractCommonReqService<Que
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay);
 				log.info("支付结果查询生成借据还款计划及额度扣除服务入参：{}",repayReqDto);
 				R result = intoFeign.planCreat(repayReqDto, SecurityConstants.FROM_IN);
+				if(result.isFail() || null == result.getData()){
+					throw new OrderPayDealException(OrderPayDealError.REPAY_PLAN_CREATE_ERROR);
+				}
 				LoanNotifyRespDto loanNotifyRespDto = ConvertUtils.convertData(result.getData(),LoanNotifyRespDto.class);
 				//因为支付结果查询的时候未生成借据及还款计划的时候，会去生成借据及还款计划，所以这边要判断是否已经生成
 				if("20001".equals(loanNotifyRespDto.getResultCode())){
 					log.info("该订单已经生成借据及还款计划还款");
+				}else{
+					//更新订单表借据信息
+					PayOrderUpdateReqDto creditOrdPay = new PayOrderUpdateReqDto();
+					//更新订单表额度冻结状态 //00 额度冻结、01 取消冻结、02 额度扣除
+					creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DEDUCT.getCode());
+					creditOrdPay.setIouId(loanNotifyRespDto.getIouId());
+					creditOrdPay.setIouSumAmt(orderLogPay.getFunderPayAmt());
+					//1 全额无借据、2 未生成、3 已生成
+					creditOrdPay.setIouCreateStatus("3");
+					//更新订单表的额度变更状态
+					creditOrdPay.setOrderId(orderLogPay.getOrderId());
+					R payOrderResult = woopayOrderFeign.updateById(creditOrdPay);
+					if(payOrderResult.isFail()){
+						log.error("恢复原来订单流水入参失败");
+						throw new OrderPayDealException(OrderPayDealError.ORDER_UPDATE_ERROR);
+					}
 				}
 			}
 		}
@@ -245,7 +267,7 @@ public class QueryOrderRepayPlanServiceImpl extends AbstractCommonReqService<Que
 		reqDto.setOrderId(orderLogPay.getOrderId());
 		R result= woopayOrderFeign.galleryLogQuery(reqDto);
 		if(result.isFail()){
-			throw new OrderPayDealException("","查询原通道流水号失败!");
+			throw new OrderPayDealException("F","查询原通道流水号失败!");
 		}
 		GalleryQueryListRespDto galleryrespDto =ConvertUtils.convertData(result.getData(),GalleryQueryListRespDto.class);
 		List<GalleryQueryRespDto> list = galleryrespDto.getGalleryQueryList();
