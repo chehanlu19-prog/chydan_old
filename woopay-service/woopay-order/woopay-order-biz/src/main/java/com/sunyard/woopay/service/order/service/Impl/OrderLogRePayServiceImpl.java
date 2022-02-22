@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -23,6 +24,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -31,7 +33,9 @@ import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogRePayReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogRePayRespDto;
+import com.sunyard.woopay.service.order.dto.resp.RePayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogRePayService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -47,6 +51,7 @@ import java.util.List;
  * @date 2021-11-19 17:12:56
  */
 @Service
+@Slf4j
 public class OrderLogRePayServiceImpl extends ServiceImpl<OrderLogPayMapper, OrderLogPay> implements OrderLogRePayService {
 
     @Override
@@ -251,6 +256,29 @@ public class OrderLogRePayServiceImpl extends ServiceImpl<OrderLogPayMapper, Ord
 		}
 		queryWrapper.lt("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().plusDays(-2).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		return super.list(queryWrapper);
+	}
+
+	@Override
+	public R<List<OrderLogPay>> queryRepayList(String orderId) {
+		//PRNT_ORDER_ID 通过此id查询主单关联的子单信息
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("PRNT_ORDER_ID", orderId);
+//		return  baseMapper.selectList(queryWrapper);
+		try {
+			log.info("还款订单信息查询入参:{}", JSONUtil.toJsonStr(orderId));
+			if (StringUtils.isEmpty(orderId)) {
+				return R.failed("平台编号不能为空！");
+			}
+
+			List<OrderLogPay> orderLogPayList = baseMapper.selectList(queryWrapper);
+			if (orderLogPayList == null) {
+				return R.failed("未查询到订单信息！");
+			}
+			return R.ok(orderLogPayList);
+		} catch (Exception e) {
+			log.error("查询订单信息，发送请求失败！！！", e);
+			return R.failed(RespCode.FAIL.value());
+		}
 	}
 
 	@Override
