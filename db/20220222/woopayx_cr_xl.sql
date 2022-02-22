@@ -22,3 +22,6 @@ CREATE TABLE `cr_user_quota_log`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+
+update message_event set event_name='订单支付成功/订单退款-营销通知(HTTP)' , event_description='发送营销通知给营销中心' where event_id='EventId_00005';
