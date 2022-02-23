@@ -62,4 +62,8 @@ public interface OrderLogRePayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> queryByQuotaStatus(String orderStatus, String quotaUpdateStatus);
 
+	/**
+	 * 查询还款订单列表
+	 */
+	R<List<OrderLogPay>> queryRepayList(String orderId);
 }

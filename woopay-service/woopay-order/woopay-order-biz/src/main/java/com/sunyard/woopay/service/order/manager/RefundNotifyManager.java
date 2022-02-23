@@ -248,6 +248,8 @@ public class RefundNotifyManager {
 		changeReqDto.setCustomerId(ordPay.getCustomerId());
 		changeReqDto.setMerchantId(ordPay.getMerchantId());
 		changeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+		changeReqDto.setOrderId(ordPay.getOrderId());
+		changeReqDto.setPayScenes(ordPay.getBizScenes());
 		log.info("调信贷中心恢复额度入参:{}",changeReqDto);
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
