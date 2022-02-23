@@ -25,7 +25,6 @@ import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctBatchRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
-import com.sunyard.woopay.service.account.manager.TradeRecodBatchManager;
 import com.sunyard.woopay.service.account.manager.TradeRecodManager;
 import com.sunyard.woopay.service.account.manager.TradeSplitManager;
 import io.swagger.annotations.Api;
@@ -56,9 +55,6 @@ public class AcctTradeController {
     @Autowired
     private TradeRecodManager tradeRecodManager;
 
-    @Autowired
-    private TradeRecodBatchManager tradeRecodBatchManager;
-
     /**
      * 记账
      * @param amtTradeAcctReqDto
@@ -68,7 +64,19 @@ public class AcctTradeController {
     @ApiOperation(value = "记账交易", notes = "记账交易")
     @PostMapping("/trade/record" )
     public R<AmtTradeAcctRespDto> tradeRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
-        return tradeRecodManager.recordAcctHandler(amtTradeAcctReqDto);
+        return tradeRecodManager.singleRecordAcctHandler(amtTradeAcctReqDto);
+    }
+
+    /**
+     * 批量记账
+     * @param amtTradeAcctBatchReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
+    @PostMapping("/trade/record/batch" )
+    public R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto) {
+        return tradeRecodManager.batchRecordAcctHandler(amtTradeAcctBatchReqDto);
     }
 
     /**
@@ -83,15 +91,4 @@ public class AcctTradeController {
         return tradeSplitManager.splitAcctHandler(amtSplitAcctReqDto);
     }
 
-    /**
-     * 批量记账
-     * @param amtTradeAcctBatchReqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
-    @PostMapping("/trade/record/batch" )
-    public R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto) {
-        return tradeRecodBatchManager.recordAcctHandler(amtTradeAcctBatchReqDto);
-    }
 }

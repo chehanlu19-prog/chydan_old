@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  * 账户管理服务启动类
  */
 @EnableAsync
-@EnableWoopayXxlJob
+//@EnableWoopayXxlJob
 @EnableScheduling
 @EnableWoopaySwagger2
 @SpringCloudApplication

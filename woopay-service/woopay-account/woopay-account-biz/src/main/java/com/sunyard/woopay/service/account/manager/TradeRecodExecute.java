@@ -31,7 +31,7 @@ import java.math.BigDecimal;
  */
 @Slf4j
 @Service
-public class TradeRecodManagerNew {
+public class TradeRecodExecute {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -50,7 +50,7 @@ public class TradeRecodManagerNew {
     private AcctInfoElecBookService acctInfoElecBookService;
 
     /**
-     * 记账
+     * 执行记账
      * @param reqDto
      * @return
      */
@@ -59,33 +59,26 @@ public class TradeRecodManagerNew {
         // 记账处理
         switch (AcctTrxScenesEnum.get(reqDto.getTrxScenes())) {
             case PAY:
-                // 支付记账
                 executePay(reqDto);
                 break;
             case REFUND:
-                // 退款记账
                 executeRefund(reqDto);
                 break;
             case RECHARGE:
-                // 充值记账
                 executeRecharge(reqDto);
                 break;
             case WITHDRAWAL:
-                // 提现记账
                 executeWithdrawal(reqDto);
                 break;
             case REPAY:
-                // 还款记账
                 executeRepay(reqDto);
                 break;
             case REFUND_REPAY:
-                // 退还款记账
                 executeRefundRepay(reqDto);
                 break;
             default:
                 return R.failed("记账类型错误，不允许记账！！！");
         }
-        // 返回记账结果
         return R.ok(new AmtTradeAcctRespDto("S","记账成功"));
     }
 
