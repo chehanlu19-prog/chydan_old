@@ -9,6 +9,8 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.CreditException;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
@@ -71,8 +73,8 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         RePayOrderQueryInfoRespDto orderLogPayPrint  = ConvertUtils.convertData(result.getData(),RePayOrderQueryInfoRespDto.class);
         log.info("主单订单信息,{}",orderLogPayPrint);
         if(Integer.parseInt(orderLogPayPrint.getSubOrderSize())<1){
-            repayResultRespDto.setResult(BizDealError.ORDER_NO_ERROR.getCode());
-            repayResultRespDto.setResultMsg(BizDealError.ORDER_NO_ERROR.getMsg());
+            repayResultRespDto.setResult(BizDealError.REPAY_ORDER_NO_ERROR.getCode());
+            repayResultRespDto.setResultMsg(BizDealError.REPAY_ORDER_NO_ERROR.getMsg());
             return ApiRespDto.success(ResponseDto.successResp(repayResultRespDto));
         }
         if (orderLogPayPrint.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
@@ -90,7 +92,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         }
         log.info("还款结果查询(支付合并还款的结果查询)回参{}",responseDto);
         log.info("<结束===============================================还款结果查询(支付合并还款的结果查询)");
-        return ApiRespDto.success(responseDto);
+        return ApiRespDto.ok(responseDto);
     }
 
 
@@ -106,6 +108,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         if(listResult.isFail()){
             //TODO 返回值处理
 //            ApiRespDto.success(ResponseDto.successResp(listResult.getCode(),listResult.getMsg(),null));
+            return ResponseDto.failureResp(BizDealError.ORDER_SERVICE_ERROR.getCode(),BizDealError.ORDER_SERVICE_ERROR.getMsg());
         }
         List<OrderLogPay> repayList=listResult.getData();
         log.info("【处理单笔还款订单--成功】------查询还款订单列表回参{}",repayList);
@@ -119,7 +122,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
                 R orderQueryResault = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
                 if (orderQueryResault.isFail()) {
                     //TODO 返回值处理
-                    return ResponseDto.failureResp(null,null);
+                    return ResponseDto.failureResp(BizDealError.ORDER_SERVICE_ERROR.getCode(),BizDealError.ORDER_SERVICE_ERROR.getMsg());
                 }
                 PayOrderQueryInfoRespDto orderDto = ConvertUtils.convertData(orderQueryResault.getData(), PayOrderQueryInfoRespDto.class);
                 log.info("【处理单笔还款订单--成功】-------订单查询结果：{}", orderDto);
@@ -130,7 +133,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         }
         queryRepayResultRespDto.setOrderInfoList(orderInfoList);
         queryRepayResultRespDto.setResult("S");
-        queryRepayResultRespDto.setResultMsg("支付成功");
+        queryRepayResultRespDto.setResultMsg("还款支付成功");
         return ResponseDto.successResp(queryRepayResultRespDto);
     }
 
@@ -217,8 +220,8 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
 
         //如果有还款计划
         if(StringUtils.isNotEmpty(orderLogPay.getIouId())){
-            List<RepayOrderInfoDto.RepayPlanDtoList> repayPlanDtos = queryRepayPlanList(orderLogPay.getOrderId());
-            repayOrderInfoDto.setRepayPlanList(repayPlanDtos);
+            List<RepayOrderInfoDto.RepayPlanDtoList>  repayPlanList= queryRepayPlanList(orderLogPay.getOrderId());
+            repayOrderInfoDto.setRepayPlanList(repayPlanList);
         }
 
         return repayOrderInfoDto;
@@ -230,14 +233,15 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
      * @return
      */
     public List<RepayOrderInfoDto.RepayPlanDtoList> queryRepayPlanList(String orderId){
+        log.info("---------根据订单号{}查询对应的还款计划");
         List<RepayOrderInfoDto.RepayPlanDtoList> repayPlanDtos = new ArrayList<>();
         //根据订单号查询还款计划
         RepaymentPlanReqDto reqDto1 = new RepaymentPlanReqDto();
         reqDto1.setOrderId(orderId);
         ResponseDto result = intoFeign.repaymentPlanQueryInner(reqDto1);
         if (result.isFail()) {
-            log.info("查询还款计划失败");
-            return null;
+            log.info("订单号{},查询还款计划失败，错误信息{}",orderId,result.getMsg());
+            throw  new OrderPayDealException(BizDealError.CREDIT_SERVICE_ERROR);
         }
         PaymentPlanRespDto respDtos = ConvertUtils.convertData(result.getBizContent(), PaymentPlanRespDto.class);
         List<com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
@@ -262,6 +266,9 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
                 }
                 repayPlanDtos.add(repayPlanDto);
             }
+        }else {
+            //不存在该借据的还款计划
+            throw  new OrderPayDealException(BizDealError.NO_REPAYMENT_PLAN_ERROR);
         }
         return repayPlanDtos;
     }
