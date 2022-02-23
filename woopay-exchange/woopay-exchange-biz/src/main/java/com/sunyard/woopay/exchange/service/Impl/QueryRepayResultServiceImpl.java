@@ -57,17 +57,24 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
 
     @Override
     public ApiRespDto doBiz(ApiReqDto request, QueryRepayResulReqDto reqContentDto, Map<String, Object> context) {
-        log.info("<===============================================还款结果查询(支付合并还款的结果查询)");
+        log.info("<开始===============================================还款结果查询(支付合并还款的结果查询)");
         QueryRepayResultRespDto repayResultRespDto=new QueryRepayResultRespDto();
         ResponseDto<QueryRepayResultRespDto> responseDto=new ResponseDto<>();
         //校验支付订单信息
         R result= validateOrderInfo(reqContentDto);
         if(result.isFail()){
-            return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(String.valueOf(result.getCode()), result.getMsg())));
+            repayResultRespDto.setResult(BizDealError.REPAY_ORDER_NO_ERROR.getCode());
+            repayResultRespDto.setResultMsg(BizDealError.REPAY_ORDER_NO_ERROR.getMsg());
+            return ApiRespDto.success(ResponseDto.successResp(repayResultRespDto));
         }
         //主单订单信息
         RePayOrderQueryInfoRespDto orderLogPayPrint  = ConvertUtils.convertData(result.getData(),RePayOrderQueryInfoRespDto.class);
         log.info("主单订单信息,{}",orderLogPayPrint);
+        if(Integer.parseInt(orderLogPayPrint.getSubOrderSize())<1){
+            repayResultRespDto.setResult(BizDealError.ORDER_NO_ERROR.getCode());
+            repayResultRespDto.setResultMsg(BizDealError.ORDER_NO_ERROR.getMsg());
+            return ApiRespDto.success(ResponseDto.successResp(repayResultRespDto));
+        }
         if (orderLogPayPrint.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
             //支付成功
             responseDto=singleDealSucc(orderLogPayPrint.getOrderId());
@@ -81,6 +88,8 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
             repayResultRespDto.setResultMsg(BizDealError.REPAY_ORDER_PAY_FAILD.getMsg());
             return ApiRespDto.success(ResponseDto.successResp(repayResultRespDto));
         }
+        log.info("还款结果查询(支付合并还款的结果查询)回参{}",responseDto);
+        log.info("<结束===============================================还款结果查询(支付合并还款的结果查询)");
         return ApiRespDto.success(responseDto);
     }
 
@@ -98,8 +107,9 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
             //TODO 返回值处理
 //            ApiRespDto.success(ResponseDto.successResp(listResult.getCode(),listResult.getMsg(),null));
         }
-        log.info("【处理单笔还款订单--成功】------查询还款订单列表回参{}",orderInfoList);
         List<OrderLogPay> repayList=listResult.getData();
+        log.info("【处理单笔还款订单--成功】------查询还款订单列表回参{}",repayList);
+
         for(OrderLogPay  orderLogPayInfo:repayList){
             if(!orderLogPayInfo.getOrderId().equals(orderId)){//判断为子单
                 //REPAY_ORI_ORDER_ID 查询关联的订单信息
@@ -158,13 +168,13 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
     }
 
     /**
-     * 校验支付订单信息
+     * 校验还款订单信息
      */
     private R validateOrderInfo(QueryRepayResulReqDto reqContentDto) {
-
+        log.info("-----------------------校验还款订单信息");
         QueryRepayResultRespDto repayResultRespDto=new QueryRepayResultRespDto();
         //查询支付订单信息
-        log.info("请求订单服务查询支付订单信息：【外部(还款)订单号{},(内部还款)平台订单号{}】", reqContentDto.getOutOrderId(), reqContentDto.getOrderId());
+        log.info("请求订单服务查询还款订单信息：【外部(还款)订单号{},(内部还款)平台订单号{}】", reqContentDto.getOutOrderId(), reqContentDto.getOrderId());
         //查询表中的订单信息
         PayOrderQueryReqDto PayOrderQueryReqDto = new PayOrderQueryReqDto();
         //当平台订单号不为空时，优先按照平台订单号进行查询
@@ -176,13 +186,11 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         R r = woopayOrderFeign.rePayOrderQueryInfo(PayOrderQueryReqDto);
         if(r.isFail()){
             log.info("无此订单信息：【外部(还款)订单号{},(内部还款)平台订单号{}】", reqContentDto.getOutOrderId(), reqContentDto.getOrderId());
-            repayResultRespDto.setResult(BizDealError.REPAY_ORDER_NO_ERROR.getCode());
-            repayResultRespDto.setResultMsg(BizDealError.REPAY_ORDER_NO_ERROR.getCode());
-            return R.failed(BizDealError.ORDER_NOT_ADJUST.getCode(),BizDealError.ORDER_NOT_ADJUST.getMsg());
+            return R.failed();
         }
 
         RePayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), RePayOrderQueryInfoRespDto.class);
-        log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
+        log.info("收到订单服务返回的还款订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
 //        if(!orderLogPayRespDto.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
 //            return R.failed(BizDealError.ORDER_NOT_ADJUST.getCode(),BizDealError.ORDER_NOT_ADJUST.getMsg());
 //        }
