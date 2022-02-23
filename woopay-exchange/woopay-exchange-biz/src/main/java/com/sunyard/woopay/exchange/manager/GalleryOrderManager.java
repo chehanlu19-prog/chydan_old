@@ -294,6 +294,8 @@ public class GalleryOrderManager {
 		changeReqDto.setCustomerId(orderLogPay.getCustomerId());
 		changeReqDto.setMerchantId(orderLogPay.getMerchantId());
 		changeReqDto.setChangeType(QuotaChangeEnum.FREEZE.getCode());
+		changeReqDto.setOrderId(orderLogPay.getOrderId());
+		changeReqDto.setPayScenes(orderLogPay.getBizScenes());
 		log.info("调信贷中心解除冻结入参:{}",changeReqDto);
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){

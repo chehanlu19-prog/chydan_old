@@ -252,6 +252,7 @@ public class RepaymentPlanManage {
 			quotaChangeReqDto.setCustomerId(iouInfo.getCustomerId());
 			quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
 			quotaChangeReqDto.setChangeAmout(unRepayAmt);
+			quotaChangeReqDto.setOrderId(iouInfo.getPayOrderNo());
 			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 			if(result.isFail()){
 				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
@@ -316,6 +317,7 @@ public class RepaymentPlanManage {
 			quotaChangeReqDto.setMerchantId(reqDto.getMerchantId());
 			quotaChangeReqDto.setChangeType(QuotaChangeEnum.DEDUCT.getCode());
 			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getLoanAmt()));
+			quotaChangeReqDto.setOrderId(reqDto.getOrderId());
 			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 			if(result.isFail()){
 				throw new CreditException(CreditError.DEDUCT_FAILD);

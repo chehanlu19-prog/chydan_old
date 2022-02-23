@@ -3,10 +3,7 @@ package com.sunyard.woopay.credit.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.codingapi.tx.annotation.TxTransaction;
-import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.UserTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -18,10 +15,12 @@ import com.sunyard.woopay.credit.dto.QuotaChangeDto;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
+import com.sunyard.woopay.credit.entity.CrUserQuotaLog;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
+import com.sunyard.woopay.credit.service.CrUserQuotaLogService;
 import com.sunyard.woopay.data.entity.RepayPlan;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
@@ -64,6 +63,9 @@ public class CreditQuotaManager {
 
 	@Autowired
 	private CrRepaymentPlanService crRepaymentPlanService;
+
+	@Autowired
+	private CrUserQuotaLogService crUserQuotaLogService;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -380,6 +382,9 @@ public class CreditQuotaManager {
 		try{
 			req.validateParam();
 			log.info("额度变更入参{}"+req);
+			//额度变更日志
+			UserQuotaLogReqDto userQuotaLog = new UserQuotaLogReqDto();
+			BeanUtils.copyProperties(req,userQuotaLog);
 			String MCH_TYPE = UserTypeEnum.MCH_TYPE.getCode();
 			String CUST_TYPE = UserTypeEnum.CUST_TYPE.getCode();
 			if(StringUtils.isEmpty(req.getMerchantId()) && StringUtils.isEmpty(req.getCustomerId())){
@@ -392,6 +397,8 @@ public class CreditQuotaManager {
 				if(mchCreditInfo==null){
 					return R.failed("未查询到商户授信信息");
 				}
+				userQuotaLog.setMerchantId(mchCreditInfo.getMerchantId());
+				userQuotaLog.setMerchantName(mchCreditInfo.getMerchantName());
 			}
 			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(mchCreditInfo.getCreditStatus())){
 				return R.failed("该商户授信状态不正常，不能进行额度变更！");
@@ -403,9 +410,18 @@ public class CreditQuotaManager {
 				if(custCreditInfo==null){
 					return R.failed("未查询到客户授信信息");
 				}
+				userQuotaLog.setCustomerId(custCreditInfo.getCustomerId());
+				userQuotaLog.setCustomerName(custCreditInfo.getCustomerName());
 			}
 			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(custCreditInfo.getCreditStatus())){
 				return R.failed("该客户授信状态不正常，不能进行额度变更！");
+			}
+			userQuotaLog.setChangeDrctn(req.getChangeType());
+			userQuotaLog.setChangeAmt(req.getChangeAmout());
+			//保存额度变更日志表
+			R saveRes = saveUserQuotaLog(userQuotaLog);
+			if(saveRes.isFail()){
+				return R.failed(RespCode.FAIL.value(),saveRes.getMsg());
 			}
 			switch (req.getChangeType()) {
 				case "00":
@@ -572,6 +588,49 @@ public class CreditQuotaManager {
 			return R.failed(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
+
+	/**
+	 * 保存额度变更日志
+	 * @param quotaLogReqDto
+	 * @return
+	 */
+	public R saveUserQuotaLog(UserQuotaLogReqDto quotaLogReqDto){
+		try {
+			log.info("保存额度变更日志入参{}"+quotaLogReqDto);
+			quotaLogReqDto.validateParam();
+			quotaLogReqDto.setCurrency("CNY");
+			List<CrUserQuotaLog> userQuotaLogList = new ArrayList<>();
+			CrUserQuotaLog userQuotaLogCust = new CrUserQuotaLog();
+			CrUserQuotaLog userQuotaLogMch = new CrUserQuotaLog();
+			if(StringUtils.isNotEmpty(quotaLogReqDto.getMerchantId())){
+				log.info("保存商户额度变更日志");
+				BeanUtils.copyProperties(quotaLogReqDto,userQuotaLogMch);
+				userQuotaLogMch.setUserType("M");
+				userQuotaLogMch.setUserId(quotaLogReqDto.getMerchantId());
+				userQuotaLogMch.setUserName(quotaLogReqDto.getMerchantName());
+				userQuotaLogMch.setChangeDate(LocalDateTime.now());
+				userQuotaLogList.add(userQuotaLogMch);
+			}
+			if(QuotaChangeEnum.DEDUCT.getCode().equals(quotaLogReqDto.getChangeDrctn())
+					|| QuotaChangeEnum.RECOVER.getCode().equals(quotaLogReqDto.getChangeDrctn())){
+				if(StringUtils.isNotEmpty(quotaLogReqDto.getCustomerId())){
+					log.info("保存客户额度变更日志");
+					BeanUtils.copyProperties(quotaLogReqDto,userQuotaLogCust);
+					userQuotaLogCust.setUserType("C");
+					userQuotaLogCust.setUserId(quotaLogReqDto.getCustomerId());
+					userQuotaLogCust.setUserName(quotaLogReqDto.getCustomerName());
+					userQuotaLogCust.setChangeDate(LocalDateTime.now());
+					userQuotaLogList.add(userQuotaLogCust);
+				}
+			}
+			crUserQuotaLogService.saveBatch(userQuotaLogList);
+			return R.ok();
+		} catch (Exception e) {
+			log.error("保存额度变更日志失败！！", e);
+			return R.failed(RespCode.FAIL.value(),e.getMessage());
+		}
+	}
+
 
 	/**
 	 *客户借款申请
