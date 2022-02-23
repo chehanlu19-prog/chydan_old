@@ -299,4 +299,12 @@ public interface WoopayOrderFeign {
      */
     @PostMapping(value = "/ord/query/mkt/result")
     R<List<OrderLogAdjust>> queryByOrderId(@RequestParam("orderId") String orderId);
+
+    /**
+     * 查询还款订单列表
+     * @return
+     */
+    @PostMapping(value = "/ord/repay/query/list")
+    R<List<OrderLogPay>> queryRepayList(@RequestParam("orderId") String orderId);
+
 }

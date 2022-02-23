@@ -11,6 +11,7 @@ import com.sunyard.woopay.service.order.manager.*;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogRePayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -58,6 +59,9 @@ public class PayOrderController {
 
 	@Autowired
 	private PayOrderMessage payOrderMessage;
+
+	@Autowired
+	private OrderLogRePayService orderLogRePayService;
 
 	/**
 	 * 更新支付订单流水表
@@ -367,5 +371,19 @@ public class PayOrderController {
 	public R refundResultNotify(@RequestBody OrderLogPay orderLogPay) {
 		log.info("退款结果通知请求参数:{}", JSON.toJSON(orderLogPay));
 		return payOrderMessage.sendToMessageNotify(orderLogPay);
+	}
+
+	/**
+	 *	查询还款订单列表
+	 * @param orderId
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询还款订单列表", notes = "查询还款订单列表")
+	@PostMapping( value = "/repay/query/list" )
+	@ParamVerify
+	public R queryRepayList(@RequestParam("orderId") String orderId) {
+		log.info("查询还款订单列表:{}", JSON.toJSON(orderId));
+		return orderLogRePayService.queryRepayList(orderId);
 	}
 }

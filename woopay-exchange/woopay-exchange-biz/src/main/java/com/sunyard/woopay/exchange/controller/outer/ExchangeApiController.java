@@ -117,6 +117,10 @@ public class ExchangeApiController {
     @Qualifier(value = "queryCodeStoreService")
     private AbstractCommonReqService queryCodeStoreService;
 
+    @Autowired
+    @Qualifier(value = "queryRepayResultService")
+    private AbstractCommonReqService queryRepayResultService;
+
     /**
      * 支付订单预创建
      *
@@ -491,5 +495,19 @@ public class ExchangeApiController {
     public ApiRespDto<String> preCodeStore(@RequestBody ApiReqDto<QueryCodeStoreDto> reqDto) throws Exception {
         log.info("二维码信息查询请求参数:{}", JSON.toJSON(reqDto));
         return queryCodeStoreService.service(reqDto);
+    }
+
+    /**
+     * 还款结果查询（支持合并还款）
+     *
+     * @param reqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiSign
+    @PostMapping(value = "order/repayment/result/query")
+    public ApiRespDto<String> queryRepayResult(@RequestBody ApiReqDto<QueryRepayResulReqDto> reqDto) throws Exception {
+        log.info("还款结果查询（支持合并还款）请求参数:{}", JSON.toJSON(reqDto));
+        return queryRepayResultService.service(reqDto);
     }
 }
