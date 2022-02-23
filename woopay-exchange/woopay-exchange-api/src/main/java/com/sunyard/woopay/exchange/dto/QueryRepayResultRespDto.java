@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.service.order.dto.resp.OrderRepayInfoDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -16,7 +17,7 @@ import java.util.List;
  */
 @Data
 @ApiModel(value = "还款结果查询返回参数")
-public class QueryRepayResultRespDto {
+public class QueryRepayResultRespDto extends ApiRespContentDto {
 
     @ApiModelProperty(value="还款关联订单信息")
     private List<RepayOrderInfoDto> orderInfoList;

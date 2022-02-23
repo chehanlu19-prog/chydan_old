@@ -3,6 +3,7 @@ package com.sunyard.woopay.api.request;
 import com.sunyard.woopay.api.WoopayRequestContent;
 import com.sunyard.woopay.api.response.QueryRepayOrderResponse;
 import com.sunyard.woopay.api.response.QueryRepayResultResponse;
+import lombok.Data;
 
 /**
  * @author ：hwx
@@ -11,6 +12,7 @@ import com.sunyard.woopay.api.response.QueryRepayResultResponse;
  * @modified By：
  * @version: 1.0
  */
+@Data
 public class QueryRepayResultRequest implements WoopayRequestContent<QueryRepayResultResponse> {
     /**
      * 平台订单号
