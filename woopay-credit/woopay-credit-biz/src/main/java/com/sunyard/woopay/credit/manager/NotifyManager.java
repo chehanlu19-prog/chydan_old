@@ -490,6 +490,7 @@ public class NotifyManager {
 				quotaChangeReqDto.setMerchantId(iouInfo.getMerchantId());
 				quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
 				quotaChangeReqDto.setChangeAmout(crRepaymentPlan.getPlanRepayAmt());
+				quotaChangeReqDto.setOrderId(crRepaymentPlan.getPayOrderId());
 				R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 				log.info("恢复额度出参：{}",result);
 				if(result.isFail()){

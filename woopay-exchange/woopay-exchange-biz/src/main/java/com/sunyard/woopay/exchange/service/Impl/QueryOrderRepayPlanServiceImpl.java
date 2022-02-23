@@ -209,7 +209,7 @@ public class QueryOrderRepayPlanServiceImpl extends AbstractCommonReqService<Que
 					creditOrdPay.setOrderId(orderLogPay.getOrderId());
 					R payOrderResult = woopayOrderFeign.updateById(creditOrdPay);
 					if(payOrderResult.isFail()){
-						log.error("恢复原来订单流水入参失败");
+						log.error("更新订单流水入参失败");
 						throw new OrderPayDealException(OrderPayDealError.ORDER_UPDATE_ERROR);
 					}
 				}
