@@ -1,6 +1,6 @@
--- ----------------------------
--- Table structure for cr_user_quota_log
--- ----------------------------
+use woopayx;
+alter table order_log_adjust add repay_ori_order_id varchar(64);
+
 DROP TABLE IF EXISTS `cr_user_quota_log`;
 CREATE TABLE `cr_user_quota_log` (
 `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
@@ -17,11 +17,13 @@ CREATE TABLE `cr_user_quota_log` (
 `updated_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
 `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '备注',
 PRIMARY KEY (`id`) USING BTREE,
-KEY `cr_user_quota_log_user_id` (`user_id`) USING BTREE,
-KEY `cr_user_quota_log_change_drctn` (`user_id`,`change_drctn`) USING BTREE
+INDEX `cr_user_quota_log_user_id` (`user_id`) USING BTREE,
+INDEX `cr_user_quota_log_change_drctn` (`user_id`,`change_drctn`) USING BTREE
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
+update order_log_pay set SPLIT_STATUS = '1' where BIZ_TYPE='02' and SPLIT_STATUS is null;
 
+use woopayx_message;
 update message_event set event_name='订单支付成功/订单退款-营销通知(HTTP)' , event_description='发送营销通知给营销中心' where event_id='EventId_00005';
