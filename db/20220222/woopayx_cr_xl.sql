@@ -25,3 +25,5 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 
 update message_event set event_name='订单支付成功/订单退款-营销通知(HTTP)' , event_description='发送营销通知给营销中心' where event_id='EventId_00005';
+
+update order_log_pay set SPLIT_STATUS = '1' where BIZ_TYPE='02' and SPLIT_STATUS is null;
