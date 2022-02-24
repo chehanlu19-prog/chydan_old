@@ -76,6 +76,11 @@ public class RefundSplitSchedule {
 					log.info("原交易订单未记账成功，等待记账成功后再处理！");
 					continue;
 				}
+				//3.原支付订单必须先分账完成，才能开始退款分账
+				if(!SplitStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getSplitStatus())){
+					log.info("原交易订单未分账成功，等待分分账成功后再处理！");
+					continue;
+				}
 				if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
 					// 根据 父退款订单号+退款类型为退还款 查询所有还款退款订单
 					QueryWrapper<OrderLogRefund> refundQueryWrapper = new QueryWrapper<>();
