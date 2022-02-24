@@ -334,7 +334,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
         orderLogPay.setFunderPayStatus(null);//资方垫资状态
         orderLogPay.setFunderPayAmt(null);//资方垫资金额
-        orderLogPay.setSplitStatus(null);//分账状态
+        //orderLogPay.setSplitStatus(null);//分账状态
         orderLogPay.setRepayStatus(null);//还款状态
         orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
         orderLogPay.setUpdatedTime(currentTime);
