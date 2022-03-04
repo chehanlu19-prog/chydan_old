@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.service.recon.mapper.ReGalleryPlatDataMapper">
+
+  <resultMap id="reGalleryPlatDataMap" type="com.sunyard.woopay.service.recon.entity.ReGalleryPlatData">
+                  <id property="id" column="id"/>
+                        <result property="platGalleryDataId" column="plat_gallery_data_id"/>
+                        <result property="processId" column="process_id"/>
+                        <result property="billDate" column="bill_date"/>
+                        <result property="orderId" column="order_id"/>
+                        <result property="orderType" column="order_type"/>
+                        <result property="splitType" column="split_type"/>
+                        <result property="splitId" column="split_id"/>
+                        <result property="adjustId" column="adjust_id"/>
+                        <result property="galleryOrderId" column="gallery_order_id"/>
+                        <result property="txnStatus" column="txn_status"/>
+                        <result property="payAmt" column="pay_amt"/>
+                        <result property="galleryFeeAmt" column="gallery_fee_amt"/>
+                        <result property="remark" column="remark"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+</mapper>
