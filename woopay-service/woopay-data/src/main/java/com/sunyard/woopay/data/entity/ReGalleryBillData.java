@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
  * 通道账单数据表
  *
  * @author li.xiang
- * @date 2022-03-03 16:44:37
+ * @date 2022-03-04 10:48:27
  */
 @Data
 @TableName("re_gallery_bill_data")
@@ -56,10 +56,16 @@ public class ReGalleryBillData extends Model<ReGalleryBillData> {
     private String galleryDataId;
 
     /**
-     * 任务编号
+     * 对账进度编号
      */
-    @ApiModelProperty(value="任务编号")
-    private String taskId;
+    @ApiModelProperty(value="对账进度编号")
+    private String processId;
+
+    /**
+     * 节点编号
+     */
+    @ApiModelProperty(value="节点编号")
+    private String nodeId;
 
     /**
      * 订单编号

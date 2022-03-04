@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
  * 通道对账结果明细表
  *
  * @author li.xiang
- * @date 2022-03-03 16:44:37
+ * @date 2022-03-04 10:48:27
  */
 @Data
 @TableName("re_gallery_rslt_dtl")
@@ -56,10 +56,16 @@ public class ReGalleryRsltDtl extends Model<ReGalleryRsltDtl> {
     private String galleryDtlId;
 
     /**
-     * 任务编号
+     * 节点编号
      */
-    @ApiModelProperty(value="任务编号")
-    private String taskId;
+    @ApiModelProperty(value="节点编号")
+    private String nodeId;
+
+    /**
+     * 对账进度编号
+     */
+    @ApiModelProperty(value="对账进度编号")
+    private String processId;
 
     /**
      * 订单号

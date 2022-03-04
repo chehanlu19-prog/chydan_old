@@ -31,7 +31,7 @@ import java.time.LocalDateTime;
  * 对账节点明细表
  *
  * @author li.xiang
- * @date 2022-03-03 16:44:37
+ * @date 2022-03-04 10:48:27
  */
 @Data
 @TableName("re_process_dtl_log")
