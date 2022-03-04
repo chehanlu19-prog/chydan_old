@@ -31,7 +31,7 @@ import java.time.LocalDateTime;
  * 对账进度表
  *
  * @author li.xiang
- * @date 2022-03-03 16:44:37
+ * @date 2022-03-04 10:48:27
  */
 @Data
 @TableName("re_process_log")
@@ -49,9 +49,9 @@ public class ReProcessLog extends Model<ReProcessLog> {
     private Long id;
 
     /**
-     * 流程编号
+     * 对账进度编号
      */
-    @ApiModelProperty(value="流程编号")
+    @ApiModelProperty(value="对账进度编号")
     private String processId;
 
     /**

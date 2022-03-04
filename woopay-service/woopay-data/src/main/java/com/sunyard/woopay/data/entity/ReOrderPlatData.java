@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
  * 平台订单数据表
  *
  * @author li.xiang
- * @date 2022-03-03 16:44:37
+ * @date 2022-03-04 10:48:27
  */
 @Data
 @TableName("re_order_plat_data")
@@ -56,10 +56,10 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private String platOrderDataId;
 
     /**
-     * 流程编号
+     * 对账进度编号
      */
-    @ApiModelProperty(value="流程编号")
-    private Integer processId;
+    @ApiModelProperty(value="对账进度编号")
+    private String processId;
 
     /**
      * 对账日期
@@ -92,6 +92,12 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private String subject;
 
     /**
+     * 支付通道编号
+     */
+    @ApiModelProperty(value="支付通道编号")
+    private String galleryId;
+
+    /**
      * 商户编号
      */
     @ApiModelProperty(value="商户编号")
@@ -116,16 +122,46 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private String storeName;
 
     /**
+     * 客户编号
+     */
+    @ApiModelProperty(value="客户编号")
+    private String customerId;
+
+    /**
+     * 客户名称
+     */
+    @ApiModelProperty(value="客户名称")
+    private String customerName;
+
+    /**
+     * 资金方编号
+     */
+    @ApiModelProperty(value="资金方编号")
+    private String funderId;
+
+    /**
+     * 资金方名称
+     */
+    @ApiModelProperty(value="资金方名称")
+    private String funderName;
+
+    /**
      * 订单总金额
      */
     @ApiModelProperty(value="订单总金额")
     private BigDecimal orderSumAmt;
 
     /**
-     * 订单应付金额
+     * 交易金额：退款订单时，订单应退金额；支付订单时，订单应付金额
      */
-    @ApiModelProperty(value="订单应付金额")
+    @ApiModelProperty(value="交易金额：退款订单时，订单应退金额；支付订单时，订单应付金额")
     private BigDecimal orderPayAmt;
+
+    /**
+     * 退款源订单号
+     */
+    @ApiModelProperty(value="退款源订单号")
+    private String refundOriOrderId;
 
     /**
      * 订单总调整金额
@@ -138,6 +174,18 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
      */
     @ApiModelProperty(value="当前订单调整金额")
     private BigDecimal orderPayAjustAmt;
+
+    /**
+     * 通道手续费
+     */
+    @ApiModelProperty(value="通道手续费")
+    private BigDecimal galleryFeeAmt;
+
+    /**
+     * 平台手续费
+     */
+    @ApiModelProperty(value="平台手续费")
+    private BigDecimal platFeeAmt;
 
     /**
      * 退款备付金
@@ -164,34 +212,40 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private String funderPayStatus;
 
     /**
-     * 资方编号
+     * 还款源订单号
      */
-    @ApiModelProperty(value="资方编号")
-    private String funderId;
+    @ApiModelProperty(value="还款源订单号")
+    private String repayOriOrderId;
 
     /**
-     * 通道交易流水号
+     * 订单状态
      */
-    @ApiModelProperty(value="通道交易流水号")
-    private String galleryOrderId;
-
-    /**
-     * 交易状态
-     */
-    @ApiModelProperty(value="交易状态")
+    @ApiModelProperty(value="订单状态")
     private String txnStatus;
 
     /**
-     * 交易金额
+     * 分账状态：1 待分账2 分账中3 分账成功4 分账失败5 已记账
      */
-    @ApiModelProperty(value="交易金额")
-    private BigDecimal payAmt;
+    @ApiModelProperty(value="分账状态：1 待分账2 分账中3 分账成功4 分账失败5 已记账")
+    private String splitStatus;
 
     /**
-     * 通道手续费
+     * 还款状态：0-不涉及1-待还款2-已完成3-部分还款4-已逾期
      */
-    @ApiModelProperty(value="通道手续费")
-    private BigDecimal galleryFeeAmt;
+    @ApiModelProperty(value="还款状态：0-不涉及1-待还款2-已完成3-部分还款4-已逾期")
+    private String repayStatus;
+
+    /**
+     * 还款计划编号
+     */
+    @ApiModelProperty(value="还款计划编号")
+    private String repayPlanId;
+
+    /**
+     * 落账处理状态：1 待分账2 分账中3 已记账
+     */
+    @ApiModelProperty(value="落账处理状态：1 待分账2 分账中3 已记账")
+    private String chargeOffStatus;
 
     /**
      * 创建时间

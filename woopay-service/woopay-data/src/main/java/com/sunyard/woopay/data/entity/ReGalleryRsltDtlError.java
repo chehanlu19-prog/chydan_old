@@ -31,7 +31,7 @@ import java.time.LocalDateTime;
  * 通道对账异常结果明细表
  *
  * @author li.xiang
- * @date 2022-03-03 16:44:37
+ * @date 2022-03-04 10:48:27
  */
 @Data
 @TableName("re_gallery_rslt_dtl_error")
@@ -55,10 +55,16 @@ public class ReGalleryRsltDtlError extends Model<ReGalleryRsltDtlError> {
     private String galleryDtlErrId;
 
     /**
-     * 任务编号
+     * 对账进度编号
      */
-    @ApiModelProperty(value="任务编号")
-    private String taskId;
+    @ApiModelProperty(value="对账进度编号")
+    private String processId;
+
+    /**
+     * 节点编号
+     */
+    @ApiModelProperty(value="节点编号")
+    private String nodeId;
 
     /**
      * 订单号
@@ -82,13 +88,13 @@ public class ReGalleryRsltDtlError extends Model<ReGalleryRsltDtlError> {
      * 源通道数据
      */
     @ApiModelProperty(value="源通道数据")
-    private Object srcGalleryData;
+    private unknowType srcGalleryData;
 
     /**
      * 目标通道数据
      */
     @ApiModelProperty(value="目标通道数据")
-    private Object trgtGalleryData;
+    private unknowType trgtGalleryData;
 
     /**
      * 对账状态

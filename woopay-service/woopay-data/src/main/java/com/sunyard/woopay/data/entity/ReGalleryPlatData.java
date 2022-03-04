@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
  * 平台通道数据表
  *
  * @author li.xiang
- * @date 2022-03-03 16:44:37
+ * @date 2022-03-04 10:48:27
  */
 @Data
 @TableName("re_gallery_plat_data")
@@ -56,10 +56,10 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     private String platGalleryDataId;
 
     /**
-     * 流程编号
+     * 对账进度编号
      */
-    @ApiModelProperty(value="流程编号")
-    private Integer processId;
+    @ApiModelProperty(value="对账进度编号")
+    private String processId;
 
     /**
      * 对账日期
