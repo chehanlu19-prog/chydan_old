@@ -88,13 +88,13 @@ public class ReGalleryRsltDtlError extends Model<ReGalleryRsltDtlError> {
      * 源通道数据
      */
     @ApiModelProperty(value="源通道数据")
-    private unknowType srcGalleryData;
+    private Object srcGalleryData;
 
     /**
      * 目标通道数据
      */
     @ApiModelProperty(value="目标通道数据")
-    private unknowType trgtGalleryData;
+    private Object trgtGalleryData;
 
     /**
      * 对账状态
