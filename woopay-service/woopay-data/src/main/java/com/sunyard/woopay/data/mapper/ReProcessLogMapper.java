@@ -21,6 +21,8 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * 对账进度表
  *
@@ -29,5 +31,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface ReProcessLogMapper extends WoopayBaseMapper<ReProcessLog> {
+
+	List<ReProcessLog> queryGalleryReconData(String reconDate);
 
 }
