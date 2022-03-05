@@ -31,8 +31,16 @@
                         <result property="startTime" column="start_time"/>
                         <result property="endTime" column="end_time"/>
                         <result property="processNode" column="process_node"/>
-                        <result property="processResult" column="process_result"/>
+                        <result property="processStatus" column="process_status"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+
+
+	<select id="queryGalleryReconData" resultType="com.sunyard.woopay.data.entity.ReProcessLog">
+		SELECT processId,billDate,reconDate,startTime,endTime,processNode,processStatus,createdTime,updatedTime
+		FROM re_process_log
+		where recon_date=#{reconDate} and (processNode = '01' and processStatus = '02') or (processNode = '02' and processStatus = '03')
+	</select>
 </mapper>

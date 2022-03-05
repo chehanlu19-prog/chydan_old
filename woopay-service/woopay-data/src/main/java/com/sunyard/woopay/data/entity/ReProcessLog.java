@@ -85,10 +85,10 @@ public class ReProcessLog extends Model<ReProcessLog> {
     private String processNode;
 
     /**
-     * 任务结果：01-执行中02-执行成功03-执行失败04-存在异常
+     * 执行状态：01-执行中 02-执行成功 03-执行失败
      */
-    @ApiModelProperty(value="任务结果：01-执行中02-执行成功03-执行失败04-存在异常")
-    private String processResult;
+    @ApiModelProperty(value="执行状态：01-执行中 02-执行成功 03-执行失败")
+    private String processStatus;
 
     /**
      * 创建时间
