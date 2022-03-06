@@ -122,4 +122,16 @@ public class AcctInfoMainController {
 	public R pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception {
 		return R.ok(acctInfoMainService.pageInfoMorF(page, acctInfoMain));
 	}
+
+	/**
+	 * 通过外部用户号查询账户信息表
+	 * @param outUserId
+	 * @return
+	 */
+	@ApiOperation(value = "通过外部用户号查询账户信息表", notes = "通过外部用户号查询账户信息表")
+	@GetMapping("/{outUserId}" )
+	@PreAuthorize("@pms.hasPermission('account_acctinfomain_queryBanlance')" )
+	public R queryAcctBanlance(@PathVariable("outUserId" ) String outUserId) {
+		return R.ok(acctInfoMainService.queryAcctBanlance(outUserId));
+	}
 }

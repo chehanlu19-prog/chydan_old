@@ -17,8 +17,17 @@
 
 package com.sunyard.woopay.service.recon.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.po.OrderLogRepayQueryDto;
+import com.sunyard.woopay.service.recon.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.service.recon.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.service.recon.entity.ReProcessDtlLog;
+import com.sunyard.woopay.service.recon.mapper.ReProcessDtlLogMapper;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 对账节点明细表
@@ -27,5 +36,7 @@ import com.sunyard.woopay.service.recon.entity.ReProcessDtlLog;
  * @date 2022-03-04 15:22:43
  */
 public interface ReProcessDtlLogService extends IService<ReProcessDtlLog> {
+
+	IPage<ReProcessRespDto> queryReprocessList(Page page, @Param("orderLogPay") ReProcessReqDto reProcessReqDto);
 
 }

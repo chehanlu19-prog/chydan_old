@@ -17,9 +17,14 @@
 
 package com.sunyard.woopay.service.recon.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.service.recon.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.service.recon.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.service.recon.entity.ReProcessDtlLog;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 对账节点明细表
@@ -29,5 +34,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface ReProcessDtlLogMapper extends WoopayBaseMapper<ReProcessDtlLog> {
+
+	IPage<ReProcessRespDto> queryReprocessList(Page page, @Param("reProcessReqDto") ReProcessReqDto reProcessReqDto);
 
 }
