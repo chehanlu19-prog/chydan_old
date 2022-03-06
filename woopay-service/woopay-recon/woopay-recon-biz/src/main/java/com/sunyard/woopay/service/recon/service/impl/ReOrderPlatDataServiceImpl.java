@@ -17,16 +17,16 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReOrderPlatData;
-import com.sunyard.woopay.service.recon.mapper.ReOrderPlatDataMapper;
+import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import org.springframework.stereotype.Service;
 
 /**
  * 平台订单数据表
  *
- * @author wd
- * @date 2022-03-04 15:23:10
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 @Service
 public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMapper, ReOrderPlatData> implements ReOrderPlatDataService {

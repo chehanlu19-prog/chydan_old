@@ -17,16 +17,16 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReStatisticsMch;
-import com.sunyard.woopay.service.recon.mapper.ReStatisticsMchMapper;
+import com.sunyard.woopay.data.entity.ReStatisticsMch;
+import com.sunyard.woopay.data.mapper.ReStatisticsMchMapper;
 import com.sunyard.woopay.service.recon.service.ReStatisticsMchService;
 import org.springframework.stereotype.Service;
 
 /**
  * 商户账务统计数据表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 @Service
 public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMapper, ReStatisticsMch> implements ReStatisticsMchService {

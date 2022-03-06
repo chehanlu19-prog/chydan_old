@@ -1,18 +1,18 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
-import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.po.ElecBookPo;
-import com.sunyard.woopay.exchange.dto.ActualAdjustDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustReqDto;
-import com.sunyard.woopay.exchange.dto.OrderAdjustRespDto;
+import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.manager.AdjustManage;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.BookQueryReqDto;
@@ -20,7 +20,6 @@ import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustCreateReqDto;
 import com.sunyard.woopay.service.order.dto.req.AdjustDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrdQryBatchReqDto;
-import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoListRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
@@ -50,6 +49,9 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 	@Autowired(required = false)
 	private AccountServiceFeign accountServiceFeign;
 
+	@Autowired
+	private AdjustManage adjustManage;
+
 	@Override
 	public void bizValidate(ApiReqDto request, OrderAdjustReqDto reqContentDto, Map<String, Object> context) {
 
@@ -65,6 +67,19 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 		}
 		PayOrderQueryInfoRespDto orderLogPayDto = (PayOrderQueryInfoRespDto)result.getData();
 		//校验订单调整信息
+		reqContentDto.setOrderId(orderLogPayDto.getOrderId());
+		ResponseDto responseDto=adjustManage.execute(reqContentDto);
+		if(responseDto.getCode().equals(RespCode.SUCCESS.code())){
+			MkAdjustRespDto mkAdjustRespDto=(MkAdjustRespDto) responseDto.getBizContent();
+			if(!mkAdjustRespDto.getResult().equals("S")){
+				return ApiRespDto.success(responseDto);
+			}
+		}else {
+			responseDto.setSubCode("40001");
+			responseDto.setSubMsg("还款营销处理异常");
+			return ApiRespDto.success(responseDto);
+		}
+
 		Map<String,BigDecimal> map = new HashMap<>();//构建一个<机构号、营销总金额>的map，检查营销账户是否充足
 		List<OrderAdjustDto> orderAdjustList = reqContentDto.getAdjustList();
 		List<ActualAdjustDto> actualAdjustDtoList = new ArrayList<>();
@@ -213,22 +228,42 @@ public class OrderRepayAdjustServiceImpl extends AbstractCommonReqService<OrderA
 		//查询订单中心的订单信息，校验订单状态为未支付
 		log.info("请求订单服务查询支付订单信息：【平台订单号{}】", reqContentDto.getOrderId());
 		//查询表中的订单信息
-		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
-		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
-		log.info("订单服务查询结果：【{}】", r);
-		if(r.isFail()){
-			return r;
+//		PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+//		payOrderQueryReqDto.setOrderId(reqContentDto.getOrderId());
+//		R r = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
+//		log.info("订单服务查询结果：【{}】", r);
+//		if(r.isFail()){
+//			return r;
+//		}
+//		PayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+//		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
+		log.info("查询并遍历子订单信息");
+		PayOrdQryBatchReqDto payOrdQryBatchReqDto = new PayOrdQryBatchReqDto();
+		payOrdQryBatchReqDto.setPrntOrderId(reqContentDto.getOrderId());
+		R r3 = woopayOrderFeign.payOrderQueryBatch(payOrdQryBatchReqDto);
+		log.info("获取到的子支付订单信息：【{}】", r3.getData());
+		if(r3.isFail() || null == r3.getData()){
+			return r3;
 		}
-		PayOrderQueryInfoRespDto orderLogPayRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
-		log.info("收到订单服务返回的支付订单信息：【{}】", JSONObject.toJSON(orderLogPayRespDto));
-		if(!orderLogPayRespDto.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
-			return R.failed("该订单为非可调整状态");
+		PayOrderQueryInfoListRespDto orderLogPayListDto = ConvertUtils.convertData(r3.getData(),PayOrderQueryInfoListRespDto.class);
+		List<PayOrderQueryInfoRespDto> orderLogPayList = orderLogPayListDto.getPayOrderQueryInfoRespDtoList();
+		if(orderLogPayList.size()>2){
+			return R.failed("只允许单笔还款订单营销");
 		}
-		if(!orderLogPayRespDto.getBizType().equals(BizTypeEnum.REPAY.getCode())){
-			return R.failed("该接口只支持还款订单的营销调整！");
+		OrderLogPay logPay = new OrderLogPay();
+		for(PayOrderQueryInfoRespDto orderLogPay : orderLogPayList) {
+			if(orderLogPay.getPrntOrderId().equals(orderLogPay.getOrderId())){
+				continue;
+			}
+			BeanUtils.copyProperties(orderLogPay,logPay);
+			if(!orderLogPay.getOrderStatus().equals(OrderStatusEnum.WAIT_PAY.getCode())){
+				return R.failed("该订单为非可调整状态");
+			}
+			if(!orderLogPay.getBizType().equals(BizTypeEnum.REPAY.getCode())){
+				return R.failed("该接口只支持还款订单的营销调整！");
+			}
 		}
-		return R.ok(orderLogPayRespDto);
+		return R.ok(logPay);
 	}
 
 

@@ -81,17 +81,6 @@ public class AccountManage {
 					 log.info("暂不支持该分账类型记账！");
 				 	return false;
 			 }
-			/* if(orderLogSplit.getSplitType().equals(SplitTypeEnum.PLATFORM.getCode())
-			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MCH_REFUND_COVER.getCode())
-			 ||orderLogSplit.getSplitType().equals(SplitTypeEnum.FUN_LEND.getCode())
-			 || orderLogSplit.getSplitType().equals(SplitTypeEnum.MARK_LEND.getCode())){
-				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
-			 }else if(SplitTypeEnum.REFUND_FUN.getCode().equals(orderLogSplit.getSplitType())
-		 	|| SplitTypeEnum.REFUND_MCH.getCode().equals(orderLogSplit.getSplitType())){
-				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_REFUND.getCode());
-			 }else if(SplitTypeEnum.REFUND_MARK.getCode().equals(orderLogSplit.getSplitType())){
-				 splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_MKT_REFUND.getCode());
-			 }*/
 			 splitInfos.add(splitInfo);
 		 }
 		 reqDto.setSplitInfos(splitInfos);

@@ -40,6 +40,7 @@ public class OrderException extends BizException {
 	public static final OrderException ORDER_SUN_AMT_ILLEGAL = new OrderException("O10010001", "订单总金额必须大于0");
 	public static final OrderException DESCRIPTION_NO_DATA = new OrderException("O10010002", "商品描述不能为空");
 	public static final OrderException ORDER_ID_NO_DATA = new OrderException("O10010003", "订单号不能为空");
+	public static final OrderException ADJUST_ID_NO_DATA = new OrderException("O100100016", "订单调整号不能为空");
 	public static final OrderException SCENES_INFO_NO_DATA = new OrderException("O10010004", "场景信息不能为空");
 	public static final OrderException ORDER_INFO_NO_DATA = new OrderException("O10010005", "订单信息不能为空");
 	public static final OrderException ADJUST_NO_DATA = new OrderException("O10010006", "调整列表不能为空");

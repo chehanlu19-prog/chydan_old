@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.service.recon.entity.ReProcessDtlLog;
+import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * 对账节点明细表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 @RestController
 @RequiredArgsConstructor
@@ -44,7 +44,7 @@ import java.util.List;
 @Api(value = "reprocessdtllog", tags = "对账节点明细表管理")
 public class ReProcessDtlLogController {
 
-    private final  ReProcessDtlLogService reProcessDtlLogService;
+    private final ReProcessDtlLogService reProcessDtlLogService;
 
     /**
      * 分页查询
@@ -54,7 +54,7 @@ public class ReProcessDtlLogController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('recon_reprocessdtllog_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocessdtllog_view')" )
     public R getReProcessDtlLogPage(Page page, ReProcessDtlLog reProcessDtlLog) {
         return R.ok(reProcessDtlLogService.page(page, Wrappers.query(reProcessDtlLog)));
     }
@@ -67,7 +67,7 @@ public class ReProcessDtlLogController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reprocessdtllog_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocessdtllog_view')" )
     public R getById(@PathVariable("id" ) Long id) {
         return R.ok(reProcessDtlLogService.getById(id));
     }
@@ -80,7 +80,7 @@ public class ReProcessDtlLogController {
     @ApiOperation(value = "新增对账节点明细表", notes = "新增对账节点明细表")
     @SysLog("新增对账节点明细表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('recon_reprocessdtllog_add')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocessdtllog_add')" )
     public R save(@RequestBody ReProcessDtlLog reProcessDtlLog) {
         return R.ok(reProcessDtlLogService.save(reProcessDtlLog));
     }
@@ -93,7 +93,7 @@ public class ReProcessDtlLogController {
     @ApiOperation(value = "修改对账节点明细表", notes = "修改对账节点明细表")
     @SysLog("修改对账节点明细表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('recon_reprocessdtllog_edit')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocessdtllog_edit')" )
     public R updateById(@RequestBody ReProcessDtlLog reProcessDtlLog) {
         return R.ok(reProcessDtlLogService.updateById(reProcessDtlLog));
     }
@@ -106,7 +106,7 @@ public class ReProcessDtlLogController {
     @ApiOperation(value = "通过id删除对账节点明细表", notes = "通过id删除对账节点明细表")
     @SysLog("通过id删除对账节点明细表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reprocessdtllog_del')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocessdtllog_del')" )
     public R removeById(@PathVariable Long id) {
         return R.ok(reProcessDtlLogService.removeById(id));
     }
@@ -119,7 +119,7 @@ public class ReProcessDtlLogController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('recon_reprocessdtllog_export')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocessdtllog_export')" )
     public List<ReProcessDtlLog> export(ReProcessDtlLog reProcessDtlLog) {
         return reProcessDtlLogService.list(Wrappers.query(reProcessDtlLog));
     }

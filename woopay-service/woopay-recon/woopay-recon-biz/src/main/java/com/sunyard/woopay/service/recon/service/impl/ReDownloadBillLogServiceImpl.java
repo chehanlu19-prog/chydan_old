@@ -17,16 +17,16 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReDownloadBillLog;
-import com.sunyard.woopay.service.recon.mapper.ReDownloadBillLogMapper;
+import com.sunyard.woopay.data.entity.ReDownloadBillLog;
+import com.sunyard.woopay.data.mapper.ReDownloadBillLogMapper;
 import com.sunyard.woopay.service.recon.service.ReDownloadBillLogService;
 import org.springframework.stereotype.Service;
 
 /**
  * 对账单文件下载记录表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 @Service
 public class ReDownloadBillLogServiceImpl extends ServiceImpl<ReDownloadBillLogMapper, ReDownloadBillLog> implements ReDownloadBillLogService {

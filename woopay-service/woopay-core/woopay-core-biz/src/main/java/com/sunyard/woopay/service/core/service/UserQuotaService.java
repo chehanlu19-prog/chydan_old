@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.core.service;
 
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.service.core.dto.req.CoreCreditQuotaQueryReqDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
@@ -27,6 +28,6 @@ public interface UserQuotaService {
  	 * @param apiReqDto
 	 * @return
 	 */
-	ApiRespDto<UserQuotaResultDto> userCreditQuotaQuery(ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto);
+	ResponseDto<UserQuotaResultDto> userCreditQuotaQuery(ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto);
 
 }

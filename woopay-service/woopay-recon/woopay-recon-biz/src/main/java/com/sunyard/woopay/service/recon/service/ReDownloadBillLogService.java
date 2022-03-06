@@ -18,13 +18,13 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.recon.entity.ReDownloadBillLog;
+import com.sunyard.woopay.data.entity.ReDownloadBillLog;
 
 /**
  * 对账单文件下载记录表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 public interface ReDownloadBillLogService extends IService<ReDownloadBillLog> {
 

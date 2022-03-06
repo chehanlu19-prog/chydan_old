@@ -18,13 +18,13 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.recon.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.entity.ReOrderPlatData;
 
 /**
  * 平台订单数据表
  *
- * @author wd
- * @date 2022-03-04 15:23:10
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 

@@ -174,7 +174,7 @@ public interface IntoFeign {
 	 * 判断额度是否足够
 	 */
 	@PostMapping("/cr/quato/is/enough")
-	R<QuatoIsEnoughRespDto> quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto);
+	ResponseDto<QuatoIsEnoughRespDto> quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto);
 
 
 	/**

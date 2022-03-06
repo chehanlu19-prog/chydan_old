@@ -7,20 +7,19 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustRefundApplyReqDto;
 import com.sunyard.woopay.credit.dto.req.MchRefundNotifyReqDto;
-import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
-import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
 import com.sunyard.woopay.service.order.manager.ExecuteRefundSplit;
-import com.sunyard.woopay.service.order.service.*;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogRefundService;
+import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -38,10 +37,6 @@ import java.util.Map;
 public class RefundSplitSchedule {
 
 	@Autowired
-	@Qualifier
-	private Map<String, NotifyService> notifyServiceMap;
-
-	@Autowired
 	private ExecuteRefundSplit executeRefundSplit;
 
 	@Autowired
@@ -53,12 +48,9 @@ public class RefundSplitSchedule {
 	@Autowired
 	private IntoFeign intoFeign;
 
-	private final AdjustReturnManage adjustReturnManage;
-
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogSplitService orderLogSplitService;
-	private final OrderLogAdjustService orderLogAdjustService;
 	/**
 	 * 执行退款分账
 	 */
@@ -82,6 +74,11 @@ public class RefundSplitSchedule {
 				//2.原支付订单必须先记账完成，才能开始退款分账
 				if(!ChargeOffStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getChargeOffStatus())){
 					log.info("原交易订单未记账成功，等待记账成功后再处理！");
+					continue;
+				}
+				//3.原支付订单必须先分账完成，才能开始退款分账
+				if(!SplitStatusEnum.ACCT_SUCCESS.getCode().equals(orderLogPay.getSplitStatus())){
+					log.info("原交易订单未分账成功，等待分分账成功后再处理！");
 					continue;
 				}
 				if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
@@ -146,8 +143,6 @@ public class RefundSplitSchedule {
 				}
 				//更新退款订单表的记账状态为：已记账
 				orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
-				//通知营销
-				notifyMkt(orderLogRefund);
 				//若资方放款成功则需要通知信贷中心，商户退款成功
 				log.info("分账信息resultMap：{}",resultMap);
 				if(!BizTypeEnum.REPAY.getCode().equals(orderLogPay.getBizType()) && loanSplit !=null){
@@ -182,31 +177,6 @@ public class RefundSplitSchedule {
 		mchRefundNotifyReqDto.setOrderId(orderId);
 		mchRefundNotifyReqDto.setRefundAmt(orderLogSplit.getSplitAmt().toString());
 		return mchRefundNotifyReqDto;
-	}
-
-	/**
-	 * 退款分账成功后，通知消息中心，优惠券归还
-	 * @param orderLogRefund
-	 */
-	public void notifyMkt(OrderLogRefund orderLogRefund){
-		//根据支付订单号查询营销调整流水
-		QueryWrapper splitWrapper = new QueryWrapper();
-		splitWrapper.eq("order_id",orderLogRefund.getRefundOriOrderId());
-		List<OrderLogAdjust> orderLogAdjustList = orderLogAdjustService.list(splitWrapper);
-		if(orderLogAdjustList.isEmpty()){
-			log.info("无营销调整，无需通知营销中心");
-			return;
-		}
-		//通知营销中心回退优惠券，并修改订单调整表的状态
-		R r = adjustReturnManage.adjustReturn(orderLogRefund.getRefundOriOrderId());
-		if(!r.isSuccess()){
-			log.error("调消息中心，通知营销中心优惠券归还接口失败！！");
-			return;
-		}
-		if(!orderLogAdjustService.returnByOrderId(orderLogRefund.getRefundOriOrderId())){
-			log.error("批量更新订单调整表状态为已退回时失败！");
-		}
-
 	}
 
 }

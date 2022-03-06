@@ -18,13 +18,13 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.recon.entity.ReTaskErrorLog;
+import com.sunyard.woopay.data.entity.ReTaskErrorLog;
 
 /**
  * 对账任务执行异常记录表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 public interface ReTaskErrorLogService extends IService<ReTaskErrorLog> {
 

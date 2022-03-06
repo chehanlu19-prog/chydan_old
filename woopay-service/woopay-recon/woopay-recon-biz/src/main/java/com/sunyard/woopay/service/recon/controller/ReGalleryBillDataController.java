@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.service.recon.entity.ReGalleryBillData;
+import com.sunyard.woopay.data.entity.ReGalleryBillData;
 import com.sunyard.woopay.service.recon.service.ReGalleryBillDataService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * 通道账单数据表
  *
- * @author wd
- * @date 2022-03-04 15:23:10
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 @RestController
 @RequiredArgsConstructor
@@ -44,7 +44,7 @@ import java.util.List;
 @Api(value = "regallerybilldata", tags = "通道账单数据表管理")
 public class ReGalleryBillDataController {
 
-    private final  ReGalleryBillDataService reGalleryBillDataService;
+    private final ReGalleryBillDataService reGalleryBillDataService;
 
     /**
      * 分页查询
@@ -54,7 +54,7 @@ public class ReGalleryBillDataController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('recon_regallerybilldata_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_regallerybilldata_view')" )
     public R getReGalleryBillDataPage(Page page, ReGalleryBillData reGalleryBillData) {
         return R.ok(reGalleryBillDataService.page(page, Wrappers.query(reGalleryBillData)));
     }
@@ -67,7 +67,7 @@ public class ReGalleryBillDataController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_regallerybilldata_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_regallerybilldata_view')" )
     public R getById(@PathVariable("id" ) Long id) {
         return R.ok(reGalleryBillDataService.getById(id));
     }
@@ -80,7 +80,7 @@ public class ReGalleryBillDataController {
     @ApiOperation(value = "新增通道账单数据表", notes = "新增通道账单数据表")
     @SysLog("新增通道账单数据表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('recon_regallerybilldata_add')" )
+    @PreAuthorize("@pms.hasPermission('generator_regallerybilldata_add')" )
     public R save(@RequestBody ReGalleryBillData reGalleryBillData) {
         return R.ok(reGalleryBillDataService.save(reGalleryBillData));
     }
@@ -93,7 +93,7 @@ public class ReGalleryBillDataController {
     @ApiOperation(value = "修改通道账单数据表", notes = "修改通道账单数据表")
     @SysLog("修改通道账单数据表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('recon_regallerybilldata_edit')" )
+    @PreAuthorize("@pms.hasPermission('generator_regallerybilldata_edit')" )
     public R updateById(@RequestBody ReGalleryBillData reGalleryBillData) {
         return R.ok(reGalleryBillDataService.updateById(reGalleryBillData));
     }
@@ -106,7 +106,7 @@ public class ReGalleryBillDataController {
     @ApiOperation(value = "通过id删除通道账单数据表", notes = "通过id删除通道账单数据表")
     @SysLog("通过id删除通道账单数据表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_regallerybilldata_del')" )
+    @PreAuthorize("@pms.hasPermission('generator_regallerybilldata_del')" )
     public R removeById(@PathVariable Long id) {
         return R.ok(reGalleryBillDataService.removeById(id));
     }
@@ -119,7 +119,7 @@ public class ReGalleryBillDataController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('recon_regallerybilldata_export')" )
+    @PreAuthorize("@pms.hasPermission('generator_regallerybilldata_export')" )
     public List<ReGalleryBillData> export(ReGalleryBillData reGalleryBillData) {
         return reGalleryBillDataService.list(Wrappers.query(reGalleryBillData));
     }

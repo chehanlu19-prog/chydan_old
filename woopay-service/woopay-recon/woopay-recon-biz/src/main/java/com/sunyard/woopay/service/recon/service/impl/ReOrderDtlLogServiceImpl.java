@@ -17,16 +17,16 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReOrderDtlLog;
-import com.sunyard.woopay.service.recon.mapper.ReOrderDtlLogMapper;
+import com.sunyard.woopay.data.entity.ReOrderDtlLog;
+import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
 import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import org.springframework.stereotype.Service;
 
 /**
  * 订单对账结果明细表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 @Service
 public class ReOrderDtlLogServiceImpl extends ServiceImpl<ReOrderDtlLogMapper, ReOrderDtlLog> implements ReOrderDtlLogService {

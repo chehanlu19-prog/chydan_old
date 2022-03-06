@@ -59,10 +59,11 @@ public class PayNotifyManager {
 	@Autowired
 	private PayOrderMessage payOrderMessage;
 
-	private final OrderLogPayService orderLogPayService;
+	@Autowired
+	private AdjustReturnManage adjustReturnManage;
 
+	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
-	private final AdjustReturnManage adjustReturnManage;
 	private final OrderLogAdjustService orderLogAdjustService;
 
 	@RabbitListener(bindings = @QueueBinding(
@@ -146,20 +147,6 @@ public class PayNotifyManager {
 				creditQuotaChange(orderLogPay);
 				//更新订单表额度冻结状态
 				creditOrdPay.setQuotaUpdateStatus(QuotaChangeEnum.DISMISS.getCode());
-
-				//通知营销中心回退优惠券，并修改订单调整表的状态
-				List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(orderLogPay.getOrderId());
-				if (!list.isEmpty()) {
-					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
-					R r = adjustReturnManage.adjustReturn(orderLogPay.getOrderId());
-					if(r.isSuccess()){
-						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送成功！");
-						orderLogAdjustService.returnByOrderId(orderLogPay.getOrderId());
-					}else {
-						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
-					}
-				}
-
 				//分期付的支付订单关闭时，发借款申请取消通知
 				log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行借款申请取消通知发送！");
 				if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
@@ -172,6 +159,16 @@ public class PayNotifyManager {
 						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
 					}
 				}
+				//查询该订单是否有营销 如果有营销就关闭营销
+				updateAdjustOrder(orderLogPay);
+			}
+			//todo 调消息中心，通知商户或者woopay支付结果
+			if(successFlag) {
+				//支付成功发送短信
+				payOrderMessage.sendToMessageNotify(orderLogPay);
+				//若存在营销，调小程序：订单支付成功通知接口
+				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+
 			}
 			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);
@@ -204,10 +201,10 @@ public class PayNotifyManager {
 			if(!orderLogPayService.updateById(creditOrdPay)){
 				log.info("更新支付订单流水表的额度变更状态失败！");
 			}
-			//todo 调消息中心，通知商户或者woopay支付结果
-			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){//支付成功发送短信
+/*			if(successFlag){//支付成功发送短信
+				//若存在营销，调小程序：订单支付成功通知接口
 				payOrderMessage.sendToMessageNotify(orderLogPay);
-			}
+			}*/
 			return R.ok();
 		} catch (Exception e) {
 			log.error("支付结果通知失败！", e);
@@ -269,8 +266,10 @@ public class PayNotifyManager {
 	 * @return
 	 */
 	public void repayResultHandle(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
+		//父单支付成功标志
+		boolean flag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode());
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
-		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
+		if(!flag){
 			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
 		}else{
 			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
@@ -297,7 +296,7 @@ public class PayNotifyManager {
 			updatePayOrder.setOrderId(orderLogPay.getOrderId());
 			updatePayOrder.setOrderStatus(reqDto.getOrderStatus());
 			updatePayOrder.setOrderStatusDesc(reqDto.getRespMsg());
-			updatePayOrder.setPayAmt(reqDto.getPayAmt());
+//			updatePayOrder.setPayAmt(reqDto.getPayAmt());
 			updatePayOrder.setRespCode(reqDto.getRespCode());
 			updatePayOrder.setRespMsg(reqDto.getRespMsg());
 			updatePayOrder.setOrderPayTime(reqDto.getResponseTime());
@@ -311,7 +310,7 @@ public class PayNotifyManager {
 				throw new OrderException("更新还款支付通道流水表失败");
 			}
 			//判断父单，如果还款成功则更新还款计划
-			if(reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode())){
+			if(flag){
 				//如果支付成功，更新信贷
 				if(!orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 					UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
@@ -324,10 +323,12 @@ public class PayNotifyManager {
 					orderLogPay.setReserve2(reqDto.getGalleryPayNo());
 					repaymentPlanUpdateOrders.add(updatePayOrder);
 				}
+				//若存在营销，调小程序：订单支付成功通知接口
+				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
+
 			}
 		}
-		//父单支付成功标志
-		boolean flag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode());
+
 		//还款成功，更新信贷还款计划
 		if(flag && null != repayPlanList && repayPlanList.size()>0){
 			log.info("当该还款订单支付成功后，调信贷更新还款计划及借据");
@@ -343,7 +344,7 @@ public class PayNotifyManager {
 				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
 		}
-		if(!flag){
+/*		if(!flag){
 			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(ordPay.getOrderId());
 			if (!list.isEmpty()) {
 				log.info("订单【"+ordPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
@@ -355,7 +356,7 @@ public class PayNotifyManager {
 					log.info("订单【"+ordPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
 				}
 			}
-		}
+		}*/
 
 
 	}
@@ -376,6 +377,8 @@ public class PayNotifyManager {
 		changeReqDto.setCustomerId(ordPay.getCustomerId());
 		changeReqDto.setMerchantId(ordPay.getMerchantId());
 		changeReqDto.setChangeType(QuotaChangeEnum.DISMISS.getCode());
+		changeReqDto.setOrderId(ordPay.getOrderId());
+		changeReqDto.setPayScenes(ordPay.getBizScenes());
 		log.info("调信贷中心解除冻结入参:{}",changeReqDto);
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
@@ -399,5 +402,27 @@ public class PayNotifyManager {
 			repayReqDto.setRepayList(stageInfoDtos);
 		}
 		return repayReqDto;
+	}
+
+	/**
+	 * 如果该订单存在营销，更新调整订单为已关闭
+	 * @param ordPay
+	 * @return
+	 */
+	public void updateAdjustOrder(OrderLogPay ordPay) {
+		log.info("查询关闭订单是否存在营销");
+		List<OrderLogAdjust> logAdjustList = orderLogAdjustService.AdjustMktIdList(ordPay.getOrderId());
+		if (!logAdjustList.isEmpty()) {
+			log.info("该订单存在营销，关闭营销订单");
+			for (OrderLogAdjust logAdjust : logAdjustList) {
+				log.info("订单【" + ordPay.getOrderId() + "】关闭时，更新调整订单为已关闭！");
+				OrderLogAdjust updateAdjust = new OrderLogAdjust();
+				updateAdjust.setAdjustId(logAdjust.getAdjustId());
+//				updateAdjust.setOrderId(ordPay.getOrderId());
+				updateAdjust.setAdjustAcctStatus(AdjustAcctStatusEnum.CLOSED.getCode());
+				updateAdjust.setUpdatedTime(LocalDateTime.now());
+				orderLogAdjustService.updateById(updateAdjust);
+			}
+		}
 	}
 }

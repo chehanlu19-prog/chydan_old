@@ -1,9 +1,6 @@
 package com.sunyard.woopay.exchange.dto;
 
-import com.sunyard.woopay.common.core.annotation.Amount;
-import com.sunyard.woopay.common.core.annotation.MatchPatternList;
-import com.sunyard.woopay.common.core.annotation.MaxLength;
-import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.annotation.*;
 import com.sunyard.woopay.common.core.constant.regEx.Regulars;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -60,4 +57,12 @@ public class GoodInfo {
     @Amount
     @ApiModelProperty(value = "商品价格")
     private String goodPrice;
+
+    /**
+     * 商品数量
+     */
+    @Validated
+    @MaxLength(64)
+    @ApiModelProperty(value = "商品数量")
+    private String quantity ;
 }

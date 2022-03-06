@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AdjustAcctStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
 import com.sunyard.woopay.common.core.util.R;
@@ -11,6 +12,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.OrderLogSplit;
 import com.sunyard.woopay.service.order.manager.AccountManage;
+import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
 import com.sunyard.woopay.service.order.service.NotifyService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import com.sunyard.woopay.service.order.service.OrderLogRefundService;
@@ -52,6 +54,9 @@ public class RefundSplitAcctSch {
 
 	@Autowired
 	private IntoFeign intoFeign;
+
+	@Autowired
+	private AdjustReturnManage adjustReturnManage;
 
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogSplitService orderLogSplitService;
@@ -107,7 +112,7 @@ public class RefundSplitAcctSch {
 					//更新主退款订单表的分账状态为：已记账
 					orderLogRefundService.updateRefundStatus(orderLogRefund.getRefundId(), "", SplitStatusEnum.ACCT_SUCCESS.getCode(),"","");
 					//通知营销
-					refundSplitSchedule.notifyMkt(orderLogRefund);
+					adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(), AdjustAcctStatusEnum.BACK.getCode());
 				}
 				//1.根据源支付订单号，源外部订单号查询支付订单流水号
 				OrderLogPay orderLogPay =orderLogPayService.queryByOrderId(orderLogRefund.getRefundOriOrderId(),"");

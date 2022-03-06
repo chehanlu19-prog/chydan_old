@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.service.recon.entity.ReProcessLog;
+import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * 对账进度表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 @RestController
 @RequiredArgsConstructor
@@ -44,7 +44,7 @@ import java.util.List;
 @Api(value = "reprocesslog", tags = "对账进度表管理")
 public class ReProcessLogController {
 
-    private final  ReProcessLogService reProcessLogService;
+    private final ReProcessLogService reProcessLogService;
 
     /**
      * 分页查询
@@ -54,7 +54,7 @@ public class ReProcessLogController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('recon_reprocesslog_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_view')" )
     public R getReProcessLogPage(Page page, ReProcessLog reProcessLog) {
         return R.ok(reProcessLogService.page(page, Wrappers.query(reProcessLog)));
     }
@@ -67,7 +67,7 @@ public class ReProcessLogController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reprocesslog_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_view')" )
     public R getById(@PathVariable("id" ) Long id) {
         return R.ok(reProcessLogService.getById(id));
     }
@@ -80,7 +80,7 @@ public class ReProcessLogController {
     @ApiOperation(value = "新增对账进度表", notes = "新增对账进度表")
     @SysLog("新增对账进度表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('recon_reprocesslog_add')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_add')" )
     public R save(@RequestBody ReProcessLog reProcessLog) {
         return R.ok(reProcessLogService.save(reProcessLog));
     }
@@ -93,7 +93,7 @@ public class ReProcessLogController {
     @ApiOperation(value = "修改对账进度表", notes = "修改对账进度表")
     @SysLog("修改对账进度表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('recon_reprocesslog_edit')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_edit')" )
     public R updateById(@RequestBody ReProcessLog reProcessLog) {
         return R.ok(reProcessLogService.updateById(reProcessLog));
     }
@@ -106,7 +106,7 @@ public class ReProcessLogController {
     @ApiOperation(value = "通过id删除对账进度表", notes = "通过id删除对账进度表")
     @SysLog("通过id删除对账进度表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reprocesslog_del')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_del')" )
     public R removeById(@PathVariable Long id) {
         return R.ok(reProcessLogService.removeById(id));
     }
@@ -119,7 +119,7 @@ public class ReProcessLogController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('recon_reprocesslog_export')" )
+    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_export')" )
     public List<ReProcessLog> export(ReProcessLog reProcessLog) {
         return reProcessLogService.list(Wrappers.query(reProcessLog));
     }

@@ -27,8 +27,8 @@ public class CreditQuotaQueryRespDto extends ApiRespContentDto implements Serial
 	@ApiModelProperty(value="可用额度")
 	private String usableQuota;
 
-	@ApiModelProperty(value="是否可分期")
-	private String canStage;
+	/*@ApiModelProperty(value="是否可分期")
+	private String canStage;*/
 
 
 //	@ApiModelProperty(value="可透支额度")

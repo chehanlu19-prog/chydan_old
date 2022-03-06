@@ -490,6 +490,7 @@ public class NotifyManager {
 				quotaChangeReqDto.setMerchantId(iouInfo.getMerchantId());
 				quotaChangeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
 				quotaChangeReqDto.setChangeAmout(crRepaymentPlan.getPlanRepayAmt());
+				quotaChangeReqDto.setOrderId(crRepaymentPlan.getPayOrderId());
 				R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
 				log.info("恢复额度出参：{}",result);
 				if(result.isFail()){
@@ -514,7 +515,7 @@ public class NotifyManager {
 			RepaymentNotify repaymentNotify = new RepaymentNotify();
 			repaymentNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
 			List<RepaymentPlanListDto> repayPlanList = new ArrayList<>();
-			String repayTotalAmt = "";
+			BigDecimal repayTotalAmt = BigDecimal.ZERO;
 			for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
 				//根据还款计划编号查询还款计划
 				CrRepaymentPlan crRepaymentPlanQuery = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
@@ -524,7 +525,7 @@ public class NotifyManager {
 				wrapper.eq("pay_order_no",crRepaymentPlanQuery.getPayOrderId());
 				CrIouInfo iouInfo = crIouInfoService.getOne(wrapper);
 
-				repayTotalAmt = repayTotalAmt + repayPlan.getRepayAmt();
+				repayTotalAmt = repayTotalAmt.add(new BigDecimal(repayPlan.getRepayAmt()));
 				repaymentNotify.setCustomerId(iouInfo.getCustomerId());
 
 				RepaymentPlanListDto repayPlanListDto = new RepaymentPlanListDto();
@@ -540,7 +541,7 @@ public class NotifyManager {
 				repayPlanListDto.setActualRepayAmt(crRepaymentPlanQuery.getActualRepayAmt().toString());
 				repayPlanList.add(repayPlanListDto);
 			}
-			repaymentNotify.setRepayTotalAmt(repayTotalAmt);
+			repaymentNotify.setRepayTotalAmt(repayTotalAmt.toString());
 			repaymentNotify.setRepayPlanList(repayPlanList);
 			log.info("客户还款通知入参：{}",repaymentNotify);
 			FunderInterDto funderInterDto = new FunderInterDto();

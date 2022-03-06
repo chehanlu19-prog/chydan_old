@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.service.recon.entity.ReDownloadBillLog;
+import com.sunyard.woopay.data.entity.ReDownloadBillLog;
 import com.sunyard.woopay.service.recon.service.ReDownloadBillLogService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * 对账单文件下载记录表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 @RestController
 @RequiredArgsConstructor

@@ -17,16 +17,16 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReGalleryRsltDtl;
-import com.sunyard.woopay.service.recon.mapper.ReGalleryRsltDtlMapper;
+import com.sunyard.woopay.data.entity.ReGalleryRsltDtl;
+import com.sunyard.woopay.data.mapper.ReGalleryRsltDtlMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlService;
 import org.springframework.stereotype.Service;
 
 /**
  * 通道对账结果明细表
  *
- * @author wd
- * @date 2022-03-04 15:23:10
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 @Service
 public class ReGalleryRsltDtlServiceImpl extends ServiceImpl<ReGalleryRsltDtlMapper, ReGalleryRsltDtl> implements ReGalleryRsltDtlService {

@@ -4,14 +4,14 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.req.*;
-import com.sunyard.woopay.service.order.manager.PayNotifyManager;
-import com.sunyard.woopay.service.order.manager.PayOrderManager;
-import com.sunyard.woopay.service.order.manager.PayStaticOrderManager;
-import com.sunyard.woopay.service.order.manager.QueryPayResultManager;
+import com.sunyard.woopay.service.order.manager.*;
 import com.sunyard.woopay.service.order.schedule.QuerySchedule;
+import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.OrderLogRePayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -49,7 +49,19 @@ public class PayOrderController {
 	private QueryPayResultManager queryPayResultManager;
 
 	@Autowired
+	private AdjustReturnManage adjustReturnManage;
+
+	@Autowired
 	private OrderLogPayService orderLogPayService;
+
+	@Autowired
+	private OrderLogAdjustService orderLogAdjustService;
+
+	@Autowired
+	private PayOrderMessage payOrderMessage;
+
+	@Autowired
+	private OrderLogRePayService orderLogRePayService;
 
 	/**
 	 * 更新支付订单流水表
@@ -76,6 +88,20 @@ public class PayOrderController {
 	public R payOrderUpdate(@RequestBody PayOrderCreateReqDto req) {
 		log.info("支付订单创建请求参数:{}", JSON.toJSON(req));
 		return payOrderManager.payOrderCreate(req);
+	}
+
+	/**
+	 * 恢复源还款订单流水表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "恢复源还款订单流水表", notes = "恢复源还款订单流水表")
+	@PostMapping( value = "/repay/update" )
+	@ParamVerify
+	public R updateRepayOrder(@RequestBody PayOrderUpdateReqDto req) {
+		log.info("恢复源还款订单流水表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.updateRepayOrder(req);
 	}
 
 	/**
@@ -145,6 +171,32 @@ public class PayOrderController {
 	public R payAdjustCreate(@RequestBody AdjustCreateReqDto req) {
 		log.info("创建订单调整表请求参数:{}", JSON.toJSON(req));
 		return payOrderManager.payAdjustCreate(req);
+	}
+
+	/**
+	 * 更新订单调整流水表
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "更新订单调整流水表", notes = "更新订单调整流水表")
+	@PostMapping( value = "/adjust/update" )
+	@ParamVerify
+	public R updateAdjustById(@RequestBody AdjustUpdateReqDto req) {
+		log.info("更新订单调整流水表请求参数:{}", JSON.toJSON(req));
+		return payOrderManager.updateAdjust(req);
+	}
+
+	/**
+	 * 根据调整流水号查调整流水表
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据调整流水号查调整流水表", notes = "根据调整流水号查调整流水表")
+	@PostMapping( value = "/query/adjust/mk" )
+	@ParamVerify
+	public R<List<OrderLogAdjust>> getByAdjustMkList(@RequestParam("adjustMktId") String adjustMktId) {
+		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(adjustMktId));
+		return R.ok(orderLogAdjustService.getByAdjustMktIdList(adjustMktId));
 	}
 
 	/**
@@ -228,7 +280,7 @@ public class PayOrderController {
 
 	/**
 	 * 通过还款计划查询员订单信息
-	 * @param pageQueryRecon
+	 * @param repayPlanId
 	 * @return
 	 */
 	@Inner(value = false)
@@ -295,4 +347,43 @@ public class PayOrderController {
 		return queryPayResultManager.queryPayResult(orderId);
 	}
 
+	/**
+	 * 根据订单号查询已调整的营调整流水
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "根据订单号查询已调整的营调整流水", notes = "根据订单号查询已调整的营调整流水")
+	@PostMapping( value = "/query/mkt/result" )
+	@ParamVerify
+	public R<List<OrderLogAdjust>> queryByOrderId(@RequestParam("orderId") String orderId) {
+		log.info("根据订单号主动查询支付结果:{}", JSON.toJSON(orderId));
+		return R.ok(orderLogAdjustService.queryByOrderId(orderId));
+	}
+
+	/**
+	 * 支付结果结果通知
+	 * @param orderLogPay
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "支付结果结果通知", notes = "支付结果结果通知")
+	@PostMapping( value = "/pay/notice" )
+	@ParamVerify
+	public R refundResultNotify(@RequestBody OrderLogPay orderLogPay) {
+		log.info("退款结果通知请求参数:{}", JSON.toJSON(orderLogPay));
+		return payOrderMessage.sendToMessageNotify(orderLogPay);
+	}
+
+	/**
+	 *	查询还款订单列表
+	 * @param orderId
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询还款订单列表", notes = "查询还款订单列表")
+	@PostMapping( value = "/repay/query/list" )
+	@ParamVerify
+	public R queryRepayList(@RequestParam("orderId") String orderId) {
+		log.info("查询还款订单列表:{}", JSON.toJSON(orderId));
+		return orderLogRePayService.queryRepayList(orderId);
+	}
 }

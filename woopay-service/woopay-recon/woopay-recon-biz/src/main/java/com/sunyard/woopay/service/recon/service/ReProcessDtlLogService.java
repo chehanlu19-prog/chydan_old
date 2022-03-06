@@ -17,26 +17,23 @@
 
 package com.sunyard.woopay.service.recon.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.po.OrderLogRepayQueryDto;
-import com.sunyard.woopay.service.recon.dto.req.ReProcessReqDto;
-import com.sunyard.woopay.service.recon.dto.resp.ReProcessRespDto;
-import com.sunyard.woopay.service.recon.entity.ReProcessDtlLog;
-import com.sunyard.woopay.service.recon.mapper.ReProcessDtlLogMapper;
-import org.apache.ibatis.annotations.Param;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.sunyard.woopay.data.entity.ReProcessDtlLog;
+
+import java.time.LocalDateTime;
 
 /**
  * 对账节点明细表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 public interface ReProcessDtlLogService extends IService<ReProcessDtlLog> {
 
-	IPage<ReProcessRespDto> queryReprocessList(Page page, @Param("orderLogPay") ReProcessReqDto reProcessReqDto);
+	public boolean saveInfo(String processId, LocalDateTime billDate);
+
+	public boolean updateGalleryExecResult(String nodeId,String processStatus);
+
+	public boolean updateGalleryExecing(String nodeId,String RetryNum,String progress);
 
 }

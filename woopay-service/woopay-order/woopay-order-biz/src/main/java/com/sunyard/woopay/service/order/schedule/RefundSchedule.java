@@ -21,6 +21,7 @@ import com.sunyard.woopay.service.channel.dto.response.RefundResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
 import com.sunyard.woopay.service.order.manager.RefundNotifyManager;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -63,6 +64,8 @@ public class RefundSchedule {
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogGalleryService orderLogGalleryService;
+	private final AdjustReturnManage adjustReturnManage;
+
 	/**
 	 * 执行退款
 	 */
@@ -100,7 +103,10 @@ public class RefundSchedule {
 				log.info("必须等所有子退款单都分账完成后，才能进行退款！");
 				continue;
 			}
-
+			if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
+				//通知营销
+				adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.BACK.getCode());
+			}
 			//通道退款
 			gallerRefund(orderLogRefund);
 

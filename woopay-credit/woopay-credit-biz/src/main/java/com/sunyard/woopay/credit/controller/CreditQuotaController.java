@@ -165,7 +165,7 @@ public class CreditQuotaController {
 	 * @return
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
+	@ApiOperation(value = "客户退款申请", notes = "客户退款申请")
 	@PostMapping(value = "/customer/refund/apply")
 	public R custRefundApply(@RequestBody CustRefundApplyReqDto req) {
 		log.info("商户退款通知请求参数:{}", JSON.toJSON(req));
@@ -227,7 +227,7 @@ public class CreditQuotaController {
 	@Inner(value = false)
 	@ApiOperation(value = "判断额度是否足够", notes = "判断额度是否足够")
 	@PostMapping(value = "/quato/is/enough")
-	public R quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
+	public ResponseDto quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
 		log.info("判断额度是否足够请求参数:{}", JSON.toJSON(reqDto));
 		return creditQuotaManager.quatoIsEnough(reqDto);
 	}

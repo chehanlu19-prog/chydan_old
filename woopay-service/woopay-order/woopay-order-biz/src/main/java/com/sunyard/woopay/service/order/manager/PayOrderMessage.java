@@ -3,35 +3,30 @@ package com.sunyard.woopay.service.order.manager;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
-import com.sunyard.woopay.common.core.constant.enums.BizSysTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.CreditTemplateTypeEnum;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.credit.entity.CrIouInfo;
-import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.data.entity.CoreStoreInfo;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.exchange.dto.StageInfoDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
+import com.sunyard.woopay.service.order.dto.req.notice.CustomerNoticeDto;
+import com.sunyard.woopay.service.order.dto.req.NotifyMchPayReqDto;
+import com.sunyard.woopay.service.order.dto.req.notice.OrderNoticeDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.sendMerchant.FunderRequest;
+import com.sunyard.woopay.service.order.sendMerchant.config.FunderConfig;
+import com.sunyard.woopay.service.order.sendMerchant.util.DateUtil;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import springfox.documentation.spring.web.json.Json;
 
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -46,22 +41,31 @@ public class PayOrderMessage {
 
 	@Autowired
 	private CoreFeign coreFeign;
+	private final FunderConfig funderConfig;
+
+	@Autowired
+	private OrderLogPayService orderLogPayService;
 
 	public R sendToMessageNotify(OrderLogPay orderLogPay){
+		OrderLogPay payOrder = orderLogPayService.queryByOrderId(orderLogPay.getOrderId(),null);
 		log.info("<<=====================================支付结果通知发送至消息服务");
 		R result=new R<>();
 		//判断 线上订单/线下静态码订单
 		log.info("订单信息：{}",orderLogPay);
-		if(orderLogPay.getBizScenes().equals(BizScenesEnum.INITIATIVE_SCAN_STATIC.getCode())){//客户主扫静态码--发送短信
-			log.info("静态码订单---发送短信至门店,门店信息:门店编号【{}】，门店名称【{}】",orderLogPay.getStoreId(),orderLogPay.getStoreName());
-			result=phoneSendMsg(orderLogPay);
+		if(payOrder.getBizScenes().equals(BizScenesEnum.INITIATIVE_SCAN_STATIC.getCode())){//客户主扫静态码--发送短信
+			log.info("静态码订单---发送短信至门店,门店信息:门店编号【{}】，门店名称【{}】",payOrder.getStoreId(),payOrder.getStoreName());
+
+			result=phoneSendMsg(payOrder);
 
 
 		}
-		else if(BizScenesEnum.ONLINE.getCode().equals(orderLogPay.getBizScenes())){//线上支付
+		else if(BizScenesEnum.ONLINE.getCode().equals(payOrder.getBizScenes())){//线上支付
 			//TODO 暂不需要
-//			log.info("线上订单---http通知商户",orderLogPay.getStoreId(),orderLogPay.getStoreName());
-//			result=sendMsgNotifyUrl(orderLogPay);
+			log.info("线上订单---http通知商户");
+			NotifyMchPayReqDto notifyMchPayReqDto=new NotifyMchPayReqDto();
+			BeanUtils.copyProperties(payOrder,notifyMchPayReqDto);
+			notifyMchPayReqDto=makeDto(notifyMchPayReqDto,payOrder);
+			result=sendMsgNotifyUrl(notifyMchPayReqDto);
 
 		}
 		log.info("支付结果通知发送至消息服务结束=====================================>>");
@@ -118,43 +122,72 @@ public class PayOrderMessage {
 	/**
 	 * http发消息中心  暂不需要
 	 */
-	public R sendMsgNotifyUrl(OrderLogPay orderLogPay){
+	public R sendMsgNotifyUrl(NotifyMchPayReqDto notifyMchPayReqDto){
 		try {
+			if(StringUtils.isEmpty(notifyMchPayReqDto.getNotifyUrl())){
+				log.info("商家通知地址为空，不发送消息通知！");
+				return R.ok();
+			}
 
-			//判断分期/全额付
-			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-			// TODO 支付结果通知模版-分期/全额付 (预留)
-//			if(orderLogPay.getBizType().equals(BizTypeEnum.)){
-			sendMessageNotifyReqDto.setEventId("EventId_00010");
-			EventParam eventParam = new EventParam();
+			//组装通知参数
 			//线上通知地址
-			eventParam.setAddress(orderLogPay.getNotifyUrl());
-			Map map = new HashMap();
-			map.put("orderId",orderLogPay.getOrderId());
-			map.put("orderAmt",orderLogPay.getOrderSumAmt());
-				// TODO 获取还款计划暂时不需要
-//				if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())){
-//					String stafeInfo=orderLogPay.getStageInfo();
-// 					List<StageInfoDto> stageInfoList= JSONUtil.toBean(JSONUtil.toJsonStr(stafeInfo),List.class);
-//					map.put("nextDate",DateUtils.formatDateTime(stageInfoList.get(0).getPlanRepayDate(),DateUtils.STYLE_SIMPLE_DATE,DateUtils.STYLE_YYYYMMDD));
-//				}else {
-//					map.put("nextDate","");
-//				}
+			NotifyMchPayReqDto reqDto=new NotifyMchPayReqDto();
+			BeanUtils.copyProperties(notifyMchPayReqDto,reqDto);
+			FunderRequest request = new FunderRequest();
+			request.setVersion(funderConfig.getApiVersion());
+			request.setSignType(funderConfig.getSignType());
+			request.setReqDate(DateUtil.getDate());
+			request.setReqTime(DateUtil.getTime());
+			request.setSourceType(funderConfig.getSourceType());
+			request.setSourceId(funderConfig.getSourceId());
+			request.setTransCode(reqDto.getTxnCode());
+			request.setBizContent(JSONUtil.toJsonStr(reqDto));
 
-				eventParam.setTemplateParam(map);
-				sendMessageNotifyReqDto.setEventParam(eventParam);
-//			}
+			MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+			messageNotifyRequestDto.setEventId("EventId_00003");
+			EventParam eventParam = new EventParam();
+			eventParam.setAddress(notifyMchPayReqDto.getNotifyUrl());
+			messageNotifyRequestDto.setEventParam(eventParam);
+			messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(request));
+			log.info("调消息中心入参,{}",messageNotifyRequestDto);
 
-			log.info("调消息中心入参,{}",sendMessageNotifyReqDto);
 
-			R dto = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
+			R result = messageNotifyFeign.sendNotify(messageNotifyRequestDto,SecurityConstants.FROM_IN);
+			MessageNotifyResponseDto dto= ConvertUtils.convertData(result.getData(),MessageNotifyResponseDto.class);
+			//TODO 后续补偿机制 发送失败的订单放入队列，由消息中心统一处理
+			if (dto.getResult().equals("F")){
+				log.info("【支付结果通知商户】发送至消息中心失败，订单信息{}",JSONUtil.toJsonStr(notifyMchPayReqDto));
+			}
 			log.info("调消息中心出参,{}",dto);
-			return dto;
+			return result;
 		} catch (Exception e) {
 			e.printStackTrace();
-			log.error("短信发消息中心异常");
-			throw  new MessageNotifyException("notify_no_found","短信发消息中心异常");
+			log.error("消息中心异常");
+			throw  new MessageNotifyException("notify_no_found","消息中心异常");
 		}
+	}
+
+	public NotifyMchPayReqDto makeDto(NotifyMchPayReqDto notifyMchPayReqDto,OrderLogPay orderLogPay){
+		//组装客户信息
+		CustomerNoticeDto customerNoticeDto=new CustomerNoticeDto();
+		customerNoticeDto.setCustomerId(orderLogPay.getCustomerId());
+		customerNoticeDto.setCustomerName(orderLogPay.getCustomerName());
+		notifyMchPayReqDto.setCustomerInfo(customerNoticeDto);
+		//组装订单信息
+		OrderNoticeDto orderNoticeDto=new OrderNoticeDto();
+		orderNoticeDto.setDisableStg(orderLogPay.getDisableStg());
+		orderNoticeDto.setMerchantId(orderLogPay.getMerchantId());
+		orderNoticeDto.setMerchantName(orderLogPay.getMerchantName());
+		orderNoticeDto.setSubject(orderLogPay.getSubject());
+		orderNoticeDto.setSumAmt(orderLogPay.getOrderSumAmt());
+		orderNoticeDto.setOrderPayAmt(orderLogPay.getOrderPayAmt());
+		orderNoticeDto.setInAcctno(orderLogPay.getInAcctNo());
+		notifyMchPayReqDto.setOrderInfo(orderNoticeDto);
+		DateTimeFormatter dateTimeFormatter=DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+		notifyMchPayReqDto.setCreatedTime(dateTimeFormatter.format(orderLogPay.getCreatedTime()));
+
+		notifyMchPayReqDto.setBillDate(orderLogPay.getReconDate());
+		return notifyMchPayReqDto;
 	}
 
 

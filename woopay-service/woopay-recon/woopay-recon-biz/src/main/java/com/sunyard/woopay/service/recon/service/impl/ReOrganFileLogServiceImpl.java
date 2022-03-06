@@ -17,18 +17,18 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReOrganFileLog;
-import com.sunyard.woopay.service.recon.mapper.ReOrganFileLogMapper;
+import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
+import com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper;
 import com.sunyard.woopay.service.recon.service.ReOrganFileLogService;
 import org.springframework.stereotype.Service;
 
 /**
  * 机构对账单文件表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 @Service
-public class ReOrganFileLogServiceImpl extends ServiceImpl<ReOrganFileLogMapper, ReOrganFileLog> implements ReOrganFileLogService {
+public class ReOrganFileLogServiceImpl extends ServiceImpl<ReOrganBillFileLogMapper, ReOrganBillFileLog> implements ReOrganFileLogService {
 
 }

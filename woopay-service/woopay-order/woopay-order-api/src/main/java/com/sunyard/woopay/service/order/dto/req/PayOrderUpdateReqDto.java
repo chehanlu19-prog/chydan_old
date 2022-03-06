@@ -83,6 +83,16 @@ public class PayOrderUpdateReqDto implements BaseReqContentDto {
 	@ApiModelProperty(value="订单实付金额")
 	private BigDecimal payAmt;
 	/**
+	 * 总订单调整金额
+	 */
+	@ApiModelProperty(value="总订单调整金额")
+	private BigDecimal orderSumAjustAmt;
+	/**
+	 * 当前订单调整金额
+	 */
+	@ApiModelProperty(value="当前订单调整金额")
+	private BigDecimal orderPayAjustAmt;
+	/**
 	 * 分期规则编号
 	 */
 	@ApiModelProperty(value="分期规则编号")
@@ -193,6 +203,18 @@ public class PayOrderUpdateReqDto implements BaseReqContentDto {
 	 */
 	@ApiModelProperty(value = "设备信息")
 	private String devcInfo;
+
+	/**
+	 * 分期信息
+	 */
+	@ApiModelProperty(value = "分期信息")
+	private String stageInfo;
+
+	/**
+	 * 借款总金额
+	 */
+	@ApiModelProperty(value = "借款总金额")
+	private BigDecimal iouSumAmt;
 
 	@Override
 	public void validateParam() {

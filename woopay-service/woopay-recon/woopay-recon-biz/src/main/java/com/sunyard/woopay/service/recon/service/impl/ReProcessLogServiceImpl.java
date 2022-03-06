@@ -17,18 +17,30 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReProcessLog;
-import com.sunyard.woopay.service.recon.mapper.ReProcessLogMapper;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.entity.ReProcessDtlLog;
+import com.sunyard.woopay.data.entity.ReProcessLog;
+import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * 对账进度表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 @Service
 public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReProcessLog> implements ReProcessLogService {
+
+	@Override
+	public List<ReProcessLog> queryGalleryReconData(String reconDate) {
+		return baseMapper.queryGalleryReconData(reconDate);
+	}
 
 }

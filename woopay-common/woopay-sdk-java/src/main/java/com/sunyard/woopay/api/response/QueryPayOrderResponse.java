@@ -273,5 +273,10 @@ public class QueryPayOrderResponse extends WoopayResponseContent {
 		 * 借款日期
 		 */
 		private String borrowDate;
+
+		/**
+		 * 用户实际还款金额
+		 */
+		private String customerRepayAmt;
 	}
 }

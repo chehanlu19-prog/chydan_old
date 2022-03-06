@@ -18,13 +18,13 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.recon.entity.ReGalleryRsltDtl;
+import com.sunyard.woopay.data.entity.ReGalleryRsltDtl;
 
 /**
  * 通道对账结果明细表
  *
- * @author wd
- * @date 2022-03-04 15:23:10
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 public interface ReGalleryRsltDtlService extends IService<ReGalleryRsltDtl> {
 

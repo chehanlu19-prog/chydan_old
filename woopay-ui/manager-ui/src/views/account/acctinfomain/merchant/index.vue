@@ -31,25 +31,25 @@
               <el-col :span="12">
                 <div class="borderRight texC">
                   <span class="mi-topT">余额</span>
-                  <div class="mi-Title2">¥{{addNum(calcBookType('01'),calcBookType('07'))}}</div>
+                  <div class="mi-Title2">¥{{fixedNum(addNum(calcBookType('01'),calcBookType('07')))}}</div>
                 </div>
               </el-col>
               <el-col :span="12">
                 <div class=" texC">
                   <div class="tixianDiv">
                     <span>可提现余额：</span>
-                    <span>¥{{calcBookType('01')}}</span>
+                    <span>¥{{fixedNum(calcBookType('01'))}}</span>
                   </div>
                   <div class="tixianDiv mT8">
                     <span style="margin-left: -10px;">在途余额：   </span>
-                    <span>¥{{calcBookType('07')}}</span>
+                    <span>¥{{fixedNum(calcBookType('07'))}}</span>
                   </div>
                 </div>
               </el-col>
             </el-row>
             <div class="actionDiv texC">
               <el-button type="primary" @click="pushMoney">充值</el-button>
-              <el-button @click="withdrawal(dataRow,calcBookType('01'))">提现</el-button>
+              <el-button @click="withdrawal(dataRow,fixedNum(calcBookType('01')))">提现</el-button>
             </div>
           </div>
         </el-col>
@@ -59,7 +59,7 @@
               <el-col :span="24">
                 <div class=" texC">
                   <span class="mi-topT">退款备付金</span>
-                  <div class="mi-Title2">¥{{addNum(calcBookType('02'),calcBookType('06'))}}</div>
+                  <div class="mi-Title2">¥{{fixedNum(addNum(calcBookType('02'),calcBookType('06')))}}</div>
                 </div>
               </el-col>
             </el-row>
@@ -74,7 +74,7 @@
               <el-col :span="24">
                 <div class=" texC">
                   <span class="mi-topT">营销充值余额</span>
-                  <div class="mi-Title2">¥{{calcBookType('03')}}</div>
+                  <div class="mi-Title2">¥{{fixedNum(calcBookType('03'))}}</div>
                 </div>
               </el-col>
             </el-row>
@@ -246,7 +246,7 @@
           this.$refs.addOrUpdate.init(data,yue)
         })
       },
-      fixedNum(s,n){//固定两位小数
+      fixedNum(s,n){//固定两位小数并格式化
         if(!s){
           return 0.00
         }
@@ -265,7 +265,7 @@
           for(let item of this.dataRow.children){
             if(type==item.bookType){
               if(item.usableAmt){
-                return this.fixedNum(item.usableAmt)
+                return item.usableAmt
               }else{
                 return 0.00
               }

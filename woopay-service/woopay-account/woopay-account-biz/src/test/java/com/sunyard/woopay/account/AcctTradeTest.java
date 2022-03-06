@@ -57,22 +57,22 @@ public class AcctTradeTest {
 
 		List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
 		AmtSplitAcctReqDto.SplitInfo splitInfo1 = new AmtSplitAcctReqDto.SplitInfo();
-		splitInfo1.setPayBookNo("623927243089510400");
-		splitInfo1.setRecvBookNo("623927243089510400");
+		splitInfo1.setPayBookNo("529072083259359232");
+		splitInfo1.setRecvBookNo("523913523286245376");
 		splitInfo1.setSplitAmount("10");
 		splitInfo1.setSplitId("A" + DateUtils.getDateTime());
 		splitInfo1.setTrxScenes("05");
-		splitInfo1.setDescription("测试退款分账");
+		splitInfo1.setDescription("测试支付分账");
 		splitInfos.add(splitInfo1);
 
-		/*AmtSplitAcctReqDto.SplitInfo splitInfo2 = new AmtSplitAcctReqDto.SplitInfo();
-		splitInfo2.setPayBookNo("100001");
-		splitInfo2.setRecvBookNo("100003");
+		AmtSplitAcctReqDto.SplitInfo splitInfo2 = new AmtSplitAcctReqDto.SplitInfo();
+		splitInfo2.setPayBookNo("529072083259359232");
+		splitInfo2.setRecvBookNo("523913523286245376");
 		splitInfo2.setSplitAmount("25");
 		splitInfo2.setSplitId("B" + DateUtils.getDateTime());
-		splitInfo2.setTrxScenes("01");
+		splitInfo2.setTrxScenes("05");
 		splitInfo2.setDescription("测试2");
-		splitInfos.add(splitInfo2);*/
+		splitInfos.add(splitInfo2);
 
 		request.setSplitInfos(splitInfos);
 

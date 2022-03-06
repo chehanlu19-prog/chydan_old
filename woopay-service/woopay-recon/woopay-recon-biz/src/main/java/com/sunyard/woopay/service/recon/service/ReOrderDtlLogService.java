@@ -18,13 +18,13 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.service.recon.entity.ReOrderDtlLog;
+import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 
 /**
  * 订单对账结果明细表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 public interface ReOrderDtlLogService extends IService<ReOrderDtlLog> {
 

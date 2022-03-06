@@ -22,9 +22,9 @@ public class UserQuotaResultDto extends ApiRespContentDto implements Serializabl
     @ApiModelProperty(value = "可用额度(两位小数)")
     private String usableQuota;
 
-	@ApiModelProperty(value = "是否可支付(是-Y,否-N) 有订单号时，该值必须返回")
+/*	@ApiModelProperty(value = "是否可支付(是-Y,否-N) 有订单号时，该值必须返回")
 	private String allowPay;
 
     @ApiModelProperty(value = "是否可分期(是-Y,否-N)")
-    private String canStage;
+    private String canStage;*/
 }

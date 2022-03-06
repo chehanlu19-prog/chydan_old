@@ -29,6 +29,12 @@ public class QuotaChangeReqDto implements BaseReqContentDto {
 	@ApiModelProperty("变更金额")
 	private BigDecimal changeAmout;
 
+	@ApiModelProperty("订单编号")
+	private String orderId;
+
+	@ApiModelProperty("支付场景")
+	private String payScenes;
+
 	@Override
 	public void validateParam() {
 		IntoException.isEmpty("变更类型",changeType);

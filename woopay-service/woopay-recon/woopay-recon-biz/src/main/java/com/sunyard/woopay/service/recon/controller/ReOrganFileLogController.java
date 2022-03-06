@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.service.recon.entity.ReOrganFileLog;
+import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
 import com.sunyard.woopay.service.recon.service.ReOrganFileLogService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * 机构对账单文件表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 @RestController
 @RequiredArgsConstructor
@@ -54,8 +54,8 @@ public class ReOrganFileLogController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('recon_reorganfilelog_view')" )
-    public R getReOrganFileLogPage(Page page, ReOrganFileLog reOrganFileLog) {
+    @PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
+    public R getReOrganFileLogPage(Page page, ReOrganBillFileLog reOrganFileLog) {
         return R.ok(reOrganFileLogService.page(page, Wrappers.query(reOrganFileLog)));
     }
 
@@ -67,7 +67,7 @@ public class ReOrganFileLogController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reorganfilelog_view')" )
+    @PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
     public R getById(@PathVariable("id" ) Integer id) {
         return R.ok(reOrganFileLogService.getById(id));
     }
@@ -80,8 +80,8 @@ public class ReOrganFileLogController {
     @ApiOperation(value = "新增机构对账单文件表", notes = "新增机构对账单文件表")
     @SysLog("新增机构对账单文件表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('recon_reorganfilelog_add')" )
-    public R save(@RequestBody ReOrganFileLog reOrganFileLog) {
+    @PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_add')" )
+    public R save(@RequestBody ReOrganBillFileLog reOrganFileLog) {
         return R.ok(reOrganFileLogService.save(reOrganFileLog));
     }
 
@@ -93,8 +93,8 @@ public class ReOrganFileLogController {
     @ApiOperation(value = "修改机构对账单文件表", notes = "修改机构对账单文件表")
     @SysLog("修改机构对账单文件表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('recon_reorganfilelog_edit')" )
-    public R updateById(@RequestBody ReOrganFileLog reOrganFileLog) {
+    @PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_edit')" )
+    public R updateById(@RequestBody ReOrganBillFileLog reOrganFileLog) {
         return R.ok(reOrganFileLogService.updateById(reOrganFileLog));
     }
 
@@ -106,7 +106,7 @@ public class ReOrganFileLogController {
     @ApiOperation(value = "通过id删除机构对账单文件表", notes = "通过id删除机构对账单文件表")
     @SysLog("通过id删除机构对账单文件表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reorganfilelog_del')" )
+    @PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_del')" )
     public R removeById(@PathVariable Integer id) {
         return R.ok(reOrganFileLogService.removeById(id));
     }
@@ -119,8 +119,8 @@ public class ReOrganFileLogController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('recon_reorganfilelog_export')" )
-    public List<ReOrganFileLog> export(ReOrganFileLog reOrganFileLog) {
+    @PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_export')" )
+    public List<ReOrganBillFileLog> export(ReOrganBillFileLog reOrganFileLog) {
         return reOrganFileLogService.list(Wrappers.query(reOrganFileLog));
     }
 }

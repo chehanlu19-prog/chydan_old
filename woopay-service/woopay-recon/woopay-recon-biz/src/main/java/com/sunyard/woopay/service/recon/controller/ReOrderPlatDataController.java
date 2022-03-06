@@ -21,7 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.service.recon.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * 平台订单数据表
  *
- * @author wd
- * @date 2022-03-04 15:23:10
+ * @author li.xiang
+ * @date 2022-03-03 16:44:37
  */
 @RestController
 @RequiredArgsConstructor
@@ -44,7 +44,7 @@ import java.util.List;
 @Api(value = "reorderplatdata", tags = "平台订单数据表管理")
 public class ReOrderPlatDataController {
 
-    private final  ReOrderPlatDataService reOrderPlatDataService;
+    private final ReOrderPlatDataService reOrderPlatDataService;
 
     /**
      * 分页查询
@@ -54,7 +54,7 @@ public class ReOrderPlatDataController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('recon_reorderplatdata_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_view')" )
     public R getReOrderPlatDataPage(Page page, ReOrderPlatData reOrderPlatData) {
         return R.ok(reOrderPlatDataService.page(page, Wrappers.query(reOrderPlatData)));
     }
@@ -67,7 +67,7 @@ public class ReOrderPlatDataController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reorderplatdata_view')" )
+    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_view')" )
     public R getById(@PathVariable("id" ) Long id) {
         return R.ok(reOrderPlatDataService.getById(id));
     }
@@ -80,7 +80,7 @@ public class ReOrderPlatDataController {
     @ApiOperation(value = "新增平台订单数据表", notes = "新增平台订单数据表")
     @SysLog("新增平台订单数据表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('recon_reorderplatdata_add')" )
+    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_add')" )
     public R save(@RequestBody ReOrderPlatData reOrderPlatData) {
         return R.ok(reOrderPlatDataService.save(reOrderPlatData));
     }
@@ -93,7 +93,7 @@ public class ReOrderPlatDataController {
     @ApiOperation(value = "修改平台订单数据表", notes = "修改平台订单数据表")
     @SysLog("修改平台订单数据表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('recon_reorderplatdata_edit')" )
+    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_edit')" )
     public R updateById(@RequestBody ReOrderPlatData reOrderPlatData) {
         return R.ok(reOrderPlatDataService.updateById(reOrderPlatData));
     }
@@ -106,7 +106,7 @@ public class ReOrderPlatDataController {
     @ApiOperation(value = "通过id删除平台订单数据表", notes = "通过id删除平台订单数据表")
     @SysLog("通过id删除平台订单数据表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('recon_reorderplatdata_del')" )
+    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_del')" )
     public R removeById(@PathVariable Long id) {
         return R.ok(reOrderPlatDataService.removeById(id));
     }
@@ -119,7 +119,7 @@ public class ReOrderPlatDataController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('recon_reorderplatdata_export')" )
+    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_export')" )
     public List<ReOrderPlatData> export(ReOrderPlatData reOrderPlatData) {
         return reOrderPlatDataService.list(Wrappers.query(reOrderPlatData));
     }

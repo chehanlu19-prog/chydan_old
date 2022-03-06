@@ -17,16 +17,16 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.service.recon.entity.ReHandlerErrorLog;
-import com.sunyard.woopay.service.recon.mapper.ReHandlerErrorLogMapper;
+import com.sunyard.woopay.data.entity.ReHandlerErrorLog;
+import com.sunyard.woopay.data.mapper.ReHandlerErrorLogMapper;
 import com.sunyard.woopay.service.recon.service.ReHandlerErrorLogService;
 import org.springframework.stereotype.Service;
 
 /**
  * 异常差错处理记录表
  *
- * @author wd
- * @date 2022-03-04 15:22:43
+ * @author pigx code generator
+ * @date 2022-03-06 15:04:44
  */
 @Service
 public class ReHandlerErrorLogServiceImpl extends ServiceImpl<ReHandlerErrorLogMapper, ReHandlerErrorLog> implements ReHandlerErrorLogService {
