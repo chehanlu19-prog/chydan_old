@@ -3,24 +3,24 @@ package com.sunyard.woopay.service.message.manager;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.service.message.constant.enums.BizExceptionEnum;
-import com.sunyard.woopay.service.message.constant.enums.ParamExceptionEnum;
-import com.sunyard.woopay.service.message.constant.enums.RouteAddrType;
-import com.sunyard.woopay.service.message.constant.enums.TaskDealResultEnum;
+import com.sunyard.woopay.service.message.constant.enums.*;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
 import com.sunyard.woopay.service.message.entity.NotifyTask;
+import com.sunyard.woopay.service.message.entity.UserInfo;
 import com.sunyard.woopay.service.message.exception.MessageNotifyException;
 import com.sunyard.woopay.service.message.service.EncryptRuleService;
 import com.sunyard.woopay.service.message.service.MessageEventService;
 import com.sunyard.woopay.service.message.service.NotifyTaskService;
 import com.sunyard.woopay.service.message.service.SignRuleService;
+import com.sunyard.woopay.service.message.service.util.UserInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author Nemo
@@ -42,6 +42,9 @@ public class MessageNotifyManager {
 
 	@Autowired
 	private SignRuleService signRuleService;
+
+	@Autowired
+	private UserInfoService userInfoService;
 
     @Autowired
     private Sequence sequence;
@@ -107,6 +110,13 @@ public class MessageNotifyManager {
         if (messageEvent == null) {
             throw new MessageNotifyException(ParamExceptionEnum.ILLEGAL_EVENT_ID);
         }
+        //特殊处理异常邮件通知收件人
+        if(EventTypeEnum.ABNORMAL.getCode().equals(messageNotifyRequest.getEventParam().getEventType())){
+        	//1. 将邮件接收人信息暂存到address中
+			List<UserInfo> userInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplateId());
+			String userStr = JSONUtil.toJsonStr(userInfoList);
+			messageNotifyRequest.getEventParam().setAddress(userStr);
+		}
         // 动态路由目标, 必须通过接口发送目标地址
         if (StringUtils.equalsIgnoreCase(messageEvent.getRouteRule().getRouteType(), RouteAddrType.DYNAMIC.getCode())
 				&& (messageNotifyRequest.getEventParam()==null ||
@@ -129,6 +139,9 @@ public class MessageNotifyManager {
 		}
 		if(messageEvent.getRetryRule()==null){
 			throw new MessageNotifyException("retryRule_no_error","重试模板规则未配置");
+		}
+		if(messageEvent.getEmailTemplate()==null){
+			throw new MessageNotifyException("emailTemplate_no_error","邮件模板未配置");
 		}
     }
 }
