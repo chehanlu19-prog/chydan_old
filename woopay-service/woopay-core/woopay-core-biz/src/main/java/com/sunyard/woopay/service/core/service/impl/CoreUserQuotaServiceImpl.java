@@ -184,8 +184,6 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ACCESS_FAILD.getCode(), BizDealError.CR_ACCESS_FAILD.getMsg())));
     }
 
-
-
 	/**
 	 * 支用检查
 	 * @param apiReqDto
@@ -237,11 +235,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_PAYMENT.getCode(), allRiskSpend.getMsg()));
 		}
 		if(riskControlDto.getOrderType().equals("00")){
-			R custOperate = saveCustOperateLog(riskControlDto,null,"01","S",null);
-			if(custOperate.isFail()){
-				return (ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_SAVE_CUST_OPERATE_FAILD.getCode(),BizDealError.CR_REFUSE_SAVE_CUST_OPERATE_FAILD.getMsg())));
-			}
-			return ResponseDto.successResp("S");
+			saveCustOperateLog(riskControlDto,null,"01","S",null);
+			return ResponseDto.successResp(new ApiRespContentDto("S","支用成功"));
 		}
 //		//2.授信成功，且可分期时，调信贷接口，判断额度是否足够
 //		//调信贷判断额度是否足够
@@ -295,9 +290,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ALL_UPDATE_ORDER_FAILD.getCode(), "更新订单信息失败：" + upResult.getMsg()));
 		}
 		saveCustOperateLog(riskControlDto,null,"01","S",null);
-		return ResponseDto.successResp("S");
+		return ResponseDto.successResp(new ApiRespContentDto("S","支用成功"));
 	}
-
 
 	/**
 	 * 支用记录客户操作日志

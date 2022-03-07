@@ -16,7 +16,7 @@ public enum OrderPayDealError implements EnumAware {
 	ORDER_NO_ERROR("40001013", "订单信息不存在"),
 	ORDER_RISK_ERROR("40001015", "订单风控失败，不能支付"),
 	ORDER_CUSTOMER_ID_ERROR("40001016", "还款单的客户号与原支付单的客户号不一致！"),
-	ORDER_RISK_SPEND_STATUS_ERROR("40001003", "当前订单状态非做支用，不能发起支付"),
+	ORDER_RISK_SPEND_STATUS_ERROR("40001003", "当前订单状态未做支用，不能发起支付"),
 
 
 	ORDER_REF_DIFF_USER_ORGAN("40002042", "申请退款用户与订单所属机构不一致"),
