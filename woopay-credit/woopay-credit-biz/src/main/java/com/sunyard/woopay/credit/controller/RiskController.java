@@ -5,6 +5,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.RiskInterfaceReqDto;
 import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
+import com.sunyard.woopay.credit.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.credit.manager.RiskManager;
 import io.swagger.annotations.ApiOperation;
@@ -29,7 +30,7 @@ public class RiskController {
 
 	@Inner(value = false)
 	@RequestMapping("/risk")
-	public R risk(@RequestBody RiskInterfaceReqDto riskReqDto){
+	public R<RiskInterfaceRespDto> risk(@RequestBody RiskInterfaceReqDto riskReqDto){
 		try {
 			return R.ok(riskManage.risk(riskReqDto));
 		} catch (Exception e) {

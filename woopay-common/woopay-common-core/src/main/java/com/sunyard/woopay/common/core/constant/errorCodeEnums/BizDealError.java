@@ -109,6 +109,19 @@ public enum BizDealError implements EnumAware {
 	CR_RISK_SPEND_FAILD("CR_RISK_SPEND_FAILD","风控支用调用失败:"),
 	CR_RISK_ACCESS_FAILD("CR_RISK_ACCESS_FAILD","风控准入调用失败:"),
 	CR_USER_CREDIT_QUERY_FAILD("CR_USER_CREDIT_QUERY_FAILD","用户授信查询失败"),
+	CR_FACE_RETRY_EXCE("CR_FACE_RETRY_EXCE","识别失败，请重新拍照"),
+	CR_FACE_CONFIRM_FAILD("CR_FACE_CONFIRM_FAILD","认证失败，请联系客服人员或使用全额支付"),
+	CR_FACE_IDINFO_INCON("CR_FACE_IDINFO_INCON","身份信息填写错误，请检查后重新输入"),
+	CR_SYS_NETWORK_ERROR("CR_AUTH_RETRY_EXCE","网络异常，请重新认证"),
+	CR_SYS_ERROR("CR_AUTH_OTHER_EXCE","系统处理异常，请联系客服人员"),
+	CR_AUTH_NO_SAME_WHITELISTC("CR_AUTH_NO_SAME_WHITELISTC","认证失败，但属于白名单"),
+	CR_AUTH_NO_SAME_ERROR("CR_AUTH_NO_SAME_ERROR","信息填写错误，请重新输入"),
+	CR_AUTH_NO_SAMEN_NO_WHITELIST("CR_AUTH_NO_SAMEN_NO_WHITELIST","认证失败，请使用本人手机号码进行认证"),
+	CR_AUTH_IS_EXIST("CR_AUTH_IS_EXIST","已存在其他账号，请使用该账号四次付权益"),
+	CR_AUTH_NUM_EXCE("CR_AUTH_NUM_EXCE","认证失败且次数超过三次"),
+
+
+
 
 
 

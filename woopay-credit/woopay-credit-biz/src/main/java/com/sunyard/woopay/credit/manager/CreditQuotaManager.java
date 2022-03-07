@@ -853,4 +853,37 @@ public class CreditQuotaManager {
 		}
 	}
 
+
+	/**
+	 * 客户授信查询--提供给客户信息查询接口
+	 * @param req
+	 * @return
+	 */
+	public ResponseDto customerCreditQuery(CreditQuotaQueryReqDto req) {
+		try{
+			DevcInfo devcInfo = req.getDevcInfo();
+			if (devcInfo != null) {
+				devcInfo.validateParam();
+			}
+			//根据客户号或者商户号查询授信信息表
+			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(req.getQueryType(),req.getUserId());
+			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
+			if(crUserCreditInfo==null){
+				return ResponseDto.successResp(new ApiRespContentDto("NO","未查询到该用户的授信记录"));
+			}
+			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(crUserCreditInfo.getCreditStatus())){
+				return ResponseDto.successResp(new ApiRespContentDto(crUserCreditInfo.getCreditStatus(),"授信状态非最终状态"));
+			}
+
+			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
+			respDto.setUsableQuota(String.valueOf(crUserCreditInfo.getUsableQuota()));
+			respDto.setResult("S");
+			respDto.setResultMsg("查询成功");
+			return ResponseDto.successResp(respDto);
+		}catch (Exception e){
+			log.error("用户授信信息查询，发送请求失败！！！", e);
+			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
+		}
+	}
+
 }
