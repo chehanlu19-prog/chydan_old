@@ -204,6 +204,7 @@ public class RiskManager {
 			statDataDto.setNowLoanOrdNum(String.valueOf(nowLoanOrdNum));//在途订单数
 			statDataDto.setNowLgtOvdDay(String.valueOf(nowLgtOvdDay));//在途最长逾期天数
 			statDataDto.setZrLoanOvd(zrLoanOvd);//是否有贷款当前逾期0：否 1：是
+			riskInterfaceReqDto.setStatData(statDataDto);
 
 //			if("01".equals(type)){//分期主动 支用
 //				riskInterfaceReqDto.setProdCode("WoopayDisburse4Initiative");
@@ -306,14 +307,17 @@ public class RiskManager {
 			riskInterfaceRespDto = respJson.toJavaObject(RiskInterfaceRespDto.class);
 
 			log.info("返回参数{}"+riskInterfaceRespDto);
-			if(!riskInterfaceRespDto.getRecode().equals("00000000")){
+			if(riskInterfaceRespDto.getRecode().equals("00000000")){
+				AccessRespDto accessRespDto = ConvertUtils.convertData(riskInterfaceRespDto.getData(),AccessRespDto.class);
+				log.info("调风控接口授信出参：{}",accessRespDto);
+				if(!accessRespDto.getDecisionResult().equals("1")) {//1 通过 2 拒绝 3 人工（暂不输出）
+					custOperateReqDto.setRespCode(accessRespDto.getRiskDecisionNote3());
+					custOperateReqDto.setRespMsg(accessRespDto.getRiskDecisionNote1());
+				}
+			}else{
 				custOperateReqDto.setInvokeStatus(InvokeTypeEnum.INVOKE_FAILD.getCode());
-			}
-			AccessRespDto accessRespDto = ConvertUtils.convertData(riskInterfaceRespDto.getData(),AccessRespDto.class);
-			log.info("调风控接口授信出参：{}",accessRespDto);
-			if(!accessRespDto.getDecisionResult().equals("1")) {//1 通过 2 拒绝 3 人工（暂不输出）
-				custOperateReqDto.setRespCode(accessRespDto.getRiskDecisionNote3());
-				custOperateReqDto.setRespMsg(accessRespDto.getRiskDecisionNote1());
+				custOperateReqDto.setRespCode("CR_SYS_RISK_ERROR");
+				custOperateReqDto.setRespMsg("风控系统异常");
 			}
 			custOperateReqDto.setInvokeDrctn(InvokeTypeEnum.PAY_TO_RISK.getCode());
 			custOperateReqDto.setReqInfo(request.toString());
