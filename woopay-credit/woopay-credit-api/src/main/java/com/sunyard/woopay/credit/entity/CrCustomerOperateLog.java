@@ -82,19 +82,19 @@ public class CrCustomerOperateLog extends Model<CrCustomerOperateLog> {
      * 请求头信息
      */
     @ApiModelProperty(value="请求头信息")
-    private unknowType headInfo;
+    private Object headInfo;
 
     /**
      * 请求信息
      */
     @ApiModelProperty(value="请求信息")
-    private unknowType reqInfo;
+    private Object reqInfo;
 
     /**
      * 响应信息
      */
     @ApiModelProperty(value="响应信息")
-    private unknowType respInfo;
+    private Object respInfo;
 
     /**
      * 调用状态 01成功 00失败

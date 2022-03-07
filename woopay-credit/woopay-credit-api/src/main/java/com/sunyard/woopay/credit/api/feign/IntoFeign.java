@@ -195,4 +195,11 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/customer/borrow/cancel")
 	R borrowCancel(@RequestBody CustBorrowCancelReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 新增客户操作流水日志
+	 * @return
+	 */
+	@PostMapping("/credit/risk/customer/operate")
+	R custOperate(@RequestBody CustOperateLogReqDto req);
 }
