@@ -17,10 +17,18 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
+import com.sunyard.woopay.data.mapper.ReGalleryBillDataMapper;
 import com.sunyard.woopay.data.mapper.ReGalleryPlatDataMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
+import org.apache.commons.lang.time.DateFormatUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 
 /**
  * 平台通道数据表
@@ -31,4 +39,46 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataMapper, ReGalleryPlatData> implements ReGalleryPlatDataService {
 
+	@Autowired
+	private ReGalleryPlatDataMapper reGalleryPlatDataMapper;
+
+	@Override
+	public void removeReGalleryPlatData() {
+		reGalleryPlatDataMapper.removeReGalleryBillData();
+	}
+
+	@Override
+	public R insertReGalleryPlatDataForSplit(String processId) {
+		String billDay = billDay();
+		int success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDay,0,10);
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("订单支付通道流水同步失败");
+		}
+	}
+
+	@Override
+	public R insertReGalleryPlatDataForGallery(String processId) {
+		String billDay = billDay();
+		int success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDay,0,10);
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("分账流水同步失败");
+		}
+	}
+
+	/**
+	 * 获取昨天日期
+	 * @return
+	 */
+	private String billDay(){
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(new Date());
+		calendar.add(Calendar.DATE,-1);
+		Date date = calendar.getTime();
+		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
+		return billDay;
+	}
 }

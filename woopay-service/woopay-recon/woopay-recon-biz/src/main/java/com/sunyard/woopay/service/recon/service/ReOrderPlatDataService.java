@@ -18,7 +18,10 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
+
+import java.util.List;
 
 /**
  * 平台订单数据表
@@ -28,4 +31,13 @@ import com.sunyard.woopay.data.entity.ReOrderPlatData;
  */
 public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 
+	String DataSynchronization();
+
+	String DataSynchronizationBatch(List billDate);
+
+	void removeReOrderPlatData();
+
+	R insertReOrderPlatDataForOrder(String processId);
+
+	R insertReOrderPlatDataForReFund(String processId);
 }

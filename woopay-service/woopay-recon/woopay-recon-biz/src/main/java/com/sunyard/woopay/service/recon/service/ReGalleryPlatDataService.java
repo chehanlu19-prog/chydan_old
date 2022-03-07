@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 
 /**
@@ -28,4 +29,9 @@ import com.sunyard.woopay.data.entity.ReGalleryPlatData;
  */
 public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 
+	void removeReGalleryPlatData();
+
+	R insertReGalleryPlatDataForSplit(String processId);
+
+	R insertReGalleryPlatDataForGallery(String processId);
 }

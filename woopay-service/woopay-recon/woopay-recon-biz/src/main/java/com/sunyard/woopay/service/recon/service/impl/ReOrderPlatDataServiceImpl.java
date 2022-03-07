@@ -16,11 +16,27 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.entity.ReProcessDtlLog;
+import com.sunyard.woopay.data.entity.ReProcessLog;
+import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
+import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
+import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import org.apache.commons.lang.time.DateFormatUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.util.*;
 
 /**
  * 平台订单数据表
@@ -31,4 +47,79 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMapper, ReOrderPlatData> implements ReOrderPlatDataService {
 
+	@Autowired
+	private ReProcessLogService reProcessLogService;
+
+	@Autowired
+	private ReProcessDtlLogService reProcessDtlLogService;
+
+	private OrderLogPayMapper orderLogPay;
+
+	@Autowired
+	private ReOrderPlatDataMapper reOrderPlatDataMapper;
+
+
+
+	@Override
+	public String DataSynchronization() {
+
+
+		return null;
+	}
+
+	@Override
+	public String DataSynchronizationBatch(List billDate) {
+
+
+		return null;
+	}
+
+	@Override
+	public void removeReOrderPlatData() {
+		reOrderPlatDataMapper.removeReOrderPlatData();
+	}
+
+	@Override
+	public R insertReOrderPlatDataForOrder(String processId) {
+		String billDay = billDay();
+		int success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDay,0,10);
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("支付订单流水同步失败");
+		}
+	}
+
+	@Override
+	public R insertReOrderPlatDataForReFund(String processId) {
+		String billDay = billDay();
+		int success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDay,0,10);
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("退款订单流水同步失败");
+		}
+	}
+
+	/**
+	 * 获取昨天日期
+	 * @return
+	 */
+	private String billDay(){
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(new Date());
+		calendar.add(Calendar.DATE,-1);
+		Date date = calendar.getTime();
+		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
+		return billDay;
+	}
+
+	public static void main(String[] args) {
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(new Date());
+		calendar.add(Calendar.DATE,-1);
+		Date date = calendar.getTime();
+		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
+		System.out.println(billDay);
+	}
 }

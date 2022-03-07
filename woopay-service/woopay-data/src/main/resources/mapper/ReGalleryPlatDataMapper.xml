@@ -41,4 +41,47 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+	<delete id="removeReGalleryBillData">
+		delete from re_gallery_bill_data
+	</delete>
+
+	<insert id="insertReGalleryBillDataForSplit">
+		insert into re_gallery_plat_data
+		(
+			order_id,
+			split_id,
+			adjust_id,
+			pay_amt,
+			split_type,
+			process_id,bill_date,order_type)
+		select
+			order_id,
+			split_id,
+			adjust_id,
+			split_amt,
+			split_type,
+			#{processId},#{billDay},'04' from order_log_split where split_status in ('3','4','5') and pyee_src_tp != pyer_src_tp and update_time like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+	</insert>
+
+	<insert id="insertReGalleryBillDataForGallery">
+		insert into re_gallery_plat_data
+		(
+			order_id,
+			order_type,
+			gallery_order_id,
+			pay_amt,
+			gallery_fee_amt,
+			txn_status,
+			process_id,bill_date)
+		select
+			order_id,
+			order_type,
+			gallery_order_id,
+			amt,
+			gallery_fee_amt,
+			trx_status,
+			#{processId},#{billDay} from order_log_gallery where update_time like CONCAT(#{BillDay},'%')limit #{pageOne},#{pageTwo}
+	</insert>
+
 </mapper>
