@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.service;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.service.core.dto.RiskControlDto;
 import com.sunyard.woopay.service.core.dto.req.CoreCreditQuotaQueryReqDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
@@ -14,7 +15,7 @@ import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
  **/
 public interface UserQuotaService {
 
-    ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto);
+//    ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto);
 
 	/**
 	 * 用户授信
@@ -30,4 +31,10 @@ public interface UserQuotaService {
 	 */
 	ResponseDto<UserQuotaResultDto> userCreditQuotaQuery(ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto);
 
+	/**
+	 * 支用检查
+	 * @param apiReqDto
+	 * @return
+	 */
+	ResponseDto<UserQuotaResultDto> orderRiskControl(ApiReqDto<RiskControlDto> apiReqDto);
 }
