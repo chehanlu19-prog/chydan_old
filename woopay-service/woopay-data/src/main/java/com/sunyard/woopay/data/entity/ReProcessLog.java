@@ -42,15 +42,9 @@ public class ReProcessLog extends Model<ReProcessLog> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
-     */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
-
-    /**
      * 对账进度编号
      */
+	@TableId
     @ApiModelProperty(value="对账进度编号")
     private String processId;
 

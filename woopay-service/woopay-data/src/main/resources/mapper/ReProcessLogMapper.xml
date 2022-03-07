@@ -24,7 +24,6 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReProcessLogMapper">
 
   <resultMap id="reProcessLogMap" type="com.sunyard.woopay.data.entity.ReProcessLog">
-                  <id property="id" column="id"/>
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="reconDate" column="recon_date"/>
@@ -39,8 +38,8 @@
 
 
 	<select id="queryGalleryReconData" resultType="com.sunyard.woopay.data.entity.ReProcessLog">
-		SELECT processId,billDate,reconDate,startTime,endTime,processNode,processStatus,createdTime,updatedTime
+		SELECT process_id,bill_date,recon_date,start_time,end_time,process_node,process_status,created_time,updated_time
 		FROM re_process_log
-		where recon_date=#{reconDate} and (processNode = '01' and processStatus = '02') or (processNode = '02' and processStatus = '03')
+		where recon_date=#{reconDate} and (process_node = '10' and process_status = '02') or (process_node = '20' and process_status = '03')
 	</select>
 </mapper>

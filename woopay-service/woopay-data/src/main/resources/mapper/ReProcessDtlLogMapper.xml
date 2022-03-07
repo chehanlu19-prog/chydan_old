@@ -24,7 +24,6 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReProcessDtlLogMapper">
 
   <resultMap id="reProcessDtlLogMap" type="com.sunyard.woopay.data.entity.ReProcessDtlLog">
-                  <id property="id" column="id"/>
                         <result property="nodeId" column="node_id"/>
                         <result property="processId" column="process_id"/>
                         <result property="nodeType" column="node_type"/>
