@@ -174,8 +174,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				quotaResult.setResultMsg(BizDealError.CR_SYS_RISK_ERROR.getMsg());
 			}else{
 				code = "S";
-				JSONObject quota = (JSONObject) JSONObject.toJSON(quotaResult);
-				msg = String.valueOf(quota);
+				msg = "usable:"+quotaResult.getUsableQuota()+",default:"+quotaResult.getDefaultQuota();
 				quotaResult.setResult("S");
 			}
 			saveCustOperateLog(null,quotaDto,"00",code,msg);
@@ -326,7 +325,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		custOperateLogReqDto.setInvokeDrctn(InvokeTypeEnum.APPLET_TO_PAY.getCode());
 		custOperateLogReqDto.setInvokeStatus(type);
 		custOperateLogReqDto.setRespCode(respCode);
-		custOperateLogReqDto.setRespInfo(respMsg);
+		custOperateLogReqDto.setRespMsg(respMsg);
 		log.info("记录客户操作日志入参：{}",custOperateLogReqDto);
 		R custOperate = intoFeign.custOperate(custOperateLogReqDto);
 		log.info("记录客户操作日志出参：{}",custOperate);
