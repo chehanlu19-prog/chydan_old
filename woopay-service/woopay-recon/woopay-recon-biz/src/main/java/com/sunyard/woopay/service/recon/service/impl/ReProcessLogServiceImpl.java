@@ -84,7 +84,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			//查询同步节点
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
-				checkStatus(processLog.getProcessResult(),processLog.getProcessId());
+				checkStatus(processLog.getProcessStatus(),processLog.getProcessId());
 			}
 		} else {
 			//新建对账进度及对账节点明细
@@ -146,7 +146,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		processLog.setReconDate(reconDay);
 		processLog.setStartTime(reconDay);
 		processLog.setProcessNode("10");
-		processLog.setProcessResult("01");
+		processLog.setProcessStatus("01");
 		super.save(processLog);
 		//新增对账节点明细
 		ReProcessDtlLog reProcessDtlLog = new ReProcessDtlLog();
@@ -169,7 +169,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	private void updateReProcessLog(String processId,String status,String errorMsg){
 		ReProcessLog updateLog = new ReProcessLog();
 		updateLog.setProcessId(processId);
-		updateLog.setProcessResult(status);
+		updateLog.setProcessStatus(status);
 		super.updateById(updateLog);
 		ReProcessDtlLog updateDtlLog = new ReProcessDtlLog();
 		updateDtlLog.setStatus(status);
@@ -193,12 +193,11 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		} else if("03".equals(status)){
 			LocalDateTime reconDay = LocalDateTime.now();
 			ReProcessLog process = new ReProcessLog();
-			process.setId(process.getId());
 			process.setProcessId(processId);
 			process.setReconDate(reconDay);
 			process.setStartTime(reconDay);
 			process.setProcessNode("10");
-			process.setProcessResult("01");
+			process.setProcessStatus("01");
 			super.updateById(process);
 			//查询对账明细节点
 			QueryWrapper queryWrapper = new QueryWrapper();
