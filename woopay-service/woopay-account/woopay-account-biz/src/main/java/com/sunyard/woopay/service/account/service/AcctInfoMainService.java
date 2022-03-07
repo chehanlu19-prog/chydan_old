@@ -19,8 +19,10 @@ package com.sunyard.woopay.service.account.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
+import com.sunyard.woopay.service.account.dto.resp.AcctInfoRespDto;
 
 /**
  * 账户信息表
@@ -42,4 +44,6 @@ public interface AcctInfoMainService extends IService<AcctInfoMain> {
 	Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception;
 
     AcctInfoMain findOne(String blngSrcId, String blngSrcTp, String galleryId);
+
+	R<AcctInfoRespDto> queryAcctBanlance(String outUserId);
 }

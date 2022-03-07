@@ -46,18 +46,18 @@ public class ReOrderPlatDataController {
 
     private final ReOrderPlatDataService reOrderPlatDataService;
 
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param reOrderPlatData 平台订单数据表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_view')" )
-    public R getReOrderPlatDataPage(Page page, ReOrderPlatData reOrderPlatData) {
-        return R.ok(reOrderPlatDataService.page(page, Wrappers.query(reOrderPlatData)));
-    }
+//    /**
+//     * 分页查询
+//     * @param page 分页对象
+//     * @param reOrderPlatData 平台订单数据表
+//     * @return
+//     */
+//    @ApiOperation(value = "分页查询", notes = "分页查询")
+//    @GetMapping("/page" )
+//    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_view')" )
+//    public R getReOrderPlatDataPage(Page page, ReOrderPlatData reOrderPlatData) {
+//        return R.ok(reOrderPlatDataService.page(page, Wrappers.query(reOrderPlatData)));
+//    }
 
 
     /**
@@ -85,18 +85,18 @@ public class ReOrderPlatDataController {
         return R.ok(reOrderPlatDataService.save(reOrderPlatData));
     }
 
-    /**
-     * 修改平台订单数据表
-     * @param reOrderPlatData 平台订单数据表
-     * @return R
-     */
-    @ApiOperation(value = "修改平台订单数据表", notes = "修改平台订单数据表")
-    @SysLog("修改平台订单数据表" )
-    @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_edit')" )
-    public R updateById(@RequestBody ReOrderPlatData reOrderPlatData) {
-        return R.ok(reOrderPlatDataService.updateById(reOrderPlatData));
-    }
+//    /**
+//     * 修改平台订单数据表
+//     * @param reOrderPlatData 平台订单数据表
+//     * @return R
+//     */
+//    @ApiOperation(value = "修改平台订单数据表", notes = "修改平台订单数据表")
+//    @SysLog("修改平台订单数据表" )
+//    @PutMapping
+//    @PreAuthorize("@pms.hasPermission('generator_reorderplatdata_edit')" )
+//    public R updateById(@RequestBody ReOrderPlatData reOrderPlatData) {
+//        return R.ok(reOrderPlatDataService.updateById(reOrderPlatData));
+//    }
 
     /**
      * 通过id删除平台订单数据表

@@ -96,6 +96,12 @@ public class MessageEvent extends Model<MessageEvent> {
     @ApiModelProperty(value="短信模板编号,发送短信时必输")
     private String templateId;
 
+	/**
+	 * 邮件模板编号,发送邮件时必输
+	 */
+	@ApiModelProperty(value="邮件模板编号,发送邮件时必输")
+	private String emailTemplateId;
+
     /**
      * 自定义数据
      */
@@ -149,6 +155,12 @@ public class MessageEvent extends Model<MessageEvent> {
 	 */
 	@ApiModelProperty(value = "短信模板")
 	private SmsTemplate smsTemplate;
+
+	/**
+	 * 邮件模板
+	 */
+	@ApiModelProperty(value = "邮件模板")
+	private EmailTemplate emailTemplate;
 
 
 }
