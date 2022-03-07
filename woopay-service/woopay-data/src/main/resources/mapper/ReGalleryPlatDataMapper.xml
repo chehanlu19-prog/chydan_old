@@ -24,8 +24,8 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReGalleryPlatDataMapper">
 
   <resultMap id="reGalleryPlatDataMap" type="com.sunyard.woopay.data.entity.ReGalleryPlatData">
-                  <id property="id" column="id"/>
-                        <result property="platGalleryDataId" column="plat_gallery_data_id"/>
+                  <!--<id property="id" column="id"/>-->
+                        <id property="platGalleryDataId" column="plat_gallery_data_id"/>
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>

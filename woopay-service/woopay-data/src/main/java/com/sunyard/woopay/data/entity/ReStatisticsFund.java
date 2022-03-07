@@ -47,7 +47,7 @@ public class ReStatisticsFund extends Model<ReStatisticsFund> {
      */
     @TableId
     @ApiModelProperty(value="主键")
-    private Integer id;
+    private String fundDataId;
 
     /**
      * 机构号

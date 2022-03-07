@@ -45,13 +45,14 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     /**
      * 主键
      */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
+//    @TableId
+//    @ApiModelProperty(value="主键")
+//    private Long id;
 
     /**
      * 平台通道数据编号
      */
+    @TableId
     @ApiModelProperty(value="平台通道数据编号")
     private String platGalleryDataId;
 

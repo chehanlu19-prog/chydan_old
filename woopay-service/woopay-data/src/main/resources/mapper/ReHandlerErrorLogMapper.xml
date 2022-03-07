@@ -24,7 +24,7 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReHandlerErrorLogMapper">
 
   <resultMap id="reHandlerErrorLogMap" type="com.sunyard.woopay.data.entity.ReHandlerErrorLog">
-                  <id property="id" column="id"/>
+                  <id property="handlerId" column="handler_id"/>
                         <result property="reconDate" column="recon_date"/>
                         <result property="reconScenes" column="recon_scenes"/>
                         <result property="orderId" column="order_id"/>

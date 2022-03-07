@@ -46,7 +46,7 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
      */
     @TableId
     @ApiModelProperty(value="主键")
-    private Integer id;
+    private String billId;
 
     /**
      * 机构号

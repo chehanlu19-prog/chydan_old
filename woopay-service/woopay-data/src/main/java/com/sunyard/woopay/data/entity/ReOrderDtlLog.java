@@ -47,13 +47,13 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
      */
     @TableId
     @ApiModelProperty(value="主键")
-    private Integer id;
+    private String orderDtlId;
 
     /**
      * 流程编号
      */
     @ApiModelProperty(value="流程编号")
-    private Integer processId;
+    private String processId;
 
     /**
      * 对账日期
