@@ -1,6 +1,6 @@
-package com.sunyard.woopay.service.recon.dto.req;
+package com.sunyard.woopay.data.dto.req;
 
-import com.sunyard.woopay.service.recon.entity.ReOrganFileLog;
+import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
 import lombok.Data;
 
 /**
@@ -11,7 +11,7 @@ import lombok.Data;
  * @Version 1.0
  */
 @Data
-public class ReOrganFileLogReqDto extends ReOrganFileLog {
+public class ReOrganFileLogReqDto extends ReOrganBillFileLog {
 
 	/**
 	 * 账单开始日期

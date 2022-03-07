@@ -3,26 +3,25 @@ package com.sunyard.woopay.service.recon.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
-import com.sunyard.woopay.service.recon.dto.req.ReOrderDtlLogReqDto;
-import com.sunyard.woopay.service.recon.dto.req.ReOrganFileLogReqDto;
-import com.sunyard.woopay.service.recon.dto.req.ReProcessReqDto;
-import com.sunyard.woopay.service.recon.dto.resp.ReProcessRespDto;
-import com.sunyard.woopay.service.recon.entity.*;
-import com.sunyard.woopay.service.recon.mapper.ReGalleryRsltDtlErrorMapper;
-import com.sunyard.woopay.service.recon.mapper.ReOrderDtlLogMapper;
-import com.sunyard.woopay.service.recon.mapper.ReOrganFileLogMapper;
-import com.sunyard.woopay.service.recon.mapper.ReProcessDtlLogMapper;
+import com.sunyard.woopay.data.dto.req.ReCheckAcctDealReqDto;
+import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
+import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
+import com.sunyard.woopay.data.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
+import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.mapper.*;
+import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlErrorService;
 import com.sunyard.woopay.service.recon.service.ReHandlerErrorLogService;
+import com.sunyard.woopay.service.recon.service.ReconFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.servlet.http.HttpServletResponse;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 
@@ -39,24 +38,24 @@ import java.time.LocalDateTime;
 public class FrontManagerReconManager {
 
 	@Autowired
-	private ReProcessDtlLogMapper reProcessDtlLogMapper;
+	private ReProcessLogMapper reProcessLogMapper;
 
 	@Autowired
-	private ReGalleryRsltDtlErrorMapper reGalleryRsltDtlErrorMapper;
+	private ReGalleryRsltDtlErrorService reGalleryRsltDtlErrorService;
 
 	@Autowired
 	private ReOrderDtlLogMapper reOrderDtlLogMapper;
 
 	@Autowired
-	private ReOrganFileLogMapper reOrganFileLogMapper;
+	private ReOrganBillFileLogMapper reOrganBillFileLogMapper;
 
 	@Autowired
 	private ReHandlerErrorLogService reHandlerErrorLogService;
 
 	@Autowired
-	private OssService ossService;
+	private ReconFileService reconFileService;
 
-	@Value("${fileBucket.acctStatement.url}")
+	@Value("${oss.bucketName}")
 	private String fileBucket;
 
 	/**
@@ -66,7 +65,7 @@ public class FrontManagerReconManager {
 	 * @return
 	 */
 	public IPage<ReProcessRespDto> queryReprocessList(Page page, ReProcessReqDto reProcessReqDto) {
-		IPage<ReProcessRespDto> iPage = reProcessDtlLogMapper.queryReprocessList(page,reProcessReqDto);
+		IPage<ReProcessRespDto> iPage = reProcessLogMapper.queryReprocessList(page,reProcessReqDto);
 		return iPage;
 	}
 
@@ -76,32 +75,30 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public IPage<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryRsltDtlError bizContent) {
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(bizContent.getGalleryDtlErrId()!=null,"gallery_dtl_err_id",bizContent.getGalleryDtlErrId())
-				.eq(bizContent.getProcessId()!=null,"process_id",bizContent.getProcessId())
-				.eq(bizContent.getOrderId()!=null,"order_id",bizContent.getOrderId())
-				.eq(bizContent.getOrderType()!=null,"order_type",bizContent.getOrderType())
-				.orderByDesc("created_time");
-		return reGalleryRsltDtlErrorMapper.selectPage(page,queryWrapper);
+	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryRsltDtlError bizContent) {
+		return reGalleryRsltDtlErrorService.queryChnCheckAcctErrResultDetailList(page,bizContent);
 	}
 
 	/**
 	 * 通道对账异常结果明细处理
-	 * @param id
-	 * @param handlerStatus
-	 * @return
 	 */
-	public int dealChnCheckAcctErrResultDetail(String id, String handlerStatus) {
-		ReGalleryRsltDtlError reGalleryRsltDtlError = reGalleryRsltDtlErrorMapper.selectById(id);
-		reGalleryRsltDtlError.setHandlerStatus(handlerStatus);
+	public boolean dealChnCheckAcctErrResultDetail(ReCheckAcctDealReqDto req) {
+		ReGalleryRsltDtlError reGalleryRsltDtlError = reGalleryRsltDtlErrorService.getById(req.getId());
+		reGalleryRsltDtlError.setHandlerStatus(req.getHandlerStatus());
 		//获取登录的用户信息
 		String userId = SecurityUtils.getUser().getId().toString();
+		//组装对账错误记录表信息
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByChn(reGalleryRsltDtlError,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
-		return reGalleryRsltDtlErrorMapper.updateById(reGalleryRsltDtlError);
+		return reGalleryRsltDtlErrorService.updateById(reGalleryRsltDtlError);
 	}
 
+	/**
+	 * 根据通道对账异常信息组装对账错误记录表信息
+	 * @param reGalleryRsltDtlError
+	 * @param userId
+	 * @return
+	 */
 	private ReHandlerErrorLog packageReHandlerErrorLogByChn(ReGalleryRsltDtlError reGalleryRsltDtlError, String userId) {
 		ReHandlerErrorLog reHandlerErrorLog = new ReHandlerErrorLog();
 		reHandlerErrorLog.setReconScenes("01");
@@ -123,10 +120,10 @@ public class FrontManagerReconManager {
 	 */
 	public IPage<ReOrderDtlLog> queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(bizContent.getProcessId()!=null,"gallery_dtl_err_id",bizContent.getProcessId())
+		queryWrapper.eq(bizContent.getProcessId()!=null,"process_id",bizContent.getProcessId())
 				.ge(bizContent.getBillStartDate()!=null,"bill_date",bizContent.getBillStartDate())
 				.le(bizContent.getBillEndDate()!=null,"bill_date",bizContent.getBillEndDate())
-				.eq(bizContent.getHandlerStatus()!=null,"process_id",bizContent.getHandlerStatus())
+				.eq(bizContent.getHandlerStatus()!=null,"handler_status",bizContent.getHandlerStatus())
 				.eq(bizContent.getOrderId()!=null,"order_id",bizContent.getOrderId())
 				.eq(bizContent.getOrderType()!=null,"order_type",bizContent.getOrderType())
 				.orderByDesc("created_time");
@@ -135,23 +132,21 @@ public class FrontManagerReconManager {
 
 	/**
 	 * 订单对账异常结果明细处理
-	 * @param id
-	 * @param handlerStatus
+	 * @param reCheckAcctDealReqDto
 	 * @return
 	 */
-	@Transactional(rollbackFor = Exception.class)
-	public int dealOrderCheckAcctErrResultDetail(String id, String handlerStatus){
+	public int dealOrderCheckAcctErrResultDetail(ReCheckAcctDealReqDto reCheckAcctDealReqDto){
 		//获取登录的用户信息
 		String userId = SecurityUtils.getUser().getId().toString();
-		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(id);
-		reOrderDtlLog.setHandlerStatus(handlerStatus);
+		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getId());
+		reOrderDtlLog.setHandlerStatus(reCheckAcctDealReqDto.getHandlerStatus());
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByOrder(reOrderDtlLog,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
 		return reOrderDtlLogMapper.updateById(reOrderDtlLog);
 	}
 
 	/**
-	 * 组装异常差错处理记录信息
+	 * 组装异常差错处理记录信息根据订单对账详情信息
 	 * @param reOrderDtlLog
 	 * @param userId
 	 * @return
@@ -179,13 +174,13 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public IPage<ReOrganFileLog> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent) {
+	public IPage<ReOrganBillFileLog> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq(bizContent.getFileType()!=null,"file_type",bizContent.getFileType())
 				.ge(bizContent.getBillStartDate()!=null,"bill_date",bizContent.getBillStartDate())
 				.le(bizContent.getBillEndDate()!=null,"bill_date",bizContent.getBillEndDate())
 				.orderByDesc("created_time");
-		return reOrganFileLogMapper.selectPage(page,queryWrapper);
+		return reOrganBillFileLogMapper.selectPage(page,queryWrapper);
 	}
 
 	/**
@@ -193,11 +188,8 @@ public class FrontManagerReconManager {
 	 * @param billFileName
 	 * @return
 	 */
-	public InputStream downLoadMerchantCheckAcctFile(String billFileName) {
-
-//		ReDownloadBillLog reDownloadBillLog = packageReDownloadBillLog();
-//		InputStream inputStream = ossService.loadStream(fileBucket,billFileId);
-		return null;
+	public void downLoadMerchantCheckAcctFile(String billFileName,HttpServletResponse response) {
+		reconFileService.getFile(fileBucket, billFileName, response);
 	}
 
 

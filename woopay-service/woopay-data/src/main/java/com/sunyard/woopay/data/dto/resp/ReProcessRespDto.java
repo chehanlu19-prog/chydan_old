@@ -1,6 +1,6 @@
-package com.sunyard.woopay.service.recon.dto.resp;
+package com.sunyard.woopay.data.dto.resp;
 
-import com.sunyard.woopay.service.recon.entity.ReProcessLog;
+import com.sunyard.woopay.data.entity.ReProcessLog;
 import lombok.Data;
 
 /**

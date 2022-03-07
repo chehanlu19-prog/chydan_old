@@ -1,6 +1,6 @@
-package com.sunyard.woopay.service.recon.dto.req;
+package com.sunyard.woopay.data.dto.req;
 
-import com.sunyard.woopay.service.recon.entity.ReOrderDtlLog;
+import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 import lombok.Data;
 
 /**
@@ -16,4 +16,5 @@ public class ReOrderDtlLogReqDto extends ReOrderDtlLog {
 	private String billStartDate;
 
 	private String billEndDate;
+
 }

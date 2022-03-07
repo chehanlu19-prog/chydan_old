@@ -16,6 +16,8 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
 import com.sunyard.woopay.data.mapper.ReGalleryRsltDtlErrorMapper;
@@ -31,4 +33,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReGalleryRsltDtlErrorServiceImpl extends ServiceImpl<ReGalleryRsltDtlErrorMapper, ReGalleryRsltDtlError> implements ReGalleryRsltDtlErrorService {
 
+	@Override
+	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryRsltDtlError bizContent) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq(bizContent.getGalleryDtlErrId()!=null,"gallery_dtl_err_id",bizContent.getGalleryDtlErrId())
+				.eq(bizContent.getProcessId()!=null,"process_id",bizContent.getProcessId())
+				.eq(bizContent.getOrderId()!=null,"order_id",bizContent.getOrderId())
+				.eq(bizContent.getOrderType()!=null,"order_type",bizContent.getOrderType())
+				.orderByDesc("created_time");
+		return baseMapper.selectPage(page,queryWrapper);
+	}
 }

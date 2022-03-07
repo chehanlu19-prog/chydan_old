@@ -1,17 +1,24 @@
 package com.sunyard.woopay.service.recon.controller;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.recon.dto.req.ReOrderDtlLogReqDto;
-import com.sunyard.woopay.service.recon.dto.req.ReOrganFileLogReqDto;
-import com.sunyard.woopay.service.recon.dto.req.ReProcessReqDto;
-import com.sunyard.woopay.service.recon.entity.ReGalleryRsltDtlError;
+import com.sunyard.woopay.data.dto.req.ReCheckAcctDealReqDto;
+import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
+import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
+import com.sunyard.woopay.data.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
 import com.sunyard.woopay.service.recon.manager.FrontManagerReconManager;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletResponse;
 
 
 /**
@@ -27,77 +34,94 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(value = "reconciliation", tags = "对账管理端服务")
 public class FrontManagerReconController {
 
+	@Autowired
 	private FrontManagerReconManager frontManagerReconManager;
 
 	/**
-	 * 对账流程查询
-	 * @param page
-	 * @param bizContent
+	 * 对账流程分页查询
+	 * @param page 分页对象
+	 * @param bizContent 对账进度请求参数
 	 * @return
 	 */
 	@Inner(false)
-	@RequestMapping("/reprocessList/queryPage")
-	public R queryReprocessList(Page page, ReProcessReqDto bizContent) {
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/reprocessList/queryPage" )
+	@PreAuthorize("@pms.hasPermission('generator_reprocesslog_view')" )
+	public R getReProcessLogPage(Page page, ReProcessReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryReprocessList(page,bizContent));
 	}
 
+
 	/**
-	 * 通道对账异常结果明细查询
-	 * @param page
-	 * @param bizContent
+	 * 分页查询
+	 * @param page 分页对象
+	 * @param bizContent 通道对账异常结果明细表
 	 * @return
 	 */
 	@Inner(false)
-	@RequestMapping("/chnCheckAcctErrResultDetail/queryPage")
-	public R queryChnCheckAcctErrResultDetailList(Page page, ReGalleryRsltDtlError bizContent) {
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/chnCheckAcctErrResultDetail/queryPage" )
+	@PreAuthorize("@pms.hasPermission('generator_regalleryrsltdtlerror_view')" )
+	public R getReGalleryRsltDtlErrorPage(Page page, ReGalleryRsltDtlError bizContent) {
 		return R.ok(frontManagerReconManager.queryChnCheckAcctErrResultDetailList(page,bizContent));
 	}
 
+
 	/**
 	 * 通道对账异常结果明细处理接口
-	 * @param id
-	 * @param handlerStatus
-	 * @return
+	 * @param bizContent 请求参数
+	 * @return R
 	 */
 	@Inner(false)
-	@RequestMapping("chnCheckAcctErrResultDetail/deal")
-	public R dealChnCheckAcctErrResultDetail(String id,String handlerStatus) {
-		return R.ok(frontManagerReconManager.dealChnCheckAcctErrResultDetail(id,handlerStatus));
+	@ApiOperation(value = "修改通道对账异常结果明细表", notes = "通道对账异常结果明细处理接口")
+	@SysLog("通道对账异常结果明细处理接口" )
+	@PutMapping("chnCheckAcctErrResultDetail/deal")
+	@PreAuthorize("@pms.hasPermission('generator_regalleryrsltdtlerror_edit')" )
+	public R dealChnCheckAcctErrResultDetail(ReCheckAcctDealReqDto bizContent) {
+		return R.ok(frontManagerReconManager.dealChnCheckAcctErrResultDetail(bizContent));
 	}
 
 	/**
-	 * 订单对账异常结果明细查询
-	 * @param page
-	 * @param bizContent
+	 * 订单对账异常结果明细分页查询
+	 * @param page 分页对象
+	 * @param bizContent 请求参数
 	 * @return
 	 */
 	@Inner(false)
-	@RequestMapping("/orderCheckAcctErrResultDetailList/queryPage")
-	public R queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
+	@ApiOperation(value = "订单对账异常结果明细分页查询", notes = "订单对账异常结果明细分页查询")
+	@GetMapping("/orderCheckAcctErrResultDetailList/queryPage" )
+	@PreAuthorize("@pms.hasPermission('generator_reorderplatdata_view')" )
+	public R getReOrderPlatDataPage(Page page, ReOrderDtlLogReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryOrderCheckAcctErrResultDetailList(page,bizContent));
 	}
 
-	/**
-	 * 订单对账异常结果明细处理接口
-	 * @param id
-	 * @param handlerStatus
-	 * @return
-	 */
-	@Inner(false)
-	@RequestMapping("/orderCheckAcctErrResultDetail/deal")
-	public R dealOrderCheckAcctErrResultDetail(String id,String handlerStatus) {
-		return R.ok(frontManagerReconManager.dealOrderCheckAcctErrResultDetail(id,handlerStatus));
-	}
 
 	/**
-	 * 商户对账单列表查询
-	 * @param page
-	 * @param bizContent
+	 * 订单对账异常结果明细处理接口
+	 * @param bizContent 平台订单数据表
+	 * @return R
+	 */
+	@Inner(false)
+	@ApiOperation(value = "订单对账异常结果明细处理", notes = "订单对账异常结果明细处理")
+	@SysLog("修改平台订单数据表" )
+	@PutMapping("/orderCheckAcctErrResultDetail/deal")
+	@PreAuthorize("@pms.hasPermission('generator_reorderplatdata_edit')" )
+	public R dealOrderCheckAcctErrResultDetail(@RequestBody ReCheckAcctDealReqDto bizContent) {
+		return R.ok(frontManagerReconManager.dealOrderCheckAcctErrResultDetail(bizContent));
+	}
+
+
+	/**
+	 * 分页查询商户对账单列表
+	 * @param page 分页对象
+	 * @param bizContent 请求参数
 	 * @return
 	 */
 	@Inner(false)
-	@RequestMapping("/merchantCheckAcctList/queryPage")
-	public R queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent) {
+	@ApiOperation(value = "分页查询", notes = "分页查询商户对账单列表")
+	@GetMapping("/merchantCheckAcctList/queryPage" )
+	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
+	public R getReOrganFileLogPage(Page page, ReOrganFileLogReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryMerchantCheckAcctList(page,bizContent));
 	}
 
@@ -108,9 +132,9 @@ public class FrontManagerReconController {
 	 * @return
 	 */
 	@Inner(false)
-	@RequestMapping("/merchantCheckAcctFile/downLoad")
-	public R downLoadMerchantCheckAcctFile(String billFileName) {
-		return R.ok(frontManagerReconManager.downLoadMerchantCheckAcctFile(billFileName));
+	@GetMapping("/merchantCheckAcctFile/downLoad/{billFileName}")
+	public void downLoadMerchantCheckAcctFile(String billFileName, HttpServletResponse response) {
+		frontManagerReconManager.downLoadMerchantCheckAcctFile(billFileName,response);
 	}
 
 

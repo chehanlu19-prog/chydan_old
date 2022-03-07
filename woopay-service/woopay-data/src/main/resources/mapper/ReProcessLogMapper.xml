@@ -43,4 +43,24 @@
 		FROM re_process_log
 		where recon_date=#{reconDate} and (processNode = '01' and processStatus = '02') or (processNode = '02' and processStatus = '03')
 	</select>
+
+	<select id="queryReprocessList" resultType="com.sunyard.woopay.data.dto.resp.ReProcessRespDto">
+		SELECT a.*,b.error_msg
+		FROM re_process_log a left join re_process_dtl_log b on a.process_id=b.process_id and a.process_node=b.node_type
+		<where>
+			<if test="reProcessReqDto.reconStartDate!=null and reProcessReqDto.reconStartDate!=''">
+				and recon_date &gt;= #{reProcessReqDto.reconStartDate}
+			</if>
+			<if test="reProcessReqDto.reconEndDate!=null and reProcessReqDto.reconEndDate!=''">
+				and recon_date &lt;= #{reProcessReqDto.reconEndDate}
+			</if>
+			<if test="reProcessReqDto.processNode!=null and reProcessReqDto.processNode!=''">
+				and process_node = #{reProcessReqDto.processNode}
+			</if>
+			<if test="reProcessReqDto.processStatus!=null and reProcessReqDto.processStatus!=''">
+				and process_status = #{reProcessReqDto.processStatus}
+			</if>
+		</where>
+		ORDER BY created_time DESC
+	</select>
 </mapper>
