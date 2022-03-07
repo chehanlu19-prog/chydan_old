@@ -366,6 +366,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
      */
     @Override
     public ApiRespDto authRisk(ApiReqDto<CustomerAuthDto> apiReqDto) {
+        log.info("实名-三要素认证(风控)----------------开始处理");
         //校验参数
         apiReqDto.validateParam();
         CustomerAuthDto authDto = apiReqDto.getContent();
@@ -384,53 +385,68 @@ public class CoreCustomerServiceImpl implements CustomerService {
         log.info("根据实名三要素进行数据匹配,{}", infoDto);
         CoreCustomerInf customerInf = getByAuthThree(infoDto);
         log.info("实名三要素匹配到的客户信息,{}", customerInf);
-        if(coreCustomerInf==null){
+        if(customerInf==null){
             log.info("根据实名三要素进行数据匹配---不存在首次使用，去调实名认证接口");
-            apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
-            if(apiRespContentDto.getResult().equals("success")){
-                updateCustomerSucc(coreCustomerInf,infoDto,null);
-                apiRespContentDto.setResult("S");
-                log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
-                writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
-                return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+            if (Integer.parseInt(coreCustomerInf.getErrAuthNum()) < 3) {
+                //不存在或者失败次数少于3
+                coreCustomerInf.setErrAuthNum(coreCustomerInf.getErrAuthNum());
+                apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
+                if(apiRespContentDto.getResult().equals("success")){
+                    updateCustomerSucc(coreCustomerInf,infoDto,null);
+                    apiRespContentDto.setResult("S");
+                    log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
+                    intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto));
+                    return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+                }else {
+                    writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
+                    return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+                }
             }else {
-                writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
-                return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
-            }
-        }
-        if (customerInf.getRealNameStatus().equals("00")) {
-            //存在实名信息
-            log.info("已经存在实名通过的账号--返回实名通过，调人脸再次处理");
-            apiRespContentDto.setResult("S");
-            apiRespContentDto.setResultMsg("实名认证通过");
-            coreCustomerInf.setErrAuthNum(customerInf.getErrAuthNum());
-            updateCustomerSucc(coreCustomerInf,infoDto,null);
-            writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
-            return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
-        }
-        if (Integer.parseInt(customerInf.getErrAuthNum()) < 3) {
-            //不存在或者失败次数少于3
-            coreCustomerInf.setErrAuthNum(customerInf.getErrAuthNum());
-            apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
-            if(apiRespContentDto.getResult().equals("success")){
-                updateCustomerSucc(coreCustomerInf,infoDto,null);
-                apiRespContentDto.setResult("S");
-                log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
-                writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
-                return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
-            }else {
-                writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
+                //存在且时间段内失败次数大于
+                log.info("存在且时间段内失败次数大于N");
+                apiRespContentDto.setResult(BizDealError.CR_AUTH_NUM_EXCE.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_NUM_EXCE.getMsg());
+                coreCustomerInf.setErrCode(BizDealError.CR_AUTH_NUM_EXCE.getCode());
+                updateCustmerInf(coreCustomerInf);
+                intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto));
                 return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
             }
         }else {
-            //存在且时间段内失败次数大于
-            log.info("存在且时间段内失败次数大于N");
-            apiRespContentDto.setResult(BizDealError.CR_AUTH_NUM_EXCE.getCode());
-            apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_NUM_EXCE.getMsg());
-            coreCustomerInf.setErrCode(BizDealError.CR_AUTH_NUM_EXCE.getCode());
-            updateCustmerInf(coreCustomerInf);
-            writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
-            return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+            if (customerInf.getRealNameStatus().equals("00")) {
+                //存在实名信息
+                log.info("已经存在实名通过的账号--返回实名通过，调人脸再次处理");
+                apiRespContentDto.setResult("S");
+                apiRespContentDto.setResultMsg("实名认证通过");
+                coreCustomerInf.setErrAuthNum(customerInf.getErrAuthNum());
+                updateCustomerSucc(coreCustomerInf,infoDto,null);
+                intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto));
+                return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+            }else {
+                if (Integer.parseInt(customerInf.getErrAuthNum()) < 3) {
+                    //不存在或者失败次数少于3
+                    coreCustomerInf.setErrAuthNum(customerInf.getErrAuthNum());
+                    apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
+                    if(apiRespContentDto.getResult().equals("success")){
+                        updateCustomerSucc(coreCustomerInf,infoDto,null);
+                        apiRespContentDto.setResult("S");
+                        log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
+                        intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto));
+                        return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+                    }else {
+                        writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto);
+                        return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+                    }
+                }else {
+                    //存在且时间段内失败次数大于
+                    log.info("存在且时间段内失败次数大于N");
+                    apiRespContentDto.setResult(BizDealError.CR_AUTH_NUM_EXCE.getCode());
+                    apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_NUM_EXCE.getMsg());
+                    coreCustomerInf.setErrCode(BizDealError.CR_AUTH_NUM_EXCE.getCode());
+                    updateCustmerInf(coreCustomerInf);
+                    intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.REAL_NAME_AUTH.getCode(),JSONObject.toJSONString(authDto),apiRespContentDto));
+                    return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+                }
+            }
         }
 
     }
@@ -444,6 +460,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
      */
     @Override
     public ApiRespDto<ApiRespContentDto> faceRisk(ApiReqDto<CustomerFaceDto> apiReqDto) {
+        log.info("人脸认证(风控)----------------开始处理");
         //校验参数
         apiReqDto.validateParam();
         CustomerFaceDto customerFaceDto = apiReqDto.getContent();
@@ -458,7 +475,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             log.info("存在且时间段内失败次数大于N");
             apiRespContentDto.setResult(BizDealError.CR_AUTH_NUM_EXCE.getCode());
             apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_NUM_EXCE.getMsg());
-            writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto);
+            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
         if (coreCustomerInf.getFaceRecognition().equals("00")) {
@@ -466,7 +483,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             log.info("人脸已经通过");
             apiRespContentDto.setResult("S");
             apiRespContentDto.setResultMsg("人脸认证通过");
-            writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto);
+            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
         apiRespContentDto=invokingAuthFace(null,customerFaceDto,coreCustomerInf);
@@ -491,9 +508,12 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 CreditQuotaQueryRespDto creditQuotaQueryRespDto = responseDto.getBizContent();
                 if (StringUtils.equals(creditQuotaQueryRespDto.isResult(), "S")&&!inf.getCustomerId().equals(customerFaceDto.getCustomerId())) {
                    //更新实名认证结果，设置人脸认证结果，准入结果，额度设置为0返回“已存在其他认证通过用户，请使用该用户享受四次付”。
+                    log.info("更新实名认证结果，设置人脸认证结果，准入结果，额度设置为0返回“已存在其他认证通过用户，请使用该用户享受四次付”。");
                     apiRespContentDto.setResult(BizDealError.CR_AUTH_IS_EXIST.getCode());
                     apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_IS_EXIST.getMsg());
-                    writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto);
+                    intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
+                    coreCustomerInf.setCreditStatus(CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode());
+                    updateCustomerSucc(coreCustomerInf,null,customerFaceDto);
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }
 //                else{
@@ -502,10 +522,12 @@ public class CoreCustomerServiceImpl implements CustomerService {
             }
             apiRespContentDto.setResult("S");
             updateCustomerSucc(coreCustomerInf,null,customerFaceDto);
-            writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto);
+            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
+            log.info("人脸认证成功");
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }else {
-            writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto);
+            log.info("人脸认证失败，失败结果{}",apiRespContentDto);
+            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
     }
@@ -519,16 +541,19 @@ public class CoreCustomerServiceImpl implements CustomerService {
     private ApiRespContentDto invokingAuthFace(AuthInfo infoDto, CustomerFaceDto customerFaceDto,CoreCustomerInf coreCustomerInf) {
 
         RiskInterfaceReqDto riskInterfaceReqDto=new RiskInterfaceReqDto();
-        //TODO 操作记录写入数据库
-        CustOperateReqDto custOperateReqDto=new CustOperateReqDto();
-        riskInterfaceReqDto.setCustOperateReqDto(custOperateReqDto);
         if(infoDto!=null){
              riskInterfaceReqDto = makeAuthDto(infoDto);
         }else {
             riskInterfaceReqDto=makeFaceDto(customerFaceDto,coreCustomerInf);
         }
         ApiRespContentDto apiRespContentDto = new ApiRespContentDto();
-
+        //TODO 操作记录写入数据库
+        CustOperateReqDto custOperateReqDto=new CustOperateReqDto();
+        custOperateReqDto.setOperateId(sequence.nextNo());
+        custOperateReqDto.setInvokeType(InvokeTypeEnum.PAY_TO_RISK.getCode());
+        custOperateReqDto.setCustomerId(coreCustomerInf.getCustomerId());
+        custOperateReqDto.setHeadInfo(JSONObject.toJSONString(riskInterfaceReqDto));
+        riskInterfaceReqDto.setCustOperateReqDto(custOperateReqDto);
         try {
             //发送实名认证请求
             log.info("调风控接口实名/人脸认证入参：{}", riskInterfaceReqDto);
@@ -723,7 +748,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             coreCustomerInf.setIdCardInfo(JSONObject.toJSONString(authInfo));
             coreCustomerInf.setRealNameStatus("00");
         }
-        if(authInfo!=null){
+        if(customerFaceDto!=null){
             //TODO 后续需要将人脸图片上传至oss
 //            coreCustomerInf.setFaceImg(customerFaceDto.getFaceInfo());
             coreCustomerInf.setFaceRecognition("00");
@@ -755,6 +780,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if (customerInf == null) {
             custResultDto.setResult("F");
             custResultDto.setResultMsg("客户信息查询失败");
+            intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
         switch (customerInf.getRealNameStatus()) {
@@ -770,6 +796,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     custResultDto.setCustCreditStatus("00");//未实名
 //                    custResultDto.setCreditErrorCode(customerInf.getErrCode());
                 }
+                intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
+
                 return ApiRespDto.success(ResponseDto.successResp(custResultDto));
             default:
                 break;
@@ -788,6 +816,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     custResultDto.setCustCreditStatus("02");//未人脸
 //                    custResultDto.setCreditErrorCode(customerInf.getErrCode());
                 }
+                intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
                 return ApiRespDto.success(ResponseDto.successResp(custResultDto));
             default:
                 break;
@@ -798,6 +827,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if (responseDto.isFail()) {
             custResultDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
             custResultDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
+            intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
         CreditQuotaQueryRespDto creditQuotaQueryRespDto = responseDto.getBizContent();
@@ -808,27 +838,29 @@ public class CoreCustomerServiceImpl implements CustomerService {
         } else if(StringUtils.equals(creditQuotaQueryRespDto.isResult(), CreditStatusEnum.CREDIT_FAILD.getCode())){
             //授信失败
             custResultDto.setResult("S");
-            custResultDto.setCustCreditStatus("05");//授信成功
+            custResultDto.setCustCreditStatus("05");//授信失败
         }else {
             custResultDto.setResult("S");
             custResultDto.setCustCreditStatus("04");//未授信
         }
-
+        intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
         return ApiRespDto.success(ResponseDto.successResp(custResultDto));
     }
 
     //记录操作日志
-    private CustOperateReqDto writeLog(CoreCustomerInf coreCustomerInf,String type,String info,ApiRespContentDto apiRespContentDto){
+    private CustOperateLogReqDto writeLog(CoreCustomerInf coreCustomerInf,String type,String info,ApiRespContentDto apiRespContentDto){
         CustOperateLogReqDto custOperateLogReqDto=new CustOperateLogReqDto();
         custOperateLogReqDto.setCustomerId(coreCustomerInf.getCustomerId());
         custOperateLogReqDto.setOperateId(sequence.nextNo());
         custOperateLogReqDto.setHeadInfo(info);
         custOperateLogReqDto.setInvokeType(type);
         custOperateLogReqDto.setReqInfo(info);
+        custOperateLogReqDto.setInvokeStatus("01");
         custOperateLogReqDto.setInvokeDrctn(InvokeTypeEnum.APPLET_TO_PAY.getCode());
         custOperateLogReqDto.setRespInfo(JSONObject.toJSONString(apiRespContentDto));
         custOperateLogReqDto.setRespCode(apiRespContentDto.getResult());
         custOperateLogReqDto.setRespMsg(apiRespContentDto.getResultMsg());
-        intoFeign.custOperate(custOperateLogReqDto);
+        log.info("记录客户操作流水--{}",custOperateLogReqDto);
+        return  custOperateLogReqDto;
     }
 }
