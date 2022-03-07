@@ -21,19 +21,23 @@ import java.io.Serializable;
 @Data
 @ApiModel(value = "用户授信Dto")
 public class UserQuotaDto implements ApiReqContentDto, Serializable {
-	@NotNull
-    @ApiModelProperty(value = "申请类型(客户-C 商户-M)")
-    private String applyType;
+//	@NotNull
+//    @ApiModelProperty(value = "申请类型(客户-C 商户-M)")
+//    private String applyType;
 
 	@NotNull
     @ApiModelProperty(value = "用户号")
     private String userId;
 
-    @ApiModelProperty(value = "订单号")
-    private String orderId;
+//    @ApiModelProperty(value = "订单号")
+//    private String orderId;
 
-    @ApiModelProperty(value = "资方编号")
-    private String funderId;
+	@NotNull
+	@ApiModelProperty(value = "商户号")
+	private String merchantId;
+
+//    @ApiModelProperty(value = "资方编号")
+//    private String funderId;
 
 	@NotNull
 	@ApiModelProperty(value = "设备信息")
@@ -42,8 +46,8 @@ public class UserQuotaDto implements ApiReqContentDto, Serializable {
     @Override
     public void validateParam() {
 		ParamValidateUtils.validate(this);
-		if(StringUtils.isEmpty(this.funderId)&&"M".equals(this.applyType)){
-			throw new ParamValidateMissException(ApiError.LACK_FUNDER_ID);
-		}
+//		if(StringUtils.isEmpty(this.funderId)&&"M".equals(this.applyType)){
+//			throw new ParamValidateMissException(ApiError.LACK_FUNDER_ID);
+//		}
     }
 }

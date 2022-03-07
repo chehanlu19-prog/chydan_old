@@ -369,5 +369,8 @@ public class PayOrderQueryInfoRespDto  {
 	@ApiModelProperty("商品数量")
 	private String quantity;
 
+	@ApiModelProperty("支用状态")
+	private String riskSpendStatus;
+
 }
 

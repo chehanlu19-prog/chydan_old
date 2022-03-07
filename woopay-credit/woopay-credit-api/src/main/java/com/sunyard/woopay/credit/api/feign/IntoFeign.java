@@ -208,4 +208,10 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/inner/user/customer/query")
 	ResponseDto<CreditQuotaQueryRespDto> customerCreditQuery(@RequestBody CreditQuotaQueryReqDto req);
+	/*
+	 * 新增客户操作流水日志
+	 * @return
+	 */
+	@PostMapping("/credit/risk/customer/operate")
+	R custOperate(@RequestBody CustOperateLogReqDto req);
 }

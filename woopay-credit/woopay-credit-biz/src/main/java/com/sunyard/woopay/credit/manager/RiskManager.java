@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CanStageEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditBillStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -17,9 +18,14 @@ import com.sunyard.woopay.credit.dto.resp.AccessRespDto;
 import com.sunyard.woopay.credit.dto.resp.CustomerOrderRiskRespDto;
 import com.sunyard.woopay.credit.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
+import com.sunyard.woopay.credit.entity.CrCustomerOperateLog;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
-import com.sunyard.woopay.credit.exception.IntoException;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
+import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
+import com.sunyard.woopay.credit.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
+import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
+import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -50,7 +56,12 @@ public class RiskManager {
 
 	@Autowired
 	private CrIouInfoService crIouInfoService;
-
+	@Autowired
+	private CrRepaymentPlanService crRepaymentPlanService;
+	@Autowired
+	private CrUserCreditInfoService crUserCreditInfoService;
+	@Autowired
+	private CrCustomerOperateLogService crCustomerOperateLogService;
 	/**
 	 * 风控支用总入口
 	 * @param req
@@ -58,24 +69,18 @@ public class RiskManager {
 	 */
 	public R<RiskSpendRespDto> riskSpend(RiskSpendReqDto req) {
 		try {
-			RiskSpendRespDto respDto = new RiskSpendRespDto();
-			respDto.setCanStage(CanStageEnum.NO.getCode());
-			respDto.setAllowPay(CanStageEnum.NO.getCode());
-			if(!riskSpendByBizType(req,"00")){//风控 + 全额
-				return R.ok(respDto);
-			}
-			respDto.setAllowPay(CanStageEnum.YES.getCode());
 			if(CanStageEnum.NO.getCode().equals(req.getCanStage())){
-				return R.ok(respDto);
+				R allRiskSpend = riskSpendByBizType(req,"00");
+				if(allRiskSpend.isFail()){
+					return R.failed(allRiskSpend.getMsg());
+				}
+				return R.ok();
 			}
-			if(!riskSpendByBizType(req,"01")){ //风控 + 分期主动
-				respDto.setAllowPay(CanStageEnum.NO.getCode());
-				return R.ok(respDto);
+			R stageRiskSpend = riskSpendByBizType(req,"01");
+			if(stageRiskSpend.isFail()){
+				return R.failed(stageRiskSpend.getMsg());
 			}
-			if(riskSpendByBizType(req,"02")) { //风控 + 分期被动
-				respDto.setCanStage(CanStageEnum.YES.getCode());
-			}
-			return R.ok(respDto);
+			return R.ok();
 		}catch (Exception e) {
 			log.error("调信贷支用服务失败！", e);
 			return R.failed("调信贷支用服务失败！");
@@ -87,21 +92,35 @@ public class RiskManager {
 	 * @param req
 	 * @return
 	 */
-	public boolean riskSpendByBizType(RiskSpendReqDto req,String type){
+	public R riskSpendByBizType(RiskSpendReqDto req,String type){
 		try {
 			RiskInterfaceReqDto riskReqDto =riskInterfaceReqDto(req,type);
+			if(null == riskReqDto){
+				log.info("组装风控请求参数异常");
+				return R.failed("组装风控请求参数异常");
+			}
+			CustOperateReqDto custOperateReqDto = new CustOperateReqDto();
+			custOperateReqDto.setCustomerId(req.getCustomerId());
+			custOperateReqDto.setOrderId(req.getOrderId());
+			if("00".equals(type)){
+				custOperateReqDto.setInvokeType(InvokeTypeEnum.FULL_PAYMENT.getCode());
+			}else{
+				custOperateReqDto.setInvokeType(InvokeTypeEnum.STAGE_PAYMENT.getCode());
+			}
 			RiskInterfaceRespDto result = risk(riskReqDto);
 			if(result == null || !result.getRecode().equals("00000000")){
-				throw new IntoException("调风控接口支用失败!");
+				log.info("风控系统异常");
+				return R.failed("风控系统异常，请联系客服处理");
 			}
 			AccessRespDto accessRespDto = ConvertUtils.convertData(result.getData(),AccessRespDto.class);
 			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
-				return false;
+				log.info("风控拒绝！");
+				return R.failed(accessRespDto.getRiskDecisionNote1());
 			}
-			return true;
+			return R.ok();
 		} catch (Exception e) {
-			log.error("全额付,调风控接口支用失败!", e);
-			throw new IntoException("全额付,调风控接口支用失败!");
+			log.error("调风控接口支用失败!", e);
+			return R.failed("调风控接口支用失败");
 		}
 	}
 
@@ -116,43 +135,89 @@ public class RiskManager {
 		if("00".equals(type)){ //全额 支用
 			riskInterfaceReqDto.setProdCode("WoopayDisburse");
 			riskInterfaceReqDto.setScene("2");
-		}else if("01".equals(type) || "02".equals(type)){ //分期主动 支用
+		}else if("01".equals(type)){ //分期主动 支用
 			//默认无逾期
 			String zrLoanOvd = "0";
+			int nowClearOrdNum = 0;//当前清账订单数(所有订单完成笔数还是分期订单完成笔数)
+			int nowLoanOrdNum = 0;//在途订单数
+			int nowLgtOvdDay = 0;//在途最长逾期天数
 			List<HistoryDataDto> list = new ArrayList<>();
 			//根据客户号查询借据表
 			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+//			queryWrapper.eq("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			queryWrapper.eq("customer_id",req.getCustomerId());
-			queryWrapper.notIn("bill_status", CreditBillStatusEnum.REPAID.getCode(),CreditBillStatusEnum.REFUND_SUCCESS.getCode());
+//			queryWrapper.notIn("bill_status", CreditBillStatusEnum.REPAID.getCode(),CreditBillStatusEnum.REFUND_SUCCESS.getCode());
 			List<CrIouInfo> iouList = crIouInfoService.list(queryWrapper);
 			if(!iouList.isEmpty()) {
 				for (CrIouInfo crIouInfo : iouList) {
-					HistoryDataDto historyDataDto = new HistoryDataDto();
-					historyDataDto.setHisLoanTime(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD hh24:mm:ss")));
-					historyDataDto.setHisLoanAmount(crIouInfo.getBorrowAmt().toString());
-					historyDataDto.setHisLoanImei("");
-					historyDataDto.setHisLoanIp("");
-					list.add(historyDataDto);
-					if (CreditRepayStatusEnum.OVERDUE.getCode().equals(crIouInfo.getBillStatus())) {
-						zrLoanOvd = "1";
+					if(CreditBillStatusEnum.REPAID.getCode().equals(crIouInfo.getBillStatus()) &&
+							CreditBillStatusEnum.REFUND_SUCCESS.getCode().equals(crIouInfo.getBillStatus())){
+						nowClearOrdNum = nowClearOrdNum+1;
+					}else{
+						nowLoanOrdNum = nowLoanOrdNum+1;
+					}
+					if(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyyMMdd")).equals(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")))){
+						HistoryDataDto historyDataDto = new HistoryDataDto();
+						historyDataDto.setHisLoanTime(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD hh24:mm:ss")));
+						historyDataDto.setHisLoanAmount(crIouInfo.getBorrowAmt().toString());
+						historyDataDto.setHisLoanImei("");
+						historyDataDto.setHisLoanIp("");
+						list.add(historyDataDto);
+					}
+//					if (CreditRepayStatusEnum.OVERDUE.getCode().equals(crIouInfo.getBillStatus())) {
+//						zrLoanOvd = "1";
+//						//查询逾期还款计划
+//					}
+				}
+				//根据用户号查询还款计划
+				QueryWrapper repayWrapper = new QueryWrapper();
+				repayWrapper.eq("customer_id",req.getCustomerId());
+				repayWrapper.in("repay_status", CreditRepayStatusEnum.OVERDUE.getCode());
+				List<CrRepaymentPlan> repayList = crRepaymentPlanService.list(repayWrapper);
+				if(!repayList.isEmpty()){
+					zrLoanOvd = "1";
+					int lgtOveDay = 0;
+					for (CrRepaymentPlan repaymentPlan : repayList) {
+						lgtOveDay = repaymentPlan.getOverdueDay();
+						if(lgtOveDay > nowLgtOvdDay){
+							nowLgtOvdDay = lgtOveDay;
+						}
 					}
 				}
 			}
-			riskInterfaceReqDto.setHistoryData(list);
-			if("01".equals(type)){//分期主动 支用
-				riskInterfaceReqDto.setProdCode("WoopayDisburse4Initiative");
-				riskInterfaceReqDto.setScene("2");
-				LoanDataDto loanDataDto = new LoanDataDto();
-				loanDataDto.setCreditAmount(req.getDefaultQuota());//授信金额
-				loanDataDto.setLoanAmount(req.getLoanAmount());//贷款金额
-				riskInterfaceReqDto.setLoanData(loanDataDto);
-			}else{//分期被动 支用
-				riskInterfaceReqDto.setProdCode("WoopayDisburse4Passive");
-				riskInterfaceReqDto.setScene("2");
-				StatDataDto statDataDto = new StatDataDto();
-				statDataDto.setZrLoanOvd(zrLoanOvd);//是否有贷款当前逾期0：否 1：是
+			CrUserCreditInfo userCreditInfo =crUserCreditInfoService.queryUserCrInfo("C",req.getCustomerId());
+			if(null == userCreditInfo){
+				return null;
 			}
+			riskInterfaceReqDto.setHistoryData(list);
+			riskInterfaceReqDto.setProdCode("WoopayDisburse4Initiative");
+			riskInterfaceReqDto.setScene("2");
+			LoanDataDto loanDataDto = new LoanDataDto();
+			if(null != userCreditInfo.getDefaultQuota()){
+				loanDataDto.setCreditAmount(userCreditInfo.getDefaultQuota().toString());//授信金额
+			}
+			loanDataDto.setLoanAmount(req.getLoanAmount());//贷款金额
+			riskInterfaceReqDto.setLoanData(loanDataDto);
+			StatDataDto statDataDto = new StatDataDto();
+			statDataDto.setBizScenes(req.getBizScenes());//支付场景
+			statDataDto.setNowClearOrdNum(String.valueOf(nowClearOrdNum));//清账订单数
+			statDataDto.setNowLoanOrdNum(String.valueOf(nowLoanOrdNum));//在途订单数
+			statDataDto.setNowLgtOvdDay(String.valueOf(nowLgtOvdDay));//在途最长逾期天数
+			statDataDto.setZrLoanOvd(zrLoanOvd);//是否有贷款当前逾期0：否 1：是
+
+//			if("01".equals(type)){//分期主动 支用
+//				riskInterfaceReqDto.setProdCode("WoopayDisburse4Initiative");
+//				riskInterfaceReqDto.setScene("2");
+//				LoanDataDto loanDataDto = new LoanDataDto();
+//				loanDataDto.setCreditAmount(req.getDefaultQuota());//授信金额
+//				loanDataDto.setLoanAmount(req.getLoanAmount());//贷款金额
+//				riskInterfaceReqDto.setLoanData(loanDataDto);
+//			}else{//分期被动 支用
+//				riskInterfaceReqDto.setProdCode("WoopayDisburse4Passive");
+//				riskInterfaceReqDto.setScene("2");
+//				StatDataDto statDataDto = new StatDataDto();
+//				statDataDto.setZrLoanOvd(zrLoanOvd);//是否有贷款当前逾期0：否 1：是
+//			}
 		}
 		riskInterfaceReqDto.setRequestNo(sequence.nextNo());
 		CommonDateDto commonDateDto = new CommonDateDto();
@@ -174,6 +239,10 @@ public class RiskManager {
 	public RiskInterfaceRespDto risk(RiskInterfaceReqDto riskReqDto) throws Exception {
 		RiskInterfaceRespDto riskInterfaceRespDto = new RiskInterfaceRespDto();
 		try{
+			//记录操作流水日志
+			CustOperateLogReqDto custOperateReqDto = new CustOperateLogReqDto();
+			BeanUtils.copyProperties(riskReqDto.getCustOperateReqDto(),custOperateReqDto);
+			custOperateReqDto.setInvokeStatus(InvokeTypeEnum.INVOKE_SUCC.getCode());
 			JSONObject request = new JSONObject();
 			//报文头
 			request.put("globalSerialNo",sequence.nextNo());
@@ -235,10 +304,22 @@ public class RiskManager {
 			log.info("调风控接口出参：{}",respJson);
 			//返回参数
 			riskInterfaceRespDto = respJson.toJavaObject(RiskInterfaceRespDto.class);
+
 			log.info("返回参数{}"+riskInterfaceRespDto);
 			if(!riskInterfaceRespDto.getRecode().equals("00000000")){
-				return null;
+				custOperateReqDto.setInvokeStatus(InvokeTypeEnum.INVOKE_FAILD.getCode());
 			}
+			AccessRespDto accessRespDto = ConvertUtils.convertData(riskInterfaceRespDto.getData(),AccessRespDto.class);
+			log.info("调风控接口授信出参：{}",accessRespDto);
+			if(!accessRespDto.getDecisionResult().equals("1")) {//1 通过 2 拒绝 3 人工（暂不输出）
+				custOperateReqDto.setRespCode(accessRespDto.getRiskDecisionNote3());
+				custOperateReqDto.setRespMsg(accessRespDto.getRiskDecisionNote1());
+			}
+			custOperateReqDto.setInvokeDrctn(InvokeTypeEnum.PAY_TO_RISK.getCode());
+			custOperateReqDto.setReqInfo(request.toString());
+			custOperateReqDto.setRespInfo(String.valueOf(respJson));
+			custOperate(custOperateReqDto);
+
 			System.out.println("响应结果:" + respJson);
 		}catch(Exception e){
 			log.error("调风控接口，发送请求失败！！！", e);
@@ -262,4 +343,30 @@ public class RiskManager {
 		}
 	}
 
+	/**
+	 * 新增客户操作流水日志
+	 */
+	public R custOperate(CustOperateLogReqDto req) {
+		try{
+			log.info("新增客户操作流水日志入参{}"+req);
+			req.validateParam();
+			CrCustomerOperateLog customerOperateLog = new CrCustomerOperateLog();
+			BeanUtils.copyProperties(req,customerOperateLog);
+			customerOperateLog.setOperateId(sequence.nextNo());
+			if(null != req.getHeadInfo()){
+				customerOperateLog.setHeadInfo(JSONUtil.toJsonStr(req.getHeadInfo()));
+			}
+			if(null != req.getReqInfo()){
+				customerOperateLog.setReqInfo(JSONUtil.toJsonStr(req.getReqInfo()));
+			}
+			if(null != req.getRespInfo()){
+				customerOperateLog.setRespInfo(JSONUtil.toJsonStr(req.getRespInfo()));
+			}
+			crCustomerOperateLogService.save(customerOperateLog);
+			return R.ok();
+		}catch (Exception e){
+			log.error("新增客户操作流水异常！！！", e);
+			return R.failed("新增客户操作流水异常"+e.getMessage());
+		}
+	}
 }
