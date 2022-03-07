@@ -107,7 +107,7 @@ public class RiskManager {
 			}else{
 				custOperateReqDto.setInvokeType(InvokeTypeEnum.STAGE_PAYMENT.getCode());
 			}
-			RiskInterfaceRespDto result = risk(riskReqDto,custOperateReqDto);
+			RiskInterfaceRespDto result = risk(riskReqDto);
 			if(result == null || !result.getRecode().equals("00000000")){
 				log.info("风控系统异常");
 				return R.failed("风控系统异常，请联系客服处理");
@@ -236,12 +236,12 @@ public class RiskManager {
 	 * @return
 	 * @throws Exception
 	 */
-	public RiskInterfaceRespDto risk(RiskInterfaceReqDto riskReqDto,CustOperateReqDto req) throws Exception {
+	public RiskInterfaceRespDto risk(RiskInterfaceReqDto riskReqDto) throws Exception {
 		RiskInterfaceRespDto riskInterfaceRespDto = new RiskInterfaceRespDto();
 		try{
 			//记录操作流水日志
 			CustOperateLogReqDto custOperateReqDto = new CustOperateLogReqDto();
-			BeanUtils.copyProperties(req,custOperateReqDto);
+			BeanUtils.copyProperties(riskReqDto.getCustOperateReqDto(),custOperateReqDto);
 			custOperateReqDto.setInvokeStatus(InvokeTypeEnum.INVOKE_SUCC.getCode());
 			JSONObject request = new JSONObject();
 			//报文头

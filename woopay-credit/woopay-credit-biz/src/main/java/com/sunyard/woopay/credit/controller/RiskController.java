@@ -7,6 +7,7 @@ import com.sunyard.woopay.credit.dto.req.CustOperateLogReqDto;
 import com.sunyard.woopay.credit.dto.req.CustOperateReqDto;
 import com.sunyard.woopay.credit.dto.req.RiskInterfaceReqDto;
 import com.sunyard.woopay.credit.dto.req.RiskSpendReqDto;
+import com.sunyard.woopay.credit.dto.resp.RiskInterfaceRespDto;
 import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.credit.manager.RiskManager;
 import io.swagger.annotations.ApiOperation;
@@ -31,9 +32,9 @@ public class RiskController {
 
 	@Inner(value = false)
 	@RequestMapping("/risk")
-	public R risk(@RequestBody RiskInterfaceReqDto riskReqDto, CustOperateReqDto req){
+	public R risk(@RequestBody RiskInterfaceReqDto riskReqDto){
 		try {
-			return R.ok(riskManage.risk(riskReqDto,req));
+			return R.ok(riskManage.risk(riskReqDto));
 		} catch (Exception e) {
 			log.info("调风控失败");
 			return R.failed("调风控失败");
