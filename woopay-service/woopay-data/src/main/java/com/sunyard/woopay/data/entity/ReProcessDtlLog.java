@@ -42,15 +42,9 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
-     */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
-
-    /**
      * 节点编号
      */
+	@TableId
     @ApiModelProperty(value="节点编号")
     private String nodeId;
 
