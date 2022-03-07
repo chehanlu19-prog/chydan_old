@@ -30,6 +30,8 @@ import java.util.List;
  */
 public interface ReProcessLogService extends IService<ReProcessLog> {
 
+	public List<ReProcessLog> queryGalleryReconData(String reconDate);
+
 	void processLogStart();
 
 	void processLogBatchStart(List billDate);

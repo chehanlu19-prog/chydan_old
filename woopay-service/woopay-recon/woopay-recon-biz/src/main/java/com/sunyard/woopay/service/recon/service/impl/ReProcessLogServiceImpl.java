@@ -23,12 +23,19 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
 import com.sunyard.woopay.service.recon.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -44,6 +51,11 @@ import java.util.*;
  */
 @Service
 public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReProcessLog> implements ReProcessLogService {
+
+	@Override
+	public List<ReProcessLog> queryGalleryReconData(String reconDate) {
+		return baseMapper.queryGalleryReconData(reconDate);
+	}
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
