@@ -46,7 +46,7 @@ public class ReTaskErrorLog extends Model<ReTaskErrorLog> {
      */
     @TableId
     @ApiModelProperty(value="主键")
-    private Integer id;
+    private String errorId;
 
     /**
      * 流程编号
