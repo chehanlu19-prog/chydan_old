@@ -46,18 +46,18 @@ public class ReProcessLogController {
 
     private final ReProcessLogService reProcessLogService;
 
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param reProcessLog 对账进度表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_view')" )
-    public R getReProcessLogPage(Page page, ReProcessLog reProcessLog) {
-        return R.ok(reProcessLogService.page(page, Wrappers.query(reProcessLog)));
-    }
+//    /**
+//     * 分页查询
+//     * @param page 分页对象
+//     * @param reProcessLog 对账进度表
+//     * @return
+//     */
+//    @ApiOperation(value = "分页查询", notes = "分页查询")
+//    @GetMapping("/page" )
+//    @PreAuthorize("@pms.hasPermission('generator_reprocesslog_view')" )
+//    public R getReProcessLogPage(Page page, ReProcessLog reProcessLog) {
+//        return R.ok(reProcessLogService.page(page, Wrappers.query(reProcessLog)));
+//    }
 
 
     /**

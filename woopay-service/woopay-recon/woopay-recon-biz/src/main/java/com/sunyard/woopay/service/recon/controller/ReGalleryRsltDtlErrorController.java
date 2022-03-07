@@ -46,18 +46,18 @@ public class ReGalleryRsltDtlErrorController {
 
     private final ReGalleryRsltDtlErrorService reGalleryRsltDtlErrorService;
 
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param reGalleryRsltDtlError 通道对账异常结果明细表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_regalleryrsltdtlerror_view')" )
-    public R getReGalleryRsltDtlErrorPage(Page page, ReGalleryRsltDtlError reGalleryRsltDtlError) {
-        return R.ok(reGalleryRsltDtlErrorService.page(page, Wrappers.query(reGalleryRsltDtlError)));
-    }
+//    /**
+//     * 分页查询
+//     * @param page 分页对象
+//     * @param reGalleryRsltDtlError 通道对账异常结果明细表
+//     * @return
+//     */
+//    @ApiOperation(value = "分页查询", notes = "分页查询")
+//    @GetMapping("/page" )
+//    @PreAuthorize("@pms.hasPermission('generator_regalleryrsltdtlerror_view')" )
+//    public R getReGalleryRsltDtlErrorPage(Page page, ReGalleryRsltDtlError reGalleryRsltDtlError) {
+//        return R.ok(reGalleryRsltDtlErrorService.page(page, Wrappers.query(reGalleryRsltDtlError)));
+//    }
 
 
     /**
