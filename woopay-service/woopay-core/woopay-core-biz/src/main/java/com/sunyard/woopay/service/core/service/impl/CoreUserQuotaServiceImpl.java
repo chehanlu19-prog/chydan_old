@@ -174,8 +174,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				quotaResult.setResultMsg(BizDealError.CR_SYS_RISK_ERROR.getMsg());
 			}else{
 				code = "S";
-				JSONObject quota = (JSONObject) JSONObject.toJSON(quotaResult);
-				msg = String.valueOf(quota);
+				msg = "usable:"+quotaResult.getUsableQuota()+",default:"+quotaResult.getDefaultQuota();
 				quotaResult.setResult("S");
 			}
 			saveCustOperateLog(null,quotaDto,"00",code,msg);
@@ -184,8 +183,6 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		saveCustOperateLog(null,quotaDto,"00",BizDealError.CR_ACCESS_FAILD.getCode(), BizDealError.CR_ACCESS_FAILD.getMsg());
 		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ACCESS_FAILD.getCode(), BizDealError.CR_ACCESS_FAILD.getMsg())));
     }
-
-
 
 	/**
 	 * 支用检查
@@ -238,11 +235,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_PAYMENT.getCode(), allRiskSpend.getMsg()));
 		}
 		if(riskControlDto.getOrderType().equals("00")){
-			R custOperate = saveCustOperateLog(riskControlDto,null,"01","S",null);
-			if(custOperate.isFail()){
-				return (ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_SAVE_CUST_OPERATE_FAILD.getCode(),BizDealError.CR_REFUSE_SAVE_CUST_OPERATE_FAILD.getMsg())));
-			}
-			return ResponseDto.successResp("S");
+			saveCustOperateLog(riskControlDto,null,"01","S",null);
+			return ResponseDto.successResp(new ApiRespContentDto("S","支用成功"));
 		}
 //		//2.授信成功，且可分期时，调信贷接口，判断额度是否足够
 //		//调信贷判断额度是否足够
@@ -296,9 +290,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ALL_UPDATE_ORDER_FAILD.getCode(), "更新订单信息失败：" + upResult.getMsg()));
 		}
 		saveCustOperateLog(riskControlDto,null,"01","S",null);
-		return ResponseDto.successResp("S");
+		return ResponseDto.successResp(new ApiRespContentDto("S","支用成功"));
 	}
-
 
 	/**
 	 * 支用记录客户操作日志
@@ -326,7 +319,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		custOperateLogReqDto.setInvokeDrctn(InvokeTypeEnum.APPLET_TO_PAY.getCode());
 		custOperateLogReqDto.setInvokeStatus(type);
 		custOperateLogReqDto.setRespCode(respCode);
-		custOperateLogReqDto.setRespInfo(respMsg);
+		custOperateLogReqDto.setRespMsg(respMsg);
 		log.info("记录客户操作日志入参：{}",custOperateLogReqDto);
 		R custOperate = intoFeign.custOperate(custOperateLogReqDto);
 		log.info("记录客户操作日志出参：{}",custOperate);
