@@ -1,13 +1,13 @@
 package com.sunyard.woopay.service.recon.controller;
 
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.service.recon.schedule.GalleryReconSchedule;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -25,6 +25,9 @@ public class ReconController {
 
     private final ReconFileService reconFileService;
 
+    @Autowired
+	private GalleryReconSchedule galleryReconSchedule;
+
     /**
      * 获取文件
      * @param bucket 桶名称
@@ -38,4 +41,14 @@ public class ReconController {
         reconFileService.getFile(bucket, fileName, response);
     }
 
+	/**
+	 * 通道对账
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "通道对账", notes = "通道对账")
+	@PostMapping("/galleryRecon")
+	public void galleryRecon() {
+		galleryReconSchedule.galleryReconTask();
+	}
 }

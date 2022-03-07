@@ -69,18 +69,16 @@ public class GalleryReconSchedule {
 			log.info("无可通道对账的对账进度！");
 		}
 		for(ReProcessLog reProcessLog : reProcessLogList){
+			//更新对账总进度 执行状态：执行中
+			reProcessLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
+			reProcessLog.setReconDate(LocalDateTime.now());
+			reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXECING.getCode());
+			reProcessLogService.updateById(reProcessLog);
+
 			//根据进度编号，查询对账进度明细表
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("process_id",reProcessLog.getProcessId());
 			ReProcessDtlLog reProcessDtlLog = reProcessDtlLogService.getOne(queryWrapper);
-
-			//更新对账总进度 执行状态：执行中
-			reProcessLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
-			reProcessLog.setReconDate(LocalDateTime.now());
-			reProcessLog.setStartTime(LocalDateTime.now());
-			reProcessLog.setEndTime(null);
-			reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXECING.getCode());
-			reProcessDtlLogService.updateById(reProcessDtlLog);
 
 			//如果不存在对账进度表，则生成对账进度表 执行状态：执行中
 			if(reProcessDtlLog == null){
@@ -90,7 +88,7 @@ public class GalleryReconSchedule {
 				newReProcessDtlLog.setNodeType(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
 				newReProcessDtlLog.setBillDate(reProcessLog.getBillDate());
 				newReProcessDtlLog.setReconDate(LocalDateTime.now());
-				reProcessDtlLog.setStartTime(LocalDateTime.now());
+				newReProcessDtlLog.setStartTime(LocalDateTime.now());
 				newReProcessDtlLog.setRetryNum("0");
 				newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
 				newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXECING.getCode());
@@ -168,9 +166,13 @@ public class GalleryReconSchedule {
 		log.info("plaintext:{}",plaintext);
 		//登记文件下载记录表
 
-		String fileName = downloadDto.getBillDate() + "_gallery.csv";
+		String fileName = downloadDto.getBillDate() + "_gallery.zip";
 		//将数据存放在临时目录
-		if(!string2File(fileContent,"src/main/resources/reconfile/"+fileName)){
+		/*if(!string2File(fileContent,"src/main/resources/reconfile/"+fileName)){
+			log.info("中金 对账数据生成文件失败");
+			return false;
+		} */
+		if(!string2File(fileContent,"C:/woopay/sunyardDoc/woopay/"+fileName)){
 			log.info("中金 对账数据生成文件失败");
 			return false;
 		}
