@@ -45,13 +45,14 @@ public class ReGalleryRsltDtl extends Model<ReGalleryRsltDtl> {
     /**
      * 主键
      */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
+//    @TableId
+//    @ApiModelProperty(value="主键")
+//    private Long id;
 
     /**
      * 通道对账明细编号
      */
+    @TableId
     @ApiModelProperty(value="通道对账明细编号")
     private String galleryDtlId;
 

@@ -24,8 +24,8 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReGalleryRsltDtlErrorMapper">
 
   <resultMap id="reGalleryRsltDtlErrorMap" type="com.sunyard.woopay.data.entity.ReGalleryRsltDtlError">
-                  <id property="id" column="id"/>
-                        <result property="galleryDtlErrId" column="gallery_dtl_err_id"/>
+                  <!--<id property="id" column="id"/>-->
+                        <id property="galleryDtlErrId" column="gallery_dtl_err_id"/>
                         <result property="processId" column="process_id"/>
                         <result property="nodeId" column="node_id"/>
                         <result property="orderId" column="order_id"/>

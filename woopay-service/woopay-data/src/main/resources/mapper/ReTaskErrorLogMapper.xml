@@ -24,7 +24,7 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReTaskErrorLogMapper">
 
   <resultMap id="reTaskErrorLogMap" type="com.sunyard.woopay.data.entity.ReTaskErrorLog">
-                  <id property="id" column="id"/>
+                  <id property="errorId" column="error_id"/>
                         <result property="processId" column="process_id"/>
                         <result property="reconScenes" column="recon_scenes"/>
                         <result property="billDate" column="bill_date"/>

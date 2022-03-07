@@ -47,7 +47,7 @@ public class ReStatisticsMch extends Model<ReStatisticsMch> {
      */
     @TableId
     @ApiModelProperty(value="主键")
-    private Integer id;
+    private String mchDataId;
 
     /**
      * 机构号

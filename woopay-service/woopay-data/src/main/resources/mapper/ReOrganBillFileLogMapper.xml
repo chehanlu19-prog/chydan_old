@@ -24,7 +24,7 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper">
 
   <resultMap id="reOrganFileLogMap" type="com.sunyard.woopay.data.entity.ReOrganBillFileLog">
-                  <id property="id" column="id"/>
+                  <id property="billId" column="bill_id"/>
                         <result property="organId" column="organ_id"/>
                         <result property="organType" column="organ_type"/>
                         <result property="fileType" column="file_type"/>
