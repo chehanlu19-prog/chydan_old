@@ -205,7 +205,6 @@ public class RiskManager {
 			statDataDto.setNowLgtOvdDay(String.valueOf(nowLgtOvdDay));//在途最长逾期天数
 			statDataDto.setZrLoanOvd(zrLoanOvd);//是否有贷款当前逾期0：否 1：是
 			riskInterfaceReqDto.setStatData(statDataDto);
-
 //			if("01".equals(type)){//分期主动 支用
 //				riskInterfaceReqDto.setProdCode("WoopayDisburse4Initiative");
 //				riskInterfaceReqDto.setScene("2");

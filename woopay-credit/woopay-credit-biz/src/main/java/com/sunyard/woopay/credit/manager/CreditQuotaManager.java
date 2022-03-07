@@ -215,8 +215,8 @@ public class CreditQuotaManager {
 			operate.eq("invoke_drctn",InvokeTypeEnum.PAY_TO_RISK.getCode());
 			List<CrCustomerOperateLog> customerOperateLogs = crCustomerOperateLogService.list(operate);
 			if(!customerOperateLogs.isEmpty() && customerOperateLogs.size()>3){
-				log.info("该客户准入次数已超过三次x");
-				return R.failed("该客户准入次数已超过三次！");
+				log.info("该客户准入次数已达到三次，不可再做准入");
+				return R.failed("该客户准入次数已达到三次，不可再做准入！");
 			}
 			log.info("更新授信状态为授信中");
 			updateCrUserInfo(creditInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
