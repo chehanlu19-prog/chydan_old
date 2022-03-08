@@ -151,7 +151,7 @@ public class RiskManager {
 			List<CrIouInfo> iouList = crIouInfoService.list(queryWrapper);
 			if(!iouList.isEmpty()) {
 				for (CrIouInfo crIouInfo : iouList) {
-					if(CreditBillStatusEnum.REPAID.getCode().equals(crIouInfo.getBillStatus()) &&
+					if(CreditBillStatusEnum.REPAID.getCode().equals(crIouInfo.getBillStatus()) ||
 							CreditBillStatusEnum.REFUND_SUCCESS.getCode().equals(crIouInfo.getBillStatus())){
 						nowClearOrdNum = nowClearOrdNum+1;
 					}else{
