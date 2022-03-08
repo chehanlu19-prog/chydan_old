@@ -34,7 +34,7 @@ import java.time.LocalDateTime;
  * @date 2022-03-06 15:04:44
  */
 @Data
-@TableName("re_organ_file_log")
+@TableName("re_organ_bill_file_log")
 @EqualsAndHashCode(callSuper = true)
 @ApiModel(value = "机构对账单文件表")
 public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
@@ -119,6 +119,12 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
      */
     @ApiModelProperty(value="文件编号")
     private String billFileId;
+
+	/**
+	 * 文件名称
+	 */
+	@ApiModelProperty(value="文件名称")
+	private String billFileName;
 
     /**
      * 创建时间

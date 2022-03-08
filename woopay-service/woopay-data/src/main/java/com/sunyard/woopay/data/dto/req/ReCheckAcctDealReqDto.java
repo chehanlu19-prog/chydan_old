@@ -13,7 +13,9 @@ import lombok.Data;
 @Data
 public class ReCheckAcctDealReqDto implements Validate{
 
-	private Long id;
+	private String galleryDtlErrId;
+
+	private String orderDtlId;
 
 	private String handlerStatus;
 

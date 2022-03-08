@@ -42,13 +42,6 @@ public class ReGalleryRsltDtlError extends Model<ReGalleryRsltDtlError> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
-     */
-//    @TableId
-//    @ApiModelProperty(value="主键")
-//    private Long id;
-
-    /**
      * 通道对账异常编号
      */
     @TableId
