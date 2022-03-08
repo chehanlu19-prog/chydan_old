@@ -63,8 +63,16 @@
             </resultMap>
 
 	<delete id="removeReOrderPlatData" >
-		delete from re_order_plat_data
+		delete from re_order_plat_data where bill_date = #{billDate}
 	</delete>
+
+	<select id="getOrderLogMax" resultType="int">
+		select count(*) from order_log_pay
+	</select>
+
+	<select id="getRefundMax" resultType="int">
+		select count(*) from order_log_refund
+	</select>
 
 	<insert id="insertReOrderPlatDataForOrder">
 		insert into re_order_plat_data

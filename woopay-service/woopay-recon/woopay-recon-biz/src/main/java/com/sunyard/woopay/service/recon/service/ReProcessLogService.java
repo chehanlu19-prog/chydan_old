@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.recon.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -32,7 +33,7 @@ public interface ReProcessLogService extends IService<ReProcessLog> {
 
 	public List<ReProcessLog> queryGalleryReconData(String reconDate);
 
-	void processLogStart();
+	void processLogStart(String startTime,String endTime);
 
-	void processLogBatchStart(List billDate);
+	void processLogBatchStart(List<Date> billDate);
 }

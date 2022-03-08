@@ -43,8 +43,16 @@
             </resultMap>
 
 	<delete id="removeReGalleryBillData">
-		delete from re_gallery_bill_data
+		delete from re_gallery_bill_data where bill_date = #{billDate}
 	</delete>
+
+	<select id="getSplitMax" resultType="int">
+		select count(*) from order_log_split
+	</select>
+
+	<select id="getGalleryMax" resultType="int">
+		select count(*) from order_log_gallery
+	</select>
 
 	<insert id="insertReGalleryBillDataForSplit">
 		insert into re_gallery_plat_data

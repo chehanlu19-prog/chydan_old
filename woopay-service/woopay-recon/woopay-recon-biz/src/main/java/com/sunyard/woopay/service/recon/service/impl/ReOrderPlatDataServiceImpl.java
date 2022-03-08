@@ -75,14 +75,25 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	}
 
 	@Override
-	public void removeReOrderPlatData() {
-		reOrderPlatDataMapper.removeReOrderPlatData();
+	public void removeReOrderPlatData(String billDate) {
+		reOrderPlatDataMapper.removeReOrderPlatData(billDate);
 	}
 
 	@Override
 	public R insertReOrderPlatDataForOrder(String processId) {
+		int success = 0;
+		int orderNum = reOrderPlatDataMapper.getOrderLogMax();
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
 		String billDay = billDay();
-		int success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDay,0,10);
+		for(int i=0;i>forSize;i++){
+			success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDay,num,1000);
+			num = 1000;
+		}
+		//success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDay,0,10);
 		if(success>0){
 			return R.ok();
 		}else {
@@ -92,8 +103,18 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 
 	@Override
 	public R insertReOrderPlatDataForReFund(String processId) {
+		int success = 0;
+		int orderNum = reOrderPlatDataMapper.getOrderLogMax();
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
 		String billDay = billDay();
-		int success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDay,0,10);
+		for(int i=0;i>forSize;i++){
+			success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDay,num,1000);
+			num += 1000;
+		}
 		if(success>0){
 			return R.ok();
 		}else {
@@ -115,11 +136,16 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	}
 
 	public static void main(String[] args) {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(new Date());
-		calendar.add(Calendar.DATE,-1);
-		Date date = calendar.getTime();
-		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
-		System.out.println(billDay);
+		int max = 3025;
+		int num = 0;
+		int forSize = 1;
+		if(max>1000){
+			forSize = max/1000;
+		}
+		for(int i = 0;i<forSize;i++){
+			System.out.println(num);
+			num += 1000+i;
+			//System.out.println(num);
+		}
 	}
 }

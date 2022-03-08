@@ -29,7 +29,7 @@ import com.sunyard.woopay.data.entity.ReGalleryPlatData;
  */
 public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 
-	void removeReGalleryPlatData();
+	void removeReGalleryPlatData(String billDate);
 
 	R insertReGalleryPlatDataForSplit(String processId);
 

@@ -34,7 +34,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.text.DateFormat;
+import java.text.ParseException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import java.text.SimpleDateFormat;
@@ -74,7 +77,13 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	private ReGalleryPlatDataService reGalleryPlatDataService;
 
 	@Override
-	public void processLogStart() {
+	public void processLogStart(String startTime,String endTime) {
+		//获取时间段
+		List<Date> dateList = new ArrayList<>();
+		if(startTime != null && endTime != null){
+			dateList = getDateList(startTime,endTime);
+		}
+
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("recon_date",LocalDateTime.now());
@@ -84,7 +93,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			//查询同步节点
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
-				checkStatus(processLog.getProcessStatus(),processLog.getProcessId());
+				DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+				String billDate = processLog.getBillDate().toLocalDate().format(fmt);
+				checkStatus(processLog.getProcessStatus(),processLog.getProcessId(),billDate);
 			}
 		} else {
 			//新建对账进度及对账节点明细
@@ -114,8 +125,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 	@Override
-	public void processLogBatchStart(List billDate) {
-		List list = new ArrayList();
+	public void processLogBatchStart(List<Date> billDate) {
+		List<Date> list = new ArrayList();
 		//检查传入的批量时间是否已对账
 		if(billDate != null && billDate.size()>0){
 			for(int i=0;i<billDate.size();i++){
@@ -125,11 +136,35 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				//未查询到对账记录
 				if(processLogList == null){
 					list.add(billDate.get(i));
-				}
-				//进行数据同步
+					//对未查询到记录的记账日期，进行数据同步，调用多线程
 
+				}
 			}
 		}
+	}
+
+	private List<Date> getDateList(String startTime,String endTime){
+		List<Date> days = new ArrayList<>();
+		DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
+		try{
+			Date start = dateFormat.parse(startTime);
+			Date end = dateFormat.parse(endTime);
+
+			Calendar tempStart = Calendar.getInstance();
+			tempStart.setTime(start);
+
+			Calendar tempEnd = Calendar.getInstance();
+			tempEnd.setTime(end);
+
+			tempEnd.add(Calendar.DATE,+1);
+			while (tempStart.before(tempEnd)){
+				days.add(tempStart.getTime());
+				tempStart.add(Calendar.DAY_OF_YEAR,1);
+			}
+		} catch (Exception e){
+			e.printStackTrace();
+		}
+		return null;
 	}
 
 	/**
@@ -186,7 +221,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 * @param status
 	 * @param processId
 	 */
-	private void checkStatus(String status,String processId){
+	private void checkStatus(String status,String processId,String billDate){
 
 		if("01".equals(status)){
 			log.debug("正在进行对账，请勿重复操作");
@@ -208,8 +243,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			dtlLog.setStatus("01");
 			reProcessDtlLogService.updateById(dtlLog);
 			//清除同步数据
-			reOrderPlatDataService.removeReOrderPlatData();
-			reGalleryPlatDataService.removeReGalleryPlatData();
+			reOrderPlatDataService.removeReOrderPlatData(billDate);
+			reGalleryPlatDataService.removeReGalleryPlatData(billDate);
 			//重新执行同步数据
 			R msg = reOrderPlatDataService.insertReOrderPlatDataForOrder(processId);
 			R msg1 = reOrderPlatDataService.insertReOrderPlatDataForReFund(processId);
@@ -237,5 +272,28 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	public static void main(String[] args) {
 		System.out.println(new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date()));
 		System.out.println(LocalDateTime.now());
+		String startTime = "20220103";
+		String endTime = "20220105";
+		List<Date> days = new ArrayList<>();
+		DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
+		try{
+			Date start = dateFormat.parse(startTime);
+			Date end = dateFormat.parse(endTime);
+
+			Calendar tempStart = Calendar.getInstance();
+			tempStart.setTime(start);
+
+			Calendar tempEnd = Calendar.getInstance();
+			tempEnd.setTime(end);
+
+			tempEnd.add(Calendar.DATE,+1);
+			while (tempStart.before(tempEnd)){
+				days.add(tempStart.getTime());
+				tempStart.add(Calendar.DAY_OF_YEAR,1);
+			}
+		} catch (Exception e){
+			e.printStackTrace();
+		}
+		System.out.println(days);
 	}
 }

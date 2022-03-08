@@ -43,14 +43,24 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	private ReGalleryPlatDataMapper reGalleryPlatDataMapper;
 
 	@Override
-	public void removeReGalleryPlatData() {
-		reGalleryPlatDataMapper.removeReGalleryBillData();
+	public void removeReGalleryPlatData(String billDate) {
+		reGalleryPlatDataMapper.removeReGalleryBillData(billDate);
 	}
 
 	@Override
 	public R insertReGalleryPlatDataForSplit(String processId) {
+		int success = 0;
+		int orderNum = reGalleryPlatDataMapper.getSplitMax();
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
 		String billDay = billDay();
-		int success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDay,0,10);
+		for(int i=0;i>forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDay,num,1000);
+			num = 1000;
+		}
 		if(success>0){
 			return R.ok();
 		}else {
@@ -60,8 +70,18 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 
 	@Override
 	public R insertReGalleryPlatDataForGallery(String processId) {
+		int success = 0;
+		int orderNum = reGalleryPlatDataMapper.getGalleryMax();
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
 		String billDay = billDay();
-		int success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDay,0,10);
+		for(int i=0;i>forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDay,num,1000);
+			num = 1000;
+		}
 		if(success>0){
 			return R.ok();
 		}else {

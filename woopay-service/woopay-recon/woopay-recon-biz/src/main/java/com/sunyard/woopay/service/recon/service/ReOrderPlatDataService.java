@@ -35,7 +35,7 @@ public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 
 	String DataSynchronizationBatch(List billDate);
 
-	void removeReOrderPlatData();
+	void removeReOrderPlatData(String billDate);
 
 	R insertReOrderPlatDataForOrder(String processId);
 

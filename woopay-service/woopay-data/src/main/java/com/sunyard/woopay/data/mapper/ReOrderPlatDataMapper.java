@@ -32,7 +32,11 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface ReOrderPlatDataMapper extends WoopayBaseMapper<ReOrderPlatData> {
 
-	void removeReOrderPlatData();
+	void removeReOrderPlatData(String billDate);
+
+	int getOrderLogMax();
+
+	int getRefundMax();
 
 	int insertReOrderPlatDataForOrder(@Param("processId") String processId,@Param("BillDay") String BillDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 

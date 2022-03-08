@@ -31,7 +31,11 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatData> {
 
-	void removeReGalleryBillData();
+	void removeReGalleryBillData(String billDate);
+
+	int getSplitMax();
+
+	int getGalleryMax();
 
 	int insertReGalleryBillDataForSplit(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
 
