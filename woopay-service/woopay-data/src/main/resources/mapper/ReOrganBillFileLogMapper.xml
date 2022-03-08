@@ -37,6 +37,7 @@
                         <result property="mktCnt" column="mkt_cnt"/>
                         <result property="mktAmt" column="mkt_amt"/>
                         <result property="billFileId" column="bill_file_id"/>
+	                    <result property="billFileName" column="bill_file_name"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>

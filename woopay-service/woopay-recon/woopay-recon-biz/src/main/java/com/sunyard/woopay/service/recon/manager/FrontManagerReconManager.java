@@ -3,7 +3,7 @@ package com.sunyard.woopay.service.recon.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.ReCheckAcctDealReqDto;
 import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
@@ -12,6 +12,7 @@ import com.sunyard.woopay.data.dto.req.ReProcessReqDto;
 import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
+import com.sunyard.woopay.service.recon.exception.BoaException;
 import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlErrorService;
 import com.sunyard.woopay.service.recon.service.ReHandlerErrorLogService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
@@ -19,10 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import javax.servlet.http.HttpServletResponse;
-import java.io.InputStream;
 import java.time.LocalDateTime;
 
 
@@ -83,10 +81,14 @@ public class FrontManagerReconManager {
 	 * 通道对账异常结果明细处理
 	 */
 	public boolean dealChnCheckAcctErrResultDetail(ReCheckAcctDealReqDto req) {
-		ReGalleryRsltDtlError reGalleryRsltDtlError = reGalleryRsltDtlErrorService.getById(req.getId());
+		if(StringUtils.isEmpty(req.getGalleryDtlErrId())){
+			throw new BoaException("no_galleryDtlErrId","通道对账异常编号不能为空");
+		}
+		ReGalleryRsltDtlError reGalleryRsltDtlError = reGalleryRsltDtlErrorService.getById(req.getGalleryDtlErrId());
 		reGalleryRsltDtlError.setHandlerStatus(req.getHandlerStatus());
 		//获取登录的用户信息
-		String userId = SecurityUtils.getUser().getId().toString();
+		String userId = "";
+//		userId = SecurityUtils.getUser().getId().toString();
 		//组装对账错误记录表信息
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByChn(reGalleryRsltDtlError,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
@@ -101,6 +103,7 @@ public class FrontManagerReconManager {
 	 */
 	private ReHandlerErrorLog packageReHandlerErrorLogByChn(ReGalleryRsltDtlError reGalleryRsltDtlError, String userId) {
 		ReHandlerErrorLog reHandlerErrorLog = new ReHandlerErrorLog();
+		reHandlerErrorLog.setHandlerId(StringUtils.createId());
 		reHandlerErrorLog.setReconScenes("01");
 		reHandlerErrorLog.setOrderId(reGalleryRsltDtlError.getOrderId());
 		reHandlerErrorLog.setGalleryOrderId(reGalleryRsltDtlError.getGalleryDtlErrId());
@@ -137,8 +140,9 @@ public class FrontManagerReconManager {
 	 */
 	public int dealOrderCheckAcctErrResultDetail(ReCheckAcctDealReqDto reCheckAcctDealReqDto){
 		//获取登录的用户信息
-		String userId = SecurityUtils.getUser().getId().toString();
-		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getId());
+		String userId = "";
+//		userId = SecurityUtils.getUser().getId().toString();
+		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getOrderDtlId());
 		reOrderDtlLog.setHandlerStatus(reCheckAcctDealReqDto.getHandlerStatus());
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByOrder(reOrderDtlLog,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
@@ -153,6 +157,7 @@ public class FrontManagerReconManager {
 	 */
 	private ReHandlerErrorLog packageReHandlerErrorLogByOrder(ReOrderDtlLog reOrderDtlLog, String userId) {
 		ReHandlerErrorLog reHandlerErrorLog = new ReHandlerErrorLog();
+		reHandlerErrorLog.setHandlerId(StringUtils.createId());
 		reHandlerErrorLog.setReconDate(reOrderDtlLog.getBillDate());
 		reHandlerErrorLog.setReconScenes("02");
 		reHandlerErrorLog.setOrderId(reOrderDtlLog.getOrderId());

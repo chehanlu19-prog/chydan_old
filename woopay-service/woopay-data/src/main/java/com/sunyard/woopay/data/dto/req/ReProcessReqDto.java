@@ -1,6 +1,7 @@
 package com.sunyard.woopay.data.dto.req;
 
 import com.sunyard.woopay.common.core.dto.Validate;
+import com.sunyard.woopay.data.entity.ReProcessLog;
 import lombok.Data;
 
 /**
@@ -11,7 +12,7 @@ import lombok.Data;
  * @Version 1.0
  */
 @Data
-public class ReProcessReqDto implements Validate {
+public class ReProcessReqDto extends ReProcessLog implements Validate {
 
 	/**
 	 * 执行开始日期
@@ -23,15 +24,6 @@ public class ReProcessReqDto implements Validate {
 	 */
 	private String reconEndDate;
 
-	/**
-	 * 节点进度
-	 */
-	private String processNode;
-
-	/**
-	 * 节点状态
-	 */
-	private String processStatus;
 
 	@Override
 	public void validateParam() {
