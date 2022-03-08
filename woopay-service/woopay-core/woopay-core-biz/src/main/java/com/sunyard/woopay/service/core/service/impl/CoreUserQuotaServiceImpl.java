@@ -201,10 +201,10 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.ORDER_QUERY_ERROR.getCode(),BizDealError.ORDER_QUERY_ERROR.getMsg()));
 		}
 		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
-		if(!riskControlDto.getUserId().equals(orderLogPay.getCustomerId())){
-			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CORE_USER_CHECK_FAILD.getCode(),BizDealError.CORE_USER_CHECK_FAILD.getMsg());
-			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_USER_CHECK_FAILD.getCode(), BizDealError.CORE_USER_CHECK_FAILD.getMsg()));
-		}
+//		if(!riskControlDto.getUserId().equals(orderLogPay.getCustomerId())){
+//			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CORE_USER_CHECK_FAILD.getCode(),BizDealError.CORE_USER_CHECK_FAILD.getMsg());
+//			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_USER_CHECK_FAILD.getCode(), BizDealError.CORE_USER_CHECK_FAILD.getMsg()));
+//		}
 
 		//2.根据用户号查询客户信息
 		CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(riskControlDto.getUserId());

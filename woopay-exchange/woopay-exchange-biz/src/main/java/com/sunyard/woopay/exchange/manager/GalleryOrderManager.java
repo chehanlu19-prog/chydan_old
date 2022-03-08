@@ -163,7 +163,7 @@ public class GalleryOrderManager {
 			throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
 		}
 		//校验订单是否调过支用，未做支用则不可下单 ---add by ali.lv 2022/03/06
-		if(!respDto.getRiskSpendStatus().equals("01")){
+		if(null == respDto.getRiskSpendStatus() || !respDto.getRiskSpendStatus().equals("01")){
 			log.info("该订单未做支用，不可下单");
 			throw new OrderPayDealException(OrderPayDealError.ORDER_RISK_SPEND_STATUS_ERROR);
 		}
