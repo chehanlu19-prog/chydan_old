@@ -1,5 +1,5 @@
 use woopayx;
-ALTER TABLE core_customer_inf add credit_status char(2)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT NULL COMMENT '授信状态' ;
+ALTER TABLE core_customer_inf add credit_status char(2)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT '00' COMMENT '授信状态' ;
 ALTER TABLE core_customer_inf add err_auth_num char(2)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT '0' COMMENT '实名失败次数' ;
 ALTER TABLE core_customer_inf add err_face_num char(2)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT '0' COMMENT '人脸失败次数' ;
 ALTER TABLE core_customer_inf add id_name varchar(32)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT '0' COMMENT '姓名' ;

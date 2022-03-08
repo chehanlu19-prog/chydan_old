@@ -858,7 +858,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             custResultDto.setDefaultQuota("0.00");
             custResultDto.setCustCreditStatus("04");//未授信
         }
-        if(customerInf.getCreditStatus().equals(CreditStatusEnum.CREDITED.getCode())){
+        if(customerInf.getCreditStatus()!=null&& customerInf.getCreditStatus().equals(CreditStatusEnum.CREDITED.getCode())){
             custResultDto.setCustCreditStatus("06");//授信成功
         }
         intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
