@@ -24,8 +24,8 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper">
 
   <resultMap id="reOrderPlatDataMap" type="com.sunyard.woopay.data.entity.ReOrderPlatData">
-                  <id property="id" column="id"/>
-                        <result property="platOrderDataId" column="plat_order_data_id"/>
+                  <!--<id property="id" column="id"/>-->
+                        <id property="platOrderDataId" column="plat_order_data_id"/>
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>

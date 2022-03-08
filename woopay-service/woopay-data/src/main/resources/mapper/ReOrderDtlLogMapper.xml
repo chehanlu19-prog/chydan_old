@@ -24,7 +24,7 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper">
 
   <resultMap id="reOrderDtlLogMap" type="com.sunyard.woopay.data.entity.ReOrderDtlLog">
-                  <id property="id" column="id"/>
+                  <id property="orderDtlId" column="order_dtl_id"/>
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>

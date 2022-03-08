@@ -47,7 +47,7 @@ public class ReHandlerErrorLog extends Model<ReHandlerErrorLog> {
      */
     @TableId
     @ApiModelProperty(value="主键")
-    private Integer id;
+    private String handlerId;
 
     /**
      * 对账日期

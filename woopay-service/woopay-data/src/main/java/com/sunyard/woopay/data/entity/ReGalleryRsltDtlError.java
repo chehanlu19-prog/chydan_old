@@ -46,13 +46,14 @@ public class ReGalleryRsltDtlError extends Model<ReGalleryRsltDtlError> {
     /**
      * 主键
      */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
+//    @TableId
+//    @ApiModelProperty(value="主键")
+//    private Long id;
 
     /**
      * 通道对账异常编号
      */
+    @TableId
     @ApiModelProperty(value="通道对账异常编号")
     private String galleryDtlErrId;
 

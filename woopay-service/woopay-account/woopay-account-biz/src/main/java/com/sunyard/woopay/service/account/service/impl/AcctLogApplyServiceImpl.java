@@ -148,7 +148,7 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
         // 更新绑卡流水为成功
         this.update(acctLogApply);
         BankAcctBindInfo bankAcctBindInfo = new BankAcctBindInfo();
-        bankAcctBindInfo.setBindLogId(acctLogApply.getApplyId());
+        bankAcctBindInfo.setBindLogId(acctLogApply.getGalleryBackId());
         // 提现绑卡
         bankAcctBindInfo.setBindType("0");
         bankAcctBindInfo.setBlngSrcTp(acctLogApply.getBlngSrcTp());

@@ -47,7 +47,7 @@ public class ReStatisticsPlat extends Model<ReStatisticsPlat> {
      */
     @TableId
     @ApiModelProperty(value="主键")
-    private Integer id;
+    private String platDataId;
 
     /**
      * 机构号

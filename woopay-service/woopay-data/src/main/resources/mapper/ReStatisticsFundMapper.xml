@@ -24,7 +24,7 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReStatisticsFundMapper">
 
   <resultMap id="reStatisticsFundMap" type="com.sunyard.woopay.data.entity.ReStatisticsFund">
-                  <id property="id" column="id"/>
+                  <id property="fundDataId" column="fund_data_id"/>
                         <result property="organId" column="organ_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="funderPayAmt" column="funder_pay_amt"/>
