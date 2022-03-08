@@ -470,6 +470,14 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if (coreCustomerInf == null) {
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户信息不存在")));
         }
+        if (!coreCustomerInf.getRealNameStatus().equals("00")) {
+            //实名未通过
+            log.info("实名未通过，请重新实名");
+            apiRespContentDto.setResult(BizDealError.CR_AUTH_NO_SAME_ERROR.getCode());
+            apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_NO_SAME_ERROR.getCode());
+            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
+            return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
+        }
         if (Integer.parseInt(coreCustomerInf.getErrFaceNum()) >= 3) {
             //存在且时间段内失败次数大于
             log.info("存在且时间段内失败次数大于N");
@@ -512,7 +520,8 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     apiRespContentDto.setResult(BizDealError.CR_AUTH_IS_EXIST.getCode());
                     apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_IS_EXIST.getMsg());
                     intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
-                    coreCustomerInf.setCreditStatus(CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode());
+                    //TODO 默认设置为授信通过
+                    coreCustomerInf.setCreditStatus(CreditStatusEnum.CREDITED.getCode());
                     updateCustomerSucc(coreCustomerInf,null,customerFaceDto);
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }
@@ -572,10 +581,13 @@ public class CoreCustomerServiceImpl implements CustomerService {
             }
             AccessRespDto accessRespDto = ConvertUtils.convertData(respDto.getData(), AccessRespDto.class);
             log.info("处理风控返回结果{}", accessRespDto);
-//            if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
-//
-//            }
-            apiRespContentDto = makeApiRespContentDto(accessRespDto, coreCustomerInf);
+            if(accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
+                //通过
+                apiRespContentDto.setResult("success");
+            }else {
+                //拒绝
+                apiRespContentDto = makeApiRespContentDto(accessRespDto, coreCustomerInf);
+            }
             return apiRespContentDto;
         } catch (Exception e) {
             log.error("系统异常:{}", e.getMessage());
@@ -612,16 +624,15 @@ public class CoreCustomerServiceImpl implements CustomerService {
      * @return
      */
     private RiskInterfaceReqDto makeFaceDto(CustomerFaceDto customerFaceDto, CoreCustomerInf coreCustomerInf) {
-        AuthInfo authInfo = BeanUtils.copyProperties(coreCustomerInf.getIdCardInfo(), AuthInfo.class);
         RiskInterfaceReqDto riskInterfaceReqDto = new RiskInterfaceReqDto();
         riskInterfaceReqDto.setScene("4");
         riskInterfaceReqDto.setProdCode("WoopayRLSB");
         riskInterfaceReqDto.setRequestNo(sequence.nextNo());
         CommonDateDto commonDateDto = new CommonDateDto();
-        commonDateDto.setCustomerName(authInfo.getName());
-        commonDateDto.setIdNo(authInfo.getIdNo());
+        commonDateDto.setCustomerName(coreCustomerInf.getIdName());
+        commonDateDto.setIdNo(coreCustomerInf.getIdNo());
 //        commonDateDto.setIdType("0");//身份证
-        commonDateDto.setMobile(authInfo.getPhoneNumber());
+        commonDateDto.setMobile(coreCustomerInf.getPhoneNumber());
         commonDateDto.setFaceInfo(customerFaceDto.getFaceInfo());
         riskInterfaceReqDto.setCommonData(commonDateDto);
 //        riskInterfaceReqDto.setAntifraudData(req.getOtherInfo());
@@ -650,9 +661,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             case "USER_INFO_INCON_WHITELIST":
                 //认证失败，但属于白名单客户--返回成功
                 log.info("认证失败，但属于白名单客户--返回成功");
+                AuthInfo authInfo=new AuthInfo();
+                updateCustomerSucc(coreCustomerInf,null,null);
 //                apiRespContentDto.setResult(BizDealError.CR_AUTH_NO_SAME_WHITELISTC.getCode());
 //                apiRespContentDto.setResult(BizDealError.CR_AUTH_NO_SAME_WHITELISTC.getMsg());
-                apiRespContentDto.setResult("S");
+                apiRespContentDto.setResult("success");
                 break;
             case "USER_INFO_INCON_NO_WHITELIST":
                 //认证失败，请使用本人手机号码认证
@@ -838,10 +851,15 @@ public class CoreCustomerServiceImpl implements CustomerService {
         } else if(StringUtils.equals(creditQuotaQueryRespDto.isResult(), CreditStatusEnum.CREDIT_FAILD.getCode())){
             //授信失败
             custResultDto.setResult("S");
+            custResultDto.setDefaultQuota("0.00");
             custResultDto.setCustCreditStatus("05");//授信失败
         }else {
             custResultDto.setResult("S");
+            custResultDto.setDefaultQuota("0.00");
             custResultDto.setCustCreditStatus("04");//未授信
+        }
+        if(customerInf.getCreditStatus()!=null&& customerInf.getCreditStatus().equals(CreditStatusEnum.CREDITED.getCode())){
+            custResultDto.setCustCreditStatus("06");//授信成功
         }
         intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
         return ApiRespDto.success(ResponseDto.successResp(custResultDto));
