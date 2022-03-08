@@ -443,7 +443,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		userQuotaResultDto.setResult("S");
 		userQuotaResultDto.setResultMsg("授信查询成功");
 //		return orderRiskControl(userQuotaDto,userQuotaResultDto);
-		return null;
+		return ResponseDto.successResp(userQuotaResultDto);
 	}
 
 	/**
