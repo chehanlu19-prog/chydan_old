@@ -107,6 +107,7 @@ public class RiskManager {
 			}else{
 				custOperateReqDto.setInvokeType(InvokeTypeEnum.STAGE_PAYMENT.getCode());
 			}
+			riskReqDto.setCustOperateReqDto(custOperateReqDto);
 			RiskInterfaceRespDto result = risk(riskReqDto);
 			if(result == null || !result.getRecode().equals("00000000")){
 				log.info("风控系统异常");
@@ -197,6 +198,9 @@ public class RiskManager {
 				loanDataDto.setCreditAmount(userCreditInfo.getDefaultQuota().toString());//授信金额
 			}
 			loanDataDto.setLoanAmount(req.getLoanAmount());//贷款金额
+			if(null != userCreditInfo.getUsableQuota()){
+				loanDataDto.setUsableAmount(userCreditInfo.getUsableQuota().toString());//可用金额
+			}
 			riskInterfaceReqDto.setLoanData(loanDataDto);
 			StatDataDto statDataDto = new StatDataDto();
 			statDataDto.setBizScenes(req.getBizScenes());//支付场景
