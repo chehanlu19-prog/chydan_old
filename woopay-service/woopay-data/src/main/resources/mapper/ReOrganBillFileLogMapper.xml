@@ -47,7 +47,7 @@
 		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,m_act_amt
 		FROM re_organ_bill_file_log
 		<where>
-			<if test="reOrganFileLogReqDto.reconStartDate!=null and reOrganFileLogReqDto.reconStartDate!=''">
+			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
 				and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
 			</if>
 			<if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">

@@ -76,6 +76,7 @@ public class FrontManagerReconManager {
 	 * @return
 	 */
 	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryRsltDtlError bizContent) {
+		//查询对账异常状态的记录
 		bizContent.setHandlerStatus("03");
 		return reGalleryRsltDtlErrorService.queryChnCheckAcctErrResultDetailList(page,bizContent);
 	}
@@ -128,7 +129,7 @@ public class FrontManagerReconManager {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq(bizContent.getProcessId()!=null,"process_id",bizContent.getProcessId())
 				.ge(bizContent.getBillStartDate()!=null,"bill_date",bizContent.getBillStartDate())
-				.le(bizContent.getBillEndDate()!=null,"bill_date",bizContent.getBillEndDate())
+				.lt(bizContent.getBillEndDate()!=null,"bill_date",bizContent.getBillEndDate())
 				.eq(bizContent.getHandlerStatus()!=null,"handler_status",bizContent.getHandlerStatus())
 				.eq(bizContent.getOrderId()!=null,"order_id",bizContent.getOrderId())
 				.eq(bizContent.getOrderType()!=null,"order_type",bizContent.getOrderType())
@@ -210,6 +211,11 @@ public class FrontManagerReconManager {
 		return reHandlerErrorLogService.save(reHandlerErrorLog);
 	}
 
+	/**
+	 * 交易统计及趋势列表查询接口
+	 * @param bizContent
+	 * @return
+	 */
 	public List<TransReportRespDto> transReportTrendqQueryList(ReOrganFileLogReqDto bizContent) {
 		return reOrganBillFileLogMapper.transReportTrendqQueryList(bizContent);
 	}
