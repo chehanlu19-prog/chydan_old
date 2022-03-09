@@ -22,6 +22,8 @@ import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 平台通道数据表
  *
@@ -41,4 +43,5 @@ public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatD
 
 	int insertReGalleryBillDataForGallery(@Param("processId") String processId, @Param("billDay") String billDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 
+	List<String> findPlatBillData(String nodeId);
 }

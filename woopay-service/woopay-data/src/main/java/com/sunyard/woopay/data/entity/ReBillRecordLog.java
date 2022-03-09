@@ -25,7 +25,9 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * 对账单文件记录表
@@ -58,13 +60,13 @@ public class ReBillRecordLog extends Model<ReBillRecordLog> {
      * 对账单日期
      */
     @ApiModelProperty(value="对账单日期")
-    private LocalDateTime billDate;
+    private LocalDate billDate;
 
     /**
      * 记录日期
      */
     @ApiModelProperty(value="记录日期")
-    private LocalDateTime recorddate;
+    private LocalDate recorddate;
 
     /**
      * 对账单类型：01-下载中金对账单文件  02-下载商户对账单文件  03-上传中金对账单文件

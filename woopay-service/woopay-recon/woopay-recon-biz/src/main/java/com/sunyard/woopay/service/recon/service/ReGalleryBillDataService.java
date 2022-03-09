@@ -20,6 +20,8 @@ package com.sunyard.woopay.service.recon.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.ReGalleryBillData;
 
+import java.util.List;
+
 /**
  * 通道账单数据表
  *
@@ -27,5 +29,7 @@ import com.sunyard.woopay.data.entity.ReGalleryBillData;
  * @date 2022-03-03 16:44:37
  */
 public interface ReGalleryBillDataService extends IService<ReGalleryBillData> {
+
+	List<String> findGalleryBillData(String nodeId);
 
 }
