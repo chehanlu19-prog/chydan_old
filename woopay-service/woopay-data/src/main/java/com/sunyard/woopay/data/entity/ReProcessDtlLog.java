@@ -24,6 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -63,13 +65,13 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
      * 账单日期
      */
     @ApiModelProperty(value="账单日期")
-    private LocalDateTime billDate;
+    private LocalDate billDate;
 
     /**
      * 执行日期
      */
     @ApiModelProperty(value="执行日期")
-    private LocalDateTime reconDate;
+    private LocalDate reconDate;
 
     /**
      * 执行开始时间
