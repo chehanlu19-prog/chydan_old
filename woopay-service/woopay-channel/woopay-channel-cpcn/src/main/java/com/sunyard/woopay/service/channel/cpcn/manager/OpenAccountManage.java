@@ -13,6 +13,7 @@ import com.sunyard.woopay.service.channel.dto.request.*;
 import com.sunyard.woopay.service.channel.dto.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import payment.api.tx.foundationaccount.*;
 import payment.api.tx.payroll.Tx4600Request;
@@ -37,6 +38,9 @@ public class OpenAccountManage {
 
     @Autowired
     private WoopayConfig woopayConfig;
+
+	@Value("${envir}")
+	private String envir;
 
     /**
      * @Method: photoCopyCollect
@@ -218,6 +222,7 @@ public class OpenAccountManage {
 		tx4641Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
 		//支付方式为网银支付为网银支付
 		tx4641Request.setPaymentWay("20");
+		tx4641Request.setRemark(envir);//备注支付环境
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4641Request);
         Tx4641Response tx4641ResDto = new Tx4641Response(result.getMessage(),result.getSignature());
 		log.info("解析应答数据:Code={}, plaintext={}",tx4641ResDto.getCode(),tx4641ResDto.getResponsePlainText());
@@ -255,6 +260,7 @@ public class OpenAccountManage {
 		tx4643Request.setInstitutionID(woopayConfig.getInstitutionID());
 		//确权方式
 		tx4643Request.setAcceptanceConfirmType(woopayConfig.getAcceptanceConfirmType());
+		tx4643Request.setRemark(envir);//备注支付环境
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4643Request);
         Tx4643Response tx4643ResDto = new Tx4643Response(result.getMessage(),result.getSignature());
 		log.info("解析应答数据:Code={}, plaintext={}",tx4643ResDto.getCode(),tx4643ResDto.getResponsePlainText());
