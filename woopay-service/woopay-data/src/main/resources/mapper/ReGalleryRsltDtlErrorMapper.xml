@@ -27,6 +27,8 @@
                   <!--<id property="id" column="id"/>-->
                         <id property="galleryDtlErrId" column="gallery_dtl_err_id"/>
                         <result property="processId" column="process_id"/>
+	                    <result property="reconDate" column="recon_date"/>
+	                    <result property="billDate" column="bill_date"/>
                         <result property="nodeId" column="node_id"/>
                         <result property="orderId" column="order_id"/>
                         <result property="orderType" column="order_type"/>

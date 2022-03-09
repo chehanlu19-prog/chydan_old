@@ -74,6 +74,7 @@ public class FrontManagerReconManager {
 	 * @return
 	 */
 	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryRsltDtlError bizContent) {
+		bizContent.setHandlerStatus("03");
 		return reGalleryRsltDtlErrorService.queryChnCheckAcctErrResultDetailList(page,bizContent);
 	}
 
@@ -181,9 +182,9 @@ public class FrontManagerReconManager {
 	 */
 	public IPage<ReOrganBillFileLog> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(bizContent.getFileType()!=null,"file_type",bizContent.getFileType())
-				.ge(bizContent.getBillStartDate()!=null,"bill_date",bizContent.getBillStartDate())
-				.le(bizContent.getBillEndDate()!=null,"bill_date",bizContent.getBillEndDate())
+		queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getFileType()),"file_type",bizContent.getFileType())
+				.ge(StringUtils.isNotEmpty(bizContent.getBillStartDate()),"bill_date",bizContent.getBillStartDate())
+				.lt(StringUtils.isNotEmpty(bizContent.getBillEndDate()),"bill_date",bizContent.getBillEndDate())
 				.orderByDesc("created_time");
 		return reOrganBillFileLogMapper.selectPage(page,queryWrapper);
 	}
