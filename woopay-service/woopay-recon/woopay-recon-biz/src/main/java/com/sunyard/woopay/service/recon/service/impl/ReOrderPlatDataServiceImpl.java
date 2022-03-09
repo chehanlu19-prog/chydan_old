@@ -78,7 +78,6 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 			success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDate,num,1000);
 			num += 1000;
 		}
-		//success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDay,0,10);
 		if(success>0){
 			return R.ok();
 		}else {
@@ -131,17 +130,4 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 		}
 	}
 
-	public static void main(String[] args) {
-		int max = 3025;
-		int num = 0;
-		int forSize = 1;
-		if(max>1000){
-			forSize = max/1000;
-		}
-		for(int i = 0;i<forSize;i++){
-			System.out.println(num);
-			num += 1000+i;
-			//System.out.println(num);
-		}
-	}
 }
