@@ -22,6 +22,7 @@ import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 import com.sunyard.woopay.data.mapper.ReGalleryBillDataMapper;
 import com.sunyard.woopay.data.mapper.ReGalleryPlatDataMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,7 @@ import java.util.Date;
  * @author li.xiang
  * @date 2022-03-03 16:44:37
  */
+@Slf4j
 @Service
 public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataMapper, ReGalleryPlatData> implements ReGalleryPlatDataService {
 
@@ -48,18 +50,19 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	}
 
 	@Override
-	public R insertReGalleryPlatDataForSplit(String processId) {
+	public R insertReGalleryPlatDataForSplit(String processId,String billDate) {
 		int success = 0;
-		int orderNum = reGalleryPlatDataMapper.getSplitMax();
+		int orderNum = reGalleryPlatDataMapper.getSplitMax(billDate);
+		log.info("orderNum===="+orderNum);
 		int num = 0;
 		int forSize = 1;
 		if(orderNum>1000){
 			forSize = orderNum/1000;
 		}
-		String billDay = billDay();
-		for(int i=0;i>forSize;i++){
-			success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDay,num,1000);
-			num = 1000;
+		log.info("forSize===="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDate,num,1000);
+			num += 1000;
 		}
 		if(success>0){
 			return R.ok();
@@ -69,18 +72,19 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	}
 
 	@Override
-	public R insertReGalleryPlatDataForGallery(String processId) {
+	public R insertReGalleryPlatDataForGallery(String processId,String billDate) {
 		int success = 0;
-		int orderNum = reGalleryPlatDataMapper.getGalleryMax();
+		int orderNum = reGalleryPlatDataMapper.getGalleryMax(billDate);
+		log.info("orderNum===="+orderNum);
 		int num = 0;
 		int forSize = 1;
 		if(orderNum>1000){
 			forSize = orderNum/1000;
 		}
-		String billDay = billDay();
-		for(int i=0;i>forSize;i++){
-			success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDay,num,1000);
-			num = 1000;
+		log.info("forSize===="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDate,num,1000);
+			num += 1000;
 		}
 		if(success>0){
 			return R.ok();
@@ -93,12 +97,12 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	 * 获取昨天日期
 	 * @return
 	 */
-	private String billDay(){
+	/*private String billDay(){
 		Calendar calendar = Calendar.getInstance();
 		calendar.setTime(new Date());
 		calendar.add(Calendar.DATE,-1);
 		Date date = calendar.getTime();
 		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
 		return billDay;
-	}
+	}*/
 }

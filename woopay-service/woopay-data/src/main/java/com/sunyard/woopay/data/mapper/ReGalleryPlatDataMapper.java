@@ -33,9 +33,9 @@ public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatD
 
 	void removeReGalleryBillData(String billDate);
 
-	int getSplitMax();
+	int getSplitMax(String billDate);
 
-	int getGalleryMax();
+	int getGalleryMax(String billDate);
 
 	int insertReGalleryBillDataForSplit(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
 

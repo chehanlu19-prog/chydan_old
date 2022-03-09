@@ -22,7 +22,7 @@ public class DataSynchronizationSchedule {
 	@Autowired
 	private ReProcessLogService reProcessLogService;
 
-	@XxlJob("DataSynchronization")
+	@XxlJob("DataSynchronizationHandler")
 	public void dataSynchronization(){
 		log.info("====》执行数据同步");
 		String param = XxlJobHelper.getJobParam(); // 获取参数

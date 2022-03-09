@@ -31,7 +31,7 @@ public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 
 	void removeReGalleryPlatData(String billDate);
 
-	R insertReGalleryPlatDataForSplit(String processId);
+	R insertReGalleryPlatDataForSplit(String processId,String billDate);
 
-	R insertReGalleryPlatDataForGallery(String processId);
+	R insertReGalleryPlatDataForGallery(String processId,String billDate);
 }

@@ -47,11 +47,11 @@
 	</delete>
 
 	<select id="getSplitMax" resultType="int">
-		select count(*) from order_log_split
+		select count(*) from order_log_split where trx_pay_time like CONCAT(#{BillDay},'%')
 	</select>
 
 	<select id="getGalleryMax" resultType="int">
-		select count(*) from order_log_gallery
+		select count(*) from order_log_gallery where trx_pay_time like CONCAT(#{BillDay},'%')
 	</select>
 
 	<insert id="insertReGalleryBillDataForSplit">
@@ -69,7 +69,7 @@
 			adjust_id,
 			split_amt,
 			split_type,
-			#{processId},#{billDay},'04' from order_log_split where split_status in ('3','4','5') and pyee_src_tp != pyer_src_tp and update_time like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+			#{processId},#{billDay},'04' from order_log_split where split_status in ('3','4','5') and pyee_src_tp != pyer_src_tp and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 	<insert id="insertReGalleryBillDataForGallery">
@@ -89,7 +89,7 @@
 			amt,
 			gallery_fee_amt,
 			trx_status,
-			#{processId},#{billDay} from order_log_gallery where update_time like CONCAT(#{BillDay},'%')limit #{pageOne},#{pageTwo}
+			#{processId},#{billDay} from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 </mapper>

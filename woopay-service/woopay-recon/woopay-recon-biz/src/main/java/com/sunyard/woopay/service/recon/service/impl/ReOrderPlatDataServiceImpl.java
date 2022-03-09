@@ -29,6 +29,7 @@ import com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,7 @@ import java.util.*;
  * @author li.xiang
  * @date 2022-03-03 16:44:37
  */
+@Slf4j
 @Service
 public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMapper, ReOrderPlatData> implements ReOrderPlatDataService {
 
@@ -80,18 +82,19 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	}
 
 	@Override
-	public R insertReOrderPlatDataForOrder(String processId) {
+	public R insertReOrderPlatDataForOrder(String processId,String billDate) {
 		int success = 0;
-		int orderNum = reOrderPlatDataMapper.getOrderLogMax();
+		int orderNum = reOrderPlatDataMapper.getOrderLogMax(billDate);
+		log.info("orderNum==="+orderNum);
 		int num = 0;
 		int forSize = 1;
 		if(orderNum>1000){
 			forSize = orderNum/1000;
 		}
-		String billDay = billDay();
-		for(int i=0;i>forSize;i++){
-			success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDay,num,1000);
-			num = 1000;
+		log.info("forSize==="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDate,num,1000);
+			num += 1000;
 		}
 		//success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDay,0,10);
 		if(success>0){
@@ -102,17 +105,18 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	}
 
 	@Override
-	public R insertReOrderPlatDataForReFund(String processId) {
+	public R insertReOrderPlatDataForReFund(String processId,String billDate) {
 		int success = 0;
-		int orderNum = reOrderPlatDataMapper.getOrderLogMax();
+		int orderNum = reOrderPlatDataMapper.getOrderLogMax(billDate);
+		log.info("orderNum==="+orderNum);
 		int num = 0;
 		int forSize = 1;
 		if(orderNum>1000){
 			forSize = orderNum/1000;
 		}
-		String billDay = billDay();
-		for(int i=0;i>forSize;i++){
-			success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDay,num,1000);
+		log.info("forSize==="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDate,num,1000);
 			num += 1000;
 		}
 		if(success>0){
@@ -120,19 +124,6 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 		}else {
 			return R.failed("退款订单流水同步失败");
 		}
-	}
-
-	/**
-	 * 获取昨天日期
-	 * @return
-	 */
-	private String billDay(){
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(new Date());
-		calendar.add(Calendar.DATE,-1);
-		Date date = calendar.getTime();
-		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
-		return billDay;
 	}
 
 	public static void main(String[] args) {

@@ -37,7 +37,7 @@ public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 
 	void removeReOrderPlatData(String billDate);
 
-	R insertReOrderPlatDataForOrder(String processId);
+	R insertReOrderPlatDataForOrder(String processId,String billDate);
 
-	R insertReOrderPlatDataForReFund(String processId);
+	R insertReOrderPlatDataForReFund(String processId,String billDate);
 }

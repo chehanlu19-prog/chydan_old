@@ -30,6 +30,7 @@ import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
 import com.sunyard.woopay.service.recon.service.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -52,6 +53,7 @@ import java.util.*;
  * @author li.xiang
  * @date 2022-03-03 16:44:37
  */
+@Slf4j
 @Service
 public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReProcessLog> implements ReProcessLogService {
 
@@ -76,10 +78,14 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	private ReGalleryPlatDataService reGalleryPlatDataService;
 
+	private String errorMsg="";
+
 	@Override
 	public void processLogStart(String startTime,String endTime) {
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		String billDate = fmt.format(LocalDateTime.now().minus(Period.ofDays(1)));
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
 		}
@@ -93,23 +99,36 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			//查询同步节点
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
-				DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-				String billDate = processLog.getBillDate().toLocalDate().format(fmt);
+				billDate = processLog.getBillDate().toLocalDate().format(fmt);
 				checkStatus(processLog.getProcessStatus(),processLog.getProcessId(),billDate);
 			}
 		} else {
 			//新建对账进度及对账节点明细
 			String processId = startNewReProcessLog();
 			//执行数据同步
-			R msg = reOrderPlatDataService.insertReOrderPlatDataForOrder(processId);
-			R msg1 = reOrderPlatDataService.insertReOrderPlatDataForReFund(processId);
-			R msg2 = reGalleryPlatDataService.insertReGalleryPlatDataForGallery(processId);
-			R msg3 = reGalleryPlatDataService.insertReGalleryPlatDataForSplit(processId);
-			String errorMsg = msg.getMsg()+msg1.getMsg()+msg2.getMsg()+msg3.getMsg();
+			R msg = reOrderPlatDataService.insertReOrderPlatDataForOrder(processId,billDate);
+			R msg1 = reOrderPlatDataService.insertReOrderPlatDataForReFund(processId,billDate);
+			R msg2 = reGalleryPlatDataService.insertReGalleryPlatDataForGallery(processId,billDate);
+			R msg3 = reGalleryPlatDataService.insertReGalleryPlatDataForSplit(processId,billDate);
+			if(msg.getMsg()!=null){
+				errorMsg = errorMsg +","+msg.getMsg();
+			}
+			if(msg1.getMsg()!=null){
+				errorMsg = errorMsg +","+msg1.getMsg();
+			}
+			if(msg2.getMsg()!=null){
+				errorMsg = errorMsg +","+msg2.getMsg();
+			}
+			if(msg3.getMsg()!=null){
+				errorMsg = errorMsg +","+msg3.getMsg();
+			}
+			errorMsg = errorMsg.substring(1,errorMsg.length());
 			if(msg.getCode()==0 && msg1.getCode()==0 &&msg2.getCode()==0 &&msg3.getCode()==0){
 				updateReProcessLog(processId,"02",errorMsg.trim());
+				errorMsg="";
 			} else {
 				updateReProcessLog(processId,"03",errorMsg.trim());
+				errorMsg="";
 				//通知
 				/*MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
 				Map<String,Object> templateParam = new HashMap<>();
@@ -246,15 +265,29 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			reOrderPlatDataService.removeReOrderPlatData(billDate);
 			reGalleryPlatDataService.removeReGalleryPlatData(billDate);
 			//重新执行同步数据
-			R msg = reOrderPlatDataService.insertReOrderPlatDataForOrder(processId);
-			R msg1 = reOrderPlatDataService.insertReOrderPlatDataForReFund(processId);
-			R msg2 = reGalleryPlatDataService.insertReGalleryPlatDataForGallery(processId);
-			R msg3 = reGalleryPlatDataService.insertReGalleryPlatDataForSplit(processId);
-			String errorMsg = msg.getMsg()+msg1.getMsg()+msg2.getMsg()+msg3.getMsg();
+			R msg = reOrderPlatDataService.insertReOrderPlatDataForOrder(processId,billDate);
+			R msg1 = reOrderPlatDataService.insertReOrderPlatDataForReFund(processId,billDate);
+			R msg2 = reGalleryPlatDataService.insertReGalleryPlatDataForGallery(processId,billDate);
+			R msg3 = reGalleryPlatDataService.insertReGalleryPlatDataForSplit(processId,billDate);
+			if(msg.getMsg()!=null){
+				errorMsg = errorMsg +","+msg.getMsg();
+			}
+			if(msg1.getMsg()!=null){
+				errorMsg = errorMsg +","+msg1.getMsg();
+			}
+			if(msg2.getMsg()!=null){
+				errorMsg = errorMsg +","+msg2.getMsg();
+			}
+			if(msg3.getMsg()!=null){
+				errorMsg = errorMsg +","+msg3.getMsg();
+			}
+			errorMsg = errorMsg.substring(1,errorMsg.length());
 			if(msg.getCode()==0 && msg1.getCode()==0 &&msg2.getCode()==0 &&msg3.getCode()==0){
 				updateReProcessLog(processId,"02",errorMsg.trim());
+				errorMsg="";
 			} else {
 				updateReProcessLog(processId,"03",errorMsg.trim());
+				errorMsg="";
 				//通知
 				/*MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
 				Map<String,Object> templateParam = new HashMap<>();
@@ -295,5 +328,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			e.printStackTrace();
 		}
 		System.out.println(days);
+
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		String billDate = fmt.format(LocalDateTime.now().minus(Period.ofDays(1)));
+		System.out.println(billDate);
 	}
 }
