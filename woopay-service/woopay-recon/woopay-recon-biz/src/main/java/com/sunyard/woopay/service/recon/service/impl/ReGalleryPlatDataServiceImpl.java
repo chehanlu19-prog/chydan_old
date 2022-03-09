@@ -31,6 +31,7 @@ import org.springframework.stereotype.Service;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 平台通道数据表
@@ -55,6 +56,9 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	private R insertReGalleryPlatDataForSplit(String processId,String billDate) {
 		int success = 0;
 		int orderNum = reGalleryPlatDataMapper.getSplitMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
 		log.info("orderNum===="+orderNum);
 		int num = 0;
 		int forSize = 1;
@@ -77,6 +81,9 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	private R insertReGalleryPlatDataForGallery(String processId,String billDate) {
 		int success = 0;
 		int orderNum = reGalleryPlatDataMapper.getGalleryMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
 		log.info("orderNum===="+orderNum);
 		int num = 0;
 		int forSize = 1;
@@ -113,6 +120,11 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 			galleryErrorMsg = galleryErrorMsg.substring(1,galleryErrorMsg.length());
 			return R.failed(galleryErrorMsg);
 		}
+	}
+
+	@Override
+	public List<String> findPlatBillData(String nodeId) {
+		return baseMapper.findPlatBillData(nodeId);
 	}
 
 	/**

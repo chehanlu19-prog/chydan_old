@@ -21,6 +21,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 
+import java.util.List;
+
 /**
  * 平台通道数据表
  *
@@ -36,4 +38,6 @@ public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 	R insertReGalleryPlatDataForGallery(String processId,String billDate);*/
 
 	R insertReGalleryPlatData(String processId,String billDate);
+
+	List<String> findPlatBillData(String nodeId);
 }
