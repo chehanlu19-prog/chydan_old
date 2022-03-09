@@ -138,4 +138,19 @@ public class FrontManagerReconController {
 	}
 
 
+
+	/**
+	 * 交易统计及趋势列表查询接口
+	 * @param bizContent 请求参数
+	 * @return
+	 */
+	@Inner(false)
+//	@ApiOperation(value = "交易统计查询", notes = "交易统计查询列表")
+	@GetMapping("/transReportTrend/queryList" )
+//	@PreAuthorize("@pms.hasPermission('recon_transReportTrend_view')" )
+	public R transReportTrendqQueryList(ReOrganFileLogReqDto bizContent) {
+		return R.ok(frontManagerReconManager.transReportTrendqQueryList(bizContent));
+	}
+
+
 }
