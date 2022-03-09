@@ -6,7 +6,7 @@ ALTER TABLE core_customer_inf add id_name varchar(32)  CHARACTER SET 'utf8mb4' C
 ALTER TABLE core_customer_inf add id_no varchar(64)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT NULL COMMENT '身份证号' ;
 ALTER TABLE core_customer_inf add err_code varchar(64)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT NULL COMMENT '失败原因' ;
 ALTER TABLE core_customer_inf add face_img varchar(128)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT NULL COMMENT '人脸图片(oss地址)' ;
-
+hais
 
 --将客户信息表 id_card_info 拆分成id_name id_no phone_number
 UPDATE core_customer_inf SET id_no=REPLACE(json_extract(ID_CARD_INFO,'$.idNo'),'"',''), id_name=REPLACE(json_extract(ID_CARD_INFO,'$.name'),'"','')
