@@ -18,8 +18,13 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
+import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
 import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 机构对账单文件表
@@ -29,5 +34,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface ReOrganBillFileLogMapper extends WoopayBaseMapper<ReOrganBillFileLog> {
+
+    List<TransReportRespDto> transReportTrendqQueryList(@Param("reOrganFileLogReqDto")ReOrganFileLogReqDto reOrganFileLogReqDto);
 
 }
