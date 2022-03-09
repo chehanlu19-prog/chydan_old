@@ -61,4 +61,121 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+	<delete id="removeReOrderPlatData" >
+		delete from re_order_plat_data where bill_date = #{billDate}
+	</delete>
+
+	<select id="getOrderLogMax" resultType="int">
+		select count(*) from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%')
+	</select>
+
+	<select id="getRefundMax" resultType="int">
+		select count(*) from order_log_refund where REFUND_TIME like CONCAT(#{BillDay},'%')
+	</select>
+
+	<insert id="insertReOrderPlatDataForOrder">
+		insert into re_order_plat_data
+		(
+			order_id,
+			out_order_id,
+			merchant_id,
+			merchant_name,
+			store_id,
+			store_name,
+			customer_id,
+			customer_name,
+			funder_id,
+			funder_name,
+			subject,
+			gallery_id,
+			order_sum_amt,
+			order_pay_amt,
+			order_sum_ajust_amt,
+			order_pay_ajust_amt,
+			plat_fee_amt,
+			gallery_fee_amt,
+			refund_pre_amt,
+			merchant_actual_amt,
+			funder_pay_amt,
+			funder_pay_status,
+			split_status,
+			repay_status,
+			charge_off_status,
+			repay_ori_order_id,
+			repay_plan_id,
+			process_id,bill_date,order_type)
+		select order_id,
+			   out_order_id,
+			   merchant_id,
+			   merchant_name,
+			   store_id,
+			   store_name,
+			   customer_id,
+			   customer_name,
+			   funder_id,
+			   funder_name,
+			   subject,
+			   gallery_id,
+			   order_sum_amt,
+			   order_pay_amt,
+			   order_sum_ajust_amt,
+			   order_pay_ajust_amt,
+			   plat_fee_amt,
+			   gallery_fee_amt,
+			   refund_pre_amt,
+			   merchant_actual_amt,
+			   funder_pay_amt,
+			   funder_pay_status,
+			   split_status,
+			   repay_status,
+			   charge_off_status,
+			   repay_ori_order_id,
+			   repay_plan_id,#{processId},#{BillDay},'01' from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
+	</insert>
+
+	<insert id="insertReOrderPlatDataForReFund">
+		insert into re_order_plat_data
+		(
+			store_id,
+			store_name,
+			merchant_id,
+			merchant_name,
+			customer_id,
+			customer_name,
+			funder_id,
+			funder_name,
+			gallery_id,
+			gallery_fee_amt,
+			split_status,
+			refund_ori_order_id,
+			charge_off_status,
+			order_sum_amt,
+			txn_status,
+			order_id,
+			out_order_id,
+			order_pay_amt,
+			subject,
+			process_id,bill_date,order_type)
+		select
+			store_id,
+			store_name,
+			merchant_id,
+			merchant_name,
+			customer_id,
+			customer_name,
+			funder_id,
+			funder_name,
+			gallery_id,
+			gallery_fee_amt,
+			split_status,
+			refund_ori_order_id,
+			charge_off_status,
+			order_sum_amt,
+			refund_status,
+			refund_id,
+			out_refund_id,
+			order_sh_refund_amt,
+			reason,#{processId},#{BillDay},'02' from order_log_refund where REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+	</insert>
 </mapper>

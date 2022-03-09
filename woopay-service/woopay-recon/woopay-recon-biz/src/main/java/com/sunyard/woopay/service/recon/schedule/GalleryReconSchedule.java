@@ -40,6 +40,7 @@ import java.io.*;
 import java.math.BigDecimal;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -91,7 +92,7 @@ public class GalleryReconSchedule {
 
 				//更新对账总进度 执行状态：执行中
 				reProcessLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
-				reProcessLog.setReconDate(LocalDateTime.now());
+				reProcessLog.setReconDate(LocalDate.now());
 				reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXECING.getCode());
 				reProcessLogService.updateById(reProcessLog);
 
@@ -107,7 +108,7 @@ public class GalleryReconSchedule {
 					newReProcessDtlLog.setProcessId(reProcessLog.getProcessId());
 					newReProcessDtlLog.setNodeType(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
 					newReProcessDtlLog.setBillDate(reProcessLog.getBillDate());
-					newReProcessDtlLog.setReconDate(LocalDateTime.now());
+					newReProcessDtlLog.setReconDate(LocalDate.now());
 					newReProcessDtlLog.setStartTime(LocalDateTime.now());
 					newReProcessDtlLog.setRetryNum("0");
 					newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
