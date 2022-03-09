@@ -92,4 +92,12 @@
 			#{processId},#{billDay} from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
+	<!--查询待对账的数据，处理成字符串-->
+	<select id="findPlatBillData" parameterType="java.lang.String" resultType="java.lang.String">
+	  SELECT
+	   CONCAT(gallery_order_id,',',txn_amt,',',pay_amt) as billData
+	  FROM re_gallery_bill_data
+	  WHERE node_id = #{nodeId}
+	 </select>
+
 </mapper>
