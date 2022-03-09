@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.service.impl;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import com.sunyard.woopay.common.core.constant.enums.CreditStatusEnum;
@@ -16,6 +17,9 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
+import com.sunyard.woopay.common.oss.OssProperties;
+import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.*;
@@ -29,16 +33,25 @@ import com.sunyard.woopay.data.mapper.CoreInvokeLogMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
+import com.sunyard.woopay.service.account.enums.AcctBizError;
+import com.sunyard.woopay.service.account.exception.AccountException;
 import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.CustomerService;
+import io.netty.handler.ssl.OpenSslClientContext;
+import lombok.Cleanup;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+import sun.misc.BASE64Decoder;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
@@ -83,11 +96,23 @@ public class CoreCustomerServiceImpl implements CustomerService {
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
 
+    @Value("${ossFacePath}")
+    private String ossFacePath;
+
     @Autowired
     private CoreCustomerInfMapper coreCustomerInfMapper;
 
     @Autowired
     private CoreInvokeLogMapper coreInvokeLogMapper;
+
+    @Autowired
+    private OssService ossService;
+
+    @Autowired
+    private OssProperties ossProperties;
+
+    @Autowired
+    private OssTemplate ossTemplate;
 
     @Override
     public ApiRespDto sync(ApiReqDto<CustomerSyncDto> apiReqDto) {
@@ -478,6 +503,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
+        log.info("上传人脸图片至oss");
+        String fileName=ossFacePath+"/"+coreCustomerInf.getIdName()+coreCustomerInf.getIdNo()+"_"+DateUtils.getDateTime()+".jpeg";
+        //上传人脸图片至ossx
+        upload(fileName,customerFaceDto.getFaceInfo());
+        coreCustomerInf.setFaceImg(fileName);
         if (Integer.parseInt(coreCustomerInf.getErrFaceNum()) >= 3) {
             //存在且时间段内失败次数大于
             log.info("存在且时间段内失败次数大于N");
@@ -494,6 +524,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
             intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
+
         apiRespContentDto=invokingAuthFace(null,customerFaceDto,coreCustomerInf);
         if(apiRespContentDto.getResult().equals("success")){
             log.info("调风控人脸认证通过--根据身份证号查询授信信息");
@@ -793,9 +824,10 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if (customerInf == null) {
             custResultDto.setResult("F");
             custResultDto.setResultMsg("客户信息查询失败");
-            intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
+//            intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
+        custResultDto.setCustomerId(customerInf.getCustomerId());
         switch (customerInf.getRealNameStatus()) {
             case "00":
                 //已经实名
@@ -834,6 +866,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             default:
                 break;
         }
+        if(customerInf.getCreditStatus()!=null&& customerInf.getCreditStatus().equals(CreditStatusEnum.CREDITED.getCode())){
+            custResultDto.setCustCreditStatus("06");//授信成功，但没有授信记录的。走全额付
+            custResultDto.setDefaultQuota("0.00");
+            return ApiRespDto.success(ResponseDto.successResp(custResultDto));
+        }
         ResponseDto<CreditQuotaQueryRespDto> responseDto = intoFeign.customerCreditQuery(CreditQuotaQueryReqDto.build("C", customerInf.getCustomerId(), null, null));
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
         // 查询授信失败
@@ -858,9 +895,6 @@ public class CoreCustomerServiceImpl implements CustomerService {
             custResultDto.setDefaultQuota("0.00");
             custResultDto.setCustCreditStatus("04");//未授信
         }
-        if(customerInf.getCreditStatus()!=null&& customerInf.getCreditStatus().equals(CreditStatusEnum.CREDITED.getCode())){
-            custResultDto.setCustCreditStatus("06");//授信成功
-        }
         intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
         return ApiRespDto.success(ResponseDto.successResp(custResultDto));
     }
@@ -880,5 +914,32 @@ public class CoreCustomerServiceImpl implements CustomerService {
         custOperateLogReqDto.setRespMsg(apiRespContentDto.getResultMsg());
         log.info("记录客户操作流水--{}",custOperateLogReqDto);
         return  custOperateLogReqDto;
+    }
+
+
+    /**
+     *
+     * @param fileName 文件名
+     * @param faceInfo base64人脸图片
+     * @return
+     */
+    public boolean upload(String fileName,String faceInfo) {
+        boolean result = false;
+        try {
+
+            byte[] bytes = new BASE64Decoder().decodeBuffer(faceInfo);  //将字符串转换为byte数组，这里的content是那一串base64密文,不包含（data:img/jpg;base64,）
+            @Cleanup
+            InputStream inputStream = new ByteArrayInputStream(bytes);
+            boolean upload=ossService.upload(fileName, inputStream);
+            if (!upload) {
+                log.info("上传文件服务器失败！文件名: {}", fileName);
+            } else {
+                log.info("上传文件服务器成功！文件名：{}", fileName);
+            }
+            return true;
+        } catch (Exception e) {
+            log.error("文件({})上传失败", fileName, e);
+        }
+        return result;
     }
 }
