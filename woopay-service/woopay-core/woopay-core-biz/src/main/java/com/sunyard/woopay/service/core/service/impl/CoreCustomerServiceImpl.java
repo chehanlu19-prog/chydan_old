@@ -552,7 +552,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                     apiRespContentDto.setResultMsg(BizDealError.CR_AUTH_IS_EXIST.getMsg());
                     intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
                     //TODO 默认设置为授信通过
-                    coreCustomerInf.setCreditStatus(CreditStatusEnum.CREDIT_FAILD.getCode());
+                    coreCustomerInf.setCreditStatus(CreditStatusEnum.CREDITED.getCode());
                     updateCustomerSucc(coreCustomerInf,null,customerFaceDto);
                     return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
                 }
@@ -824,7 +824,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         if (customerInf == null) {
             custResultDto.setResult("F");
             custResultDto.setResultMsg("客户信息查询失败");
-            intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
+//            intoFeign.custOperate(writeLog(customerInf,InvokeTypeEnum.ADMIN.getCode(),JSONObject.toJSONString(apiReqDto),custResultDto));
             return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
         custResultDto.setCustomerId(customerInf.getCustomerId());
@@ -866,8 +866,10 @@ public class CoreCustomerServiceImpl implements CustomerService {
             default:
                 break;
         }
-        if(customerInf.getCreditStatus()!=null&& customerInf.getCreditStatus().equals(CreditStatusEnum.CREDIT_FAILD.getCode())){
-            custResultDto.setCustCreditStatus("05");//授信失败
+        if(customerInf.getCreditStatus()!=null&& customerInf.getCreditStatus().equals(CreditStatusEnum.CREDITED.getCode())){
+            custResultDto.setCustCreditStatus("06");//授信成功，但没有授信记录的。走全额付
+            custResultDto.setDefaultQuota("0.00");
+            return ApiRespDto.success(ResponseDto.successResp(custResultDto));
         }
         ResponseDto<CreditQuotaQueryRespDto> responseDto = intoFeign.customerCreditQuery(CreditQuotaQueryReqDto.build("C", customerInf.getCustomerId(), null, null));
         log.info("调信贷中心查询用户授信结果：{}", responseDto);
