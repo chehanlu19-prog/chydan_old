@@ -68,6 +68,18 @@ public class ReGalleryRsltDtl extends Model<ReGalleryRsltDtl> {
     @ApiModelProperty(value="对账进度编号")
     private String processId;
 
+	/**
+	 * 对账日期
+	 */
+	@ApiModelProperty(value="对账日期")
+	private String reconDate;
+
+	/**
+	 * 账单日期
+	 */
+	@ApiModelProperty(value="账单日期")
+	private String billDate;
+
     /**
      * 订单号
      */
