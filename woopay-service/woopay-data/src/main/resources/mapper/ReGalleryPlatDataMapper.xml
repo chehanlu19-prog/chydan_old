@@ -29,14 +29,15 @@
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>
-                        <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
                         <result property="orderType" column="order_type"/>
                         <result property="splitType" column="split_type"/>
                         <result property="isGalleryRe" column="is_gallery_re"/>
                         <result property="splitId" column="split_id"/>
                         <result property="adjustId" column="adjust_id"/>
                         <result property="galleryOrderId" column="gallery_order_id"/>
-                        <result property="txnStatus" column="txn_status"/>
+	                    <result property="productType" column="product_type"/>
+	                    <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
+	                    <result property="txnStatus" column="txn_status"/>
                         <result property="payAmt" column="pay_amt"/>
                         <result property="galleryFeeAmt" column="gallery_fee_amt"/>
                         <result property="remark" column="remark"/>

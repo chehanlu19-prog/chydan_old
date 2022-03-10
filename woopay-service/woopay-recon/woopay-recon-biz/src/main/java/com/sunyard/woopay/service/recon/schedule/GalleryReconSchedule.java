@@ -446,6 +446,17 @@ public class GalleryReconSchedule {
 		//更新对账进度明细表 执行状态：执行中
 		reProcessDtlLogService.updateGalleryExecing(reProcessDtlLog.getNodeId(),retryNum,ReconProgressEnum.GALLERY_COMP.getCode());
 
+		//若该进度编号（等同账单日期）已产生对账明细，则先删除通道对账明细，通道对账明细差错表数据
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("node_id",reProcessDtlLog.getNodeId());
+		List<ReGalleryBillData> dtlDataList = reGalleryRsltDtlService.list(queryWrapper);
+		List<ReGalleryBillData> dtlErrorDataList = reGalleryRsltDtlErrorService.list(queryWrapper);
+		if(dtlDataList != null){
+			reGalleryRsltDtlService.remove(queryWrapper);
+		}
+		if(dtlErrorDataList != null){
+			reGalleryRsltDtlErrorService.remove(queryWrapper);
+		}
 		// redis 比对数据存放集合的名称
 		String unionSet = null;
 		String localSet = null;
@@ -481,8 +492,13 @@ public class GalleryReconSchedule {
 			log.info("获取redis对账结果，处理对账未匹配上数据明细");
 			handlerGalleryNotUnionResult(reProcessDtlLog, localDiffSet, outerDiffSet);
 
-			//更新执行结果
+			//更新对账进度明细表，执行结果：执行成功
 			reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+			//更新更新对账总进度，执行结果:执行成功
+			ReProcessLog reProLog = new ReProcessLog();
+			reProLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+			reProLog.setProcessId(reProcessDtlLog.getProcessId());
+			reProcessLogService.updateById(reProLog);
 		} catch (Exception e) {
 			log.error("对账比对程序，业务处理失败：", e);
 			throw new BoaException(BizException.BILLDATA_COMPARE_FAIL);
@@ -621,7 +637,7 @@ public class GalleryReconSchedule {
 		srcObject.set("galleryOrderId",boaLocalDiff.getGalleryOrderId());
 		srcObject.set("trxAmt",boaLocalDiff.getTrxAmt());
 		srcObject.set("trxStatus",boaLocalDiff.getTrxStatus());
-		resultDetailEr.setSrcGalleryData(srcObject);
+		resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(srcObject));
 		JSONObject trgtObject = new JSONObject();
 		trgtObject.set("galleryOrderId",boaOuterDiff.getGalleryOrderId());
 		trgtObject.set("trxAmt",boaOuterDiff.getTrxAmt());
@@ -686,8 +702,9 @@ public class GalleryReconSchedule {
 		object.set("galleryOrderId",obj.getGalleryOrderId());
 		object.set("trxAmt",obj.getTrxAmt());
 		object.set("trxStatus",obj.getTrxStatus());
+		log.info("type=====:{}",type);
 		if("S".equals(type)){
-			resultDetailEr.setSrcGalleryData(object);
+			resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(object));
 			resultDetailEr.setMissType("00");
 			// 查询boa_data_bills
 			ReGalleryPlatData reGalleryPlatData = reGalleryPlatDataService.getOne(
@@ -700,7 +717,7 @@ public class GalleryReconSchedule {
 				resultDetailEr.setSplitType(reGalleryPlatData.getSplitType());
 			}
 		}else{
-			resultDetailEr.setTrgtGalleryData(object);
+			resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(object));
 			resultDetailEr.setMissType("01");
 		}
 		resultDetailEr.setReconStatus("03");
