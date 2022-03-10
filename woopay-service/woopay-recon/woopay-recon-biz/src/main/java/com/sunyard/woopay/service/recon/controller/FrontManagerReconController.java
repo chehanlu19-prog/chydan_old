@@ -132,6 +132,7 @@ public class FrontManagerReconController {
 	 */
 	@Inner(false)
 	@GetMapping("/merchantCheckAcctFile/downLoad/{billFileName}")
+	//	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_download')" )
 	public void downLoadMerchantCheckAcctFile(@PathVariable String billFileName, HttpServletResponse response) {
 		frontManagerReconManager.downLoadMerchantCheckAcctFile(billFileName,response);
 	}
