@@ -26,7 +26,8 @@
   <resultMap id="reOrderDtlLogMap" type="com.sunyard.woopay.data.entity.ReOrderDtlLog">
                   <id property="orderDtlId" column="order_dtl_id"/>
                         <result property="processId" column="process_id"/>
-                        <result property="billDate" column="bill_date"/>
+                        <result property="reconDate" column="recon_date"/>
+	                    <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>
                         <result property="outOrderId" column="out_order_id"/>
                         <result property="orderType" column="order_type"/>
