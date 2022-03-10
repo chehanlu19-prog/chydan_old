@@ -481,6 +481,7 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
 		AntifraudDataDto antifraudDataDto = new AntifraudDataDto();
 		BeanUtils.copyProperties(riskControlDto.getDevcInfo(),antifraudDataDto);
+		custBorrowApplyReqDto.setCustomerId(riskControlDto.getUserId());
 		custBorrowApplyReqDto.setDevcInfo(antifraudDataDto);
 		custBorrowApplyReqDto.setBorrowAmt(loanAmount.toString());
 		//场景信息
