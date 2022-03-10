@@ -51,7 +51,7 @@
 				and recon_date &gt;= #{reProcessReqDto.reconStartDate}
 			</if>
 			<if test="reProcessReqDto.reconEndDate!=null and reProcessReqDto.reconEndDate!=''">
-				and recon_date &lt;= #{reProcessReqDto.reconEndDate}
+				and recon_date &lt; #{reProcessReqDto.reconEndDate}
 			</if>
 			<if test="reProcessReqDto.processNode!=null and reProcessReqDto.processNode!=''">
 				and process_node = #{reProcessReqDto.processNode}

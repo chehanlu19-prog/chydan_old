@@ -86,6 +86,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     @ApiModelProperty(value="分账类型：订单类别为分账类型时必填，00 平台服务费 01 商户退款备付金 02 资方放款03 营销放款 04 退商户 05 退资方 06 退营销")
     private String splitType;
 
+	/**
+	 * 是否通道对账：Y 是 N 否（Y 是：原分账流水表的所属源类型不一致，通道流水表所有交易成功的）
+	 */
+	@ApiModelProperty(value="Y 是 N 否（Y 是：原分账流水表的所属源类型不一致，通道流水表所有交易成功的）")
+	private String isGalleryRe;
+
     /**
      * 分账流水编号
      */
