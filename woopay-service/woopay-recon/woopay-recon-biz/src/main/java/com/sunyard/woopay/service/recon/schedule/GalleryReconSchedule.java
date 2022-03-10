@@ -4,15 +4,12 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.sun.org.apache.bcel.internal.generic.SWITCH;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.*;
-import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.common.oss.service.OssTemplate;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.channel.dto.request.StatementDownloadDto;
@@ -24,29 +21,21 @@ import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.recon.enums.BizException;
 import com.sunyard.woopay.service.recon.exception.BoaException;
 import com.sunyard.woopay.service.recon.service.*;
-import com.sunyard.woopay.service.recon.utils.FileCsvUtil;
+import com.sunyard.woopay.service.recon.utils.FileUtil;
 import com.sunyard.woopay.service.recon.utils.RedisUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import java.awt.*;
 import java.io.*;
 import java.math.BigDecimal;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.List;
-import java.util.function.Consumer;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
 
 /**
  * User: li.xiang
@@ -70,6 +59,9 @@ public class GalleryReconSchedule {
 
 	@Autowired
 	private RedisUtil redisUtil;
+
+	@Autowired
+	private FileUtil fileUtil;
 
 	@Autowired
 	private MessageNotifyFeign messageNotifyFeign;
@@ -97,8 +89,7 @@ public class GalleryReconSchedule {
 				//更新对账总进度 执行状态：执行中
 				reProcessLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
 				reProcessLog.setReconDate(LocalDate.now());
-				reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXECING.getCode());
-				reProcessLogService.updateById(reProcessLog);
+				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXECING.getCode());
 
 				//根据进度编号，查询对账进度明细表
 				QueryWrapper queryWrapper = new QueryWrapper();
@@ -107,19 +98,8 @@ public class GalleryReconSchedule {
 				ReProcessDtlLog reProcessDtlLog = reProcessDtlLogService.getOne(queryWrapper);
 				//如果不存在对账进度表，则生成对账进度表 执行状态：执行中
 				if(reProcessDtlLog == null){
-					ReProcessDtlLog newReProcessDtlLog = new ReProcessDtlLog();
-					newReProcessDtlLog.setNodeId(sequence.nextNo());
-					newReProcessDtlLog.setProcessId(reProcessLog.getProcessId());
-					newReProcessDtlLog.setNodeType(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
-					newReProcessDtlLog.setBillDate(reProcessLog.getBillDate());
-					newReProcessDtlLog.setReconDate(LocalDate.now());
-					newReProcessDtlLog.setStartTime(LocalDateTime.now());
-					newReProcessDtlLog.setRetryNum("0");
-					newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
-					newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_WAIT.getCode());
-					reProcessDtlLogService.save(newReProcessDtlLog);
-					reProcessDtlLog = newReProcessDtlLog;
-
+					//生成对账进度明细表
+					reProcessDtlLog = saveReProcessLog(reProcessLog);
 				}
 				try {
 					String retryNum = (Integer.parseInt(reProcessDtlLog.getRetryNum()) + 1) + "";
@@ -151,82 +131,102 @@ public class GalleryReconSchedule {
 					}else if(ReconProgressEnum.GALLERY_COMP.getCode().equals(reProcessDtlLog.getProgress())
 							&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())){
 						//更新总进度表，执行成功
+						reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 					}
 				}catch (Exception e){
 					//更新对账明细表进度 执行状态：失败
-					ReProcessDtlLog reProDtlLog = new ReProcessDtlLog();
-					reProDtlLog.setStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
-					reProDtlLog.setNodeId(reProcessDtlLog.getNodeId());
-					reProDtlLog.setProcessId(reProcessLog.getProcessId());
-					reProcessDtlLogService.updateById(reProDtlLog);
+					reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
 					throw new BusinessProcessFailException("","通道对账失败！");
 				}
 			}catch (Exception e){
-				//调消息中心通知
-				/*MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
-				messageNotifyRequestDto.setEventId("EventId_00003");
-				EventParam eventParam = new EventParam();
-				messageNotifyRequestDto.setEventParam(eventParam);
-				//messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(request));
-				// 组装请求
-				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
-				log.info("通知消息中心【商户退款结果】结果：{}",resultMess);
-*/
 				log.error("通道对账异常失败！！！", e);
+				//发送异常至消息中心
+				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage();
+				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
+				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+				log.info("通知消息中心【异常通知】出参：{}",resultMess);
 				//更新对账总进度 执行状态：失败
-				ReProcessLog reProLog = new ReProcessLog();
-				reProLog.setProcessStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
-				reProLog.setProcessId(reProcessLog.getProcessId());
-				reProcessLogService.updateById(reProLog);
+				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
 			}
 		}
 
 	}
 
 	/**
+	 * 发送异常至消息中心dto
+	 * @return
+	 */
+	public MessageNotifyRequestDto sendExceToMessage(){
+		//调消息中心通知
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		messageNotifyRequestDto.setEventId("EventId_00003");
+		EventParam eventParam = new EventParam();
+		eventParam.setEventType("2");//1-常规通知  2-异常通知（当为异常通知时必输2）
+		Map<String,Object> map = new HashMap();
+		map.put("1","2");
+		eventParam.setTemplateParam(map);
+		messageNotifyRequestDto.setEventParam(eventParam);
+		JSONObject jsonStr = new JSONObject();
+		jsonStr.set("errorType","00");//
+		jsonStr.set("errorCode","4");
+		jsonStr.set("errorMsg","4");
+		messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(jsonStr));
+		return messageNotifyRequestDto;
+	}
+	/**
+	 * 对账进度明细表dto
+	 * @param reProcessLog
+	 * @return
+	 */
+	public ReProcessDtlLog saveReProcessLog(ReProcessLog reProcessLog){
+		ReProcessDtlLog newReProcessDtlLog = new ReProcessDtlLog();
+		newReProcessDtlLog.setNodeId(sequence.nextNo());
+		newReProcessDtlLog.setProcessId(reProcessLog.getProcessId());
+		newReProcessDtlLog.setNodeType(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
+		newReProcessDtlLog.setBillDate(reProcessLog.getBillDate());
+		newReProcessDtlLog.setReconDate(LocalDate.now());
+		newReProcessDtlLog.setStartTime(LocalDateTime.now());
+		newReProcessDtlLog.setRetryNum("0");
+		newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
+		newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_WAIT.getCode());
+		boolean flag = reProcessDtlLogService.save(newReProcessDtlLog);
+		if(!flag){
+			throw new BusinessProcessFailException("","生成对账进度明细表失败！");
+		}
+		return newReProcessDtlLog;
+	}
+	/**
 	 * 下载中金对账文件
+	 * @param reProcessDtlLog
+	 * @param retryNum
+	 * @throws Exception
 	 */
 	public void downloadGalleryRecFile(ReProcessDtlLog reProcessDtlLog,String retryNum) throws Exception {
-
 		//更新对账进度明细表 执行状态：执行中
 		reProcessDtlLogService.updateGalleryExecing(reProcessDtlLog.getNodeId(),retryNum,ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
-		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 		//存文件到临时目录
+		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName = billDate + "_gallery.zip";
+		String fileName = billDate + "_"+reProcessDtlLog.getNodeId()+"_gallery.zip";
+		InputStream fis = null;
 		//查询对账文件记录表，若已存在，则直接从文件服务器获取
-		/*QueryWrapper queryWrapper = new QueryWrapper();
+		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("DATE_FORMAT(BILL_DATE,'%Y%m%d')",billDate);
 		queryWrapper.eq("bill_type","03");//03-上传中金对账单文件
 		ReBillRecordLog recordLog =reBillRecordLogService.getOne(queryWrapper);
+		//若对账文件已存在
 		if(recordLog !=null){
-			InputStream fis = null;
-			FileOutputStream fos = null;
-			try {
-				fis = ossService.loadStream(fileName);
-				byte[] temp = new byte[1024];
-				int b;
-				fos = new FileOutputStream(new File(filePath+fileName));
-				while ((b = fis.read(temp)) != -1) {
-					fos.write(temp, 0, b);
-					fos.flush();
-				}
-			}catch (Exception e){
-				e.printStackTrace();
-				log.info("存文件失败:{}",e);
-			} finally {
-				try {
-					if(fis!=null) fis.close();
-					if(fos!=null) fos.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
+			//去文件服务器下载对账文件
+			fis = ossService.loadStream(fileName);
+			//把文件存在本地临时目录
+			if(!fileUtil.saveFileByStream(filePath,fileName,fis)){
+				throw new BusinessProcessFailException("","文件存放本地目录时出现异常！");
 			}
-		}else{*/
+		}else{
 			//调中金接口，下载通道对账文件 对账单下载
 			StatementDownloadDto downloadDto = new StatementDownloadDto();
-			log.info("调中金接口，下载通道对账文件入参:{}",downloadDto);
 			downloadDto.setBillDate(billDate);
+			log.info("调中金接口，下载通道对账文件入参:{}",downloadDto);
 			R<StatementDownloadResDto> result = cpcnServiceFeign.statementDownload(downloadDto);
 			log.info("调中金接口，下载通道对账文件出参:{}",result);
 			if(!result.isSuccess()){
@@ -238,8 +238,11 @@ public class GalleryReconSchedule {
 				throw new BusinessProcessFailException(ReconBizDealError.RE_DOWNLOAD_FILE_FAILD);
 			}
 			String fileContent = result.getData().getBillContent();
+			fis = new ByteArrayInputStream(Base64.getDecoder().decode(fileContent));
 			//存放在本地目录
-			getGalleryFile(filePath,fileName,Base64.getDecoder().decode(fileContent));
+			if(!fileUtil.saveFileByStream(filePath,fileName,fis)){
+				throw new BusinessProcessFailException("","文件存放本地目录时出现异常！");
+			}
 			//登记文件下载记录表
 			ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 			reBillRecordLog.setBillDate(reProcessDtlLog.getBillDate());
@@ -267,84 +270,12 @@ public class GalleryReconSchedule {
 			upRecordLog.setBillFileName(fileName);
 			upRecordLog.setStatus("01");//01 成功 02 失败
 			reBillRecordLogService.save(upRecordLog);
-		//}
+		}
 		//更新执行结果
 		reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 	}
 
-	/**
-	 * 获取对账单文件
-	 * @param filePath
-	 * @param fileName
-	 * @param fileContent
-	 */
-	public void getGalleryFile(String filePath, String fileName,byte[] fileContent){
-		InputStream fis = null;
-		FileOutputStream fos = null;
-		try {
-			fis = new ByteArrayInputStream(fileContent);
-			//fis = IOUtils.toInputStream(plaintext,StandardCharsets.UTF_8);
-			byte[] temp = new byte[1024];
-			int b;
-			fos = new FileOutputStream(new File(filePath+fileName));
-			while ((b = fis.read(temp)) != -1) {
-				fos.write(temp, 0, b);
-				fos.flush();
-			}
-		}catch (Exception e){
-			e.printStackTrace();
-		} finally {
-			try {
-				if(fis!=null) fis.close();
-				if(fos!=null) fos.close();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
-	}
 
-	//解压对账文件
-	List<String> upZipDocFromPayOrgan(String zipFilePath,String outPutFilePath) {
-		try {
-			File zipFile = new File(zipFilePath);
-			if (!zipFile.exists()) {
-				return null;
-			}
-			List<String> fileList = new ArrayList<String>();
-			ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFilePath), Charset.forName("UTF-8"));
-			ZipEntry entry = null;
-			File file = null;
-			BufferedOutputStream bos = null;
-
-			while ((entry = zis.getNextEntry()) != null && !entry.isDirectory()) {
-				file = new File(outPutFilePath, entry.getName());
-				if (!file.exists()) {
-					(new File(file.getParent())).mkdirs();
-				}
-				bos = new BufferedOutputStream(new FileOutputStream(file));
-				int n;
-				byte[] bytes = new byte[1024];
-				while ((n = zis.read(bytes)) != -1) {
-					bos.write(bytes, 0, n);
-				}
-				bos.flush();
-				fileList.add(file.getAbsolutePath());
-				log.info("fileList:{}",fileList);
-			}
-			if (zis != null) {
-				zis.close();
-			}
-			if (bos != null) {
-				bos.close();
-			}
-			return fileList;
-
-		}catch (Exception e){
-			e.printStackTrace();
-			log.info("解压中金通道对账文件异常："+e);
-			return null;
-		}
-	}
 
 	/**
 	 * 中金通道数据解析入库
@@ -354,7 +285,6 @@ public class GalleryReconSchedule {
 	public void galleryDataRecord(ReProcessDtlLog reProcessDtlLog,String retryNum)throws Exception {
 		//更新对账进度明细表 执行状态：执行中
 		reProcessDtlLogService.updateGalleryExecing(reProcessDtlLog.getNodeId(),retryNum,ReconProgressEnum.GALLERY_PARSE.getCode());
-		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 		//若数据库已存在该对账日期的数据，则先删除数据
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("node_id",reProcessDtlLog.getNodeId());
@@ -363,10 +293,14 @@ public class GalleryReconSchedule {
 			reGalleryBillDataService.remove(queryWrapper);
 		}
 		//存文件的目录
+		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName =  billDate + "_gallery.zip";
-		//解压文件
-		List<String> fileList = upZipDocFromPayOrgan(filePath+fileName,filePath);
+		String fileName = billDate + "_"+reProcessDtlLog.getNodeId()+"_gallery.zip";
+		//解压对账文件
+		List<String> fileList = fileUtil.upZip(filePath+fileName,filePath);
+		if(fileList == null){
+			throw new BusinessProcessFailException("","解压通道对账文件失败！");
+		}
 		//数据解析入库
 		for(String fileNm: fileList){
 			BufferedReader br = new BufferedReader (new FileReader(fileNm));
@@ -375,7 +309,6 @@ public class GalleryReconSchedule {
 			List<List> dataLists = new ArrayList();
 			List<List> fileDataLists = new ArrayList();
 			//可以读取一整行数据。一直读，读到回车换行为止。
-			//但是他不会读取回车换行符。
 			if(fileNm.contains("_Item_"+billDate)){
 				int i = 0;
 				while((line = br.readLine()) != null){
@@ -383,7 +316,6 @@ public class GalleryReconSchedule {
 					if(i<=3){
 						continue;
 					}
-					log.info("line===={}", line);
 					List<String> dataList = new ArrayList();
 					String[] split = line.split(",");
 					dataList.add(split[0].trim());             //交易时间
@@ -403,9 +335,11 @@ public class GalleryReconSchedule {
 				}
 				//释放资源
 				br.close();
+				int count = 0;
 				//批量存数据到数据库
 				List<ReGalleryBillData> billDataList = new ArrayList<>();
 				for (List<String> data : dataLists){
+					count ++;
 					ReGalleryBillData reGalleryBillData = new ReGalleryBillData();
 					reGalleryBillData.setGalleryDataId(sequence.nextNo());
 					reGalleryBillData.setNodeId(reProcessDtlLog.getNodeId());
@@ -414,6 +348,7 @@ public class GalleryReconSchedule {
 					reGalleryBillData.setGalleryOrderId(data.get(3));
 					reGalleryBillData.setProductType(data.get(2));
 					reGalleryBillData.setTxnType(data.get(1));
+					reGalleryBillData.setOriGalleryOrderId(data.get(6));
 					String txnStatus = null;
 					if("30".equals(data.get(5))){
 						txnStatus = "3";
@@ -432,9 +367,18 @@ public class GalleryReconSchedule {
 					reGalleryBillData.setTxnAmt(new BigDecimal(NumberUtils.centToYuanAsString(data.get(4))));
 					reGalleryBillData.setTxnDate(data.get(0));
 					billDataList.add(reGalleryBillData);
+					if(count == 500){
+						// 批量新增
+						reGalleryBillDataService.saveBatch(billDataList);
+						billDataList.clear();
+					}
 				}
+			if(count > 0){
+				// 批量新增
 				reGalleryBillDataService.saveBatch(billDataList);
-				//更新执行结果
+				billDataList.clear();
+			}
+				//更新对账进度明细执行结果
 				reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 			}
 	}
@@ -496,9 +440,9 @@ public class GalleryReconSchedule {
 			reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 			//更新更新对账总进度，执行结果:执行成功
 			ReProcessLog reProLog = new ReProcessLog();
-			reProLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 			reProLog.setProcessId(reProcessDtlLog.getProcessId());
-			reProcessLogService.updateById(reProLog);
+			reProcessLogService.updateExecStatus(reProLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+
 		} catch (Exception e) {
 			log.error("对账比对程序，业务处理失败：", e);
 			throw new BoaException(BizException.BILLDATA_COMPARE_FAIL);
@@ -702,7 +646,6 @@ public class GalleryReconSchedule {
 		object.set("galleryOrderId",obj.getGalleryOrderId());
 		object.set("trxAmt",obj.getTrxAmt());
 		object.set("trxStatus",obj.getTrxStatus());
-		log.info("type=====:{}",type);
 		if("S".equals(type)){
 			resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(object));
 			resultDetailEr.setMissType("00");

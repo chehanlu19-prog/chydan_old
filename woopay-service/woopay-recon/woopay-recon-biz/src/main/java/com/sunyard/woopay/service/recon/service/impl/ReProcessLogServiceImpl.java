@@ -19,17 +19,15 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
-import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
-import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
-import com.sunyard.woopay.service.recon.service.*;
+import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
+import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
+import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
+import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -37,18 +35,15 @@ import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.text.DateFormat;
-import java.text.ParseException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
-import java.util.*;
-
-import static ch.qos.logback.core.joran.action.ActionConst.NULL;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 对账进度表
@@ -164,6 +159,17 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				}
 			}
 		}
+	}
+
+	@Override
+	public boolean updateExecStatus(ReProcessLog reProcessLog, String status) {
+		ReProcessLog upData = new ReProcessLog();
+		upData.setProcessId(reProcessLog.getProcessId());
+		upData.setProcessStatus(status);
+		if(reProcessLog.getReconDate() != null){
+			upData.setReconDate(reProcessLog.getReconDate());
+		}
+		return super.updateById(upData);
 	}
 
 	/**
