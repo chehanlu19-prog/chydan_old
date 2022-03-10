@@ -29,6 +29,7 @@
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>
+                        <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
                         <result property="orderType" column="order_type"/>
                         <result property="splitType" column="split_type"/>
                         <result property="isGalleryRe" column="is_gallery_re"/>
@@ -65,6 +66,7 @@
 			gallery_order_id,
 			pay_amt,
 			split_type,
+		 	txn_status,
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			order_id,
@@ -73,10 +75,11 @@
 			split_id as gallery_order_id,
 			split_amt,
 			split_type,
+			split_status,
 			#{processId},#{billDay},'04',
 			(case when pyee_src_tp != pyer_src_tp then 'Y' else 'N'
 			end) as is_gallery_re
-			from order_log_split where split_status in ('3','4','5') and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+			from order_log_split where split_status in ('3','4','5') and split_amt != 0.00 and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 	<insert id="insertReGalleryBillDataForGallery">
