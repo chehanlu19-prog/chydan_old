@@ -238,7 +238,7 @@ public class CreditQuotaManager {
 			log.info("调风控接口授信出参：{}",accessRespDto);
 			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
 				//判断是否为特定商户，如果为特定商户 为准入成功
-				if(!req.getMerchantId().equals(riskPassMchId)){
+				if(!riskPassMchId.equals(req.getMerchantId())){
 					updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 					respDto.setCanStage("Y");
 					return R.ok(respDto);
@@ -246,7 +246,7 @@ public class CreditQuotaManager {
 			}
 			log.info("更新授信结果及授信金额");
 			BigDecimal creditAmt = BigDecimal.ZERO;
-			if(req.getMerchantId().equals(riskPassMchId)){
+			if(riskPassMchId.equals(req.getMerchantId())){
 				creditAmt = new BigDecimal(2000);
 			}else{
 				creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度

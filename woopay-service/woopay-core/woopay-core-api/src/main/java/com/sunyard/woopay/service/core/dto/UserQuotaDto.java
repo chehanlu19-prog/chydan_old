@@ -32,7 +32,6 @@ public class UserQuotaDto implements ApiReqContentDto, Serializable {
 //    @ApiModelProperty(value = "订单号")
 //    private String orderId;
 
-	@NotNull
 	@ApiModelProperty(value = "商户号")
 	private String merchantId;
 
