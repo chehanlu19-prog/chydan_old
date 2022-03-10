@@ -36,7 +36,6 @@
                         <result property="splitId" column="split_id"/>
                         <result property="adjustId" column="adjust_id"/>
                         <result property="galleryOrderId" column="gallery_order_id"/>
-	  					<result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
                         <result property="txnStatus" column="txn_status"/>
                         <result property="payAmt" column="pay_amt"/>
                         <result property="galleryFeeAmt" column="gallery_fee_amt"/>
