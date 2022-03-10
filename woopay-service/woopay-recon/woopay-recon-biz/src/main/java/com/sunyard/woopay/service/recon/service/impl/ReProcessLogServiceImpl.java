@@ -137,7 +137,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			}
 
 			//流程状态更新
-			if(!"".equals(orderMsg) && !"".equals(galleryMsg)){
+			if("".equals(orderMsg) && "".equals(galleryMsg)){
 				updateReProcessLog(processId,"02");
 			} else {
 				updateReProcessLog(processId,"03");
