@@ -79,7 +79,7 @@
 		  <result property="templateContent" column="template_content"/>
 		  <result property="metaData" column="meta_data"/>
 	  </association>
-	  <association property="smsTemplate" javaType="com.sunyard.woopay.service.message.entity.EmailTemplate">
+	  <association property="emailTemplate" javaType="com.sunyard.woopay.service.message.entity.EmailTemplate">
 		  <id property="emailTemplateId" column="email_template_id"/>
 		  <result property="templateName" column="template_name"/>
 		  <result property="subject" column="subject"/>

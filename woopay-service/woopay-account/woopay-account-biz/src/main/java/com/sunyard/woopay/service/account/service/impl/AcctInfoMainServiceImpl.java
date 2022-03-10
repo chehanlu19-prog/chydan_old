@@ -33,6 +33,7 @@ import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import com.sunyard.woopay.service.account.dto.req.AcctInfoReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AcctInfoRespDto;
+import com.sunyard.woopay.service.account.exception.AccountException;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
 import com.sunyard.woopay.service.channel.dto.request.UserInfoQueryDto;
 import com.sunyard.woopay.service.channel.dto.response.UserInfoQuerResDto;
@@ -129,11 +130,17 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 	public R<AcctInfoRespDto> queryAcctBanlance(String outUserId) {
 		UserInfoQueryDto userInfoQueryDto = new UserInfoQueryDto();
 		userInfoQueryDto.setUserID(outUserId);
-		R<UserInfoQuerResDto> result = cpcnServiceFeign.userInfoQuery(userInfoQueryDto);
-		if(result==null){
-			throw new OrderPayDealException("400056","请求渠道查询外部账户信息出现异常！");
+		AcctInfoRespDto acctInfoRespDto = null;
+		try {
+			R<UserInfoQuerResDto> result = cpcnServiceFeign.userInfoQuery(userInfoQueryDto);
+			if(result.isFail()){
+				throw new AccountException("req_channel_cpcn_error",result.getMsg());
+			}
+			acctInfoRespDto = BeanUtils.copyProperties(result.getData(),AcctInfoRespDto.class);
+		}catch (Exception e){
+			log.error("请求渠道查询外部账户信息出现异常，异常信息：{}",e);
+			return R.failed(e.getMessage());
 		}
-		AcctInfoRespDto acctInfoRespDto = BeanUtils.copyProperties(result.getData(),AcctInfoRespDto.class);
 		return R.ok(acctInfoRespDto);
 	}
 }

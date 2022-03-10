@@ -5,10 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
-import com.sunyard.woopay.data.dto.req.ReCheckAcctDealReqDto;
-import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
-import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
-import com.sunyard.woopay.data.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.data.dto.req.*;
 import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
 import com.sunyard.woopay.data.entity.*;
@@ -75,7 +72,7 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryRsltDtlError bizContent) {
+	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryErrReqDto bizContent) {
 		//查询对账异常状态的记录
 		bizContent.setHandlerStatus("03");
 		return reGalleryRsltDtlErrorService.queryChnCheckAcctErrResultDetailList(page,bizContent);
@@ -127,12 +124,12 @@ public class FrontManagerReconManager {
 	 */
 	public IPage<ReOrderDtlLog> queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
 		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(bizContent.getProcessId()!=null,"process_id",bizContent.getProcessId())
-				.ge(bizContent.getBillStartDate()!=null,"bill_date",bizContent.getBillStartDate())
-				.lt(bizContent.getBillEndDate()!=null,"bill_date",bizContent.getBillEndDate())
-				.eq(bizContent.getHandlerStatus()!=null,"handler_status",bizContent.getHandlerStatus())
-				.eq(bizContent.getOrderId()!=null,"order_id",bizContent.getOrderId())
-				.eq(bizContent.getOrderType()!=null,"order_type",bizContent.getOrderType())
+		queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getProcessId()),"process_id",bizContent.getProcessId())
+				.ge(StringUtils.isNotEmpty(bizContent.getBillStartDate()),"bill_date",bizContent.getBillStartDate())
+				.lt(StringUtils.isNotEmpty(bizContent.getBillEndDate()),"bill_date",bizContent.getBillEndDate())
+				.eq(StringUtils.isNotEmpty(bizContent.getReconStatus()),"recon_status",bizContent.getReconStatus())
+				.eq(StringUtils.isNotEmpty(bizContent.getOrderId()),"order_id",bizContent.getOrderId())
+				.eq(StringUtils.isNotEmpty(bizContent.getOrderType()),"order_type",bizContent.getOrderType())
 				.orderByDesc("created_time");
 		return reOrderDtlLogMapper.selectPage(page,queryWrapper);
 	}
@@ -147,7 +144,10 @@ public class FrontManagerReconManager {
 		String userId = "";
 //		userId = SecurityUtils.getUser().getId().toString();
 		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getOrderDtlId());
-		reOrderDtlLog.setHandlerStatus(reCheckAcctDealReqDto.getHandlerStatus());
+		//处理状态：03 处理失败
+		reOrderDtlLog.setHandlerStatus("03");
+		//对账状态：01 对账成功
+		reOrderDtlLog.setReconStatus("01");
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByOrder(reOrderDtlLog,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
 		return reOrderDtlLogMapper.updateById(reOrderDtlLog);
