@@ -123,8 +123,8 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	}
 
 	@Override
-	public List<String> findPlatBillData(String nodeId) {
-		return baseMapper.findPlatBillData(nodeId);
+	public List<String> findPlatBillData(String processId) {
+		return baseMapper.findPlatBillData(processId);
 	}
 
 	/**

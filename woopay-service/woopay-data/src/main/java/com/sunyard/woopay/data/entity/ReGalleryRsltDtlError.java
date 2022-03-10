@@ -17,9 +17,11 @@
 
 package com.sunyard.woopay.data.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -95,12 +97,14 @@ public class ReGalleryRsltDtlError extends Model<ReGalleryRsltDtlError> {
     /**
      * 源通道数据
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="源通道数据")
     private Object srcGalleryData;
 
     /**
      * 目标通道数据
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="目标通道数据")
     private Object trgtGalleryData;
 

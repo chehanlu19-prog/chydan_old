@@ -36,6 +36,7 @@
                         <result property="txnAmt" column="txn_amt"/>
                         <result property="txnStatus" column="txn_status"/>
                         <result property="galleryOrderId" column="gallery_order_id"/>
+                        <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
                         <result property="settleFlag" column="settle_flag"/>
                         <result property="settleAmt" column="settle_amt"/>
                         <result property="recvFeeAmt" column="recv_fee_amt"/>
@@ -50,6 +51,7 @@
 	  SELECT
 	   CONCAT(gallery_order_id,',',txn_amt,',',txn_status) as billData
 	  FROM re_gallery_bill_data
-	  WHERE node_id = #{nodeId}
+	  WHERE node_id = #{nodeId} and (txn_type = '5011' or (txn_type = '5021' and product_type is null))
 	 </select>
+
 </mapper>
