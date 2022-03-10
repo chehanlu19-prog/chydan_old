@@ -1,0 +1,62 @@
+export const tableOption = {
+  "border": true,
+  "index": true,
+  "indexLabel": "序号",
+  "stripe": true,
+  "menuAlign": "center",
+  "align": "center",
+  "searchMenuSpan": 6,
+  "menuWidth":140,
+  labelWidth:"140",
+  addBtn:false,
+  editBtn:false,
+  delBtn:false,
+  "column": [
+	  {
+      "label": "账单选择",
+      "prop": "fileType",
+      "span": 12,
+      search:true,
+      searchslot:true,
+      hide:true
+    },{
+      "label": "查询时间",
+      "prop": "billDateArr",
+      "span": 14,
+      "type": "datetime",
+      format: 'yyyy-MM-dd',
+      valueFormat: 'yyyy-MM-dd',
+      search:true,
+      searchslot:true,
+      searchRange: true,
+      hide:true
+    },{
+      "label": "时间",
+      "prop": "billDate",
+      "span": 12
+    },{
+      "label": "收款汇总笔数",
+      "prop": "payCnt",
+      "span": 12
+    },{
+      "label": "收款汇总金额",
+      "prop": "payAmt",
+      "span": 12
+    },{
+      "label": "退款汇总笔数",
+      "prop": "refundCnt",
+      "span": 12
+    },{
+      "label": "退款汇总金额",
+      "prop": "refundAmt",
+      "span": 12
+    },{
+      "label": "营销汇总笔数",
+      "prop": "mktCnt",
+      "span": 12
+    },{
+      "label": "营销汇总金额",
+      "prop": "mktAmt",
+      "span": 12
+    }]
+}
