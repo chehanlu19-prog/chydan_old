@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.recon.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -30,7 +31,7 @@ import java.time.LocalDateTime;
  */
 public interface ReProcessDtlLogService extends IService<ReProcessDtlLog> {
 
-	public boolean saveInfo(String processId, LocalDateTime billDate);
+	public boolean saveInfo(String processId, LocalDate billDate);
 
 	public boolean updateGalleryExecResult(String nodeId,String processStatus);
 

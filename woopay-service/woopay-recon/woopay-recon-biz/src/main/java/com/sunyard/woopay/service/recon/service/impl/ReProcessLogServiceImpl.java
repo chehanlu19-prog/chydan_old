@@ -33,6 +33,7 @@ import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.text.DateFormat;
@@ -92,52 +93,38 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("recon_date",LocalDateTime.now());
+		queryWrapper.eq("recon_date",LocalDate.now());
 		ReProcessLog processLog = super.getOne(queryWrapper);
 		//存在对账记录
 		if(processLog != null){
 			//查询同步节点
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
-				billDate = processLog.getBillDate().toLocalDate().format(fmt);
-				checkStatus(processLog.getProcessStatus(),processLog.getProcessId(),billDate);
+				billDate = processLog.getBillDate().format(fmt);
+				checkStatus(processLog.getProcessId(),billDate);
 			}
+
 		} else {
 			//新建对账进度及对账节点明细
 			String processId = startNewReProcessLog();
 			//执行数据同步
-			R msg = reOrderPlatDataService.insertReOrderPlatDataForOrder(processId,billDate);
-			R msg1 = reOrderPlatDataService.insertReOrderPlatDataForReFund(processId,billDate);
-			R msg2 = reGalleryPlatDataService.insertReGalleryPlatDataForGallery(processId,billDate);
-			R msg3 = reGalleryPlatDataService.insertReGalleryPlatDataForSplit(processId,billDate);
-			if(msg.getMsg()!=null){
-				errorMsg = errorMsg +","+msg.getMsg();
+			R order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
+			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId,billDate);
+			if(order.getMsg()!=null){
+				errorMsg = errorMsg +","+order.getMsg();
 			}
-			if(msg1.getMsg()!=null){
-				errorMsg = errorMsg +","+msg1.getMsg();
-			}
-			if(msg2.getMsg()!=null){
-				errorMsg = errorMsg +","+msg2.getMsg();
-			}
-			if(msg3.getMsg()!=null){
-				errorMsg = errorMsg +","+msg3.getMsg();
+			if(gallery.getMsg()!=null){
+				errorMsg = errorMsg +","+gallery.getMsg();
 			}
 			errorMsg = errorMsg.substring(1,errorMsg.length());
-			if(msg.getCode()==0 && msg1.getCode()==0 &&msg2.getCode()==0 &&msg3.getCode()==0){
-				updateReProcessLog(processId,"02",errorMsg.trim());
+			if(order.getCode()==0 && gallery.getCode()==0 ){
+				updateReProcessLog(processId,"02",null,errorMsg.trim());
 				errorMsg="";
 			} else {
-				updateReProcessLog(processId,"03",errorMsg.trim());
-				errorMsg="";
+				updateReProcessLog(processId,"03",null,errorMsg.trim());
 				//通知
-				/*MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
-				Map<String,Object> templateParam = new HashMap<>();
-				templateParam.put("errorMsg",msg.getMsg()+msg1.getMsg()+msg2.getMsg()+msg3.getMsg());
-				EventParam eventParam = new EventParam();
-				eventParam.setAddress(appletUrl);
-				sendNotifyReqDto.setEventId("EventId_00004");
-				sendNotifyReqDto.setEventParam(eventParam);
-				messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);*/
+				errorMessage(errorMsg);
+				errorMsg="";
 			}
 		}
 
@@ -162,6 +149,12 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		}
 	}
 
+	/**
+	 * 获取前后时间之间的全部时间List
+	 * @param startTime
+	 * @param endTime
+	 * @return
+	 */
 	private List<Date> getDateList(String startTime,String endTime){
 		List<Date> days = new ArrayList<>();
 		DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
@@ -191,27 +184,32 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 */
 	private String startNewReProcessLog() {
 		String processId = sequence.nextNo();
-		LocalDateTime reconDay = LocalDateTime.now();
-		LocalDateTime billDay = LocalDateTime.now().minus(Period.ofDays(1));
+		LocalDate reconDay = LocalDate.now();
+		LocalDateTime startTime = LocalDateTime.now();
+		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
 		//新增对账进度
 		ReProcessLog processLog = new ReProcessLog();
 		processLog.setProcessId(processId);
 		processLog.setBillDate(billDay);
 		processLog.setReconDate(reconDay);
-		processLog.setStartTime(reconDay);
+		processLog.setStartTime(startTime);
 		processLog.setProcessNode("10");
 		processLog.setProcessStatus("01");
 		super.save(processLog);
 		//新增对账节点明细
-		ReProcessDtlLog reProcessDtlLog = new ReProcessDtlLog();
-		reProcessDtlLog.setNodeId(sequence.nextNo());
-		reProcessDtlLog.setProcessId(processId);
-		reProcessDtlLog.setNodeType("10");
-		reProcessDtlLog.setBillDate(billDay);
-		reProcessDtlLog.setReconDate(reconDay);
-		reProcessDtlLog.setStartTime(reconDay);
-		reProcessDtlLog.setStatus("01");
-		reProcessDtlLogService.save(reProcessDtlLog);
+		ReProcessDtlLog reProcessSync = new ReProcessDtlLog();
+		reProcessSync.setNodeId(sequence.nextNo());
+		reProcessSync.setProcessId(processId);
+		reProcessSync.setNodeType("10");
+		reProcessSync.setBillDate(billDay);
+		reProcessSync.setReconDate(reconDay);
+		reProcessSync.setStartTime(startTime);
+		reProcessSync.setStatus("01");
+		reProcessSync.setProgress("10");
+		reProcessDtlLogService.save(reProcessSync);//新增平台订单数据同步
+		reProcessSync.setNodeId(sequence.nextNo());
+		reProcessSync.setProgress("11");
+		reProcessDtlLogService.save(reProcessSync);//新增通道账单数据同步
 		return processId;
 	}
 
@@ -220,7 +218,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 * @param processId
 	 * @param status
 	 */
-	private void updateReProcessLog(String processId,String status,String errorMsg){
+	private void updateReProcessLog(String processId,String status,String progress,String errorMsg){
 		ReProcessLog updateLog = new ReProcessLog();
 		updateLog.setProcessId(processId);
 		updateLog.setProcessStatus(status);
@@ -232,74 +230,125 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		}
 		UpdateWrapper updateWrapper = new UpdateWrapper();
 		updateWrapper.eq("process_id",processId);
+		if(progress != null){
+			updateWrapper.eq("progress",progress);
+		}
 		reProcessDtlLogService.update(updateDtlLog,updateWrapper);
 	}
 
 	/**
 	 * 检查节点状态
-	 * @param status
 	 * @param processId
 	 */
-	private void checkStatus(String status,String processId,String billDate){
+	@Klock(keys = {"billDate"})
+	private void checkStatus(String processId,String billDate){
+		//检查平台订单数据
+		ReOrderPlatDate(processId,billDate);
+		//检查平台通道数据
+		ReGalleryPlatDate(processId,billDate);
+	}
 
-		if("01".equals(status)){
-			log.debug("正在进行对账，请勿重复操作");
-		} else if("03".equals(status)){
-			LocalDateTime reconDay = LocalDateTime.now();
+
+	private void ReOrderPlatDate(String processId,String billDate){
+		//检查节点明细
+		QueryWrapper dtl = new QueryWrapper();
+		dtl.eq("process_id",processId);
+		dtl.eq("progress","10");
+		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
+		if("01".equals(orderLog.getStatus())){
+			log.info("正在进行支付数据同步，请勿重复操作");
+		} else if("03".equals(orderLog.getStatus())){
+			log.info("平台订单数据错误，正在重新同步");
+			//修改进度表状态
 			ReProcessLog process = new ReProcessLog();
 			process.setProcessId(processId);
-			process.setReconDate(reconDay);
-			process.setStartTime(reconDay);
+			process.setReconDate(LocalDate.now());
+			process.setStartTime(LocalDateTime.now());
 			process.setProcessNode("10");
 			process.setProcessStatus("01");
 			super.updateById(process);
-			//查询对账明细节点
-			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("process_id",processId);
-			queryWrapper.eq("node_type","10");
-			ReProcessDtlLog dtlLog = reProcessDtlLogService.getOne(queryWrapper);
-			//更新节点状态
-			dtlLog.setStatus("01");
-			reProcessDtlLogService.updateById(dtlLog);
-			//清除同步数据
+			//更新对账明细节点
+			UpdateWrapper updateWrapper = new UpdateWrapper();
+			updateWrapper.eq("process_id",processId);
+			updateWrapper.eq("progress","10");
+			ReProcessDtlLog updateLog = new ReProcessDtlLog();
+			updateLog.setStatus("01");
+			reProcessDtlLogService.update(updateLog,updateWrapper);
+			//清除平台订单数据
 			reOrderPlatDataService.removeReOrderPlatData(billDate);
-			reGalleryPlatDataService.removeReGalleryPlatData(billDate);
-			//重新执行同步数据
-			R msg = reOrderPlatDataService.insertReOrderPlatDataForOrder(processId,billDate);
-			R msg1 = reOrderPlatDataService.insertReOrderPlatDataForReFund(processId,billDate);
-			R msg2 = reGalleryPlatDataService.insertReGalleryPlatDataForGallery(processId,billDate);
-			R msg3 = reGalleryPlatDataService.insertReGalleryPlatDataForSplit(processId,billDate);
-			if(msg.getMsg()!=null){
-				errorMsg = errorMsg +","+msg.getMsg();
-			}
-			if(msg1.getMsg()!=null){
-				errorMsg = errorMsg +","+msg1.getMsg();
-			}
-			if(msg2.getMsg()!=null){
-				errorMsg = errorMsg +","+msg2.getMsg();
-			}
-			if(msg3.getMsg()!=null){
-				errorMsg = errorMsg +","+msg3.getMsg();
+			//重新执行平台订单数据同步
+			R order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
+			if(order.getMsg()!=null){
+				errorMsg = errorMsg +","+order.getMsg();
 			}
 			errorMsg = errorMsg.substring(1,errorMsg.length());
-			if(msg.getCode()==0 && msg1.getCode()==0 &&msg2.getCode()==0 &&msg3.getCode()==0){
-				updateReProcessLog(processId,"02",errorMsg.trim());
+			if(order.getCode()==0 ){
+				updateReProcessLog(processId,"02","10",errorMsg.trim());
 				errorMsg="";
 			} else {
-				updateReProcessLog(processId,"03",errorMsg.trim());
-				errorMsg="";
+				updateReProcessLog(processId,"03","10",errorMsg.trim());
 				//通知
-				/*MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
-				Map<String,Object> templateParam = new HashMap<>();
-				templateParam.put("errorMsg",msg.getMsg()+msg1.getMsg()+msg2.getMsg()+msg3.getMsg());
-				EventParam eventParam = new EventParam();
-				eventParam.setAddress(appletUrl);
-				sendNotifyReqDto.setEventId("EventId_00004");
-				sendNotifyReqDto.setEventParam(eventParam);
-				messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);*/
+				errorMessage(errorMsg);
+				errorMsg="";
 			}
 		}
+	}
 
+
+	private void ReGalleryPlatDate(String processId,String billDate){
+		//检查节点明细
+		QueryWrapper dtl = new QueryWrapper();
+		dtl.eq("process_id",processId);
+		dtl.eq("progress","11");
+		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
+		if("01".equals(orderLog.getStatus())){
+			log.info("正在进行通道数据同步，请勿重复操作");
+		} else if("03".equals(orderLog.getStatus())){
+			log.info("通道订单数据错误，正在重新同步");
+			//修改进度表状态
+			ReProcessLog process = new ReProcessLog();
+			process.setProcessId(processId);
+			process.setReconDate(LocalDate.now());
+			process.setStartTime(LocalDateTime.now());
+			process.setProcessNode("10");
+			process.setProcessStatus("01");
+			super.updateById(process);
+			//更新对账明细节点
+			UpdateWrapper updateWrapper = new UpdateWrapper();
+			updateWrapper.eq("process_id",processId);
+			updateWrapper.eq("progress","11");
+			ReProcessDtlLog updateLog = new ReProcessDtlLog();
+			updateLog.setStatus("01");
+			reProcessDtlLogService.update(updateLog,updateWrapper);
+			//清除通道订单数据
+			reGalleryPlatDataService.removeReGalleryPlatData(billDate);
+			//重新执行通道订单数据同步
+			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId, billDate);
+			if(gallery.getMsg()!=null){
+				errorMsg = errorMsg +","+gallery.getMsg();
+			}
+			errorMsg = errorMsg.substring(1,errorMsg.length());
+			if(gallery.getCode()==0 ){
+				updateReProcessLog(processId,"02","11",errorMsg.trim());
+				errorMsg="";
+			} else {
+				updateReProcessLog(processId,"03","11",errorMsg.trim());
+				//通知
+				errorMessage(errorMsg);
+				errorMsg="";
+			}
+		}
+	}
+
+	private void errorMessage(String errorMsg){
+		/*MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
+		Map<String,Object> templateParam = new HashMap<>();
+		templateParam.put("errorMsg",errorMsg);
+		EventParam eventParam = new EventParam();
+		eventParam.setAddress(appletUrl);
+		sendNotifyReqDto.setEventId("EventId_00004");
+		sendNotifyReqDto.setEventParam(eventParam);
+		messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);*/
 	}
 
 	public static void main(String[] args) {

@@ -32,6 +32,7 @@ import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -49,42 +50,23 @@ import java.util.*;
 @Service
 public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMapper, ReOrderPlatData> implements ReOrderPlatDataService {
 
-	@Autowired
-	private ReProcessLogService reProcessLogService;
-
-	@Autowired
-	private ReProcessDtlLogService reProcessDtlLogService;
-
-	private OrderLogPayMapper orderLogPay;
+	private String orderErrorMsg="";
 
 	@Autowired
 	private ReOrderPlatDataMapper reOrderPlatDataMapper;
-
-
-
-	@Override
-	public String DataSynchronization() {
-
-
-		return null;
-	}
-
-	@Override
-	public String DataSynchronizationBatch(List billDate) {
-
-
-		return null;
-	}
 
 	@Override
 	public void removeReOrderPlatData(String billDate) {
 		reOrderPlatDataMapper.removeReOrderPlatData(billDate);
 	}
 
-	@Override
-	public R insertReOrderPlatDataForOrder(String processId,String billDate) {
+	//@Override
+	private R insertReOrderPlatDataForOrder(String processId,String billDate) {
 		int success = 0;
 		int orderNum = reOrderPlatDataMapper.getOrderLogMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
 		log.info("orderNum==="+orderNum);
 		int num = 0;
 		int forSize = 1;
@@ -104,10 +86,13 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 		}
 	}
 
-	@Override
-	public R insertReOrderPlatDataForReFund(String processId,String billDate) {
+	//@Override
+	private R insertReOrderPlatDataForReFund(String processId,String billDate) {
 		int success = 0;
-		int orderNum = reOrderPlatDataMapper.getOrderLogMax(billDate);
+		int orderNum = reOrderPlatDataMapper.getRefundMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
 		log.info("orderNum==="+orderNum);
 		int num = 0;
 		int forSize = 1;
@@ -123,6 +108,26 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 			return R.ok();
 		}else {
 			return R.failed("退款订单流水同步失败");
+		}
+	}
+
+	@Override
+	@Klock(keys = {"#billDate"})
+	public R insertReOrderPlatDate(String processId, String billDate) {
+		R r = insertReOrderPlatDataForOrder(processId, billDate);
+		R r1 = insertReOrderPlatDataForReFund(processId, billDate);
+
+		if(r.getCode()==0 && r1.getCode()==0){
+			return R.ok();
+		} else {
+			if(r.getMsg()!=null){
+				orderErrorMsg = orderErrorMsg +","+r.getMsg();
+			}
+			if(r1.getMsg()!=null){
+				orderErrorMsg = orderErrorMsg +","+r1.getMsg();
+			}
+			orderErrorMsg = orderErrorMsg.substring(1,orderErrorMsg.length());
+			return R.failed(orderErrorMsg);
 		}
 	}
 

@@ -31,13 +31,11 @@ import java.util.List;
  */
 public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 
-	String DataSynchronization();
-
-	String DataSynchronizationBatch(List billDate);
-
 	void removeReOrderPlatData(String billDate);
 
-	R insertReOrderPlatDataForOrder(String processId,String billDate);
+	/*R insertReOrderPlatDataForOrder(String processId,String billDate);
 
-	R insertReOrderPlatDataForReFund(String processId,String billDate);
+	R insertReOrderPlatDataForReFund(String processId,String billDate);*/
+
+	R insertReOrderPlatDate(String processId,String billDate);
 }

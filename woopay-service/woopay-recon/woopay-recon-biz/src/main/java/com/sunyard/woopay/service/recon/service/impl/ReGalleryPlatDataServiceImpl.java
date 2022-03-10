@@ -25,6 +25,7 @@ import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
@@ -41,6 +42,7 @@ import java.util.Date;
 @Service
 public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataMapper, ReGalleryPlatData> implements ReGalleryPlatDataService {
 
+	private String galleryErrorMsg="";
 	@Autowired
 	private ReGalleryPlatDataMapper reGalleryPlatDataMapper;
 
@@ -49,8 +51,8 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		reGalleryPlatDataMapper.removeReGalleryBillData(billDate);
 	}
 
-	@Override
-	public R insertReGalleryPlatDataForSplit(String processId,String billDate) {
+
+	private R insertReGalleryPlatDataForSplit(String processId,String billDate) {
 		int success = 0;
 		int orderNum = reGalleryPlatDataMapper.getSplitMax(billDate);
 		log.info("orderNum===="+orderNum);
@@ -71,8 +73,8 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		}
 	}
 
-	@Override
-	public R insertReGalleryPlatDataForGallery(String processId,String billDate) {
+
+	private R insertReGalleryPlatDataForGallery(String processId,String billDate) {
 		int success = 0;
 		int orderNum = reGalleryPlatDataMapper.getGalleryMax(billDate);
 		log.info("orderNum===="+orderNum);
@@ -90,6 +92,26 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 			return R.ok();
 		}else {
 			return R.failed("分账流水同步失败");
+		}
+	}
+
+	@Override
+	@Klock(keys = {"#billDate"})
+	public R insertReGalleryPlatData(String processId, String billDate) {
+		R r = insertReGalleryPlatDataForSplit(processId,billDate);
+		R r1 = insertReGalleryPlatDataForGallery(processId,billDate);
+
+		if(r.getCode()==0 && r1.getCode()==0){
+			return R.ok();
+		} else {
+			if(r.getMsg()!=null){
+				galleryErrorMsg = galleryErrorMsg +","+r.getMsg();
+			}
+			if(r1.getMsg()!=null){
+				galleryErrorMsg = galleryErrorMsg +","+r1.getMsg();
+			}
+			galleryErrorMsg = galleryErrorMsg.substring(1,galleryErrorMsg.length());
+			return R.failed(galleryErrorMsg);
 		}
 	}
 

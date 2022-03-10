@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -45,13 +46,13 @@ public class ReProcessDtlLogServiceImpl extends ServiceImpl<ReProcessDtlLogMappe
 	private Sequence sequence;
 
 	@Override
-	public boolean saveInfo(String processId, LocalDateTime billDate) {
+	public boolean saveInfo(String processId, LocalDate billDate) {
 		ReProcessDtlLog newReProcessDtlLog = new ReProcessDtlLog();
 		newReProcessDtlLog.setNodeId(sequence.nextNo());
 		newReProcessDtlLog.setProcessId(processId);
 		newReProcessDtlLog.setNodeType(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
 		newReProcessDtlLog.setBillDate(billDate);
-		newReProcessDtlLog.setReconDate(LocalDateTime.now());
+		newReProcessDtlLog.setReconDate(LocalDate.now());
 		newReProcessDtlLog.setStartTime(LocalDateTime.now());
 		newReProcessDtlLog.setRetryNum("0");
 		newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
@@ -73,7 +74,7 @@ public class ReProcessDtlLogServiceImpl extends ServiceImpl<ReProcessDtlLogMappe
 		//更新对账进度明细表 执行状态：执行中
 		ReProcessDtlLog rePrDtlLog = new ReProcessDtlLog();
 		rePrDtlLog.setNodeId(nodeId);
-		rePrDtlLog.setReconDate(LocalDateTime.now());
+		rePrDtlLog.setReconDate(LocalDate.now());
 		if(StringUtils.isNotEmpty(RetryNum)){
 			rePrDtlLog.setRetryNum(RetryNum);
 		}
