@@ -36,4 +36,6 @@ public interface ReProcessLogService extends IService<ReProcessLog> {
 	void processLogStart(String startTime,String endTime);
 
 	void processLogBatchStart(List<Date> billDate);
+
+	public boolean updateExecStatus(ReProcessLog reProcessLog, String status);
 }
