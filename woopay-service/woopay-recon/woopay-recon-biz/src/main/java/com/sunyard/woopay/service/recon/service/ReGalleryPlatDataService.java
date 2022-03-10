@@ -39,5 +39,6 @@ public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 
 	R insertReGalleryPlatData(String processId,String billDate);
 
-	List<String> findPlatBillData(String nodeId);
+	List<String> findPlatBillData(String processId);
+
 }

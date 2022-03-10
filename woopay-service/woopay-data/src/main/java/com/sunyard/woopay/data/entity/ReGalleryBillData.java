@@ -109,6 +109,11 @@ public class ReGalleryBillData extends Model<ReGalleryBillData> {
      */
     @ApiModelProperty(value="通道交易流水号")
     private String galleryOrderId;
+	/**
+	 * 原交易流水号
+	 */
+	@ApiModelProperty(value="原交易流水号")
+	private String oriGalleryOrderId;
 
     /**
      * 结算标识
