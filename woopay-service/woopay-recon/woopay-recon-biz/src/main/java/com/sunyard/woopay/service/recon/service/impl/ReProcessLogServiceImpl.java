@@ -380,35 +380,4 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);*/
 	}
 
-	public static void main(String[] args) {
-		System.out.println(new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date()));
-		System.out.println(LocalDateTime.now());
-		String startTime = "20220103";
-		String endTime = "20220105";
-		List<Date> days = new ArrayList<>();
-		DateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
-		try{
-			Date start = dateFormat.parse(startTime);
-			Date end = dateFormat.parse(endTime);
-
-			Calendar tempStart = Calendar.getInstance();
-			tempStart.setTime(start);
-
-			Calendar tempEnd = Calendar.getInstance();
-			tempEnd.setTime(end);
-
-			tempEnd.add(Calendar.DATE,+1);
-			while (tempStart.before(tempEnd)){
-				days.add(tempStart.getTime());
-				tempStart.add(Calendar.DAY_OF_YEAR,1);
-			}
-		} catch (Exception e){
-			e.printStackTrace();
-		}
-		System.out.println(days);
-
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String billDate = fmt.format(LocalDateTime.now().minus(Period.ofDays(1)));
-		System.out.println(billDate);
-	}
 }
