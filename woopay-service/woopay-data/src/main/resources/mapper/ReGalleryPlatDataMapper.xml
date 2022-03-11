@@ -31,6 +31,7 @@
                         <result property="orderId" column="order_id"/>
                         <result property="orderType" column="order_type"/>
                         <result property="splitType" column="split_type"/>
+                        <result property="isGalleryRe" column="is_gallery_re"/>
                         <result property="splitId" column="split_id"/>
                         <result property="adjustId" column="adjust_id"/>
                         <result property="galleryOrderId" column="gallery_order_id"/>
@@ -60,16 +61,21 @@
 			order_id,
 			split_id,
 			adjust_id,
+			gallery_order_id,
 			pay_amt,
 			split_type,
-			process_id,bill_date,order_type)
+			process_id,bill_date,order_type,is_gallery_re)
 		select
 			order_id,
 			split_id,
 			adjust_id,
+			split_id as gallery_order_id,
 			split_amt,
 			split_type,
-			#{processId},#{billDay},'04' from order_log_split where split_status in ('3','4','5') and pyee_src_tp != pyer_src_tp and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+			#{processId},#{billDay},'04',
+			(case when pyee_src_tp != pyer_src_tp then 'Y' else 'N'
+			end) as is_gallery_re
+			from order_log_split where split_status in ('3','4','5') and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 	<insert id="insertReGalleryBillDataForGallery">
@@ -81,7 +87,7 @@
 			pay_amt,
 			gallery_fee_amt,
 			txn_status,
-			process_id,bill_date)
+			process_id,bill_date,is_gallery_re)
 		select
 			order_id,
 			order_type,
@@ -89,7 +95,7 @@
 			amt,
 			gallery_fee_amt,
 			trx_status,
-			#{processId},#{billDay} from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+			#{processId},#{billDay},'Y' from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 </mapper>
