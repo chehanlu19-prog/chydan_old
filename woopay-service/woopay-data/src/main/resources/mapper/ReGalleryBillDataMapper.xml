@@ -29,6 +29,7 @@
                         <result property="processId" column="process_id"/>
                         <result property="nodeId" column="node_id"/>
                         <result property="orderId" column="order_id"/>
+                        <result property="billDate" column="bill_date"/>
                         <result property="txnDate" column="txn_date"/>
                         <result property="txnType" column="txn_type"/>
                         <result property="productType" column="product_type"/>
@@ -43,4 +44,12 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+	<!--查询待对账的数据，处理成字符串-->
+	<select id="findGalleryBillData" parameterType="java.lang.String" resultType="java.lang.String">
+	  SELECT
+	   CONCAT(gallery_order_id,',',txn_amt,',',txn_status) as billData
+	  FROM re_gallery_bill_data
+	  WHERE node_id = #{nodeId}
+	 </select>
 </mapper>

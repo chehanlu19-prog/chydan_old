@@ -22,6 +22,8 @@ import com.sunyard.woopay.data.mapper.ReGalleryBillDataMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryBillDataService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * 通道账单数据表
  *
@@ -31,4 +33,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReGalleryBillDataServiceImpl extends ServiceImpl<ReGalleryBillDataMapper, ReGalleryBillData> implements ReGalleryBillDataService {
 
+	@Override
+	public List<String> findGalleryBillData(String nodeId) {
+		return baseMapper.findGalleryBillData(nodeId);
+	}
 }
