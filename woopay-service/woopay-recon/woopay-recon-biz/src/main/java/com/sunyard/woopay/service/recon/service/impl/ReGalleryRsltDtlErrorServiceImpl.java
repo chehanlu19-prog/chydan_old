@@ -16,7 +16,11 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.dto.req.ReGalleryErrReqDto;
 import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
 import com.sunyard.woopay.data.mapper.ReGalleryRsltDtlErrorMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlErrorService;
@@ -31,4 +35,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReGalleryRsltDtlErrorServiceImpl extends ServiceImpl<ReGalleryRsltDtlErrorMapper, ReGalleryRsltDtlError> implements ReGalleryRsltDtlErrorService {
 
+	@Override
+	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryErrReqDto bizContent) {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getGalleryDtlErrId()),"gallery_dtl_err_id",bizContent.getGalleryDtlErrId())
+				.eq(StringUtils.isNotEmpty(bizContent.getProcessId()),"process_id",bizContent.getProcessId())
+				.eq(StringUtils.isNotEmpty(bizContent.getHandlerStatus()),"handler_status",bizContent.getHandlerStatus())
+				.eq(StringUtils.isNotEmpty(bizContent.getOrderId()),"order_id",bizContent.getOrderId())
+				.eq(StringUtils.isNotEmpty(bizContent.getOrderType()),"order_type",bizContent.getOrderType())
+				.ge(StringUtils.isNotEmpty(bizContent.getReconStartDate()),"bill_date",bizContent.getReconStartDate())
+				.le(StringUtils.isNotEmpty(bizContent.getReconEndDate()),"bill_date",bizContent.getReconEndDate())
+				.orderByDesc("created_time");
+		return baseMapper.selectPage(page,queryWrapper);
+	}
 }

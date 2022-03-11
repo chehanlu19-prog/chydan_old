@@ -150,7 +150,11 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
-
+		<dependency>
+			<groupId>cn.keking</groupId>
+			<artifactId>spring-boot-klock-starter</artifactId>
+			<version>1.4-RELEASE</version>
+		</dependency>
         <dependency>
             <groupId>net.logstash.logback</groupId>
             <artifactId>logstash-logback-encoder</artifactId>
@@ -162,8 +166,20 @@
 			<version>1.0.0-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
+		<dependency>
+			<groupId>com.sunyard</groupId>
+			<artifactId>woopay-message-api</artifactId>
+			<version>1.0.0-SNAPSHOT</version>
+			<scope>compile</scope>
+		</dependency>
+        <dependency>
+            <groupId>cn.keking</groupId>
+            <artifactId>spring-boot-klock-starter</artifactId>
+            <version>1.4-RELEASE</version>
+            <scope>compile</scope>
+        </dependency>
 
-	</dependencies>
+    </dependencies>
     <build>
         <plugins>
             <plugin>

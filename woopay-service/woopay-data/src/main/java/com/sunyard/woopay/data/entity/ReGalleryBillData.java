@@ -26,6 +26,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import java.math.BigDecimal;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -43,15 +44,9 @@ public class ReGalleryBillData extends Model<ReGalleryBillData> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
-     */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
-
-    /**
      * 通道数据编号
      */
+    @TableId
     @ApiModelProperty(value="通道数据编号")
     private String galleryDataId;
 
@@ -72,6 +67,12 @@ public class ReGalleryBillData extends Model<ReGalleryBillData> {
      */
     @ApiModelProperty(value="订单编号")
     private String orderId;
+
+	/**
+	 * 账单日期
+	 */
+	@ApiModelProperty(value="账单日期")
+	private LocalDate billDate;
 
     /**
      * 交易日期
@@ -108,6 +109,11 @@ public class ReGalleryBillData extends Model<ReGalleryBillData> {
      */
     @ApiModelProperty(value="通道交易流水号")
     private String galleryOrderId;
+	/**
+	 * 原交易流水号
+	 */
+	@ApiModelProperty(value="原交易流水号")
+	private String oriGalleryOrderId;
 
     /**
      * 结算标识

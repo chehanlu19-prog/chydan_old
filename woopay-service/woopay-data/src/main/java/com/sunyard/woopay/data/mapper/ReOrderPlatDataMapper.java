@@ -17,9 +17,11 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import cn.hutool.core.date.DateTime;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 平台订单数据表
@@ -30,4 +32,13 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ReOrderPlatDataMapper extends WoopayBaseMapper<ReOrderPlatData> {
 
+	void removeReOrderPlatData(String billDate);
+
+	int getOrderLogMax(String billDate);
+
+	int getRefundMax(String billDate);
+
+	int insertReOrderPlatDataForOrder(@Param("processId") String processId,@Param("BillDay") String BillDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
+
+	int insertReOrderPlatDataForReFund(@Param("processId") String processId,@Param("BillDay") String BillDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 }

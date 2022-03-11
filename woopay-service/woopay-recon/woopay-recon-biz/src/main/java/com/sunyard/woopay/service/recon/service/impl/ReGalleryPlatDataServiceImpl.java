@@ -17,10 +17,21 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
+import com.sunyard.woopay.data.mapper.ReGalleryBillDataMapper;
 import com.sunyard.woopay.data.mapper.ReGalleryPlatDataMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.time.DateFormatUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 平台通道数据表
@@ -28,7 +39,104 @@ import org.springframework.stereotype.Service;
  * @author li.xiang
  * @date 2022-03-03 16:44:37
  */
+@Slf4j
 @Service
 public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataMapper, ReGalleryPlatData> implements ReGalleryPlatDataService {
 
+	private String galleryErrorMsg="";
+	@Autowired
+	private ReGalleryPlatDataMapper reGalleryPlatDataMapper;
+
+	@Override
+	public void removeReGalleryPlatData(String billDate) {
+		reGalleryPlatDataMapper.removeReGalleryBillData(billDate);
+	}
+
+
+	private R insertReGalleryPlatDataForSplit(String processId,String billDate) {
+		int success = 0;
+		int orderNum = reGalleryPlatDataMapper.getSplitMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
+		log.info("orderNum===="+orderNum);
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
+		log.info("forSize===="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDate,num,1000);
+			num += 1000;
+		}
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("订单支付通道流水同步失败");
+		}
+	}
+
+
+	private R insertReGalleryPlatDataForGallery(String processId,String billDate) {
+		int success = 0;
+		int orderNum = reGalleryPlatDataMapper.getGalleryMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
+		log.info("orderNum===="+orderNum);
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
+		log.info("forSize===="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDate,num,1000);
+			num += 1000;
+		}
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("分账流水同步失败");
+		}
+	}
+
+	@Override
+	@Klock(keys = {"#billDate"})
+	public R insertReGalleryPlatData(String processId, String billDate) {
+		R r = insertReGalleryPlatDataForSplit(processId,billDate);
+		R r1 = insertReGalleryPlatDataForGallery(processId,billDate);
+
+		if(r.getCode()==0 && r1.getCode()==0){
+			return R.ok();
+		} else {
+			if(r.getMsg()!=null){
+				galleryErrorMsg = galleryErrorMsg +","+r.getMsg();
+			}
+			if(r1.getMsg()!=null){
+				galleryErrorMsg = galleryErrorMsg +","+r1.getMsg();
+			}
+			galleryErrorMsg = galleryErrorMsg.substring(1,galleryErrorMsg.length());
+			return R.failed(galleryErrorMsg);
+		}
+	}
+
+	@Override
+	public List<String> findPlatBillData(String processId) {
+		return baseMapper.findPlatBillData(processId);
+	}
+
+	/**
+	 * 获取昨天日期
+	 * @return
+	 */
+	/*private String billDay(){
+		Calendar calendar = Calendar.getInstance();
+		calendar.setTime(new Date());
+		calendar.add(Calendar.DATE,-1);
+		Date date = calendar.getTime();
+		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
+		return billDay;
+	}*/
 }

@@ -25,6 +25,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -42,15 +43,9 @@ public class ReProcessLog extends Model<ReProcessLog> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
-     */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
-
-    /**
      * 对账进度编号
      */
+	@TableId
     @ApiModelProperty(value="对账进度编号")
     private String processId;
 
@@ -58,13 +53,13 @@ public class ReProcessLog extends Model<ReProcessLog> {
      * 账单日期
      */
     @ApiModelProperty(value="账单日期")
-    private LocalDateTime billDate;
+    private LocalDate billDate;
 
     /**
      * 执行日期
      */
     @ApiModelProperty(value="执行日期")
-    private LocalDateTime reconDate;
+    private LocalDate reconDate;
 
     /**
      * 执行开始时间
@@ -85,10 +80,10 @@ public class ReProcessLog extends Model<ReProcessLog> {
     private String processNode;
 
     /**
-     * 任务结果：01-执行中02-执行成功03-执行失败04-存在异常
+     * 执行状态：01-执行中 02-执行成功 03-执行失败
      */
-    @ApiModelProperty(value="任务结果：01-执行中02-执行成功03-执行失败04-存在异常")
-    private String processResult;
+    @ApiModelProperty(value="执行状态：01-执行中 02-执行成功 03-执行失败")
+    private String processStatus;
 
     /**
      * 创建时间

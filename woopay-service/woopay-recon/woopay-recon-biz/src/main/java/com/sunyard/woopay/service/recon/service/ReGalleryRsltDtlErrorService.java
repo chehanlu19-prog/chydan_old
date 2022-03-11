@@ -17,7 +17,10 @@
 
 package com.sunyard.woopay.service.recon.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.dto.req.ReGalleryErrReqDto;
 import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
 
 /**
@@ -28,4 +31,5 @@ import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
  */
 public interface ReGalleryRsltDtlErrorService extends IService<ReGalleryRsltDtlError> {
 
+	Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryErrReqDto bizContent);
 }

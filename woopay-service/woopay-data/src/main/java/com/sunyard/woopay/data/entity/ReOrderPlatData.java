@@ -45,13 +45,14 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     /**
      * 主键
      */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
+//    @TableId
+//    @ApiModelProperty(value="主键")
+//    private Long id;
 
     /**
      * 平台订单数据编号
      */
+    @TableId
     @ApiModelProperty(value="平台订单数据编号")
     private String platOrderDataId;
 
