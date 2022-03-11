@@ -36,7 +36,7 @@ import java.util.Map;
 /**
  * User: li.xiang
  * Date:2022/2/28 16:59
- * Description:通道对账服务
+ * Description:通道对账定时任务
  */
 @Slf4j
 @Service
@@ -118,7 +118,10 @@ public class GalleryReconSchedule {
 					}else if(ReconProgressEnum.GALLERY_COMP.getCode().equals(reProcessDtlLog.getProgress())
 							&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())){
 						//更新总进度表，执行成功
-						boolean upLogFlag = reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+						ReProcessLog reProLog = new ReProcessLog();
+						reProLog.setProcessId(reProcessDtlLog.getProcessId());
+						reProLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
+						boolean upLogFlag = reProcessLogService.updateExecStatus(reProLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 						if(!upLogFlag){
 							throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 						}
@@ -184,7 +187,7 @@ public class GalleryReconSchedule {
 		newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
 		newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_WAIT.getCode());
 		if(!reProcessDtlLogService.save(newReProcessDtlLog)){
-			throw new BusinessProcessFailException("","生成对账进度明细表失败！");
+			throw new BusinessProcessFailException(ReconBizDealError.RE_SAVE_FAILD);
 		}
 		return newReProcessDtlLog;
 	}
