@@ -116,12 +116,6 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     @ApiModelProperty(value="通道交易流水号")
     private String galleryOrderId;
 
-	/**
-	 * 原交易流水号
-	 */
-	@ApiModelProperty(value="原交易流水号")
-	private String oriGalleryOrderId;
-
     /**
      * 交易状态
      */
