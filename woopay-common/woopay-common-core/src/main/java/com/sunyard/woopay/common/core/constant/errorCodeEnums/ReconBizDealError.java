@@ -19,6 +19,9 @@ public enum ReconBizDealError implements EnumAware {
 	RE_SAVE_FILE_DL_RECORD_FAILD("RE_SAVE_FILE_DL_RECORD_FAILD","保存中金文件下载记录失败!"),
 	RE_SAVE_FILE_UP_RECORD_FAILD("RE_SAVE_FILE_UP_RECORD_FAILD","保存中金文件上传记录失败!"),
 	RE_UPDATE_TABLE_DATA_FAILD("RE_UPDATE_TABLE_DATA_FAILD","更新表数据失败!"),
+	RE_SAVE_FAILD("RE_SAVE_FAILD","新增表数据失败!"),
+	RE_PARSE_FAILD("RE_PARSE_FAILD","暂不支持该节点类型解析对账单文件!"),
+	RE_DOWNLOAD_FAILD("RE_DOWNLOAD_FAILD","暂不支持该节点类型下载对账单文件!"),
 
 
 

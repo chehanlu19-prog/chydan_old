@@ -4,6 +4,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
@@ -29,7 +30,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Description:
+ * Description:通道数据比对
  * User: li.xiang
  * Date:2022/3/11 13:42
  */
@@ -48,13 +49,15 @@ public class GalleryDataCompare {
 	private final ReProcessLogService reProcessLogService;
 	private final ReProcessDtlLogService reProcessDtlLogService;
 	private final ReGalleryBillDataService reGalleryBillDataService;
-	private final ReBillRecordLogService reBillRecordLogService;
 	private final ReGalleryPlatDataService reGalleryPlatDataService;
 	private final ReGalleryRsltDtlService reGalleryRsltDtlService;
 	private final ReGalleryRsltDtlErrorService reGalleryRsltDtlErrorService;
 
 	/**
 	 * 通道数据比对
+	 * @param reProcessDtlLog
+	 * @param retryNum
+	 * @throws Exception
 	 */
 	public void dataCompare(ReProcessDtlLog reProcessDtlLog,String retryNum)throws Exception {
 		//更新对账进度明细表 执行状态：执行中
@@ -116,6 +119,7 @@ public class GalleryDataCompare {
 			//更新更新对账总进度，执行结果:执行成功
 			ReProcessLog reProLog = new ReProcessLog();
 			reProLog.setProcessId(reProcessDtlLog.getProcessId());
+			reProLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
 			upFlag = reProcessLogService.updateExecStatus(reProLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 			if(!upFlag){
 				throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
@@ -342,7 +346,6 @@ public class GalleryDataCompare {
 		}
 		resultDetailEr.setReconStatus("03");
 		resultDetailEr.setHandlerStatus("00");
-
 		return resultDetailEr;
 	}
 
