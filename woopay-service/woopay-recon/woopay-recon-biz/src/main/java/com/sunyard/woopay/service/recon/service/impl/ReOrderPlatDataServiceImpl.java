@@ -16,29 +16,17 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
-import com.sunyard.woopay.data.entity.ReProcessDtlLog;
-import com.sunyard.woopay.data.entity.ReProcessLog;
-import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
-import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
-import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
-import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
 
 /**
  * 平台订单数据表
@@ -130,4 +118,13 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 		}
 	}
 
+	@Override
+	public int count(String processId) {
+		return baseMapper.countPlatData(processId);
+	}
+
+	@Override
+	public List<ReOrderPlatData> page(int size, int index, String processId) {
+		return baseMapper.pageQueryPlatData(size, index, processId);
+	}
 }

@@ -1,7 +1,9 @@
 package com.sunyard.woopay.service.recon.controller;
 
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import com.sunyard.woopay.service.recon.schedule.GalleryReconSchedule;
+import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -10,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 /**
  * 对账服务
@@ -41,14 +44,18 @@ public class ReconController {
         reconFileService.getFile(bucket, fileName, response);
     }
 
+    @Autowired
+    private ReOrderPlatDataService reOrderPlatDataService;
+
 	/**
 	 * 通道对账
 	 * @return
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "通道对账", notes = "通道对账")
-	@PostMapping("/galleryRecon")
+	@RequestMapping("/galleryRecon")
 	public void galleryRecon() {
-		galleryReconSchedule.galleryReconTask();
+		List<ReOrderPlatData> orderPlatDataList = reOrderPlatDataService.page(500, 500, "123456789");
+//		galleryReconSchedule.galleryReconTask();
 	}
 }

@@ -17,11 +17,12 @@
 
 package com.sunyard.woopay.data.mapper;
 
-import cn.hutool.core.date.DateTime;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 平台订单数据表
@@ -41,4 +42,10 @@ public interface ReOrderPlatDataMapper extends WoopayBaseMapper<ReOrderPlatData>
 	int insertReOrderPlatDataForOrder(@Param("processId") String processId,@Param("BillDay") String BillDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 
 	int insertReOrderPlatDataForReFund(@Param("processId") String processId,@Param("BillDay") String BillDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
+
+	int countPlatData(@Param("processId") String processId);
+
+	List<ReOrderPlatData> pageQueryPlatData(@Param("pageSize") int pageSize, @Param("startIndex") int startIndex, @Param("processId") String processId);
+
+
 }

@@ -81,6 +81,12 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private String outOrderId;
 
     /**
+     * 父订单编号
+     */
+    @ApiModelProperty(value="父订单编号")
+    private String prntOrderId;
+
+    /**
      * 订单类别：00-支付、01-退款、06 还款
      */
     @ApiModelProperty(value="订单类别：00-支付、01-退款、06 还款")

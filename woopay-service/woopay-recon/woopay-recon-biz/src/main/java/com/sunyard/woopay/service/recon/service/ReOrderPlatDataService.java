@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.recon.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
@@ -38,4 +39,8 @@ public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 	R insertReOrderPlatDataForReFund(String processId,String billDate);*/
 
 	R insertReOrderPlatDate(String processId,String billDate);
+
+	int count(String processId);
+
+	List<ReOrderPlatData> page(int size, int index, String processId);
 }
