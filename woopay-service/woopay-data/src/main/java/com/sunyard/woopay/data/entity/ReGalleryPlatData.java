@@ -74,6 +74,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     @ApiModelProperty(value="订单号")
     private String orderId;
 
+	/**
+	 * 原交易流水号
+	 */
+	@ApiModelProperty(value="原交易流水号")
+    private String oriGalleryOrderId;
+
     /**
      * 订单类别：00-支付、01-退款、02-充值、03-提现、04分账、05放款06 还款
      */
