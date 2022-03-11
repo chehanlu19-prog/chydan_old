@@ -133,3 +133,10 @@ export function html2Text(val) {
 export function toThousandslsFilter(num) {
   return (+num || 0).toString().replace(/^-?\d+/g, m => m.replace(/(?=(?!\b)(\d{3})+$)/g, ','))
 }
+
+export function changePrice(key){
+  key = key?key:0
+  const str = key.toString().replace(/(\d)(?=(\d{3})+\.)/g, '$1,')
+  const reg = str.indexOf('.') > -1 ? /(\d)(?=(\d{3})+\.)/g : /(\d)(?=(?:\d{3})+$)/g
+  return str.replace(reg, '$1,') || key
+}

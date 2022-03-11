@@ -62,3 +62,10 @@ export function fetchListMF(query) {
     params: query
   })
 }
+
+export function queryAcctBanlance(id) {
+  return request({
+    url: '/account/acctinfomain/queryAcctBanlance/' + id,
+    method: 'get'
+  })
+}
