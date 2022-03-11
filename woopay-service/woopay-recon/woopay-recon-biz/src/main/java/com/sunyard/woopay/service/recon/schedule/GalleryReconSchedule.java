@@ -94,7 +94,6 @@ public class GalleryReconSchedule {
 		}
 		for(ReProcessLog reProcessLog : reProcessLogList){
 			try {
-
 				//更新对账总进度 执行状态：执行中
 				reProcessLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
 				reProcessLog.setReconDate(LocalDate.now());
@@ -104,8 +103,8 @@ public class GalleryReconSchedule {
 				//根据进度编号，查询对账进度明细表
 				QueryWrapper queryWrapper = new QueryWrapper();
 				queryWrapper.eq("process_id",reProcessLog.getProcessId());
+				queryWrapper.eq("node_type",ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
 				ReProcessDtlLog reProcessDtlLog = reProcessDtlLogService.getOne(queryWrapper);
-
 				//如果不存在对账进度表，则生成对账进度表 执行状态：执行中
 				if(reProcessDtlLog == null){
 					ReProcessDtlLog newReProcessDtlLog = new ReProcessDtlLog();
@@ -117,20 +116,16 @@ public class GalleryReconSchedule {
 					newReProcessDtlLog.setStartTime(LocalDateTime.now());
 					newReProcessDtlLog.setRetryNum("0");
 					newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
-					newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXECING.getCode());
+					newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_WAIT.getCode());
 					reProcessDtlLogService.save(newReProcessDtlLog);
 					reProcessDtlLog = newReProcessDtlLog;
-					//调通道对账单下载
-					downloadGalleryRecFile(reProcessDtlLog,null);
-					//调通道数据解析入库
-					galleryDataRecord(reProcessDtlLog,null);
-					//数据比对
-					dataCompare(reProcessDtlLog,null);
-				}else{
+
+				}
+				try {
 					String retryNum = (Integer.parseInt(reProcessDtlLog.getRetryNum()) + 1) + "";
 					//调通道对账单下载
 					if((ReconProgressEnum.GALLERY_DOWNLOAD.getCode().equals(reProcessDtlLog.getProgress())
-							&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()))
+							&& (ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()) || ReconProcessStatusEnum.EXEC_WAIT.getCode().equals(reProcessDtlLog.getStatus())))
 							|| (ReconProgressEnum.GALLERY_PARSE.getCode().equals(reProcessDtlLog.getProgress())
 							&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()))){
 						//下载对账文件
@@ -157,8 +152,14 @@ public class GalleryReconSchedule {
 							&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())){
 						//更新总进度表，执行成功
 					}
-
-
+				}catch (Exception e){
+					//更新对账明细表进度 执行状态：失败
+					ReProcessDtlLog reProDtlLog = new ReProcessDtlLog();
+					reProDtlLog.setStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
+					reProDtlLog.setNodeId(reProcessDtlLog.getNodeId());
+					reProDtlLog.setProcessId(reProcessLog.getProcessId());
+					reProcessDtlLogService.updateById(reProDtlLog);
+					throw new BusinessProcessFailException("","通道对账失败！");
 				}
 			}catch (Exception e){
 				//调消息中心通知
@@ -171,13 +172,6 @@ public class GalleryReconSchedule {
 				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 				log.info("通知消息中心【商户退款结果】结果：{}",resultMess);
 */
-				//更新对账明细表进度 执行状态：失败
-				/*ReProcessDtlLog reProDtlLog = new ReProcessDtlLog();
-				reProDtlLog.setProcessStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
-				reProDtlLog.setNodeId(reProcessDtlLog.getN);
-				reProDtlLog.setProcessId(reProcessLog.getProcessId());
-				reProcessDtlLogService.updateById(reProDtlLog);*/
-
 				log.error("通道对账异常失败！！！", e);
 				//更新对账总进度 执行状态：失败
 				ReProcessLog reProLog = new ReProcessLog();
@@ -466,14 +460,14 @@ public class GalleryReconSchedule {
 			localDiffSet = "{gallery}:localDiffSet~" + reProcessDtlLog.getNodeId();
 			outerDiffSet = "{gallery}:outerDiffSet~" + reProcessDtlLog.getNodeId();
 			// 查询本地数据
-			List<String> srcBillDataList= reGalleryPlatDataService.findPlatBillData(reProcessDtlLog.getNodeId());
+			List<String> srcBillDataList= reGalleryPlatDataService.findPlatBillData(reProcessDtlLog.getProcessId());
 			for(String srcbillData : srcBillDataList){
 				// 将localSet存入redis中
 				redisUtil.add(localSet, srcbillData);
 			}
 			// 查询账单数据
-			List<String> trgtbillDataList= reGalleryBillDataService.findGalleryBillData(reProcessDtlLog.getNodeId());
-			for(String trgtbillData : trgtbillDataList){
+			List<String> trgtbillPayDataList= reGalleryBillDataService.findGalleryBillData(reProcessDtlLog.getNodeId());
+			for(String trgtbillData : trgtbillPayDataList){
 				// 将localSet存入redis中
 				redisUtil.add(outerSet, trgtbillData);
 			}
@@ -633,6 +627,8 @@ public class GalleryReconSchedule {
 		trgtObject.set("trxAmt",boaOuterDiff.getTrxAmt());
 		trgtObject.set("trxStatus",boaOuterDiff.getTrxStatus());
 		resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(trgtObject));
+		resultDetailEr.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		resultDetailEr.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		resultDetailEr.setReconStatus("03");
 		resultDetailEr.setHandlerStatus("00");
 		// 查询boa_data_bills
@@ -684,13 +680,15 @@ public class GalleryReconSchedule {
 		resultDetailEr.setGalleryDtlErrId(sequence.nextNo());
 		resultDetailEr.setNodeId(reProcessDtlLog.getNodeId());
 		resultDetailEr.setProcessId(reProcessDtlLog.getProcessId());
+		resultDetailEr.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		resultDetailEr.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		JSONObject object = new JSONObject();
 		object.set("galleryOrderId",obj.getGalleryOrderId());
 		object.set("trxAmt",obj.getTrxAmt());
 		object.set("trxStatus",obj.getTrxStatus());
 		if("S".equals(type)){
 			resultDetailEr.setSrcGalleryData(object);
-			resultDetailEr.setMissType("");
+			resultDetailEr.setMissType("00");
 			// 查询boa_data_bills
 			ReGalleryPlatData reGalleryPlatData = reGalleryPlatDataService.getOne(
 					Wrappers.<ReGalleryPlatData>lambdaQuery()
@@ -703,7 +701,7 @@ public class GalleryReconSchedule {
 			}
 		}else{
 			resultDetailEr.setTrgtGalleryData(object);
-			resultDetailEr.setMissType("");
+			resultDetailEr.setMissType("01");
 		}
 		resultDetailEr.setReconStatus("03");
 		resultDetailEr.setHandlerStatus("00");
