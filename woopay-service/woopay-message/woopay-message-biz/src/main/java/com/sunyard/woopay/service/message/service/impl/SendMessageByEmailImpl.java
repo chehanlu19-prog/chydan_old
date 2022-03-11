@@ -36,7 +36,7 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 			//邮件主题
 			String subject = messageNotify.getMessageEvent().getEmailTemplate().getSubject();
 			//开始组装发送的邮件内容
-			String emailContent = StringUtils.dealTemplate(messageNotify.getMessageEvent().getEmailTemplate().getTemplateContent(),messageNotify.getEventParam().getTemplateParam());
+			String emailContent = StringUtils.dealTemplate(messageNotify.getMessageEvent().getEmailTemplate().getEmailTemplateContent(),messageNotify.getEventParam().getTemplateParam());
 			//获取收件人信息
 			List<UserInfo> userInfos = JSONUtil.toList(messageNotify.getEventParam().getAddress(),UserInfo.class);
 			if(userInfos==null && userInfos.size()==0){

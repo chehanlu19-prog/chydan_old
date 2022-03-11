@@ -50,7 +50,7 @@ public class EmailTemplate extends Model<EmailTemplate> {
      * 邮件模板名称
      */
     @ApiModelProperty(value="邮件模板名称")
-    private String templateName;
+    private String emailTemplateName;
 
     /**
      * 邮件主题
@@ -74,7 +74,7 @@ public class EmailTemplate extends Model<EmailTemplate> {
 	 * 邮件文本内容(属性字段用$字段名$)包裹
 	 */
 	@ApiModelProperty(value="邮件文本内容(属性字段用$字段名$)包裹")
-	private String templateContent;
+	private String emailTemplateContent;
 
 
 }
