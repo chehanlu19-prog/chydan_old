@@ -131,7 +131,9 @@
 			   repay_status,
 			   charge_off_status,
 			   repay_ori_order_id,
-			   repay_plan_id,#{processId},#{BillDay},'01' from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
+			   repay_plan_id,#{processId},#{BillDay},
+		       case when biz_type='02' then '03' else '01' END
+		from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
 	</insert>
 
 	<insert id="insertReOrderPlatDataForReFund">
@@ -176,6 +178,10 @@
 			refund_id,
 			out_refund_id,
 			order_sh_refund_amt,
-			reason,#{processId},#{BillDay},'02' from order_log_refund where REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+			reason,#{processId},#{BillDay},
+		    case when refund_type='00' then '02'
+				 when refund_type='01' then '04'
+			end
+		from order_log_refund where refund_type is not null and REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 </mapper>

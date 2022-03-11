@@ -67,6 +67,7 @@
 			pay_amt,
 			split_type,
 		 	txn_status,
+			product_type,
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			order_id,
@@ -76,6 +77,7 @@
 			split_amt,
 			split_type,
 			split_status,
+			'00',
 			#{processId},#{billDay},'04',
 			(case when pyee_src_tp != pyer_src_tp then 'Y' else 'N'
 			end) as is_gallery_re
