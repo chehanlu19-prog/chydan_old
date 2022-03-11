@@ -122,6 +122,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
 	@ApiModelProperty(value="原交易流水号")
 	private String oriGalleryOrderId;
 
+	/**
+	 * 交易完成时间
+	 */
+	@ApiModelProperty(value="交易完成时间")
+	private String trxPayTime;
+
     /**
      * 交易状态
      */

@@ -18,6 +18,7 @@
 package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReStatisticsMch;
 
 /**
@@ -28,4 +29,5 @@ import com.sunyard.woopay.data.entity.ReStatisticsMch;
  */
 public interface ReStatisticsMchService extends IService<ReStatisticsMch> {
 
+	R statisticalMch(String billDate);
 }
