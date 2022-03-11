@@ -11,8 +11,14 @@ import com.sunyard.woopay.common.core.util.enums.EnumAware;
 public enum ReconBizDealError implements EnumAware {
 
 	//对账相关
-	RE_DOWNLOAD_FILE_FAILD("RE_UPLOAD_FILE_FAILD","下载对账文件失败!"),
+	RE_UPLOAD_GALLERY_FILE_FAILD("RE_UPLOAD_GALLERY_FILE_FAILD","调中金接口下载对账文件失败!"),
+	RE_DOWNLOAD_FILE_FAILD("RE_DOWNLOAD_FILE_FAILD","文件保存本地目录失败!"),
 	RE_UPLOAD_FILE_FAILD("RE_UPLOAD_FILE_FAILD","上传文件服务器失败!"),
+	RE_GALLERY_RECON_FAILD("RE_GALLERY_RECON_FAILD","通道对账失败!"),
+	RE_UNZIP_RECON_FAILD("RE_UNZIP_RECON_FAILD","解压通道对账文件zip失败!"),
+	RE_SAVE_FILE_DL_RECORD_FAILD("RE_SAVE_FILE_DL_RECORD_FAILD","保存中金文件下载记录失败!"),
+	RE_SAVE_FILE_UP_RECORD_FAILD("RE_SAVE_FILE_UP_RECORD_FAILD","保存中金文件上传记录失败!"),
+	RE_UPDATE_TABLE_DATA_FAILD("RE_UPDATE_TABLE_DATA_FAILD","更新表数据失败!"),
 
 
 
