@@ -166,6 +166,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		ReProcessLog upData = new ReProcessLog();
 		upData.setProcessId(reProcessLog.getProcessId());
 		upData.setProcessStatus(status);
+		if(reProcessLog.getProcessNode() != null){
+			upData.setProcessNode(reProcessLog.getProcessNode());
+		}
 		if(reProcessLog.getReconDate() != null){
 			upData.setReconDate(reProcessLog.getReconDate());
 		}

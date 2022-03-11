@@ -1,8 +1,7 @@
 package com.sunyard.woopay.service.recon.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.NumberUtils;
@@ -61,7 +60,7 @@ public class GalleryDownloadRecFile {
 	private final ReBillRecordLogService reBillRecordLogService;
 
 	/**
-	 * 下载中金对账文件
+	 * 下载通道对账文件
 	 * @param reProcessDtlLog
 	 * @param retryNum
 	 * @throws Exception
@@ -75,7 +74,31 @@ public class GalleryDownloadRecFile {
 		//存文件到临时目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName = billDate + "_"+reProcessDtlLog.getNodeId()+"_gallery.zip";
+		String fileName = billDate +reProcessDtlLog.getNodeId()+reProcessDtlLog.getNodeType()+"_gallery.zip";
+		//判断节点类型，处理不同通道的数据解析
+		switch (ReconProcessNodeEnum.get(reProcessDtlLog.getNodeType())) {
+			case GALLERY_CICC_RECON:
+				downloadCiccRecFile(reProcessDtlLog,fileName,filePath,billDate);
+				break;
+			default:
+				log.info("暂不支持该节点类型下载对账单文件！");
+				throw new BusinessProcessFailException(ReconBizDealError.RE_DOWNLOAD_FAILD);
+		}
+		//更新对账进度明细表，执行结果：执行成功，执行状态：20-通道对账单下载
+		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+		if(!upFlag){
+			throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+		}
+	}
+
+	/**
+	 * 下载中金对账文件
+	 * @param reProcessDtlLog
+	 * @param fileName
+	 * @param filePath
+	 * @param billDate
+	 */
+	public void downloadCiccRecFile(ReProcessDtlLog reProcessDtlLog,String fileName ,String filePath,String billDate){
 		InputStream fis = null;
 		//查询对账文件记录表，若已存在，则直接从文件服务器获取
 		QueryWrapper queryWrapper = new QueryWrapper();
@@ -120,14 +143,7 @@ public class GalleryDownloadRecFile {
 			//登记文件上传记录
 			saveReBillRecordLog(reProcessDtlLog,fileName);
 		}
-		//更新执行结果
-		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
-		if(!upFlag){
-			throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
-		}
 	}
-
-
 	/**
 	 * 保存文件下载记录
 	 * @param reProcessDtlLog
@@ -198,6 +214,31 @@ public class GalleryDownloadRecFile {
 		if(fileList == null){
 			throw new BusinessProcessFailException(ReconBizDealError.RE_UNZIP_RECON_FAILD);
 		}
+		//判断节点类型，处理不同通道的数据解析
+		switch (ReconProcessNodeEnum.get(reProcessDtlLog.getNodeType())) {
+			case GALLERY_CICC_RECON:
+				parseCiccData(reProcessDtlLog,fileList,billDate);
+				break;
+			default:
+				log.info("暂不支持该节点类型解析对账单文件！");
+				throw new BusinessProcessFailException(ReconBizDealError.RE_PARSE_FAILD);
+		}
+		//更新对账进度明细执行结果
+		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+		if(!upFlag){
+			throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+		}
+
+	}
+
+	/**
+	 * 解析中金的对账文件
+	 * @param reProcessDtlLog
+	 * @param fileList
+	 * @param billDate
+	 * @throws Exception
+	 */
+	public void parseCiccData(ReProcessDtlLog reProcessDtlLog,List<String> fileList,String billDate) throws Exception{
 		//数据解析入库
 		for(String fileNm: fileList){
 			BufferedReader br = new BufferedReader (new FileReader(fileNm));
@@ -266,25 +307,20 @@ public class GalleryDownloadRecFile {
 				billDataList.add(reGalleryBillData);
 				if(count == 500){
 					// 批量新增
-					reGalleryBillDataService.saveBatch(billDataList);
+					if(!reGalleryBillDataService.saveBatch(billDataList)){
+						throw new BusinessProcessFailException(ReconBizDealError.RE_SAVE_FAILD);
+					}
 					billDataList.clear();
 				}
 			}
 			if(count > 0){
 				// 批量新增
-				reGalleryBillDataService.saveBatch(billDataList);
+				if(!reGalleryBillDataService.saveBatch(billDataList)){
+					throw new BusinessProcessFailException(ReconBizDealError.RE_SAVE_FAILD);
+				}
 				billDataList.clear();
 			}
-			//更新对账进度明细执行结果
-			upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
-			if(!upFlag){
-				throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
-			}
-
 		}
 	}
-
-
-
 
 }

@@ -16,11 +16,24 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 import com.sunyard.woopay.data.entity.ReStatisticsPlat;
+import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.mapper.ReStatisticsPlatMapper;
+import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReStatisticsPlatService;
+import org.apache.poi.hpsf.Decimal;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 平台账务统计数据表
@@ -31,4 +44,42 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMapper, ReStatisticsPlat> implements ReStatisticsPlatService {
 
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Autowired
+	private ReOrderDtlLogService reOrderDtlLogService;
+
+	@Autowired
+	private CoreOrganInfoMapper coreOrganInfoMapper;
+
+	@Override
+	public R statisticalPlat(String billDate) {
+		//获取全部订单对账结果明细
+		List<ReOrderDtlLog> orderDtlList = reOrderDtlLogService.list();
+		//获取对应资方及商户ID
+		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("P");
+		BigDecimal platFeeAmt = new BigDecimal(0);//平台服务费
+		BigDecimal mktAmt = new BigDecimal(0);//营销金额
+		//BigDecimal recvAmt = new BigDecimal(0);//应收金额
+
+		for(ReOrderDtlLog orderDtl:orderDtlList){
+			platFeeAmt = platFeeAmt.add(orderDtl.getPlatFeeAmt());
+			mktAmt = mktAmt.add(orderDtl.getOrderSumAjustAmt());
+		}
+		BigDecimal recvAmt = platFeeAmt.subtract(mktAmt);
+		ReStatisticsPlat plat = new ReStatisticsPlat();
+		plat.setBillDate(billDate);
+		plat.setPlatDataId(sequence.nextNo());
+		plat.setPlatFeeAmt(platFeeAmt);
+		plat.setMktAmt(mktAmt);
+		plat.setRecvAmt(recvAmt);
+		plat.setOrganId(organList.get(0).getOrganId());
+		if(super.save(plat)){
+			return R.ok();
+		} else {
+			return R.failed("平台账务统计失败");
+		}
+	}
 }
