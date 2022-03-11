@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.data.dto.req.ReCheckAcctDealReqDto;
-import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
-import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
-import com.sunyard.woopay.data.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.data.dto.req.*;
 import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
 import com.sunyard.woopay.service.recon.manager.FrontManagerReconManager;
 import io.swagger.annotations.Api;
@@ -54,14 +51,14 @@ public class FrontManagerReconController {
 	/**
 	 * 分页查询
 	 * @param page 分页对象
-	 * @param bizContent 通道对账异常结果明细表
+	 * @param bizContent 通道对账异常结果明细请求参数
 	 * @return
 	 */
 	@Inner(false)
 //	@ApiOperation(value = "分页查询", notes = "分页查询")
 	@GetMapping("/chnCheckAcctErrResultDetail/queryPage" )
 //	@PreAuthorize("@pms.hasPermission('generator_regalleryrsltdtlerror_view')" )
-	public R getReGalleryRsltDtlErrorPage(Page page, ReGalleryRsltDtlError bizContent) {
+	public R getReGalleryRsltDtlErrorPage(Page page, ReGalleryErrReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryChnCheckAcctErrResultDetailList(page,bizContent));
 	}
 
