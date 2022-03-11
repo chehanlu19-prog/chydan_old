@@ -42,6 +42,7 @@
                         <result property="customerName" column="customer_name"/>
                         <result property="funderId" column="funder_id"/>
                         <result property="funderName" column="funder_name"/>
+                        <result property="trxPayTime" column="trx_pay_time"/>
                         <result property="orderSumAmt" column="order_sum_amt"/>
                         <result property="orderPayAmt" column="order_pay_amt"/>
                         <result property="refundOriOrderId" column="refund_ori_order_id"/>
@@ -106,6 +107,7 @@
 			charge_off_status,
 			repay_ori_order_id,
 			repay_plan_id,
+			trx_pay_time,
 			process_id,bill_date,order_type)
 		select order_id,
 			   out_order_id,
@@ -134,7 +136,9 @@
 			   repay_status,
 			   charge_off_status,
 			   repay_ori_order_id,
-			   repay_plan_id,#{processId},#{BillDay},
+			   repay_plan_id,
+			   ORDER_PAY_TIME,
+		       #{processId},#{BillDay},
 		       case when biz_type='02' then '03' else '01' END
 		from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
 	</insert>
@@ -162,6 +166,7 @@
 			prnt_order_id,
 			order_pay_amt,
 			subject,
+			trx_pay_time,
 			process_id,bill_date,order_type)
 		select
 			store_id,
@@ -183,7 +188,9 @@
 			out_refund_id,
 			prnt_order_id,
 			order_sh_refund_amt,
-			reason,#{processId},#{BillDay},
+			reason,
+			REFUND_TIME,
+		    #{processId},#{BillDay},
 		    case when refund_type='00' then '02'
 				 when refund_type='01' then '04'
 			end

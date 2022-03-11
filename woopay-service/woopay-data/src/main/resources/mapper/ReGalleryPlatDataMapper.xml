@@ -37,6 +37,7 @@
                         <result property="galleryOrderId" column="gallery_order_id"/>
 	                    <result property="productType" column="product_type"/>
 	                    <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
+	                    <result property="trxPayTime" column="trx_pay_time"/>
 	                    <result property="txnStatus" column="txn_status"/>
                         <result property="payAmt" column="pay_amt"/>
                         <result property="galleryFeeAmt" column="gallery_fee_amt"/>
@@ -68,6 +69,7 @@
 			split_type,
 		 	txn_status,
 			product_type,
+			trx_pay_time,
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			order_id,
@@ -78,6 +80,7 @@
 			split_type,
 			split_status,
 			'00',
+			trx_pay_time,
 			#{processId},#{billDay},'04',
 			(case when pyee_src_tp != pyer_src_tp then 'Y' else 'N'
 			end) as is_gallery_re
@@ -93,6 +96,7 @@
 			pay_amt,
 			gallery_fee_amt,
 			txn_status,
+			trx_pay_time,
 			process_id,bill_date,is_gallery_re)
 		select
 			order_id,
@@ -101,6 +105,7 @@
 			amt,
 			gallery_fee_amt,
 			trx_status,
+			trx_pay_time,
 			#{processId},#{billDay},'Y' from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 

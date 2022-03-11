@@ -2,9 +2,11 @@ package com.sunyard.woopay.service.message.util;
 
 import com.sunyard.woopay.common.core.util.MapUtils;
 import org.apache.commons.lang.ArrayUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.stereotype.Component;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
@@ -20,22 +22,47 @@ import java.util.regex.Pattern;
  * @Date 2018/6/27 9:58
  * @Version 1.0
  */
+@Component
 public class MailUtils {
 
-    /**
-     * 设置smtp服务器
-     */
-    private static final String HOST_NAME = "smtp.qq.com";
+	/**
+	 * 设置smtp服务器
+	 */
+	private static String HOST_NAME;
 
-    /**
-     * 系统管理员
-     */
-    private static final String USER_NAME = "245651453@qq.com";
+	/**
+	 * 系统管理员
+	 */
+	private static String USER_NAME;
 
-    /**
-     * 设置密码
-     */
-    private static final String PASS_WORD = "octfhisjkgubbgce";
+	/**
+	 * 设置密码
+	 */
+	private static String PASS_WORD;
+
+	/**
+	 * smtp服务器
+	 */
+	@Value("${email.hostName}")
+	public void setHostName(String hostName){
+		MailUtils.HOST_NAME = hostName;
+	}
+
+	/**
+	 * 发件人邮箱
+	 */
+	@Value("${email.userName}")
+	public void setUserName(String userName){
+		MailUtils.USER_NAME = userName;
+	}
+
+	/**
+	 * 发件人邮箱密码
+	 */
+	@Value("${email.password}")
+	public void setPassword(String password){
+		MailUtils.PASS_WORD = password;
+	}
 
     /**
      * 发送普通文本

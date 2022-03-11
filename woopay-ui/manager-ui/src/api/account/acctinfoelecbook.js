@@ -54,6 +54,13 @@ export function getObjs(id) {
   })
 }
 
+export function getObj(id) {
+  return request({
+    url: '/account/acctinfoelecbook/' + id,
+    method: 'get'
+  })
+}
+
 export function delObj(id) {
   return request({
     url: '/account/acctinfoelecbook/' + id,
