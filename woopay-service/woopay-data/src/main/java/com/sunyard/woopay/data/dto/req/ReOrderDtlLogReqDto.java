@@ -13,8 +13,8 @@ import lombok.Data;
 @Data
 public class ReOrderDtlLogReqDto extends ReOrderDtlLog {
 
-	private String billStartDate;
+	private String reconStartDate;
 
-	private String billEndDate;
+	private String reconEndDate;
 
 }
