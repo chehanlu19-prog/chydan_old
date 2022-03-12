@@ -60,6 +60,7 @@
         <el-col :span="12">
           <el-form-item label="外部用户ID" prop="outUserId">
             <el-input v-model="dataForm.outUserId" disabled></el-input>
+            <el-button v-if="dataForm.blngSrcTp==='平台'" type="text" @click="showAcctBanlance(dataForm.outUserId)">余额信息</el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -167,6 +168,7 @@
     <span slot="footer" class="dialog-footer">
       <el-button @click="visible = false">关闭</el-button>
     </span>
+    <AcctBanlanceDialog ref="AcctBanlanceDialog"></AcctBanlanceDialog>
   </el-dialog>
 </template>
 
@@ -179,11 +181,12 @@
   import {
     getObjs
   } from '@/api/account/acctinfoelecbook'
-
+  import AcctBanlanceDialog from './acctBanlance-dialog.vue'
   export default {
     props: ['ismain', 'statusData', 'accbookstatusData', 'booktypeData', 'blngSrcTpData', 'galleryData', 'acctNoData',
       'acctypeData'
     ],
+    components:{AcctBanlanceDialog},
     data() {
       return {
         visible: false,
@@ -235,6 +238,9 @@
             })
           }
         })
+      },
+      showAcctBanlance(outUserId){
+        this.$refs.AcctBanlanceDialog.open(outUserId)
       },
       changeLabel(paras) {
         //机构类型

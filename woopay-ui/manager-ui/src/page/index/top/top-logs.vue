@@ -1,12 +1,13 @@
 <template>
   <span @click="logsFlag?'':handleOpen()">
+    <!-- :value="logsFlag?'':logsLen" -->
     <el-badge
-      :value="logsFlag?'':logsLen"
+      :value="''"
       :max="99">
       <i class="icon-bug1 topMenuIcon"/>
     </el-badge>
+    <!-- :visible.sync="box" -->
     <el-dialog
-      :visible.sync="box"
       title="日志"
       fullscreen
       width="100%"

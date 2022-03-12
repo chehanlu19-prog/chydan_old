@@ -2,7 +2,12 @@
  * 配置参考:
  * https://cli.vuejs.org/zh/config/
  */
-const url = 'http://woopay-gateway:8849'
+// const url = 'http://woopay-gateway:8849'
+// const url = 'http://106.14.167.185:9110'
+const url = 'http://106.14.72.150:9151'
+// const url2 = 'http://192.168.1.104:9005' // 本地
+// const url3 = 'http://192.168.1.104:9002' // 本地账户
+
 const CompressionWebpackPlugin = require('compression-webpack-plugin')
 const productionGzipExtensions = ['js', 'css']
 module.exports = {
@@ -48,6 +53,20 @@ module.exports = {
     disableHostCheck: true,
     port: 8080,
     proxy: {
+      // '/recon': {
+      //   target: url2,
+      //   ws: true, // 需要websocket 开启
+      //   pathRewrite: {
+      //     '^/recon': '/'
+      //   }
+      // },
+      // '/account': {
+      //   target: url3,
+      //   ws: true, // 需要websocket 开启
+      //   pathRewrite: {
+      //     '^/account': '/'
+      //   }
+      // },
       '/': {
         target: url,
         ws: true, // 需要websocket 开启
