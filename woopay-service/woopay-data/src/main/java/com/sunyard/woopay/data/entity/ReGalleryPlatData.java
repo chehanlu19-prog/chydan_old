@@ -68,6 +68,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     @ApiModelProperty(value="对账日期")
     private String billDate;
 
+	/**
+	 * 对账状态
+	 */
+	@ApiModelProperty(value="对账状态")
+	private String reconStatus;
+
     /**
      * 订单号
      */

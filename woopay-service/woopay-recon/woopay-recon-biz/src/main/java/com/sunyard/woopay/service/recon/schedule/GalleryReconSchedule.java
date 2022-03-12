@@ -1,7 +1,5 @@
 package com.sunyard.woopay.service.recon.schedule;
 
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
@@ -20,6 +18,7 @@ import com.sunyard.woopay.service.recon.manager.GalleryDataCompare;
 import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +61,7 @@ public class GalleryReconSchedule {
 	/**
 	 * 通道对账任务
 	 */
+	@XxlJob("galleryReconTask")
 	public void galleryReconTask(){
 		//查询对账进度表 对账日期=今天 执行节点：01-数据同步 02-通道对账
 		String reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
@@ -137,8 +137,17 @@ public class GalleryReconSchedule {
 				}
 			}catch (Exception e){
 				log.error("通道对账异常失败！！！", e);
+				String errorCode = null;
+				String errorMsg = null;
+				if (e instanceof BusinessProcessFailException) {
+					errorCode =((BusinessProcessFailException) e).getErrCode();
+					errorMsg = ((BusinessProcessFailException) e).getMessage();
+				}else{
+					errorCode ="RE_GALLERY_FAILD";
+					errorMsg = e.getMessage();
+				}
 				//发送异常至消息中心
-				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage();
+				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(errorCode,errorMsg);
 				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
 				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 				log.info("通知消息中心【异常通知】出参：{}",resultMess);
@@ -153,21 +162,17 @@ public class GalleryReconSchedule {
 	 * 发送异常至消息中心dto
 	 * @return
 	 */
-	public MessageNotifyRequestDto sendExceToMessage(){
+	public MessageNotifyRequestDto sendExceToMessage(String errorCode,String errorMsg){
 		//调消息中心通知
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId("EventId_00003");
 		EventParam eventParam = new EventParam();
 		eventParam.setEventType("2");//1-常规通知  2-异常通知（当为异常通知时必输2）
 		Map<String,Object> map = new HashMap();
-		map.put("1","2");
+		map.put("errorCode",errorCode);
+		map.put("errorMsg",errorMsg);
 		eventParam.setTemplateParam(map);
 		messageNotifyRequestDto.setEventParam(eventParam);
-		JSONObject jsonStr = new JSONObject();
-		jsonStr.set("errorType","00");//
-		jsonStr.set("errorCode","4");
-		jsonStr.set("errorMsg","4");
-		messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(jsonStr));
 		return messageNotifyRequestDto;
 	}
 	/**
