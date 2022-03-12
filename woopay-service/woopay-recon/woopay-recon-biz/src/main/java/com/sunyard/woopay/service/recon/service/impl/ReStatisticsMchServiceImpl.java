@@ -127,22 +127,4 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 		}
 	}
 
-	public static void main(String[] args) {
-		BigDecimal platFeeAmt = new BigDecimal(10);//平台服务费
-		BigDecimal galleryFeeAmt = new BigDecimal(20);//通道手续费
-		BigDecimal actualAmt = new BigDecimal(100);//商家到账金额
-		BigDecimal funderPayAmt = new BigDecimal(10);//资金方垫资金额
-		BigDecimal refundAmt = new BigDecimal(10);//退款金额
-		BigDecimal mktAmt = new BigDecimal(30);//营销金额
-		BigDecimal pendAmt = new BigDecimal(10);//在途退款
-		BigDecimal recvAmt = new BigDecimal(0);//应收金额
-		//recvAmt = actualAmt.subtract(galleryFeeAmt.subtract(platFeeAmt.subtract(refundAmt.subtract(pendAmt.add(mktAmt.add(funderPayAmt))))));
-		recvAmt = actualAmt.subtract(galleryFeeAmt);
-		recvAmt = actualAmt.subtract(platFeeAmt);
-		recvAmt = actualAmt.subtract(refundAmt);
-		recvAmt = actualAmt.subtract(pendAmt);
-		recvAmt = actualAmt.add(pendAmt);
-		recvAmt = actualAmt.add(funderPayAmt);
-		System.out.println(recvAmt);
-	}
 }
