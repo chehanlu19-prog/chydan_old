@@ -39,6 +39,7 @@
 	                    <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
 	                    <result property="trxPayTime" column="trx_pay_time"/>
 	                    <result property="txnStatus" column="txn_status"/>
+	                    <result property="reconStatus" column="recon_status"/>
                         <result property="payAmt" column="pay_amt"/>
                         <result property="galleryFeeAmt" column="gallery_fee_amt"/>
                         <result property="remark" column="remark"/>
@@ -112,9 +113,20 @@
 	<!--查询待对账的数据，处理成字符串-->
 	<select id="findPlatBillData" parameterType="java.lang.String" resultType="java.lang.String">
 	  SELECT
-	   CONCAT(gallery_order_id,',',pay_amt,',',txn_status) as billData
+	   CONCAT(gallery_order_id,',',pay_amt,',',CASE txn_status WHEN '5' THEN '3' ELSE txn_status END) as billData
 	  FROM re_gallery_plat_data
 	  WHERE process_id = #{processId}  and is_gallery_re = 'Y'
 	 </select>
+
+	<!--批量更新对账状态，根据通道流水编号-->
+	<update id="updateBatchByGalleryId" parameterType="java.util.List">
+		<foreach collection="list" item="item" index="index" separator=";">
+			UPDATE re_gallery_plat_data
+			<set>
+				recon_status = #{item.reconStatus,jdbcType=DECIMAL}
+			</set>
+			WHERE gallery_order_id = #{item.galleryOrderId,jdbcType=VARCHAR}
+		</foreach>
+	</update>
 
 </mapper>

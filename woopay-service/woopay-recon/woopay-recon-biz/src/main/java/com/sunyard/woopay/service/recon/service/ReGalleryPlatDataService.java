@@ -41,4 +41,6 @@ public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 
 	List<String> findPlatBillData(String processId);
 
+	int updateBatchByGalleryId(List<ReGalleryPlatData> dataList);
+
 }

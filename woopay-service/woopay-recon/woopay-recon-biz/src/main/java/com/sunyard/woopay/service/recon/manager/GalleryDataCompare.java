@@ -9,7 +9,6 @@ import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
-import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
@@ -146,7 +145,7 @@ public class GalleryDataCompare {
 	private void handlerGalleryUnionResult(ReProcessDtlLog reProcessDtlLog, String unionSet) {
 		int count = 0;
 		// 对账结果明细数据存放List
-		List<ReGalleryRsltDtl> galleryResultDetails = new ArrayList<>();
+		List<ReGalleryPlatData> galleryResultDetails = new ArrayList<>();
 		// 取出redis比对交集数据
 		Set<String> galleryUnionSet = redisUtil.smembers(unionSet);
 		for(String str : galleryUnionSet){
@@ -154,36 +153,21 @@ public class GalleryDataCompare {
 			// 解析存放的比对数据
 			String values[] = str.split(",");
 			String galleryOrderId = values[0];
-			// 查询账单数据
-			ReGalleryPlatData reGalleryPlatData = reGalleryPlatDataService.getOne(
-					Wrappers.<ReGalleryPlatData>lambdaQuery()
-							.eq(ReGalleryPlatData::getGalleryOrderId, galleryOrderId).eq(ReGalleryPlatData::getProcessId, reProcessDtlLog.getProcessId()));
-			// 组装对账结果明细数据
-			ReGalleryRsltDtl reGalleryRsltDtl = buildGalleryResultDetail(reGalleryPlatData,reProcessDtlLog);
-			galleryResultDetails.add(reGalleryRsltDtl);
+			ReGalleryPlatData reGalleryPlatData = new ReGalleryPlatData();
+			reGalleryPlatData.setGalleryOrderId(galleryOrderId);
+			reGalleryPlatData.setReconStatus("02");//02 对账成功
+			galleryResultDetails.add(reGalleryPlatData);
 			// 批量处理对账结果明细数据
 			if(count >= 500){
-				reGalleryRsltDtlService.saveBatch(galleryResultDetails);
+				reGalleryPlatDataService.updateBatchByGalleryId(galleryResultDetails);
 				galleryResultDetails.clear();
 			}
 		}
 		if(count > 0){
-			reGalleryRsltDtlService.saveBatch(galleryResultDetails);
+			reGalleryPlatDataService.updateBatchByGalleryId(galleryResultDetails);
 			galleryResultDetails.clear();
 		}
 	}
-
-	public ReGalleryRsltDtl buildGalleryResultDetail(ReGalleryPlatData reGalleryPlatData,ReProcessDtlLog reProcessDtlLog){
-		ReGalleryRsltDtl rsltDtl = new ReGalleryRsltDtl();
-		BeanUtils.copyProperties(reGalleryPlatData,rsltDtl);
-		rsltDtl.setGalleryDtlId(sequence.nextNo());
-		rsltDtl.setPlatLogId(reGalleryPlatData.getPlatGalleryDataId());
-		rsltDtl.setTrxAmt(reGalleryPlatData.getPayAmt());
-		rsltDtl.setNodeId(reProcessDtlLog.getNodeId());
-		rsltDtl.setReconStatus("02");
-		return rsltDtl;
-	}
-
 
 	/**
 	 * 处理未匹配对账数据
@@ -294,6 +278,7 @@ public class GalleryDataCompare {
 			return;
 		}
 		List<ReGalleryRsltDtlError> localBoaResultDetails2 = new ArrayList<>();
+		List<ReGalleryPlatData> updateResultDetails = new ArrayList<>();
 		int count = 0;
 		for(ReGalleryRsltDtl obj : boaLocalDiffList){
 			count ++;
@@ -302,16 +287,28 @@ public class GalleryDataCompare {
 			}
 			// 处理对账结果明细数据
 			ReGalleryRsltDtlError boaResultDetail = buildBoaResultDetail(obj, reProcessDtlLog,type);
+			if("S".equals(type)){
+				ReGalleryPlatData reGalleryPlatData = new ReGalleryPlatData();
+				reGalleryPlatData.setGalleryOrderId(obj.getGalleryOrderId());
+				reGalleryPlatData.setReconStatus("03");//02 对账成功
+				updateResultDetails.add(reGalleryPlatData);
+			}
 			localBoaResultDetails2.add(boaResultDetail);
 			if(count == 500){
 				// 批量新增
 				reGalleryRsltDtlErrorService.saveBatch(localBoaResultDetails2);
+				if(updateResultDetails.size()>0){
+					reGalleryPlatDataService.updateBatchByGalleryId(updateResultDetails);
+				}
 				localBoaResultDetails2.clear();
 			}
 		}
 		if(count > 0){
 			// 批量新增
 			reGalleryRsltDtlErrorService.saveBatch(localBoaResultDetails2);
+			if(updateResultDetails.size()>0){
+				reGalleryPlatDataService.updateBatchByGalleryId(updateResultDetails);
+			}
 			localBoaResultDetails2.clear();
 		}
 	}

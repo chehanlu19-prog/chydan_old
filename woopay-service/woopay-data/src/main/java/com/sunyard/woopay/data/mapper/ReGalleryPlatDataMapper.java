@@ -44,4 +44,6 @@ public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatD
 	int insertReGalleryBillDataForGallery(@Param("processId") String processId, @Param("billDay") String billDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 
 	List<String> findPlatBillData(String processId);
+
+	int updateBatchByGalleryId(List<ReGalleryPlatData> dataList);
 }
