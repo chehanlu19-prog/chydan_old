@@ -22,6 +22,9 @@ public enum ReconBizDealError implements EnumAware {
 	RE_SAVE_FAILD("RE_SAVE_FAILD","新增表数据失败!"),
 	RE_PARSE_FAILD("RE_PARSE_FAILD","暂不支持该节点类型解析对账单文件!"),
 	RE_DOWNLOAD_FAILD("RE_DOWNLOAD_FAILD","暂不支持该节点类型下载对账单文件!"),
+	RE_ORDER_RECON_FAILD("RE_GALLERY_RECON_FAILD","订单对账失败!"),
+	RE_ORDER_RECON_QUERY_DATA_FAILD("RE_ORDER_RECON_QUERY_DATA_FAILD","订单对账数据源获取失败!"),
+	RE_ORDER_RECON_TYPE_ERROR("RE_ORDER_RECON_TYPE_ERROR","订单类型不支持对账!")
 
 
 

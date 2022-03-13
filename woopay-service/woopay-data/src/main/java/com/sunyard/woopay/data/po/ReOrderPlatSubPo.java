@@ -37,13 +37,6 @@ import java.time.LocalDateTime;
 public class ReOrderPlatSubPo {
 
     /**
-     * 主键
-     */
-//    @TableId
-//    @ApiModelProperty(value="主键")
-//    private Long id;
-
-    /**
      * 平台订单数据编号
      */
     @TableId
@@ -81,9 +74,9 @@ public class ReOrderPlatSubPo {
     private String outOrderId;
 
     /**
-     * 订单类别：00-支付、01-退款、06 还款
+     * 订单类别：01-支付、02-退款、03 还款
      */
-    @ApiModelProperty(value="订单类别：00-支付、01-退款、06 还款")
+    @ApiModelProperty(value="订单类别：01-支付、02-退款、03 还款")
     private String orderType;
 
     /**
@@ -259,5 +252,17 @@ public class ReOrderPlatSubPo {
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
+
+    /**
+     * 支付方式：00-全额 01-分期
+     */
+    @ApiModelProperty(value="支付方式：00-全额 01-分期")
+    private String payType;
+
+    /**
+     * 退款方式：00-退支付 01-退还款
+     */
+    @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
+    private String refundType;
 
 }

@@ -81,15 +81,9 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private String outOrderId;
 
     /**
-     * 父订单编号
+     * 订单类别：01-支付、02-退款、03 还款
      */
-    @ApiModelProperty(value="父订单编号")
-    private String prntOrderId;
-
-    /**
-     * 订单类别：00-支付、01-退款、06 还款
-     */
-    @ApiModelProperty(value="订单类别：00-支付、01-退款、06 还款")
+    @ApiModelProperty(value="订单类别：01-支付、02-退款、03 还款")
     private String orderType;
 
     /**
@@ -271,5 +265,23 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
+
+    /**
+     * 父订单编号
+     */
+    @ApiModelProperty(value="父订单编号")
+    private String prntOrderId;
+
+    /**
+     * 支付方式：00-全额 01-分期
+     */
+    @ApiModelProperty(value="支付方式：00-全额 01-分期")
+    private String payType;
+
+    /**
+     * 退款方式：00-退支付 01-退还款
+     */
+    @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
+    private String refundType;
 
 }

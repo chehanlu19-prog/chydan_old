@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 
 import java.util.List;
 
@@ -42,5 +43,5 @@ public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 
 	int count(String processId);
 
-	List<ReOrderPlatData> page(int size, int index, String processId);
+	List<ReOrderPlatDataPo> page(int size, int index, String processId);
 }

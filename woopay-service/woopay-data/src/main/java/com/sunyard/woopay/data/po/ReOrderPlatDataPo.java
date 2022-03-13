@@ -18,12 +18,9 @@
 package com.sunyard.woopay.data.po;
 
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -38,13 +35,6 @@ import java.util.List;
 @Data
 @ApiModel(value = "平台订单数据表")
 public class ReOrderPlatDataPo  {
-
-    /**
-     * 主键
-     */
-//    @TableId
-//    @ApiModelProperty(value="主键")
-//    private Long id;
 
     /**
      * 平台订单数据编号
@@ -84,9 +74,9 @@ public class ReOrderPlatDataPo  {
     private String prntOrderId;
 
     /**
-     * 订单类别：00-支付、01-退款、06 还款
+     * 订单类别：01-支付、02-退款、03 还款
      */
-    @ApiModelProperty(value="订单类别：00-支付、01-退款、06 还款")
+    @ApiModelProperty(value="订单类别：01-支付、02-退款、03 还款")
     private String orderType;
 
     /**
@@ -264,7 +254,19 @@ public class ReOrderPlatDataPo  {
     private LocalDateTime updatedTime;
 
     /**
-     * 子单明细数据
+     * 支付方式：00-全额 01-分期
+     */
+    @ApiModelProperty(value="支付方式：00-全额 01-分期")
+    private String payType;
+
+    /**
+     * 退款方式：00-退支付 01-退还款
+     */
+    @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
+    private String refundType;
+
+    /**
+     * 子单明细数据（属于父子结构订单时返回，如：还款、退款）
      */
     @ApiModelProperty(value="子单明细数据")
     private List<ReOrderPlatSubPo> reOrderPlatSubPos;

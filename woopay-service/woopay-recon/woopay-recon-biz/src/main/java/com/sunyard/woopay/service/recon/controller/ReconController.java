@@ -1,7 +1,9 @@
 package com.sunyard.woopay.service.recon.controller;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 import com.sunyard.woopay.service.recon.schedule.GalleryReconSchedule;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
@@ -55,7 +57,8 @@ public class ReconController {
 	@ApiOperation(value = "通道对账", notes = "通道对账")
 	@RequestMapping("/galleryRecon")
 	public void galleryRecon() {
-		List<ReOrderPlatData> orderPlatDataList = reOrderPlatDataService.page(500, 500, "123456789");
+		List<ReOrderPlatDataPo> orderPlatDataList = reOrderPlatDataService.page(500, 0, "554663144857796608");
 //		galleryReconSchedule.galleryReconTask();
+		System.out.println(JSONUtil.toJsonStr(orderPlatDataList));
 	}
 }

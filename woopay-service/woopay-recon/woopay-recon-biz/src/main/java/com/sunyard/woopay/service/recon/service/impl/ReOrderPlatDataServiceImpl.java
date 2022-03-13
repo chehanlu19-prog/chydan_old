@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper;
+import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -124,7 +125,7 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	}
 
 	@Override
-	public List<ReOrderPlatData> page(int size, int index, String processId) {
+	public List<ReOrderPlatDataPo> page(int size, int index, String processId) {
 		return baseMapper.pageQueryPlatData(size, index, processId);
 	}
 }

@@ -19,6 +19,7 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -45,7 +46,7 @@ public interface ReOrderPlatDataMapper extends WoopayBaseMapper<ReOrderPlatData>
 
 	int countPlatData(@Param("processId") String processId);
 
-	List<ReOrderPlatData> pageQueryPlatData(@Param("pageSize") int pageSize, @Param("startIndex") int startIndex, @Param("processId") String processId);
+	List<ReOrderPlatDataPo> pageQueryPlatData(@Param("pageSize") int pageSize, @Param("startIndex") int startIndex, @Param("processId") String processId);
 
 
 }
