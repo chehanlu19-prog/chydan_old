@@ -127,6 +127,11 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		return baseMapper.findPlatBillData(processId);
 	}
 
+	@Override
+	public int updateBatchByGalleryId(List<ReGalleryPlatData> dataList) {
+		return baseMapper.updateBatchByGalleryId(dataList);
+	}
+
 	/**
 	 * 获取昨天日期
 	 * @return
