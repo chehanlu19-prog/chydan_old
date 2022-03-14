@@ -131,26 +131,37 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String mchMsg = "";
 		String mchCollectMsg = "";
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		//商户对账文件生成
-		R mch = getAgencyStatementMch(billDay.format(fmt));
-		if(mch.getMsg()!=null){
-			mchMsg = mch.getMsg();
-		}
-		if(mch.getCode() == 0){
-			updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
-		} else {
+		try{
+			//商户对账文件生成
+			R mch = getAgencyStatementMch(billDay.format(fmt));
+			if(mch.getMsg()!=null){
+				mchMsg = mch.getMsg();
+			}
+			if(mch.getCode() == 0){
+				updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
+			} else {
+				updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
+			}
+			//流程进度
+			if("".equals(mchMsg)){
+				updateReProcessLog(processLog.getProcessId(),"02");
+				//发送通知至消息中心
+				MessageNotifyDto messageNotifyDto = (MessageNotifyDto)mch.getData();
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			} else {
+				updateReProcessLog(processLog.getProcessId(),"03");
+				String errorMsg = mchCollectMsg+mchMsg;
+				//发送异常至消息中心
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			}
+		} catch (Exception e){
 			updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
-		}
-
-		//流程进度
-		if("".equals(mchMsg)){
-			updateReProcessLog(processLog.getProcessId(),"02");
-			//发送通知至消息中心
-			MessageNotifyDto messageNotifyDto = (MessageNotifyDto)mch.getData();
-			sendMessageNotify.sendExceToMessage(messageNotifyDto);
-		} else {
 			updateReProcessLog(processLog.getProcessId(),"03");
-			String errorMsg = mchCollectMsg+mchMsg;
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
@@ -159,6 +170,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
 			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		}
+
 	}
 
 	private void deleteForFileLog(LocalDate billDay){
