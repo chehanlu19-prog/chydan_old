@@ -173,6 +173,7 @@ public class PaySplitSchedule {
 			}else{
 				successFlag =false;
 			}
+			orderLogSplit.setTrxPayTime(resDto.getResponseTime());
 			orderLogSplit.setRespMsg(resDto.getResponseMessage());
 			orderLogSplit.setRespCode(resDto.getResponseCode());
 			orderLogSplitService.updateSplitStatus(orderLogSplit,orderLogSplit.getSplitStatus());
