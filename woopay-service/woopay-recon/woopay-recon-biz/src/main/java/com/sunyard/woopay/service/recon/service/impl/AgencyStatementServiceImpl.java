@@ -403,18 +403,20 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			fileList.add(r);
 			fileList.add(r1);
 			//压缩文件
-			String fileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
-			File fileFolder = new File(mchantZipPath);
-			if (!fileFolder.exists()) {
-				fileFolder.mkdir();
+			String zipFileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
+			File zipFileFolder = new File(mchantZipPath);
+			//File fileFolder = new File("E:/Date1");
+			if (!zipFileFolder.exists()) {
+				zipFileFolder.mkdir();
 			}
-			File file = new File(mchantZipPath+fileName);
-			FileOutputStream fos2 = new FileOutputStream(file);
+			//File file = new File("E:/Date1/"+fileName);
+			File zipFile = new File(mchantZipPath+"/"+zipFileName);
+			FileOutputStream fos2 = new FileOutputStream(zipFile);
 			ZipUtil.toZip(fileList,fos2);
 
 			//上传
 			DateTimeFormatter smf1 = DateTimeFormatter.ofPattern("yyyyMMdd");
-			boolean flag = ossService.upload(fileName, file);
+			boolean flag = ossService.upload(zipFileName, zipFile);
 			if(! flag){
 				ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 				reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
@@ -422,7 +424,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				reBillRecordLog.setRecorddate(LocalDate.now());
 				reBillRecordLog.setBillType("04");
 				reBillRecordLog.setFileType("01");
-				reBillRecordLog.setBillFileName(fileName);
+				reBillRecordLog.setBillFileName(zipFileName);
 				reBillRecordLog.setStatus("02");
 				reBillRecordLogService.save(reBillRecordLog);
 				return  R.failed("机构对账单上传文件服务器失败。");
@@ -433,7 +435,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			reBillRecordLog.setRecorddate(LocalDate.now());
 			reBillRecordLog.setBillType("04");
 			reBillRecordLog.setFileType("01");
-			reBillRecordLog.setBillFileName(fileName);
+			reBillRecordLog.setBillFileName(zipFileName);
 			reBillRecordLog.setStatus("01");
 
 			reBillRecordLogService.save(reBillRecordLog);
@@ -453,7 +455,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			robFLog.setRefundCnt(String.valueOf(refundCnt));
 			robFLog.setRefundAmt(allReFundAmt);
 
-			robFLog.setBillFileName(fileName);
+			robFLog.setBillFileName(zipFileName);
 			reOrganBillFileLogMapper.insert(robFLog);
 		}
 		String orderNum = "";//订单总笔数
@@ -539,7 +541,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		BufferedWriter csvFileOutputStream = null;
 		try {
 //            outPutPath = outPutPath+ File.separator + merchantId;
-			csvFile = new File(outPutPath+fileName);
+			csvFile = new File(outPutPath+"\\"+fileName);
 			File parent = csvFile.getParentFile();
 			if (parent != null && !parent.exists()) {
 				csvFile.mkdirs();
