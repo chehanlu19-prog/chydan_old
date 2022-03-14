@@ -100,27 +100,14 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			}
 
 		} else {
-			//新建对账进度及对账节点明细
-			String processId = startNewReProcessLog();
-			//执行数据同步
-			R order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
-			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId,billDate);
-
 			String orderMsg = "";
 			String galleryMsg = "";
-			if(order.getMsg()!=null){
-				orderMsg = order.getMsg();
-			}
+			//新建对账进度及对账节点明细
+			String processId = startNewReProcessLog();
+			//通道数据同步
+			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId,billDate);
 			if(gallery.getMsg()!=null){
 				galleryMsg = gallery.getMsg();
-			}
-			//订单节点明细更新
-			if(order.getCode()==0){
-				updateReProcessDtlLog(processId,"02","10",orderMsg);
-			} else {
-				updateReProcessDtlLog(processId,"03","10",orderMsg);
-				//通知
-				errorMessage(orderMsg);
 			}
 			//通道节点明细更新
 			if(gallery.getCode()==0){
@@ -131,8 +118,33 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				errorMessage(galleryMsg);
 			}
 
+			//支付数据同步
+			QueryWrapper query = new QueryWrapper();
+			query.eq("process_id",processId);
+			query.eq("progress","11");
+			ReProcessDtlLog dtlLog = reProcessDtlLogService.getOne(query);
+			if("02".equals(dtlLog.getStatus())){
+				R order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
+				if(order.getMsg()!=null){
+					orderMsg = order.getMsg();
+				}
+				//订单节点明细更新
+				if(order.getCode()==0){
+					updateReProcessDtlLog(processId,"02","10",orderMsg);
+				} else {
+					updateReProcessDtlLog(processId,"03","10",orderMsg);
+					//通知
+					errorMessage(orderMsg);
+				}
+			}
+
+
 			//流程状态更新
-			if("".equals(orderMsg) && "".equals(galleryMsg)){
+			QueryWrapper queryDtl = new QueryWrapper();
+			queryDtl.eq("process_id",processId);
+			queryDtl.eq("progress","10");
+			ReProcessDtlLog dtlLog1 = reProcessDtlLogService.getOne(query);
+			if("02".equals(dtlLog1.getStatus())){
 				updateReProcessLog(processId,"02");
 			} else {
 				updateReProcessLog(processId,"03");
@@ -231,11 +243,12 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		reProcessSync.setReconDate(reconDay);
 		reProcessSync.setStartTime(startTime);
 		reProcessSync.setStatus("01");
-		reProcessSync.setProgress("10");
-		reProcessDtlLogService.save(reProcessSync);//新增平台订单数据同步
-		reProcessSync.setNodeId(sequence.nextNo());
 		reProcessSync.setProgress("11");
 		reProcessDtlLogService.save(reProcessSync);//新增通道账单数据同步
+
+		/*reProcessSync.setNodeId(sequence.nextNo());
+		reProcessSync.setProgress("10");
+		reProcessDtlLogService.save(reProcessSync);*///新增平台订单数据同步
 		return processId;
 	}
 
@@ -248,6 +261,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		//更新明细表
 		ReProcessDtlLog updateDtlLog = new ReProcessDtlLog();
 		updateDtlLog.setStatus(status);
+		updateDtlLog.setProgress(progress);
 		if(!"".equals(errorMsg)){
 			updateDtlLog.setErrorMsg(errorMsg);
 		} else {
@@ -255,9 +269,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		}
 		UpdateWrapper updateWrapper = new UpdateWrapper();
 		updateWrapper.eq("process_id",processId);
-		if(progress != null){
-			updateWrapper.eq("progress",progress);
-		}
 		reProcessDtlLogService.update(updateDtlLog,updateWrapper);
 	}
 
@@ -280,10 +291,10 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 */
 	@Klock(keys = {"billDate"})
 	private void checkStatus(String processId,String billDate) throws InterruptedException{
-		//检查平台订单数据
-		ReOrderPlatDate(processId,billDate);
 		//检查平台通道数据
 		ReGalleryPlatDate(processId,billDate);
+		//检查平台订单数据
+		ReOrderPlatDate(processId,billDate);
 	}
 
 
