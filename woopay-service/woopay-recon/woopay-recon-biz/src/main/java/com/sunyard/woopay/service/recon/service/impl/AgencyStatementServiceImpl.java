@@ -277,7 +277,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				BigDecimal orderPayAjustAmt = dtlLog.getOrderPayAmt().subtract(dtlLog.getPlatFeeAmt()).add(dtlLog.getFunderPayAmt());
 				String merchantAmt = orderPayAjustAmt.toString();
 				//收单手续费
-				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
+				String galleryFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
 				//平台服务费-退款默认0
 				String platFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
 				if("02".equals(dtlLog.getOrderType()) || "04".equals(dtlLog.getOrderType())){
@@ -315,6 +315,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 			int payCnt = 0;
 			int refundCnt = 0;
+			BigDecimal allPayCnt = new BigDecimal("0");
+			BigDecimal allReFundCnt = new BigDecimal("0");
 			for(ReOrderDtlLog store:storeIds){
 				List<String> mchLists = new ArrayList<>();
 				QueryWrapper wrapper1 = new QueryWrapper();
@@ -353,8 +355,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//拆蛋服务费（元）
 				BigDecimal platMktAmt = rsMch.getPayPlatMktAmt().subtract(rsMch.getRefPlatMktAmt());
 				mchLists.add(platMktAmt.toString());
-				//收单手续费（元）
-				BigDecimal platFeeAmt = rsMch.getPayPlatFeeAmt().subtract(rsMch.getRefPlatFeeAmt());
+				//收单手续费（元）-拆弹服务费
+				BigDecimal platFeeAmt = rsMch.getPayPlatMktAmt().subtract(rsMch.getRefPlatMktAmt());
 				mchLists.add(platFeeAmt.toString());
 				allorderAmt = allorderAmt.add(orderAmt);
 				allpaidIn = allpaidIn.add(paidIn);
@@ -362,6 +364,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				allplatMktAmt = allplatMktAmt.add(platMktAmt);
 				allplatFeeAmt = allplatFeeAmt.add(platFeeAmt);
 				allReFundAmt = allReFundAmt.add(rsMch.getRefOrderSumAmt());
+				allPayCnt = allPayCnt.add(new BigDecimal(payCnt));
+				allReFundCnt = allReFundCnt.add(new BigDecimal(refundCnt));
 				//营销汇总笔数
 			/*QueryWrapper mchQuery2 = new QueryWrapper();
 			mchQuery2.eq("merchant_id",store.getMerchantId());
@@ -372,8 +376,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			List<String> mchLists = new ArrayList<>();
 			mchLists.add("合计");
 			mchLists.add("");
-			mchLists.add("");
-			mchLists.add("");
+			mchLists.add(allPayCnt.toString());
+			mchLists.add(allReFundCnt.toString());
 			mchLists.add(allorderAmt.toString());
 			mchLists.add(allpaidIn.toString());
 			mchLists.add(allmktAmt.toString());
