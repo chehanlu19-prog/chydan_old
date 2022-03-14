@@ -46,9 +46,6 @@ public class GalleryDataCompare {
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
-	@Value("${recon.pageUrl}")
-	private String pageUrl;
-
 	@Autowired
 	private ReProcessLogService reProcessLogService;
 
@@ -127,8 +124,6 @@ public class GalleryDataCompare {
 				//发送异常至消息中心
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00013");
-				messageNotifyDto.setEventType("2");
-				messageNotifyDto.setPageUrl(pageUrl);
 				messageNotifyDto.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
