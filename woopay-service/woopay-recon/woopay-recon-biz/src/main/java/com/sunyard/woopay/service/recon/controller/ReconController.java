@@ -57,8 +57,8 @@ public class ReconController {
 	@ApiOperation(value = "通道对账", notes = "通道对账")
 	@RequestMapping("/galleryRecon")
 	public void galleryRecon() {
-		List<ReOrderPlatDataPo> orderPlatDataList = reOrderPlatDataService.page(500, 0, "554663144857796608");
-//		galleryReconSchedule.galleryReconTask();
-		System.out.println(JSONUtil.toJsonStr(orderPlatDataList));
+		//List<ReOrderPlatDataPo> orderPlatDataList = reOrderPlatDataService.page(500, 0, "554663144857796608");
+		galleryReconSchedule.galleryReconTask();
+		//System.out.println(JSONUtil.toJsonStr(orderPlatDataList));
 	}
 }
