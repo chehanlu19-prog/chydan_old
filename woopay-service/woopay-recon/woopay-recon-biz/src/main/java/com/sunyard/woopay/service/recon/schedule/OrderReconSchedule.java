@@ -63,7 +63,7 @@ public class OrderReconSchedule {
 			reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 		}
 		// 查询对账进度表
-		List<ReProcessLog> reProcessLogList =reProcessLogService.queryGalleryReconData(reconDate);
+		List<ReProcessLog> reProcessLogList =reProcessLogService.queryOrderReconData(reconDate);
 		log.info("查询订单对账进度，size：{}", reProcessLogList.size());
 
 		for(ReProcessLog reProcessLog : reProcessLogList){

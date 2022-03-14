@@ -38,4 +38,6 @@ public interface ReProcessLogService extends IService<ReProcessLog> {
 	void processLogBatchStart(List<Date> billDate);
 
 	public boolean updateExecStatus(ReProcessLog reProcessLog, String status);
+
+	List<ReProcessLog> queryOrderReconData(String reconDate);
 }

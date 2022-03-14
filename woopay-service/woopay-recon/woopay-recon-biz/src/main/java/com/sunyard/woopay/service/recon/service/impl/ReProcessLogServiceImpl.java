@@ -389,4 +389,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);*/
 	}
 
+	@Override
+	public List<ReProcessLog> queryOrderReconData(String reconDate) {
+		return baseMapper.queryOrderReconData(reconDate);
+	}
 }
