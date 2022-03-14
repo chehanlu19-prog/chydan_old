@@ -202,13 +202,13 @@ public class GalleryDownloadRecFile {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("node_id",reProcessDtlLog.getNodeId());
 		List<ReGalleryBillData> rebillDataList = reGalleryBillDataService.list(queryWrapper);
-		if(rebillDataList != null){
+		if(!rebillDataList.isEmpty()){
 			reGalleryBillDataService.remove(queryWrapper);
 		}
 		//存文件的目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName = billDate + "_"+reProcessDtlLog.getNodeId()+"_gallery.zip";
+		String fileName = billDate +reProcessDtlLog.getNodeId()+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//解压对账文件
 		List<String> fileList = fileUtil.upZip(filePath+fileName,filePath);
 		if(fileList == null){
