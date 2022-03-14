@@ -34,7 +34,7 @@ import java.util.List;
 @Mapper
 public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatData> {
 
-	void removeReGalleryBillData(String billDate);
+	void removeReGalleryPlatData(String billDate);
 
 	int getSplitMax(String billDate);
 
