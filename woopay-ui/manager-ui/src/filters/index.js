@@ -135,7 +135,7 @@ export function toThousandslsFilter(num) {
 }
 
 export function changePrice(key){
-  key = key?key:0
+  key = key?key.toFixed(2):0
   const str = key.toString().replace(/(\d)(?=(\d{3})+\.)/g, '$1,')
   const reg = str.indexOf('.') > -1 ? /(\d)(?=(\d{3})+\.)/g : /(\d)(?=(?:\d{3})+$)/g
   return str.replace(reg, '$1,') || key

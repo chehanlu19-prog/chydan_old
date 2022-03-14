@@ -8,12 +8,13 @@
         :option="tableOption"
         @on-load="getList"
         @search-change="searchChange"
+        @search-reset="refreshChange"
         @refresh-change="refreshChange"
         @size-change="sizeChange"
         @current-change="currentChange">
         <template slot="processNode2" slot-scope="scope">
             <div>
-              <el-button v-if="scope.row.processStatus==='03'&&(scope.row.processNode==='20'||scope.row.processNode==='30')" type="text" @click="handleProcessNode(scope.row)">{{processNodeDicData[scope.row.processNode]}}</el-button>
+              <el-button v-if="scope.row.processStatus==='04'&&(scope.row.processNode==='20'||scope.row.processNode==='30')" type="text" @click="handleProcessNode(scope.row)">{{processNodeDicData[scope.row.processNode]}}</el-button>
               <span v-else>{{processNodeDicData[scope.row.processNode]}}</span>
             </div>
         </template>
