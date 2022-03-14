@@ -145,6 +145,12 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     @ApiModelProperty(value="资金方名称")
     private String funderName;
 
+	/**
+	 * 交易完成时间
+	 */
+	@ApiModelProperty(value="交易完成时间")
+	private String trxPayTime;
+
     /**
      * 订单总金额
      */
