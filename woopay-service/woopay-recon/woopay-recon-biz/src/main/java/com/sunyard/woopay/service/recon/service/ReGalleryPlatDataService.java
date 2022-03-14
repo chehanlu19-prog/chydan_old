@@ -37,7 +37,7 @@ public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 
 	R insertReGalleryPlatDataForGallery(String processId,String billDate);*/
 
-	R insertReGalleryPlatData(String processId,String billDate);
+	R insertReGalleryPlatData(String processId,String billDate) throws InterruptedException;
 
 	List<String> findPlatBillData(String processId);
 

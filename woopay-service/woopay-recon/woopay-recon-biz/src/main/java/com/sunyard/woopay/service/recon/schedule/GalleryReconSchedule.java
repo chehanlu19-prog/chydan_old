@@ -149,13 +149,13 @@ public class GalleryReconSchedule {
 					errorCode ="RE_GALLERY_FAILD";
 					errorMsg = e.getMessage();
 				}
-//				//发送异常至消息中心
-//				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(reProcessLog,errorCode,errorMsg);
-//				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
-//				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
-//				log.info("通知消息中心【异常通知】出参：{}",resultMess);
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
+				//发送异常至消息中心
+				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(reProcessLog,errorCode,errorMsg);
+				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
+				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+				log.info("通知消息中心【异常通知】出参：{}",resultMess);
 			}
 		}
 
