@@ -55,7 +55,7 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 
 	@Override
 	public void removeReGalleryPlatData(String billDate) {
-		reGalleryPlatDataMapper.removeReGalleryBillData(billDate);
+		reGalleryPlatDataMapper.removeReGalleryPlatData(billDate);
 	}
 
 

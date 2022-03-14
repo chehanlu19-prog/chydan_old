@@ -47,8 +47,8 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<delete id="removeReGalleryBillData">
-		delete from re_gallery_bill_data where bill_date = #{billDate}
+	<delete id="removeReGalleryPlatData">
+		delete from re_gallery_plat_data where bill_date = #{billDate}
 	</delete>
 
 	<select id="getSplitMax" resultType="int">
@@ -115,16 +115,18 @@
 	</insert>
 
 	<select id="getGalleryRemark" resultType="com.sunyard.woopay.data.entity.OrderLogGallery">
-		select order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark FROM order_log_gallery WHERE remark is not null
+		select order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark
+		FROM order_log_gallery WHERE trx_pay_time like CONCAT(#{billDay},'%') and remark is not null
 	</select>
 
 	<insert id="insertReGalleryPlatDataForGalleryRemark" parameterType="List">
-		insert into re_gallery_plat_data (order_id,order_type,gallery_order_id,pay_amt,gallery_fee_amt,txn_status,trx_pay_time,process_id,bill_date,is_gallery_re,product_type,recon_status)
+		insert into re_gallery_plat_data (order_id,order_type,gallery_order_id,ori_gallery_order_id,pay_amt,gallery_fee_amt,txn_status,trx_pay_time,process_id,bill_date,is_gallery_re,product_type,recon_status)
 		values
 		<foreach collection="list" item="item" index="index" separator=",">
 			(#{item.orderId},
 			#{item.orderType},
 			#{item.galleryOrderId},
+			#{item.oriGalleryOrderId},
 			#{item.payAmt},
 			#{item.galleryFeeAmt},
 			#{item.txnStatus},
