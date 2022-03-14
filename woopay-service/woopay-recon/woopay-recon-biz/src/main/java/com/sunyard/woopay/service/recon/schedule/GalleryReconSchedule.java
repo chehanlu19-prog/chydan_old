@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
+import com.sunyard.woopay.data.entity.ReTaskErrorLog;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -18,6 +19,7 @@ import com.sunyard.woopay.service.recon.manager.GalleryDataCompare;
 import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import com.sunyard.woopay.service.recon.service.ReTaskErrorLogService;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +59,7 @@ public class GalleryReconSchedule {
 
 	private final ReProcessLogService reProcessLogService;
 	private final ReProcessDtlLogService reProcessDtlLogService;
+	private final ReTaskErrorLogService reTaskErrorLogService;
 
 	/**
 	 * 通道对账任务
@@ -147,7 +150,7 @@ public class GalleryReconSchedule {
 					errorMsg = e.getMessage();
 				}
 				//发送异常至消息中心
-				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(errorCode,errorMsg);
+				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(reProcessLog,errorCode,errorMsg);
 				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
 				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 				log.info("通知消息中心【异常通知】出参：{}",resultMess);
@@ -162,7 +165,19 @@ public class GalleryReconSchedule {
 	 * 发送异常至消息中心dto
 	 * @return
 	 */
-	public MessageNotifyRequestDto sendExceToMessage(String errorCode,String errorMsg){
+	public MessageNotifyRequestDto sendExceToMessage(ReProcessLog reProcessLog,String errorCode,String errorMsg){
+
+		ReTaskErrorLog reTaskErrorLog = new ReTaskErrorLog();
+		reTaskErrorLog.setErrorId(sequence.nextNo());
+		reTaskErrorLog.setProcessId(reProcessLog.getProcessId());
+		reTaskErrorLog.setReconScenes("01");
+		reTaskErrorLog.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		reTaskErrorLog.setErrorMsg(errorMsg);
+		reTaskErrorLog.setExcpType("");
+		if(!reTaskErrorLogService.save(reTaskErrorLog)){
+			log.error("新增对账任务执行异常记录表失败！！！");
+		}
+
 		//调消息中心通知
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId("EventId_00003");
