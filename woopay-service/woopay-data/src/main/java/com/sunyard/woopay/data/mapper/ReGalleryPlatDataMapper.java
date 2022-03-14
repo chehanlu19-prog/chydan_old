@@ -18,6 +18,7 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -46,4 +47,8 @@ public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatD
 	List<String> findPlatBillData(String processId);
 
 	int updateBatchByGalleryId(List<ReGalleryPlatData> dataList);
+
+	List<OrderLogGallery> getGalleryRemark(String billDate);
+
+	int insertReGalleryPlatDataForGalleryRemark(List<ReGalleryPlatData> reGalleryPlatData);
 }
