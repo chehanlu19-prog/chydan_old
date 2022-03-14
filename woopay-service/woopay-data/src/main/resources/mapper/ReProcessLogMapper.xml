@@ -62,4 +62,11 @@
 		</where>
 		ORDER BY created_time DESC
 	</select>
+
+	<select id="queryOrderReconData" resultType="com.sunyard.woopay.data.entity.ReProcessLog">
+		SELECT process_id,bill_date,recon_date,start_time,end_time,process_node,process_status,created_time,updated_time
+		FROM re_process_log
+		where recon_date=#{reconDate} and (process_node = '20' and process_status = '02') or (process_node = '30' and process_status = '03')
+	</select>
+
 </mapper>
