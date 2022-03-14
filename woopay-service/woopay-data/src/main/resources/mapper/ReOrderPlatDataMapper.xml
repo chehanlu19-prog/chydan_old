@@ -174,32 +174,35 @@
 			subject,
 			trx_pay_time,
 		 	refund_type,
-			process_id,bill_date,order_type,next_recon_flag)
+			process_id,bill_date,order_type,next_recon_flag,
+			order_pay_ajust_amt,funder_pay_amt)
 		select
-			store_id,
-			store_name,
-			merchant_id,
-			merchant_name,
-			customer_id,
-			customer_name,
-			funder_id,
-			funder_name,
-			gallery_id,
-			gallery_fee_amt,
-			split_status,
-			refund_ori_order_id,
-			charge_off_status,
-			order_sum_amt,
-			refund_status,
-			refund_id,
-			out_refund_id,
-			prnt_refund_id,
-			order_sh_refund_amt,
-			reason,
-			REFUND_TIME,
-			refund_type,
-		    #{processId},#{BillDay},'02','0'
-		from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+			olr.store_id,
+			olr.store_name,
+			olr.merchant_id,
+			olr.merchant_name,
+			olr.customer_id,
+			olr.customer_name,
+			olr.funder_id,
+			olr.funder_name,
+			olr.gallery_id,
+			olr.gallery_fee_amt,
+			olr.split_status,
+			olr.refund_ori_order_id,
+			olr.charge_off_status,
+			olp.order_sum_amt,
+			olr.refund_status,
+			olr.refund_id,
+			olr.out_refund_id,
+			olr.prnt_refund_id,
+			olr.order_sh_refund_amt,
+			olr.reason,
+			olr.REFUND_TIME,
+			olr.refund_type,
+		    #{processId},#{BillDay},'02','0',
+			olp.order_pay_ajust_amt,olp.funder_pay_amt
+		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
+		where olr.REFUND_STATUS != '1' and olr.REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 
