@@ -277,7 +277,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				BigDecimal orderPayAjustAmt = dtlLog.getOrderPayAmt().subtract(dtlLog.getPlatFeeAmt()).add(dtlLog.getFunderPayAmt());
 				String merchantAmt = orderPayAjustAmt.toString();
 				//收单手续费
-				String galleryFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
+				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
 				//平台服务费-退款默认0
 				String platFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
 				if("02".equals(dtlLog.getOrderType()) || "04".equals(dtlLog.getOrderType())){
@@ -356,7 +356,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				BigDecimal platMktAmt = rsMch.getPayPlatMktAmt().subtract(rsMch.getRefPlatMktAmt());
 				mchLists.add(platMktAmt.toString());
 				//收单手续费（元）-拆弹服务费
-				BigDecimal platFeeAmt = rsMch.getPayPlatMktAmt().subtract(rsMch.getRefPlatMktAmt());
+				BigDecimal platFeeAmt = rsMch.getPayPlatFeeAmt().subtract(rsMch.getRefPlatFeeAmt());
 				mchLists.add(platFeeAmt.toString());
 				allorderAmt = allorderAmt.add(orderAmt);
 				allpaidIn = allpaidIn.add(paidIn);
@@ -491,7 +491,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String fileName = organId + "_" + fmt.format(LocalDate.now()) + "_业务明细.csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋账务明细查询";
-		String titles = "拆蛋交易号,商户订单号,业务类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,平台服务费（元）,收单手续费（元）,备注";
+		String titles = "拆蛋交易号,商户订单号,业务类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,拆蛋服务费（元）,收单手续费（元）,备注";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务明细列表");
 
 		return tempfile;
