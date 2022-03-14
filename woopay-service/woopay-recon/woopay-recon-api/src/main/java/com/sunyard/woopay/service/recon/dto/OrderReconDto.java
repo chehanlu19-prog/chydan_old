@@ -41,7 +41,7 @@ public class OrderReconDto {
 
     /**
      * 交易类型
-     * 00-支付、01-退款、02-充值、03-提现、04-分账、05-放款、06-还款
+     * 00-支付、01-退款、02-充值、03-提现、04-分账、06-还款
      */
     @ApiModelProperty(value="交易类型")
     private String txnType;
