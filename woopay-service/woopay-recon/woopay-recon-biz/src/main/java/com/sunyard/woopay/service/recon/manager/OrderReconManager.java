@@ -235,6 +235,9 @@ public class OrderReconManager {
 
             // 遍历拆分的费项集合
             for(OrderReconDto orderReconDto : orderReconDtoList){
+                if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
+                    continue;
+                }
                 OrderReconErrDto orderReconErrDto = null;
                 // 查询平台通道数据表
                 QueryWrapper queryWrapper2 = new QueryWrapper();
@@ -287,6 +290,9 @@ public class OrderReconManager {
 
         // 遍历拆分费项，比对还款还款订单
         for(OrderReconDto orderReconDto : orderReconDtoList) {
+            if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
+                continue;
+            }
             // 查询平台通道数据表
             QueryWrapper queryWrapper = new QueryWrapper();
             queryWrapper.eq("process_id", orderPlatDataPo.getProcessId());
