@@ -313,6 +313,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		//检查节点明细
 		QueryWrapper dtl = new QueryWrapper();
 		dtl.eq("process_id",processId);
+		dtl.eq("node_type","10");
 		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
 		if("01".equals(orderLog.getStatus()) && "10".equals(orderLog.getProgress())){
 			log.info("正在进行支付数据同步，请勿重复操作");
@@ -358,6 +359,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		//检查节点明细
 		QueryWrapper dtl = new QueryWrapper();
 		dtl.eq("process_id",processId);
+		dtl.eq("node_type","10");
 		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
 		if("01".equals(orderLog.getStatus()) && "11".equals(orderLog.getProgress())){
 			log.info("正在进行通道数据同步，请勿重复操作");
