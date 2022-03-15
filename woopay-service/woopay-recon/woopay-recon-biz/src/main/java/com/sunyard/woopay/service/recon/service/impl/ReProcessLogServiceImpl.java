@@ -85,6 +85,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
 		}
+		//更新通道表及分钟表交易日期
 
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
@@ -302,11 +303,10 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		//检查节点明细
 		QueryWrapper dtl = new QueryWrapper();
 		dtl.eq("process_id",processId);
-		dtl.eq("progress","10");
 		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
-		if("01".equals(orderLog.getStatus())){
+		if("01".equals(orderLog.getStatus()) && "10".equals(orderLog.getProgress())){
 			log.info("正在进行支付数据同步，请勿重复操作");
-		} else if("03".equals(orderLog.getStatus())){
+		} else if("03".equals(orderLog.getStatus()) && "10".equals(orderLog.getProgress())){
 			log.info("平台订单数据错误，正在重新同步");
 			//修改进度表状态
 			ReProcessLog process = new ReProcessLog();
@@ -319,9 +319,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			//更新对账明细节点
 			UpdateWrapper updateWrapper = new UpdateWrapper();
 			updateWrapper.eq("process_id",processId);
-			updateWrapper.eq("progress","10");
 			ReProcessDtlLog updateLog = new ReProcessDtlLog();
 			updateLog.setStatus("01");
+			updateLog.setProgress("10");
 			reProcessDtlLogService.update(updateLog,updateWrapper);
 			//清除平台订单数据
 			reOrderPlatDataService.removeReOrderPlatData(billDate);
@@ -348,11 +348,10 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		//检查节点明细
 		QueryWrapper dtl = new QueryWrapper();
 		dtl.eq("process_id",processId);
-		dtl.eq("progress","11");
 		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
-		if("01".equals(orderLog.getStatus())){
+		if("01".equals(orderLog.getStatus()) && "11".equals(orderLog.getProgress())){
 			log.info("正在进行通道数据同步，请勿重复操作");
-		} else if("03".equals(orderLog.getStatus())){
+		} else if("03".equals(orderLog.getStatus()) && "11".equals(orderLog.getProgress())){
 			log.info("通道订单数据错误，正在重新同步");
 			//修改进度表状态
 			ReProcessLog process = new ReProcessLog();
@@ -365,9 +364,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			//更新对账明细节点
 			UpdateWrapper updateWrapper = new UpdateWrapper();
 			updateWrapper.eq("process_id",processId);
-			updateWrapper.eq("progress","11");
 			ReProcessDtlLog updateLog = new ReProcessDtlLog();
 			updateLog.setStatus("01");
+			updateLog.setProgress("11");
 			reProcessDtlLogService.update(updateLog,updateWrapper);
 			//清除通道订单数据
 			reGalleryPlatDataService.removeReGalleryPlatData(billDate);
