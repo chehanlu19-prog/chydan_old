@@ -21,9 +21,12 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.data.mapper.OrderLogGalleryMapper;
+import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
@@ -78,6 +81,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	private ReGalleryPlatDataService reGalleryPlatDataService;
 
+	@Autowired
+	private OrderLogPayMapper orderLogPayMapper;
+
 	@Override
 	public void processLogStart(String startTime,String endTime) throws InterruptedException{
 		//获取时间段
@@ -87,7 +93,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
 		}
-
+		//同步下一日对比标识内容状态
+		syncNextDayStatus();
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("recon_date",LocalDate.now());
@@ -217,6 +224,21 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			e.printStackTrace();
 		}
 		return null;
+	}
+
+	/**
+	 * 同步下一日对比标识内容状态
+	 */
+	private void syncNextDayStatus(){
+		QueryWrapper syncQuery = new QueryWrapper();
+		syncQuery.eq("next_recon_flag","1");
+		List<ReOrderPlatData> list = reOrderPlatDataService.list(syncQuery);
+		for(ReOrderPlatData orderPlatData:list){
+			OrderLogPay orderPay = orderLogPayMapper.getSyncStatus(orderPlatData.getOrderId());
+			orderPlatData.setFunderPayStatus(orderPay.getFunderPayStatus());
+			orderPlatData.setSplitStatus(orderPay.getSplitStatus());
+			reOrderPlatDataService.updateById(orderPlatData);
+		}
 	}
 
 	/**

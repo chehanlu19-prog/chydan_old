@@ -72,7 +72,7 @@
 			product_type,
 			trx_pay_time,
 			recon_status,
-			process_id,bill_date,order_type,is_gallery_re)
+			process_id,bill_date,order_type,is_gallery_re,next_recon_flag)
 		select
 			order_id,
 			split_id,
@@ -86,7 +86,7 @@
 			'00',
 			#{processId},#{billDay},'04',
 			(case when pyee_src_tp != pyer_src_tp then 'Y' else 'N'
-			end) as is_gallery_re
+			end) as is_gallery_re,'0'
 			from order_log_split where split_status in ('3','4','5') and split_amt != 0.00 and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
@@ -132,7 +132,7 @@
 			txn_status,
 			trx_pay_time,
 			recon_status,
-			process_id,bill_date,is_gallery_re,product_type)
+			process_id,bill_date,is_gallery_re,product_type,next_recon_flag)
 		select
 			order_id,
 			order_type,
@@ -142,7 +142,7 @@
 			trx_status,
 			trx_pay_time,
 		    '00',
-			#{processId},#{billDay},'Y','80' from order_log_gallery where trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+			#{processId},#{billDay},'Y','80','0' from order_log_gallery where trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 	<select id="getGalleryRemark" resultType="com.sunyard.woopay.data.entity.OrderLogGallery">

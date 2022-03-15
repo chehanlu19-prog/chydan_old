@@ -61,6 +61,12 @@ public class ReStatisticsMch extends Model<ReStatisticsMch> {
     @ApiModelProperty(value="对账日期")
     private String billDate;
 
+	/**
+	 * 平台服务费
+	 */
+	@ApiModelProperty(value="订单总金额")
+	private BigDecimal orderSumAmt;
+
     /**
      * 平台服务费
      */
