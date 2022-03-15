@@ -111,7 +111,7 @@
 			repay_plan_id,
 			trx_pay_time,
 		 	pay_type,
-			process_id,bill_date,order_type)
+			process_id,bill_date,txn_status,order_type)
 		select order_id,
 			   out_order_id,
 			   prnt_order_id,
@@ -143,7 +143,7 @@
 			   ORDER_PAY_TIME,
 		       case when biz_type = '00' then '00'
 					when biz_type = '02' then '01' end,
-		       #{processId},#{BillDay},
+		       #{processId},#{BillDay},order_status,
 		       case when biz_type='02' then '03' else '01' END
 		from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
 	</insert>

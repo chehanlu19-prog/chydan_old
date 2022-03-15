@@ -346,15 +346,19 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//门店名称
 				mchLists.add(organInfo.getName());
 
-				//收入笔数
+				//交易订单总笔数
 				mchLists.add("dtlLog.getSubject()");
-				//收入金额
+				//退款订单总笔数
 				mchLists.add("已通知");
-				//支出笔数
+				//订单金额（元）
 				mchLists.add("已通知");
-				//支出金额
+				//商家实收（元）
 				mchLists.add("已通知");
-				//总金额
+				//商家优惠（元）
+				mchLists.add("已通知");
+				//拆蛋服务费（元）
+				mchLists.add("已通知");
+				//收单手续费（元）
 				mchLists.add("已通知");
 
 				list.add(mchLists);
@@ -395,7 +399,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String fileName = "商户号_" + organId + "_" + LocalDate.now() + "_业务明细.csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋业务汇总查询";
-		String titles = "门店编号,门店名称,收入笔数,收入金额（元）,支出笔数,支出金额（元）,总金额（元）";
+		String titles = "门店编号,门店名称,交易订单总笔数,退款订单总笔数,订单金额（元）,商家实收（元）,商家优惠（元）,拆蛋服务费（元）,收单手续费（元）";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne);
 
 		// 上传文件服务器
