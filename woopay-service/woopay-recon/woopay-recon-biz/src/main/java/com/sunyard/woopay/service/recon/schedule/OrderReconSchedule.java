@@ -90,16 +90,12 @@ public class OrderReconSchedule {
 				if(StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_WAIT.getCode())
 						|| StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_FAILD.getCode())){
 					// 执行订单对账任务
-					orderReconManager.executeRecon(reProcessDtlLog);
-					// 订单对账进度
-					reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
-					reProcessLogService.updateById(reProcessLog);
+					orderReconManager.executeRecon(reProcessLog, reProcessDtlLog);
 				} else if(StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode())){
 					// 订单对账进度
 					reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 					reProcessLogService.updateById(reProcessLog);
 				}
-
 			} catch (Exception e) {
 				log.error("订单对账异常失败！！！", e);
 				// TODO 发送异常至消息中心

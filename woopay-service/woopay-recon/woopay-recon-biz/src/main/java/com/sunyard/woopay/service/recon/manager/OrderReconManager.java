@@ -8,19 +8,13 @@ import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.ReGalleryPlatData;
-import com.sunyard.woopay.data.entity.ReOrderDtlLog;
-import com.sunyard.woopay.data.entity.ReOrderPlatData;
-import com.sunyard.woopay.data.entity.ReProcessDtlLog;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 import com.sunyard.woopay.data.po.ReOrderPlatSubPo;
 import com.sunyard.woopay.service.recon.dto.OrderReconDto;
 import com.sunyard.woopay.service.recon.dto.OrderReconErrDtl;
 import com.sunyard.woopay.service.recon.dto.OrderReconErrDto;
-import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
-import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
-import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
-import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
+import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -44,12 +38,15 @@ public class OrderReconManager {
     @Autowired
     @Qualifier("snowflakeSequence")
     private Sequence sequence;
+
+    @Autowired
+    private ReProcessLogService reProcessLogService;
+    @Autowired
+    private ReProcessDtlLogService reProcessDtlLogService;
     @Autowired
     private ReOrderDtlLogService reOrderDtlLogService;
     @Autowired
     private ReOrderPlatDataService reOrderPlatDataService;
-    @Autowired
-    private ReProcessDtlLogService reProcessDtlLogService;
     @Autowired
     private ReGalleryPlatDataService reGalleryPlatDataService;
 
@@ -57,7 +54,7 @@ public class OrderReconManager {
      * 执行对账
      * @param reProcessDtlLog
      */
-    public void executeRecon(ReProcessDtlLog reProcessDtlLog){
+    public void executeRecon(ReProcessLog reProcessLog, ReProcessDtlLog reProcessDtlLog){
         try {
             log.info("执行订单对账，ProcessId：{}", reProcessDtlLog.getProcessId());
             String retryNum = (Integer.parseInt(reProcessDtlLog.getRetryNum()) + 1) + "";
@@ -104,10 +101,23 @@ public class OrderReconManager {
                 // 批量插入
                 reOrderDtlLogService.saveBatch(reOrderDtlLogs);
             }
-            // 对账成功
-            reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
-            reProcessDtlLog.setErrorMsg(NULL);
+
+            // 汇总订单对账是否完成
+            QueryWrapper queryWrapper1 = new QueryWrapper();
+            queryWrapper.eq("process_id",reProcessDtlLog.getProcessId());
+            queryWrapper.eq("recon_status",ReconStatusEnum.FAILD.getCode());
+            int errCount = reOrderDtlLogService.count(queryWrapper1);
+            if(errCount > 0){
+                reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
+                reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
+            } else {
+                // 对账成功
+                reProcessDtlLog.setErrorMsg(NULL);
+                reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+                reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+            }
             reProcessDtlLogService.updateById(reProcessDtlLog);
+            reProcessLogService.updateById(reProcessLog);
 
         } catch (Exception e) {
             log.error("订单对账比对程序，业务处理失败：", e);
