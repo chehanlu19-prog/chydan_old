@@ -40,9 +40,11 @@ public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatD
 
 	int getGalleryMax(String billDate);
 
-	int insertReGalleryBillDataForSplit(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
+	int insertReGalleryPlatDataForSplit(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
 
-	int insertReGalleryBillDataForGallery(@Param("processId") String processId, @Param("billDay") String billDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
+	int insertReGalleryPlatDataForSplit1(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
+
+	int insertReGalleryPlatDataForGallery(@Param("processId") String processId, @Param("billDay") String billDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 
 	List<String> findPlatBillData(String processId);
 

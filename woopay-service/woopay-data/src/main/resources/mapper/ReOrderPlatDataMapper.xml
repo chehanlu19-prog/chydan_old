@@ -145,7 +145,7 @@
 					when biz_type = '02' then '01' end,
 		       #{processId},#{BillDay},order_status,
 		       case when biz_type='02' then '03' else '01' END
-		from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
+		from order_log_pay where ORDER_STATUS not in ('1','5') and ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
 	</insert>
 
 	<insert id="insertReOrderPlatDataForReFund">
