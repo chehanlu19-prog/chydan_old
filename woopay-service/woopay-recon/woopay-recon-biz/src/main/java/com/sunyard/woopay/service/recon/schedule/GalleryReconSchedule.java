@@ -1,7 +1,5 @@
 package com.sunyard.woopay.service.recon.schedule;
 
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
@@ -20,6 +18,7 @@ import com.sunyard.woopay.service.recon.manager.GalleryDataCompare;
 import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +35,7 @@ import java.util.Map;
 /**
  * User: li.xiang
  * Date:2022/2/28 16:59
- * Description:通道对账服务
+ * Description:通道对账定时任务
  */
 @Slf4j
 @Service
@@ -62,6 +61,7 @@ public class GalleryReconSchedule {
 	/**
 	 * 通道对账任务
 	 */
+	@XxlJob("galleryReconTask")
 	public void galleryReconTask(){
 		//查询对账进度表 对账日期=今天 执行节点：01-数据同步 02-通道对账
 		String reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
@@ -118,7 +118,10 @@ public class GalleryReconSchedule {
 					}else if(ReconProgressEnum.GALLERY_COMP.getCode().equals(reProcessDtlLog.getProgress())
 							&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())){
 						//更新总进度表，执行成功
-						boolean upLogFlag = reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+						ReProcessLog reProLog = new ReProcessLog();
+						reProLog.setProcessId(reProcessDtlLog.getProcessId());
+						reProLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
+						boolean upLogFlag = reProcessLogService.updateExecStatus(reProLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 						if(!upLogFlag){
 							throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 						}
@@ -134,8 +137,17 @@ public class GalleryReconSchedule {
 				}
 			}catch (Exception e){
 				log.error("通道对账异常失败！！！", e);
+				String errorCode = null;
+				String errorMsg = null;
+				if (e instanceof BusinessProcessFailException) {
+					errorCode =((BusinessProcessFailException) e).getErrCode();
+					errorMsg = ((BusinessProcessFailException) e).getMessage();
+				}else{
+					errorCode ="RE_GALLERY_FAILD";
+					errorMsg = e.getMessage();
+				}
 				//发送异常至消息中心
-				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage();
+				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(errorCode,errorMsg);
 				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
 				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 				log.info("通知消息中心【异常通知】出参：{}",resultMess);
@@ -150,21 +162,17 @@ public class GalleryReconSchedule {
 	 * 发送异常至消息中心dto
 	 * @return
 	 */
-	public MessageNotifyRequestDto sendExceToMessage(){
+	public MessageNotifyRequestDto sendExceToMessage(String errorCode,String errorMsg){
 		//调消息中心通知
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId("EventId_00003");
 		EventParam eventParam = new EventParam();
 		eventParam.setEventType("2");//1-常规通知  2-异常通知（当为异常通知时必输2）
 		Map<String,Object> map = new HashMap();
-		map.put("1","2");
+		map.put("errorCode",errorCode);
+		map.put("errorMsg",errorMsg);
 		eventParam.setTemplateParam(map);
 		messageNotifyRequestDto.setEventParam(eventParam);
-		JSONObject jsonStr = new JSONObject();
-		jsonStr.set("errorType","00");//
-		jsonStr.set("errorCode","4");
-		jsonStr.set("errorMsg","4");
-		messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(jsonStr));
 		return messageNotifyRequestDto;
 	}
 	/**
@@ -184,7 +192,7 @@ public class GalleryReconSchedule {
 		newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
 		newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_WAIT.getCode());
 		if(!reProcessDtlLogService.save(newReProcessDtlLog)){
-			throw new BusinessProcessFailException("","生成对账进度明细表失败！");
+			throw new BusinessProcessFailException(ReconBizDealError.RE_SAVE_FAILD);
 		}
 		return newReProcessDtlLog;
 	}
