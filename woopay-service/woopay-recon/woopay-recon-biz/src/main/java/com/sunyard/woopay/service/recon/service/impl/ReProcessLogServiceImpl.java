@@ -77,7 +77,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	private ReGalleryPlatDataService reGalleryPlatDataService;
 
 	@Override
-	public void processLogStart(String startTime,String endTime) {
+	public void processLogStart(String startTime,String endTime) throws InterruptedException{
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
@@ -279,7 +279,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 * @param processId
 	 */
 	@Klock(keys = {"billDate"})
-	private void checkStatus(String processId,String billDate){
+	private void checkStatus(String processId,String billDate) throws InterruptedException{
 		//检查平台订单数据
 		ReOrderPlatDate(processId,billDate);
 		//检查平台通道数据
@@ -333,7 +333,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 
-	private void ReGalleryPlatDate(String processId,String billDate){
+	private void ReGalleryPlatDate(String processId,String billDate) throws InterruptedException{
 		//检查节点明细
 		QueryWrapper dtl = new QueryWrapper();
 		dtl.eq("process_id",processId);
