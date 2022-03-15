@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -39,7 +40,7 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 			String emailContent = StringUtils.dealTemplate(messageNotify.getMessageEvent().getEmailTemplate().getEmailTemplateContent(),messageNotify.getEventParam().getTemplateParam());
 			//获取收件人信息
 			List<UserInfo> userInfos = JSONUtil.toList(messageNotify.getEventParam().getAddress(),UserInfo.class);
-			if(userInfos==null && userInfos.size()==0){
+			if(userInfos==null || userInfos.size()==0){
 				log.error("邮件编号为：{}的发送人员信息未配置！",messageNotify.getMessageEvent().getEmailTemplateId());
 				return new MessageNotifyResult(false,"邮件编号为：{"+ messageNotify.getMessageEvent().getEmailTemplateId()+"}的人员信息未配置！");
 			}
@@ -72,11 +73,18 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 
 	private EmailUserDto dealUserInfos(List<UserInfo> userInfos) {
 		EmailUserDto emailUserDto = new EmailUserDto();
+		if(userInfos.size()==0){
+			return emailUserDto;
+		}
+		List<UserInfo> userInfos1 = new ArrayList<>();
+		List<UserInfo> userInfos2 = new ArrayList<>();
 		for(int i=0;i<userInfos.size();i++){
 			if(UserTypeEnum.SENDER.getCode().equals(userInfos.get(i).getUserType())){
-				emailUserDto.getSenderList().add(userInfos.get(i));
+				userInfos1.add(userInfos.get(i));
+				emailUserDto.setSenderList(userInfos1);
 			}else if(UserTypeEnum.CC.getCode().equals(userInfos.get(i).getUserType())){
-				emailUserDto.getCcList().add(userInfos.get(i));
+				userInfos2.add(userInfos.get(i));
+				emailUserDto.setCcList(userInfos2);
 			}
 		}
 		return emailUserDto;
