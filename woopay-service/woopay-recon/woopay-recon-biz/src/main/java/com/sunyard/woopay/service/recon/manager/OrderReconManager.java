@@ -83,15 +83,15 @@ public class OrderReconManager {
                     switch (ReconOrderTypeEnum.get(orderPlatDataPo.getOrderType())) {
                         case PAY:
                             // 支付
-                            executePayRecon(orderPlatDataPo, reOrderDtlLogs);
+                            executePayRecon(reProcessDtlLog, orderPlatDataPo, reOrderDtlLogs);
                             break;
                         case REPAY:
                             // 还款
-                            executeRepayRecon(orderPlatDataPo, reOrderDtlLogs);
+                            executeRepayRecon(reProcessDtlLog, orderPlatDataPo, reOrderDtlLogs);
                             break;
                         case REFUND:
                             // 退款
-                            executeRefundRecon(orderPlatDataPo, reOrderDtlLogs);
+                            executeRefundRecon(reProcessDtlLog, orderPlatDataPo, reOrderDtlLogs);
                             break;
                         default:
                             // 该订单类型不支持
@@ -136,7 +136,7 @@ public class OrderReconManager {
      * @return
      * @throws Exception
      */
-    public List<ReOrderDtlLog> executePayRecon(ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
+    public List<ReOrderDtlLog> executePayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
         // 对账异常明细
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
         // 拆分费项：实际支付金额、平台手续费、通道手续费、退款备付金、资方垫资金额、营销金额
@@ -195,6 +195,7 @@ public class OrderReconManager {
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         }
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
+        reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
     }
@@ -205,15 +206,13 @@ public class OrderReconManager {
      * @param reOrderDtlLogs
      * @return
      */
-    public List<ReOrderDtlLog> executeRefundRecon(ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
-
+    public List<ReOrderDtlLog> executeRefundRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
         // 获取退款子单明细，退款对账只需处理子单
         List<ReOrderPlatSubPo> reOrderPlatSubPos = orderPlatDataPo.getReOrderPlatSubPos();
         if(reOrderPlatSubPos.isEmpty()){
             log.info("退款子单明细不存在，父订单：{}", JSONUtil.toJsonStr(orderPlatDataPo));
             throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
         }
-
         for(ReOrderPlatSubPo reOrderPlatSubPo : reOrderPlatSubPos){
             // 对账结果明细
             List<OrderReconDto> orderReconDtoList = new ArrayList<>();
@@ -290,6 +289,7 @@ public class OrderReconManager {
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
             }
             reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrDtos));
+            reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
             reOrderDtlLogs.add(reOrderDtlLog);
         }
         return reOrderDtlLogs;
@@ -301,7 +301,7 @@ public class OrderReconManager {
      * @param reOrderDtlLogs
      * @return
      */
-    public List<ReOrderDtlLog> executeRepayRecon(ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
+    public List<ReOrderDtlLog> executeRepayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
         // 对账异常明细
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
         // 还款订单拆分费项
@@ -323,8 +323,8 @@ public class OrderReconManager {
             if (reGalleryPlatDataList.isEmpty()) {
                 // 未找到目标数据源
                 String feeType = orderReconDto.getFeeType();
-                String exceType = "01";
-                String exceMsg = "通道单边";
+                String exceType = ReconOrdereExceEnum.GALLERY_NO.getCode();
+                String exceMsg = ReconOrdereExceEnum.GALLERY_NO.getMsg();
                 OrderReconErrDto orderReconErrDto = handlerErr(feeType, exceType, exceMsg, null);
                 orderReconErrList.add(orderReconErrDto);
                 continue;
@@ -353,6 +353,7 @@ public class OrderReconManager {
         } else {
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         }
+        reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
