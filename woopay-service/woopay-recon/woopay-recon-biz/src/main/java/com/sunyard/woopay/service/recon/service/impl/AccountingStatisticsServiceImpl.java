@@ -63,14 +63,13 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				dtlLog.setReconDate(reconDay);
 				dtlLog.setStartTime(startTime);
 				dtlLog.setStatus("01");
-				dtlLog.setProgress("40");
-				reProcessDtlLogService.save(dtlLog);//平台账务统计
-				dtlLog.setNodeId(sequence.nextNo());
-				dtlLog.setProgress("41");
-				reProcessDtlLogService.save(dtlLog);//商户账务统计
-				dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setProgress("42");
 				reProcessDtlLogService.save(dtlLog);//资方账务统计
+				/*dtlLog.setProgress("41");
+				reProcessDtlLogService.save(dtlLog);//商户账务统计
+				dtlLog.setProgress("40");
+				reProcessDtlLogService.save(dtlLog);//平台账务统计*/
+
 				DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 				accountFundMchPlat(billDay.format(fmt),Log.getProcessId());
 			} else {
@@ -82,39 +81,42 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 	}
 
 	private void accountFundMchPlat(String billDate,String processId){
-		R fund = reStatisticsFund.statisticalFund(billDate);
-		R mch = reStatisticsMch.statisticalMch(billDate);
-		R plat = reStatisticsPlat.statisticalPlat(billDate);
 		String fundMsg = "";
 		String mchMsg = "";
 		String platMsg = "";
+		//资方
+		R fund = reStatisticsFund.statisticalFund(billDate);
 		if(fund.getMsg()!=null){
 			fundMsg = fund.getMsg();
 		}
-		if(mch.getMsg()!=null){
-			mchMsg = mch.getMsg();
-		}
-		if(plat.getMsg()!=null){
-			platMsg = plat.getMsg();
-		}
-		//资方
 		if(fund.getCode() == 0){
 			updateProcessDtlLog(processId,"02","42",fundMsg);
 		} else {
 			updateProcessDtlLog(processId,"03","42",fundMsg);
 		}
+
 		//商户
+		R mch = reStatisticsMch.statisticalMch(billDate);
+		if(mch.getMsg()!=null){
+			mchMsg = mch.getMsg();
+		}
 		if(mch.getCode() == 0){
 			updateProcessDtlLog(processId,"02","41",mchMsg);
 		} else {
 			updateProcessDtlLog(processId,"03","41",mchMsg);
 		}
+
 		//平台
+		R plat = reStatisticsPlat.statisticalPlat(billDate);
+		if(plat.getMsg()!=null){
+			platMsg = plat.getMsg();
+		}
 		if(plat.getCode() == 0){
 			updateProcessDtlLog(processId,"02","40",platMsg);
 		} else {
 			updateProcessDtlLog(processId,"03","40",platMsg);
 		}
+
 		//流程进度
 		if("".equals(fundMsg) && "".equals(mchMsg) && "".equals(platMsg)){
 			updateReProcessLog(processId,"02");
@@ -133,6 +135,7 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		//更新明细表
 		ReProcessDtlLog updateDtlLog = new ReProcessDtlLog();
 		updateDtlLog.setStatus(status);
+		updateDtlLog.setProgress(progress);
 		if(!"".equals(errorMsg)){
 			updateDtlLog.setErrorMsg(errorMsg);
 		} else {
@@ -140,9 +143,6 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		}
 		UpdateWrapper updateWrapper = new UpdateWrapper();
 		updateWrapper.eq("process_id",processId);
-		if(progress != null){
-			updateWrapper.eq("progress",progress);
-		}
 		reProcessDtlLogService.update(updateDtlLog,updateWrapper);
 	}
 

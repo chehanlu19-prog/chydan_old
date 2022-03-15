@@ -92,35 +92,37 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				dtlLog.setReconDate(reconDay);
 				dtlLog.setStartTime(startTime);
 				dtlLog.setStatus("01");
-				dtlLog.setProgress("50");
-				reProcessDtlLogService.save(dtlLog);//商户机构对账单生成-明细
-				dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setProgress("51");
 				reProcessDtlLogService.save(dtlLog);//商户机构对账单生成-汇总
-
-				DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-				R mch = getAgencyStatementMch(billDay.format(fmt));
-				R mchCollect = getAgencyStatementMchCollect(billDay.format(fmt));
+				/*dtlLog.setNodeId(sequence.nextNo());
+				dtlLog.setProgress("50");
+				reProcessDtlLogService.save(dtlLog);*///商户机构对账单生成-明细
 				String mchMsg = "";
 				String mchCollectMsg = "";
-				if(mch.getMsg()!=null){
-					mchMsg = mch.getMsg();
-				}
+				DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+				//商户汇总
+				R mchCollect = getAgencyStatementMchCollect(billDay.format(fmt));
 				if(mchCollect.getMsg()!=null){
 					mchCollectMsg = mchCollect.getMsg();
 				}
-				//资方
-				if(mch.getCode() == 0){
-					updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
-				} else {
-					updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
-				}
-				//商户
+
 				if(mchCollect.getCode() == 0){
 					updateProcessDtlLog(processLog.getProcessId(),"02","51",mchCollectMsg);
 				} else {
 					updateProcessDtlLog(processLog.getProcessId(),"03","51",mchCollectMsg);
 				}
+
+				//商户明细
+				R mch = getAgencyStatementMch(billDay.format(fmt));
+				if(mch.getMsg()!=null){
+					mchMsg = mch.getMsg();
+				}
+				if(mch.getCode() == 0){
+					updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
+				} else {
+					updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
+				}
+
 				//流程进度
 				if("".equals(mchMsg) && "".equals(mchCollectMsg)){
 					updateReProcessLog(processLog.getProcessId(),"02");
@@ -331,7 +333,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String errorMsg = "";
 		List<List<String>> list = new ArrayList<>();
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
-		SimpleDateFormat smf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 		for(CoreOrganInfo organInfo:organList){
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("bill_date",billDate);
@@ -347,19 +348,26 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchLists.add(organInfo.getName());
 
 				//交易订单总笔数
-				mchLists.add("dtlLog.getSubject()");
+				QueryWrapper mchQuery = new QueryWrapper();
+				mchQuery.eq("organ_id",organInfo.getOrganId());
+				int count = reOrderDtlLogService.count(mchQuery);
+				mchLists.add(String.valueOf(count));
 				//退款订单总笔数
-				mchLists.add("已通知");
+				QueryWrapper mchQuery1 = new QueryWrapper();
+				mchQuery1.eq("organ_id",organInfo.getOrganId());
+				mchQuery1.eq("order_type","02");
+				int count2 = reOrderDtlLogService.count(mchQuery1);
+				mchLists.add(String.valueOf(count2));
 				//订单金额（元）
-				mchLists.add("已通知");
+				mchLists.add(rsMch.getActualAmt().toString());
 				//商家实收（元）
-				mchLists.add("已通知");
+				mchLists.add(rsMch.getRecvAmt().toString());
 				//商家优惠（元）
-				mchLists.add("已通知");
+				mchLists.add(rsMch.getMktAmt().toString());
 				//拆蛋服务费（元）
-				mchLists.add("已通知");
+				mchLists.add(rsMch.getPlatFeeAmt().toString());
 				//收单手续费（元）
-				mchLists.add("已通知");
+				mchLists.add(rsMch.getGalleryFeeAmt().toString());
 
 				list.add(mchLists);
 				R r = agencyStatementMchCollect(list,organInfo.getOrganId(),billDate,"",null,"",null,"",null);
@@ -524,6 +532,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		//更新明细表
 		ReProcessDtlLog updateDtlLog = new ReProcessDtlLog();
 		updateDtlLog.setStatus(status);
+		updateDtlLog.setProgress(progress);
 		if(!"".equals(errorMsg)){
 			updateDtlLog.setErrorMsg(errorMsg);
 		} else {
@@ -531,9 +540,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		}
 		UpdateWrapper updateWrapper = new UpdateWrapper();
 		updateWrapper.eq("process_id",processId);
-		if(progress != null){
-			updateWrapper.eq("progress",progress);
-		}
 		reProcessDtlLogService.update(updateDtlLog,updateWrapper);
 	}
 

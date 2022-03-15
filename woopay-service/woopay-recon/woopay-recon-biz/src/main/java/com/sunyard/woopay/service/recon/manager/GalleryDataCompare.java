@@ -110,8 +110,17 @@ public class GalleryDataCompare {
 			log.info("获取redis对账结果，处理对账未匹配上数据明细");
 			handlerGalleryNotUnionResult(reProcessDtlLog, localDiffSet, outerDiffSet);
 
+			QueryWrapper queryWrapper1 = new QueryWrapper();
+			queryWrapper1.eq("node_id",reProcessDtlLog.getNodeId());
+			int num = reGalleryRsltDtlErrorService.count(queryWrapper1);
+			String status = null;
+			if (num > 0){
+				status = ReconProcessStatusEnum.EXEC_ERROR.getCode();
+			}else {
+				status = ReconProcessStatusEnum.EXEC_SUCCESS.getCode();
+			}
 			//更新对账进度明细表，执行结果：执行成功
-			upFlag =reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+			upFlag =reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), status);
 			if(!upFlag){
 				throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 			}
@@ -119,7 +128,7 @@ public class GalleryDataCompare {
 			ReProcessLog reProLog = new ReProcessLog();
 			reProLog.setProcessId(reProcessDtlLog.getProcessId());
 			reProLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
-			upFlag = reProcessLogService.updateExecStatus(reProLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+			upFlag = reProcessLogService.updateExecStatus(reProLog,status);
 			if(!upFlag){
 				throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 			}
