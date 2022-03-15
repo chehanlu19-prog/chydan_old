@@ -59,7 +59,7 @@
 		select count(*) from order_log_gallery where trx_pay_time like CONCAT(#{BillDay},'%')
 	</select>
 
-	<insert id="insertReGalleryBillDataForSplit">
+	<insert id="insertReGalleryPlatDataForSplit">
 		insert into re_gallery_plat_data
 		(
 			order_id,
@@ -90,7 +90,38 @@
 			from order_log_split where split_status in ('3','4','5') and split_amt != 0.00 and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
-	<insert id="insertReGalleryBillDataForGallery">
+	<insert id="insertReGalleryPlatDataForSplit1">
+		insert into re_gallery_plat_data
+		(
+			order_id,
+			split_id,
+			adjust_id,
+			gallery_order_id,
+			pay_amt,
+			split_type,
+			txn_status,
+			product_type,
+			trx_pay_time,
+			recon_status,
+			process_id,bill_date,order_type,is_gallery_re)
+		select
+			order_id,
+			split_id,
+			adjust_id,
+			split_id as gallery_order_id,
+			split_amt,
+			split_type,
+			split_status,
+			'00',
+			trx_pay_time,
+			'00',
+			#{processId},#{billDay},'04','N'
+		from order_log_split where ORDER_ID in (select ORDER_ID from order_log_pay where ORDER_PAY_TIME LIKE CONCAT(#{billDay},'%'))
+		                       and trx_pay_time is null limit #{pageOne},#{pageTwo}
+
+	</insert>
+
+	<insert id="insertReGalleryPlatDataForGallery">
 		insert into re_gallery_plat_data
 		(
 			order_id,
@@ -111,12 +142,12 @@
 			trx_status,
 			trx_pay_time,
 		    '00',
-			#{processId},#{billDay},'Y','80' from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+			#{processId},#{billDay},'Y','80' from order_log_gallery where trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 	<select id="getGalleryRemark" resultType="com.sunyard.woopay.data.entity.OrderLogGallery">
 		select order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark
-		FROM order_log_gallery WHERE trx_pay_time like CONCAT(#{billDay},'%') and remark is not null
+		FROM order_log_gallery WHERE trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') and remark is not null
 	</select>
 
 	<insert id="insertReGalleryPlatDataForGalleryRemark" parameterType="List">

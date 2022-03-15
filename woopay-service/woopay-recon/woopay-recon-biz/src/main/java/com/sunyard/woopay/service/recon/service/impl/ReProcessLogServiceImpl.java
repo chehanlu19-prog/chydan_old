@@ -280,6 +280,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		}
 		UpdateWrapper updateWrapper = new UpdateWrapper();
 		updateWrapper.eq("process_id",processId);
+		updateWrapper.eq("node_type","10");
 		reProcessDtlLogService.update(updateDtlLog,updateWrapper);
 	}
 
@@ -302,100 +303,92 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 */
 	@Klock(keys = {"billDate"})
 	private void checkStatus(String processId,String billDate) throws InterruptedException{
-		//检查平台通道数据
-		ReGalleryPlatDate(processId,billDate);
-		//检查平台订单数据
-		ReOrderPlatDate(processId,billDate);
+		QueryWrapper dtl = new QueryWrapper();
+		dtl.eq("process_id",processId);
+		dtl.eq("node_type","10");
+		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
+		if("03".equals(orderLog.getStatus())){
+			//更新对账进度表及明细表
+			reUpdatePlatDate(processId,orderLog);
+			//检查平台通道数据
+			R gallery = reGalleryPlatDate(processId,billDate);
+			if(gallery.getCode()==0){
+				updateReProcessDtlLog(processId,"02","11"," ");
+			} else {
+				updateReProcessDtlLog(processId,"03","11", gallery.getMsg());
+				updateReProcessLog(processId,"03");
+				//通知
+				errorMessage(gallery.getMsg());
+			}
+			//查询通道更新情况
+			QueryWrapper reUpdateQ = new QueryWrapper();
+			reUpdateQ.eq("process_id",processId);
+			reUpdateQ.eq("node_type","10");
+			ReProcessDtlLog reUpdateLog = reProcessDtlLogService.getOne(reUpdateQ);
+			if("02".equals(reUpdateLog.getStatus())){
+				//检查平台订单数据
+				R order = reOrderPlatDate(processId,billDate);
+				if(order.getCode()==0 && gallery.getCode()==0){
+					updateReProcessDtlLog(processId,"02","10"," ");
+					updateReProcessLog(processId,"02");
+				} else {
+					updateReProcessDtlLog(processId,"03","10",order.getMsg());
+					updateReProcessLog(processId,"03");
+					//通知
+					errorMessage(order.getMsg());
+				}
+			}
+		}
+
+	}
+
+	private void reUpdatePlatDate(String processId,ReProcessDtlLog orderLog){
+		//修改进度表状态
+		ReProcessLog process = new ReProcessLog();
+		process.setProcessId(processId);
+		process.setReconDate(LocalDate.now());
+		process.setStartTime(LocalDateTime.now());
+		process.setProcessNode("10");
+		process.setProcessStatus("01");
+		super.updateById(process);
+		//更新对账明细节点
+		orderLog.setStatus("01");
+		orderLog.setProgress("11");
+		reProcessDtlLogService.updateById(orderLog);
 	}
 
 
-	private void ReOrderPlatDate(String processId,String billDate){
-		//检查节点明细
-		QueryWrapper dtl = new QueryWrapper();
-		dtl.eq("process_id",processId);
-		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
-		if("01".equals(orderLog.getStatus()) && "10".equals(orderLog.getProgress())){
-			log.info("正在进行支付数据同步，请勿重复操作");
-		} else if("03".equals(orderLog.getStatus()) && "10".equals(orderLog.getProgress())){
-			log.info("平台订单数据错误，正在重新同步");
-			//修改进度表状态
-			ReProcessLog process = new ReProcessLog();
-			process.setProcessId(processId);
-			process.setReconDate(LocalDate.now());
-			process.setStartTime(LocalDateTime.now());
-			process.setProcessNode("10");
-			process.setProcessStatus("01");
-			super.updateById(process);
-			//更新对账明细节点
-			UpdateWrapper updateWrapper = new UpdateWrapper();
-			updateWrapper.eq("process_id",processId);
-			ReProcessDtlLog updateLog = new ReProcessDtlLog();
-			updateLog.setStatus("01");
-			updateLog.setProgress("10");
-			reProcessDtlLogService.update(updateLog,updateWrapper);
-			//清除平台订单数据
-			reOrderPlatDataService.removeReOrderPlatData(billDate);
-			//重新执行平台订单数据同步
-			R order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
-			String orderMsg = "";
-			if(order.getMsg()!=null){
-				orderMsg = order.getMsg();
-			}
-			if(order.getCode()==0 ){
-				updateReProcessDtlLog(processId,"02","10",orderMsg);
-				updateReProcessLog(processId,"02");
-			} else {
-				updateReProcessDtlLog(processId,"03","10",orderMsg);
-				updateReProcessLog(processId,"03");
-				//通知
-				errorMessage(orderMsg);
-			}
+	private R reOrderPlatDate(String processId,String billDate){
+		log.info("平台订单数据，正在重新同步");
+		//清除平台订单数据
+		reOrderPlatDataService.removeReOrderPlatData(billDate);
+		//重新执行平台订单数据同步
+		R order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
+		String orderMsg = "";
+		if(order.getMsg()!=null){
+			orderMsg = order.getMsg();
+			return R.failed(orderMsg);
+		} else {
+			return R.ok();
 		}
+
 	}
 
 
-	private void ReGalleryPlatDate(String processId,String billDate) throws InterruptedException{
-		//检查节点明细
-		QueryWrapper dtl = new QueryWrapper();
-		dtl.eq("process_id",processId);
-		ReProcessDtlLog orderLog = reProcessDtlLogService.getOne(dtl);
-		if("01".equals(orderLog.getStatus()) && "11".equals(orderLog.getProgress())){
-			log.info("正在进行通道数据同步，请勿重复操作");
-		} else if("03".equals(orderLog.getStatus()) && "11".equals(orderLog.getProgress())){
-			log.info("通道订单数据错误，正在重新同步");
-			//修改进度表状态
-			ReProcessLog process = new ReProcessLog();
-			process.setProcessId(processId);
-			process.setReconDate(LocalDate.now());
-			process.setStartTime(LocalDateTime.now());
-			process.setProcessNode("10");
-			process.setProcessStatus("01");
-			super.updateById(process);
-			//更新对账明细节点
-			UpdateWrapper updateWrapper = new UpdateWrapper();
-			updateWrapper.eq("process_id",processId);
-			ReProcessDtlLog updateLog = new ReProcessDtlLog();
-			updateLog.setStatus("01");
-			updateLog.setProgress("11");
-			reProcessDtlLogService.update(updateLog,updateWrapper);
-			//清除通道订单数据
-			reGalleryPlatDataService.removeReGalleryPlatData(billDate);
-			//重新执行通道订单数据同步
-			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId, billDate);
-			String galleryMsg = "";
-			if(gallery.getMsg()!=null){
-				galleryMsg = gallery.getMsg();
-			}
-			if(gallery.getCode()==0 ){
-				updateReProcessDtlLog(processId,"02","11",galleryMsg);
-				updateReProcessLog(processId,"02");
-			} else {
-				updateReProcessDtlLog(processId,"03","11",galleryMsg);
-				updateReProcessLog(processId,"03");
-				//通知
-				errorMessage(galleryMsg);
-			}
+	private R reGalleryPlatDate(String processId,String billDate) throws InterruptedException{
+		log.info("通道订单数据错误，正在重新同步");
+		//清除通道订单数据
+		reGalleryPlatDataService.removeReGalleryPlatData(billDate);
+		//重新执行通道订单数据同步
+		R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId, billDate);
+		String galleryMsg = "";
+		if(gallery.getMsg()!=null){
+			galleryMsg = gallery.getMsg();
+			return R.failed(galleryMsg);
+		} else {
+			return R.ok();
 		}
+
 	}
 
 	private void errorMessage(String errorMsg){
