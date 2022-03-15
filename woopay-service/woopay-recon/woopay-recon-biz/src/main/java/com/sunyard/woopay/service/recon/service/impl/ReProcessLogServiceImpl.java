@@ -154,7 +154,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			QueryWrapper queryDtl = new QueryWrapper();
 			queryDtl.eq("process_id",processId);
 			queryDtl.eq("progress","10");
-			ReProcessDtlLog dtlLog1 = reProcessDtlLogService.getOne(query);
+			ReProcessDtlLog dtlLog1 = reProcessDtlLogService.getOne(queryDtl);
 			if("02".equals(dtlLog1.getStatus())){
 				updateReProcessLog(processId,"02");
 			} else {
