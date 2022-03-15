@@ -13,7 +13,8 @@ public enum ReconProcessStatusEnum implements EnumAware {
 	EXEC_WAIT("00", "未执行"),
 	EXECING("01", "执行中"),
     EXEC_SUCCESS("02", "执行成功"),
-	EXEC_FAILD("03", "执行失败");
+	EXEC_FAILD("03", "执行失败"),
+	EXEC_ERROR("04", "存在差错");
 
     private String code;
     private String msg;
