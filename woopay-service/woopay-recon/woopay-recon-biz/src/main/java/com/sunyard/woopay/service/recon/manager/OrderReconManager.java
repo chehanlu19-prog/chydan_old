@@ -69,7 +69,6 @@ public class OrderReconManager {
             if(reOrderDtlCount > 0){
                 reOrderDtlLogService.remove(queryWrapper);
             }
-
             // 统计平台订单数据源总记录数
             int orderPlatCount = reOrderPlatDataService.count(reProcessDtlLog.getProcessId());
             log.info("执行订单对账，统计平台订单数据源，总记录数：{} 条", orderPlatCount);
@@ -423,7 +422,8 @@ public class OrderReconManager {
         } else if(StringUtils.equals(orderReconDto.getFeeType(), "99")){
             // 99-非分账
             if(StringUtils.equals(orderReconDto.getTxnStatus(), "3")
-                    || StringUtils.equals(orderReconDto.getTxnStatus(), "6")){
+                    || StringUtils.equals(orderReconDto.getTxnStatus(), "6")
+                    || StringUtils.equals(orderReconDto.getTxnStatus(), "7")){
                 txnStatus = "3";
             }
         }
