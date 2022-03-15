@@ -23,6 +23,8 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
+import com.sunyard.woopay.data.mapper.OrderLogGalleryMapper;
+import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
 import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
@@ -76,6 +78,12 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	private ReGalleryPlatDataService reGalleryPlatDataService;
 
+	@Autowired
+	private OrderLogSplitMapper orderLogSplitMapper;
+
+	@Autowired
+	private OrderLogGalleryMapper orderLogGalleryMapper;
+
 	@Override
 	public void processLogStart(String startTime,String endTime) throws InterruptedException{
 		//获取时间段
@@ -85,8 +93,10 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
 		}
-		//更新通道表及分钟表交易日期
-
+		//更新通道表及分账表交易日期
+		orderLogGalleryMapper.updateGalleryTrxPayTimeOne();
+		orderLogGalleryMapper.updateGalleryTrxPayTimeTwo();
+		orderLogSplitMapper.updateSplitTrxPayTime();
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("recon_date",LocalDate.now());
