@@ -198,7 +198,7 @@
 			REFUND_TIME,
 			refund_type,
 		    #{processId},#{BillDay},'02'
-		from order_log_refund where refund_type is not null and REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+		from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 
