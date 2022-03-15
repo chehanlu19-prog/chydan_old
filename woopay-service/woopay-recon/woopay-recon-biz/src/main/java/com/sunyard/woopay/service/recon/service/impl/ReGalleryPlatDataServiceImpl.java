@@ -73,13 +73,37 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		}
 		log.info("forSize===="+forSize);
 		for(int i=0;i<forSize;i++){
-			success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDate,num,1000);
+			success = reGalleryPlatDataMapper.insertReGalleryPlatDataForSplit(processId,billDate,num,1000);
 			num += 1000;
 		}
 		if(success>0){
 			return R.ok();
 		}else {
 			return R.failed("分账流水同步失败");
+		}
+	}
+
+	private R insertReGalleryPlatDataForSplit1(String processId,String billDate){
+		int success = 0;
+		int orderNum = reGalleryPlatDataMapper.getSplitMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
+		log.info("orderNum===="+orderNum);
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
+		log.info("forSize===="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryPlatDataForSplit1(processId,billDate,num,1000);
+			num += 1000;
+		}
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("订单对账分账数据同步失败");
 		}
 	}
 
@@ -98,7 +122,7 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		}
 		log.info("forSize===="+forSize);
 		for(int i=0;i<forSize;i++){
-			success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDate,num,1000);
+			success = reGalleryPlatDataMapper.insertReGalleryPlatDataForGallery(processId,billDate,num,1000);
 			num += 1000;
 		}
 		if(success>0){
@@ -160,10 +184,11 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	@Klock(keys = {"#billDate"})
 	public R insertReGalleryPlatData(String processId, String billDate) throws InterruptedException{
 		R r = insertReGalleryPlatDataForSplit(processId,billDate);
+		R r3 = insertReGalleryPlatDataForSplit1(processId,billDate);
 		R r1 = insertReGalleryPlatDataForGallery(processId,billDate);
 		R r2 = insertReGalleryPlatDataForGallery1(processId,billDate);
 
-		if(r.getCode()==0 && r1.getCode()==0 && r2.getCode()==0){
+		if(r.getCode()==0 && r1.getCode()==0 && r2.getCode()==0 && r3.getCode()==0){
 			return R.ok();
 		} else {
 			if(r.getMsg()!=null){
@@ -174,6 +199,9 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 			}
 			if(r2.getMsg()!=null){
 				galleryErrorMsg = galleryErrorMsg +","+r2.getMsg();
+			}
+			if(r3.getMsg()!=null){
+				galleryErrorMsg = galleryErrorMsg +","+r3.getMsg();
 			}
 			galleryErrorMsg = galleryErrorMsg.substring(1,galleryErrorMsg.length());
 			return R.failed(galleryErrorMsg);
