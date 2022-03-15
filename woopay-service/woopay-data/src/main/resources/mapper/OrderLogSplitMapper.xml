@@ -57,8 +57,4 @@
                         <result property="reserve4" column="RESERVE4"/>
             </resultMap>
 
-	<update id="updateSplitTrxPayTime">
-		update order_log_split set TRX_PAY_TIME = DATE_FORMAT(CREATED_TIME,'%Y%m%d%H%i%s') where RESP_CODE= '2000' and TRX_PAY_TIME is null
-	</update>
-
 </mapper>
