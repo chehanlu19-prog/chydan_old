@@ -101,7 +101,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			//计算退还款金额
 			QueryWrapper query3 = new QueryWrapper();
 			query3.eq("funder_id",info.getOrganId());
-			query3.eq("order_type","04");
+			query3.eq("refund_type","04");
 			List<ReOrderDtlLog> orderDtlList3 = reOrderDtlLogService.list(query3);
 			for(ReOrderDtlLog dtlLog:orderDtlList3){
 				rfRepayAmt = rfRepayAmt.add(dtlLog.getOrderPayAmt());
