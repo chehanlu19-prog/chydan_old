@@ -46,19 +46,19 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		query.eq("recon_date", LocalDate.now());
 		ReProcessLog Log = reProcessLogService.getOne(query);
 		if(Log != null){
-			if("30".equals(Log.getProcessNode()) && "20".equals(Log.getProcessStatus())){
+			if("30".equals(Log.getProcessNode()) && "02".equals(Log.getProcessStatus())){
 				LocalDate reconDay = LocalDate.now();
 				LocalDateTime startTime = LocalDateTime.now();
 				LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
 
 				Log.setProcessNode("40");
-				Log.setProcessStatus("10");
+				Log.setProcessStatus("01");
 				reProcessLogService.updateById(Log);
 
 				ReProcessDtlLog dtlLog = new ReProcessDtlLog();
 				dtlLog.setProcessId(Log.getProcessId());
 				dtlLog.setNodeId(sequence.nextNo());
-				dtlLog.setNodeType("10");
+				dtlLog.setNodeType("40");
 				dtlLog.setBillDate(billDay);
 				dtlLog.setReconDate(reconDay);
 				dtlLog.setStartTime(startTime);
@@ -143,6 +143,7 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		}
 		UpdateWrapper updateWrapper = new UpdateWrapper();
 		updateWrapper.eq("process_id",processId);
+		updateWrapper.eq("node_type","40");
 		reProcessDtlLogService.update(updateDtlLog,updateWrapper);
 	}
 

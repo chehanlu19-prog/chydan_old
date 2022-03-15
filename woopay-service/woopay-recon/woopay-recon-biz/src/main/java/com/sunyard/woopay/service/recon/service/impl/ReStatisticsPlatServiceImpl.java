@@ -65,8 +65,8 @@ public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMap
 		//BigDecimal recvAmt = new BigDecimal(0);//应收金额
 
 		for(ReOrderDtlLog orderDtl:orderDtlList){
-			platFeeAmt = platFeeAmt.add(orderDtl.getPlatFeeAmt());
-			mktAmt = mktAmt.add(orderDtl.getOrderSumAjustAmt());
+			platFeeAmt = platFeeAmt.add(orderDtl.getPlatFeeAmt()!=null?orderDtl.getPlatFeeAmt():new BigDecimal("0.00"));
+			mktAmt = mktAmt.add(orderDtl.getOrderSumAjustAmt()!=null?orderDtl.getOrderSumAjustAmt():new BigDecimal("0.00"));
 		}
 		BigDecimal recvAmt = platFeeAmt.subtract(mktAmt);
 		ReStatisticsPlat plat = new ReStatisticsPlat();
