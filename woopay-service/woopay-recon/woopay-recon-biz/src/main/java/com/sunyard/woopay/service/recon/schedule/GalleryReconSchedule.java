@@ -133,10 +133,11 @@ public class GalleryReconSchedule {
 					}
 				}catch (Exception e){
 					//更新对账明细表进度 执行状态：失败
-					boolean dtlUpFlag =reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
-					if(!dtlUpFlag){
-						throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+					boolean flag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
+					if(!flag){
+						log.error("更新对账明细表进度 执行状态为失败时失败");
 					}
+					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 				}
 			}catch (Exception e){
 				log.error("通道对账异常失败！！！", e);

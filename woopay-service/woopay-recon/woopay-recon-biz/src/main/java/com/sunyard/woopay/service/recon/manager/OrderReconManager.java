@@ -22,6 +22,7 @@ import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.jdbc.Null;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,8 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.baomidou.mybatisplus.core.toolkit.StringPool.NULL;
 
 /**
  * @author daoq.c
@@ -104,6 +107,7 @@ public class OrderReconManager {
             }
             // 对账成功
             reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+            reProcessDtlLog.setErrorMsg(NULL);
             reProcessDtlLogService.updateById(reProcessDtlLog);
 
         } catch (Exception e) {
@@ -130,11 +134,17 @@ public class OrderReconManager {
         List<OrderReconDto> orderReconDtoList = splitPayFee(orderPlatDataPo);
         // 遍历支付订单拆分费项，进行订单对账操作
         for(OrderReconDto orderReconDto : orderReconDtoList){
+            if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
+                continue;
+            }
             // 查询平台通道订单数据
             QueryWrapper queryWrapper = new QueryWrapper();
             queryWrapper.eq("order_id", orderReconDto.getOrderId());
             queryWrapper.eq("order_type", orderReconDto.getTxnType());
-            queryWrapper.eq("split_type", orderReconDto.getFeeType());
+            queryWrapper.in("product_type", "00","80");
+            if(StringUtils.isNotEmpty(orderReconDto.getFeeType())){
+                queryWrapper.eq("split_type", orderReconDto.getFeeType());
+            }
             if(StringUtils.equals(orderReconDto.getFeeType(),"01")){
                 // 商户退款备付金内部划转
                 queryWrapper.eq("is_gallery_re", "N");
