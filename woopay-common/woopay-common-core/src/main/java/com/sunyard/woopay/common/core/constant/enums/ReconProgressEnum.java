@@ -12,7 +12,8 @@ public enum ReconProgressEnum implements EnumAware {
 
     GALLERY_DOWNLOAD("20", "通道对账单下载"),
     GALLERY_PARSE("21", "通道对账单解析入库"),
-    GALLERY_COMP("22", "数据比对");
+    GALLERY_COMP("22", "数据比对"),
+    ORDER_COMP("30", "订单比对");
 
     private String code;
     private String msg;

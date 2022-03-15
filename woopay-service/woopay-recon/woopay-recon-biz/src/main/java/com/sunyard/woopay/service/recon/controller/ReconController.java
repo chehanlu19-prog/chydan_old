@@ -1,7 +1,12 @@
 package com.sunyard.woopay.service.recon.controller;
 
+import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
+import com.sunyard.woopay.service.recon.schedule.DataSynchronizationSchedule;
 import com.sunyard.woopay.service.recon.schedule.GalleryReconSchedule;
+import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -10,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 /**
  * 对账服务
@@ -28,6 +34,9 @@ public class ReconController {
     @Autowired
 	private GalleryReconSchedule galleryReconSchedule;
 
+    @Autowired
+	private DataSynchronizationSchedule dataSynchronizationSchedule;
+
     /**
      * 获取文件
      * @param bucket 桶名称
@@ -41,14 +50,31 @@ public class ReconController {
         reconFileService.getFile(bucket, fileName, response);
     }
 
+    @Autowired
+    private ReOrderPlatDataService reOrderPlatDataService;
+
 	/**
 	 * 通道对账
 	 * @return
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "通道对账", notes = "通道对账")
-	@PostMapping("/galleryRecon")
+	@RequestMapping("/galleryRecon")
 	public void galleryRecon() {
+		//List<ReOrderPlatDataPo> orderPlatDataList = reOrderPlatDataService.page(500, 0, "554663144857796608");
 		galleryReconSchedule.galleryReconTask();
+		//System.out.println(JSONUtil.toJsonStr(orderPlatDataList));
 	}
+
+	/**
+	 * 数据同步
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "数据同步", notes = "数据同步")
+	@RequestMapping("/dataSynchronization")
+	public void dataSynchronization() {
+		dataSynchronizationSchedule.dataSynchronization();
+	}
+
 }

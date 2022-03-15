@@ -145,6 +145,12 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     @ApiModelProperty(value="资金方名称")
     private String funderName;
 
+	/**
+	 * 交易完成时间
+	 */
+	@ApiModelProperty(value="交易完成时间")
+	private String trxPayTime;
+
     /**
      * 订单总金额
      */
@@ -248,9 +254,9 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     private String chargeOffStatus;
 
     /**
-     * 对账状态
+     * 对账状态：00 待对账 01 对账中 02 对账成功 03 对账失败
      */
-    @ApiModelProperty(value="对账状态")
+    @ApiModelProperty(value="对账状态：00 待对账 01 对账中 02 对账成功 03 对账失败")
     private String reconStatus;
 
     /**

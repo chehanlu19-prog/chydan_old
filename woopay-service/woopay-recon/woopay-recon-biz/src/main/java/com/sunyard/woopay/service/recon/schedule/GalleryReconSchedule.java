@@ -1,7 +1,5 @@
 package com.sunyard.woopay.service.recon.schedule;
 
-import cn.hutool.json.JSONObject;
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
@@ -13,6 +11,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
+import com.sunyard.woopay.data.entity.ReTaskErrorLog;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -20,6 +19,8 @@ import com.sunyard.woopay.service.recon.manager.GalleryDataCompare;
 import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import com.sunyard.woopay.service.recon.service.ReTaskErrorLogService;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,10 +59,12 @@ public class GalleryReconSchedule {
 
 	private final ReProcessLogService reProcessLogService;
 	private final ReProcessDtlLogService reProcessDtlLogService;
+	private final ReTaskErrorLogService reTaskErrorLogService;
 
 	/**
 	 * 通道对账任务
 	 */
+	@XxlJob("galleryReconTask")
 	public void galleryReconTask(){
 		//查询对账进度表 对账日期=今天 执行节点：01-数据同步 02-通道对账
 		String reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
@@ -130,20 +133,30 @@ public class GalleryReconSchedule {
 					}
 				}catch (Exception e){
 					//更新对账明细表进度 执行状态：失败
-					boolean dtlUpFlag =reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
-					if(!dtlUpFlag){
-						throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+					boolean flag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
+					if(!flag){
+						log.error("更新对账明细表进度 执行状态为失败时失败");
 					}
+					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 				}
 			}catch (Exception e){
 				log.error("通道对账异常失败！！！", e);
+				String errorCode = null;
+				String errorMsg = null;
+				if (e instanceof BusinessProcessFailException) {
+					errorCode =((BusinessProcessFailException) e).getErrCode();
+					errorMsg = ((BusinessProcessFailException) e).getMessage();
+				}else{
+					errorCode ="RE_GALLERY_FAILD";
+					errorMsg = e.getMessage();
+				}
+				//更新对账总进度 执行状态：失败
+				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
 				//发送异常至消息中心
-				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage();
+				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(reProcessLog,errorCode,errorMsg);
 				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
 				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 				log.info("通知消息中心【异常通知】出参：{}",resultMess);
-				//更新对账总进度 执行状态：失败
-				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
 			}
 		}
 
@@ -153,21 +166,29 @@ public class GalleryReconSchedule {
 	 * 发送异常至消息中心dto
 	 * @return
 	 */
-	public MessageNotifyRequestDto sendExceToMessage(){
+	public MessageNotifyRequestDto sendExceToMessage(ReProcessLog reProcessLog,String errorCode,String errorMsg){
+
+		ReTaskErrorLog reTaskErrorLog = new ReTaskErrorLog();
+		reTaskErrorLog.setErrorId(sequence.nextNo());
+		reTaskErrorLog.setProcessId(reProcessLog.getProcessId());
+		reTaskErrorLog.setReconScenes("01");
+		reTaskErrorLog.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		reTaskErrorLog.setErrorMsg(errorMsg);
+		reTaskErrorLog.setExcpType("");
+		if(!reTaskErrorLogService.save(reTaskErrorLog)){
+			log.error("新增对账任务执行异常记录表失败！！！");
+		}
+
 		//调消息中心通知
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId("EventId_00003");
 		EventParam eventParam = new EventParam();
 		eventParam.setEventType("2");//1-常规通知  2-异常通知（当为异常通知时必输2）
 		Map<String,Object> map = new HashMap();
-		map.put("1","2");
+		map.put("errorCode",errorCode);
+		map.put("errorMsg",errorMsg);
 		eventParam.setTemplateParam(map);
 		messageNotifyRequestDto.setEventParam(eventParam);
-		JSONObject jsonStr = new JSONObject();
-		jsonStr.set("errorType","00");//
-		jsonStr.set("errorCode","4");
-		jsonStr.set("errorMsg","4");
-		messageNotifyRequestDto.setEventContent(JSONUtil.toJsonStr(jsonStr));
 		return messageNotifyRequestDto;
 	}
 	/**

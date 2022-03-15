@@ -1,7 +1,9 @@
 package com.sunyard.woopay.service.recon.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.NumberUtils;
@@ -22,6 +24,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
@@ -42,7 +45,7 @@ import java.util.List;
 @AllArgsConstructor
 public class GalleryDownloadRecFile {
 
-	@Autowired
+	@Autowired(required=false)
 	private CpcnServiceFeign cpcnServiceFeign;
 
 	@Autowired
@@ -54,6 +57,11 @@ public class GalleryDownloadRecFile {
 
 	@Autowired
 	private FileUtil fileUtil;
+
+/*
+	@Value("${envir}")
+	private String envir;
+*/
 
 	private final ReProcessDtlLogService reProcessDtlLogService;
 	private final ReGalleryBillDataService reGalleryBillDataService;
@@ -74,7 +82,7 @@ public class GalleryDownloadRecFile {
 		//存文件到临时目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName = billDate +reProcessDtlLog.getNodeId()+reProcessDtlLog.getNodeType()+"_gallery.zip";
+		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//判断节点类型，处理不同通道的数据解析
 		switch (ReconProcessNodeEnum.get(reProcessDtlLog.getNodeType())) {
 			case GALLERY_CICC_RECON:
@@ -104,9 +112,9 @@ public class GalleryDownloadRecFile {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("DATE_FORMAT(BILL_DATE,'%Y%m%d')",billDate);
 		queryWrapper.eq("bill_type","03");//03-上传中金对账单文件
-		ReBillRecordLog recordLog =reBillRecordLogService.getOne(queryWrapper);
+		List<ReBillRecordLog> recordLog =reBillRecordLogService.list(queryWrapper);
 		//若对账文件已存在
-		if(recordLog !=null){
+		if(!recordLog.isEmpty()){
 			//去文件服务器下载对账文件
 			fis = ossService.loadStream(fileName);
 			//把文件存在本地临时目录
@@ -202,13 +210,13 @@ public class GalleryDownloadRecFile {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("node_id",reProcessDtlLog.getNodeId());
 		List<ReGalleryBillData> rebillDataList = reGalleryBillDataService.list(queryWrapper);
-		if(rebillDataList != null){
+		if(!rebillDataList.isEmpty()){
 			reGalleryBillDataService.remove(queryWrapper);
 		}
 		//存文件的目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName = billDate + "_"+reProcessDtlLog.getNodeId()+"_gallery.zip";
+		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//解压对账文件
 		List<String> fileList = fileUtil.upZip(filePath+fileName,filePath);
 		if(fileList == null){
@@ -249,6 +257,8 @@ public class GalleryDownloadRecFile {
 			//可以读取一整行数据。一直读，读到回车换行为止。
 			if(fileNm.contains("_Item_"+billDate)){
 				int i = 0;
+			/*	boolean flag=false;
+				int j = 0;*/
 				while((line = br.readLine()) != null){
 					i = i+1;
 					if(i<=3){
@@ -268,6 +278,27 @@ public class GalleryDownloadRecFile {
 					dataList.add(split[11].trim());            //支付平台应收服务费
 					dataList.add(split[12].trim());            //支付平台应退服务费
 					dataLists.add(dataList);
+				/*	if(split[13].trim() !=null && "sit".equals(split[13].trim())){
+						flag = true;
+						j = 1;
+					}
+					if(j==1 ||(flag && (split[13].trim() ==null))){
+						dataList.add(split[0].trim());             //交易时间
+						dataList.add(split[1].trim());             //交易类型
+						dataList.add(split[2].trim());             //产品类型
+						dataList.add(split[3].trim());             //交易流水号
+						dataList.add(split[4].trim());             //交易金额
+						dataList.add(split[5].trim());             //交易状态
+						dataList.add(split[6].trim());             //原交易流水号
+						dataList.add(split[7].trim());             //结算标识
+						dataList.add(split[8].trim());             //结算金额
+						dataList.add(split[11].trim());            //支付平台应收服务费
+						dataList.add(split[12].trim());            //支付平台应退服务费
+						dataLists.add(dataList);
+						j++;
+					}else{
+						flag = false;
+					}*/
 				}
 				fileDataLists.add(dataLists);
 			}

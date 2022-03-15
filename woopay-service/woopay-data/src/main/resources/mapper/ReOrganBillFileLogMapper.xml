@@ -36,7 +36,7 @@
 		<result property="refundAmt" column="refund_amt"/>
 		<result property="mktCnt" column="mkt_cnt"/>
 		<result property="mktAmt" column="mkt_amt"/>
-	    <result property="mktAmt" column="m_act_amt"/>
+	    <result property="mActAmt" column="m_act_amt"/>
 		<result property="billFileId" column="bill_file_id"/>
 		<result property="billFileName" column="bill_file_name"/>
 		<result property="createdTime" column="created_time"/>
@@ -61,5 +61,45 @@
 		ORDER BY created_time DESC
 	</select>
 
-
+	<insert id="insert">
+		insert into re_organ_bill_file_log
+		<trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="billId != null" >bill_id,</if>
+			<if test="organId != null" > organ_id,</if>
+			<if test="organType != null">organ_type,</if>
+			<if test="fileType != null" >file_type,</if>
+			<if test="billDate != null" >bill_date,</if>
+			<if test="generateDate != null" >generate_date,</if>
+			<if test="payCnt != null" >pay_cnt,</if>
+			<if test="payAmt != null" >pay_amt,</if>
+			<if test="refundCnt != null" >refund_cnt</if>
+			<if test="refundAmt != null" >refund_amt</if>
+			<if test="mktCnt != null" >mkt_cnt</if>
+			<if test="mktAmt != null" >mkt_amt</if>
+			<if test="mActAmt != null" >m_act_amt</if>
+			<if test="billFileId != null" >bill_file_id</if>
+			<if test="billFileName != null" >bill_file_name</if>
+			<if test="createdTime != null" >created_time</if>
+			<if test="updatedTime != null" >updated_time</if>
+		</trim>
+		<trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="billId != null" >#{billId},</if>
+			<if test="organId != null" >#{organId},</if>
+			<if test="organType != null" >#{organType},</if>
+			<if test="fileType != null" >#{fileType},</if>
+			<if test="billDate != null" >#{billDate},</if>
+			<if test="generateDate != null" >#{generateDate},</if>
+			<if test="payCnt != null" >#{payCnt},</if>
+			<if test="payAmt != null" >#{payAmt},</if>
+			<if test="refundCnt != null" >#{refundCnt}</if>
+			<if test="refundAmt != null" >#{refundAmt}</if>
+			<if test="mktCnt != null" >#{mktCnt}</if>
+			<if test="mktAmt != null" >#{mktAmt}</if>
+			<if test="mActAmt != null" >#{mActAmt}</if>
+			<if test="billFileId != null" >#{billFileId}</if>
+			<if test="billFileName != null" >#{billFileName}</if>
+			<if test="createdTime != null" >#{createdTime}</if>
+			<if test="updatedTime != null" >#{updatedTime}</if>
+		</trim>
+	</insert>
 </mapper>

@@ -42,6 +42,7 @@
                         <result property="pyeeName" column="PYEE_NAME"/>
                         <result property="splitAmt" column="SPLIT_AMT"/>
                         <result property="splitStatus" column="SPLIT_STATUS"/>
+                        <result property="trxPayTime" column="TRX_PAY_TIME"/>
                         <result property="reconStatus" column="RECON_STATUS"/>
                         <result property="reconDate" column="RECON_DATE"/>
                         <result property="respCode" column="RESP_CODE"/>
@@ -55,4 +56,5 @@
                         <result property="reserve3" column="RESERVE3"/>
                         <result property="reserve4" column="RESERVE4"/>
             </resultMap>
+
 </mapper>
