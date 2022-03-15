@@ -71,6 +71,7 @@
 		 	txn_status,
 			product_type,
 			trx_pay_time,
+			recon_status,
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			order_id,
@@ -82,6 +83,7 @@
 			split_status,
 			'00',
 			trx_pay_time,
+			'00',
 			#{processId},#{billDay},'04',
 			(case when pyee_src_tp != pyer_src_tp then 'Y' else 'N'
 			end) as is_gallery_re
@@ -98,7 +100,8 @@
 			gallery_fee_amt,
 			txn_status,
 			trx_pay_time,
-			process_id,bill_date,is_gallery_re)
+			recon_status,
+			process_id,bill_date,is_gallery_re,product_type)
 		select
 			order_id,
 			order_type,
@@ -107,7 +110,59 @@
 			gallery_fee_amt,
 			trx_status,
 			trx_pay_time,
-			#{processId},#{billDay},'Y' from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+		    '00',
+			#{processId},#{billDay},'Y','80' from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+	</insert>
+
+	<select id="getGalleryRemark" resultType="com.sunyard.woopay.data.entity.OrderLogGallery">
+		select order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark FROM order_log_gallery WHERE remark is not null
+	</select>
+
+	<insert id="insertReGalleryPlatDataForGalleryRemark" parameterType="List">
+		insert into re_gallery_plat_data (order_id,order_type,gallery_order_id,pay_amt,gallery_fee_amt,txn_status,trx_pay_time,process_id,bill_date,is_gallery_re,product_type,recon_status)
+		values
+		<foreach collection="list" item="item" index="index" separator=",">
+			(#{item.orderId},
+			#{item.orderType},
+			#{item.galleryOrderId},
+			#{item.payAmt},
+			#{item.galleryFeeAmt},
+			#{item.txnStatus},
+			#{item.trxPayTime},
+			#{item.processId},
+			#{item.billDate},
+			#{item.isGalleryRe},
+			#{item.productType},
+			#{item.reconStatus})
+		</foreach>
+		<!--<trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="orderId != null" >order_id,</if>
+			<if test="orderType != null" > order_type,</if>
+			<if test="galleryOrderId != null">gallery_order_id,</if>
+			<if test="payAmt != null" >pay_amt,</if>
+			<if test="galleryFeeAmt != null" >gallery_fee_amt,</if>
+			<if test="txnStatus != null" >txn_status,</if>
+			<if test="trxPayTime != null" >trx_pay_time,</if>
+			<if test="processId != null" >process_id,</if>
+			<if test="billDate != null" >bill_date</if>
+			<if test="isGalleryRe != null" >is_gallery_re</if>
+			<if test="productType != null" >product_type</if>
+			<if test="reconStatus != null" >recon_status</if>
+		</trim>-->
+		<!--<trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="orderId != null" >#{orderId},</if>
+			<if test="orderType != null" >#{orderType},</if>
+			<if test="galleryOrderId != null" >#{galleryOrderId},</if>
+			<if test="payAmt != null" >#{payAmt},</if>
+			<if test="galleryFeeAmt != null" >#{galleryFeeAmt},</if>
+			<if test="txnStatus != null" >#{txnStatus},</if>
+			<if test="trxPayTime != null" >#{trxPayTime},</if>
+			<if test="processId != null" >#{processId},</if>
+			<if test="billDate != null" >#{billDate}</if>
+			<if test="isGalleryRe != null" >#{isGalleryRe}</if>
+			<if test="productType != null" >#{productType}</if>
+			<if test="reconStatus != null" >#{reconStatus}</if>
+		</trim>-->
 	</insert>
 
 	<!--查询待对账的数据，处理成字符串-->

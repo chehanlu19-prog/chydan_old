@@ -17,7 +17,9 @@
 package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.google.common.collect.Lists;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 import com.sunyard.woopay.data.mapper.ReGalleryBillDataMapper;
 import com.sunyard.woopay.data.mapper.ReGalleryPlatDataMapper;
@@ -29,6 +31,7 @@ import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -102,6 +105,33 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		}
 	}
 
+	private R insertReGalleryPlatDataForGallery1(String processId,String billDate){
+		List<OrderLogGallery> galleryList = reGalleryPlatDataMapper.getGalleryRemark(billDate);
+		//拆分为100条一组
+		List<List<OrderLogGallery>> breakList = Lists.partition(galleryList,100);
+		for(int i=0;i<breakList.size();i++){
+
+		}
+		for(OrderLogGallery olg:galleryList){
+			ReGalleryPlatData gplatData= new ReGalleryPlatData();
+			gplatData.setProcessId(processId);
+			gplatData.setBillDate(billDate);
+			gplatData.setIsGalleryRe("Y");
+			gplatData.setProductType("70");
+			gplatData.setOrderId(olg.getOrderId());
+			gplatData.setOrderType(olg.getOrderType());
+			gplatData.setGalleryOrderId(olg.getGalleryOrderId());
+			gplatData.setPayAmt(olg.getAmt());
+			gplatData.setGalleryFeeAmt(olg.getGalleryFeeAmt());
+			gplatData.setTxnStatus(olg.getTrxStatus());
+			//gplatData.setTrxPayTime(olg.get);;
+			gplatData.setReconStatus("00");
+
+
+		}
+		return null;
+	}
+
 	@Override
 	@Klock(keys = {"#billDate"})
 	public R insertReGalleryPlatData(String processId, String billDate) {
@@ -144,4 +174,9 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
 		return billDay;
 	}*/
+	public static void main(String[] args) {
+		List<Integer> lsit = Lists.newArrayList(1,2,3,4,5,6,7,8);
+		List<List<Integer>> lsits = Lists.partition(lsit,3);
+		System.out.println(lsits.size());
+	}
 }
