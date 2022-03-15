@@ -24,8 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -284,4 +284,9 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
     private String refundType;
 
+    /**
+     * 下一日比对标识：0-否 1-是
+     */
+    @ApiModelProperty(value="下一日比对标识：0-否 1-是")
+    private String nextReconFlag;
 }

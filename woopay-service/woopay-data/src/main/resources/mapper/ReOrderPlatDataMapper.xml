@@ -64,6 +64,7 @@
                         <result property="updatedTime" column="updated_time"/>
 	  					<result property="refundType" column="refund_type"/>
 	  					<result property="payType" column="pay_type"/>
+	  					<result property="nextReconFlag" column="next_recon_flag"/>
             </resultMap>
 
 	<delete id="removeReOrderPlatData" >
@@ -210,7 +211,7 @@
 
 	<!--统计平台订单数据总记录数-->
 	<select id="countPlatData" parameterType="map" resultType="java.lang.Integer">
-		select count(*) from re_order_plat_data where process_id = #{processId}
+		select count(*) from re_order_plat_data where process_id = #{processId} or next_recon_flag = #{nextReconFlag}
 	</select>
 
 
@@ -220,8 +221,10 @@
 		*
 		FROM re_order_plat_data
 		WHERE process_id = #{processId}
-		AND (prnt_order_id IS NULL AND order_type = '01')
-		OR (prnt_order_id = order_id AND order_type in ('02','03'))
+		OR next_recon_flag = #{nextReconFlag}
+		/*AND (prnt_order_id IS NULL AND order_type = '01')
+		OR (prnt_order_id = order_id AND order_type = '02')*/
+		OR (prnt_order_id = order_id AND order_type = '03')
 		limit #{startIndex},#{pageSize}
 	</select>
 
