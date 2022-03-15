@@ -111,12 +111,12 @@
 			trx_status,
 			trx_pay_time,
 		    '00',
-			#{processId},#{billDay},'Y','80' from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+			#{processId},#{billDay},'Y','80' from order_log_gallery where trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 	<select id="getGalleryRemark" resultType="com.sunyard.woopay.data.entity.OrderLogGallery">
 		select order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark
-		FROM order_log_gallery WHERE trx_pay_time like CONCAT(#{billDay},'%') and remark is not null
+		FROM order_log_gallery WHERE trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') and remark is not null
 	</select>
 
 	<insert id="insertReGalleryPlatDataForGalleryRemark" parameterType="List">
