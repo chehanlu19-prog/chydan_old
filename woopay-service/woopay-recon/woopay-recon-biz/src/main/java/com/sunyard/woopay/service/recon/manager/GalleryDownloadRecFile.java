@@ -82,7 +82,7 @@ public class GalleryDownloadRecFile {
 		//存文件到临时目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName = billDate +reProcessDtlLog.getNodeId()+reProcessDtlLog.getNodeType()+"_gallery.zip";
+		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//判断节点类型，处理不同通道的数据解析
 		switch (ReconProcessNodeEnum.get(reProcessDtlLog.getNodeType())) {
 			case GALLERY_CICC_RECON:
@@ -112,9 +112,9 @@ public class GalleryDownloadRecFile {
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("DATE_FORMAT(BILL_DATE,'%Y%m%d')",billDate);
 		queryWrapper.eq("bill_type","03");//03-上传中金对账单文件
-		ReBillRecordLog recordLog =reBillRecordLogService.getOne(queryWrapper);
+		List<ReBillRecordLog> recordLog =reBillRecordLogService.list(queryWrapper);
 		//若对账文件已存在
-		if(recordLog !=null){
+		if(!recordLog.isEmpty()){
 			//去文件服务器下载对账文件
 			fis = ossService.loadStream(fileName);
 			//把文件存在本地临时目录
@@ -216,7 +216,7 @@ public class GalleryDownloadRecFile {
 		//存文件的目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String fileName = billDate +reProcessDtlLog.getNodeId()+reProcessDtlLog.getNodeType()+"_gallery.zip";
+		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//解压对账文件
 		List<String> fileList = fileUtil.upZip(filePath+fileName,filePath);
 		if(fileList == null){
