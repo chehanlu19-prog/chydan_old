@@ -113,7 +113,7 @@ public class MessageNotifyManager {
         //特殊处理异常邮件通知收件人
         if(EventTypeEnum.ABNORMAL.getCode().equals(messageNotifyRequest.getEventParam().getEventType())){
         	//1. 将邮件接收人信息暂存到address中
-			List<UserInfo> userInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplateId());
+			List<UserInfo> userInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId());
 			String userStr = JSONUtil.toJsonStr(userInfoList);
 			messageNotifyRequest.getEventParam().setAddress(userStr);
 		}
