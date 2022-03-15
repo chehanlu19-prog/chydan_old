@@ -24,8 +24,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -59,7 +60,7 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
      * 对账日期
      */
     @ApiModelProperty(value="对账日期")
-    private String reconDate;
+    private LocalDate reconDate;
 
 	/**
 	 * 账单日期
@@ -283,4 +284,21 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
 
+    /**
+     * 父订单编号
+     */
+    @ApiModelProperty(value="父订单编号")
+    private String prntOrderId;
+
+    /**
+     * 支付方式：00-全额 01-分期
+     */
+    @ApiModelProperty(value="支付方式：00-全额 01-分期")
+    private String payType;
+
+    /**
+     * 退款方式：00-退支付 01-退还款
+     */
+    @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
+    private String refundType;
 }
