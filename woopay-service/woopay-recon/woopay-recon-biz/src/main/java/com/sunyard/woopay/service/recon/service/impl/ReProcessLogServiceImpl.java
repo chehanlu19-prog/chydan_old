@@ -311,7 +311,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			//更新对账进度表及明细表
 			reUpdatePlatDate(processId,orderLog);
 			//检查平台通道数据
-			R gallery = ReGalleryPlatDate(processId,billDate);
+			R gallery = reGalleryPlatDate(processId,billDate);
 			if(gallery.getCode()==0){
 				updateReProcessDtlLog(processId,"02","11"," ");
 			} else {
@@ -327,7 +327,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			ReProcessDtlLog reUpdateLog = reProcessDtlLogService.getOne(reUpdateQ);
 			if("02".equals(reUpdateLog.getStatus())){
 				//检查平台订单数据
-				R order = ReOrderPlatDate(processId,billDate);
+				R order = reOrderPlatDate(processId,billDate);
 				if(order.getCode()==0 && gallery.getCode()==0){
 					updateReProcessDtlLog(processId,"02","10"," ");
 					updateReProcessLog(processId,"02");
@@ -358,7 +358,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 
-	private R ReOrderPlatDate(String processId,String billDate){
+	private R reOrderPlatDate(String processId,String billDate){
 		log.info("平台订单数据，正在重新同步");
 		//清除平台订单数据
 		reOrderPlatDataService.removeReOrderPlatData(billDate);
@@ -375,7 +375,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 
-	private R ReGalleryPlatDate(String processId,String billDate) throws InterruptedException{
+	private R reGalleryPlatDate(String processId,String billDate) throws InterruptedException{
 		log.info("通道订单数据错误，正在重新同步");
 		//清除通道订单数据
 		reGalleryPlatDataService.removeReGalleryPlatData(billDate);
