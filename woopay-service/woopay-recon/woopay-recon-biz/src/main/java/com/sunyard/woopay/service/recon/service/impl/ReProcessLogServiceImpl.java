@@ -78,12 +78,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	private ReGalleryPlatDataService reGalleryPlatDataService;
 
-	@Autowired
-	private OrderLogSplitMapper orderLogSplitMapper;
-
-	@Autowired
-	private OrderLogGalleryMapper orderLogGalleryMapper;
-
 	@Override
 	public void processLogStart(String startTime,String endTime) throws InterruptedException{
 		//获取时间段
@@ -93,10 +87,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
 		}
-		//更新通道表及分账表交易日期
-		orderLogGalleryMapper.updateGalleryTrxPayTimeOne();
-		orderLogGalleryMapper.updateGalleryTrxPayTimeTwo();
-		orderLogSplitMapper.updateSplitTrxPayTime();
+
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("recon_date",LocalDate.now());

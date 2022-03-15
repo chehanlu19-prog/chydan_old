@@ -51,11 +51,4 @@
                         <result property="reserve4" column="RESERVE4"/>
             </resultMap>
 
-	<update id="updateGalleryTrxPayTimeOne">
-		UPDATE order_log_gallery g set g.TRX_PAY_TIME = (select ORDER_PAY_TIME from order_log_pay o where g.ORDER_ID = o.ORDER_ID) where g.ORDER_ID IN (select ORDER_ID from order_log_pay)
-	</update>
-
-	<update id="updateGalleryTrxPayTimeTwo">
-		UPDATE order_log_gallery g set g.TRX_PAY_TIME = (select REFUND_TIME from order_log_refund o where g.ORDER_ID = o.REFUND_ID) where g.ORDER_ID IN (select REFUND_ID from order_log_refund)
-	</update>
 </mapper>
