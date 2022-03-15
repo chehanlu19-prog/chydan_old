@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
+import com.sunyard.woopay.service.recon.schedule.DataSynchronizationSchedule;
 import com.sunyard.woopay.service.recon.schedule.GalleryReconSchedule;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
@@ -33,6 +34,9 @@ public class ReconController {
     @Autowired
 	private GalleryReconSchedule galleryReconSchedule;
 
+    @Autowired
+	private DataSynchronizationSchedule dataSynchronizationSchedule;
+
     /**
      * 获取文件
      * @param bucket 桶名称
@@ -61,4 +65,16 @@ public class ReconController {
 		galleryReconSchedule.galleryReconTask();
 		//System.out.println(JSONUtil.toJsonStr(orderPlatDataList));
 	}
+
+	/**
+	 * 数据同步
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "数据同步", notes = "数据同步")
+	@RequestMapping("/dataSynchronization")
+	public void dataSynchronization() {
+		dataSynchronizationSchedule.dataSynchronization();
+	}
+
 }
