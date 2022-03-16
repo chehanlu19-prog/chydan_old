@@ -70,13 +70,13 @@ public class OrderReconManager {
                 reOrderDtlLogService.remove(queryWrapper);
             }
             // 统计平台订单数据源总记录数
-            int orderPlatCount = reOrderPlatDataService.count(reProcessDtlLog.getProcessId());
+            int orderPlatCount = reOrderPlatDataService.count(reProcessDtlLog.getProcessId(), "1");
             log.info("执行订单对账，统计平台订单数据源，总记录数：{} 条", orderPlatCount);
             // 批量处理业务
             for(int i=0; i<orderPlatCount; i+=500){
                 List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
                 // 分页获取平台订单数据源
-                List<ReOrderPlatDataPo> orderPlatDataPoList = reOrderPlatDataService.page(500, i, reProcessDtlLog.getProcessId());
+                List<ReOrderPlatDataPo> orderPlatDataPoList = reOrderPlatDataService.page(500, i, reProcessDtlLog.getProcessId(), "1");
 
                 // 根据订单类型，执行具体对账业务逻辑块
                 for(ReOrderPlatDataPo orderPlatDataPo : orderPlatDataPoList){
@@ -137,12 +137,16 @@ public class OrderReconManager {
      * @return
      */
     public List<ReOrderDtlLog> executePayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
-        List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
+
         // 拆分费项：实际支付金额、平台手续费、通道手续费、退款备付金、资方垫资金额、营销金额
         List<OrderReconDto> orderReconDtoList = splitPayFee(orderPlatDataPo);
+        List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
+        // 订单对账结果明细
+        ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
+
         for(OrderReconDto orderReconDto : orderReconDtoList){
+            // 费项金额为0，表示未产生交易，不处理
             if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
-                // 费项金额为0，表示未产生交易，不处理
                 continue;
             }
             // 查询平台通道订单数据
@@ -150,21 +154,31 @@ public class OrderReconManager {
             queryWrapper.eq("order_id", orderReconDto.getOrderId());
             queryWrapper.eq("order_type", orderReconDto.getTxnType());
             queryWrapper.in("product_type", "00","80");
-            // 费项为99表示非分账交易
+            // 费项不为99的表示分账交易，查询需加上分账类型
             if(!StringUtils.equals(orderReconDto.getFeeType(),"99")){
                 queryWrapper.eq("split_type", orderReconDto.getFeeType());
             }
+            // 费项为商户退款备付金，通道对账不进行比对，其对账状态为默认值
             if(!StringUtils.equals(orderReconDto.getFeeType(),"01")){
                 queryWrapper.eq("recon_status", "02");
             }
-            OrderReconErrDto orderReconErrDto = null;
             List<ReGalleryPlatData> galleryPlatDataList = reGalleryPlatDataService.list(queryWrapper);
+            OrderReconErrDto orderReconErrDto = null;
+            // 未找到目标数据源
             if(galleryPlatDataList.isEmpty()){
+                // 未从平台通道数据中获取到资方放款费项的流水，说明为跨日交易
                 if(StringUtils.equals(orderReconDto.getFeeType(), "02")){
-                    // TODO 未找到资方放款金额，可能为跨日才交易
-
+                    if(StringUtils.equals(orderReconDto.getOrderId(), "556060954995982336")){
+                        System.out.println("11111111111111111111");
+                    }
+                    reOrderDtlLog.setReconStatus(ReconStatusEnum.SETTLE.getCode());
+                    // TODO 更新平台订单数据，对账状态修改为“结算中”，账单日期延伸到下一日
+                    ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+                    BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
+                    reOrderPlatData.setNextReconFlag("1");
+                    reOrderPlatDataService.updateById(reOrderPlatData);
+                    break;
                 } else {
-                    // 未找到目标数据源
                     String feeType = orderReconDto.getFeeType();
                     orderReconErrDto = handlerErr(feeType, true, null);
                 }
@@ -178,17 +192,17 @@ public class OrderReconManager {
                     orderReconErrDto = compare(orderReconDto, galleryPlatDataList.get(0));
                 }
             }
-            orderReconErrList.add(orderReconErrDto);
+            if(null != orderReconErrDto){
+                orderReconErrList.add(orderReconErrDto);
+            }
         }
-        // 订单对账结果明细
-        ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
         BeanUtils.copyProperties(orderPlatDataPo, reOrderDtlLog);
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
-        if(orderReconErrList.size() > 0){
-            reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
-        } else {
+        if(orderReconErrList.isEmpty()){
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+        } else {
+            reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
         reOrderDtlLogs.add(reOrderDtlLog);
@@ -203,6 +217,7 @@ public class OrderReconManager {
      * @return
      */
     public List<ReOrderDtlLog> executeRefundRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
+
         // 获取退款子单明细
         List<ReOrderPlatSubPo> reOrderPlatSubPos = orderPlatDataPo.getReOrderPlatSubPos();
         if(reOrderPlatSubPos.isEmpty()){
@@ -214,25 +229,23 @@ public class OrderReconManager {
             List<OrderReconErrDto> orderReconErrDtos = new ArrayList<>();
             // 区分退支付、退还款
             if(RefundTypeEnum.PAY.getCode().equals(reOrderPlatSubPo.getRefundType())){
-                // 查询原支付订单，获取各费项金额
                 QueryWrapper queryWrapper1 = new QueryWrapper();
                 queryWrapper1.eq("order_id", orderPlatDataPo.getRefundOriOrderId());
                 ReOrderPlatData payOrderPlatData  = reOrderPlatDataService.getOne(queryWrapper1);
                 if(payOrderPlatData == null){
                     throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
                 }
-                // 拆分费项，实际退款金额、退营销金额、退资方放款金额、退通道手续费
+                // 拆分费项：实际退款金额、退营销金额、退资方放款金额、退通道手续费
                 orderReconDtoList = splitRefundFee(reOrderPlatSubPo, payOrderPlatData);
 
             } else if(RefundTypeEnum.REFUND.getCode().equals(reOrderPlatSubPo.getOrderType())){
-                // 查询原还款订单，获取各费项金额
                 QueryWrapper queryWrapper = new QueryWrapper();
                 queryWrapper.eq("order_id", orderPlatDataPo.getRepayOriOrderId());
                 ReOrderPlatData repayOrderPlatData  = reOrderPlatDataService.getOne(queryWrapper);
                 if(repayOrderPlatData == null){
                     throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
                 }
-                // 拆分费项，退还款金额、退还款营销金额
+                // 拆分费项：退还款金额、退还款营销金额
                 orderReconDtoList = splitRepayRefundFee(reOrderPlatSubPo, repayOrderPlatData);
             }
             for(OrderReconDto orderReconDto : orderReconDtoList){
@@ -265,17 +278,19 @@ public class OrderReconManager {
                         orderReconErrDto = compare(orderReconDto, reGalleryPlatDataList1.get(0));
                     }
                 }
-                orderReconErrDtos.add(orderReconErrDto);
+                if(null != orderReconErrDto){
+                    orderReconErrDtos.add(orderReconErrDto);
+                }
             }
             // 组装订单对账结果明细数据
             ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
             BeanUtils.copyProperties(reOrderPlatSubPo, reOrderDtlLog);
             reOrderDtlLog.setOrderDtlId(sequence.nextNo());
             reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
-            if(orderReconErrDtos.size() > 0){
-                reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
-            } else {
+            if(orderReconErrDtos.isEmpty()){
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+            } else {
+                reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
             }
             reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrDtos));
             reOrderDtlLogs.add(reOrderDtlLog);
@@ -291,6 +306,9 @@ public class OrderReconManager {
      * @return
      */
     public List<ReOrderDtlLog> executeRepayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
+        if(StringUtils.equals(orderPlatDataPo.getPrntOrderId(), "556250586559807488")){
+            System.out.println("111111111111111111111111");
+        }
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
         // 还款订单拆分费项
         List<OrderReconDto> orderReconDtoList = splitRepayFee(orderPlatDataPo);
@@ -324,7 +342,9 @@ public class OrderReconManager {
                     orderReconErrDto = compare(orderReconDto, reGalleryPlatDataList.get(0));
                 }
             }
-            orderReconErrList.add(orderReconErrDto);
+            if(null != orderReconErrDto){
+                orderReconErrList.add(orderReconErrDto);
+            }
         }
         // 订单对账结果明细
         ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
@@ -332,10 +352,10 @@ public class OrderReconManager {
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
-        if(orderReconErrList.size() > 0){
-            reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
-        } else {
+        if(orderReconErrList.isEmpty()){
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+        } else {
+            reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;

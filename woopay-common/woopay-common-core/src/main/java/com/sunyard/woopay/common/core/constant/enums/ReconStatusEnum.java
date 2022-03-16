@@ -13,7 +13,8 @@ public enum ReconStatusEnum implements EnumAware {
 	WAIT("00", "待对账"),
 	EXECING("01", "对账中"),
     SUCCESS("02", "对账成功"),
-	FAILD("03", "对账失败");
+	FAILD("03", "对账失败"),
+    SETTLE("04", "结算中");
 
     private String code;
     private String msg;
