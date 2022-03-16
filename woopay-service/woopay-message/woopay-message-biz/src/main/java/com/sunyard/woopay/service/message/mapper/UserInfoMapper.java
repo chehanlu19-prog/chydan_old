@@ -22,6 +22,7 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.service.message.entity.UserEmailTemplateConf;
 import com.sunyard.woopay.service.message.entity.UserInfo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -34,5 +35,5 @@ import java.util.List;
 @Mapper
 public interface UserInfoMapper extends WoopayBaseMapper<UserInfo> {
 
-	List<UserInfo> selectUserListByTemplateId(String emailTemplateId);
+	List<UserInfo> selectUserListByTemplateId(@Param("emailTemplateId") String emailTemplateId,@Param("userType") String userType);
 }
