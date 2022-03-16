@@ -16,9 +16,7 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -28,8 +26,6 @@ import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
 import com.sunyard.woopay.data.mapper.ReStatisticsMchMapper;
 import com.sunyard.woopay.data.po.CollectionPo;
-import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReStatisticsMchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -94,9 +90,9 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				//支付总金额
 				BigDecimal payOrderSumAmt = new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00").add(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
 				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
-				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
-				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
-				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payMchMktAmt));
+//				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
+//				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
+//				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payMchMktAmt));
 				//退款总金额
 				BigDecimal refOrderSumAmt = new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00").add(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
 				refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
