@@ -6,10 +6,8 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
-import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
-import com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper;
+import com.sunyard.woopay.data.mapper.*;
+import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,6 +66,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 	@Autowired
 	private OrderLogPayMapper orderLogPayMapper;
+
+	@Autowired
+	private CoreCustomerInfMapper coreCustomerInfMapper;
 
 
 
@@ -187,14 +188,14 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		boolean success = false;
 		String errorMsg = "";
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
+		List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate);
 		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		List<List<String>> list = new ArrayList<>();
-		for(CoreOrganInfo organInfo:organList){
+		for(ReOrderDtlLog orderDtlLog:storeIds){
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("bill_date",billDate);
-			wrapper.eq("merchant_id",organInfo.getOrganId());
+			wrapper.eq("merchant_id",orderDtlLog.getMerchantId());
 			List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
-			log.info("当前账务明细商户号为："+organInfo.getOrganId());
 			for(ReOrderDtlLog dtlLog:mchList){
 				List<String> mchLists = new ArrayList<>();
 				//拆蛋交易号
@@ -253,8 +254,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//操作员
 				mchLists.add("");
 				//对方账户
-				StringBuilder customerName = new StringBuilder(dtlLog.getCustomerName());
-				mchLists.add(customerName.replace(1,2,"*").toString());
+				CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
+				StringBuilder customerName = new StringBuilder(custName.getCustomerName());
+				StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
+				mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"*"));
 				//订单金额
 				String orderSumAmt = dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt().toString():"0.00";
 				//商家实收
@@ -287,7 +290,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchLists.add("");
 				list.add(mchLists);
 			}
-			R r = agencyStatementMch(list,organInfo.getOrganId(),billDate);
+			R r = agencyStatementMch(list,orderDtlLog.getMerchantId(),billDate);
 			if(r.getCode() == 0){
 				success = true;
 			} else {
@@ -367,10 +370,19 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private R getAgencyStatementMchCollect(String billDate){
 		boolean success = false;
 		String errorMsg = "";
-		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
-		List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId();
+		//List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
+		List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate);
+		List<List<String>> list = new ArrayList<>();
+		BigDecimal allorderAmt = new BigDecimal("0.00");
+		BigDecimal allReFundAmt = new BigDecimal("0.00");
+		BigDecimal allpaidIn = new BigDecimal("0.00");
+		BigDecimal allmktAmt = new BigDecimal("0.00");
+		BigDecimal allplatMktAmt = new BigDecimal("0.00");
+		BigDecimal allplatFeeAmt = new BigDecimal("0.00");
+
+		int payCnt = 0;
+		int refundCnt = 0;
 		for(ReOrderDtlLog store:storeIds){
-			List<List<String>> list = new ArrayList<>();
 			List<String> mchLists = new ArrayList<>();
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("bill_date",billDate);
@@ -378,43 +390,65 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			ReStatisticsMch rsMch = reStatisticsMchService.getOne(wrapper);
 			log.info("当前账务汇总商户号为："+rsMch.getOrganId());
 			//门店编号
-			mchLists.add(rsMch.getOrganId());
+			mchLists.add(store.getStoreId());
 			//门店名称
 			mchLists.add(store.getStoreName());
 
 			//交易订单总笔数
 			QueryWrapper mchQuery = new QueryWrapper();
 			mchQuery.eq("merchant_id",store.getStoreId());
-			int count = reOrderDtlLogService.count(mchQuery);
-			mchLists.add(String.valueOf(count));
+			payCnt = reOrderDtlLogService.count(mchQuery);
+			mchLists.add(String.valueOf(payCnt));
 			//退款订单总笔数
 			QueryWrapper mchQuery1 = new QueryWrapper();
 			mchQuery1.eq("merchant_id",store.getStoreId());
 			mchQuery1.eq("order_type","02");
-			int count2 = reOrderDtlLogService.count(mchQuery1);
-			mchLists.add(String.valueOf(count2));
+			refundCnt = reOrderDtlLogService.count(mchQuery1);
+			mchLists.add(String.valueOf(refundCnt));
 			//订单金额（元）
-			mchLists.add(rsMch.getOrderSumAmt().toString());
+			BigDecimal orderAmt = rsMch.getPayOrderSumAmt().subtract(rsMch.getRefOrderSumAmt());
+			mchLists.add(orderAmt.toString());
 			//商家实收（元）
-			mchLists.add(rsMch.getRecvAmt().toString());
+			BigDecimal paidIn = rsMch.getPayActualAmt().subtract(rsMch.getRefActualAmt());
+			mchLists.add(paidIn.toString());
 			//商家优惠（元）
-			mchLists.add(rsMch.getMktAmt().toString());
+			BigDecimal mktAmt = rsMch.getPayMchMktAmt().subtract(rsMch.getRefMchMktAmt());
+			mchLists.add(mktAmt.toString());
 			//拆蛋服务费（元）
-			mchLists.add(rsMch.getPlatFeeAmt().toString());
+			BigDecimal platMktAmt = rsMch.getPayPlatMktAmt().subtract(rsMch.getRefPlatMktAmt());
+			mchLists.add(platMktAmt.toString());
 			//收单手续费（元）
-			mchLists.add(rsMch.getGalleryFeeAmt().toString());
+			BigDecimal platFeeAmt = rsMch.getPayPlatFeeAmt().subtract(rsMch.getRefPlatFeeAmt());
+			mchLists.add(platFeeAmt.toString());
+			allorderAmt = allorderAmt.add(orderAmt);
+			allpaidIn = allpaidIn.add(paidIn);
+			allmktAmt = allmktAmt.add(mktAmt);
+			allplatMktAmt = allplatMktAmt.add(platMktAmt);
+			allplatFeeAmt = allplatFeeAmt.add(platFeeAmt);
+			allReFundAmt = allReFundAmt.add(rsMch.getRefOrderSumAmt());
 			//营销汇总笔数
-			QueryWrapper mchQuery2 = new QueryWrapper();
-			//mchQuery2.eq("merchant_id",organInfo.getOrganId());
-			//mchQuery2.gt("order_pay_ajust_amt",new BigDecimal(0.00));
-			int count3 = reOrderDtlLogService.count(mchQuery2);
+			/*QueryWrapper mchQuery2 = new QueryWrapper();
+			mchQuery2.eq("merchant_id",store.getMerchantId());
+			mchQuery2.gt("order_pay_ajust_amt",new BigDecimal(0.00));
+			int count3 = reOrderDtlLogService.count(mchQuery2);*/
 			list.add(mchLists);
-			R r = agencyStatementMchCollect(list,store.getStoreId(),billDate,String.valueOf(count),rsMch.getRecvAmt(),String.valueOf(count2),rsMch.getRefundAmt(),String.valueOf(count3),rsMch.getMktAmt());
-			if(r.getCode() == 0){
-				success = true;
-			} else {
-				errorMsg = r.getMsg();
-			}
+		}
+		List<String> mchLists = new ArrayList<>();
+		mchLists.add("合计");
+		mchLists.add("·");
+		mchLists.add("·");
+		mchLists.add("·");
+		mchLists.add(allorderAmt.toString());
+		mchLists.add(allpaidIn.toString());
+		mchLists.add(allmktAmt.toString());
+		mchLists.add(allplatMktAmt.toString());
+		mchLists.add(allplatFeeAmt.toString());
+		list.add(mchLists);
+		R r = agencyStatementMchCollect(list,"-",billDate,String.valueOf(payCnt),allorderAmt,String.valueOf(refundCnt),allReFundAmt);
+		if(r.getCode() == 0){
+			success = true;
+		} else {
+			errorMsg = r.getMsg();
 		}
 		if(success){
 			return R.ok();
@@ -427,7 +461,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 * 商户机构对账单生成-汇总
 	 * @return
 	 */
-	private R agencyStatementMchCollect(List<List<String>> exportData, String organId, String billDate, String payCnt, BigDecimal payAmt,String refundCnt,BigDecimal refundAmt,String mktCnt,BigDecimal mktAmt){
+	private R agencyStatementMchCollect(List<List<String>> exportData, String organId, String billDate, String payCnt, BigDecimal payAmt,String refundCnt,BigDecimal refundAmt){
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		LocalDate bill = LocalDate.parse(billDate, fmt);
 		LocalDateTime reconE = LocalDateTime.now();
@@ -476,11 +510,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 		LocalDate reconDay = LocalDate.now();
 		DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
-		BigDecimal payamt = payAmt!=null?payAmt:new BigDecimal("0.00");
-		BigDecimal refundamt = refundAmt!=null?refundAmt:new BigDecimal("0.00");
-		BigDecimal mktamt = mktAmt!=null?mktAmt:new BigDecimal("0.00");
-		BigDecimal mActAmt = payamt.subtract(refundamt);
-		mActAmt = mActAmt.add(mktAmt!=null?mktAmt:new BigDecimal("0.00"));
+
 		ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
 		robFLog.setBillId(sequence.nextNo());
 		robFLog.setOrganId(organId);
@@ -489,13 +519,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		robFLog.setBillDate(billDate);
 		robFLog.setGenerateDate(dtfs.format(reconDay));
 		robFLog.setPayCnt(payCnt);
-		robFLog.setPayAmt(payamt);
+		robFLog.setPayAmt(payAmt);
 		robFLog.setRefundCnt(refundCnt);
-		robFLog.setRefundAmt(refundamt);
-		robFLog.setMktCnt(mktCnt);
-		robFLog.setMktAmt(mktamt);
+		robFLog.setRefundAmt(refundAmt);
 
-		robFLog.setMActAmt(mActAmt);
 		robFLog.setBillFileName(fileName);
 		int success = reOrganBillFileLogMapper.insert(robFLog);
 		if(success>0){

@@ -25,6 +25,7 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 import com.sunyard.woopay.data.entity.ReStatisticsMch;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
+import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
 import com.sunyard.woopay.data.mapper.ReStatisticsMchMapper;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
@@ -51,78 +52,69 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 	private Sequence sequence;
 
 	@Autowired
-	private ReOrderDtlLogService reOrderDtlLogService;
-
-	@Autowired
-	private CoreOrganInfoMapper coreOrganInfoMapper;
-
-	@Autowired
-	private AccountServiceFeign accountServiceFeign;
-
-	@Autowired
 	private ReStatisticsMchMapper statisticsMchMapper;
+
+	@Autowired
+	private ReOrderDtlLogMapper reOrderDtlLogMapper;
 
 	@Override
 	public R statisticalMch(String billDate) {
 		//获取对应商户ID
-		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
-
+		List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate);
 		boolean success = false;
-		for(CoreOrganInfo info:organList){
-			BigDecimal orderSumAmt = new BigDecimal(0);//订单总金额
-			BigDecimal platFeeAmt = new BigDecimal(0);//平台服务费
-			BigDecimal galleryFeeAmt = new BigDecimal(0);//通道手续费
-			BigDecimal actualAmt = new BigDecimal(0);//商家到账金额
-			BigDecimal funderPayAmt = new BigDecimal(0);//资金方垫资金额
-			BigDecimal refundAmt = new BigDecimal(0);//退款金额
-			BigDecimal mktAmt = new BigDecimal(0);//营销金额
-			BigDecimal pendAmt = new BigDecimal(0);//在途退款
-			BigDecimal recvAmt = new BigDecimal(0);//应收金额
-			//计算支付的金额
-			QueryWrapper query = new QueryWrapper();
-			query.eq("merchant_id",info.getOrganId());
-			query.eq("order_type","01");
-			List<ReOrderDtlLog> orderDtlList = reOrderDtlLogService.list(query);
-			for(ReOrderDtlLog dtlLog:orderDtlList){
-				platFeeAmt = platFeeAmt.add(dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00"));
-				galleryFeeAmt = galleryFeeAmt.add(dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt():new BigDecimal("0.00"));
-				actualAmt = actualAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
-				funderPayAmt = funderPayAmt.add(dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00"));
-				mktAmt = mktAmt.add(dtlLog.getOrderPayAjustAmt()!=null?dtlLog.getOrderPayAjustAmt():new BigDecimal("0.00"));
-				orderSumAmt = orderSumAmt.add(dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt():new BigDecimal("0.00"));
-			}
-			//计算退款的金额
-			QueryWrapper query1 = new QueryWrapper();
-			query1.eq("merchant_id",info.getOrganId());
-			query1.eq("order_type","02");
-			List<ReOrderDtlLog> orderDtlList1 = reOrderDtlLogService.list(query1);
-			for(ReOrderDtlLog dtlLog:orderDtlList1){
-				refundAmt = recvAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
-			}
-			R<CollectionPo> r1 = accountServiceFeign.countOutPendAmt(info.getOrganId(),"M","517796156869181440",billDate, SecurityConstants.FROM_IN);
-			//获取在途退款
-			pendAmt = pendAmt.add(r1.getData().getSumAmt()!=null?r1.getData().getSumAmt():new BigDecimal("0.00"));
-			//计算应收金额
-			recvAmt = actualAmt.subtract(galleryFeeAmt);
-			recvAmt = actualAmt.subtract(platFeeAmt);
-			recvAmt = actualAmt.subtract(refundAmt);
-			recvAmt = actualAmt.subtract(pendAmt);
-			recvAmt = actualAmt.add(pendAmt);
-			recvAmt = actualAmt.add(funderPayAmt);
+		for(ReOrderDtlLog info:storeIds){
+			//平台服务费
+			String payPlatFeeAmt = statisticsMchMapper.getPayPlatFeeAmt(info.getStoreId(),billDate);
+			//通道手续费
+			String galleryFeeAmt = statisticsMchMapper.getPayGalleryFeeAmt(info.getStoreId(),billDate);
+			//商家实收金额
+			String payActualAmt = statisticsMchMapper.getPayActualAmt(info.getStoreId(),billDate);
+			//退款备付金
+			String payRefundPreAmt = statisticsMchMapper.getPayRefundPreAmt(info.getStoreId(),billDate);
+			//拆蛋优惠
+			String payPlatMktAmt = statisticsMchMapper.getPayPlatMktAmt(info.getStoreId(),billDate);
+			//商家优惠
+			String payMchMktAmt = "0.00";
+			//退平台服务费
+			String refPlatFeeAmt = statisticsMchMapper.getRefPlatFeeAmt(info.getStoreId(),billDate);
+			//退通道手续费
+			String refGalleryFeeAmt = statisticsMchMapper.getRefGalleryFeeAmt(info.getStoreId(),billDate);
+			//退商家实收金额
+			String refActualAmt = statisticsMchMapper.getRefActualAmt(info.getStoreId(),billDate);
+			//退拆蛋优惠
+			String refPlatMktAmt = statisticsMchMapper.getRefPlatMktAmt(info.getStoreId(),billDate);
+			//退商家优惠
+			String refMchMktAmt = "0.00";
+			//支付总金额
+			BigDecimal payOrderSumAmt = new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00").add(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
+			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
+			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
+			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
+			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payMchMktAmt));
+			//退款总金额
+			BigDecimal refOrderSumAmt = new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00").add(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
+			refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
+			refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
+			refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refMchMktAmt));
 
 			ReStatisticsMch mch = new ReStatisticsMch();
 			mch.setMchDataId(sequence.nextNo());
-			mch.setOrganId(info.getOrganId());
+			mch.setStoreId(info.getStoreId());
+			mch.setOrganId(info.getMerchantId());
 			mch.setBillDate(billDate);
-			mch.setOrderSumAmt(orderSumAmt);
-			mch.setPlatFeeAmt(platFeeAmt);
-			mch.setGalleryFeeAmt(galleryFeeAmt);
-			mch.setActualAmt(actualAmt);
-			mch.setFunderPayAmt(funderPayAmt);
-			mch.setRefundAmt(refundAmt);
-			mch.setMktAmt(mktAmt);
-			mch.setPendAmt(pendAmt);
-			mch.setRecvAmt(recvAmt);
+			mch.setPayOrderSumAmt(payOrderSumAmt);
+			mch.setPayPlatFeeAmt(new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00"));
+			mch.setPayGalleryFeeAmt(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
+			mch.setPayActualAmt(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
+			mch.setPayRefundPreAmt(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
+			mch.setPayPlatMktAmt(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
+			mch.setPayMchMktAmt(new BigDecimal(payMchMktAmt));
+			mch.setRefOrderSumAmt(refOrderSumAmt);
+			mch.setRefPlatFeeAmt(new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00"));
+			mch.setRefGalleryFeeAmt(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
+			mch.setRefActualAmt(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
+			mch.setRefPlatMktAmt(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
+			mch.setRefMchMktAmt(new BigDecimal(refMchMktAmt));
 			if(super.save(mch)){
 				success = true;
 			}

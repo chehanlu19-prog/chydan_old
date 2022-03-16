@@ -32,5 +32,5 @@ import java.util.List;
 @Mapper
 public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
-	List<ReOrderDtlLog> getStoreId();
+	List<ReOrderDtlLog> getStoreId(String billDate);
 }
