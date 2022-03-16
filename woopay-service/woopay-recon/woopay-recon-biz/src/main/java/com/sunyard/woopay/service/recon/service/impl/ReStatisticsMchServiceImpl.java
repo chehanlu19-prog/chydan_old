@@ -133,4 +133,9 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 		}
 	}
 
+	@Override
+	public CollectionPo collectSettle(String organId, String billDate) {
+		return baseMapper.calcInAmt(organId, billDate);
+	}
+
 }

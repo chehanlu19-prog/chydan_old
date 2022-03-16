@@ -104,7 +104,6 @@ public class OrderReconSchedule {
 				log.error("订单对账异常失败！！！", e);
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog, ReconProcessStatusEnum.EXEC_FAILD.getCode());
-
 				//登记异常差错记录表
 				sendMessageNotify.saveExceLog(reProcessLog,null,null);
 				//发送异常至消息中心

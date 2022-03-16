@@ -200,4 +200,13 @@ public interface AccountServiceFeign {
     @PostMapping("/acct/trade/record/batch" )
     R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
+    /**
+     * 资金结算
+     * @param settleBalanceReqDto
+     * @param from
+     * @return
+     */
+    @PostMapping("/acct/trade/settle")
+    R<SettleBalanceRespDto> tradeAcctSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
 }
