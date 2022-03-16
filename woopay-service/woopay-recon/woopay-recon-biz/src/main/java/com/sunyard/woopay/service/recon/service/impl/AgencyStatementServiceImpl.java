@@ -176,8 +176,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private R getAgencyStatementMch(String billDate) throws FileNotFoundException {
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
 		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-		List<List<String>> list = new ArrayList<>();
 		for(CoreOrganInfo orderDtlLog:organList){
+			List<List<String>> list = new ArrayList<>();
+			List<List<String>> list1 = new ArrayList<>();
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("bill_date",billDate);
 			wrapper.eq("merchant_id",orderDtlLog.getOrganId());
@@ -342,7 +343,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			mchQuery2.eq("merchant_id",store.getMerchantId());
 			mchQuery2.gt("order_pay_ajust_amt",new BigDecimal(0.00));
 			int count3 = reOrderDtlLogService.count(mchQuery2);*/
-				list.add(mchLists);
+				list1.add(mchLists);
 			}
 			List<String> mchLists = new ArrayList<>();
 			mchLists.add("合计");
@@ -354,14 +355,18 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			mchLists.add(allmktAmt.toString());
 			mchLists.add(allplatMktAmt.toString());
 			mchLists.add(allplatFeeAmt.toString());
-			list.add(mchLists);
-			File r1 = agencyStatementMchCollect(list,orderDtlLog.getOrganId(),billDate);
+			list1.add(mchLists);
+			File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),billDate);
 
 			List<File> fileList = new ArrayList<>();
 			fileList.add(r);
 			fileList.add(r1);
 			//压缩
-			String fileName = orderDtlLog.getOrganId()+billDate+".zip";
+			String fileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
+			File fileFolder = new File("E:/Date1");
+			if (!fileFolder.exists()) {
+				fileFolder.mkdir();
+			}
 			File file = new File("E:/Date1/"+orderDtlLog.getOrganId()+billDate+".zip");
 			FileOutputStream fos2 = new FileOutputStream(file);
 			ZipUtil.toZip(fileList,fos2);
