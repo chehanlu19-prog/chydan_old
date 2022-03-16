@@ -35,16 +35,15 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 		try{
 			log.info("开始进入发送邮件流程...");
 			//邮件主题
-			String subject = messageNotify.getMessageEvent().getEmailTemplate().getSubject();
+			String subject = StringUtils.dealTemplate(messageNotify.getMessageEvent().getEmailTemplate().getSubject(),messageNotify.getEventParam().getTemplateParam());
 			//开始组装发送的邮件内容
 			String emailContent = StringUtils.dealTemplate(messageNotify.getMessageEvent().getEmailTemplate().getEmailTemplateContent(),messageNotify.getEventParam().getTemplateParam());
 			//获取收件人信息
-			List<UserInfo> userInfos = JSONUtil.toList(messageNotify.getEventParam().getAddress(),UserInfo.class);
-			if(userInfos==null || userInfos.size()==0){
+			EmailUserDto emailUserDto = JsonUtil.jsonStrToBean(messageNotify.getEventParam().getAddress(),EmailUserDto.class);
+			if(emailUserDto == null || emailUserDto.getSenderList().size()==0){
 				log.error("邮件编号为：{}的发送人员信息未配置！",messageNotify.getMessageEvent().getEmailTemplateId());
 				return new MessageNotifyResult(false,"邮件编号为：{"+ messageNotify.getMessageEvent().getEmailTemplateId()+"}的人员信息未配置！");
 			}
-			EmailUserDto emailUserDto = dealUserInfos(userInfos);
 			String[] sendUsers = new String[emailUserDto.getSenderList().size()];
 			String[] ccUsers = new String[emailUserDto.getCcList().size()];
 			for(int i=0;i<emailUserDto.getSenderList().size();i++){
@@ -52,10 +51,6 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 			}
 			for(int j=0;j<emailUserDto.getSenderList().size();j++){
 				ccUsers[j] = emailUserDto.getCcList().get(j).getEmail();
-			}
-			if(sendUsers.length ==0){
-				log.error("邮件编号为：{}的发送人员信息未配置！",messageNotify.getMessageEvent().getEmailTemplateId());
-				return new MessageNotifyResult(false,"邮件编号为：{"+ messageNotify.getMessageEvent().getEmailTemplateId()+"}的收件人员信息未配置！");
 			}
 			if(ccUsers.length ==0){
 				MailUtils.sendText(subject,emailContent,sendUsers);
