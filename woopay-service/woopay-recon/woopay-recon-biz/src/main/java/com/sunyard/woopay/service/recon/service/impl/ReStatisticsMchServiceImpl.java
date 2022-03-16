@@ -59,6 +59,9 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 	@Autowired
 	private AccountServiceFeign accountServiceFeign;
 
+	@Autowired
+	private ReStatisticsMchMapper statisticsMchMapper;
+
 	@Override
 	public R statisticalMch(String billDate) {
 		//获取对应商户ID

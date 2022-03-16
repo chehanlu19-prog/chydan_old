@@ -68,4 +68,8 @@
                         <result property="payType" column="pay_type"/>
                         <result property="prntOrderId" column="prnt_order_id"/>
             </resultMap>
+
+	<select id="getStoreId" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
+		select store_id,store_name from re_order_dtl_log  group by store_id,store_name
+	</select>
 </mapper>
