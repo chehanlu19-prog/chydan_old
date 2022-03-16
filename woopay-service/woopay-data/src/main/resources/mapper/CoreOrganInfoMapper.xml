@@ -64,7 +64,7 @@
 	<select id="queryStatisticalOrderId" resultMap="coreOrganInfoMap">
 		select organ_id,type from core_organ_info
 		<where>
-			status='00'
+			status='00' and DELETED_FLAG='0'
 			<if test="type != null and type != ''">
 				and type = #{type}
 			</if>
