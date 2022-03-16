@@ -70,6 +70,8 @@
             </resultMap>
 
 	<select id="getStoreId" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
-		select store_id,store_name,merchant_id from re_order_dtl_log where order_type != '03' and bill_date =#{billDate} group by store_id,store_name,merchant_id
+		select store_id,store_name,merchant_id from re_order_dtl_log
+		where order_type != '03' and bill_date =#{billDate} and merchant_id = #{merchantId}
+		group by store_id,store_name,merchant_id
 	</select>
 </mapper>
