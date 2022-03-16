@@ -112,7 +112,7 @@
 			repay_plan_id,
 			trx_pay_time,
 		 	pay_type,
-			process_id,bill_date,txn_status,order_type)
+			process_id,bill_date,txn_status,order_type,next_recon_flag)
 		select order_id,
 			   out_order_id,
 			   prnt_order_id,
@@ -145,7 +145,7 @@
 		       case when biz_type = '00' then '00'
 					when biz_type = '02' then '01' end,
 		       #{processId},#{BillDay},order_status,
-		       case when biz_type='02' then '03' else '01' END
+		       case when biz_type='02' then '03' else '01' END,'0'
 		from order_log_pay where ORDER_STATUS not in ('1','5') and ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
 	</insert>
 
@@ -174,7 +174,7 @@
 			subject,
 			trx_pay_time,
 		 	refund_type,
-			process_id,bill_date,order_type)
+			process_id,bill_date,order_type,next_recon_flag)
 		select
 			store_id,
 			store_name,
@@ -198,7 +198,7 @@
 			reason,
 			REFUND_TIME,
 			refund_type,
-		    #{processId},#{BillDay},'02'
+		    #{processId},#{BillDay},'02','0'
 		from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
