@@ -98,20 +98,19 @@ public class OrderReconManager {
                             throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_TYPE_ERROR);
                     }
                 }
-                // 批量插入
+                // 批量新增订单对账结果明细
                 reOrderDtlLogService.saveBatch(reOrderDtlLogs);
             }
 
             // 汇总订单对账是否完成
             QueryWrapper queryWrapper1 = new QueryWrapper();
-            queryWrapper.eq("process_id",reProcessDtlLog.getProcessId());
-            queryWrapper.eq("recon_status",ReconStatusEnum.FAILD.getCode());
+            queryWrapper1.eq("process_id",reProcessDtlLog.getProcessId());
+            queryWrapper1.eq("recon_status",ReconStatusEnum.FAILD.getCode());
             int errCount = reOrderDtlLogService.count(queryWrapper1);
             if(errCount > 0){
                 reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
                 reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
             } else {
-                // 对账成功
                 reProcessDtlLog.setErrorMsg(NULL);
                 reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
                 reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
@@ -166,13 +165,13 @@ public class OrderReconManager {
             OrderReconErrDto orderReconErrDto = null;
             // 未找到目标数据源
             if(galleryPlatDataList.isEmpty()){
-                // 未从平台通道数据中获取到资方放款费项的流水，说明为跨日交易
-                if(StringUtils.equals(orderReconDto.getFeeType(), "02")){
-                    if(StringUtils.equals(orderReconDto.getOrderId(), "556060954995982336")){
-                        System.out.println("11111111111111111111");
-                    }
+                // 未从平台通道数据中获取到费项的流水，说明为跨日交易
+                if(StringUtils.equals(orderReconDto.getFeeType(), "02") ||
+                        StringUtils.equals(orderReconDto.getFeeType(), "02") ||
+                        StringUtils.equals(orderReconDto.getFeeType(), "02")){
+                    // 结算中
                     reOrderDtlLog.setReconStatus(ReconStatusEnum.SETTLE.getCode());
-                    // TODO 更新平台订单数据，对账状态修改为“结算中”，账单日期延伸到下一日
+                    // 更新平台订单数据，下一日比对标识“是”，下一日对账继续执行
                     ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
                     BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
                     reOrderPlatData.setNextReconFlag("1");
@@ -267,12 +266,10 @@ public class OrderReconManager {
                 List<ReGalleryPlatData> reGalleryPlatDataList1 = reGalleryPlatDataService.list(queryWrapper2);
                 OrderReconErrDto orderReconErrDto = null;
                 if(reGalleryPlatDataList1.isEmpty()){
-                    String feeType = orderReconDto.getFeeType();
-                    orderReconErrDto = handlerErr(feeType, true, null);
+                    orderReconErrDto = handlerErr(orderReconDto.getFeeType(), true, null);
                 } else {
                     if(reGalleryPlatDataList1.size() > 1){
-                        String feeType = orderReconDto.getFeeType();
-                        orderReconErrDto = handlerErr(feeType, false, reGalleryPlatDataList1);
+                        orderReconErrDto = handlerErr(orderReconDto.getFeeType(), false, reGalleryPlatDataList1);
                     } else {
                         // 比对交易金额、交易状态
                         orderReconErrDto = compare(orderReconDto, reGalleryPlatDataList1.get(0));
@@ -306,9 +303,7 @@ public class OrderReconManager {
      * @return
      */
     public List<ReOrderDtlLog> executeRepayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
-        if(StringUtils.equals(orderPlatDataPo.getPrntOrderId(), "556250586559807488")){
-            System.out.println("111111111111111111111111");
-        }
+
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
         // 还款订单拆分费项
         List<OrderReconDto> orderReconDtoList = splitRepayFee(orderPlatDataPo);

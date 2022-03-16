@@ -779,7 +779,7 @@ public class StringUtils {
      * @return
      */
     public static String dealTemplate(String content, Map contentParamMap) {
-    	if(StringUtils.isEmpty(content) || StringUtils.getStrCount(content,"$")<2){
+    	if(StringUtils.isEmpty(content) || StringUtils.getStrCount(content,"[$]")<2){
     		return content;
 		}
         Scanner sc = new Scanner(content);
@@ -808,13 +808,13 @@ public class StringUtils {
 	/**
 	 * 查询字符串中出现指定字符的次数
 	 * @param str1 原字符串
-	 * @param str2 要检索的字符串或字符
+	 * @param str2 要检索的字符串或字符 $
 	 * @return cnt 返回的所检索的字符串或字符在原字符串str1中出现的次数
 	 */
     public static int getStrCount(String str1,String str2){
     	int cnt = 0;
-		if(str1.contains(str2)){
-			cnt = str1.length()-str1.replaceAll(str2,"").length();
+		if(str1.contains("$")){
+			cnt = str1.length() - str1.replaceAll(str2,"").length();
 		}
 		return cnt;
 	}
