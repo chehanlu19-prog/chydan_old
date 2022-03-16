@@ -328,7 +328,7 @@ public class GalleryDataCompare {
 		object.set("trxStatus",obj.getTrxStatus());
 		if("S".equals(type)){
 			resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(object));
-			resultDetailEr.setMissType("00");
+			resultDetailEr.setMissType(ReconMissTypeEnum.PLAT_EXIST.getCode());
 			// 查询boa_data_bills
 			ReGalleryPlatData reGalleryPlatData = reGalleryPlatDataService.getOne(
 					Wrappers.<ReGalleryPlatData>lambdaQuery()
@@ -341,7 +341,7 @@ public class GalleryDataCompare {
 			}
 		}else{
 			resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(object));
-			resultDetailEr.setMissType("01");
+			resultDetailEr.setMissType(ReconMissTypeEnum.GALLERY_EXIST.getCode());
 		}
 		resultDetailEr.setReconStatus(ReconStatusEnum.FAILD.getCode());
 		resultDetailEr.setHandlerStatus(ReconHandlerStatusEnum.WAIT.getCode());
