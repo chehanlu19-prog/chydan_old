@@ -63,27 +63,30 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 	public R statisticalMch(String billDate) {
 		//获取对应商户ID
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
-		BigDecimal platFeeAmt = new BigDecimal(0);//平台服务费
-		BigDecimal galleryFeeAmt = new BigDecimal(0);//通道手续费
-		BigDecimal actualAmt = new BigDecimal(0);//商家到账金额
-		BigDecimal funderPayAmt = new BigDecimal(0);//资金方垫资金额
-		BigDecimal refundAmt = new BigDecimal(0);//退款金额
-		BigDecimal mktAmt = new BigDecimal(0);//营销金额
-		BigDecimal pendAmt = new BigDecimal(0);//在途退款
-		BigDecimal recvAmt = new BigDecimal(0);//应收金额
+
 		boolean success = false;
 		for(CoreOrganInfo info:organList){
+			BigDecimal orderSumAmt = new BigDecimal(0);//订单总金额
+			BigDecimal platFeeAmt = new BigDecimal(0);//平台服务费
+			BigDecimal galleryFeeAmt = new BigDecimal(0);//通道手续费
+			BigDecimal actualAmt = new BigDecimal(0);//商家到账金额
+			BigDecimal funderPayAmt = new BigDecimal(0);//资金方垫资金额
+			BigDecimal refundAmt = new BigDecimal(0);//退款金额
+			BigDecimal mktAmt = new BigDecimal(0);//营销金额
+			BigDecimal pendAmt = new BigDecimal(0);//在途退款
+			BigDecimal recvAmt = new BigDecimal(0);//应收金额
 			//计算支付的金额
 			QueryWrapper query = new QueryWrapper();
 			query.eq("merchant_id",info.getOrganId());
 			query.eq("order_type","01");
 			List<ReOrderDtlLog> orderDtlList = reOrderDtlLogService.list(query);
 			for(ReOrderDtlLog dtlLog:orderDtlList){
-				platFeeAmt = platFeeAmt.add(dtlLog.getPlatFeeAmt());
-				galleryFeeAmt = galleryFeeAmt.add(dtlLog.getGalleryFeeAmt());
-				actualAmt = actualAmt.add(dtlLog.getOrderPayAmt());
-				funderPayAmt = funderPayAmt.add(dtlLog.getFunderPayAmt());
-				mktAmt = mktAmt.add(dtlLog.getOrderPayAjustAmt());
+				platFeeAmt = platFeeAmt.add(dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00"));
+				galleryFeeAmt = galleryFeeAmt.add(dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt():new BigDecimal("0.00"));
+				actualAmt = actualAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
+				funderPayAmt = funderPayAmt.add(dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00"));
+				mktAmt = mktAmt.add(dtlLog.getOrderPayAjustAmt()!=null?dtlLog.getOrderPayAjustAmt():new BigDecimal("0.00"));
+				orderSumAmt = orderSumAmt.add(dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt():new BigDecimal("0.00"));
 			}
 			//计算退款的金额
 			QueryWrapper query1 = new QueryWrapper();
@@ -91,11 +94,11 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 			query1.eq("order_type","02");
 			List<ReOrderDtlLog> orderDtlList1 = reOrderDtlLogService.list(query1);
 			for(ReOrderDtlLog dtlLog:orderDtlList1){
-				refundAmt = recvAmt.add(dtlLog.getOrderPayAmt());
+				refundAmt = recvAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
 			}
 			R<CollectionPo> r1 = accountServiceFeign.countOutPendAmt(info.getOrganId(),"M","517796156869181440",billDate, SecurityConstants.FROM_IN);
 			//获取在途退款
-			pendAmt = pendAmt.add(r1.getData().getSumAmt());
+			pendAmt = pendAmt.add(r1.getData().getSumAmt()!=null?r1.getData().getSumAmt():new BigDecimal("0.00"));
 			//计算应收金额
 			recvAmt = actualAmt.subtract(galleryFeeAmt);
 			recvAmt = actualAmt.subtract(platFeeAmt);
@@ -108,6 +111,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 			mch.setMchDataId(sequence.nextNo());
 			mch.setOrganId(info.getOrganId());
 			mch.setBillDate(billDate);
+			mch.setOrderSumAmt(orderSumAmt);
 			mch.setPlatFeeAmt(platFeeAmt);
 			mch.setGalleryFeeAmt(galleryFeeAmt);
 			mch.setActualAmt(actualAmt);

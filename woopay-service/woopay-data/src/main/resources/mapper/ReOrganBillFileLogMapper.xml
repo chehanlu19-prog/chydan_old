@@ -72,14 +72,14 @@
 			<if test="generateDate != null" >generate_date,</if>
 			<if test="payCnt != null" >pay_cnt,</if>
 			<if test="payAmt != null" >pay_amt,</if>
-			<if test="refundCnt != null" >refund_cnt</if>
-			<if test="refundAmt != null" >refund_amt</if>
-			<if test="mktCnt != null" >mkt_cnt</if>
-			<if test="mktAmt != null" >mkt_amt</if>
-			<if test="mActAmt != null" >m_act_amt</if>
-			<if test="billFileId != null" >bill_file_id</if>
-			<if test="billFileName != null" >bill_file_name</if>
-			<if test="createdTime != null" >created_time</if>
+			<if test="refundCnt != null" >refund_cnt,</if>
+			<if test="refundAmt != null" >refund_amt,</if>
+			<if test="mktCnt != null" >mkt_cnt,</if>
+			<if test="mktAmt != null" >mkt_amt,</if>
+			<if test="mActAmt != null" >m_act_amt,</if>
+			<if test="billFileId != null" >bill_file_id,</if>
+			<if test="billFileName != null" >bill_file_name,</if>
+			<if test="createdTime != null" >created_time,</if>
 			<if test="updatedTime != null" >updated_time</if>
 		</trim>
 		<trim prefix="values (" suffix=")" suffixOverrides="," >
@@ -91,14 +91,14 @@
 			<if test="generateDate != null" >#{generateDate},</if>
 			<if test="payCnt != null" >#{payCnt},</if>
 			<if test="payAmt != null" >#{payAmt},</if>
-			<if test="refundCnt != null" >#{refundCnt}</if>
-			<if test="refundAmt != null" >#{refundAmt}</if>
-			<if test="mktCnt != null" >#{mktCnt}</if>
-			<if test="mktAmt != null" >#{mktAmt}</if>
-			<if test="mActAmt != null" >#{mActAmt}</if>
-			<if test="billFileId != null" >#{billFileId}</if>
-			<if test="billFileName != null" >#{billFileName}</if>
-			<if test="createdTime != null" >#{createdTime}</if>
+			<if test="refundCnt != null" >#{refundCnt},</if>
+			<if test="refundAmt != null" >#{refundAmt},</if>
+			<if test="mktCnt != null" >#{mktCnt},</if>
+			<if test="mktAmt != null" >#{mktAmt},</if>
+			<if test="mActAmt != null" >#{mActAmt},</if>
+			<if test="billFileId != null" >#{billFileId},</if>
+			<if test="billFileName != null" >#{billFileName},</if>
+			<if test="createdTime != null" >#{createdTime},</if>
 			<if test="updatedTime != null" >#{updatedTime}</if>
 		</trim>
 	</insert>

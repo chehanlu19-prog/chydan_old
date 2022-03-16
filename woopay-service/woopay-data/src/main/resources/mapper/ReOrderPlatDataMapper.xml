@@ -64,6 +64,7 @@
                         <result property="updatedTime" column="updated_time"/>
 	  					<result property="refundType" column="refund_type"/>
 	  					<result property="payType" column="pay_type"/>
+	  					<result property="nextReconFlag" column="next_recon_flag"/>
             </resultMap>
 
 	<delete id="removeReOrderPlatData" >
@@ -111,7 +112,7 @@
 			repay_plan_id,
 			trx_pay_time,
 		 	pay_type,
-			process_id,bill_date,txn_status,order_type)
+			process_id,bill_date,txn_status,order_type,next_recon_flag)
 		select order_id,
 			   out_order_id,
 			   prnt_order_id,
@@ -144,7 +145,7 @@
 		       case when biz_type = '00' then '00'
 					when biz_type = '02' then '01' end,
 		       #{processId},#{BillDay},order_status,
-		       case when biz_type='02' then '03' else '01' END
+		       case when biz_type='02' then '03' else '01' END,'0'
 		from order_log_pay where ORDER_STATUS not in ('1','5') and ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
 	</insert>
 
@@ -173,7 +174,7 @@
 			subject,
 			trx_pay_time,
 		 	refund_type,
-			process_id,bill_date,order_type)
+			process_id,bill_date,order_type,next_recon_flag)
 		select
 			store_id,
 			store_name,
@@ -197,7 +198,7 @@
 			reason,
 			REFUND_TIME,
 			refund_type,
-		    #{processId},#{BillDay},'02'
+		    #{processId},#{BillDay},'02','0'
 		from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
@@ -210,7 +211,7 @@
 
 	<!--统计平台订单数据总记录数-->
 	<select id="countPlatData" parameterType="map" resultType="java.lang.Integer">
-		select count(*) from re_order_plat_data where process_id = #{processId}
+		select count(*) from re_order_plat_data where process_id = #{processId} or next_recon_flag = #{nextReconFlag}
 	</select>
 
 
@@ -220,9 +221,10 @@
 		*
 		FROM re_order_plat_data
 		WHERE process_id = #{processId}
-		AND (prnt_order_id IS NULL AND order_type = '01')
-		OR (prnt_order_id = order_id AND order_type = '02')
-		OR (prnt_order_id != order_id AND order_type = '03')
+		OR next_recon_flag = #{nextReconFlag}
+		/*AND (prnt_order_id IS NULL AND order_type = '01')
+		OR (prnt_order_id = order_id AND order_type = '02')*/
+		OR (prnt_order_id = order_id AND order_type = '03')
 		limit #{startIndex},#{pageSize}
 	</select>
 

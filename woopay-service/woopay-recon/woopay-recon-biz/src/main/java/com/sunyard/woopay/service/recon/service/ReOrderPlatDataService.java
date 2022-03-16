@@ -41,7 +41,7 @@ public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 
 	R insertReOrderPlatDate(String processId,String billDate);
 
-	int count(String processId);
+	int count(String processId, String nextReconFlag);
 
-	List<ReOrderPlatDataPo> page(int size, int index, String processId);
+	List<ReOrderPlatDataPo> page(int size, int index, String processId, String nextReconFlag);
 }
