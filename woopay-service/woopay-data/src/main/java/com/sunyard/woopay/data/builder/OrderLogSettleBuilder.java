@@ -55,10 +55,18 @@ public class OrderLogSettleBuilder extends OrderLogSettle {
     }
 
     /**
-     * 结算金额
+     * 应结金额
      */
-    public OrderLogSettleBuilder settleAmt(BigDecimal settleAmt) {
-        this.setSettleAmt(settleAmt);
+    public OrderLogSettleBuilder shouldSettleAmt(BigDecimal shouldSettleAmt) {
+        this.setShouldSettleAmt(shouldSettleAmt);
+        return this;
+    }
+
+    /**
+     * 实结金额
+     */
+    public OrderLogSettleBuilder actualSettleAmt(BigDecimal actualSettleAmt) {
+        this.setActualSettleAmt(actualSettleAmt);
         return this;
     }
 

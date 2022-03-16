@@ -10,14 +10,15 @@ import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.enums.BizException;
 import com.sunyard.woopay.service.recon.exception.BoaException;
 import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.RedisUtil;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -33,7 +34,6 @@ import java.util.Set;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class GalleryDataCompare {
 
 	@Autowired
@@ -43,11 +43,26 @@ public class GalleryDataCompare {
 	@Autowired
 	private RedisUtil redisUtil;
 
-	private final ReProcessLogService reProcessLogService;
-	private final ReProcessDtlLogService reProcessDtlLogService;
-	private final ReGalleryBillDataService reGalleryBillDataService;
-	private final ReGalleryPlatDataService reGalleryPlatDataService;
-	private final ReGalleryRsltDtlErrorService reGalleryRsltDtlErrorService;
+	@Autowired
+	private SendMessageNotify sendMessageNotify;
+
+	@Value("${recon.pageUrl}")
+	private String pageUrl;
+
+	@Autowired
+	private ReProcessLogService reProcessLogService;
+
+	@Autowired
+	private ReGalleryRsltDtlErrorService reGalleryRsltDtlErrorService;
+
+	@Autowired
+	private ReProcessDtlLogService reProcessDtlLogService;
+
+	@Autowired
+	private ReGalleryBillDataService reGalleryBillDataService;
+
+	@Autowired
+	private ReGalleryPlatDataService reGalleryPlatDataService;
 
 	/**
 	 * 通道数据比对
@@ -109,6 +124,14 @@ public class GalleryDataCompare {
 			String status = null;
 			if (num > 0){
 				status = ReconProcessStatusEnum.EXEC_ERROR.getCode();
+				//发送异常至消息中心
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00013");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setPageUrl(pageUrl);
+				messageNotifyDto.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
 			}else {
 				status = ReconProcessStatusEnum.EXEC_SUCCESS.getCode();
 			}
@@ -214,7 +237,7 @@ public class GalleryDataCompare {
 		// 保存本地差集数据至对账结果明细
 		saveBoaDiffListData(galleryLocalDiffList, reProcessDtlLog,"S");
 		// 保存账单差集数据至对账结果明细
-		//saveBoaDiffListData(galleryOuterDiffList, reProcessDtlLog,"T");
+		saveBoaDiffListData(galleryOuterDiffList, reProcessDtlLog,"T");
 	}
 
 	private List<ReGalleryRsltDtl> convertGalleryDiffSet(String diffSet,ReProcessDtlLog reProcessDtlLog){

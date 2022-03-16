@@ -266,6 +266,12 @@ public class ReOrderPlatDataPo  {
     private String refundType;
 
     /**
+     * 交易完成时间
+     */
+    @ApiModelProperty(value="交易完成时间")
+    private String trxPayTime;
+
+    /**
      * 子单明细数据（属于父子结构订单时返回，如：还款、退款）
      */
     @ApiModelProperty(value="子单明细数据")

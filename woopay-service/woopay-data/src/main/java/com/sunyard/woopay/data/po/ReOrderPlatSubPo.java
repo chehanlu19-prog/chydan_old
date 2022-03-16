@@ -18,7 +18,6 @@
 package com.sunyard.woopay.data.po;
 
 import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -265,4 +264,9 @@ public class ReOrderPlatSubPo {
     @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
     private String refundType;
 
+    /**
+     * 交易完成时间
+     */
+    @ApiModelProperty(value="交易完成时间")
+    private String trxPayTime;
 }
