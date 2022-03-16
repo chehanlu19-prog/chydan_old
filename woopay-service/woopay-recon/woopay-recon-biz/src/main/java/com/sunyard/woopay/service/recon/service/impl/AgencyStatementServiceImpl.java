@@ -27,7 +27,9 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -74,12 +76,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		QueryWrapper query = new QueryWrapper();
 		query.eq("recon_date", LocalDate.now());
 		ReProcessLog processLog = reProcessLogService.getOne(query);
+		LocalDate reconDay = LocalDate.now();
+		LocalDateTime startTime = LocalDateTime.now();
+		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
 		if(processLog != null){
 			if("02".equals(processLog.getProcessStatus()) && "40".equals(processLog.getProcessNode())){
-				LocalDate reconDay = LocalDate.now();
-				LocalDateTime startTime = LocalDateTime.now();
-				LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
-
 				processLog.setProcessNode("50");
 				processLog.setProcessStatus("01");
 				reProcessLogService.updateById(processLog);
@@ -97,38 +98,23 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				/*dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setProgress("50");
 				reProcessDtlLogService.save(dtlLog);*///商户机构对账单生成-明细
-				String mchMsg = "";
-				String mchCollectMsg = "";
-				DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-				//商户汇总
-				R mchCollect = getAgencyStatementMchCollect(billDay.format(fmt));
-				if(mchCollect.getMsg()!=null){
-					mchCollectMsg = mchCollect.getMsg();
-				}
-
-				if(mchCollect.getCode() == 0){
-					updateProcessDtlLog(processLog.getProcessId(),"02","51",mchCollectMsg);
-				} else {
-					updateProcessDtlLog(processLog.getProcessId(),"03","51",mchCollectMsg);
-				}
-
-				//商户明细
-				R mch = getAgencyStatementMch(billDay.format(fmt));
-				if(mch.getMsg()!=null){
-					mchMsg = mch.getMsg();
-				}
-				if(mch.getCode() == 0){
-					updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
-				} else {
-					updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
-				}
-
-				//流程进度
-				if("".equals(mchMsg) && "".equals(mchCollectMsg)){
-					updateReProcessLog(processLog.getProcessId(),"02");
-				} else {
-					updateReProcessLog(processLog.getProcessId(),"03");
-				}
+				//进行对账单生成
+				agencyStatement(processLog,billDay);
+			} else if("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())){
+				log.info("重新进行机构对账单生成");
+				//重新进行对账单生成
+				QueryWrapper dtlLogQuery = new QueryWrapper();
+				dtlLogQuery.eq("process_id", processLog.getProcessId());
+				dtlLogQuery.eq("node_type", "50");
+				ReProcessDtlLog processDtlLog = reProcessDtlLogService.getOne(dtlLogQuery);
+				processDtlLog.setStatus("01");
+				reProcessDtlLogService.updateById(processDtlLog);
+				processLog.setProcessStatus("01");
+				reProcessLogService.updateById(processLog);
+				//删除对账单生成记录
+				deleteForFileLog(billDay);
+				//进行对账单生成
+				agencyStatement(processLog,billDay);
 			}
 		} else {
 			//通知
@@ -136,6 +122,57 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	}
 
 
+	private void agencyStatement(ReProcessLog processLog,LocalDate billDay){
+		String mchMsg = "";
+		String mchCollectMsg = "";
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		//商户汇总
+		R mchCollect = getAgencyStatementMchCollect(billDay.format(fmt));
+		if(mchCollect.getMsg()!=null){
+			mchCollectMsg = mchCollect.getMsg();
+		}
+
+		if(mchCollect.getCode() == 0){
+			updateProcessDtlLog(processLog.getProcessId(),"02","51",mchCollectMsg);
+		} else {
+			updateProcessDtlLog(processLog.getProcessId(),"03","51",mchCollectMsg);
+		}
+
+		//商户明细
+		R mch = getAgencyStatementMch(billDay.format(fmt));
+		if(mch.getMsg()!=null){
+			mchMsg = mch.getMsg();
+		}
+		if(mch.getCode() == 0){
+			updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
+		} else {
+			updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
+		}
+
+		//流程进度
+		if("".equals(mchMsg) && "".equals(mchCollectMsg)){
+			updateReProcessLog(processLog.getProcessId(),"02");
+		} else {
+			updateReProcessLog(processLog.getProcessId(),"03");
+		}
+	}
+
+	private void deleteForFileLog(LocalDate billDay){
+		//删除对账单文件记录表内容
+		Map map = new HashMap<>();
+		map.put("bill_type","04");
+		map.put("file_type","01");
+		map.put("bill_date",billDay);
+		reBillRecordLogService.removeByMap(map);
+		Map map1 = new HashMap<>();
+		map1.put("bill_type","05");
+		map1.put("file_type","01");
+		map1.put("bill_date",billDay);
+		reBillRecordLogService.removeByMap(map1);
+		//删除机构对账单文件表内容
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		reOrganBillFileLogMapper.removeReOrganBillFileLog(fmt.format(billDay));
+	}
 
 	/**
 	 * 组装商户明细信息
@@ -444,7 +481,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		robFLog.setBillId(sequence.nextNo());
 		robFLog.setOrganId(organId);
 		robFLog.setOrganType("F");
-		robFLog.setFileType("02");
+		robFLog.setFileType("01");
 		robFLog.setBillDate(billDate);
 		robFLog.setGenerateDate(dtfs.format(reconDay));
 		robFLog.setPayCnt(payCnt);
