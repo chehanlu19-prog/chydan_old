@@ -4,8 +4,10 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
+import com.sunyard.woopay.service.recon.schedule.AgencyStatementSchedule;
 import com.sunyard.woopay.service.recon.schedule.DataSynchronizationSchedule;
 import com.sunyard.woopay.service.recon.schedule.GalleryReconSchedule;
+import com.sunyard.woopay.service.recon.schedule.StatisticsSchedule;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import io.swagger.annotations.Api;
@@ -36,6 +38,12 @@ public class ReconController {
 
     @Autowired
 	private DataSynchronizationSchedule dataSynchronizationSchedule;
+
+	@Autowired
+    private StatisticsSchedule statisticsSchedule;
+
+	@Autowired
+	private AgencyStatementSchedule agencyStatementSchedule;
 
     /**
      * 获取文件
@@ -75,6 +83,28 @@ public class ReconController {
 	@RequestMapping("/dataSynchronization")
 	public void dataSynchronization() {
 		dataSynchronizationSchedule.dataSynchronization();
+	}
+
+	/**
+	 * 账务统计
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "账务统计", notes = "账务统计")
+	@RequestMapping("/accountStatistics")
+	public void accountStatistics() {
+		statisticsSchedule.accountStatistics();
+	}
+
+	/**
+	 * 对账单生成
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "对账单生成", notes = "对账单生成")
+	@RequestMapping("/agencyStatement")
+	public void agencyStatement() {
+		agencyStatementSchedule.agencyStatement();
 	}
 
 }

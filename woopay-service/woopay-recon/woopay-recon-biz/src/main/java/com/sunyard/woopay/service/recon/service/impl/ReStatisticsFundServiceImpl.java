@@ -24,6 +24,7 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 import com.sunyard.woopay.data.entity.ReStatisticsFund;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
+import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
 import com.sunyard.woopay.data.mapper.ReStatisticsFundMapper;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
@@ -54,41 +55,40 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 	@Autowired
 	private CoreOrganInfoMapper coreOrganInfoMapper;
 
-	@Autowired
-	private AccountServiceFeign accountServiceFeign;
-
 	@Override
 	public R statisticalFund(String billDate) {
 		//获取对应资方ID
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("F");
 
-		BigDecimal funderPayAmt = new BigDecimal(0);//资金方放款金额
-		BigDecimal rfFunderPayAmt = new BigDecimal(0);//退资金方放款金额
-		BigDecimal repayAmt = new BigDecimal(0);//还款金额
-		BigDecimal rfRepayAmt = new BigDecimal(0);//退还款金额
-		BigDecimal mktAmt = new BigDecimal(0);//营销金额
-		BigDecimal rfMktAmt = new BigDecimal(0);//退营销金额
-		BigDecimal recvAmt = new BigDecimal(0);//应收金额
 		boolean success = false;
 
 		for (CoreOrganInfo info : organList) {
+			BigDecimal funderPayAmt = new BigDecimal(0);//资金方放款金额
+			BigDecimal rfFunderPayAmt = new BigDecimal(0);//退资金方放款金额
+			BigDecimal repayAmt = new BigDecimal(0);//还款金额
+			BigDecimal rfRepayAmt = new BigDecimal(0);//退还款金额
+			BigDecimal mktAmt = new BigDecimal(0);//营销金额
+			BigDecimal rfMktAmt = new BigDecimal(0);//退营销金额
+			BigDecimal recvAmt = new BigDecimal(0);//应收金额
+
 			//计算支付的金额
 			QueryWrapper query = new QueryWrapper();
 			query.eq("funder_id",info.getOrganId());
 			query.eq("order_type","01");
 			List<ReOrderDtlLog> orderDtlList = reOrderDtlLogService.list(query);
 			for(ReOrderDtlLog dtlLog:orderDtlList){
-				funderPayAmt = funderPayAmt.add(dtlLog.getFunderPayAmt());
-				mktAmt = mktAmt.add(dtlLog.getOrderPayAjustAmt());
+				funderPayAmt = funderPayAmt.add(dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00"));
+				mktAmt = mktAmt.add(dtlLog.getOrderPayAjustAmt()!=null?dtlLog.getOrderPayAjustAmt():new BigDecimal("0.00"));
 			}
 			//计算退款的金额
 			QueryWrapper query1 = new QueryWrapper();
 			query1.eq("funder_id",info.getOrganId());
 			query1.eq("order_type","02");
 			List<ReOrderDtlLog> orderDtlList1 = reOrderDtlLogService.list(query1);
+
 			for(ReOrderDtlLog dtlLog:orderDtlList1){
-				rfFunderPayAmt = rfFunderPayAmt.add(dtlLog.getOrderPayAmt());
-				rfMktAmt = rfMktAmt.add(dtlLog.getOrderPayAjustAmt());
+				rfFunderPayAmt = rfFunderPayAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
+				rfMktAmt = rfMktAmt.add(dtlLog.getOrderPayAjustAmt()!=null?dtlLog.getOrderPayAjustAmt():new BigDecimal("0.00"));
 			}
 			//计算还款金额
 			QueryWrapper query2 = new QueryWrapper();
@@ -96,7 +96,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			query2.eq("order_type","03");
 			List<ReOrderDtlLog> orderDtlList2 = reOrderDtlLogService.list(query2);
 			for(ReOrderDtlLog dtlLog:orderDtlList2){
-				repayAmt = repayAmt.add(dtlLog.getOrderPayAmt());
+				repayAmt = repayAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
 			}
 			//计算退还款金额
 			QueryWrapper query3 = new QueryWrapper();
@@ -104,7 +104,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			query3.eq("refund_type","04");
 			List<ReOrderDtlLog> orderDtlList3 = reOrderDtlLogService.list(query3);
 			for(ReOrderDtlLog dtlLog:orderDtlList3){
-				rfRepayAmt = rfRepayAmt.add(dtlLog.getOrderPayAmt());
+				rfRepayAmt = rfRepayAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
 			}
 			//收入
 			BigDecimal in = mktAmt.add(repayAmt);
