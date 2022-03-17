@@ -270,6 +270,7 @@
 		<result property="updatedTime" column="updated_time"/>
 		<result property="refundType" column="refund_type"/>
 		<result property="payType" column="pay_type"/>
+		<result property="trxPayTime" column="trx_pay_time"/>
 		<collection
 				property="reOrderPlatSubPos"
 				javaType="ArrayList"

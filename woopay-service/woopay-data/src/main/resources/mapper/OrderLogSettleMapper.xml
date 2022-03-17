@@ -27,7 +27,8 @@
                   <id property="logId" column="log_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="organId" column="organ_id"/>
-                        <result property="settleAmt" column="settle_amt"/>
+                        <result property="shouldSettleAmt" column="should_settle_amt"/>
+                        <result property="actualSettleAmt" column="actual_settle_amt"/>
                         <result property="settleStatus" column="settle_status"/>
                         <result property="statusMsg" column="status_msg"/>
                         <result property="settleDate" column="settle_date"/>

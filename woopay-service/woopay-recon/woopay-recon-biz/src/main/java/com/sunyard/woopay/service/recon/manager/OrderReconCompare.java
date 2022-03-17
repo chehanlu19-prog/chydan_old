@@ -33,7 +33,7 @@ import static com.baomidou.mybatisplus.core.toolkit.StringPool.NULL;
  */
 @Slf4j
 @Service
-public class OrderReconManager {
+public class OrderReconCompare {
 
     @Autowired
     @Qualifier("snowflakeSequence")

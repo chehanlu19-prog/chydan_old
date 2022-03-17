@@ -6,7 +6,6 @@ import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.builder.OrderLogSettleBuilder;
 import com.sunyard.woopay.data.entity.CoreAcqRoute;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
@@ -152,10 +151,11 @@ public class TravelToBalanceSchedule {
             return;
         }
         // 4. 记录结算订单
-        OrderLogSettle orderLogSettle = OrderLogSettleBuilder.instance().logId(sequence.nextNo())
+        /*OrderLogSettle orderLogSettle = OrderLogSettleBuilder.instance().logId(sequence.nextNo())
                 .billDate(billDate)
                 .organId(organInfo.getOrganId())
-                .settleAmt(settleAmt).build();
+                .setShouldSettleAmt(settleAmt).build();*/
+        OrderLogSettle orderLogSettle = null;
         R<Boolean> r2 = woopayOrderReconFeign.recordSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
         log.info("====》记录结算订单，数据：【{}】，结果：【{}】",JSONUtil.toJsonStr(orderLogSettle), JSONUtil.toJsonStr(r2));
         if (r2.isFail() || !r2.getData()) {
@@ -192,7 +192,7 @@ public class TravelToBalanceSchedule {
         AmtSplitAcctReqDto.SplitInfo splitInfo = new AmtSplitAcctReqDto.SplitInfo();
         splitInfo.setSplitId(orderLogSettle.getLogId());
         splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
-        splitInfo.setSplitAmount(orderLogSettle.getSettleAmt().toString());
+//        splitInfo.setSplitAmount(orderLogSettle.getSettleAmt().toString());
         splitInfo.setDescription("在途转余额");
         splitInfo.setRecvBookNo(recvBookNo);
         splitInfo.setPayBookNo(payBookNo);
