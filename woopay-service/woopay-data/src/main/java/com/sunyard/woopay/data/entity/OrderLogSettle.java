@@ -67,6 +67,12 @@ public class OrderLogSettle extends Model<OrderLogSettle> {
     @ApiModelProperty(value = "结算金额")
     private BigDecimal settleAmt;
 
+//    /**
+//     * 结算金额
+//     */
+//    @ApiModelProperty(value = "结算金额")
+//    private BigDecimal settleAmt;
+
     /**
      * 结算状态：0-待结算 1-结算中 2-已结算
      */

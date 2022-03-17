@@ -11,7 +11,7 @@ import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.recon.manager.NotifyReconManager;
-import com.sunyard.woopay.service.recon.manager.OrderReconManager;
+import com.sunyard.woopay.service.recon.manager.OrderReconCompare;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import com.xxl.job.core.context.XxlJobHelper;
@@ -41,7 +41,7 @@ public class OrderReconSchedule {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 	@Autowired
-	private OrderReconManager orderReconManager;
+	private OrderReconCompare orderReconCompare;
 	@Autowired
 	private MessageNotifyFeign messageNotifyFeign;
 	@Autowired
@@ -93,7 +93,7 @@ public class OrderReconSchedule {
 				if(StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_WAIT.getCode())
 						|| StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_FAILD.getCode())){
 					// 执行订单对账任务
-					orderReconManager.executeRecon(reProcessLog, reProcessDtlLog);
+					orderReconCompare.executeRecon(reProcessLog, reProcessDtlLog);
 				} else if(StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode())){
 					// 订单对账进度
 					reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
