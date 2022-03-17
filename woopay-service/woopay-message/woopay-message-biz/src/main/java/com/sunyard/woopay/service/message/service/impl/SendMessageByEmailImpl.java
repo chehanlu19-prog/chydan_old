@@ -66,22 +66,5 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 	}
 
 
-	private EmailUserDto dealUserInfos(List<UserInfo> userInfos) {
-		EmailUserDto emailUserDto = new EmailUserDto();
-		if(userInfos.size()==0){
-			return emailUserDto;
-		}
-		List<UserInfo> userInfos1 = new ArrayList<>();
-		List<UserInfo> userInfos2 = new ArrayList<>();
-		for(int i=0;i<userInfos.size();i++){
-			if(UserTypeEnum.SENDER.getCode().equals(userInfos.get(i).getUserType())){
-				userInfos1.add(userInfos.get(i));
-				emailUserDto.setSenderList(userInfos1);
-			}else if(UserTypeEnum.CC.getCode().equals(userInfos.get(i).getUserType())){
-				userInfos2.add(userInfos.get(i));
-				emailUserDto.setCcList(userInfos2);
-			}
-		}
-		return emailUserDto;
-	}
+
 }
