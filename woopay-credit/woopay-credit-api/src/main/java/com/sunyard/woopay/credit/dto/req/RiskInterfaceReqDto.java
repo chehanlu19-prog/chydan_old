@@ -56,4 +56,7 @@ public class RiskInterfaceReqDto {
 	@ApiModelProperty("各产品私有数据")
 	private PersonalDataDto personalData;
 
+	@ApiModelProperty("操作流水日志")
+	private CustOperateReqDto custOperateReqDto;
+
 }

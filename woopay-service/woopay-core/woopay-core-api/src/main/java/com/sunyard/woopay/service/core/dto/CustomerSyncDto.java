@@ -10,7 +10,7 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * @description: 客户信息同步DTO
+ * @description: DTO
  * @author: jiaB.Jin
  * @create: 2021-11-22 10:41
  **/

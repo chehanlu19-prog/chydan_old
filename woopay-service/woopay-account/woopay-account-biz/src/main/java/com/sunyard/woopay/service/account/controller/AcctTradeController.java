@@ -28,7 +28,6 @@ import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctBatchRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.SettleBalanceRespDto;
 import com.sunyard.woopay.service.account.manager.TradeRecodManager;
-import com.sunyard.woopay.service.account.manager.TradeSettleManager;
 import com.sunyard.woopay.service.account.manager.TradeSplitManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -58,8 +57,8 @@ public class AcctTradeController {
     @Autowired
     private TradeRecodManager tradeRecodManager;
 
-    @Autowired
-    private TradeSettleManager tradeSettleManager;
+    /*@Autowired
+    private TradeSettleManager tradeSettleManager;*/
 
     /**
      * 记账
@@ -106,7 +105,8 @@ public class AcctTradeController {
     @ApiOperation(value = "资金结算", notes = "资金结算")
     @PostMapping("/trade/settle")
     public R<SettleBalanceRespDto> tradeAcctSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto){
-        return tradeSettleManager.executeSettle(settleBalanceReqDto);
+//        return tradeSettleManager.executeSettle(settleBalanceReqDto);
+        return null;
     }
 
 }

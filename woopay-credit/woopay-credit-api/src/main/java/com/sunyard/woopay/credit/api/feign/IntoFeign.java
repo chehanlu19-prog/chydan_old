@@ -195,4 +195,23 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/customer/borrow/cancel")
 	R borrowCancel(@RequestBody CustBorrowCancelReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 风控支用接口
+	 */
+	@PostMapping("/credit/risk")
+	R<RiskInterfaceRespDto> risk(@RequestBody RiskInterfaceReqDto reqDto);
+
+	/**
+	 * 客户授信查询--提供给客户信息查询接口
+	 * @return
+	 */
+	@PostMapping("/cr/inner/user/customer/query")
+	ResponseDto<CreditQuotaQueryRespDto> customerCreditQuery(@RequestBody CreditQuotaQueryReqDto req);
+	/*
+	 * 新增客户操作流水日志
+	 * @return
+	 */
+	@PostMapping("/credit/risk/customer/operate")
+	R custOperate(@RequestBody CustOperateLogReqDto req);
 }

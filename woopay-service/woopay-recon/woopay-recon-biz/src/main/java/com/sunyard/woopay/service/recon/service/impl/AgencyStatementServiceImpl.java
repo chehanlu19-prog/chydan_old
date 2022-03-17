@@ -175,6 +175,14 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
 		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		for(CoreOrganInfo orderDtlLog:organList){
+			//
+			QueryWrapper wrapper2 = new QueryWrapper();
+			wrapper2.eq("bill_date",billDate);
+			wrapper2.eq("organ_id",orderDtlLog.getOrganId());
+			int count = reStatisticsMchService.count(wrapper2);
+			if(count==0){
+				continue;
+			}
 			List<List<String>> list = new ArrayList<>();
 			List<List<String>> list1 = new ArrayList<>();
 			QueryWrapper wrapper = new QueryWrapper();
@@ -252,8 +260,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				}
 				//订单金额
 				String orderSumAmt = dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt().toString():"0.00";
-				//商家实收
-				BigDecimal orderPayAjustAmt = dtlLog.getOrderPayAjustAmt().add(dtlLog.getRefundPreAmt());
+				//商家实收：订单应付金额-平台服务费+资方放款金额
+				BigDecimal orderPayAjustAmt = dtlLog.getOrderPayAmt().subtract(dtlLog.getPlatFeeAmt()).add(dtlLog.getFunderPayAmt());
 				String merchantAmt = orderPayAjustAmt.toString();
 				//收单手续费
 				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";

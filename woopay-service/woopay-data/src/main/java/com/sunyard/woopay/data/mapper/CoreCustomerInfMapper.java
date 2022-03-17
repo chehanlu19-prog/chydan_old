@@ -22,6 +22,7 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 客户基本信息表

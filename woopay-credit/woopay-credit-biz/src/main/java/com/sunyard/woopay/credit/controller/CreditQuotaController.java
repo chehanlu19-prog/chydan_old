@@ -257,4 +257,20 @@ public class CreditQuotaController {
 		log.info("借款申请取消通知请求参数:{}", JSON.toJSON(req));
 		return creditQuotaManager.borrowCancel(req);
 	}
+
+	/**
+	 * 客户授信查询--提供给客户信息查询接口
+	 *
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户授信查询", notes = "客户授信查询")
+	@PostMapping(value = "/inner/user/customer/query")
+	public ResponseDto customerCreditQuery(@RequestBody CreditQuotaQueryReqDto req) {
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
+		ResponseDto result = creditQuotaManager.customerCreditQuery(req);
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(result));
+		return result;
+	}
 }

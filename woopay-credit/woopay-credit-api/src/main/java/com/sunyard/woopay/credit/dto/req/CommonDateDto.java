@@ -27,6 +27,8 @@ public class CommonDateDto {
 	@ApiModelProperty("手机号码")
 	private String mobile;
 
+	@ApiModelProperty("人脸图片")
+	private String faceInfo;
 	/*@ApiModelProperty("银行卡号")
 	private String cardNo;
 

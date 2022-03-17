@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
 import com.sunyard.woopay.service.core.dto.CustomerAuthDto;
 import com.sunyard.woopay.service.core.dto.CustomerFaceDto;
@@ -50,38 +51,41 @@ public class CoreCustomerInfoController {
 	}
 
 
-    @SysLog("客户实名认证")
+//    @SysLog("客户实名认证")
     @ApiOperation("1102-客户实名认证")
     @PostMapping(value = "/auth")
     @Inner(value = false)
     @ApiSign
     public ApiRespDto<ApiRespContentDto> auth(@RequestBody ApiReqDto<CustomerAuthDto> apiReqDto) {
 		log.info("客户实名认证 请求参数{}", JSONUtil.toJsonStr(apiReqDto));
-		ApiRespDto<ApiRespContentDto> result = customerService.auth(apiReqDto);
-		log.info("客户实名认证 返回参数{}", JSONUtil.toJsonStr(result));
+//		ApiRespDto<ApiRespContentDto> result = customerService.auth(apiReqDto);
+        ApiRespDto<ApiRespContentDto> result = customerService.authRisk(apiReqDto);
+        log.info("客户实名认证 返回参数{}", JSONUtil.toJsonStr(result));
 		return result;
     }
 
-    @SysLog("客户人脸识别")
+//    @SysLog("客户人脸识别")
     @ApiOperation("1103-客户人脸识别")
     @PostMapping(value = "/face/recon")
     @Inner(value = false)
     @ApiSign
     public ApiRespDto<ApiRespContentDto> face(@RequestBody ApiReqDto<CustomerFaceDto> apiReqDto) {
 		log.info("客户人脸识别 请求参数{}", JSONUtil.toJsonStr(apiReqDto));
-		ApiRespDto<ApiRespContentDto> result = customerService.face(apiReqDto);
+//		ApiRespDto<ApiRespContentDto> result = customerService.face(apiReqDto);
+        ApiRespDto<ApiRespContentDto> result = customerService.faceRisk(apiReqDto);
 		log.info("客户人脸识别 返回参数{}", JSONUtil.toJsonStr(result));
 		return result;
     }
 
-    @SysLog("查询客户信息")
+//    @SysLog("查询客户信息")
     @ApiOperation("1106-查询客户信息")
     @PostMapping(value = "/query")
     @Inner(value = false)
     @ApiSign
-    public ApiRespDto<CustomerResultDto> query(@RequestBody ApiReqDto<CustomerQueryDto> apiReqDto) {
+    public ApiRespDto<CustResultDto> query(@RequestBody ApiReqDto<CustomerQueryDto> apiReqDto) {
 		log.info("查询客户信息 请求参数{}", JSONUtil.toJsonStr(apiReqDto));
-		ApiRespDto<CustomerResultDto> result = customerService.query(apiReqDto);
+//		ApiRespDto<CustomerResultDto> result = customerService.query(apiReqDto);
+        ApiRespDto<CustResultDto> result = customerService.queryRisk(apiReqDto);
 		log.info("查询客户信息 返回参数{}", JSONUtil.toJsonStr(result));
 		return result;
     }
