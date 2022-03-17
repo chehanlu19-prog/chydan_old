@@ -72,16 +72,16 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	private OrderLogPayMapper orderLogPayMapper;
 
 	@Override
-	public void processLogStart(String startTime,String endTime,String billDate) throws InterruptedException{
+	public void processLogStart(String startTime,String endTime,String billDateI) throws InterruptedException{
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		if(billDate != null){
-			if(!billDate.matches(reg())){
+		if(billDateI != null){
+			if(!billDateI.matches(reg())){
 				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
 			}
 		} else {
-			billDate = fmt.format(LocalDateTime.now().minus(Period.ofDays(1)));
+			billDateI = fmt.format(LocalDate.now().minus(Period.ofDays(1)));
 		}
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
@@ -90,14 +90,17 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		syncNextDayStatus();
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("bill_date",billDate);
+		queryWrapper.eq("bill_date",billDateI);
 		ReProcessLog processLog = super.getOne(queryWrapper);
+		LocalDate LbillDate = LocalDate.parse(billDateI,fmt);
+		DateTimeFormatter fmt1 = DateTimeFormatter.ofPattern("yyyyMMdd");
+		String billDate = fmt1.format(LbillDate);
 		//存在对账记录
 		if(processLog != null){
 			//查询同步节点
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
-				billDate = processLog.getBillDate().format(fmt);
+				billDate = processLog.getBillDate().format(fmt1);
 				checkStatus(processLog.getProcessId(),billDate,processLog);
 			} else {
 				log.info("=========》数据同步存在当前日期进度。");
