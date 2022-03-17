@@ -192,7 +192,7 @@ public class TravelToBalanceSchedule {
         AmtSplitAcctReqDto.SplitInfo splitInfo = new AmtSplitAcctReqDto.SplitInfo();
         splitInfo.setSplitId(orderLogSettle.getLogId());
         splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
-        splitInfo.setSplitAmount(orderLogSettle.getSettleAmt().toString());
+//        splitInfo.setSplitAmount(orderLogSettle.getSettleAmt().toString());
         splitInfo.setDescription("在途转余额");
         splitInfo.setRecvBookNo(recvBookNo);
         splitInfo.setPayBookNo(payBookNo);
