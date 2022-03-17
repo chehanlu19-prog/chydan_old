@@ -48,7 +48,7 @@ public class NotifyReconManager {
         //发送异常至消息中心
         MessageNotifyRequestDto messageNotifyRequestDto = null;
         if(isSuccess){
-            // TODO 对账完成
+            // TODO 对账完成，事件编号：EventId_00011
 
         } else {
             // 新增对账任务执行异常记录
