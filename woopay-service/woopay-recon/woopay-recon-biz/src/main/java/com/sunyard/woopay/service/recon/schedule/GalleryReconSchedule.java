@@ -1,38 +1,31 @@
 package com.sunyard.woopay.service.recon.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
-import com.sunyard.woopay.data.entity.ReTaskErrorLog;
-import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.message.dto.EventParam;
-import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.GalleryDataCompare;
 import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
+import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
-import com.sunyard.woopay.service.recon.service.ReTaskErrorLogService;
 import com.xxl.job.core.handler.annotation.XxlJob;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * User: li.xiang
@@ -41,7 +34,6 @@ import java.util.Map;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class GalleryReconSchedule {
 
 	@Autowired
@@ -49,17 +41,25 @@ public class GalleryReconSchedule {
 	private Sequence sequence;
 
 	@Autowired
-	private MessageNotifyFeign messageNotifyFeign;
+	private GalleryDownloadRecFile galleryDownloadRecFile;
+
+	@Value("${recon.envir}")
+	private String envir;
+
+	@Value("${recon.pageUrl}")
+	private String pageUrl;
+
+	@Autowired
+	private SendMessageNotify sendMessageNotify;
+
+	@Autowired
+	private ReProcessLogService reProcessLogService;
+
+	@Autowired
+	private ReProcessDtlLogService reProcessDtlLogService;
 
 	@Autowired
 	private GalleryDataCompare galleryDataCompare;
-
-	@Autowired
-	private GalleryDownloadRecFile galleryDownloadRecFile;
-
-	private final ReProcessLogService reProcessLogService;
-	private final ReProcessDtlLogService reProcessDtlLogService;
-	private final ReTaskErrorLogService reTaskErrorLogService;
 
 	/**
 	 * 通道对账任务
@@ -150,47 +150,26 @@ public class GalleryReconSchedule {
 					errorCode ="RE_GALLERY_FAILD";
 					errorMsg = e.getMessage();
 				}
+
+
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
+				//登记异常差错记录表
+				sendMessageNotify.saveExceLog(reProcessLog,errorCode,errorMsg);
 				//发送异常至消息中心
-				MessageNotifyRequestDto messageNotifyRequestDto = sendExceToMessage(reProcessLog,errorCode,errorMsg);
-				log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
-				R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
-				log.info("通知消息中心【异常通知】出参：{}",resultMess);
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setPageUrl(pageUrl);
+				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
 			}
 		}
 
 	}
 
-	/**
-	 * 发送异常至消息中心dto
-	 * @return
-	 */
-	public MessageNotifyRequestDto sendExceToMessage(ReProcessLog reProcessLog,String errorCode,String errorMsg){
 
-		ReTaskErrorLog reTaskErrorLog = new ReTaskErrorLog();
-		reTaskErrorLog.setErrorId(sequence.nextNo());
-		reTaskErrorLog.setProcessId(reProcessLog.getProcessId());
-		reTaskErrorLog.setReconScenes("01");
-		reTaskErrorLog.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-		reTaskErrorLog.setErrorMsg(errorMsg);
-		reTaskErrorLog.setExcpType("");
-		if(!reTaskErrorLogService.save(reTaskErrorLog)){
-			log.error("新增对账任务执行异常记录表失败！！！");
-		}
-
-		//调消息中心通知
-		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
-		messageNotifyRequestDto.setEventId("EventId_00003");
-		EventParam eventParam = new EventParam();
-		eventParam.setEventType("2");//1-常规通知  2-异常通知（当为异常通知时必输2）
-		Map<String,Object> map = new HashMap();
-		map.put("errorCode",errorCode);
-		map.put("errorMsg",errorMsg);
-		eventParam.setTemplateParam(map);
-		messageNotifyRequestDto.setEventParam(eventParam);
-		return messageNotifyRequestDto;
-	}
 	/**
 	 * 对账进度明细表dto
 	 * @param reProcessLog
