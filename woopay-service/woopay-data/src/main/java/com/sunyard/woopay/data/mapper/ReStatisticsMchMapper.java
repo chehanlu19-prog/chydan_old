@@ -19,6 +19,7 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.ReStatisticsMch;
+import com.sunyard.woopay.data.po.CollectionPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -55,4 +56,6 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	String getRefPlatMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退商家优惠
 	//String getRefMchMktAmt(String storeId);
+
+	CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
 }
