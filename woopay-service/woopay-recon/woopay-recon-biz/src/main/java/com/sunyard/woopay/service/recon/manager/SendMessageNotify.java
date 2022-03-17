@@ -69,7 +69,6 @@ public class SendMessageNotify {
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId(messageNotifyDto.getEventId());
 		EventParam eventParam = new EventParam();
-		eventParam.setEventType(messageNotifyDto.getEventType());//1-常规通知  2-异常通知（当为异常通知时必输2）
 		Map<String,Object> map = new HashMap();
 		map.put("year",messageNotifyDto.getReconDate().substring(0,4));
 		map.put("month",messageNotifyDto.getReconDate().substring(4,6));

@@ -74,9 +74,9 @@ public class OrderLogSettle extends Model<OrderLogSettle> {
     private BigDecimal actualSettleAmt;
 
     /**
-     * 结算状态：0-待结算 1-结算中 2-已结算
+     * 结算状态：0-待结算 1-结算中 2-已结算 3-结算失败
      */
-    @ApiModelProperty(value = "结算状态：0-待结算 1-结算中 2-已结算")
+    @ApiModelProperty(value = "结算状态：0-待结算 1-结算中 2-已结算 3-结算失败")
     private String settleStatus;
 
     /**
