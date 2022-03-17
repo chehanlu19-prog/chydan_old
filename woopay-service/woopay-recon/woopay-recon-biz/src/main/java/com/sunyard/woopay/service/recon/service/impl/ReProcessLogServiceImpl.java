@@ -92,6 +92,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				//检查节点执行状态
 				billDate = processLog.getBillDate().format(fmt);
 				checkStatus(processLog.getProcessId(),billDate,processLog);
+			} else {
+				log.info("=========》数据同步存在当前日期进度。");
 			}
 
 		} else {
@@ -336,6 +338,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 
 				}
 			}
+		} else {
+			log.info("=========》数据同步存在当前日期进度。");
 		}
 
 	}

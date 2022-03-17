@@ -51,6 +51,8 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 	int getChildNum(String orderId);
 
 	OrderLogPay getSyncStatus(String orderId);
+
+	OrderLogPay getExceSubject(String refundOriOrderId);
 }
 
 
