@@ -102,4 +102,8 @@
 			<if test="updatedTime != null" >#{updatedTime}</if>
 		</trim>
 	</insert>
+
+	<delete id="removeReOrganBillFileLog">
+		delete from re_organ_bill_file_log where organ_type = 'F' and file_type = '01' and bill_date = #{billDate}
+	</delete>
 </mapper>
