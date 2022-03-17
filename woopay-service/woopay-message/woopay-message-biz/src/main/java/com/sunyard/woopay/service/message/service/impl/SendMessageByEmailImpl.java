@@ -9,6 +9,7 @@ import com.sunyard.woopay.service.message.dto.EmailUserDto;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
 import com.sunyard.woopay.service.message.entity.UserInfo;
+import com.sunyard.woopay.service.message.service.DataRuleService;
 import com.sunyard.woopay.service.message.service.SendMessageByRouteService;
 import com.sunyard.woopay.service.message.service.SendMessageService;
 import com.sunyard.woopay.service.message.util.MailUtils;
@@ -30,14 +31,20 @@ import java.util.List;
 @Service("SendMessageByRouteServiceEMAIL")
 public class SendMessageByEmailImpl implements SendMessageByRouteService {
 
+	@Autowired
+	private SendMessageService sendMessageService;
+
 	@Override
 	public MessageNotifyResult sendMessageByRoute(MessageNotify messageNotify) {
+		MessageNotifyResult result = new MessageNotifyResult(false,"邮件发送失败！");
 		try{
 			log.info("开始进入发送邮件流程...");
 			//邮件主题
 			String subject = StringUtils.dealTemplate(messageNotify.getMessageEvent().getEmailTemplate().getSubject(),messageNotify.getEventParam().getTemplateParam());
 			//开始组装发送的邮件内容
 			String emailContent = StringUtils.dealTemplate(messageNotify.getMessageEvent().getEmailTemplate().getEmailTemplateContent(),messageNotify.getEventParam().getTemplateParam());
+			messageNotify.getNotifyTask().setContent(emailContent);
+			messageNotify.setReqContent("主题：{"+subject+"},消息内容：{"+emailContent+"}");
 			//获取收件人信息
 			EmailUserDto emailUserDto = JsonUtil.jsonStrToBean(messageNotify.getEventParam().getAddress(),EmailUserDto.class);
 			if(emailUserDto == null || emailUserDto.getSenderList().size()==0){
@@ -45,43 +52,32 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 				return new MessageNotifyResult(false,"邮件编号为：{"+ messageNotify.getMessageEvent().getEmailTemplateId()+"}的人员信息未配置！");
 			}
 			String[] sendUsers = new String[emailUserDto.getSenderList().size()];
-			String[] ccUsers = new String[emailUserDto.getCcList().size()];
 			for(int i=0;i<emailUserDto.getSenderList().size();i++){
 				sendUsers[i] = emailUserDto.getSenderList().get(i).getEmail();
 			}
-			for(int j=0;j<emailUserDto.getSenderList().size();j++){
-				ccUsers[j] = emailUserDto.getCcList().get(j).getEmail();
-			}
-			if(ccUsers.length ==0){
-				MailUtils.sendText(subject,emailContent,sendUsers);
-			}else{
+			if(emailUserDto.getCcList().size()>0){
+				String[] ccUsers = new String[emailUserDto.getCcList().size()];
+				for(int j=0;j<emailUserDto.getSenderList().size();j++){
+					ccUsers[j] = emailUserDto.getCcList().get(j).getEmail();
+				}
+				log.info("邮件发送相关参数：标题:{},邮件内容：{}，收件人：{}，抄送人：{}",subject,emailContent,sendUsers,ccUsers);
+				messageNotify.getNotifyTask().setDestination(JsonUtil.beanToJsonAsStr(sendUsers)+JsonUtil.beanToJsonAsStr(ccUsers));
 				MailUtils.sendText(subject,emailContent,sendUsers,ccUsers);
+			}else {
+				log.info("邮件发送相关参数：标题:{},邮件内容：{}，收件人：{}",subject,emailContent,sendUsers);
+				messageNotify.getNotifyTask().setDestination(JsonUtil.beanToJsonAsStr(sendUsers));
+				MailUtils.sendText(subject,emailContent,sendUsers);
 			}
 			log.info("邮件发送成功...");
-			return new MessageNotifyResult(true,"邮件发送成功！");
+			result =new MessageNotifyResult(true,"邮件发送成功！");
+			messageNotify.setRespContent("邮件发送成功!");
 		}catch (Exception e){
             log.error("邮件发送出现异常！异常原因：{}",e);
-			return new MessageNotifyResult(false,"邮件发送失败！");
+			messageNotify.setRespContent("邮件发送失败!失败原因{"+e.toString().substring(0,1028)+"}");
 		}
+		return sendMessageService.dealSendResult(result,messageNotify);
 	}
 
 
-	private EmailUserDto dealUserInfos(List<UserInfo> userInfos) {
-		EmailUserDto emailUserDto = new EmailUserDto();
-		if(userInfos.size()==0){
-			return emailUserDto;
-		}
-		List<UserInfo> userInfos1 = new ArrayList<>();
-		List<UserInfo> userInfos2 = new ArrayList<>();
-		for(int i=0;i<userInfos.size();i++){
-			if(UserTypeEnum.SENDER.getCode().equals(userInfos.get(i).getUserType())){
-				userInfos1.add(userInfos.get(i));
-				emailUserDto.setSenderList(userInfos1);
-			}else if(UserTypeEnum.CC.getCode().equals(userInfos.get(i).getUserType())){
-				userInfos2.add(userInfos.get(i));
-				emailUserDto.setCcList(userInfos2);
-			}
-		}
-		return emailUserDto;
-	}
+
 }

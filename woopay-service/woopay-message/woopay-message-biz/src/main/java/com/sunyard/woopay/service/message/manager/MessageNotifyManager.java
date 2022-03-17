@@ -111,15 +111,15 @@ public class MessageNotifyManager {
         if (messageEvent == null) {
             throw new MessageNotifyException(ParamExceptionEnum.ILLEGAL_EVENT_ID);
         }
+		if(messageEvent.getEmailTemplate()==null){
+			throw new MessageNotifyException("emailTemplate_no_error","邮件模板未配置");
+		}
+		if(messageEvent.getRouteRule()==null){
+			throw new MessageNotifyException("routeRule_no_error","路由规则未配置");
+		}
         //邮件通知，则请求通知地址数据库配置，无需调用方传递
         if(RouteTypeEnum.EMAIL.getCode().equals(messageEvent.getRouteRule().getRouteComponent())){
-
-
-		}
-
-        //特殊处理异常邮件通知收件人
-        if(EventTypeEnum.ABNORMAL.getCode().equals(messageNotifyRequest.getEventParam().getEventType())){
-        	//1. 将邮件接收人信息暂存到address中
+            //1. 将邮件接收人信息暂存到address中
 			EmailUserDto emailUserDto = new EmailUserDto();
 			List<UserInfo> senUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.SENDER.getCode());
 			List<UserInfo> ccUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.CC.getCode());
@@ -152,8 +152,6 @@ public class MessageNotifyManager {
 		if(messageEvent.getRetryRule()==null){
 			throw new MessageNotifyException("retryRule_no_error","重试模板规则未配置");
 		}
-		if(messageEvent.getEmailTemplate()==null){
-			throw new MessageNotifyException("emailTemplate_no_error","邮件模板未配置");
-		}
+
     }
 }
