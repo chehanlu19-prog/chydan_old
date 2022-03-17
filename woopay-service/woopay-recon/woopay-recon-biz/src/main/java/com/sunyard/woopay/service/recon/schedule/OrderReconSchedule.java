@@ -10,6 +10,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
+import com.sunyard.woopay.service.recon.manager.NotifyReconManager;
 import com.sunyard.woopay.service.recon.manager.OrderReconManager;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
@@ -47,6 +48,8 @@ public class OrderReconSchedule {
 	private ReProcessLogService reProcessLogService;
 	@Autowired
 	private ReProcessDtlLogService reProcessDtlLogService;
+	@Autowired
+	private NotifyReconManager notifyReconManager;
 
 	/**
 	 * 订单对账任务
@@ -98,10 +101,10 @@ public class OrderReconSchedule {
 				}
 			} catch (Exception e) {
 				log.error("订单对账异常失败！！！", e);
-				// TODO 发送异常至消息中心
-
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog, ReconProcessStatusEnum.EXEC_FAILD.getCode());
+				//发送异常至消息中心
+				notifyReconManager.executeNotify(reProcessLog, false,null, e.getMessage());
 			}
 		}
 	}
