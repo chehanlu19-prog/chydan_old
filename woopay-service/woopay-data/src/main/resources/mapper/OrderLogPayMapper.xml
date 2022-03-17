@@ -137,4 +137,8 @@
 	<select id="getSyncStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
 		select * from order_log_pay where order_id = #{orderId}
 	</select>
+
+	<select id="getExceSubject" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select * from order_log_pay where order_id = #{refundOriOrderId}
+	</select>
 </mapper>

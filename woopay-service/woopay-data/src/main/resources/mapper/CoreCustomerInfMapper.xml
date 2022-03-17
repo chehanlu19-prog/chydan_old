@@ -48,6 +48,6 @@
         SELECT ID_CARD_INFO FROM core_customer_inf WHERE CUSTOMER_ID=#{customerId}
     </select>
 	<select id="queryCustNameById" resultType="com.sunyard.woopay.data.po.CustNameResultDto">
-		SELECT CUSTOMER_ID,CUSTOMER_NAME FROM core_customer_inf where CUSTOMER_ID=#{customerId}
+		SELECT CUSTOMER_ID,CUSTOMER_NAME,PHONE_NUMBER FROM core_customer_inf where CUSTOMER_ID=#{customerId}
 	</select>
 </mapper>
