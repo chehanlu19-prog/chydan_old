@@ -157,7 +157,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			for(ReOrderDtlLog dtlLog:mchList){
 				List<String> mchLists = new ArrayList<>();
 				mchLists.add(dtlLog.getOrderId());
-				mchLists.add(dtlLog.getOutOrderId());
+				String outOrderId = dtlLog.getOutOrderId()!=null?dtlLog.getOutOrderId():"";
+				mchLists.add(outOrderId);
 				//业务类型
 				if("01".equals(dtlLog.getOrderType())){
 					mchLists.add("支付");
@@ -175,9 +176,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchLists.add(dtlLog.getSubject());
 				//交易状态
 				if("01".equals(dtlLog.getOrderType()) || "03".equals(dtlLog.getOrderType())){
-					if("1".equals(dtlLog.getTxnStatus())){
+					/*if("1".equals(dtlLog.getTxnStatus())){
 						mchLists.add("待支付");
-					}
+					}*/
 					if("2".equals(dtlLog.getTxnStatus())){
 						mchLists.add("支付中");
 					}
@@ -187,9 +188,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					if("4".equals(dtlLog.getTxnStatus())){
 						mchLists.add("支付失败");
 					}
-					if("5".equals(dtlLog.getTxnStatus())){
+					/*if("5".equals(dtlLog.getTxnStatus())){
 						mchLists.add("已取消");
-					}
+					}*/
 					if("6".equals(dtlLog.getTxnStatus())){
 						mchLists.add("已退款");
 					}
@@ -209,23 +210,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				}
 
 				//结算状态
-				if("1".equals(dtlLog.getFunderPayStatus())){
-					mchLists.add("待垫资");
-				} else
-				if("2".equals(dtlLog.getFunderPayStatus())){
-					mchLists.add("垫资中");
-				} else
 				if("3".equals(dtlLog.getFunderPayStatus()) || "5".equals(dtlLog.getFunderPayStatus()) || "6".equals(dtlLog.getFunderPayStatus())){
-					mchLists.add("已垫资");
-				} else
-				if("4".equals(dtlLog.getFunderPayStatus())){
-					mchLists.add("垫资失败");
-				} else
-				if("0".equals(dtlLog.getFunderPayStatus())){
-					mchLists.add("不涉及");
-				} else
-				if(dtlLog.getFunderPayStatus() == null){
-					mchLists.add("");
+					mchLists.add("已结算");
+				} else {
+					mchLists.add("结算中");
 				}
 				//创建时间
 				mchLists.add(smf.format(dtlLog.getCreatedTime()));
@@ -237,20 +225,25 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//操作员
 				mchLists.add("");
 				//对方账户
-				mchLists.add(dtlLog.getCustomerId());
+				StringBuilder customerName = new StringBuilder(dtlLog.getCustomerName());
+				mchLists.add(customerName.replace(1,2,"*").toString());
+				//订单金额
 				String orderPayAmt = dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt().toString():"0.00";
 				mchLists.add(orderPayAmt);
+				//商家实收
 				String merchantAmt = dtlLog.getMerchantActualAmt()!=null?dtlLog.getMerchantActualAmt().toString():"0.00";
 				mchLists.add(merchantAmt);
 				mchLists.add("");
 				mchLists.add("");
 				mchLists.add("");
 				mchLists.add("");
-				mchLists.add(dtlLog.getRefundOriOrderId());
+				String refunderOriOrderId = dtlLog.getRefundOriOrderId() != null?dtlLog.getRefundOriOrderId():"";
+				mchLists.add(refunderOriOrderId);
 				String platFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
 				mchLists.add(platFeeAmt);
-				String refunderPreAmt = dtlLog.getRefundPreAmt()!=null?dtlLog.getRefundPreAmt().toString():"0.00";
-				mchLists.add(refunderPreAmt);
+				//收单手续费
+				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
+				mchLists.add(galleryFeeAmt);
 				mchLists.add("");
 				list.add(mchLists);
 			}
@@ -287,10 +280,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		if (!fileFolder.exists()) {
 			fileFolder.mkdir();
 		}
-		String fileName = "商户号_" + organId + "_" + LocalDate.now() + "_业务明细.csv";
+		String fileName = organId + "_" + fmt.format(LocalDate.now()) + "_业务明细.csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋账务明细查询";
-		String titles = "拆蛋交易号,商户订单号,业务类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,平台服务费（元）,退款备付金（元）,备注";
+		String titles = "拆蛋交易号,商户订单号,业务类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,平台服务费（元）,收单手续费（元）,备注";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne);
 
 		// 上传文件服务器
@@ -360,7 +353,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			int count2 = reOrderDtlLogService.count(mchQuery1);
 			mchLists.add(String.valueOf(count2));
 			//订单金额（元）
-			mchLists.add(rsMch.getActualAmt().toString());
+			mchLists.add(rsMch.getOrderSumAmt().toString());
 			//商家实收（元）
 			mchLists.add(rsMch.getRecvAmt().toString());
 			//商家优惠（元）
@@ -408,7 +401,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		if (!fileFolder.exists()) {
 			fileFolder.mkdir();
 		}
-		String fileName = "商户号_" + organId + "_" + LocalDate.now() + "_业务汇总.csv";
+		String fileName = organId + "_" + fmt.format(LocalDate.now()) + "_业务明细(汇总).csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋业务汇总查询";
 		String titles = "门店编号,门店名称,交易订单总笔数,退款订单总笔数,订单金额（元）,商家实收（元）,商家优惠（元）,拆蛋服务费（元）,收单手续费（元）";
@@ -510,7 +503,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				List<String> row = exportData.get(i);
 				for(int j=0; j<row.size(); j++){
 					String cell = row.get(j);
-					csvFileOutputStream.write( "`"+cell);
+					csvFileOutputStream.write("`"+cell);
 					if(j != (row.size()-1)){
 						csvFileOutputStream.write(",");
 					}

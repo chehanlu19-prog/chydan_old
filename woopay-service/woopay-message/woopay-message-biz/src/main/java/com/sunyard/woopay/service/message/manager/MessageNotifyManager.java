@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.service.message.constant.enums.*;
+import com.sunyard.woopay.service.message.dto.EmailUserDto;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResponseDto;
 import com.sunyard.woopay.service.message.entity.MessageEvent;
@@ -110,12 +111,25 @@ public class MessageNotifyManager {
         if (messageEvent == null) {
             throw new MessageNotifyException(ParamExceptionEnum.ILLEGAL_EVENT_ID);
         }
+        //邮件通知，则请求通知地址数据库配置，无需调用方传递
+        if(RouteTypeEnum.EMAIL.getCode().equals(messageEvent.getRouteRule().getRouteComponent())){
+
+
+		}
+
         //特殊处理异常邮件通知收件人
         if(EventTypeEnum.ABNORMAL.getCode().equals(messageNotifyRequest.getEventParam().getEventType())){
         	//1. 将邮件接收人信息暂存到address中
-			List<UserInfo> userInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId());
-			String userStr = JSONUtil.toJsonStr(userInfoList);
+			EmailUserDto emailUserDto = new EmailUserDto();
+			List<UserInfo> senUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.SENDER.getCode());
+			List<UserInfo> ccUserInfoList = userInfoService.selectUserListByTemplateId(messageEvent.getEmailTemplate().getEmailTemplateId(),UserTypeEnum.CC.getCode());
+			emailUserDto.setSenderList(senUserInfoList);
+			emailUserDto.setCcList(ccUserInfoList);
+			String userStr = JSONUtil.toJsonStr(emailUserDto);
 			messageNotifyRequest.getEventParam().setAddress(userStr);
+		}
+		if(messageEvent.getRouteRule()==null){
+			throw new MessageNotifyException("routeRule_no_error","路由规则未配置");
 		}
         // 动态路由目标, 必须通过接口发送目标地址
         if (StringUtils.equalsIgnoreCase(messageEvent.getRouteRule().getRouteType(), RouteAddrType.DYNAMIC.getCode())
@@ -131,9 +145,7 @@ public class MessageNotifyManager {
 		if(messageEvent.getSignRule()==null){
 			throw new MessageNotifyException("signRule_no_error","签名规则未配置");
 		}
-		if(messageEvent.getRouteRule()==null){
-			throw new MessageNotifyException("routeRule_no_error","路由规则未配置");
-		}
+
 		if(messageEvent.getSmsTemplate()==null){
 			throw new MessageNotifyException("smsTemplate_no_error","短息模板规则未配置");
 		}

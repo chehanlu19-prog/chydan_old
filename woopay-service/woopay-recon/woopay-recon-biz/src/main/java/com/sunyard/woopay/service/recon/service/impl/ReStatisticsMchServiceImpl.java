@@ -66,6 +66,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 
 		boolean success = false;
 		for(CoreOrganInfo info:organList){
+			BigDecimal orderSumAmt = new BigDecimal(0);//订单总金额
 			BigDecimal platFeeAmt = new BigDecimal(0);//平台服务费
 			BigDecimal galleryFeeAmt = new BigDecimal(0);//通道手续费
 			BigDecimal actualAmt = new BigDecimal(0);//商家到账金额
@@ -85,6 +86,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				actualAmt = actualAmt.add(dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00"));
 				funderPayAmt = funderPayAmt.add(dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00"));
 				mktAmt = mktAmt.add(dtlLog.getOrderPayAjustAmt()!=null?dtlLog.getOrderPayAjustAmt():new BigDecimal("0.00"));
+				orderSumAmt = orderSumAmt.add(dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt():new BigDecimal("0.00"));
 			}
 			//计算退款的金额
 			QueryWrapper query1 = new QueryWrapper();
@@ -109,6 +111,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 			mch.setMchDataId(sequence.nextNo());
 			mch.setOrganId(info.getOrganId());
 			mch.setBillDate(billDate);
+			mch.setOrderSumAmt(orderSumAmt);
 			mch.setPlatFeeAmt(platFeeAmt);
 			mch.setGalleryFeeAmt(galleryFeeAmt);
 			mch.setActualAmt(actualAmt);
