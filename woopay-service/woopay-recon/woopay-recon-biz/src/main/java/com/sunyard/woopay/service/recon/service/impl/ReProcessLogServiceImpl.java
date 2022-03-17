@@ -21,18 +21,10 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.entity.ReOrderPlatData;
-import com.sunyard.woopay.data.entity.ReProcessDtlLog;
-import com.sunyard.woopay.data.entity.ReProcessLog;
-import com.sunyard.woopay.data.mapper.OrderLogGalleryMapper;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
-import com.sunyard.woopay.data.mapper.OrderLogSplitMapper;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
-import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
-import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
-import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
-import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -45,10 +37,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 /**
  * 对账进度表
@@ -68,9 +57,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
-
-	/*@Autowired(required = false)
-	private MessageNotifyFeign messageNotifyFeign;*/
 
 	@Autowired
 	private ReProcessDtlLogService reProcessDtlLogService;
@@ -105,7 +91,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
 				billDate = processLog.getBillDate().format(fmt);
-				checkStatus(processLog.getProcessId(),billDate);
+				checkStatus(processLog.getProcessId(),billDate,processLog);
 			}
 
 		} else {
@@ -123,8 +109,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				updateReProcessDtlLog(processId,"02","11",galleryMsg);
 			} else {
 				updateReProcessDtlLog(processId,"03","11",galleryMsg);
-				//通知
-				errorMessage(galleryMsg);
 			}
 
 			//支付数据同步
@@ -132,8 +116,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			query.eq("process_id",processId);
 			query.eq("progress","11");
 			ReProcessDtlLog dtlLog = reProcessDtlLogService.getOne(query);
+			R order = new R();
 			if("02".equals(dtlLog.getStatus())){
-				R order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
+				order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
 				if(order.getMsg()!=null){
 					orderMsg = order.getMsg();
 				}
@@ -142,8 +127,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					updateReProcessDtlLog(processId,"02","10",orderMsg);
 				} else {
 					updateReProcessDtlLog(processId,"03","10",orderMsg);
-					//通知
-					errorMessage(orderMsg);
 				}
 			}
 
@@ -157,6 +140,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				updateReProcessLog(processId,"02");
 			} else {
 				updateReProcessLog(processId,"03");
+				String errorMsg = gallery.getMsg()+order.getMsg();
+				//发送异常至消息中心
+
 			}
 
 		}
@@ -315,7 +301,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 * @param processId
 	 */
 	@Klock(keys = {"billDate"})
-	private void checkStatus(String processId,String billDate) throws InterruptedException{
+	private void checkStatus(String processId,String billDate,ReProcessLog processLog) throws InterruptedException{
 		QueryWrapper dtl = new QueryWrapper();
 		dtl.eq("process_id",processId);
 		dtl.eq("node_type","10");
@@ -330,8 +316,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			} else {
 				updateReProcessDtlLog(processId,"03","11", gallery.getMsg());
 				updateReProcessLog(processId,"03");
-				//通知
-				errorMessage(gallery.getMsg());
 			}
 			//查询通道更新情况
 			QueryWrapper reUpdateQ = new QueryWrapper();
@@ -345,10 +329,11 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					updateReProcessDtlLog(processId,"02","10"," ");
 					updateReProcessLog(processId,"02");
 				} else {
+					String errorMsg = gallery.getMsg()+order.getMsg();
 					updateReProcessDtlLog(processId,"03","10",order.getMsg());
 					updateReProcessLog(processId,"03");
-					//通知
-					errorMessage(order.getMsg());
+					//发送异常至消息中心
+
 				}
 			}
 		}
@@ -402,17 +387,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			return R.ok();
 		}
 
-	}
-
-	private void errorMessage(String errorMsg){
-		/*MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
-		Map<String,Object> templateParam = new HashMap<>();
-		templateParam.put("errorMsg",errorMsg);
-		EventParam eventParam = new EventParam();
-		eventParam.setAddress(appletUrl);
-		sendNotifyReqDto.setEventId("EventId_00004");
-		sendNotifyReqDto.setEventParam(eventParam);
-		messageNotifyFeign.sendNotify(sendNotifyReqDto, SecurityConstants.FROM_IN);*/
 	}
 
 	@Override

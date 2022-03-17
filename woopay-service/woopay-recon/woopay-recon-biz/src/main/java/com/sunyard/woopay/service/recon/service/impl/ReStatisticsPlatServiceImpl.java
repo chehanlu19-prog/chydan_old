@@ -79,7 +79,7 @@ public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMap
 		if(super.save(plat)){
 			return R.ok();
 		} else {
-			return R.failed("平台账务统计失败");
+			return R.failed("平台账务统计失败。");
 		}
 	}
 }

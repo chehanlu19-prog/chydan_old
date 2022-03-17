@@ -127,7 +127,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 		if(success){
 			return R.ok();
 		} else {
-			return R.failed("商户账务统计失败");
+			return R.failed("商户账务统计失败。");
 		}
 	}
 
