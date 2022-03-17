@@ -25,9 +25,6 @@ public class EventParam implements Serializable {
 	@ApiModelProperty(value="目标地址")
 	private String address;
 
-	@ApiModelProperty(value="通知事件类型 ：1-常规通知  2-异常通知（当为异常通知时必输2）")
-	private String eventType;
-
 	@ApiModelProperty(value="RSA密钥参数")
 	private SignRSAParam signRSAParam;
 
