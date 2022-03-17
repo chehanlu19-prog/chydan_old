@@ -2,17 +2,14 @@ package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.ReconFileEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper;
-import com.sunyard.woopay.service.order.dto.req.OrderReconQueryReqDto;
+import com.sunyard.woopay.service.recon.manager.NotifyReconManager;
 import com.sunyard.woopay.service.recon.service.*;
-import com.sunyard.woopay.service.recon.utils.FileCsvUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -21,7 +18,6 @@ import org.springframework.stereotype.Service;
 
 import java.io.*;
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
@@ -46,9 +42,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private OssService ossService;
 
 	@Autowired
-	private ReconFileService reconFileService;
-
-	@Autowired
 	private ReProcessLogService reProcessLogService;
 
 	@Autowired
@@ -68,6 +61,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 	@Autowired
 	private CoreOrganInfoMapper coreOrganInfoMapper;
+
 
 
 	@Override
@@ -116,8 +110,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//进行对账单生成
 				agencyStatement(processLog,billDay);
 			}
-		} else {
-			//通知
 		}
 	}
 
@@ -152,8 +144,13 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		//流程进度
 		if("".equals(mchMsg) && "".equals(mchCollectMsg)){
 			updateReProcessLog(processLog.getProcessId(),"02");
+			//发送通知至消息中心
+
 		} else {
 			updateReProcessLog(processLog.getProcessId(),"03");
+			String errorMsg = mchCollectMsg+mchMsg;
+			//发送异常至消息中心
+
 		}
 	}
 
@@ -335,7 +332,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			reBillRecordLog.setBillFileName(fileName);
 			reBillRecordLog.setStatus("02");
 			reBillRecordLogService.save(reBillRecordLog);
-			return  R.failed("机构对账单上传文件服务器失败");
+			return  R.failed("机构对账单上传文件服务器失败。");
 		}
 
 		// 保存机构对账单生成记录
@@ -351,7 +348,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		if(reBillRecordLogService.save(reBillRecordLog)){
 			return R.ok();
 		} else {
-			return R.failed("机构对账单生成记录失败");
+			return R.failed("机构对账单生成记录失败。");
 		}
 
 	}
@@ -456,7 +453,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			reBillRecordLog.setBillFileName(fileName);
 			reBillRecordLog.setStatus("02");
 			reBillRecordLogService.save(reBillRecordLog);
-			return  R.failed("机构对账单汇总上传文件服务器失败");
+			return  R.failed("机构对账单汇总上传文件服务器失败。");
 		}
 
 		// 保存机构对账单汇总生成记录
@@ -497,7 +494,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		if(success>0){
 			return R.ok();
 		} else {
-			return R.failed("机构对账单汇总生成记录失败");
+			return R.failed("机构对账单汇总生成记录失败。");
 		}
 
 
@@ -592,6 +589,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		ReProcessLog updateLog = new ReProcessLog();
 		updateLog.setProcessId(processId);
 		updateLog.setProcessStatus(status);
+		updateLog.setEndTime(LocalDateTime.now());
 		reProcessLogService.updateById(updateLog);
 	}
 }

@@ -132,7 +132,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 		if(success){
 			return R.ok();
 		} else {
-			return R.failed("资方账务统计失败");
+			return R.failed("资方账务统计失败。");
 		}
 	}
 }
