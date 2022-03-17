@@ -242,9 +242,13 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchLists.add("");
 				//对方账户
 				CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
-				StringBuilder customerName = new StringBuilder(custName.getCustomerName());
-				StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
-				mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"*"));
+				if(custName != null){
+					StringBuilder customerName = new StringBuilder(custName.getCustomerName());
+					StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
+					mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"*"));
+				} else {
+					mchLists.add("");
+				}
 				//订单金额
 				String orderSumAmt = dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt().toString():"0.00";
 				//商家实收
