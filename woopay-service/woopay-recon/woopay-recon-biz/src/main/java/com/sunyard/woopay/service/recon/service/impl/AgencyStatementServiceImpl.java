@@ -367,7 +367,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			if (!fileFolder.exists()) {
 				fileFolder.mkdir();
 			}
-			File file = new File("E:/Date1/"+orderDtlLog.getOrganId()+billDate+".zip");
+			File file = new File("E:/Date1/"+fileName);
 			FileOutputStream fos2 = new FileOutputStream(file);
 			ZipUtil.toZip(fileList,fos2);
 
