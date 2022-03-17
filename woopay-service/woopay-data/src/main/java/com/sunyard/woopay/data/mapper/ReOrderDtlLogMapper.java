@@ -20,6 +20,8 @@ package com.sunyard.woopay.data.mapper;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.security.core.parameters.P;
 
 import java.util.List;
 
@@ -32,5 +34,5 @@ import java.util.List;
 @Mapper
 public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
-	List<ReOrderDtlLog> getStoreId(String billDate);
+	List<ReOrderDtlLog> getStoreId(@P("billDate") String billDate, @Param("merchantId") String merchantId);
 }

@@ -57,66 +57,73 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 	@Autowired
 	private ReOrderDtlLogMapper reOrderDtlLogMapper;
 
+	@Autowired
+	private CoreOrganInfoMapper coreOrganInfoMapper;
+
 	@Override
 	public R statisticalMch(String billDate) {
 		//获取对应商户ID
-		List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate);
-		boolean success = false;
-		for(ReOrderDtlLog info:storeIds){
-			//平台服务费
-			String payPlatFeeAmt = statisticsMchMapper.getPayPlatFeeAmt(info.getStoreId(),billDate);
-			//通道手续费
-			String galleryFeeAmt = statisticsMchMapper.getPayGalleryFeeAmt(info.getStoreId(),billDate);
-			//商家实收金额
-			String payActualAmt = statisticsMchMapper.getPayActualAmt(info.getStoreId(),billDate);
-			//退款备付金
-			String payRefundPreAmt = statisticsMchMapper.getPayRefundPreAmt(info.getStoreId(),billDate);
-			//拆蛋优惠
-			String payPlatMktAmt = statisticsMchMapper.getPayPlatMktAmt(info.getStoreId(),billDate);
-			//商家优惠
-			String payMchMktAmt = "0.00";
-			//退平台服务费
-			String refPlatFeeAmt = statisticsMchMapper.getRefPlatFeeAmt(info.getStoreId(),billDate);
-			//退通道手续费
-			String refGalleryFeeAmt = statisticsMchMapper.getRefGalleryFeeAmt(info.getStoreId(),billDate);
-			//退商家实收金额
-			String refActualAmt = statisticsMchMapper.getRefActualAmt(info.getStoreId(),billDate);
-			//退拆蛋优惠
-			String refPlatMktAmt = statisticsMchMapper.getRefPlatMktAmt(info.getStoreId(),billDate);
-			//退商家优惠
-			String refMchMktAmt = "0.00";
-			//支付总金额
-			BigDecimal payOrderSumAmt = new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00").add(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
-			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
-			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
-			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
-			payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payMchMktAmt));
-			//退款总金额
-			BigDecimal refOrderSumAmt = new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00").add(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
-			refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
-			refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
-			refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refMchMktAmt));
 
-			ReStatisticsMch mch = new ReStatisticsMch();
-			mch.setMchDataId(sequence.nextNo());
-			mch.setStoreId(info.getStoreId());
-			mch.setOrganId(info.getMerchantId());
-			mch.setBillDate(billDate);
-			mch.setPayOrderSumAmt(payOrderSumAmt);
-			mch.setPayPlatFeeAmt(new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00"));
-			mch.setPayGalleryFeeAmt(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
-			mch.setPayActualAmt(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
-			mch.setPayRefundPreAmt(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
-			mch.setPayPlatMktAmt(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
-			mch.setPayMchMktAmt(new BigDecimal(payMchMktAmt));
-			mch.setRefOrderSumAmt(refOrderSumAmt);
-			mch.setRefPlatFeeAmt(new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00"));
-			mch.setRefGalleryFeeAmt(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
-			mch.setRefActualAmt(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
-			mch.setRefPlatMktAmt(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
-			mch.setRefMchMktAmt(new BigDecimal(refMchMktAmt));
-			if(super.save(mch)){
-				success = true;
+		List<CoreOrganInfo> coreOrganInfos = coreOrganInfoMapper.queryStatisticalOrderId("M");
+		boolean success = false;
+		for(CoreOrganInfo organInfo:coreOrganInfos){
+			List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate, organInfo.getOrganId());
+			for(ReOrderDtlLog info:storeIds){
+				//平台服务费
+				String payPlatFeeAmt = statisticsMchMapper.getPayPlatFeeAmt(info.getStoreId(),billDate);
+				//通道手续费
+				String galleryFeeAmt = statisticsMchMapper.getPayGalleryFeeAmt(info.getStoreId(),billDate);
+				//商家实收金额
+				String payActualAmt = statisticsMchMapper.getPayActualAmt(info.getStoreId(),billDate);
+				//退款备付金
+				String payRefundPreAmt = statisticsMchMapper.getPayRefundPreAmt(info.getStoreId(),billDate);
+				//拆蛋优惠
+				String payPlatMktAmt = statisticsMchMapper.getPayPlatMktAmt(info.getStoreId(),billDate);
+				//商家优惠
+				String payMchMktAmt = "0.00";
+				//退平台服务费
+				String refPlatFeeAmt = statisticsMchMapper.getRefPlatFeeAmt(info.getStoreId(),billDate);
+				//退通道手续费
+				String refGalleryFeeAmt = statisticsMchMapper.getRefGalleryFeeAmt(info.getStoreId(),billDate);
+				//退商家实收金额
+				String refActualAmt = statisticsMchMapper.getRefActualAmt(info.getStoreId(),billDate);
+				//退拆蛋优惠
+				String refPlatMktAmt = statisticsMchMapper.getRefPlatMktAmt(info.getStoreId(),billDate);
+				//退商家优惠
+				String refMchMktAmt = "0.00";
+				//支付总金额
+				BigDecimal payOrderSumAmt = new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00").add(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
+				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
+				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
+				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
+				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payMchMktAmt));
+				//退款总金额
+				BigDecimal refOrderSumAmt = new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00").add(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
+				refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
+				refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
+				refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refMchMktAmt));
+
+				ReStatisticsMch mch = new ReStatisticsMch();
+				mch.setMchDataId(sequence.nextNo());
+				mch.setStoreId(info.getStoreId());
+				mch.setOrganId(info.getMerchantId());
+				mch.setBillDate(billDate);
+				mch.setPayOrderSumAmt(payOrderSumAmt);
+				mch.setPayPlatFeeAmt(new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00"));
+				mch.setPayGalleryFeeAmt(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
+				mch.setPayActualAmt(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
+				mch.setPayRefundPreAmt(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
+				mch.setPayPlatMktAmt(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
+				mch.setPayMchMktAmt(new BigDecimal(payMchMktAmt));
+				mch.setRefOrderSumAmt(refOrderSumAmt);
+				mch.setRefPlatFeeAmt(new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00"));
+				mch.setRefGalleryFeeAmt(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
+				mch.setRefActualAmt(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
+				mch.setRefPlatMktAmt(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
+				mch.setRefMchMktAmt(new BigDecimal(refMchMktAmt));
+				if(super.save(mch)){
+					success = true;
+				}
 			}
 		}
 		if(success){
