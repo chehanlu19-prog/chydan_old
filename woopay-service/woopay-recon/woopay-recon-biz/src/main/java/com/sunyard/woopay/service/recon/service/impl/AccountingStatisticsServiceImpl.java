@@ -15,6 +15,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -39,17 +41,21 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 	@Autowired
 	private ReStatisticsPlatService reStatisticsPlat;
 
+
 	@Override
 	public void accountStatistics() {
 		//查询当日对账流程
 		QueryWrapper query = new QueryWrapper();
 		query.eq("recon_date", LocalDate.now());
 		ReProcessLog Log = reProcessLogService.getOne(query);
+
+		LocalDate reconDay = LocalDate.now();
+		LocalDateTime startTime = LocalDateTime.now();
+		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+
 		if(Log != null){
 			if("30".equals(Log.getProcessNode()) && "02".equals(Log.getProcessStatus())){
-				LocalDate reconDay = LocalDate.now();
-				LocalDateTime startTime = LocalDateTime.now();
-				LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
 
 				Log.setProcessNode("40");
 				Log.setProcessStatus("01");
@@ -69,18 +75,37 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				reProcessDtlLogService.save(dtlLog);//商户账务统计
 				dtlLog.setProgress("40");
 				reProcessDtlLogService.save(dtlLog);//平台账务统计*/
-
-				DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-				accountFundMchPlat(billDay.format(fmt),Log.getProcessId());
-			} else {
-				//邮件通知
+				//进行账务统计
+				accountFundMchPlat(billDay.format(fmt),Log.getProcessId(),Log);
+			} else if("40".equals(Log.getProcessNode()) && "03".equals(Log.getProcessStatus())){
+				log.info("重新进行账务统计");
+				//重新进行对账单生成
+				QueryWrapper dtlLogQuery = new QueryWrapper();
+				dtlLogQuery.eq("process_id", Log.getProcessId());
+				dtlLogQuery.eq("node_type", "40");
+				ReProcessDtlLog processDtlLog = reProcessDtlLogService.getOne(dtlLogQuery);
+				processDtlLog.setStatus("01");
+				reProcessDtlLogService.updateById(processDtlLog);
+				Log.setProcessStatus("01");
+				reProcessLogService.updateById(Log);
+				//删除账务统计数据
+				removeAccountStatiscics(billDay);
+				//重新进行账务统计
+				accountFundMchPlat(billDay.format(fmt),Log.getProcessId(),Log);
 			}
-		} else {
-			//邮件通知
 		}
 	}
 
-	private void accountFundMchPlat(String billDate,String processId){
+	private void removeAccountStatiscics(LocalDate billDay){
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		Map map = new HashMap<>();
+		map.put("bill_date",billDay.format(fmt));
+		reStatisticsPlat.removeByMap(map);
+		reStatisticsFund.removeByMap(map);
+		reStatisticsMch.removeByMap(map);
+	}
+
+	private void accountFundMchPlat(String billDate,String processId,ReProcessLog reProcessLog){
 		String fundMsg = "";
 		String mchMsg = "";
 		String platMsg = "";
@@ -122,6 +147,9 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			updateReProcessLog(processId,"02");
 		} else {
 			updateReProcessLog(processId,"03");
+			String errorMsg = fundMsg+mchMsg+platMsg;
+			//发送异常至消息中心
+
 		}
 
 	}
