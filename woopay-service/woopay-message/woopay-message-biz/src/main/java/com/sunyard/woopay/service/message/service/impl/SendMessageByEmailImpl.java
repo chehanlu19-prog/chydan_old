@@ -45,17 +45,17 @@ public class SendMessageByEmailImpl implements SendMessageByRouteService {
 				return new MessageNotifyResult(false,"邮件编号为：{"+ messageNotify.getMessageEvent().getEmailTemplateId()+"}的人员信息未配置！");
 			}
 			String[] sendUsers = new String[emailUserDto.getSenderList().size()];
-			String[] ccUsers = new String[emailUserDto.getCcList().size()];
 			for(int i=0;i<emailUserDto.getSenderList().size();i++){
 				sendUsers[i] = emailUserDto.getSenderList().get(i).getEmail();
 			}
-			for(int j=0;j<emailUserDto.getSenderList().size();j++){
-				ccUsers[j] = emailUserDto.getCcList().get(j).getEmail();
-			}
-			if(ccUsers.length ==0){
-				MailUtils.sendText(subject,emailContent,sendUsers);
-			}else{
+			if(emailUserDto.getCcList().size()>0){
+				String[] ccUsers = new String[emailUserDto.getCcList().size()];
+				for(int j=0;j<emailUserDto.getSenderList().size();j++){
+					ccUsers[j] = emailUserDto.getCcList().get(j).getEmail();
+				}
 				MailUtils.sendText(subject,emailContent,sendUsers,ccUsers);
+			}else {
+				MailUtils.sendText(subject,emailContent,sendUsers);
 			}
 			log.info("邮件发送成功...");
 			return new MessageNotifyResult(true,"邮件发送成功！");
