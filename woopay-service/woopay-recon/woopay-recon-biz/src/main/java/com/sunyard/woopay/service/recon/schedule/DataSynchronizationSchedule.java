@@ -29,7 +29,7 @@ public class DataSynchronizationSchedule {
 			String param = XxlJobHelper.getJobParam(); // 获取参数
 			String startTime = readTime(param, "startTime");
 			String endTime = readTime(param, "endTime");
-			reProcessLogService.processLogStart(startTime,endTime);
+			reProcessLogService.processLogStart(startTime,endTime,param);
 		} catch (Exception e){
 			e.printStackTrace();
 		}
