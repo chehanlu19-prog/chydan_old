@@ -111,13 +111,13 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 			mch.setMchDataId(sequence.nextNo());
 			mch.setOrganId(info.getOrganId());
 			mch.setBillDate(billDate);
-			mch.setOrderSumAmt(orderSumAmt);
-			mch.setPlatFeeAmt(platFeeAmt);
-			mch.setGalleryFeeAmt(galleryFeeAmt);
-			mch.setActualAmt(actualAmt);
-			mch.setFunderPayAmt(funderPayAmt);
-			mch.setRefundAmt(refundAmt);
-			mch.setMktAmt(mktAmt);
+//			mch.setOrderSumAmt(orderSumAmt);
+//			mch.setPlatFeeAmt(platFeeAmt);
+//			mch.setGalleryFeeAmt(galleryFeeAmt);
+//			mch.setActualAmt(actualAmt);
+//			mch.setFunderPayAmt(funderPayAmt);
+//			mch.setRefundAmt(refundAmt);
+//			mch.setMktAmt(mktAmt);
 			mch.setPendAmt(pendAmt);
 			mch.setRecvAmt(recvAmt);
 			if(super.save(mch)){
@@ -131,4 +131,9 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 		}
 	}
 
+
+	@Override
+	public CollectionPo collectSettle(String organId, String billDate) {
+		return baseMapper.calcInAmt(organId, billDate);
+	}
 }

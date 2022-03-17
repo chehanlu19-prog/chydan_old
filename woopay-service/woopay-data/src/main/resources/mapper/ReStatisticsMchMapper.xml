@@ -46,4 +46,13 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+      <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
+            <result property="count" column="COUNT"/>
+            <result property="sumAmt" column="SUM_AMT"/>
+      </resultMap>
+
+      <select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
+        SELECT count(1) as COUNT, sum(IFNULL(PAY_ORDER_SUM_AMT, 0)-IFNULL(PAY_REFUND_PRE_AMT, 0)-IFNULL(PAY_PLAT_FEE_AMT, 0)-IFNULL(PAY_GALLERY_FEE_AMT, 0)) as SUM_AMT FROM re_statistics_mch where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
+    </select>
 </mapper>

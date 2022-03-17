@@ -386,27 +386,27 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			int count2 = reOrderDtlLogService.count(mchQuery1);
 			mchLists.add(String.valueOf(count2));
 			//订单金额（元）
-			mchLists.add(rsMch.getOrderSumAmt().toString());
-			//商家实收（元）
-			mchLists.add(rsMch.getRecvAmt().toString());
-			//商家优惠（元）
-			mchLists.add(rsMch.getMktAmt().toString());
-			//拆蛋服务费（元）
-			mchLists.add(rsMch.getPlatFeeAmt().toString());
-			//收单手续费（元）
-			mchLists.add(rsMch.getGalleryFeeAmt().toString());
+//			mchLists.add(rsMch.getOrderSumAmt().toString());
+//			//商家实收（元）
+//			mchLists.add(rsMch.getRecvAmt().toString());
+//			//商家优惠（元）
+//			mchLists.add(rsMch.getMktAmt().toString());
+//			//拆蛋服务费（元）
+//			mchLists.add(rsMch.getPlatFeeAmt().toString());
+//			//收单手续费（元）
+//			mchLists.add(rsMch.getGalleryFeeAmt().toString());
 			//营销汇总笔数
 			QueryWrapper mchQuery2 = new QueryWrapper();
 			mchQuery2.eq("merchant_id",organInfo.getOrganId());
 			mchQuery2.gt("order_pay_ajust_amt",new BigDecimal(0.00));
 			int count3 = reOrderDtlLogService.count(mchQuery2);
 			list.add(mchLists);
-			R r = agencyStatementMchCollect(list,organInfo.getOrganId(),billDate,String.valueOf(count),rsMch.getRecvAmt(),String.valueOf(count2),rsMch.getRefundAmt(),String.valueOf(count3),rsMch.getMktAmt());
-			if(r.getCode() == 0){
-				success = true;
-			} else {
-				errorMsg = r.getMsg();
-			}
+//			R r = agencyStatementMchCollect(list,organInfo.getOrganId(),billDate,String.valueOf(count),rsMch.getRecvAmt(),String.valueOf(count2),rsMch.getRefundAmt(),String.valueOf(count3),rsMch.getMktAmt());
+//			if(r.getCode() == 0){
+//				success = true;
+//			} else {
+//				errorMsg = r.getMsg();
+//			}
 		}
 		if(success){
 			return R.ok();

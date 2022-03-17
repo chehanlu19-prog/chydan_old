@@ -17,9 +17,15 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.data.entity.ReStatisticsMch;
+import com.sunyard.woopay.data.po.CollectionPo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 商户账务统计数据表
@@ -30,4 +36,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch> {
 
+    CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
 }
