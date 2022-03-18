@@ -82,7 +82,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		if(billDateI != null){
+		if(!"".equals(billDateI)){
 			if(!billDateI.matches(reg())){
 				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
 			}

@@ -39,6 +39,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	@Value("${billFilePutPath}")
 	private String billFilePutPath;
 
+	@Value("${recon.mchantZipPath}")
+	private String mchantZipPath;
+
 	@Autowired
 	private OssService ossService;
 
@@ -80,12 +83,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		//查询当日进度
 		QueryWrapper query = new QueryWrapper();
 		query.eq("recon_date", LocalDate.now());
-		ReProcessLog processLog = reProcessLogService.getOne(query);
+		List<ReProcessLog> processLogList = reProcessLogService.list(query);
 		LocalDate reconDay = LocalDate.now();
 		LocalDateTime startTime = LocalDateTime.now();
-		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
-		if(processLog != null){
-			if("02".equals(processLog.getProcessStatus()) && "40".equals(processLog.getProcessNode())){
+		for(ReProcessLog processLog:processLogList) {
+			if ("02".equals(processLog.getProcessStatus()) && "40".equals(processLog.getProcessNode())) {
 				processLog.setProcessNode("50");
 				processLog.setProcessStatus("01");
 				reProcessLogService.updateById(processLog);
@@ -94,7 +96,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				dtlLog.setProcessId(processLog.getProcessId());
 				dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setNodeType("50");
-				dtlLog.setBillDate(billDay);
+				dtlLog.setBillDate(processLog.getBillDate());
 				dtlLog.setReconDate(reconDay);
 				dtlLog.setStartTime(startTime);
 				dtlLog.setStatus("01");
@@ -104,8 +106,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				dtlLog.setProgress("50");
 				reProcessDtlLogService.save(dtlLog);*///商户机构对账单生成-明细
 				//进行对账单生成
-				agencyStatement(processLog,billDay);
-			} else if("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())){
+				agencyStatement(processLog, processLog.getBillDate());
+			} else if ("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())) {
 				log.info("重新进行机构对账单生成");
 				//重新进行对账单生成
 				QueryWrapper dtlLogQuery = new QueryWrapper();
@@ -117,10 +119,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				processLog.setProcessStatus("01");
 				reProcessLogService.updateById(processLog);
 				//删除对账单生成记录
-				deleteForFileLog(billDay);
+				deleteForFileLog(processLog.getBillDate());
 				//进行对账单生成
-				agencyStatement(processLog,billDay);
+				agencyStatement(processLog, processLog.getBillDate());
 			}
+
 		}
 	}
 
@@ -384,11 +387,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			fileList.add(r1);
 			//压缩文件
 			String fileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
-			File fileFolder = new File("E:/Date1");
+			File fileFolder = new File(mchantZipPath);
 			if (!fileFolder.exists()) {
 				fileFolder.mkdir();
 			}
-			File file = new File("E:/Date1/"+fileName);
+			File file = new File(mchantZipPath+fileName);
 			FileOutputStream fos2 = new FileOutputStream(file);
 			ZipUtil.toZip(fileList,fos2);
 

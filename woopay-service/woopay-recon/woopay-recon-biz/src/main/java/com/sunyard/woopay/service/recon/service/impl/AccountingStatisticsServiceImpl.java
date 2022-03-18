@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -53,14 +54,11 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		//查询当日对账流程
 		QueryWrapper query = new QueryWrapper();
 		query.eq("recon_date", LocalDate.now());
-		ReProcessLog Log = reProcessLogService.getOne(query);
 
-		LocalDate reconDay = LocalDate.now();
-		LocalDateTime startTime = LocalDateTime.now();
-		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-
-		if(Log != null){
+		List<ReProcessLog> reProcessLogList = reProcessLogService.list(query);
+		for(ReProcessLog Log:reProcessLogList){
+			LocalDateTime startTime = LocalDateTime.now();
+			DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 			if("30".equals(Log.getProcessNode()) && "02".equals(Log.getProcessStatus())){
 
 				Log.setProcessNode("40");
@@ -71,8 +69,8 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				dtlLog.setProcessId(Log.getProcessId());
 				dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setNodeType("40");
-				dtlLog.setBillDate(billDay);
-				dtlLog.setReconDate(reconDay);
+				dtlLog.setBillDate(Log.getBillDate());
+				dtlLog.setReconDate(LocalDate.now());
 				dtlLog.setStartTime(startTime);
 				dtlLog.setStatus("01");
 				dtlLog.setProgress("42");
@@ -82,7 +80,7 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				dtlLog.setProgress("40");
 				reProcessDtlLogService.save(dtlLog);//平台账务统计*/
 				//进行账务统计
-				accountFundMchPlat(billDay.format(fmt),Log.getProcessId(),Log);
+				accountFundMchPlat(Log.getBillDate().format(fmt),Log.getProcessId(),Log);
 			} else if("40".equals(Log.getProcessNode()) && "03".equals(Log.getProcessStatus())){
 				log.info("重新进行账务统计");
 				//重新进行对账单生成
@@ -95,11 +93,18 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				Log.setProcessStatus("01");
 				reProcessLogService.updateById(Log);
 				//删除账务统计数据
-				removeAccountStatiscics(billDay);
+				removeAccountStatiscics(Log.getBillDate());
 				//重新进行账务统计
-				accountFundMchPlat(billDay.format(fmt),Log.getProcessId(),Log);
+				accountFundMchPlat(Log.getBillDate().format(fmt),Log.getProcessId(),Log);
 			}
+
 		}
+
+//		ReProcessLog Log = reProcessLogService.getOne(query);
+
+
+
+
 	}
 
 	private void removeAccountStatiscics(LocalDate billDay){
