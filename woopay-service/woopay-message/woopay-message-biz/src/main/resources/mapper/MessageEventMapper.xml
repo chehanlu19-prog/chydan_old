@@ -79,6 +79,14 @@
 		  <result property="templateContent" column="template_content"/>
 		  <result property="metaData" column="meta_data"/>
 	  </association>
+	  <association property="emailTemplate" javaType="com.sunyard.woopay.service.message.entity.EmailTemplate">
+		  <id property="emailTemplateId" column="email_template_id"/>
+		  <result property="templateName" column="template_name"/>
+		  <result property="subject" column="subject"/>
+		  <result property="functionType" column="function_type"/>
+		  <result property="functionDescript" column="function_descript"/>
+		  <result property="templateContent" column="template_content"/>
+	  </association>
   </resultMap>
 
 
@@ -97,7 +105,9 @@
 
 		f.template_name,f.template_content,f.meta_data
 
-		FROM message_event m,encrypt_rule a,sign_rule b,retry_rule c,data_rule d,route_rule e,sms_template f
+		g.templateName,g.subject,g.functionType,g.functionDescript,g.templateContent
+
+		FROM message_event m,encrypt_rule a,sign_rule b,retry_rule c,data_rule d,route_rule e,sms_template f,email_template g
 
 		WHERE m.encrypt_rule_id=a.encrypt_rule_id
 		  AND m.sign_rule_id=b.sign_rule_id
@@ -105,6 +115,7 @@
 		  AND m.data_rule_id=d.data_rule_id
 		  AND m.route_rule_id=e.route_rule_id
 		  AND m.template_id=f.template_id
+		  AND m.email_template_id=g.email_template_id
 		  AND m.event_id=#{eventId}
 	</select>
 

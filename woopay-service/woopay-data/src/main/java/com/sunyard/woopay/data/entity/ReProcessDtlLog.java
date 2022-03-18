@@ -24,7 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -42,15 +43,9 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
-     */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
-
-    /**
      * 节点编号
      */
+	@TableId
     @ApiModelProperty(value="节点编号")
     private String nodeId;
 
@@ -70,13 +65,13 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
      * 账单日期
      */
     @ApiModelProperty(value="账单日期")
-    private LocalDateTime billDate;
+    private LocalDate billDate;
 
     /**
      * 执行日期
      */
     @ApiModelProperty(value="执行日期")
-    private LocalDateTime reconDate;
+    private LocalDate reconDate;
 
     /**
      * 执行开始时间

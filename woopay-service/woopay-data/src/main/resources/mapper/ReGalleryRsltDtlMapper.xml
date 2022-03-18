@@ -24,16 +24,20 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReGalleryRsltDtlMapper">
 
   <resultMap id="reGalleryRsltDtlMap" type="com.sunyard.woopay.data.entity.ReGalleryRsltDtl">
-                  <id property="id" column="id"/>
-                        <result property="galleryDtlId" column="gallery_dtl_id"/>
+                  <!--<id property="id" column="id"/>-->
+                        <id property="galleryDtlId" column="gallery_dtl_id"/>
                         <result property="nodeId" column="node_id"/>
                         <result property="processId" column="process_id"/>
+	                    <result property="reconDate" column="recon_date"/>
+						<result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>
                         <result property="orderType" column="order_type"/>
                         <result property="splitType" column="split_type"/>
                         <result property="platLogId" column="plat_log_id"/>
                         <result property="galleryOrderId" column="gallery_order_id"/>
-                        <result property="galleryFeeAmt" column="gallery_fee_amt"/>
+	                    <result property="productType" column="product_type"/>
+	                    <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
+	                    <result property="galleryFeeAmt" column="gallery_fee_amt"/>
                         <result property="trxAmt" column="trx_amt"/>
                         <result property="actualAmt" column="actual_amt"/>
                         <result property="trxStatus" column="trx_status"/>

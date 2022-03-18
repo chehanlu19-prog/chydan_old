@@ -45,13 +45,14 @@ public class ReGalleryRsltDtl extends Model<ReGalleryRsltDtl> {
     /**
      * 主键
      */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
+//    @TableId
+//    @ApiModelProperty(value="主键")
+//    private Long id;
 
     /**
      * 通道对账明细编号
      */
+    @TableId
     @ApiModelProperty(value="通道对账明细编号")
     private String galleryDtlId;
 
@@ -66,6 +67,18 @@ public class ReGalleryRsltDtl extends Model<ReGalleryRsltDtl> {
      */
     @ApiModelProperty(value="对账进度编号")
     private String processId;
+
+	/**
+	 * 对账日期
+	 */
+	@ApiModelProperty(value="对账日期")
+	private String reconDate;
+
+	/**
+	 * 账单日期
+	 */
+	@ApiModelProperty(value="账单日期")
+	private String billDate;
 
     /**
      * 订单号
@@ -96,6 +109,18 @@ public class ReGalleryRsltDtl extends Model<ReGalleryRsltDtl> {
      */
     @ApiModelProperty(value="通道流水号")
     private String galleryOrderId;
+
+	/**
+	 * 通道产品类型
+	 */
+	@ApiModelProperty(value="通道产品类型")
+	private String productType;
+
+	/**
+	 * 原交易流水号
+	 */
+	@ApiModelProperty(value="原交易流水号")
+	private String oriGalleryOrderId;
 
     /**
      * 通道手续费

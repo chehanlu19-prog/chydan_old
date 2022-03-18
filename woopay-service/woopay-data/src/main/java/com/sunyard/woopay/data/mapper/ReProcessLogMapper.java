@@ -17,9 +17,16 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.req.ReProcessReqDto;
+import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.data.entity.ReProcessLog;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 对账进度表
@@ -30,4 +37,7 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ReProcessLogMapper extends WoopayBaseMapper<ReProcessLog> {
 
+	List<ReProcessLog> queryGalleryReconData(String reconDate);
+
+	IPage<ReProcessRespDto> queryReprocessList(Page page, @Param("reProcessReqDto") ReProcessReqDto reProcessReqDto);
 }

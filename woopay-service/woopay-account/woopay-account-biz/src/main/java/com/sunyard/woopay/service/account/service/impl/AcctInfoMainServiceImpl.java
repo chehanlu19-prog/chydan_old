@@ -21,6 +21,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.exception.OrderPayDealException;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -28,13 +31,18 @@ import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.mapper.AcctInfoElecBookMapper;
 import com.sunyard.woopay.data.mapper.AcctInfoMainMapper;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
+import com.sunyard.woopay.service.account.dto.req.AcctInfoReqDto;
+import com.sunyard.woopay.service.account.dto.resp.AcctInfoRespDto;
+import com.sunyard.woopay.service.account.exception.AccountException;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
+import com.sunyard.woopay.service.channel.dto.request.UserInfoQueryDto;
+import com.sunyard.woopay.service.channel.dto.response.UserInfoQuerResDto;
+import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -48,6 +56,9 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 
 	@Autowired
 	private AcctInfoElecBookMapper acctInfoElecBookMapper;
+
+	@Autowired
+	private CpcnServiceFeign cpcnServiceFeign;
 
     @Override
     public Boolean insert(AcctInfoMain acctInfoMain) {
@@ -81,7 +92,8 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 		return pageList.setRecords(list);
 	}
 
-	public Page<AcctInfoMainBookDto> pageInfoMorF(Page page,AcctInfoMainBookDto acctInfoMainBookDto) throws Exception {
+	@Override
+	public Page<AcctInfoMainBookDto> pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMainBookDto) throws Exception {
 		//获取登录的用户信息
 		WoopayUser woopayUser= SecurityUtils.getUser();
 		if(StringUtils.isEmpty(woopayUser.getOrganId())){
@@ -106,5 +118,29 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 		queryWrapper.eq("blng_src_tp", blngSrcTp);
 		queryWrapper.eq("gallery_id", galleryId);
 		return super.getOne(queryWrapper);
+	}
+
+
+	/**
+	 * 外部账户余额信息查询
+	 * @param outUserId
+	 * @return
+	 */
+	@Override
+	public R<AcctInfoRespDto> queryAcctBanlance(String outUserId) {
+		UserInfoQueryDto userInfoQueryDto = new UserInfoQueryDto();
+		userInfoQueryDto.setUserID(outUserId);
+		AcctInfoRespDto acctInfoRespDto = null;
+		try {
+			R<UserInfoQuerResDto> result = cpcnServiceFeign.userInfoQuery(userInfoQueryDto);
+			if(result.isFail()){
+				throw new AccountException("req_channel_cpcn_error",result.getMsg());
+			}
+			acctInfoRespDto = BeanUtils.copyProperties(result.getData(),AcctInfoRespDto.class);
+		}catch (Exception e){
+			log.error("请求渠道查询外部账户信息出现异常，异常信息：{}",e);
+			return R.failed(e.getMessage());
+		}
+		return R.ok(acctInfoRespDto);
 	}
 }
