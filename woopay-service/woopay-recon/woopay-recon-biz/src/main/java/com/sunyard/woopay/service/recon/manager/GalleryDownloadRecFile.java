@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.recon.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
@@ -42,7 +43,6 @@ import java.util.List;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class GalleryDownloadRecFile {
 
 	@Autowired(required=false)
@@ -58,14 +58,17 @@ public class GalleryDownloadRecFile {
 	@Autowired
 	private FileUtil fileUtil;
 
-/*
 	@Value("${envir}")
 	private String envir;
-*/
 
-	private final ReProcessDtlLogService reProcessDtlLogService;
-	private final ReGalleryBillDataService reGalleryBillDataService;
-	private final ReBillRecordLogService reBillRecordLogService;
+	@Autowired
+	private ReProcessDtlLogService reProcessDtlLogService;
+
+	@Autowired
+	private ReGalleryBillDataService reGalleryBillDataService;
+
+	@Autowired
+	private ReBillRecordLogService reBillRecordLogService;
 
 	/**
 	 * 下载通道对账文件
@@ -126,7 +129,7 @@ public class GalleryDownloadRecFile {
 			StatementDownloadDto downloadDto = new StatementDownloadDto();
 			downloadDto.setBillDate(billDate);
 			log.info("调中金接口，下载通道对账文件入参:{}",downloadDto);
-			R<StatementDownloadResDto> result = cpcnServiceFeign.statementDownload(downloadDto);
+			R<StatementDownloadResDto> result = cpcnServiceFeign.statementDownload(downloadDto, SecurityConstants.FROM_IN);
 			log.info("调中金接口，下载通道对账文件出参:{}",result);
 			if(!result.isSuccess()){
 				log.info("下载对账文件失败");
@@ -257,32 +260,14 @@ public class GalleryDownloadRecFile {
 			//可以读取一整行数据。一直读，读到回车换行为止。
 			if(fileNm.contains("_Item_"+billDate)){
 				int i = 0;
-			/*	boolean flag=false;
-				int j = 0;*/
-				while((line = br.readLine()) != null){
-					i = i+1;
-					if(i<=3){
+				while((line = br.readLine()) != null) {
+					i++;
+					if (i <= 3) {//忽略前3行内容
 						continue;
 					}
 					List<String> dataList = new ArrayList();
 					String[] split = line.split(",");
-					dataList.add(split[0].trim());             //交易时间
-					dataList.add(split[1].trim());             //交易类型
-					dataList.add(split[2].trim());             //产品类型
-					dataList.add(split[3].trim());             //交易流水号
-					dataList.add(split[4].trim());             //交易金额
-					dataList.add(split[5].trim());             //交易状态
-					dataList.add(split[6].trim());             //原交易流水号
-					dataList.add(split[7].trim());             //结算标识
-					dataList.add(split[8].trim());             //结算金额
-					dataList.add(split[11].trim());            //支付平台应收服务费
-					dataList.add(split[12].trim());            //支付平台应退服务费
-					dataLists.add(dataList);
-				/*	if(split[13].trim() !=null && "sit".equals(split[13].trim())){
-						flag = true;
-						j = 1;
-					}
-					if(j==1 ||(flag && (split[13].trim() ==null))){
+					if (envir.equals(split[13].trim())) {
 						dataList.add(split[0].trim());             //交易时间
 						dataList.add(split[1].trim());             //交易类型
 						dataList.add(split[2].trim());             //产品类型
@@ -295,12 +280,9 @@ public class GalleryDownloadRecFile {
 						dataList.add(split[11].trim());            //支付平台应收服务费
 						dataList.add(split[12].trim());            //支付平台应退服务费
 						dataLists.add(dataList);
-						j++;
-					}else{
-						flag = false;
-					}*/
+						fileDataLists.add(dataLists);
+					}
 				}
-				fileDataLists.add(dataLists);
 			}
 			//释放资源
 			br.close();
