@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.NumberUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReBillRecordLog;
@@ -267,7 +268,7 @@ public class GalleryDownloadRecFile {
 					}
 					List<String> dataList = new ArrayList();
 					String[] split = line.split(",");
-					//if (split[13].trim() !=null && "".equals(split[13].trim()) && envir.equals(split[13].trim())) {
+					if (split.length>13 && StringUtils.isNotEmpty(split[13].trim()) && envir.equals(split[13].trim())) {
 						dataList.add(split[0].trim());             //交易时间
 						dataList.add(split[1].trim());             //交易类型
 						dataList.add(split[2].trim());             //产品类型
@@ -281,7 +282,7 @@ public class GalleryDownloadRecFile {
 						dataList.add(split[12].trim());            //支付平台应退服务费
 						dataLists.add(dataList);
 						fileDataLists.add(dataLists);
-					//}
+					}
 				}
 			}
 			//释放资源
