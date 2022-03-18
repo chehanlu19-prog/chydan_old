@@ -43,9 +43,6 @@ public class GalleryReconSchedule {
 	@Autowired
 	private GalleryDownloadRecFile galleryDownloadRecFile;
 
-	@Value("${recon.envir}")
-	private String envir;
-
 	@Value("${recon.pageUrl}")
 	private String pageUrl;
 

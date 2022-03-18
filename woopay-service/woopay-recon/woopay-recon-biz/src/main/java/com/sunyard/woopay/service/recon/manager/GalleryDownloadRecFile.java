@@ -58,7 +58,7 @@ public class GalleryDownloadRecFile {
 	@Autowired
 	private FileUtil fileUtil;
 
-	@Value("${envir}")
+	@Value("${recon.envir}")
 	private String envir;
 
 	@Autowired
