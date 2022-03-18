@@ -22,7 +22,6 @@ import com.sunyard.woopay.service.recon.service.ReBillRecordLogService;
 import com.sunyard.woopay.service.recon.service.ReGalleryBillDataService;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.utils.FileUtil;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -85,7 +84,8 @@ public class GalleryDownloadRecFile {
 		}
 		//存文件到临时目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
-		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
+		//String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
+		String filePath = "/home/paymng/reconfile/";
 		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//判断节点类型，处理不同通道的数据解析
 		switch (ReconProcessNodeEnum.get(reProcessDtlLog.getNodeType())) {
@@ -219,7 +219,8 @@ public class GalleryDownloadRecFile {
 		}
 		//存文件的目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-		String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
+		//String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
+		String filePath = "/home/paymng/reconfile/";
 		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//解压对账文件
 		List<String> fileList = fileUtil.upZip(filePath+fileName,filePath);
