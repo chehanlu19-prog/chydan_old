@@ -18,14 +18,12 @@ import org.springframework.stereotype.Service;
 
 import java.io.*;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -173,7 +171,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 * @param billDate
 	 * @return
 	 */
-	private R getAgencyStatementMch(String billDate) throws FileNotFoundException {
+	private R getAgencyStatementMch(String billDate) throws Exception {
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
 		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		for(CoreOrganInfo orderDtlLog:organList){
@@ -235,15 +233,17 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				}
 
 				//结算状态
-				if("01".equals(dtlLog.getReconStatus())){
-					mchLists.add("已结算");
+				if("02".equals(dtlLog.getReconStatus())){
+					mchLists.add("结算成功");
 				} else {
 					mchLists.add("结算中");
 				}
 				//创建时间
 				mchLists.add(smf.format(dtlLog.getCreatedTime()));
 				//完成时间
-				mchLists.add(dtlLog.getTrxPayTime());
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				Date time = sdf.parse(dtlLog.getTrxPayTime());
+				mchLists.add(sdf.format(time));
 				//门店
 				mchLists.add(dtlLog.getStoreId());
 				mchLists.add(dtlLog.getStoreName());
@@ -316,13 +316,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 				//交易订单总笔数
 				QueryWrapper mchQuery = new QueryWrapper();
-				mchQuery.eq("merchant_id",store.getStoreId());
+				mchQuery.eq("store_id",store.getStoreId());
+				mchQuery.ne("order_type","02");
+				mchQuery.eq("bill_date",billDate);
 				payCnt = reOrderDtlLogService.count(mchQuery);
 				mchLists.add(String.valueOf(payCnt));
 				//退款订单总笔数
 				QueryWrapper mchQuery1 = new QueryWrapper();
-				mchQuery1.eq("merchant_id",store.getStoreId());
+				mchQuery1.eq("store_id",store.getStoreId());
 				mchQuery1.eq("order_type","02");
+				mchQuery1.eq("bill_date",billDate);
 				refundCnt = reOrderDtlLogService.count(mchQuery1);
 				mchLists.add(String.valueOf(refundCnt));
 				//订单金额（元）
@@ -369,7 +372,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			List<File> fileList = new ArrayList<>();
 			fileList.add(r);
 			fileList.add(r1);
-			//压缩
+			//压缩文件
 			String fileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
 			File fileFolder = new File("E:/Date1");
 			if (!fileFolder.exists()) {
@@ -379,7 +382,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			FileOutputStream fos2 = new FileOutputStream(file);
 			ZipUtil.toZip(fileList,fos2);
 
-
+			//上传
 			DateTimeFormatter smf1 = DateTimeFormatter.ofPattern("yyyyMMdd");
 			boolean flag = ossService.upload(fileName, file);
 			if(! flag){
@@ -432,12 +435,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 */
 	private File agencyStatementMch(List<List<String>> exportData,String organId,String billDate){
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		LocalDate bill = LocalDate.parse(billDate, fmt);
-		LocalDateTime reconE = LocalDateTime.now();
-		LocalDateTime reconS = LocalDateTime.now().minus(Period.ofDays(1));
-		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-		String reconDateE = dtf.format(reconE);
-		String reconDateS = dtf.format(reconS);
+		LocalDateTime recon = LocalDateTime.now();
+		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		String reconDateE = dtf.format(recon) + " 23:59:59";
+		String reconDateS = dtf.format(recon) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(billFilePutPath).toString();
 		// 创建商户对账单文件生成存放目录
@@ -452,37 +453,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务明细列表");
 
 		return tempfile;
-		// 上传文件服务器
-		/*boolean flag = ossService.upload(fileName, tempfile);
-		if(! flag){
-			ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
-			reBillRecordLog.setOrganId(organId);
-			reBillRecordLog.setBillDate(bill);
-			reBillRecordLog.setRecorddate(LocalDate.now());
-			reBillRecordLog.setBillType("04");
-			reBillRecordLog.setFileType("01");
-			reBillRecordLog.setBillFileName(fileName);
-			reBillRecordLog.setStatus("02");
-			reBillRecordLogService.save(reBillRecordLog);
-			return  R.failed("机构对账单上传文件服务器失败。");
-		}*/
-
-		// 保存机构对账单生成记录
-		/*ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
-		reBillRecordLog.setOrganId(organId);
-		reBillRecordLog.setBillDate(bill);
-		reBillRecordLog.setRecorddate(LocalDate.now());
-		reBillRecordLog.setBillType("04");
-		reBillRecordLog.setFileType("01");
-		reBillRecordLog.setBillFileName(fileName);
-		reBillRecordLog.setStatus("01");
-
-		if(reBillRecordLogService.save(reBillRecordLog)){
-			return R.ok();
-		} else {
-			return R.failed("机构对账单生成记录失败。");
-		}*/
-
 	}
 
 	/**
@@ -491,12 +461,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 */
 	private File agencyStatementMchCollect(List<List<String>> exportData, String organId, String billDate){
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		LocalDate bill = LocalDate.parse(billDate, fmt);
-		LocalDateTime reconE = LocalDateTime.now();
-		LocalDateTime reconS = LocalDateTime.now().minus(Period.ofDays(1));
-		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-		String reconDateE = dtf.format(reconE);
-		String reconDateS = dtf.format(reconS);
+		LocalDateTime recon = LocalDateTime.now();
+		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		String reconDateE = dtf.format(recon) + " 23:59:59";
+		String reconDateS = dtf.format(recon) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(billFilePutPath).toString();
 		// 创建商户对账单文件生成存放目录
@@ -509,33 +477,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String titleOne = "#拆蛋业务汇总查询";
 		String titles = "门店编号,门店名称,交易订单总笔数,退款订单总笔数,订单金额（元）,商家实收（元）,商家优惠（元）,拆蛋服务费（元）,收单手续费（元）";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务汇总列表");
-
-
-		// 上传文件服务器
-		/*boolean flag = ossService.upload(fileName, tempfile);
-		if(! flag){
-			ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
-			reBillRecordLog.setOrganId(organId);
-			reBillRecordLog.setBillDate(bill);
-			reBillRecordLog.setRecorddate(LocalDate.now());
-			reBillRecordLog.setBillType("05");
-			reBillRecordLog.setFileType("01");
-			reBillRecordLog.setBillFileName(fileName);
-			reBillRecordLog.setStatus("02");
-			reBillRecordLogService.save(reBillRecordLog);
-			return  R.failed("机构对账单汇总上传文件服务器失败。");
-		}
-
-		// 保存机构对账单汇总生成记录
-		ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
-		reBillRecordLog.setOrganId(organId);
-		reBillRecordLog.setBillDate(bill);
-		reBillRecordLog.setRecorddate(LocalDate.now());
-		reBillRecordLog.setBillType("05");
-		reBillRecordLog.setFileType("01");
-		reBillRecordLog.setBillFileName(fileName);
-		reBillRecordLog.setStatus("01");
-		reBillRecordLogService.save(reBillRecordLog);*/
 
 		return tempfile;
 	}
