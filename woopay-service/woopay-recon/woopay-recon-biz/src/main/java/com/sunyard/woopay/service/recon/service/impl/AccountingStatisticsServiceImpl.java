@@ -2,9 +2,12 @@ package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
+import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +43,9 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 
 	@Autowired
 	private ReStatisticsPlatService reStatisticsPlat;
+
+	@Autowired
+	private SendMessageNotify sendMessageNotify;
 
 
 	@Override
@@ -149,7 +155,12 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			updateReProcessLog(processId,"03");
 			String errorMsg = fundMsg+mchMsg+platMsg;
 			//发送异常至消息中心
-
+			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+			messageNotifyDto.setEventId("EventId_00012");
+			messageNotifyDto.setEventType("2");
+			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ACCT_STATI.getMsg());
+			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		}
 
 	}
