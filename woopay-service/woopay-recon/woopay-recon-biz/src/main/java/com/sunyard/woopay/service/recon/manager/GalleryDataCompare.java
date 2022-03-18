@@ -236,8 +236,8 @@ public class GalleryDataCompare {
 		}
 		// 保存本地差集数据至对账结果明细
 		saveBoaDiffListData(galleryLocalDiffList, reProcessDtlLog,"S");
-		// 保存账单差集数据至对账结果明细
-		saveBoaDiffListData(galleryOuterDiffList, reProcessDtlLog,"T");
+		// 保存账单差集数据至对账结果明细 todo 未区分环境，所以通道的单边丢弃调
+		//saveBoaDiffListData(galleryOuterDiffList, reProcessDtlLog,"T");
 	}
 
 	private List<ReGalleryRsltDtl> convertGalleryDiffSet(String diffSet,ReProcessDtlLog reProcessDtlLog){
