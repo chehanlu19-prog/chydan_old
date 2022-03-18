@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.core.service;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.data.po.CustResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
 import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -14,7 +15,7 @@ import com.sunyard.woopay.data.po.CustNameResultDto;
  **/
 public interface CustomerService {
 
-    ApiRespDto<ApiRespContentDto> sync(ApiReqDto<CustomerSyncDto> apiReqDto);
+    ApiRespDto<ApiRespContentDto>  sync(ApiReqDto<CustomerSyncDto> apiReqDto);
 
     ApiRespDto<ApiRespContentDto> auth(ApiReqDto<CustomerAuthDto> apiReqDto);
 
@@ -23,4 +24,10 @@ public interface CustomerService {
     ApiRespDto<CustomerResultDto> query(ApiReqDto<CustomerQueryDto> apiReqDto);
 
     CustNameResultDto queryCustNameById(String customerId);
+
+    ApiRespDto<ApiRespContentDto> authRisk(ApiReqDto<CustomerAuthDto> apiReqDto);
+
+    ApiRespDto<ApiRespContentDto> faceRisk(ApiReqDto<CustomerFaceDto> apiReqDto);
+
+    ApiRespDto<CustResultDto> queryRisk(ApiReqDto<CustomerQueryDto> apiReqDto);
 }
