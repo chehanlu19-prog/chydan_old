@@ -16,6 +16,9 @@ public class RiskSpendReqDto {
 	@ApiModelProperty(value="订单号")
 	private String orderId;
 
+	@ApiModelProperty(value="支付场景")
+	private String bizScenes;
+
 	@ApiModelProperty(value="是否分期")
 	private String canStage;
 

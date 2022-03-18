@@ -306,6 +306,11 @@ public class OrderLogPay extends Model<OrderLogPay> {
      */
     @ApiModelProperty(value = "额度更新状态")
     private String quotaUpdateStatus;
+	/**
+	 * 支用状态
+	 */
+	@ApiModelProperty(value = "支用状态")
+	private String riskSpendStatus;
     /**
      * 创建时间
      */
