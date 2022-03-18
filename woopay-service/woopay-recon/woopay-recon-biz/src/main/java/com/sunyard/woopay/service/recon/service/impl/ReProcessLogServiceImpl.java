@@ -110,7 +110,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			String orderMsg = "";
 			String galleryMsg = "";
 			//新建对账进度及对账节点明细
-			String processId = startNewReProcessLog();
+			String processId = startNewReProcessLog(billDate);
 			//通道数据同步
 			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId,billDate);
 			if(gallery.getMsg()!=null){
@@ -242,11 +242,13 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	/**
 	 * 新建对账进度及对账节点明细
 	 */
-	private String startNewReProcessLog() {
+	private String startNewReProcessLog(String billDateO) {
 		String processId = sequence.nextNo();
 		LocalDate reconDay = LocalDate.now();
 		LocalDateTime startTime = LocalDateTime.now();
-		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
+
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		LocalDate billDay = LocalDate.parse(billDateO,fmt);
 		//新增对账进度
 		ReProcessLog processLog = new ReProcessLog();
 		processLog.setProcessId(processId);
