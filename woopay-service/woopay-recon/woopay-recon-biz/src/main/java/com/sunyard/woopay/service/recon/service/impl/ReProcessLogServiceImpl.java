@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
@@ -71,11 +72,17 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	private OrderLogPayMapper orderLogPayMapper;
 
 	@Override
-	public void processLogStart(String startTime,String endTime) throws InterruptedException{
+	public void processLogStart(String startTime,String endTime,String billDateI) throws InterruptedException{
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String billDate = fmt.format(LocalDateTime.now().minus(Period.ofDays(1)));
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		if(billDateI != null){
+			if(!billDateI.matches(reg())){
+				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
+			}
+		} else {
+			billDateI = fmt.format(LocalDate.now().minus(Period.ofDays(1)));
+		}
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
 		}
@@ -83,14 +90,17 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		syncNextDayStatus();
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("recon_date",LocalDate.now());
+		queryWrapper.eq("bill_date",billDateI);
 		ReProcessLog processLog = super.getOne(queryWrapper);
+		LocalDate LbillDate = LocalDate.parse(billDateI,fmt);
+		DateTimeFormatter fmt1 = DateTimeFormatter.ofPattern("yyyyMMdd");
+		String billDate = fmt1.format(LbillDate);
 		//存在对账记录
 		if(processLog != null){
 			//查询同步节点
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
-				billDate = processLog.getBillDate().format(fmt);
+				billDate = processLog.getBillDate().format(fmt1);
 				checkStatus(processLog.getProcessId(),billDate,processLog);
 			} else {
 				log.info("=========》数据同步存在当前日期进度。");
@@ -396,5 +406,11 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Override
 	public List<ReProcessLog> queryOrderReconData(String reconDate) {
 		return baseMapper.queryOrderReconData(reconDate);
+	}
+
+	private String reg(){
+		return "(([0-9]{3}[1-9]|[0-9]{2}[1-9][0-9]{1}|[0-9]{1}[1-9][0-9]{2}|[1-9][0-9]{3})-(((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01]))|\n" +
+				"((0[469]|11)-(0[1-9]|[12][0-9]|30))|(02-(0[1-9]|[1][0-9]|2[0-8]))))|((([0-9]{2})(0[48]|[2468][048]|[13579][26])|\n" +
+				"((0[48]|[2468][048]|[3579][26])00))-02-29)$";
 	}
 }
