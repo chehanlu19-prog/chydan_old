@@ -13,8 +13,8 @@
         @current-change="currentChange">
         <template slot="processNode2" slot-scope="scope">
             <div>
-              <el-button v-if="scope.row.processStatus==='03'&&(scope.row.processNode==='02'||scope.row.processNode==='03')" type="text" @click="handleProcessNode(scope.row)">{{processStatusDicData[scope.row.processNode]}}</el-button>
-              <span v-else>{{processStatusDicData[scope.row.processNode]}}</span>
+              <el-button v-if="scope.row.processStatus==='03'&&(scope.row.processNode==='20'||scope.row.processNode==='30')" type="text" @click="handleProcessNode(scope.row)">{{processNodeDicData[scope.row.processNode]}}</el-button>
+              <span v-else>{{processNodeDicData[scope.row.processNode]}}</span>
             </div>
         </template>
       </avue-crud>
@@ -43,12 +43,11 @@
         tableLoading: false,
         tableOption: tableOption,
         processNodeDicData:{
-          '01':'数据同步',
-          '02':'通道对账',
-          '03':'订单对账',
-          '04':'账务统计',
-          '05':'机构对账单生成',
-          '06':'商户资金结算',
+          '10':'数据同步',
+          '20':'中金通道对账',
+          '30':'订单对账',
+          '40':'账务统计',
+          '50':'机构对账单生成'
         },
         processStatusDicData:{
           '01':'执行中',
@@ -62,7 +61,7 @@
     },
     methods: {
       handleProcessNode(row){
-        const path = row.processNode === '02' ? '/error/channelrecon/index':'/error/billrecon/index'
+        const path = row.processNode === '20' ? '/error/channelrecon/index':'/error/billrecon/index'
         console.log(row.processId)
         this.$router.push({
           path,

@@ -1,23 +1,19 @@
 const processNodeDicData = [{
   label: '数据同步',
-  value: '01'
+  value: '10'
 }, {
-  label: '通道对账',
-  value: '02'
+  label: '中金通道对账',
+  value: '20'
 }, {
   label: '订单对账',
-  value: '03'
+  value: '30'
 }, {
   label: '账务统计',
-  value: '04'
+  value: '40'
 }, {
   label: '机构对账单生成',
-  value: '05'
-}, {
-  label: '商户资金结算',
-  value: '06'
+  value: '50'
 }]
-
 const processStatusDicData = [{
   label: '执行中',
   value: '01'
