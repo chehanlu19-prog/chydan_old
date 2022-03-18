@@ -223,4 +223,9 @@ public class OrderLogSplit extends Model<OrderLogSplit> {
     @ApiModelProperty(value="备用4")
     private Object reserve4;
 
+	/**
+	 * 交易完成时间
+	 */
+	@ApiModelProperty(value="交易完成时间")
+	private String trxPayTime;
 }

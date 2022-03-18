@@ -68,6 +68,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     @ApiModelProperty(value="对账日期")
     private String billDate;
 
+	/**
+	 * 对账状态
+	 */
+	@ApiModelProperty(value="对账状态")
+	private String reconStatus;
+
     /**
      * 订单号
      */
@@ -121,6 +127,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
 	 */
 	@ApiModelProperty(value="原交易流水号")
 	private String oriGalleryOrderId;
+
+	/**
+	 * 交易完成时间
+	 */
+	@ApiModelProperty(value="交易完成时间")
+	private String trxPayTime;
 
     /**
      * 交易状态

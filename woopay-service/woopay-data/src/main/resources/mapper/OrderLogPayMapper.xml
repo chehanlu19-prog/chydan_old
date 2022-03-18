@@ -95,6 +95,7 @@
 		<result property="sourceId" column="SOURCE_ID"/>
 		<result property="staffId" column="STAFF_ID"/>
 		<result property="quantity" column="QUANTITY"/>
+		<result property="riskSpendStatus" column="RISK_SPEND_STATUS"/>
 
 	</resultMap>
     <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
@@ -132,5 +133,13 @@
 				and merchant_id = #{orderLogPay.merchantId}
 			</if>
 		</where>
+	</select>
+
+	<select id="getSyncStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select * from order_log_pay where order_id = #{orderId}
+	</select>
+
+	<select id="getExceSubject" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select * from order_log_pay where order_id = #{refundOriOrderId}
 	</select>
 </mapper>

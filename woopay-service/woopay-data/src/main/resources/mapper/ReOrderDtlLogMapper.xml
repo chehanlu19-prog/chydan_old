@@ -63,5 +63,15 @@
                         <result property="handlerStatus" column="handler_status"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
+                        <result property="trxPayTime" column="trx_pay_time"/>
+                        <result property="refundType" column="refund_type"/>
+                        <result property="payType" column="pay_type"/>
+                        <result property="prntOrderId" column="prnt_order_id"/>
             </resultMap>
+
+	<select id="getStoreId" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
+		select store_id,store_name,merchant_id from re_order_dtl_log
+		where order_type != '03' and bill_date =#{billDate} and merchant_id = #{merchantId}
+		group by store_id,store_name,merchant_id
+	</select>
 </mapper>

@@ -24,8 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -81,9 +81,9 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private String outOrderId;
 
     /**
-     * 订单类别：00-支付、01-退款、06 还款
+     * 订单类别：01-支付、02-退款、03 还款
      */
-    @ApiModelProperty(value="订单类别：00-支付、01-退款、06 还款")
+    @ApiModelProperty(value="订单类别：01-支付、02-退款、03 还款")
     private String orderType;
 
     /**
@@ -145,6 +145,12 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
      */
     @ApiModelProperty(value="资金方名称")
     private String funderName;
+
+	/**
+	 * 交易完成时间
+	 */
+	@ApiModelProperty(value="交易完成时间")
+	private String trxPayTime;
 
     /**
      * 订单总金额
@@ -260,4 +266,27 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
 
+    /**
+     * 父订单编号
+     */
+    @ApiModelProperty(value="父订单编号")
+    private String prntOrderId;
+
+    /**
+     * 支付方式：00-全额 01-分期
+     */
+    @ApiModelProperty(value="支付方式：00-全额 01-分期")
+    private String payType;
+
+    /**
+     * 退款方式：00-退支付 01-退还款
+     */
+    @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
+    private String refundType;
+
+    /**
+     * 下一日比对标识：0-否 1-是
+     */
+    @ApiModelProperty(value="下一日比对标识：0-否 1-是")
+    private String nextReconFlag;
 }

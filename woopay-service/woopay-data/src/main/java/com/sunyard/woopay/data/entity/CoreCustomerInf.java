@@ -110,4 +110,25 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
+
+    @ApiModelProperty(value="授信状态")
+    private String  creditStatus;
+
+    @ApiModelProperty(value="实名失败次数")
+    private String  errAuthNum;
+
+    @ApiModelProperty(value="人脸失败次数")
+    private String  errFaceNum;
+
+    @ApiModelProperty(value="失败原因")
+    private String  errCode;
+
+    @ApiModelProperty(value="姓名")
+    private String  idName;
+
+    @ApiModelProperty(value="身份证号")
+    private String  idNo;
+
+    @ApiModelProperty(value="人脸图片(oss地址)")
+    private String  faceImg;
 }

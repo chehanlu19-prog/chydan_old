@@ -14,10 +14,12 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.QuotaChangeDto;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
+import com.sunyard.woopay.credit.entity.CrCustomerOperateLog;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.entity.CrUserQuotaLog;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
+import com.sunyard.woopay.credit.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import com.sunyard.woopay.credit.service.CrUserQuotaLogService;
@@ -26,10 +28,10 @@ import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,7 +47,6 @@ import java.util.List;
  */
 @Slf4j
 @Service
-@AllArgsConstructor
 public class CreditQuotaManager {
 	@Autowired
 	private RiskManager riskManager;
@@ -68,8 +69,19 @@ public class CreditQuotaManager {
 	private CrUserQuotaLogService crUserQuotaLogService;
 
 	@Autowired
+	private CrCustomerOperateLogService crCustomerOperateLogService;
+
+	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
+	@Value("${riskPass.merchantId}")
+	private String riskPassMchId;
+
+	public CreditQuotaManager(CrUserCreditInfoService crUserCreditInfoService) {
+		this.crUserCreditInfoService = crUserCreditInfoService;
+	}
+
 
 	/**
 	 * 用户授信信息查询
@@ -162,7 +174,6 @@ public class CreditQuotaManager {
 	}
 
 
-
 	/**
 	 * 客户额度授信
 	 * 1.查询授信信息表
@@ -179,7 +190,6 @@ public class CreditQuotaManager {
 			req.validateParam();
 			//返回参数
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
-			respDto.setCanStage("Y");
 
 			log.info("根据客户号查询授信信息表");
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(UserTypeEnum.CUST_TYPE.getCode(),req.getCustomerId());
@@ -197,38 +207,50 @@ public class CreditQuotaManager {
 					respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
 					return R.ok(respDto);
 				}
-				//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-			/*	if(StringUtils.isNotEmpty(req.getOrderId())){
-					R res = updatePayOrderInfoBizType(req.getOrderId(),creditInfo.getUsableQuota());
-					if(res.isFail()){
-						return R.failed("客户额度充足时，更新订单支付类型失败");
-					}
-					PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
-					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
-						respDto.setCanStage("N");
-					}
-				}*/
-
+			}
+			//判断客户一段时间内的准入次数
+			QueryWrapper operate = new QueryWrapper();
+			operate.eq("customer_id",req.getCustomerId());
+			operate.eq("invoke_type",InvokeTypeEnum.ADMIN.getCode());
+			operate.eq("invoke_drctn",InvokeTypeEnum.PAY_TO_RISK.getCode());
+			List<CrCustomerOperateLog> customerOperateLogs = crCustomerOperateLogService.list(operate);
+			if(!customerOperateLogs.isEmpty() && customerOperateLogs.size()>=3){
+				log.info("该客户准入次数已达到三次，不可再做准入");
+				return R.failed("该客户准入次数已达到三次，不可再做准入！");
 			}
 			log.info("更新授信状态为授信中");
 			updateCrUserInfo(creditInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 			//调风控接口授信
 			RiskInterfaceReqDto riskInterfaceReqDto =riskInterfaceReqDto(req,"0");
 			log.info("调风控接口授信入参：{}",riskInterfaceReqDto);
+			CustOperateReqDto custOperateReqDto = new CustOperateReqDto();
+			custOperateReqDto.setCustomerId(req.getCustomerId());
+			custOperateReqDto.setInvokeType(InvokeTypeEnum.ADMIN.getCode());
+			riskInterfaceReqDto.setCustOperateReqDto(custOperateReqDto);
 			RiskInterfaceRespDto result = riskManager.risk(riskInterfaceReqDto);
-			if(result == null || !result.getRecode().equals("00000000")){
-				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
-				return R.failed("调风控接口准入失败！");
-			}
-			AccessRespDto accessRespDto = ConvertUtils.convertData(result.getData(),AccessRespDto.class);
-			log.info("调风控接口授信出参：{}",accessRespDto);
-			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
+
+			if(!result.getRecode().equals("00000000")){
 				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 				respDto.setCanStage("N");
 				return R.ok(respDto);
 			}
+			AccessRespDto accessRespDto = ConvertUtils.convertData(result.getData(),AccessRespDto.class);
+			log.info("调风控接口授信出参：{}",accessRespDto);
+			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
+				//判断是否为特定商户，如果为特定商户 为准入成功
+				if(!riskPassMchId.equals(req.getMerchantId())){
+					updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
+					respDto.setCanStage("Y");
+					return R.ok(respDto);
+				}
+			}
 			log.info("更新授信结果及授信金额");
-			BigDecimal creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度
+			BigDecimal creditAmt = BigDecimal.ZERO;
+			if(riskPassMchId.equals(req.getMerchantId())){
+				creditAmt = new BigDecimal(2000);
+			}else{
+				creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度
+			}
 			updateCrUserInfo(creditInfo,CreditStatusEnum.CREDITED.getCode(),creditAmt,creditAmt);
 
 			//客户进件（资方）
@@ -248,23 +270,13 @@ public class CreditQuotaManager {
 				respDto.setDefaultQuota(String.valueOf(creditAmt));
 				respDto.setUsableQuota(String.valueOf(creditAmt));
 				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
-			/*	//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-				if(StringUtils.isNotEmpty(req.getOrderId())){
-					R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
-					if(res.isFail()){
-						return R.failed("客户额度充足时，更新订单支付类型失败");
-					}
-					PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
-					if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
-						respDto.setCanStage("N");
-					}
-				}*/
-
 				return R.ok(respDto);
 			}
 			if(null == custInComeRespDto || "F".equals(custInComeRespDto.getResult()) ){
 				updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
-				return R.failed("风控准入成功，通知资金方失败");
+//				return R.failed("风控准入成功，通知资金方失败");
+				respDto.setCanStage("Y");
+				return R.ok(respDto);
 			}
 			log.info("更新状态为通知资金方成功");
 			if(StringUtils.isNotEmpty(custInComeRespDto.getDefaultQuota())){
@@ -273,19 +285,6 @@ public class CreditQuotaManager {
 			updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,creditAmt);
 			respDto.setDefaultQuota(String.valueOf(creditAmt));
 			respDto.setUsableQuota(String.valueOf(creditAmt));
-
-/*			//修改内容：客户授信时，若授信通过，则修改订单表的应付金额为分期后的金额，及支付类型：分期付
-			if(StringUtils.isNotEmpty(req.getOrderId())){
-				R res = updatePayOrderInfoBizType(req.getOrderId(),creditAmt);
-				if(res.isFail()){
-					return R.failed("客户额度充足时，更新订单支付类型失败");
-				}
-				PayOrderQueryInfoRespDto orderLogPay = (PayOrderQueryInfoRespDto)res.getData();
-				if(!StringUtils.equals(orderLogPay.getBizType(), BizTypeEnum.STAGE.getCode())){
-					respDto.setCanStage("N");
-				}
-			}*/
-
 			return R.ok(respDto);
 		}catch (Exception e){
 			log.error("客户授信额度，发送请求失败！！！", e);
@@ -631,7 +630,6 @@ public class CreditQuotaManager {
 		}
 	}
 
-
 	/**
 	 *客户借款申请
 	 * @param reqDto
@@ -691,8 +689,6 @@ public class CreditQuotaManager {
 			throw new CreditException("",e.getMessage());
 		}
 	}
-
-
 
 
 	/**
@@ -850,6 +846,39 @@ public class CreditQuotaManager {
 		} catch (Exception e) {
 			log.info("借款申请取消通知失败",e);
 			return R.failed("借款申请取消通知失败！");
+		}
+	}
+
+
+	/**
+	 * 客户授信查询--提供给客户信息查询接口
+	 * @param req
+	 * @return
+	 */
+	public ResponseDto customerCreditQuery(CreditQuotaQueryReqDto req) {
+		try{
+			DevcInfo devcInfo = req.getDevcInfo();
+			if (devcInfo != null) {
+				devcInfo.validateParam();
+			}
+			//根据客户号或者商户号查询授信信息表
+			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(req.getQueryType(),req.getUserId());
+			CreditQuotaQueryRespDto respDto = new CreditQuotaQueryRespDto();
+			if(crUserCreditInfo==null){
+				return ResponseDto.successResp(new ApiRespContentDto("NO","未查询到该用户的授信记录"));
+			}
+			if(!CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode().equals(crUserCreditInfo.getCreditStatus())){
+				return ResponseDto.successResp(new ApiRespContentDto(crUserCreditInfo.getCreditStatus(),"授信状态非最终状态"));
+			}
+
+			respDto.setDefaultQuota(String.valueOf(crUserCreditInfo.getDefaultQuota()));
+			respDto.setUsableQuota(String.valueOf(crUserCreditInfo.getUsableQuota()));
+			respDto.setResult("S");
+			respDto.setResultMsg("查询成功");
+			return ResponseDto.successResp(respDto);
+		}catch (Exception e){
+			log.error("用户授信信息查询，发送请求失败！！！", e);
+			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
 		}
 	}
 

@@ -18,6 +18,7 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -33,15 +34,23 @@ import java.util.List;
 @Mapper
 public interface ReGalleryPlatDataMapper extends WoopayBaseMapper<ReGalleryPlatData> {
 
-	void removeReGalleryBillData(String billDate);
+	void removeReGalleryPlatData(String billDate);
 
 	int getSplitMax(String billDate);
 
 	int getGalleryMax(String billDate);
 
-	int insertReGalleryBillDataForSplit(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
+	int insertReGalleryPlatDataForSplit(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
 
-	int insertReGalleryBillDataForGallery(@Param("processId") String processId, @Param("billDay") String billDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
+	int insertReGalleryPlatDataForSplit1(@Param("processId") String processId, @Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
+
+	int insertReGalleryPlatDataForGallery(@Param("processId") String processId, @Param("billDay") String billDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 
 	List<String> findPlatBillData(String processId);
+
+	int updateBatchByGalleryId(List<ReGalleryPlatData> dataList);
+
+	List<OrderLogGallery> getGalleryRemark(String billDate);
+
+	int insertReGalleryPlatDataForGalleryRemark(List<ReGalleryPlatData> reGalleryPlatData);
 }

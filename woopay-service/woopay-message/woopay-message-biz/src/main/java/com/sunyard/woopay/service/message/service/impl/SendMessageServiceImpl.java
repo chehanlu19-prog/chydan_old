@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.service.message.constant.enums.NotifyResultEnum;
 import com.sunyard.woopay.service.message.constant.enums.RetryTypeEnum;
+import com.sunyard.woopay.service.message.constant.enums.RouteTypeEnum;
 import com.sunyard.woopay.service.message.constant.enums.TaskDealResultEnum;
 import com.sunyard.woopay.service.message.dto.MessageNotify;
 import com.sunyard.woopay.service.message.dto.MessageNotifyResult;
@@ -76,6 +77,11 @@ public class SendMessageServiceImpl implements SendMessageService {
     private void updateTaskStatus(MessageNotify messageNotify, MessageNotifyResult result) {
 		NotifyTask notifyTask = messageNotify.getNotifyTask();
 		notifyTask.setSendCnt(messageNotify.getNotifyCount());
+		//特殊处理邮件中的任务信息
+		if(RouteTypeEnum.EMAIL.getCode().equals(messageNotify.getMessageEvent().getRouteRule().getRouteComponent())){
+			notifyTask.setContent(messageNotify.getNotifyTask().getContent());
+		}
+		//更新消息任务发送结果
 		if(result.isResult()){
 			notifyTask.setResult(TaskDealResultEnum.NOTIFY_SUCCESS.getCode());
 			notifyTask.setMsg(TaskDealResultEnum.NOTIFY_SUCCESS.getMsg());

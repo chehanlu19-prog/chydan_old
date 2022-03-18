@@ -3,9 +3,7 @@ package com.sunyard.woopay.service.recon.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.dto.req.*;
-import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
 import com.sunyard.woopay.service.recon.manager.FrontManagerReconManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -39,25 +37,23 @@ public class FrontManagerReconController {
 	 * @param bizContent 对账进度请求参数
 	 * @return
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@ApiOperation(value = "分页查询对账进度", notes = "分页查询对账进度")
 	@GetMapping("/reprocessList/queryPage" )
-//	@PreAuthorize("@pms.hasPermission('generator_reprocesslog_view')" )
+	@PreAuthorize("@pms.hasPermission('generator_reprocesslog_view')" )
 	public R getReProcessLogPage(Page page, ReProcessReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryReprocessList(page,bizContent));
 	}
 
 
 	/**
-	 * 分页查询
+	 * 分页查询通道对账异常结果
 	 * @param page 分页对象
 	 * @param bizContent 通道对账异常结果明细请求参数
 	 * @return
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@ApiOperation(value = "分页查询通道对账异常结果", notes = "分页查询通道对账异常结果")
 	@GetMapping("/chnCheckAcctErrResultDetail/queryPage" )
-//	@PreAuthorize("@pms.hasPermission('generator_regalleryrsltdtlerror_view')" )
+	@PreAuthorize("@pms.hasPermission('generator_regalleryerror_view')" )
 	public R getReGalleryRsltDtlErrorPage(Page page, ReGalleryErrReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryChnCheckAcctErrResultDetailList(page,bizContent));
 	}
@@ -68,11 +64,10 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return R
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "修改通道对账异常结果明细表", notes = "通道对账异常结果明细处理接口")
-//	@SysLog("通道对账异常结果明细处理接口" )
+	@ApiOperation(value = "修改通道对账异常结果明细表", notes = "通道对账异常结果明细处理接口")
+	@SysLog("通道对账异常结果明细处理接口" )
 	@PutMapping("/chnCheckAcctErrResultDetail/deal")
-//	@PreAuthorize("@pms.hasPermission('generator_regalleryrsltdtlerror_edit')" )
+	@PreAuthorize("@pms.hasPermission('generator_regalleryerror_edit')" )
 	public R dealChnCheckAcctErrResultDetail(ReCheckAcctDealReqDto bizContent) {
 		return R.ok(frontManagerReconManager.dealChnCheckAcctErrResultDetail(bizContent));
 	}
@@ -83,10 +78,9 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "订单对账异常结果明细分页查询", notes = "订单对账异常结果明细分页查询")
+	@ApiOperation(value = "订单对账异常结果明细分页查询", notes = "订单对账异常结果明细分页查询")
 	@GetMapping("/orderCheckAcctErrResultDetailList/queryPage" )
-//	@PreAuthorize("@pms.hasPermission('generator_reorderplatdata_view')" )
+	@PreAuthorize("@pms.hasPermission('generator_reorderplatdata_view')" )
 	public R getReOrderPlatDataPage(Page page, ReOrderDtlLogReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryOrderCheckAcctErrResultDetailList(page,bizContent));
 	}
@@ -97,11 +91,10 @@ public class FrontManagerReconController {
 	 * @param bizContent 平台订单数据表
 	 * @return R
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "订单对账异常结果明细处理", notes = "订单对账异常结果明细处理")
-//	@SysLog("修改平台订单数据表" )
+	@ApiOperation(value = "订单对账异常结果明细处理", notes = "订单对账异常结果明细处理")
+	@SysLog("修改平台订单数据表" )
 	@PutMapping("/orderCheckAcctErrResultDetail/deal")
-//	@PreAuthorize("@pms.hasPermission('generator_reorderplatdata_edit')" )
+	@PreAuthorize("@pms.hasPermission('generator_reorderplatdata_edit')" )
 	public R dealOrderCheckAcctErrResultDetail(@RequestBody ReCheckAcctDealReqDto bizContent) {
 		return R.ok(frontManagerReconManager.dealOrderCheckAcctErrResultDetail(bizContent));
 	}
@@ -113,10 +106,9 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "分页查询", notes = "分页查询商户对账单列表")
+	@ApiOperation(value = "分页查询商户对账单列表", notes = "分页查询商户对账单列表")
 	@GetMapping("/merchantCheckAcctList/queryPage" )
-//	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
+	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
 	public R getReOrganFileLogPage(Page page, ReOrganFileLogReqDto bizContent) {
 		return R.ok(frontManagerReconManager.queryMerchantCheckAcctList(page,bizContent));
 	}
@@ -127,9 +119,10 @@ public class FrontManagerReconController {
 	 * @param billFileName
 	 * @return
 	 */
-	@Inner(false)
+	@SysLog("商户对账单文件下载" )
+	@ApiOperation(value = "商户对账单文件下载", notes = "商户对账单文件下载")
 	@GetMapping("/merchantCheckAcctFile/downLoad/{billFileName}")
-	//	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_download')" )
+	@PreAuthorize("@pms.hasPermission('recon_billfilelog_download')" )
 	public void downLoadMerchantCheckAcctFile(@PathVariable String billFileName, HttpServletResponse response) {
 		frontManagerReconManager.downLoadMerchantCheckAcctFile(billFileName,response);
 	}
@@ -141,10 +134,9 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "交易统计查询", notes = "交易统计查询列表")
+	@ApiOperation(value = "交易统计查询", notes = "交易统计查询列表")
 	@GetMapping("/transReportTrend/queryList" )
-//	@PreAuthorize("@pms.hasPermission('recon_transReportTrend_view')" )
+	@PreAuthorize("@pms.hasPermission('recon_transReportTrend_view')" )
 	public R transReportTrendqQueryList(ReOrganFileLogReqDto bizContent) {
 		return R.ok(frontManagerReconManager.transReportTrendqQueryList(bizContent));
 	}

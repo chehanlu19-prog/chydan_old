@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.*;
 import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
@@ -89,7 +90,11 @@ public class FrontManagerReconManager {
 		reGalleryRsltDtlError.setHandlerStatus(req.getHandlerStatus());
 		//获取登录的用户信息
 		String userId = "";
-//		userId = SecurityUtils.getUser().getId().toString();
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			userId = "";
+		}
+		userId = user.getId().toString();
 		//组装对账错误记录表信息
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByChn(reGalleryRsltDtlError,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
@@ -125,8 +130,8 @@ public class FrontManagerReconManager {
 	public IPage<ReOrderDtlLog> queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getProcessId()),"process_id",bizContent.getProcessId())
-				.ge(StringUtils.isNotEmpty(bizContent.getBillStartDate()),"bill_date",bizContent.getBillStartDate())
-				.lt(StringUtils.isNotEmpty(bizContent.getBillEndDate()),"bill_date",bizContent.getBillEndDate())
+				.ge(StringUtils.isNotEmpty(bizContent.getReconStartDate()),"recon_date",bizContent.getReconStartDate())
+				.le(StringUtils.isNotEmpty(bizContent.getReconEndDate()),"recon_date",bizContent.getReconEndDate())
 				.eq(StringUtils.isNotEmpty(bizContent.getReconStatus()),"recon_status",bizContent.getReconStatus())
 				.eq(StringUtils.isNotEmpty(bizContent.getOrderId()),"order_id",bizContent.getOrderId())
 				.eq(StringUtils.isNotEmpty(bizContent.getOrderType()),"order_type",bizContent.getOrderType())
@@ -140,9 +145,16 @@ public class FrontManagerReconManager {
 	 * @return
 	 */
 	public int dealOrderCheckAcctErrResultDetail(ReCheckAcctDealReqDto reCheckAcctDealReqDto){
+		if(StringUtils.isEmpty(reCheckAcctDealReqDto.getOrderDtlId())){
+			throw new BoaException("no_orderDtlErrId","订单对账异常编号不能为空");
+		}
 		//获取登录的用户信息
 		String userId = "";
-//		userId = SecurityUtils.getUser().getId().toString();
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			userId = "";
+		}
+		userId = user.getId().toString();
 		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getOrderDtlId());
 		//处理状态：03 处理失败
 		reOrderDtlLog.setHandlerStatus("03");

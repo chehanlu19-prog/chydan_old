@@ -26,16 +26,151 @@
   <resultMap id="reStatisticsMchMap" type="com.sunyard.woopay.data.entity.ReStatisticsMch">
                   <id property="mchDataId" column="mch_data_id"/>
                         <result property="organId" column="organ_id"/>
+                        <result property="storeId" column="store_id"/>
+                        <result property="storeName" column="store_name"/>
                         <result property="billDate" column="bill_date"/>
-                        <result property="platFeeAmt" column="plat_fee_amt"/>
-                        <result property="galleryFeeAmt" column="gallery_fee_amt"/>
-                        <result property="actualAmt" column="actual_amt"/>
-                        <result property="funderPayAmt" column="funder_pay_amt"/>
-                        <result property="refundAmt" column="refund_amt"/>
-                        <result property="mktAmt" column="mkt_amt"/>
+                        <result property="payOrderSumAmt" column="pay_order_sum_amt"/>
+                        <result property="payPlatFeeAmt" column="pay_plat_fee_amt"/>
+                        <result property="payGalleryFeeAmt" column="pay_gallery_fee_amt"/>
+                        <result property="payActualAmt" column="pay_actual_amt"/>
+                        <result property="payRefundPreAmt" column="pay_refund_pre_amt"/>
+                        <result property="payPlatMktAmt" column="pay_plat_mkt_amt"/>
+                        <result property="payMchMktAmt" column="pay_mch_mkt_amt"/>
+                        <result property="refOrderSumAmt" column="ref_order_sum_amt"/>
+                        <result property="refPlatFeeAmt" column="ref_plat_fee_amt"/>
+                        <result property="refGalleryFeeAmt" column="ref_gallery_fee_amt"/>
+                        <result property="refActualAmt" column="ref_actual_amt"/>
+                        <result property="refPlatMktAmt" column="ref_plat_mkt_amt"/>
+                        <result property="refMchMktAmt" column="ref_mch_mkt_amt"/>
                         <result property="pendAmt" column="pend_amt"/>
                         <result property="recvAmt" column="recv_amt"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+	<select id="getPayPlatFeeAmt" resultType="string">
+		select sum(plat_fee_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type !='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="getPayGalleryFeeAmt" resultType="string">
+		select sum(gallery_fee_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type !='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="getPayActualAmt" resultType="string">
+		select sum(order_pay_amt)-sum(plat_fee_amt)+sum(funder_pay_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type !='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="getPayRefundPreAmt" resultType="string">
+		select sum(refund_pre_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type !='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="getPayPlatMktAmt" resultType="string">
+		select sum(order_pay_ajust_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type !='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<!--<select id="getPayMchMktAmt" resultType="string">
+		select sum(order_pay_ajust_amt) from re_order_dtl_log where STORE_ID='10000001'and order_type !='02'
+	</select>-->
+
+	<select id="getRefPlatFeeAmt" resultType="string">
+		select sum(plat_fee_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type ='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="getRefGalleryFeeAmt" resultType="string">
+		select sum(gallery_fee_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type ='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="getRefActualAmt" resultType="string">
+		select sum(MERCHANT_ACTUAL_AMT)+sum(refund_pre_amt)+sum(funder_pay_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type ='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<select id="getRefPlatMktAmt" resultType="string">
+		select sum(order_pay_ajust_amt) from re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type ='02' and bill_date = #{billDate}
+			</otherwise>
+		</choose>
+	</select>
+
+	<!--<select id="getRefMchMktAmt" resultType="string">
+
+	</select>-->
+
+	<resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
+		<result property="count" column="COUNT"/>
+		<result property="sumAmt" column="SUM_AMT"/>
+	</resultMap>
+
+	<select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
+		SELECT count(1) as COUNT, sum(IFNULL(PAY_ORDER_SUM_AMT, 0)-IFNULL(PAY_REFUND_PRE_AMT, 0)-IFNULL(PAY_PLAT_FEE_AMT, 0)-IFNULL(PAY_GALLERY_FEE_AMT, 0)) as SUM_AMT FROM re_statistics_mch where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
+	</select>
+
 </mapper>

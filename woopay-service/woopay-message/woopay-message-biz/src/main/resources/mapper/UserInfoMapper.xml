@@ -33,11 +33,11 @@
 	</resultMap>
 
 
-	<select id="selectUserListByTemplateId" resultMap="userInfoMap">
+	<select id="selectUserListByTemplateId" parameterType="map" resultMap="userInfoMap">
 		SELECT a.* from user_info a left join user_email_template_conf b
 		on a.user_id = b.user_id and a.user_type=b.user_type
 		where
-		b.email_template_id = #{emailTemplateId}
+		b.email_template_id = #{emailTemplateId} and b.user_type = #{userType}
 	</select>
 
 

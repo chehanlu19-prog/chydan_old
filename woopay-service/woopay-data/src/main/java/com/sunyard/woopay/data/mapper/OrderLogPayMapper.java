@@ -49,6 +49,10 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 	IPage<OrderLogPay> queryPage(Page page, @Param("orderLogPay") OrderLogRepayQueryDto orderLogRepayQueryDto);
 
 	int getChildNum(String orderId);
+
+	OrderLogPay getSyncStatus(String orderId);
+
+	OrderLogPay getExceSubject(String refundOriOrderId);
 }
 
 

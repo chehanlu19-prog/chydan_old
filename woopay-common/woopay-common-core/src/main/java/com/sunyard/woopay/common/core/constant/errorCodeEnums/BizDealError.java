@@ -27,6 +27,8 @@ public enum BizDealError implements EnumAware {
 
 	//订单相关
 	ORDER_NOT_ADJUST("ORDER_NOT_ADJUST", "订单非可调整状态"),
+	ORDER_REPAY_ADJUST("ORDER_REPAY_ADJUST", "该接口只支持分期订单调整"),
+	ORDER_ONLY_ONE_REPAY_ADJUST("ORDER_ONLY_ONE_REPAY_ADJUST", "只允许单笔还款营销"),
 	ORDER_CLOSE_ERROR("ORDER_CLOSE_ERROR", "订单关闭失败"),
 	ORDER_STATUS_ERROR("ORDER_STATUS_ERROR", "当前订单状态非待支付状态，不能发起支付"),
 	OUT_ORDER_ID_IS_REPEAT("OUT_ORDER_ID_IS_REPEAT","外部订单号重复"),
@@ -57,6 +59,7 @@ public enum BizDealError implements EnumAware {
 	REPAY_ORDER_PAYING_ERROR("REPAY_ORDER_PAYING_ERROR","支付处理中，请稍后再查"),
 	REPAY_ORDER_PAY_FAILD("REPAY_ORDER_PAY_FAILD","支付处理失败，请联系客服人员"),
 	REPAY_ORDER_NO_ERROR("REPAY_ORDER_NO_ERROR","无此还款订单记录"),
+	REPAY_ORDER_QUALITY_ERROR("REPAY_ORDER_QUALITY_ERROR","还款订单数量异常"),
 
 	//核心相关
 	CUSTOMER_NOT_FIND("CUSTOMER_NOT_FIND","客户ID不能为空"),
@@ -70,6 +73,7 @@ public enum BizDealError implements EnumAware {
 	CORE_IDINFO_CHECK_FAILD("CORE_IDINFO_CHECK_FAILD","实名认证未通过!"),
 	CORE_FACE_CHECK_FAILD("CORE_FACE_CHECK_FAILD","人脸识别未通过!"),
 	CORE_USER_CHECK_FAILD("CORE_FACE_CHECK_FAILD","请求参数用户号与订单流水中的用户号不一致!"),
+	CORE_CUST_CREDIT_ERROR("CORE_CUST_CREDIT_ERROR","客户授信异常!"),
 
 	//账户中心相关
 	ACCT_OUT_NO_NO_ERROR("ACCT_OUT_NO_NO_ERROR","不存在该出账账簿号"),
@@ -109,9 +113,28 @@ public enum BizDealError implements EnumAware {
 	CR_RISK_SPEND_FAILD("CR_RISK_SPEND_FAILD","风控支用调用失败:"),
 	CR_RISK_ACCESS_FAILD("CR_RISK_ACCESS_FAILD","风控准入调用失败:"),
 	CR_USER_CREDIT_QUERY_FAILD("CR_USER_CREDIT_QUERY_FAILD","用户授信查询失败"),
+	CR_FACE_RETRY_EXCE("CR_FACE_RETRY_EXCE","识别失败，请重新拍照"),
+	CR_FACE_CONFIRM_FAILD("CR_FACE_CONFIRM_FAILD","认证失败，请联系客服人员或使用全额支付"),
+	CR_FACE_IDINFO_INCON("CR_FACE_IDINFO_INCON","身份信息填写错误，请检查后重新输入"),
+	CR_SYS_NETWORK_ERROR("CR_AUTH_RETRY_EXCE","网络异常，请重新认证"),
+	CR_SYS_ERROR("CR_AUTH_OTHER_EXCE","系统处理异常，请联系客服人员"),
+	CR_AUTH_NO_SAME_WHITELISTC("CR_AUTH_NO_SAME_WHITELISTC","认证失败，但属于白名单"),
+	CR_AUTH_NO_SAME_ERROR("CR_AUTH_NO_SAME_ERROR","信息填写错误，请重新输入"),
+	CR_AUTH_NO_SAMEN_NO_WHITELIST("CR_AUTH_NO_SAMEN_NO_WHITELIST","认证失败，请使用本人手机号码进行认证"),
+	CR_AUTH_IS_EXIST("CR_AUTH_IS_EXIST","已存在其他账号，请使用该账号四次付权益"),
+	CR_AUTH_NUM_EXCE("CR_AUTH_NUM_EXCE","认证失败且次数超过三次"),
 
 
 
+
+	CR_ACCESS_FAILD("CR_ACCESS_FAILD","综合资质不足，准入失败"),
+	CR_SYS_RISK_ERROR("CR_SYS_RISK_ERROR","风控系统异常，请联系客服处理"),
+	CR_SYS_PAY_ERROR("CR_SYS_PAY_ERROR","支付系统异常，请联系客服处理"),
+	CR_REFUSE_PAYMENT("CR_REFUSE_PAYMENT","风控全额付失败，拒绝支付"),
+	CR_ALL_PAYMENT("CR_ALL_PAYMENT","客户借款申请失败,需全额支付"),
+	CR_ALL_UPDATE_ORDER_FAILD("CR_ALL_UPDATE_ORDER_FAILD","更新订单信息失败,需全额支付"),
+	CR_ALL_STAGE_IS_NULL("CR_ALL_STAGE_IS_NULL","分期信息为空,请全额支付"),
+	CR_REFUSE_SAVE_CUST_OPERATE_FAILD("CR_REFUSE_SAVE_CUST_OPERATE_FAILD","登记客户操作流水表失败"),
 
 
 	;
