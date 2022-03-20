@@ -1,6 +1,6 @@
 <template>
   <el-dialog :title="dialogTitle" :visible.sync="protectVisible" @close="close">
-    <avue-form ref="formDataProtectAccount" v-model="formDataProtectAccount" @submit="handleSubmit"
+    <avue-form ref="formDataProtectAccount" v-if="protectVisible" v-model="formDataProtectAccount" @submit="handleSubmit"
       :option="protectAccountOption">
       <!-- 企业用户 -->
       <!--经办人身份证正反面-->
@@ -293,6 +293,7 @@
         done();
       },
       close() {
+        this.$refs.formDataProtectAccount.resetForm();
         this.$refs.formDataProtectAccount.resetFields();
         this.$refs.formDataProtectAccount.clearValidate();
         this.protectVisible = false;
