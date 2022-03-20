@@ -40,4 +40,6 @@ public interface ReOrganBillFileLogMapper extends WoopayBaseMapper<ReOrganBillFi
     int insert(ReOrganBillFileLog reOrganBillFileLog);
 
     int removeReOrganBillFileLog(String billDate);
+
+    int sumTotalAmt(String billDate);
 }

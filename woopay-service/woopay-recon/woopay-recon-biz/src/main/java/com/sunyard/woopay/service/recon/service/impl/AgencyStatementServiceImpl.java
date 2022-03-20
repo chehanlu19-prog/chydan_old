@@ -2,12 +2,15 @@ package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
+import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.ZipUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +38,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 	@Value("${billFilePutPath}")
 	private String billFilePutPath;
+
+	@Value("${recon.mchantZipPath}")
+	private String mchantZipPath;
 
 	@Autowired
 	private OssService ossService;
@@ -69,19 +75,19 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	@Autowired
 	private CoreCustomerInfMapper coreCustomerInfMapper;
 
-
+	@Autowired
+	private SendMessageNotify sendMessageNotify;
 
 	@Override
 	public void agencyStatementGeneration() throws Exception{
 		//查询当日进度
 		QueryWrapper query = new QueryWrapper();
 		query.eq("recon_date", LocalDate.now());
-		ReProcessLog processLog = reProcessLogService.getOne(query);
+		List<ReProcessLog> processLogList = reProcessLogService.list(query);
 		LocalDate reconDay = LocalDate.now();
 		LocalDateTime startTime = LocalDateTime.now();
-		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
-		if(processLog != null){
-			if("02".equals(processLog.getProcessStatus()) && "40".equals(processLog.getProcessNode())){
+		for(ReProcessLog processLog:processLogList) {
+			if ("02".equals(processLog.getProcessStatus()) && "40".equals(processLog.getProcessNode())) {
 				processLog.setProcessNode("50");
 				processLog.setProcessStatus("01");
 				reProcessLogService.updateById(processLog);
@@ -90,7 +96,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				dtlLog.setProcessId(processLog.getProcessId());
 				dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setNodeType("50");
-				dtlLog.setBillDate(billDay);
+				dtlLog.setBillDate(processLog.getBillDate());
 				dtlLog.setReconDate(reconDay);
 				dtlLog.setStartTime(startTime);
 				dtlLog.setStatus("01");
@@ -100,8 +106,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				dtlLog.setProgress("50");
 				reProcessDtlLogService.save(dtlLog);*///商户机构对账单生成-明细
 				//进行对账单生成
-				agencyStatement(processLog,billDay);
-			} else if("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())){
+				agencyStatement(processLog, processLog.getBillDate());
+			} else if ("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())) {
 				log.info("重新进行机构对账单生成");
 				//重新进行对账单生成
 				QueryWrapper dtlLogQuery = new QueryWrapper();
@@ -113,10 +119,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				processLog.setProcessStatus("01");
 				reProcessLogService.updateById(processLog);
 				//删除对账单生成记录
-				deleteForFileLog(billDay);
+				deleteForFileLog(processLog.getBillDate());
 				//进行对账单生成
-				agencyStatement(processLog,billDay);
+				agencyStatement(processLog, processLog.getBillDate());
 			}
+
 		}
 	}
 
@@ -140,12 +147,18 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		if("".equals(mchMsg)){
 			updateReProcessLog(processLog.getProcessId(),"02");
 			//发送通知至消息中心
-
+			MessageNotifyDto messageNotifyDto = (MessageNotifyDto)mch.getData();
+			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		} else {
 			updateReProcessLog(processLog.getProcessId(),"03");
 			String errorMsg = mchCollectMsg+mchMsg;
 			//发送异常至消息中心
-
+			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+			messageNotifyDto.setEventId("EventId_00012");
+			messageNotifyDto.setEventType("2");
+			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
+			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		}
 	}
 
@@ -374,11 +387,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			fileList.add(r1);
 			//压缩文件
 			String fileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
-			File fileFolder = new File("E:/Date1");
+			File fileFolder = new File(mchantZipPath);
 			if (!fileFolder.exists()) {
 				fileFolder.mkdir();
 			}
-			File file = new File("E:/Date1/"+fileName);
+			File file = new File(mchantZipPath+fileName);
 			FileOutputStream fos2 = new FileOutputStream(file);
 			ZipUtil.toZip(fileList,fos2);
 
@@ -426,7 +439,32 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			robFLog.setBillFileName(fileName);
 			reOrganBillFileLogMapper.insert(robFLog);
 		}
-		return R.ok();
+		String orderNum = "";//订单总笔数
+		String repaymentNum = "";//还款总笔数
+		String refundNum = "";//退款总笔数
+		String totalAmt = "";//总金额
+		QueryWrapper orderquery = new QueryWrapper();
+		orderquery.eq("order_type","01");
+		orderquery.eq("bill_date",billDate);
+		orderNum = String.valueOf(reOrderDtlLogService.count(orderquery));
+		QueryWrapper refundquery = new QueryWrapper();
+		refundquery.eq("order_type","02");
+		refundquery.eq("bill_date",billDate);
+		refundNum = String.valueOf(reOrderDtlLogService.count(refundquery));
+		QueryWrapper repaymentquery = new QueryWrapper();
+		repaymentquery.eq("order_type","03");
+		repaymentquery.eq("bill_date",billDate);
+		repaymentNum = String.valueOf(reOrderDtlLogService.count(repaymentquery));
+		totalAmt = String.valueOf(reOrganBillFileLogMapper.sumTotalAmt(billDate));
+		MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+		messageNotifyDto.setEventId("EventId_00011");
+		messageNotifyDto.setEventType("1");
+		messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		messageNotifyDto.setOrderNum(orderNum);
+		messageNotifyDto.setRepaymentNum(repaymentNum);
+		messageNotifyDto.setRefundNum(refundNum);
+		messageNotifyDto.setTotalAmt(totalAmt);
+		return R.ok(messageNotifyDto);
 	}
 
 	/**
