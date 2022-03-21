@@ -104,7 +104,7 @@ public class AcctTradeController {
     @Inner(value = false)
     @ApiOperation(value = "资金结算", notes = "资金结算")
     @PostMapping("/trade/settle")
-    public R<SettleBalanceRespDto> tradeAcctSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto){
+    public R<SettleBalanceRespDto> tradeSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto){
 //        return tradeSettleManager.executeSettle(settleBalanceReqDto);
         return null;
     }

@@ -24,7 +24,6 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -254,9 +253,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//创建时间
 				mchLists.add(smf.format(dtlLog.getCreatedTime()));
 				//完成时间
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+				SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 				Date time = sdf.parse(dtlLog.getTrxPayTime());
-				mchLists.add(sdf.format(time));
+				mchLists.add(sdf1.format(time));
 				//门店
 				mchLists.add(dtlLog.getStoreId());
 				mchLists.add(dtlLog.getStoreName());
