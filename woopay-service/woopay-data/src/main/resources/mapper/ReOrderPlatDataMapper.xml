@@ -43,6 +43,7 @@
                         <result property="funderId" column="funder_id"/>
                         <result property="funderName" column="funder_name"/>
                         <result property="trxPayTime" column="trx_pay_time"/>
+                        <result property="trxPayCreateTime" column="trx_pay_create_time"/>
                         <result property="orderSumAmt" column="order_sum_amt"/>
                         <result property="orderPayAmt" column="order_pay_amt"/>
                         <result property="refundOriOrderId" column="refund_ori_order_id"/>
@@ -111,6 +112,7 @@
 			repay_ori_order_id,
 			repay_plan_id,
 			trx_pay_time,
+			trx_pay_create_time,
 		 	pay_type,
 			process_id,bill_date,txn_status,order_type,next_recon_flag)
 		select order_id,
@@ -142,6 +144,7 @@
 			   repay_ori_order_id,
 			   repay_plan_id,
 			   ORDER_PAY_TIME,
+			   CREATED_TIME,
 		       case when biz_type = '00' then '00'
 					when biz_type = '02' then '01' end,
 		       #{processId},#{BillDay},order_status,
@@ -173,6 +176,7 @@
 			order_pay_amt,
 			subject,
 			trx_pay_time,
+			trx_pay_create_time,
 		 	refund_type,
 			process_id,bill_date,order_type,next_recon_flag,
 			order_pay_ajust_amt,funder_pay_amt)
@@ -198,6 +202,7 @@
 			olr.order_sh_refund_amt,
 			olr.reason,
 			olr.REFUND_TIME,
+			olr.CREATED_TIME,
 			olr.refund_type,
 		    #{processId},#{BillDay},'02','0',
 			olp.order_pay_ajust_amt,olp.funder_pay_amt
