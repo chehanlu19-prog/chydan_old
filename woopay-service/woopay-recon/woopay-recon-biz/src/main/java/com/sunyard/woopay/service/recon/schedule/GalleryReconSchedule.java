@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
@@ -15,6 +16,7 @@ import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
 import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,7 +66,16 @@ public class GalleryReconSchedule {
 	@XxlJob("galleryReconTask")
 	public void galleryReconTask(){
 		//查询对账进度表 对账日期=今天 执行节点：01-数据同步 02-通道对账
-		String reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+		//String reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+
+		String reconDate = null;
+		if(StringUtils.isNotEmpty(XxlJobHelper.getJobParam())){
+			log.info("订单对账任务，执行参数：{}", XxlJobHelper.getJobParam());
+			reconDate = XxlJobHelper.getJobParam();
+		} else {
+			// 默认对账执行日期为当日
+			reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+		}
 		List<ReProcessLog> reProcessLogList =reProcessLogService.queryGalleryReconData(reconDate);
 		if(reProcessLogList == null){
 			log.info("无可通道对账的对账进度！");
