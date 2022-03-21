@@ -8,6 +8,7 @@
         :option="tableOption"
         @on-load="getList"
         @search-change="searchChange"
+        @search-reset="refreshChange"
         @refresh-change="refreshChange"
         @size-change="sizeChange"
         @current-change="currentChange">

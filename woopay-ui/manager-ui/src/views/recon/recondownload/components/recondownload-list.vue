@@ -8,6 +8,7 @@
                 :option="tableOption"
                 @on-load="getList"
                 @search-change="searchChange"
+                @search-reset="refreshChange"
                 @refresh-change="refreshChange"
                 @size-change="sizeChange"
                 @current-change="currentChange">
@@ -42,24 +43,23 @@
                 <template slot-scope="scope" slot="menu">
                     <el-button type="text" size="small" @click="downloadBill(scope.row)">账单下载</el-button>
                 </template>
-                <!-- <template slot="billDateHeader">
-                    <span v-show="searchForm.fileType=='01'">时间（日）</span>
-                    <span v-show="searchForm.fileType=='02'">时间（月）</span>
-                </template> -->
                 <template slot="billDate" slot-scope="scope" >
                     {{changeDate(scope.row)}}
                 </template>
                 <template slot="refundAmt" slot-scope="scope" >
-                    -{{scope.row.refundAmt}}
+                    {{scope.row.refundAmt | changePrice}}
                 </template>
                 <template slot="payCnt" slot-scope="scope" >
-                    {{scope.row.payCnt}}笔
+                    {{scope.row.payCnt || 0}}笔
                 </template>
                 <template slot="refundCnt" slot-scope="scope" >
-                    {{scope.row.refundCnt}}笔
+                    {{scope.row.refundCnt || 0}}笔
                 </template>
                 <template slot="mktCnt" slot-scope="scope" >
-                    {{scope.row.mktCnt}}笔
+                    {{scope.row.mktCnt || 0}}笔
+                </template>
+                <template slot="mktAmt" slot-scope="scope" >
+                    {{(scope.row.mktAmt || 0) | changePrice}}
                 </template>
             </avue-crud>
         </basic-container>
@@ -69,7 +69,7 @@
 <script>
     import {fetchList} from '@/api/recon/recondownload'
     import {tableOption} from '@/const/crud/recon/recondownload'
-
+    import {changePrice} from '@/filters/index'
     export default {
         name: 'RecondownloadList',
         data() {
@@ -89,6 +89,11 @@
                 tableLoading: false,
                 tableOption: tableOption,
                 tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad'
+            }
+        },
+        filters:{
+            changePrice(key){
+                return changePrice(key)
             }
         },
         mounted(){
@@ -145,7 +150,8 @@
                 this.searchForm = {
                     fileType:'01',
                     billStartDate:'',
-                    billEndDate:''
+                    billEndDate:'',
+                    billDateArr:[]
                 }
                 this.getList(this.page)
             },
