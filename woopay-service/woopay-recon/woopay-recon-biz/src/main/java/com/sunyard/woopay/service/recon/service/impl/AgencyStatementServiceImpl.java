@@ -131,26 +131,33 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String mchMsg = "";
 		String mchCollectMsg = "";
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		//商户对账文件生成
-		R mch = getAgencyStatementMch(billDay.format(fmt));
-		if(mch.getMsg()!=null){
-			mchMsg = mch.getMsg();
-		}
-		if(mch.getCode() == 0){
-			updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
-		} else {
+		try{
+			//商户对账文件生成
+			R mch = getAgencyStatementMch(billDay.format(fmt));
+			if(mch.getMsg()!=null){
+				mchMsg = mch.getMsg();
+			}
+			if(mch.getCode() == 0){
+				updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
+				updateReProcessLog(processLog.getProcessId(),"02");
+				//发送通知至消息中心
+				MessageNotifyDto messageNotifyDto = (MessageNotifyDto)mch.getData();
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			} else {
+				updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
+				updateReProcessLog(processLog.getProcessId(),"03");
+				String errorMsg = mchCollectMsg+mchMsg;
+				//发送异常至消息中心
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			}
+		} catch (Exception e){
 			updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
-		}
-
-		//流程进度
-		if("".equals(mchMsg)){
-			updateReProcessLog(processLog.getProcessId(),"02");
-			//发送通知至消息中心
-			MessageNotifyDto messageNotifyDto = (MessageNotifyDto)mch.getData();
-			sendMessageNotify.sendExceToMessage(messageNotifyDto);
-		} else {
 			updateReProcessLog(processLog.getProcessId(),"03");
-			String errorMsg = mchCollectMsg+mchMsg;
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
@@ -159,6 +166,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
 			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		}
+
 	}
 
 	private void deleteForFileLog(LocalDate billDay){
@@ -274,7 +282,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//订单金额
 				String orderSumAmt = dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt().toString():"0.00";
 				//商家实收：订单应付金额-平台服务费+资方放款金额
-				BigDecimal orderPayAjustAmt = dtlLog.getOrderPayAmt().subtract(dtlLog.getPlatFeeAmt()).add(dtlLog.getFunderPayAmt());
+				BigDecimal orderPayAmt = dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00");
+				BigDecimal platFeeAmt1 = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00");
+				BigDecimal funderPayAmt = dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00");
+				BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt);
 				String merchantAmt = orderPayAjustAmt.toString();
 				//收单手续费
 				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
@@ -327,7 +338,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//门店编号
 				mchLists.add(store.getStoreId());
 				//门店名称
-				mchLists.add(store.getStoreName());
+				mchLists.add(store.getStoreName()!=null?store.getStoreName():"");
 
 				//交易订单总笔数
 				QueryWrapper mchQuery = new QueryWrapper();
