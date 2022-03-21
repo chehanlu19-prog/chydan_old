@@ -78,7 +78,7 @@ public class GalleryReconSchedule {
 				if(!upFlag){
 					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 				}
-				//根据进度编号，查询对账进度明细表
+				//根据进度编号，查询对账进度明细表  1
 				QueryWrapper queryWrapper = new QueryWrapper();
 				queryWrapper.eq("process_id",reProcessLog.getProcessId());
 				queryWrapper.eq("node_type",ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
