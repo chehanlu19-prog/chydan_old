@@ -64,7 +64,7 @@
         </tbody>
       </table>
       <div class="table-title">异常信息</div>
-      <table border="1" class="table" v-if="errDetails.orderReconErrDtl">
+      <table border="1" class="table" v-if="errDetails && errDetails.orderReconErrDtl">
         <tbody>
           <tr>
             <td></td>

@@ -1,25 +1,13 @@
 const dicDataObj = {
   orderType:[{
     label: '支付',
-    value: '00'
-  }, {
-    label: '退款',
     value: '01'
   }, {
-    label: '充值',
+    label: '退款',
     value: '02'
   }, {
-    label: '提现',
-    value: '03'
-  }, {
-    label: '分账',
-    value: '04'
-  }, {
-    label: '放款',
-    value: '05'
-  }, {
     label: '还款',
-    value: '06'
+    value: '03'
   }],
   missType:[{
     label: '我方多',
@@ -43,6 +31,9 @@ const dicDataObj = {
   }, {
     label: '处理失败',
     value: '03'
+  }, {
+    label: '无需处理',
+    value: '04'
   }]
 }
 export const tableOption = {

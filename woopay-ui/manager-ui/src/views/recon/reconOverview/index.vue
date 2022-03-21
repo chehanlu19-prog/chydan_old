@@ -180,13 +180,13 @@ export default {
       let arr2 = []
       this.xAxisArr.forEach(item=>{
         if(obj[item]){
-          arr0.unshift(obj[item].payAmt||'0')
-          arr1.unshift(obj[item].refundAmt||'0')
-          arr2.unshift(obj[item].mActAmt||'0')
+          arr0.push(obj[item].payAmt||'0')
+          arr1.push(obj[item].refundAmt||'0')
+          arr2.push(obj[item].mActAmt||'0')
         }else{
-          arr0.unshift('0')
-          arr1.unshift('0')
-          arr2.unshift('0')
+          arr0.push('0')
+          arr1.push('0')
+          arr2.push('0')
         }
       })
       this.chartOptions.series[0].data = arr0
