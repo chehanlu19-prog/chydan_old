@@ -67,6 +67,7 @@ public class OrderManager {
 					String reqSplitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
 					splitItem.setSplitAmount(reqSplitAmount);
 				}
+				splitItem.setNote(envir);//分账结算域备注支付环境
 				imageInfoList.add(splitItem);
 				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 			}
@@ -242,6 +243,7 @@ public class OrderManager {
 					String splitAmount = NumberUtils.yuanToCentString(splitItem1.getSplitAmount());
 					splitItem.setSplitAmount(splitAmount);
 				}
+				splitItem.setNote(envir);//分账结算域备注支付环境
 				imageInfoList.add(splitItem);
 				log.info("imageInfo信息:{}", JSONUtil.toJsonStr(imageInfoList));
 			}
@@ -258,6 +260,7 @@ public class OrderManager {
 		}
 		//设置退款方式为原路返回,20=原路退款
 		tx5021Request.setRefundWay("20");
+		tx5021Request.setRemark(envir);
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5021Request);
         Tx5021Response tx5021ResDto = new Tx5021Response(result.getMessage(),result.getSignature());
 		log.info("解析应答数据:Code={}, plaintext={}",tx5021ResDto.getCode(),tx5021ResDto.getResponsePlainText());

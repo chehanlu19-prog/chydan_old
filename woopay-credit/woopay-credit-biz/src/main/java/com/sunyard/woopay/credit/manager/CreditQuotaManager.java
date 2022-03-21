@@ -37,6 +37,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,6 +83,9 @@ public class CreditQuotaManager {
 	public CreditQuotaManager(CrUserCreditInfoService crUserCreditInfoService) {
 		this.crUserCreditInfoService = crUserCreditInfoService;
 	}
+
+	@Value("${riskPass.amount}")
+	private String riskPassAmount;
 
 
 	/**
@@ -190,7 +195,18 @@ public class CreditQuotaManager {
 			req.validateParam();
 			//返回参数
 			CustomerCreditQuotaRespDto respDto = new CustomerCreditQuotaRespDto();
-
+			//判断客户一段时间（30天）内的准入次数 排除系统异常情况
+			QueryWrapper operate = new QueryWrapper();
+			operate.eq("customer_id",req.getCustomerId());
+			operate.eq("invoke_type",InvokeTypeEnum.ADMIN.getCode());
+			operate.eq("invoke_drctn",InvokeTypeEnum.PAY_TO_RISK.getCode());
+			operate.ne("resp_code","CR_SYS_RISK_ERROR");
+			operate.ge("DATE_FORMAT(created_time,'%Y%m%d')",LocalDateTime.now().minus(30, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			List<CrCustomerOperateLog> customerOperateLogs = crCustomerOperateLogService.list(operate);
+			if(!customerOperateLogs.isEmpty() && customerOperateLogs.size()>=3){
+				log.info("该客户30天内准入次数已达到三次，不可再做准入");
+				return R.failed("该客户30天内准入次数已达到三次，不可再做准入！");
+			}
 			log.info("根据客户号查询授信信息表");
 			CrUserCreditInfo creditInfo =crUserCreditInfoService.queryUserCrInfo(UserTypeEnum.CUST_TYPE.getCode(),req.getCustomerId());
 			if(creditInfo==null){
@@ -207,16 +223,6 @@ public class CreditQuotaManager {
 					respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
 					return R.ok(respDto);
 				}
-			}
-			//判断客户一段时间内的准入次数
-			QueryWrapper operate = new QueryWrapper();
-			operate.eq("customer_id",req.getCustomerId());
-			operate.eq("invoke_type",InvokeTypeEnum.ADMIN.getCode());
-			operate.eq("invoke_drctn",InvokeTypeEnum.PAY_TO_RISK.getCode());
-			List<CrCustomerOperateLog> customerOperateLogs = crCustomerOperateLogService.list(operate);
-			if(!customerOperateLogs.isEmpty() && customerOperateLogs.size()>=3){
-				log.info("该客户准入次数已达到三次，不可再做准入");
-				return R.failed("该客户准入次数已达到三次，不可再做准入！");
 			}
 			log.info("更新授信状态为授信中");
 			updateCrUserInfo(creditInfo, CreditStatusEnum.CREDITING.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
@@ -236,21 +242,21 @@ public class CreditQuotaManager {
 			}
 			AccessRespDto accessRespDto = ConvertUtils.convertData(result.getData(),AccessRespDto.class);
 			log.info("调风控接口授信出参：{}",accessRespDto);
+
+			BigDecimal creditAmt = BigDecimal.ZERO;
 			if(!accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
 				//判断是否为特定商户，如果为特定商户 为准入成功
 				if(!riskPassMchId.equals(req.getMerchantId())){
 					updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FAILD.getCode(),new BigDecimal(0.00),new BigDecimal(0.00));
 					respDto.setCanStage("Y");
 					return R.ok(respDto);
+				}else{
+					creditAmt = new BigDecimal(riskPassAmount);
 				}
-			}
-			log.info("更新授信结果及授信金额");
-			BigDecimal creditAmt = BigDecimal.ZERO;
-			if(riskPassMchId.equals(req.getMerchantId())){
-				creditAmt = new BigDecimal(2000);
 			}else{
 				creditAmt = new BigDecimal(accessRespDto.getAdviseAmount());//授信额度
 			}
+			log.info("更新授信结果及授信金额");
 			updateCrUserInfo(creditInfo,CreditStatusEnum.CREDITED.getCode(),creditAmt,creditAmt);
 
 			//客户进件（资方）

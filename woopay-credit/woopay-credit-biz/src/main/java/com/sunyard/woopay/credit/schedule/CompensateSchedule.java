@@ -513,7 +513,7 @@ public class CompensateSchedule {
 			map.put("homeAddr",notifyAppletUrl);
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00006");
-				map.put("payTimes",repaymentPlan.getCurrentDay().toString());
+				map.put("payTimes",String.valueOf(repaymentPlan.getCurrentDay()+1));
 			}else if(CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00007");
 				map.put("payAmount",repaymentPlan.getPlanRepayAmt().toString());
