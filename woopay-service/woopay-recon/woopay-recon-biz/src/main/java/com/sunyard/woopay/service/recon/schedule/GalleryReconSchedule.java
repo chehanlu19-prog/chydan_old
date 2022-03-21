@@ -45,9 +45,6 @@ public class GalleryReconSchedule {
 	@Autowired
 	private GalleryDownloadRecFile galleryDownloadRecFile;
 
-	@Value("${recon.pageUrl}")
-	private String pageUrl;
-
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
@@ -168,8 +165,6 @@ public class GalleryReconSchedule {
 				//发送异常至消息中心
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00012");
-				messageNotifyDto.setEventType("2");
-				messageNotifyDto.setPageUrl(pageUrl);
 				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
