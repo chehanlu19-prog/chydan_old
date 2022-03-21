@@ -43,6 +43,9 @@ const dicDataObj = {
   }, {
     label: '处理失败',
     value: '03'
+  }, {
+    label: '无需处理',
+    value: '04'
   }]
 }
 export const tableOption = {
