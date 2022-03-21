@@ -282,7 +282,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//订单金额
 				String orderSumAmt = dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt().toString():"0.00";
 				//商家实收：订单应付金额-平台服务费+资方放款金额
-				BigDecimal orderPayAjustAmt = dtlLog.getOrderPayAmt().subtract(dtlLog.getPlatFeeAmt()).add(dtlLog.getFunderPayAmt());
+				BigDecimal orderPayAmt = dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00");
+				BigDecimal platFeeAmt1 = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00");
+				BigDecimal funderPayAmt = dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00");
+				BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt);
 				String merchantAmt = orderPayAjustAmt.toString();
 				//收单手续费
 				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
@@ -335,7 +338,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//门店编号
 				mchLists.add(store.getStoreId());
 				//门店名称
-				mchLists.add(store.getStoreName());
+				mchLists.add(store.getStoreName()!=null?store.getStoreName():"");
 
 				//交易订单总笔数
 				QueryWrapper mchQuery = new QueryWrapper();
