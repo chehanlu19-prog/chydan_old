@@ -2,5 +2,5 @@ package com.sunyard.woopay.service.recon.service;
 
 public interface AgencyStatementService {
 
-	void agencyStatementGeneration();
+	void agencyStatementGeneration() throws Exception;
 }

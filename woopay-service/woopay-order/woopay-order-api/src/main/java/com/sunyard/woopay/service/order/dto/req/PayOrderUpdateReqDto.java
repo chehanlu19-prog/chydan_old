@@ -216,6 +216,11 @@ public class PayOrderUpdateReqDto implements BaseReqContentDto {
 	@ApiModelProperty(value = "借款总金额")
 	private BigDecimal iouSumAmt;
 
+	/**
+	 * 支用状态
+	 */
+	@ApiModelProperty(value = "支用状态")
+	private String riskSpendStatus;
 	@Override
 	public void validateParam() {
 		if(StringUtils.isEmpty(orderId)){

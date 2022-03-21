@@ -19,11 +19,15 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
+import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,12 +74,21 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	private OrderLogPayMapper orderLogPayMapper;
 
+	@Autowired
+	private SendMessageNotify sendMessageNotify;
+
 	@Override
-	public void processLogStart(String startTime,String endTime) throws InterruptedException{
+	public void processLogStart(String startTime,String endTime,String billDateI) throws Exception{
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String billDate = fmt.format(LocalDateTime.now().minus(Period.ofDays(1)));
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+		if(!"".equals(billDateI)){
+			if(!billDateI.matches(reg())){
+				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
+			}
+		} else {
+			billDateI = fmt.format(LocalDate.now().minus(Period.ofDays(1)));
+		}
 		if(startTime != null && endTime != null){
 			dateList = getDateList(startTime,endTime);
 		}
@@ -83,22 +96,27 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		syncNextDayStatus();
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("recon_date",LocalDate.now());
+		queryWrapper.eq("bill_date",billDateI);
 		ReProcessLog processLog = super.getOne(queryWrapper);
+		LocalDate LbillDate = LocalDate.parse(billDateI,fmt);
+		DateTimeFormatter fmt1 = DateTimeFormatter.ofPattern("yyyyMMdd");
+		String billDate = fmt1.format(LbillDate);
 		//存在对账记录
 		if(processLog != null){
 			//查询同步节点
 			if("10".equals(processLog.getProcessNode())){
 				//检查节点执行状态
-				billDate = processLog.getBillDate().format(fmt);
+				billDate = processLog.getBillDate().format(fmt1);
 				checkStatus(processLog.getProcessId(),billDate,processLog);
+			} else {
+				log.info("=========》数据同步存在当前日期进度。");
 			}
 
 		} else {
 			String orderMsg = "";
 			String galleryMsg = "";
 			//新建对账进度及对账节点明细
-			String processId = startNewReProcessLog();
+			String processId = startNewReProcessLog(billDate);
 			//通道数据同步
 			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId,billDate);
 			if(gallery.getMsg()!=null){
@@ -142,7 +160,12 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				updateReProcessLog(processId,"03");
 				String errorMsg = gallery.getMsg()+order.getMsg();
 				//发送异常至消息中心
-
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.DATA_SYS.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
 			}
 
 		}
@@ -230,25 +253,27 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	/**
 	 * 新建对账进度及对账节点明细
 	 */
-	private String startNewReProcessLog() {
+	private String startNewReProcessLog(String billDateO) {
 		String processId = sequence.nextNo();
 		LocalDate reconDay = LocalDate.now();
 		LocalDateTime startTime = LocalDateTime.now();
-		LocalDate billDay = LocalDate.now().minus(Period.ofDays(1));
+
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		LocalDate billDay = LocalDate.parse(billDateO,fmt);
 		//新增对账进度
 		ReProcessLog processLog = new ReProcessLog();
 		processLog.setProcessId(processId);
 		processLog.setBillDate(billDay);
 		processLog.setReconDate(reconDay);
 		processLog.setStartTime(startTime);
-		processLog.setProcessNode("10");
+		processLog.setProcessNode(ReconProcessNodeEnum.DATA_SYS.getCode());
 		processLog.setProcessStatus("01");
 		super.save(processLog);
 		//新增对账节点明细
 		ReProcessDtlLog reProcessSync = new ReProcessDtlLog();
 		reProcessSync.setNodeId(sequence.nextNo());
 		reProcessSync.setProcessId(processId);
-		reProcessSync.setNodeType("10");
+		reProcessSync.setNodeType(ReconProcessNodeEnum.DATA_SYS.getCode());
 		reProcessSync.setBillDate(billDay);
 		reProcessSync.setReconDate(reconDay);
 		reProcessSync.setStartTime(startTime);
@@ -272,6 +297,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		ReProcessDtlLog updateDtlLog = new ReProcessDtlLog();
 		updateDtlLog.setStatus(status);
 		updateDtlLog.setProgress(progress);
+		updateDtlLog.setEndTime(LocalDateTime.now());
 		if(!"".equals(errorMsg)){
 			updateDtlLog.setErrorMsg(errorMsg);
 		} else {
@@ -333,9 +359,16 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					updateReProcessDtlLog(processId,"03","10",order.getMsg());
 					updateReProcessLog(processId,"03");
 					//发送异常至消息中心
-
+					MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+					messageNotifyDto.setEventId("EventId_00012");
+					messageNotifyDto.setEventType("2");
+					messageNotifyDto.setReconDate(processLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+					messageNotifyDto.setReconNode(ReconProcessNodeEnum.DATA_SYS.getMsg());
+					sendMessageNotify.sendExceToMessage(messageNotifyDto);
 				}
 			}
+		} else {
+			log.info("=========》数据同步存在当前日期进度。");
 		}
 
 	}
@@ -392,5 +425,11 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Override
 	public List<ReProcessLog> queryOrderReconData(String reconDate) {
 		return baseMapper.queryOrderReconData(reconDate);
+	}
+
+	private String reg(){
+		return "(([0-9]{3}[1-9]|[0-9]{2}[1-9][0-9]{1}|[0-9]{1}[1-9][0-9]{2}|[1-9][0-9]{3})-(((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01]))|\n" +
+				"((0[469]|11)-(0[1-9]|[12][0-9]|30))|(02-(0[1-9]|[1][0-9]|2[0-8]))))|((([0-9]{2})(0[48]|[2468][048]|[13579][26])|\n" +
+				"((0[48]|[2468][048]|[3579][26])00))-02-29)$";
 	}
 }

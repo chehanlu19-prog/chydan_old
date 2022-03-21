@@ -14,6 +14,7 @@ import com.sunyard.woopay.service.recon.service.ReTaskErrorLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
@@ -32,6 +33,9 @@ public class SendMessageNotify {
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
+	@Value("${recon.pageUrl}")
+	private String pageUrl;
 
 	@Autowired
 	private MessageNotifyFeign messageNotifyFeign;
@@ -65,7 +69,6 @@ public class SendMessageNotify {
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId(messageNotifyDto.getEventId());
 		EventParam eventParam = new EventParam();
-		eventParam.setEventType(messageNotifyDto.getEventType());//1-常规通知  2-异常通知（当为异常通知时必输2）
 		Map<String,Object> map = new HashMap();
 		map.put("year",messageNotifyDto.getReconDate().substring(0,4));
 		map.put("month",messageNotifyDto.getReconDate().substring(4,6));
@@ -73,8 +76,8 @@ public class SendMessageNotify {
 		if(StringUtils.isNotEmpty(messageNotifyDto.getReconNode())){
 			map.put("node", messageNotifyDto.getReconNode());
 		}
-		if(StringUtils.isNotEmpty(messageNotifyDto.getPageUrl())){
-			map.put("pageUrl",messageNotifyDto.getPageUrl());
+		if(StringUtils.isNotEmpty(pageUrl)){
+			map.put("pageUrl",pageUrl);
 		}
 		if(StringUtils.isNotEmpty(messageNotifyDto.getOrderNum())){
 			map.put("orderNum",messageNotifyDto.getOrderNum());

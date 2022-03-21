@@ -3,7 +3,6 @@ package com.sunyard.woopay.service.recon.schedule;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
-import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.builder.OrderLogSettleBuilder;
@@ -12,15 +11,16 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
-import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.ElecBookBatchQueryReqDto;
-import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
+import com.sunyard.woopay.service.account.dto.req.SettleBalanceReqDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecBookBatchQueryRespDto;
+import com.sunyard.woopay.service.account.dto.resp.SettleBalanceRespDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.AcqRuleQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.feign.WoopayOrderReconFeign;
+import com.sunyard.woopay.service.recon.service.ReStatisticsMchService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +29,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,17 +41,20 @@ import java.util.List;
 public class TravelToBalanceSchedule {
 
     @Autowired
+    @Qualifier("snowflakeSequence")
+    private Sequence sequence;
+
+    @Autowired
+    private CoreFeign coreFeign;
+
+    @Autowired
     private WoopayOrderReconFeign woopayOrderReconFeign;
 
     @Autowired
     private AccountServiceFeign accountServiceFeign;
 
     @Autowired
-    private CoreFeign coreFeign;
-
-    @Autowired
-    @Qualifier("snowflakeSequence")
-    private Sequence sequence;
+    private ReStatisticsMchService reStatisticsMchService;
 
     /**
      * 将T-1日在途资金完成对账后结算至可用金额
@@ -81,19 +83,22 @@ public class TravelToBalanceSchedule {
         } else if (!DateUtils.isValidDate(billDate, "yyyyMMdd")) {
             return XxlJobHelper.handleFail("传入的billDate参数格式异常"); // v2.3.0 设置任务结果
         }
-        log.info("====》资金划转任务，size:{}", r.getData().size());
-        travelToBalance(r.getData(), billDate);
-        // 设置任务结果
-        return XxlJobHelper.handleSuccess();
-    }
 
-    private void travelToBalance(List<CoreOrganInfo> organList, String billDate) {
+        List<CoreOrganInfo> organList = r.getData();
+        log.info("====》资金划转任务，size:{}", organList.size());
         for (CoreOrganInfo organInfo : organList) {
             log.info("====》资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
             travelToBalance(organInfo, billDate);
         }
+        // 设置任务结果
+        return XxlJobHelper.handleSuccess();
     }
 
+    /**
+     * 资金划转，在途->可用
+     * @param organInfo
+     * @param billDate
+     */
     private void travelToBalance(CoreOrganInfo organInfo, String billDate) {
         // 判断机构+日期是否已经做过结算
         OrderLogSettle orderLogSettle = woopayOrderReconFeign.findOne(organInfo.getOrganId(), billDate, SecurityConstants.FROM_IN);
@@ -111,18 +116,9 @@ public class TravelToBalanceSchedule {
     private void executeSettle(CoreOrganInfo organInfo, String billDate) {
         log.info("====》开始执行资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
         // 1. 计算当日入金额， 根据机构号、账单日期, 统计当日该机构所有支付订单信息
-        R<CollectionPo> r = woopayOrderReconFeign.calcInAmt(organInfo.getOrganId(), billDate, SecurityConstants.FROM_IN);
-        log.info("====》计算当日入金额，数据：[{}]", JSONUtil.toJsonStr(r));
-        if (r.isFail()) {
-            // 当前这笔统计失败, 直接返回结束,继续执行下一条
-            return;
-        }
-        if (r.getData().getCount() == 0) {
-            // 当日无入金,该笔不做处理,继续下一条
-            log.info("====》当日无入金,该笔不做处理,继续下一条");
-            return;
-        }
-        BigDecimal inAmt = r.getData().getSumAmt();
+        CollectionPo collectionPo = reStatisticsMchService.collectSettle(organInfo.getOrganId(), billDate);
+        log.info("====》计算当日入金额，数据：[{}]", JSONUtil.toJsonStr(collectionPo));
+
         // 通道编号
         AcqRuleQueryDto acqRuleQueryDto = new AcqRuleQueryDto();
         acqRuleQueryDto.setMerchantId(organInfo.getOrganId());
@@ -145,7 +141,7 @@ public class TravelToBalanceSchedule {
         }
         BigDecimal outAmt = r1.getData().getSumAmt();
         // 3. 计算当日应结算金额
-        BigDecimal settleAmt = inAmt.subtract(outAmt);
+        BigDecimal settleAmt = collectionPo.getSumAmt().subtract(outAmt);
         if (settleAmt.compareTo(BigDecimal.ZERO) <= 0) {
             // 当日无结算金额
             log.info("====》商户[{}]，当日无结算金额");
@@ -155,7 +151,8 @@ public class TravelToBalanceSchedule {
         OrderLogSettle orderLogSettle = OrderLogSettleBuilder.instance().logId(sequence.nextNo())
                 .billDate(billDate)
                 .organId(organInfo.getOrganId())
-                .settleAmt(settleAmt).build();
+                .shouldSettleAmt(settleAmt)
+                .actualSettleAmt(BigDecimal.ZERO).build();
         R<Boolean> r2 = woopayOrderReconFeign.recordSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
         log.info("====》记录结算订单，数据：【{}】，结果：【{}】",JSONUtil.toJsonStr(orderLogSettle), JSONUtil.toJsonStr(r2));
         if (r2.isFail() || !r2.getData()) {
@@ -186,39 +183,30 @@ public class TravelToBalanceSchedule {
                 recvBookNo = elecBook.getBookNo();
             }
         }
-        // 组装分账参数
-        AmtSplitAcctReqDto amtSplitAcctReqDto = new AmtSplitAcctReqDto();
-        List<AmtSplitAcctReqDto.SplitInfo> splitInfos = new ArrayList<>();
-        AmtSplitAcctReqDto.SplitInfo splitInfo = new AmtSplitAcctReqDto.SplitInfo();
-        splitInfo.setSplitId(orderLogSettle.getLogId());
-        splitInfo.setTrxScenes(AcctTrxScenesEnum.SPLIT_PAY.getCode());
-        splitInfo.setSplitAmount(orderLogSettle.getSettleAmt().toString());
-        splitInfo.setDescription("在途转余额");
-        splitInfo.setRecvBookNo(recvBookNo);
-        splitInfo.setPayBookNo(payBookNo);
-        splitInfos.add(splitInfo);
-        amtSplitAcctReqDto.setSplitInfos(splitInfos);
-        // 调用分账接口，在途转余额
-        R<AmtSplitAcctRespDto> r3 = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
-        log.info("====》调用分账，执行资金在途转余额，结果：{}", JSONUtil.toJsonStr(r3));
-        if(r3.isFail()){
-            // 分账异常，结束，执行下一条
-            return;
-        }
-        if(r3.getData().getResult().equals("S")){
-            // 分账成功
-            orderLogSettle.setSettleStatus("2");
-        } else {
-            // 分账失败
-            orderLogSettle.setSettleStatus("1");
+        // 调用资金结算，在途转余额
+        SettleBalanceReqDto settleBalanceReqDto = new SettleBalanceReqDto();
+        settleBalanceReqDto.setSettleId(orderLogSettle.getLogId());
+        settleBalanceReqDto.setPayBookNo(payBookNo);
+        settleBalanceReqDto.setRecvBookNo(recvBookNo);
+        settleBalanceReqDto.setDescription("资金结算，在途转余额");
+        settleBalanceReqDto.setShouldSettleAmount(orderLogSettle.getShouldSettleAmt().toString());
+        log.info("====》调用资金结算，执行在途转余额，请求：{}", JSONUtil.toJsonStr(settleBalanceReqDto));
+        R<SettleBalanceRespDto> r3 = accountServiceFeign.tradeAcctSettle(settleBalanceReqDto, SecurityConstants.FROM_IN);
+        log.info("====》调用资金结算，执行在途转余额，应答：{}", JSONUtil.toJsonStr(r3));
+        if(r3.isFail() || r3.getData().getResult().equals("F")){
+            // 结算失败
+            orderLogSettle.setSettleStatus("3");
             orderLogSettle.setStatusMsg(r3.getData().getResultMsg());
+        } else {
+            // 结算成功
+            orderLogSettle.setSettleStatus("2");
+            orderLogSettle.setActualSettleAmt(new BigDecimal(r3.getData().getActualSettleAmount()));
         }
         // 6. 分账成功, 更新订单状态为完成, 分账失败记录为未结算, 流程结束
         R<Boolean> r4 = woopayOrderReconFeign.updateSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
         if(r4.isFail()){
             log.error("====》商户:[{}],账单日期[{}],更新结算状态失败！", organInfo.getOrganId(), billDate);
         }
-        log.info("====》结束执行资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
     }
 
     private String read(String param, String organId) {

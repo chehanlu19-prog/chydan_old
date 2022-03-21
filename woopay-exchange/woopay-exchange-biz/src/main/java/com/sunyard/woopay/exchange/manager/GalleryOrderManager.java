@@ -162,6 +162,11 @@ public class GalleryOrderManager {
 			log.info("订单状态非待支付状态");
 			throw new OrderPayDealException(OrderPayDealError.ORDER_STATUS_ERROR);
 		}
+		//校验订单是否调过支用，未做支用则不可下单 ---add by ali.lv 2022/03/06
+		if(null == respDto.getRiskSpendStatus() || !respDto.getRiskSpendStatus().equals("01")){
+			log.info("该订单未做支用，不可下单");
+			throw new OrderPayDealException(OrderPayDealError.ORDER_RISK_SPEND_STATUS_ERROR);
+		}
 		//根据客户号查询客户名称
 		respDto.setCustomerId(reqContentDto.getCustomer());
 		CoreCustomerInf coreCustomerInfResp = null;
@@ -177,14 +182,15 @@ public class GalleryOrderManager {
             log.info("进行分期支付");
             //商户额度冻结
 			mchFreeze(respDto);
-        }else if(respDto.getBizType().equals("00")){
-			log.info("进行全额支付");
-        	//风险控制--风控支用
-			if(r1.isSuccess() && coreCustomerInfResp.getIdCardInfo() !=null){
-				riskSpend(respDto,coreCustomerInfResp,reqContentDto);
-			}
-
         }
+//        else if(respDto.getBizType().equals("00")){
+//			log.info("进行全额支付");
+//        	//风险控制--风控支用
+//			if(r1.isSuccess() && coreCustomerInfResp.getIdCardInfo() !=null){
+//				riskSpend(respDto,coreCustomerInfResp,reqContentDto);
+//			}
+//
+//        }
         return respDto;
     }
 
@@ -253,31 +259,31 @@ public class GalleryOrderManager {
 	/**
 	 * 调风控支用接口---全额付时，需调风控支付接口
 	 */
-	private void riskSpend(PayOrderQueryInfoRespDto respDto,CoreCustomerInf customerInf,OrderPayReqDto reqContentDto){
-		RiskSpendReqDto riskSpendReqDto = new RiskSpendReqDto();
-		//证件信息
-		JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
-		riskSpendReqDto.setIdNo(idCardJson.getString("idNo"));
-		riskSpendReqDto.setPhoneNumber(customerInf.getPhoneNumber());
-		riskSpendReqDto.setCanStage("N");
-		riskSpendReqDto.setCustomerId(respDto.getCustomerId());
-		riskSpendReqDto.setCustomerName(respDto.getCustomerName());
-		riskSpendReqDto.setOrderId(respDto.getOrderId());
-		riskSpendReqDto.setOtherInfo(JSONUtil.toJsonStr(reqContentDto.getDevcInfo()));
-		//全额付，调分控支用接口，调借款申请借款，并更新订单信息为分期付
-		log.info("风控支用 请求信贷中心参数{}", JSONUtil.toJsonStr(riskSpendReqDto));
-		R<RiskSpendRespDto> resultBySpend = intoFeign.riskSpend(riskSpendReqDto);
-		log.info("风控支用 信贷中心返回结果{}", JSONUtil.toJsonStr(resultBySpend));
-		if(!resultBySpend.isSuccess()){
-			throw new OrderPayDealException(resultBySpend.getCode()+"",resultBySpend.getMsg());
-		}
-		//如果不能支付，报错风控支用失败，则直接返回
-		if(CanStageEnum.NO.getCode().equals(resultBySpend.getData().getAllowPay())){
-			log.info("风控支用接口返回结果：不能支付");
-			throw new OrderPayDealException(OrderPayDealError.ORDER_RISK_ERROR);
-		}
-
-	}
+//	private void riskSpend(PayOrderQueryInfoRespDto respDto,CoreCustomerInf customerInf,OrderPayReqDto reqContentDto){
+//		RiskSpendReqDto riskSpendReqDto = new RiskSpendReqDto();
+//		//证件信息
+//		JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
+//		riskSpendReqDto.setIdNo(idCardJson.getString("idNo"));
+//		riskSpendReqDto.setPhoneNumber(customerInf.getPhoneNumber());
+//		riskSpendReqDto.setCanStage("N");
+//		riskSpendReqDto.setCustomerId(respDto.getCustomerId());
+//		riskSpendReqDto.setCustomerName(respDto.getCustomerName());
+//		riskSpendReqDto.setOrderId(respDto.getOrderId());
+//		riskSpendReqDto.setOtherInfo(JSONUtil.toJsonStr(reqContentDto.getDevcInfo()));
+//		//全额付，调分控支用接口，调借款申请借款，并更新订单信息为分期付
+//		log.info("风控支用 请求信贷中心参数{}", JSONUtil.toJsonStr(riskSpendReqDto));
+//		R<RiskSpendRespDto> resultBySpend = intoFeign.riskSpend(riskSpendReqDto);
+//		log.info("风控支用 信贷中心返回结果{}", JSONUtil.toJsonStr(resultBySpend));
+//		if(!resultBySpend.isSuccess()){
+//			throw new OrderPayDealException(resultBySpend.getCode()+"",resultBySpend.getMsg());
+//		}
+//		//如果不能支付，报错风控支用失败，则直接返回
+//		if(CanStageEnum.NO.getCode().equals(resultBySpend.getData().getAllowPay())){
+//			log.info("风控支用接口返回结果：不能支付");
+//			throw new OrderPayDealException(OrderPayDealError.ORDER_RISK_ERROR);
+//		}
+//
+//	}
 	/**
 	 * 商户额度冻结
 	 */

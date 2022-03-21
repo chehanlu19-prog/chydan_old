@@ -5,20 +5,26 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.enums.BizTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.CanStageEnum;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.*;
-import com.sunyard.woopay.credit.dto.resp.*;
+import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
+import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.credit.dto.resp.CustomerCreditQuotaRespDto;
+import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.service.core.dto.DevcInfo;
+import com.sunyard.woopay.service.core.dto.RiskControlDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
 import com.sunyard.woopay.service.core.dto.UserQuotaResultDto;
 import com.sunyard.woopay.service.core.dto.req.CoreCreditQuotaQueryReqDto;
@@ -27,7 +33,6 @@ import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.ScenesInfoDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
-import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,8 +42,6 @@ import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.apache.commons.lang.StringUtils.isNotEmpty;
 
 /**
  * @description: 用户授信ServiceImpl
@@ -55,14 +58,16 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
     @Autowired
     private CoreCustomerInfMapper coreCustomerInfMapper;
 
-    @Autowired
-    private CoreOrganInfoMapper coreOrganInfoMapper;
-
 	@Resource
 	private WoopayOrderFeign woopayOrderFeign;
 
+	/**
+	 * 用户授信入口（客户授信，单独授信，不做支用）
+	 * @param apiReqDto
+	 * @return
+	 */
     @Override
-    public ApiRespDto<UserQuotaResultDto> apply(ApiReqDto<UserQuotaDto> apiReqDto) {
+    public ApiRespDto<UserQuotaResultDto> userApply(ApiReqDto<UserQuotaDto> apiReqDto) {
 		log.info("用户授信 请求参数 {}", JSONObject.toJSONString(apiReqDto));
 		//校验参数
 		apiReqDto.validateParam();
@@ -71,33 +76,35 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		if (devcInfo != null) {
 			devcInfo.validateParam();
 		}
-
 		//根据订单号查询订单金额
 //		String amt = orderLogPayMapper.queryAmtByOrderId(quotaDto.getOrderId());
-		PayOrderQueryRespDto payOrderQueryRespDto = null;
-		if (quotaDto.getOrderId() != null) {
-			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-			payOrderQueryReqDto.setOrderId(quotaDto.getOrderId());
-			R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
-			payOrderQueryRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryRespDto.class);
-
-		}
-		R result = null;
-		if ("C".equals(quotaDto.getApplyType())) {
+//		PayOrderQueryRespDto payOrderQueryRespDto = null;
+//		if (quotaDto.getOrderId() != null) {
+//			PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
+//			payOrderQueryReqDto.setOrderId(quotaDto.getOrderId());
+//			R r = woopayOrderFeign.payOrderQuery(payOrderQueryReqDto);
+//			payOrderQueryRespDto = ConvertUtils.convertData(r.getData(), PayOrderQueryRespDto.class);
+//
+//		}
+//		if ("C".equals(quotaDto.getApplyType())) {
 			//根据用户号查询客户信息
 			CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(quotaDto.getUserId());
 			if (customerInf == null) {
+				saveCustOperateLog(null,quotaDto,"00",BizDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),BizDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg());
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),BizDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg())));
 			}
 			//证件信息
 			JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
 			if (idCardJson == null) {
+				saveCustOperateLog(null,quotaDto,"00",BizDealError.CORE_IDINFO_NULL.getCode(),BizDealError.CORE_IDINFO_NULL.getMsg());
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_IDINFO_NULL.getCode(), BizDealError.CORE_IDINFO_NULL.getMsg())));
 			}
 			if ("01".equals(customerInf.getRealNameStatus())) {
+				saveCustOperateLog(null,quotaDto,"00",BizDealError.CORE_IDINFO_CHECK_FAILD.getCode(),BizDealError.CORE_IDINFO_CHECK_FAILD.getMsg());
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_IDINFO_CHECK_FAILD.getCode(), BizDealError.CORE_IDINFO_CHECK_FAILD.getMsg())));
 			}
 			if ("01".equals(customerInf.getFaceRecognition())) {
+				saveCustOperateLog(null,quotaDto,"00",BizDealError.CORE_FACE_CHECK_FAILD.getCode(),BizDealError.CORE_FACE_CHECK_FAILD.getMsg());
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_FACE_CHECK_FAILD.getCode(), BizDealError.CORE_FACE_CHECK_FAILD.getMsg())));
 			}
 			CustomerCreditQuotaReqDto reqDto = new CustomerCreditQuotaReqDto();
@@ -105,147 +112,151 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 			reqDto.setCustomerName(idCardJson.getString("name"));
 			reqDto.setIdNo(idCardJson.getString("idNo"));
 			reqDto.setPhoneNumber(customerInf.getPhoneNumber());
-			reqDto.setOrderId(quotaDto.getOrderId());
-			if (payOrderQueryRespDto != null && payOrderQueryRespDto.getPayAmt() != null){
-				reqDto.setOrderAmout(payOrderQueryRespDto.getPayAmt().toPlainString());
-			}
-			if (isNotEmpty(quotaDto.getOrderId())) {
-				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
-				payOrderUpdateReqDto.setOrderId(quotaDto.getOrderId());
-				payOrderUpdateReqDto.setCustomerId(quotaDto.getUserId());
-				payOrderUpdateReqDto.setCustomerName(customerInf.getCustomerName());
-				payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(quotaDto.getDevcInfo()));
-				woopayOrderFeign.updateById(payOrderUpdateReqDto);
-			}
+			reqDto.setMerchantId(quotaDto.getMerchantId());
+//			reqDto.setOrderId(quotaDto.getOrderId());
+//			if (payOrderQueryRespDto != null && payOrderQueryRespDto.getPayAmt() != null){
+//				reqDto.setOrderAmout(payOrderQueryRespDto.getPayAmt().toPlainString());
+//			}
+//			if (isNotEmpty(quotaDto.getOrderId())) {
+//				PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+//				payOrderUpdateReqDto.setOrderId(quotaDto.getOrderId());
+//				payOrderUpdateReqDto.setCustomerId(quotaDto.getUserId());
+//				payOrderUpdateReqDto.setCustomerName(customerInf.getCustomerName());
+//				payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(quotaDto.getDevcInfo()));
+//				woopayOrderFeign.updateById(payOrderUpdateReqDto);
+//			}
 			log.info("客户额度授信 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
-			result = intoFeign.customerCreditQuota(reqDto);
+			R  result = intoFeign.customerCreditQuota(reqDto);
 			log.info("客户额度授信 信贷中心返回结果{}", JSONUtil.toJsonStr(result));
-		} else if ("M".equals(quotaDto.getApplyType())) {
-			CoreOrganInfo merchantInfo = coreOrganInfoMapper.selectById(quotaDto.getUserId());
-			MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
-			reqDto.setMerchantId(quotaDto.getUserId());
-			reqDto.setMerchantName(merchantInfo.getName());
-			reqDto.setLevel(merchantInfo.getLevel());
-			reqDto.setStarLevel(merchantInfo.getStarLevel());
-			CoreOrganInfo funderInfo = coreOrganInfoMapper.selectById(quotaDto.getFunderId());
-			reqDto.setFunderId(quotaDto.getFunderId());
-			reqDto.setFunderName(funderInfo.getName());
-			log.info("商户额度授信 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
-			result = intoFeign.merchantCreditQuota(reqDto);
-			log.info("商户额度授信 信贷中心返回结果{}", JSONUtil.toJsonStr(result));
-		}
+//		} else if ("M".equals(quotaDto.getApplyType())) {
+//			CoreOrganInfo merchantInfo = coreOrganInfoMapper.selectById(quotaDto.getUserId());
+//			MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
+//			reqDto.setMerchantId(quotaDto.getUserId());
+//			reqDto.setMerchantName(merchantInfo.getName());
+//			reqDto.setLevel(merchantInfo.getLevel());
+//			reqDto.setStarLevel(merchantInfo.getStarLevel());
+//			CoreOrganInfo funderInfo = coreOrganInfoMapper.selectById(quotaDto.getFunderId());
+//			reqDto.setFunderId(quotaDto.getFunderId());
+//			reqDto.setFunderName(funderInfo.getName());
+//			log.info("商户额度授信 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
+//			result = intoFeign.merchantCreditQuota(reqDto);
+//			log.info("商户额度授信 信贷中心返回结果{}", JSONUtil.toJsonStr(result));
+//		}
 		if (result.isSuccess()) {
 			UserQuotaResultDto quotaResult = new UserQuotaResultDto();
 			String canStage = null;
-			if ("M".equals(quotaDto.getApplyType())) {
-				MerchantCreditQuotaRespDto merchantCreditQuotaRespDto =
-						ConvertUtils.convertData(result.getData(), MerchantCreditQuotaRespDto.class);
-				quotaResult.setUsableQuota(merchantCreditQuotaRespDto.getUsableQuota());
-				quotaResult.setDefaultQuota(merchantCreditQuotaRespDto.getDefaultQuota());
-				//quotaResult.setCanStage(merchantCreditQuotaRespDto.getCanStage());
-				canStage = merchantCreditQuotaRespDto.getCanStage();
-			} else if ("C".equals(quotaDto.getApplyType())) {
+//			if ("M".equals(quotaDto.getApplyType())) {
+//				MerchantCreditQuotaRespDto merchantCreditQuotaRespDto =
+//						ConvertUtils.convertData(result.getData(), MerchantCreditQuotaRespDto.class);
+//				quotaResult.setUsableQuota(merchantCreditQuotaRespDto.getUsableQuota());
+//				quotaResult.setDefaultQuota(merchantCreditQuotaRespDto.getDefaultQuota());
+//				//quotaResult.setCanStage(merchantCreditQuotaRespDto.getCanStage());
+//				canStage = merchantCreditQuotaRespDto.getCanStage();
+//			} else if ("C".equals(quotaDto.getApplyType())) {
 				CustomerCreditQuotaRespDto customerCreditQuotaRespDto =
 						ConvertUtils.convertData(result.getData(), CustomerCreditQuotaRespDto.class);
 				quotaResult.setUsableQuota(customerCreditQuotaRespDto.getUsableQuota());
 				quotaResult.setDefaultQuota(customerCreditQuotaRespDto.getDefaultQuota());
 				//quotaResult.setCanStage(customerCreditQuotaRespDto.getCanStage());
 				canStage = customerCreditQuotaRespDto.getCanStage();
-			}
+//			}
+			String code = "";
+			String msg = "";
 			if(CanStageEnum.YES.getCode().equals(canStage)){
-				quotaResult.setResult("S");
-				quotaResult.setResultMsg("授信成功");
+				code = BizDealError.CR_ACCESS_FAILD.getCode();
+				msg = BizDealError.CR_ACCESS_FAILD.getMsg();
+				quotaResult.setResult(BizDealError.CR_ACCESS_FAILD.getCode());
+				quotaResult.setResultMsg(BizDealError.CR_ACCESS_FAILD.getMsg());
+			}else if(CanStageEnum.NO.getCode().equals(canStage)){
+				code = BizDealError.CR_SYS_RISK_ERROR.getCode();
+				msg = BizDealError.CR_SYS_RISK_ERROR.getMsg();
+				quotaResult.setResult(BizDealError.CR_SYS_RISK_ERROR.getCode());
+				quotaResult.setResultMsg(BizDealError.CR_SYS_RISK_ERROR.getMsg());
 			}else{
-				quotaResult.setResult(BizDealError.CR_ALL_RISK_ACCESS_REFUSE.getCode());
-				quotaResult.setResultMsg(BizDealError.CR_ALL_RISK_ACCESS_REFUSE.getMsg());
+				code = "S";
+				msg = "usable:"+quotaResult.getUsableQuota()+",default:"+quotaResult.getDefaultQuota();
+				quotaResult.setResult("S");
 			}
+			saveCustOperateLog(null,quotaDto,"00",code,msg);
 			return ApiRespDto.success(ResponseDto.successResp(quotaResult));
-
-		} else if (result.isFail()) {
-			return ApiRespDto.success(ResponseDto.successResp(
-					new ApiRespContentDto(BizDealError.CORE_FACE_CHECK_FAILD.getCode(),
-							BizDealError.CORE_FACE_CHECK_FAILD.getMsg()+ ("C".equals(quotaDto.getApplyType()) ? result.getMsg() : result.getMsg()))));
 		}
-		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_FACE_CHECK_FAILD.getCode(), BizDealError.CORE_FACE_CHECK_FAILD.getMsg())));
+		saveCustOperateLog(null,quotaDto,"00",BizDealError.CR_ACCESS_FAILD.getCode(), BizDealError.CR_ACCESS_FAILD.getMsg());
+		return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ACCESS_FAILD.getCode(), BizDealError.CR_ACCESS_FAILD.getMsg())));
     }
+
 	/**
-	 * 用户授信入口
+	 * 支用检查
 	 * @param apiReqDto
 	 * @return
 	 */
 	@Override
-	public ApiRespDto<UserQuotaResultDto> userApply(ApiReqDto<UserQuotaDto> apiReqDto) {
-		apiReqDto.validateParam();
-		UserQuotaDto quotaDto = apiReqDto.getContent();
-    	//1.调原用户授信
-		ApiRespDto<UserQuotaResultDto> result =  apply(apiReqDto);
-		//若授信失败，直接返回授信失败结果 或者 若无订单号，或者授信结果为，不可分期，直接返回授信结果
-		if(!"S".equals(result.getContent().getResult()) || StringUtils.isEmpty(quotaDto.getOrderId())){
-			return result;
-		}
-		UserQuotaResultDto resultDto = result.getContent();
-		resultDto.setResult("S");
-		resultDto.setResultMsg("通过");
-		return ApiRespDto.success(orderRiskControl(quotaDto,resultDto));
+	public ResponseDto<UserQuotaResultDto> orderRiskControl(ApiReqDto<RiskControlDto> apiReqDto){
+		RiskControlDto riskControlDto = apiReqDto.getContent();
+		riskControlDto.validateParam();
 
-	}
-
-	/**
-	 * 根据订单号，判断是否可分期，是否允许支付
-	 * @param quotaDto
-	 * @param resultDto
-	 * @return
-	 */
-	public ResponseDto<UserQuotaResultDto> orderRiskControl(UserQuotaDto quotaDto,UserQuotaResultDto resultDto){
-		//resultDto.setAllowPay(CanStageEnum.YES.getCode());
-		//根据订单号查询订单信息
-		R r = woopayOrderFeign.payOrderQueryInfo(PayOrderQueryReqDto.build(quotaDto.getOrderId(),null));
+		//1.根据订单号查询订单信息
+		R r = woopayOrderFeign.payOrderQueryInfo(PayOrderQueryReqDto.build(riskControlDto.getOrderId(),null));
 		if(!r.isSuccess()){
-			return (ResponseDto.successResp(new ApiRespContentDto(BizDealError.ORDER_QUERY_ERROR.getCode(),BizDealError.ORDER_QUERY_ERROR.getMsg())));
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.ORDER_QUERY_ERROR.getCode(),BizDealError.ORDER_QUERY_ERROR.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.ORDER_QUERY_ERROR.getCode(),BizDealError.ORDER_QUERY_ERROR.getMsg()));
 		}
 		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
-		if(!quotaDto.getUserId().equals(orderLogPay.getCustomerId())){
-			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_USER_CHECK_FAILD.getCode(), BizDealError.CORE_USER_CHECK_FAILD.getMsg()));
-		}
-		/*//若订单号对应流水的支付类型已经为分期支付，则直接返回成功。
-		if(BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
-			log.info("原支付流水已经授信成功，不再重复授信！");
-			return ResponseDto.successResp(resultDto);
-		}*/
-		//2.授信成功，且可分期时，调信贷接口，判断额度是否足够
-		//调信贷判断额度是否足够
-		QuatoIsEnoughReqDto reqDto = new QuatoIsEnoughReqDto();
-		reqDto.setOrderId(quotaDto.getOrderId());
-		log.info("额度是否足够 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
-		ResponseDto resultByEnough = intoFeign.quatoIsEnough(reqDto);
-		log.info("额度是否足够 信贷中心返回结果{}", JSONUtil.toJsonStr(resultByEnough));
-		if(!resultByEnough.isSuccess()){
-			//return ResponseDto.successResp(new ApiRespContentDto("F",  resultByEnough.getMsg()));
-			resultDto.setResult(resultByEnough.getSubCode());
-			resultDto.setResultMsg(resultByEnough.getSubMsg());
-			return ResponseDto.successResp(resultDto);
-		}
-		//resultDto.setCanStage(resultByEnough.getData().getCanStage());
-		//3.如果全额付，则不需要调支用接口，无需借款申请，无需更新订单信息
-	/*	if(CanStageEnum.NO.getCode().equals(resultByEnough.getData().getCanStage())){
-			resultDto.setResult(BizDealError.CR_ALL_QUOTA_NO_ENOUGH.getCode());
-			resultDto.setResultMsg(BizDealError.CR_ALL_QUOTA_NO_ENOUGH.getMsg());
-			return ResponseDto.successResp(resultDto);
-		}*/
-		//根据用户号查询客户信息
-		CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(quotaDto.getUserId());
+//		if(!riskControlDto.getUserId().equals(orderLogPay.getCustomerId())){
+//			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CORE_USER_CHECK_FAILD.getCode(),BizDealError.CORE_USER_CHECK_FAILD.getMsg());
+//			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_USER_CHECK_FAILD.getCode(), BizDealError.CORE_USER_CHECK_FAILD.getMsg()));
+//		}
+
+		//2.根据用户号查询客户信息
+		CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(riskControlDto.getUserId());
 		if (customerInf == null) {
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),BizDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg());
 			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(), BizDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg()));
 		}
 		//证件信息
 		JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
+		if (idCardJson == null) {
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CORE_IDINFO_NULL.getCode(),BizDealError.CORE_IDINFO_NULL.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_IDINFO_NULL.getCode(), BizDealError.CORE_IDINFO_NULL.getMsg()));
+		}
 
+		//更新订单信息
+		PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+		payOrderUpdateReqDto.setOrderId(riskControlDto.getOrderId());
+		payOrderUpdateReqDto.setCustomerId(riskControlDto.getUserId());
+		payOrderUpdateReqDto.setCustomerName(customerInf.getCustomerName());
+		payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(riskControlDto.getDevcInfo()));
+		payOrderUpdateReqDto.setRiskSpendStatus("01");
+		woopayOrderFeign.updateById(payOrderUpdateReqDto);
+
+		//调风控全额付
+		R<RiskSpendRespDto> allRiskSpend = riskSpendReqDto(CanStageEnum.NO.getCode(),riskControlDto,idCardJson,customerInf,null,orderLogPay.getBizScenes());
+		if(allRiskSpend.isFail()){
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_REFUSE_PAYMENT.getCode(),allRiskSpend.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_PAYMENT.getCode(), allRiskSpend.getMsg()));
+		}
+		if(riskControlDto.getOrderType().equals("00")){
+			saveCustOperateLog(riskControlDto,null,"01","S",null);
+			return ResponseDto.successResp(new ApiRespContentDto("S","支用成功"));
+		}
+//		//2.授信成功，且可分期时，调信贷接口，判断额度是否足够
+//		//调信贷判断额度是否足够
+//		QuatoIsEnoughReqDto reqDto = new QuatoIsEnoughReqDto();
+//		reqDto.setOrderId(riskControlDto.getOrderId());
+//		log.info("额度是否足够 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
+//		ResponseDto resultByEnough = intoFeign.quatoIsEnough(reqDto);
+//		log.info("额度是否足够 信贷中心返回结果{}", JSONUtil.toJsonStr(resultByEnough));
+//		if(!resultByEnough.isSuccess()){
+//			resultDto.setResult(resultByEnough.getSubCode());
+//			resultDto.setResultMsg(resultByEnough.getSubMsg());
+//			return ResponseDto.successResp(resultDto);
+//		}
 		//获取订单分期信息，订单实付金额 贷款金额 订单应付金额
 		List<CaclStageRuleRespDto.RepayListDto> stageInfoDtos = new ArrayList<>();
 		if(StringUtils.isNotEmpty(orderLogPay.getStageInfo())) {
 			stageInfoDtos = JSONUtil.toList(orderLogPay.getStageInfo(), CaclStageRuleRespDto.RepayListDto.class);
 			if (stageInfoDtos.size() <= 0) {
-				return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_STAGE_IS_NULL.getCode(), BizDealError.CR_STAGE_IS_NULL.getMsg()));
+				saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_ALL_STAGE_IS_NULL.getCode(),BizDealError.CR_ALL_STAGE_IS_NULL.getMsg());
+				return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ALL_STAGE_IS_NULL.getCode(), BizDealError.CR_ALL_STAGE_IS_NULL.getMsg()));
 			}
 		}
 		BigDecimal loanAmount = BigDecimal.ZERO;
@@ -259,61 +270,60 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 				loanAmount = loanAmount.add(new BigDecimal(repayListDto.getPlanRepayAmt()));
 			}
 		}
-		//若订单存在营销，则重新计算分期信息,重新获取订单应付金额
-		if(orderLogPay.getOrderSumAjustAmt().compareTo(BigDecimal.ZERO)==1){
-			R<CaclStageRuleRespDto> caclStageRuleRespDtoR = intoFeign.caclStageRule(CaclStageRuleReqDto.build("M", orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt().toString()));
-			if (caclStageRuleRespDtoR.isFail()) {
-				return ResponseDto.successResp(new ApiRespContentDto("F", "分期信息计算异常！"));
-			}
-			CaclStageRuleRespDto caclstageInfo = caclStageRuleRespDtoR.getData();
-			if (!StringUtils.equals(caclstageInfo.getIsStage(), "0")) { //0-可分期 1-不可分期
-				return ResponseDto.successResp(new ApiRespContentDto("F", "订单总金额不可分期！"));
 
-			}
-			List<CaclStageRuleRespDto.RepayListDto> stageList = caclstageInfo.getRepayList();
-			if (CollectionUtils.isEmpty(stageList)) {
-				return ResponseDto.successResp(new ApiRespContentDto("F", "分期信息不能为空！"));
-			}
-			oneOrderPayAmount = new BigDecimal(stageList.get(0).getPlanRepayAmt());
-
-		}
-
-		//分期付，调分控支用接口，调借款申请借款，并更新订单信息为分期付
-		RiskSpendReqDto riskSpendReqDto = riskSpendReqDto(CanStageEnum.YES.getCode(),quotaDto,idCardJson,customerInf,loanAmount,resultDto);
-		log.info("风控支用 请求信贷中心参数{}", JSONUtil.toJsonStr(riskSpendReqDto));
-		R<RiskSpendRespDto> resultBySpend = intoFeign.riskSpend(riskSpendReqDto);
-		log.info("风控支用 信贷中心返回结果{}", JSONUtil.toJsonStr(resultBySpend));
-		if(!resultBySpend.isSuccess()){
-			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_RISK_SPEND_FAILD.getCode(), BizDealError.CR_RISK_SPEND_FAILD.getMsg()+ resultBySpend.getMsg()));
-		}
-	/*	resultDto.setAllowPay(resultBySpend.getData().getAllowPay());
-		resultDto.setCanStage(resultBySpend.getData().getCanStage());
-		//如果不能支付，或者需全额付，则直接返回
-		if(CanStageEnum.NO.getCode().equals(resultBySpend.getData().getAllowPay()) || CanStageEnum.NO.getCode().equals(resultBySpend.getData().getCanStage()))){
-			return ResponseDto.successResp(resultDto);
-		}*/
-		if(CanStageEnum.NO.getCode().equals(resultBySpend.getData().getAllowPay())){
-			resultDto.setResult(BizDealError.CR_RISK_SPEND_REFUSE_PAY.getCode());
-			resultDto.setResultMsg(BizDealError.CR_RISK_SPEND_REFUSE_PAY.getMsg());
-			return ResponseDto.successResp(resultDto);
-		}
-		if(CanStageEnum.NO.getCode().equals(resultBySpend.getData().getCanStage())){
-			resultDto.setResult(BizDealError.CR_ALL_RISK_SPEND_REFUSE.getCode());
-			resultDto.setResultMsg(BizDealError.CR_ALL_RISK_SPEND_REFUSE.getMsg());
-			return ResponseDto.successResp(resultDto);
+		//分期付，调分控支用接口
+		R<RiskSpendRespDto> stageRiskSpend = riskSpendReqDto(CanStageEnum.YES.getCode(),riskControlDto,idCardJson,customerInf,loanAmount,orderLogPay.getBizScenes());
+		if(stageRiskSpend.isFail()){
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_ALL_PAYMENT.getCode(),stageRiskSpend.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ALL_PAYMENT.getCode(), stageRiskSpend.getMsg()));
 		}
 		//可分期，调借款申请
-		R borrowApplyResult = borrowApply(quotaDto,orderLogPay,loanAmount);
+		R borrowApplyResult = borrowApply(riskControlDto,orderLogPay,loanAmount);
 		if(!borrowApplyResult.isSuccess()){
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_ALL_FUNDER_BORROW_AMT.getCode(),BizDealError.CR_ALL_FUNDER_BORROW_AMT.getMsg());
 			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ALL_FUNDER_BORROW_AMT.getCode(), BizDealError.CR_ALL_FUNDER_BORROW_AMT.getMsg() + borrowApplyResult.getMsg()));
 		}
 		//借款申请成功后，更新订单中心分期信息
 		R upResult = woopayOrderFeign.updateById(payOrderUpdateReqDto(orderLogPay,onePayAmount,loanAmount,oneOrderPayAmount));
 		if(!upResult.isSuccess()){
-			return ResponseDto.successResp(new ApiRespContentDto("F", "更新订单信息失败：" + upResult.getMsg()));
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_ALL_UPDATE_ORDER_FAILD.getCode(),BizDealError.CR_ALL_UPDATE_ORDER_FAILD.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ALL_UPDATE_ORDER_FAILD.getCode(), "更新订单信息失败：" + upResult.getMsg()));
 		}
-		return ResponseDto.successResp(resultDto);
+		saveCustOperateLog(riskControlDto,null,"01","S",null);
+		return ResponseDto.successResp(new ApiRespContentDto("S","支用成功"));
+	}
 
+	/**
+	 * 支用记录客户操作日志
+	 * @return
+	 */
+	public R saveCustOperateLog(RiskControlDto riskControlDto,UserQuotaDto quotaDto,String type,String respCode,String respMsg){
+		CustOperateLogReqDto custOperateLogReqDto = new CustOperateLogReqDto();
+		if(null != riskControlDto){
+			custOperateLogReqDto.setOrderId(riskControlDto.getOrderId());
+			custOperateLogReqDto.setCustomerId(riskControlDto.getUserId());
+			if("00".equals(riskControlDto.getOrderType())){
+				custOperateLogReqDto.setInvokeType(InvokeTypeEnum.FULL_PAYMENT.getCode());
+			}else{
+				custOperateLogReqDto.setInvokeType(InvokeTypeEnum.STAGE_PAYMENT.getCode());
+			}
+			JSONObject riskControl = (JSONObject) JSONObject.toJSON(riskControlDto);
+			custOperateLogReqDto.setReqInfo(String.valueOf(riskControl));
+		}
+		if(null != quotaDto){
+			custOperateLogReqDto.setCustomerId(quotaDto.getUserId());
+			custOperateLogReqDto.setInvokeType(InvokeTypeEnum.ADMIN.getCode());
+			JSONObject quota = (JSONObject) JSONObject.toJSON(quotaDto);
+			custOperateLogReqDto.setReqInfo(String.valueOf(quota));
+		}
+		custOperateLogReqDto.setInvokeDrctn(InvokeTypeEnum.APPLET_TO_PAY.getCode());
+		custOperateLogReqDto.setInvokeStatus(type);
+		custOperateLogReqDto.setRespCode(respCode);
+		custOperateLogReqDto.setRespMsg(respMsg);
+		log.info("记录客户操作日志入参：{}",custOperateLogReqDto);
+		R custOperate = intoFeign.custOperate(custOperateLogReqDto);
+		log.info("记录客户操作日志出参：{}",custOperate);
+		return R.ok();
 	}
 
 	/**
@@ -337,7 +347,6 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		}
 
 	}
-
 
 	/**
 	 * 用户授信
@@ -428,13 +437,13 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		woopayOrderFeign.updateById(payOrderUpdateReqDto);
 
 		//若订单已为全额支付，则走订单风险控制，判断是否可分期，是否可支付
-		UserQuotaDto userQuotaDto = new UserQuotaDto();
+		RiskControlDto userQuotaDto = new RiskControlDto();
 		BeanUtils.copyProperties(quotaDto,userQuotaDto);
-		userQuotaDto.setApplyType(quotaDto.getQueryType());
+//		userQuotaDto.setApplyType(quotaDto.getQueryType());
 		userQuotaResultDto.setResult("S");
 		userQuotaResultDto.setResultMsg("授信查询成功");
-		return orderRiskControl(userQuotaDto,userQuotaResultDto);
-
+//		return orderRiskControl(userQuotaDto,userQuotaResultDto);
+		return ResponseDto.successResp(userQuotaResultDto);
 	}
 
 	/**
@@ -461,17 +470,18 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 
 	/**
 	 * 信贷--客户借款申请
-	 * @param quotaDto
+	 * @param riskControlDto
 	 * @param orderLogPay
 	 * @param loanAmount
 	 * @return
 	 */
-	public R borrowApply(UserQuotaDto quotaDto,PayOrderQueryInfoRespDto orderLogPay,BigDecimal loanAmount){
+	public R borrowApply(RiskControlDto riskControlDto,PayOrderQueryInfoRespDto orderLogPay,BigDecimal loanAmount){
 		//可分期，则调信贷客户借款申请
 		CustBorrowApplyReqDto custBorrowApplyReqDto = new CustBorrowApplyReqDto();
 		BeanUtils.copyProperties(orderLogPay,custBorrowApplyReqDto);
 		AntifraudDataDto antifraudDataDto = new AntifraudDataDto();
-		BeanUtils.copyProperties(quotaDto.getDevcInfo(),antifraudDataDto);
+		BeanUtils.copyProperties(riskControlDto.getDevcInfo(),antifraudDataDto);
+		custBorrowApplyReqDto.setCustomerId(riskControlDto.getUserId());
 		custBorrowApplyReqDto.setDevcInfo(antifraudDataDto);
 		custBorrowApplyReqDto.setBorrowAmt(loanAmount.toString());
 		//场景信息
@@ -491,25 +501,29 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 	/**
 	 * 风控支用接口入参
 	 * @param canStage
-	 * @param quotaDto
+	 * @param riskControlDto
 	 * @param idCardJson
 	 * @param customerInf
 	 * @param loanAmount
-	 * @param resultDto
 	 * @return
 	 */
-	public RiskSpendReqDto riskSpendReqDto(String canStage,UserQuotaDto quotaDto,JSONObject idCardJson, CoreCustomerInf customerInf ,BigDecimal loanAmount ,UserQuotaResultDto resultDto){
+	public R<RiskSpendRespDto> riskSpendReqDto(String canStage,RiskControlDto riskControlDto,JSONObject idCardJson, CoreCustomerInf customerInf ,BigDecimal loanAmount ,String bizScenes){
 		RiskSpendReqDto riskSpendReqDto = new RiskSpendReqDto();
 		riskSpendReqDto.setCanStage(canStage);
-		riskSpendReqDto.setCustomerId(quotaDto.getUserId());
+		riskSpendReqDto.setCustomerId(riskControlDto.getUserId());
 		riskSpendReqDto.setCustomerName(idCardJson.getString("name"));
-		riskSpendReqDto.setDefaultQuota(resultDto.getDefaultQuota());
-		riskSpendReqDto.setLoanAmount(loanAmount.toString());
 		riskSpendReqDto.setIdNo(idCardJson.getString("idNo"));
-		riskSpendReqDto.setOrderId(quotaDto.getOrderId());
-		riskSpendReqDto.setOtherInfo(JSONUtil.toJsonStr(quotaDto.getDevcInfo()));
+		riskSpendReqDto.setOrderId(riskControlDto.getOrderId());
+		riskSpendReqDto.setOtherInfo(JSONUtil.toJsonStr(riskControlDto.getDevcInfo()));
 		riskSpendReqDto.setPhoneNumber(customerInf.getPhoneNumber());
-		return riskSpendReqDto;
+		if(CanStageEnum.YES.getCode().equals(canStage)){
+			riskSpendReqDto.setLoanAmount(loanAmount.toString());
+			riskSpendReqDto.setBizScenes(bizScenes);
+		}
+		log.info("风控支用 请求信贷中心参数{}", JSONUtil.toJsonStr(riskSpendReqDto));
+		R<RiskSpendRespDto> resultBySpend = intoFeign.riskSpend(riskSpendReqDto);
+		log.info("风控支用 信贷中心返回结果{}", JSONUtil.toJsonStr(resultBySpend));
+		return resultBySpend;
 	}
 	/**
 	 * 更新订单信息入参

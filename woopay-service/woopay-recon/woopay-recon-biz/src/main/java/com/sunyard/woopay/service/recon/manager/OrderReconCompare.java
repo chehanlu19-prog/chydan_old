@@ -33,7 +33,7 @@ import static com.baomidou.mybatisplus.core.toolkit.StringPool.NULL;
  */
 @Slf4j
 @Service
-public class OrderReconManager {
+public class OrderReconCompare {
 
     @Autowired
     @Qualifier("snowflakeSequence")
@@ -223,6 +223,7 @@ public class OrderReconManager {
             log.info("退款子单明细不存在，父订单：{}", JSONUtil.toJsonStr(orderPlatDataPo));
             throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
         }
+        boolean reconFlag = true;
         for(ReOrderPlatSubPo reOrderPlatSubPo : reOrderPlatSubPos){
             List<OrderReconDto> orderReconDtoList = new ArrayList<>();
             List<OrderReconErrDto> orderReconErrDtos = new ArrayList<>();
@@ -287,11 +288,24 @@ public class OrderReconManager {
             if(orderReconErrDtos.isEmpty()){
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
             } else {
+                reconFlag = false;
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
             }
             reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrDtos));
             reOrderDtlLogs.add(reOrderDtlLog);
         }
+
+        // 将退款父订单同步到订单对账结果明细表
+        ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
+        BeanUtils.copyProperties(orderPlatDataPo, reOrderDtlLog);
+        reOrderDtlLog.setOrderDtlId(sequence.nextNo());
+        reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
+        if(reconFlag){
+            reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+        } else {
+            reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
+        }
+        reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
     }
 

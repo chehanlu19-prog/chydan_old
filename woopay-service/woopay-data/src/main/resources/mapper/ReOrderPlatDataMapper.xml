@@ -72,11 +72,11 @@
 	</delete>
 
 	<select id="getOrderLogMax" resultType="int">
-		select count(*) from order_log_pay where ORDER_PAY_TIME like CONCAT(#{BillDay},'%')
+		select count(*) from order_log_pay where ORDER_STATUS not in ('1', '5') and ORDER_PAY_TIME like CONCAT(#{BillDay},'%')
 	</select>
 
 	<select id="getRefundMax" resultType="int">
-		select count(*) from order_log_refund where REFUND_TIME like CONCAT(#{BillDay},'%')
+		select count(*) from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%')
 	</select>
 
 	<insert id="insertReOrderPlatDataForOrder">
@@ -270,6 +270,7 @@
 		<result property="updatedTime" column="updated_time"/>
 		<result property="refundType" column="refund_type"/>
 		<result property="payType" column="pay_type"/>
+		<result property="trxPayTime" column="trx_pay_time"/>
 		<collection
 				property="reOrderPlatSubPos"
 				javaType="ArrayList"

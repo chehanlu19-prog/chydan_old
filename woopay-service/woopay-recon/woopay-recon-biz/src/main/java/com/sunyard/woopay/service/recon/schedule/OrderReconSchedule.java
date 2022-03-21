@@ -9,9 +9,9 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
-import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
-import com.sunyard.woopay.service.recon.manager.NotifyReconManager;
-import com.sunyard.woopay.service.recon.manager.OrderReconManager;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
+import com.sunyard.woopay.service.recon.manager.OrderReconCompare;
+import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import com.xxl.job.core.context.XxlJobHelper;
@@ -20,6 +20,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -41,15 +42,13 @@ public class OrderReconSchedule {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 	@Autowired
-	private OrderReconManager orderReconManager;
-	@Autowired
-	private MessageNotifyFeign messageNotifyFeign;
+	private OrderReconCompare orderReconCompare;
 	@Autowired
 	private ReProcessLogService reProcessLogService;
 	@Autowired
 	private ReProcessDtlLogService reProcessDtlLogService;
 	@Autowired
-	private NotifyReconManager notifyReconManager;
+	private SendMessageNotify sendMessageNotify;
 
 	/**
 	 * 订单对账任务
@@ -93,18 +92,27 @@ public class OrderReconSchedule {
 				if(StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_WAIT.getCode())
 						|| StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_FAILD.getCode())){
 					// 执行订单对账任务
-					orderReconManager.executeRecon(reProcessLog, reProcessDtlLog);
+					orderReconCompare.executeRecon(reProcessLog, reProcessDtlLog);
 				} else if(StringUtils.equals(reProcessDtlLog.getStatus(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode())){
 					// 订单对账进度
 					reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
 					reProcessLogService.updateById(reProcessLog);
 				}
+
 			} catch (Exception e) {
+
 				log.error("订单对账异常失败！！！", e);
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog, ReconProcessStatusEnum.EXEC_FAILD.getCode());
+				//登记异常差错记录表
+				sendMessageNotify.saveExceLog(reProcessLog,null,null);
 				//发送异常至消息中心
-				notifyReconManager.executeNotify(reProcessLog, false,null, e.getMessage());
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORDER_RECON.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
 			}
 		}
 	}

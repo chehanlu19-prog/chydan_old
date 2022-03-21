@@ -157,7 +157,7 @@ public interface CpcnServiceFeign {
      * @Description: 对账单下载
      */
     @PostMapping("/statementDownload")
-    R<StatementDownloadResDto> statementDownload(@RequestBody StatementDownloadDto statementDownloadDto);
+    R<StatementDownloadResDto> statementDownload(@RequestBody StatementDownloadDto statementDownloadDto,@RequestHeader(SecurityConstants.FROM) String from);
 
     /**
      * @Method: signApply

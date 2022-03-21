@@ -16,6 +16,24 @@ import lombok.NoArgsConstructor;
 public class StatDataDto {
 
 	/**
+	 * 00-线上支付
+	 * 01-客户被扫支付（线下）
+	 * 02-客户主扫-动态码（线下）
+	 * 03-客户主扫-静态码（线下）
+	 */
+	@ApiModelProperty("支付场景")
+	private String bizScenes;
+
+	@ApiModelProperty("当前清账订单数")
+	private String nowClearOrdNum;
+
+	@ApiModelProperty("在途订单数")
+	private String nowLoanOrdNum;
+
+	@ApiModelProperty("在途最长逾期天数")
+	private String nowLgtOvdDay;
+
+	/**
 	 * 0：否
 	 * 1：是
 	 */

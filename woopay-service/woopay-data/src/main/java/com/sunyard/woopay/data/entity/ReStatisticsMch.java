@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
  * 商户账务统计数据表
  *
  * @author pigx code generator
- * @date 2022-03-06 15:04:44
+ * @date 2022-03-17 19:25:43
  */
 @Data
 @TableName("re_statistics_mch")
@@ -56,52 +56,100 @@ public class ReStatisticsMch extends Model<ReStatisticsMch> {
     private String organId;
 
     /**
+     * 门店编号
+     */
+    @ApiModelProperty(value="门店编号")
+    private String storeId;
+
+	/**
+	 * 门店编号
+	 */
+	@ApiModelProperty(value="门店名称")
+	private String storeName;
+
+    /**
      * 对账日期
      */
     @ApiModelProperty(value="对账日期")
     private String billDate;
 
-	/**
-	 * 平台服务费
-	 */
-	@ApiModelProperty(value="订单总金额")
-	private BigDecimal orderSumAmt;
+    /**
+     * 支付总金额
+     */
+    @ApiModelProperty(value="支付总金额")
+    private BigDecimal payOrderSumAmt;
 
     /**
      * 平台服务费
      */
     @ApiModelProperty(value="平台服务费")
-    private BigDecimal platFeeAmt;
+    private BigDecimal payPlatFeeAmt;
 
     /**
      * 通道手续费
      */
     @ApiModelProperty(value="通道手续费")
-    private BigDecimal galleryFeeAmt;
+    private BigDecimal payGalleryFeeAmt;
 
     /**
-     * 商家到账金额
+     * 商家实收金额
      */
-    @ApiModelProperty(value="商家到账金额")
-    private BigDecimal actualAmt;
+    @ApiModelProperty(value="商家实收金额")
+    private BigDecimal payActualAmt;
 
     /**
-     * 资金方垫资金额
+     * 退款备付金
      */
-    @ApiModelProperty(value="资金方垫资金额")
-    private BigDecimal funderPayAmt;
+    @ApiModelProperty(value="退款备付金")
+    private BigDecimal payRefundPreAmt;
 
     /**
-     * 退款金额
+     * 拆蛋优惠
      */
-    @ApiModelProperty(value="退款金额")
-    private BigDecimal refundAmt;
+    @ApiModelProperty(value="拆蛋优惠")
+    private BigDecimal payPlatMktAmt;
 
     /**
-     * 营销金额
+     * 商家优惠
      */
-    @ApiModelProperty(value="营销金额")
-    private BigDecimal mktAmt;
+    @ApiModelProperty(value="商家优惠")
+    private BigDecimal payMchMktAmt;
+
+    /**
+     * 退款总金额
+     */
+    @ApiModelProperty(value="退款总金额")
+    private BigDecimal refOrderSumAmt;
+
+    /**
+     * 退平台服务费
+     */
+    @ApiModelProperty(value="退平台服务费")
+    private BigDecimal refPlatFeeAmt;
+
+    /**
+     * 退通道手续费
+     */
+    @ApiModelProperty(value="退通道手续费")
+    private BigDecimal refGalleryFeeAmt;
+
+    /**
+     * 退商家实收金额
+     */
+    @ApiModelProperty(value="退商家实收金额")
+    private BigDecimal refActualAmt;
+
+    /**
+     * 退拆蛋优惠
+     */
+    @ApiModelProperty(value="退拆蛋优惠")
+    private BigDecimal refPlatMktAmt;
+
+    /**
+     * 退商家优惠
+     */
+    @ApiModelProperty(value="退商家优惠")
+    private BigDecimal refMchMktAmt;
 
     /**
      * 在途退款
@@ -110,9 +158,9 @@ public class ReStatisticsMch extends Model<ReStatisticsMch> {
     private BigDecimal pendAmt;
 
     /**
-     * 应收金额
+     * 结算金额
      */
-    @ApiModelProperty(value="应收金额")
+    @ApiModelProperty(value="结算金额")
     private BigDecimal recvAmt;
 
     /**
