@@ -78,7 +78,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	private SendMessageNotify sendMessageNotify;
 
 	@Override
-	public void processLogStart(String startTime,String endTime,String billDateI) throws InterruptedException{
+	public void processLogStart(String startTime,String endTime,String billDateI) throws Exception{
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
