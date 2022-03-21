@@ -85,7 +85,7 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 
 	private R insertReGalleryPlatDataForSplit1(String processId,String billDate){
 		int success = 0;
-		int orderNum = reGalleryPlatDataMapper.getSplitMax(billDate);
+		int orderNum = reGalleryPlatDataMapper.getSplitMax1(billDate);
 		if(orderNum == 0){
 			return R.ok();
 		}
@@ -135,6 +135,9 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	private R insertReGalleryPlatDataForGallery1(String processId,String billDate) throws InterruptedException {
 		int success = 0;
 		List<OrderLogGallery> galleryList = reGalleryPlatDataMapper.getGalleryRemark(billDate);
+		if(galleryList.size() == 0){
+			return R.ok();
+		}
 		//拆分为100条一组
 		List<List<OrderLogGallery>> breakList = Lists.partition(galleryList,1000);
 		for(int i=0;i<breakList.size();i++){

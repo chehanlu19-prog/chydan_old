@@ -52,11 +52,16 @@
 	</delete>
 
 	<select id="getSplitMax" resultType="int">
-		select count(*) from order_log_split where trx_pay_time like CONCAT(#{BillDay},'%')
+		select count(*) from order_log_split where split_status in ('3','4','5') and split_amt != 0.00 and trx_pay_time like CONCAT(#{billDay},'%')
+	</select>
+
+	<select id="getSplitMax1" resultType="int">
+		select count(*) from order_log_split where ORDER_ID in (select ORDER_ID from order_log_pay where ORDER_PAY_TIME LIKE CONCAT(#{billDay},'%'))
+											   and trx_pay_time is null
 	</select>
 
 	<select id="getGalleryMax" resultType="int">
-		select count(*) from order_log_gallery where trx_pay_time like CONCAT(#{BillDay},'%')
+		select count(*) from order_log_gallery where trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%')
 	</select>
 
 	<insert id="insertReGalleryPlatDataForSplit">

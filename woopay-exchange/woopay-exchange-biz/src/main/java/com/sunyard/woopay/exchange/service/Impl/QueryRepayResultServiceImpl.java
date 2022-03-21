@@ -159,7 +159,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
             queryRepayResultRespDto.setResult(BizDealError.REPAY_ORDER_PAYING_ERROR.getCode());
             queryRepayResultRespDto.setResultMsg(BizDealError.REPAY_ORDER_PAYING_ERROR.getMsg());
             return ResponseDto.successResp(queryRepayResultRespDto);
-        }else if(OrderStatusEnum.PAYING.getCode().equals(payOrderResultResp.getOrderStatus())){
+        }else if(OrderStatusEnum.PAY_SUCCESS.getCode().equals(payOrderResultResp.getOrderStatus())){
             //支付成功，调用支付成功的处理方法 singleDealSucc()
             return singleDealSucc(orderId);
         }else {

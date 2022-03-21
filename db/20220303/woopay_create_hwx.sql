@@ -30,5 +30,10 @@ CREATE TABLE `cr_customer_operate_log` (
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='客户操作流水表';
 
 --订单流水表新增支用状态
-alter table order_log_pay add risk_spend_status varchar(2)
+--alter table order_log_pay add risk_spend_status varchar(2)
+--alter table order_log_gallery add TRX_PAY_TIME varchar(17) COMMENT '交易完成时间';
+--alter table order_log_split add TRX_PAY_TIME varchar(17) COMMENT '交易完成时间';
 
+ALTER TABLE order_log_pay add risk_spend_status varchar(2)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT '00' COMMENT '支用状态' ;
+ALTER TABLE order_log_gallery add TRX_PAY_TIME varchar(17)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'   COMMENT '交易完成时间' ;
+ALTER TABLE order_log_split add TRX_PAY_TIME varchar(17)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'   COMMENT '交易完成时间' ;

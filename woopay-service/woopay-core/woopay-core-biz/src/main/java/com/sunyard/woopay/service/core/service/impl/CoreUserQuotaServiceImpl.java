@@ -197,8 +197,8 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		//1.根据订单号查询订单信息
 		R r = woopayOrderFeign.payOrderQueryInfo(PayOrderQueryReqDto.build(riskControlDto.getOrderId(),null));
 		if(!r.isSuccess()){
-			saveCustOperateLog(riskControlDto,null,"00",BizDealError.ORDER_QUERY_ERROR.getCode(),BizDealError.ORDER_QUERY_ERROR.getMsg());
-			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.ORDER_QUERY_ERROR.getCode(),BizDealError.ORDER_QUERY_ERROR.getMsg()));
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_REFUSE_ORDER_QUERY_ERROR.getCode(),BizDealError.CR_REFUSE_ORDER_QUERY_ERROR.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_ORDER_QUERY_ERROR.getCode(),BizDealError.CR_REFUSE_ORDER_QUERY_ERROR.getMsg()));
 		}
 		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
 //		if(!riskControlDto.getUserId().equals(orderLogPay.getCustomerId())){
@@ -209,14 +209,14 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		//2.根据用户号查询客户信息
 		CoreCustomerInf customerInf = coreCustomerInfMapper.selectById(riskControlDto.getUserId());
 		if (customerInf == null) {
-			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(),BizDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg());
-			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CUSTOMER_INFO_NOT_FUNDER.getCode(), BizDealError.CUSTOMER_INFO_NOT_FUNDER.getMsg()));
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_REFUSE_CUST_INFO_NOT_FUNDER.getCode(),BizDealError.CR_REFUSE_CUST_INFO_NOT_FUNDER.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_CUST_INFO_NOT_FUNDER.getCode(), BizDealError.CR_REFUSE_CUST_INFO_NOT_FUNDER.getMsg()));
 		}
 		//证件信息
 		JSONObject idCardJson = JSONObject.parseObject(customerInf.getIdCardInfo());
 		if (idCardJson == null) {
-			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CORE_IDINFO_NULL.getCode(),BizDealError.CORE_IDINFO_NULL.getMsg());
-			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CORE_IDINFO_NULL.getCode(), BizDealError.CORE_IDINFO_NULL.getMsg()));
+			saveCustOperateLog(riskControlDto,null,"00",BizDealError.CR_REFUSE_CORE_IDINFO_NULL.getCode(),BizDealError.CR_REFUSE_CORE_IDINFO_NULL.getMsg());
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_CORE_IDINFO_NULL.getCode(), BizDealError.CR_REFUSE_CORE_IDINFO_NULL.getMsg()));
 		}
 
 		//更新订单信息

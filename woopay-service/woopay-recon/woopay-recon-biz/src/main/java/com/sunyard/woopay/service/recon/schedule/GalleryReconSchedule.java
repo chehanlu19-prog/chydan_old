@@ -43,9 +43,6 @@ public class GalleryReconSchedule {
 	@Autowired
 	private GalleryDownloadRecFile galleryDownloadRecFile;
 
-	@Value("${recon.envir}")
-	private String envir;
-
 	@Value("${recon.pageUrl}")
 	private String pageUrl;
 
@@ -81,7 +78,7 @@ public class GalleryReconSchedule {
 				if(!upFlag){
 					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 				}
-				//根据进度编号，查询对账进度明细表
+				//根据进度编号，查询对账进度明细表  1
 				QueryWrapper queryWrapper = new QueryWrapper();
 				queryWrapper.eq("process_id",reProcessLog.getProcessId());
 				queryWrapper.eq("node_type",ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
@@ -132,6 +129,7 @@ public class GalleryReconSchedule {
 						log.info("通道对账中，等待处理完成后再进行处理！");
 					}
 				}catch (Exception e){
+					log.error("通道对账异常失败！！！", e);
 					//更新对账明细表进度 执行状态：失败
 					boolean flag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
 					if(!flag){

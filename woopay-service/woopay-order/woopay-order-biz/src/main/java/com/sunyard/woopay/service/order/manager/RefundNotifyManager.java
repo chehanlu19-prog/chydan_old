@@ -329,6 +329,7 @@ public class RefundNotifyManager {
 			orderLogGallery1.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
 		}
 		orderLogGallery1.setActualAmt(new BigDecimal(reqDto.getApplyAmt()));
+		orderLogGallery1.setTrxPayTime(reqDto.getResponseTime());
 		orderLogGallery1.setRespCode(reqDto.getResponseCode());
 		orderLogGallery1.setRespMsg(reqDto.getResponseMessage());
 		orderLogGallery1.setUpdatedTime(LocalDateTime.now());
