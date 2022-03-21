@@ -139,16 +139,12 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			}
 			if(mch.getCode() == 0){
 				updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
-			} else {
-				updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
-			}
-			//流程进度
-			if("".equals(mchMsg)){
 				updateReProcessLog(processLog.getProcessId(),"02");
 				//发送通知至消息中心
 				MessageNotifyDto messageNotifyDto = (MessageNotifyDto)mch.getData();
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
 			} else {
+				updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
 				updateReProcessLog(processLog.getProcessId(),"03");
 				String errorMsg = mchCollectMsg+mchMsg;
 				//发送异常至消息中心
