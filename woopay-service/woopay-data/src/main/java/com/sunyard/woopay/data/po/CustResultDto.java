@@ -29,4 +29,7 @@ public class CustResultDto extends ApiRespContentDto implements Serializable {
 
     @ApiModelProperty(value = "授信额度")
     private String defaultQuota;
+
+    @ApiModelProperty(value="可用额度")
+    private String usableQuota;
 }
