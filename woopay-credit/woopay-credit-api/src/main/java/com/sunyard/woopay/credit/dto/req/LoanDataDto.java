@@ -24,6 +24,9 @@ public class LoanDataDto {
 	@ApiModelProperty("贷款金额（元）")
 	private String loanAmount;
 
+	@ApiModelProperty("可用金额（元）")
+	private String usableAmount;
+
 	@ApiModelProperty("年利率")
 	private String rate;
 

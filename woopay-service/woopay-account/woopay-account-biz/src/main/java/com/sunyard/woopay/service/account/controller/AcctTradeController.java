@@ -22,9 +22,11 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctBatchReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
+import com.sunyard.woopay.service.account.dto.req.SettleBalanceReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctBatchRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
+import com.sunyard.woopay.service.account.dto.resp.SettleBalanceRespDto;
 import com.sunyard.woopay.service.account.manager.TradeRecodManager;
 import com.sunyard.woopay.service.account.manager.TradeSplitManager;
 import io.swagger.annotations.Api;
@@ -54,6 +56,9 @@ public class AcctTradeController {
 
     @Autowired
     private TradeRecodManager tradeRecodManager;
+
+    /*@Autowired
+    private TradeSettleManager tradeSettleManager;*/
 
     /**
      * 记账
@@ -89,6 +94,19 @@ public class AcctTradeController {
     @PostMapping("/trade/split" )
     public R<AmtSplitAcctRespDto> tradeSplit(@RequestBody AmtSplitAcctReqDto amtSplitAcctReqDto) {
         return tradeSplitManager.splitAcctHandler(amtSplitAcctReqDto);
+    }
+
+    /**
+     * 资金结算
+     * @param settleBalanceReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "资金结算", notes = "资金结算")
+    @PostMapping("/trade/settle")
+    public R<SettleBalanceRespDto> tradeAcctSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto){
+//        return tradeSettleManager.executeSettle(settleBalanceReqDto);
+        return null;
     }
 
 }

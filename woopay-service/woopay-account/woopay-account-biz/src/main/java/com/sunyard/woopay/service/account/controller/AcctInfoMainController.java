@@ -129,10 +129,9 @@ public class AcctInfoMainController {
 	 * @param outUserId
 	 * @return
 	 */
-	@Inner(false)
-//	@ApiOperation(value = "通过外部用户号查询账户信息表", notes = "通过外部用户号查询账户信息表")
+	@ApiOperation(value = "通过外部用户号查询账户信息表", notes = "通过外部用户号查询账户信息表")
 	@GetMapping("/queryAcctBanlance/{outUserId}" )
-//	@PreAuthorize("@pms.hasPermission('account_acctinfomain_queryBanlance')" )
+	@PreAuthorize("@pms.hasPermission('queryBanlance_view')" )
 	public R queryAcctBanlance(@PathVariable("outUserId" ) String outUserId) {
 		return R.ok(acctInfoMainService.queryAcctBanlance(outUserId));
 	}

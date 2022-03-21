@@ -33,9 +33,11 @@ public interface ReProcessLogService extends IService<ReProcessLog> {
 
 	public List<ReProcessLog> queryGalleryReconData(String reconDate);
 
-	void processLogStart(String startTime,String endTime);
+	void processLogStart(String startTime,String endTime)throws InterruptedException;
 
 	void processLogBatchStart(List<Date> billDate);
 
 	public boolean updateExecStatus(ReProcessLog reProcessLog, String status);
+
+	List<ReProcessLog> queryOrderReconData(String reconDate);
 }

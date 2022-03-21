@@ -229,6 +229,7 @@ public class PayNotifyManager {
 		}
 		orderLogGallery.setActualAmt(reqDto.getPayAmt());
 		orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
+		orderLogGallery.setTrxPayTime(reqDto.getResponseTime());
 		orderLogGallery.setRespCode(reqDto.getRespCode());
 		orderLogGallery.setRespMsg(reqDto.getRespMsg());
 		log.info("更新支付通道流水表状态入参：{}",orderLogGallery);

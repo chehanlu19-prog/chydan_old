@@ -24,8 +24,9 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -59,7 +60,7 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
      * 对账日期
      */
     @ApiModelProperty(value="对账日期")
-    private String reconDate;
+    private LocalDate reconDate;
 
 	/**
 	 * 账单日期
@@ -144,6 +145,12 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
      */
     @ApiModelProperty(value="资金方名称")
     private String funderName;
+
+	/**
+	 * 交易完成时间
+	 */
+	@ApiModelProperty(value="交易完成时间")
+	private String trxPayTime;
 
     /**
      * 订单总金额
@@ -248,9 +255,9 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     private String chargeOffStatus;
 
     /**
-     * 对账状态
+     * 对账状态：00 待对账 01 对账中 02 对账成功 03 对账失败
      */
-    @ApiModelProperty(value="对账状态")
+    @ApiModelProperty(value="对账状态：00 待对账 01 对账中 02 对账成功 03 对账失败")
     private String reconStatus;
 
     /**
@@ -277,4 +284,21 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
 
+    /**
+     * 父订单编号
+     */
+    @ApiModelProperty(value="父订单编号")
+    private String prntOrderId;
+
+    /**
+     * 支付方式：00-全额 01-分期
+     */
+    @ApiModelProperty(value="支付方式：00-全额 01-分期")
+    private String payType;
+
+    /**
+     * 退款方式：00-退支付 01-退还款
+     */
+    @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
+    private String refundType;
 }

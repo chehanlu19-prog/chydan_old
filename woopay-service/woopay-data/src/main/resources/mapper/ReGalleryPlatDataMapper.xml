@@ -37,7 +37,9 @@
                         <result property="galleryOrderId" column="gallery_order_id"/>
 	                    <result property="productType" column="product_type"/>
 	                    <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
+	                    <result property="trxPayTime" column="trx_pay_time"/>
 	                    <result property="txnStatus" column="txn_status"/>
+	                    <result property="reconStatus" column="recon_status"/>
                         <result property="payAmt" column="pay_amt"/>
                         <result property="galleryFeeAmt" column="gallery_fee_amt"/>
                         <result property="remark" column="remark"/>
@@ -45,8 +47,8 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<delete id="removeReGalleryBillData">
-		delete from re_gallery_bill_data where bill_date = #{billDate}
+	<delete id="removeReGalleryPlatData">
+		delete from re_gallery_plat_data where bill_date = #{billDate}
 	</delete>
 
 	<select id="getSplitMax" resultType="int">
@@ -57,7 +59,7 @@
 		select count(*) from order_log_gallery where trx_pay_time like CONCAT(#{BillDay},'%')
 	</select>
 
-	<insert id="insertReGalleryBillDataForSplit">
+	<insert id="insertReGalleryPlatDataForSplit">
 		insert into re_gallery_plat_data
 		(
 			order_id,
@@ -68,6 +70,8 @@
 			split_type,
 		 	txn_status,
 			product_type,
+			trx_pay_time,
+			recon_status,
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			order_id,
@@ -78,13 +82,46 @@
 			split_type,
 			split_status,
 			'00',
+			trx_pay_time,
+			'00',
 			#{processId},#{billDay},'04',
 			(case when pyee_src_tp != pyer_src_tp then 'Y' else 'N'
 			end) as is_gallery_re
 			from order_log_split where split_status in ('3','4','5') and split_amt != 0.00 and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
-	<insert id="insertReGalleryBillDataForGallery">
+	<insert id="insertReGalleryPlatDataForSplit1">
+		insert into re_gallery_plat_data
+		(
+			order_id,
+			split_id,
+			adjust_id,
+			gallery_order_id,
+			pay_amt,
+			split_type,
+			txn_status,
+			product_type,
+			trx_pay_time,
+			recon_status,
+			process_id,bill_date,order_type,is_gallery_re)
+		select
+			order_id,
+			split_id,
+			adjust_id,
+			split_id as gallery_order_id,
+			split_amt,
+			split_type,
+			split_status,
+			'00',
+			trx_pay_time,
+			'00',
+			#{processId},#{billDay},'04','N'
+		from order_log_split where ORDER_ID in (select ORDER_ID from order_log_pay where ORDER_PAY_TIME LIKE CONCAT(#{billDay},'%'))
+		                       and trx_pay_time is null limit #{pageOne},#{pageTwo}
+
+	</insert>
+
+	<insert id="insertReGalleryPlatDataForGallery">
 		insert into re_gallery_plat_data
 		(
 			order_id,
@@ -93,7 +130,9 @@
 			pay_amt,
 			gallery_fee_amt,
 			txn_status,
-			process_id,bill_date,is_gallery_re)
+			trx_pay_time,
+			recon_status,
+			process_id,bill_date,is_gallery_re,product_type)
 		select
 			order_id,
 			order_type,
@@ -101,15 +140,81 @@
 			amt,
 			gallery_fee_amt,
 			trx_status,
-			#{processId},#{billDay},'Y' from order_log_gallery where trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+			trx_pay_time,
+		    '00',
+			#{processId},#{billDay},'Y','80' from order_log_gallery where trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+	</insert>
+
+	<select id="getGalleryRemark" resultType="com.sunyard.woopay.data.entity.OrderLogGallery">
+		select order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark
+		FROM order_log_gallery WHERE trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') and remark is not null
+	</select>
+
+	<insert id="insertReGalleryPlatDataForGalleryRemark" parameterType="List">
+		insert into re_gallery_plat_data (order_id,order_type,gallery_order_id,ori_gallery_order_id,pay_amt,gallery_fee_amt,txn_status,trx_pay_time,process_id,bill_date,is_gallery_re,product_type,recon_status)
+		values
+		<foreach collection="list" item="item" index="index" separator=",">
+			(#{item.orderId},
+			#{item.orderType},
+			#{item.galleryOrderId},
+			#{item.oriGalleryOrderId},
+			#{item.payAmt},
+			#{item.galleryFeeAmt},
+			#{item.txnStatus},
+			#{item.trxPayTime},
+			#{item.processId},
+			#{item.billDate},
+			#{item.isGalleryRe},
+			#{item.productType},
+			#{item.reconStatus})
+		</foreach>
+		<!--<trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="orderId != null" >order_id,</if>
+			<if test="orderType != null" > order_type,</if>
+			<if test="galleryOrderId != null">gallery_order_id,</if>
+			<if test="payAmt != null" >pay_amt,</if>
+			<if test="galleryFeeAmt != null" >gallery_fee_amt,</if>
+			<if test="txnStatus != null" >txn_status,</if>
+			<if test="trxPayTime != null" >trx_pay_time,</if>
+			<if test="processId != null" >process_id,</if>
+			<if test="billDate != null" >bill_date</if>
+			<if test="isGalleryRe != null" >is_gallery_re</if>
+			<if test="productType != null" >product_type</if>
+			<if test="reconStatus != null" >recon_status</if>
+		</trim>-->
+		<!--<trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="orderId != null" >#{orderId},</if>
+			<if test="orderType != null" >#{orderType},</if>
+			<if test="galleryOrderId != null" >#{galleryOrderId},</if>
+			<if test="payAmt != null" >#{payAmt},</if>
+			<if test="galleryFeeAmt != null" >#{galleryFeeAmt},</if>
+			<if test="txnStatus != null" >#{txnStatus},</if>
+			<if test="trxPayTime != null" >#{trxPayTime},</if>
+			<if test="processId != null" >#{processId},</if>
+			<if test="billDate != null" >#{billDate}</if>
+			<if test="isGalleryRe != null" >#{isGalleryRe}</if>
+			<if test="productType != null" >#{productType}</if>
+			<if test="reconStatus != null" >#{reconStatus}</if>
+		</trim>-->
 	</insert>
 
 	<!--查询待对账的数据，处理成字符串-->
 	<select id="findPlatBillData" parameterType="java.lang.String" resultType="java.lang.String">
 	  SELECT
-	   CONCAT(gallery_order_id,',',pay_amt,',',txn_status) as billData
+	   CONCAT(gallery_order_id,',',pay_amt,',',CASE txn_status WHEN '5' THEN '3' ELSE txn_status END) as billData
 	  FROM re_gallery_plat_data
 	  WHERE process_id = #{processId}  and is_gallery_re = 'Y'
 	 </select>
+
+	<!--批量更新对账状态，根据通道流水编号-->
+	<update id="updateBatchByGalleryId" parameterType="java.util.List">
+		<foreach collection="list" item="item" index="index" separator=";">
+			UPDATE re_gallery_plat_data
+			<set>
+				recon_status = #{item.reconStatus,jdbcType=DECIMAL}
+			</set>
+			WHERE gallery_order_id = #{item.galleryOrderId,jdbcType=VARCHAR}
+		</foreach>
+	</update>
 
 </mapper>

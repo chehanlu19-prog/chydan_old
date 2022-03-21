@@ -23,7 +23,7 @@ public class UserInfoServiceImpl extends ServiceImpl<UserInfoMapper, UserInfo> i
 	private UserInfoMapper userInfoMapper;
 
 	@Override
-	public List<UserInfo> selectUserListByTemplateId(String emailTemplateId) {
-		return userInfoMapper.selectUserListByTemplateId(emailTemplateId);
+	public List<UserInfo> selectUserListByTemplateId(String emailTemplateId,String userType) {
+		return userInfoMapper.selectUserListByTemplateId(emailTemplateId,userType);
 	}
 }

@@ -16,8 +16,12 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.google.common.collect.Lists;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.OrderLogGallery;
+import com.sunyard.woopay.data.entity.OrderLogGalleryRemark;
 import com.sunyard.woopay.data.entity.ReGalleryPlatData;
 import com.sunyard.woopay.data.mapper.ReGalleryBillDataMapper;
 import com.sunyard.woopay.data.mapper.ReGalleryPlatDataMapper;
@@ -28,7 +32,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -49,7 +55,7 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 
 	@Override
 	public void removeReGalleryPlatData(String billDate) {
-		reGalleryPlatDataMapper.removeReGalleryBillData(billDate);
+		reGalleryPlatDataMapper.removeReGalleryPlatData(billDate);
 	}
 
 
@@ -67,13 +73,37 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		}
 		log.info("forSize===="+forSize);
 		for(int i=0;i<forSize;i++){
-			success = reGalleryPlatDataMapper.insertReGalleryBillDataForSplit(processId,billDate,num,1000);
+			success = reGalleryPlatDataMapper.insertReGalleryPlatDataForSplit(processId,billDate,num,1000);
 			num += 1000;
 		}
 		if(success>0){
 			return R.ok();
 		}else {
-			return R.failed("订单支付通道流水同步失败");
+			return R.failed("分账流水同步失败");
+		}
+	}
+
+	private R insertReGalleryPlatDataForSplit1(String processId,String billDate){
+		int success = 0;
+		int orderNum = reGalleryPlatDataMapper.getSplitMax(billDate);
+		if(orderNum == 0){
+			return R.ok();
+		}
+		log.info("orderNum===="+orderNum);
+		int num = 0;
+		int forSize = 1;
+		if(orderNum>1000){
+			forSize = orderNum/1000;
+		}
+		log.info("forSize===="+forSize);
+		for(int i=0;i<forSize;i++){
+			success = reGalleryPlatDataMapper.insertReGalleryPlatDataForSplit1(processId,billDate,num,1000);
+			num += 1000;
+		}
+		if(success>0){
+			return R.ok();
+		}else {
+			return R.failed("订单对账分账数据同步失败");
 		}
 	}
 
@@ -92,23 +122,73 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		}
 		log.info("forSize===="+forSize);
 		for(int i=0;i<forSize;i++){
-			success = reGalleryPlatDataMapper.insertReGalleryBillDataForGallery(processId,billDate,num,1000);
+			success = reGalleryPlatDataMapper.insertReGalleryPlatDataForGallery(processId,billDate,num,1000);
 			num += 1000;
 		}
 		if(success>0){
 			return R.ok();
 		}else {
-			return R.failed("分账流水同步失败");
+			return R.failed("订单支付通道流水同步失败");
 		}
+	}
+
+	private R insertReGalleryPlatDataForGallery1(String processId,String billDate) throws InterruptedException {
+		int success = 0;
+		List<OrderLogGallery> galleryList = reGalleryPlatDataMapper.getGalleryRemark(billDate);
+		//拆分为100条一组
+		List<List<OrderLogGallery>> breakList = Lists.partition(galleryList,1000);
+		for(int i=0;i<breakList.size();i++){
+			List<ReGalleryPlatData> inserList = changeList(processId,billDate,breakList.get(i));
+			success = reGalleryPlatDataMapper.insertReGalleryPlatDataForGalleryRemark(inserList);
+			Thread.sleep(2000);
+		}
+		if(success>0){
+			return R.ok();
+		} else {
+			return R.failed("通道分账结算域同步失败");
+		}
+	}
+
+	private List<ReGalleryPlatData> changeList(String processId,String billDate,List<OrderLogGallery> galleryList){
+		List<ReGalleryPlatData> returnList = new ArrayList<>();
+		List<OrderLogGalleryRemark> list = new ArrayList<OrderLogGalleryRemark>();
+		for(OrderLogGallery olg:galleryList){
+			String remark = olg.getRemark().toString();
+			list = JSONObject.parseArray(remark, OrderLogGalleryRemark.class);
+
+			//拆分remark中的json，分别生成新的通道数据
+			for(OrderLogGalleryRemark remark1:list){
+				ReGalleryPlatData gplatData= new ReGalleryPlatData();
+				gplatData.setProcessId(processId);
+				gplatData.setBillDate(billDate);
+				gplatData.setIsGalleryRe("Y");
+				gplatData.setProductType("70");
+				gplatData.setOrderId(olg.getOrderId());
+				gplatData.setOrderType(olg.getOrderType());
+				gplatData.setTxnStatus(olg.getTrxStatus());
+				gplatData.setTrxPayTime(olg.getTrxPayTime());
+				gplatData.setReconStatus("00");
+
+				gplatData.setGalleryOrderId(remark1.getSplitTxSN());
+				gplatData.setPayAmt(remark1.getSplitAmount());
+				gplatData.setOriGalleryOrderId(olg.getGalleryOrderId());
+
+				returnList.add(gplatData);
+			}
+
+		}
+		return returnList;
 	}
 
 	@Override
 	@Klock(keys = {"#billDate"})
-	public R insertReGalleryPlatData(String processId, String billDate) {
+	public R insertReGalleryPlatData(String processId, String billDate) throws InterruptedException{
 		R r = insertReGalleryPlatDataForSplit(processId,billDate);
+		R r3 = insertReGalleryPlatDataForSplit1(processId,billDate);
 		R r1 = insertReGalleryPlatDataForGallery(processId,billDate);
+		R r2 = insertReGalleryPlatDataForGallery1(processId,billDate);
 
-		if(r.getCode()==0 && r1.getCode()==0){
+		if(r.getCode()==0 && r1.getCode()==0 && r2.getCode()==0 && r3.getCode()==0){
 			return R.ok();
 		} else {
 			if(r.getMsg()!=null){
@@ -116,6 +196,12 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 			}
 			if(r1.getMsg()!=null){
 				galleryErrorMsg = galleryErrorMsg +","+r1.getMsg();
+			}
+			if(r2.getMsg()!=null){
+				galleryErrorMsg = galleryErrorMsg +","+r2.getMsg();
+			}
+			if(r3.getMsg()!=null){
+				galleryErrorMsg = galleryErrorMsg +","+r3.getMsg();
 			}
 			galleryErrorMsg = galleryErrorMsg.substring(1,galleryErrorMsg.length());
 			return R.failed(galleryErrorMsg);
@@ -125,6 +211,11 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	@Override
 	public List<String> findPlatBillData(String processId) {
 		return baseMapper.findPlatBillData(processId);
+	}
+
+	@Override
+	public int updateBatchByGalleryId(List<ReGalleryPlatData> dataList) {
+		return baseMapper.updateBatchByGalleryId(dataList);
 	}
 
 	/**
@@ -139,4 +230,5 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		String billDay = DateFormatUtils.format(date,"yyyyMMdd");
 		return billDay;
 	}*/
+
 }

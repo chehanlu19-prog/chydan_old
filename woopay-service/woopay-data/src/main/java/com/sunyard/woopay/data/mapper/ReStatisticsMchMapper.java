@@ -19,7 +19,11 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.ReStatisticsMch;
+import com.sunyard.woopay.data.po.CollectionPo;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.math.BigDecimal;
 
 /**
  * 商户账务统计数据表
@@ -30,4 +34,28 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch> {
 
+	//平台服务费
+	String getPayPlatFeeAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//通道手续费
+	String getPayGalleryFeeAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//商家实收金额
+	String getPayActualAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//退款备付金
+	String getPayRefundPreAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//拆蛋优惠
+	String getPayPlatMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//商家优惠
+	//String getPayMchMktAmt(String storeId);
+	//退平台服务费
+	String getRefPlatFeeAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//退通道手续费
+	String getRefGalleryFeeAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//退商家实收金额
+	String getRefActualAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//退拆蛋优惠
+	String getRefPlatMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//退商家优惠
+	//String getRefMchMktAmt(String storeId);
+
+	CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
 }

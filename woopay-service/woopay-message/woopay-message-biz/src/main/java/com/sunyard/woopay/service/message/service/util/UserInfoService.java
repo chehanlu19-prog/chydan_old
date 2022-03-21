@@ -34,5 +34,5 @@ import java.util.List;
 public interface UserInfoService extends IService<UserInfo> {
 
 
-	List<UserInfo> selectUserListByTemplateId(String emailTemplateId);
+	List<UserInfo> selectUserListByTemplateId(String emailTemplateId,String userType);
 }

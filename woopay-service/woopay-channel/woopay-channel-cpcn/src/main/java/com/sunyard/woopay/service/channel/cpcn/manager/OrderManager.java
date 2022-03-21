@@ -13,6 +13,7 @@ import com.sunyard.woopay.service.channel.dto.request.*;
 import com.sunyard.woopay.service.channel.dto.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import payment.api.tx.aggregate.*;
 import payment.api.tx.foundationaccount.Tx4695Request;
@@ -39,6 +40,9 @@ public class OrderManager {
 
     @Autowired
     private WoopayConfig woopayConfig;
+
+	@Value("${envir}")
+	private String envir;
 
 	/**
 	 * @Method: payApi
@@ -73,6 +77,7 @@ public class OrderManager {
 		String reqAmount = NumberUtils.yuanToCentString(payApiDto.getAmount());
         tx5011Request.setAmount(reqAmount);
 		tx5011Request.setInstitutionID(woopayConfig.getInstitutionID());
+		tx5011Request.setRemark(envir);//备注支付环境
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx5011Request);
         Tx5011Response tx5011ResDto = new Tx5011Response(result.getMessage(),result.getSignature());
 		log.info("解析应答数据:Code={}, plaintext={}",tx5011ResDto.getCode(),tx5011ResDto.getResponsePlainText());

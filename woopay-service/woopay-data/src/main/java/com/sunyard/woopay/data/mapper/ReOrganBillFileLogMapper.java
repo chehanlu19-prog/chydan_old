@@ -37,4 +37,7 @@ public interface ReOrganBillFileLogMapper extends WoopayBaseMapper<ReOrganBillFi
 
     List<TransReportRespDto> transReportTrendqQueryList(@Param("reOrganFileLogReqDto")ReOrganFileLogReqDto reOrganFileLogReqDto);
 
+    int insert(ReOrganBillFileLog reOrganBillFileLog);
+
+    int removeReOrganBillFileLog(String billDate);
 }

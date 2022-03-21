@@ -24,11 +24,16 @@ public class DataSynchronizationSchedule {
 
 	@XxlJob("DataSynchronizationHandler")
 	public void dataSynchronization(){
-		log.info("====》执行数据同步");
-		String param = XxlJobHelper.getJobParam(); // 获取参数
-		String startTime = readTime(param, "startTime");
-		String endTime = readTime(param, "endTime");
-		reProcessLogService.processLogStart(startTime,endTime);
+		try {
+			log.info("====》执行数据同步");
+			String param = XxlJobHelper.getJobParam(); // 获取参数
+			String startTime = readTime(param, "startTime");
+			String endTime = readTime(param, "endTime");
+			reProcessLogService.processLogStart(startTime,endTime);
+		} catch (Exception e){
+			e.printStackTrace();
+		}
+
 	}
 
 	private String readTime(String param, String time) {

@@ -60,4 +60,14 @@
 	<select id="queryOrgNameById" parameterType="java.lang.String" resultType="com.sunyard.woopay.data.po.OrgNameResultDto">
 		select NAME,ORGAN_ID from core_organ_info where ORGAN_ID = #{organId}
 	</select>
+
+	<select id="queryStatisticalOrderId" resultMap="coreOrganInfoMap">
+		select organ_id,type from core_organ_info
+		<where>
+			status='00' and DELETED_FLAG='0'
+			<if test="type != null and type != ''">
+				and type = #{type}
+			</if>
+		</where>
+	</select>
 </mapper>
