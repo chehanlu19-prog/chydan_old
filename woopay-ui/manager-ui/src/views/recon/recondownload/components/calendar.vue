@@ -7,12 +7,14 @@
       </el-radio-group>
       <el-date-picker
         v-if="searchForm.fileType==='01'"
+        class="picker"
         @change="onChangeMDate"
         v-model="mDate"
         type="month"
         placeholder="选择月">
       </el-date-picker>
       <el-date-picker
+        class="picker"
         v-if="searchForm.fileType==='02'"
         @change="onChangeYDate"
         v-model="yDate"
@@ -20,7 +22,7 @@
         placeholder="选择年">
       </el-date-picker>
     </div>
-    <component :is="currentComponent" :ref="currentComponent" @changeSelectedDate="changeSelectedDate"></component>
+    <component class="component-box" :is="currentComponent" :ref="currentComponent" @changeSelectedDate="changeSelectedDate"></component>
   </div>
 </template>
 
@@ -90,6 +92,10 @@ export default {
   background-color: #fff;
   .file-type{
     margin-right: 20px;
+    vertical-align: top;
+  }
+  .search-box{
+    height: 37px;
   }
 }
 </style>

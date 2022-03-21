@@ -8,6 +8,7 @@
         :option="tableOption"
         @on-load="getList"
         @search-change="searchChange"
+        @search-reset="refreshChange"
         @refresh-change="refreshChange"
         @size-change="sizeChange"
         @current-change="currentChange">
@@ -17,9 +18,9 @@
         <template slot-scope="scope" slot="menu">
           <el-button type="text" size="small" @click="showDetail(scope.row)">详情</el-button>
         </template>
-        <template slot="reconDate" slot-scope="scope" >
+        <!-- <template slot="reconDate" slot-scope="scope" >
           {{changeDate(scope.row.reconDate)}}
-        </template>
+        </template> -->
       </avue-crud>
     </basic-container>
     <Detail ref="detail"></Detail>
