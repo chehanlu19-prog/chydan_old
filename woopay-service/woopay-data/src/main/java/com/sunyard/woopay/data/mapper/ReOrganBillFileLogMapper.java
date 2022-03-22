@@ -17,8 +17,11 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
+import com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto;
 import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
 import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
 import org.apache.ibatis.annotations.Mapper;
@@ -42,4 +45,6 @@ public interface ReOrganBillFileLogMapper extends WoopayBaseMapper<ReOrganBillFi
     int removeReOrganBillFileLog(String billDate);
 
     int sumTotalAmt(String billDate);
+
+    IPage<ReOrganBillFileLogRespDto> selectReOrganBillFileLogRespDtoList(Page page, @Param("bizContent")  ReOrganFileLogReqDto bizContent);
 }
