@@ -58,7 +58,7 @@ import { mapState } from "vuex";
         searchForm: {
             reconStartDate:'',
             reconEndDate:'',
-            reconStatus: '02',
+            reconStatus: '03',
             processId:'',
             organId:''
         },
@@ -147,7 +147,7 @@ import { mapState } from "vuex";
           this.searchForm = {
               reconStartDate:'',
               reconEndDate:'',
-              reconStatus: '02',
+              reconStatus: '03',
               processId:'',
               organId:''
           }
