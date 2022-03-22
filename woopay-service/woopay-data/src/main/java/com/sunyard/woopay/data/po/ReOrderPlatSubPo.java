@@ -269,4 +269,10 @@ public class ReOrderPlatSubPo {
      */
     @ApiModelProperty(value="交易完成时间")
     private String trxPayTime;
+
+    /**
+     * 交易创建时间
+     */
+    @ApiModelProperty(value="交易创建时间")
+    private String trxPayCreateTime;
 }
