@@ -148,7 +148,7 @@
             },
             refreshChange() {
                 this.searchForm = {
-                    fileType:'01',
+                    fileType:this.searchForm.fileType,
                     billStartDate:'',
                     billEndDate:'',
                     billDateArr:[]

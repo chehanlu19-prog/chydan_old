@@ -15,6 +15,24 @@
         <template slot="processIdSearch">
           <el-input v-model="searchForm.processId" placeholder="请输入 流程编号"></el-input>
         </template>
+        <template slot="organIdSearch">
+          <el-select
+            v-model="searchForm.organId"
+            multiple
+            filterable
+            remote
+            reserve-keyword
+            placeholder="请输入 机构编号"
+            :remote-method="remoteMethod"
+            :loading="organIdListLoading">
+            <el-option
+              v-for="item in organIdList"
+              :key="item.organId"
+              :label="item.name"
+              :value="item.organId">
+            </el-option>
+          </el-select>
+        </template>
         <template slot-scope="scope" slot="menu">
           <el-button type="text" size="small" @click="showDetail(scope.row)">详情</el-button>
         </template>
@@ -29,7 +47,8 @@
 
 <script>
 // TODO 机构字段添加
-  import {fetchList} from '@/api/error/billrecon'
+import { mapState } from "vuex";
+  import {fetchList, queryList} from '@/api/error/billrecon'
   import {tableOption} from '@/const/crud/error/billrecon'
   import Detail from './components/detail.vue'
   export default {
@@ -40,7 +59,8 @@
             reconStartDate:'',
             reconEndDate:'',
             reconStatus: '03',
-            processId:''
+            processId:'',
+            organId:''
         },
         tableData: [],
         page: {
@@ -49,7 +69,9 @@
           pageSize: 20 // 每页显示多少条
         },
         tableLoading: false,
-        tableOption: tableOption
+        organIdListLoading: false,
+        tableOption: tableOption,
+        organIdList:[]
       }
     },
     created(){
@@ -57,9 +79,31 @@
         this.searchForm.processId = this.$route.query.processId
       }
     },
+    computed: {
+        ...mapState({
+          userInfo: (state) => state.user.userInfo,
+        }),
+      },
     mounted(){
     },
     methods: {
+      remoteMethod(name){
+        if(name){
+          this.organIdListLoading = true
+          queryList({
+              input:name,
+              type:this.userInfo.organType
+          }).then(response => {
+              this.organIdList = response.data.data.records
+              this.organIdListLoading = false
+          }).catch(() => {
+              this.organIdListLoading=false
+          })
+        }else{
+          this.organIdList = []
+          this.organIdListLoading=false
+        }
+      },
       showDetail(row){
         this.$refs.detail.open(row)
       },
@@ -103,8 +147,9 @@
           this.searchForm = {
               reconStartDate:'',
               reconEndDate:'',
-              reconStatus: '02',
-              processId:''
+              reconStatus: '03',
+              processId:'',
+              organId:''
           }
           this.getList(this.page)
       }

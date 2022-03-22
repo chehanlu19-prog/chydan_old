@@ -81,7 +81,11 @@ public class OrderLogFundController {
         if (!StringUtils.equals(user.getOrganType(), "M")) {
             return R.failed("非法用户");
         }
+        if(StringUtils.isEmpty(user.getOrganId())){
+            return R.failed("非法用户");
+        }
         orderLogFund.setBlngSrcTp(user.getOrganType());
+        orderLogFund.setBlngSrcId(user.getOrganId());
         return R.ok(orderLogFundService.pageInfo(page, orderLogFund));
     }
 

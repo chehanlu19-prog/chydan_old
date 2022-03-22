@@ -102,6 +102,16 @@ export const tableOption = {
       search:true
     },
     {
+      "label": "机构编号",
+      "prop": "merchantId",
+      "span": 12
+    },
+    {
+      "label": "机构名称",
+      "prop": "merchantName",
+      "span": 12
+    },
+    {
       "label": "对账日期",
       "prop": "reconDate",
       "span": 12
@@ -112,9 +122,23 @@ export const tableOption = {
       "span": 12,
       dicData: dicDataObj.missType
     },{
-      "label": "处理结果",
+      "label": "处理状态",
       "prop": "handlerStatus",
       "span": 12,
+      "type": "select",
+      dicData: dicDataObj.handlerStatus,
+      search:true
+    },{
+      "label": "处理结果",
+      "prop": "handlerStatus2",
+      "span": 12,
       dicData: dicDataObj.handlerStatus
+    },{
+      "label": "机构编号",
+      "prop": "organId",
+      "type": "input",
+      "span": 12,
+      search:true,
+      hide:true
     }]
 }
