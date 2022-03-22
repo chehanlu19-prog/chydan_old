@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.*;
+import com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto;
 import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
 import com.sunyard.woopay.data.entity.*;
@@ -218,24 +219,17 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public IPage<ReOrganBillFileLog> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent) {
+	public IPage<ReOrganBillFileLogRespDto> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent) {
 		WoopayUser user = SecurityUtils.getUser();
 		if(user == null){
 			throw new BoaException("no_user_login","用户登录信息不存在！");
 		}
 		String orgType = user.getOrganType();
 		String orgId = user.getOrganId();
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getFileType()),"file_type",bizContent.getFileType())
-				.ge(StringUtils.isNotEmpty(bizContent.getBillStartDate()),"bill_date",bizContent.getBillStartDate())
-				.lt(StringUtils.isNotEmpty(bizContent.getBillEndDate()),"bill_date",bizContent.getBillEndDate())
-				.orderByDesc("created_time");
-		if(OrganTypeEnum.PLATFORM.getType().equals(orgType)){
-			queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getOrganId()),"organ_id",bizContent.getOrganId());
-		}else{
-			queryWrapper.eq("organ_id",orgId);
+		if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
+			bizContent.setOrganId(orgId);
 		}
-		return reOrganBillFileLogMapper.selectPage(page,queryWrapper);
+		return reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
 	}
 
 	/**
