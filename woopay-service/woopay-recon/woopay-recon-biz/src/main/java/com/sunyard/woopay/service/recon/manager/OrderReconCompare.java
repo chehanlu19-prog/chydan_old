@@ -199,12 +199,13 @@ public class OrderReconCompare {
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         if(orderReconErrList.isEmpty()){
+            reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         } else {
+            reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
-        reOrderDtlLog.setHandlerStatus("00");
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
     }
@@ -275,13 +276,14 @@ public class OrderReconCompare {
             reOrderDtlLog.setOrderDtlId(sequence.nextNo());
             reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
             if(orderReconErrDtos.isEmpty()){
+                reOrderDtlLog.setHandlerStatus("04");
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
             } else {
                 reconFlag = false;
+                reOrderDtlLog.setHandlerStatus("00");
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
             }
             reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrDtos));
-            reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLogs.add(reOrderDtlLog);
         }
 
@@ -291,11 +293,12 @@ public class OrderReconCompare {
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         if(reconFlag){
+            reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         } else {
+            reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
-        reOrderDtlLog.setHandlerStatus("00");
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
     }
@@ -353,11 +356,12 @@ public class OrderReconCompare {
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
         if(orderReconErrList.isEmpty()){
+            reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         } else {
+            reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
-        reOrderDtlLog.setHandlerStatus("00");
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
     }
