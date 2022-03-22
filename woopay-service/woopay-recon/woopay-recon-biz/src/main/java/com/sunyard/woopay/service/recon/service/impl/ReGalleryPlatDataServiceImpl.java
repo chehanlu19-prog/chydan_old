@@ -164,7 +164,11 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 				ReGalleryPlatData gplatData= new ReGalleryPlatData();
 				gplatData.setProcessId(processId);
 				gplatData.setBillDate(billDate);
-				gplatData.setIsGalleryRe("Y");
+				if("01".equals(olg.getOrderType())){
+					gplatData.setIsGalleryRe("N");
+				} else {
+					gplatData.setIsGalleryRe("Y");
+				}
 				gplatData.setProductType("70");
 				gplatData.setOrderId(olg.getOrderId());
 				gplatData.setOrderType(olg.getOrderType());
