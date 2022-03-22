@@ -49,7 +49,7 @@
             </resultMap>
 
 	<select id="getPayPlatFeeAmt" resultType="string">
-		select sum(plat_fee_amt) from re_order_dtl_log
+		select IFNULL(sum(plat_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
@@ -61,7 +61,7 @@
 	</select>
 
 	<select id="getPayGalleryFeeAmt" resultType="string">
-		select sum(gallery_fee_amt) from re_order_dtl_log
+		select IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
@@ -73,7 +73,7 @@
 	</select>
 
 	<select id="getPayActualAmt" resultType="string">
-		select sum(order_pay_amt)-sum(plat_fee_amt)+sum(funder_pay_amt) from re_order_dtl_log
+		select IFNULL(sum(order_pay_amt),0)-IFNULL(sum(plat_fee_amt),0)+IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
@@ -85,7 +85,7 @@
 	</select>
 
 	<select id="getPayRefundPreAmt" resultType="string">
-		select sum(refund_pre_amt) from re_order_dtl_log
+		select IFNULL(sum(refund_pre_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
@@ -97,7 +97,7 @@
 	</select>
 
 	<select id="getPayPlatMktAmt" resultType="string">
-		select sum(order_pay_ajust_amt) from re_order_dtl_log
+		select IFNULL(sum(order_pay_ajust_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}
@@ -113,7 +113,7 @@
 	</select>-->
 
 	<select id="getRefPlatFeeAmt" resultType="string">
-		select sum(plat_fee_amt) from re_order_dtl_log
+		select IFNULL(sum(plat_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
@@ -125,7 +125,7 @@
 	</select>
 
 	<select id="getRefGalleryFeeAmt" resultType="string">
-		select sum(gallery_fee_amt) from re_order_dtl_log
+		select IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
@@ -137,7 +137,7 @@
 	</select>
 
 	<select id="getRefActualAmt" resultType="string">
-		select sum(MERCHANT_ACTUAL_AMT)+sum(refund_pre_amt)+sum(funder_pay_amt) from re_order_dtl_log
+		select IFNULL(sum(MERCHANT_ACTUAL_AMT),0)+IFNULL(sum(refund_pre_amt),0)+IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
@@ -149,7 +149,7 @@
 	</select>
 
 	<select id="getRefPlatMktAmt" resultType="string">
-		select sum(order_pay_ajust_amt) from re_order_dtl_log
+		select IFNULL(sum(order_pay_ajust_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
