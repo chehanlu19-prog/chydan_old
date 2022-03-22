@@ -58,6 +58,16 @@ export const tableOption = {
       search:true
     },
     {
+      "label": "机构编号",
+      "prop": "merchantId",
+      "span": 12
+    },
+    {
+      "label": "机构名称",
+      "prop": "merchantName",
+      "span": 12
+    },
+    {
       "label": "订单类别",
       "prop": "orderType",
       "type": "select",
@@ -81,6 +91,14 @@ export const tableOption = {
       valueFormat: 'yyyy-MM-dd',
       search:true,
       searchRange: true,
+      hide:true
+    },
+    {
+      "label": "机构编号",
+      "prop": "organId",
+      "type": "input",
+      "span": 12,
+      search:true,
       hide:true
     },
     {

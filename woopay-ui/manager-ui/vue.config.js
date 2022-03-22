@@ -6,8 +6,8 @@
 // const url = 'http://106.14.167.185:9110'
 // const url = 'http://106.14.72.150:9151'
 const url = 'http://47.103.34.255:8002'
-// const url2 = 'http://192.168.1.104:9005' // 本地
-// const url3 = 'http://192.168.1.104:9002' // 本地账户
+const url2 = 'http://192.168.1.122:9005' // 本地
+const url3 = 'http://192.168.1.122:9002' // 本地账户
 
 const CompressionWebpackPlugin = require('compression-webpack-plugin')
 const productionGzipExtensions = ['js', 'css']

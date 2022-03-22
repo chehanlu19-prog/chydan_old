@@ -15,3 +15,11 @@ export function fetchDeal(obj) {
     data: obj
   })
 }
+
+export function queryList(query) {
+  return request({
+    url: '/reconciliation/organInfos/queryList',
+    method: 'get',
+    params: query
+  })
+}
