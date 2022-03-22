@@ -67,7 +67,7 @@ public class GalleryReconSchedule {
 
 		String reconDate = null;
 		if(StringUtils.isNotEmpty(XxlJobHelper.getJobParam())){
-			log.info("订单对账任务，执行参数：{}", XxlJobHelper.getJobParam());
+			log.info("通道对账任务，执行参数：{}", XxlJobHelper.getJobParam());
 			reconDate = XxlJobHelper.getJobParam();
 		} else {
 			// 默认对账执行日期为当日
@@ -143,10 +143,10 @@ public class GalleryReconSchedule {
 					if(!flag){
 						log.error("更新对账明细表进度 执行状态为失败时失败");
 					}
-					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+					throw new BusinessProcessFailException("",e.getMessage());
 				}
 			}catch (Exception e){
-				log.error("通道对账异常失败！！！", e);
+				log.error("通道对账总流程异常失败！！！", e);
 				String errorCode = null;
 				String errorMsg = null;
 				if (e instanceof BusinessProcessFailException) {
