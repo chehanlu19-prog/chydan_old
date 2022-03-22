@@ -21,15 +21,15 @@ import java.util.Map;
  */
 public class DownloadBillTest {
     public static void main(String[] args) throws IOException {
-        String apiUrl = "http://localhost:8001/exchange/order/pay/precreate";
+        String apiUrl = "http://localhost:8001/exchange/bill/download";
         Map<String, Object> request = new HashMap<>();
 
         //最外层参数值
         Map<String, Object> bizContent = new HashMap<>();
 
-        bizContent.put("billType", "alipayBill");//
-        bizContent.put("boaDate", "20210513");//
-
+        bizContent.put("organId", "523578740114980864");//
+        bizContent.put("fileType", "01");//
+		bizContent.put("billDate", "20220320");//
 
         //最外层参数
         request.put("reqDate", DateUtils.getDate());

@@ -110,4 +110,17 @@ public class ReconFileServiceImpl extends ServiceImpl<ReconFileMapper, ReconFile
         baseMapper.insert(reconFile);
     }
 
+
+	/**
+	 * 获取文件外链
+	 * @param bucketName bucket名称
+	 * @param objectName 文件名称
+	 * @param expires 过期时间
+	 * @param calender 时间单位 例如：Calendar.SECOND 秒
+	 * @return url
+	 */
+	@Override
+	public String getFileUrl(String bucketName, String objectName, Integer expires, Integer calender) {
+		return minioTemplate.getFileURL(bucketName,objectName,expires,calender);
+	}
 }
