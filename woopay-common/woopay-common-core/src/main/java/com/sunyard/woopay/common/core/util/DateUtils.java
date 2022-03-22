@@ -88,6 +88,7 @@ public final class DateUtils {
     public static final String REGEXP_YYYYMMDD = "^\\d{8}$";
     private static FastDateFormat fastDateFormat;
     public static final String FORMAT_YYYYMMDD = "yyyyMMdd";
+	public static final String FORMAT_YYYYMM = "yyyyMM";
 
     /**
      * @return java.lang.String
