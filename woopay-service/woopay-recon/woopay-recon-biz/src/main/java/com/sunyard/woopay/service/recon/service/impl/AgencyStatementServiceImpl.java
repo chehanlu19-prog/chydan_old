@@ -539,13 +539,13 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		BufferedWriter csvFileOutputStream = null;
 		try {
 //            outPutPath = outPutPath+ File.separator + merchantId;
-			csvFile = new File(outPutPath);
+			csvFile = new File(outPutPath+fileName);
 			File parent = csvFile.getParentFile();
 			if (parent != null && !parent.exists()) {
 				csvFile.mkdirs();
 			}
 			//定义文件名格式并创建
-			csvFile = File.createTempFile(fileName, ".csv", csvFile);
+			//csvFile = File.createTempFile(fileName, ".csv", csvFile);
 			System.out.println("csvFile：" + csvFile);
 			// UTF-8使正确读取分隔符","
 			csvFileOutputStream = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(
