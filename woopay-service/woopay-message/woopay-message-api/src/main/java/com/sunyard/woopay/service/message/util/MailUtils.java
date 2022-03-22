@@ -31,6 +31,11 @@ public class MailUtils {
 	private static String HOST_NAME;
 
 	/**
+	 * 设置端口
+	 */
+	private static int HOST_PORT;
+
+	/**
 	 * 系统管理员
 	 */
 	private static String USER_NAME;
@@ -40,6 +45,7 @@ public class MailUtils {
 	 */
 	private static String PASS_WORD;
 
+
 	/**
 	 * smtp服务器
 	 */
@@ -47,6 +53,15 @@ public class MailUtils {
 	public void setHostName(String hostName){
 		MailUtils.HOST_NAME = hostName;
 	}
+
+	/**
+	 * smtp服务器端口
+	 */
+	@Value("${email.port}")
+	public void setHostName(int port){
+		MailUtils.HOST_PORT = port;
+	}
+
 
 	/**
 	 * 发件人邮箱
@@ -375,9 +390,13 @@ public class MailUtils {
         Properties properties = new Properties();
         properties.setProperty("mail.smtp.auth", "true");
         properties.setProperty("mail.smtp.timeout", "25000");
+		properties.setProperty("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+		properties.put("mail.smtp.socketFactory.port", MailUtils.HOST_PORT);
+		properties.put("mail.smtp.port", MailUtils.HOST_PORT);
         sender.setJavaMailProperties(properties);
         sender.setUsername(from);
         sender.setPassword(password);
+        sender.setPort(MailUtils.HOST_PORT);
         return sender;
     }
 

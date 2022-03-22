@@ -11,6 +11,8 @@ import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
+import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -120,6 +122,7 @@ public class ExchangeApiController {
     @Autowired
     @Qualifier(value = "queryRepayResultService")
     private AbstractCommonReqService queryRepayResultService;
+
 
     /**
      * 支付订单预创建
@@ -393,7 +396,7 @@ public class ExchangeApiController {
     @ApiSign
     @Inner(value = false)
     @PostMapping(value = "/bill/download")
-    public ApiRespDto<String> downloadBill(@RequestBody ApiReqDto<DownloadBillReqDto> reqDto) {
+    public ApiRespDto<DownloadBillRespDto> downloadBill(@RequestBody ApiReqDto<DownloadBillReqDto> reqDto) {
         log.info("对账单下载请求参数:{}", JSON.toJSON(reqDto));
         return downloadBillService.service(reqDto);
     }
@@ -510,4 +513,6 @@ public class ExchangeApiController {
         log.info("还款结果查询（支持合并还款）请求参数:{}", JSON.toJSON(reqDto));
         return queryRepayResultService.service(reqDto);
     }
+
+
 }

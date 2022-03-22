@@ -787,11 +787,11 @@ public class StringUtils {
         try {
             Pattern p = Pattern.compile("[$]([^$]*?)[$]");
             while (sc.hasNext()) {
-                System.out.println(sc.toString());
+//                System.out.println(sc.toString());
                 Matcher m = p.matcher(sc.nextLine());
                 while (m.find()) {
                     //查找并替换参数
-                    System.out.println(m.group(1));
+//                    System.out.println(m.group(1));
                     //从map中根据key获取值
                     m.appendReplacement(buf, contentParamMap.get(m.group(1)) != null ? contentParamMap.get(m.group(1)).toString() : "");
                 }

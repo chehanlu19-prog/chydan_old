@@ -17,4 +17,6 @@ public class ReOrderDtlLogReqDto extends ReOrderDtlLog {
 
 	private String reconEndDate;
 
+	private String organId;
+
 }

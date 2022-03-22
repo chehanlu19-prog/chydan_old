@@ -12,29 +12,31 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
+/**
+ * @author wd
+ * @program: woopay
+ * @description:
+ * @date 2022-03-22 14:58:28
+ * @Version 1.0
+ */
 @Slf4j
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = WoopayPayTestApplication.class)
-public class Txn2015Demo {
+public class BillFileDownloadTest {
 
-    @Autowired
-    private WoopayClient woopayClient;
+	@Autowired
+	private WoopayClient woopayClient;
 
-    /**
-     * 对账单下载
-     * @throws Exception
-     */
-    @Test
-    public void downloadBillRequest() throws Exception {
-        DownloadBillRequest downloadBillRequest = new DownloadBillRequest();
-        //商户主体号
-        downloadBillRequest.setMerchantId("000001");
-        //对账单日期
-        downloadBillRequest.setChkDate("20211203");
-        //账簿号
-        downloadBillRequest.setAcctNo("000001");
-        WoopayResponse response = woopayClient.execute(downloadBillRequest);
+	@Test
+	public void BillFileDownload() throws Exception {
+		DownloadBillRequest downloadBillRequest = new DownloadBillRequest();
+		downloadBillRequest.setOrganId("523578740114980864");
+		downloadBillRequest.setFileType("01");
+		downloadBillRequest.setBillDate("20220320");
+		WoopayResponse response = woopayClient.execute(downloadBillRequest);
+		System.out.println("应答数据：" + JSONUtil.toJsonStr(response));
 		DownloadBillResponse downloadBillResponse = (DownloadBillResponse) response.getData();
-		log.info("应答数据:[{}]", JSONUtil.toJsonStr(downloadBillResponse));
-    }
+		log.info("响应结果:[{}]", JSONUtil.toJsonStr(downloadBillResponse));
+
+	}
 }
