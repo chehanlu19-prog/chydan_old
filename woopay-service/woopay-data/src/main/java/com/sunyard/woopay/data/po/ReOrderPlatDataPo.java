@@ -275,7 +275,7 @@ public class ReOrderPlatDataPo  {
      * 交易创建时间
      */
     @ApiModelProperty(value="交易创建时间")
-    private String trxPayCreateTime;
+    private LocalDateTime trxPayCreateTime;
 
     /**
      * 子单明细数据（属于父子结构订单时返回，如：还款、退款）
