@@ -207,7 +207,7 @@
 		    #{processId},#{BillDay},'02','0',
 			olp.order_pay_ajust_amt,olp.funder_pay_amt
 		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
-		where olr.REFUND_STATUS != '1' and olr.REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+		where olr.REFUND_STATUS != '1' and (olp.funder_pay_status not in ('1','4') or olp.funder_pay_status is null) and olr.REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 
