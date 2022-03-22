@@ -109,6 +109,7 @@ public class ExecutePayLoan {
 		}else if(resDto.getStatus().equals("30")){
 			platSplit.setSplitStatus("3");
 		}
+		platSplit.setTrxPayTime(resDto.getResponseTime());
 		platSplit.setRespCode(resDto.getResponseCode());
 		platSplit.setRespMsg(resDto.getResponseMessage());
 		return platSplit;

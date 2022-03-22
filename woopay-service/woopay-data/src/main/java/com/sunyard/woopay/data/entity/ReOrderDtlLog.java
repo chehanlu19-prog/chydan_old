@@ -152,6 +152,12 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
 	@ApiModelProperty(value="交易完成时间")
 	private String trxPayTime;
 
+	/**
+	 * 交易生成时间
+	 */
+	@ApiModelProperty(value="交易生成时间")
+	private LocalDateTime trxPayCreateTime;
+
     /**
      * 订单总金额
      */

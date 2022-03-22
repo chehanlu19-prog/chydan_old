@@ -57,4 +57,32 @@
 	<select id="queryCustNameById" resultType="com.sunyard.woopay.data.po.CustNameResultDto">
 		SELECT CUSTOMER_ID,CUSTOMER_NAME,PHONE_NUMBER FROM core_customer_inf where CUSTOMER_ID=#{customerId}
 	</select>
+
+    <update id="updateBatch" parameterType="java.util.List">
+        update core_customer_inf
+        <trim prefix="set" suffixOverrides=",">
+            <trim prefix="ERR_AUTH_NUM =case" suffix="end,">
+                <foreach collection="list" item="item" index="index">
+                    when CUSTOMER_ID=#{item.customerId} then '0'
+                </foreach>
+            </trim>
+            <trim prefix="ERR_FACE_NUM =case" suffix="end,">
+                <foreach collection="list" item="item" index="index">
+                    when CUSTOMER_ID=#{item.customerId} then '0'
+                </foreach>
+            </trim>
+        </trim>
+        where CUSTOMER_ID in
+        <foreach collection="list" index="index" item="item" separator="," open="(" close=")">
+            #{item.customerId,jdbcType=BIGINT}
+        </foreach>
+    </update>
+    <select id="listFailNum" resultMap="coreCustomerInfMap">
+        select customer_id, customer_name, union_id, phone_number,
+        email , password, id_card_info, face_recognition, customer_status, real_name_status ,
+        ext, deleted_flag, created_time, updated_time, credit_status , err_auth_num, err_face_num,
+        err_code, id_name, id_no , face_img from core_customer_inf
+        where err_auth_num &lt;&gt; '0' or err_face_num &lt;&gt; '0'
+    </select>
+
 </mapper>

@@ -59,16 +59,16 @@ public class CoreUserQuotaController {
 	 * @param apiReqDto
 	 * @return
 	 */
-	@ApiSign
-	@Inner(value = false)
-	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
-	@PostMapping(value = "/query")
-	public ApiRespDto<UserQuotaResultDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto) {
-		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(apiReqDto));
-		ResponseDto<UserQuotaResultDto> result = userQuotaService.userCreditQuotaQuery(apiReqDto);
-		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
-		return ApiRespDto.success(result);
-	}
+//	@ApiSign
+//	@Inner(value = false)
+//	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
+//	@PostMapping(value = "/query")
+//	public ApiRespDto<UserQuotaResultDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto) {
+//		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(apiReqDto));
+//		ResponseDto<UserQuotaResultDto> result = userQuotaService.userCreditQuotaQuery(apiReqDto);
+//		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
+//		return ApiRespDto.success(result);
+//	}
 
 	/**
 	 * 支用检查

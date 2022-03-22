@@ -43,6 +43,7 @@
                         <result property="funderId" column="funder_id"/>
                         <result property="funderName" column="funder_name"/>
                         <result property="trxPayTime" column="trx_pay_time"/>
+                        <result property="trxPayCreateTime" column="trx_pay_create_time"/>
                         <result property="orderSumAmt" column="order_sum_amt"/>
                         <result property="orderPayAmt" column="order_pay_amt"/>
                         <result property="refundOriOrderId" column="refund_ori_order_id"/>
@@ -111,6 +112,7 @@
 			repay_ori_order_id,
 			repay_plan_id,
 			trx_pay_time,
+			trx_pay_create_time,
 		 	pay_type,
 			process_id,bill_date,txn_status,order_type,next_recon_flag)
 		select order_id,
@@ -142,6 +144,7 @@
 			   repay_ori_order_id,
 			   repay_plan_id,
 			   ORDER_PAY_TIME,
+			   CREATED_TIME,
 		       case when biz_type = '00' then '00'
 					when biz_type = '02' then '01' end,
 		       #{processId},#{BillDay},order_status,
@@ -173,33 +176,38 @@
 			order_pay_amt,
 			subject,
 			trx_pay_time,
+			trx_pay_create_time,
 		 	refund_type,
-			process_id,bill_date,order_type,next_recon_flag)
+			process_id,bill_date,order_type,next_recon_flag,
+			order_pay_ajust_amt,funder_pay_amt)
 		select
-			store_id,
-			store_name,
-			merchant_id,
-			merchant_name,
-			customer_id,
-			customer_name,
-			funder_id,
-			funder_name,
-			gallery_id,
-			gallery_fee_amt,
-			split_status,
-			refund_ori_order_id,
-			charge_off_status,
-			order_sum_amt,
-			refund_status,
-			refund_id,
-			out_refund_id,
-			prnt_refund_id,
-			order_sh_refund_amt,
-			reason,
-			REFUND_TIME,
-			refund_type,
-		    #{processId},#{BillDay},'02','0'
-		from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
+			olr.store_id,
+			olr.store_name,
+			olr.merchant_id,
+			olr.merchant_name,
+			olr.customer_id,
+			olr.customer_name,
+			olr.funder_id,
+			olr.funder_name,
+			olr.gallery_id,
+			olr.gallery_fee_amt,
+			olr.split_status,
+			olr.refund_ori_order_id,
+			olr.charge_off_status,
+			olp.order_sum_amt,
+			olr.refund_status,
+			olr.refund_id,
+			olr.out_refund_id,
+			olr.prnt_refund_id,
+			olr.order_sh_refund_amt,
+			olr.reason,
+			olr.REFUND_TIME,
+			olr.CREATED_TIME,
+			olr.refund_type,
+		    #{processId},#{BillDay},'02','0',
+			olp.order_pay_ajust_amt,olp.funder_pay_amt
+		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
+		where olr.REFUND_STATUS != '1' and olr.REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
 
 
@@ -271,6 +279,7 @@
 		<result property="refundType" column="refund_type"/>
 		<result property="payType" column="pay_type"/>
 		<result property="trxPayTime" column="trx_pay_time"/>
+		<result property="trxPayCreateTime" column="trx_pay_create_time"/>
 		<collection
 				property="reOrderPlatSubPos"
 				javaType="ArrayList"

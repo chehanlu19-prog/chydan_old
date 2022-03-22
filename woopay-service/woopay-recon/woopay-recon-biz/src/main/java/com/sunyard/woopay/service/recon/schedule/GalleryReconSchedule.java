@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
@@ -15,6 +16,7 @@ import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
 import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReProcessLogService;
+import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,9 +45,6 @@ public class GalleryReconSchedule {
 	@Autowired
 	private GalleryDownloadRecFile galleryDownloadRecFile;
 
-	@Value("${recon.pageUrl}")
-	private String pageUrl;
-
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
@@ -64,7 +63,16 @@ public class GalleryReconSchedule {
 	@XxlJob("galleryReconTask")
 	public void galleryReconTask(){
 		//查询对账进度表 对账日期=今天 执行节点：01-数据同步 02-通道对账
-		String reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+		//String reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+
+		String reconDate = null;
+		if(StringUtils.isNotEmpty(XxlJobHelper.getJobParam())){
+			log.info("通道对账任务，执行参数：{}", XxlJobHelper.getJobParam());
+			reconDate = XxlJobHelper.getJobParam();
+		} else {
+			// 默认对账执行日期为当日
+			reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+		}
 		List<ReProcessLog> reProcessLogList =reProcessLogService.queryGalleryReconData(reconDate);
 		if(reProcessLogList == null){
 			log.info("无可通道对账的对账进度！");
@@ -135,10 +143,10 @@ public class GalleryReconSchedule {
 					if(!flag){
 						log.error("更新对账明细表进度 执行状态为失败时失败");
 					}
-					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+					throw new BusinessProcessFailException("",e.getMessage());
 				}
 			}catch (Exception e){
-				log.error("通道对账异常失败！！！", e);
+				log.error("通道对账总流程异常失败！！！", e);
 				String errorCode = null;
 				String errorMsg = null;
 				if (e instanceof BusinessProcessFailException) {
@@ -157,8 +165,6 @@ public class GalleryReconSchedule {
 				//发送异常至消息中心
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00012");
-				messageNotifyDto.setEventType("2");
-				messageNotifyDto.setPageUrl(pageUrl);
 				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);

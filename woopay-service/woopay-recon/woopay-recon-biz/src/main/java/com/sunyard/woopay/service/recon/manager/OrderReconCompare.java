@@ -199,8 +199,10 @@ public class OrderReconCompare {
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         if(orderReconErrList.isEmpty()){
+            reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         } else {
+            reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
@@ -229,24 +231,12 @@ public class OrderReconCompare {
             List<OrderReconErrDto> orderReconErrDtos = new ArrayList<>();
             // 区分退支付、退还款
             if(RefundTypeEnum.PAY.getCode().equals(reOrderPlatSubPo.getRefundType())){
-                QueryWrapper queryWrapper1 = new QueryWrapper();
-                queryWrapper1.eq("order_id", orderPlatDataPo.getRefundOriOrderId());
-                ReOrderPlatData payOrderPlatData  = reOrderPlatDataService.getOne(queryWrapper1);
-                if(payOrderPlatData == null){
-                    throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
-                }
                 // 拆分费项：实际退款金额、退营销金额、退资方放款金额、退通道手续费
-                orderReconDtoList = splitRefundFee(reOrderPlatSubPo, payOrderPlatData);
+                orderReconDtoList = splitRefundFee(reOrderPlatSubPo);
 
             } else if(RefundTypeEnum.REFUND.getCode().equals(reOrderPlatSubPo.getOrderType())){
-                QueryWrapper queryWrapper = new QueryWrapper();
-                queryWrapper.eq("order_id", orderPlatDataPo.getRepayOriOrderId());
-                ReOrderPlatData repayOrderPlatData  = reOrderPlatDataService.getOne(queryWrapper);
-                if(repayOrderPlatData == null){
-                    throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
-                }
                 // 拆分费项：退还款金额、退还款营销金额
-                orderReconDtoList = splitRepayRefundFee(reOrderPlatSubPo, repayOrderPlatData);
+                orderReconDtoList = splitRepayRefundFee(reOrderPlatSubPo);
             }
             for(OrderReconDto orderReconDto : orderReconDtoList){
                 if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
@@ -286,9 +276,11 @@ public class OrderReconCompare {
             reOrderDtlLog.setOrderDtlId(sequence.nextNo());
             reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
             if(orderReconErrDtos.isEmpty()){
+                reOrderDtlLog.setHandlerStatus("04");
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
             } else {
                 reconFlag = false;
+                reOrderDtlLog.setHandlerStatus("00");
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
             }
             reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrDtos));
@@ -301,8 +293,10 @@ public class OrderReconCompare {
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         if(reconFlag){
+            reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         } else {
+            reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
         reOrderDtlLogs.add(reOrderDtlLog);
@@ -362,8 +356,10 @@ public class OrderReconCompare {
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
         if(orderReconErrList.isEmpty()){
+            reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
         } else {
+            reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
         reOrderDtlLogs.add(reOrderDtlLog);
@@ -525,10 +521,9 @@ public class OrderReconCompare {
     /**
      * 退款订单，拆分费项
      * @param reOrderPlat
-     * @param payOrderPlatData
      * @return
      */
-    private List<OrderReconDto> splitRefundFee(ReOrderPlatSubPo reOrderPlat, ReOrderPlatData payOrderPlatData) {
+    private List<OrderReconDto> splitRefundFee(ReOrderPlatSubPo reOrderPlat) {
         List<OrderReconDto> orderReconDtoList = new ArrayList<>();
         // 1.实际退款金额
         OrderReconDto orderReconDto1 = new OrderReconDto();
@@ -551,7 +546,7 @@ public class OrderReconCompare {
         orderReconDto3.setOrderId(reOrderPlat.getOrderId());
         orderReconDto3.setTxnType("04");
         orderReconDto3.setFeeType("06");
-        orderReconDto3.setTxnAmt(payOrderPlatData.getOrderSumAjustAmt()==null?BigDecimal.ZERO:payOrderPlatData.getOrderSumAjustAmt());
+        orderReconDto3.setTxnAmt(reOrderPlat.getOrderSumAjustAmt()==null?BigDecimal.ZERO:reOrderPlat.getOrderSumAjustAmt());
         orderReconDto3.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto3);
         // 4.退资方垫资金额（分账）
@@ -559,7 +554,7 @@ public class OrderReconCompare {
         orderReconDto4.setOrderId(reOrderPlat.getOrderId());
         orderReconDto4.setTxnType("04");
         orderReconDto4.setFeeType("05");
-        orderReconDto4.setTxnAmt(payOrderPlatData.getFunderPayAmt()==null?BigDecimal.ZERO:payOrderPlatData.getFunderPayAmt());
+        orderReconDto4.setTxnAmt(reOrderPlat.getFunderPayAmt()==null?BigDecimal.ZERO:reOrderPlat.getFunderPayAmt());
         orderReconDto4.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto4);
         return orderReconDtoList;
@@ -568,10 +563,9 @@ public class OrderReconCompare {
     /**
      * 退还款订单，拆分费项
      * @param reOrderPlat
-     * @param payOrderPlatData
      * @return
      */
-    private List<OrderReconDto> splitRepayRefundFee(ReOrderPlatSubPo reOrderPlat, ReOrderPlatData payOrderPlatData) {
+    private List<OrderReconDto> splitRepayRefundFee(ReOrderPlatSubPo reOrderPlat) {
         List<OrderReconDto> orderReconDtoList = new ArrayList<>();
         // 1.退还款金额
         OrderReconDto orderReconDto1 = new OrderReconDto();
@@ -586,7 +580,7 @@ public class OrderReconCompare {
         orderReconDto2.setOrderId(reOrderPlat.getOrderId());
         orderReconDto2.setTxnType("04");
         orderReconDto2.setFeeType("06");
-        orderReconDto2.setTxnAmt(payOrderPlatData.getOrderPayAjustAmt()==null?BigDecimal.ZERO:payOrderPlatData.getOrderPayAjustAmt());
+        orderReconDto2.setTxnAmt(reOrderPlat.getOrderPayAjustAmt()==null?BigDecimal.ZERO:reOrderPlat.getOrderPayAjustAmt());
         orderReconDto2.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto2);
         return orderReconDtoList;

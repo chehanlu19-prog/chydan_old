@@ -222,11 +222,12 @@ public class PayNotifyManager {
 	@Transactional(rollbackFor = {Exception.class} )
 	public void updataStatus(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
-		if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
+		/*if(!OrderStatusEnum.PAY_SUCCESS.getCode().equals(reqDto.getOrderStatus())){
 			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
 		}else{
 			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
-		}
+		}*/
+		orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败 5 订单关闭
 		orderLogGallery.setActualAmt(reqDto.getPayAmt());
 		orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
 		orderLogGallery.setTrxPayTime(reqDto.getResponseTime());
@@ -270,13 +271,15 @@ public class PayNotifyManager {
 		//父单支付成功标志
 		boolean flag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode());
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
-		if(!flag){
+		/*if(!flag){
 			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
 		}else{
 			orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
-		}
+		}*/
+		orderLogGallery.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败 5 订单关闭
 		orderLogGallery.setActualAmt(reqDto.getPayAmt());
 		orderLogGallery.setGalleryOrderId(reqDto.getGalleryPayNo());
+		orderLogGallery.setTrxPayTime(reqDto.getResponseTime());
 		orderLogGallery.setRespCode(reqDto.getRespCode());
 		orderLogGallery.setRespMsg(reqDto.getRespMsg());
 		log.info("更新还款支付通道流水表状态入参：{}",orderLogGallery);

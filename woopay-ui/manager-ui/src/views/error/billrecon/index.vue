@@ -8,6 +8,7 @@
         :option="tableOption"
         @on-load="getList"
         @search-change="searchChange"
+        @search-reset="refreshChange"
         @refresh-change="refreshChange"
         @size-change="sizeChange"
         @current-change="currentChange">
@@ -17,9 +18,9 @@
         <template slot-scope="scope" slot="menu">
           <el-button type="text" size="small" @click="showDetail(scope.row)">详情</el-button>
         </template>
-        <template slot="reconDate" slot-scope="scope" >
+        <!-- <template slot="reconDate" slot-scope="scope" >
           {{changeDate(scope.row.reconDate)}}
-        </template>
+        </template> -->
       </avue-crud>
     </basic-container>
     <Detail ref="detail"></Detail>
@@ -27,6 +28,7 @@
 </template>
 
 <script>
+// TODO 机构字段添加
   import {fetchList} from '@/api/error/billrecon'
   import {tableOption} from '@/const/crud/error/billrecon'
   import Detail from './components/detail.vue'
@@ -37,7 +39,7 @@
         searchForm: {
             reconStartDate:'',
             reconEndDate:'',
-            reconStatus: '02',
+            reconStatus: '03',
             processId:''
         },
         tableData: [],

@@ -64,7 +64,7 @@
         </tbody>
       </table>
       <div class="table-title">异常信息</div>
-      <table border="1" class="table" v-if="errDetails.orderReconErrDtl">
+      <table border="1" class="table" v-if="errDetails && errDetails.orderReconErrDtl">
         <tbody>
           <tr>
             <td></td>
@@ -109,7 +109,7 @@ export default {
         '1':'待垫资','2':'垫资中','3':'已垫资','4':'垫资失败','5':'已记账','6':'已通知'
       },
       reconStatus:{
-        '01':'对账成功','02':'对账失败'
+        '00':'待对账','01':'对账中','02':'对账成功','03':'对账失败','04':'结算中'
       },
       chargeOffStatus:{
         '1':'待分账','2':'分账中','3':'已记账'
