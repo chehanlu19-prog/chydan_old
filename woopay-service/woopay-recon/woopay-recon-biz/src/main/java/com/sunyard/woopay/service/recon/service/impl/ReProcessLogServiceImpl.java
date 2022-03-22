@@ -423,8 +423,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 	@Override
-	public List<ReProcessLog> queryOrderReconData(String reconDate) {
-		return baseMapper.queryOrderReconData(reconDate);
+	public List<ReProcessLog> queryOrderReconData(String reconDate, String billDate) {
+		return baseMapper.queryOrderReconData(reconDate, billDate);
 	}
 
 	private String reg(){
