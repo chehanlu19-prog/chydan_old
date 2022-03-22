@@ -209,6 +209,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			wrapper.eq("bill_date",billDate);
 			wrapper.eq("merchant_id",orderDtlLog.getOrganId());
 			List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
+			String trxPayCreateTime = "";
 			//明细
 			for(ReOrderDtlLog dtlLog:mchList){
 				List<String> mchLists = new ArrayList<>();
@@ -259,7 +260,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					mchLists.add("结算中");
 				}
 				//创建时间
-				mchLists.add(smf.format(dtlLog.getCreatedTime()));
+				mchLists.add(smf.format(dtlLog.getTrxPayCreateTime()));
+				trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0,10);
 				//完成时间
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 				SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -314,7 +316,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchLists.add("");
 				list.add(mchLists);
 			}
-			File r = agencyStatementMch(list,orderDtlLog.getOrganId(),billDate);
+			File r = agencyStatementMch(list,orderDtlLog.getOrganId(),trxPayCreateTime);
 			//汇总
 			List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate,orderDtlLog.getOrganId());
 			BigDecimal allorderAmt = new BigDecimal("0.00");
@@ -395,7 +397,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			mchLists.add(allplatMktAmt.toString());
 			mchLists.add(allplatFeeAmt.toString());
 			list1.add(mchLists);
-			File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),billDate);
+			File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
 
 			List<File> fileList = new ArrayList<>();
 			fileList.add(r);
@@ -488,10 +490,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 */
 	private File agencyStatementMch(List<List<String>> exportData,String organId,String billDate){
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		LocalDateTime recon = LocalDateTime.now();
-		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		String reconDateE = dtf.format(recon) + " 23:59:59";
-		String reconDateS = dtf.format(recon) + " 00:00:00";
+		String reconDateE = billDate + " 23:59:59";
+		String reconDateS = billDate + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(billFilePutPath).toString();
 		// 创建商户对账单文件生成存放目录
@@ -514,10 +514,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 */
 	private File agencyStatementMchCollect(List<List<String>> exportData, String organId, String billDate){
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		LocalDateTime recon = LocalDateTime.now();
-		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		String reconDateE = dtf.format(recon) + " 23:59:59";
-		String reconDateS = dtf.format(recon) + " 00:00:00";
+		String reconDateE = billDate + " 23:59:59";
+		String reconDateS = billDate + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(billFilePutPath).toString();
 		// 创建商户对账单文件生成存放目录

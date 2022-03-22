@@ -28,6 +28,7 @@
 </template>
 
 <script>
+// TODO 机构字段添加
   import {fetchList} from '@/api/error/billrecon'
   import {tableOption} from '@/const/crud/error/billrecon'
   import Detail from './components/detail.vue'
@@ -38,7 +39,7 @@
         searchForm: {
             reconStartDate:'',
             reconEndDate:'',
-            reconStatus: '02',
+            reconStatus: '03',
             processId:''
         },
         tableData: [],
