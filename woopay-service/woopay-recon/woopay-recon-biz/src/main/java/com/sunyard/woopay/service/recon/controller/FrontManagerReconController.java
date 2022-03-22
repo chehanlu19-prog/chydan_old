@@ -3,7 +3,11 @@ package com.sunyard.woopay.service.recon.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.dto.req.*;
+import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
+import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
+import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.service.recon.manager.FrontManagerReconManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -113,6 +117,18 @@ public class FrontManagerReconController {
 		return R.ok(frontManagerReconManager.queryMerchantCheckAcctList(page,bizContent));
 	}
 
+	/**
+	 * 对账单文件下载链接获取
+	 * @param downloadBillReqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@RequestMapping("/billFile/getDownloadUrl")
+	public R<DownloadBillRespDto> getDownloadUrl(DownloadBillReqDto downloadBillReqDto) {
+		return R.ok(frontManagerReconManager.getDownloadUrl(downloadBillReqDto));
+	}
+
+
 
 	/**
 	 * 商户对账单文件下载
@@ -140,6 +156,18 @@ public class FrontManagerReconController {
 	public R transReportTrendqQueryList(ReOrganFileLogReqDto bizContent) {
 		return R.ok(frontManagerReconManager.transReportTrendqQueryList(bizContent));
 	}
+
+	/**
+	 * 动态模糊查询机构信息
+	 * @param bizContent 请求参数
+	 * @return
+	 */
+	@ApiOperation(value = "动态模糊查询机构信息", notes = "动态模糊查询机构信息")
+	@GetMapping("/organInfos/queryList" )
+	public R queryOrganInfoList(OrganInfoReqDto bizContent) {
+		return R.ok(frontManagerReconManager.queryOrganInfoList(bizContent));
+	}
+
 
 
 }
