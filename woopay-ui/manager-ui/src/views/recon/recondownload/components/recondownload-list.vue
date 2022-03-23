@@ -40,6 +40,25 @@
                         end-placeholder="结束月份">
                     </el-date-picker>
                 </template>
+                <template slot="organIdSearch" >
+                    <span class="organIdSearch-label" v-show="this.userInfo.organType=='P'">机构编号:</span>
+                    <el-select
+                        v-show="this.userInfo.organType=='P'"
+                        v-model="searchForm.organId"
+                        filterable
+                        remote
+                        reserve-keyword
+                        placeholder="请输入 机构编号"
+                        :remote-method="remoteMethod"
+                        :loading="organIdListLoading">
+                        <el-option
+                        v-for="item in organIdList"
+                        :key="item.organId"
+                        :label="item.name"
+                        :value="item.organId">
+                        </el-option>
+                    </el-select>
+                    </template>
                 <template slot-scope="scope" slot="menu">
                     <el-button type="text" size="small" @click="downloadBill(scope.row)">账单下载</el-button>
                 </template>
@@ -67,7 +86,9 @@
 </template>
 
 <script>
+    import { mapState } from "vuex";
     import {fetchList} from '@/api/recon/recondownload'
+    import {queryList} from '@/api/error/billrecon'
     import {tableOption} from '@/const/crud/recon/recondownload'
     import {changePrice} from '@/filters/index'
     export default {
@@ -78,7 +99,8 @@
                     fileType:'01',
                     billDateArr:[],
                     billStartDate:'',
-                    billEndDate:''
+                    billEndDate:'',
+                    organId:''
                 },
                 tableData: [],
                 page: {
@@ -88,17 +110,43 @@
                 },
                 tableLoading: false,
                 tableOption: tableOption,
-                tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad'
+                tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad',
+                organIdListLoading: false,
+                organIdList:[]
             }
+        },
+        computed: {
+            ...mapState({
+            // this.userInfo.organType
+            userInfo: (state) => state.user.userInfo,
+            }),
         },
         filters:{
             changePrice(key){
                 return changePrice(key)
             }
         },
+        
         mounted(){
         },
         methods: {
+            remoteMethod(name){
+                if(name){
+                this.organIdListLoading = true
+                queryList({
+                    input:name,
+                    type:'M'
+                }).then(response => {
+                    this.organIdList = response.data.data
+                    this.organIdListLoading = false
+                }).catch(() => {
+                    this.organIdListLoading=false
+                })
+                }else{
+                this.organIdList = []
+                this.organIdListLoading=false
+                }
+            },
             changeDate(row){
                 let val = row.billDate
                 const arr = val.split('')
@@ -151,7 +199,8 @@
                     fileType:this.searchForm.fileType,
                     billStartDate:'',
                     billEndDate:'',
-                    billDateArr:[]
+                    billDateArr:[],
+                    organId:''
                 }
                 this.getList(this.page)
             },
@@ -161,3 +210,10 @@
         }
     }
 </script>
+<style lang="scss" scoped>
+.organIdSearch-label{
+  position: absolute;
+  left: -70px;
+  color: #606266;
+}
+</style>

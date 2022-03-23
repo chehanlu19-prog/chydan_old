@@ -16,11 +16,11 @@
             <td>{{trgtGalleryData.trgtGalleryOrderId}}</td>
             <td>{{srcGalleryData.srcGalleryOrderId}}</td>
           </tr>
-          <tr>
+          <!-- <tr>
             <td class="bold">通道手续费</td>
             <td>{{trgtGalleryData.trgtGalleryFeeAmt}}</td>
             <td>{{srcGalleryData.srcGalleryFeeAmt}}</td>
-          </tr>
+          </tr> -->
           <tr>
             <td class="bold">交易金额</td>
             <td>{{trgtGalleryData.trgtTrxAmt}}</td>

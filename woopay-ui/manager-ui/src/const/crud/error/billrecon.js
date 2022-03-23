@@ -94,7 +94,7 @@ export const tableOption = {
       hide:true
     },
     {
-      "label": "机构编号",
+      "label": "",
       "prop": "organId",
       "type": "input",
       "span": 12,

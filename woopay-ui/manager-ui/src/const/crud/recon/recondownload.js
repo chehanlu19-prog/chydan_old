@@ -58,5 +58,12 @@ export const tableOption = {
       "label": "营销汇总金额",
       "prop": "mktAmt",
       "span": 12
+    },{
+      "label": "",
+      "prop": "organId",
+      "type": "input",
+      "span": 12,
+      search:true,
+      hide:true
     }]
 }

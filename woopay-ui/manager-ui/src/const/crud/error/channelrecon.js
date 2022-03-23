@@ -100,15 +100,16 @@ export const tableOption = {
       "type": "input",
       "span": 12,
       search:true
+    },{
+      "label": "通道编号",
+      "prop": "galleryId",
+      "type": "input",
+      "span": 12,
+      search:true
     },
     {
-      "label": "机构编号",
-      "prop": "merchantId",
-      "span": 12
-    },
-    {
-      "label": "机构名称",
-      "prop": "merchantName",
+      "label": "通道名称",
+      "prop": "galleryName",
       "span": 12
     },
     {
@@ -133,12 +134,5 @@ export const tableOption = {
       "prop": "handlerStatus2",
       "span": 12,
       dicData: dicDataObj.handlerStatus
-    },{
-      "label": "机构编号",
-      "prop": "organId",
-      "type": "input",
-      "span": 12,
-      search:true,
-      hide:true
     }]
 }
