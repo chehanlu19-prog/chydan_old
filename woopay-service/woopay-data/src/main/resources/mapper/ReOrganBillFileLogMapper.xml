@@ -65,23 +65,23 @@
 	</select>
 
 	<select id="selectReOrganBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto">
-		SELECT a.* ,b.name as organName
+		SELECT a.* ,b.name as organ_name
 		FROM re_organ_bill_file_log a left join core_organ_info b on a.organ_id = b.organ_id
 		<where>
 			<if test="bizContent.billStartDate!=null and bizContent.billStartDate!=''">
-				and bill_date &gt;= #{bizContent.billStartDate}
+				and a.bill_date &gt;= #{bizContent.billStartDate}
 			</if>
 			<if test="bizContent.billEndDate!=null and bizContent.billEndDate!=''">
-				and bill_date &lt; #{bizContent.billEndDate}
+				and a.bill_date &lt; #{bizContent.billEndDate}
 			</if>
 			<if test="bizContent.billDate!=null and bizContent.billDate!=''">
-				and file_type = #{bizContent.fileType}
+				and a.file_type = #{bizContent.fileType}
 			</if>
 			<if test="bizContent.organId!=null and bizContent.organId!=''">
-				and organ_id = #{bizContent.organId}
+				and a.organ_id = #{bizContent.organId}
 			</if>
 		</where>
-		ORDER BY created_time DESC
+		ORDER BY a.created_time DESC
 	</select>
 
 
