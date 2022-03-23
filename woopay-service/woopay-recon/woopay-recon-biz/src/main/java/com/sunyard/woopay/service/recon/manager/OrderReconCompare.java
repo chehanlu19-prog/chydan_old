@@ -54,7 +54,7 @@ public class OrderReconCompare {
      * 执行对账
      * @param reProcessDtlLog
      */
-    public void executeRecon(ReProcessLog reProcessLog, ReProcessDtlLog reProcessDtlLog){
+    public void executeRecon(ReProcessLog reProcessLog, ReProcessDtlLog reProcessDtlLog) throws Exception{
         try {
             log.info("执行订单对账，ProcessId：{}", reProcessDtlLog.getProcessId());
             String retryNum = (Integer.parseInt(reProcessDtlLog.getRetryNum()) + 1) + "";
@@ -69,6 +69,7 @@ public class OrderReconCompare {
             if(reOrderDtlCount > 0){
                 reOrderDtlLogService.remove(queryWrapper);
             }
+
             // 统计平台订单数据源总记录数
             int orderPlatCount = reOrderPlatDataService.count(reProcessDtlLog.getProcessId(), "1");
             log.info("执行订单对账，统计平台订单数据源，总记录数：{} 条", orderPlatCount);
@@ -108,8 +109,8 @@ public class OrderReconCompare {
             queryWrapper1.eq("recon_status",ReconStatusEnum.FAILD.getCode());
             int errCount = reOrderDtlLogService.count(queryWrapper1);
             if(errCount > 0){
-                reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
-                reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_FAILD.getCode());
+                reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_ERROR.getCode());
+                reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_ERROR.getCode());
             } else {
                 reProcessDtlLog.setErrorMsg(NULL);
                 reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
@@ -607,7 +608,7 @@ public class OrderReconCompare {
         orderReconDto2.setTxnType("06");
         orderReconDto2.setFeeType("03");
         orderReconDto2.setTxnAmt(orderPlatDataPo.getOrderPayAjustAmt()==null?BigDecimal.ZERO:orderPlatDataPo.getOrderPayAjustAmt());
-        orderReconDto2.setTxnStatus(orderPlatDataPo.getFunderPayStatus());
+        orderReconDto2.setTxnStatus(orderPlatDataPo.getSplitStatus());
         orderReconDtoList.add(orderReconDto2);
         return orderReconDtoList;
     }

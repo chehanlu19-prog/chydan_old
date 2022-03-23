@@ -264,17 +264,16 @@ public class GalleryDataCompare {
 		resultDetailEr.setNodeId(reProcessDtlLog.getNodeId());
 		resultDetailEr.setProcessId(reProcessDtlLog.getProcessId());
 		JSONObject srcObject = new JSONObject();
-		srcObject.set("galleryOrderId",boaLocalDiff.getGalleryOrderId());
-		srcObject.set("trxAmt",boaLocalDiff.getTrxAmt());
-		srcObject.set("trxStatus",boaLocalDiff.getTrxStatus());
-		resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(srcObject));
+		srcObject.set("srcGalleryOrderId",boaLocalDiff.getGalleryOrderId());
+		srcObject.set("srcTrxAmt",boaLocalDiff.getTrxAmt());
+		srcObject.set("srcTrxStatus",boaLocalDiff.getTrxStatus());
 		JSONObject trgtObject = new JSONObject();
-		trgtObject.set("galleryOrderId",boaOuterDiff.getGalleryOrderId());
-		trgtObject.set("trxAmt",boaOuterDiff.getTrxAmt());
-		trgtObject.set("trxStatus",boaOuterDiff.getTrxStatus());
-		resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(trgtObject));
+		trgtObject.set("trgtGalleryOrderId",boaOuterDiff.getGalleryOrderId());
+		trgtObject.set("trgtTrxAmt",boaOuterDiff.getTrxAmt());
+		trgtObject.set("trgtTrxStatus",boaOuterDiff.getTrxStatus());
 		resultDetailEr.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		resultDetailEr.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		resultDetailEr.setGalleryId(reProcessDtlLog.getGalleryId());
 		resultDetailEr.setReconStatus("03");
 		resultDetailEr.setHandlerStatus("00");
 		// 查询boa_data_bills
@@ -286,7 +285,18 @@ public class GalleryDataCompare {
 			resultDetailEr.setOrderType(reGalleryPlatData.getOrderType());
 			resultDetailEr.setOrderId(reGalleryPlatData.getOrderId());
 			resultDetailEr.setSplitType(reGalleryPlatData.getSplitType());
+			srcObject.set("srcPlatDataId",reGalleryPlatData.getPlatGalleryDataId());
 		}
+		resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(srcObject));
+
+		ReGalleryBillData reGalleryBillData = reGalleryBillDataService.getOne(
+				Wrappers.<ReGalleryBillData>lambdaQuery()
+						.eq(ReGalleryBillData::getNodeId, reProcessDtlLog.getNodeId())
+						.eq(ReGalleryBillData::getGalleryOrderId, boaOuterDiff.getGalleryOrderId()));
+		if(null != reGalleryBillData){
+			trgtObject.set("trgtGalleryDataId",reGalleryBillData.getGalleryDataId());
+		}
+		resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(trgtObject));
 		return resultDetailEr;
 	}
 	/**
@@ -341,12 +351,12 @@ public class GalleryDataCompare {
 		resultDetailEr.setProcessId(reProcessDtlLog.getProcessId());
 		resultDetailEr.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		resultDetailEr.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		resultDetailEr.setGalleryId(reProcessDtlLog.getGalleryId());
 		JSONObject object = new JSONObject();
-		object.set("galleryOrderId",obj.getGalleryOrderId());
-		object.set("trxAmt",obj.getTrxAmt());
-		object.set("trxStatus",obj.getTrxStatus());
 		if("S".equals(type)){
-			resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(object));
+			object.set("srcGalleryOrderId",obj.getGalleryOrderId());
+			object.set("srcTrxAmt",obj.getTrxAmt());
+			object.set("srcTrxStatus",obj.getTrxStatus());
 			resultDetailEr.setMissType(ReconMissTypeEnum.PLAT_EXIST.getCode());
 			// 查询boa_data_bills
 			ReGalleryPlatData reGalleryPlatData = reGalleryPlatDataService.getOne(
@@ -357,10 +367,22 @@ public class GalleryDataCompare {
 				resultDetailEr.setOrderType(reGalleryPlatData.getOrderType());
 				resultDetailEr.setOrderId(reGalleryPlatData.getOrderId());
 				resultDetailEr.setSplitType(reGalleryPlatData.getSplitType());
+				object.set("srcPlatDataId",reGalleryPlatData.getPlatGalleryDataId());
 			}
+			resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(object));
 		}else{
-			resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(object));
+			object.set("trgtGalleryOrderId",obj.getGalleryOrderId());
+			object.set("trgtTrxAmt",obj.getTrxAmt());
+			object.set("trgtTrxStatus",obj.getTrxStatus());
 			resultDetailEr.setMissType(ReconMissTypeEnum.GALLERY_EXIST.getCode());
+			ReGalleryBillData reGalleryBillData = reGalleryBillDataService.getOne(
+					Wrappers.<ReGalleryBillData>lambdaQuery()
+							.eq(ReGalleryBillData::getNodeId, reProcessDtlLog.getNodeId())
+							.eq(ReGalleryBillData::getGalleryOrderId, obj.getGalleryOrderId()));
+			if(null != reGalleryBillData){
+				object.set("trgtGalleryDataId",reGalleryBillData.getGalleryDataId());
+			}
+			resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(object));
 		}
 		resultDetailEr.setReconStatus(ReconStatusEnum.FAILD.getCode());
 		resultDetailEr.setHandlerStatus(ReconHandlerStatusEnum.WAIT.getCode());

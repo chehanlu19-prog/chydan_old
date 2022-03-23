@@ -49,12 +49,6 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
     @ApiModelProperty(value="节点编号")
     private String nodeId;
 
-	/**
-	 * 通道编号
-	 */
-	@ApiModelProperty(value="通道编号")
-	private String galleryId;
-
     /**
      * 对账进度编号
      */
@@ -66,6 +60,12 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
      */
     @ApiModelProperty(value="节点类型：10-数据同步 20-中金通道对账 30-订单对账 40-账务统计 50-机构对账单生成 ")
     private String nodeType;
+
+	/**
+	 * 支付通道编号
+	 */
+	@ApiModelProperty(value="支付通道编号")
+	private String galleryId;
 
     /**
      * 账单日期
@@ -90,6 +90,12 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
      */
     @ApiModelProperty(value="执行结束时间")
     private LocalDateTime endTime;
+
+	/**
+	 * 通道类型：10-中金支付
+	 */
+	@ApiModelProperty(value="通道类型：10-中金支付")
+	private String galleryType;
 
     /**
      * 节点进度：20-通道对账单下载 21-通道对账单解析入库 22-数据比对

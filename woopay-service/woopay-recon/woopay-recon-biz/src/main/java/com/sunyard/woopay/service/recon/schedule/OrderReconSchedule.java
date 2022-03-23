@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
@@ -20,7 +21,6 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -101,16 +101,25 @@ public class OrderReconSchedule {
 				}
 
 			} catch (Exception e) {
-
 				log.error("订单对账异常失败！！！", e);
+				String errorCode = null;
+				String errorMsg = null;
+				if (e instanceof BusinessProcessFailException) {
+					errorCode =((BusinessProcessFailException) e).getErrCode();
+					errorMsg = ((BusinessProcessFailException) e).getMessage();
+				}else{
+					errorCode ="RE_ORDER_FAILD";
+					errorMsg = e.getMessage();
+				}
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog, ReconProcessStatusEnum.EXEC_FAILD.getCode());
 				//登记异常差错记录表
-				sendMessageNotify.saveExceLog(reProcessLog,null,null);
+				sendMessageNotify.saveExceLog(reProcessLog,errorCode,errorMsg);
 				//发送异常至消息中心
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00012");
 				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORDER_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);

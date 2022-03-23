@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.recon.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.ReconGalleryTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
@@ -87,9 +88,9 @@ public class GalleryDownloadRecFile {
 		//String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
 		String filePath = "/home/paymng/reconfile/";
 		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
-		//判断节点类型，处理不同通道的数据解析
-		switch (ReconProcessNodeEnum.get(reProcessDtlLog.getNodeType())) {
-			case GALLERY_CICC_RECON:
+		//判断节点类型，处理不同通道的对账单下载
+		switch (ReconGalleryTypeEnum.get(reProcessDtlLog.getGalleryType())) {
+			case CICCPAY:
 				downloadCiccRecFile(reProcessDtlLog,fileName,filePath,billDate);
 				break;
 			default:
@@ -228,13 +229,13 @@ public class GalleryDownloadRecFile {
 			throw new BusinessProcessFailException(ReconBizDealError.RE_UNZIP_RECON_FAILD);
 		}
 		//判断节点类型，处理不同通道的数据解析
-		switch (ReconProcessNodeEnum.get(reProcessDtlLog.getNodeType())) {
-			case GALLERY_CICC_RECON:
+		switch (ReconGalleryTypeEnum.get(reProcessDtlLog.getGalleryType())) {
+			case CICCPAY:
 				parseCiccData(reProcessDtlLog,fileList,billDate);
 				break;
 			default:
-				log.info("暂不支持该节点类型解析对账单文件！");
-				throw new BusinessProcessFailException(ReconBizDealError.RE_PARSE_FAILD);
+				log.info("暂不支持该节点类型下载对账单文件！");
+				throw new BusinessProcessFailException(ReconBizDealError.RE_DOWNLOAD_FAILD);
 		}
 		//更新对账进度明细执行结果
 		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
@@ -319,6 +320,7 @@ public class GalleryDownloadRecFile {
 				reGalleryBillData.setSettleFlag(data.get(3));
 				reGalleryBillData.setTxnAmt(new BigDecimal(NumberUtils.centToYuanAsString(data.get(4))));
 				reGalleryBillData.setTxnDate(data.get(0));
+				reGalleryBillData.setGalleryId(reProcessDtlLog.getGalleryId());
 				billDataList.add(reGalleryBillData);
 				if(count == 500){
 					// 批量新增

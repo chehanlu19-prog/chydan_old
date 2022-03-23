@@ -24,14 +24,15 @@
 <mapper namespace="com.sunyard.woopay.data.mapper.ReProcessDtlLogMapper">
 
   <resultMap id="reProcessDtlLogMap" type="com.sunyard.woopay.data.entity.ReProcessDtlLog">
-	  					<result property="galleryId" column="GALLERY_ID"/>
                         <result property="nodeId" column="node_id"/>
                         <result property="processId" column="process_id"/>
                         <result property="nodeType" column="node_type"/>
+	                    <result property="galleryId" column="gallery_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="reconDate" column="recon_date"/>
                         <result property="startTime" column="start_time"/>
                         <result property="endTime" column="end_time"/>
+                        <result property="galleryType" column="gallery_type"/>
                         <result property="progress" column="progress"/>
                         <result property="status" column="status"/>
                         <result property="retryNum" column="retry_num"/>
