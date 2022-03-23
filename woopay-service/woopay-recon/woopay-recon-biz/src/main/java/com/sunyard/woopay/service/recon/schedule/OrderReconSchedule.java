@@ -20,7 +20,6 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -111,6 +110,7 @@ public class OrderReconSchedule {
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00012");
 				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORDER_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);

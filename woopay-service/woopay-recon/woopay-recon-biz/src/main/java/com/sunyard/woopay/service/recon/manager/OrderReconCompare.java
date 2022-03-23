@@ -607,7 +607,7 @@ public class OrderReconCompare {
         orderReconDto2.setTxnType("06");
         orderReconDto2.setFeeType("03");
         orderReconDto2.setTxnAmt(orderPlatDataPo.getOrderPayAjustAmt()==null?BigDecimal.ZERO:orderPlatDataPo.getOrderPayAjustAmt());
-        orderReconDto2.setTxnStatus(orderPlatDataPo.getFunderPayStatus());
+        orderReconDto2.setTxnStatus(orderPlatDataPo.getSplitStatus());
         orderReconDtoList.add(orderReconDto2);
         return orderReconDtoList;
     }
