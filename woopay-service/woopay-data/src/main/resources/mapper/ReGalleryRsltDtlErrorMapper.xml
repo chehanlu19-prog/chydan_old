@@ -56,7 +56,7 @@
 				and a.recon_date &gt;= #{bizContent.reconStartDate}
 			</if>
 			<if test="bizContent.reconEndDate!=null and bizContent.reconEndDate!=''">
-				and a.recon_date &lt; #{bizContent.reconEndDate}
+				and a.recon_date &lt;= #{bizContent.reconEndDate}
 			</if>
 			<if test="bizContent.galleryDtlErrId!=null and bizContent.galleryDtlErrId!=''">
 				and a.gallery_dtl_err_id = #{bizContent.galleryDtlErrId}
