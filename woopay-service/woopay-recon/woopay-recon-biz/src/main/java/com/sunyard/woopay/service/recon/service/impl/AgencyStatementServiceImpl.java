@@ -289,11 +289,12 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				}
 				//订单金额
 				String orderSumAmt = dtlLog.getOrderSumAmt()!=null?dtlLog.getOrderSumAmt().toString():"0.00";
-				//商家实收：订单应付金额-平台服务费+资方放款金额
+				//商家实收：订单应付金额-平台服务费+资方放款金额-收单手续费
 				BigDecimal orderPayAmt = dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00");
 				BigDecimal platFeeAmt1 = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00");
 				BigDecimal funderPayAmt = dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00");
-				BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt);
+				BigDecimal galleryAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt():new BigDecimal("0.00");
+				BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt).subtract(galleryAmt);
 				String merchantAmt = orderPayAjustAmt.toString();
 				//收单手续费
 				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
@@ -305,14 +306,21 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					galleryFeeAmt = "-"+galleryFeeAmt;
 					platFeeAmt = "0";
 				}
+				//订单金额
 				mchLists.add(orderSumAmt);
+				//商家实收
 				mchLists.add(merchantAmt);
-				mchLists.add("");
+				//拆蛋优惠
+				String orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt().toString():"0.00";
+				if("02".equals(dtlLog.getOrderType()) || "04".equals(dtlLog.getOrderType())){
+					orderSumAjustAmt = "-" + orderSumAjustAmt;
+				}
+				mchLists.add(orderSumAjustAmt);
 				mchLists.add("");
 				mchLists.add("");
 				mchLists.add("");
 				if("02".equals(dtlLog.getOrderType())){
-					String outOrderId = dtlLog.getOutOrderId() != null?dtlLog.getOutOrderId():"";
+					String outOrderId = dtlLog.getPrntOrderId() != null?dtlLog.getPrntOrderId():"";
 					mchLists.add(outOrderId);
 				} else {
 					mchLists.add("");
@@ -373,10 +381,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				BigDecimal mktAmt = rsMch.getPayMchMktAmt().subtract(rsMch.getRefMchMktAmt());
 				mchLists.add(mktAmt.toString());
 				//拆蛋服务费（元）
-				BigDecimal platMktAmt = rsMch.getPayPlatMktAmt().subtract(rsMch.getRefPlatMktAmt());
+				BigDecimal platMktAmt = rsMch.getPayPlatFeeAmt().subtract(rsMch.getRefPlatFeeAmt());
 				mchLists.add(platMktAmt.toString());
 				//收单手续费（元）-拆弹服务费
-				BigDecimal platFeeAmt = rsMch.getPayPlatFeeAmt().subtract(rsMch.getRefPlatFeeAmt());
+				BigDecimal platFeeAmt = rsMch.getPayPlatMktAmt().subtract(rsMch.getRefPlatMktAmt());
 				mchLists.add(platFeeAmt.toString());
 				allorderAmt = allorderAmt.add(orderAmt);
 				allpaidIn = allpaidIn.add(paidIn);
