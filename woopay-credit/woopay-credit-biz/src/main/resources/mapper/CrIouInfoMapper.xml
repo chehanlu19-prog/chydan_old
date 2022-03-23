@@ -31,7 +31,7 @@
                         <result property="merchantName" column="MERCHANT_NAME"/>
                         <result property="funderId" column="FUNDER_ID"/>
                         <result property="funderName" column="FUNDER_NAME"/>
-                        <result property="galleryId" column="GALLERY_ID"/>
+                        <result property="galleryId" column="gallery_id"/>
                         <result property="galleryName" column="GALLERY_NAME"/>
                         <result property="borrowDate" column="BORROW_DATE"/>
                         <result property="borrowAmt" column="BORROW_AMT"/>
