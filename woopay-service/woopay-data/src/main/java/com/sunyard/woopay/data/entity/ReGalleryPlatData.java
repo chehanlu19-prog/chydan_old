@@ -57,6 +57,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     private String platGalleryDataId;
 
     /**
+     * 通道编号
+     */
+    @ApiModelProperty(value="通道编号")
+    private String galleryId;
+
+    /**
      * 对账进度编号
      */
     @ApiModelProperty(value="对账进度编号")

@@ -26,6 +26,7 @@
   <resultMap id="reGalleryPlatDataMap" type="com.sunyard.woopay.data.entity.ReGalleryPlatData">
                   <!--<id property="id" column="id"/>-->
                         <id property="platGalleryDataId" column="plat_gallery_data_id"/>
+                        <result property="galleryId" column="GALLERY_ID"/>
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>
@@ -67,6 +68,7 @@
 	<insert id="insertReGalleryPlatDataForSplit">
 		insert into re_gallery_plat_data
 		(
+			GALLERY_ID,
 			order_id,
 			split_id,
 			adjust_id,
@@ -79,6 +81,7 @@
 			recon_status,
 			process_id,bill_date,order_type,is_gallery_re)
 		select
+			GALLERY_ID,
 			order_id,
 			split_id,
 			adjust_id,
@@ -98,6 +101,7 @@
 	<insert id="insertReGalleryPlatDataForSplit1">
 		insert into re_gallery_plat_data
 		(
+		 	GALLERY_ID,
 			order_id,
 			split_id,
 			adjust_id,
@@ -110,6 +114,7 @@
 			recon_status,
 			process_id,bill_date,order_type,is_gallery_re)
 		select
+			GALLERY_ID,
 			order_id,
 			split_id,
 			adjust_id,
@@ -129,6 +134,7 @@
 	<insert id="insertReGalleryPlatDataForGallery">
 		insert into re_gallery_plat_data
 		(
+			GALLERY_ID,
 			order_id,
 			order_type,
 			gallery_order_id,
@@ -139,6 +145,7 @@
 			recon_status,
 			process_id,bill_date,is_gallery_re,product_type)
 		select
+			GALLERY_ID,
 			order_id,
 			order_type,
 			gallery_order_id,
@@ -151,15 +158,16 @@
 	</insert>
 
 	<select id="getGalleryRemark" resultType="com.sunyard.woopay.data.entity.OrderLogGallery">
-		select order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark
+		select GALLERY_ID,order_id,order_type,gallery_order_id,amt,gallery_fee_amt,trx_status,trx_pay_time,remark
 		FROM order_log_gallery WHERE trx_status in ('3','4') and trx_pay_time like CONCAT(#{billDay},'%') and remark is not null
 	</select>
 
 	<insert id="insertReGalleryPlatDataForGalleryRemark" parameterType="List">
-		insert into re_gallery_plat_data (order_id,order_type,gallery_order_id,ori_gallery_order_id,pay_amt,gallery_fee_amt,txn_status,trx_pay_time,process_id,bill_date,is_gallery_re,product_type,recon_status)
+		insert into re_gallery_plat_data (GALLERY_ID,order_id,order_type,gallery_order_id,ori_gallery_order_id,pay_amt,gallery_fee_amt,txn_status,trx_pay_time,process_id,bill_date,is_gallery_re,product_type,recon_status)
 		values
 		<foreach collection="list" item="item" index="index" separator=",">
-			(#{item.orderId},
+			(#{item.GALLERY_ID},
+			#{item.orderId},
 			#{item.orderType},
 			#{item.galleryOrderId},
 			#{item.oriGalleryOrderId},
