@@ -52,6 +52,12 @@ public class ReGalleryRsltDtlError extends Model<ReGalleryRsltDtlError> {
     @ApiModelProperty(value="通道对账异常编号")
     private String galleryDtlErrId;
 
+	/**
+	 * 通道编号
+	 */
+	@ApiModelProperty(value="通道编号")
+	private String galleryId;
+
     /**
      * 对账进度编号
      */

@@ -50,6 +50,12 @@ public class ReGalleryBillData extends Model<ReGalleryBillData> {
     @ApiModelProperty(value="通道数据编号")
     private String galleryDataId;
 
+	/**
+	 * 通道编号
+	 */
+	@ApiModelProperty(value="通道编号")
+	private String galleryId;
+
     /**
      * 对账进度编号
      */

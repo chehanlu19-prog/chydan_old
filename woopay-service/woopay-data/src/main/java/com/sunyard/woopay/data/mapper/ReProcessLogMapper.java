@@ -41,5 +41,5 @@ public interface ReProcessLogMapper extends WoopayBaseMapper<ReProcessLog> {
 
 	IPage<ReProcessRespDto> queryReprocessList(Page page, @Param("reProcessReqDto") ReProcessReqDto reProcessReqDto);
 
-	List<ReProcessLog> queryOrderReconData(String reconDate);
+	List<ReProcessLog> queryOrderReconData(@Param("reconDate") String reconDate, @Param("billDate") String billDate);
 }

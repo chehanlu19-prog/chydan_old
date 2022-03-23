@@ -25,6 +25,7 @@
 
   <resultMap id="orderLogGalleryMap" type="com.sunyard.woopay.data.entity.OrderLogGallery">
                   <id property="galleryOrderId" column="GALLERY_ORDER_ID"/>
+	  					<result property="galleryId" column="GALLERY_ID"/>
                         <result property="orderId" column="ORDER_ID"/>
                         <result property="orderType" column="ORDER_TYPE"/>
 	  					<result property="payMethId" column="PAY_METH_ID"/>

@@ -124,6 +124,7 @@ public class GalleryDataCompare {
 				//发送异常至消息中心
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00013");
+				messageNotifyDto.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);

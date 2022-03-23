@@ -163,6 +163,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00012");
 				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setBillDate(billDate);
 				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.DATA_SYS.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
@@ -362,6 +363,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 					messageNotifyDto.setEventId("EventId_00012");
 					messageNotifyDto.setEventType("2");
+					messageNotifyDto.setBillDate(orderLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 					messageNotifyDto.setReconDate(processLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 					messageNotifyDto.setReconNode(ReconProcessNodeEnum.DATA_SYS.getMsg());
 					sendMessageNotify.sendExceToMessage(messageNotifyDto);
@@ -423,8 +425,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 	@Override
-	public List<ReProcessLog> queryOrderReconData(String reconDate) {
-		return baseMapper.queryOrderReconData(reconDate);
+	public List<ReProcessLog> queryOrderReconData(String reconDate, String billDate) {
+		return baseMapper.queryOrderReconData(reconDate, billDate);
 	}
 
 	private String reg(){
