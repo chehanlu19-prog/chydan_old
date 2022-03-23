@@ -49,6 +49,12 @@ public class ReProcessDtlLog extends Model<ReProcessDtlLog> {
     @ApiModelProperty(value="节点编号")
     private String nodeId;
 
+	/**
+	 * 通道编号
+	 */
+	@ApiModelProperty(value="通道编号")
+	private String galleryId;
+
     /**
      * 对账进度编号
      */

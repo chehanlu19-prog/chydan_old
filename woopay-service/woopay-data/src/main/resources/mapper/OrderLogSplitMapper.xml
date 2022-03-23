@@ -26,6 +26,7 @@
   <resultMap id="orderLogSplitMap" type="com.sunyard.woopay.data.entity.OrderLogSplit">
                   <id property="splitId" column="SPLIT_ID"/>
                         <result property="orderId" column="ORDER_ID"/>
+	  					<result property="galleryId" column="GALLERY_ID"/>
                         <result property="adjustId" column="ADJUST_ID"/>
                         <result property="splitType" column="SPLIT_TYPE"/>
                         <result property="pyerSrcTp" column="PYER_SRC_TP"/>
