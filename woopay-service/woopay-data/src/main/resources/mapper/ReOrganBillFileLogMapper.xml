@@ -51,7 +51,7 @@
 				and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
 			</if>
 			<if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">
-				and bill_date &lt; #{reOrganFileLogReqDto.billEndDate}
+				and bill_date &lt;= #{reOrganFileLogReqDto.billEndDate}
 			</if>
 			<if test="reOrganFileLogReqDto.billDate!=null and reOrganFileLogReqDto.billDate!=''">
 				and bill_date = #{reOrganFileLogReqDto.billDate}
@@ -72,7 +72,7 @@
 				and a.bill_date &gt;= #{bizContent.billStartDate}
 			</if>
 			<if test="bizContent.billEndDate!=null and bizContent.billEndDate!=''">
-				and a.bill_date &lt; #{bizContent.billEndDate}
+				and a.bill_date &lt;= #{bizContent.billEndDate}
 			</if>
 			<if test="bizContent.billDate!=null and bizContent.billDate!=''">
 				and a.file_type = #{bizContent.fileType}
