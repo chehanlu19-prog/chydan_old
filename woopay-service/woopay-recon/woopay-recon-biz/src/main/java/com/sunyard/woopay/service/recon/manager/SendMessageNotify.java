@@ -70,6 +70,11 @@ public class SendMessageNotify {
 		messageNotifyRequestDto.setEventId(messageNotifyDto.getEventId());
 		EventParam eventParam = new EventParam();
 		Map<String,Object> map = new HashMap();
+		//账单日期
+		map.put("billYear",messageNotifyDto.getBillDate().substring(0,4));
+		map.put("billMonth",messageNotifyDto.getBillDate().substring(4,6));
+		map.put("billDay",messageNotifyDto.getBillDate().substring(6,8));
+		//对账日期
 		map.put("year",messageNotifyDto.getReconDate().substring(0,4));
 		map.put("month",messageNotifyDto.getReconDate().substring(4,6));
 		map.put("day",messageNotifyDto.getReconDate().substring(6,8));
