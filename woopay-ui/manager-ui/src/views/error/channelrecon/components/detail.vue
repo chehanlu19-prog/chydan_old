@@ -71,7 +71,7 @@ export default {
       this.row = row
       console.log(row)
       if(row.srcGalleryData){
-        this.srcGalleryData = JSON.parse(row.srcGalleryData)
+        this.srcGalleryData = JSON.parse(JSON.parse(row.srcGalleryData))
       }else{
         this.srcGalleryData = {
           srcGalleryOrderId: '',
@@ -82,7 +82,7 @@ export default {
       }
       console.log(this.srcGalleryData)
       if(row.trgtGalleryData){
-        this.trgtGalleryData = JSON.parse(row.trgtGalleryData)
+        this.trgtGalleryData = JSON.parse(JSON.parse(row.trgtGalleryData))
       }else{
         this.trgtGalleryData = {
           trgtGalleryOrderId: '',
