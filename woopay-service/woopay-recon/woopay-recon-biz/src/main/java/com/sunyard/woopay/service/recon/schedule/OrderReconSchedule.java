@@ -57,15 +57,16 @@ public class OrderReconSchedule {
 	public void orderReconTaskHandler(){
 		log.info("执行订单对账任务");
 		String reconDate = null;
+		String billDate = null;
 		if(StringUtils.isNotEmpty(XxlJobHelper.getJobParam())){
 			log.info("订单对账任务，执行参数：{}", XxlJobHelper.getJobParam());
-			// TODO 解析请求参数，参数格式支持时间区间范围
+			billDate = XxlJobHelper.getJobParam();
 		} else {
 			// 默认对账执行日期为当日
-			reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+			reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyy-MM-dd"));
 		}
 		// 查询对账进度表
-		List<ReProcessLog> reProcessLogList =reProcessLogService.queryOrderReconData(reconDate);
+		List<ReProcessLog> reProcessLogList =reProcessLogService.queryOrderReconData(reconDate, billDate);
 		log.info("查询订单对账进度，size：{}", reProcessLogList.size());
 
 		for(ReProcessLog reProcessLog : reProcessLogList){

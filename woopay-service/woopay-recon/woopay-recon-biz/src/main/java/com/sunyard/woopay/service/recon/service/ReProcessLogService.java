@@ -39,5 +39,5 @@ public interface ReProcessLogService extends IService<ReProcessLog> {
 
 	public boolean updateExecStatus(ReProcessLog reProcessLog, String status);
 
-	List<ReProcessLog> queryOrderReconData(String reconDate);
+	List<ReProcessLog> queryOrderReconData(String reconDate, String billDate);
 }
