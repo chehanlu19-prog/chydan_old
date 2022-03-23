@@ -213,7 +213,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("bill_date",billDate);
 			wrapper.eq("merchant_id",orderDtlLog.getOrganId());
-			wrapper.eq("order_id","prnt_order_id");
+			wrapper.apply("order_id != prnt_order_id","");
 			List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
 			String trxPayCreateTime = "";
 			//明细
@@ -360,7 +360,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchQuery1.eq("store_id",store.getStoreId());
 				mchQuery1.eq("order_type","02");
 				mchQuery1.eq("bill_date",billDate);
-				mchQuery1.eq("order_id","prnt_order_id");
+				mchQuery1.apply("order_id != prnt_order_id","");
 				refundCnt = reOrderDtlLogService.count(mchQuery1);
 				mchLists.add(String.valueOf(refundCnt));
 				//订单金额（元）
@@ -476,7 +476,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		QueryWrapper refundquery = new QueryWrapper();
 		refundquery.eq("order_type","02");
 		refundquery.eq("bill_date",billDate);
-		refundquery.eq("order_id","prnt_order_id");
+		refundquery.apply("order_id != prnt_order_id","");
 		refundNum = String.valueOf(reOrderDtlLogService.count(refundquery));
 		QueryWrapper repaymentquery = new QueryWrapper();
 		repaymentquery.eq("order_type","03");
@@ -550,7 +550,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		BufferedWriter csvFileOutputStream = null;
 		try {
 //            outPutPath = outPutPath+ File.separator + merchantId;
-			csvFile = new File(outPutPath+fileName);
+			csvFile = new File(fileName);
 			File parent = csvFile.getParentFile();
 			if (parent != null && !parent.exists()) {
 				csvFile.mkdirs();

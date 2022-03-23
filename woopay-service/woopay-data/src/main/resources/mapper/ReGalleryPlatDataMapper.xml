@@ -166,7 +166,7 @@
 		insert into re_gallery_plat_data (GALLERY_ID,order_id,order_type,gallery_order_id,ori_gallery_order_id,pay_amt,gallery_fee_amt,txn_status,trx_pay_time,process_id,bill_date,is_gallery_re,product_type,recon_status)
 		values
 		<foreach collection="list" item="item" index="index" separator=",">
-			(#{item.GALLERY_ID},
+			(#{item.galleryId},
 			#{item.orderId},
 			#{item.orderType},
 			#{item.galleryOrderId},
