@@ -65,7 +65,7 @@
 	</select>
 
 	<select id="selectReOrganBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto">
-		SELECT a.* ,b.name as organName
+		SELECT a.* ,b.name as organ_name
 		FROM re_organ_bill_file_log a left join core_organ_info b on a.organ_id = b.organ_id
 		<where>
 			<if test="bizContent.billStartDate!=null and bizContent.billStartDate!=''">
