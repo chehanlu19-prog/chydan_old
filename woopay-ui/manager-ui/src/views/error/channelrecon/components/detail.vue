@@ -16,11 +16,11 @@
             <td>{{trgtGalleryData.trgtGalleryOrderId}}</td>
             <td>{{srcGalleryData.srcGalleryOrderId}}</td>
           </tr>
-          <tr>
+          <!-- <tr>
             <td class="bold">通道手续费</td>
             <td>{{trgtGalleryData.trgtGalleryFeeAmt}}</td>
             <td>{{srcGalleryData.srcGalleryFeeAmt}}</td>
-          </tr>
+          </tr> -->
           <tr>
             <td class="bold">交易金额</td>
             <td>{{trgtGalleryData.trgtTrxAmt}}</td>
@@ -71,7 +71,7 @@ export default {
       this.row = row
       console.log(row)
       if(row.srcGalleryData){
-        this.srcGalleryData = JSON.parse(row.srcGalleryData)
+        this.srcGalleryData = JSON.parse(JSON.parse(row.srcGalleryData))
       }else{
         this.srcGalleryData = {
           srcGalleryOrderId: '',
@@ -82,7 +82,7 @@ export default {
       }
       console.log(this.srcGalleryData)
       if(row.trgtGalleryData){
-        this.trgtGalleryData = JSON.parse(row.trgtGalleryData)
+        this.trgtGalleryData = JSON.parse(JSON.parse(row.trgtGalleryData))
       }else{
         this.trgtGalleryData = {
           trgtGalleryOrderId: '',

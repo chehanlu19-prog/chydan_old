@@ -15,10 +15,11 @@
         <template slot="processIdSearch">
           <el-input v-model="searchForm.processId" placeholder="请输入 流程编号"></el-input>
         </template>
-        <template slot="organIdSearch">
+        <template slot="organIdSearch" >
+          <span class="organIdSearch-label" v-show="this.userInfo.organType=='P'">机构编号:</span>
           <el-select
+            v-show="this.userInfo.organType=='P'"
             v-model="searchForm.organId"
-            multiple
             filterable
             remote
             reserve-keyword
@@ -36,9 +37,12 @@
         <template slot-scope="scope" slot="menu">
           <el-button type="text" size="small" @click="showDetail(scope.row)">详情</el-button>
         </template>
-        <!-- <template slot="reconDate" slot-scope="scope" >
-          {{changeDate(scope.row.reconDate)}}
-        </template> -->
+        <template slot="merchantId" slot-scope="scope" >
+          {{scope.row.merchantId || scope.row.funderId}}
+        </template>
+        <template slot="merchantName" slot-scope="scope" >
+          {{scope.row.merchantName || scope.row.funderName}}
+        </template>
       </avue-crud>
     </basic-container>
     <Detail ref="detail"></Detail>
@@ -46,8 +50,7 @@
 </template>
 
 <script>
-// TODO 机构字段添加
-import { mapState } from "vuex";
+  import { mapState } from "vuex";
   import {fetchList, queryList} from '@/api/error/billrecon'
   import {tableOption} from '@/const/crud/error/billrecon'
   import Detail from './components/detail.vue'
@@ -81,6 +84,7 @@ import { mapState } from "vuex";
     },
     computed: {
         ...mapState({
+          // this.userInfo.organType
           userInfo: (state) => state.user.userInfo,
         }),
       },
@@ -92,9 +96,9 @@ import { mapState } from "vuex";
           this.organIdListLoading = true
           queryList({
               input:name,
-              type:this.userInfo.organType
+              type:'M'
           }).then(response => {
-              this.organIdList = response.data.data.records
+              this.organIdList = response.data.data
               this.organIdListLoading = false
           }).catch(() => {
               this.organIdListLoading=false
@@ -156,3 +160,10 @@ import { mapState } from "vuex";
     }
   }
 </script>
+<style lang="scss" scoped>
+.organIdSearch-label{
+  position: absolute;
+  left: -70px;
+  color: #606266;
+}
+</style>

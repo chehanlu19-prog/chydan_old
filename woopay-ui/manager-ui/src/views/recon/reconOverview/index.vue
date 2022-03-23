@@ -21,7 +21,7 @@
           </div>
           <div class="count">
             <div class="label">笔数</div>
-            <div class="value">{{statisticsData.payAmt||0}}笔</div>
+            <div class="value">{{statisticsData.payCnt||0}}笔</div>
           </div>
         </div>
         <div class="amount-item">
@@ -92,7 +92,7 @@ export default {
   },
   data(){
     return {
-      billDate:new Date(),
+      billDate:'',
       billDateArr:[],
       statisticsData:{},
       statisticsLoading:false,
@@ -147,7 +147,7 @@ export default {
   },
   filters:{
     changePrice(key){
-      return changePrice(key)
+      return changePrice(key-0)
     }
   },
   created(){
@@ -163,11 +163,13 @@ export default {
       let arr = []
       let end = this.billDateArr[1]
       let start = this.billDateArr[0]
+      console.log(end,start)
       while(end>=start){
         this.xAxisArr.unshift(dateFormat(new Date(end)).replace(/-/g,'').substr(0,8))
         arr.unshift(dateFormat(new Date(end)).replace(/-/g,'.').substr(5,5))
         end = end - 3600 * 1000 * 24
       }
+      console.log(12345,arr)
       this.chartOptions.xAxis.data = arr
     },
     getChartData(){
@@ -195,10 +197,13 @@ export default {
       console.log(this.chartOptions)
     },
     initBillDateArr(){
-      let now = new Date()
+      let today = new Date(dateFormat(new Date()).substr(0,10))
+      let yesterday = dateFormat(new Date())
+      let billDate= new Date(yesterday.substr(0,8)+(yesterday.substr(8,2)-1))
+      this.billDate = billDate
       this.billDateArr = []
-      this.billDateArr[1]=new Date()
-      this.billDateArr[0]=now.setTime(now.getTime() - 3600 * 1000 * 24 * 29)
+      this.billDateArr[1]=billDate
+      this.billDateArr[0]=new Date(today.getTime() - 3600 * 1000 * 24 * 30)
     },
     changeDateType(val){
       if(typeof val === 'number'){
@@ -216,7 +221,6 @@ export default {
         billEndDate:this.changeDateType(this.billDateArr[1])
       }
       this.getDateList()
-      console.log(params)
       fetchList(params).then(response => {
         this.tendencyData = response.data.data
         this.getChartData()
@@ -227,15 +231,14 @@ export default {
     },
     getStatisticsData(val){
       if(!val){
-        this.billDate = new Date()
+        let yesterday = dateFormat(new Date())
+        this.billDate= new Date(yesterday.substr(0,8)+(yesterday.substr(8,2)-1))
       }
       this.statisticsLoading = true
       const params = {
         billDate:this.changeDateType(this.billDate)
       }
       fetchList(params).then(response => {
-        console.log(response.data.data)
-        
         if(response.data.data.length){
           this.statisticsData = response.data.data[0]
         }else{
