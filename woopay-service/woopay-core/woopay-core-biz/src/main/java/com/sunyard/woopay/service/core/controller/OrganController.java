@@ -20,7 +20,9 @@ package com.sunyard.woopay.service.core.controller;
 import com.sunyard.woopay.common.core.constant.enums.BlngSrcTpEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.service.core.service.CoreAcqGalleryInfoService;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -45,6 +47,8 @@ import java.util.List;
 public class OrganController {
 
     private final  CoreOrganInfoService coreOrganInfoService;
+	private final CoreAcqGalleryInfoService coreAcqGalleryInfoService;
+
 
 	@Inner(value = false)
     @ApiOperation(value = "获取平台信息", notes = "获取平台信息")
@@ -59,5 +63,12 @@ public class OrganController {
     public R<List<CoreOrganInfo>> queryCoreOrganInfos(){
         return R.ok(coreOrganInfoService.selectDic(BlngSrcTpEnum.MERCHANT.getCode()));
     }
+
+	@Inner(value = false)
+	@ApiOperation(value = "获取通道信息", notes = "获取通道信息")
+	@PostMapping(value = "/query/gallery/infos")
+	public R<List<CoreAcqGalleryInfo>> queryGalleryInfos(){
+		return R.ok(coreAcqGalleryInfoService.selectGalleryInfos());
+	}
 
 }
