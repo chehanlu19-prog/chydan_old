@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.*;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -81,10 +82,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	public void agencyStatementGeneration(String billTime,String reconTime) throws Exception{
 		//查询当日进度
 		QueryWrapper query = new QueryWrapper();
-		if(!"".equals(billTime)){
+		if(!"".equals(billTime) && billTime != null){
 			query.eq("bill_date", billTime);
-		}
-		if(!"".equals(reconTime)){
+		} else if(!"".equals(reconTime) && reconTime != null){
 			query.eq("recon_date", reconTime);
 		} else {
 			query.eq("recon_date", LocalDate.now());
@@ -290,7 +290,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				if(custName != null){
 					StringBuilder customerName = new StringBuilder(custName.getCustomerName());
 					StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
-					mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(2,6,"****"));
+					mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
 				} else {
 					mchLists.add("");
 				}
@@ -599,7 +599,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				List<String> row = exportData.get(i);
 				for(int j=0; j<row.size(); j++){
 					String cell = row.get(j);
-					csvFileOutputStream.write("'"+cell);
+					String tt = "'";
+					csvFileOutputStream.write(tt = new String(tt.getBytes(StandardCharsets.UTF_8))+cell);
 					if(j != (row.size()-1)){
 						csvFileOutputStream.write(",");
 					}
