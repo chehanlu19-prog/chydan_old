@@ -8,6 +8,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.*;
+import com.sunyard.woopay.data.dto.resp.ReGalleryRsltDtlErrorRespDto;
 import com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto;
 import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
 import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
@@ -86,7 +87,7 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public Page<ReGalleryRsltDtlError> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryErrReqDto bizContent) {
+	public Page<ReGalleryRsltDtlErrorRespDto> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryErrReqDto bizContent) {
 		return reGalleryRsltDtlErrorService.queryChnCheckAcctErrResultDetailList(page,bizContent);
 	}
 
