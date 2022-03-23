@@ -510,7 +510,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		if (!fileFolder.exists()) {
 			fileFolder.mkdir();
 		}
-		String fileName = organId + "_" + fmt.format(LocalDate.now()) + "_业务明细.csv";
+		String fileName = organId + "_" + billDate + "_业务明细.csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋账务明细查询";
 		String titles = "拆蛋交易号,商户订单号,业务类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,拆蛋服务费（元）,收单手续费（元）,备注";
@@ -534,7 +534,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		if (!fileFolder.exists()) {
 			fileFolder.mkdir();
 		}
-		String fileName = organId + "_" + fmt.format(LocalDate.now()) + "_业务明细(汇总).csv";
+		String fileName = organId + "_" + billDate + "_业务明细(汇总).csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋业务汇总查询";
 		String titles = "门店编号,门店名称,交易订单总笔数,退款订单总笔数,订单金额（元）,商家实收（元）,商家优惠（元）,拆蛋服务费（元）,收单手续费（元）";
