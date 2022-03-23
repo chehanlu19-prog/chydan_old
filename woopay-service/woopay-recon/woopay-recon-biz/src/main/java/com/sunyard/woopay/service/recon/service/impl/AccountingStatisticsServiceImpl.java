@@ -163,6 +163,7 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
 			messageNotifyDto.setEventType("2");
+			messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ACCT_STATI.getMsg());
 			sendMessageNotify.sendExceToMessage(messageNotifyDto);
