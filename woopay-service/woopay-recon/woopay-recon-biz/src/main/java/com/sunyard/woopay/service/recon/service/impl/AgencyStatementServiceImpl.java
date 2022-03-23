@@ -501,7 +501,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String reconDateE = billDate + " 23:59:59";
 		String reconDateS = billDate + " 00:00:00";
 		// 生成对账单文件
-		String fileTempPath = new StringBuffer(billFilePutPath).toString();
+		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建商户对账单文件生成存放目录
 		File fileFolder = new File(fileTempPath);
 		if (!fileFolder.exists()) {
@@ -525,7 +525,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String reconDateE = billDate + " 23:59:59";
 		String reconDateS = billDate + " 00:00:00";
 		// 生成对账单文件
-		String fileTempPath = new StringBuffer(billFilePutPath).toString();
+		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建商户对账单文件生成存放目录
 		File fileFolder = new File(fileTempPath);
 		if (!fileFolder.exists()) {
