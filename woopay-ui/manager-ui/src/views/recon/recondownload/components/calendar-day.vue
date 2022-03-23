@@ -5,11 +5,11 @@
         <template
           slot="dateCell"
           slot-scope="{data}">
-          <div :class="data.isSelected ? 'is-selected' : ''">
+          <div :class=" {'is-selected' : data.isSelected, 'is-disabled': computeMoreThanToday(data)}">
             {{ data.day.split('-').slice(2).join('-') }}
             <div v-if="loading===false">
               <el-button v-if="dataListObj[data.day.replace(/-/g,'')]" type="text" @click="handleDownload(dataListObj[data.day.replace(/-/g,'')])">下载</el-button>
-              <span v-else class="no-bill">无账单</span>
+              <span v-else class="no-bill">{{computeMoreThanToday(data)?'':'无账单'}}</span>
             </div>
           </div>
         </template>
@@ -56,6 +56,10 @@ export default {
     this.selectedDate = new Date()
   },
   methods:{
+    computeMoreThanToday(val){
+      const today = dateFormat(new Date())
+      return new Date(val.day).getTime()>=new Date(today.substr(0,10)).getTime()
+    },
     // 计算查询时间
     getBillDate(){
       if(this.selectedDate){
@@ -101,6 +105,9 @@ export default {
   }
   .no-bill{
     font-size: 12px;
+  }
+  .is-disabled{
+    color: #C0C4CC;
   }
 }
 </style>
