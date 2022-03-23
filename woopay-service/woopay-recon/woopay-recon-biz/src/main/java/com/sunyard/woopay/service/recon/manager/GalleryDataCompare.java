@@ -275,6 +275,7 @@ public class GalleryDataCompare {
 		resultDetailEr.setTrgtGalleryData(JSONUtil.toJsonStr(trgtObject));
 		resultDetailEr.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		resultDetailEr.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		resultDetailEr.setGalleryId(reProcessDtlLog.getGalleryId());
 		resultDetailEr.setReconStatus("03");
 		resultDetailEr.setHandlerStatus("00");
 		// 查询boa_data_bills
@@ -341,6 +342,7 @@ public class GalleryDataCompare {
 		resultDetailEr.setProcessId(reProcessDtlLog.getProcessId());
 		resultDetailEr.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		resultDetailEr.setReconDate(reProcessDtlLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		resultDetailEr.setGalleryId(reProcessDtlLog.getGalleryId());
 		JSONObject object = new JSONObject();
 		object.set("galleryOrderId",obj.getGalleryOrderId());
 		object.set("trxAmt",obj.getTrxAmt());

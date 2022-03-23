@@ -1,15 +1,20 @@
 package com.sunyard.woopay.service.recon.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.ReconGalleryTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.CoreAcqGalleryInfo;
 import com.sunyard.woopay.data.entity.ReProcessDtlLog;
 import com.sunyard.woopay.data.entity.ReProcessLog;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.GalleryDataCompare;
 import com.sunyard.woopay.service.recon.manager.GalleryDownloadRecFile;
@@ -40,6 +45,9 @@ public class GalleryReconSchedule {
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
+	@Autowired
+	private CoreFeign coreFeign;
 
 	@Autowired
 	private GalleryDownloadRecFile galleryDownloadRecFile;
@@ -86,65 +94,76 @@ public class GalleryReconSchedule {
 				if(!upFlag){
 					throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 				}
-				//根据进度编号，查询对账进度明细表  1
-				QueryWrapper queryWrapper = new QueryWrapper();
-				queryWrapper.eq("process_id",reProcessLog.getProcessId());
-				queryWrapper.eq("node_type",ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
-				ReProcessDtlLog reProcessDtlLog = reProcessDtlLogService.getOne(queryWrapper);
-				//如果不存在对账进度表，则生成对账进度表 执行状态：执行中
-				if(reProcessDtlLog == null){
-					//生成对账进度明细表
-					reProcessDtlLog = saveReProcessLog(reProcessLog);
+				//调核心接口查询有那些通道编号
+				R<List<CoreAcqGalleryInfo>> result = coreFeign.queryGalleryInfos(SecurityConstants.FROM_IN);
+				if(!result.isSuccess()){
+					throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
 				}
-				try {
-					String retryNum = (Integer.parseInt(reProcessDtlLog.getRetryNum()) + 1) + "";
-					//调通道对账单下载
-					if((ReconProgressEnum.GALLERY_DOWNLOAD.getCode().equals(reProcessDtlLog.getProgress())
-							&& (ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()) || ReconProcessStatusEnum.EXEC_WAIT.getCode().equals(reProcessDtlLog.getStatus())))
-							|| (ReconProgressEnum.GALLERY_PARSE.getCode().equals(reProcessDtlLog.getProgress())
-							&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()))){
-						//下载对账文件
-						galleryDownloadRecFile.downloadGalleryRecFile(reProcessDtlLog,retryNum);
-						//调通道数据解析入库
-						galleryDownloadRecFile.galleryDataRecord(reProcessDtlLog,null);
-						//数据比对
-						galleryDataCompare.dataCompare(reProcessDtlLog,null);
-					}else if((ReconProgressEnum.GALLERY_DOWNLOAD.getCode().equals(reProcessDtlLog.getProgress())
-							&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus()))
-							|| (ReconProgressEnum.GALLERY_PARSE.getCode().equals(reProcessDtlLog.getProgress())
-							&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()))){
-						//调通道数据解析入库
-						galleryDownloadRecFile.galleryDataRecord(reProcessDtlLog,retryNum);
-						//数据比对
-						galleryDataCompare.dataCompare(reProcessDtlLog,null);
-					}else if(ReconProgressEnum.GALLERY_PARSE.getCode().equals(reProcessDtlLog.getProgress())
-							&&ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())
-							|| ((ReconProgressEnum.GALLERY_COMP.getCode().equals(reProcessDtlLog.getProgress())
-							&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus())))){
-						//数据比对
-						galleryDataCompare.dataCompare(reProcessDtlLog,retryNum);
-					}else if(ReconProgressEnum.GALLERY_COMP.getCode().equals(reProcessDtlLog.getProgress())
-							&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())){
-						//更新总进度表，执行成功
-						ReProcessLog reProLog = new ReProcessLog();
-						reProLog.setProcessId(reProcessDtlLog.getProcessId());
-						reProLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
-						boolean upLogFlag = reProcessLogService.updateExecStatus(reProLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
-						if(!upLogFlag){
-							throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+				List<CoreAcqGalleryInfo> list = result.getData();
+				for(CoreAcqGalleryInfo coreAcqGalleryInfo : list){
+					//根据进度编号，查询对账进度明细表  1
+					QueryWrapper queryWrapper = new QueryWrapper();
+					queryWrapper.eq("process_id",reProcessLog.getProcessId());
+					queryWrapper.eq("node_type",ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
+					queryWrapper.eq("gallery_id",coreAcqGalleryInfo.getGalleryId());
+					ReProcessDtlLog reProcessDtlLog = reProcessDtlLogService.getOne(queryWrapper);
+					//如果不存在对账进度表，则生成对账进度表 执行状态：执行中
+					if(reProcessDtlLog == null){
+						//生成对账进度明细表
+						reProcessDtlLog = saveReProcessLog(reProcessLog,coreAcqGalleryInfo.getGalleryId());
+					}
+					try {
+						String retryNum = (Integer.parseInt(reProcessDtlLog.getRetryNum()) + 1) + "";
+						//调通道对账单下载
+						if((ReconProgressEnum.GALLERY_DOWNLOAD.getCode().equals(reProcessDtlLog.getProgress())
+								&& (ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()) || ReconProcessStatusEnum.EXEC_WAIT.getCode().equals(reProcessDtlLog.getStatus())))
+								|| (ReconProgressEnum.GALLERY_PARSE.getCode().equals(reProcessDtlLog.getProgress())
+								&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()))){
+							//下载对账文件
+							galleryDownloadRecFile.downloadGalleryRecFile(reProcessDtlLog,retryNum);
+							//调通道数据解析入库
+							galleryDownloadRecFile.galleryDataRecord(reProcessDtlLog,null);
+							//数据比对
+							galleryDataCompare.dataCompare(reProcessDtlLog,null);
+						}else if((ReconProgressEnum.GALLERY_DOWNLOAD.getCode().equals(reProcessDtlLog.getProgress())
+								&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus()))
+								|| (ReconProgressEnum.GALLERY_PARSE.getCode().equals(reProcessDtlLog.getProgress())
+								&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus()))){
+							//调通道数据解析入库
+							galleryDownloadRecFile.galleryDataRecord(reProcessDtlLog,retryNum);
+							//数据比对
+							galleryDataCompare.dataCompare(reProcessDtlLog,null);
+						}else if(ReconProgressEnum.GALLERY_PARSE.getCode().equals(reProcessDtlLog.getProgress())
+								&&ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())
+								|| ((ReconProgressEnum.GALLERY_COMP.getCode().equals(reProcessDtlLog.getProgress())
+								&& ReconProcessStatusEnum.EXEC_FAILD.getCode().equals(reProcessDtlLog.getStatus())))){
+							//数据比对
+							galleryDataCompare.dataCompare(reProcessDtlLog,retryNum);
+						}else if(ReconProgressEnum.GALLERY_COMP.getCode().equals(reProcessDtlLog.getProgress())
+								&& ReconProcessStatusEnum.EXEC_SUCCESS.getCode().equals(reProcessDtlLog.getStatus())){
+							//更新总进度表，执行成功
+							ReProcessLog reProLog = new ReProcessLog();
+							reProLog.setProcessId(reProcessDtlLog.getProcessId());
+							reProLog.setProcessNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getCode());
+							boolean upLogFlag = reProcessLogService.updateExecStatus(reProLog,ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+							if(!upLogFlag){
+								throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
+							}
+						}else{
+							log.info("通道对账中，等待处理完成后再进行处理！");
 						}
-					}else{
-						log.info("通道对账中，等待处理完成后再进行处理！");
+					}catch (Exception e){
+						log.error("通道对账异常失败！！！", e);
+						//更新对账明细表进度 执行状态：失败
+						boolean flag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
+						if(!flag){
+							log.error("更新对账明细表进度 执行状态为失败时失败");
+						}
+						throw new BusinessProcessFailException("",e.getMessage());
 					}
-				}catch (Exception e){
-					log.error("通道对账异常失败！！！", e);
-					//更新对账明细表进度 执行状态：失败
-					boolean flag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
-					if(!flag){
-						log.error("更新对账明细表进度 执行状态为失败时失败");
-					}
-					throw new BusinessProcessFailException("",e.getMessage());
+
 				}
+
 			}catch (Exception e){
 				log.error("通道对账总流程异常失败！！！", e);
 				String errorCode = null;
@@ -180,7 +199,7 @@ public class GalleryReconSchedule {
 	 * @param reProcessLog
 	 * @return
 	 */
-	public ReProcessDtlLog saveReProcessLog(ReProcessLog reProcessLog){
+	public ReProcessDtlLog saveReProcessLog(ReProcessLog reProcessLog,String galleryId){
 		ReProcessDtlLog newReProcessDtlLog = new ReProcessDtlLog();
 		newReProcessDtlLog.setNodeId(sequence.nextNo());
 		newReProcessDtlLog.setProcessId(reProcessLog.getProcessId());
@@ -191,6 +210,8 @@ public class GalleryReconSchedule {
 		newReProcessDtlLog.setRetryNum("0");
 		newReProcessDtlLog.setProgress(ReconProgressEnum.GALLERY_DOWNLOAD.getCode());
 		newReProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_WAIT.getCode());
+		newReProcessDtlLog.setGalleryId(galleryId);
+		newReProcessDtlLog.setGalleryType(ReconGalleryTypeEnum.CICCPAY.getCode());
 		if(!reProcessDtlLogService.save(newReProcessDtlLog)){
 			throw new BusinessProcessFailException(ReconBizDealError.RE_SAVE_FAILD);
 		}

@@ -43,4 +43,6 @@ public interface CoreAcqGalleryInfoService extends IService<CoreAcqGalleryInfo> 
 
 	List<CoreAcqGalleryInfo> selectDic();
 
+	List<CoreAcqGalleryInfo> selectGalleryInfos();
+
 }
