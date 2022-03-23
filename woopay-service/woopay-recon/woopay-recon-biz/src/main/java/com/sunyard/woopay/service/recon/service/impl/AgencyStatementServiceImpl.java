@@ -133,7 +133,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		try{
 			//商户对账文件生成
-			R mch = getAgencyStatementMch(billDay.format(fmt));
+			R mch = getAgencyStatementMch(processLog,billDay.format(fmt));
 			if(mch.getMsg()!=null){
 				mchMsg = mch.getMsg();
 			}
@@ -152,6 +152,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00012");
 				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setBillDate(processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
 				log.info("异常通知内容："+messageNotifyDto);
@@ -164,6 +165,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
 			messageNotifyDto.setEventType("2");
+			messageNotifyDto.setBillDate(processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
 			log.info("异常捕获通知内容："+messageNotifyDto);
@@ -194,7 +196,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 * @param billDate
 	 * @return
 	 */
-	private R getAgencyStatementMch(String billDate) throws Exception {
+	private R getAgencyStatementMch(ReProcessLog processLog,String billDate) throws Exception {
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("M");
 		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		for(CoreOrganInfo orderDtlLog:organList){
@@ -484,6 +486,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 		messageNotifyDto.setEventId("EventId_00011");
 		messageNotifyDto.setEventType("1");
+		messageNotifyDto.setBillDate(processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 		messageNotifyDto.setOrderNum(orderNum);
 		messageNotifyDto.setRepaymentNum(repaymentNum);
