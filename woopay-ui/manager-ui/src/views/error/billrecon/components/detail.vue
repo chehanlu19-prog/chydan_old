@@ -4,7 +4,7 @@
     :visible.sync="dialogVisible"
     width="800px">
     <div class="dialog-content">
-      <div class="table-title">基本信息</div>
+      <div class="table-title">基本信息1</div>
       <table class="table">
         <tbody>
           <tr>
@@ -185,9 +185,11 @@ export default {
 }
 .table{
   // border-color:#ebeef5;
-  border-collapse:collapse;
-  border-style: solid;
-  border-width: 1px;
+  border-collapse:inherit;
+  // border-style: solid;
+  // border-width: 1px;
+  border-left: 1px solid;
+  border-top: 1px solid;
   width: 100%;
   text-align: center;
   tr{
@@ -195,9 +197,9 @@ export default {
   }
   td{
     width: 150px;
-    border-style: solid;
-    border-width: 1px;
     border-color:#606266;
+    border-right: 1px solid;
+    border-bottom: 1px solid;
   }
   .bold{
     font-weight: bold;
@@ -225,11 +227,11 @@ export default {
       content: '';
       width: 200px;
       height: 1px;
-      background-color: #9A9BA1;
+      background-color: #606266;
       position: absolute;
-      top: 23px;
-      left: -5px;
-      transform: rotate(13deg);
+      top: 20px;
+      left: -3px;
+      transform: rotate(11deg);
     }
   }
 }
