@@ -85,4 +85,12 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreInnerInvoke/queryAcqRouteInfo")
 	R<CoreAcqRoute> queryAcqRouteInfo(@RequestBody AcqRuleQueryDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询通道信息
+	 * @param from
+	 * @return
+	 */
+	@PostMapping(value = "/core/query/gallery/infos")
+	R<List<CoreAcqGalleryInfo>> queryGalleryInfos( @RequestHeader(SecurityConstants.FROM) String from);
 }

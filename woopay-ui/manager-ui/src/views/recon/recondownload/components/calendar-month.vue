@@ -11,11 +11,11 @@
           </el-button-group>
         </div>
         <div class="calendar-content">
-          <div class="month" v-for="item in 12" :key="item">
+          <div class="month" v-for="item in 12" :key="item" :class=" {'is-disabled': computeMoreThanToday(selectYear+'-'+item)}">
             <div class="val">{{item}}月</div>
             <div class="btn" v-if="loading===false">
               <el-button v-if="dataListObj[selectYear+''+getTwo(item)]" type="text" @click="handleDownload(dataListObj[selectYear+''+getTwo(item)])">下载</el-button>
-              <span v-else class="no-bill">无账单</span>
+              <span v-else class="no-bill">{{computeMoreThanToday(selectYear+'-'+item)?'':'无账单'}}</span>
             </div>
           </div>
         </div>
@@ -67,6 +67,10 @@ export default {
     this.selectedDate = new Date()
   },
   methods:{
+    computeMoreThanToday(val){
+      const today = dateFormat(new Date())
+      return new Date(val).getTime()>=new Date(today.substr(0,7)).getTime()
+    },
     changeYear(type){
       switch(type){
         case 'last':
@@ -164,6 +168,9 @@ export default {
   }
   .no-bill{
     font-size: 12px;
+  }
+  .is-disabled{
+    color: #C0C4CC;
   }
 }
 </style>

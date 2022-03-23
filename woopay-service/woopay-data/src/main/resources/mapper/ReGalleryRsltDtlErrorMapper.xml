@@ -26,6 +26,7 @@
   <resultMap id="reGalleryRsltDtlErrorMap" type="com.sunyard.woopay.data.entity.ReGalleryRsltDtlError">
                   <!--<id property="id" column="id"/>-->
                         <id property="galleryDtlErrId" column="gallery_dtl_err_id"/>
+	  					<result property="galleryId" column="GALLERY_ID"/>
                         <result property="processId" column="process_id"/>
 	                    <result property="reconDate" column="recon_date"/>
 	                    <result property="billDate" column="bill_date"/>

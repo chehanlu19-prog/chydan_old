@@ -18,7 +18,7 @@ export function fetchDeal(obj) {
 
 export function queryList(query) {
   return request({
-    url: '/reconciliation/organInfos/queryList',
+    url: '/recon/reconciliation/organInfos/queryList',
     method: 'get',
     params: query
   })

@@ -49,7 +49,14 @@ public class OrderLogSplit extends Model<OrderLogSplit> {
     @ApiModelProperty(value="分账记录编号")
     private String splitId;
 
-    /**
+	/**
+	 * 通道编号
+	 */
+	@ApiModelProperty(value="通道编号")
+	private String galleryId;
+
+
+	/**
      * 所属订单编号
      */
     @ApiModelProperty(value="所属订单编号")

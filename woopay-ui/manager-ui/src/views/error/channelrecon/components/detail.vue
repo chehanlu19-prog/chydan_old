@@ -28,8 +28,8 @@
           </tr>
           <tr>
             <td class="bold">交易状态</td>
-            <td>{{statusObj[trgtGalleryData.trgtTrxStatus]}}</td>
-            <td>{{statusObj[srcGalleryData.srcTrxStatus]}}</td>
+            <td>{{trgtGalleryData.trgtTrxStatus?statusObj[trgtGalleryData.trgtTrxStatus]:''}}</td>
+            <td>{{srcGalleryData.srcTrxStatus?statusObj[srcGalleryData.srcTrxStatus]:''}}</td>
           </tr>
         </tbody>
       </table>
@@ -48,8 +48,18 @@ export default {
     return {
       dialogVisible:false,
       row:{},
-      srcGalleryData:{},
-      trgtGalleryData:{},
+      srcGalleryData:{
+        srcGalleryOrderId: '',
+        srcGalleryFeeAmt: '',
+        srcTrxAmt: '',
+        srcTrxStatus: '',
+      },
+      trgtGalleryData:{
+        trgtGalleryOrderId: '',
+        trgtGalleryFeeAmt: '',
+        trgtTrxAmt: '',
+        trgtTrxStatus: '',
+      },
       loading:false,
       statusObj:{
         '1':'待支付','2':'支付中','3':'支付成功','4':'支付失败'
@@ -59,8 +69,28 @@ export default {
   methods:{
     open(row){
       this.row = row
-      this.srcGalleryData = JSON.parse(row.srcGalleryData)
-      this.trgtGalleryData = JSON.parse(row.trgtGalleryData)
+      console.log(row)
+      if(row.srcGalleryData){
+        this.srcGalleryData = JSON.parse(row.srcGalleryData)
+      }else{
+        this.srcGalleryData = {
+          srcGalleryOrderId: '',
+          srcGalleryFeeAmt: '',
+          srcTrxAmt: '',
+          srcTrxStatus: '',
+        }
+      }
+      console.log(this.srcGalleryData)
+      if(row.trgtGalleryData){
+        this.trgtGalleryData = JSON.parse(row.trgtGalleryData)
+      }else{
+        this.trgtGalleryData = {
+          trgtGalleryOrderId: '',
+          trgtGalleryFeeAmt: '',
+          trgtTrxAmt: '',
+          trgtTrxStatus: '',
+        }
+      }
       this.dialogVisible = true
     },
     handelDeal(){

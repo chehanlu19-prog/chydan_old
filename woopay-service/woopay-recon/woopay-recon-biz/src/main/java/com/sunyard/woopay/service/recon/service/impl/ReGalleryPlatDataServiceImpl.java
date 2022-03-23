@@ -162,6 +162,7 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 			//拆分remark中的json，分别生成新的通道数据
 			for(OrderLogGalleryRemark remark1:list){
 				ReGalleryPlatData gplatData= new ReGalleryPlatData();
+				gplatData.setGalleryId(olg.getGalleryId());
 				gplatData.setProcessId(processId);
 				gplatData.setBillDate(billDate);
 				if("01".equals(olg.getOrderType())){
