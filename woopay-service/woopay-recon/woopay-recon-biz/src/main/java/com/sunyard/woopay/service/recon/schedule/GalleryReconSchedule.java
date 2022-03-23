@@ -21,7 +21,6 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -69,6 +68,7 @@ public class GalleryReconSchedule {
 		if(StringUtils.isNotEmpty(XxlJobHelper.getJobParam())){
 			log.info("通道对账任务，执行参数：{}", XxlJobHelper.getJobParam());
 			reconDate = XxlJobHelper.getJobParam();
+			reconDate = reconDate.replace("-","");
 		} else {
 			// 默认对账执行日期为当日
 			reconDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
@@ -165,6 +165,7 @@ public class GalleryReconSchedule {
 				//发送异常至消息中心
 				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
