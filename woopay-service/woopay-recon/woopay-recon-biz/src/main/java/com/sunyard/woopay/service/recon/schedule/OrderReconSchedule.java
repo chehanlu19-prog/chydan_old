@@ -41,12 +41,16 @@ public class OrderReconSchedule {
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
+
 	@Autowired
 	private OrderReconCompare orderReconCompare;
+
 	@Autowired
 	private ReProcessLogService reProcessLogService;
+
 	@Autowired
 	private ReProcessDtlLogService reProcessDtlLogService;
+
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
@@ -115,16 +119,25 @@ public class OrderReconSchedule {
 				reProcessLogService.updateExecStatus(reProcessLog, ReconProcessStatusEnum.EXEC_FAILD.getCode());
 				//登记异常差错记录表
 				sendMessageNotify.saveExceLog(reProcessLog,errorCode,errorMsg);
-				//发送异常至消息中心
-				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
-				messageNotifyDto.setEventId("EventId_00012");
-				messageNotifyDto.setEventType("2");
-				messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORDER_RECON.getMsg());
-				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+				// 发送通知
+				sendMessageNotify(reProcessLog);
 			}
 		}
+	}
+
+	/**
+	 * 发送消息通知
+	 * @param reProcessLog
+	 */
+	private void sendMessageNotify(ReProcessLog reProcessLog){
+		//发送异常至消息中心
+		MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+		messageNotifyDto.setEventId("EventId_00012");
+		messageNotifyDto.setEventType("2");
+		messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORDER_RECON.getMsg());
+		sendMessageNotify.sendExceToMessage(messageNotifyDto);
 	}
 
 	/**
