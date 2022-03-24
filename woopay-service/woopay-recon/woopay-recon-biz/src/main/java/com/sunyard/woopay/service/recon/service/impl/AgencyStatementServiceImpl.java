@@ -213,7 +213,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("bill_date",billDate);
 			wrapper.eq("merchant_id",orderDtlLog.getOrganId());
-			wrapper.apply("(order_id != prnt_order_id and order_type='02' or order_type='01')","");
+			wrapper.apply("(order_id = prnt_order_id and order_type='02' or order_type='01')","");
 			List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
 			String trxPayCreateTime = "";
 			//明细
@@ -294,7 +294,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				BigDecimal platFeeAmt1 = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00");
 				BigDecimal funderPayAmt = dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00");
 				BigDecimal galleryAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt():new BigDecimal("0.00");
-				BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt).subtract(galleryAmt);
+				BigDecimal orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt():new BigDecimal("0.00");
+				BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt).subtract(galleryAmt).add(orderSumAjustAmt);
 				String merchantAmt = orderPayAjustAmt.toString();
 				//收单手续费
 				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
@@ -311,11 +312,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//商家实收
 				mchLists.add(merchantAmt);
 				//拆蛋优惠
-				String orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt().toString():"0.00";
+				String orderSumAjustAmt1 = orderSumAjustAmt.toString();
 				if("02".equals(dtlLog.getOrderType()) || "04".equals(dtlLog.getOrderType())){
-					orderSumAjustAmt = "-" + orderSumAjustAmt;
+					orderSumAjustAmt1 = "-" + orderSumAjustAmt1;
 				}
-				mchLists.add(orderSumAjustAmt);
+				mchLists.add(orderSumAjustAmt1);
 				mchLists.add("");
 				mchLists.add("");
 				mchLists.add("");
