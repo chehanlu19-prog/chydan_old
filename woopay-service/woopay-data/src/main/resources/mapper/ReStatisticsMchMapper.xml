@@ -73,7 +73,7 @@
 	</select>
 
 	<select id="getPayActualAmt" resultType="string">
-		select IFNULL(sum(order_pay_amt),0)-IFNULL(sum(plat_fee_amt),0)+IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
+		select IFNULL(sum(order_pay_amt),0)-IFNULL(sum(plat_fee_amt),0)+IFNULL(sum(funder_pay_amt),0)-IFNULL(sum(gallery_fee_amt),0)+ IFNULL(sum(order_sum_ajust_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type !='02' and bill_date = #{billDate}

@@ -283,7 +283,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				if(custName != null){
 					StringBuilder customerName = new StringBuilder(custName.getCustomerName());
 					StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
-					mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"*"));
+					mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(2,6,"****"));
 				} else {
 					mchLists.add("");
 				}
@@ -369,7 +369,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchQuery1.eq("store_id",store.getStoreId());
 				mchQuery1.eq("order_type","02");
 				mchQuery1.eq("bill_date",billDate);
-				mchQuery1.apply("order_id != prnt_order_id","");
+				mchQuery1.apply("order_id = prnt_order_id","");
 				refundCnt = reOrderDtlLogService.count(mchQuery1);
 				mchLists.add(String.valueOf(refundCnt));
 				//订单金额（元）
@@ -469,7 +469,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		QueryWrapper refundquery = new QueryWrapper();
 		refundquery.eq("order_type","02");
 		refundquery.eq("bill_date",billDate);
-		refundquery.apply("order_id != prnt_order_id","");
+		refundquery.apply("order_id = prnt_order_id","");
 		refundNum = String.valueOf(reOrderDtlLogService.count(refundquery));
 		QueryWrapper repaymentquery = new QueryWrapper();
 		repaymentquery.eq("order_type","03");
@@ -592,7 +592,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				List<String> row = exportData.get(i);
 				for(int j=0; j<row.size(); j++){
 					String cell = row.get(j);
-					csvFileOutputStream.write("`"+cell);
+					csvFileOutputStream.write("'"+cell);
 					if(j != (row.size()-1)){
 						csvFileOutputStream.write(",");
 					}
