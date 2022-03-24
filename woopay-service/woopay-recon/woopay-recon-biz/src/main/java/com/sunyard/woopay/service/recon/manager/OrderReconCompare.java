@@ -176,10 +176,9 @@ public class OrderReconCompare {
             OrderReconErrDto orderReconErrDto = null;
             // 未找到目标数据源
             if(galleryPlatDataList.isEmpty()){
-                // 未从平台通道数据中获取到费项的流水，说明为跨日交易
+                // 未从平台通道数据中获取到数据，放到下一日进行比对
                 if(StringUtils.equals(orderReconDto.getFeeType(), "02") ||
-                        StringUtils.equals(orderReconDto.getFeeType(), "02") ||
-                        StringUtils.equals(orderReconDto.getFeeType(), "02")){
+                        StringUtils.equals(orderReconDto.getFeeType(), "03")){
                     // 结算中
                     reOrderDtlLog.setReconStatus(ReconStatusEnum.SETTLE.getCode());
                     // 更新平台订单数据，下一日比对标识“是”，下一日对账继续执行
@@ -444,7 +443,8 @@ public class OrderReconCompare {
         String txnStatus = orderReconDto.getTxnStatus();
         if(StringUtils.equals(orderReconDto.getFeeType(), "02")){
             // 02-资方放款
-            if(StringUtils.equals(orderReconDto.getTxnStatus(), "5")
+            if(StringUtils.equals(orderReconDto.getTxnStatus(), "3")
+                    || StringUtils.equals(orderReconDto.getTxnStatus(), "5")
                     || StringUtils.equals(orderReconDto.getTxnStatus(), "6")){
                 txnStatus = "5";
             }
