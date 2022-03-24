@@ -1,23 +1,19 @@
 package com.sunyard.woopay.service.recon.controller;
 
-import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.data.entity.ReOrderPlatData;
-import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
-import com.sunyard.woopay.service.recon.schedule.AgencyStatementSchedule;
-import com.sunyard.woopay.service.recon.schedule.DataSynchronizationSchedule;
-import com.sunyard.woopay.service.recon.schedule.GalleryReconSchedule;
-import com.sunyard.woopay.service.recon.schedule.StatisticsSchedule;
+import com.sunyard.woopay.service.recon.schedule.*;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletResponse;
-import java.util.List;
 
 /**
  * 对账服务
@@ -105,6 +101,20 @@ public class ReconController {
 	@RequestMapping("/agencyStatement")
 	public void agencyStatement() {
 		agencyStatementSchedule.agencyStatement();
+	}
+
+
+	@Autowired
+	private OrderReconSchedule orderReconSchedule;
+
+	/**
+	 * 订单对账
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "订单对账", notes = "订单对账")
+	@RequestMapping("/orderReconSchedule")
+	public void orderReconSchedule() {
+		orderReconSchedule.orderReconTaskHandler();
 	}
 
 }
