@@ -62,6 +62,9 @@ public class GalleryDownloadRecFile {
 	@Value("${recon.envir}")
 	private String envir;
 
+	@Value("${recon.galleryFilePath}")
+	private String galleryFilePath;
+
 	@Autowired
 	private ReProcessDtlLogService reProcessDtlLogService;
 
@@ -86,7 +89,8 @@ public class GalleryDownloadRecFile {
 		//存文件到临时目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 		//String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String filePath = "/home/paymng/reconfile/";
+		//String filePath = "/home/paymng/reconfile/";
+		String filePath = galleryFilePath;
 		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//判断节点类型，处理不同通道的对账单下载
 		switch (ReconGalleryTypeEnum.get(reProcessDtlLog.getGalleryType())) {
@@ -221,7 +225,8 @@ public class GalleryDownloadRecFile {
 		//存文件的目录
 		String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 		//String filePath = System.getProperty("user.dir").replace("\\","/") + "/woopay-service/woopay-recon/woopay-recon-biz/src/main/resources/reconfile/";
-		String filePath = "/home/paymng/reconfile/";
+		//String filePath = "/home/paymng/reconfile/";
+		String filePath = galleryFilePath;
 		String fileName = billDate +"_"+reProcessDtlLog.getNodeType()+"_gallery.zip";
 		//解压对账文件
 		List<String> fileList = fileUtil.upZip(filePath+fileName,filePath);
