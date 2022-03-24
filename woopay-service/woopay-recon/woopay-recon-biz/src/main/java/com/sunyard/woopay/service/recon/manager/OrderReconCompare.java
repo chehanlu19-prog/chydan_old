@@ -244,10 +244,11 @@ public class OrderReconCompare {
             if(RefundTypeEnum.PAY.getCode().equals(reOrderPlatSubPo.getRefundType())){
                 // 拆分费项：实际退款金额、退营销金额、退资方放款金额、退通道手续费
                 orderReconDtoList = splitRefundFee(reOrderPlatSubPo);
-
-            } else if(RefundTypeEnum.REFUND.getCode().equals(reOrderPlatSubPo.getOrderType())){
+            } else if(RefundTypeEnum.REFUND.getCode().equals(reOrderPlatSubPo.getRefundType())){
                 // 拆分费项：退还款金额、退还款营销金额
                 orderReconDtoList = splitRepayRefundFee(reOrderPlatSubPo);
+            } else {
+                throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_FAILD);
             }
             for(OrderReconDto orderReconDto : orderReconDtoList){
                 if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
@@ -266,6 +267,7 @@ public class OrderReconCompare {
                     queryWrapper2.eq("recon_status", "02");
                 }
                 List<ReGalleryPlatData> reGalleryPlatDataList1 = reGalleryPlatDataService.list(queryWrapper2);
+
                 OrderReconErrDto orderReconErrDto = null;
                 if(reGalleryPlatDataList1.isEmpty()){
                     orderReconErrDto = handlerErr(orderReconDto.getFeeType(), true, null);
