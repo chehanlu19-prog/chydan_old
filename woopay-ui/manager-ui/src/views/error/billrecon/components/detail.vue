@@ -2,7 +2,7 @@
   <el-dialog
     title="差错详情"
     :visible.sync="dialogVisible"
-    width="600px">
+    width="800px">
     <div class="dialog-content">
       <div class="table-title">基本信息</div>
       <table border="1" class="table">
@@ -15,31 +15,31 @@
           </tr>
           <tr>
             <td class="bold">订单总金额</td>
-            <td>{{row.orderSumAmt}}</td>
+            <td>{{row.orderSumAmt  | changePrice}}</td>
             <td class="bold">交易金额</td>
-            <td>{{row.orderPayAmt}}</td>
+            <td>{{row.orderPayAmt  | changePrice}}</td>
           </tr>
           <tr>
             <td class="bold">订单总调整金额</td>
-            <td>{{row.orderSumAjustAmt}}</td>
+            <td>{{row.orderSumAjustAmt  | changePrice}}</td>
             <td class="bold">当前订单调整金额</td>
-            <td>{{row.orderPayAjustAmt}}</td>
+            <td>{{row.orderPayAjustAmt  | changePrice}}</td>
           </tr>
           <tr>
             <td class="bold">平台手续费</td>
-            <td>{{row.platFeeAmt}}</td>
+            <td>{{row.platFeeAmt | changePrice}}</td>
             <td class="bold">平台交易状态</td>
             <td>{{getTxnStatus(row.txnStatus)}}</td>
           </tr>
           <tr>
             <td class="bold">通道手续费</td>
-            <td>{{row.galleryFeeAmt}}</td>
+            <td>{{row.galleryFeeAmt | changePrice}}</td>
             <td class="bold">商家到账金额</td>
-            <td>{{row.merchantActualAmt}}</td>
+            <td>{{row.merchantActualAmt | changePrice}}</td>
           </tr>
           <tr>
             <td class="bold">资方垫资金额</td>
-            <td>{{row.funderPayAmt}}</td>
+            <td>{{row.funderPayAmt | changePrice}}</td>
             <td class="bold">资方垫资状态</td>
             <td>{{funderPayStatus[row.funderPayStatus]}}</td>
           </tr>
@@ -64,21 +64,24 @@
         </tbody>
       </table>
       <div class="table-title">异常信息</div>
-      <table border="1" class="table" v-if="errDetails && errDetails.orderReconErrDtl">
-        <tbody>
+      <table border="1" class="table" v-if="errDetails && errDetails.length">
+        <tbody v-for="(detail,index) in errDetails" :key="index">
           <tr>
-            <td></td>
-            <td class="bold">{{errDetails.orderReconErrDtl[0].galleryOrderId?'通道':'分账'}}流水编号</td>
+            <td class="bold line">
+              <span>类别</span>
+              <span>费项</span>
+            </td>
+            <td class="bold">{{detail.orderReconErrDtl && (detail.orderReconErrDtl[0].galleryOrderId?'通道':'分账')}}流水编号</td>
             <td class="bold">金额</td>
             <td class="bold">交易状态</td>
             <td class="bold">异常描述</td>
           </tr>
-          <tr v-for="(item,index) in errDetails.orderReconErrDtl" :key="index">
-            <td class="bold" :rowspan="errDetails.orderReconErrDtl.length" v-if="index===0">{{feeTypeObj[errDetails.feeType]}}</td>
+          <tr v-for="(item,index) in detail.orderReconErrDtl" :key="index">
+            <td class="bold" :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{feeTypeObj[detail.feeType]}}</td>
             <td>{{item.galleryOrderId||item.splitOrderId}}</td>
-            <td>{{item.orderAmt}}</td>
+            <td>{{item.orderAmt | changePrice}}</td>
             <td>{{orderStatusObj[item.orderStatus]}}</td>
-            <td :rowspan="errDetails.orderReconErrDtl.length" v-if="index===0">{{errDetails.exceMsg}}</td>
+            <td :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{detail.exceMsg}}</td>
           </tr>
         </tbody>
       </table>
@@ -92,6 +95,7 @@
 
 <script>
 import {fetchDeal} from '@/api/error/billrecon'
+import {changePrice} from '@/filters/index'
 export default {
   data(){
     return {
@@ -115,7 +119,7 @@ export default {
         '1':'待分账','2':'分账中','3':'已记账'
       },
       feeTypeObj:{
-        '00':'平台服务费','01':'商户退款备付金','02':'资方放款','03':'营销放款','04':'退商户','05':'退资方','06':'退营销','07':'通道手续费'
+        '00':'平台服务费','01':'商户退款备付金','02':'资方放款','03':'营销放款','04':'退商户','05':'退资方','06':'退营销','07':'通道手续费', '99':'交易金额'
       },
       status1:{
         '1':'已受理','2':'退款中','3':'已退款','4':'退款失败' 
@@ -129,10 +133,16 @@ export default {
       errDetails:{}
     }
   },
+  filters:{
+    changePrice(key){
+      return changePrice(key)
+    }
+  },
   methods:{
     open(row){
       this.row = row
       this.errDetails = JSON.parse(row.errDetails)
+      console.log(this.errDetails)
       this.dialogVisible = true
     },
     getTxnStatus(val){
@@ -154,6 +164,8 @@ export default {
             type: 'success',
             message: '处理成功!'
           });
+          this.$emit('getList')
+          this.dialogVisible = false
         }).catch(() => {
           this.loading=false
         })
@@ -172,11 +184,47 @@ export default {
   font-weight: bold;
 }
 .table{
-  border-color:#EBEEF5;
+  border-color:#ebeef5;
   width: 100%;
   text-align: center;
+  tr{
+    height: 39px;
+  }
+  td{
+    width: 150px;
+  }
   .bold{
     font-weight: bold;
+    background-color: #FAFAFA;
+  }
+  .red{
+    color: red;
+  }
+  .line{
+    position: relative;
+    overflow: hidden;
+    span{
+      display: block;
+    }
+    &>:nth-child(1){
+      text-align: right;
+      padding-right: 15px;
+    }
+    &>:nth-child(2){
+      text-align: left;
+      padding-left: 15px;
+    }
+    &::after{
+      display: block;
+      content: '';
+      width: 200px;
+      height: 1px;
+      background-color: #9A9BA1;
+      position: absolute;
+      top: 23px;
+      left: -5px;
+      transform: rotate(13deg);
+    }
   }
 }
 </style>

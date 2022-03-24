@@ -45,7 +45,7 @@
         </template>
       </avue-crud>
     </basic-container>
-    <Detail ref="detail"></Detail>
+    <Detail ref="detail"  @getList="getList"></Detail>
   </div>
 </template>
 
@@ -112,6 +112,9 @@
         this.$refs.detail.open(row)
       },
       getList(page, params) {
+        if(!page){
+            page = this.page
+          }
           this.tableLoading = true
           if(params){
               this.searchForm.reconStartDate = params.reconDateArr?params.reconDateArr[0].replace(/-/g,''):''
@@ -121,6 +124,12 @@
               current: page.currentPage,
               size: page.pageSize
           }, params, this.searchForm )).then(response => {
+              response.data.data.records.forEach(item => {
+                const billDateArr = item.billDate.split('')
+                billDateArr.splice(4,0,'-')
+                billDateArr.splice(7,0,'-')
+                item.billDate = billDateArr.join('')
+              })
               this.tableData = response.data.data.records
               this.page.total = response.data.data.total
               this.tableLoading = false

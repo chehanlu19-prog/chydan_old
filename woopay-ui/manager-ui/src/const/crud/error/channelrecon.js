@@ -114,7 +114,7 @@ export const tableOption = {
     },
     {
       "label": "对账日期",
-      "prop": "reconDate",
+      "prop": "billDate",
       "span": 12
     },
     {

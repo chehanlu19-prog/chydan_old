@@ -2,19 +2,19 @@
   <el-dialog
     title="差错详情"
     :visible.sync="dialogVisible"
-    width="600px">
+    width="800px">
     <div class="dialog-content">
       <table border="1" class="table">
         <tbody>
           <tr style="width:100px">
-            <td></td>
+            <td class="bold"></td>
             <td class="bold">通道数据</td>
             <td class="bold">平台数据</td>
           </tr>
           <tr>
-            <td class="bold">通道流水号</td>
-            <td>{{trgtGalleryData.trgtGalleryOrderId}}</td>
-            <td>{{srcGalleryData.srcGalleryOrderId}}</td>
+            <td :class="{'red':compareVal('GalleryOrderId')}" class="bold">通道流水号</td>
+            <td :class="{'red':compareVal('GalleryOrderId')}">{{trgtGalleryData.trgtGalleryOrderId}}</td>
+            <td :class="{'red':compareVal('GalleryOrderId')}">{{srcGalleryData.srcGalleryOrderId}}</td>
           </tr>
           <!-- <tr>
             <td class="bold">通道手续费</td>
@@ -22,14 +22,14 @@
             <td>{{srcGalleryData.srcGalleryFeeAmt}}</td>
           </tr> -->
           <tr>
-            <td class="bold">交易金额</td>
-            <td>{{trgtGalleryData.trgtTrxAmt}}</td>
-            <td>{{srcGalleryData.srcTrxAmt}}</td>
+            <td :class="{'red':compareVal('TrxAmt')}" class="bold">交易金额</td>
+            <td :class="{'red':compareVal('TrxAmt')}">{{trgtGalleryData.trgtTrxAmt | changePrice}}</td>
+            <td :class="{'red':compareVal('TrxAmt')}">{{srcGalleryData.srcTrxAmt | changePrice}}</td>
           </tr>
           <tr>
-            <td class="bold">交易状态</td>
-            <td>{{trgtGalleryData.trgtTrxStatus?statusObj[trgtGalleryData.trgtTrxStatus]:''}}</td>
-            <td>{{srcGalleryData.srcTrxStatus?statusObj[srcGalleryData.srcTrxStatus]:''}}</td>
+            <td :class="{'red':compareVal('TrxStatus')}" class="bold">交易状态</td>
+            <td :class="{'red':compareVal('TrxStatus')}">{{trgtGalleryData.trgtTrxStatus?statusObj[trgtGalleryData.trgtTrxStatus]:''}}</td>
+            <td :class="{'red':compareVal('TrxStatus')}">{{srcGalleryData.srcTrxStatus?statusObj[srcGalleryData.srcTrxStatus]:''}}</td>
           </tr>
         </tbody>
       </table>
@@ -43,6 +43,7 @@
 
 <script>
 import {fetchDeal} from '@/api/error/channelrecon'
+import {changePrice} from '@/filters/index'
 export default {
   data(){
     return {
@@ -66,10 +67,17 @@ export default {
       }
     }
   },
+  filters:{
+    changePrice(key){
+      return changePrice(key)
+    }
+  },
   methods:{
+    compareVal(name){
+      return !(this.trgtGalleryData['trgt'+name] === this.srcGalleryData['src'+name])
+    },
     open(row){
       this.row = row
-      console.log(row)
       if(row.srcGalleryData){
         this.srcGalleryData = JSON.parse(JSON.parse(row.srcGalleryData))
       }else{
@@ -105,6 +113,8 @@ export default {
             type: 'success',
             message: '处理成功!'
           });
+          this.$emit('getList')
+          this.dialogVisible = false
         }).catch(() => {
           this.loading=false
         })
@@ -116,11 +126,21 @@ export default {
 
 <style lang="scss" scoped>
 .table{
-  border-color:#EBEEF5;
+  border-color:#ebeef5;
   width: 100%;
   text-align: center;
+  tr{
+    height: 39px;
+  }
+  td{
+    width: 150px;
+  }
   .bold{
     font-weight: bold;
+    background-color: #FAFAFA;
+  }
+  .red{
+    color: red;
   }
 }
 </style>

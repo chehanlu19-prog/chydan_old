@@ -20,7 +20,7 @@
         </template>
       </avue-crud>
     </basic-container>
-    <Detail ref="detail"></Detail>
+    <Detail ref="detail" @getList="getList"></Detail>
   </div>
 </template>
 
@@ -28,6 +28,7 @@
   import {fetchList} from '@/api/error/channelrecon'
   import {tableOption} from '@/const/crud/error/channelrecon'
   import Detail from './components/detail.vue'
+  import { dateFormat } from '@/filters/index'
   export default {
     name: 'RecondownloadList',
     components:{Detail},
@@ -61,6 +62,9 @@
         this.$refs.detail.open(row)
       },
       getList(page, params) {
+          if(!page){
+            page = this.page
+          }
           this.tableLoading = true
           if(params){
               this.searchForm.reconStartDate = params.reconDateArr?params.reconDateArr[0].replace(/-/g,''):''
@@ -72,6 +76,10 @@
           }, params, this.searchForm )).then(response => {
               response.data.data.records.forEach(item => {
                 item.handlerStatus2 = item.handlerStatus
+                const billDateArr = item.billDate.split('')
+                billDateArr.splice(4,0,'-')
+                billDateArr.splice(7,0,'-')
+                item.billDate = billDateArr.join('')
               })
               this.tableData = response.data.data.records
               this.page.total = response.data.data.total
