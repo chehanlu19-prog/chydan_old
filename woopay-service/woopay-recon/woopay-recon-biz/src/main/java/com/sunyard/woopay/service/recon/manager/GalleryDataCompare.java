@@ -73,6 +73,8 @@ public class GalleryDataCompare {
 		if(!upFlag){
 			throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 		}
+		//将该进度编号的平台通道数据表的状态修改为 00 待对账
+		reGalleryPlatDataService.updateReconStatusInitial(reProcessDtlLog.getProcessId(),reProcessDtlLog.getGalleryId());
 		//若该进度编号（等同账单日期）已产生对账明细，则先删除通道对账明细，通道对账明细差错表数据
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("node_id",reProcessDtlLog.getNodeId());
