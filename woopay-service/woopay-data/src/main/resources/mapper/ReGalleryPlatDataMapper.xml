@@ -230,4 +230,17 @@
 		</foreach>
 	</update>
 
+	<!--批量更新对账状态，根据通道流水编号-->
+	<update id="updateReconStatusInitial" parameterType="java.lang.String">
+		UPDATE re_gallery_plat_data
+		<set>
+			recon_status = '00'
+		</set>
+		WHERE gallery_id = #{galleryId,jdbcType=VARCHAR}
+		and recon_status != '00' and process_id = #{processId,jdbcType=DECIMAL}
+	</update>
+
+
+
+
 </mapper>

@@ -226,6 +226,11 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 		return baseMapper.updateBatchByGalleryId(dataList);
 	}
 
+	@Override
+	public int updateReconStatusInitial(String processId, String galleryId) {
+		return baseMapper.updateReconStatusInitial(processId,galleryId);
+	}
+
 	/**
 	 * 获取昨天日期
 	 * @return

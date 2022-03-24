@@ -11,6 +11,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 import com.sunyard.woopay.data.po.ReOrderPlatSubPo;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.dto.OrderReconDto;
 import com.sunyard.woopay.service.recon.dto.OrderReconErrDtl;
 import com.sunyard.woopay.service.recon.dto.OrderReconErrDto;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,14 +43,21 @@ public class OrderReconCompare {
 
     @Autowired
     private ReProcessLogService reProcessLogService;
+
     @Autowired
     private ReProcessDtlLogService reProcessDtlLogService;
+
     @Autowired
     private ReOrderDtlLogService reOrderDtlLogService;
+
     @Autowired
     private ReOrderPlatDataService reOrderPlatDataService;
+
     @Autowired
     private ReGalleryPlatDataService reGalleryPlatDataService;
+
+    @Autowired
+    private SendMessageNotify sendMessageNotify;
 
     /**
      * 执行对账
@@ -78,7 +87,6 @@ public class OrderReconCompare {
                 List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
                 // 分页获取平台订单数据源
                 List<ReOrderPlatDataPo> orderPlatDataPoList = reOrderPlatDataService.page(500, i, reProcessDtlLog.getProcessId(), "1");
-
                 // 根据订单类型，执行具体对账业务逻辑块
                 for(ReOrderPlatDataPo orderPlatDataPo : orderPlatDataPoList){
                     switch (ReconOrderTypeEnum.get(orderPlatDataPo.getOrderType())) {
@@ -111,6 +119,8 @@ public class OrderReconCompare {
             if(errCount > 0){
                 reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_ERROR.getCode());
                 reProcessLog.setProcessStatus(ReconProcessStatusEnum.EXEC_ERROR.getCode());
+                // 差错邮件通知
+                sendMessageNotify(reProcessLog);
             } else {
                 reProcessDtlLog.setErrorMsg(NULL);
                 reProcessDtlLog.setStatus(ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
@@ -234,10 +244,11 @@ public class OrderReconCompare {
             if(RefundTypeEnum.PAY.getCode().equals(reOrderPlatSubPo.getRefundType())){
                 // 拆分费项：实际退款金额、退营销金额、退资方放款金额、退通道手续费
                 orderReconDtoList = splitRefundFee(reOrderPlatSubPo);
-
-            } else if(RefundTypeEnum.REFUND.getCode().equals(reOrderPlatSubPo.getOrderType())){
+            } else if(RefundTypeEnum.REFUND.getCode().equals(reOrderPlatSubPo.getRefundType())){
                 // 拆分费项：退还款金额、退还款营销金额
                 orderReconDtoList = splitRepayRefundFee(reOrderPlatSubPo);
+            } else {
+                throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_FAILD);
             }
             for(OrderReconDto orderReconDto : orderReconDtoList){
                 if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
@@ -256,6 +267,7 @@ public class OrderReconCompare {
                     queryWrapper2.eq("recon_status", "02");
                 }
                 List<ReGalleryPlatData> reGalleryPlatDataList1 = reGalleryPlatDataService.list(queryWrapper2);
+
                 OrderReconErrDto orderReconErrDto = null;
                 if(reGalleryPlatDataList1.isEmpty()){
                     orderReconErrDto = handlerErr(orderReconDto.getFeeType(), true, null);
@@ -611,5 +623,21 @@ public class OrderReconCompare {
         orderReconDto2.setTxnStatus(orderPlatDataPo.getSplitStatus());
         orderReconDtoList.add(orderReconDto2);
         return orderReconDtoList;
+    }
+
+
+    /**
+     * 发送消息通知
+     * @param reProcessLog
+     */
+    private void sendMessageNotify(ReProcessLog reProcessLog){
+        //发送异常至消息中心
+        MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+        messageNotifyDto.setEventId("EventId_00013");
+        messageNotifyDto.setEventType("2");
+        messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORDER_RECON.getMsg());
+        sendMessageNotify.sendExceToMessage(messageNotifyDto);
     }
 }

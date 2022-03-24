@@ -73,6 +73,8 @@ public class GalleryDataCompare {
 		if(!upFlag){
 			throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 		}
+		//将该进度编号的平台通道数据表的状态修改为 00 待对账
+		reGalleryPlatDataService.updateReconStatusInitial(reProcessDtlLog.getProcessId(),reProcessDtlLog.getGalleryId());
 		//若该进度编号（等同账单日期）已产生对账明细，则先删除通道对账明细，通道对账明细差错表数据
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("node_id",reProcessDtlLog.getNodeId());
@@ -232,8 +234,8 @@ public class GalleryDataCompare {
 		}
 		// 保存本地差集数据至对账结果明细
 		saveBoaDiffListData(galleryLocalDiffList, reProcessDtlLog,"S");
-		// 保存账单差集数据至对账结果明细 todo 未区分环境，所以通道的单边丢弃调
-		//saveBoaDiffListData(galleryOuterDiffList, reProcessDtlLog,"T");
+		// 保存账单差集数据至对账结果明细
+		saveBoaDiffListData(galleryOuterDiffList, reProcessDtlLog,"T");
 	}
 
 	private List<ReGalleryRsltDtl> convertGalleryDiffSet(String diffSet,ReProcessDtlLog reProcessDtlLog){
