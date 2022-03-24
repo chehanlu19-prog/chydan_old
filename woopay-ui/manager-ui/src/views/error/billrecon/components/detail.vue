@@ -5,7 +5,7 @@
     width="800px">
     <div class="dialog-content">
       <div class="table-title">基本信息</div>
-      <table border="1" class="table">
+      <table class="table">
         <tbody>
           <tr>
             <td class="bold">订单类别</td>
@@ -64,7 +64,7 @@
         </tbody>
       </table>
       <div class="table-title">异常信息</div>
-      <table border="1" class="table" v-if="errDetails && errDetails.length">
+      <table class="table" v-if="errDetails && errDetails.length">
         <tbody v-for="(detail,index) in errDetails" :key="index">
           <tr>
             <td class="bold line">
@@ -184,7 +184,10 @@ export default {
   font-weight: bold;
 }
 .table{
-  border-color:#ebeef5;
+  // border-color:#ebeef5;
+  border-collapse:collapse;
+  border-style: solid;
+  border-width: 1px;
   width: 100%;
   text-align: center;
   tr{
@@ -192,6 +195,9 @@ export default {
   }
   td{
     width: 150px;
+    border-style: solid;
+    border-width: 1px;
+    border-color:#606266;
   }
   .bold{
     font-weight: bold;

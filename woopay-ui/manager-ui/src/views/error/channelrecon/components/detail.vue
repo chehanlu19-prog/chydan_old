@@ -4,7 +4,7 @@
     :visible.sync="dialogVisible"
     width="800px">
     <div class="dialog-content">
-      <table border="1" class="table">
+      <table class="table">
         <tbody>
           <tr style="width:100px">
             <td class="bold"></td>
@@ -126,13 +126,19 @@ export default {
 
 <style lang="scss" scoped>
 .table{
-  border-color:#ebeef5;
+  // border-color:#ebeef5;
   width: 100%;
   text-align: center;
+  border-collapse:collapse;
+  border-style: solid;
+  border-width: 1px;
   tr{
     height: 39px;
   }
   td{
+    border-style: solid;
+    border-width: 1px;
+    border-color:#606266;
     width: 150px;
   }
   .bold{
