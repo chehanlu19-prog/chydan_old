@@ -53,10 +53,10 @@
 		FROM re_gallery_rslt_dtl_error a left join core_acq_gallery_info b on a.gallery_id = b.gallery_id
 		<where>
 			<if test="bizContent.reconStartDate!=null and bizContent.reconStartDate!=''">
-				and a.recon_date &gt;= #{bizContent.reconStartDate}
+				and a.bill_date &gt;= #{bizContent.reconStartDate}
 			</if>
 			<if test="bizContent.reconEndDate!=null and bizContent.reconEndDate!=''">
-				and a.recon_date &lt;= #{bizContent.reconEndDate}
+				and a.bill_date &lt;= #{bizContent.reconEndDate}
 			</if>
 			<if test="bizContent.galleryDtlErrId!=null and bizContent.galleryDtlErrId!=''">
 				and a.gallery_dtl_err_id = #{bizContent.galleryDtlErrId}
