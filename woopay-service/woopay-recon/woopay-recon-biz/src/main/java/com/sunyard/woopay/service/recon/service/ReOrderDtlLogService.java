@@ -17,7 +17,10 @@
 
 package com.sunyard.woopay.service.recon.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
+import com.sunyard.woopay.data.dto.resp.ReOrderDtlLogRespDto;
 import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 
 /**
@@ -28,4 +31,5 @@ import com.sunyard.woopay.data.entity.ReOrderDtlLog;
  */
 public interface ReOrderDtlLogService extends IService<ReOrderDtlLog> {
 
+    Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, ReOrderDtlLogReqDto bizContent);
 }

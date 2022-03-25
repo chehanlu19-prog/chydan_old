@@ -585,6 +585,7 @@ public class OrderReconCompare {
         orderReconDto4.setTxnAmt(reOrderPlat.getFunderPayAmt()==null?BigDecimal.ZERO:reOrderPlat.getFunderPayAmt());
         orderReconDto4.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto4);
+
         return orderReconDtoList;
     }
 

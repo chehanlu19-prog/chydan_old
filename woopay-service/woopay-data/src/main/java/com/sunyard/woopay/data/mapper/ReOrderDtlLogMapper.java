@@ -17,11 +17,13 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
+import com.sunyard.woopay.data.dto.resp.ReOrderDtlLogRespDto;
 import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.security.core.parameters.P;
 
 import java.util.List;
 
@@ -35,4 +37,7 @@ import java.util.List;
 public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
 	List<ReOrderDtlLog> getStoreId(@Param("billDate") String billDate, @Param("merchantId") String merchantId);
+
+	Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, @Param("bizContent") ReOrderDtlLogReqDto bizContent);
+
 }

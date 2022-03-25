@@ -8,10 +8,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.*;
-import com.sunyard.woopay.data.dto.resp.ReGalleryRsltDtlErrorRespDto;
-import com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto;
-import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
-import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
+import com.sunyard.woopay.data.dto.resp.*;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
@@ -22,6 +19,7 @@ import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.service.recon.exception.BoaException;
 import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlErrorService;
 import com.sunyard.woopay.service.recon.service.ReHandlerErrorLogService;
+import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +63,9 @@ public class FrontManagerReconManager {
 
 	@Autowired
 	private CoreOrganInfoMapper coreOrganInfoMapper;
+
+	@Autowired
+	private ReOrderDtlLogService reOrderDtlLogService;
 
 
 
@@ -143,16 +144,8 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public IPage<ReOrderDtlLog> queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
+	public IPage<ReOrderDtlLogRespDto> queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
 		CoreOrganInfo coreOrganInfo = null;
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getProcessId()),"process_id",bizContent.getProcessId())
-				.ge(StringUtils.isNotEmpty(bizContent.getReconStartDate()),"bill_date",bizContent.getReconStartDate())
-				.le(StringUtils.isNotEmpty(bizContent.getReconEndDate()),"bill_date",bizContent.getReconEndDate())
-				.eq(StringUtils.isNotEmpty(bizContent.getReconStatus()),"recon_status",bizContent.getReconStatus())
-				.eq(StringUtils.isNotEmpty(bizContent.getOrderType()),"order_type",bizContent.getOrderType())
-				.eq(StringUtils.isNotEmpty(bizContent.getOrderId()),"order_id",bizContent.getOrderId())
-				.orderByDesc("created_time");
 		if(StringUtils.isNotEmpty(bizContent.getOrganId())){
 			QueryWrapper qw = new QueryWrapper();
 			qw.eq("organ_id",bizContent.getOrganId());
@@ -161,12 +154,12 @@ public class FrontManagerReconManager {
                throw new BoaException("ORGAN_INFO_NO_ERROR","机构信息不存在！");
 			}
 			if(OrganTypeEnum.MERCHANT.getType().equals(coreOrganInfo.getType())){
-				queryWrapper.eq("merchant_id",bizContent.getOrganId());
+				bizContent.setMerchantId(bizContent.getOrganId());
 			}else if(OrganTypeEnum.FUNDER.getType().equals(coreOrganInfo.getType())){
-				queryWrapper.eq("funder_id",bizContent.getOrganId());
+				bizContent.setFunderId(bizContent.getOrganId());
 			}
 		}
-		return reOrderDtlLogMapper.selectPage(page,queryWrapper);
+		return reOrderDtlLogService.queryReOrderDtlErrLogList(page,bizContent);
 	}
 
 	/**
