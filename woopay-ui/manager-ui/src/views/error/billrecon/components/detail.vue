@@ -4,7 +4,7 @@
     :visible.sync="dialogVisible"
     width="800px">
     <div class="dialog-content">
-      <div class="table-title">基本信息1</div>
+      <div class="table-title">基本信息</div>
       <table class="table">
         <tbody>
           <tr>
@@ -58,29 +58,31 @@
           <tr v-if="row.orderType==='02'">
             <td class="bold">退款源订单号</td>
             <td>{{row.refundOriOrderId}}</td>
-            <td class="bold"></td>
-            <td></td>
+            <td class="bold">退款类型</td>
+            <td>{{row.refundType=='00'?'退支付':'退还款'}}</td>
           </tr>
         </tbody>
       </table>
       <div class="table-title">异常信息</div>
       <table class="table" v-if="errDetails && errDetails.length">
-        <tbody v-for="(detail,index) in errDetails" :key="index">
+        <thead>
           <tr>
             <td class="bold line">
-              <span>类别</span>
               <span>费项</span>
+              <span>类别</span>
             </td>
-            <td class="bold">{{detail.orderReconErrDtl && (detail.orderReconErrDtl[0].galleryOrderId?'通道':'分账')}}流水编号</td>
+            <td class="bold">{{errDetails[0].orderReconErrDtl && (errDetails[0].orderReconErrDtl[0].galleryOrderId?'通道':'分账')}}流水编号</td>
             <td class="bold">金额</td>
             <td class="bold">交易状态</td>
             <td class="bold">异常描述</td>
           </tr>
+        </thead>
+        <tbody v-for="(detail,index) in errDetails" :key="index">
           <tr v-for="(item,index) in detail.orderReconErrDtl" :key="index">
             <td class="bold" :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{feeTypeObj[detail.feeType]}}</td>
             <td>{{item.galleryOrderId||item.splitOrderId}}</td>
             <td>{{item.orderAmt | changePrice}}</td>
-            <td>{{orderStatusObj[item.orderStatus]}}</td>
+            <td>{{orderStatusObj[item.orderStatus]||item.orderStatus}}</td>
             <td :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{detail.exceMsg}}</td>
           </tr>
         </tbody>
