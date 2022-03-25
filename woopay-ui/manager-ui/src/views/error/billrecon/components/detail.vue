@@ -68,8 +68,8 @@
         <thead>
           <tr>
             <td class="bold line">
-              <span>类别</span>
               <span>费项</span>
+              <span>类别</span>
             </td>
             <td class="bold">{{errDetails[0].orderReconErrDtl && (errDetails[0].orderReconErrDtl[0].galleryOrderId?'通道':'分账')}}流水编号</td>
             <td class="bold">金额</td>
