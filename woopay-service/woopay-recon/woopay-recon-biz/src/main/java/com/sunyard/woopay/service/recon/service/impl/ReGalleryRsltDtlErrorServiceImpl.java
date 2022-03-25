@@ -16,10 +16,8 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.dto.req.ReGalleryErrReqDto;
 import com.sunyard.woopay.data.dto.resp.ReGalleryRsltDtlErrorRespDto;
 import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
@@ -45,5 +43,10 @@ public class ReGalleryRsltDtlErrorServiceImpl extends ServiceImpl<ReGalleryRsltD
 		return reGalleryRsltDtlErrorMapper.queryChnCheckAcctErrResultDetailList(page,bizContent);
 
 
+	}
+
+	@Override
+	public boolean updateHandlerStatus(ReGalleryRsltDtlError reGalleryRsltDtlError) {
+		return reGalleryRsltDtlErrorMapper.updateHandlerStatus(reGalleryRsltDtlError);
 	}
 }

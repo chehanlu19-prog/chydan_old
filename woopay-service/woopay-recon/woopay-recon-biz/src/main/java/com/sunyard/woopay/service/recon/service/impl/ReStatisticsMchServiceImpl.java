@@ -69,7 +69,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				String payPlatFeeAmt = statisticsMchMapper.getPayPlatFeeAmt(info.getStoreId(),billDate);
 				//通道手续费
 				String galleryFeeAmt = statisticsMchMapper.getPayGalleryFeeAmt(info.getStoreId(),billDate);
-				//商家实收金额
+				// TODO 商家实收金额 = 订单应付金额 - 平台服务费 + 资方放款金额 - 通道手续费 + 营销金额（订单总调整金额）
 				String payActualAmt = statisticsMchMapper.getPayActualAmt(info.getStoreId(),billDate);
 				//退款备付金
 				String payRefundPreAmt = statisticsMchMapper.getPayRefundPreAmt(info.getStoreId(),billDate);
@@ -81,19 +81,19 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				String refPlatFeeAmt = statisticsMchMapper.getRefPlatFeeAmt(info.getStoreId(),billDate);
 				//退通道手续费
 				String refGalleryFeeAmt = statisticsMchMapper.getRefGalleryFeeAmt(info.getStoreId(),billDate);
-				//退商家实收金额
+				// TODO 商家实退金额 = 商家应退金额 + 资方放款金额 + 通道手续费 + 营销金额（订单总调整金额）
 				String refActualAmt = statisticsMchMapper.getRefActualAmt(info.getStoreId(),billDate);
 				//退拆蛋优惠
 				String refPlatMktAmt = statisticsMchMapper.getRefPlatMktAmt(info.getStoreId(),billDate);
 				//退商家优惠
 				String refMchMktAmt = "0.00";
-				//支付总金额
+				// TODO 支付总金额 = 平台服务费 + 通道手续费 + 商家实收金额
 				BigDecimal payOrderSumAmt = new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00").add(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
 				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
 //				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
 //				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
 //				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payMchMktAmt));
-				//退款总金额
+				//TODO 退款总金额 = SUM（订单退款金额）
 				BigDecimal refOrderSumAmt = new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00").add(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
 				refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
 				refOrderSumAmt = refOrderSumAmt.add(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
