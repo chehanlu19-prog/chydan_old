@@ -371,7 +371,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//交易订单总笔数
 				QueryWrapper mchQuery = new QueryWrapper();
 				mchQuery.eq("store_id",store.getStoreId());
-				mchQuery.ne("order_type","02");
+				mchQuery.ne("order_type","01");
 				mchQuery.eq("bill_date",billDate);
 				payCnt = reOrderDtlLogService.count(mchQuery);
 				mchLists.add(String.valueOf(payCnt));
@@ -467,7 +467,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 			reBillRecordLogService.save(reBillRecordLog);
 			//插入机构对账单文件表
-			insertReOrganBillFileLog(orderDtlLog,billDate,payCnt,allorderAmt,refundCnt,allReFundAmt,zipFileName);
+			insertReOrganBillFileLog(orderDtlLog,billDate,zipFileName);
 		}
 		String orderNum = "";//订单总笔数
 		String repaymentNum = "";//还款总笔数
@@ -538,7 +538,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		return merchantAmt.toString();
 	}
 
-	private void insertReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billDate,int payCnt,BigDecimal allorderAmt,int refundCnt,BigDecimal allReFundAmt,String zipFileName){
+	private void insertReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billDate,String zipFileName){
 		LocalDate reconDay = LocalDate.now();
 		DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
 		ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
@@ -548,10 +548,27 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		robFLog.setFileType("01");
 		robFLog.setBillDate(billDate);
 		robFLog.setGenerateDate(dtfs.format(reconDay));
-		robFLog.setPayCnt(String.valueOf(payCnt));
-		robFLog.setPayAmt(allorderAmt);
-		robFLog.setRefundCnt(String.valueOf(refundCnt));
-		robFLog.setRefundAmt(allReFundAmt);
+
+		QueryWrapper mchQuery = new QueryWrapper();
+		mchQuery.eq("merchant_id",orderDtlLog.getOrganId());
+		mchQuery.ne("order_type","01");
+		mchQuery.eq("bill_date",billDate);
+		int billPayCnt = reOrderDtlLogService.count(mchQuery);
+		robFLog.setPayCnt(String.valueOf(billPayCnt));
+
+		QueryWrapper mchQuery1 = new QueryWrapper();
+		mchQuery1.eq("merchant_id",orderDtlLog.getOrganId());
+		mchQuery1.ne("order_type","01");
+		mchQuery1.eq("bill_date",billDate);
+		int billRefundCnt = reOrderDtlLogService.count(mchQuery1);
+		robFLog.setRefundCnt(String.valueOf(billRefundCnt));
+
+		QueryWrapper mchQuery2 = new QueryWrapper();
+		mchQuery2.eq("organ_id",orderDtlLog.getOrganId());
+		mchQuery2.eq("bill_date",billDate);
+		ReStatisticsMch mch = reStatisticsMchService.getOne(mchQuery2);
+		robFLog.setPayAmt(mch.getPayOrderSumAmt());
+		robFLog.setRefundAmt(mch.getRefOrderSumAmt());
 
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
