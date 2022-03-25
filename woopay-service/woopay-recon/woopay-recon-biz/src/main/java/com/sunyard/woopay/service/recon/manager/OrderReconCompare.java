@@ -436,6 +436,7 @@ public class OrderReconCompare {
             // 金额不一
             compareTxnAmtFlag = true;
         }
+
         // 转换交易状态
         String txnStatus = orderReconDto.getTxnStatus();
         if(StringUtils.equals(orderReconDto.getFeeType(), "02")){
@@ -457,10 +458,13 @@ public class OrderReconCompare {
         if(!StringUtils.equals(txnStatus, galleryPlatData.getTxnStatus())){
             // 状态不符
             compareTxnStatusFlag = true;
-            orderReconErrDto.setExceType(ReconOrdereExceEnum.DIFF_STATUS.getCode());
-            orderReconErrDto.setExceMsg(ReconOrdereExceEnum.DIFF_STATUS.getMsg());
         }
 
+        // 金额和状态比对一致，直接返回
+        if(!compareTxnStatusFlag && !compareTxnAmtFlag){
+            return null;
+        }
+        // 状态和金额同时比对不一致
         if(compareTxnStatusFlag && compareTxnAmtFlag){
             orderReconErrDto.setExceType(ReconOrdereExceEnum.DIFF_AMT_STATUS.getCode());
             orderReconErrDto.setExceMsg(ReconOrdereExceEnum.DIFF_AMT_STATUS.getMsg());
