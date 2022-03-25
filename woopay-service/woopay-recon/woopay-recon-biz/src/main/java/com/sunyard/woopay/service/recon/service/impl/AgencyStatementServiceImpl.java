@@ -78,10 +78,17 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private SendMessageNotify sendMessageNotify;
 
 	@Override
-	public void agencyStatementGeneration() throws Exception{
+	public void agencyStatementGeneration(String billTime,String reconTime) throws Exception{
 		//查询当日进度
 		QueryWrapper query = new QueryWrapper();
-		query.eq("recon_date", LocalDate.now());
+		if(!"".equals(billTime)){
+			query.eq("bill_date", billTime);
+		}
+		if(!"".equals(reconTime)){
+			query.eq("recon_date", reconTime);
+		} else {
+			query.eq("recon_date", LocalDate.now());
+		}
 		List<ReProcessLog> processLogList = reProcessLogService.list(query);
 		LocalDate reconDay = LocalDate.now();
 		LocalDateTime startTime = LocalDateTime.now();
