@@ -117,7 +117,7 @@
           }
           this.tableLoading = true
           if(params){
-              this.searchForm.reconStartDate = params.reconDateArr?params.reconDateArr[0].replace(/-/g,''):''
+              this.searchForm.biiDate = params.reconDateArr?params.reconDateArr[0].replace(/-/g,''):''
               this.searchForm.reconEndDate = params.reconDateArr?params.reconDateArr[1].replace(/-/g,''):''
           }
           fetchList(Object.assign({
