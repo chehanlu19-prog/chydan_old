@@ -35,4 +35,6 @@ import org.apache.ibatis.annotations.Param;
 public interface ReGalleryRsltDtlErrorMapper extends WoopayBaseMapper<ReGalleryRsltDtlError> {
 
     Page<ReGalleryRsltDtlErrorRespDto> queryChnCheckAcctErrResultDetailList(Page page, @Param("bizContent") ReGalleryErrReqDto bizContent);
+
+    boolean updateHandlerStatus(ReGalleryRsltDtlError reGalleryRsltDtlError);
 }

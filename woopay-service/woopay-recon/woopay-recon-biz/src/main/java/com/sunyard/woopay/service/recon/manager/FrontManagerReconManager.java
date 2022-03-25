@@ -114,7 +114,7 @@ public class FrontManagerReconManager {
 		//组装对账错误记录表信息
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByChn(reGalleryRsltDtlError,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
-		return reGalleryRsltDtlErrorService.updateById(reGalleryRsltDtlError);
+		return reGalleryRsltDtlErrorService.updateHandlerStatus(reGalleryRsltDtlError);
 	}
 
 	/**

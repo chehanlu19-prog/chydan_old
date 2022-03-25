@@ -78,5 +78,8 @@
 	</select>
 
 
+	<update id="updateHandlerStatus" parameterType="map">
+		update re_gallery_rslt_dtl_error set handler_status = #{handlerStatus} where gallery_dtl_err_id = #{galleryDtlErrId}
+	</update>
 
 </mapper>
