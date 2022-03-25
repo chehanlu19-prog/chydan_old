@@ -44,8 +44,8 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	String getPayRefundPreAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//拆蛋优惠
 	String getPayPlatMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
-	//商家优惠
-	//String getPayMchMktAmt(String storeId);
+	//商家支付优惠
+	String getPayMchMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退平台服务费
 	String getRefPlatFeeAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退通道手续费
@@ -55,7 +55,11 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	//退拆蛋优惠
 	String getRefPlatMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退商家优惠
-	//String getRefMchMktAmt(String storeId);
+	String getRefMchMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//支付总金额
+	String getPayOrderSumAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//退款总金额
+	String getRefOrderSumAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 
 	CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
 }
