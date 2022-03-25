@@ -53,10 +53,9 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 	public void accountStatistics(String billTime,String reconTime) {
 		//查询当日对账流程
 		QueryWrapper query = new QueryWrapper();
-		if(!"".equals(billTime)){
+		if(!"".equals(billTime) && billTime != null){
 			query.eq("bill_date", billTime);
-		}
-		if(!"".equals(reconTime)){
+		} else if(!"".equals(reconTime) && reconTime != null){
 			query.eq("recon_date", reconTime);
 		} else {
 			query.eq("recon_date", LocalDate.now());
