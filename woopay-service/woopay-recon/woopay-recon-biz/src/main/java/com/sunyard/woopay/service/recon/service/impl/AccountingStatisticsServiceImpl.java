@@ -50,10 +50,16 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 
 
 	@Override
-	public void accountStatistics() {
+	public void accountStatistics(String billTime,String reconTime) {
 		//查询当日对账流程
 		QueryWrapper query = new QueryWrapper();
-		query.eq("recon_date", LocalDate.now());
+		if(!"".equals(billTime) && billTime != null){
+			query.eq("bill_date", billTime);
+		} else if(!"".equals(reconTime) && reconTime != null){
+			query.eq("recon_date", reconTime);
+		} else {
+			query.eq("recon_date", LocalDate.now());
+		}
 
 		List<ReProcessLog> reProcessLogList = reProcessLogService.list(query);
 		for(ReProcessLog Log:reProcessLogList){

@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.*;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -78,10 +79,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private SendMessageNotify sendMessageNotify;
 
 	@Override
-	public void agencyStatementGeneration() throws Exception{
+	public void agencyStatementGeneration(String billTime,String reconTime) throws Exception{
 		//查询当日进度
 		QueryWrapper query = new QueryWrapper();
-		query.eq("recon_date", LocalDate.now());
+		if(!"".equals(billTime) && billTime != null){
+			query.eq("bill_date", billTime);
+		} else if(!"".equals(reconTime) && reconTime != null){
+			query.eq("recon_date", reconTime);
+		} else {
+			query.eq("recon_date", LocalDate.now());
+		}
 		List<ReProcessLog> processLogList = reProcessLogService.list(query);
 		LocalDate reconDay = LocalDate.now();
 		LocalDateTime startTime = LocalDateTime.now();
@@ -181,11 +188,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		map.put("file_type","01");
 		map.put("bill_date",billDay);
 		reBillRecordLogService.removeByMap(map);
-		Map map1 = new HashMap<>();
-		map1.put("bill_type","05");
-		map1.put("file_type","01");
-		map1.put("bill_date",billDay);
-		reBillRecordLogService.removeByMap(map1);
 		//删除机构对账单文件表内容
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		reOrganBillFileLogMapper.removeReOrganBillFileLog(fmt.format(billDay));
@@ -283,7 +285,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				if(custName != null){
 					StringBuilder customerName = new StringBuilder(custName.getCustomerName());
 					StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
-					mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(2,6,"****"));
+					mchLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
 				} else {
 					mchLists.add("");
 				}
@@ -592,7 +594,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				List<String> row = exportData.get(i);
 				for(int j=0; j<row.size(); j++){
 					String cell = row.get(j);
-					csvFileOutputStream.write("'"+cell);
+					String tt = "'";
+					csvFileOutputStream.write(tt = new String(tt.getBytes(StandardCharsets.UTF_8))+cell);
 					if(j != (row.size()-1)){
 						csvFileOutputStream.write(",");
 					}
