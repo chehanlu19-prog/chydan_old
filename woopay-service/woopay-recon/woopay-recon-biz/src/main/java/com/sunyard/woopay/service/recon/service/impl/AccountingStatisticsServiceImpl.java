@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
@@ -54,9 +55,17 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		//查询当日对账流程
 		QueryWrapper query = new QueryWrapper();
 		if(!"".equals(billTime) && billTime != null){
-			query.eq("bill_date", billTime);
+			if(!billTime.matches(reg())){
+				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
+			} else {
+				query.eq("bill_date", billTime);
+			}
 		} else if(!"".equals(reconTime) && reconTime != null){
-			query.eq("recon_date", reconTime);
+			if(!reconTime.matches(reg())){
+				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
+			} else {
+				query.eq("recon_date", reconTime);
+			}
 		} else {
 			query.eq("recon_date", LocalDate.now());
 		}
@@ -209,5 +218,11 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		updateLog.setProcessId(processId);
 		updateLog.setProcessStatus(status);
 		reProcessLogService.updateById(updateLog);
+	}
+
+	private String reg(){
+		return "(([0-9]{3}[1-9]|[0-9]{2}[1-9][0-9]{1}|[0-9]{1}[1-9][0-9]{2}|[1-9][0-9]{3})-(((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01]))|\n" +
+				"((0[469]|11)-(0[1-9]|[12][0-9]|30))|(02-(0[1-9]|[1][0-9]|2[0-8]))))|((([0-9]{2})(0[48]|[2468][048]|[13579][26])|\n" +
+				"((0[48]|[2468][048]|[3579][26])00))-02-29)$";
 	}
 }
