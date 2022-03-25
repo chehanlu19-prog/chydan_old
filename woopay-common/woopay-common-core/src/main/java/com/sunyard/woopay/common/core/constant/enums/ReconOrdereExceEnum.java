@@ -12,9 +12,10 @@ public enum ReconOrdereExceEnum implements EnumAware {
 
     GALLERY_NO("01", "通道单边"),
     PLAT_NO("02", "平台单边"),
-    DIFF_AMT("03", "金额不一"),
-    DIFF_STATUS("04", "状态不符"),
-    GALLERY_MORE("05", "通道多单");
+    DIFF_AMT("03", "金额不一致"),
+    DIFF_STATUS("04", "状态不一致"),
+    GALLERY_MORE("05", "通道多单"),
+    DIFF_AMT_STATUS("06", "金额和状态均不一致");
 
     private String code;
     private String msg;

@@ -423,23 +423,18 @@ public class OrderReconCompare {
      * @return
      */
     private OrderReconErrDto compare(OrderReconDto orderReconDto, ReGalleryPlatData galleryPlatData){
-        OrderReconErrDto orderReconErrDto = new OrderReconErrDto();
+
         // 异常明细
+        OrderReconErrDto orderReconErrDto = new OrderReconErrDto();
         List<OrderReconErrDtl> orderReconErrDtlList = new ArrayList<>();
+        OrderReconErrDtl orderReconErrDtl = new OrderReconErrDtl();
+
+        boolean compareTxnAmtFlag = false;
+        boolean compareTxnStatusFlag = false;
+        // 比对金额大小
         if(orderReconDto.getTxnAmt().compareTo(galleryPlatData.getPayAmt()) != 0){
-            OrderReconErrDtl orderReconErrDtl = new OrderReconErrDtl();
             // 金额不一
-            orderReconErrDto.setFeeType(orderReconDto.getFeeType());
-            orderReconErrDto.setExceType(ReconOrdereExceEnum.DIFF_AMT.getCode());
-            orderReconErrDto.setExceMsg(ReconOrdereExceEnum.DIFF_AMT.getMsg());
-            // 对比数据源
-            orderReconErrDtl.setGalleryOrderId(galleryPlatData.getGalleryOrderId());
-            orderReconErrDtl.setSplitOrderId(galleryPlatData.getSplitId());
-            orderReconErrDtl.setOrderAmt(galleryPlatData.getPayAmt());
-            orderReconErrDtl.setOrderStatus(galleryPlatData.getTxnStatus());
-            orderReconErrDtlList.add(orderReconErrDtl);
-            orderReconErrDto.setOrderReconErrDtl(orderReconErrDtlList);
-            return orderReconErrDto;
+            compareTxnAmtFlag = true;
         }
         // 转换交易状态
         String txnStatus = orderReconDto.getTxnStatus();
@@ -458,22 +453,36 @@ public class OrderReconCompare {
                 txnStatus = "3";
             }
         }
+        // 比对交易状态
         if(!StringUtils.equals(txnStatus, galleryPlatData.getTxnStatus())){
-            OrderReconErrDtl orderReconErrDtl = new OrderReconErrDtl();
             // 状态不符
-            orderReconErrDto.setFeeType(orderReconDto.getFeeType());
+            compareTxnStatusFlag = true;
             orderReconErrDto.setExceType(ReconOrdereExceEnum.DIFF_STATUS.getCode());
             orderReconErrDto.setExceMsg(ReconOrdereExceEnum.DIFF_STATUS.getMsg());
-            // 对比数据源
-            orderReconErrDtl.setGalleryOrderId(galleryPlatData.getGalleryOrderId());
-            orderReconErrDtl.setSplitOrderId(galleryPlatData.getSplitId());
-            orderReconErrDtl.setOrderAmt(galleryPlatData.getPayAmt());
-            orderReconErrDtl.setOrderStatus(galleryPlatData.getTxnStatus());
-            orderReconErrDtlList.add(orderReconErrDtl);
-            orderReconErrDto.setOrderReconErrDtl(orderReconErrDtlList);
-            return orderReconErrDto;
         }
-        return null;
+
+        if(compareTxnStatusFlag && compareTxnAmtFlag){
+            orderReconErrDto.setExceType(ReconOrdereExceEnum.DIFF_AMT_STATUS.getCode());
+            orderReconErrDto.setExceMsg(ReconOrdereExceEnum.DIFF_AMT_STATUS.getMsg());
+        }else {
+            if(compareTxnStatusFlag){
+                orderReconErrDto.setExceType(ReconOrdereExceEnum.DIFF_STATUS.getCode());
+                orderReconErrDto.setExceMsg(ReconOrdereExceEnum.DIFF_STATUS.getMsg());
+            } else if(compareTxnAmtFlag){
+                orderReconErrDto.setExceType(ReconOrdereExceEnum.DIFF_AMT.getCode());
+                orderReconErrDto.setExceMsg(ReconOrdereExceEnum.DIFF_AMT.getMsg());
+            }
+        }
+        // 对比数据源
+        orderReconErrDto.setFeeType(orderReconDto.getFeeType());
+        orderReconErrDtl.setGalleryOrderId(galleryPlatData.getGalleryOrderId());
+        orderReconErrDtl.setSplitOrderId(galleryPlatData.getSplitId());
+        orderReconErrDtl.setOrderAmt(galleryPlatData.getPayAmt());
+        orderReconErrDtl.setOrderStatus(galleryPlatData.getTxnStatus());
+        orderReconErrDtlList.add(orderReconErrDtl);
+        orderReconErrDto.setOrderReconErrDtl(orderReconErrDtlList);
+
+        return orderReconErrDto;
     }
 
     /**
