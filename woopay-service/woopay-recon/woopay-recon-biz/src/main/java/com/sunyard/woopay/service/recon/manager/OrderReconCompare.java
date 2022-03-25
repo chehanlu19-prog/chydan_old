@@ -186,10 +186,9 @@ public class OrderReconCompare {
                     BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
                     reOrderPlatData.setNextReconFlag("1");
                     reOrderPlatDataService.updateById(reOrderPlatData);
-                } else {
-                    String feeType = orderReconDto.getFeeType();
-                    orderReconErrDto = handlerErr(feeType, true, null);
                 }
+                String feeType = orderReconDto.getFeeType();
+                orderReconErrDto = handlerErr(feeType, true, null);
             } else {
                 if(galleryPlatDataList.size()>1){
                     // 产生多笔，说明交易有异常
@@ -227,7 +226,6 @@ public class OrderReconCompare {
      * @return
      */
     public List<ReOrderDtlLog> executeRefundRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
-
         // 获取退款子单明细
         List<ReOrderPlatSubPo> reOrderPlatSubPos = orderPlatDataPo.getReOrderPlatSubPos();
         if(reOrderPlatSubPos.isEmpty()){
@@ -249,6 +247,7 @@ public class OrderReconCompare {
                 throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_FAILD);
             }
             for(OrderReconDto orderReconDto : orderReconDtoList){
+                OrderReconErrDto orderReconErrDto = null;
                 if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
                     // 费项金额为0，表示未产生交易，不处理
                     continue;
@@ -265,8 +264,6 @@ public class OrderReconCompare {
                     queryWrapper2.eq("recon_status", "02");
                 }
                 List<ReGalleryPlatData> reGalleryPlatDataList1 = reGalleryPlatDataService.list(queryWrapper2);
-
-                OrderReconErrDto orderReconErrDto = null;
                 if(reGalleryPlatDataList1.isEmpty()){
                     orderReconErrDto = handlerErr(orderReconDto.getFeeType(), true, null);
                 } else {
@@ -322,11 +319,17 @@ public class OrderReconCompare {
      * @return
      */
     public List<ReOrderDtlLog> executeRepayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
-
+        // 获取还款子单明细
+        List<ReOrderPlatSubPo> reOrderPlatSubPos = orderPlatDataPo.getReOrderPlatSubPos();
+        if(reOrderPlatSubPos.isEmpty()){
+            log.info("还款子单明细不存在，父订单：{}", JSONUtil.toJsonStr(orderPlatDataPo));
+            throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
+        }
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
         // 还款订单拆分费项
         List<OrderReconDto> orderReconDtoList = splitRepayFee(orderPlatDataPo);
         for(OrderReconDto orderReconDto : orderReconDtoList) {
+            OrderReconErrDto orderReconErrDto = null;
             if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
                 // 费项金额为0，表示未产生交易，不处理
                 continue;
@@ -342,7 +345,6 @@ public class OrderReconCompare {
                 queryWrapper.eq("recon_status", "02");
             }
             List<ReGalleryPlatData> reGalleryPlatDataList = reGalleryPlatDataService.list(queryWrapper);
-            OrderReconErrDto orderReconErrDto = null;
             if (reGalleryPlatDataList.isEmpty()) {
                 String feeType = orderReconDto.getFeeType();
                 orderReconErrDto = handlerErr(feeType, true, null);
@@ -366,6 +368,7 @@ public class OrderReconCompare {
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
+        // 未对出异常差错，更新对账状态为成功
         if(orderReconErrList.isEmpty()){
             reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
