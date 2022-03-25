@@ -188,11 +188,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		map.put("file_type","01");
 		map.put("bill_date",billDay);
 		reBillRecordLogService.removeByMap(map);
-		Map map1 = new HashMap<>();
-		map1.put("bill_type","05");
-		map1.put("file_type","01");
-		map1.put("bill_date",billDay);
-		reBillRecordLogService.removeByMap(map1);
 		//删除机构对账单文件表内容
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		reOrganBillFileLogMapper.removeReOrganBillFileLog(fmt.format(billDay));
