@@ -5,5 +5,5 @@ import com.sunyard.woopay.data.entity.ReBillRecordLog;
 
 public interface AccountingStatisticsService{
 
-	void accountStatistics();
+	void accountStatistics(String billTime,String reconTime);
 }
