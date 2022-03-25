@@ -33,4 +33,6 @@ import com.sunyard.woopay.data.entity.ReGalleryRsltDtlError;
 public interface ReGalleryRsltDtlErrorService extends IService<ReGalleryRsltDtlError> {
 
 	Page<ReGalleryRsltDtlErrorRespDto> queryChnCheckAcctErrResultDetailList(Page page, ReGalleryErrReqDto bizContent);
+
+	boolean updateHandlerStatus(ReGalleryRsltDtlError reGalleryRsltDtlError);
 }
