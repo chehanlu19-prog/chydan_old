@@ -503,17 +503,26 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private String mchPayMerchantAmt(ReOrderDtlLog dtlLog){
 		//商家实收：订单应付金额-平台服务费+资方放款金额-收单手续费
 		//订单应付金额
+//		BigDecimal orderPayAmt = dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00");
+//		//平台服务费
+//		BigDecimal platFeeAmt1 = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00");
+//		//资方放款金额
+//		BigDecimal funderPayAmt = dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00");
+//		//收单手续费
+//		BigDecimal galleryAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt():new BigDecimal("0.00");
+//		//拆蛋优惠
+//		BigDecimal orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt():new BigDecimal("0.00");
+//		BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt).subtract(galleryAmt).add(orderSumAjustAmt);
+//		String merchantAmt = orderPayAjustAmt.toString();
+
 		BigDecimal orderPayAmt = dtlLog.getOrderPayAmt()!=null?dtlLog.getOrderPayAmt():new BigDecimal("0.00");
-		//平台服务费
 		BigDecimal platFeeAmt1 = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt():new BigDecimal("0.00");
-		//资方放款金额
 		BigDecimal funderPayAmt = dtlLog.getFunderPayAmt()!=null?dtlLog.getFunderPayAmt():new BigDecimal("0.00");
-		//收单手续费
 		BigDecimal galleryAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt():new BigDecimal("0.00");
-		//拆蛋优惠
 		BigDecimal orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt():new BigDecimal("0.00");
 		BigDecimal orderPayAjustAmt = orderPayAmt.subtract(platFeeAmt1).add(funderPayAmt).subtract(galleryAmt).add(orderSumAjustAmt);
 		String merchantAmt = orderPayAjustAmt.toString();
+
 		return merchantAmt;
 	}
 

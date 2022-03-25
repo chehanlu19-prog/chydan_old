@@ -27,6 +27,7 @@
                   <!--<id property="id" column="id"/>-->
                         <id property="platGalleryDataId" column="plat_gallery_data_id"/>
                         <result property="galleryId" column="GALLERY_ID"/>
+                        <result property="pyerSrcTp" column="pyer_src_tp"/>
                         <result property="processId" column="process_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="orderId" column="order_id"/>
@@ -69,6 +70,7 @@
 		insert into re_gallery_plat_data
 		(
 			GALLERY_ID,
+			pyer_src_tp,
 			order_id,
 			split_id,
 			adjust_id,
@@ -82,6 +84,7 @@
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			GALLERY_ID,
+			pyer_src_tp,
 			order_id,
 			split_id,
 			adjust_id,
@@ -102,6 +105,7 @@
 		insert into re_gallery_plat_data
 		(
 		 	GALLERY_ID,
+			pyer_src_tp,
 			order_id,
 			split_id,
 			adjust_id,
@@ -115,6 +119,7 @@
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			GALLERY_ID,
+			pyer_src_tp,
 			order_id,
 			split_id,
 			adjust_id,
