@@ -68,6 +68,10 @@
                         <result property="refundType" column="refund_type"/>
                         <result property="payType" column="pay_type"/>
                         <result property="prntOrderId" column="prnt_order_id"/>
+                        <result property="platMktAmt" column="plat_mkt_amt"/>
+                        <result property="platMktStatus" column="plat_mkt_status"/>
+                        <result property="merchantMktAmt" column="merchant_mkt_amt"/>
+                        <result property="merchantMktStatus" column="merchant_mkt_status"/>
             </resultMap>
 
 	<select id="getStoreId" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">

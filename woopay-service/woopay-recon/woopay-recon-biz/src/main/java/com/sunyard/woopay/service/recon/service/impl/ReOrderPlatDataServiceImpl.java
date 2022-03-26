@@ -16,17 +16,28 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
 import com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper;
+import com.sunyard.woopay.data.po.OrderLogRefundPo;
 import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,7 +53,14 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	private String orderErrorMsg="";
 
 	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
+
+	@Autowired
 	private ReOrderPlatDataMapper reOrderPlatDataMapper;
+
+	@Autowired
+	private OrderLogAdjustMapper orderLogAdjustMapper;
 
 	@Override
 	public void removeReOrderPlatData(String billDate) {
@@ -64,7 +82,39 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 		}
 		log.info("forSize==="+forSize);
 		for(int i=0;i<forSize;i++){
-			success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDate,num,1000);
+//			success = reOrderPlatDataMapper.insertReOrderPlatDataForOrder(processId,billDate,num,1000);
+			List<ReOrderPlatData> reOrderPlatDataList = new ArrayList<>();
+			// 查询支付订单
+			List<OrderLogPay> orderLogPayList = reOrderPlatDataMapper.pageQueryPayOrderData(billDate,num,1000);
+			for(OrderLogPay orderLogPay : orderLogPayList){
+				// 平台订单数据源
+				ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+				BeanUtils.copyProperties(orderLogPay, reOrderPlatData);
+				reOrderPlatData.setPlatOrderDataId(sequence.nextNo());
+				// 查询订单调整流水
+				QueryWrapper queryWrapper = new QueryWrapper();
+				queryWrapper.eq("order_id", orderLogPay.getOrderId());
+				List<OrderLogAdjust> orderLogAdjustList = orderLogAdjustMapper.selectList(queryWrapper);
+				if(!orderLogAdjustList.isEmpty()){
+					reOrderPlatData.setOrderPayAjustData(JSONUtil.toJsonStr(orderLogAdjustList));
+				}
+				if(orderLogPay.getBizType().equals("00") || orderLogPay.getBizType().equals("01")){
+					reOrderPlatData.setPayType("01");
+					// 支付
+					reOrderPlatData.setOrderType("01");
+				} else {
+					// 还款
+					reOrderPlatData.setOrderType("03");
+				}
+				reOrderPlatData.setTrxPayTime(orderLogPay.getOrderPayTime());
+				reOrderPlatData.setTrxPayCreateTime(orderLogPay.getCreatedTime().toString());
+				reOrderPlatData.setProcessId(processId);
+				reOrderPlatData.setBillDate(billDate);
+				reOrderPlatData.setTxnStatus(orderLogPay.getOrderStatus());
+				reOrderPlatData.setNextReconFlag("0");
+				reOrderPlatDataList.add(reOrderPlatData);
+			}
+			success = reOrderPlatDataMapper.insertBatchSomeColumn(reOrderPlatDataList);
 			num += 1000;
 		}
 		if(success>0){
@@ -89,7 +139,37 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 		}
 		log.info("forSize==="+forSize);
 		for(int i=0;i<forSize;i++){
-			success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDate,num,1000);
+//			success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDate,num,1000);
+			List<ReOrderPlatData> reOrderPlatDataList = new ArrayList<>();
+			// 查询退款订单
+			List<OrderLogRefundPo> orderLogRefundPoList = reOrderPlatDataMapper.pageQueryRefundOrderData(billDate,num,1000);
+			for(OrderLogRefundPo orderLogRefund : orderLogRefundPoList){
+				// 平台订单数据源
+				ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+				BeanUtils.copyProperties(orderLogRefund, reOrderPlatData);
+				reOrderPlatData.setPlatOrderDataId(sequence.nextNo());
+				// 查询订单调整流水
+				QueryWrapper queryWrapper = new QueryWrapper();
+				queryWrapper.eq("order_id", orderLogRefund.getRefundOriOrderId());
+				List<OrderLogAdjust> orderLogAdjustList = orderLogAdjustMapper.selectList(queryWrapper);
+				if(!orderLogAdjustList.isEmpty()){
+					reOrderPlatData.setOrderPayAjustData(JSONUtil.toJsonStr(orderLogAdjustList));
+				}
+				reOrderPlatData.setOrderId(orderLogRefund.getRefundId());
+				reOrderPlatData.setPrntOrderId(orderLogRefund.getPrntRefundId());
+				reOrderPlatData.setOutOrderId(orderLogRefund.getOutRefundId());
+				reOrderPlatData.setOrderPayAmt(orderLogRefund.getOrderShRefundAmt());
+				reOrderPlatData.setSubject(orderLogRefund.getReason());
+				reOrderPlatData.setOrderType("02");
+				reOrderPlatData.setTrxPayTime(orderLogRefund.getRefundTime());
+				reOrderPlatData.setTrxPayCreateTime(orderLogRefund.getCreatedTime().toString());
+				reOrderPlatData.setProcessId(processId);
+				reOrderPlatData.setBillDate(billDate);
+				reOrderPlatData.setTxnStatus(orderLogRefund.getRefundStatus());
+				reOrderPlatData.setNextReconFlag("0");
+				reOrderPlatDataList.add(reOrderPlatData);
+			}
+			success = reOrderPlatDataMapper.insertBatchSomeColumn(reOrderPlatDataList);
 			num += 1000;
 		}
 		if(success>0){
