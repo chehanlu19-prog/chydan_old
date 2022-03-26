@@ -69,15 +69,15 @@ public class TradeSettleManager {
             // 分账结算处理
             R splitOutResult = splitSettle(settleBalanceReqDto);
             if(splitOutResult.isFail()){
-                log.error("退款分账，付款记账数据处理失败，原因：{}", splitOutResult.getMsg());
-                return R.failed("退款分账，付款记账数据处理失败，原因：" + splitOutResult.getMsg());
+                log.error("商户资金结算处理失败，原因：{}", splitOutResult.getMsg());
+                return R.failed("商户资金结算处理失败，原因：" + splitOutResult.getMsg());
             }
-            // TODO 组装返回
-            return R.ok(new SettleBalanceRespDto("S","资金结算成功", BigDecimal.ZERO.toString()));
+            String actualAmt = splitOutResult.getData().toString();
+            return R.ok(new SettleBalanceRespDto("S","资金结算成功", actualAmt));
 
         } catch (Exception e) {
-            log.error("资金分账申请，处理异常失败！！！", e);
-            return R.failed("资金分账申请，处理异常失败！！！");
+            log.error("商户资金结算，处理异常失败！！！", e);
+            return R.failed("商户资金结算，处理异常失败！！！");
         }
     }
 
@@ -109,14 +109,16 @@ public class TradeSettleManager {
             }
             // 校验出账电子账簿可用余额是否满足
             AcctInfoElecBook payElecBook = r1.getData();
-            if(payElecBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1){
+            if(payElecBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 0){
                 log.error("电子账簿可用余额资金不足，无法进行结算！【"+payElecBook.getBookNo()+"】");
                 return R.failed("电子账簿可用余额资金不足，无法进行结算！【"+payElecBook.getBookNo()+"】");
             }
             // 应结分账金额
             BigDecimal splitAmt = new BigDecimal(settleBalanceReqDto.getShouldSettleAmount());
-            // 在途账簿，可用余额大于结算金额
-            if(payElecBook.getUsableAmt().compareTo(splitAmt) == 1) {
+            // 实结金额
+            BigDecimal actualAmt = BigDecimal.ZERO;
+            // 在途账簿，可用余额大于等于结算金额
+            if(payElecBook.getUsableAmt().compareTo(splitAmt) > -1) {
                 log.info("在途账簿，满足结算金额，扣除：{} 元", splitAmt);
                 AcctLogTrade acctLogTrade2 = packAcctLogTrade(settleBalanceReqDto,payElecBook,AcctDrctnEnum.OUT.getCode(),splitAmt);
                 acctLogTrades.add(acctLogTrade2);
@@ -127,6 +129,7 @@ public class TradeSettleManager {
                 outAcctInfoMain.setAcctNo(payElecBook.getAcctNo());
                 outAcctInfoMain.setUsableAmt(splitAmt);
                 outMainList.add(outAcctInfoMain);
+                actualAmt = splitAmt;
             } else if(payElecBook.getUsableAmt().compareTo(BigDecimal.ZERO) == 1) {
                 log.info("在途账簿，只满足部分结算金额，扣除：{} 元", payElecBook.getUsableAmt());
                 AcctLogTrade acctLogTrade2 = packAcctLogTrade(settleBalanceReqDto,payElecBook,AcctDrctnEnum.OUT.getCode(),payElecBook.getUsableAmt());
@@ -138,6 +141,7 @@ public class TradeSettleManager {
                 outAcctInfoMain.setAcctNo(payElecBook.getAcctNo());
                 outAcctInfoMain.setUsableAmt(payElecBook.getUsableAmt());
                 outMainList.add(outAcctInfoMain);
+                actualAmt = payElecBook.getUsableAmt();
             }
             // 收款电子账簿
             AcctInfoElecBook recvElecBook = r2.getData();
@@ -152,7 +156,7 @@ public class TradeSettleManager {
 
             // 更新处理资金分账结果，登记账务流水
             acctSplitService.spilt(acctLogTrades, inMainList, outMainList, inBookList, outBookList);
-            return R.ok();
+            return R.ok(actualAmt);
 
         } catch (Exception e) {
             log.error("资金结算分账申请，处理异常失败！！！", e);

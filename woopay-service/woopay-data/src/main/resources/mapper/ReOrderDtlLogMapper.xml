@@ -81,15 +81,12 @@
             FROM re_order_dtl_log a
             <where>
                   ((a.prnt_order_id IS NULL AND a.order_type = '01') or (a.prnt_order_id != a.order_id AND a.order_type = '02') or (a.prnt_order_id = a.order_id AND a.order_type = '03'))
-                  and handler_status!='04'
+                  and a.handler_status!='04'
                   <if test="bizContent.reconStartDate!=null and bizContent.reconStartDate!=''">
                         and a.bill_date &gt;= #{bizContent.reconStartDate}
                   </if>
                   <if test="bizContent.reconEndDate!=null and bizContent.reconEndDate!=''">
                         and a.bill_date &lt;= #{bizContent.reconEndDate}
-                  </if>
-                  <if test="bizContent.galleryDtlErrId!=null and bizContent.galleryDtlErrId!=''">
-                        and a.gallery_dtl_err_id = #{bizContent.galleryDtlErrId}
                   </if>
                   <if test="bizContent.processId!=null and bizContent.processId!=''">
                         and a.process_id = #{bizContent.processId}
