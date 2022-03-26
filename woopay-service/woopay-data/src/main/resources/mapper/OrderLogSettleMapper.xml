@@ -39,4 +39,10 @@
                         <result property="ext2" column="ext2"/>
                         <result property="ext3" column="ext3"/>
             </resultMap>
+
+      <select id="findOne" resultType="com.sunyard.woopay.data.entity.OrderLogSettle">
+            SELECT *
+            FROM order_log_settle
+            where organ_id=#{organId} and bill_date=#{billDate}
+      </select>
 </mapper>

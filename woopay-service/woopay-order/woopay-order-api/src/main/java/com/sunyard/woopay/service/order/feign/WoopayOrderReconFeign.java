@@ -23,7 +23,7 @@ public interface WoopayOrderReconFeign {
     R<Boolean> actualRecon(@RequestParam("reconDate") String reconDate, @RequestHeader(SecurityConstants.FROM) String from);
 
     @RequestMapping(value = "/orderlogsettle/findOne")
-    OrderLogSettle findOne(@RequestParam("organId") String organId, @RequestParam("billDate") String billDate, @RequestHeader(SecurityConstants.FROM) String from);
+    R<OrderLogSettle> findOne(@RequestParam("organId") String organId, @RequestParam("billDate") String billDate, @RequestHeader(SecurityConstants.FROM) String from);
 
     @RequestMapping(value = "/orderlogsettle/calc/inAmt")
     R<CollectionPo> calcInAmt(@RequestParam("organId") String organId, @RequestParam("billDate") String billDate, @RequestHeader(SecurityConstants.FROM) String from);

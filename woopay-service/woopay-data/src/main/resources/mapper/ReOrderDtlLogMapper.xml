@@ -75,4 +75,39 @@
 		where order_type != '03' and bill_date =#{billDate} and merchant_id = #{merchantId}
 		group by store_id,store_name,merchant_id
 	</select>
+
+      <select id="queryReOrderDtlErrLogList" resultType="com.sunyard.woopay.data.dto.resp.ReOrderDtlLogRespDto">
+            SELECT a.*
+            FROM re_order_dtl_log a
+            <where>
+                  ((a.prnt_order_id IS NULL AND a.order_type = '01') or (a.prnt_order_id != a.order_id AND a.order_type = '02') or (a.prnt_order_id = a.order_id AND a.order_type = '03'))
+                  and a.handler_status!='04'
+                  <if test="bizContent.reconStartDate!=null and bizContent.reconStartDate!=''">
+                        and a.bill_date &gt;= #{bizContent.reconStartDate}
+                  </if>
+                  <if test="bizContent.reconEndDate!=null and bizContent.reconEndDate!=''">
+                        and a.bill_date &lt;= #{bizContent.reconEndDate}
+                  </if>
+                  <if test="bizContent.processId!=null and bizContent.processId!=''">
+                        and a.process_id = #{bizContent.processId}
+                  </if>
+                  <if test="bizContent.handlerStatus!=null and bizContent.handlerStatus!=''">
+                        and a.handler_status = #{bizContent.handlerStatus}
+                  </if>
+                  <if test="bizContent.merchantId!=null and bizContent.merchantId!=''">
+                        and a.merchant_id = #{bizContent.merchantId}
+                  </if>
+                  <if test="bizContent.funderId!=null and bizContent.funderId!=''">
+                        and a.funder_id = #{bizContent.funderId}
+                  </if>
+                  <if test="bizContent.orderType!=null and bizContent.orderType!=''">
+                        and a.order_type = #{bizContent.orderType}
+                  </if>
+                  <if test="bizContent.orderId!=null and bizContent.orderId!=''">
+                        and a.order_id = #{bizContent.orderId}
+                  </if>
+
+            </where>
+            ORDER BY a.created_time DESC
+      </select>
 </mapper>
