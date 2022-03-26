@@ -18,7 +18,9 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.po.OrderLogRefundPo;
 import com.sunyard.woopay.data.po.ReOrderPlatDataPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -48,5 +50,22 @@ public interface ReOrderPlatDataMapper extends WoopayBaseMapper<ReOrderPlatData>
 
 	List<ReOrderPlatDataPo> pageQueryPlatData(@Param("pageSize") int pageSize, @Param("startIndex") int startIndex, @Param("processId") String processId, @Param("nextReconFlag") String nextReconFlag);
 
+	/**
+	 * 查询支付订单数据
+	 * @param billDay
+	 * @param pageOne
+	 * @param pageTwo
+	 * @return
+	 */
+	List<OrderLogPay> pageQueryPayOrderData(@Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
+
+	/**
+	 * 查询退款订单数据
+	 * @param billDay
+	 * @param pageOne
+	 * @param pageTwo
+	 * @return
+	 */
+	List<OrderLogRefundPo> pageQueryRefundOrderData(@Param("billDay") String billDay, @Param("pageOne") int pageOne, @Param("pageTwo") int pageTwo);
 
 }

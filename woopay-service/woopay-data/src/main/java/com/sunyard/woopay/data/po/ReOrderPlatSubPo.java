@@ -275,4 +275,10 @@ public class ReOrderPlatSubPo {
      */
     @ApiModelProperty(value="交易创建时间")
     private LocalDateTime trxPayCreateTime;
+
+    /**
+     * 订单调整数据
+     */
+    @ApiModelProperty(value="订单调整数据")
+    private Object orderPayAjustData;
 }
