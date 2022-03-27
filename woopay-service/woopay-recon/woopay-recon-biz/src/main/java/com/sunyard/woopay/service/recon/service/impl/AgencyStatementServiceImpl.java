@@ -568,9 +568,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		mchQuery2.eq("organ_id",orderDtlLog.getOrganId());
 		mchQuery2.eq("bill_date",billDate);
 		ReStatisticsMch mch = reStatisticsMchService.getOne(mchQuery2);
-		robFLog.setPayAmt(mch.getPayOrderSumAmt());
-		robFLog.setRefundAmt(mch.getRefOrderSumAmt());
-
+		robFLog.setPayAmt(mch.getPayActualAmt());
+		robFLog.setRefundAmt(mch.getRefActualAmt());
+		robFLog.setActAmt(mch.getPayActualAmt().subtract(mch.getRefActualAmt()));
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}

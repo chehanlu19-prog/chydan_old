@@ -36,7 +36,7 @@
 		<result property="refundAmt" column="refund_amt"/>
 		<result property="mktCnt" column="mkt_cnt"/>
 		<result property="mktAmt" column="mkt_amt"/>
-	    <result property="mActAmt" column="m_act_amt"/>
+	    <result property="actAmt" column="act_amt"/>
 		<result property="billFileId" column="bill_file_id"/>
 		<result property="billFileName" column="bill_file_name"/>
 		<result property="createdTime" column="created_time"/>
@@ -44,7 +44,7 @@
   </resultMap>
 
 	<select id="transReportTrendqQueryList" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
-		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,m_act_amt
+		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,act_amt
 		FROM re_organ_bill_file_log
 		<where>
 			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
