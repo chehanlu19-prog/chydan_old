@@ -213,4 +213,26 @@
 		SELECT count(1) as COUNT, sum(IFNULL(PAY_ORDER_SUM_AMT, 0)-IFNULL(PAY_REFUND_PRE_AMT, 0)-IFNULL(PAY_PLAT_FEE_AMT, 0)-IFNULL(PAY_GALLERY_FEE_AMT, 0)) as SUM_AMT FROM re_statistics_mch where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
 	</select>
 
+	<!--交易统计-->
+	<select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
+		SELECT
+			sum(IFNULL(pay_gallery_fee_amt, 0)-IFNULL(ref_gallery_fee_amt, 0) as galleryFeeAmt,
+			sum(IFNULL(pay_plat_fee_amt, 0)-IFNULL(ref_plat_fee_amt, 0) as platFeeAmt
+		FROM re_statistics_mch
+		<where>
+			<if test="bizContent.billStartDate!=null and bizContent.billStartDate!=''">
+				and bill_date &gt;= #{bizContent.billStartDate}
+			</if>
+			<if test="bizContent.billEndDate!=null and bizContent.billEndDate!=''">
+				and bill_date &lt;= #{bizContent.billEndDate}
+			</if>
+			<if test="bizContent.billDate!=null and bizContent.billDate!=''">
+				and bill_date = #{bizContent.billDate}
+			</if>
+			<if test="bizContent.organId!=null and bizContent.organId!=''">
+				and organ_id = #{bizContent.organId}
+			</if>
+		</where>
+	</select>
+
 </mapper>

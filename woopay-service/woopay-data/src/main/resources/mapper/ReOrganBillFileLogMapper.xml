@@ -136,4 +136,27 @@
 	<select id="sumTotalAmt" resultType="int">
 		select IFNULL(sum(pay_amt) - sum(refund_amt),0) from re_organ_bill_file_log where  bill_date = #{billDate}
 	</select>
+
+	<!--交易统计-->
+	<select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
+		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,act_amt
+		FROM re_organ_bill_file_log
+		<where>
+			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
+				and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
+			</if>
+			<if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">
+				and bill_date &lt;= #{reOrganFileLogReqDto.billEndDate}
+			</if>
+			<if test="reOrganFileLogReqDto.billDate!=null and reOrganFileLogReqDto.billDate!=''">
+				and bill_date = #{reOrganFileLogReqDto.billDate}
+			</if>
+			<if test="reOrganFileLogReqDto.organId!=null and reOrganFileLogReqDto.organId!=''">
+				and organ_id = #{reOrganFileLogReqDto.organId}
+			</if>
+			and file_type = '01'
+		</where>
+		ORDER BY created_time DESC
+	</select>
+
 </mapper>
