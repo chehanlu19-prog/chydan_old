@@ -84,7 +84,6 @@
 			process_id,bill_date,order_type,is_gallery_re)
 		select
 			GALLERY_ID,
-			pyer_src_tp,
 			(case when split_type ='03' then pyer_src_tp
 			when split_type ='06' then pyee_src_tp else null
 			end),
