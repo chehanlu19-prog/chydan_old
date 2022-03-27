@@ -61,7 +61,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 		//获取对应商户ID
 
 		List<CoreOrganInfo> coreOrganInfos = coreOrganInfoMapper.queryStatisticalOrderId("M");
-		boolean success = false;
+		boolean success = true;
 		for(CoreOrganInfo organInfo:coreOrganInfos){
 			List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate, organInfo.getOrganId());
 			for(ReOrderDtlLog info:storeIds){
@@ -119,8 +119,8 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				mch.setRefActualAmt(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
 				mch.setRefPlatMktAmt(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
 				mch.setRefMchMktAmt(new BigDecimal(refMchMktAmt));
-				if(super.save(mch)){
-					success = true;
+				if(!super.save(mch)){
+					success = false;
 				}
 			}
 		}
