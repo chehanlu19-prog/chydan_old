@@ -85,6 +85,9 @@
 		select
 			GALLERY_ID,
 			pyer_src_tp,
+			(case when split_type ='03' then pyer_src_tp
+			when split_type ='06' then pyee_src_tp else null
+			end),
 			order_id,
 			split_id,
 			adjust_id,
