@@ -94,6 +94,8 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				reProcessDtlLogService.save(dtlLog);//商户账务统计
 				dtlLog.setProgress("40");
 				reProcessDtlLogService.save(dtlLog);//平台账务统计*/
+				//删除账务统计数据
+				removeAccountStatiscics(Log.getBillDate());
 				//进行账务统计
 				accountFundMchPlat(Log.getBillDate().format(fmt),Log.getProcessId(),Log);
 			} else if("40".equals(Log.getProcessNode()) && "03".equals(Log.getProcessStatus())){
