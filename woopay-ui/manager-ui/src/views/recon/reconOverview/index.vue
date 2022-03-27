@@ -16,7 +16,7 @@
       <div class="amount-list">
         <div class="amount-item">
           <div class="amount">
-            <div class="label">收款订单金额</div>
+            <div class="label">商家实收金额</div>
             <div class="value">{{statisticsData.payAmt | changePrice}}<span>元</span></div>
           </div>
           <div class="count">
@@ -26,7 +26,7 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">商家实收金额</div>
+            <div class="label">通道手续费金额</div>
             <div class="value">{{statisticsData.mActAmt | changePrice}}<span>元</span></div>
           </div>
           <!-- <div class="count">
@@ -46,7 +46,7 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">商家营销金额</div>
+            <div class="label">平台服务费金额</div>
             <div class="value">{{statisticsData.mktAmt | changePrice}}<span>元</span></div>
           </div>
           <!-- <div class="count">

@@ -102,7 +102,7 @@
 			<if test="refundAmt != null" >refund_amt,</if>
 			<if test="mktCnt != null" >mkt_cnt,</if>
 			<if test="mktAmt != null" >mkt_amt,</if>
-			<if test="mActAmt != null" >m_act_amt,</if>
+			<if test="actAmt != null" >act_amt,</if>
 			<if test="billFileId != null" >bill_file_id,</if>
 			<if test="billFileName != null" >bill_file_name,</if>
 			<if test="createdTime != null" >created_time,</if>
@@ -121,7 +121,7 @@
 			<if test="refundAmt != null" >#{refundAmt},</if>
 			<if test="mktCnt != null" >#{mktCnt},</if>
 			<if test="mktAmt != null" >#{mktAmt},</if>
-			<if test="mActAmt != null" >#{mActAmt},</if>
+			<if test="actAmt != null" >#{actAmt},</if>
 			<if test="billFileId != null" >#{billFileId},</if>
 			<if test="billFileName != null" >#{billFileName},</if>
 			<if test="createdTime != null" >#{createdTime},</if>
