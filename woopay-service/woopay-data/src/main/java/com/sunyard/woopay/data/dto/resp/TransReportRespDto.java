@@ -55,7 +55,7 @@ public class TransReportRespDto {
 	/**
 	 * 商户实收汇总金额
 	 */
-	private String mActAmt;
+	private String actAmt;
 
 
 
