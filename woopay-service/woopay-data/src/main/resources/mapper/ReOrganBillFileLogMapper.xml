@@ -134,6 +134,6 @@
 	</delete>
 
 	<select id="sumTotalAmt" resultType="int">
-		select sum(pay_amt) - sum(refund_amt) from re_organ_bill_file_log where  bill_date = #{billDate}
+		select IFNULL(sum(pay_amt) - sum(refund_amt),0) from re_organ_bill_file_log where  bill_date = #{billDate}
 	</select>
 </mapper>
