@@ -568,10 +568,21 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		QueryWrapper mchQuery2 = new QueryWrapper();
 		mchQuery2.eq("organ_id",orderDtlLog.getOrganId());
 		mchQuery2.eq("bill_date",billDate);
-		ReStatisticsMch mch = reStatisticsMchService.getOne(mchQuery2);
-		robFLog.setPayAmt(mch.getPayActualAmt());
+		List<ReStatisticsMch> mch = reStatisticsMchService.list(mchQuery2);
+		BigDecimal payAmt = new BigDecimal(0);
+		BigDecimal refundAmt = new BigDecimal(0);
+		BigDecimal actAmt = new BigDecimal(0);
+		for(ReStatisticsMch reStatisticsMch : mch){
+			payAmt = payAmt.add(reStatisticsMch.getPayOrderSumAmt());
+			refundAmt = refundAmt.add(reStatisticsMch.getRefOrderSumAmt());
+			actAmt = actAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
+		}
+	/*	robFLog.setPayAmt(mch.getPayActualAmt());
 		robFLog.setRefundAmt(mch.getRefActualAmt());
-		robFLog.setActAmt(mch.getPayActualAmt().subtract(mch.getRefActualAmt()));
+		robFLog.setActAmt(mch.getPayActualAmt().subtract(mch.getRefActualAmt()));*/
+		robFLog.setPayAmt(payAmt);
+		robFLog.setRefundAmt(refundAmt);
+		robFLog.setActAmt(actAmt);
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}
