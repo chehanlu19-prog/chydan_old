@@ -69,25 +69,25 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				String payPlatFeeAmt = statisticsMchMapper.getPayPlatFeeAmt(info.getStoreId(),billDate);
 				//通道手续费
 				String galleryFeeAmt = statisticsMchMapper.getPayGalleryFeeAmt(info.getStoreId(),billDate);
-				// TODO 商家实收金额 = 商家实收金额+退款备付金
+				//商家实收金额 = 商家实收金额+退款备付金
 				String payActualAmt = statisticsMchMapper.getPayActualAmt(info.getStoreId(),billDate);
 				//退款备付金
 				String payRefundPreAmt = statisticsMchMapper.getPayRefundPreAmt(info.getStoreId(),billDate);
 				//拆蛋优惠
 				String payPlatMktAmt = statisticsMchMapper.getPayPlatMktAmt(info.getStoreId(),billDate);
-				//TODO 商家支付优惠
-				String payMchMktAmt = "0.00";
+				//商家支付优惠
+				String payMchMktAmt = statisticsMchMapper.getPayMchMktAmt(info.getStoreId(),billDate);
 				//退平台服务费
 				String refPlatFeeAmt = statisticsMchMapper.getRefPlatFeeAmt(info.getStoreId(),billDate);
 				//退通道手续费
 				String refGalleryFeeAmt = statisticsMchMapper.getRefGalleryFeeAmt(info.getStoreId(),billDate);
-				// TODO 商家实退金额 = 订单总金额- 通道手续费
+				// 商家实退金额 = 订单总金额 - 通道手续费
 				String refActualAmt = statisticsMchMapper.getRefActualAmt(info.getStoreId(),billDate);
 				//退拆蛋优惠
 				String refPlatMktAmt = statisticsMchMapper.getRefPlatMktAmt(info.getStoreId(),billDate);
 				//退商家优惠
-				String refMchMktAmt = "0.00";
-				// TODO 支付总金额 = 平台服务费 + 通道手续费 + 商家实收金额
+				String refMchMktAmt = statisticsMchMapper.getRefMchMktAmt(info.getStoreId(),billDate);
+				// 支付总金额
 				String payOrderSumAmt = statisticsMchMapper.getPayOrderSumAmt(info.getStoreId(),billDate);
 				/*BigDecimal payOrderSumAmt = new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00").add(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
 				payOrderSumAmt = payOrderSumAmt.add(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));*/
