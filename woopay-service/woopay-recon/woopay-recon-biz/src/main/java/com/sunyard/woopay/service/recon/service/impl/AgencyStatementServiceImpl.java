@@ -175,6 +175,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
 			}
 		} catch (Exception e){
+			log.error("机构对账单生成异常失败！！！", e);
 			updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
 			updateReProcessLog(processLog.getProcessId(),"03");
 			//发送异常至消息中心
