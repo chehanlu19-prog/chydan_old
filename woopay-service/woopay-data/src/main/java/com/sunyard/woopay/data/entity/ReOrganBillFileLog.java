@@ -118,7 +118,7 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
 	 * 实收汇总金额
 	 */
 	@ApiModelProperty(value="实收汇总金额")
-	private BigDecimal mActAmt;
+	private BigDecimal actAmt;
 
     /**
      * 文件编号
