@@ -112,10 +112,10 @@
 		select IFNULL(sum(merchant_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type =='01'
+				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='01'
 			</when>
 			<otherwise>
-				where bill_date=#{billDate} and STORE_ID is null and order_type =='01'
+				where bill_date=#{billDate} and STORE_ID is null and order_type ='01'
 			</otherwise>
 		</choose>
 	</select>
