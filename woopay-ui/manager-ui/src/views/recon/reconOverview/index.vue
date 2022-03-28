@@ -16,7 +16,7 @@
       <div class="amount-list">
         <div class="amount-item">
           <div class="amount">
-            <div class="label">收款订单金额</div>
+            <div class="label">商家实收金额</div>
             <div class="value">{{statisticsData.payAmt | changePrice}}<span>元</span></div>
           </div>
           <div class="count">
@@ -26,8 +26,8 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">商家实收金额</div>
-            <div class="value">{{statisticsData.mActAmt | changePrice}}<span>元</span></div>
+            <div class="label">通道手续费金额</div>
+            <div class="value">{{statisticsData.galleryFeeAmt | changePrice}}<span>元</span></div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
@@ -46,8 +46,8 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">商家营销金额</div>
-            <div class="value">{{statisticsData.mktAmt | changePrice}}<span>元</span></div>
+            <div class="label">平台服务费金额</div>
+            <div class="value">{{statisticsData.platFeeAmt | changePrice}}<span>元</span></div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
@@ -80,6 +80,7 @@
 
 <script>
 import {fetchList} from '@/api/recon/reconOverview'
+import {statistics} from '@/api/recon/reconOverview'
 import {changePrice} from '@/filters/index'
 import ECharts from 'vue-echarts'
 import 'echarts/lib/chart/line'
@@ -184,7 +185,7 @@ export default {
         if(obj[item]){
           arr0.push(obj[item].payAmt||'0')
           arr1.push(obj[item].refundAmt||'0')
-          arr2.push(obj[item].mActAmt||'0')
+          arr2.push(obj[item].actAmt||'0')
         }else{
           arr0.push('0')
           arr1.push('0')
@@ -238,7 +239,7 @@ export default {
       const params = {
         billDate:this.changeDateType(this.billDate)
       }
-      fetchList(params).then(response => {
+      statistics(params).then(response => {
         if(response.data.data.length){
           this.statisticsData = response.data.data[0]
         }else{

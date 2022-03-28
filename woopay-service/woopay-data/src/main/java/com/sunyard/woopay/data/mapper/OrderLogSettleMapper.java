@@ -20,6 +20,7 @@ package com.sunyard.woopay.data.mapper;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderLogSettle;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 结算日志表
@@ -30,4 +31,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface OrderLogSettleMapper extends WoopayBaseMapper<OrderLogSettle> {
 
+    OrderLogSettle findOne(@Param("organId") String organId, @Param("billDate") String billDate);
 }

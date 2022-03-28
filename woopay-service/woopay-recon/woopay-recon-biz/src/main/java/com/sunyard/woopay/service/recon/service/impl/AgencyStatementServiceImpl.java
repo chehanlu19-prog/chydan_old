@@ -120,6 +120,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				/*dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setProgress("50");
 				reProcessDtlLogService.save(dtlLog);*///商户机构对账单生成-明细
+				//删除对账单生成记录
+				deleteForFileLog(processLog.getBillDate());
 				//进行对账单生成
 				agencyStatement(processLog, processLog.getBillDate());
 			} else if ("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())) {
@@ -175,6 +177,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
 			}
 		} catch (Exception e){
+			log.error("机构对账单生成异常失败！！！", e);
 			updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
 			updateReProcessLog(processLog.getProcessId(),"03");
 			//发送异常至消息中心
@@ -224,17 +227,24 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			QueryWrapper wrapper = new QueryWrapper();
 			wrapper.eq("bill_date",billDate);
 			wrapper.eq("merchant_id",orderDtlLog.getOrganId());
-			wrapper.apply("(order_id = prnt_order_id and order_type='02' or order_type='01')","");
+			wrapper.apply("(order_type='01' or (order_id = prnt_order_id and order_type='02'))","");
 			List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
 			String trxPayCreateTime = "";
 			//明细
 			for(ReOrderDtlLog dtlLog:mchList){
 				List<String> mchLists = new ArrayList<>();
 				//拆蛋交易号
-				mchLists.add(dtlLog.getOrderId());
-				//商户订单号
+				//mchLists.add(dtlLog.getOrderId());
 				if("02".equals(dtlLog.getOrderType())){
 					mchLists.add(dtlLog.getRefundOriOrderId());
+				} else {
+					mchLists.add(dtlLog.getOrderId());
+				}
+				//商户订单号
+				if("02".equals(dtlLog.getOrderType())){
+					OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());
+					mchLists.add(logPay.getOutOrderId()!=null?logPay.getOutOrderId():"");
+					//mchLists.add(dtlLog.getRefundOriOrderId());
 				} else {
 					String outOrderId = dtlLog.getOutOrderId()!=null?dtlLog.getOutOrderId():"";
 					mchLists.add(outOrderId);
@@ -242,15 +252,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//业务类型
 				if("01".equals(dtlLog.getOrderType())){
 					mchLists.add("支付");
-				}
-				if("02".equals(dtlLog.getOrderType())){
+				}else if ("02".equals(dtlLog.getOrderType())){
 					mchLists.add("退款");
-				}
-				if("03".equals(dtlLog.getOrderType())){
-					mchLists.add("还款");
-				}
-				if("04".equals(dtlLog.getOrderType())){
-					mchLists.add("退还款");
 				}
 				//商品名称
 				if("02".equals(dtlLog.getOrderType())){
@@ -260,11 +263,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					mchLists.add(dtlLog.getSubject());
 				}
 				//交易状态
-				if("01".equals(dtlLog.getOrderType()) || "03".equals(dtlLog.getOrderType())){
+				if("01".equals(dtlLog.getOrderType())){
 					if("3".equals(dtlLog.getTxnStatus()) || "7".equals(dtlLog.getTxnStatus()) || "6".equals(dtlLog.getTxnStatus())){
 						mchLists.add("成功");
 					}
-				} else if("02".equals(dtlLog.getOrderType()) || "04".equals(dtlLog.getOrderType())){
+				} else if("02".equals(dtlLog.getOrderType())){
 					if("3".equals(dtlLog.getTxnStatus())){
 						mchLists.add("成功");
 					}
@@ -303,15 +306,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//商家实收：订单应付金额-平台服务费+资方放款金额-收单手续费
 				String merchantAmt = "";
 				if("01".equals(dtlLog.getOrderType())){
-					merchantAmt = mchPayMerchantAmt(dtlLog);
+					merchantAmt = String.valueOf(dtlLog.getMerchantActualAmt().add(dtlLog.getRefundPreAmt())) ;
 				} else if("02".equals(dtlLog.getOrderType())){
-					merchantAmt = mchReMerchantAmt(dtlLog);
+					//merchantAmt = mchReMerchantAmt(dtlLog);
+					merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(dtlLog.getGalleryFeeAmt()));
 				}
 				//收单手续费
 				String galleryFeeAmt = dtlLog.getGalleryFeeAmt()!=null?dtlLog.getGalleryFeeAmt().toString():"0.00";
 				//平台服务费-退款默认0
 				String platFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
-				if("02".equals(dtlLog.getOrderType()) || "04".equals(dtlLog.getOrderType())){
+				if("02".equals(dtlLog.getOrderType())){
 					orderSumAmt = "-"+orderSumAmt;
 					merchantAmt = "-"+merchantAmt;
 					galleryFeeAmt = "-"+galleryFeeAmt;
@@ -324,7 +328,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//拆蛋优惠
 				BigDecimal orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt():new BigDecimal("0.00");
 				String orderSumAjustAmt1 = orderSumAjustAmt.toString();
-				if("02".equals(dtlLog.getOrderType()) || "04".equals(dtlLog.getOrderType())){
+				if("02".equals(dtlLog.getOrderType())){
 					orderSumAjustAmt1 = "-" + orderSumAjustAmt1;
 				}
 				mchLists.add(orderSumAjustAmt1);
@@ -371,7 +375,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//交易订单总笔数
 				QueryWrapper mchQuery = new QueryWrapper();
 				mchQuery.eq("store_id",store.getStoreId());
-				mchQuery.ne("order_type","01");
+				mchQuery.eq("order_type","01");
 				mchQuery.eq("bill_date",billDate);
 				payCnt = reOrderDtlLogService.count(mchQuery);
 				mchLists.add(String.valueOf(payCnt));
@@ -551,25 +555,37 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 		QueryWrapper mchQuery = new QueryWrapper();
 		mchQuery.eq("merchant_id",orderDtlLog.getOrganId());
-		mchQuery.ne("order_type","01");
+		mchQuery.eq("order_type","01");
 		mchQuery.eq("bill_date",billDate);
 		int billPayCnt = reOrderDtlLogService.count(mchQuery);
 		robFLog.setPayCnt(String.valueOf(billPayCnt));
 
 		QueryWrapper mchQuery1 = new QueryWrapper();
 		mchQuery1.eq("merchant_id",orderDtlLog.getOrganId());
-		mchQuery1.ne("order_type","01");
+		mchQuery1.eq("order_type","02");
 		mchQuery1.eq("bill_date",billDate);
+		mchQuery1.apply("order_id = prnt_order_id","");
 		int billRefundCnt = reOrderDtlLogService.count(mchQuery1);
 		robFLog.setRefundCnt(String.valueOf(billRefundCnt));
 
 		QueryWrapper mchQuery2 = new QueryWrapper();
 		mchQuery2.eq("organ_id",orderDtlLog.getOrganId());
 		mchQuery2.eq("bill_date",billDate);
-		ReStatisticsMch mch = reStatisticsMchService.getOne(mchQuery2);
-		robFLog.setPayAmt(mch.getPayOrderSumAmt());
-		robFLog.setRefundAmt(mch.getRefOrderSumAmt());
-
+		List<ReStatisticsMch> mch = reStatisticsMchService.list(mchQuery2);
+		BigDecimal payAmt = new BigDecimal(0);
+		BigDecimal refundAmt = new BigDecimal(0);
+		BigDecimal actAmt = new BigDecimal(0);
+		for(ReStatisticsMch reStatisticsMch : mch){
+			payAmt = payAmt.add(reStatisticsMch.getPayActualAmt());
+			refundAmt = refundAmt.add(reStatisticsMch.getRefActualAmt());
+			actAmt = actAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
+		}
+	/*	robFLog.setPayAmt(mch.getPayActualAmt());
+		robFLog.setRefundAmt(mch.getRefActualAmt());
+		robFLog.setActAmt(mch.getPayActualAmt().subtract(mch.getRefActualAmt()));*/
+		robFLog.setPayAmt(payAmt);
+		robFLog.setRefundAmt(refundAmt);
+		robFLog.setActAmt(actAmt);
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}

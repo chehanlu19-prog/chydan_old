@@ -282,4 +282,10 @@ public class ReOrderPlatDataPo  {
      */
     @ApiModelProperty(value="子单明细数据")
     private List<ReOrderPlatSubPo> reOrderPlatSubPos;
+
+    /**
+     * 订单调整数据
+     */
+    @ApiModelProperty(value="订单调整数据")
+    private Object orderPayAjustData;
 }

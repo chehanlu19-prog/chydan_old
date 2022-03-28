@@ -18,12 +18,12 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
+import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
 import com.sunyard.woopay.data.entity.ReStatisticsMch;
 import com.sunyard.woopay.data.po.CollectionPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import java.math.BigDecimal;
 
 /**
  * 商户账务统计数据表
@@ -62,4 +62,6 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	String getRefOrderSumAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 
 	CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
+
+	TransReportRespDto calcFeeAmt(@Param("bizContent")ReOrganFileLogReqDto bizContent);
 }

@@ -117,4 +117,17 @@ public class ReconController {
 		orderReconSchedule.orderReconTaskHandler();
 	}
 
+	@Autowired
+	private TravelToBalanceSchedule travelToBalanceSchedule;
+
+	/**
+	 * 商户资金结算
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户资金结算", notes = "商户资金结算")
+	@RequestMapping("/travelToBalanceSchedule")
+	public void travelToBalanceSchedule() {
+		travelToBalanceSchedule.travelToBalanceHandler();
+	}
+
 }

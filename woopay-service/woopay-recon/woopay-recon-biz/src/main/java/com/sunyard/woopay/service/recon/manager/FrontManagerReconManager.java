@@ -8,20 +8,15 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.*;
-import com.sunyard.woopay.data.dto.resp.ReGalleryRsltDtlErrorRespDto;
-import com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto;
-import com.sunyard.woopay.data.dto.resp.ReProcessRespDto;
-import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
+import com.sunyard.woopay.data.dto.resp.*;
 import com.sunyard.woopay.data.entity.*;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
-import com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper;
-import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
+import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
 import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.service.recon.exception.BoaException;
 import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlErrorService;
 import com.sunyard.woopay.service.recon.service.ReHandlerErrorLogService;
+import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReconFileService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +60,12 @@ public class FrontManagerReconManager {
 
 	@Autowired
 	private CoreOrganInfoMapper coreOrganInfoMapper;
+
+	@Autowired
+	private ReOrderDtlLogService reOrderDtlLogService;
+
+	@Autowired
+	private ReStatisticsMchMapper reStatisticsMchMapper;
 
 
 
@@ -143,16 +144,8 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public IPage<ReOrderDtlLog> queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
+	public IPage<ReOrderDtlLogRespDto> queryOrderCheckAcctErrResultDetailList(Page page, ReOrderDtlLogReqDto bizContent) {
 		CoreOrganInfo coreOrganInfo = null;
-		QueryWrapper queryWrapper=new QueryWrapper();
-		queryWrapper.eq(StringUtils.isNotEmpty(bizContent.getProcessId()),"process_id",bizContent.getProcessId())
-				.ge(StringUtils.isNotEmpty(bizContent.getReconStartDate()),"bill_date",bizContent.getReconStartDate())
-				.le(StringUtils.isNotEmpty(bizContent.getReconEndDate()),"bill_date",bizContent.getReconEndDate())
-				.eq(StringUtils.isNotEmpty(bizContent.getReconStatus()),"recon_status",bizContent.getReconStatus())
-				.eq(StringUtils.isNotEmpty(bizContent.getOrderType()),"order_type",bizContent.getOrderType())
-				.eq(StringUtils.isNotEmpty(bizContent.getOrderId()),"order_id",bizContent.getOrderId())
-				.orderByDesc("created_time");
 		if(StringUtils.isNotEmpty(bizContent.getOrganId())){
 			QueryWrapper qw = new QueryWrapper();
 			qw.eq("organ_id",bizContent.getOrganId());
@@ -161,12 +154,12 @@ public class FrontManagerReconManager {
                throw new BoaException("ORGAN_INFO_NO_ERROR","机构信息不存在！");
 			}
 			if(OrganTypeEnum.MERCHANT.getType().equals(coreOrganInfo.getType())){
-				queryWrapper.eq("merchant_id",bizContent.getOrganId());
+				bizContent.setMerchantId(bizContent.getOrganId());
 			}else if(OrganTypeEnum.FUNDER.getType().equals(coreOrganInfo.getType())){
-				queryWrapper.eq("funder_id",bizContent.getOrganId());
+				bizContent.setFunderId(bizContent.getOrganId());
 			}
 		}
-		return reOrderDtlLogMapper.selectPage(page,queryWrapper);
+		return reOrderDtlLogService.queryReOrderDtlErrLogList(page,bizContent);
 	}
 
 	/**
@@ -258,7 +251,33 @@ public class FrontManagerReconManager {
 	}
 
 	/**
-	 * 交易统计及趋势列表查询接口
+	 * 交易统计
+	 * @param bizContent
+	 * @return
+	 */
+	public List<TransReportRespDto> transReportTrendqSum(ReOrganFileLogReqDto bizContent) {
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(woopayUser == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
+		String organId = woopayUser.getOrganId();
+		String organType = woopayUser.getOrganType();
+		bizContent.setOrganId(organId);
+		List<TransReportRespDto> transReportRespDtoList = reOrganBillFileLogMapper.transReportTrendqSum(bizContent);
+		for(TransReportRespDto transReportRespDto : transReportRespDtoList){
+			if(organType.equals("M")){
+				TransReportRespDto transReportRespDto1 = reStatisticsMchMapper.calcFeeAmt(bizContent);
+				transReportRespDto.setGalleryFeeAmt(transReportRespDto1.getGalleryFeeAmt());
+				transReportRespDto.setPlatFeeAmt(transReportRespDto1.getPlatFeeAmt());
+			} else if(organType.equals("F")){
+				// 暂不做
+			}
+		}
+		return transReportRespDtoList;
+	}
+
+	/**
+	 * 交易趋势列表查询接口
 	 * @param bizContent
 	 * @return
 	 */

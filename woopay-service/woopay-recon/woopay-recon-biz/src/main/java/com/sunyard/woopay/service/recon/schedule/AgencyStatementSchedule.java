@@ -38,6 +38,7 @@ public class AgencyStatementSchedule {
 			String reconTime = readTime(param, "reconTime");
 			agencyStatementService.agencyStatementGeneration(billTime,reconTime);
 		} catch (Exception e){
+			log.error("账务异常异常失败！",e);
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00013");

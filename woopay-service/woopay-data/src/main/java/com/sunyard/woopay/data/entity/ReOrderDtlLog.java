@@ -307,4 +307,29 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
      */
     @ApiModelProperty(value="退款方式：00-退支付 01-退还款")
     private String refundType;
+
+    /**
+     * 平台营销金额
+     */
+    @ApiModelProperty(value="平台营销金额")
+    private String platMktAmt;
+
+    /**
+     * 平台营销状态
+     */
+    @ApiModelProperty(value="平台营销状态")
+    private String platMktStatus;
+
+    /**
+     * 商户营销金额
+     */
+    @ApiModelProperty(value="商户营销金额")
+    private String merchantMktAmt;
+
+    /**
+     * 商户营销状态
+     */
+    @ApiModelProperty(value="商户营销状态")
+    private String merchantMktStatus;
+
 }

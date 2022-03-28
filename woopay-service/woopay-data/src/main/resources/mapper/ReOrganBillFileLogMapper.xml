@@ -36,7 +36,7 @@
 		<result property="refundAmt" column="refund_amt"/>
 		<result property="mktCnt" column="mkt_cnt"/>
 		<result property="mktAmt" column="mkt_amt"/>
-	    <result property="mActAmt" column="m_act_amt"/>
+	    <result property="actAmt" column="act_amt"/>
 		<result property="billFileId" column="bill_file_id"/>
 		<result property="billFileName" column="bill_file_name"/>
 		<result property="createdTime" column="created_time"/>
@@ -44,7 +44,7 @@
   </resultMap>
 
 	<select id="transReportTrendqQueryList" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
-		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,m_act_amt
+		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,act_amt
 		FROM re_organ_bill_file_log
 		<where>
 			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
@@ -102,7 +102,7 @@
 			<if test="refundAmt != null" >refund_amt,</if>
 			<if test="mktCnt != null" >mkt_cnt,</if>
 			<if test="mktAmt != null" >mkt_amt,</if>
-			<if test="mActAmt != null" >m_act_amt,</if>
+			<if test="actAmt != null" >act_amt,</if>
 			<if test="billFileId != null" >bill_file_id,</if>
 			<if test="billFileName != null" >bill_file_name,</if>
 			<if test="createdTime != null" >created_time,</if>
@@ -121,7 +121,7 @@
 			<if test="refundAmt != null" >#{refundAmt},</if>
 			<if test="mktCnt != null" >#{mktCnt},</if>
 			<if test="mktAmt != null" >#{mktAmt},</if>
-			<if test="mActAmt != null" >#{mActAmt},</if>
+			<if test="actAmt != null" >#{actAmt},</if>
 			<if test="billFileId != null" >#{billFileId},</if>
 			<if test="billFileName != null" >#{billFileName},</if>
 			<if test="createdTime != null" >#{createdTime},</if>
@@ -134,6 +134,29 @@
 	</delete>
 
 	<select id="sumTotalAmt" resultType="int">
-		select sum(pay_amt) - sum(refund_amt) from re_organ_bill_file_log where  bill_date = #{billDate}
+		select IFNULL(sum(pay_amt) - sum(refund_amt),0) from re_organ_bill_file_log where  bill_date = #{billDate}
 	</select>
+
+	<!--交易统计-->
+	<select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
+		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,act_amt
+		FROM re_organ_bill_file_log
+		<where>
+			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
+				and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
+			</if>
+			<if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">
+				and bill_date &lt;= #{reOrganFileLogReqDto.billEndDate}
+			</if>
+			<if test="reOrganFileLogReqDto.billDate!=null and reOrganFileLogReqDto.billDate!=''">
+				and bill_date = #{reOrganFileLogReqDto.billDate}
+			</if>
+			<if test="reOrganFileLogReqDto.organId!=null and reOrganFileLogReqDto.organId!=''">
+				and organ_id = #{reOrganFileLogReqDto.organId}
+			</if>
+			and file_type = '01'
+		</where>
+		ORDER BY created_time DESC
+	</select>
+
 </mapper>
