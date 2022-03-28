@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -296,17 +297,20 @@ public class FrontManagerReconManager {
 	 * @param downloadBillReqDto
 	 * @return
 	 */
-	public DownloadBillRespDto getDownloadUrl(DownloadBillReqDto downloadBillReqDto) {
+	public R<DownloadBillRespDto> getDownloadUrl(DownloadBillReqDto downloadBillReqDto) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq(StringUtils.isNotEmpty(downloadBillReqDto.getFileType()),"file_type",downloadBillReqDto.getFileType())
 				.eq(StringUtils.isNotEmpty(downloadBillReqDto.getOrganId()),"organ_id",downloadBillReqDto.getOrganId())
 				.eq(StringUtils.isNotEmpty(downloadBillReqDto.getBillDate()),"bill_date",downloadBillReqDto.getBillDate());
 		ReOrganBillFileLog reOrganBillFileLog = reOrganBillFileLogMapper.selectOne(queryWrapper);
 		if(reOrganBillFileLog == null){
-			throw new BoaException("BILL_FILE_NO_EXISTENT","对账文件不存在！");
+//			throw new BoaException("BILL_FILE_NO_EXISTENT","对账文件不存在！");
+			return R.failed("对账单文件不存在！");
 		}
 		String url = reconFileService.getFileUrl(fileBucket,reOrganBillFileLog.getBillFileName(),expireTime, Calendar.SECOND);
-		return new DownloadBillRespDto(url);
+		DownloadBillRespDto respDto = new DownloadBillRespDto();
+		respDto.setFileDownload(url);
+		return R.ok(respDto);
 	}
 
 	/**
