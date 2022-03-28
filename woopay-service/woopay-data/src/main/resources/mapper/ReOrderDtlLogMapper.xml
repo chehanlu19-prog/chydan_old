@@ -114,4 +114,8 @@
             </where>
             ORDER BY a.created_time DESC
       </select>
+
+	<select id="sumTotalAmt" resultType="int">
+		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log where  bill_date = #{billDate} and order_type ='01' or (order_type in ('02','03') and order_id = prnt_order_id)
+	</select>
 </mapper>
