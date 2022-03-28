@@ -35,7 +35,7 @@
       </table>
     </div>
     <span slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handelDeal" :loading="loading">处 理</el-button>
+      <el-button type="primary" @click="handelDeal" :loading="loading" v-if="row.handlerStatus!=='02'">处 理</el-button>
       <el-button @click="dialogVisible = false">返 回</el-button>
     </span>
 </el-dialog>

@@ -47,7 +47,7 @@
               </div>
             </el-col>
             <el-col  :xs="24" :lg="8" :sm="12" :md="8" :xl="6" v-if="userInfo.organType=='M'">
-              <div class="colDiv" @click="toLink('')">
+              <div class="colDiv" @click="toLink('/recon/reconOverview/index')">
                 <svg class="icon" aria-hidden="true">
                   <use xlink:href="#icon-duizhang-96"></use>
                 </svg>
