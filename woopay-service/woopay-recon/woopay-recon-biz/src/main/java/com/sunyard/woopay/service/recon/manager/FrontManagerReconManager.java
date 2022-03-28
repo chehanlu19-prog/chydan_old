@@ -179,8 +179,8 @@ public class FrontManagerReconManager {
 		}
 		userId = user.getId().toString();
 		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getOrderDtlId());
-		//处理状态：03 处理失败
-		reOrderDtlLog.setHandlerStatus("03");
+		//处理状态：02 处理成功
+		reOrderDtlLog.setHandlerStatus("02");
 		//对账状态：01 对账成功
 		reOrderDtlLog.setReconStatus("01");
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByOrder(reOrderDtlLog,userId);
