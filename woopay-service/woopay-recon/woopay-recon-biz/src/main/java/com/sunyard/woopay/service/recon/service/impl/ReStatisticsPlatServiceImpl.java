@@ -55,7 +55,7 @@ public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMap
 	private CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Override
-	public R statisticalPlat(String billDate) {
+	public R statisticalPlat(String billDate) throws Exception {
 		//获取全部订单对账结果明细
 		List<ReOrderDtlLog> orderDtlList = reOrderDtlLogService.list();
 		//获取对应资方及商户ID

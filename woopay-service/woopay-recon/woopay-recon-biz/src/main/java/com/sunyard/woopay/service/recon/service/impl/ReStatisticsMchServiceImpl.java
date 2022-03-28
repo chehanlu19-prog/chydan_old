@@ -57,7 +57,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 	private CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Override
-	public R statisticalMch(String billDate) {
+	public R statisticalMch(String billDate) throws Exception {
 		//获取对应商户ID
 
 		List<CoreOrganInfo> coreOrganInfos = coreOrganInfoMapper.queryStatisticalOrderId("M");

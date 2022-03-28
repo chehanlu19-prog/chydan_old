@@ -137,45 +137,47 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		String fundMsg = "";
 		String mchMsg = "";
 		String platMsg = "";
-		//资方
-		R fund = reStatisticsFund.statisticalFund(billDate);
-		if(fund.getMsg()!=null){
-			fundMsg = fund.getMsg();
-		}
-		if(fund.getCode() == 0){
-			updateProcessDtlLog(processId,"02","42",fundMsg);
-		} else {
-			updateProcessDtlLog(processId,"03","42",fundMsg);
-		}
+		String errorMsg = "";
+		try {
+			//资方
+			R fund = reStatisticsFund.statisticalFund(billDate);
+			if (fund.getMsg() != null) {
+				fundMsg = fund.getMsg();
+			}
 
-		//商户
-		R mch = reStatisticsMch.statisticalMch(billDate);
-		if(mch.getMsg()!=null){
-			mchMsg = mch.getMsg();
-		}
-		if(mch.getCode() == 0){
-			updateProcessDtlLog(processId,"02","41",mchMsg);
-		} else {
-			updateProcessDtlLog(processId,"03","41",mchMsg);
-		}
+			//商户
+			R mch = reStatisticsMch.statisticalMch(billDate);
+			if (mch.getMsg() != null) {
+				mchMsg = mch.getMsg();
+			}
 
-		//平台
-		R plat = reStatisticsPlat.statisticalPlat(billDate);
-		if(plat.getMsg()!=null){
-			platMsg = plat.getMsg();
-		}
-		if(plat.getCode() == 0){
-			updateProcessDtlLog(processId,"02","40",platMsg);
-		} else {
-			updateProcessDtlLog(processId,"03","40",platMsg);
-		}
+			//平台
+			R plat = reStatisticsPlat.statisticalPlat(billDate);
+			if (plat.getMsg() != null) {
+				platMsg = plat.getMsg();
+			}
 
-		//流程进度
-		if("".equals(fundMsg) && "".equals(mchMsg) && "".equals(platMsg)){
-			updateReProcessLog(processId,"02");
-		} else {
-			updateReProcessLog(processId,"03");
-			String errorMsg = fundMsg+mchMsg+platMsg;
+			//流程进度
+			if (fund.getCode() == 0 && mch.getCode() == 0 && plat.getCode() == 0) {
+				updateProcessDtlLog(processId, "02", "40", "");
+				updateReProcessLog(processId, "02");
+			} else {
+				errorMsg = fundMsg + mchMsg + platMsg;
+				updateProcessDtlLog(processId, "03", "40", errorMsg);
+				updateReProcessLog(processId, "03");
+				//发送异常至消息中心
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ACCT_STATI.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			}
+		} catch (Exception e){
+			log.error("账务统计异常失败！！！", e);
+			updateProcessDtlLog(reProcessLog.getProcessId(),"03","40",errorMsg);
+			updateReProcessLog(reProcessLog.getProcessId(),"03");
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
@@ -183,6 +185,7 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ACCT_STATI.getMsg());
+			log.info("异常捕获通知内容："+messageNotifyDto);
 			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		}
 

@@ -30,7 +30,7 @@ import com.sunyard.woopay.data.po.CollectionPo;
  */
 public interface ReStatisticsMchService extends IService<ReStatisticsMch> {
 
-	R statisticalMch(String billDate);
+	R statisticalMch(String billDate) throws Exception;
 
 	CollectionPo collectSettle(String organId, String billDate);
 }
