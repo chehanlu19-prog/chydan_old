@@ -324,7 +324,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				BigDecimal orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt():new BigDecimal("0.00");
 				String orderSumAjustAmt1 = orderSumAjustAmt.toString();
 				if("02".equals(dtlLog.getOrderType())){
-					orderSumAjustAmt1 = "-" + orderSumAjustAmt1;
+					if(!"0.00".equals(orderSumAjustAmt1)){
+						orderSumAjustAmt1 = "-"+orderSumAjustAmt1;
+					}
 				}
 				mchLists.add(orderSumAjustAmt1);
 				mchLists.add("");
