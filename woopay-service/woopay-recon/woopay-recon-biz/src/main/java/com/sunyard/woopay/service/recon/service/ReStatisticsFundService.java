@@ -29,5 +29,5 @@ import com.sunyard.woopay.data.entity.ReStatisticsFund;
  */
 public interface ReStatisticsFundService extends IService<ReStatisticsFund> {
 
-	R statisticalFund(String billDate);
+	R statisticalFund(String billDate) throws Exception;
 }
