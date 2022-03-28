@@ -20,6 +20,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -101,6 +103,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		LocalDate LbillDate = LocalDate.parse(billDateI,fmt);
 		DateTimeFormatter fmt1 = DateTimeFormatter.ofPattern("yyyyMMdd");
 		String billDate = fmt1.format(LbillDate);
+		String errorMsg = "";
 		//存在对账记录
 		if(processLog != null){
 			//查询同步节点
@@ -115,60 +118,70 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		} else {
 			String orderMsg = "";
 			String galleryMsg = "";
-			//新建对账进度及对账节点明细
-			String processId = startNewReProcessLog(billDate);
-			//通道数据同步
-			R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId,billDate);
-			if(gallery.getMsg()!=null){
-				galleryMsg = gallery.getMsg();
-			}
-			//通道节点明细更新
-			if(gallery.getCode()==0){
-				updateReProcessDtlLog(processId,"02","11",galleryMsg);
-			} else {
-				updateReProcessDtlLog(processId,"03","11",galleryMsg);
-			}
-
-			//支付数据同步
-			QueryWrapper query = new QueryWrapper();
-			query.eq("process_id",processId);
-			query.eq("progress","11");
-			ReProcessDtlLog dtlLog = reProcessDtlLogService.getOne(query);
-			R order = new R();
-			if("02".equals(dtlLog.getStatus())){
-				order = reOrderPlatDataService.insertReOrderPlatDate(processId,billDate);
-				if(order.getMsg()!=null){
-					orderMsg = order.getMsg();
+			ReProcessLog reProcessLog = new ReProcessLog();
+			try {
+				//新建对账进度及对账节点明细
+				String processId = startNewReProcessLog(billDate);
+				reProcessLog.setProcessId(processId);
+				reProcessLog.setBillDate(LbillDate);
+				//通道数据同步
+				R gallery = reGalleryPlatDataService.insertReGalleryPlatData(processId,billDate);
+				if(gallery.getMsg()!=null){
+					galleryMsg = gallery.getMsg();
 				}
-				//订单节点明细更新
-				if(order.getCode()==0){
-					updateReProcessDtlLog(processId,"02","10",orderMsg);
+				//通道节点明细更新
+				if(gallery.getCode()==0){
+					updateReProcessDtlLog(processId,"02","11",galleryMsg);
 				} else {
-					updateReProcessDtlLog(processId,"03","10",orderMsg);
+					updateReProcessDtlLog(processId,"03","11",galleryMsg);
 				}
+				//支付数据同步
+				QueryWrapper query = new QueryWrapper();
+				query.eq("process_id", processId);
+				query.eq("progress", "11");
+				ReProcessDtlLog dtlLog = reProcessDtlLogService.getOne(query);
+				R order = new R();
+				if ("02".equals(dtlLog.getStatus())) {
+					order = reOrderPlatDataService.insertReOrderPlatDate(processId, billDate);
+					if (order.getMsg() != null) {
+						orderMsg = order.getMsg();
+					}
+					//订单节点明细更新
+					if (order.getCode() == 0) {
+						updateReProcessDtlLog(processId, "02", "10", orderMsg);
+					} else {
+						updateReProcessDtlLog(processId, "03", "10", orderMsg);
+					}
+				}
+				errorMsg = gallery.getMsg() + order.getMsg();
+
+				//流程状态更新
+				QueryWrapper queryDtl = new QueryWrapper();
+				queryDtl.eq("process_id", processId);
+				queryDtl.eq("progress", "10");
+				ReProcessDtlLog dtlLog1 = reProcessDtlLogService.getOne(queryDtl);
+				if ("02".equals(dtlLog1.getStatus())) {
+					updateReProcessLog(processId, "02");
+				} else {
+					updateReProcessLog(processId, "03");
+					// 发送通知
+					sendMessageNotify(reProcessLog);
+				}
+			} catch (Exception e){
+				String errorCode = null;
+				String errorMsge = null;
+				if (e instanceof BusinessProcessFailException) {
+					errorCode =((BusinessProcessFailException) e).getErrCode();
+					errorMsge = ((BusinessProcessFailException) e).getMessage();
+				}else{
+					errorCode ="RE_ORDER_FAILD";
+					errorMsge = e.getMessage();
+				}
+				//登记异常差错记录表
+				sendMessageNotify.saveExceLog(reProcessLog,errorCode,errorMsg);
+				// 发送通知
+				sendMessageNotify(reProcessLog);
 			}
-
-
-			//流程状态更新
-			QueryWrapper queryDtl = new QueryWrapper();
-			queryDtl.eq("process_id",processId);
-			queryDtl.eq("progress","10");
-			ReProcessDtlLog dtlLog1 = reProcessDtlLogService.getOne(queryDtl);
-			if("02".equals(dtlLog1.getStatus())){
-				updateReProcessLog(processId,"02");
-			} else {
-				updateReProcessLog(processId,"03");
-				String errorMsg = gallery.getMsg()+order.getMsg();
-				//发送异常至消息中心
-				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
-				messageNotifyDto.setEventId("EventId_00012");
-				messageNotifyDto.setEventType("2");
-				messageNotifyDto.setBillDate(billDate);
-				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-				messageNotifyDto.setReconNode(ReconProcessNodeEnum.DATA_SYS.getMsg());
-				sendMessageNotify.sendExceToMessage(messageNotifyDto);
-			}
-
 		}
 
 	}
@@ -293,7 +306,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 * @param processId
 	 * @param status
 	 */
-	private void updateReProcessDtlLog(String processId,String status,String progress,String errorMsg){
+	private void updateReProcessDtlLog(String processId,String status,String progress,String errorMsg) throws Exception{
 		//更新明细表
 		ReProcessDtlLog updateDtlLog = new ReProcessDtlLog();
 		updateDtlLog.setStatus(status);
@@ -328,7 +341,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	 * @param processId
 	 */
 	@Klock(keys = {"billDate"})
-	private void checkStatus(String processId,String billDate,ReProcessLog processLog) throws InterruptedException{
+	private void checkStatus(String processId,String billDate,ReProcessLog processLog) throws Exception{
 		QueryWrapper dtl = new QueryWrapper();
 		dtl.eq("process_id",processId);
 		dtl.eq("node_type","10");
@@ -375,7 +388,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 
 	}
 
-	private void reUpdatePlatDate(String processId,ReProcessDtlLog orderLog){
+	private void reUpdatePlatDate(String processId,ReProcessDtlLog orderLog) throws Exception{
 		//修改进度表状态
 		ReProcessLog process = new ReProcessLog();
 		process.setProcessId(processId);
@@ -391,7 +404,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 
-	private R reOrderPlatDate(String processId,String billDate){
+	private R reOrderPlatDate(String processId,String billDate) throws Exception{
 		log.info("平台订单数据，正在重新同步");
 		//清除平台订单数据
 		reOrderPlatDataService.removeReOrderPlatData(billDate);
@@ -408,7 +421,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	}
 
 
-	private R reGalleryPlatDate(String processId,String billDate) throws InterruptedException{
+	private R reGalleryPlatDate(String processId,String billDate) throws Exception{
 		log.info("通道订单数据错误，正在重新同步");
 		//清除通道订单数据
 		reGalleryPlatDataService.removeReGalleryPlatData(billDate);
@@ -427,6 +440,21 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Override
 	public List<ReProcessLog> queryOrderReconData(String reconDate, String billDate) {
 		return baseMapper.queryOrderReconData(reconDate, billDate);
+	}
+
+	/**
+	 * 发送消息通知
+	 * @param reProcessLog
+	 */
+	private void sendMessageNotify(ReProcessLog reProcessLog){
+		//发送异常至消息中心
+		MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+		messageNotifyDto.setEventId("EventId_00012");
+		messageNotifyDto.setEventType("2");
+		messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		messageNotifyDto.setReconNode(ReconProcessNodeEnum.DATA_SYS.getMsg());
+		sendMessageNotify.sendExceToMessage(messageNotifyDto);
 	}
 
 	private String reg(){

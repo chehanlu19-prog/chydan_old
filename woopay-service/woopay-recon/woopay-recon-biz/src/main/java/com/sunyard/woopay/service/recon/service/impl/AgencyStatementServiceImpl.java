@@ -148,6 +148,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private void agencyStatement(ReProcessLog processLog,LocalDate billDay) throws Exception {
 		String mchMsg = "";
 		String mchCollectMsg = "";
+		String errorMsg = "";
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		try{
 			//商户对账文件生成
@@ -165,30 +166,18 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			} else {
 				updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
 				updateReProcessLog(processLog.getProcessId(),"03");
-				String errorMsg = mchCollectMsg+mchMsg;
+				errorMsg = mchCollectMsg+mchMsg;
 				//发送异常至消息中心
-				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
-				messageNotifyDto.setEventId("EventId_00012");
-				messageNotifyDto.setEventType("2");
-				messageNotifyDto.setBillDate(processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
-				log.info("异常通知内容："+messageNotifyDto);
-				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+				sendMessageNotify(processLog);
 			}
 		} catch (Exception e){
 			log.error("机构对账单生成异常失败！！！", e);
 			updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
 			updateReProcessLog(processLog.getProcessId(),"03");
-			//发送异常至消息中心
-			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
-			messageNotifyDto.setEventId("EventId_00012");
-			messageNotifyDto.setEventType("2");
-			messageNotifyDto.setBillDate(processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
-			log.info("异常捕获通知内容："+messageNotifyDto);
-			sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			//登记异常差错记录表
+			sendMessageNotify.saveExceLog(processLog,"RE_SAVE_DATA_FAILD",errorMsg);
+			// 发送通知
+			sendMessageNotify(processLog);
 		}
 
 	}
@@ -730,6 +719,21 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		updateLog.setProcessStatus(status);
 		updateLog.setEndTime(LocalDateTime.now());
 		reProcessLogService.updateById(updateLog);
+	}
+
+	/**
+	 * 发送消息通知
+	 * @param reProcessLog
+	 */
+	private void sendMessageNotify(ReProcessLog reProcessLog){
+		//发送异常至消息中心
+		MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+		messageNotifyDto.setEventId("EventId_00012");
+		messageNotifyDto.setEventType("2");
+		messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+		messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
+		sendMessageNotify.sendExceToMessage(messageNotifyDto);
 	}
 
 	private String reg(){

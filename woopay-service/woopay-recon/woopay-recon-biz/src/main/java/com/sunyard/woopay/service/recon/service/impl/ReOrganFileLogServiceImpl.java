@@ -19,6 +19,7 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
 import com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper;
+import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.service.recon.service.ReOrganFileLogService;
 import org.springframework.stereotype.Service;
 
@@ -31,4 +32,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReOrganFileLogServiceImpl extends ServiceImpl<ReOrganBillFileLogMapper, ReOrganBillFileLog> implements ReOrganFileLogService {
 
+    @Override
+    public CollectionPo collectSettle(String organId, String billDate) {
+        return baseMapper.calcInAmt(organId, billDate);
+    }
 }

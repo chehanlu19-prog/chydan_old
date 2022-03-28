@@ -39,7 +39,7 @@ public interface ReOrderPlatDataService extends IService<ReOrderPlatData> {
 
 	R insertReOrderPlatDataForReFund(String processId,String billDate);*/
 
-	R insertReOrderPlatDate(String processId,String billDate);
+	R insertReOrderPlatDate(String processId,String billDate) throws Exception;
 
 	int count(String processId, String nextReconFlag);
 

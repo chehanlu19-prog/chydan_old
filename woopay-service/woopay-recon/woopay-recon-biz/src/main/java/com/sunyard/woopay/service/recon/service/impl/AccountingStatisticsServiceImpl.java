@@ -156,13 +156,12 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			if (plat.getMsg() != null) {
 				platMsg = plat.getMsg();
 			}
-
+			errorMsg = fundMsg + mchMsg + platMsg;
 			//流程进度
 			if (fund.getCode() == 0 && mch.getCode() == 0 && plat.getCode() == 0) {
 				updateProcessDtlLog(processId, "02", "40", "");
 				updateReProcessLog(processId, "02");
 			} else {
-				errorMsg = fundMsg + mchMsg + platMsg;
 				updateProcessDtlLog(processId, "03", "40", errorMsg);
 				updateReProcessLog(processId, "03");
 				//发送异常至消息中心
@@ -178,6 +177,8 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			log.error("账务统计异常失败！！！", e);
 			updateProcessDtlLog(reProcessLog.getProcessId(),"03","40",errorMsg);
 			updateReProcessLog(reProcessLog.getProcessId(),"03");
+			//登记异常差错记录表
+			sendMessageNotify.saveExceLog(reProcessLog,"RE_STATISTICS_FAILD",errorMsg);
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
