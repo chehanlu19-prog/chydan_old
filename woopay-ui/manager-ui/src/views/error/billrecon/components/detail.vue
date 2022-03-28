@@ -41,13 +41,13 @@
             <td class="bold">资方垫资金额</td>
             <td>{{row.funderPayAmt | changePrice}}</td>
             <td class="bold">资方垫资状态</td>
-            <td>{{funderPayStatus[row.funderPayStatus]}}</td>
+            <td>{{funderPayStatus[row.funderPayStatus] || row.funderPayStatus}}</td>
           </tr>
           <tr>
             <td class="bold">对账状态</td>
-            <td>{{reconStatus[row.reconStatus]}}</td>
+            <td>{{reconStatus[row.reconStatus] || row.reconStatus}}</td>
             <td class="bold">落账处理状态</td>
-            <td>{{chargeOffStatus[row.chargeOffStatus]}}</td>
+            <td>{{chargeOffStatus[row.chargeOffStatus] || row.chargeOffStatus}}</td>
           </tr>
           <tr v-if="row.orderType==='03'">
             <td class="bold">还款源订单号</td>
@@ -89,7 +89,7 @@
       </table>
     </div>
     <span slot="footer" class="dialog-footer">
-      <el-button type="primary" @click="handelDeal" :loading="loading">处 理</el-button>
+      <el-button type="primary" @click="handelDeal" :loading="loading" v-if="row.handlerStatus!=='02'">处 理</el-button>
       <el-button @click="dialogVisible = false">返 回</el-button>
     </span>
 </el-dialog>
@@ -121,7 +121,7 @@ export default {
         '1':'待分账','2':'分账中','3':'已记账'
       },
       feeTypeObj:{
-        '00':'平台服务费','01':'退款备付金','02':'资方垫资金额','03':'总订单调整金额','04':'退商户','05':'资方垫资金额','06':'总订单调整金额','07':'通道手续费', '99':'交易金额'
+        '00':'平台服务费','01':'退款备付金','02':'资方垫资金额','03':'订单总调整金额','04':'退商户','05':'资方垫资金额','06':'订单总调整金额','07':'通道手续费', '99':'交易金额'
       },
       status1:{
         '1':'已受理','2':'退款中','3':'已退款','4':'退款失败' 
@@ -168,9 +168,9 @@ export default {
     },
     getTxnStatus(val){
       if(this.row.orderType==='02'){
-        return this.status1[val]
+        return this.status1[val] || val
       }else{
-        return this.status2[val]
+        return this.status2[val] || val
       }
     },
     handelDeal(){
