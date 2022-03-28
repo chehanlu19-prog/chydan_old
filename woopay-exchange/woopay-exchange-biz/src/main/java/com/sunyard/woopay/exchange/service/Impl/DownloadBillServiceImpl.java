@@ -4,11 +4,16 @@ import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.OrderPayDealError;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.recon.api.feign.WoopayReconfeign;
 import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
-import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,14 +29,18 @@ import java.util.Map;
 @Service("downloadBillService")
 public class DownloadBillServiceImpl extends AbstractCommonReqService<DownloadBillReqDto> {
 
+	@Autowired(required = false)
+	private CoreFeign coreFeign;
+
 	@Autowired
 	private WoopayReconfeign woopayReconfeign;
-
 
 	@Override
 	public void bizValidate(ApiReqDto request, DownloadBillReqDto reqContentDto, Map<String, Object> context) {
 		//请求业务参数校验
 		reqContentDto.validateParam();
+		// 检验商户
+		verifyOrgInfo(reqContentDto.getOrganId());
 	}
 
 	@Override
@@ -47,6 +56,22 @@ public class DownloadBillServiceImpl extends AbstractCommonReqService<DownloadBi
 			responseDto = ResponseDto.successResp(r.getData());
 		}
 		return ApiRespDto.success(responseDto);
+	}
+
+	/**
+	 * 校验商户
+	 * @param merchantId
+	 */
+	private void verifyOrgInfo(String merchantId) {
+		// 查询商户信息
+		R<CoreOrganInfo> result = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build("M", merchantId));
+		if (result.isFail() || result==null || result.getData()==null) {
+			throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_NOT_EXIST);
+		}
+		// 校验商户状态
+		if (!StringUtils.equals("00", result.getData().getStatus())) {
+			throw new BusinessProcessFailException(OrderPayDealError.MERCHANT_STATUS_ABNORMAL);
+		}
 	}
 
 
