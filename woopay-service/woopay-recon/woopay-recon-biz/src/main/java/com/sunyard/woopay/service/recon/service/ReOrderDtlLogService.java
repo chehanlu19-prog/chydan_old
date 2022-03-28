@@ -32,4 +32,6 @@ import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 public interface ReOrderDtlLogService extends IService<ReOrderDtlLog> {
 
     Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, ReOrderDtlLogReqDto bizContent);
+
+	int sumTotalAmt(String billDate);
 }

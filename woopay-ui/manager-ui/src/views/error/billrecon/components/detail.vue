@@ -26,7 +26,7 @@
             <td>{{row.orderPayAjustAmt  | changePrice}}</td>
           </tr>
           <tr>
-            <td class="bold">平台手续费</td>
+            <td class="bold">平台服务费</td>
             <td>{{row.platFeeAmt | changePrice}}</td>
             <td class="bold">平台交易状态</td>
             <td>{{getTxnStatus(row.txnStatus)}}</td>
@@ -127,7 +127,7 @@ export default {
         '1':'已受理','2':'退款中','3':'已退款','4':'退款失败' 
       },
       status2:{
-        '1':'待支付','2':'支付中','3':'已完成','4':'支付失败','5':'已取消','6':'已退款'
+        '1':'待支付','2':'支付中','3':'已完成','4':'支付失败','5':'已取消','6':'已退款','7':'退款中'
       },
       orderStatusObj:{
         '1':'待支付','2':'支付中','3':'支付成功','4':'支付失败'
