@@ -40,4 +40,5 @@ public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
 	Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, @Param("bizContent") ReOrderDtlLogReqDto bizContent);
 
+	int sumTotalAmt(@Param("billDate")String billDate);
 }

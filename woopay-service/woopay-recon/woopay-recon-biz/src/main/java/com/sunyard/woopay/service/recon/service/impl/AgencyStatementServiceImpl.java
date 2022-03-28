@@ -490,7 +490,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		repaymentquery.eq("order_type","03");
 		repaymentquery.eq("bill_date",billDate);
 		repaymentNum = String.valueOf(reOrderDtlLogService.count(repaymentquery));
-		totalAmt = String.valueOf(reOrganBillFileLogMapper.sumTotalAmt(billDate));
+		totalAmt = String.valueOf(reOrderDtlLogService.sumTotalAmt(billDate));
 		MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 		messageNotifyDto.setEventId("EventId_00011");
 		messageNotifyDto.setEventType("1");
