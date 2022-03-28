@@ -79,6 +79,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
+	@Autowired
+	private AgencyStatementFundService agencyStatementFundService;
+
 	@Override
 	public void agencyStatementGeneration(String billTime,String reconTime) throws Exception{
 		//查询当日进度
@@ -124,6 +127,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				deleteForFileLog(processLog.getBillDate());
 				//进行对账单生成
 				agencyStatement(processLog, processLog.getBillDate());
+				//进行资方对账单生成
+				agencyStatementFundService.agencyStatementFund(processLog);
 			} else if ("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())) {
 				log.info("重新进行机构对账单生成");
 				//重新进行对账单生成
@@ -139,6 +144,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				deleteForFileLog(processLog.getBillDate());
 				//进行对账单生成
 				agencyStatement(processLog, processLog.getBillDate());
+				//进行资方对账单生成
+				agencyStatementFundService.agencyStatementFund(processLog);
 			}
 
 		}

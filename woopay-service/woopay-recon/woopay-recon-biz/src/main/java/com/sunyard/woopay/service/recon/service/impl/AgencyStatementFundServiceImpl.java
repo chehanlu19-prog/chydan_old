@@ -3,6 +3,8 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -32,13 +34,6 @@ import java.util.*;
 @Service
 public class AgencyStatementFundServiceImpl implements AgencyStatementFundService {
 
-	@Autowired
-	@Qualifier("snowflakeSequence")
-	private Sequence sequence;
-
-	@Value("${billFilePutPath}")
-	private String billFilePutPath;
-
 	@Value("${recon.mchantZipPath}")
 	private String mchantZipPath;
 
@@ -50,9 +45,6 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 
 	@Autowired
 	private ReProcessDtlLogService reProcessDtlLogService;
-
-	@Autowired
-	private ReOrganBillFileLogMapper reOrganBillFileLogMapper;
 
 	@Autowired
 	private ReBillRecordLogService reBillRecordLogService;
@@ -79,92 +71,34 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	private SendMessageNotify sendMessageNotify;
 
 	@Override
-	public void agencyStatementFund(String billTime,String reconTime) throws Exception{
-		//查询当日进度
-		QueryWrapper query = new QueryWrapper();
-		if(!"".equals(billTime) && billTime != null){
-			query.eq("bill_date", billTime);
-		} else if(!"".equals(reconTime) && reconTime != null){
-			query.eq("recon_date", reconTime);
-		} else {
-			query.eq("recon_date", LocalDate.now());
-		}
-		List<ReProcessLog> processLogList = reProcessLogService.list(query);
-		LocalDate reconDay = LocalDate.now();
-		LocalDateTime startTime = LocalDateTime.now();
-		for(ReProcessLog processLog:processLogList) {
-			if ("02".equals(processLog.getProcessStatus()) && "40".equals(processLog.getProcessNode())) {
-				processLog.setProcessNode("50");
-				processLog.setProcessStatus("01");
-				reProcessLogService.updateById(processLog);
-
-				ReProcessDtlLog dtlLog = new ReProcessDtlLog();
-				dtlLog.setProcessId(processLog.getProcessId());
-				dtlLog.setNodeId(sequence.nextNo());
-				dtlLog.setNodeType("50");
-				dtlLog.setBillDate(processLog.getBillDate());
-				dtlLog.setReconDate(reconDay);
-				dtlLog.setStartTime(startTime);
-				dtlLog.setStatus("01");
-				dtlLog.setProgress("52");
-				reProcessDtlLogService.save(dtlLog);//资方对账单生成-汇总
-				//进行对账单生成
-				agencyStatement(processLog, processLog.getBillDate());
-			} else if ("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())) {
-				log.info("重新进行机构对账单生成");
-				//重新进行对账单生成
-				QueryWrapper dtlLogQuery = new QueryWrapper();
-				dtlLogQuery.eq("process_id", processLog.getProcessId());
-				dtlLogQuery.eq("node_type", "50");
-				ReProcessDtlLog processDtlLog = reProcessDtlLogService.getOne(dtlLogQuery);
-				processDtlLog.setStatus("01");
-				reProcessDtlLogService.updateById(processDtlLog);
-				processLog.setProcessStatus("01");
-				reProcessLogService.updateById(processLog);
-				//删除对账单生成记录
-				deleteForFileLog(processLog.getBillDate());
-				//进行对账单生成
-				agencyStatement(processLog, processLog.getBillDate());
-			}
-
-		}
+	public void agencyStatementFund(ReProcessLog processLog) throws Exception{
+		//删除对账单生成记录
+		deleteForFileLog(processLog.getBillDate());
+		//进行对账单生成
+		agencyStatement(processLog, processLog.getBillDate());
 	}
 
 
 	private void agencyStatement(ReProcessLog processLog,LocalDate billDay) throws Exception {
 		String mchMsg = "";
-		String mchCollectMsg = "";
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		try{
-			//商户对账文件生成
-			R mch = getAgencyStatementFund(processLog,billDay.format(fmt));
-			if(mch.getMsg()!=null){
-				mchMsg = mch.getMsg();
-			}
-			if(mch.getCode() == 0){
-				updateProcessDtlLog(processLog.getProcessId(),"02","50",mchMsg);
-				updateReProcessLog(processLog.getProcessId(),"02");
-				//发送通知至消息中心
-				MessageNotifyDto messageNotifyDto = (MessageNotifyDto)mch.getData();
-				log.info("成功通知内容："+messageNotifyDto);
-				sendMessageNotify.sendExceToMessage(messageNotifyDto);
-			} else {
-				updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
-				updateReProcessLog(processLog.getProcessId(),"03");
-				String errorMsg = mchCollectMsg+mchMsg;
-				//发送异常至消息中心
-				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
-				messageNotifyDto.setEventId("EventId_00012");
-				messageNotifyDto.setEventType("2");
-				messageNotifyDto.setBillDate(processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
-				log.info("异常通知内容："+messageNotifyDto);
-				sendMessageNotify.sendExceToMessage(messageNotifyDto);
-			}
+			//资方对账文件生成
+			getAgencyStatementFund(processLog,billDay.format(fmt));
 		} catch (Exception e){
+			String errorCode = null;
+			String errorMsge = null;
+			if (e instanceof BusinessProcessFailException) {
+				errorCode =((BusinessProcessFailException) e).getErrCode();
+				errorMsge = ((BusinessProcessFailException) e).getMessage();
+			}else{
+				errorCode ="RE_ORDER_FAILD";
+				errorMsge = e.getMessage();
+			}
 			updateProcessDtlLog(processLog.getProcessId(),"03","50",mchMsg);
 			updateReProcessLog(processLog.getProcessId(),"03");
+			//登记异常差错记录表
+			sendMessageNotify.saveExceLog(processLog,errorCode,errorMsge);
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
@@ -192,189 +126,172 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	 * @param billDate
 	 * @return
 	 */
-	private R getAgencyStatementFund(ReProcessLog processLog,String billDate) throws Exception {
-		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("F");
-		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-		for(CoreOrganInfo orderDtlLog:organList){
-			//
-			QueryWrapper wrapper2 = new QueryWrapper();
-			wrapper2.eq("bill_date",billDate);
-			wrapper2.eq("organ_id",orderDtlLog.getOrganId());
-			int count = reStatisticsFundService.count(wrapper2);
-			if(count==0){
-				continue;
-			}
-			List<List<String>> list = new ArrayList<>();
-			List<List<String>> list1 = new ArrayList<>();
-			QueryWrapper wrapper = new QueryWrapper();
-			wrapper.eq("bill_date",billDate);
-			wrapper.eq("funder_id",orderDtlLog.getOrganId());
-			List<ReOrderDtlLog> funderList = reOrderDtlLogService.list(wrapper);
-			String trxPayCreateTime = "";
-			//明细
-			for(ReOrderDtlLog dtlLog:funderList){
+	private void getAgencyStatementFund(ReProcessLog processLog,String billDate) throws Exception {
+		try{
+			List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("F");
+			DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+			for(CoreOrganInfo orderDtlLog:organList){
+				//
+				QueryWrapper wrapper2 = new QueryWrapper();
+				wrapper2.eq("bill_date",billDate);
+				wrapper2.eq("organ_id",orderDtlLog.getOrganId());
+				int count = reStatisticsFundService.count(wrapper2);
+				if(count==0){
+					continue;
+				}
+				List<List<String>> list = new ArrayList<>();
+				List<List<String>> list1 = new ArrayList<>();
+				QueryWrapper wrapper = new QueryWrapper();
+				wrapper.eq("bill_date",billDate);
+				wrapper.eq("funder_id",orderDtlLog.getOrganId());
+				wrapper.apply("(order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))","");
+				List<ReOrderDtlLog> funderList = reOrderDtlLogService.list(wrapper);
+				String trxPayCreateTime = "";
+				//明细
+				for(ReOrderDtlLog dtlLog:funderList){
+					List<String> funderLists = new ArrayList<>();
+					//拆蛋交易号
+					funderLists.add(dtlLog.getOrderId());
+					//还款计划编号
+					if("03".equals(dtlLog.getOrderType())){
+						funderLists.add(dtlLog.getRepayPlanId());
+					} else {
+						funderLists.add("");
+					}
+					//业务类型
+					if("01".equals(dtlLog.getOrderType())){
+						funderLists.add("支付");
+					}
+					if("02".equals(dtlLog.getOrderType())){
+						funderLists.add("退款");
+					}
+					if("03".equals(dtlLog.getOrderType())){
+						funderLists.add("还款");
+					}
+					//商品名称
+					if("02".equals(dtlLog.getOrderType())){
+						OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());
+						funderLists.add(logPay.getSubject());
+					} else {
+						funderLists.add(dtlLog.getSubject());
+					}
+					//创建时间
+					funderLists.add(smf.format(dtlLog.getTrxPayCreateTime()));
+					trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0,10);
+					//完成时间
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+					Date time = sdf.parse(dtlLog.getTrxPayTime());
+					funderLists.add(sdf1.format(time));
+					//对方账户
+					CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
+					if(custName != null){
+						StringBuilder customerName = new StringBuilder(custName.getCustomerName());
+						StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
+						funderLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
+					} else {
+						funderLists.add("");
+					}
+					//放款金额
+					if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
+						funderLists.add("-"+dtlLog.getFunderPayAmt().toString());
+					} else {
+						funderLists.add("");
+					}
+					//还款金额
+					if("03".equals(dtlLog.getOrderType())){
+						funderLists.add(dtlLog.getOrderSumAmt().toString());
+					} else {
+						funderLists.add("");
+					}
+					//商家退款金额
+					if("02".equals(dtlLog.getOrderType())){
+						funderLists.add(dtlLog.getFunderPayAmt().toString());
+					} else {
+						funderLists.add("");
+					}
+					//资方退客户金额
+					if("02".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getRefundType())){
+						funderLists.add("-"+dtlLog.getOrderSumAmt().toString());
+					} else {
+						funderLists.add("");
+					}
+					funderLists.add("");
+					list.add(funderLists);
+				}
+				File r = agencyStatementMch(list,orderDtlLog.getOrganId(),trxPayCreateTime);
+				//汇总
 				List<String> funderLists = new ArrayList<>();
-				//拆蛋交易号
-				funderLists.add(dtlLog.getOrderId());
-				//还款计划编号
-				if("03".equals(dtlLog.getOrderType())){
-					funderLists.add(dtlLog.getRepayPlanId());
-				} else {
-					funderLists.add("");
-				}
-				//业务类型
-				if("01".equals(dtlLog.getOrderType())){
-					funderLists.add("支付");
-				}
-				if("02".equals(dtlLog.getOrderType())){
-					funderLists.add("退款");
-				}
-				if("03".equals(dtlLog.getOrderType())){
-					funderLists.add("还款");
-				}
-				//商品名称
-				if("02".equals(dtlLog.getOrderType())){
-					OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());
-					funderLists.add(logPay.getSubject());
-				} else {
-					funderLists.add(dtlLog.getSubject());
-				}
-				//创建时间
-				funderLists.add(smf.format(dtlLog.getTrxPayCreateTime()));
-				trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0,10);
-				//完成时间
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
-				SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-				Date time = sdf.parse(dtlLog.getTrxPayTime());
-				funderLists.add(sdf1.format(time));
-				//对方账户
-				CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
-				if(custName != null){
-					StringBuilder customerName = new StringBuilder(custName.getCustomerName());
-					StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
-					funderLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
-				} else {
-					funderLists.add("");
-				}
-				//放款金额
-				if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
-					funderLists.add("-"+dtlLog.getFunderPayAmt().toString());
-				} else {
-					funderLists.add("");
-				}
-				//还款金额
-				if("03".equals(dtlLog.getOrderType())){
-					funderLists.add(dtlLog.getOrderSumAmt().toString());
-				} else {
-					funderLists.add("");
-				}
-				//商家退款金额
-				if("02".equals(dtlLog.getOrderType())){
-					funderLists.add(dtlLog.getFunderPayAmt().toString());
-				} else {
-					funderLists.add("");
-				}
-				//资方退客户金额
-				if("02".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getRefundType())){
-					funderLists.add("-"+dtlLog.getOrderSumAmt().toString());
-				} else {
-					funderLists.add("");
-				}
-				funderLists.add("");
-				list.add(funderLists);
-			}
-			File r = agencyStatementMch(list,orderDtlLog.getOrganId(),trxPayCreateTime);
-			//汇总
-			List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate,orderDtlLog.getOrganId());
-			BigDecimal allorderAmt = new BigDecimal("0.00");
-			BigDecimal allReFundAmt = new BigDecimal("0.00");
-			BigDecimal allpaidIn = new BigDecimal("0.00");
-			BigDecimal allmktAmt = new BigDecimal("0.00");
-			BigDecimal allplatMktAmt = new BigDecimal("0.00");
-			BigDecimal allplatFeeAmt = new BigDecimal("0.00");
 
-			int payCnt = 0;
-			int refundCnt = 0;
-			BigDecimal allPayCnt = new BigDecimal("0");
-			BigDecimal allReFundCnt = new BigDecimal("0");
-			for(ReOrderDtlLog store:storeIds){
-				List<String> funderLists = new ArrayList<>();
-				QueryWrapper wrapper1 = new QueryWrapper();
-				wrapper1.eq("bill_date",billDate);
-				wrapper1.eq("store_id",store.getStoreId());
-				ReStatisticsFund rsMch = reStatisticsFundService.getOne(wrapper1);
-				log.info("当前账务汇总商户号为："+rsMch.getOrganId());
-				//门店编号
-				funderLists.add(store.getStoreId());
-				//门店名称
-				funderLists.add(store.getStoreName()!=null?store.getStoreName():"");
-
-				//交易订单总笔数
+				//资方放款总笔数
 				QueryWrapper mchQuery = new QueryWrapper();
-				mchQuery.eq("store_id",store.getStoreId());
-				mchQuery.ne("order_type","02");
+				mchQuery.eq("funder_id",orderDtlLog.getOrganId());
+				mchQuery.eq("order_type","01");
 				mchQuery.eq("bill_date",billDate);
-				payCnt = reOrderDtlLogService.count(mchQuery);
+				int payCnt = reOrderDtlLogService.count(mchQuery);
 				funderLists.add(String.valueOf(payCnt));
-				//退款订单总笔数
+				//尾款支付总笔数
 				QueryWrapper mchQuery1 = new QueryWrapper();
-				mchQuery1.eq("store_id",store.getStoreId());
-				mchQuery1.eq("order_type","02");
+				mchQuery1.eq("funder_id",orderDtlLog.getOrganId());
+				mchQuery1.eq("order_type","03");
 				mchQuery1.eq("bill_date",billDate);
-				mchQuery1.apply("order_id = prnt_order_id","");
-				refundCnt = reOrderDtlLogService.count(mchQuery1);
+				mchQuery1.apply("order_id != prnt_order_id","");
+				int payCnt1 = reOrderDtlLogService.count(mchQuery1);
+				funderLists.add(String.valueOf(payCnt1));
+				//退款订单总笔数
+				QueryWrapper mchQuery2 = new QueryWrapper();
+				mchQuery2.eq("funder_id",orderDtlLog.getOrganId());
+				mchQuery2.eq("order_type","02");
+				mchQuery2.eq("bill_date",billDate);
+				mchQuery2.apply("order_id = prnt_order_id","");
+				int refundCnt = reOrderDtlLogService.count(mchQuery2);
 				funderLists.add(String.valueOf(refundCnt));
-				//订单金额（元）
-				funderLists.add("");
-				//商家实收（元）
-				funderLists.add("");
-				//商家优惠（元）
-				funderLists.add("");
-				//拆蛋服务费（元）
-				funderLists.add("");
-				//收单手续费（元）-拆弹服务费
-				funderLists.add("");
-				allPayCnt = allPayCnt.add(new BigDecimal(payCnt));
-				allReFundCnt = allReFundCnt.add(new BigDecimal(refundCnt));
-				//营销汇总笔数
-			/*QueryWrapper mchQuery2 = new QueryWrapper();
-			mchQuery2.eq("merchant_id",store.getMerchantId());
-			mchQuery2.gt("order_pay_ajust_amt",new BigDecimal(0.00));
-			int count3 = reOrderDtlLogService.count(mchQuery2);*/
+				//放款金额（元）
+				BigDecimal funderPayAmt = reOrderDtlLogMapper.funderPayAmtCollection(billDate, orderDtlLog.getOrganId());
+				funderLists.add(funderPayAmt.toString());
+				//还款金额（元）
+				BigDecimal orderSumAmt = reOrderDtlLogMapper.funderOrderSumAmtCollection(billDate, orderDtlLog.getOrganId());
+				funderLists.add(orderSumAmt.toString());
+				//商家退款金额（元）
+				BigDecimal funderPayAmt1 = reOrderDtlLogMapper.funderPayAmtCollection1(billDate, orderDtlLog.getOrganId());
+				funderLists.add(funderPayAmt1.toString());
+				//资方退客户金额（元）
+				BigDecimal orderSumAmt1 = reOrderDtlLogMapper.funderOrderSumAmtCollection1(billDate, orderDtlLog.getOrganId());
+				funderLists.add(orderSumAmt1.toString());
 				list1.add(funderLists);
-			}
-			List<String> funderLists = new ArrayList<>();
-			funderLists.add("合计");
-			funderLists.add("");
-			funderLists.add(allPayCnt.toString());
-			funderLists.add(allReFundCnt.toString());
-			funderLists.add(allorderAmt.toString());
-			funderLists.add(allpaidIn.toString());
-			funderLists.add(allmktAmt.toString());
-			funderLists.add(allplatMktAmt.toString());
-			funderLists.add(allplatFeeAmt.toString());
-			list1.add(funderLists);
-			File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
 
-			List<File> fileList = new ArrayList<>();
-			fileList.add(r);
-			fileList.add(r1);
-			//压缩文件
-			String zipFileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
-			File zipFileFolder = new File(mchantZipPath);
-			//File fileFolder = new File("E:/Date1");
-			if (!zipFileFolder.exists()) {
-				zipFileFolder.mkdir();
-			}
-			//File file = new File("E:/Date1/"+fileName);
-			File zipFile = new File(mchantZipPath+zipFileName);
-			FileOutputStream fos2 = new FileOutputStream(zipFile);
-			ZipUtil.toZip(fileList,fos2);
+				File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
 
-			//上传
-			DateTimeFormatter smf1 = DateTimeFormatter.ofPattern("yyyyMMdd");
-			boolean flag = ossService.upload(zipFileName, zipFile);
-			if(! flag){
+				List<File> fileList = new ArrayList<>();
+				fileList.add(r);
+				fileList.add(r1);
+				//压缩文件
+				String zipFileName = orderDtlLog.getOrganId()+"_"+billDate+".zip";
+				File zipFileFolder = new File(mchantZipPath);
+				//File fileFolder = new File("E:/Date1");
+				if (!zipFileFolder.exists()) {
+					zipFileFolder.mkdir();
+				}
+				//File file = new File("E:/Date1/"+fileName);
+				File zipFile = new File(mchantZipPath+zipFileName);
+				FileOutputStream fos2 = new FileOutputStream(zipFile);
+				ZipUtil.toZip(fileList,fos2);
+
+				//上传
+				DateTimeFormatter smf1 = DateTimeFormatter.ofPattern("yyyyMMdd");
+				boolean flag = ossService.upload(zipFileName, zipFile);
+				if(! flag){
+					ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
+					reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
+					reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+					reBillRecordLog.setRecorddate(LocalDate.now());
+					reBillRecordLog.setBillType("05");
+					reBillRecordLog.setFileType("01");
+					reBillRecordLog.setBillFileName(zipFileName);
+					reBillRecordLog.setStatus("02");
+					reBillRecordLogService.save(reBillRecordLog);
+					throw new BusinessProcessFailException(ReconBizDealError.RE_UPLOAD_FILE_FAILD);
+				}
 				ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 				reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
 				reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
@@ -382,21 +299,14 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				reBillRecordLog.setBillType("05");
 				reBillRecordLog.setFileType("01");
 				reBillRecordLog.setBillFileName(zipFileName);
-				reBillRecordLog.setStatus("02");
+				reBillRecordLog.setStatus("01");
 				reBillRecordLogService.save(reBillRecordLog);
-				return  R.failed("机构对账单上传文件服务器失败。");
+				log.info("资方对账单生成结束!!!!");
 			}
-			ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
-			reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
-			reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
-			reBillRecordLog.setRecorddate(LocalDate.now());
-			reBillRecordLog.setBillType("05");
-			reBillRecordLog.setFileType("01");
-			reBillRecordLog.setBillFileName(zipFileName);
-			reBillRecordLog.setStatus("01");
-			reBillRecordLogService.save(reBillRecordLog);
+		} catch (Exception e){
+			log.error("生成资方对账单失败，业务处理失败：", e);
+			throw new BusinessProcessFailException(ReconBizDealError.RE_FUND_CSV_FAILD);
 		}
-		return R.ok();
 	}
 
 	/**
@@ -441,7 +351,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 		String fileName = organId + "_" + billDate + "_业务明细(汇总).csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋业务汇总查询";
-		String titles = "交易订单总笔数,退款订单总笔数,放款金额（元）,还款金额（元）,商家退款金额（元）,资方退客户金额（元）";
+		String titles = "资方放款总笔数,尾款支付总笔数,退款订单总笔数,放款金额（元）,还款金额（元）,商家退款金额（元）,资方退客户金额（元）";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务汇总列表");
 
 		return tempfile;
