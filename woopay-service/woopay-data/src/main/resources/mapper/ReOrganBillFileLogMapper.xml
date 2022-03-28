@@ -166,7 +166,7 @@
 
 	<!--统计商户当日实收（支付-退款）-->
 	<select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
-		SELECT count(1) as COUNT, sum(IFNULL(pay_amt, 0)-IFNULL(refund_amt, 0)) as SUM_AMT FROM re_organ_bill_file_log where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
+		SELECT count(1) as COUNT, sum(IFNULL(pay_amt, 0)) as SUM_AMT FROM re_organ_bill_file_log where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
 	</select>
 
 </mapper>
