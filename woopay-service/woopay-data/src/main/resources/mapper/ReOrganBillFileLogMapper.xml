@@ -130,7 +130,7 @@
 	</insert>
 
 	<delete id="removeReOrganBillFileLog">
-		delete from re_organ_bill_file_log where organ_type = 'F' and file_type = '01' and bill_date = #{billDate}
+		delete from re_organ_bill_file_log where bill_date = #{billDate}
 	</delete>
 
 	<select id="sumTotalAmt" resultType="int">
