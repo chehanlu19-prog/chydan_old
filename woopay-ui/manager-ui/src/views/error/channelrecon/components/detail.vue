@@ -129,16 +129,21 @@ export default {
   // border-color:#ebeef5;
   width: 100%;
   text-align: center;
-  border-collapse:collapse;
-  border-style: solid;
-  border-width: 1px;
+  border-collapse:inherit;
+  // border-style: solid;
+  // border-width: 1px;
+  border-left: 1px solid;
+  border-top: 1px solid;
+  border-color:#606266;
   tr{
     height: 39px;
   }
   td{
-    border-style: solid;
-    border-width: 1px;
+    // border-style: solid;
+    // border-width: 1px;
     border-color:#606266;
+    border-bottom: 1px solid;
+    border-right: 1px solid;
     width: 150px;
   }
   .bold{
@@ -147,6 +152,7 @@ export default {
   }
   .red{
     color: red;
+    border-color:#606266;
   }
 }
 </style>

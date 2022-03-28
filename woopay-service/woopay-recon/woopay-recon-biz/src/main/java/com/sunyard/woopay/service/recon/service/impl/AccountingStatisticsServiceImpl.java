@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
@@ -54,9 +55,17 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		//查询当日对账流程
 		QueryWrapper query = new QueryWrapper();
 		if(!"".equals(billTime) && billTime != null){
-			query.eq("bill_date", billTime);
+			if(!billTime.matches(reg())){
+				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
+			} else {
+				query.eq("bill_date", billTime);
+			}
 		} else if(!"".equals(reconTime) && reconTime != null){
-			query.eq("recon_date", reconTime);
+			if(!reconTime.matches(reg())){
+				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
+			} else {
+				query.eq("recon_date", reconTime);
+			}
 		} else {
 			query.eq("recon_date", LocalDate.now());
 		}
@@ -85,6 +94,8 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				reProcessDtlLogService.save(dtlLog);//商户账务统计
 				dtlLog.setProgress("40");
 				reProcessDtlLogService.save(dtlLog);//平台账务统计*/
+				//删除账务统计数据
+				removeAccountStatiscics(Log.getBillDate());
 				//进行账务统计
 				accountFundMchPlat(Log.getBillDate().format(fmt),Log.getProcessId(),Log);
 			} else if("40".equals(Log.getProcessNode()) && "03".equals(Log.getProcessStatus())){
@@ -126,45 +137,47 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		String fundMsg = "";
 		String mchMsg = "";
 		String platMsg = "";
-		//资方
-		R fund = reStatisticsFund.statisticalFund(billDate);
-		if(fund.getMsg()!=null){
-			fundMsg = fund.getMsg();
-		}
-		if(fund.getCode() == 0){
-			updateProcessDtlLog(processId,"02","42",fundMsg);
-		} else {
-			updateProcessDtlLog(processId,"03","42",fundMsg);
-		}
+		String errorMsg = "";
+		try {
+			//资方
+			R fund = reStatisticsFund.statisticalFund(billDate);
+			if (fund.getMsg() != null) {
+				fundMsg = fund.getMsg();
+			}
 
-		//商户
-		R mch = reStatisticsMch.statisticalMch(billDate);
-		if(mch.getMsg()!=null){
-			mchMsg = mch.getMsg();
-		}
-		if(mch.getCode() == 0){
-			updateProcessDtlLog(processId,"02","41",mchMsg);
-		} else {
-			updateProcessDtlLog(processId,"03","41",mchMsg);
-		}
+			//商户
+			R mch = reStatisticsMch.statisticalMch(billDate);
+			if (mch.getMsg() != null) {
+				mchMsg = mch.getMsg();
+			}
 
-		//平台
-		R plat = reStatisticsPlat.statisticalPlat(billDate);
-		if(plat.getMsg()!=null){
-			platMsg = plat.getMsg();
-		}
-		if(plat.getCode() == 0){
-			updateProcessDtlLog(processId,"02","40",platMsg);
-		} else {
-			updateProcessDtlLog(processId,"03","40",platMsg);
-		}
+			//平台
+			R plat = reStatisticsPlat.statisticalPlat(billDate);
+			if (plat.getMsg() != null) {
+				platMsg = plat.getMsg();
+			}
 
-		//流程进度
-		if("".equals(fundMsg) && "".equals(mchMsg) && "".equals(platMsg)){
-			updateReProcessLog(processId,"02");
-		} else {
-			updateReProcessLog(processId,"03");
-			String errorMsg = fundMsg+mchMsg+platMsg;
+			//流程进度
+			if (fund.getCode() == 0 && mch.getCode() == 0 && plat.getCode() == 0) {
+				updateProcessDtlLog(processId, "02", "40", "");
+				updateReProcessLog(processId, "02");
+			} else {
+				errorMsg = fundMsg + mchMsg + platMsg;
+				updateProcessDtlLog(processId, "03", "40", errorMsg);
+				updateReProcessLog(processId, "03");
+				//发送异常至消息中心
+				MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+				messageNotifyDto.setEventId("EventId_00012");
+				messageNotifyDto.setEventType("2");
+				messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				messageNotifyDto.setReconNode(ReconProcessNodeEnum.ACCT_STATI.getMsg());
+				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			}
+		} catch (Exception e){
+			log.error("账务统计异常失败！！！", e);
+			updateProcessDtlLog(reProcessLog.getProcessId(),"03","40",errorMsg);
+			updateReProcessLog(reProcessLog.getProcessId(),"03");
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 			messageNotifyDto.setEventId("EventId_00012");
@@ -172,6 +185,7 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			messageNotifyDto.setBillDate(reProcessLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ACCT_STATI.getMsg());
+			log.info("异常捕获通知内容："+messageNotifyDto);
 			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		}
 
@@ -209,5 +223,11 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		updateLog.setProcessId(processId);
 		updateLog.setProcessStatus(status);
 		reProcessLogService.updateById(updateLog);
+	}
+
+	private String reg(){
+		return "(([0-9]{3}[1-9]|[0-9]{2}[1-9][0-9]{1}|[0-9]{1}[1-9][0-9]{2}|[1-9][0-9]{3})-(((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01]))|\n" +
+				"((0[469]|11)-(0[1-9]|[12][0-9]|30))|(02-(0[1-9]|[1][0-9]|2[0-8]))))|((([0-9]{2})(0[48]|[2468][048]|[13579][26])|\n" +
+				"((0[48]|[2468][048]|[3579][26])00))-02-29)$";
 	}
 }

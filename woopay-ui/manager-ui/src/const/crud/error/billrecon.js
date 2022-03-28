@@ -80,8 +80,7 @@ export const tableOption = {
       "prop": "processId",
       "type": "input",
       "span": 12,
-      search:true,
-      hide:true
+      search:true
     },{
       "label": "对账日期",
       "prop": "reconDateArr",

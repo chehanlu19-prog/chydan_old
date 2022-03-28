@@ -55,8 +55,16 @@ public class TransReportRespDto {
 	/**
 	 * 商户实收汇总金额
 	 */
-	private String mActAmt;
+	private String actAmt;
 
+	/**
+	 * 平台服务费金额
+	 */
+	private String platFeeAmt;
 
+	/**
+	 * 通道手续费金额
+	 */
+	private String galleryFeeAmt;
 
 }

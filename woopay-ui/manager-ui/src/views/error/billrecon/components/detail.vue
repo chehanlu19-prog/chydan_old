@@ -58,29 +58,31 @@
           <tr v-if="row.orderType==='02'">
             <td class="bold">退款源订单号</td>
             <td>{{row.refundOriOrderId}}</td>
-            <td class="bold"></td>
-            <td></td>
+            <td class="bold">退款类型</td>
+            <td>{{row.refundType=='00'?'退支付':'退还款'}}</td>
           </tr>
         </tbody>
       </table>
       <div class="table-title">异常信息</div>
       <table class="table" v-if="errDetails && errDetails.length">
-        <tbody v-for="(detail,index) in errDetails" :key="index">
+        <thead>
           <tr>
             <td class="bold line">
               <span>类别</span>
               <span>费项</span>
             </td>
-            <td class="bold">{{detail.orderReconErrDtl && (detail.orderReconErrDtl[0].galleryOrderId?'通道':'分账')}}流水编号</td>
+            <td class="bold">{{errDetails[0].orderReconErrDtl && (errDetails[0].orderReconErrDtl[0].galleryOrderId?'通道':'分账')}}流水编号</td>
             <td class="bold">金额</td>
             <td class="bold">交易状态</td>
             <td class="bold">异常描述</td>
           </tr>
+        </thead>
+        <tbody v-for="(detail,index) in errDetails" :key="index">
           <tr v-for="(item,index) in detail.orderReconErrDtl" :key="index">
             <td class="bold" :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{feeTypeObj[detail.feeType]}}</td>
             <td>{{item.galleryOrderId||item.splitOrderId}}</td>
             <td>{{item.orderAmt | changePrice}}</td>
-            <td>{{orderStatusObj[item.orderStatus]}}</td>
+            <td>{{orderStatusObjList[row.orderType][detail.feeType][item.orderStatus]||item.orderStatus}}</td>
             <td :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{detail.exceMsg}}</td>
           </tr>
         </tbody>
@@ -119,7 +121,7 @@ export default {
         '1':'待分账','2':'分账中','3':'已记账'
       },
       feeTypeObj:{
-        '00':'平台服务费','01':'商户退款备付金','02':'资方放款','03':'营销放款','04':'退商户','05':'退资方','06':'退营销','07':'通道手续费', '99':'交易金额'
+        '00':'平台服务费','01':'退款备付金','02':'资方垫资金额','03':'总订单调整金额','04':'退商户','05':'资方垫资金额','06':'总订单调整金额','07':'通道手续费', '99':'交易金额'
       },
       status1:{
         '1':'已受理','2':'退款中','3':'已退款','4':'退款失败' 
@@ -129,6 +131,25 @@ export default {
       },
       orderStatusObj:{
         '1':'待支付','2':'支付中','3':'支付成功','4':'支付失败'
+      },
+      orderStatusObjList:{
+        '01':{
+          '99':{ '1':'待支付','2':'支付中','3':'已完成','4':'支付失败','5':'已取消','6':'已退款','7':'退款中' },
+          '00':{ '1':'待分账','2':'分账中','3':'分账成功','4':'分账失败','5':'已记账' },
+          '01':{ '1':'待分账','2':'分账中','3':'分账成功','4':'分账失败','5':'已记账' },
+          '02':{ '1':'待垫资','2':'垫资中','3':'已垫资','4':'垫资失败','5':'已记账','6':'已通知' },
+          '03':{ '1':'待分账','2':'分账中','3':'分账成功','4':'分账失败','5':'已记账' },
+        },
+        '03':{
+          '99':{ '1':'待支付','2':'支付中','3':'已完成','4':'支付失败','5':'已取消','6':'已退款','7':'退款中' },
+          '03':{ '1':'待分账','2':'分账中','3':'分账成功','4':'分账失败','5':'已记账' },
+        },
+        '02':{
+          '99':{ '1':'已受理','2':'退款中','3':'已退款','4':'退款失败' },
+          '03':{ '1':'待分账','2':'分账中','3':'分账成功','4':'分账失败','5':'已记账' },
+          '05':{ '1':'待垫资','2':'垫资中','3':'已垫资','4':'垫资失败','5':'已记账','6':'已通知' },
+          '06':{ '1':'待分账','2':'分账中','3':'分账成功','4':'分账失败','5':'已记账' },
+        },
       },
       errDetails:{}
     }
@@ -185,9 +206,11 @@ export default {
 }
 .table{
   // border-color:#ebeef5;
-  border-collapse:collapse;
-  border-style: solid;
-  border-width: 1px;
+  border-collapse:inherit;
+  // border-style: solid;
+  // border-width: 1px;
+  border-left: 1px solid;
+  border-top: 1px solid;
   width: 100%;
   text-align: center;
   tr{
@@ -195,9 +218,9 @@ export default {
   }
   td{
     width: 150px;
-    border-style: solid;
-    border-width: 1px;
     border-color:#606266;
+    border-right: 1px solid;
+    border-bottom: 1px solid;
   }
   .bold{
     font-weight: bold;
@@ -225,11 +248,11 @@ export default {
       content: '';
       width: 200px;
       height: 1px;
-      background-color: #9A9BA1;
+      background-color: #606266;
       position: absolute;
-      top: 23px;
-      left: -5px;
-      transform: rotate(13deg);
+      top: 20px;
+      left: -3px;
+      transform: rotate(11deg);
     }
   }
 }

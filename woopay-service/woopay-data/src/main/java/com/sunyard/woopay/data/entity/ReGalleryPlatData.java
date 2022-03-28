@@ -63,6 +63,12 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     private String galleryId;
 
     /**
+     * 付款方源类型-M 商户/ P 平台/ F 资金方
+     */
+    @ApiModelProperty(value="付款方源类型")
+    private String pyerSrcTp;
+
+    /**
      * 对账进度编号
      */
     @ApiModelProperty(value="对账进度编号")

@@ -47,4 +47,6 @@ public interface ReOrganBillFileLogMapper extends WoopayBaseMapper<ReOrganBillFi
     int sumTotalAmt(String billDate);
 
     IPage<ReOrganBillFileLogRespDto> selectReOrganBillFileLogRespDtoList(Page page, @Param("bizContent")  ReOrganFileLogReqDto bizContent);
+
+    List<TransReportRespDto> transReportTrendqSum(@Param("reOrganFileLogReqDto")ReOrganFileLogReqDto reOrganFileLogReqDto);
 }

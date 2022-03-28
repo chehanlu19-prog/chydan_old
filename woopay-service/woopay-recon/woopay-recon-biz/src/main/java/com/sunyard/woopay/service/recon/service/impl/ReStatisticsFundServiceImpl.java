@@ -56,7 +56,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 	private CoreOrganInfoMapper coreOrganInfoMapper;
 
 	@Override
-	public R statisticalFund(String billDate) {
+	public R statisticalFund(String billDate) throws Exception{
 		//获取对应资方ID
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("F");
 

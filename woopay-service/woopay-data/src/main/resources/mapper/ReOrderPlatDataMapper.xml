@@ -66,6 +66,7 @@
 	  					<result property="refundType" column="refund_type"/>
 	  					<result property="payType" column="pay_type"/>
 	  					<result property="nextReconFlag" column="next_recon_flag"/>
+	  					<result property="orderPayAjustData" column="order_pay_ajust_data"/>
             </resultMap>
 
 	<delete id="removeReOrderPlatData" >
@@ -149,8 +150,17 @@
 					when biz_type = '02' then '01' end,
 		       #{processId},#{BillDay},order_status,
 		       case when biz_type='02' then '03' else '01' END,'0'
-		from order_log_pay where ORDER_STATUS not in ('1','5') and ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
+		from order_log_pay
+		where ORDER_STATUS not in ('1','5') and ORDER_PAY_TIME like CONCAT(#{BillDay},'%') LIMIT #{pageOne},#{pageTwo}
 	</insert>
+
+
+	<select id="pageQueryPayOrderData" parameterType="map" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select *
+		from order_log_pay
+		where ORDER_STATUS not in ('1','5') and ORDER_PAY_TIME like CONCAT(#{billDay},'%') LIMIT #{pageOne},#{pageTwo}
+	</select>
+
 
 	<insert id="insertReOrderPlatDataForReFund">
 		insert into re_order_plat_data
@@ -211,6 +221,14 @@
 		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
 		where olr.REFUND_STATUS != '1' and (olp.funder_pay_status not in ('1','4') or olp.funder_pay_status is null) and olr.REFUND_TIME like CONCAT(#{BillDay},'%') limit #{pageOne},#{pageTwo}
 	</insert>
+
+	<select id="pageQueryRefundOrderData" parameterType="map" resultType="com.sunyard.woopay.data.po.OrderLogRefundPo">
+		select
+			olr.*,
+			olp.order_pay_ajust_amt,olp.funder_pay_amt,olp.order_sum_ajust_amt
+		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
+		where olr.REFUND_STATUS != '1' and (olp.funder_pay_status not in ('1','4') or olp.funder_pay_status is null) and olr.REFUND_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+	</select>
 
 
 
@@ -282,6 +300,7 @@
 		<result property="payType" column="pay_type"/>
 		<result property="trxPayTime" column="trx_pay_time"/>
 		<result property="trxPayCreateTime" column="trx_pay_create_time"/>
+		<result property="orderPayAjustData" column="order_pay_ajust_data"/>
 		<collection
 				property="reOrderPlatSubPos"
 				javaType="ArrayList"

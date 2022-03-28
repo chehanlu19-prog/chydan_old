@@ -40,7 +40,7 @@ public class OrderLogSettleServiceImpl extends ServiceImpl<OrderLogSettleMapper,
 
     @Override
     public OrderLogSettle findOne(String organId, String billDate) {
-        return this.getOne(Wrappers.<OrderLogSettle>lambdaQuery().eq(OrderLogSettle::getOrganId, organId).eq(OrderLogSettle::getBillDate, billDate));
+        return baseMapper.findOne(organId, billDate);
     }
 
     @Override

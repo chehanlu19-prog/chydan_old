@@ -295,4 +295,10 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
      */
     @ApiModelProperty(value="下一日比对标识：0-否 1-是")
     private String nextReconFlag;
+
+    /**
+     * 订单调整数据
+     */
+    @ApiModelProperty(value="订单调整数据")
+    private Object orderPayAjustData;
 }
