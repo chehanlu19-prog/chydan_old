@@ -38,4 +38,9 @@ public class ReOrderDtlLogServiceImpl extends ServiceImpl<ReOrderDtlLogMapper, R
     public Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, ReOrderDtlLogReqDto bizContent) {
         return baseMapper.queryReOrderDtlErrLogList(page, bizContent);
     }
+
+	@Override
+	public int sumTotalAmt(String billDate) {
+		return baseMapper.sumTotalAmt(billDate);
+	}
 }
