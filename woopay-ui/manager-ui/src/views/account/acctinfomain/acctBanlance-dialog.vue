@@ -82,11 +82,26 @@ export default {
   padding: 10px 0;
 }
 .table{
-  border-color:#EBEEF5;
+  // border-color:#ebeef5;
+  border-collapse:inherit;
+  // border-style: solid;
+  // border-width: 1px;
+  border-left: 1px solid;
+  border-top: 1px solid;
   width: 100%;
   text-align: center;
+  tr{
+    height: 39px;
+  }
+  td{
+    width: 150px;
+    border-color:#606266;
+    border-right: 1px solid;
+    border-bottom: 1px solid;
+  }
   .bold{
     font-weight: bold;
+    background-color: #FAFAFA;
   }
 }
 </style>
