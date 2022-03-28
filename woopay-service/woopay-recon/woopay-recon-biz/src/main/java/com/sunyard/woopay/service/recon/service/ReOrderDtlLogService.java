@@ -33,5 +33,5 @@ public interface ReOrderDtlLogService extends IService<ReOrderDtlLog> {
 
     Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, ReOrderDtlLogReqDto bizContent);
 
-	int sumTotalAmt(String billDate);
+	String sumTotalAmt(String billDate);
 }
