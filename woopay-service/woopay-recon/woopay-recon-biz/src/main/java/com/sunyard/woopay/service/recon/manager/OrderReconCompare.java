@@ -85,32 +85,38 @@ public class OrderReconCompare {
             log.info("统计平台订单数据源，总记录数：{} 条", orderPlatCount);
             // 批量处理业务
             for(int i=0; i<orderPlatCount; i+=500){
-                List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
+                // 订单对账结果明细
+                List<ReOrderDtlLog> reOrderDtlLogList = new ArrayList<>();
+
                 // 分页获取平台订单数据源
                 List<ReOrderPlatDataPo> orderPlatDataPoList = reOrderPlatDataService.page(500, i, reProcessDtlLog.getProcessId(), "1");
-
                 // 根据订单类型，执行具体对账业务逻辑块
                 for(ReOrderPlatDataPo orderPlatDataPo : orderPlatDataPoList){
+                    List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
                     switch (ReconOrderTypeEnum.get(orderPlatDataPo.getOrderType())) {
                         case PAY:
                             // 支付
-                            executePayRecon(reProcessDtlLog, orderPlatDataPo, reOrderDtlLogs);
+                            reOrderDtlLogs = executePayRecon(reProcessDtlLog, orderPlatDataPo);
                             break;
                         case REPAY:
                             // 还款
-                            executeRepayRecon(reProcessDtlLog, orderPlatDataPo, reOrderDtlLogs);
+                            reOrderDtlLogs = executeRepayRecon(reProcessDtlLog, orderPlatDataPo);
                             break;
                         case REFUND:
                             // 退款
-                            executeRefundRecon(reProcessDtlLog, orderPlatDataPo, reOrderDtlLogs);
+                            reOrderDtlLogs = executeRefundRecon(reProcessDtlLog, orderPlatDataPo);
                             break;
                         default:
                             // 该订单类型不支持
                             throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_TYPE_ERROR);
                     }
+                    // 存放到订单对账结果明细
+                    for(ReOrderDtlLog reOrderDtlLog : reOrderDtlLogs){
+                        reOrderDtlLogList.add(reOrderDtlLog);
+                    }
                 }
                 // 批量新增订单对账结果明细
-                reOrderDtlLogService.saveBatch(reOrderDtlLogs);
+                reOrderDtlLogService.saveBatch(reOrderDtlLogList);
             }
 
             // 汇总订单对账是否完成
@@ -148,11 +154,12 @@ public class OrderReconCompare {
      * 执行对账（支付）
      * @param reProcessDtlLog
      * @param orderPlatDataPo
-     * @param reOrderDtlLogs
      * @return
      */
-    public List<ReOrderDtlLog> executePayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
+    public List<ReOrderDtlLog> executePayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo){
+
         // 订单对账结果明细
+        List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
         ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
         BeanUtils.copyProperties(orderPlatDataPo, reOrderDtlLog);
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
@@ -265,13 +272,14 @@ public class OrderReconCompare {
      * 执行对账（退款）
      * @param reProcessDtlLog
      * @param orderPlatDataPo
-     * @param reOrderDtlLogs
      * @return
      */
-    public List<ReOrderDtlLog> executeRefundRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
+    public List<ReOrderDtlLog> executeRefundRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo){
+
+        // 订单对账结果明细
+        List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
         // 判断对账是否成功标识
         boolean reconFlag = true;
-
         // 获取退款子单明细
         List<ReOrderPlatSubPo> reOrderPlatSubPos = orderPlatDataPo.getReOrderPlatSubPos();
         if(reOrderPlatSubPos.isEmpty()){
@@ -366,7 +374,6 @@ public class OrderReconCompare {
                 if(null != orderReconErrDto){
                     orderReconErrDtos.add(orderReconErrDto);
                 }
-
             }
             if(orderReconErrDtos.isEmpty()){
                 reOrderDtlLog.setHandlerStatus("04");
@@ -400,10 +407,13 @@ public class OrderReconCompare {
      * 执行对账（还款）
      * @param reProcessDtlLog
      * @param orderPlatDataPo
-     * @param reOrderDtlLogs
      * @return
      */
-    public List<ReOrderDtlLog> executeRepayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo, List<ReOrderDtlLog> reOrderDtlLogs){
+    public List<ReOrderDtlLog> executeRepayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo){
+
+        // 订单对账结果明细
+        List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
+        // 订单对账异常明细
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
         // 获取还款子单明细
         List<ReOrderPlatSubPo> reOrderPlatSubPos = orderPlatDataPo.getReOrderPlatSubPos();
@@ -411,7 +421,6 @@ public class OrderReconCompare {
             log.info("还款子单明细不存在，父订单：{}", JSONUtil.toJsonStr(orderPlatDataPo));
             throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
         }
-
         // 还款订单拆分费项
         List<OrderReconDto> orderReconDtoList = splitRepayFee(orderPlatDataPo);
         for(OrderReconDto orderReconDto : orderReconDtoList) {
@@ -576,7 +585,7 @@ public class OrderReconCompare {
         }
         // 对比数据源
         orderReconErrDto.setFeeType(orderReconDto.getFeeType());
-        orderReconErrDtl.setGalleryOrderId(galleryPlatData.getPlatGalleryDataId());
+        orderReconErrDtl.setGalleryOrderId(galleryPlatData.getGalleryOrderId());
 //        orderReconErrDtl.setSplitOrderId(galleryPlatData.getSplitId());
         orderReconErrDtl.setOrderAmt(galleryPlatData.getPayAmt());
         orderReconErrDtl.setOrderStatus(galleryPlatData.getTxnStatus());
