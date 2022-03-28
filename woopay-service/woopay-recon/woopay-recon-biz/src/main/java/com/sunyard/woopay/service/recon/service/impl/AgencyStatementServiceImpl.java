@@ -120,6 +120,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				/*dtlLog.setNodeId(sequence.nextNo());
 				dtlLog.setProgress("50");
 				reProcessDtlLogService.save(dtlLog);*///商户机构对账单生成-明细
+				//删除对账单生成记录
+				deleteForFileLog(processLog.getBillDate());
 				//进行对账单生成
 				agencyStatement(processLog, processLog.getBillDate());
 			} else if ("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())) {
@@ -553,15 +555,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 		QueryWrapper mchQuery = new QueryWrapper();
 		mchQuery.eq("merchant_id",orderDtlLog.getOrganId());
-		mchQuery.ne("order_type","01");
+		mchQuery.eq("order_type","01");
 		mchQuery.eq("bill_date",billDate);
 		int billPayCnt = reOrderDtlLogService.count(mchQuery);
 		robFLog.setPayCnt(String.valueOf(billPayCnt));
 
 		QueryWrapper mchQuery1 = new QueryWrapper();
 		mchQuery1.eq("merchant_id",orderDtlLog.getOrganId());
-		mchQuery1.ne("order_type","01");
+		mchQuery1.eq("order_type","02");
 		mchQuery1.eq("bill_date",billDate);
+		mchQuery1.apply("order_id = prnt_order_id","");
 		int billRefundCnt = reOrderDtlLogService.count(mchQuery1);
 		robFLog.setRefundCnt(String.valueOf(billRefundCnt));
 
