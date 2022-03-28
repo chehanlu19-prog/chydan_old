@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.recon.service.impl;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -181,21 +183,26 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 
 	@Override
 	@Klock(keys = {"#billDate"})
-	public R insertReOrderPlatDate(String processId, String billDate) {
-		R r = insertReOrderPlatDataForOrder(processId, billDate);
-		R r1 = insertReOrderPlatDataForReFund(processId, billDate);
+	public R insertReOrderPlatDate(String processId, String billDate) throws Exception{
+		try {
+			R r = insertReOrderPlatDataForOrder(processId, billDate);
+			R r1 = insertReOrderPlatDataForReFund(processId, billDate);
 
-		if(r.getCode()==0 && r1.getCode()==0){
-			return R.ok();
-		} else {
-			if(r.getMsg()!=null){
-				orderErrorMsg = orderErrorMsg +","+r.getMsg();
+			if (r.getCode() == 0 && r1.getCode() == 0) {
+				return R.ok();
+			} else {
+				if (r.getMsg() != null) {
+					orderErrorMsg = orderErrorMsg + "," + r.getMsg();
+				}
+				if (r1.getMsg() != null) {
+					orderErrorMsg = orderErrorMsg + "," + r1.getMsg();
+				}
+				orderErrorMsg = orderErrorMsg.substring(1, orderErrorMsg.length());
+				return R.failed(orderErrorMsg);
 			}
-			if(r1.getMsg()!=null){
-				orderErrorMsg = orderErrorMsg +","+r1.getMsg();
-			}
-			orderErrorMsg = orderErrorMsg.substring(1,orderErrorMsg.length());
-			return R.failed(orderErrorMsg);
+		} catch (Exception e){
+			log.error("通道数据同步失败，业务处理失败：", e);
+			throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_DATA_FAILD);
 		}
 	}
 

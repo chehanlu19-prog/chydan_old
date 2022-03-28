@@ -19,6 +19,9 @@ package com.sunyard.woopay.service.recon.service.impl;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.google.common.collect.Lists;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.entity.OrderLogGalleryRemark;
@@ -190,29 +193,34 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 
 	@Override
 	@Klock(keys = {"#billDate"})
-	public R insertReGalleryPlatData(String processId, String billDate) throws InterruptedException{
-		R r = insertReGalleryPlatDataForSplit(processId,billDate);
-		R r3 = insertReGalleryPlatDataForSplit1(processId,billDate);
-		R r1 = insertReGalleryPlatDataForGallery(processId,billDate);
-		R r2 = insertReGalleryPlatDataForGallery1(processId,billDate);
+	public R insertReGalleryPlatData(String processId, String billDate) throws Exception{
+		try {
+			R r = insertReGalleryPlatDataForSplit(processId, billDate);
+			R r3 = insertReGalleryPlatDataForSplit1(processId, billDate);
+			R r1 = insertReGalleryPlatDataForGallery(processId, billDate);
+			R r2 = insertReGalleryPlatDataForGallery1(processId, billDate);
 
-		if(r.getCode()==0 && r1.getCode()==0 && r2.getCode()==0 && r3.getCode()==0){
-			return R.ok();
-		} else {
-			if(r.getMsg()!=null){
-				galleryErrorMsg = galleryErrorMsg +","+r.getMsg();
+			if (r.getCode() == 0 && r1.getCode() == 0 && r2.getCode() == 0 && r3.getCode() == 0) {
+				return R.ok();
+			} else {
+				if (r.getMsg() != null) {
+					galleryErrorMsg = galleryErrorMsg + "," + r.getMsg();
+				}
+				if (r1.getMsg() != null) {
+					galleryErrorMsg = galleryErrorMsg + "," + r1.getMsg();
+				}
+				if (r2.getMsg() != null) {
+					galleryErrorMsg = galleryErrorMsg + "," + r2.getMsg();
+				}
+				if (r3.getMsg() != null) {
+					galleryErrorMsg = galleryErrorMsg + "," + r3.getMsg();
+				}
+				galleryErrorMsg = galleryErrorMsg.substring(1, galleryErrorMsg.length());
+				return R.failed(galleryErrorMsg);
 			}
-			if(r1.getMsg()!=null){
-				galleryErrorMsg = galleryErrorMsg +","+r1.getMsg();
-			}
-			if(r2.getMsg()!=null){
-				galleryErrorMsg = galleryErrorMsg +","+r2.getMsg();
-			}
-			if(r3.getMsg()!=null){
-				galleryErrorMsg = galleryErrorMsg +","+r3.getMsg();
-			}
-			galleryErrorMsg = galleryErrorMsg.substring(1,galleryErrorMsg.length());
-			return R.failed(galleryErrorMsg);
+		} catch (Exception e){
+			log.error("通道数据同步失败，业务处理失败：", e);
+			throw new BusinessProcessFailException(ReconBizDealError.RE_GALLERY_DATA_FAILD);
 		}
 	}
 
