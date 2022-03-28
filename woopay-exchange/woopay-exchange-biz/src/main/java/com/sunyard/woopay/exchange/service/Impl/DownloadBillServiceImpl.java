@@ -1,8 +1,6 @@
 package com.sunyard.woopay.exchange.service.Impl;
 
-import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.JsonUtil;
@@ -45,8 +43,9 @@ public class DownloadBillServiceImpl extends AbstractCommonReqService<DownloadBi
 		ResponseDto responseDto = null;
 		if(r.isFail()){
 			responseDto = ResponseDto.failureResp("REQ_RECON_SERVICE_ERROR",r.getMsg());
+		} else {
+			responseDto = ResponseDto.successResp(r.getData());
 		}
-		responseDto = ResponseDto.successResp(r.getData());
 		return ApiRespDto.success(responseDto);
 	}
 
