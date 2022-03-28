@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="差错详情"
+    title="余额详情"
     :visible.sync="dialogVisible"
     append-to-body
     width="600px">
