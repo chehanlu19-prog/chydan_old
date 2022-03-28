@@ -214,10 +214,10 @@
 	</select>
 
 	<!--交易统计-->
-	<select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
+	<select id="calcFeeAmt" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
 		SELECT
-			sum(IFNULL(pay_gallery_fee_amt, 0)-IFNULL(ref_gallery_fee_amt, 0) as galleryFeeAmt,
-			sum(IFNULL(pay_plat_fee_amt, 0)-IFNULL(ref_plat_fee_amt, 0) as platFeeAmt
+			sum(IFNULL(pay_gallery_fee_amt, 0)-IFNULL(ref_gallery_fee_amt, 0)) as galleryFeeAmt,
+			sum(IFNULL(pay_plat_fee_amt, 0)-IFNULL(ref_plat_fee_amt, 0)) as platFeeAmt
 		FROM re_statistics_mch
 		<where>
 			<if test="bizContent.billStartDate!=null and bizContent.billStartDate!=''">

@@ -80,6 +80,7 @@
 
 <script>
 import {fetchList} from '@/api/recon/reconOverview'
+import {statistics} from '@/api/recon/reconOverview'
 import {changePrice} from '@/filters/index'
 import ECharts from 'vue-echarts'
 import 'echarts/lib/chart/line'
