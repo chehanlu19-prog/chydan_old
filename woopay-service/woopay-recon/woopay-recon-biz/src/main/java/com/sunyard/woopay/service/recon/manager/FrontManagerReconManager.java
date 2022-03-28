@@ -10,10 +10,7 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.dto.req.*;
 import com.sunyard.woopay.data.dto.resp.*;
 import com.sunyard.woopay.data.entity.*;
-import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
-import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
-import com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper;
-import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
+import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
 import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.service.recon.exception.BoaException;
@@ -66,6 +63,9 @@ public class FrontManagerReconManager {
 
 	@Autowired
 	private ReOrderDtlLogService reOrderDtlLogService;
+
+	@Autowired
+	private ReStatisticsMchMapper reStatisticsMchMapper;
 
 
 
@@ -251,7 +251,33 @@ public class FrontManagerReconManager {
 	}
 
 	/**
-	 * 交易统计及趋势列表查询接口
+	 * 交易统计
+	 * @param bizContent
+	 * @return
+	 */
+	public List<TransReportRespDto> transReportTrendqSum(ReOrganFileLogReqDto bizContent) {
+		WoopayUser woopayUser = SecurityUtils.getUser();
+		if(woopayUser == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
+		String organId = woopayUser.getOrganId();
+		String organType = woopayUser.getOrganType();
+		bizContent.setOrganId(organId);
+		List<TransReportRespDto> transReportRespDtoList = reOrganBillFileLogMapper.transReportTrendqSum(bizContent);
+		for(TransReportRespDto transReportRespDto : transReportRespDtoList){
+			if(organType.equals("M")){
+				TransReportRespDto transReportRespDto1 = reStatisticsMchMapper.calcFeeAmt(bizContent);
+				transReportRespDto.setGalleryFeeAmt(transReportRespDto1.getGalleryFeeAmt());
+				transReportRespDto.setPlatFeeAmt(transReportRespDto1.getPlatFeeAmt());
+			} else if(organType.equals("F")){
+				// 暂不做
+			}
+		}
+		return transReportRespDtoList;
+	}
+
+	/**
+	 * 交易趋势列表查询接口
 	 * @param bizContent
 	 * @return
 	 */

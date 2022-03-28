@@ -142,10 +142,20 @@ public class FrontManagerReconController {
 		frontManagerReconManager.downLoadMerchantCheckAcctFile(billFileName,response);
 	}
 
-
+	/**
+	 * 交易统计
+	 * @param bizContent 请求参数
+	 * @return
+	 */
+	@ApiOperation(value = "交易统计", notes = "交易统计")
+	@GetMapping("/transReportTrend/sum" )
+	@PreAuthorize("@pms.hasPermission('recon_transReportTrend_view')" )
+	public R transReportTrendqSum(ReOrganFileLogReqDto bizContent) {
+		return R.ok(frontManagerReconManager.transReportTrendqSum(bizContent));
+	}
 
 	/**
-	 * 交易统计及趋势列表查询接口
+	 * 交易趋势列表查询接口
 	 * @param bizContent 请求参数
 	 * @return
 	 */

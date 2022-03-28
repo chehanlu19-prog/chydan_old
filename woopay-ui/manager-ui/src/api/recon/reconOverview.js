@@ -7,3 +7,11 @@ export function fetchList(query) {
     params: query
   })
 }
+
+export function statistics(query) {
+  return request({
+    url: '/recon/reconciliation/transReportTrend/sum',
+    method: 'get',
+    params: query
+  })
+}
