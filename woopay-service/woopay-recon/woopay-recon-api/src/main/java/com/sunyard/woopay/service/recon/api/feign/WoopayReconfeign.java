@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @FeignClient(value = "woopay-recon-biz", contextId = "92")
 public interface WoopayReconfeign {
 
-	@PostMapping("/reconciliation/billFile/getReOrganBillFileLog")
+	@RequestMapping("/reconciliation/billFile/getDownloadUrl")
 	R<DownloadBillRespDto> getReOrganBillFileLog(@RequestBody DownloadBillReqDto downloadBillReqDto);
 
 }
