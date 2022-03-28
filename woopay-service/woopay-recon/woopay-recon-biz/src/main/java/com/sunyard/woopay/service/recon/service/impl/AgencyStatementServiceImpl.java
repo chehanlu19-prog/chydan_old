@@ -305,10 +305,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//平台服务费-退款默认0
 				String platFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
 				if("02".equals(dtlLog.getOrderType())){
-					orderSumAmt = "-"+orderSumAmt;
-					merchantAmt = "-"+merchantAmt;
-					galleryFeeAmt = "-"+galleryFeeAmt;
-					platFeeAmt = "0";
+					if(!"0.00".equals(orderSumAmt)){
+						orderSumAmt = "-"+orderSumAmt;
+					}
+					if(!"0.00".equals(merchantAmt)){
+						merchantAmt = "-"+merchantAmt;
+					}
+					if(!"0.00".equals(galleryFeeAmt)){
+						galleryFeeAmt = "-"+galleryFeeAmt;
+					}
+					platFeeAmt = "0.00";
 				}
 				//订单金额
 				mchLists.add(orderSumAmt);
