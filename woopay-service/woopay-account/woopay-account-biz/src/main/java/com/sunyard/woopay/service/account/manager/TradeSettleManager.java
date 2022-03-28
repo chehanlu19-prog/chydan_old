@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.enums.AcctAmtTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -218,7 +219,7 @@ public class TradeSettleManager {
         acctLogTrade.setAcctNo(elecBook.getAcctNo());
         acctLogTrade.setAcctDrctn(acctDrctn);
         acctLogTrade.setAcctAmt(acctAmount);
-        acctLogTrade.setTrxScenes("");
+        acctLogTrade.setTrxScenes(AcctTrxScenesEnum.SETTLE.getCode());
         acctLogTrade.setOrderId(settleBalanceReqDto.getSettleId());
         acctLogTrade.setType(elecBook.getBookType());
         acctLogTrade.setRemark(settleBalanceReqDto.getDescription());

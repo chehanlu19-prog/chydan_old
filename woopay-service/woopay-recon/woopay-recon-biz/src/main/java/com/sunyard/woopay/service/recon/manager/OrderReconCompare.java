@@ -457,6 +457,8 @@ public class OrderReconCompare {
                 orderReconErrList.add(orderReconErrDto);
             }
         }
+
+        boolean reconFlag = false;
         // 订单对账结果明细
         ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
         BeanUtils.copyProperties(orderPlatDataPo, reOrderDtlLog);
@@ -467,11 +469,28 @@ public class OrderReconCompare {
         if(orderReconErrList.isEmpty()){
             reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+            reconFlag = true;
         } else {
             reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
         reOrderDtlLogs.add(reOrderDtlLog);
+
+        // 处理还款子单明细
+        for(ReOrderPlatSubPo reOrderPlatSubPo : reOrderPlatSubPos){
+            ReOrderDtlLog orderDtlLog = new ReOrderDtlLog();
+            BeanUtils.copyProperties(reOrderPlatSubPo, orderDtlLog);
+            orderDtlLog.setOrderDtlId(sequence.nextNo());
+            orderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
+            if(reconFlag){
+                orderDtlLog.setHandlerStatus("04");
+                orderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+            } else {
+                orderDtlLog.setHandlerStatus("00");
+                orderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
+            }
+            reOrderDtlLogs.add(orderDtlLog);
+        }
         return reOrderDtlLogs;
     }
 
