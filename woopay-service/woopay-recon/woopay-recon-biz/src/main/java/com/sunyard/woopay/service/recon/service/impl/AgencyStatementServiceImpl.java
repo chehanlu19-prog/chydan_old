@@ -574,9 +574,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		List<ReStatisticsMch> mch = reStatisticsMchService.list(mchQuery2);
 		BigDecimal payAmt = new BigDecimal(0);
 		BigDecimal refundAmt = new BigDecimal(0);
+		BigDecimal preRefundAmt = new BigDecimal(0);
 		BigDecimal actAmt = new BigDecimal(0);
 		for(ReStatisticsMch reStatisticsMch : mch){
 			payAmt = payAmt.add(reStatisticsMch.getPayActualAmt());
+			preRefundAmt = preRefundAmt.add(reStatisticsMch.getPayRefundPreAmt());
 			refundAmt = refundAmt.add(reStatisticsMch.getRefActualAmt());
 			actAmt = actAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
 		}
@@ -584,6 +586,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		robFLog.setRefundAmt(mch.getRefActualAmt());
 		robFLog.setActAmt(mch.getPayActualAmt().subtract(mch.getRefActualAmt()));*/
 		robFLog.setPayAmt(payAmt);
+		robFLog.setPreRefundAmt(preRefundAmt);
 		robFLog.setRefundAmt(refundAmt);
 		robFLog.setActAmt(actAmt);
 		robFLog.setBillFileName(zipFileName);
