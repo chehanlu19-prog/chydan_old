@@ -69,7 +69,11 @@ export default {
   },
   filters:{
     changePrice(key){
-      return changePrice(key)
+      if(key || key == '0'){
+        return changePrice(key)
+      }else{
+        return ''
+      }
     }
   },
   methods:{

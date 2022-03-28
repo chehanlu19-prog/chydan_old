@@ -26,7 +26,7 @@
             <td>{{row.orderPayAjustAmt  | changePrice}}</td>
           </tr>
           <tr>
-            <td class="bold">平台手续费</td>
+            <td class="bold">平台服务费</td>
             <td>{{row.platFeeAmt | changePrice}}</td>
             <td class="bold">平台交易状态</td>
             <td>{{getTxnStatus(row.txnStatus)}}</td>
