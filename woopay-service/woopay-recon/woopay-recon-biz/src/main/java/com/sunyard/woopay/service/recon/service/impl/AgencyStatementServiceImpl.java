@@ -576,8 +576,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		BigDecimal refundAmt = new BigDecimal(0);
 		BigDecimal actAmt = new BigDecimal(0);
 		for(ReStatisticsMch reStatisticsMch : mch){
-			payAmt = payAmt.add(reStatisticsMch.getPayOrderSumAmt());
-			refundAmt = refundAmt.add(reStatisticsMch.getRefOrderSumAmt());
+			payAmt = payAmt.add(reStatisticsMch.getPayActualAmt());
+			refundAmt = refundAmt.add(reStatisticsMch.getRefActualAmt());
 			actAmt = actAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
 		}
 	/*	robFLog.setPayAmt(mch.getPayActualAmt());
