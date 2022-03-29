@@ -2,10 +2,6 @@ package com.sunyard.woopay.service.order.bestSign;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.util.HttpTools;
-import com.sunyard.woopay.common.core.util.JsonUtil;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.service.order.dto.req.CustEsealRegDto;
 import com.sunyard.woopay.service.order.utils.HttpClientSender;
 import com.sunyard.woopay.service.order.utils.RSAUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -33,38 +29,22 @@ public class BestSignManager {
 	@Value("${bestSign.urlSignParams}")
 	private String urlSignParams;
 
-	@Value("${bestSign.userRegUrl}")
-	private String userRegUrl;
-
-
 	/**
-	 * 注册个人用户并申请证书
-	 * @return
+	 * 上上签公共入口post
 	 */
-	public String custEsealCreate(CoreCustomerInf customerInf){
-		try{
-			CustEsealRegDto custEsealRegDto = new CustEsealRegDto();
-			custEsealRegDto.setAccount(customerInf.getCustomerId());//用户账号
-			custEsealRegDto.setName(customerInf.getCustomerName());//用户名称
-			custEsealRegDto.setUserType("1");//个人
-			custEsealRegDto.setApplyCert("1");//是否申请证书-申请
-			custEsealRegDto.setMobile(customerInf.getPhoneNumber());
-
-			CustEsealRegDto.Credential credential = new CustEsealRegDto.Credential();
-			credential.setIdentity(customerInf.getIdNo());
-			custEsealRegDto.setCredential(credential);
-
-			log.info("注册个人用户并申请证书入参：{}",custEsealRegDto);
+	public JSONObject bestSign(String requestUrl, JSONObject requestBody){
+		try {
+			log.info("调上上签接口入参{}",requestBody);
 			// 生成一个时间戳参数
 			String rtick = RSAUtils.getRtick();
 			// 计算参数签名
-			String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, userRegUrl, rtick, null,
-					JsonUtil.beanToJsonAsStr(custEsealRegDto));
+			String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, requestUrl, rtick, null,
+					requestBody.toJSONString());
 			// 签名参数追加为url参数
 			String urlParams = String.format(urlSignParams, developerId,
 					rtick, paramsSign);
 			// 发送请求
-			String responseBody = HttpClientSender.sendHttpPost(serverHost, userRegUrl, urlParams, JsonUtil.beanToJsonAsStr(custEsealRegDto));
+			String responseBody = HttpClientSender.sendHttpPost(serverHost, requestUrl, urlParams, requestBody.toJSONString());
 			// 返回结果解析
 			JSONObject userObj = JSON.parseObject(responseBody);
 			//TODO 新增接口调用日志
@@ -72,16 +52,15 @@ public class BestSignManager {
 			if (userObj.getIntValue("errno") == 0) {
 				JSONObject data = userObj.getJSONObject("data");
 				if (data != null) {
-					return data.getString("taskId");
+					return data;
 				}
 			}
 			return null;
 		}catch (Exception e){
-			log.info("注册个人用户并申请证书异常",e);
+			log.error("请求上上签接口【{}】失败:{}",requestBody,e);
 			return null;
 		}
 	}
-
 
 
 }
