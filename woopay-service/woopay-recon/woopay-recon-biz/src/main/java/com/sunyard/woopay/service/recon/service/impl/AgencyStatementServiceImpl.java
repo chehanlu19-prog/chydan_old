@@ -133,8 +133,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					}
 					//删除对账单生成记录
 					deleteForFileLog(processLog.getBillDate());
-					//进行对账单生成
-					//agencyStatement(processLog, processLog.getBillDate());
 					//商户对账文件生成
 					DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 					R mch = getAgencyStatementMch(processLog,processLog.getBillDate().format(fmt));
@@ -155,8 +153,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					reProcessLogService.updateById(processLog);
 					//删除对账单生成记录
 					deleteForFileLog(processLog.getBillDate());
-					//进行对账单生成
-					//agencyStatement(processLog, processLog.getBillDate());
 					//商户对账文件生成
 					DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 					R mch = getAgencyStatementMch(processLog,processLog.getBillDate().format(fmt));
