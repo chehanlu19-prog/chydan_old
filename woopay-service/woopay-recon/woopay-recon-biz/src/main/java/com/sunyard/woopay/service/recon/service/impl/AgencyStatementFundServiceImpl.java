@@ -248,17 +248,17 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				int refundCnt = reOrderDtlLogService.count(mchQuery2);
 				funderLists.add(String.valueOf(refundCnt));
 				//放款金额（元）
-				BigDecimal funderPayAmt = reOrderDtlLogMapper.funderPayAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt.toString());
+				String funderPayAmt = reOrderDtlLogMapper.funderPayAmtCollection(billDate, orderDtlLog.getOrganId());
+				funderLists.add(funderPayAmt);
 				//还款金额（元）
-				BigDecimal orderSumAmt = reOrderDtlLogMapper.funderOrderSumAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt.toString());
+				String orderSumAmt = reOrderDtlLogMapper.funderOrderSumAmtCollection(billDate, orderDtlLog.getOrganId());
+				funderLists.add(orderSumAmt);
 				//商家退款金额（元）
-				BigDecimal funderPayAmt1 = reOrderDtlLogMapper.funderPayAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt1.toString());
+				String funderPayAmt1 = reOrderDtlLogMapper.funderPayAmtCollection1(billDate, orderDtlLog.getOrganId());
+				funderLists.add(funderPayAmt1);
 				//资方退客户金额（元）
-				BigDecimal orderSumAmt1 = reOrderDtlLogMapper.funderOrderSumAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt1.toString());
+				String orderSumAmt1 = reOrderDtlLogMapper.funderOrderSumAmtCollection1(billDate, orderDtlLog.getOrganId());
+				funderLists.add(orderSumAmt1);
 				list1.add(funderLists);
 
 				File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
