@@ -7,7 +7,6 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -17,7 +16,6 @@ import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.ZipUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -74,12 +72,12 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	public R agencyStatementFund(ReProcessLog processLog) throws Exception{
 		//删除对账单生成记录
 		//TODO 使用资方对账单时开放
-		//deleteForFileLog(processLog.getBillDate());
+		deleteForFileLog(processLog.getBillDate());
 		//资方对账文件生成
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		//TODO 使用资方对账单时开放
-		//return getAgencyStatementFund(processLog,processLog.getBillDate().format(fmt));
-		return R.ok();
+		return getAgencyStatementFund(processLog,processLog.getBillDate().format(fmt));
+		//return R.ok();
 	}
 
 
