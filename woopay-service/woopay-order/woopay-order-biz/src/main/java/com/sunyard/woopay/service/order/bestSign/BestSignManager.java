@@ -2,9 +2,12 @@ package com.sunyard.woopay.service.order.bestSign;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.data.entity.ContractLogInfo;
+import com.sunyard.woopay.service.order.manager.ContractLogInfoManager;
 import com.sunyard.woopay.service.order.utils.HttpClientSender;
 import com.sunyard.woopay.service.order.utils.RSAUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +32,10 @@ public class BestSignManager {
 	@Value("${bestSign.urlSignParams}")
 	private String urlSignParams;
 
+
+	@Autowired
+	private ContractLogInfoManager contractLogInfoManager;
+
 	/**
 	 * 上上签公共入口post
 	 */
@@ -47,7 +54,10 @@ public class BestSignManager {
 			String responseBody = HttpClientSender.sendHttpPost(serverHost, requestUrl, urlParams, requestBody.toJSONString());
 			// 返回结果解析
 			JSONObject userObj = JSON.parseObject(responseBody);
-			//TODO 新增接口调用日志
+
+			//新增接口调用日志
+			saveLog(requestUrl, JSONObject.toJSONString(requestBody), JSONObject.toJSONString(userObj));
+
 			//返回errno为0，表示成功，其他表示失败
 			if (userObj.getIntValue("errno") == 0) {
 				JSONObject data = userObj.getJSONObject("data");
@@ -56,10 +66,25 @@ public class BestSignManager {
 				}
 			}
 			return null;
-		}catch (Exception e){
-			log.error("请求上上签接口【{}】失败:{}",requestBody,e);
+		} catch (Exception e) {
+			log.error("请求上上签接口【{}】失败:{}", requestBody, e);
 			return null;
 		}
+	}
+
+	/**
+	 * 保存请求信息。
+	 *
+	 * @param requestUrl
+	 * @param requestBody
+	 * @param userObj
+	 */
+	private void saveLog(String requestUrl, String requestBody, String userObj) {
+		ContractLogInfo info = new ContractLogInfo();
+		info.setReqUrl(requestUrl);
+		info.setReqParam(requestBody);
+		info.setRspInfo(userObj);
+		contractLogInfoManager.saveLog(info);
 	}
 
 
