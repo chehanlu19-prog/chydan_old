@@ -305,10 +305,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				//平台服务费-退款默认0
 				String platFeeAmt = dtlLog.getPlatFeeAmt()!=null?dtlLog.getPlatFeeAmt().toString():"0.00";
 				if("02".equals(dtlLog.getOrderType())){
-					orderSumAmt = "-"+orderSumAmt;
-					merchantAmt = "-"+merchantAmt;
-					galleryFeeAmt = "-"+galleryFeeAmt;
-					platFeeAmt = "0";
+					if(!"0.00".equals(orderSumAmt)){
+						orderSumAmt = "-"+orderSumAmt;
+					}
+					if(!"0.00".equals(merchantAmt)){
+						merchantAmt = "-"+merchantAmt;
+					}
+					if(!"0.00".equals(galleryFeeAmt)){
+						galleryFeeAmt = "-"+galleryFeeAmt;
+					}
+					platFeeAmt = "0.00";
 				}
 				//订单金额
 				mchLists.add(orderSumAmt);
@@ -318,7 +324,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				BigDecimal orderSumAjustAmt = dtlLog.getOrderSumAjustAmt()!=null?dtlLog.getOrderSumAjustAmt():new BigDecimal("0.00");
 				String orderSumAjustAmt1 = orderSumAjustAmt.toString();
 				if("02".equals(dtlLog.getOrderType())){
-					orderSumAjustAmt1 = "-" + orderSumAjustAmt1;
+					if(!"0.00".equals(orderSumAjustAmt1)){
+						orderSumAjustAmt1 = "-"+orderSumAjustAmt1;
+					}
 				}
 				mchLists.add(orderSumAjustAmt1);
 				mchLists.add("");
@@ -563,9 +571,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		List<ReStatisticsMch> mch = reStatisticsMchService.list(mchQuery2);
 		BigDecimal payAmt = new BigDecimal(0);
 		BigDecimal refundAmt = new BigDecimal(0);
+		BigDecimal preRefundAmt = new BigDecimal(0);
 		BigDecimal actAmt = new BigDecimal(0);
 		for(ReStatisticsMch reStatisticsMch : mch){
 			payAmt = payAmt.add(reStatisticsMch.getPayActualAmt());
+			preRefundAmt = preRefundAmt.add(reStatisticsMch.getPayRefundPreAmt());
 			refundAmt = refundAmt.add(reStatisticsMch.getRefActualAmt());
 			actAmt = actAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
 		}
@@ -573,6 +583,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		robFLog.setRefundAmt(mch.getRefActualAmt());
 		robFLog.setActAmt(mch.getPayActualAmt().subtract(mch.getRefActualAmt()));*/
 		robFLog.setPayAmt(payAmt);
+		robFLog.setPreRefundAmt(preRefundAmt);
 		robFLog.setRefundAmt(refundAmt);
 		robFLog.setActAmt(actAmt);
 		robFLog.setBillFileName(zipFileName);

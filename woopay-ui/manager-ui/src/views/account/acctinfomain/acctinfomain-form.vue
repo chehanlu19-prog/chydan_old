@@ -60,7 +60,7 @@
         <el-col :span="12">
           <el-form-item label="外部用户ID" prop="outUserId">
             <el-input v-model="dataForm.outUserId" disabled></el-input>
-            <el-button v-if="dataForm.blngSrcTp==='平台'" type="text" @click="showAcctBanlance(dataForm.outUserId)">余额信息</el-button>
+            <el-button type="text" @click="showAcctBanlance(dataForm.outUserId)">余额信息</el-button>
           </el-form-item>
         </el-col>
       </el-row>

@@ -32,6 +32,7 @@
 		<result property="generateDate" column="generate_date"/>
 		<result property="payCnt" column="pay_cnt"/>
 		<result property="payAmt" column="pay_amt"/>
+	    <result property="preRefundAmt" column="pre_refund_amt"/>
 		<result property="refundCnt" column="refund_cnt"/>
 		<result property="refundAmt" column="refund_amt"/>
 		<result property="mktCnt" column="mkt_cnt"/>
@@ -98,6 +99,7 @@
 			<if test="generateDate != null" >generate_date,</if>
 			<if test="payCnt != null" >pay_cnt,</if>
 			<if test="payAmt != null" >pay_amt,</if>
+			<if test="preRefundAmt != null" >pre_refund_amt,</if>
 			<if test="refundCnt != null" >refund_cnt,</if>
 			<if test="refundAmt != null" >refund_amt,</if>
 			<if test="mktCnt != null" >mkt_cnt,</if>
@@ -117,6 +119,7 @@
 			<if test="generateDate != null" >#{generateDate},</if>
 			<if test="payCnt != null" >#{payCnt},</if>
 			<if test="payAmt != null" >#{payAmt},</if>
+			<if test="preRefundAmt != null" >#{preRefundAmt},</if>
 			<if test="refundCnt != null" >#{refundCnt},</if>
 			<if test="refundAmt != null" >#{refundAmt},</if>
 			<if test="mktCnt != null" >#{mktCnt},</if>
@@ -164,9 +167,9 @@
 		<result property="sumAmt" column="SUM_AMT"/>
 	</resultMap>
 
-	<!--统计商户当日实收（支付-退款）-->
+	<!--统计商户当日实收（支付-退款备付金）-->
 	<select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
-		SELECT count(1) as COUNT, sum(IFNULL(pay_amt, 0)) as SUM_AMT FROM re_organ_bill_file_log where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
+		SELECT count(1) as COUNT, sum(IFNULL(pay_amt, 0)-IFNULL(pre_refund_amt, 0)) as SUM_AMT FROM re_organ_bill_file_log where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
 	</select>
 
 </mapper>
