@@ -103,7 +103,7 @@
 </template>
 
 <script>
-    import {getObj, addObj, putObj} from '@/api/ordercontractinfo'
+    import {getObj, addObj, putObj} from '@/api/eseal/ordercontractinfo'
 
     export default {
     data () {

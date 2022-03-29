@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 提现订单流水表
  *
- * @author pigx code generator
+ * @author pigx code order
  * @date 2021-11-22 16:05:11
  */
 @RestController

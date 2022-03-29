@@ -146,7 +146,7 @@
 </template>
 
 <script>
-  import {fetchList, delObj} from '@/api/acctesealentinfo'
+  import {fetchList, delObj} from '@/api/eseal/acctesealentinfo'
   import TableForm from './acctesealentinfo-form'
   import {mapGetters} from 'vuex'
   export default {

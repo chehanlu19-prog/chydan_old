@@ -72,10 +72,10 @@ public class EsealManager {
 				orderEsealCustInfoService.save(esealCustInfo);
 			}
 			//注册个人用户并申请证书
-			String taskId = bestSignManager.custEsealCreate(customerInf);
-			if(null == taskId){
-				return R.failed("注册个人用户并申请证书失败");
-			}
+//			String taskId = bestSignManager.custEsealCreate(customerInf);
+//			if(null == taskId){
+//				return R.failed("注册个人用户并申请证书失败");
+//			}
 
 
 
