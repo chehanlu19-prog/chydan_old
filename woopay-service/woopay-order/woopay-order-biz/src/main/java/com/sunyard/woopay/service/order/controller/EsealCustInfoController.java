@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 客户电子签章信息表
  *
- * @author pigx code generator
+ * @author pigx code order
  * @date 2022-03-28 17:39:43
  */
 @RestController

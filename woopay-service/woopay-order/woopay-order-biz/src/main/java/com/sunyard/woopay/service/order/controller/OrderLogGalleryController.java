@@ -54,7 +54,7 @@ public class OrderLogGalleryController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_orderloggallery_view')" )
+    @PreAuthorize("@pms.hasPermission('order_orderloggallery_view')" )
     public R getOrderLogGalleryPage(Page page, OrderLogGallery orderLogGallery) {
         return R.ok(orderLogGalleryService.page(page, Wrappers.query(orderLogGallery)));
     }
@@ -67,7 +67,7 @@ public class OrderLogGalleryController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{galleryOrderId}" )
-    @PreAuthorize("@pms.hasPermission('generator_orderloggallery_view')" )
+    @PreAuthorize("@pms.hasPermission('order_orderloggallery_view')" )
     public R getById(@PathVariable("galleryOrderId" ) String galleryOrderId) {
         return R.ok(orderLogGalleryService.getById(galleryOrderId));
     }
@@ -80,7 +80,7 @@ public class OrderLogGalleryController {
     @ApiOperation(value = "新增订单支付通道流水表", notes = "新增订单支付通道流水表")
     @SysLog("新增订单支付通道流水表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_orderloggallery_add')" )
+    @PreAuthorize("@pms.hasPermission('order_orderloggallery_add')" )
     public R save(@RequestBody OrderLogGallery orderLogGallery) {
         return R.ok(orderLogGalleryService.save(orderLogGallery));
     }
@@ -93,7 +93,7 @@ public class OrderLogGalleryController {
     @ApiOperation(value = "修改订单支付通道流水表", notes = "修改订单支付通道流水表")
     @SysLog("修改订单支付通道流水表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_orderloggallery_edit')" )
+    @PreAuthorize("@pms.hasPermission('order_orderloggallery_edit')" )
     public R updateById(@RequestBody OrderLogGallery orderLogGallery) {
         return R.ok(orderLogGalleryService.updateById(orderLogGallery));
     }
@@ -106,7 +106,7 @@ public class OrderLogGalleryController {
     @ApiOperation(value = "通过id删除订单支付通道流水表", notes = "通过id删除订单支付通道流水表")
     @SysLog("通过id删除订单支付通道流水表" )
     @DeleteMapping("/{galleryOrderId}" )
-    @PreAuthorize("@pms.hasPermission('generator_orderloggallery_del')" )
+    @PreAuthorize("@pms.hasPermission('order_orderloggallery_del')" )
     public R removeById(@PathVariable String galleryOrderId) {
         return R.ok(orderLogGalleryService.removeById(galleryOrderId));
     }
@@ -119,7 +119,7 @@ public class OrderLogGalleryController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_orderloggallery_export')" )
+    @PreAuthorize("@pms.hasPermission('order_orderloggallery_export')" )
     public List<OrderLogGallery> export(OrderLogGallery orderLogGallery) {
         return orderLogGalleryService.list(Wrappers.query(orderLogGallery));
     }
