@@ -73,10 +73,13 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	@Override
 	public R agencyStatementFund(ReProcessLog processLog) throws Exception{
 		//删除对账单生成记录
-		deleteForFileLog(processLog.getBillDate());
+		//TODO 使用资方对账单时开放
+		//deleteForFileLog(processLog.getBillDate());
 		//资方对账文件生成
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		return getAgencyStatementFund(processLog,processLog.getBillDate().format(fmt));
+		//TODO 使用资方对账单时开放
+		//return getAgencyStatementFund(processLog,processLog.getBillDate().format(fmt));
+		return R.ok();
 	}
 
 
