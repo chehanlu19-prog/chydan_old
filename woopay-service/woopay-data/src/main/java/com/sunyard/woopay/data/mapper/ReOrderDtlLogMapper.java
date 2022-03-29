@@ -25,6 +25,7 @@ import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -37,6 +38,14 @@ import java.util.List;
 public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
 	List<ReOrderDtlLog> getStoreId(@Param("billDate") String billDate, @Param("merchantId") String merchantId);
+
+	String funderPayAmtCollection(@Param("billDate") String billDate, @Param("funderId") String funderId);
+
+	String funderOrderSumAmtCollection(@Param("billDate") String billDate, @Param("funderId") String funderId);
+
+	String funderPayAmtCollection1(@Param("billDate") String billDate, @Param("funderId") String funderId);
+
+	String funderOrderSumAmtCollection1(@Param("billDate") String billDate, @Param("funderId") String funderId);
 
 	Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, @Param("bizContent") ReOrderDtlLogReqDto bizContent);
 

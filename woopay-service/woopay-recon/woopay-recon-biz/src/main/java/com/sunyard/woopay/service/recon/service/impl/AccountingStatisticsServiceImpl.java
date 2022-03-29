@@ -79,21 +79,26 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 				Log.setProcessNode("40");
 				Log.setProcessStatus("01");
 				reProcessLogService.updateById(Log);
-
-				ReProcessDtlLog dtlLog = new ReProcessDtlLog();
-				dtlLog.setProcessId(Log.getProcessId());
-				dtlLog.setNodeId(sequence.nextNo());
-				dtlLog.setNodeType("40");
-				dtlLog.setBillDate(Log.getBillDate());
-				dtlLog.setReconDate(LocalDate.now());
-				dtlLog.setStartTime(startTime);
-				dtlLog.setStatus("01");
-				dtlLog.setProgress("42");
-				reProcessDtlLogService.save(dtlLog);//资方账务统计
-				/*dtlLog.setProgress("41");
-				reProcessDtlLogService.save(dtlLog);//商户账务统计
-				dtlLog.setProgress("40");
-				reProcessDtlLogService.save(dtlLog);//平台账务统计*/
+				QueryWrapper processDtlLog = new QueryWrapper();
+				processDtlLog.eq("process_id",Log.getProcessId());
+				processDtlLog.eq("node_type","40");
+				ReProcessDtlLog reProcessDtlLog = reProcessDtlLogService.getOne(processDtlLog);
+				if(reProcessDtlLog != null){
+					reProcessDtlLog.setStatus("01");
+					reProcessDtlLog.setStartTime(LocalDateTime.now());
+					reProcessDtlLogService.updateById(reProcessDtlLog);
+				} else {
+					ReProcessDtlLog dtlLog = new ReProcessDtlLog();
+					dtlLog.setProcessId(Log.getProcessId());
+					dtlLog.setNodeId(sequence.nextNo());
+					dtlLog.setNodeType("40");
+					dtlLog.setBillDate(Log.getBillDate());
+					dtlLog.setReconDate(LocalDate.now());
+					dtlLog.setStartTime(startTime);
+					dtlLog.setStatus("01");
+					dtlLog.setProgress("42");
+					reProcessDtlLogService.save(dtlLog);//资方账务统计
+				}
 				//删除账务统计数据
 				removeAccountStatiscics(Log.getBillDate());
 				//进行账务统计
@@ -116,11 +121,6 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 			}
 
 		}
-
-//		ReProcessLog Log = reProcessLogService.getOne(query);
-
-
-
 
 	}
 
@@ -202,6 +202,7 @@ public class AccountingStatisticsServiceImpl implements AccountingStatisticsServ
 		ReProcessDtlLog updateDtlLog = new ReProcessDtlLog();
 		updateDtlLog.setStatus(status);
 		updateDtlLog.setProgress(progress);
+		updateDtlLog.setEndTime(LocalDateTime.now());
 		if(!"".equals(errorMsg)){
 			updateDtlLog.setErrorMsg(errorMsg);
 		} else {

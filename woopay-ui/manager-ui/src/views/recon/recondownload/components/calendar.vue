@@ -3,7 +3,7 @@
     <div class="search-box">
       <el-radio-group v-model="searchForm.fileType" class="file-type" @change="changeType">
         <el-radio-button label="01">日账单</el-radio-button>
-        <el-radio-button label="02">月账单</el-radio-button>
+        <!-- <el-radio-button label="02">月账单</el-radio-button> -->
       </el-radio-group>
       <el-date-picker
         v-if="searchForm.fileType==='01'"

@@ -80,6 +80,26 @@
 		group by store_id,store_name,merchant_id
 	</select>
 
+	<select id="funderPayAmtCollection" resultType="string">
+		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and pay_type='01' and order_type='01'
+	</select>
+
+	<select id="funderPayAmtCollection1" resultType="string">
+		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='02' and order_id = prnt_order_id
+	</select>
+
+	<select id="funderOrderSumAmtCollection" resultType="string">
+		select IFNULL(sum(order_pay_amt),0) + IFNULL(sum(order_sum_ajust_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='03' and order_id != prnt_order_id
+	</select>
+
+	<select id="funderOrderSumAmtCollection1" resultType="string">
+		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='02' and refund_type='01'
+	</select>
+
       <select id="queryReOrderDtlErrLogList" resultType="com.sunyard.woopay.data.dto.resp.ReOrderDtlLogRespDto">
             SELECT a.*
             FROM re_order_dtl_log a
