@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * 请求日志表
  *
- * @author pigx code generator
+ * @author pigx code order
  * @date 2022-03-29 10:29:17
  */
 @RestController
@@ -54,7 +54,7 @@ public class ContractLogInfoController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_contractloginfo_view')" )
+    @PreAuthorize("@pms.hasPermission('order_contractloginfo_view')" )
     public R getContractLogInfoPage(Page page, ContractLogInfo contractLogInfo) {
         return R.ok(contractLogInfoService.page(page, Wrappers.query(contractLogInfo)));
     }
@@ -67,7 +67,7 @@ public class ContractLogInfoController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_contractloginfo_view')" )
+    @PreAuthorize("@pms.hasPermission('order_contractloginfo_view')" )
     public R getById(@PathVariable("id" ) Integer id) {
         return R.ok(contractLogInfoService.getById(id));
     }
@@ -80,7 +80,7 @@ public class ContractLogInfoController {
     @ApiOperation(value = "新增请求日志表", notes = "新增请求日志表")
     @SysLog("新增请求日志表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_contractloginfo_add')" )
+    @PreAuthorize("@pms.hasPermission('order_contractloginfo_add')" )
     public R save(@RequestBody ContractLogInfo contractLogInfo) {
         return R.ok(contractLogInfoService.save(contractLogInfo));
     }
@@ -93,7 +93,7 @@ public class ContractLogInfoController {
     @ApiOperation(value = "修改请求日志表", notes = "修改请求日志表")
     @SysLog("修改请求日志表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_contractloginfo_edit')" )
+    @PreAuthorize("@pms.hasPermission('order_contractloginfo_edit')" )
     public R updateById(@RequestBody ContractLogInfo contractLogInfo) {
         return R.ok(contractLogInfoService.updateById(contractLogInfo));
     }
@@ -106,7 +106,7 @@ public class ContractLogInfoController {
     @ApiOperation(value = "通过id删除请求日志表", notes = "通过id删除请求日志表")
     @SysLog("通过id删除请求日志表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_contractloginfo_del')" )
+    @PreAuthorize("@pms.hasPermission('order_contractloginfo_del')" )
     public R removeById(@PathVariable Integer id) {
         return R.ok(contractLogInfoService.removeById(id));
     }
@@ -119,7 +119,7 @@ public class ContractLogInfoController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_contractloginfo_export')" )
+    @PreAuthorize("@pms.hasPermission('order_contractloginfo_export')" )
     public List<ContractLogInfo> export(ContractLogInfo contractLogInfo) {
         return contractLogInfoService.list(Wrappers.query(contractLogInfo));
     }

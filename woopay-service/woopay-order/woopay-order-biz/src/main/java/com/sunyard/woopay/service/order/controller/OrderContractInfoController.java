@@ -36,7 +36,7 @@ import java.util.List;
 /**
  * 合同订单表
  *
- * @author pigx code generator
+ * @author pigx code order
  * @date 2022-03-29 10:29:16
  */
 @RestController
@@ -55,7 +55,7 @@ public class OrderContractInfoController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractinfo_view')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_view')" )
     public R getOrderContractInfoPage(Page page, OrderContractInfo orderContractInfo) {
         return R.ok(orderContractInfoService.page(page, Wrappers.query(orderContractInfo)));
     }
@@ -68,7 +68,7 @@ public class OrderContractInfoController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractinfo_view')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_view')" )
     public R getById(@PathVariable("id" ) Long id) {
         return R.ok(orderContractInfoService.getById(id));
     }
@@ -81,7 +81,7 @@ public class OrderContractInfoController {
     @ApiOperation(value = "新增合同订单表", notes = "新增合同订单表")
     @SysLog("新增合同订单表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractinfo_add')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_add')" )
     public R save(@RequestBody OrderContractInfo orderContractInfo) {
         return R.ok(orderContractInfoService.save(orderContractInfo));
     }
@@ -94,7 +94,7 @@ public class OrderContractInfoController {
     @ApiOperation(value = "修改合同订单表", notes = "修改合同订单表")
     @SysLog("修改合同订单表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractinfo_edit')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_edit')" )
     public R updateById(@RequestBody OrderContractInfo orderContractInfo) {
         return R.ok(orderContractInfoService.updateById(orderContractInfo));
     }
@@ -107,7 +107,7 @@ public class OrderContractInfoController {
     @ApiOperation(value = "通过id删除合同订单表", notes = "通过id删除合同订单表")
     @SysLog("通过id删除合同订单表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractinfo_del')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_del')" )
     public R removeById(@PathVariable Long id) {
         return R.ok(orderContractInfoService.removeById(id));
     }
@@ -120,7 +120,7 @@ public class OrderContractInfoController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractinfo_export')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_export')" )
     public List<OrderContractInfo> export(OrderContractInfo orderContractInfo) {
         return orderContractInfoService.list(Wrappers.query(orderContractInfo));
     }

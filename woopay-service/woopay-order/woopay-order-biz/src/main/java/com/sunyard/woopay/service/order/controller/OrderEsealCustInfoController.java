@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * 客户电子签章信息表
  *
- * @author pigx code generator
+ * @author pigx code order
  * @date 2022-03-28 17:39:43
  */
 @RestController
@@ -54,7 +54,7 @@ public class OrderEsealCustInfoController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_orderesealcustinfo_view')" )
+    @PreAuthorize("@pms.hasPermission('order_orderesealcustinfo_view')" )
     public R getOrderEsealCustInfoPage(Page page, OrderEsealCustInfo orderEsealCustInfo) {
         return R.ok(orderEsealCustInfoService.page(page, Wrappers.query(orderEsealCustInfo)));
     }
@@ -67,7 +67,7 @@ public class OrderEsealCustInfoController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_orderesealcustinfo_view')" )
+    @PreAuthorize("@pms.hasPermission('order_orderesealcustinfo_view')" )
     public R getById(@PathVariable("id" ) Long id) {
         return R.ok(orderEsealCustInfoService.getById(id));
     }
@@ -80,7 +80,7 @@ public class OrderEsealCustInfoController {
     @ApiOperation(value = "新增客户电子签章信息表", notes = "新增客户电子签章信息表")
     @SysLog("新增客户电子签章信息表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_orderesealcustinfo_add')" )
+    @PreAuthorize("@pms.hasPermission('order_orderesealcustinfo_add')" )
     public R save(@RequestBody OrderEsealCustInfo orderEsealCustInfo) {
         return R.ok(orderEsealCustInfoService.save(orderEsealCustInfo));
     }
@@ -93,7 +93,7 @@ public class OrderEsealCustInfoController {
     @ApiOperation(value = "修改客户电子签章信息表", notes = "修改客户电子签章信息表")
     @SysLog("修改客户电子签章信息表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_orderesealcustinfo_edit')" )
+    @PreAuthorize("@pms.hasPermission('order_orderesealcustinfo_edit')" )
     public R updateById(@RequestBody OrderEsealCustInfo orderEsealCustInfo) {
         return R.ok(orderEsealCustInfoService.updateById(orderEsealCustInfo));
     }
@@ -106,7 +106,7 @@ public class OrderEsealCustInfoController {
     @ApiOperation(value = "通过id删除客户电子签章信息表", notes = "通过id删除客户电子签章信息表")
     @SysLog("通过id删除客户电子签章信息表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_orderesealcustinfo_del')" )
+    @PreAuthorize("@pms.hasPermission('order_orderesealcustinfo_del')" )
     public R removeById(@PathVariable Long id) {
         return R.ok(orderEsealCustInfoService.removeById(id));
     }
@@ -119,7 +119,7 @@ public class OrderEsealCustInfoController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_orderesealcustinfo_export')" )
+    @PreAuthorize("@pms.hasPermission('order_orderesealcustinfo_export')" )
     public List<OrderEsealCustInfo> export(OrderEsealCustInfo orderEsealCustInfo) {
         return orderEsealCustInfoService.list(Wrappers.query(orderEsealCustInfo));
     }

@@ -35,7 +35,7 @@ import java.util.List;
 /**
  * 异常处理表
  *
- * @author pigx code generator
+ * @author pigx code order
  * @date 2022-03-29 10:29:16
  */
 @RestController
@@ -54,7 +54,7 @@ public class OrderContractExptController {
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
     @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractexpt_view')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractexpt_view')" )
     public R getOrderContractExptPage(Page page, OrderContractExpt orderContractExpt) {
         return R.ok(orderContractExptService.page(page, Wrappers.query(orderContractExpt)));
     }
@@ -67,7 +67,7 @@ public class OrderContractExptController {
      */
     @ApiOperation(value = "通过id查询", notes = "通过id查询")
     @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractexpt_view')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractexpt_view')" )
     public R getById(@PathVariable("id" ) Integer id) {
         return R.ok(orderContractExptService.getById(id));
     }
@@ -80,7 +80,7 @@ public class OrderContractExptController {
     @ApiOperation(value = "新增异常处理表", notes = "新增异常处理表")
     @SysLog("新增异常处理表" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractexpt_add')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractexpt_add')" )
     public R save(@RequestBody OrderContractExpt orderContractExpt) {
         return R.ok(orderContractExptService.save(orderContractExpt));
     }
@@ -93,7 +93,7 @@ public class OrderContractExptController {
     @ApiOperation(value = "修改异常处理表", notes = "修改异常处理表")
     @SysLog("修改异常处理表" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractexpt_edit')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractexpt_edit')" )
     public R updateById(@RequestBody OrderContractExpt orderContractExpt) {
         return R.ok(orderContractExptService.updateById(orderContractExpt));
     }
@@ -106,7 +106,7 @@ public class OrderContractExptController {
     @ApiOperation(value = "通过id删除异常处理表", notes = "通过id删除异常处理表")
     @SysLog("通过id删除异常处理表" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractexpt_del')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractexpt_del')" )
     public R removeById(@PathVariable Integer id) {
         return R.ok(orderContractExptService.removeById(id));
     }
@@ -119,7 +119,7 @@ public class OrderContractExptController {
      */
     @ResponseExcel
     @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_ordercontractexpt_export')" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractexpt_export')" )
     public List<OrderContractExpt> export(OrderContractExpt orderContractExpt) {
         return orderContractExptService.list(Wrappers.query(orderContractExpt));
     }
