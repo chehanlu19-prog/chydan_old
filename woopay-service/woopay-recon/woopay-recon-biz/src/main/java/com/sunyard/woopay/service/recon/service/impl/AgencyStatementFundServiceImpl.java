@@ -71,11 +71,12 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	private SendMessageNotify sendMessageNotify;
 
 	@Override
-	public void agencyStatementFund(ReProcessLog processLog) throws Exception{
+	public R agencyStatementFund(ReProcessLog processLog) throws Exception{
 		//删除对账单生成记录
 		deleteForFileLog(processLog.getBillDate());
-		//进行对账单生成
-		agencyStatement(processLog, processLog.getBillDate());
+		//资方对账文件生成
+		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		return getAgencyStatementFund(processLog,processLog.getBillDate().format(fmt));
 	}
 
 
@@ -126,7 +127,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	 * @param billDate
 	 * @return
 	 */
-	private void getAgencyStatementFund(ReProcessLog processLog,String billDate) throws Exception {
+	private R getAgencyStatementFund(ReProcessLog processLog,String billDate) throws Exception {
 		try{
 			List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("F");
 			DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -303,6 +304,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				reBillRecordLogService.save(reBillRecordLog);
 				log.info("资方对账单生成结束!!!!");
 			}
+			return R.ok();
 		} catch (Exception e){
 			log.error("生成资方对账单失败，业务处理失败：", e);
 			throw new BusinessProcessFailException(ReconBizDealError.RE_FUND_CSV_FAILD);
