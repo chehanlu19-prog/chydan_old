@@ -146,13 +146,13 @@ public class TradeSettleManager {
             }
             // 收款电子账簿
             AcctInfoElecBook recvElecBook = r2.getData();
-            recvElecBook.setUsableAmt(new BigDecimal(settleBalanceReqDto.getShouldSettleAmount()));
+            recvElecBook.setUsableAmt(actualAmt);
             inBookList.add(recvElecBook);
             AcctLogTrade acctLogTrade3 = packAcctLogTrade(settleBalanceReqDto,recvElecBook,AcctDrctnEnum.IN.getCode(),recvElecBook.getUsableAmt());
             acctLogTrades.add(acctLogTrade3);
             AcctInfoMain inAcctInfoMain = new AcctInfoMain();
             inAcctInfoMain.setAcctNo(recvElecBook.getAcctNo());
-            inAcctInfoMain.setUsableAmt(new BigDecimal(settleBalanceReqDto.getShouldSettleAmount()));
+            inAcctInfoMain.setUsableAmt(actualAmt);
             inMainList.add(inAcctInfoMain);
 
             // 更新处理资金分账结果，登记账务流水
