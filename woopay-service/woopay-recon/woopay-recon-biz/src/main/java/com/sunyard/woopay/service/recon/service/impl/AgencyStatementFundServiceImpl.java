@@ -192,31 +192,32 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 						StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
 						funderLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//放款金额
 					if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
 						funderLists.add("-"+dtlLog.getFunderPayAmt().toString());
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//还款金额
 					if("03".equals(dtlLog.getOrderType())){
 						funderLists.add(dtlLog.getOrderSumAmt().toString());
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//商家退款金额
 					if("02".equals(dtlLog.getOrderType())){
 						funderLists.add(dtlLog.getFunderPayAmt().toString());
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//资方退客户金额
-					if("02".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getRefundType())){
-						funderLists.add("-"+dtlLog.getOrderSumAmt().toString());
+					if("02".equals(dtlLog.getOrderType())){
+						String mchFundSumAmt = reOrderDtlLogMapper.getMchFunderOrderSumAmt(dtlLog.getPrntOrderId());
+						funderLists.add("-"+mchFundSumAmt);
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					funderLists.add("");
 					list.add(funderLists);
