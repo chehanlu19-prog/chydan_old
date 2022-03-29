@@ -24,6 +24,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -143,5 +144,11 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
+
+    /**
+     * 退款备付金额
+     */
+    @ApiModelProperty(value="退款备付金额")
+    private BigDecimal preRefundAmt;
 
 }
