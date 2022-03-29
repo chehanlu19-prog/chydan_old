@@ -39,9 +39,9 @@ public class BestSignManager {
 	/**
 	 * 上上签公共入口post
 	 */
-	public JSONObject bestSign(String requestUrl, JSONObject requestBody){
+	public JSONObject bestSign(String requestUrl, JSONObject requestBody, String orderId) {
 		try {
-			log.info("调上上签接口入参{}",requestBody);
+			log.info("调上上签接口入参{}", requestBody);
 			// 生成一个时间戳参数
 			String rtick = RSAUtils.getRtick();
 			// 计算参数签名
@@ -56,7 +56,7 @@ public class BestSignManager {
 			JSONObject userObj = JSON.parseObject(responseBody);
 
 			//新增接口调用日志
-			saveLog(requestUrl, JSONObject.toJSONString(requestBody), JSONObject.toJSONString(userObj));
+			saveLog(requestUrl, JSONObject.toJSONString(requestBody), JSONObject.toJSONString(userObj), orderId);
 
 			//返回errno为0，表示成功，其他表示失败
 			if (userObj.getIntValue("errno") == 0) {
@@ -79,11 +79,12 @@ public class BestSignManager {
 	 * @param requestBody
 	 * @param userObj
 	 */
-	private void saveLog(String requestUrl, String requestBody, String userObj) {
+	private void saveLog(String requestUrl, String requestBody, String userObj, String orderId) {
 		ContractLogInfo info = new ContractLogInfo();
 		info.setReqUrl(requestUrl);
 		info.setReqParam(requestBody);
 		info.setRspInfo(userObj);
+		info.setOrderId(orderId);
 		contractLogInfoManager.saveLog(info);
 	}
 
