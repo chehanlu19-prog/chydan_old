@@ -1,0 +1,126 @@
+/*
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ * Neither the name of the pig4cloud.com developer nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ * Author: woopay
+ */
+
+package com.sunyard.woopay.service.account.controller;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
+import com.sunyard.woopay.service.account.service.AcctEsealEntInfoService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * 企业电子签章信息表
+ *
+ * @author pigx code generator
+ * @date 2022-03-28 17:34:33
+ */
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/acctesealentinfo" )
+@Api(value = "acctesealentinfo", tags = "企业电子签章信息表管理")
+public class AcctEsealEntInfoController {
+
+    private final AcctEsealEntInfoService acctEsealEntInfoService;
+
+    /**
+     * 分页查询
+     * @param page 分页对象
+     * @param acctEsealEntInfo 企业电子签章信息表
+     * @return
+     */
+    @ApiOperation(value = "分页查询", notes = "分页查询")
+    @GetMapping("/page" )
+    @PreAuthorize("@pms.hasPermission('generator_acctesealentinfo_view')" )
+    public R getAcctEsealEntInfoPage(Page page, AcctEsealEntInfo acctEsealEntInfo) {
+        return R.ok(acctEsealEntInfoService.page(page, Wrappers.query(acctEsealEntInfo)));
+    }
+
+
+    /**
+     * 通过id查询企业电子签章信息表
+     * @param id id
+     * @return R
+     */
+    @ApiOperation(value = "通过id查询", notes = "通过id查询")
+    @GetMapping("/{id}" )
+    @PreAuthorize("@pms.hasPermission('generator_acctesealentinfo_view')" )
+    public R getById(@PathVariable("id" ) Long id) {
+        return R.ok(acctEsealEntInfoService.getById(id));
+    }
+
+    /**
+     * 新增企业电子签章信息表
+     * @param acctEsealEntInfo 企业电子签章信息表
+     * @return R
+     */
+    @ApiOperation(value = "新增企业电子签章信息表", notes = "新增企业电子签章信息表")
+    @SysLog("新增企业电子签章信息表" )
+    @PostMapping
+    @PreAuthorize("@pms.hasPermission('generator_acctesealentinfo_add')" )
+    public R save(@RequestBody AcctEsealEntInfo acctEsealEntInfo) {
+        return R.ok(acctEsealEntInfoService.save(acctEsealEntInfo));
+    }
+
+    /**
+     * 修改企业电子签章信息表
+     * @param acctEsealEntInfo 企业电子签章信息表
+     * @return R
+     */
+    @ApiOperation(value = "修改企业电子签章信息表", notes = "修改企业电子签章信息表")
+    @SysLog("修改企业电子签章信息表" )
+    @PutMapping
+    @PreAuthorize("@pms.hasPermission('generator_acctesealentinfo_edit')" )
+    public R updateById(@RequestBody AcctEsealEntInfo acctEsealEntInfo) {
+        return R.ok(acctEsealEntInfoService.updateById(acctEsealEntInfo));
+    }
+
+    /**
+     * 通过id删除企业电子签章信息表
+     * @param id id
+     * @return R
+     */
+    @ApiOperation(value = "通过id删除企业电子签章信息表", notes = "通过id删除企业电子签章信息表")
+    @SysLog("通过id删除企业电子签章信息表" )
+    @DeleteMapping("/{id}" )
+    @PreAuthorize("@pms.hasPermission('generator_acctesealentinfo_del')" )
+    public R removeById(@PathVariable Long id) {
+        return R.ok(acctEsealEntInfoService.removeById(id));
+    }
+
+
+    /**
+     * 导出excel 表格
+     * @param acctEsealEntInfo 查询条件
+     * @return excel 文件流
+     */
+    @ResponseExcel
+    @GetMapping("/export")
+    @PreAuthorize("@pms.hasPermission('generator_acctesealentinfo_export')" )
+    public List<AcctEsealEntInfo> export(AcctEsealEntInfo acctEsealEntInfo) {
+        return acctEsealEntInfoService.list(Wrappers.query(acctEsealEntInfo));
+    }
+}
