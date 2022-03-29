@@ -48,14 +48,14 @@ public class DownloadBillReqDto implements ApiReqContentDto {
 		//必输性校验
 		//商户主体号
 		if(StringUtils.isEmpty(organId)){
-			throw new ParamValidateMissException(ParamValidateError.MERCHANT_ID_NO_ERROR);
+			throw new ParamValidateMissException(ParamValidateError.ORGAN_ID_NO_ERROR);
 		}
 		if(StringUtils.isEmpty(fileType)){
 			throw new ParamValidateMissException(ParamValidateError.FILE_TYPE_NO_ERROR);
 		}
 		//对账单日期
 		if( StringUtils.isEmpty(billDate)){
-			throw new ParamValidateMissException(ParamValidateError.BLNG_SRC_TP_NO_ERROR);
+			throw new ParamValidateMissException(ParamValidateError.BILL_DATE_NO_ERROR);
 		}
 		//对账单日期（需根据账单类型判断不同的格式）
 		if(FileTypeEnum.DAY_BILL.getCode().equals(fileType) && (!DateUtils.isValidDate(this.billDate, DateUtils.FORMAT_YYYYMMDD))){

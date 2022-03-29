@@ -56,6 +56,8 @@ public enum ParamValidateError implements EnumAware {
 	IP_FORMAT_ERROR("IP_FORMAT_ERROR", "ip地址格式不正确"),
 	ORDER_PAY_NO_LOGIN_TIME_ERROR("ORDER_PAY_NO_LOGIN_TIME_ERROR", "登录时间不能为空"),
 	FILE_TYPE_NO_ERROR("FILE_TYPE_NO_ERROR","文件类型不能为空"),
+    ORGAN_ID_NO_ERROR("ORGAN_ID_NO_ERROR", "商户号不能为空"),
+    BILL_DATE_NO_ERROR("BILL_DATE_NO_ERROR", "对账单日期不能为空"),
 
 
 	//woopay新增参数非法

@@ -122,9 +122,9 @@ public class FrontManagerReconController {
 	 * @return
 	 */
 	@Inner(value = false)
-	@RequestMapping("/billFile/getDownloadUrl")
+	@PostMapping("/billFile/getDownloadUrl")
 	public R<DownloadBillRespDto> getDownloadUrl(@RequestBody DownloadBillReqDto downloadBillReqDto) {
-		return R.ok(frontManagerReconManager.getDownloadUrl(downloadBillReqDto));
+		return frontManagerReconManager.getDownloadUrl(downloadBillReqDto);
 	}
 
 
