@@ -230,7 +230,7 @@
 </template>
 
 <script>
-  import {fetchList, delObj} from '@/api/ordercontractinfo'
+  import {fetchList, delObj} from '@/api/eseal/ordercontractinfo'
   import TableForm from './ordercontractinfo-form'
   import {mapGetters} from 'vuex'
   export default {

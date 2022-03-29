@@ -61,7 +61,7 @@
 </template>
 
 <script>
-    import {getObj, addObj, putObj} from '@/api/acctesealentinfo'
+    import {getObj, addObj, putObj} from '@/api/eseal/acctesealentinfo'
 
     export default {
     data () {
