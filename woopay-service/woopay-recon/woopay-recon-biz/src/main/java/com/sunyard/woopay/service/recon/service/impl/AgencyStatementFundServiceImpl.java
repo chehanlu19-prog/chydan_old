@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -16,11 +17,11 @@ import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.ZipUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -34,6 +35,10 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 
 	@Value("${recon.mchantZipPath}")
 	private String mchantZipPath;
+
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
 
 	@Autowired
 	private OssService ossService;
@@ -64,6 +69,9 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 
 	@Autowired
 	private CoreCustomerInfMapper coreCustomerInfMapper;
+
+	@Autowired
+	private ReOrganBillFileLogMapper reOrganBillFileLogMapper;
 
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
@@ -249,18 +257,19 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				mchQuery2.apply("order_id = prnt_order_id","");
 				int refundCnt = reOrderDtlLogService.count(mchQuery2);
 				funderLists.add(String.valueOf(refundCnt));
-				//放款金额（元）
-				String funderPayAmt = reOrderDtlLogMapper.funderPayAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt);
-				//还款金额（元）
-				String orderSumAmt = reOrderDtlLogMapper.funderOrderSumAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt);
-				//商家退款金额（元）
-				String funderPayAmt1 = reOrderDtlLogMapper.funderPayAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt1);
-				//资方退客户金额（元）
-				String orderSumAmt1 = reOrderDtlLogMapper.funderOrderSumAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt1);
+
+				// 查询资方汇总统计金额
+				QueryWrapper mchQuery3 = new QueryWrapper();
+				mchQuery3.eq("organ_id",orderDtlLog.getOrganId());
+				mchQuery3.eq("bill_date",billDate);
+				ReStatisticsFund reStatisticsFund = reStatisticsFundService.getOne(mchQuery3);
+				if(reStatisticsFund == null){
+					throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_FUND_FAILD);
+				}
+				funderLists.add(reStatisticsFund.getFunderPayAmt().toString());//放款金额（元）
+				funderLists.add(reStatisticsFund.getRepayAmt().toString());//还款金额（元）
+				funderLists.add(reStatisticsFund.getMchRefundAmt().toString());//商家退款金额（元）
+				funderLists.add(reStatisticsFund.getRefundCustAmt().toString());//资方退客户金额（元）
 				list1.add(funderLists);
 
 				File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
@@ -304,6 +313,9 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				reBillRecordLog.setBillFileName(zipFileName);
 				reBillRecordLog.setStatus("01");
 				reBillRecordLogService.save(reBillRecordLog);
+
+				//插入机构对账单文件表
+				insertReOrganBillFileLog(reStatisticsFund, orderDtlLog, billDate, zipFileName, payCnt, refundCnt);
 				log.info("资方对账单生成结束!!!!");
 			}
 			return R.ok();
@@ -311,6 +323,25 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 			log.error("生成资方对账单失败，业务处理失败：", e);
 			throw new BusinessProcessFailException(ReconBizDealError.RE_FUND_CSV_FAILD);
 		}
+	}
+
+	private void insertReOrganBillFileLog(ReStatisticsFund reStatisticsFund, CoreOrganInfo orderDtlLog,String billDate,String zipFileName, int payCnt, int refundCnt){
+		LocalDate reconDay = LocalDate.now();
+		DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
+		ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
+		robFLog.setBillId(sequence.nextNo());
+		robFLog.setOrganId(orderDtlLog.getOrganId());
+		robFLog.setOrganType(orderDtlLog.getType());
+		robFLog.setFileType("01");
+		robFLog.setBillDate(billDate);
+		robFLog.setGenerateDate(dtfs.format(reconDay));
+		robFLog.setPayCnt(String.valueOf(payCnt));
+		robFLog.setRefundCnt(String.valueOf(refundCnt));
+		robFLog.setPayAmt(reStatisticsFund.getFunderPayAmt());
+		robFLog.setRefundAmt(reStatisticsFund.getMchRefundAmt());
+		robFLog.setActAmt(reStatisticsFund.getFunderPayTotalAmt());
+		robFLog.setBillFileName(zipFileName);
+		reOrganBillFileLogMapper.insert(robFLog);
 	}
 
 	/**

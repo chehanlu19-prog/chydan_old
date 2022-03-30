@@ -28,12 +28,10 @@
                         <result property="organId" column="organ_id"/>
                         <result property="billDate" column="bill_date"/>
                         <result property="funderPayAmt" column="funder_pay_amt"/>
-                        <result property="rfFunderPayAmt" column="rf_funder_pay_amt"/>
+                        <result property="mchRefundAmt" column="mch_refund_amt"/>
                         <result property="repayAmt" column="repay_amt"/>
-                        <result property="rfRepayAmt" column="rf_repay_amt"/>
-                        <result property="mktAmt" column="mkt_amt"/>
-                        <result property="rfMktAmt" column="rf_mkt_amt"/>
-                        <result property="recvAmt" column="recv_amt"/>
+                        <result property="refundCustAmt" column="refund_cust_amt"/>
+                        <result property="funderPayTotalAmt" column="funder_pay_total_amt"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>

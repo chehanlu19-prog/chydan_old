@@ -24,8 +24,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -68,10 +68,10 @@ public class ReStatisticsFund extends Model<ReStatisticsFund> {
     private BigDecimal funderPayAmt;
 
     /**
-     * 退资金方放款金额
+     * 商家退款金额
      */
-    @ApiModelProperty(value="退资金方放款金额")
-    private BigDecimal rfFunderPayAmt;
+    @ApiModelProperty(value="商家退款金额")
+    private BigDecimal mchRefundAmt;
 
     /**
      * 还款金额
@@ -80,28 +80,16 @@ public class ReStatisticsFund extends Model<ReStatisticsFund> {
     private BigDecimal repayAmt;
 
     /**
-     * 退还款金额
+     * 资方退客户金额
      */
-    @ApiModelProperty(value="退还款金额")
-    private BigDecimal rfRepayAmt;
+    @ApiModelProperty(value="资方退客户金额")
+    private BigDecimal refundCustAmt;
 
     /**
-     * 营销金额
+     * 资方总垫资金额
      */
-    @ApiModelProperty(value="营销金额")
-    private BigDecimal mktAmt;
-
-    /**
-     * 退营销金额
-     */
-    @ApiModelProperty(value="退营销金额")
-    private BigDecimal rfMktAmt;
-
-    /**
-     * 应收金额
-     */
-    @ApiModelProperty(value="应收金额")
-    private BigDecimal recvAmt;
+    @ApiModelProperty(value="资方总垫资金额")
+    private BigDecimal funderPayTotalAmt;
 
     /**
      * 创建时间
