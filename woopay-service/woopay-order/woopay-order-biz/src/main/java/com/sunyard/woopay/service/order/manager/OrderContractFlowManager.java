@@ -1,0 +1,781 @@
+package com.sunyard.woopay.service.order.manager;
+
+import cn.hutool.core.convert.NumberChineseFormatter;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.util.DateUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.ContractTempletInfo;
+import com.sunyard.woopay.data.entity.OrderContractExpt;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
+import com.sunyard.woopay.service.account.dto.resp.EntEsealQueryRespDto;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.order.bestSign.BestSignManager;
+import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
+import com.sunyard.woopay.service.order.dto.order.ResultInfoDto;
+import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.CustEsealQueryRespDto;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractExptEnums;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractNodeEnums;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+/**
+ * 合同处理流程
+ *
+ * @Author: lvzhen
+ * @Date: 2022/3/29 14:38
+ */
+
+@Slf4j
+@Service
+public class OrderContractFlowManager {
+
+	@Autowired
+	private EsealManager esealManager;
+
+	@Autowired
+	private ContractTempletInfoManager templetInfoManager;
+
+	@Autowired
+	private BestSignManager bestSignManager;
+
+	@Autowired
+	private OrderLogPayService orderLogPayService;
+
+
+	@Autowired
+	private OrderContractExptManager orderContractExptManager;
+
+
+	@Autowired
+	private OrderContractInfoManager orderContractInfoManager;
+
+	@Autowired
+	private CoreFeign coreFeign;
+
+	@Autowired
+	private AccountServiceFeign accountServiceFeign;
+
+	@Value("${bestSign.account}")
+	private String commAccount;
+
+	@Value("${bestSign.createContractPdf}")
+	private String createContractPdfUrl;
+
+	@Value("${bestSign.createByTemplate}")
+	private String createByTemplateUrl;
+
+	@Value("${bestSign.signTemplate}")
+	private String signTemplateUrl;
+
+	@Value("${bestSign.contractLock}")
+	private String contractLockfUrl;
+
+
+	public void dealFlow(ContractFlowDto dto) {
+		//获取卖方信息
+		// 获取用户信息/资方信息
+		//选择模板
+		//生成合同
+		//获取合同编号
+		//卖方印章
+		//用户印章/资方印章
+		// 锁定
+		// 执行当前节点
+		log.info("开始执行订单：{}的{}合同的{}节点操作。", dto.getOrderId(), ContractTypeEnums.getEnumMsgByCode(dto.getNode()), ContractNodeEnums.getEnumMsgByCode(dto.getNode()));
+		this.workSpace(dto);
+		if (dto.getResultInfo().isResultCode()) {
+
+			// 如果retryNode有值，则需要重进进入该流程。
+			if (dto.getRetryNode() != null) {
+				// 再次进入执行方法。
+				dto.setNode(dto.getRetryNode());
+				dto.setRetryNode(null);
+				this.dealFlow(dto);
+			}
+
+			// 如果处理成功，则执行下一个节点
+			if (dto.getExptId() != null && dto.getExptId().compareTo(0) > 0) {
+				// 更新异常信息
+				OrderContractExpt expt = orderContractExptManager.getById(dto.getExptId());
+				if (expt != null) {
+					expt.setId(dto.getExptId());
+					expt.setExptScences(ContractExptEnums.EXPT_DONE.getCode());
+					orderContractExptManager.updateExptStatus(expt);
+				}
+				//处理成功将异常信息设置为空，否则下一个节点还会更新。
+				dto.setExptId(null);
+			}
+			// 设置下一个节点
+			String nextNode = ContractNodeEnums.getNextNode(dto.getNode());
+			if (!ContractNodeEnums.END_NODE.getNode().equals(nextNode)) {
+				dto.setNode(ContractNodeEnums.getNextNode(dto.getNode()));
+				// 再次进入执行方法。
+				this.dealFlow(dto);
+			}
+			log.info("订单：{}的{}合同签署完成。", dto.getOrderId(), ContractTypeEnums.getEnumMsgByCode(dto.getNode()));
+			// 签署完成。更新合同状态
+			orderContractInfoManager.updateStatus(dto.getContractId(), dto.getContractType());
+
+			//TODO 更新签章信息：个人签章/ 卖方，资方签章
+
+			//TODO 下载合同文件
+
+
+		} else {
+			// 异常处理
+			saveExptInfo(dto);
+		}
+	}
+
+	/**
+	 * 异常保存节点。
+	 * 注意两个点：一个是如果获取合同编号异常，则需要存储当前接口的templateToken; 还一个是如果签署合同异常，需要判断异常原因是否为合同过期，如果是过期，则异常节点需要回到生成合同流程。
+	 *
+	 * @param po
+	 * @param
+	 */
+	public void saveExptInfo(ContractFlowDto po) {
+
+		if (po.getExptId() != null && po.getExptId().compareTo(0) > 0) {
+			// 老的异常，更新重试次数
+			OrderContractExpt expt = orderContractExptManager.getById(po.getExptId());
+			if (expt != null) {
+				if (expt.getRetryNum().compareTo(1) > 0) {
+					//异常次数减一
+					expt.setRetryNum(expt.getRetryNum() - 1);
+				} else {
+					// 重试次数为0，异常处理失败。
+					expt.setExptStatus(ContractExptEnums.EXPT_FAIL.getCode());
+				}
+				orderContractExptManager.updateExptStatus(expt);
+			}
+		} else {
+			// 新的异常：处理失败，则加入异常。
+			OrderContractExpt expt = new OrderContractExpt();
+			if (StringUtils.equals(po.getNode(), ContractNodeEnums.TS_NODE_105.getNode())
+					|| StringUtils.equals(po.getNode(), ContractNodeEnums.TS_NODE_106.getNode())
+					|| StringUtils.equals(po.getNode(), ContractNodeEnums.AP_NODE_206.getNode())
+					|| StringUtils.equals(po.getNode(), ContractNodeEnums.AP_NODE_206.getNode())) {
+				JSONObject object = (JSONObject) po.getResultInfo().getInfoMsg();
+				// TODO 需要明确这个错误码。
+				if (StringUtils.equals(String.valueOf(object.get("errno")), "240006")) {
+					// 如果是签署过期，则需要回到生成合同的流程。
+					if (StringUtils.equals(po.getNode(), ContractNodeEnums.TS_NODE_105.getNode())
+							|| StringUtils.equals(po.getNode(), ContractNodeEnums.TS_NODE_106.getNode())) {
+						expt.setExptScences(ContractNodeEnums.TS_NODE_103.getNode());
+					} else {
+						expt.setExptScences(ContractNodeEnums.AP_NODE_203.getNode());
+					}
+				}
+
+			} else {
+				expt.setExptScences(po.getNode());
+			}
+			expt.setExptStatus(ContractExptEnums.EXPT_DEAL.getCode());
+			expt.setRetryNum(5);
+			if (StringUtils.equals(po.getNode(), ContractNodeEnums.AP_NODE_204.getNode())
+					|| StringUtils.equals(po.getNode(), ContractNodeEnums.TS_NODE_104.getNode())) {
+				// 如果是获取合同异常：则需要记录templateToken,以便异常处理
+				expt.setNodeMsg(po.getTemplateToken());
+			}
+			orderContractExptManager.saveExpt(expt);
+		}
+		// TODO 邮件提醒
+
+
+	}
+
+
+	public void workSpace(ContractFlowDto dto) {
+		if (StringUtils.isNotBlank(dto.getNode())) {
+			ContractNodeEnums item = ContractNodeEnums.getEnumByCode(dto.getNode());
+			switch (item) {
+				case TS_NODE_101:
+				case AP_NODE_201:
+					doMerchantInfo(dto);
+					break;
+				case TS_NODE_102:
+					doCustomerInfo(dto);
+					break;
+				case TS_NODE_103:
+				case AP_NODE_203:
+					createContractPdf(dto);
+					break;
+				case TS_NODE_104:
+				case AP_NODE_204:
+					createByTemplate(dto);
+					break;
+				case TS_NODE_105:
+				case TS_NODE_106:
+					signTemplateTS(dto);
+					break;
+				case TS_NODE_107:
+				case AP_NODE_207:
+					lockTemplate(dto);
+					break;
+				case AP_NODE_202:
+					doFunderInfo(dto);
+					break;
+				case AP_NODE_205:
+				case AP_NODE_206:
+					signTemplateAP(dto);
+					break;
+
+			}
+		}
+
+	}
+
+
+	//获取卖家信息:用户组/ 商务组
+	public void doMerchantInfo(ContractFlowDto dto) {
+		ResultInfoDto resultInfoDto = doMerchantInfofeign(dto);
+		if (!resultInfoDto.isResultCode()) {
+			dto.setResultInfo(resultInfoDto);
+		}
+	}
+
+	//调用远程方法
+	public ResultInfoDto doMerchantInfofeign(ContractFlowDto dto) {
+
+		ResultInfoDto resultInfoDto = new ResultInfoDto();
+		resultInfoDto.setResultCode(Boolean.TRUE);
+		//设置接口参数
+		EntEsealQueryReqDto reqDto = new EntEsealQueryReqDto();
+		reqDto.setUserType("M");
+		reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
+		setOrderInfo(dto);
+		reqDto.setGalleryId(dto.getOrderLogPay().getGalleryId());
+		R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto);
+		// 如果成功，则解析参数
+		if (respDtoR.isSuccess()) {
+			// 获取用户成功，设置用户信息
+			if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
+				//用户合同组
+				JSONObject tsJson = dto.getTsJson();
+				if (tsJson == null) {
+					tsJson = new JSONObject();
+				}
+				tsJson.put("m_name", respDtoR.getData().getUserName());
+				tsJson.put("m_addr", respDtoR.getData().getAddress());
+				tsJson.put("m_phone", respDtoR.getData().getPhoneNumber());
+				tsJson.put("m_code", respDtoR.getData().getUnifiedSocialCreditCode());
+				tsJson.put("m_sign", respDtoR.getData().getAccount());
+			} else {
+				//商务合同组
+				JSONObject apJson = dto.getApJson();
+				if (apJson == null) {
+					apJson = new JSONObject();
+				}
+				apJson.put("m_name", respDtoR.getData().getUserName());
+				apJson.put("m_addr", respDtoR.getData().getAddress());
+				apJson.put("m_phone", respDtoR.getData().getPhoneNumber());
+				apJson.put("m_code", respDtoR.getData().getUnifiedSocialCreditCode());
+				apJson.put("m_sign", respDtoR.getData().getAccount());
+				apJson.put("m_bank_name", respDtoR.getData().getAcctName());
+				apJson.put("a_m_bank_account", respDtoR.getData().getAcctNo());
+			}
+		} else {
+			resultInfoDto.setResultCode(Boolean.FALSE);
+			resultInfoDto.setResultMsg(respDtoR.getMsg());
+		}
+		return resultInfoDto;
+	}
+
+
+	//获取用户节点
+	public void doCustomerInfo(ContractFlowDto dto) {
+		ResultInfoDto resultInfoDto = doCustomerInfofeign(dto);
+		if (!resultInfoDto.isResultCode()) {
+			dto.setResultInfo(resultInfoDto);
+		}
+	}
+
+	//获取用户节点
+	public ResultInfoDto doCustomerInfofeign(ContractFlowDto dto) {
+
+		ResultInfoDto resultInfoDto = new ResultInfoDto();
+		resultInfoDto.setResultCode(Boolean.TRUE);
+
+		CustEsealQueryReqDto reqDto = new CustEsealQueryReqDto();
+		reqDto.setCustomerId(dto.getOrderLogPay().getCustomerId());
+		R<CustEsealQueryRespDto> respDtoR = esealManager.custEsealQuery(reqDto);
+		if (respDtoR.isSuccess()) {
+			// 获取用户成功，设置用户信息
+			JSONObject tsJson = dto.getTsJson();
+			if (tsJson == null) {
+				tsJson = new JSONObject();
+			}
+			tsJson.put("c_name", respDtoR.getData().getCustomerName());
+			tsJson.put("c_code", respDtoR.getData().getIdNo());
+			tsJson.put("c_phone", respDtoR.getData().getPhoneNumber());
+			tsJson.put("c_image", respDtoR.getData().getAccount());
+		} else {
+			resultInfoDto.setResultCode(Boolean.FALSE);
+			resultInfoDto.setResultMsg(respDtoR.getMsg());
+		}
+		return resultInfoDto;
+	}
+
+
+	//获取资方信息
+	public void doFunderInfo(ContractFlowDto dto) {
+		ResultInfoDto resultInfoDto = doFunderInfofeign(dto);
+		if (!resultInfoDto.isResultCode()) {
+			dto.setResultInfo(resultInfoDto);
+		}
+	}
+
+	//获取资方信息
+	public ResultInfoDto doFunderInfofeign(ContractFlowDto dto) {
+
+		ResultInfoDto resultInfoDto = new ResultInfoDto();
+		resultInfoDto.setResultCode(Boolean.TRUE);
+
+		EntEsealQueryReqDto reqDto = new EntEsealQueryReqDto();
+		reqDto.setUserType("F");
+		reqDto.setUserId(dto.getOrderLogPay().getFunderId());
+		setOrderInfo(dto);
+		reqDto.setGalleryId(dto.getOrderLogPay().getGalleryId());
+		R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto);
+		if (respDtoR.isSuccess()) {
+			// 获取用户成功，设置用户信息
+			JSONObject apJson = dto.getApJson();
+			if (apJson == null) {
+				apJson = new JSONObject();
+			}
+			apJson.put("f_sign", respDtoR.getData().getAccount());
+
+		} else {
+			resultInfoDto.setResultCode(Boolean.FALSE);
+			resultInfoDto.setResultMsg(respDtoR.getMsg());
+		}
+
+		return resultInfoDto;
+	}
+
+	//生成合同
+	public void createContractPdf(ContractFlowDto dto) {
+		// 选择模板，根据线上还是线下选择模板
+		// 设置参数
+		// 调用上上签接口
+		setOrderInfo(dto);
+
+		setTid(dto);
+		JSONObject requestBody;
+		// 设置变量
+		if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
+			JSONObject tsJson = dto.getTsJson();
+			if (tsJson.get("m_sign") == null || StringUtils.isBlank(String.valueOf(tsJson.get("m_sign")))) {
+				// 重新获取卖方证书,如果成功了，则继续执行，如果失败了，则回到该节点。
+				ResultInfoDto resultInfoDto = doMerchantInfofeign(dto);
+				if (!resultInfoDto.isResultCode()) {
+					dto.setResultInfo(resultInfoDto);
+					return;
+				}
+			}
+			if (tsJson.get("c_sign") == null || StringUtils.isBlank(String.valueOf(tsJson.get("c_sign")))) {
+				// 重新获取卖方证书
+				ResultInfoDto resultInfoDto = doCustomerInfofeign(dto);
+				if (!resultInfoDto.isResultCode()) {
+					dto.setResultInfo(resultInfoDto);
+					return;
+				}
+
+			}
+			requestBody = getJsonObjectTS(dto);
+		} else {
+
+			JSONObject apJson = dto.getApJson();
+
+			//判断用户账户，卖方账户是否有值
+			if (apJson.get("m_sign") == null || StringUtils.isBlank(String.valueOf(apJson.get("m_sign")))) {
+				// 重新获取卖方证书,如果成功了，则继续执行，如果失败了，则回到该节点。
+				ResultInfoDto resultInfoDto = doMerchantInfofeign(dto);
+				if (!resultInfoDto.isResultCode()) {
+					dto.setResultInfo(resultInfoDto);
+					return;
+				}
+			}
+
+			if (apJson.get("f_sign") == null || StringUtils.isBlank(String.valueOf(apJson.get("f_sign")))) {
+				// 重新获取卖方证书
+				// 重新获取卖方证书,如果成功了，则继续执行，如果失败了，则回到该节点。
+				ResultInfoDto resultInfoDto = doFunderInfofeign(dto);
+				if (!resultInfoDto.isResultCode()) {
+					dto.setResultInfo(resultInfoDto);
+					return;
+				}
+			}
+			requestBody = getJsonObjectAP(dto);
+		}
+		if (requestBody != null) {
+			JSONObject resJson = bestSignManager.bestSign(createContractPdfUrl, requestBody, dto.getOrderId());
+			if (resJson != null) {
+				// 获取到合同token
+				dto.setTemplateToken(String.valueOf(resJson.get("templateToken")));
+			} else {
+				dto.setFail();
+			}
+		}
+
+	}
+
+	private void setTid(ContractFlowDto dto) {
+		setOrderInfo(dto);
+		if (dto.getTid() == null) {
+			String templetType = "01";
+			if ("00".equals(dto.getOrderLogPay().getBizScenes())) {
+				templetType = "00";
+			}
+			ContractTempletInfo templetInfo = templetInfoManager.getInfoByOrder(dto.getOrderLogPay().getFunderId(), templetType);
+			if (templetInfo != null) {
+				dto.setTid(templetInfo.getTempletId());
+			}
+		}
+
+	}
+
+	// 获取合同
+	public void createByTemplate(ContractFlowDto dto) {
+		//根据templetToken 获取合同编号
+		if (dto.getTid() == null) {
+			setTid(dto);
+		}
+		if (StringUtils.isNotBlank(dto.getTemplateToken())) {
+			JSONObject requestBody = new JSONObject();
+			requestBody.put("account", commAccount);
+			requestBody.put("tid", dto.getTid());
+			requestBody.put("templateToken", dto.getTemplateToken());
+			requestBody.put("title", dto.getOrderId() + "-" + dto.getContractType());
+			JSONObject resJson = bestSignManager.bestSign(createByTemplateUrl, requestBody, dto.getOrderId());
+			if (resJson != null) {
+				// 获取到合同token
+				dto.setContractId(String.valueOf(resJson.get("contractId")));
+			} else {
+				dto.setFail();
+			}
+		} else {
+			//如果token为空，则返回上一步。
+			dto.setRetryNode(ContractNodeEnums.TS_NODE_103.getNode());
+			dto.setFail();
+		}
+
+	}
+
+
+	// 签署合同
+	public void signTemplateTS(ContractFlowDto dto) {
+
+		JSONObject requestBody = new JSONObject();
+		requestBody.put("account", commAccount);
+		requestBody.put("tid", dto.getTid());
+
+		JSONObject tsJson = dto.getTsJson();
+		JSONObject vars = new JSONObject();
+
+		if (ContractNodeEnums.TS_NODE_105.getNode().equals(dto.getNode())) {
+			// 加盖卖家印章
+			//判断卖方账户是否有值
+			if (tsJson == null || tsJson.get("m_sign") == null || StringUtils.isBlank(String.valueOf(tsJson.get("m_sign")))) {
+				// 重新获取卖方证书
+				dto.setRetryNode(ContractNodeEnums.TS_NODE_101.getNode());
+				doMerchantInfo(dto);
+				return;
+			} else {
+				JSONObject cmJson1 = new JSONObject();
+				cmJson1.put("account", tsJson.get("m_sign"));
+				JSONObject cmJson2 = new JSONObject();
+				cmJson2.put("account", tsJson.get("m_sign"));
+				vars.put("c_m_sign", cmJson1);
+				vars.put("t_m_sign", cmJson2);
+
+			}
+		} else {
+			// 加盖用户印章
+			if (tsJson == null || tsJson.get("c_sign") == null || StringUtils.isBlank(String.valueOf(tsJson.get("c_sign")))) {
+				// 重新获取卖方证书
+				dto.setRetryNode(ContractNodeEnums.TS_NODE_102.getNode());
+				return;
+			} else {
+				JSONObject cJson1 = new JSONObject();
+				cJson1.put("account", tsJson.get("c_sign"));
+				JSONObject cJson2 = new JSONObject();
+				cJson2.put("account", tsJson.get("c_sign"));
+				vars.put("c_c_sign", cJson1);
+				vars.put("s_c_sign", cJson2);
+			}
+		}
+		requestBody.put("vars", vars);
+		JSONObject resJson = bestSignManager.bestSign(signTemplateUrl, requestBody, dto.getOrderId());
+		if (resJson != null) {
+
+		} else {
+			dto.setFail();
+		}
+	}
+
+	// 签署合同
+	public void signTemplateAP(ContractFlowDto dto) {
+		JSONObject requestBody = new JSONObject();
+		requestBody.put("account", commAccount);
+		requestBody.put("tid", dto.getTid());
+
+		JSONObject apJson = dto.getTsJson();
+		JSONObject vars = new JSONObject();
+
+		if (ContractNodeEnums.AP_NODE_205.getNode().equals(dto.getNode())) {
+			// 加盖卖家印章
+			//判断卖方账户是否有值
+			if (apJson == null || apJson.get("m_sign") == null || StringUtils.isBlank(String.valueOf(apJson.get("m_sign")))) {
+				// 重新获取卖方证书
+				dto.setRetryNode(ContractNodeEnums.AP_NODE_201.getNode());
+				return;
+			} else {
+				JSONObject cmJson = new JSONObject();
+				cmJson.put("account", apJson.get("m_sign"));
+				vars.put("a_m_sign", cmJson);
+			}
+		} else {
+			// 加盖资方印章
+			if (apJson == null || apJson.get("f_sign") == null || StringUtils.isBlank(String.valueOf(apJson.get("f_sign")))) {
+				// 重新获取卖方证书
+				dto.setRetryNode(ContractNodeEnums.TS_NODE_102.getNode());
+				return;
+			} else {
+				JSONObject cJson1 = new JSONObject();
+				cJson1.put("account", apJson.get("f_sign"));
+				vars.put("r_f_sign", cJson1);
+			}
+		}
+		requestBody.put("vars", vars);
+		JSONObject resJson = bestSignManager.bestSign(signTemplateUrl, requestBody, dto.getOrderId());
+		if (resJson != null) {
+
+		} else {
+			dto.setFail();
+		}
+	}
+
+	// 锁定合同
+	public void lockTemplate(ContractFlowDto dto) {
+		setOrderInfo(dto);
+
+		JSONObject requestBody = new JSONObject();
+
+		if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
+			if (dto.getContractId() == null) {
+				// 重新进入生成合同流程
+				dto.setRetryNode(ContractNodeEnums.TS_NODE_103.getNode());
+				return;
+			}
+			requestBody.put("contractId", dto.getContractId());
+
+		} else {
+			if (dto.getContractId() == null) {
+				// 重新进入生成合同流程
+				dto.setRetryNode(ContractNodeEnums.AP_NODE_203.getNode());
+				return;
+			}
+			requestBody.put("contractId", dto.getContractId());
+		}
+
+		JSONObject resJson = bestSignManager.bestSign(signTemplateUrl, requestBody, dto.getOrderId());
+		if (resJson != null) {
+
+		} else {
+			dto.setFail();
+		}
+
+	}
+
+
+	//设置参数变量-TS
+	private JSONObject getJsonObjectTS(ContractFlowDto dto) {
+
+		JSONObject tsJson = dto.getTsJson();
+
+		if (tsJson.get("c_sign") == null || StringUtils.isBlank(String.valueOf(tsJson.get("c_sign")))) {
+			// 重新获取卖方证书
+			dto.setRetryNode(ContractNodeEnums.TS_NODE_102.getNode());
+			return null;
+		}
+
+		JSONObject requestBody = new JSONObject();
+		requestBody.put("account", commAccount);
+		requestBody.put("tid", dto.getTid());
+		//单个变量
+		JSONObject templateValues = new JSONObject();
+		//变量组:
+		JSONObject groupValues = new JSONObject();
+
+		groupValues.put("ts_num", dto.getOrderId() + "-BC");
+		templateValues.put("c_m_name", tsJson.get("m_name"));
+		templateValues.put("c_m_addr", tsJson.get("m_addr"));
+		templateValues.put("c_m_phone", tsJson.get("m_phone"));
+		templateValues.put("c_m_code", tsJson.get("m_code"));
+
+		groupValues.put("c_name", tsJson.get("c_name"));
+		templateValues.put("c_c_code", tsJson.get("c_code"));
+		templateValues.put("c_c_phone", tsJson.get("c_phone"));
+		setOrderInfo(dto);
+		templateValues.put("c_contract_date", dto.getOrderLogPay().getOrderPayTime());
+
+		// TODO 获取门店信息
+
+		groupValues.put("order_sum_amt", dto.getOrderLogPay().getOrderSumAmt());
+		groupValues.put("order_sum_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderSumAmt().doubleValue(), true, true));
+		groupValues.put("order_pay_amt", dto.getOrderLogPay().getOrderPayAmt());
+		groupValues.put("order_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderPayAmt().doubleValue(), true, true));
+		// 设置分期信息
+		getStageInfo(dto, templateValues);
+		String orderPayTime = dto.getOrderLogPay().getOrderPayTime();
+		String dateStr = DateUtils.format(DateUtils.addDate(DateUtils.toDate(orderPayTime, DateUtils.STYLE_FULL), 7), DateUtils.STYLE_FULL);
+		templateValues.put("c_order_pay_time_y", dateStr.substring(0, 4));
+		templateValues.put("c_order_pay_time_m", dateStr.substring(4, 6));
+		templateValues.put("c_order_pay_time_d", dateStr.substring(6, 8));
+		templateValues.put("c_order_pay_time_h", dateStr.substring(8, 10));
+		templateValues.put("c_order_pay_time_M", dateStr.substring(10, 12));
+
+		templateValues.put("t_num", dto.getOrderId() + "-NT");
+		templateValues.put("funder_pay_amt", dto.getOrderLogPay().getFunderPayAmt());
+		templateValues.put("t_funder_pay_amt2_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderPayAmt().doubleValue(), true, true));
+
+		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));
+		groupValues.put("sys_date_y", sysDateJson.get("y"));
+		groupValues.put("sys_date_m", sysDateJson.get("m"));
+		groupValues.put("sys_date_d", sysDateJson.get("d"));
+
+
+		return requestBody;
+	}
+
+	//设置参数变量-AP
+	private JSONObject getJsonObjectAP(ContractFlowDto dto) {
+
+		JSONObject apJson = dto.getApJson();
+
+		JSONObject requestBody = new JSONObject();
+		//TODO ?
+		requestBody.put("account", commAccount);
+		requestBody.put("tid", dto.getTid());
+		//单个变量
+		JSONObject templateValues = new JSONObject();
+		//变量组:
+		JSONObject groupValues = new JSONObject();
+
+		templateValues.put("ap_num", dto.getOrderId() + "-AP");
+
+		groupValues.put("ts_num", dto.getOrderId() + "-BC");
+
+		groupValues.put("c_name", dto.getOrderLogPay().getCustomerName());
+
+		groupValues.put("m_name", apJson.get("m_name"));
+
+		groupValues.put("order_sum_amt", dto.getOrderLogPay().getOrderSumAmt());
+		groupValues.put("order_pay_amt", dto.getOrderLogPay().getOrderPayAmt());
+
+		groupValues.put("funder_pay_amt", dto.getOrderLogPay().getFunderPayAmt());
+
+		templateValues.put("a_stage_plan_repay_date3", getStageDelay(dto));
+		templateValues.put("a_f_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderPayAmt().doubleValue(), true, true));
+		templateValues.put("a_m_bank_name", apJson.get("m_bank_name"));
+		templateValues.put("a_m_bank_account", apJson.get("m_bank_account"));
+		templateValues.put("a_m_id", dto.getOrderLogPay().getMerchantId());
+
+
+		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));
+
+		groupValues.put("sys_date_y", sysDateJson.get("y"));
+		groupValues.put("sys_date_m", sysDateJson.get("m"));
+		groupValues.put("sys_date_d", sysDateJson.get("d"));
+
+		templateValues.put("re_num", dto.getOrderId() + "RE");
+
+		return requestBody;
+	}
+
+
+	private void setOrderInfo(ContractFlowDto dto) {
+		if (dto.getOrderLogPay() == null) {
+			OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(dto.getOrderId(), null);
+			dto.setOrderLogPay(orderLogPay);
+		}
+	}
+
+	private void getStageInfo(ContractFlowDto dto, JSONObject templateValues) {
+		String stageInfo = dto.getOrderLogPay().getStageInfo();
+		if (stageInfo != null) {
+			JSONArray stageInfoJson = JSONArray.parseArray(stageInfo);
+			if (stageInfoJson != null && stageInfoJson.size() > 0) {
+				for (int i = 0; i < stageInfoJson.size(); i++) {
+					JSONObject varJson = (JSONObject) stageInfoJson.get(i);
+					if (varJson != null) {
+						if (i == 0) {
+							//设置每期付款金额，大写
+							templateValues.put("c_stage_pay_amt", varJson.get("planRepayAmt"));
+							templateValues.put("c_stage_pay_amt_upper", NumberChineseFormatter.format(Double.valueOf(String.valueOf(varJson.get("planRepayAmt"))), true, true));
+						}
+						if (i > 0) {
+							// 设置每期的数据
+							String planRepayDate = (String) varJson.get("planRepayDate");
+							JSONObject ymd = getYMD(planRepayDate);
+							if (ymd != null) {
+								templateValues.put("c_stage_plan_repay_date" + i + "_y", ymd.get("y"));
+								templateValues.put("c_stage_plan_repay_date" + i + "_m", ymd.get("m"));
+								templateValues.put("c_stage_plan_repay_date" + i + "_d", ymd.get("d"));
+							}
+						}
+						if (i == 3) {
+							if (i == 3) {
+								String planRepayDate = (String) varJson.get("planRepayDate");
+								templateValues.put("t_stage_plan_repay_date3", DateUtils.yyMMddToyy_MM_dd(planRepayDate));
+							}
+						}
+
+					}
+				}
+			}
+		}
+	}
+
+
+	private String getStageDelay(ContractFlowDto dto) {
+		String stageInfo = dto.getOrderLogPay().getStageInfo();
+		if (stageInfo != null) {
+			JSONArray stageInfoJson = JSONArray.parseArray(stageInfo);
+			if (stageInfoJson != null && stageInfoJson.size() > 0) {
+				for (int i = 0; i < stageInfoJson.size(); i++) {
+					JSONObject varJson = (JSONObject) stageInfoJson.get(i);
+					if (varJson != null && i == 3) {
+						String planRepayDate = (String) varJson.get("planRepayDate");
+						return DateUtils.yyMMddToyy_MM_dd(planRepayDate);
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+
+	private JSONObject getYMD(String str) {
+		if (StringUtils.isNotBlank(str) && str.length() >= 8) {
+			JSONObject ymdJson = new JSONObject();
+			ymdJson.put("y", str.substring(0, 4));
+			ymdJson.put("m", str.substring(4, 6));
+			ymdJson.put("d", str.substring(6, 8));
+			return ymdJson;
+		}
+		return null;
+	}
+
+}

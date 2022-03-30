@@ -66,6 +66,9 @@ public class PayNotifyManager {
 	private final OrderLogGalleryService orderLogGalleryService;
 	private final OrderLogAdjustService orderLogAdjustService;
 
+	@Autowired
+	private OrderContractInfoManager orderContractInfoManager;
+
 	@RabbitListener(bindings = @QueueBinding(
 			key = "${mq.config.pay_notify.queue.routeKey}",
 			value = @Queue(value = "${mq.config.pay_notify.queue.name}", durable = "true"),
@@ -189,6 +192,10 @@ public class PayNotifyManager {
 				creditOrdPay.setIouSumAmt(orderLogPay.getFunderPayAmt());
 				//1 全额无借据、2 未生成、3 已生成
 				creditOrdPay.setIouCreateStatus("3");
+
+
+				// 新增：支付成功，生成合同
+				orderContractInfoManager.signContract(orderLogPay.getOrderId());
 			}
 			//更新订单表的额度变更状态
 			creditOrdPay.setOrderId(orderLogPay.getOrderId());

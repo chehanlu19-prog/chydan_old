@@ -16,10 +16,14 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.OrderContractExpt;
 import com.sunyard.woopay.data.mapper.OrderContractExptMapper;
+import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 import com.sunyard.woopay.service.order.service.OrderContractExptService;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -31,4 +35,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderContractExptServiceImpl extends ServiceImpl<OrderContractExptMapper, OrderContractExpt> implements OrderContractExptService {
 
+	@Override
+	public void updateStatus(OrderContractExpt expt) {
+		LambdaUpdateWrapper<OrderContractExpt> wrapper = Wrappers.lambdaUpdate();
+		if (StringUtils.isNotBlank(expt.getExptStatus())) {
+			wrapper.set(OrderContractExpt::getExptStatus, expt.getExptStatus());
+		}
+		if (expt.getRetryNum() != null) {
+			wrapper.set(OrderContractExpt::getRetryNum, expt.getRetryNum());
+		}
+		wrapper.eq(OrderContractExpt::getId, expt.getId());
+		this.update(wrapper);
+	}
 }

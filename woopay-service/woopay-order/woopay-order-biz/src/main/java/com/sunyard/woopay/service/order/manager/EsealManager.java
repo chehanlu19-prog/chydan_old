@@ -105,7 +105,7 @@ public class EsealManager {
 			OrderEsealCustInfo custEsealQuery = orderEsealCustInfoService.getOne(custEseal);
 
 			log.info("注册个人用户并申请证书入参：{}",custEsealRegDto);
-			JSONObject bestSignResp = bestSignManager.bestSign(userRegUrl, (JSONObject) JSONObject.toJSON(custEsealRegDto));
+			JSONObject bestSignResp = bestSignManager.bestSign(userRegUrl, (JSONObject) JSONObject.toJSON(custEsealRegDto),null);
 			if(null == bestSignResp){
 				//更新个人电子签章信息--申请失败
 				custEsealQuery.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
@@ -139,7 +139,7 @@ public class EsealManager {
 				JSONObject requestBody = new JSONObject();
 				requestBody.put("taskId",taskId);
 				requestBody.put("account",orderEsealCustInfo.getApplyId());
-				JSONObject queryApplyStatusResp = bestSignManager.bestSign(applyCertStatusUrl, requestBody);
+				JSONObject queryApplyStatusResp = bestSignManager.bestSign(applyCertStatusUrl, requestBody,null);
 				log.info("证书异步申请状态查询出参{}"+queryApplyStatusResp);
 				if(null == queryApplyStatusResp){
 					//更新个人电子签章信息--申请失败
@@ -162,7 +162,7 @@ public class EsealManager {
 				log.info("调上上签查询证书编号");
 				JSONObject requestBody1 = new JSONObject();
 				requestBody1.put("account",orderEsealCustInfo.getApplyId());
-				JSONObject getCertInfo = bestSignManager.bestSign(getCertInfoUrl, requestBody1);
+				JSONObject getCertInfo = bestSignManager.bestSign(getCertInfoUrl, requestBody1,null);
 				log.info("调上上签查询证书编号出参{}"+getCertInfo);
 				if(null == getCertInfo){
 					return R.failed("查询证书编号失败");
@@ -172,7 +172,7 @@ public class EsealManager {
 				certInfoReqDto.setAccount(orderEsealCustInfo.getApplyId());
 				certInfoReqDto.setCertId(getCertInfo.getString("certId"));
 				log.info("调上上签获取证书详细信息入参{}"+certInfoReqDto);
-				JSONObject certInfo = bestSignManager.bestSign(certInfoUrl, (JSONObject) JSONObject.toJSON(certInfoReqDto));
+				JSONObject certInfo = bestSignManager.bestSign(certInfoUrl, (JSONObject) JSONObject.toJSON(certInfoReqDto),null);
 				log.info("调上上签获取证书详细信息出参{}"+certInfo);
 				if(null == certInfo){
 					return R.failed("获取证书详细信息失败");

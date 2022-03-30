@@ -70,7 +70,7 @@ public class OrderContractExpt extends Model<OrderContractExpt> {
      * 重试次数
      */
     @ApiModelProperty(value="重试次数")
-    private String retryNum;
+    private Integer retryNum;
 
     /**
      * 合同id
@@ -95,5 +95,11 @@ public class OrderContractExpt extends Model<OrderContractExpt> {
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
+
+	/**
+	 * 节点信息
+	 */
+	@ApiModelProperty(value="节点信息")
+	private String nodeMsg;
 
 }

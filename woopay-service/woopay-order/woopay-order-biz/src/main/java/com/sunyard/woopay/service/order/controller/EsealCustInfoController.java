@@ -64,7 +64,7 @@ public class EsealCustInfoController {
 	@ParamVerify
 	public R bestSign(@RequestBody BestSignReqDto reqDto) {
 		log.info("调上上签接口请求参数:{}", JSON.toJSON(reqDto));
-		return R.ok(bestSignManager.bestSign(reqDto.getRequestUrl(),reqDto.getRequestBody()));
+		return R.ok(bestSignManager.bestSign(reqDto.getRequestUrl(),reqDto.getRequestBody(),null));
 	}
 
 

@@ -1,0 +1,83 @@
+package com.sunyard.woopay.service.order.manager;
+
+import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractNodeEnums;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
+import com.sunyard.woopay.service.order.service.OrderContractInfoService;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+/**
+ * @Author: lvzhen
+ * @Date: 2022/3/29 14:38
+ */
+
+@Slf4j
+@Service
+public class OrderContractInfoManager {
+
+	@Autowired
+	private OrderLogPayService orderLogPayService;
+
+	@Autowired
+	private OrderContractInfoService orderContractInfoService;
+
+	@Autowired
+	private OrderContractDealManager dealManager;
+
+
+	// 生成合同
+	public void signContract(String orderId) {
+		//生成合同记录
+		OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderId, null);
+		if (orderLogPay != null) {
+			OrderContractInfo info = new OrderContractInfo();
+			info.setOrderId(orderLogPay.getOrderId());
+			info.setOutOrderId(orderLogPay.getOutOrderId());
+			info.setFunderId(orderLogPay.getFunderId());
+			info.setFunderName(orderLogPay.getFunderName());
+			info.setMerchantId(orderLogPay.getMerchantId());
+			info.setMerchantName(orderLogPay.getMerchantName());
+			info.setCustomerId(orderLogPay.getCustomerId());
+			info.setCustomerName(orderLogPay.getCustomerName());
+			info.setTsContractStatus(ContractStatusEnums.CT_DOING.getCode());
+			info.setApContractStatus(ContractStatusEnums.CT_DOING.getCode());
+			info.setCreatedTime(LocalDateTime.now());
+			info.setUpdatedTime(LocalDateTime.now());
+
+			orderContractInfoService.save(info);
+
+			// 执行用户合同组
+			final ContractFlowDto dto = new ContractFlowDto();
+			dto.setOrderId(orderId);
+			dto.setOrderLogPay(orderLogPay);
+			dto.setNode(ContractNodeEnums.TS_NODE_101.getNode());
+			dto.setContractType(ContractTypeEnums.TS.getCode());
+			dealManager.dealWorkSpace(dto);
+			// 执行商务合同组
+			final ContractFlowDto dto2 = new ContractFlowDto();
+			dto2.setOrderId(orderId);
+			dto2.setOrderLogPay(orderLogPay);
+			dto2.setNode(ContractNodeEnums.AP_NODE_201.getNode());
+			dto2.setContractType(ContractTypeEnums.AP.getCode());
+			dealManager.dealWorkSpace(dto2);
+		}
+
+
+	}
+
+
+	//更新状态
+	public void updateStatus(String contractId, String type) {
+		orderContractInfoService.updateStatus(contractId, type);
+	}
+
+
+}
