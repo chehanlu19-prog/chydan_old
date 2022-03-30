@@ -100,6 +100,11 @@
 		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='02' and refund_type='01'
 	</select>
 
+	<select id="getMchFunderOrderSumAmt" resultType="string">
+		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log
+		where prnt_order_id = #{prntOrderId} and prnt_order_id != order_id and refund_type = '01'
+	</select>
+
       <select id="queryReOrderDtlErrLogList" resultType="com.sunyard.woopay.data.dto.resp.ReOrderDtlLogRespDto">
             SELECT a.*
             FROM re_order_dtl_log a
