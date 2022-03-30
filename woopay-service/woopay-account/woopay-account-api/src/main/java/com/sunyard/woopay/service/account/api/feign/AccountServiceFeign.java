@@ -209,4 +209,11 @@ public interface AccountServiceFeign {
     @PostMapping("/acct/trade/settle")
     R<SettleBalanceRespDto> tradeAcctSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
+	/**
+	 * 查询企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query")
+	R<EntEsealQueryRespDto> entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto);
+
 }
