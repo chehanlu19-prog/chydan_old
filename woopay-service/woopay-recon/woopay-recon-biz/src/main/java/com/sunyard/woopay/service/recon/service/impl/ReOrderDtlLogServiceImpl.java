@@ -40,7 +40,7 @@ public class ReOrderDtlLogServiceImpl extends ServiceImpl<ReOrderDtlLogMapper, R
     }
 
 	@Override
-	public int sumTotalAmt(String billDate) {
+	public String sumTotalAmt(String billDate) {
 		return baseMapper.sumTotalAmt(billDate);
 	}
 }

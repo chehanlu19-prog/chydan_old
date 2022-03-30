@@ -378,7 +378,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 			System.out.println("csvFile：" + csvFile);
 			// UTF-8使正确读取分隔符","
 			csvFileOutputStream = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(
-					csvFile), "GBK"), 1024);
+					csvFile), "UTF-8"), 1024);
 			// 标题说明
 			csvFileOutputStream.write(titleOne);
 			csvFileOutputStream.newLine();
