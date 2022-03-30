@@ -81,6 +81,30 @@ public class EsealCustInfoController {
 		return esealManager.custEsealQuery(reqDto);
 	}
 
+	/**
+	 * test
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "", notes = "")
+	@PostMapping( value = "/download" )
+	@ParamVerify
+	public R download(@RequestBody CustEsealQueryReqDto reqDto) {
+		return R.ok(bestSignManager.signatureImageDownload(reqDto.getCustomerId()));
+	}
+
+	/**
+	 * test
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "", notes = "")
+	@PostMapping( value = "/download1" )
+	@ParamVerify
+	public void download1() {
+//		esealManager.getSignatureImage();
+	}
+
 
 
 }

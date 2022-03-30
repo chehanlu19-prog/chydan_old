@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.bestSign;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.ContractLogInfo;
 import com.sunyard.woopay.service.order.manager.ContractLogInfoManager;
 import com.sunyard.woopay.service.order.utils.HttpClientSender;
@@ -11,6 +12,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Map;
 
 /**
  * @description:上上签Api管理类
@@ -32,6 +38,12 @@ public class BestSignManager {
 
 	@Value("${bestSign.urlSignParams}")
 	private String urlSignParams;
+
+	@Value("${bestSign.signImageDownloadUrl}")
+	private String signImageDownloadUrl;
+
+	@Autowired
+	private OssService ossService;
 
 
 	@Autowired
@@ -89,5 +101,57 @@ public class BestSignManager {
 		contractLogInfoManager.saveLog(info);
 	}
 
+	/**
+	 * 下载签章图片
+	 */
+	public boolean signatureImageDownload(String account){
+		// 组装url参数
+		String urlParams = "account="+account+"&imageName="+"default";
+		// 生成一个时间戳参数
+		String rtick = RSAUtils.getRtick();
+		// 计算参数签名
+		String paramsSign = RSAUtils.calcRsaSign(developerId,
+				privateKey, serverHost, signImageDownloadUrl, rtick, urlParams, null);
+		// 签名参数追加为url参数
+		urlParams = String.format(urlSignParams, developerId, rtick,
+				paramsSign) + "&" + urlParams;
+		// 发送请求
+		String requestUrl = serverHost + signImageDownloadUrl + urlParams;
+		Map<String, Object> response = null;
+		try {
+			response = HttpClientSender.request("GET", requestUrl, null, null);
+			//记录日志
+			saveLog(signImageDownloadUrl, account, String.valueOf(response),null);
+		} catch (IOException e) {
+			log.error("从上上签下载文件异常");
+			return false;
+		}
+		int responseCode = Integer.parseInt(response.get("responseCode").toString());
+		byte[] responseBytes = (byte[]) response.get("responseData");
+		if(200 != responseCode){
+			log.info("上上签【{}】下载文件失败",account);
+		}
+		String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
+		try{
+			//如果转json成功，则下载失败
+			JSONObject.parseObject(loggerResponseString);
+			return false;
+		} catch (Exception e) {
+			log.info("String转JSON异常，从上上签下载文件成功");
+			InputStream fis = new ByteArrayInputStream(responseBytes);
+			//存放在本地目录
+//			if(!fileUtil.saveFileByStream(filePath,fileName,fis)){
+//				throw new BusinessProcessFailException(ReconBizDealError.RE_DOWNLOAD_FILE_FAILD);
+//			}
+			//将文件上传至文件服务器
+			if(!ossService.upload(account+"_sign.png",fis)){
+				log.error("将文件{}上传至文件服务器失败",account);
+				return false;
+			}
+//			String localUrl = "/Users/lvali/Documents/woopay/"+account;
+//			FileUtils.writeBytesToFile(localUrl, responseBody);
+			return true;
+		}
 
+	}
 }

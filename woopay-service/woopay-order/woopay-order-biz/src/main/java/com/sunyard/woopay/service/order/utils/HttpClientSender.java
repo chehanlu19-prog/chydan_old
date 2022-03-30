@@ -287,7 +287,7 @@ public class HttpClientSender {
         return response;
     }
 
-    private static String getLoggerString(final byte[] data, int maxLength) {
+    public static String getLoggerString(final byte[] data, int maxLength) {
         String loggerString;
         if (data.length > maxLength) {
             byte[] shortData = new byte[maxLength];
