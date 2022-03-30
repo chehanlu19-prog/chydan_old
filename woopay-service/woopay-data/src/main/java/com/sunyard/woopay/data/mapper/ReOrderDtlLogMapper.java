@@ -39,13 +39,15 @@ public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
 	List<ReOrderDtlLog> getStoreId(@Param("billDate") String billDate, @Param("merchantId") String merchantId);
 
-	BigDecimal funderPayAmtCollection(@Param("billDate") String billDate, @Param("funderId") String funderId);
+	String funderPayAmtCollection(@Param("billDate") String billDate, @Param("funderId") String funderId);
 
-	BigDecimal funderOrderSumAmtCollection(@Param("billDate") String billDate, @Param("funderId") String funderId);
+	String funderOrderSumAmtCollection(@Param("billDate") String billDate, @Param("funderId") String funderId);
 
-	BigDecimal funderPayAmtCollection1(@Param("billDate") String billDate, @Param("funderId") String funderId);
+	String funderPayAmtCollection1(@Param("billDate") String billDate, @Param("funderId") String funderId);
 
-	BigDecimal funderOrderSumAmtCollection1(@Param("billDate") String billDate, @Param("funderId") String funderId);
+	String funderOrderSumAmtCollection1(@Param("billDate") String billDate, @Param("funderId") String funderId);
+
+	String getMchFunderOrderSumAmt(String prntOrderId);
 
 	Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, @Param("bizContent") ReOrderDtlLogReqDto bizContent);
 

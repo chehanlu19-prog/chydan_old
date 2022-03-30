@@ -7,7 +7,6 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -17,7 +16,6 @@ import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.ZipUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -73,10 +71,13 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	@Override
 	public R agencyStatementFund(ReProcessLog processLog) throws Exception{
 		//删除对账单生成记录
+		//TODO 使用资方对账单时开放
 		deleteForFileLog(processLog.getBillDate());
 		//资方对账文件生成
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
+		//TODO 使用资方对账单时开放
 		return getAgencyStatementFund(processLog,processLog.getBillDate().format(fmt));
+		//return R.ok();
 	}
 
 
@@ -191,31 +192,32 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 						StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
 						funderLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//放款金额
 					if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
 						funderLists.add("-"+dtlLog.getFunderPayAmt().toString());
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//还款金额
 					if("03".equals(dtlLog.getOrderType())){
 						funderLists.add(dtlLog.getOrderSumAmt().toString());
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//商家退款金额
 					if("02".equals(dtlLog.getOrderType())){
 						funderLists.add(dtlLog.getFunderPayAmt().toString());
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					//资方退客户金额
-					if("02".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getRefundType())){
-						funderLists.add("-"+dtlLog.getOrderSumAmt().toString());
+					if("02".equals(dtlLog.getOrderType())){
+						String mchFundSumAmt = reOrderDtlLogMapper.getMchFunderOrderSumAmt(dtlLog.getPrntOrderId());
+						funderLists.add("-"+mchFundSumAmt);
 					} else {
-						funderLists.add("");
+						funderLists.add("0.00");
 					}
 					funderLists.add("");
 					list.add(funderLists);
@@ -248,17 +250,17 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				int refundCnt = reOrderDtlLogService.count(mchQuery2);
 				funderLists.add(String.valueOf(refundCnt));
 				//放款金额（元）
-				BigDecimal funderPayAmt = reOrderDtlLogMapper.funderPayAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt.toString());
+				String funderPayAmt = reOrderDtlLogMapper.funderPayAmtCollection(billDate, orderDtlLog.getOrganId());
+				funderLists.add(funderPayAmt);
 				//还款金额（元）
-				BigDecimal orderSumAmt = reOrderDtlLogMapper.funderOrderSumAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt.toString());
+				String orderSumAmt = reOrderDtlLogMapper.funderOrderSumAmtCollection(billDate, orderDtlLog.getOrganId());
+				funderLists.add(orderSumAmt);
 				//商家退款金额（元）
-				BigDecimal funderPayAmt1 = reOrderDtlLogMapper.funderPayAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt1.toString());
+				String funderPayAmt1 = reOrderDtlLogMapper.funderPayAmtCollection1(billDate, orderDtlLog.getOrganId());
+				funderLists.add(funderPayAmt1);
 				//资方退客户金额（元）
-				BigDecimal orderSumAmt1 = reOrderDtlLogMapper.funderOrderSumAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt1.toString());
+				String orderSumAmt1 = reOrderDtlLogMapper.funderOrderSumAmtCollection1(billDate, orderDtlLog.getOrganId());
+				funderLists.add(orderSumAmt1);
 				list1.add(funderLists);
 
 				File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
