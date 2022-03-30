@@ -16,11 +16,19 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  * 合同订单表
@@ -31,4 +39,36 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoMapper, OrderContractInfo> implements OrderContractInfoService {
 
+
+	private static final String TS = "分期付款合同书";
+	private static final String AP = "应收账款债券转让申请书及保理商核准单";
+
+	@Override
+	public void updateStatus(String contractId, String type) {
+
+		String signDate = DateUtils.getDateTime();
+		LambdaQueryWrapper<OrderContractInfo> wrapper = Wrappers.lambdaQuery();
+		if (ContractTypeEnums.TS.getCode().equals(type)) {
+			wrapper.eq(OrderContractInfo::getTsContractId, contractId);
+		} else {
+			wrapper.eq(OrderContractInfo::getApContractId, contractId);
+		}
+		wrapper.last(" limit 1");
+		OrderContractInfo info = this.getOne(wrapper);
+		if (info != null) {
+			if (ContractTypeEnums.TS.getCode().equals(type)) {
+				info.setTsContractName(TS + "-" + contractId + signDate);
+				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
+				info.setTsValidDate(strToDate(signDate));
+			} else {
+				info.setApContractId(AP + "-" + contractId + signDate);
+				info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
+				info.setApValidDate(strToDate(signDate));
+			}
+		}
+	}
+
+	private LocalDateTime strToDate(String date) {
+		return LocalDateTime.parse(date, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+	}
 }

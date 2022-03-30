@@ -28,4 +28,5 @@ import com.sunyard.woopay.data.entity.OrderContractInfo;
  */
 public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
+	void updateStatus(String contractId, String type);
 }

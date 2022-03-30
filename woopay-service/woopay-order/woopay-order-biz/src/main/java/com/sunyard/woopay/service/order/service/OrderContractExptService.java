@@ -28,4 +28,6 @@ import com.sunyard.woopay.data.entity.OrderContractExpt;
  */
 public interface OrderContractExptService extends IService<OrderContractExpt> {
 
+	void updateStatus(OrderContractExpt expt);
+
 }

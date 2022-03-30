@@ -33,5 +33,8 @@
                         <result property="orderId" column="order_id"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
+	  					<result property="nodeMsg" column="node_msg"/>
+
+
             </resultMap>
 </mapper>
