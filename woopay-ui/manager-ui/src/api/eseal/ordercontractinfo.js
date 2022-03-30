@@ -54,3 +54,20 @@ export function putObj(obj) {
     data: obj
   })
 }
+//资方-查协议
+export function queryByFunder(query) {
+  return request({
+    url: '/order/contract/queryByFunder',
+    method: 'get',
+    params: query
+  })
+}
+
+//商户-查协议
+export function queryByMerchant(query) {
+  return request({
+    url: '/order/contract/queryByMerchant',
+    method: 'get',
+    params: query
+  })
+}
