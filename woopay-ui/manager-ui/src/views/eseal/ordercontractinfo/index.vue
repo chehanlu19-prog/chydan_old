@@ -291,7 +291,7 @@
 </template>
 
 <script>
-import {fetchList, delObj} from '@/api/eseal/ordercontractinfo'
+import {fetchList, delObj, queryByFunder} from '@/api/eseal/ordercontractinfo'
 import TableForm from './ordercontractinfo-form'
 import {mapGetters, mapState} from 'vuex'
 import {codeGeneQuery} from "@/api/core/corestoreinfo";
@@ -328,7 +328,7 @@ export default {
     getDataList() {
       this.dataListLoading = true
       this.searchForm.funderID = this.userInfo.organId
-      fetchList(Object.assign({
+      queryByFunder(Object.assign({
         current: this.pageIndex,
         size: this.pageSize
       }, this.searchForm)).then(response => {

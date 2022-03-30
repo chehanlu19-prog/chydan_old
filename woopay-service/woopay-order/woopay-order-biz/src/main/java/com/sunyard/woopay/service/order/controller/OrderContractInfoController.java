@@ -124,4 +124,30 @@ public class OrderContractInfoController {
     public List<OrderContractInfo> export(OrderContractInfo orderContractInfo) {
         return orderContractInfoService.list(Wrappers.query(orderContractInfo));
     }
+
+    /**
+     * 分页查询-资方-查协议
+     * @param page 分页对象
+     * @param orderContractInfo 合同订单表
+     * @return
+     */
+    @ApiOperation(value = "分页查询", notes = "分页查询")
+    @GetMapping("/contract/queryByFunder" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_view')" )
+    public R queryByFunder(Page page, OrderContractInfo orderContractInfo) {
+        return R.ok(orderContractInfoService.page(page, Wrappers.query(orderContractInfo)));
+    }
+
+    /**
+     * 分页查询-商户-查协议
+     * @param page 分页对象
+     * @param orderContractInfo 合同订单表
+     * @return
+     */
+    @ApiOperation(value = "分页查询", notes = "分页查询")
+    @GetMapping("/contract/queryByMerchant" )
+    @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_view')" )
+    public R queryByMerchant(Page page, OrderContractInfo orderContractInfo) {
+        return R.ok(orderContractInfoService.page(page, Wrappers.query(orderContractInfo)));
+    }
 }
