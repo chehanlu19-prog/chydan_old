@@ -19,6 +19,9 @@ package com.sunyard.woopay.service.account.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
+import com.sunyard.woopay.data.entity.AcctInfoElecBook;
+
+import java.util.List;
 
 /**
  * 企业电子签章信息表
@@ -27,5 +30,9 @@ import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
  * @date 2022-03-28 17:34:33
  */
 public interface AcctEsealEntInfoService extends IService<AcctEsealEntInfo> {
+
+	List<AcctEsealEntInfo> unDownloadEnt();
+
+	boolean updateEntEseal(AcctEsealEntInfo reqDto);
 
 }

@@ -147,4 +147,44 @@ public class AcctEsealEntInfoController {
 		log.info("查询企业签章信息请求参数:{}", JSON.toJSON(reqDto));
 		return esealManager.entEsealQuery(reqDto);
 	}
+
+	/**
+	 * 查询所有未下载签章图片的企业信息
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询所有未下载签章图片的企业信息", notes = "查询所有未下载签章图片的企业信息")
+	@PostMapping( value = "/query/undownload" )
+	@ParamVerify
+	public R<List<AcctEsealEntInfo>> unDownloadEnt() {
+		log.info("查询所有未下载签章图片的企业信息");
+		return R.ok(acctEsealEntInfoService.unDownloadEnt());
+	}
+
+	/**
+	 * 批量更新企业签章信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "批量更新企业签章信息", notes = "批量更新企业签章信息")
+	@PostMapping( value = "/update/batch" )
+	@ParamVerify
+	public R updateBatch(@RequestBody List<AcctEsealEntInfo> list) {
+		log.info("批量更新企业签章信息");
+		return R.ok(acctEsealEntInfoService.updateBatchById(list));
+	}
+
+	/**
+	 * 更新企业签章信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "更新企业签章信息", notes = "更新企业签章信息")
+	@PostMapping( value = "/update" )
+	@ParamVerify
+	public R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto) {
+		log.info("批量更新企业签章信息");
+		if(null == reqDto.getApplyId()){
+			return R.failed("未查询到申请证书编号，更新企业签章信息失败");
+		}
+		return R.ok(acctEsealEntInfoService.updateEntEseal(reqDto));
+	}
 }

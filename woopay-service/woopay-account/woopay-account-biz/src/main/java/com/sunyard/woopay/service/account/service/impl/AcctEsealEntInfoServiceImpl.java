@@ -16,11 +16,17 @@
  */
 package com.sunyard.woopay.service.account.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.mapper.AcctEsealEntInfoMapper;
 import com.sunyard.woopay.service.account.service.AcctEsealEntInfoService;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 企业电子签章信息表
@@ -31,4 +37,28 @@ import org.springframework.stereotype.Service;
 @Service
 public class AcctEsealEntInfoServiceImpl extends ServiceImpl<AcctEsealEntInfoMapper, AcctEsealEntInfo> implements AcctEsealEntInfoService {
 
+	/**
+	 * 查询所有未下载签章图片的企业信息
+	 * @return
+	 */
+	@Override
+	public List<AcctEsealEntInfo> unDownloadEnt() {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.in("download_status", CertDownloadStatusEnum.SIDNED.getCode(),CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode());
+		return super.list(queryWrapper);
+	}
+
+	/**
+	 * 更新企业签章信息
+	 * @param reqDto
+	 * @return
+	 */
+	@Override
+	public boolean updateEntEseal(AcctEsealEntInfo reqDto) {
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("apply_id", reqDto.getApplyId());
+		AcctEsealEntInfo queryEnt = super.getOne(queryWrapper);
+		reqDto.setApplyId(queryEnt.getApplyId());
+		return super.updateById(reqDto);
+	}
 }

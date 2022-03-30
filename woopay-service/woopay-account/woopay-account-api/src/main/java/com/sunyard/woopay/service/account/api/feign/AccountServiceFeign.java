@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
@@ -215,5 +216,26 @@ public interface AccountServiceFeign {
 	 */
 	@PostMapping("/acctesealentinfo/query")
 	R<EntEsealQueryRespDto> entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto);
+
+	/**
+	 * 查询所有未下载签章图片的企业信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query/undownload")
+	R<List<AcctEsealEntInfo>> unDownloadEnt(@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 批量更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update/batch")
+	R updateBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update")
+	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto);
 
 }

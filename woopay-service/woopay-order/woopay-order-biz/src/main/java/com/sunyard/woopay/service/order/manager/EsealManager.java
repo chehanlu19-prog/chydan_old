@@ -2,12 +2,16 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
+import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.req.CertInfoReqDto;
@@ -19,6 +23,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @description:电子签章管理类
@@ -34,6 +41,9 @@ public class EsealManager {
 
 	@Autowired
 	private CoreFeign coreFeign;
+
+	@Autowired
+	private AccountServiceFeign accountServiceFeign;
 
 	@Autowired
 	private BestSignManager bestSignManager;
@@ -92,7 +102,7 @@ public class EsealManager {
 			//注册个人用户并申请证书 相同账号多次注册会覆盖之前的信息
 			CustEsealRegDto custEsealRegDto = new CustEsealRegDto();
 			custEsealRegDto.setAccount(customerInf.getCustomerId());//用户账号
-			custEsealRegDto.setName(customerInf.getCustomerName());//用户名称
+			custEsealRegDto.setName(customerInf.getIdName());//用户名称
 			custEsealRegDto.setUserType("1");//个人
 			custEsealRegDto.setApplyCert("1");//是否申请证书-申请
 			custEsealRegDto.setMobile(customerInf.getPhoneNumber());
@@ -191,8 +201,82 @@ public class EsealManager {
 			}
 			return R.ok();
 		}catch (Exception e){
-			log.info("证书异步申请状态查询异常",e);
+			log.error("证书异步申请状态查询异常",e);
 			return R.failed("证书异步申请状态查询异常");
+		}
+	}
+
+	/**
+	 * 下载个人电子签章图片
+	 */
+	public void getCustSignatureImage(){
+		try{
+			//查询个人电子签章信息表
+			QueryWrapper custEseal = new QueryWrapper();
+			custEseal.in("download_status",CertDownloadStatusEnum.SIDNED.getCode(),CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode());
+			List<OrderEsealCustInfo> orderEsealCustInfoList = orderEsealCustInfoService.list(custEseal);
+			if(orderEsealCustInfoList.isEmpty()){
+				log.info("没有未下载的个人电子签章图图片");
+			}
+			List<OrderEsealCustInfo> downloadSuccList = new ArrayList();
+			OrderEsealCustInfo downloadSucc = new OrderEsealCustInfo();
+			for(OrderEsealCustInfo orderEsealCustInfo:orderEsealCustInfoList){
+				Boolean flag = bestSignManager.signatureImageDownload(orderEsealCustInfo.getApplyId());
+				if(!flag){
+					log.info("{}下载签章上传至oss服务器失败",orderEsealCustInfo.getCustomerId());
+					continue;
+				}
+				downloadSucc.setId(orderEsealCustInfo.getId());
+				downloadSucc.setEsealFileId(orderEsealCustInfo.getApplyId()+"_sign.png");
+				downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
+			}
+			downloadSuccList.add(downloadSucc);
+			if(!downloadSuccList.isEmpty()){
+				orderEsealCustInfoService.updateBatchById(downloadSuccList);
+			}
+			log.info("下载个人电子签章图片完成");
+		}catch (Exception e){
+			log.error("下载个人电子签章图片异常",e);
+		}
+	}
+
+	/**
+	 * 下载企业电子签章图片
+	 */
+	public void getEntSignatureImage(){
+		try{
+			//查询企业电子签章信息表
+			R<List<AcctEsealEntInfo>> entUndownloadResp = accountServiceFeign.unDownloadEnt(SecurityConstants.FROM_IN);
+			if(entUndownloadResp.isFail()){
+				log.error("查询未下载签章的企业信息失败");
+			}
+			List<AcctEsealEntInfo> unDownloadList = entUndownloadResp.getData();
+			if(unDownloadList.isEmpty()){
+				log.info("无未下载签章图片的企业信息");
+			}
+			List<AcctEsealEntInfo> downloadSuccList = new ArrayList();
+			AcctEsealEntInfo downloadSucc = new AcctEsealEntInfo();
+			for(AcctEsealEntInfo acctEsealEntInfo:unDownloadList){
+				Boolean flag = bestSignManager.signatureImageDownload(acctEsealEntInfo.getApplyId());
+				if(!flag){
+					log.info("{}下载签章上传至oss服务器失败",acctEsealEntInfo.getApplyId());
+					continue;
+				}
+				downloadSucc.setId(acctEsealEntInfo.getId());
+				downloadSucc.setEsealFileId(acctEsealEntInfo.getApplyId()+"_sign.png");
+				downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
+			}
+			downloadSuccList.add(downloadSucc);
+			if(!downloadSuccList.isEmpty()){
+				//更新下载信息
+				R update = accountServiceFeign.updateBatch(downloadSuccList,SecurityConstants.FROM_IN);
+				if(update.isFail()){
+					log.error("批量更新企业信息失败");
+				}
+			}
+			log.info("下载个人电子签章图片完成");
+		}catch (Exception e){
+			log.error("下载个人电子签章图片异常",e);
 		}
 	}
 }
