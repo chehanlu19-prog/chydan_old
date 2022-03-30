@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -200,7 +201,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 						StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
 						funderLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
 					} else {
-						funderLists.add("0.00");
+						funderLists.add(" ");
 					}
 					//放款金额
 					if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
@@ -223,7 +224,11 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 					//资方退客户金额
 					if("02".equals(dtlLog.getOrderType())){
 						String mchFundSumAmt = reOrderDtlLogMapper.getMchFunderOrderSumAmt(dtlLog.getPrntOrderId());
-						funderLists.add("-"+mchFundSumAmt);
+						if(new BigDecimal(mchFundSumAmt).compareTo(BigDecimal.ZERO)==1){
+							funderLists.add("-"+mchFundSumAmt);
+						} else {
+							funderLists.add(mchFundSumAmt);
+						}
 					} else {
 						funderLists.add("0.00");
 					}
