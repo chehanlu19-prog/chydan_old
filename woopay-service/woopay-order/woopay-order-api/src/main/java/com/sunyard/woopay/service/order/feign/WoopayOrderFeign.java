@@ -307,4 +307,10 @@ public interface WoopayOrderFeign {
     @PostMapping(value = "/ord/repay/query/list")
     R<List<OrderLogPay>> queryRepayList(@RequestParam("orderId") String orderId);
 
+	/**
+	 * 调上上签接口
+	 * @return
+	 */
+	@PostMapping(value = "/order/eseal/bestSign")
+	R bestSign(@RequestBody BestSignReqDto reqDto);
 }

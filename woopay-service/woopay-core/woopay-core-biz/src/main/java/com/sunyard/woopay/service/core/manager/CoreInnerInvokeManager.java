@@ -12,11 +12,15 @@ import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.CoreOrganBizConfMapper;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.OrgNameResultDto;
+import com.sunyard.woopay.service.account.dto.data.ConsigneePersonInfo;
+import com.sunyard.woopay.service.account.dto.data.CorporationInfo;
 import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
+import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.core.enums.CoreBizError;
 import com.sunyard.woopay.service.core.service.*;
 import lombok.AllArgsConstructor;
@@ -52,6 +56,8 @@ public class CoreInnerInvokeManager {
 	private final CoreCodeBindInfoService coreCodeBindInfoService;
 
 	private final CoreStoreInfoService coreStoreInfoService;
+
+	private final CoreOrganExpandInfoService coreOrganExpandInfoService;
 
 
 	private final CoreOrganBizConfMapper coreOrganBizConfMapper;
@@ -204,5 +210,49 @@ public class CoreInnerInvokeManager {
 			R.failed("门店已经关闭！");
 		}
 		return R.ok(result);
+	}
+
+	/**
+	 * 查询机构信息
+	 */
+	public R queryOrganInfo(CoreOrganQueryDto queryDto){
+		try {
+			CoreOrganResultDto organResultDto = new CoreOrganResultDto();
+			QueryWrapper organInfo = new QueryWrapper();
+			organInfo.eq("type",queryDto.getUserType());
+			organInfo.eq("organ_id",queryDto.getUserId());
+			CoreOrganInfo coreOrganInfo = coreOrganInfoService.getOne(organInfo);
+			if(null == coreOrganInfo){
+				return R.failed("查询机构信息失败");
+			}
+
+			//企业信息
+			QueryWrapper organExpInfoQuery = new QueryWrapper();
+			organExpInfoQuery.eq("organ_id",queryDto.getUserId());
+			organExpInfoQuery.in("param_name","CorporationInfo","Consignee");
+			List<CoreOrganExpandInfo> organExpInfoList = coreOrganExpandInfoService.list(organExpInfoQuery);
+			if(organExpInfoList.isEmpty()){
+				return R.failed("查询企业拓展信息失败");
+			}
+			for(CoreOrganExpandInfo organExpInfo:organExpInfoList){
+				if("CorporationInfo".equals(organExpInfo.getParamName())){
+					log.info("企业信息，{}", JSONUtil.toJsonStr(JSONUtil.toJsonStr(organExpInfo.getParamValue())));
+					CorporationInfo corporationInfo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), CorporationInfo.class);
+					organResultDto.setAddress(corporationInfo.getCorAddress());
+					organResultDto.setPhoneNumber(coreOrganInfo.getContactPersonPhone());
+					organResultDto.setUnifiedSocialCreditCode(corporationInfo.getUnifiedSocialCreditCode());
+					organResultDto.setOrganId(coreOrganInfo.getOrganId());
+					organResultDto.setUserName(coreOrganInfo.getName());
+				}else if("Consignee".equals(organExpInfo.getParamName())){
+					log.info("经办人信息，{}", JSONUtil.toJsonStr(JSONUtil.toJsonStr(organExpInfo.getParamValue())));
+					ConsigneePo consigneePo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), ConsigneePo.class);
+					BeanUtil.copyProperties(consigneePo,organResultDto);
+				}
+			}
+			return R.ok(organResultDto);
+		}catch (Exception e){
+			log.error("查询机构信息异常");
+			return R.failed("查询机构信息异常");
+		}
 	}
 }
