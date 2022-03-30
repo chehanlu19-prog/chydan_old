@@ -17,27 +17,69 @@
 
 package com.sunyard.woopay.service.order.controller;
 
-import com.sunyard.woopay.service.order.service.OrderEsealCustInfoService;
+import com.alibaba.fastjson.JSON;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.annotation.ParamVerify;
+import com.sunyard.woopay.service.order.bestSign.BestSignManager;
+import com.sunyard.woopay.service.order.dto.req.BestSignReqDto;
+import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
+import com.sunyard.woopay.service.order.manager.EsealManager;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 客户电子签章信息表
+ * 上上签接口管理
  *
  * @author pigx code order
  * @date 2022-03-28 17:39:43
  */
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/order/eseal" )
-@Api(value = "eseal", tags = "客户电子签章信息表管理")
+@Api(value = "eseal", tags = "上上签接口管理")
 public class EsealCustInfoController {
 
-    private final OrderEsealCustInfoService orderEsealCustInfoService;
+	@Autowired
+	private BestSignManager bestSignManager;
+
+	@Autowired
+	private EsealManager esealManager;
+
+	/**
+	 * 调上上签接口
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "调上上签接口", notes = "调上上签接口")
+	@PostMapping( value = "/bestSign" )
+	@ParamVerify
+	public R bestSign(@RequestBody BestSignReqDto reqDto) {
+		log.info("调上上签接口请求参数:{}", JSON.toJSON(reqDto));
+		return R.ok(bestSignManager.bestSign(reqDto.getRequestUrl(),reqDto.getRequestBody()));
+	}
 
 
+	/**
+	 * test
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "", notes = "")
+	@PostMapping( value = "/user" )
+	@ParamVerify
+	public R user(@RequestBody CustEsealQueryReqDto reqDto) {
+		log.info("调上上签接口请求参数:{}", JSON.toJSON(reqDto));
+		return esealManager.custEsealQuery(reqDto);
+	}
 
 
 

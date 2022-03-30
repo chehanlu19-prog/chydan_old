@@ -11,9 +11,10 @@ import java.util.Map;
  */
 public enum CertApplyStatusEnum implements EnumAware {
 
-    APPLYING("00", "申请中"),
-    ACTIVED("01", "激活"),
-    REVOKE("02", "吊销");
+    APPLYING("0", "申请中"),
+    ACTIVED("1", "激活"),
+    REVOKE("-2", "吊销"),
+	APPLY_FAILD("3", "申请失败");
 
     private String code;
     private String msg;

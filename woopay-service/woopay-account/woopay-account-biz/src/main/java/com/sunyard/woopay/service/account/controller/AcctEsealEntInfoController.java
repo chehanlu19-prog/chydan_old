@@ -17,12 +17,20 @@
 
 package com.sunyard.woopay.service.account.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
+import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
+import com.sunyard.woopay.service.account.manager.EntEsealManager;
 import com.sunyard.woopay.service.account.service.AcctEsealEntInfoService;
+import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
@@ -38,6 +46,7 @@ import java.util.List;
  * @author pigx code generator
  * @date 2022-03-28 17:34:33
  */
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/acctesealentinfo" )
@@ -46,6 +55,8 @@ public class AcctEsealEntInfoController {
 
     private final AcctEsealEntInfoService acctEsealEntInfoService;
 
+    @Autowired
+    private EntEsealManager esealManager;
     /**
      * 分页查询
      * @param page 分页对象
@@ -123,4 +134,17 @@ public class AcctEsealEntInfoController {
     public List<AcctEsealEntInfo> export(AcctEsealEntInfo acctEsealEntInfo) {
         return acctEsealEntInfoService.list(Wrappers.query(acctEsealEntInfo));
     }
+
+	/**
+	 * 查询企业签章信息
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询企业签章信息", notes = "查询企业签章信息")
+	@PostMapping( value = "/query" )
+	@ParamVerify
+	public R entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto) {
+		log.info("查询企业签章信息请求参数:{}", JSON.toJSON(reqDto));
+		return esealManager.entEsealQuery(reqDto);
+	}
 }

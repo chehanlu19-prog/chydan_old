@@ -1,0 +1,245 @@
+package com.sunyard.woopay.service.account.manager;
+
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
+import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
+import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
+import com.sunyard.woopay.service.account.dto.req.EntEsealRegDto;
+import com.sunyard.woopay.service.account.dto.resp.BestSignRespDto;
+import com.sunyard.woopay.service.account.dto.resp.ElecAcctQueryRespDto;
+import com.sunyard.woopay.service.account.dto.resp.EntEsealQueryRespDto;
+import com.sunyard.woopay.service.account.service.AcctEsealEntInfoService;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.CoreOrganQueryDto;
+import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
+import com.sunyard.woopay.service.order.dto.req.BestSignReqDto;
+import com.sunyard.woopay.service.order.dto.req.CertInfoReqDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+/**
+ * @description:电子签章管理类
+ * @author: ali.lv
+ * @create: 2022/3/28 6:48 下午
+ **/
+@Slf4j
+@Service
+public class EntEsealManager {
+
+	@Autowired
+	private AcctEsealEntInfoService acctEsealEntInfoService;
+
+	@Autowired
+	private OpenElecBookManager openElecBookManager;
+
+	@Autowired
+	private CoreFeign coreFeign;
+
+	@Autowired
+	private WoopayOrderFeign woopayOrderFeign;
+
+	@Value("${bestSign.entRegUrl}")
+	private String userRegUrl;
+
+	@Value("${bestSign.applyCertStatusUrl}")
+	private String applyCertStatusUrl;
+
+	@Value("${bestSign.certInfoUrl}")
+	private String certInfoUrl;
+
+	@Value("${bestSign.getCertInfoUrl}")
+	private String getCertInfoUrl;
+
+	/**
+	 * 注册企业用户并申请证书
+	 * 查询注册信息
+	 * @param reqDto
+	 * @return
+	 */
+	public R<EntEsealQueryRespDto> entEsealQuery(EntEsealQueryReqDto reqDto){
+		try{
+			EntEsealQueryRespDto entEsealQueryRespDto = new EntEsealQueryRespDto();
+			AcctEsealEntInfo esealEntInfo = new AcctEsealEntInfo();
+			//查询企业信息
+			CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
+			BeanUtils.copyProperties(reqDto,coreOrganQueryDto);
+			R<CoreOrganResultDto> organInfo = coreFeign.queryOrganInfo(coreOrganQueryDto);
+			if(organInfo.isFail() || null == organInfo.getData()){
+				return R.failed("查询企业信息失败");
+			}
+			CoreOrganResultDto coreOrganResultDto = organInfo.getData();
+			BeanUtils.copyProperties(coreOrganResultDto,entEsealQueryRespDto);
+			entEsealQueryRespDto.setAccount(coreOrganResultDto.getUnifiedSocialCreditCode());
+			//查询账户信息
+			if("M".equals(reqDto.getUserType())){
+				ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
+				elecAcctQueryReqDto.setBlngSrcId(reqDto.getUserId());
+				elecAcctQueryReqDto.setBlngSrcTp(reqDto.getUserType());
+				elecAcctQueryReqDto.setGalleryId(reqDto.getGalleryId());
+				log.info("查询企业收款户信息入参：{}",elecAcctQueryReqDto);
+				R queryElecAcct = openElecBookManager.queryElecAcct(elecAcctQueryReqDto);
+				log.info("查询企业收款户信息出参：{}",queryElecAcct);
+				ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(queryElecAcct.getData(),ElecAcctQueryRespDto.class);
+
+				entEsealQueryRespDto.setAcctNo(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
+				entEsealQueryRespDto.setAcctName(elecAcctQueryRespDto.getAcctName());
+			}
+
+			//查询企业电子签章信息表
+			QueryWrapper entEseal = new QueryWrapper();
+			entEseal.eq("user_type",reqDto.getUserType());
+			entEseal.eq("user_id",reqDto.getUserId());
+			AcctEsealEntInfo acctEsealEntInfo = acctEsealEntInfoService.getOne(entEseal);
+			if(null != acctEsealEntInfo){
+				if(CertApplyStatusEnum.ACTIVED.getCode().equals(acctEsealEntInfo.getApplyStatus())){
+					log.info("该企业证书已经申请成功！");
+					return R.ok(entEsealQueryRespDto);
+				}
+			}else{
+				//新增企业电子签章信息
+				log.info("新增企业电子签章信息");
+				esealEntInfo.setUserType(reqDto.getUserType());
+				esealEntInfo.setUserId(reqDto.getUserId());
+				esealEntInfo.setApplyId(coreOrganResultDto.getUnifiedSocialCreditCode());
+				esealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLYING.getCode());
+				esealEntInfo.setDownloadStatus(CertDownloadStatusEnum.UNDOWNLOAD.getCode());
+				acctEsealEntInfoService.save(esealEntInfo);
+			}
+			//注册企业用户并申请证书
+			EntEsealRegDto entEsealRegDto = new EntEsealRegDto();
+			entEsealRegDto.setAccount(coreOrganResultDto.getUnifiedSocialCreditCode());//用户账号
+			entEsealRegDto.setName(coreOrganResultDto.getUserName());//企业名称
+			entEsealRegDto.setUserType("2");//用户类型-企业
+			entEsealRegDto.setApplyCert("1");//是否申请证书-申请
+			entEsealRegDto.setMobile(coreOrganResultDto.getPhoneNumber());
+
+			EntEsealRegDto.Credential credential = new EntEsealRegDto.Credential();
+			credential.setRegCode(coreOrganResultDto.getUnifiedSocialCreditCode());
+			credential.setLegalPerson(coreOrganResultDto.getConsigneeName());//经办人姓名
+			credential.setLegalPersonIdentity(coreOrganResultDto.getConsigneeCredentialNumber());//经办人证件号码
+			credential.setLegalPersonIdentityType(coreOrganResultDto.getConsigneeCredentialType());//经办人证件类型 因为中金开户证件类型必须为0身份证，所以此处不做转换
+			credential.setContactMobile(coreOrganResultDto.getConsigneeContactNumber());//经办人手机号
+			entEsealRegDto.setCredential(credential);
+
+			//查询企业电子签章信息表
+			AcctEsealEntInfo entEsealInfo = acctEsealEntInfoService.getOne(entEseal);
+
+			log.info("注册企业用户并申请证书入参：{}",entEsealRegDto);
+			BestSignReqDto bestSignReqDto = new BestSignReqDto();
+			bestSignReqDto.setRequestUrl(userRegUrl);
+			bestSignReqDto.setRequestBody((JSONObject) JSONObject.toJSON(entEsealRegDto));
+			R bestSignResp = woopayOrderFeign.bestSign(bestSignReqDto);
+			if(bestSignResp.isFail() || null == bestSignResp.getData()){
+				//更新企业电子签章信息--申请失败
+				entEsealInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+				acctEsealEntInfoService.updateById(entEsealInfo);
+				return R.failed("注册企业用户并申请证书调上上签接口失败");
+			}
+			log.info("注册企业用户并申请证书返回taskId【{}】",bestSignResp.getData());
+			BestSignRespDto bestSignRespDto = ConvertUtils.convertData(bestSignResp.getData(), BestSignRespDto.class);
+			//线程等待5s
+			Thread.sleep(5000);
+			//异步申请状态查询
+			R applyCertStatus = asyncApplyCertStatus(entEsealInfo,bestSignRespDto.getTaskId());
+			if(applyCertStatus.isFail()){
+				return R.failed(applyCertStatus.getMsg());
+			}
+			return R.ok(entEsealQueryRespDto);
+		}catch (Exception e){
+			log.info("查询个人用户申请证书信息异常",e);
+			return R.failed("查询个人用户申请证书信息异常");
+		}
+
+	}
+
+	/**
+	 * 证书异步申请状态查询
+	 */
+	public R asyncApplyCertStatus(AcctEsealEntInfo acctEsealEntInfo,String taskId){
+		try{
+			BestSignReqDto bestSignReqDto = new BestSignReqDto();
+			BestSignRespDto bestSignRespDto = new BestSignRespDto();
+			log.info("证书异步申请状态查询");
+			boolean stop = false;
+			while(!stop){
+				JSONObject requestBody = new JSONObject();
+				requestBody.put("taskId",taskId);
+				requestBody.put("account",acctEsealEntInfo.getApplyId());
+				bestSignReqDto.setRequestUrl(applyCertStatusUrl);
+				bestSignReqDto.setRequestBody(requestBody);
+				log.info("证书异步申请状态查入参{}"+bestSignReqDto);
+				R queryApplyStatus = woopayOrderFeign.bestSign(bestSignReqDto);
+				if(queryApplyStatus.isFail()|| null == queryApplyStatus.getData()){
+					//更新企业电子签章信息--申请失败
+					acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+					acctEsealEntInfoService.updateById(acctEsealEntInfo);
+					return R.failed("证书异步申请状态查询失败");
+				}
+				log.info("证书异步申请状态查询出参{}"+queryApplyStatus.getData());
+				bestSignRespDto = ConvertUtils.convertData(queryApplyStatus.getData(), BestSignRespDto.class);
+
+				//新申请，申请中，超时（出现次数较少）重新查询
+				if("1".equals(bestSignRespDto.getStatus())|| "2".equals(bestSignRespDto.getStatus())
+						||"3".equals(bestSignRespDto.getStatus())){
+					Thread.sleep(500);
+					continue;
+				}
+
+				//申请失败，失败重试，无效申请
+				if("-1".equals(bestSignRespDto.getStatus()) || "4".equals(bestSignRespDto.getStatus())
+						||"6".equals(bestSignRespDto.getStatus())){
+					return R.failed("证书申请失败，原因【{}】"+bestSignRespDto.getMessage());
+				}
+				log.info("调上上签查询证书编号");
+				JSONObject requestBody1 = new JSONObject();
+				requestBody1.put("account",acctEsealEntInfo.getApplyId());
+				bestSignReqDto.setRequestUrl(getCertInfoUrl);
+				bestSignReqDto.setRequestBody(requestBody1);
+				R getCertInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto);
+				log.info("调上上签查询证书编号出参{}"+getCertInfoResp);
+				if(getCertInfoResp.isFail() || null == getCertInfoResp.getData()){
+					return R.failed("查询证书编号失败");
+				}
+				bestSignRespDto = ConvertUtils.convertData(getCertInfoResp.getData(), BestSignRespDto.class);
+
+				//调上上签获取证书详细信息
+				CertInfoReqDto certInfoReqDto = new CertInfoReqDto();
+				certInfoReqDto.setAccount(acctEsealEntInfo.getApplyId());
+				certInfoReqDto.setCertId(bestSignRespDto.getCertId());
+				log.info("调上上签获取证书详细信息入参{}"+certInfoReqDto);
+				bestSignReqDto.setRequestUrl(certInfoUrl);
+				bestSignReqDto.setRequestBody((JSONObject) JSONObject.toJSON(certInfoReqDto));
+				R certInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto);
+				log.info("调上上签获取证书详细信息出参{}"+certInfoResp);
+				if(certInfoResp.isFail() || null == certInfoResp.getData()){
+					return R.failed("获取证书详细信息失败");
+				}
+				bestSignRespDto = ConvertUtils.convertData(certInfoResp.getData(), BestSignRespDto.class);
+				//更新签章信息
+				BeanUtils.copyProperties(bestSignRespDto,acctEsealEntInfo);
+				acctEsealEntInfo.setSubjectDn(bestSignRespDto.getSubjectDN());
+				acctEsealEntInfo.setIssuerDn(bestSignRespDto.getIssuerDN());
+				acctEsealEntInfo.setCertStartTime(bestSignRespDto.getStartTime());
+				acctEsealEntInfo.setCertStopTime(bestSignRespDto.getStopTime());
+				acctEsealEntInfo.setCertRevokedTime(bestSignRespDto.getRevokedTime());
+				acctEsealEntInfo.setCertRevokedReason(bestSignRespDto.getRevokedReason());
+				acctEsealEntInfo.setApplyStatus(bestSignRespDto.getStatus());
+				acctEsealEntInfoService.updateById(acctEsealEntInfo);
+				stop = true;
+			}
+			return R.ok();
+		}catch (Exception e){
+			log.info("证书异步申请状态查询异常",e);
+			return R.failed("证书异步申请状态查询异常");
+		}
+	}
+}
