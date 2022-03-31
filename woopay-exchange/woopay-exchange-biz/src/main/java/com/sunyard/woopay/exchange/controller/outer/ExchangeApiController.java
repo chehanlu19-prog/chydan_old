@@ -123,6 +123,8 @@ public class ExchangeApiController {
     @Qualifier(value = "queryRepayResultService")
     private AbstractCommonReqService queryRepayResultService;
 
+    @Autowired
+	private ContractManager  contractManager;
 
     /**
      * 支付订单预创建
@@ -514,5 +516,20 @@ public class ExchangeApiController {
         return queryRepayResultService.service(reqDto);
     }
 
+	/**
+	 * 用户合同查询
+	 *
+	 * @param reqDto ApiReqDto请求报文头<UserContractQueryReqDto请求报文体>
+	 * @return
+	 *
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/contract/queryByUser")
+	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
+		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
+		//return contractManager.userContractQuery(reqDto.getContent());
+		return  null;
+	}
 
 }
