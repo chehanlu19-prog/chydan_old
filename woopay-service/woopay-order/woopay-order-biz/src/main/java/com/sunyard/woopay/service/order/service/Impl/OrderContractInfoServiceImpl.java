@@ -25,6 +25,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
+import com.sunyard.woopay.service.order.dto.req.QueryTsContractReqDto;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
@@ -104,10 +105,12 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	 * @return
 	 */
 	@Override
-	public Page<OrderContractInfo> pageInfo(Page page, String custormerId) {
+	public Page<OrderContractInfo> pageInfo(Page page,String custormerId) {
+
+
+
 		// eq相等   ne、neq不相等，   gt大于， lt小于 gte、ge大于等于   lte、le 小于等于
 		QueryWrapper queryWrapper = new QueryWrapper();
-
 		queryWrapper.eq("customer_id",custormerId);
 		queryWrapper.orderByDesc("created_time");
 		return baseMapper.selectPage(page,queryWrapper);
