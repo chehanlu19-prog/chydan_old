@@ -24,6 +24,8 @@ public enum BizDealError implements EnumAware {
 	CHANNEL_SERVICE_ERROR("CHANNEL_SERVICE_ERROR","渠道服务不可用！"),
 	BASE_TEX_SERVICE_ERROR("BASE_TEX_SERVICE_ERROR","请求基础交易服务异常！"),
 	USER_IS_BLACKLIST_ERROR("USER_IS_BLACKLIST_ERROR","该用户存在交易风险隐患！"),
+	ALL_SYS_ERROR("ALL_SYS_ERROR","系统异常请稍后再试"),
+	SYS_FILE_ISEMPTY("SYS_FILE_ISEMPTY","文件不存在，下载失败"),
 
 	//订单相关
 	ORDER_NOT_ADJUST("ORDER_NOT_ADJUST", "订单非可调整状态"),

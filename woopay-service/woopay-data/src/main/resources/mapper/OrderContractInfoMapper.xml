@@ -56,4 +56,12 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+      <select id="listByIds" parameterType="map" resultMap="orderContractInfoMap">
+            select ts_contract_file_name,ts_bucket_name,ap_contract_file_name,ap_bucket_name where id in
+            <foreach collection="array" open="(" item="ids" separator="," close=")">
+                  #{ids}
+            </foreach>
+
+      </select>
 </mapper>

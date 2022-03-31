@@ -4,29 +4,35 @@
       <el-form :inline="true" ref="searchForm" :model="searchForm" class="demo-form-inline" label-width="80px">
         <el-row :gutter="20">
           <el-col :span="4">
-            <el-form-item label="外部订单号:" prop="outOrderId" >
-              <el-input v-model="searchForm.outOrderId" :disabled="dialogType=='view'"
+            <el-form-item label="外部订单号:" prop="outOrderId">
+              <el-input v-model="searchForm.outOrderId"
                         placeholder="请输入外部订单号"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="5">
-            <el-form-item label="创建起始日期:" prop="startTime" >
+          <el-col :span="8">
+            <el-form-item label="选择日期:" prop="startTime">
               <el-date-picker
-                  v-model="searchForm.startTime" value-format="yyyyMMdd"
-                  type="date"
-                  placeholder="选择创建起始日期">
+                  v-model="searchForm.startTime"
+                  type="daterange"
+                  align="right"
+                  unlink-panels
+                  range-separator="至"
+                  start-placeholder="开始日期"
+                  end-placeholder="结束日期"
+                  value-format="yyyy-MM-dd HH:mm:ss"
+                  :picker-options="pickerOptions">
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="5">
-            <el-form-item label="创建结束日期:" prop="endTime" >
-              <el-date-picker
-                  v-model="searchForm.endTime"  value-format="yyyyMMdd"
-                  type="date"
-                  placeholder="请选择创建结束日期">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
+<!--          <el-col :span="5">-->
+<!--            <el-form-item label="创建结束日期:" prop="endTime">-->
+<!--              <el-date-picker-->
+<!--                  v-model="searchForm.endTime" value-format="yyyyMMdd"-->
+<!--                  type="date"-->
+<!--                  placeholder="请选择创建结束日期">-->
+<!--              </el-date-picker>-->
+<!--            </el-form-item>-->
+<!--          </el-col>-->
           <el-col :span="5">
             <el-form-item>
               <el-button type="primary" icon="el-icon-search" @click="searchDataList">搜索</el-button>
@@ -37,8 +43,10 @@
       </el-form>
       <el-form :inline="true" :model="dataForm" @keyup.enter.native="getDataList()">
         <el-form-item>
-          <!--          <el-button v-if="permissions.order_ordercontractinfo_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">新增</el-button>-->
+          <!--                    <el-button v-if="permissions.order_ordercontractinfo_add" icon="el-icon-plus" type="primary" @click="addOrUpdateHandle()">下载所选</el-button>-->
           <!--          <el-button v-if="permissions.order_ordercontractinfo_export" icon="el-icon-download" type="primary" plain @click="exportExcel()">导出</el-button>-->
+          <el-button icon="el-icon-download" @click="contractDownloadAll" :loading="buttonloading1">批量下载</el-button>
+
         </el-form-item>
       </el-form>
 
@@ -46,19 +54,22 @@
         <el-table
             :data="dataList"
             border
-            v-loading="dataListLoading">
+            v-loading="dataListLoading"
+            @selection-change="selectChanges">
           <!--                      <el-table-column-->
           <!--                    prop="id"-->
           <!--                    header-align="center"-->
           <!--                    align="center"-->
           <!--                    label="主键">-->
           <!--            </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="orderId"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="订单号">-->
-          <!--          </el-table-column>-->
+
+          <el-table-column type="selection" width="55" style="" :selectable="checkboxT" ></el-table-column>
+<!--          <el-table-column-->
+<!--              prop="orderId"-->
+<!--              header-align="center"-->
+<!--              align="center"-->
+<!--              label="订单号">-->
+<!--          </el-table-column>-->
           <el-table-column
               prop="outOrderId"
               header-align="center"
@@ -252,9 +263,10 @@
               align="center"
               label="操作">
             <template slot-scope="scope">
-              <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row.id,'view')">详情
+              <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row.id,'view')">
+                详情
               </el-button>
-              <el-button @click="codeDownloadAll(scope.row)" type="text" size="small" icon="el-icon-download"
+              <el-button v-if="scope.row.apDownloadType=='02'" @click="contractDownload(scope.row)" type="text" size="small" icon="el-icon-download"
                          :loading="scope.row.loading">下载
               </el-button>
 
@@ -286,7 +298,7 @@
 </template>
 
 <script>
-import {fetchList, delObj} from '@/api/eseal/ordercontractinfo'
+import {fetchList, delObj, queryByFunder, queryByMerchant} from '@/api/eseal/ordercontractinfo'
 import TableForm from './ordercontractinfo-form'
 import {mapGetters, mapState} from 'vuex'
 import {codeGeneQuery} from "@/api/core/corestoreinfo";
@@ -298,13 +310,42 @@ export default {
       dataForm: {
         key: ''
       },
-      searchForm: {merchantID: ''},
+      searchForm: {merchantId: ''},
       dataList: [],
       pageIndex: 1,
       pageSize: 10,
       totalPage: 0,
       dataListLoading: false,
-      addOrUpdateVisible: false
+      addOrUpdateVisible: false,
+      buttonloading1: false,
+      selecteGroups:[],
+      pickerOptions: {
+        shortcuts: [{
+          text: '最近一周',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+            picker.$emit('pick', [start, end]);
+          }
+        }, {
+          text: '最近一个月',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+            picker.$emit('pick', [start, end]);
+          }
+        }, {
+          text: '最近三个月',
+          onClick(picker) {
+            const end = new Date();
+            const start = new Date();
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+            picker.$emit('pick', [start, end]);
+          }
+        }]
+      },
     }
   },
   components: {
@@ -322,8 +363,8 @@ export default {
     // 获取数据列表
     getDataList() {
       this.dataListLoading = true
-      this.searchForm.merchantID = this.userInfo.organId
-      fetchList(Object.assign({
+      this.searchForm.merchantId = this.userInfo.organId
+      queryByMerchant(Object.assign({
         current: this.pageIndex,
         size: this.pageSize
       }, this.searchForm)).then(response => {
@@ -376,16 +417,45 @@ export default {
       this.$refs.searchForm.resetFields()
     },
     //下载文档
-    async codeDownloadAll(row) {
+    async contractDownload(row) {
       if (row.id) {
         row.loading = true
       } else {
         this.buttonloading1 = true;
       }
       if (row.id) {
-        await this.downBlobFilePostToIo('/order/contract/DownloadByContract', {id: row.id})
+        await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContract', {id: row.id})
         row.loading = false
       }
+    },
+    async contractDownloadAll(row) {
+      this.multiplySelect=[];
+      if(this.selecteGroups.length==0){
+        this.$message({
+          type: "warning",
+          message: "你还没有勾选任何文件呢!"
+        });
+        return;
+      }
+      let ids = this.selecteGroups.map((item) => item.id);    // 主要是这行代码实现
+
+      const data = {
+        ids: ids.join(","),  // 把数组以字符串拼接起来，用逗号隔开
+      };
+      await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContracts', data)
+      this.buttonloading1 = false
+    },
+
+
+    checkboxT(row, index) {
+      if (row.apDownloadType != "02"&&row.tsDownloadType !="02") {
+        return false  //不可勾选
+      } else {
+        return true  //可勾选
+      }
+    },
+    selectChanges(selection) {
+      this.selecteGroups = selection;
     },
 
   }

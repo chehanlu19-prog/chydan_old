@@ -19,7 +19,7 @@ import request from '@/router/axios'
 
 export function fetchList(query) {
   return request({
-    url: '/order/ordercontractinfo/page',
+    url: '/order/contract/page',
     method: 'get',
     params: query
   })
@@ -27,7 +27,7 @@ export function fetchList(query) {
 
 export function addObj(obj) {
   return request({
-    url: '/order/ordercontractinfo',
+    url: '/order/contract',
     method: 'post',
     data: obj
   })
@@ -35,21 +35,21 @@ export function addObj(obj) {
 
 export function getObj(id) {
   return request({
-    url: '/order/ordercontractinfo/' + id,
+    url: '/order/contract/' + id,
     method: 'get'
   })
 }
 
 export function delObj(id) {
   return request({
-    url: '/order/ordercontractinfo/' + id,
+    url: '/order/contract/' + id,
     method: 'delete'
   })
 }
 
 export function putObj(obj) {
   return request({
-    url: '/order/ordercontractinfo',
+    url: '/order/contract',
     method: 'put',
     data: obj
   })
@@ -57,7 +57,7 @@ export function putObj(obj) {
 //资方-查协议
 export function queryByFunder(query) {
   return request({
-    url: '/order/contract/queryByFunder',
+    url: '/order/ordercontractinfo/queryByFunder',
     method: 'get',
     params: query
   })
@@ -66,7 +66,7 @@ export function queryByFunder(query) {
 //商户-查协议
 export function queryByMerchant(query) {
   return request({
-    url: '/order/contract/queryByMerchant',
+    url: '/order/ordercontractinfo/queryByMerchant',
     method: 'get',
     params: query
   })
