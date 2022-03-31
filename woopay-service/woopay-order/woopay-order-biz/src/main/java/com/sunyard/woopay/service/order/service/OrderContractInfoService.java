@@ -17,8 +17,11 @@
 
 package com.sunyard.woopay.service.order.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.data.entity.OrderLogFund;
+import com.sunyard.woopay.service.order.dto.OrderLogFundDto;
 
 /**
  * 合同订单表
@@ -29,4 +32,10 @@ import com.sunyard.woopay.data.entity.OrderContractInfo;
 public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	void updateStatus(String contractId, String type);
+
+	OrderContractInfo queryContractInfoByContractId( String contractId,String contractType);
+
+	int updateDownloadStatus(OrderContractInfo orderContractInfo);
+
+	Page<OrderContractInfo> pageInfo(Page page, String custormerId);
 }
