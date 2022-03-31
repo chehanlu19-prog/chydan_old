@@ -17,8 +17,14 @@
 
 package com.sunyard.woopay.service.order.service;
 
+import cn.hutool.http.HttpResponse;
+import cn.hutool.http.server.HttpServerResponse;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
+import org.apache.http.impl.bootstrap.HttpServer;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 合同订单表
@@ -29,4 +35,16 @@ import com.sunyard.woopay.data.entity.OrderContractInfo;
 public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	void updateStatus(String contractId, String type);
+
+	/**
+	 * 下载单个
+	 * @param id
+	 */
+	Rresult downloadByContract(String id, HttpServletResponse response);
+
+	/**
+	 * 批量下载
+	 * @param id
+	 */
+	void downloadByContracts(String id);
 }
