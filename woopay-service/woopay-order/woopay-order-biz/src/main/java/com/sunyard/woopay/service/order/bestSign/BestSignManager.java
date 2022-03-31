@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.bestSign;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.ContractLogInfo;
 import com.sunyard.woopay.service.order.manager.ContractLogInfoManager;
@@ -48,6 +49,19 @@ public class BestSignManager {
 	@Autowired
 	private ContractLogInfoManager contractLogInfoManager;
 
+	public R bestSignEnter(String requestUrl, JSONObject requestBody) {
+		try {
+			JSONObject bestSignResp = bestSign(requestUrl,requestBody,null);
+			if (bestSignResp.getIntValue("errno") != 0 || null == bestSignResp.getJSONObject("data")) {
+				return R.failed("调上上签接口异常,失败原因:"+bestSignResp.getIntValue("errno")+bestSignResp.getString("errmsg"));
+			}
+			return R.ok(bestSignResp.getJSONObject("data"));
+		}catch (Exception e){
+			log.error("调上上签总方法入异常");
+			return R.failed("调上上签总方法入异常");
+		}
+	}
+
 	/**
 	 * 上上签公共入口post
 	 */
@@ -60,8 +74,7 @@ public class BestSignManager {
 			String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, requestUrl, rtick, null,
 					requestBody.toJSONString());
 			// 签名参数追加为url参数
-			String urlParams = String.format(urlSignParams, developerId,
-					rtick, paramsSign);
+			String urlParams = String.format(urlSignParams, developerId, rtick, paramsSign);
 			// 发送请求
 			String responseBody = HttpClientSender.sendHttpPost(serverHost, requestUrl, urlParams, requestBody.toJSONString());
 			// 返回结果解析
@@ -71,13 +84,13 @@ public class BestSignManager {
 			saveLog(requestUrl, JSONObject.toJSONString(requestBody), JSONObject.toJSONString(userObj), orderId);
 
 			//返回errno为0，表示成功，其他表示失败
-			if (userObj.getIntValue("errno") == 0) {
-				JSONObject data = userObj.getJSONObject("data");
-				if (data != null) {
-					return data;
-				}
-			}
-			return null;
+//			if (userObj.getIntValue("errno") == 0) {
+//				JSONObject data = userObj.getJSONObject("data");
+//				if (data != null) {
+//					return data;
+//				}
+//			}
+			return userObj;
 		} catch (Exception e) {
 			log.error("请求上上签接口【{}】失败:{}", requestBody, e);
 			return null;
@@ -138,10 +151,6 @@ public class BestSignManager {
 		} catch (Exception e) {
 			log.info("String转JSON异常，从上上签下载文件成功");
 			InputStream fis = new ByteArrayInputStream(responseBytes);
-			//存放在本地目录
-//			if(!fileUtil.saveFileByStream(filePath,fileName,fis)){
-//				throw new BusinessProcessFailException(ReconBizDealError.RE_DOWNLOAD_FILE_FAILD);
-//			}
 			//将文件上传至文件服务器
 			if(!ossService.upload(account+"_sign.png",fis)){
 				log.error("将文件{}上传至文件服务器失败",account);

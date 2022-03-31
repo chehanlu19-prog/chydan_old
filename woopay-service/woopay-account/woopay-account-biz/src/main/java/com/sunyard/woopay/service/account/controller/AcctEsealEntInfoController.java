@@ -182,9 +182,6 @@ public class AcctEsealEntInfoController {
 	@ParamVerify
 	public R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto) {
 		log.info("批量更新企业签章信息");
-		if(null == reqDto.getApplyId()){
-			return R.failed("未查询到申请证书编号，更新企业签章信息失败");
-		}
 		return R.ok(acctEsealEntInfoService.updateEntEseal(reqDto));
 	}
 

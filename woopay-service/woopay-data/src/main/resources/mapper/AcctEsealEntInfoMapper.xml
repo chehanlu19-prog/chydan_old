@@ -41,4 +41,9 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+
+
+	<update id="updateDownloadStatus" parameterType="com.sunyard.woopay.data.entity.AcctEsealEntInfo">
+		update acct_eseal_ent_info set download_status=#{info.downloadStatus} where user_id={info.userId}
+	</update>
 </mapper>
