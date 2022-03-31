@@ -10,7 +10,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
-import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
@@ -73,7 +72,7 @@ public class EsealManager {
 			//查询客户信息
 			CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
 			coreCustomerInf.setCustomerId(reqDto.getCustomerId());
-			R<CoreCustomerInf> custInfo = coreFeign.queryCustomerInfByCondition(coreCustomerInf);
+			R<CoreCustomerInf> custInfo = coreFeign.queryCustomerInfByConditionAddFromIn(coreCustomerInf,SecurityConstants.FROM_IN);
 			if(custInfo.isFail() || null == custInfo.getData()){
 				return R.failed("查询客户信息失败");
 			}
@@ -160,7 +159,7 @@ public class EsealManager {
 				//新申请，申请中，超时（出现次数较少）重新查询
 				if("1".equals(queryApplyStatusResp.getString("status")) || "2".equals(queryApplyStatusResp.getString("status"))
 						||"3".equals(queryApplyStatusResp.getString("status"))){
-					Thread.sleep(1000);
+					Thread.sleep(500);
 					continue;
 				}
 

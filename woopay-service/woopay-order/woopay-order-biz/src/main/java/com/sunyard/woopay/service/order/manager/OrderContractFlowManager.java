@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.manager;
 import cn.hutool.core.convert.NumberChineseFormatter;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.ContractTempletInfo;
@@ -255,7 +256,7 @@ public class OrderContractFlowManager {
 		reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
 		setOrderInfo(dto);
 		reqDto.setGalleryId(dto.getOrderLogPay().getGalleryId());
-		R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto);
+		R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto,SecurityConstants.FROM_IN);
 		// 如果成功，则解析参数
 		if (respDtoR.isSuccess()) {
 			// 获取用户成功，设置用户信息
@@ -346,7 +347,7 @@ public class OrderContractFlowManager {
 		reqDto.setUserId(dto.getOrderLogPay().getFunderId());
 		setOrderInfo(dto);
 		reqDto.setGalleryId(dto.getOrderLogPay().getGalleryId());
-		R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto);
+		R<EntEsealQueryRespDto> respDtoR = accountServiceFeign.entEsealQuery(reqDto,SecurityConstants.FROM_IN);
 		if (respDtoR.isSuccess()) {
 			// 获取用户成功，设置用户信息
 			JSONObject apJson = dto.getApJson();
