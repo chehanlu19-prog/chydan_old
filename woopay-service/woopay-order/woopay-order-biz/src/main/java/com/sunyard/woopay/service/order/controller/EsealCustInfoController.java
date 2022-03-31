@@ -30,10 +30,9 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 上上签接口管理
@@ -64,7 +63,20 @@ public class EsealCustInfoController {
 	@ParamVerify
 	public R bestSign(@RequestBody BestSignReqDto reqDto) {
 		log.info("调上上签接口请求参数:{}", JSON.toJSON(reqDto));
-		return R.ok(bestSignManager.bestSign(reqDto.getRequestUrl(),reqDto.getRequestBody(),null));
+		return bestSignManager.bestSignEnter(reqDto.getRequestUrl(),reqDto.getRequestBody());
+	}
+
+	/**
+	 * 上上签下载签章图片至文件服务器
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "上上签下载签章图片至文件服务器", notes = "上上签下载签章图片至文件服务器")
+	@PostMapping( value = "/signatureImageDownload" )
+	@ParamVerify
+	public R signatureImageDownload(@RequestParam("account") String account) {
+		log.info("上上签下载签章图片至文件服务器");
+		return R.ok(bestSignManager.signatureImageDownload(account));
 	}
 
 
@@ -103,6 +115,18 @@ public class EsealCustInfoController {
 	@ParamVerify
 	public void download1() {
 //		esealManager.getSignatureImage();
+	}
+
+	/**
+	 * 下载个人签章
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "下载个人签章", notes = "下载个人签章")
+	@PostMapping( value = "/eseal/download" )
+	@ParamVerify
+	public void downloadEntEseal(@RequestParam("account") String account, HttpServletResponse httpResponse) {
+		log.info("下载个人签章");
+		esealManager.downloadCustEseal(account,httpResponse);
 	}
 
 
