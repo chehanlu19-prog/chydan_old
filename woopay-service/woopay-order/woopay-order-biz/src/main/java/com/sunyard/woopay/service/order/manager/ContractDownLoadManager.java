@@ -1,0 +1,246 @@
+package com.sunyard.woopay.service.order.manager;
+
+import cn.hutool.http.*;
+import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.data.entity.ContractLogInfo;
+import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
+import com.sunyard.woopay.service.order.client.BestsignOpenApiClient;
+import com.sunyard.woopay.service.order.constant.FileDownloadExpt;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractDownladTypeEnums;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
+import com.sunyard.woopay.service.order.sendMerchant.util.DateUtil;
+import com.sunyard.woopay.service.order.service.OrderContractInfoService;
+import com.sunyard.woopay.service.order.utils.FileUtil;
+import com.sunyard.woopay.service.order.utils.HttpClientSender;
+import com.sunyard.woopay.service.order.utils.RSAUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.io.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @Author: taoye
+ * @Date: 2022/3/29 15:10
+ */
+@Slf4j
+@Service
+public class ContractDownLoadManager {
+
+	@Value("${bestSign.developerId}")
+	private String developerId;
+
+	@Value("${bestSign.privateKey}")
+	private String privateKey;
+
+	@Value("${bestSign.serverHost}")
+	private String serverHost;
+
+	@Value("${bestSign.urlSignParams}")
+	private String urlSignParams;
+
+	//合同下载方法路径
+	@Value("${bestSign.contractDownload}")
+	private String method;
+
+	@Autowired
+	private OrderContractInfoService orderContractInfoService;
+
+	@Autowired
+	private ContractLogInfoManager contractLogInfoManager;
+
+	@Autowired
+	private OssService ossService;
+	@Autowired
+	private BestsignOpenApiClient bestsignOpenApiClient;
+
+	@Autowired
+	private FileUtil fileUtil;
+
+	/**
+	 * 下载分期合同
+	 *
+	 * @param tsContractId 分期同id
+	 * @return 下载合同是否成功
+	 */
+
+	public boolean downloadTsPdf(String tsContractId) {
+		if (StringUtils.isNotEmpty(tsContractId)) {
+
+			// 组装url参数
+			String urlParams = "contractId=" + tsContractId;
+			// 生成一个时间戳参数
+			String rtick = RSAUtils.getRtick();
+			// 计算参数签名
+			String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, method, rtick, urlParams, null);
+			// 签名参数追加为url参数
+			urlParams = String.format(urlSignParams, developerId, rtick, paramsSign) + "&" + urlParams;
+
+			// 封装get请求的url
+			String requestUrl = serverHost + method + urlParams;
+
+			Map<String, Object> response = null;
+
+			try {
+				//请求上上签合同下载接口
+				response = HttpClientSender.request("GET", requestUrl, null, null);
+				//记录日志
+				saveLog(method, "contractId=" + tsContractId, String.valueOf(response), null);
+			} catch (IOException e) {
+				log.error("从上上签下载分期合同异常", e);
+				return false;
+			}
+			//拿到响应码
+			int responseCode = Integer.parseInt(response.get("responseCode").toString());
+			//拿到响应体
+			byte[] responseBytes = (byte[]) response.get("responseData");
+			//响应码为200为成功，保存到oss上面去了，修改订单合同表信息
+			if (200 == responseCode) {
+				log.info("请求上上签合同下载接口成功，用户组合同id为{}", tsContractId);
+				//判断是不是json
+				String s = new String(responseBytes);
+				//String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
+
+					//json失败,说明是文件
+					InputStream inputStream = new ByteArrayInputStream(responseBytes);
+					//这里就通过用户组合同id,获取合同名称
+					OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractId, ContractTypeEnums.TS.getCode());
+					//定义保存合同的文件名称
+					String fileName =contractInfo.getTsContractName() + ".pdf";
+					//把流保存到oss默认桶的上面去
+					boolean b = ossService.upload(fileName, inputStream);
+					if (!b){
+						//上传失败
+						contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+						throw new BusinessProcessFailException(FileDownloadExpt.TS_UPLOAD_FAIL);
+
+					}else {
+						//上传成功，修改合同对象的下载类型，下载文件名
+						contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+						contractInfo.setTsContractFileName(fileName);
+						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+						return true;
+					}
+
+
+			} else {
+				//说明异常
+				return false;
+			}
+
+		}
+		return false;
+	}
+
+	/**
+	 * 下载转让合同组
+	 * @param apContractId
+	 * @return
+	 */
+	public boolean downloadApPdf(String apContractId) {
+		if (StringUtils.isNotEmpty(apContractId)) {
+
+			// 组装url参数
+			String urlParams = "contractId=" + apContractId;
+			// 生成一个时间戳参数
+			String rtick = RSAUtils.getRtick();
+			// 计算参数签名
+			String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, method, rtick, urlParams, null);
+			// 签名参数追加为url参数
+			urlParams = String.format(urlSignParams, developerId, rtick, paramsSign) + "&" + urlParams;
+
+			// 封装get请求的url
+			String requestUrl = serverHost + method + urlParams;
+
+			log.debug(requestUrl);
+//			HttpRequest get = HttpRequest.of(requestUrl, null).method(Method.GET);
+			HttpRequest get = HttpRequest.get(requestUrl);
+
+
+			HttpResponse execute = get.execute();
+			log.debug(execute.header(Header.CONTENT_TYPE));
+			String header = execute.header(Header.CONTENT_TYPE);
+
+//			Map<String, Object> response = null;
+//
+//			try {
+//				//请求上上签合同下载接口
+//				response = HttpClientSender.request("GET", requestUrl, null, null);
+//				//记录日志
+//				saveLog(method, "contractId=" + apContractId, String.valueOf(response), null);
+//			} catch (IOException e) {
+//				log.error("从上上签下载用户组合同异常", e);
+//				return false;
+//			}
+//			//拿到响应码
+//			int responseCode = Integer.parseInt(response.get("responseCode").toString());
+//			//拿到响应体
+//			byte[] responseBytes = (byte[]) response.get("responseData");
+//			//响应码为200为成功，保存到oss上面去了，修改订单合同表信息
+//			if (200 == responseCode) {
+//				log.info("请求上上签合同下载接口成功，转让合同id为{}", apContractId);
+//				//判断是不是json
+//				String s = new String(responseBytes);
+//				//String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
+//
+//				//json失败,说明是文件
+//				InputStream inputStream = new ByteArrayInputStream(responseBytes);
+//				//这里就通过用户组合同id,获取合同名称
+//				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
+//				//定义保存合同的文件名称
+//				String fileName =contractInfo.getTsContractName() + ".pdf";
+//				//把流保存到oss默认桶的上面去
+//				boolean b = ossService.upload(fileName, inputStream);
+//				if (!b){
+//					//上传失败
+//					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+//					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+//					throw new BusinessProcessFailException(FileDownloadExpt.AP_UPLOAD_FAIL);
+//
+//				}else {
+//					//上传成功，修改合同对象的下载类型，下载文件名
+//					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+//					contractInfo.setApContractFileName(fileName);
+//					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+//					return true;
+//				}
+//
+//
+//			} else {
+//				//说明异常
+//				return false;
+//			}
+
+		}
+		return false;
+	}
+
+	/**
+	 * 保存请求信息。
+	 *
+	 * @param requestUrl
+	 * @param requestBody
+	 * @param userObj
+	 */
+	private void saveLog(String requestUrl, String requestBody, String userObj, String orderId) {
+		ContractLogInfo info = new ContractLogInfo();
+		info.setId(0);
+		info.setReqUrl(requestUrl);
+		info.setReqParam(requestBody);
+		info.setRspInfo(userObj);
+		info.setOrderId(orderId);
+		contractLogInfoManager.saveLog(info);
+	}
+
+
+}
