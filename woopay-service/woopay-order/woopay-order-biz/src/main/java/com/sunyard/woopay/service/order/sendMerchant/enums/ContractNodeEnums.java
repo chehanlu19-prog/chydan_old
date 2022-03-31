@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.order.sendMerchant.enums;
 
 import com.sunyard.woopay.common.core.util.StringUtils;
-import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 
 /**
  * 用户合同组流程
@@ -12,32 +11,32 @@ import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 public enum ContractNodeEnums {
 
 	// 分期合同组
-	TS_NODE_101("101", "TS_获取卖方信息", "102"),
-	TS_NODE_102("102", "TS_获取用户信息", "103"),
-	TS_NODE_103("103", "TS_生成合同文件", "104"),
-	TS_NODE_104("104", "TS_获取合同编号", "105"),
-	TS_NODE_105("105", "TS_加盖卖家签章", "106"),
-	TS_NODE_106("106", "TS_加盖用户签章", "107"),
-	TS_NODE_107("107", "TS_锁定合同", "00"),
+	TS_NODE_101("101", "TS", "102"),
+	TS_NODE_102("102", "TS", "103"),
+	TS_NODE_103("103", "TS", "104"),
+	TS_NODE_104("104", "TS", "105"),
+	TS_NODE_105("105", "TS", "106"),
+	TS_NODE_106("106", "TS", "107"),
+	TS_NODE_107("107", "TS", "00"),
 
 	// 商务合同组
-	AP_NODE_201("201", "AP_获取卖方信息", "202"),
-	AP_NODE_202("202", "AP_获取资方信息", "203"),
-	AP_NODE_203("203", "AP_生成合同文件", "204"),
-	AP_NODE_204("204", "AP_获取合同编号", "205"),
-	AP_NODE_205("205", "AP_加盖卖家印章", "206"),
-	AP_NODE_206("206", "AP_加盖资方印章", "207"),
-	AP_NODE_207("207", "AP_锁定合同", "00"),
+	AP_NODE_201("201", "AP", "202"),
+	AP_NODE_202("202", "AP", "203"),
+	AP_NODE_203("203", "AP", "204"),
+	AP_NODE_204("204", "AP", "205"),
+	AP_NODE_205("205", "AP", "206"),
+	AP_NODE_206("206", "AP", "207"),
+	AP_NODE_207("207", "AP", "00"),
 
 	END_NODE("00", "结束", "");;
 
 	private String node;
-	private String msg;
+	private String type;
 	private String nextNode;
 
-	ContractNodeEnums(String node, String msg, String nextNode) {
+	ContractNodeEnums(String node, String type, String nextNode) {
 		this.node = node;
-		this.msg = msg;
+		this.type = type;
 		this.nextNode = nextNode;
 	}
 
@@ -45,8 +44,8 @@ public enum ContractNodeEnums {
 		return node;
 	}
 
-	public String getMsg() {
-		return msg;
+	public String getType() {
+		return type;
 	}
 
 	public String getNextNode() {
@@ -71,19 +70,19 @@ public enum ContractNodeEnums {
 	}
 
 	/**
-	 * 获取节点名称
+	 * 获取节点类型
 	 *
 	 * @param node
 	 * @return
 	 */
-	public static String getEnumMsgByCode(String node) {
+	public static String getTypeByCode(String node) {
 		ContractNodeEnums[] items = ContractNodeEnums.values();
 		for (ContractNodeEnums item : items) {
 			if (StringUtils.equals(node, item.getNode())) {
-				return item.getMsg();
+				return item.getType();
 			}
 		}
-		return node;
+		return null;
 	}
 
 	/**
@@ -96,7 +95,7 @@ public enum ContractNodeEnums {
 		ContractNodeEnums[] items = ContractNodeEnums.values();
 		for (ContractNodeEnums item : items) {
 			if (StringUtils.equals(node, item.getNode())) {
-				return item.getMsg();
+				return item.getNextNode();
 			}
 		}
 		return null;

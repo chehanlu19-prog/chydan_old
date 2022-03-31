@@ -1,7 +1,5 @@
 package com.sunyard.woopay.service.order.manager;
 
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.data.entity.OrderContractExpt;
 import com.sunyard.woopay.service.order.service.OrderContractExptService;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +23,13 @@ public class OrderContractExptManager {
 	private OrderContractExptService orderContractExptService;
 
 
+	@Autowired
+	private OrderContractFlowManager orderContractFlowManager;
+
+
+	//	@Autowired
+	private OrderContractDealManager dealManager;
+
 	/**
 	 * 保存异常
 	 *
@@ -32,15 +37,6 @@ public class OrderContractExptManager {
 	 */
 	public void saveExpt(OrderContractExpt expt) {
 		orderContractExptService.save(expt);
-	}
-
-	/**
-	 * 保存异常
-	 *
-	 * @param list
-	 */
-	public void saveExpt(List<OrderContractExpt> list) {
-		orderContractExptService.saveBatch(list);
 	}
 
 
@@ -55,6 +51,11 @@ public class OrderContractExptManager {
 	 */
 	public void updateExptStatus(OrderContractExpt expt) {
 		orderContractExptService.updateStatus(expt);
+	}
+
+
+	public List<OrderContractExpt> findWaitDeal() {
+		return orderContractExptService.findWaitDeal();
 	}
 
 

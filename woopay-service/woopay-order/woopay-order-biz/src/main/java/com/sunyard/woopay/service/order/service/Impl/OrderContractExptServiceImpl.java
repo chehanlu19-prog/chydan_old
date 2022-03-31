@@ -21,10 +21,12 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.OrderContractExpt;
 import com.sunyard.woopay.data.mapper.OrderContractExptMapper;
-import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractExptEnums;
 import com.sunyard.woopay.service.order.service.OrderContractExptService;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 异常处理表
@@ -46,5 +48,14 @@ public class OrderContractExptServiceImpl extends ServiceImpl<OrderContractExptM
 		}
 		wrapper.eq(OrderContractExpt::getId, expt.getId());
 		this.update(wrapper);
+	}
+
+	@Override
+	public List<OrderContractExpt> findWaitDeal() {
+		LambdaUpdateWrapper<OrderContractExpt> wrapper = Wrappers.lambdaUpdate();
+		wrapper.eq(OrderContractExpt::getExptStatus, ContractExptEnums.EXPT_DEAL.getCode());
+		wrapper.gt(OrderContractExpt::getRetryNum, 0);
+		return this.list(wrapper);
+
 	}
 }

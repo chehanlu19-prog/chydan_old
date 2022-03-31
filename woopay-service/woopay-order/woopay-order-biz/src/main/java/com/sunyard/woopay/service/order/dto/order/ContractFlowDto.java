@@ -21,12 +21,13 @@ public class ContractFlowDto {
 	private String node;
 	private String retryNode; // 重试节点
 	private String orderId;
+	private Long contractInfoId; //合同主键
 	private String contractType;
 	private String tid;
 	private String templateToken;
 	private Integer exptId;
 	private OrderLogPay orderLogPay;
-	private String contractId;
+	private String contractId;//
 
 	// 存放用户合同组信息
 	private JSONObject tsJson;
@@ -34,12 +35,23 @@ public class ContractFlowDto {
 	// 存放商务合同组
 	private JSONObject apJson;
 
-
-	public void setFail() {
-		ResultInfoDto dto = new ResultInfoDto();
-		dto.setResultCode(Boolean.FALSE);
-		this.setResultInfo(dto);
+	public void setSucc() {
+		ResultInfoDto resultInfoDto = new ResultInfoDto();
+		resultInfoDto.setResultCode(Boolean.TRUE);
+		this.setResultInfo(resultInfoDto);
 	}
 
+	public void setFail() {
+
+		this.setFail(null, null);
+	}
+
+	public void setFail(String code, String msg) {
+		ResultInfoDto resultInfoDto = new ResultInfoDto();
+		resultInfoDto.setResultCode(false);
+		resultInfoDto.setErrno(code);
+		resultInfoDto.setResultMsg(msg);
+		this.setResultInfo(resultInfo);
+	}
 
 }

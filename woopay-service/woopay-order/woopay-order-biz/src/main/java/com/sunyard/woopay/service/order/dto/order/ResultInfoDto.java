@@ -16,6 +16,7 @@ import lombok.NoArgsConstructor;
 public class ResultInfoDto {
 
 	private boolean resultCode;
+	private String errno;
 	private String resultMsg;
 	private Object infoMsg;
 }
