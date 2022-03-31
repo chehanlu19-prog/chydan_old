@@ -529,6 +529,7 @@ public class ExchangeApiController {
 	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
 		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
 		//return contractManager.userContractQuery(reqDto.getContent());
+		//todo
 		return  null;
 	}
 
