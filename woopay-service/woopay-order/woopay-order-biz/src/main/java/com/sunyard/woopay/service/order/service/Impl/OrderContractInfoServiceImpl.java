@@ -48,28 +48,38 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	private static final String AP = "应收账款债券转让申请书及保理商核准单";
 
 	@Override
-	public void updateStatus(String contractId, String type) {
+	public void updateStatus(Long contractInfoId, String type) {
 
 		String signDate = DateUtils.getDateTime();
-		LambdaQueryWrapper<OrderContractInfo> wrapper = Wrappers.lambdaQuery();
-		if (ContractTypeEnums.TS.getCode().equals(type)) {
-			wrapper.eq(OrderContractInfo::getTsContractId, contractId);
-		} else {
-			wrapper.eq(OrderContractInfo::getApContractId, contractId);
-		}
-		wrapper.last(" limit 1");
-		OrderContractInfo info = this.getOne(wrapper);
+		OrderContractInfo info = this.getById(contractInfoId);
 		if (info != null) {
 			if (ContractTypeEnums.TS.getCode().equals(type)) {
-				info.setTsContractName(TS + "-" + contractId + signDate);
+				info.setTsContractName(TS + "-" + info.getTsContractId() + signDate);
 				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
 				info.setTsValidDate(strToDate(signDate));
 			} else {
-				info.setApContractId(AP + "-" + contractId + signDate);
+				info.setApContractId(AP + "-" + info.getApContractId() + signDate);
 				info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
 				info.setApValidDate(strToDate(signDate));
 			}
+
+			info.setUpdatedTime(LocalDateTime.now());
+			this.updateById(info);
 		}
+	}
+
+	@Override
+	public boolean updateContractId(Long id, String contractId, String type) {
+		OrderContractInfo info = this.getById(id);
+		if (info != null) {
+			if (ContractTypeEnums.TS.getCode().equals(type)) {
+				info.setTsContractId(contractId);
+			} else {
+				info.setApContractId(contractId);
+			}
+			return this.updateById(info);
+		}
+		return false;
 	}
 
 	/**

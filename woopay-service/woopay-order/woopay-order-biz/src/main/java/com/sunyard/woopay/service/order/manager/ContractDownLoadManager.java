@@ -1,18 +1,21 @@
 package com.sunyard.woopay.service.order.manager;
 
-import cn.hutool.http.*;
-import com.alibaba.fastjson.JSONObject;
+import cn.hutool.http.Header;
+import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpResponse;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.ContractLogInfo;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
-import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
+import com.sunyard.woopay.exchange.dto.ApiReqContractDto;
 import com.sunyard.woopay.service.order.client.BestsignOpenApiClient;
 import com.sunyard.woopay.service.order.constant.FileDownloadExpt;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractDownladTypeEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
-import com.sunyard.woopay.service.order.sendMerchant.util.DateUtil;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import com.sunyard.woopay.service.order.utils.FileUtil;
 import com.sunyard.woopay.service.order.utils.HttpClientSender;
@@ -21,11 +24,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
-import java.io.*;
-import java.util.Date;
-import java.util.List;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 
 /**
@@ -110,27 +112,27 @@ public class ContractDownLoadManager {
 				String s = new String(responseBytes);
 				//String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
 
-					//json失败,说明是文件
-					InputStream inputStream = new ByteArrayInputStream(responseBytes);
-					//这里就通过用户组合同id,获取合同名称
-					OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractId, ContractTypeEnums.TS.getCode());
-					//定义保存合同的文件名称
-					String fileName =contractInfo.getTsContractName() + ".pdf";
-					//把流保存到oss默认桶的上面去
-					boolean b = ossService.upload(fileName, inputStream);
-					if (!b){
-						//上传失败
-						contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
-						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-						throw new BusinessProcessFailException(FileDownloadExpt.TS_UPLOAD_FAIL);
+				//json失败,说明是文件
+				InputStream inputStream = new ByteArrayInputStream(responseBytes);
+				//这里就通过用户组合同id,获取合同名称
+				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractId, ContractTypeEnums.TS.getCode());
+				//定义保存合同的文件名称
+				String fileName = contractInfo.getTsContractName() + ".pdf";
+				//把流保存到oss默认桶的上面去
+				boolean b = ossService.upload(fileName, inputStream);
+				if (!b) {
+					//上传失败
+					contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+					throw new BusinessProcessFailException(FileDownloadExpt.TS_UPLOAD_FAIL);
 
-					}else {
-						//上传成功，修改合同对象的下载类型，下载文件名
-						contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
-						contractInfo.setTsContractFileName(fileName);
-						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-						return true;
-					}
+				} else {
+					//上传成功，修改合同对象的下载类型，下载文件名
+					contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+					contractInfo.setTsContractFileName(fileName);
+					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+					return true;
+				}
 
 
 			} else {
@@ -144,6 +146,7 @@ public class ContractDownLoadManager {
 
 	/**
 	 * 下载转让合同组
+	 *
 	 * @param apContractId
 	 * @return
 	 */
@@ -240,6 +243,24 @@ public class ContractDownLoadManager {
 		info.setRspInfo(userObj);
 		info.setOrderId(orderId);
 		contractLogInfoManager.saveLog(info);
+	}
+
+
+	/**
+	 * 用户文件下载
+	 *
+	 * @param apiReqContractDto
+	 */
+	public R<String> downloadByOrder(ApiReqContractDto apiReqContractDto) {
+
+		log.info("查询订单合同:【{}】" + apiReqContractDto.getOrderId());
+		LambdaQueryWrapper<OrderContractInfo> wrapper = Wrappers.lambdaQuery();
+		OrderContractInfo info = orderContractInfoService.getOne(wrapper.eq(OrderContractInfo::getOrderId, apiReqContractDto.getOrderId())
+				.eq(OrderContractInfo::getCustomerId, apiReqContractDto.getCustomerId()).last("limit 1"));
+		if (info != null) {
+			return R.ok(info.getTsContractFileName());
+		}
+		return R.failed();
 	}
 
 

@@ -20,6 +20,8 @@ package com.sunyard.woopay.service.order.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderContractExpt;
 
+import java.util.List;
+
 /**
  * 异常处理表
  *
@@ -28,6 +30,9 @@ import com.sunyard.woopay.data.entity.OrderContractExpt;
  */
 public interface OrderContractExptService extends IService<OrderContractExpt> {
 
+	// 更新异常状态
 	void updateStatus(OrderContractExpt expt);
 
+	// 查询待处理的异常
+	List<OrderContractExpt> findWaitDeal();
 }

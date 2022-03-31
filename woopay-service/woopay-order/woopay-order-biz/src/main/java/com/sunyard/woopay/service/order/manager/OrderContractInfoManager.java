@@ -5,7 +5,6 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractNodeEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
-import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +34,7 @@ public class OrderContractInfoManager {
 
 	// 生成合同
 	public void signContract(String orderId) {
+
 		//生成合同记录
 		OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderId, null);
 		if (orderLogPay != null) {
@@ -59,25 +59,33 @@ public class OrderContractInfoManager {
 			dto.setOrderId(orderId);
 			dto.setOrderLogPay(orderLogPay);
 			dto.setNode(ContractNodeEnums.TS_NODE_101.getNode());
-			dto.setContractType(ContractTypeEnums.TS.getCode());
+			dto.setContractInfoId(info.getId());
+			dto.setSucc();
 			dealManager.dealWorkSpace(dto);
 			// 执行商务合同组
 			final ContractFlowDto dto2 = new ContractFlowDto();
 			dto2.setOrderId(orderId);
 			dto2.setOrderLogPay(orderLogPay);
+			dto.setContractInfoId(info.getId());
 			dto2.setNode(ContractNodeEnums.AP_NODE_201.getNode());
-			dto2.setContractType(ContractTypeEnums.AP.getCode());
+			dto.setSucc();
 			dealManager.dealWorkSpace(dto2);
 		}
 
 
 	}
 
-
 	//更新状态
-	public void updateStatus(String contractId, String type) {
+	public void updateStatus(Long contractId, String type) {
 		orderContractInfoService.updateStatus(contractId, type);
 	}
 
+	public void updateContractId(Long id, String contrarctId, String type) {
+		orderContractInfoService.updateContractId(id, contrarctId, type);
+	}
+
+	public OrderContractInfo getById(Long id) {
+		return orderContractInfoService.getById(id);
+	}
 
 }

@@ -312,5 +312,10 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping(value = "/order/eseal/bestSign")
-	R bestSign(@RequestBody BestSignReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+	R bestSign(@RequestBody BestSignReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+
+	@PostMapping(value = "/ordercontractinfo/contract/downloadByOrder")
+	R<String> downloadByOrder(@RequestBody ContractFIleReqDto apiReqContractDto, @RequestHeader(SecurityConstants.FROM) String from);
+
 }

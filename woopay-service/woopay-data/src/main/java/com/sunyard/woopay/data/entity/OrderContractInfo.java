@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.data.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
@@ -44,7 +45,7 @@ public class OrderContractInfo extends Model<OrderContractInfo> {
     /**
      * 主键
      */
-    @TableId
+    @TableId(type = IdType.AUTO)
     @ApiModelProperty(value="主键")
     private Long id;
 

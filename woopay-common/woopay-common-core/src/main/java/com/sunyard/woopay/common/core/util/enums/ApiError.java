@@ -41,7 +41,9 @@ public enum ApiError implements EnumAware {
 	LACK_QUERY_TYPE("LACK_QUERY_TYPE","必须输入查询类型(queryType)"),
 	LACK_ORGAN_ID("LACK_ORGAN_ID","必须输入机构号(organId)"),
 	LACK_TYPE("LACK_TYPE","必须输入类型(type)"),
-	LACK_AUTH_INFO("LACK_AUTH_INFO","必须输入实名认证信息(authInfo)")
+	LACK_AUTH_INFO("LACK_AUTH_INFO","必须输入实名认证信息(authInfo)"),
+
+	LACK_ORDER_ID("LACK_ORDER_ID","订单id不能为空（orderId）"),
 	;
 	private String code;
 	private String msg;
