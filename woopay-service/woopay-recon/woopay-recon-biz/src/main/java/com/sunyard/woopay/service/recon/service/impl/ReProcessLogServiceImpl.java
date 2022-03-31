@@ -79,6 +79,9 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
+	@Autowired
+	private ReProcessLogService reProcessLogService;
+
 	@Override
 	public void processLogStart(String startTime,String endTime,String billDateI) throws Exception{
 		//获取时间段
@@ -168,6 +171,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					sendMessageNotify(reProcessLog);
 				}
 			} catch (Exception e){
+				log.error("数据同步异常！！！", e);
 				String errorCode = null;
 				String errorMsge = null;
 				if (e instanceof BusinessProcessFailException) {
@@ -177,6 +181,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					errorCode ="RE_ORDER_FAILD";
 					errorMsge = e.getMessage();
 				}
+				//更新对账总进度 执行状态：失败
+				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
 				//登记异常差错记录表
 				sendMessageNotify.saveExceLog(reProcessLog,errorCode,errorMsg);
 				// 发送通知
