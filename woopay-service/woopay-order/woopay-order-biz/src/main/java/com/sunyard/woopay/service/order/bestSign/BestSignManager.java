@@ -45,7 +45,6 @@ public class BestSignManager {
 	@Autowired
 	private OssService ossService;
 
-
 	@Autowired
 	private ContractLogInfoManager contractLogInfoManager;
 
