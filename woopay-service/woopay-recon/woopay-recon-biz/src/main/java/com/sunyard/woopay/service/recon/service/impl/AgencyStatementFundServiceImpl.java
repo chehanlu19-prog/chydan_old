@@ -142,7 +142,6 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 			List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("F");
 			DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 			for(CoreOrganInfo orderDtlLog:organList){
-				//
 				QueryWrapper wrapper2 = new QueryWrapper();
 				wrapper2.eq("bill_date",billDate);
 				wrapper2.eq("organ_id",orderDtlLog.getOrganId());
@@ -152,11 +151,8 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				}
 				List<List<String>> list = new ArrayList<>();
 				List<List<String>> list1 = new ArrayList<>();
-				QueryWrapper wrapper = new QueryWrapper();
-				wrapper.eq("bill_date",billDate);
-				wrapper.eq("funder_id",orderDtlLog.getOrganId());
-				wrapper.apply("(order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id)) order by field(order_type, '01','03','02')","");
-				List<ReOrderDtlLog> funderList = reOrderDtlLogService.list(wrapper);
+
+				List<ReOrderDtlLog> funderList = reOrderDtlLogService.findReOrderDtlLog(orderDtlLog.getOrganId(), billDate);
 				String trxPayCreateTime = "";
 				//明细
 				for(ReOrderDtlLog dtlLog:funderList){

@@ -23,6 +23,8 @@ import com.sunyard.woopay.data.dto.req.ReOrderDtlLogReqDto;
 import com.sunyard.woopay.data.dto.resp.ReOrderDtlLogRespDto;
 import com.sunyard.woopay.data.entity.ReOrderDtlLog;
 
+import java.util.List;
+
 /**
  * 订单对账结果明细表
  *
@@ -34,4 +36,6 @@ public interface ReOrderDtlLogService extends IService<ReOrderDtlLog> {
     Page<ReOrderDtlLogRespDto> queryReOrderDtlErrLogList(Page page, ReOrderDtlLogReqDto bizContent);
 
 	String sumTotalAmt(String billDate);
+
+	List<ReOrderDtlLog> findReOrderDtlLog(String funderId, String billDate);
 }
