@@ -26,4 +26,8 @@ public class CustEsealQueryRespDto {
 
 	@ApiModelProperty("用户账号")
 	private String account;
+
+	@ApiModelProperty("下载状态")
+	private String downloadStatus;
 }
+

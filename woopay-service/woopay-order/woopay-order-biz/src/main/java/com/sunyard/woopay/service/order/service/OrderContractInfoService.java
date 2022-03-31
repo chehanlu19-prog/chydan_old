@@ -28,6 +28,8 @@ import org.apache.http.impl.bootstrap.HttpServer;
 
 import javax.servlet.http.HttpServletResponse;
 
+import javax.servlet.http.HttpServletResponse;
+
 /**
  * 合同订单表
  *
@@ -51,4 +53,14 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 	void downloadByContracts(String ids,HttpServletResponse response);
 
 	Page<OrderContractInfo> pageList(Page page, OrderContractDto orderContractDto);
+	void updateStatus(Long contractId, String type);
+
+	boolean updateContractId(Long id, String contractId, String type);
+
+	OrderContractInfo queryContractInfoByContractId(String contractId, String contractType);
+
+	int updateDownloadStatus(OrderContractInfo orderContractInfo);
+
+	Page<OrderContractInfo> pageInfo(Page page, String custormerId);
+
 }

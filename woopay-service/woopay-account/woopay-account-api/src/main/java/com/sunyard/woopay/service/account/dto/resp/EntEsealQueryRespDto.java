@@ -33,4 +33,7 @@ public class EntEsealQueryRespDto {
 
 	@ApiModelProperty("分账账户收款⽅编号")
 	private String acctNo;
+
+	@ApiModelProperty("下载状态")
+	private String downloadStatus;
 }

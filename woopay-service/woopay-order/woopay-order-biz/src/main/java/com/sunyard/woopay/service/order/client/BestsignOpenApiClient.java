@@ -6,25 +6,37 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.service.order.utils.HttpClientSender;
 import com.sunyard.woopay.service.order.utils.RSAUtils;
+import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 /**
  * 上上签混合云SDK客户端
  */
+@Data
+@Service
 public class BestsignOpenApiClient {
 
+	@Value("${bestSign.developerId}")
     private String developerId;
 
+	@Value("${bestSign.privateKey}")
     private String privateKey;
 
+    @Value("${bestSign.serverHost}")
     private String serverHost;
 
-    private static String urlSignParams = "?developerId=%s&rtick=%s&signType=rsa&sign=%s";
+	@Value("${bestSign.urlSignParams}")
+	private String urlSignParams;
 
-    public BestsignOpenApiClient(String developerId, String privateKey, String serverHost) {
+    //private static String urlSignParams = "?developerId=%s&rtick=%s&signType=rsa&sign=%s";
+
+/*    public BestsignOpenApiClient(String developerId, String privateKey, String serverHost) {
         this.developerId = developerId;
         this.privateKey = privateKey;
         this.serverHost = serverHost;
-    }
+    }*/
 
     /**
      * POST方法示例
@@ -48,7 +60,7 @@ public class BestsignOpenApiClient {
                                   String mobile, String identity, String identityType,
                                   String contactMail, String contactMobile, String province,
                                   String city, String address) throws Exception {
-        String host = this.serverHost;
+        String host = serverHost;
         String method = "/user/reg/";
 
         // 组装请求参数，作为requestbody

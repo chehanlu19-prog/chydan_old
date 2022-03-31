@@ -57,7 +57,7 @@ export function putObj(obj) {
 //资方-查协议
 export function queryByFunder(query) {
   return request({
-    url: '/order/contract/queryByFunder',
+    url: '/order/ordercontractinfo/queryByFunder',
     method: 'get',
     params: query
   })
@@ -66,7 +66,7 @@ export function queryByFunder(query) {
 //商户-查协议
 export function queryByMerchant(query) {
   return request({
-    url: '/order/contract/queryByMerchant',
+    url: '/order/ordercontractinfo/queryByMerchant',
     method: 'get',
     params: query
   })

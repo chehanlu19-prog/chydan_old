@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletResponse;
+
 /**
  * @Description
  * @Author : zyf
@@ -123,20 +125,25 @@ public class ExchangeApiController {
     @Qualifier(value = "queryRepayResultService")
     private AbstractCommonReqService queryRepayResultService;
 
+    @Autowired
+	private ContractManager  contractManager;
 
-    /**
-     * 支付订单预创建
-     *
-     * @param reqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiSign
-    @PostMapping(value = "order/pay/precreate")
-    public ApiRespDto<String> preOrderCreate(@RequestBody ApiReqDto<PrecreatePayOrderReqDto> reqDto) throws Exception {
-        log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
-        return prePayOrderManager.preOrderCreate(reqDto, reqDto.getContent());
-    }
+	@Autowired
+	private UserContractManager userContractManager;
+
+	/**
+	 * 支付订单预创建
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "order/pay/precreate")
+	public ApiRespDto<String> preOrderCreate(@RequestBody ApiReqDto<PrecreatePayOrderReqDto> reqDto) throws Exception {
+		log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
+		return prePayOrderManager.preOrderCreate(reqDto, reqDto.getContent());
+	}
 
     /**
      * 支付订单调整
@@ -514,5 +521,34 @@ public class ExchangeApiController {
         return queryRepayResultService.service(reqDto);
     }
 
+	/**
+	 * 用户合同查询
+	 *
+	 * @param reqDto ApiReqDto请求报文头<UserContractQueryReqDto请求报文体>
+	 * @return
+	 *
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/contract/queryByUser")
+	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
+		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
+		//return contractManager.userContractQuery(reqDto.getContent());
+		//todo
+		return  null;
+	}
+
+	/**
+	 * 用户文件下载
+	 *
+	 * @param response
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "order/contract/downloadByOrder")
+	public void downloadByOrder(@RequestBody ApiReqDto<ApiReqContractDto> apiReqDto, HttpServletResponse response) {
+
+		userContractManager.downloadByOrder(apiReqDto.getContent(), response);
+	}
 
 }

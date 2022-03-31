@@ -2,11 +2,13 @@ package com.sunyard.woopay.service.account.manager;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
@@ -25,6 +27,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import javax.servlet.http.HttpServletResponse;
+import java.io.*;
+import java.net.URLEncoder;
 
 /**
  * @description:电子签章管理类
@@ -47,6 +53,9 @@ public class EntEsealManager {
 	@Autowired
 	private WoopayOrderFeign woopayOrderFeign;
 
+	@Autowired
+	private OssService ossService;
+
 	@Value("${bestSign.entRegUrl}")
 	private String userRegUrl;
 
@@ -58,6 +67,9 @@ public class EntEsealManager {
 
 	@Value("${bestSign.getCertInfoUrl}")
 	private String getCertInfoUrl;
+
+	@Value("${bestSign.tempDir}")
+	private String tempDir;
 
 	/**
 	 * 注册企业用户并申请证书
@@ -72,7 +84,7 @@ public class EntEsealManager {
 			//查询企业信息
 			CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
 			BeanUtils.copyProperties(reqDto,coreOrganQueryDto);
-			R<CoreOrganResultDto> organInfo = coreFeign.queryOrganInfo(coreOrganQueryDto);
+			R<CoreOrganResultDto> organInfo = coreFeign.queryOrganInfo(coreOrganQueryDto, SecurityConstants.FROM_IN);
 			if(organInfo.isFail() || null == organInfo.getData()){
 				return R.failed("查询企业信息失败");
 			}
@@ -102,6 +114,7 @@ public class EntEsealManager {
 			if(null != acctEsealEntInfo){
 				if(CertApplyStatusEnum.ACTIVED.getCode().equals(acctEsealEntInfo.getApplyStatus())){
 					log.info("该企业证书已经申请成功！");
+					entEsealQueryRespDto.setDownloadStatus(acctEsealEntInfo.getDownloadStatus());
 					return R.ok(entEsealQueryRespDto);
 				}
 			}else{
@@ -137,12 +150,12 @@ public class EntEsealManager {
 			BestSignReqDto bestSignReqDto = new BestSignReqDto();
 			bestSignReqDto.setRequestUrl(userRegUrl);
 			bestSignReqDto.setRequestBody((JSONObject) JSONObject.toJSON(entEsealRegDto));
-			R bestSignResp = woopayOrderFeign.bestSign(bestSignReqDto);
+			R bestSignResp = woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
 			if(bestSignResp.isFail() || null == bestSignResp.getData()){
 				//更新企业电子签章信息--申请失败
 				entEsealInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
 				acctEsealEntInfoService.updateById(entEsealInfo);
-				return R.failed("注册企业用户并申请证书调上上签接口失败");
+				return R.failed(bestSignResp.getMsg());
 			}
 			log.info("注册企业用户并申请证书返回taskId【{}】",bestSignResp.getData());
 			BestSignRespDto bestSignRespDto = ConvertUtils.convertData(bestSignResp.getData(), BestSignRespDto.class);
@@ -153,6 +166,7 @@ public class EntEsealManager {
 			if(applyCertStatus.isFail()){
 				return R.failed(applyCertStatus.getMsg());
 			}
+			entEsealQueryRespDto.setDownloadStatus(entEsealInfo.getDownloadStatus());
 			return R.ok(entEsealQueryRespDto);
 		}catch (Exception e){
 			log.info("查询个人用户申请证书信息异常",e);
@@ -177,12 +191,12 @@ public class EntEsealManager {
 				bestSignReqDto.setRequestUrl(applyCertStatusUrl);
 				bestSignReqDto.setRequestBody(requestBody);
 				log.info("证书异步申请状态查入参{}"+bestSignReqDto);
-				R queryApplyStatus = woopayOrderFeign.bestSign(bestSignReqDto);
+				R queryApplyStatus = woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
 				if(queryApplyStatus.isFail()|| null == queryApplyStatus.getData()){
 					//更新企业电子签章信息--申请失败
 					acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
 					acctEsealEntInfoService.updateById(acctEsealEntInfo);
-					return R.failed("证书异步申请状态查询失败");
+					return R.failed(queryApplyStatus.getMsg());
 				}
 				log.info("证书异步申请状态查询出参{}"+queryApplyStatus.getData());
 				bestSignRespDto = ConvertUtils.convertData(queryApplyStatus.getData(), BestSignRespDto.class);
@@ -193,7 +207,6 @@ public class EntEsealManager {
 					Thread.sleep(500);
 					continue;
 				}
-
 				//申请失败，失败重试，无效申请
 				if("-1".equals(bestSignRespDto.getStatus()) || "4".equals(bestSignRespDto.getStatus())
 						||"6".equals(bestSignRespDto.getStatus())){
@@ -204,10 +217,10 @@ public class EntEsealManager {
 				requestBody1.put("account",acctEsealEntInfo.getApplyId());
 				bestSignReqDto.setRequestUrl(getCertInfoUrl);
 				bestSignReqDto.setRequestBody(requestBody1);
-				R getCertInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto);
+				R getCertInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
 				log.info("调上上签查询证书编号出参{}"+getCertInfoResp);
 				if(getCertInfoResp.isFail() || null == getCertInfoResp.getData()){
-					return R.failed("查询证书编号失败");
+					return R.failed("查询证书编号失败{}"+getCertInfoResp.getMsg());
 				}
 				bestSignRespDto = ConvertUtils.convertData(getCertInfoResp.getData(), BestSignRespDto.class);
 
@@ -218,10 +231,10 @@ public class EntEsealManager {
 				log.info("调上上签获取证书详细信息入参{}"+certInfoReqDto);
 				bestSignReqDto.setRequestUrl(certInfoUrl);
 				bestSignReqDto.setRequestBody((JSONObject) JSONObject.toJSON(certInfoReqDto));
-				R certInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto);
+				R certInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
 				log.info("调上上签获取证书详细信息出参{}"+certInfoResp);
 				if(certInfoResp.isFail() || null == certInfoResp.getData()){
-					return R.failed("获取证书详细信息失败");
+					return R.failed("获取证书详细信息失败"+certInfoResp.getMsg());
 				}
 				bestSignRespDto = ConvertUtils.convertData(certInfoResp.getData(), BestSignRespDto.class);
 				//更新签章信息
@@ -242,4 +255,57 @@ public class EntEsealManager {
 			return R.failed("证书异步申请状态查询异常");
 		}
 	}
+
+	/**
+	 * 前端下载企业签章
+	 */
+	public void downloadEntEseal(String account, HttpServletResponse response){
+		try{
+			log.info("前端下载企业签章入参:【{}】"+account);
+
+			//查询企业电子签章信息
+			QueryWrapper entEseal = new QueryWrapper();
+			entEseal.eq("user_id",account);
+			AcctEsealEntInfo acctEsealEntInfo = acctEsealEntInfoService.getOne(entEseal);
+			if(null == acctEsealEntInfo){
+				log.error("查询企业电子签章信息失败");
+				return;
+			}
+			if(CertDownloadStatusEnum.DOWNLOAD.getCode().equals(acctEsealEntInfo.getDownloadStatus())){
+				log.info("该签章已从上上签下载，直接去oss中下载");
+			}else if(CertDownloadStatusEnum.SIDNED.getCode().equals(acctEsealEntInfo.getDownloadStatus()) ||
+					CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode().equals(acctEsealEntInfo.getDownloadStatus())){
+				log.info("该签章已生成，还未从上上签下载或下载失败，需要先去上上签下载");
+				//从上上签下载签章图片至oss服务器
+				R downloadResp = woopayOrderFeign.signatureImageDownload(account);
+				if(downloadResp.isFail() || !(boolean) downloadResp.getData()){
+					log.info("{}下载签章上传至oss服务器失败",account);
+					return;
+				}
+			}else{
+				log.info("该证书未生成签章，不可下载");
+				return;
+			}
+			File entEsealFile = ossService.download(account+"_sign.png",tempDir);
+			InputStream fis = new BufferedInputStream(new FileInputStream(entEsealFile));
+			byte[] buffer = new byte[fis.available()];
+			fis.read(buffer);
+
+			response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(entEsealFile.getName(), "UTF-8"));
+			response.setHeader("Content-Length", "" + entEsealFile.length());
+			response.setContentType("application/octet-stream");
+
+			OutputStream oStream = new BufferedOutputStream(response.getOutputStream());
+			oStream.write(buffer);
+			oStream.flush();
+			oStream.close();
+			fis.close();
+			boolean delete = entEsealFile.delete();
+			log.info("删除文件-------{},{}", entEsealFile.getName(), delete);
+		}catch (Exception e){
+			log.info("前端下载企业签章异常",e);
+		}
+	}
+
+
 }

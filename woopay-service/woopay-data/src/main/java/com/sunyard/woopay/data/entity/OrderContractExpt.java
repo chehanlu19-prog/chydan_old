@@ -76,7 +76,7 @@ public class OrderContractExpt extends Model<OrderContractExpt> {
      * 合同id
      */
     @ApiModelProperty(value="合同id")
-    private String contractId;
+    private Long contractId;
 
     /**
      * 订单id

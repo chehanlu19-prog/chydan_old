@@ -19,6 +19,8 @@ package com.sunyard.woopay.service.order.controller;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.exchange.dto.ApiReqContractDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -28,12 +30,16 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
-import com.sunyard.woopay.service.order.service.OrderContractInfoService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
+import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.service.order.manager.ContractDownLoadManager;
+import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
@@ -47,7 +53,7 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/contract" )
+@RequestMapping("/ordercontractinfo" )
 @Api(value = "contract", tags = "合同订单表管理")
 public class OrderContractInfoController {
 
@@ -178,4 +184,5 @@ public class OrderContractInfoController {
     public void downloadByContracts(@RequestBody OrderContractDto orderContractDto, HttpServletResponse httpResponse) {
         orderContractInfoService.downloadByContracts(orderContractDto.getIds(),httpResponse);
     }
+
 }

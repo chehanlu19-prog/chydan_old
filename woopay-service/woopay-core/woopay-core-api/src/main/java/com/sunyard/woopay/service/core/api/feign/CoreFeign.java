@@ -102,5 +102,5 @@ public interface CoreFeign {
 	 * @return
 	 */
 	@PostMapping(value = "/coreInnerInvoke/query/organInfo")
-	R<CoreOrganResultDto> queryOrganInfo(@RequestBody CoreOrganQueryDto queryDto);
+	R<CoreOrganResultDto> queryOrganInfo(@RequestBody CoreOrganQueryDto queryDto,@RequestHeader(SecurityConstants.FROM) String from);
 }

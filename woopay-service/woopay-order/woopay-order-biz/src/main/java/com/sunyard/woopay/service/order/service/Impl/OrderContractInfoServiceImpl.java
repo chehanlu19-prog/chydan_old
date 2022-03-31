@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -228,10 +229,6 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
         return baseMapper.selectPage(page,queryWrapper);
     }
 
-    private LocalDateTime strToDate(String date) {
-        return LocalDateTime.parse(date, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-    }
-
     /**
      * 生成ZIP压缩文件
      *
@@ -263,4 +260,88 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
         return zipFileName;
     }
+
+	@Override
+	public void updateStatus(Long contractInfoId, String type) {
+
+		String signDate = DateUtils.getDateTime();
+		OrderContractInfo info = this.getById(contractInfoId);
+		if (info != null) {
+			if (ContractTypeEnums.TS.getCode().equals(type)) {
+				info.setTsContractName(TS + "-" + info.getTsContractId() + signDate);
+				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
+				info.setTsValidDate(strToDate(signDate));
+			} else {
+				info.setApContractId(AP + "-" + info.getApContractId() + signDate);
+				info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
+				info.setApValidDate(strToDate(signDate));
+			}
+
+			info.setUpdatedTime(LocalDateTime.now());
+			this.updateById(info);
+		}
+	}
+
+	@Override
+	public boolean updateContractId(Long id, String contractId, String type) {
+		OrderContractInfo info = this.getById(id);
+		if (info != null) {
+			if (ContractTypeEnums.TS.getCode().equals(type)) {
+				info.setTsContractId(contractId);
+			} else {
+				info.setApContractId(contractId);
+			}
+			return this.updateById(info);
+		}
+		return false;
+	}
+
+	/**
+	 * 根据合同id查询合同名称
+	 *
+	 * @param contractId   合同id
+	 * @param contractType 合同类型
+	 * @return
+	 */
+	@Override
+	public OrderContractInfo queryContractInfoByContractId(String contractId, String contractType) {
+		QueryWrapper<OrderContractInfo> wrapper = new QueryWrapper<>();
+		if (ContractTypeEnums.TS.getCode().equalsIgnoreCase(contractType)) {
+			wrapper.eq("ts_contract_id", contractId);
+		}else if (ContractTypeEnums.AP.getCode().equalsIgnoreCase(contractType)){
+			wrapper.eq("ap_contract_id",contractId);
+		}
+		OrderContractInfo contractInfo = this.getOne(wrapper);
+		return contractInfo;
+	}
+
+	@Override
+	public int updateDownloadStatus(OrderContractInfo orderContractInfo) {
+
+		int i = baseMapper.updateById(orderContractInfo);
+		return i;
+	}
+
+	/**
+	 * 用户合同列表分页查询
+	 * @param page
+	 * @param custormerId 用户号
+	 * @return
+	 */
+	@Override
+	public Page<OrderContractInfo> pageInfo(Page page,String custormerId) {
+
+
+
+		// eq相等   ne、neq不相等，   gt大于， lt小于 gte、ge大于等于   lte、le 小于等于
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("customer_id",custormerId);
+		queryWrapper.orderByDesc("created_time");
+		return baseMapper.selectPage(page,queryWrapper);
+	}
+
+
+	private LocalDateTime strToDate(String date) {
+		return LocalDateTime.parse(date, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+	}
 }

@@ -402,7 +402,7 @@ export default {
         this.buttonloading1 = true;
       }
       if (row.id) {
-        await this.downBlobFilePost('/order/contract/DownloadByContract', {id: row.id})
+        await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContract', {id: row.id})
         row.loading = false
       }
     },
@@ -420,7 +420,7 @@ export default {
       const data = {
         ids: ids.join(","),  // 把数组以字符串拼接起来，用逗号隔开
       };
-      await this.downBlobFilePost('/order/contract/DownloadByContracts', data)
+      await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContracts', data)
             this.buttonloading1 = false
     },
 

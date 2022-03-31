@@ -215,7 +215,7 @@ public interface AccountServiceFeign {
 	 * @return
 	 */
 	@PostMapping("/acctesealentinfo/query")
-	R<EntEsealQueryRespDto> entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto);
+	R<EntEsealQueryRespDto> entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
 	 * 查询所有未下载签章图片的企业信息
@@ -236,6 +236,6 @@ public interface AccountServiceFeign {
 	 * @return
 	 */
 	@PostMapping("/acctesealentinfo/update")
-	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto);
+	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 }
