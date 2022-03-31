@@ -241,7 +241,7 @@ public interface WoopayOrderFeign {
     /**
      * 通过还款计划查询员订单信息
      *
-     * @param pageQueryRecon
+     * @param
      * @return
      */
     @PostMapping(value = "/ord/pay/query/repay/plan")
