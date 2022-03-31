@@ -21,16 +21,22 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.ReconProgressEnum;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
-import com.sunyard.woopay.data.entity.*;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.ReOrderPlatData;
+import com.sunyard.woopay.data.entity.ReProcessDtlLog;
+import com.sunyard.woopay.data.entity.ReProcessLog;
 import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.mapper.ReProcessLogMapper;
 import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
-import com.sunyard.woopay.service.recon.service.*;
+import com.sunyard.woopay.service.recon.service.ReGalleryPlatDataService;
+import com.sunyard.woopay.service.recon.service.ReOrderPlatDataService;
+import com.sunyard.woopay.service.recon.service.ReProcessDtlLogService;
+import com.sunyard.woopay.service.recon.service.ReProcessLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -43,7 +49,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 对账进度表
@@ -79,12 +88,15 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
+	@Autowired
+	private ReProcessLogService reProcessLogService;
+
 	@Override
 	public void processLogStart(String startTime,String endTime,String billDateI) throws Exception{
 		//获取时间段
 		List<Date> dateList = new ArrayList<>();
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-		if(!"".equals(billDateI)){
+		if(StringUtils.isNotEmpty(billDateI)){
 			if(!billDateI.matches(reg())){
 				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
 			}
@@ -168,6 +180,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					sendMessageNotify(reProcessLog);
 				}
 			} catch (Exception e){
+				log.error("数据同步异常！！！", e);
 				String errorCode = null;
 				String errorMsge = null;
 				if (e instanceof BusinessProcessFailException) {
@@ -177,6 +190,8 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 					errorCode ="RE_ORDER_FAILD";
 					errorMsge = e.getMessage();
 				}
+				//更新对账总进度 执行状态：失败
+				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
 				//登记异常差错记录表
 				sendMessageNotify.saveExceLog(reProcessLog,errorCode,errorMsg);
 				// 发送通知
