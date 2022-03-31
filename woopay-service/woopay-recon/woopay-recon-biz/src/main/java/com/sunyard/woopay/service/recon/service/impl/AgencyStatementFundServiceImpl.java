@@ -155,7 +155,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				QueryWrapper wrapper = new QueryWrapper();
 				wrapper.eq("bill_date",billDate);
 				wrapper.eq("funder_id",orderDtlLog.getOrganId());
-				wrapper.apply("(order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))","");
+				wrapper.apply("(order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id)) order by field(order_type, '01','03','02')","");
 				List<ReOrderDtlLog> funderList = reOrderDtlLogService.list(wrapper);
 				String trxPayCreateTime = "";
 				//明细
@@ -211,13 +211,21 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 					}
 					//还款金额
 					if("03".equals(dtlLog.getOrderType())){
-						funderLists.add(dtlLog.getOrderSumAmt().toString());
+						if(null!=dtlLog.getOrderSumAmt() && dtlLog.getOrderSumAmt().compareTo(BigDecimal.ZERO)==1){
+							funderLists.add(dtlLog.getOrderSumAmt().toString());
+						} else {
+							funderLists.add("0.00");
+						}
 					} else {
 						funderLists.add("0.00");
 					}
 					//商家退款金额
 					if("02".equals(dtlLog.getOrderType())){
-						funderLists.add(dtlLog.getFunderPayAmt().toString());
+						if(null!=dtlLog.getFunderPayAmt() && dtlLog.getFunderPayAmt().compareTo(BigDecimal.ZERO)==1){
+							funderLists.add(dtlLog.getFunderPayAmt().toString());
+						} else {
+							funderLists.add("0.00");
+						}
 					} else {
 						funderLists.add("0.00");
 					}
