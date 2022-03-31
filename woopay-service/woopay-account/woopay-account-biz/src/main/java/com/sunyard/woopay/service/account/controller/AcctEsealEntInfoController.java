@@ -21,6 +21,7 @@ import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
@@ -28,16 +29,15 @@ import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
 import com.sunyard.woopay.service.account.manager.EntEsealManager;
 import com.sunyard.woopay.service.account.service.AcctEsealEntInfoService;
-import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -186,5 +186,17 @@ public class AcctEsealEntInfoController {
 			return R.failed("未查询到申请证书编号，更新企业签章信息失败");
 		}
 		return R.ok(acctEsealEntInfoService.updateEntEseal(reqDto));
+	}
+
+	/**
+	 * 下载企业签章
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "下载企业签章", notes = "下载企业签章")
+	@PostMapping( value = "/eseal/download" )
+	@ParamVerify
+	public void downloadEntEseal(@RequestParam("account") String account, HttpServletResponse httpResponse) {
+		log.info("下载企业签章");
+		esealManager.downloadEntEseal(account,httpResponse);
 	}
 }
