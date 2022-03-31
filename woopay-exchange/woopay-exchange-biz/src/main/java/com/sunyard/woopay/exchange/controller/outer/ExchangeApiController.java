@@ -109,6 +109,9 @@ public class ExchangeApiController {
     @Autowired
     private PreStaticPayOrderManager preOrderCreateStatic;
 
+	@Autowired
+	private QuerySubscribeManager querySubscribeManager;
+
     @Autowired
     @Qualifier(value = "queryPayOrderInfoService")
     private AbstractCommonReqService queryPayOrderInfoService;
@@ -200,6 +203,20 @@ public class ExchangeApiController {
         log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
         return subscribeManager.subscribe(reqDto.getContent());
     }
+
+	/**
+	 * 查询订阅通知
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "wechat/subscribe/queryByUser")
+	public ApiRespDto<String> querySubscribe(@RequestBody ApiReqDto<QuerySubscribeDto> reqDto) {
+		log.info("订阅通知查询请求参数:{}", JSON.toJSON(reqDto));
+		return querySubscribeManager.querySubscribe(reqDto.getContent());
+	}
 
     /**
      * 支付订单查询-SDK
