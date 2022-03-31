@@ -17,11 +17,13 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
+import com.sunyard.woopay.common.core.exception.BizException;
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.OssProperties;
 import com.sunyard.woopay.common.oss.service.OssService;
@@ -29,7 +31,8 @@ import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
-import com.sunyard.woopay.service.order.dto.ContractRespDto;
+import com.sunyard.woopay.service.order.dto.OrderContractDto;
+import com.sunyard.woopay.service.order.dto.resp.ContractRespDto;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
@@ -45,6 +48,7 @@ import java.net.URLEncoder;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 合同订单表
@@ -98,12 +102,14 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
     }
 
     @Override
-    public Rresult downloadByContract(String id, HttpServletResponse response) {
+    public void downloadByContract(Long id, HttpServletResponse response) {
         ContractRespDto contractDto=new ContractRespDto();
         WoopayUser woopayUser= SecurityUtils.getUser();
         OrderContractInfo orderContractInfo = baseMapper.selectById(id);
-        String zipFileName=contractZipFile(orderContractInfo,woopayUser.getOrganId(),contractTempDir);
-//		if()
+        if(StringUtils.isEmpty(orderContractInfo.getApContractFileName())||StringUtils.isEmpty(orderContractInfo.getTsContractFileName())){
+            throw new BizException(BizDealError.SYS_FILE_ISEMPTY.getCode(),BizDealError.SYS_FILE_ISEMPTY.getMsg());
+        }
+        String zipFileName=contractZipFile(orderContractInfo,woopayUser.getOrganName(),contractTempDir);
         InputStream fis = null;
         // 1.生成ZIP文件
         File file = new File(zipFileName);
@@ -117,24 +123,20 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
             response.setHeader("Content-Length", "" + file.length());
             response.setContentType("application/octet-stream");
 
-            OutputStream oStream = new BufferedOutputStream(response.getOutputStream());
+            OutputStream oStream =new BufferedOutputStream(response.getOutputStream()) ;
             oStream.write(buffer);
             oStream.flush();
             oStream.close();
-
             fis.close();
 
             boolean delete = file.delete();
             log.info("删除文件-------{},{}", file.getName(), delete);
-            contractDto.setResult("S");
-            contractDto.setPdfStream(oStream);
-            return Rresult.ok(contractDto);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
-            return Rresult.failed("SYS_ERROR");
+            throw new BizException(BizDealError.ALL_SYS_ERROR.getCode(),BizDealError.ALL_SYS_ERROR.getMsg());
         } catch (IOException e) {
             e.printStackTrace();
-            return Rresult.failed("SYS_ERROR");
+            throw new BizException(BizDealError.ALL_SYS_ERROR.getCode(),BizDealError.ALL_SYS_ERROR.getMsg());
         } finally {
             if (fis != null) {
                 try {
@@ -147,8 +149,83 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
     }
 
     @Override
-    public void downloadByContracts(String id) {
+    public void downloadByContracts(String ids,HttpServletResponse response) {
+        WoopayUser woopayUser= SecurityUtils.getUser();
+        String[] idss=ids.split(",");
+        QueryWrapper<OrderContractInfo> queryWrapper=new QueryWrapper<>();
+        queryWrapper.in("id",idss);
+        List<OrderContractInfo> orderContractInfoList=baseMapper.selectList(queryWrapper);
+        ArrayList<File> temFileList = new ArrayList<>();
+        for(OrderContractInfo orderContractInfo:orderContractInfoList){
+            String tempZip=contractZipFile(orderContractInfo,woopayUser.getOrganName(),contractTempDir);
+            File zipFile=new File(tempZip);
+            temFileList.add(zipFile);
+        }
+        // 2.打包zip文件
+        String zipFileName = contractTempDir + File.separator  + woopayUser.getOrganName() + ".zip";
+        try {
+            ZipUtils.genZip(temFileList, zipFileName);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        // 1.生成ZIP文件
+        InputStream fis = null;
+        File file = new File(zipFileName);
+        try {
+            fis = new BufferedInputStream(new FileInputStream(file));
+            byte[] buffer = new byte[fis.available()];
+            fis.read(buffer);
 
+            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(file.getName(), "UTF-8"));
+            response.setHeader("Content-Length", "" + file.length());
+            response.setContentType("application/octet-stream");
+
+            OutputStream oStream =new BufferedOutputStream(response.getOutputStream()) ;
+            oStream.write(buffer);
+            oStream.flush();
+            oStream.close();
+            fis.close();
+
+            boolean delete = file.delete();
+            log.info("删除文件-------{},{}", file.getName(), delete);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+            throw new BizException(BizDealError.ALL_SYS_ERROR.getCode(),BizDealError.ALL_SYS_ERROR.getMsg());
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new BizException(BizDealError.ALL_SYS_ERROR.getCode(),BizDealError.ALL_SYS_ERROR.getMsg());
+        } finally {
+            if (fis != null) {
+                try {
+                    fis.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
+    }
+
+    @Override
+    public Page<OrderContractInfo> pageList(Page page, OrderContractDto orderContractDto) {
+        QueryWrapper<OrderContractInfo> queryWrapper=new QueryWrapper<>();
+        queryWrapper.eq(orderContractDto.getFunderId()!=null,"funder_id",orderContractDto.getFunderId())
+                .eq(orderContractDto.getMerchantId()!=null,"merchant_id",orderContractDto.getMerchantId())
+                .eq(orderContractDto.getOrderId()!=null,"order_id",orderContractDto.getOrderId())
+                .eq(orderContractDto.getOutOrderId()!=null,"out_order_id",orderContractDto.getOutOrderId()).orderByDesc("id");
+//        if(s)
+        if (orderContractDto.getStartTime() != null && orderContractDto.getStartTime().size() == 2) {
+            if (StringUtils.isNotEmpty(orderContractDto.getStartTime().get(0)) && orderContractDto.getStartTime().get(0).length() >= 10) {
+                String afterDate = orderContractDto.getStartTime().get(0).substring(0, 10);
+                queryWrapper.ge("DATE_FORMAT(created_time,'%Y-%m-%d')", afterDate);
+            }
+            if (StringUtils.isNotEmpty(orderContractDto.getStartTime().get(1)) && orderContractDto.getStartTime().get(1).length() >= 10) {
+                String beforeDate = orderContractDto.getStartTime().get(1).substring(0, 10);
+                queryWrapper.le("DATE_FORMAT(created_time,'%Y-%m-%d')", beforeDate);
+            }
+        }
+
+        return baseMapper.selectPage(page,queryWrapper);
     }
 
     private LocalDateTime strToDate(String date) {
@@ -168,11 +245,15 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
         ArrayList<File> temFileList = new ArrayList<>();
 
         if (StringUtils.isNotEmpty(orderContractInfo.getTsBucketName()) && StringUtils.isNotEmpty(orderContractInfo.getTsContractFileName())) {
-            File tempFile = ossService.download(orderContractInfo.getTsBucketName(), temFolder);
-            ossService.download(orderContractInfo.getTsBucketName(), orderContractInfo.getTsContractFileName(), temFolder);
+            File tempFile = ossService.download(orderContractInfo.getTsContractFileName(), temFolder);
+//            ossService.download(orderContractInfo.getTsBucketName(), orderContractInfo.getTsContractFileName(), temFolder);
             temFileList.add(tempFile);
         }
-
+        if (StringUtils.isNotEmpty(orderContractInfo.getApBucketName()) && StringUtils.isNotEmpty(orderContractInfo.getApContractFileName())) {
+            File tempFile = ossService.download(orderContractInfo.getApContractFileName(), temFolder);
+//            ossService.download(orderContractInfo.getApBucketName(), orderContractInfo.getApContractFileName(), temFolder);
+            temFileList.add(tempFile);
+        }
         // 2.打包zip文件
         try {
             ZipUtils.genZip(temFileList, zipFileName);

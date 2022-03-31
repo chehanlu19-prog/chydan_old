@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.dto;
+package com.sunyard.woopay.service.order.dto.resp;
 
 import lombok.Data;
 

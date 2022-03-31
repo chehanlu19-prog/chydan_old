@@ -21,6 +21,8 @@ import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * 合同订单表
  *
@@ -30,4 +32,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface OrderContractInfoMapper extends WoopayBaseMapper<OrderContractInfo> {
 
+    List<OrderContractInfo> listByIds(List<String> ids);
 }

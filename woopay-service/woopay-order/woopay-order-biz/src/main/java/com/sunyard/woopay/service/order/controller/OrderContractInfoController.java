@@ -20,9 +20,14 @@ package com.sunyard.woopay.service.order.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
+import com.sunyard.woopay.service.order.dto.OrderContractDto;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
@@ -31,6 +36,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -41,8 +47,8 @@ import java.util.List;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/ordercontractinfo" )
-@Api(value = "ordercontractinfo", tags = "合同订单表管理")
+@RequestMapping("/contract" )
+@Api(value = "contract", tags = "合同订单表管理")
 public class OrderContractInfoController {
 
     private final OrderContractInfoService orderContractInfoService;
@@ -128,26 +134,48 @@ public class OrderContractInfoController {
     /**
      * 分页查询-资方-查协议
      * @param page 分页对象
-     * @param orderContractInfo 合同订单表
+     * @param orderContractDto 合同订单表
      * @return
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/contract/queryByFunder" )
+    @GetMapping("/queryByFunder" )
     @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_view')" )
-    public R queryByFunder(Page page, OrderContractInfo orderContractInfo) {
-        return R.ok(orderContractInfoService.page(page, Wrappers.query(orderContractInfo)));
+    public R queryByFunder(Page page, OrderContractDto orderContractDto) {
+        return R.ok( R.ok(orderContractInfoService.pageList(page, orderContractDto)));
     }
 
     /**
      * 分页查询-商户-查协议
      * @param page 分页对象
-     * @param orderContractInfo 合同订单表
+     * @param orderContractDto 合同订单表
      * @return
      */
     @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/contract/queryByMerchant" )
+    @GetMapping("/queryByMerchant" )
     @PreAuthorize("@pms.hasPermission('order_ordercontractinfo_view')" )
-    public R queryByMerchant(Page page, OrderContractInfo orderContractInfo) {
-        return R.ok(orderContractInfoService.page(page, Wrappers.query(orderContractInfo)));
+    public R queryByMerchant(Page page, OrderContractDto orderContractDto) {
+        return R.ok(orderContractInfoService.pageList(page, orderContractDto));
+    }
+
+    /**
+     * 下载合同文件单个
+     * @param orderContractInfo
+     * @param httpResponse
+     */
+    @ApiOperation(value = "下载合同文件",notes = "下载合同文件")
+    @PostMapping("/DownloadByContract")
+    public void downloadByContract(@RequestBody OrderContractInfo orderContractInfo, HttpServletResponse httpResponse) {
+        orderContractInfoService.downloadByContract(orderContractInfo.getId(),httpResponse);
+    }
+
+    /**
+     * 下载合同文件-批量
+     * @param orderContractDto
+     * @param httpResponse
+     */
+    @ApiOperation(value = "下载合同文件",notes = "下载合同文件")
+    @PostMapping("/DownloadByContracts")
+    public void downloadByContracts(@RequestBody OrderContractDto orderContractDto, HttpServletResponse httpResponse) {
+        orderContractInfoService.downloadByContracts(orderContractDto.getIds(),httpResponse);
     }
 }
