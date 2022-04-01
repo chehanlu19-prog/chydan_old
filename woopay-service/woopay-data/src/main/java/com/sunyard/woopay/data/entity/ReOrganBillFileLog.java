@@ -151,4 +151,16 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
 
+    /**
+     * 退款备付金额
+     */
+    @ApiModelProperty(value="退款备付金额")
+    private BigDecimal preRefundAmt;
+
+	/**
+	 * 商家实收净额
+	 */
+	@ApiModelProperty(value="商家实收净额")
+	private BigDecimal actualNetAmt;
+
 }

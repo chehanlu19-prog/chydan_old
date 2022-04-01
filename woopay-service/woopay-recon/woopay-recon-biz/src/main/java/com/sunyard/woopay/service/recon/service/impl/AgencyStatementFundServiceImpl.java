@@ -352,7 +352,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 		robFLog.setRefundCnt(String.valueOf(refundCnt));
 		robFLog.setPayAmt(reStatisticsFund.getFunderPayAmt());
 		robFLog.setRefundAmt(reStatisticsFund.getMchRefundAmt());
-		robFLog.setActAmt(reStatisticsFund.getFunderPayTotalAmt());
+		robFLog.setActualAmt(reStatisticsFund.getFunderPayTotalAmt());
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}
