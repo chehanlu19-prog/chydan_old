@@ -30,6 +30,7 @@ import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
+import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -47,7 +48,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
-import java.sql.Wrapper;
 import java.util.List;
 
 /**
@@ -66,6 +66,9 @@ public class OrderContractInfoController {
 
 	@Autowired
 	private TsContractManager tsContractManager;
+
+	@Autowired
+	private ContractDownLoadManager contractDownLoadManager;
 
 	/**
 	 * 分页查询
@@ -203,6 +206,7 @@ public class OrderContractInfoController {
 		orderContractInfoService.downloadByContracts(orderContractDto.getIds(), httpResponse);
 	}
 
+
 	/**
 	 * 根据用户id,查询用户的分期合同列表
 	 *
@@ -216,9 +220,15 @@ public class OrderContractInfoController {
 		return r;
 	}
 
+	@Inner(value = false)
+	@PostMapping(value = "/contract/downloadByOrder")
+	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto) {
+		return contractDownLoadManager.downloadByOrder(apiReqContractDto);
+	}
+
 	@Inner(false)
 	@PostMapping(value = "/contract/downloadByContract")
-	R downloadByContract(@RequestBody TsContractReqDto tsContractReqDto, @RequestHeader(SecurityConstants.FROM) String from) {
+	R<String> downloadByContract(@RequestBody TsContractReqDto tsContractReqDto, @RequestHeader(SecurityConstants.FROM) String from) {
 
 		return tsContractManager.tsContractDownload(tsContractReqDto);
 	}
