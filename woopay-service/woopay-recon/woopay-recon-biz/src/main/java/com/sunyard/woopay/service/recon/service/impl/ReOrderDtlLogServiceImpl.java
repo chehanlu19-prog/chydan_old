@@ -25,6 +25,8 @@ import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
 import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * 订单对账结果明细表
  *
@@ -40,7 +42,12 @@ public class ReOrderDtlLogServiceImpl extends ServiceImpl<ReOrderDtlLogMapper, R
     }
 
 	@Override
-	public int sumTotalAmt(String billDate) {
+	public String sumTotalAmt(String billDate) {
 		return baseMapper.sumTotalAmt(billDate);
 	}
+
+    @Override
+    public List<ReOrderDtlLog> findReOrderDtlLog(String funderId, String billDate) {
+        return baseMapper.findReOrderDtlLog(funderId, billDate);
+    }
 }

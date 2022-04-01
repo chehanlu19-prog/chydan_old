@@ -320,7 +320,6 @@ public class OrderReconCompare {
                     List<OrderLogAdjust> orderLogAdjustList = JSONUtil.toList(JSONUtil.toJsonStr(orderPlatDataPo.getOrderPayAjustData()), OrderLogAdjust.class);
                     for(OrderLogAdjust orderLogAdjust : orderLogAdjustList){
                         QueryWrapper queryWrapper = new QueryWrapper();
-                        queryWrapper.eq("process_id", orderPlatDataPo.getProcessId());
                         queryWrapper.eq("order_id", orderReconDto.getOrderId());
                         queryWrapper.eq("order_type", orderReconDto.getTxnType());
                         queryWrapper.eq("split_type", orderReconDto.getFeeType());
@@ -349,7 +348,6 @@ public class OrderReconCompare {
                     }
                 } else {
                     QueryWrapper queryWrapper2 = new QueryWrapper();
-                    queryWrapper2.eq("process_id", orderPlatDataPo.getProcessId());
                     queryWrapper2.eq("order_id", orderReconDto.getOrderId());
                     queryWrapper2.eq("order_type", orderReconDto.getTxnType());
                     queryWrapper2.in("product_type", "00","80");

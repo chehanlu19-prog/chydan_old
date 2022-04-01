@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -16,6 +17,7 @@ import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.ZipUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -34,6 +36,10 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 
 	@Value("${recon.mchantZipPath}")
 	private String mchantZipPath;
+
+	@Autowired
+	@Qualifier("snowflakeSequence")
+	private Sequence sequence;
 
 	@Autowired
 	private OssService ossService;
@@ -64,6 +70,9 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 
 	@Autowired
 	private CoreCustomerInfMapper coreCustomerInfMapper;
+
+	@Autowired
+	private ReOrganBillFileLogMapper reOrganBillFileLogMapper;
 
 	@Autowired
 	private SendMessageNotify sendMessageNotify;
@@ -133,7 +142,6 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 			List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("F");
 			DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 			for(CoreOrganInfo orderDtlLog:organList){
-				//
 				QueryWrapper wrapper2 = new QueryWrapper();
 				wrapper2.eq("bill_date",billDate);
 				wrapper2.eq("organ_id",orderDtlLog.getOrganId());
@@ -143,11 +151,8 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				}
 				List<List<String>> list = new ArrayList<>();
 				List<List<String>> list1 = new ArrayList<>();
-				QueryWrapper wrapper = new QueryWrapper();
-				wrapper.eq("bill_date",billDate);
-				wrapper.eq("funder_id",orderDtlLog.getOrganId());
-				wrapper.apply("(order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))","");
-				List<ReOrderDtlLog> funderList = reOrderDtlLogService.list(wrapper);
+
+				List<ReOrderDtlLog> funderList = reOrderDtlLogService.findReOrderDtlLog(orderDtlLog.getOrganId(), billDate);
 				String trxPayCreateTime = "";
 				//明细
 				for(ReOrderDtlLog dtlLog:funderList){
@@ -192,7 +197,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 						StringBuilder customerPhone = new StringBuilder(custName.getPhoneNumber());
 						funderLists.add(customerName.replace(1,2,"*").toString()+"  "+customerPhone.replace(3,7,"****"));
 					} else {
-						funderLists.add("0.00");
+						funderLists.add(" ");
 					}
 					//放款金额
 					if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
@@ -202,20 +207,32 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 					}
 					//还款金额
 					if("03".equals(dtlLog.getOrderType())){
-						funderLists.add(dtlLog.getOrderSumAmt().toString());
+						if(null!=dtlLog.getOrderSumAmt() && dtlLog.getOrderSumAmt().compareTo(BigDecimal.ZERO)==1){
+							funderLists.add(dtlLog.getOrderSumAmt().toString());
+						} else {
+							funderLists.add("0.00");
+						}
 					} else {
 						funderLists.add("0.00");
 					}
 					//商家退款金额
 					if("02".equals(dtlLog.getOrderType())){
-						funderLists.add(dtlLog.getFunderPayAmt().toString());
+						if(null!=dtlLog.getFunderPayAmt() && dtlLog.getFunderPayAmt().compareTo(BigDecimal.ZERO)==1){
+							funderLists.add(dtlLog.getFunderPayAmt().toString());
+						} else {
+							funderLists.add("0.00");
+						}
 					} else {
 						funderLists.add("0.00");
 					}
 					//资方退客户金额
 					if("02".equals(dtlLog.getOrderType())){
 						String mchFundSumAmt = reOrderDtlLogMapper.getMchFunderOrderSumAmt(dtlLog.getPrntOrderId());
-						funderLists.add("-"+mchFundSumAmt);
+						if(new BigDecimal(mchFundSumAmt).compareTo(BigDecimal.ZERO)==1){
+							funderLists.add("-"+mchFundSumAmt);
+						} else {
+							funderLists.add(mchFundSumAmt);
+						}
 					} else {
 						funderLists.add("0.00");
 					}
@@ -249,18 +266,19 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				mchQuery2.apply("order_id = prnt_order_id","");
 				int refundCnt = reOrderDtlLogService.count(mchQuery2);
 				funderLists.add(String.valueOf(refundCnt));
-				//放款金额（元）
-				String funderPayAmt = reOrderDtlLogMapper.funderPayAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt);
-				//还款金额（元）
-				String orderSumAmt = reOrderDtlLogMapper.funderOrderSumAmtCollection(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt);
-				//商家退款金额（元）
-				String funderPayAmt1 = reOrderDtlLogMapper.funderPayAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(funderPayAmt1);
-				//资方退客户金额（元）
-				String orderSumAmt1 = reOrderDtlLogMapper.funderOrderSumAmtCollection1(billDate, orderDtlLog.getOrganId());
-				funderLists.add(orderSumAmt1);
+
+				// 查询资方汇总统计金额
+				QueryWrapper mchQuery3 = new QueryWrapper();
+				mchQuery3.eq("organ_id",orderDtlLog.getOrganId());
+				mchQuery3.eq("bill_date",billDate);
+				ReStatisticsFund reStatisticsFund = reStatisticsFundService.getOne(mchQuery3);
+				if(reStatisticsFund == null){
+					throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_FUND_FAILD);
+				}
+				funderLists.add(reStatisticsFund.getFunderPayAmt().toString());//放款金额（元）
+				funderLists.add(reStatisticsFund.getRepayAmt().toString());//还款金额（元）
+				funderLists.add(reStatisticsFund.getMchRefundAmt().toString());//商家退款金额（元）
+				funderLists.add(reStatisticsFund.getRefundCustAmt().toString());//资方退客户金额（元）
 				list1.add(funderLists);
 
 				File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
@@ -304,6 +322,9 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				reBillRecordLog.setBillFileName(zipFileName);
 				reBillRecordLog.setStatus("01");
 				reBillRecordLogService.save(reBillRecordLog);
+
+				//插入机构对账单文件表
+				insertReOrganBillFileLog(reStatisticsFund, orderDtlLog, billDate, zipFileName, payCnt, refundCnt);
 				log.info("资方对账单生成结束!!!!");
 			}
 			return R.ok();
@@ -311,6 +332,25 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 			log.error("生成资方对账单失败，业务处理失败：", e);
 			throw new BusinessProcessFailException(ReconBizDealError.RE_FUND_CSV_FAILD);
 		}
+	}
+
+	private void insertReOrganBillFileLog(ReStatisticsFund reStatisticsFund, CoreOrganInfo orderDtlLog,String billDate,String zipFileName, int payCnt, int refundCnt){
+		LocalDate reconDay = LocalDate.now();
+		DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
+		ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
+		robFLog.setBillId(sequence.nextNo());
+		robFLog.setOrganId(orderDtlLog.getOrganId());
+		robFLog.setOrganType(orderDtlLog.getType());
+		robFLog.setFileType("01");
+		robFLog.setBillDate(billDate);
+		robFLog.setGenerateDate(dtfs.format(reconDay));
+		robFLog.setPayCnt(String.valueOf(payCnt));
+		robFLog.setRefundCnt(String.valueOf(refundCnt));
+		robFLog.setPayAmt(reStatisticsFund.getFunderPayAmt());
+		robFLog.setRefundAmt(reStatisticsFund.getMchRefundAmt());
+		robFLog.setActAmt(reStatisticsFund.getFunderPayTotalAmt());
+		robFLog.setBillFileName(zipFileName);
+		reOrganBillFileLogMapper.insert(robFLog);
 	}
 
 	/**
@@ -378,7 +418,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 			System.out.println("csvFile：" + csvFile);
 			// UTF-8使正确读取分隔符","
 			csvFileOutputStream = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(
-					csvFile), "GBK"), 1024);
+					csvFile), "UTF-8"), 1024);
 			// 标题说明
 			csvFileOutputStream.write(titleOne);
 			csvFileOutputStream.newLine();
