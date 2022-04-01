@@ -202,10 +202,13 @@ public class OrderContractFlowManager {
 			}
 			orderContractExptManager.saveExpt(expt);
 		}
-		// TODO 邮件提醒
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
-		messageNotifyRequestDto.setEventId("EventId_00014");
+		messageNotifyRequestDto.setEventId("EventId_00015");
 		JSONObject requestJson = new JSONObject();
+		String dateTime = DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD);
+		requestJson.put("year",dateTime.substring(0,4));
+		requestJson.put("month",dateTime.substring(4,6));
+		requestJson.put("day",dateTime.substring(6,8));
 		requestJson.put("orderId", po.getOrderId());
 		requestJson.put("contractType", po.getContractType());
 		requestJson.put("node", po.getNode());
