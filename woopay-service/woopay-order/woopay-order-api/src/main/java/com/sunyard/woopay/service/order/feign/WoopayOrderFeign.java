@@ -321,9 +321,26 @@ public interface WoopayOrderFeign {
 	@PostMapping(value = "/order/eseal/signatureImageDownload")
 	R signatureImageDownload(@RequestParam("account") String account);
 
-
+	/**
+	 * 根据订单id,下载分期合同
+	 * @return
+	 */
 
 	@PostMapping(value = "/ordercontractinfo/contract/downloadByOrder")
 	R<String> downloadByOrder(@RequestBody ContractFIleReqDto apiReqContractDto, @RequestHeader(SecurityConstants.FROM) String from);
 
+	/**
+	 * 根据分期合同id,下载分期合同
+	 * @return
+	 */
+	@PostMapping(value = "/ordercontractinfo/contract/downloadByContract")
+	R<String> downloadByContract(@RequestBody TsContractReqDto tsContractReqDto, @RequestHeader(SecurityConstants.FROM) String from);
+	/**
+	 * 根据用户id,查询用户的分期合同列表
+	 * @return
+	 */
+	@PostMapping("/ordercontractinfo/queryPageByCustomer")
+	R queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
+
 }
+
