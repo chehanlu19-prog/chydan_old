@@ -321,8 +321,6 @@ public interface WoopayOrderFeign {
 	@PostMapping(value = "/order/eseal/signatureImageDownload")
 	R signatureImageDownload(@RequestParam("account") String account);
 
-
-
 	/**
 	 * 根据订单id,下载分期合同
 	 * @return

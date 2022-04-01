@@ -1,8 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
-import cn.hutool.http.Header;
-import cn.hutool.http.HttpRequest;
-import cn.hutool.http.HttpResponse;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
@@ -24,10 +22,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -107,40 +109,59 @@ public class ContractDownLoadManager {
 			byte[] responseBytes = (byte[]) response.get("responseData");
 			//响应码为200为成功，保存到oss上面去了，修改订单合同表信息
 			if (200 == responseCode) {
-				log.info("请求上上签合同下载接口成功，用户组合同id为{}", tsContractId);
+				log.info("请求上上签合同下载接口成功，分期合同id为{}", tsContractId);
 				//判断是不是json
-				String s = new String(responseBytes);
-				//String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
+				try {
+					String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
+					JSONObject.parseObject(loggerResponseString);
+				}catch (Exception e){
+					//
+					log.info("上上签下载分期合同返回的不是json格式，文件将保存到oss服务器");
+					//json失败,说明是文件
+					InputStream inputStream = new ByteArrayInputStream(responseBytes);
+					//这里就通过用户组合同id,获取合同名称
+					OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractId, ContractTypeEnums.TS.getCode());
+					if (contractInfo != null){
+						//定义保存合同的文件名称
+						SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddhhmmss");
+						String fileName = ContractTypeEnums.INSTALL_CONTRACT.getMsg() +"-"+ tsContractId+ "-"+dateFormat.format(new Date()) + ".pdf";
+						log.info("保存到oss服务器上的分期合同名:{}",fileName);
+						//String fileName = contractInfo.getTsContractName() + ".pdf";
+						//把流保存到oss默认桶的上面去
+						boolean b = ossService.upload(fileName, inputStream);
+						if (!b) {
+							//上传失败
+							log.info("分期合同文件保存到oss服务器上失败");
+							contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+							int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+							throw new BusinessProcessFailException(FileDownloadExpt.TS_UPLOAD_FAIL);
 
-				//json失败,说明是文件
-				InputStream inputStream = new ByteArrayInputStream(responseBytes);
-				//这里就通过用户组合同id,获取合同名称
-				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractId, ContractTypeEnums.TS.getCode());
-				//定义保存合同的文件名称
-				String fileName = contractInfo.getTsContractName() + ".pdf";
-				//把流保存到oss默认桶的上面去
-				boolean b = ossService.upload(fileName, inputStream);
-				if (!b) {
-					//上传失败
-					contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
-					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-					throw new BusinessProcessFailException(FileDownloadExpt.TS_UPLOAD_FAIL);
+						} else {
+							//上传成功，修改合同对象的下载类型，下载文件名
+							log.info("分期合同文件保存到oss服务器上成功");
+							contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+							contractInfo.setTsContractFileName(fileName);
+							int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+							if (i> 0){
+								log.info("分期合同文件保存到oss服务器上成功,但是修改分期合同文件名失败,分期合同id为{}",tsContractId);
+							}
+							return true;
+						}
+					}else {
+						//上传失败
+						log.info("根据分期合同id，查不到该合同对象，无法保存到服务器");
+						return false;
+					}
 
-				} else {
-					//上传成功，修改合同对象的下载类型，下载文件名
-					contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
-					contractInfo.setTsContractFileName(fileName);
-					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-					return true;
 				}
-
-
 			} else {
 				//说明异常
+				log.info("从上上签下载合同发生异常，分期合同id为{}",tsContractId);
 				return false;
 			}
 
 		}
+		log.info("从上上签下载合同失败，参数为分期合同id:{}",tsContractId);
 		return false;
 	}
 
@@ -167,64 +188,79 @@ public class ContractDownLoadManager {
 
 			log.debug(requestUrl);
 //			HttpRequest get = HttpRequest.of(requestUrl, null).method(Method.GET);
-			HttpRequest get = HttpRequest.get(requestUrl);
+//			HttpRequest get = HttpRequest.get(requestUrl);
+//
+//
+//			HttpResponse execute = get.execute();
+//			log.debug(execute.header(Header.CONTENT_TYPE));
+//			String header = execute.header(Header.CONTENT_TYPE);
+
+			Map<String, Object> response = null;
+
+			try {
+				//请求上上签合同下载接口
+				response = HttpClientSender.request("GET", requestUrl, null, null);
+				//记录日志
+				saveLog(method, "contractId=" + apContractId, String.valueOf(response), null);
+			} catch (IOException e) {
+				log.error("从上上签下载用户组合同异常", e);
+				return false;
+			}
+			//拿到响应码
+			int responseCode = Integer.parseInt(response.get("responseCode").toString());
+			//拿到响应体
+			byte[] responseBytes = (byte[]) response.get("responseData");
+			//响应码为200为成功，保存到oss上面去了，修改订单合同表信息
+			if (200 == responseCode) {
+				log.info("请求上上签合同下载接口成功，转让合同id为{}", apContractId);
+				//判断是不是json
 
 
-			HttpResponse execute = get.execute();
-			log.debug(execute.header(Header.CONTENT_TYPE));
-			String header = execute.header(Header.CONTENT_TYPE);
+				//json失败,说明是文件
+				InputStream inputStream = new ByteArrayInputStream(responseBytes);
+				//这里就通过用户组合同id,获取合同名称
+				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
+				if (contractInfo != null){
+					//定义保存合同的文件名称
+					SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddhhmmss");
+					String fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() +"-"+ apContractId+ "-"+dateFormat.format(new Date()) + ".pdf";
+					log.info("保存到oss服务器上的分期合同名:{}",fileName);
+					//String fileName =contractInfo.getTsContractName() + ".pdf";
+					//把流保存到oss默认桶的上面去
+					boolean b = ossService.upload(fileName, inputStream);
+					if (!b){
+						//上传失败
+						contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+						if( i> 0){
+							log.info("转让合同保存到oss服务器上失败了,修改了转让合同状态为未下载,ap_contract_id为{}",apContractId);
+						}
+						throw new BusinessProcessFailException(FileDownloadExpt.AP_UPLOAD_FAIL);
 
-//			Map<String, Object> response = null;
-//
-//			try {
-//				//请求上上签合同下载接口
-//				response = HttpClientSender.request("GET", requestUrl, null, null);
-//				//记录日志
-//				saveLog(method, "contractId=" + apContractId, String.valueOf(response), null);
-//			} catch (IOException e) {
-//				log.error("从上上签下载用户组合同异常", e);
-//				return false;
-//			}
-//			//拿到响应码
-//			int responseCode = Integer.parseInt(response.get("responseCode").toString());
-//			//拿到响应体
-//			byte[] responseBytes = (byte[]) response.get("responseData");
-//			//响应码为200为成功，保存到oss上面去了，修改订单合同表信息
-//			if (200 == responseCode) {
-//				log.info("请求上上签合同下载接口成功，转让合同id为{}", apContractId);
-//				//判断是不是json
-//				String s = new String(responseBytes);
-//				//String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
-//
-//				//json失败,说明是文件
-//				InputStream inputStream = new ByteArrayInputStream(responseBytes);
-//				//这里就通过用户组合同id,获取合同名称
-//				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
-//				//定义保存合同的文件名称
-//				String fileName =contractInfo.getTsContractName() + ".pdf";
-//				//把流保存到oss默认桶的上面去
-//				boolean b = ossService.upload(fileName, inputStream);
-//				if (!b){
-//					//上传失败
-//					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
-//					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-//					throw new BusinessProcessFailException(FileDownloadExpt.AP_UPLOAD_FAIL);
-//
-//				}else {
-//					//上传成功，修改合同对象的下载类型，下载文件名
-//					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
-//					contractInfo.setApContractFileName(fileName);
-//					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-//					return true;
-//				}
-//
-//
-//			} else {
-//				//说明异常
-//				return false;
-//			}
+					}else {
+						//上传成功，修改合同对象的下载类型，下载文件名
+						contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+						contractInfo.setApContractFileName(fileName);
+						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+						if (i <= 0){
+							log.info("转让合同保存到oss服务器成功，但是保存转让合同文件名称发生异常，ap_contract_id为{}",apContractId);
+						}
+						return true;
+					}
+				}else {
+					log.info("合同订单表暂无该转让合同id，无法保存到oss服务器");
+				}
+
+
+
+			} else {
+				//说明异常
+				log.info("从上上签下载合同发生异常，转让合同id为{}",apContractId);
+				return false;
+			}
 
 		}
+		log.info("从上上签下载合同失败，参数为转让合同id:{}",apContractId);
 		return false;
 	}
 

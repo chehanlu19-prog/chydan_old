@@ -26,3 +26,4 @@ public class QueryTsContractReqDto {
 	@ApiModelProperty("每页条数")
 	private String pageSize;
 }
+

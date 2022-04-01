@@ -50,7 +50,7 @@ public class UserContractManager {
 	/**
 	 * TODO 存放地址 :陶冶
 	 */
-	@Value("${staticCode.tempDir}")
+	@Value("${file.tempDir}")
 	private String tempDir;
 
 
@@ -130,9 +130,11 @@ public class UserContractManager {
 				log.info("删除文件-------{},{}", contractFile.getName(), delete);
 			} catch (Exception e) {
 				log.info("用户合同下载异常", e);
+				response.setContentType("application/json");
 				responseError(response);
 			}
 		} else {
+			response.setContentType("application/json");
 			responseError(response);
 		}
 
@@ -151,7 +153,9 @@ public class UserContractManager {
 		tsContractReqDto.setContractId(contractDownReqDto.getContractId());
 		R r = woopayOrderFeign.downloadByContract(tsContractReqDto, SecurityConstants.FROM);
 		if (r.isFail()){
-			 responseError(response);
+			response.setContentType("application/json");
+			responseError(response);
+			return;
 		}
 		//下载成功
 		InputStream fis = null;
@@ -174,9 +178,9 @@ public class UserContractManager {
 			log.info("删除文件-------{},{}", contractFile.getName(), delete);
 		} catch (Exception e) {
 			log.info("用户合同下载异常", e);
+			response.setContentType("application/json");
 			responseError(response);
 		}
-
 
 	}
 

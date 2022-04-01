@@ -71,8 +71,7 @@ public class BestSignManager {
 			// 生成一个时间戳参数
 			String rtick = RSAUtils.getRtick();
 			// 计算参数签名
-			String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, requestUrl, rtick, null,
-					requestBody.toJSONString());
+			String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, requestUrl, rtick, null, requestBody.toJSONString());
 			// 签名参数追加为url参数
 			String urlParams = String.format(urlSignParams, developerId, rtick, paramsSign);
 			// 发送请求
@@ -122,11 +121,9 @@ public class BestSignManager {
 		// 生成一个时间戳参数
 		String rtick = RSAUtils.getRtick();
 		// 计算参数签名
-		String paramsSign = RSAUtils.calcRsaSign(developerId,
-				privateKey, serverHost, signImageDownloadUrl, rtick, urlParams, null);
+		String paramsSign = RSAUtils.calcRsaSign(developerId, privateKey, serverHost, signImageDownloadUrl, rtick, urlParams, null);
 		// 签名参数追加为url参数
-		urlParams = String.format(urlSignParams, developerId, rtick,
-				paramsSign) + "&" + urlParams;
+		urlParams = String.format(urlSignParams, developerId, rtick, paramsSign) + "&" + urlParams;
 		// 发送请求
 		String requestUrl = serverHost + signImageDownloadUrl + urlParams;
 		Map<String, Object> response = null;

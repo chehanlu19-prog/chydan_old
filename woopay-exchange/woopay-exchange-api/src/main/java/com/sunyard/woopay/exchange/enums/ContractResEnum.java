@@ -33,3 +33,4 @@ public enum ContractResEnum implements EnumAware {
 		return msg;
 	}
 }
+

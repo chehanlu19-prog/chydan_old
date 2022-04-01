@@ -267,11 +267,11 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 		OrderContractInfo info = this.getById(id);
 		if (info != null) {
 			if (ContractTypeEnums.TS.getCode().equals(type)) {
-				info.setTsContractName(TS + "-" + contractInfoId +"-"+ signDate);
+				info.setTsContractName(TS + "-" + contractInfoId + "-" + signDate);
 				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
 				info.setTsValidDate(strToDate(signDate));
 			} else {
-				info.setTsContractName(AP + "-" + contractInfoId +"-"+ signDate);
+				info.setTsContractName(AP + "-" + contractInfoId + "-" + signDate);
 				info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
 				info.setApValidDate(strToDate(signDate));
 			}
@@ -330,11 +330,11 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	 */
 	@Override
 	public Page<OrderContractInfo> pageInfo(Page page, String custormerId) {
-
-
-		// eq相等   ne、neq不相等，   gt大于， lt小于 gte、ge大于等于   lte、le 小于等于
+// eq相等   ne、neq不相等，   gt大于， lt小于 gte、ge大于等于   lte、le 小于等于
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("customer_id", custormerId);
+		queryWrapper.isNotNull("ts_contract_name");
+		queryWrapper.isNotNull("ts_contract_id");
 		queryWrapper.orderByDesc("created_time");
 		return baseMapper.selectPage(page, queryWrapper);
 	}

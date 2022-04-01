@@ -1,5 +1,7 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.annotation.MaxLength;
+import com.sunyard.woopay.common.core.annotation.NotNull;
 import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import com.sunyard.woopay.common.core.exception.ParamValidateMissException;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -17,7 +19,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ApiReqContractDto implements ApiReqContentDto {
 
+
+	@NotNull
+	@MaxLength(64)
 	private String orderId;
+	@NotNull
+	@MaxLength(64)
 	private String customerId;
 
 	@Override
