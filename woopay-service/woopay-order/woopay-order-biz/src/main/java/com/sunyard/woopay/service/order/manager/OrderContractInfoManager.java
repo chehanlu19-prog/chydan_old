@@ -52,6 +52,8 @@ public class OrderContractInfoManager {
 			info.setApContractStatus(ContractStatusEnums.CT_DOING.getCode());
 			info.setCreatedTime(LocalDateTime.now());
 			info.setUpdatedTime(LocalDateTime.now());
+			info.setTsDownloadType("01");
+			info.setApDownloadType("01");
 
 			boolean result = orderContractInfoService.save(info);
 			if (!result) {
