@@ -92,19 +92,21 @@ public class EntEsealManager {
 			BeanUtils.copyProperties(coreOrganResultDto,entEsealQueryRespDto);
 			entEsealQueryRespDto.setAccount(coreOrganResultDto.getUnifiedSocialCreditCode());
 			//查询账户信息
-			if("M".equals(reqDto.getUserType())){
-				ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
-				elecAcctQueryReqDto.setBlngSrcId(reqDto.getUserId());
-				elecAcctQueryReqDto.setBlngSrcTp(reqDto.getUserType());
-				elecAcctQueryReqDto.setGalleryId(reqDto.getGalleryId());
-				log.info("查询企业收款户信息入参：{}",elecAcctQueryReqDto);
-				R queryElecAcct = openElecBookManager.queryElecAcct(elecAcctQueryReqDto);
-				log.info("查询企业收款户信息出参：{}",queryElecAcct);
-				ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(queryElecAcct.getData(),ElecAcctQueryRespDto.class);
-
-				entEsealQueryRespDto.setAcctNo(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
-				entEsealQueryRespDto.setAcctName(elecAcctQueryRespDto.getAcctName());
+			ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
+			elecAcctQueryReqDto.setBlngSrcId(reqDto.getUserId());
+			elecAcctQueryReqDto.setBlngSrcTp(reqDto.getUserType());
+			elecAcctQueryReqDto.setGalleryId(reqDto.getGalleryId());
+			log.info("查询企业收款户信息入参：{}",elecAcctQueryReqDto);
+			R queryElecAcct = openElecBookManager.queryElecAcct(elecAcctQueryReqDto);
+			if(queryElecAcct.isFail() || null == queryElecAcct.getData()){
+				return R.failed("查询企业收款户信息失败"+queryElecAcct.getMsg());
 			}
+			log.info("查询企业收款户信息出参：{}",queryElecAcct);
+			ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(queryElecAcct.getData(),ElecAcctQueryRespDto.class);
+
+			entEsealQueryRespDto.setAcctNo(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
+			entEsealQueryRespDto.setAcctName(elecAcctQueryRespDto.getAcctName());
+
 
 			//查询企业电子签章信息表
 			QueryWrapper entEseal = new QueryWrapper();

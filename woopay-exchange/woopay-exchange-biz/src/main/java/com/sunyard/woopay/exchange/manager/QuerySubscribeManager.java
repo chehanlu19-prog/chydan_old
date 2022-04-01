@@ -7,7 +7,6 @@ import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.SubscribeQueryReqDto;
-import com.sunyard.woopay.credit.dto.req.SubscribeReqDto;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import com.sunyard.woopay.exchange.dto.QuerySubscribeDto;
 import com.sunyard.woopay.exchange.dto.QuerySubscribeRespDto;
