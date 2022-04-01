@@ -48,6 +48,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -215,9 +216,8 @@ public class OrderContractInfoController {
 	@Inner(value = false)
 	@ApiOperation(value = "根据用户id,查询用户的分期合同列表", notes = "根据用户id,查询用户的分期合同列表")
 	@PostMapping("/queryPageByCustomer")
-	public R queryPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto) {
-		R r = tsContractManager.refundResultNotify(queryTsContractReqDto);
-		return r;
+	public R<List<LinkedHashMap>> queryPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto) {
+		return tsContractManager.refundResultNotify(queryTsContractReqDto);
 	}
 
 	@Inner(value = false)
