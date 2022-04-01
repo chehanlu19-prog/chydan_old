@@ -181,8 +181,12 @@ public class AcctEsealEntInfoController {
 	@PostMapping( value = "/update" )
 	@ParamVerify
 	public R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto) {
-		log.info("批量更新企业签章信息");
-		return R.ok(acctEsealEntInfoService.updateEntEseal(reqDto));
+		log.info("更新企业签章信息");
+		Boolean flag = acctEsealEntInfoService.updateEntEseal(reqDto);
+		if(!flag){
+			return R.failed();
+		}
+		return R.ok();
 	}
 
 	/**

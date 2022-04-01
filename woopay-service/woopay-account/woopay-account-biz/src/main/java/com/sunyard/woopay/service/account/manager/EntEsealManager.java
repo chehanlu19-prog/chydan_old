@@ -10,6 +10,7 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
+import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.EntEsealRegDto;
@@ -114,9 +115,15 @@ public class EntEsealManager {
 			entEseal.eq("user_id",reqDto.getUserId());
 			AcctEsealEntInfo acctEsealEntInfo = acctEsealEntInfoService.getOne(entEseal);
 			if(null != acctEsealEntInfo){
+				entEsealQueryRespDto.setDownloadStatus(acctEsealEntInfo.getDownloadStatus());
 				if(CertApplyStatusEnum.ACTIVED.getCode().equals(acctEsealEntInfo.getApplyStatus())){
 					log.info("该企业证书已经申请成功！");
-					entEsealQueryRespDto.setDownloadStatus(acctEsealEntInfo.getDownloadStatus());
+					return R.ok(entEsealQueryRespDto);
+				}
+				//查询企业证书信息
+				log.info("查询证书信息入参{}",acctEsealEntInfo);
+				R queryEntCertResp = queryEntCert(acctEsealEntInfo);
+				if(queryEntCertResp.isSuccess()){
 					return R.ok(entEsealQueryRespDto);
 				}
 			}else{
@@ -174,8 +181,8 @@ public class EntEsealManager {
 			}
 			return R.ok(entEsealQueryRespDto);
 		}catch (Exception e){
-			log.info("查询个人用户申请证书信息异常",e);
-			return R.failed("查询个人用户申请证书信息异常");
+			log.info("查询企业用户申请证书信息异常",e);
+			return R.failed("查询企业用户申请证书信息异常");
 		}
 	}
 
@@ -184,6 +191,7 @@ public class EntEsealManager {
 	 */
 	public R asyncApplyCertStatus(AcctEsealEntInfo acctEsealEntInfo,String taskId){
 		try{
+			String applyStatus = "";
 			BestSignReqDto bestSignReqDto = new BestSignReqDto();
 			BestSignRespDto bestSignRespDto = new BestSignRespDto();
 			log.info("证书异步申请状态查询");
@@ -216,53 +224,74 @@ public class EntEsealManager {
 						||"6".equals(bestSignRespDto.getStatus())){
 					return R.failed("证书申请失败，原因【{}】"+bestSignRespDto.getMessage());
 				}
-				log.info("调上上签查询证书编号");
-				JSONObject requestBody1 = new JSONObject();
-				requestBody1.put("account",acctEsealEntInfo.getApplyId());
-				bestSignReqDto.setRequestUrl(getCertInfoUrl);
-				bestSignReqDto.setRequestBody(requestBody1);
-				R getCertInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
-				log.info("调上上签查询证书编号出参{}"+getCertInfoResp);
-				if(getCertInfoResp.isFail() || null == getCertInfoResp.getData()){
-					//更新企业电子签章信息--申请失败
-					acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
-					acctEsealEntInfoService.updateById(acctEsealEntInfo);
-					return R.failed("查询证书编号失败{}"+getCertInfoResp.getMsg());
+				R queryEntCertResp = queryEntCert(acctEsealEntInfo);
+				if(queryEntCertResp.isFail()){
+					return R.failed("查询证书详细信息失败"+queryEntCertResp.getMsg());
 				}
-				bestSignRespDto = ConvertUtils.convertData(getCertInfoResp.getData(), BestSignRespDto.class);
-
-				//调上上签获取证书详细信息
-				CertInfoReqDto certInfoReqDto = new CertInfoReqDto();
-				certInfoReqDto.setAccount(acctEsealEntInfo.getApplyId());
-				certInfoReqDto.setCertId(bestSignRespDto.getCertId());
-				log.info("调上上签获取证书详细信息入参{}"+certInfoReqDto);
-				bestSignReqDto.setRequestUrl(certInfoUrl);
-				bestSignReqDto.setRequestBody((JSONObject) JSONObject.toJSON(certInfoReqDto));
-				R certInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
-				log.info("调上上签获取证书详细信息出参{}"+certInfoResp);
-				if(certInfoResp.isFail() || null == certInfoResp.getData()){
-					//更新企业电子签章信息--申请失败
-					acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
-					acctEsealEntInfoService.updateById(acctEsealEntInfo);
-					return R.failed("获取证书详细信息失败"+certInfoResp.getMsg());
-				}
-				bestSignRespDto = ConvertUtils.convertData(certInfoResp.getData(), BestSignRespDto.class);
-				//更新签章信息
-				BeanUtils.copyProperties(bestSignRespDto,acctEsealEntInfo);
-				acctEsealEntInfo.setSubjectDn(bestSignRespDto.getSubjectDN());
-				acctEsealEntInfo.setIssuerDn(bestSignRespDto.getIssuerDN());
-				acctEsealEntInfo.setCertStartTime(bestSignRespDto.getStartTime());
-				acctEsealEntInfo.setCertStopTime(bestSignRespDto.getStopTime());
-				acctEsealEntInfo.setCertRevokedTime(bestSignRespDto.getRevokedTime());
-				acctEsealEntInfo.setCertRevokedReason(bestSignRespDto.getRevokedReason());
-				acctEsealEntInfo.setApplyStatus(bestSignRespDto.getStatus());
-				acctEsealEntInfoService.updateById(acctEsealEntInfo);
+				applyStatus = (String) queryEntCertResp.getData();
 				stop = true;
 			}
-			return R.ok(acctEsealEntInfo.getApplyStatus());
+			return R.ok(applyStatus);
 		}catch (Exception e){
 			log.info("证书异步申请状态查询异常",e);
 			return R.failed("证书异步申请状态查询异常");
+		}
+	}
+
+	/**
+	 * 查询证书编号
+	 * 查询证书详细信息
+	 */
+	public R queryEntCert(AcctEsealEntInfo acctEsealEntInfo){
+		try{
+			BestSignReqDto bestSignReqDto = new BestSignReqDto();
+			BestSignRespDto bestSignRespDto = new BestSignRespDto();
+			log.info("调上上签查询证书编号");
+			JSONObject requestBody = new JSONObject();
+			requestBody.put("account",acctEsealEntInfo.getApplyId());
+			bestSignReqDto.setRequestUrl(getCertInfoUrl);
+			bestSignReqDto.setRequestBody(requestBody);
+			R getCertInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
+			log.info("调上上签查询证书编号出参{}"+getCertInfoResp);
+			if(getCertInfoResp.isFail() || null == getCertInfoResp.getData()){
+				//更新企业电子签章信息--申请失败
+				acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+				acctEsealEntInfoService.updateById(acctEsealEntInfo);
+				return R.failed("查询证书编号失败{}"+getCertInfoResp.getMsg());
+			}
+			bestSignRespDto = ConvertUtils.convertData(getCertInfoResp.getData(), BestSignRespDto.class);
+
+			//调上上签获取证书详细信息
+			CertInfoReqDto certInfoReqDto = new CertInfoReqDto();
+			certInfoReqDto.setAccount(acctEsealEntInfo.getApplyId());
+			certInfoReqDto.setCertId(bestSignRespDto.getCertId());
+			log.info("调上上签获取证书详细信息入参{}"+certInfoReqDto);
+			bestSignReqDto.setRequestUrl(certInfoUrl);
+			bestSignReqDto.setRequestBody((JSONObject) JSONObject.toJSON(certInfoReqDto));
+			R certInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
+			log.info("调上上签获取证书详细信息出参{}"+certInfoResp);
+			if(certInfoResp.isFail() || null == certInfoResp.getData()){
+				//更新企业电子签章信息--申请失败
+				acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+				acctEsealEntInfoService.updateById(acctEsealEntInfo);
+				return R.failed("获取证书详细信息失败"+certInfoResp.getMsg());
+			}
+			bestSignRespDto = ConvertUtils.convertData(certInfoResp.getData(), BestSignRespDto.class);
+			//更新签章信息
+			BeanUtils.copyProperties(bestSignRespDto,acctEsealEntInfo);
+			acctEsealEntInfo.setSubjectDn(bestSignRespDto.getSubjectDN());
+			acctEsealEntInfo.setIssuerDn(bestSignRespDto.getIssuerDN());
+			acctEsealEntInfo.setCertStartTime(bestSignRespDto.getStartTime());
+			acctEsealEntInfo.setCertStopTime(bestSignRespDto.getStopTime());
+			acctEsealEntInfo.setCertRevokedTime(bestSignRespDto.getRevokedTime());
+			acctEsealEntInfo.setCertRevokedReason(bestSignRespDto.getRevokedReason());
+			acctEsealEntInfo.setApplyStatus(bestSignRespDto.getStatus());
+			acctEsealEntInfoService.updateById(acctEsealEntInfo);
+
+			return R.ok(acctEsealEntInfo.getApplyStatus());
+		}catch (Exception e){
+			log.info("企业证书查询异常",e);
+			return R.failed("企业证书查询异常");
 		}
 	}
 
