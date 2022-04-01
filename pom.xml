@@ -439,7 +439,7 @@
         <docker.skip>false</docker.skip>
         <docker.username>admin</docker.username>
         <git.commit.version>2.2.5</git.commit.version>
-        <hutool.version>5.7.15</hutool.version>
+        <hutool.version>5.7.22</hutool.version>
         <jasypt.version>3.0.3</jasypt.version>
         <knife4j.version>2.0.9</knife4j.version>
         <lcn.version>4.1.0</lcn.version>
