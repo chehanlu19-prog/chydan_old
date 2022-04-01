@@ -192,8 +192,8 @@ public class AcctEsealEntInfoController {
 	@ApiOperation(value = "下载企业签章", notes = "下载企业签章")
 	@PostMapping( value = "/eseal/download" )
 	@ParamVerify
-	public void downloadEntEseal(@RequestParam("account") String account, HttpServletResponse httpResponse) {
+	public void downloadEntEseal(@RequestBody AcctEsealEntInfo reqDto, HttpServletResponse httpResponse) {
 		log.info("下载企业签章");
-		esealManager.downloadEntEseal(account,httpResponse);
+		esealManager.downloadEntEseal(reqDto.getUserId(),httpResponse);
 	}
 }
