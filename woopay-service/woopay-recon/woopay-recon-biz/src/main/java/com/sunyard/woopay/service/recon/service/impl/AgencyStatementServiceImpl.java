@@ -667,7 +667,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			actualNetAmt = actualNetAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt));
 		}
 		robFLog.setPayAmt(payAmt);
-		robFLog.setPreRefundAmt(preRefundAmt);
 		robFLog.setRefundAmt(refundAmt);
 		// 商家实收总金额（账务统计->商家支付实收金额和-退商家实收金额和）
 		robFLog.setActualAmt(actualAmt);
