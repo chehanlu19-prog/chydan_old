@@ -46,7 +46,7 @@ public class TsContractManager {
 		return  R.failed();
 	}
 
-	public R tsContractDownload(TsContractReqDto tsContractReqDto){
+	public R<String> tsContractDownload(TsContractReqDto tsContractReqDto){
 
 		OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractReqDto.getContractId(), ContractTypeEnums.TS.getCode());
 		if (contractInfo != null){

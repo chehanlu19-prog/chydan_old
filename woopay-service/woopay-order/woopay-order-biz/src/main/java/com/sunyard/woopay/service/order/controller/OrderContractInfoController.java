@@ -218,9 +218,15 @@ public class OrderContractInfoController {
 		return r;
 	}
 
+	@Inner(value = false)
+	@PostMapping(value = "/contract/downloadByOrder")
+	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto) {
+		return contractDownLoadManager.downloadByOrder(apiReqContractDto);
+	}
+
 	@Inner(false)
 	@PostMapping(value = "/contract/downloadByContract")
-	R downloadByContract(@RequestBody TsContractReqDto tsContractReqDto, @RequestHeader(SecurityConstants.FROM) String from) {
+	R<String> downloadByContract(@RequestBody TsContractReqDto tsContractReqDto, @RequestHeader(SecurityConstants.FROM) String from) {
 
 		return tsContractManager.tsContractDownload(tsContractReqDto);
 	}

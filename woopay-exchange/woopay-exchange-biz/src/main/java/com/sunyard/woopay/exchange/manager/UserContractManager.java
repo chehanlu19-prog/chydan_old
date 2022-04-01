@@ -155,6 +155,7 @@ public class UserContractManager {
 		if (r.isFail()){
 			response.setContentType("application/json");
 			responseError(response);
+			return;
 		}
 		//下载成功
 		InputStream fis = null;

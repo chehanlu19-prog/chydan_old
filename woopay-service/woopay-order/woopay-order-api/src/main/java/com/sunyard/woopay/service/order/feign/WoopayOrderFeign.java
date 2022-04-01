@@ -340,7 +340,7 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping("/ordercontractinfo/queryPageByCustomer")
-	R queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
+	R<String> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
 
 }
 

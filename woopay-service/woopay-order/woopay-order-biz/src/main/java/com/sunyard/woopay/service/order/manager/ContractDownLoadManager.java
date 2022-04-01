@@ -167,62 +167,62 @@ public class ContractDownLoadManager {
 
 			log.debug(requestUrl);
 //			HttpRequest get = HttpRequest.of(requestUrl, null).method(Method.GET);
-			HttpRequest get = HttpRequest.get(requestUrl);
+//			HttpRequest get = HttpRequest.get(requestUrl);
+//
+//
+//			HttpResponse execute = get.execute();
+//			log.debug(execute.header(Header.CONTENT_TYPE));
+//			String header = execute.header(Header.CONTENT_TYPE);
+
+			Map<String, Object> response = null;
+
+			try {
+				//请求上上签合同下载接口
+				response = HttpClientSender.request("GET", requestUrl, null, null);
+				//记录日志
+				saveLog(method, "contractId=" + apContractId, String.valueOf(response), null);
+			} catch (IOException e) {
+				log.error("从上上签下载用户组合同异常", e);
+				return false;
+			}
+			//拿到响应码
+			int responseCode = Integer.parseInt(response.get("responseCode").toString());
+			//拿到响应体
+			byte[] responseBytes = (byte[]) response.get("responseData");
+			//响应码为200为成功，保存到oss上面去了，修改订单合同表信息
+			if (200 == responseCode) {
+				log.info("请求上上签合同下载接口成功，转让合同id为{}", apContractId);
+				//判断是不是json
+				String s = new String(responseBytes);
+				//String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
+
+				//json失败,说明是文件
+				InputStream inputStream = new ByteArrayInputStream(responseBytes);
+				//这里就通过用户组合同id,获取合同名称
+				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
+				//定义保存合同的文件名称
+				String fileName =contractInfo.getTsContractName() + ".pdf";
+				//把流保存到oss默认桶的上面去
+				boolean b = ossService.upload(fileName, inputStream);
+				if (!b){
+					//上传失败
+					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+					throw new BusinessProcessFailException(FileDownloadExpt.AP_UPLOAD_FAIL);
+
+				}else {
+					//上传成功，修改合同对象的下载类型，下载文件名
+					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+					contractInfo.setApContractFileName(fileName);
+					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+					return true;
+				}
 
 
-			HttpResponse execute = get.execute();
-			log.debug(execute.header(Header.CONTENT_TYPE));
-			String header = execute.header(Header.CONTENT_TYPE);
-
-//			Map<String, Object> response = null;
-//
-//			try {
-//				//请求上上签合同下载接口
-//				response = HttpClientSender.request("GET", requestUrl, null, null);
-//				//记录日志
-//				saveLog(method, "contractId=" + apContractId, String.valueOf(response), null);
-//			} catch (IOException e) {
-//				log.error("从上上签下载用户组合同异常", e);
-//				return false;
-//			}
-//			//拿到响应码
-//			int responseCode = Integer.parseInt(response.get("responseCode").toString());
-//			//拿到响应体
-//			byte[] responseBytes = (byte[]) response.get("responseData");
-//			//响应码为200为成功，保存到oss上面去了，修改订单合同表信息
-//			if (200 == responseCode) {
-//				log.info("请求上上签合同下载接口成功，转让合同id为{}", apContractId);
-//				//判断是不是json
-//				String s = new String(responseBytes);
-//				//String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
-//
-//				//json失败,说明是文件
-//				InputStream inputStream = new ByteArrayInputStream(responseBytes);
-//				//这里就通过用户组合同id,获取合同名称
-//				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
-//				//定义保存合同的文件名称
-//				String fileName =contractInfo.getTsContractName() + ".pdf";
-//				//把流保存到oss默认桶的上面去
-//				boolean b = ossService.upload(fileName, inputStream);
-//				if (!b){
-//					//上传失败
-//					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
-//					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-//					throw new BusinessProcessFailException(FileDownloadExpt.AP_UPLOAD_FAIL);
-//
-//				}else {
-//					//上传成功，修改合同对象的下载类型，下载文件名
-//					contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
-//					contractInfo.setApContractFileName(fileName);
-//					int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-//					return true;
-//				}
-//
-//
-//			} else {
-//				//说明异常
-//				return false;
-//			}
+			} else {
+				//说明异常
+				return false;
+			}
 
 		}
 		return false;
