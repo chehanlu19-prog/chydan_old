@@ -262,10 +262,10 @@ public class FrontManagerReconManager {
 			throw new BoaException("no_user_login","用户登录信息不存在！");
 		}
 		String organId = woopayUser.getOrganId();
-		String organType = woopayUser.getOrganType();
+//		String organType = woopayUser.getOrganType();
 		bizContent.setOrganId(organId);
 		List<TransReportRespDto> transReportRespDtoList = reOrganBillFileLogMapper.transReportTrendqSum(bizContent);
-		for(TransReportRespDto transReportRespDto : transReportRespDtoList){
+		/*for(TransReportRespDto transReportRespDto : transReportRespDtoList){
 			if(organType.equals("M")){
 				TransReportRespDto transReportRespDto1 = reStatisticsMchMapper.calcFeeAmt(bizContent);
 				transReportRespDto.setGalleryFeeAmt(transReportRespDto1.getGalleryFeeAmt());
@@ -273,7 +273,7 @@ public class FrontManagerReconManager {
 			} else if(organType.equals("F")){
 				// 暂不做
 			}
-		}
+		}*/
 		return transReportRespDtoList;
 	}
 

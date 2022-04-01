@@ -258,7 +258,6 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		for (CoreOrganInfo orderDtlLog : organList) {
 			try{
-				//
 				QueryWrapper wrapper2 = new QueryWrapper();
 				wrapper2.eq("bill_date", billDate);
 				wrapper2.eq("organ_id", orderDtlLog.getOrganId());
@@ -298,6 +297,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 						mchLists.add("支付");
 					} else if ("02".equals(dtlLog.getOrderType())) {
 						mchLists.add("退款");
+					}
+					// 支付类型
+					if ("01".equals(dtlLog.getOrderType())) {
+						if("00".equals(dtlLog.getPayType())){
+							mchLists.add("全款支付");
+						} else {
+							mchLists.add("拆4次付");
+						}
+					} else {
+						mchLists.add("");
 					}
 					//商品名称
 					if ("02".equals(dtlLog.getOrderType())) {
@@ -347,13 +356,18 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					}
 					//订单金额
 					String orderSumAmt = dtlLog.getOrderSumAmt() != null ? dtlLog.getOrderSumAmt().toString() : "0.00";
-					//商家实收：订单应付金额-平台服务费+资方放款金额-收单手续费
+					// 商家实收：订单应付金额-平台服务费+资方放款金额-收单手续费
 					String merchantAmt = "";
 					if ("01".equals(dtlLog.getOrderType())) {
-						merchantAmt = String.valueOf(dtlLog.getMerchantActualAmt().add(dtlLog.getRefundPreAmt()));
+//						merchantAmt = String.valueOf(dtlLog.getMerchantActualAmt().add(dtlLog.getRefundPreAmt()));
+						// 商家实收 = 订单金额-商家优惠
+						BigDecimal merchantMktAmt = dtlLog.getMerchantMktAmt()==null?BigDecimal.ZERO:new BigDecimal(dtlLog.getMerchantMktAmt());
+						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(merchantMktAmt));
 					} else if ("02".equals(dtlLog.getOrderType())) {
 						//merchantAmt = mchReMerchantAmt(dtlLog);
-						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(dtlLog.getGalleryFeeAmt()));
+//						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(dtlLog.getGalleryFeeAmt()));
+						BigDecimal merchantMktAmt = dtlLog.getMerchantMktAmt()==null?BigDecimal.ZERO:new BigDecimal(dtlLog.getMerchantMktAmt());
+						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(merchantMktAmt));
 					}
 					//收单手续费
 					String galleryFeeAmt = dtlLog.getGalleryFeeAmt() != null ? dtlLog.getGalleryFeeAmt().toString() : "0.00";
@@ -442,8 +456,12 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					//订单金额（元）
 					BigDecimal orderAmt = rsMch.getPayOrderSumAmt().subtract(rsMch.getRefOrderSumAmt());
 					mchLists.add(orderAmt.toString());
+					//退款金额（元）
+					BigDecimal refundAmt = rsMch.getRefOrderSumAmt();
+					mchLists.add(refundAmt.toString());
 					//商家实收（元）
 					BigDecimal paidIn = rsMch.getPayActualAmt().subtract(rsMch.getRefActualAmt());
+					//BigDecimal paidIn = rsMch.getPayOrderSumAmt().subtract(rsMch.getPayMchMktAmt());
 					mchLists.add(paidIn.toString());
 					//商家优惠（元）
 					BigDecimal mktAmt = rsMch.getPayMchMktAmt().subtract(rsMch.getRefMchMktAmt());
@@ -459,7 +477,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					allmktAmt = allmktAmt.add(mktAmt);
 					allplatMktAmt = allplatMktAmt.add(platMktAmt);
 					allplatFeeAmt = allplatFeeAmt.add(platFeeAmt);
-					allReFundAmt = allReFundAmt.add(rsMch.getRefOrderSumAmt());
+					allReFundAmt = allReFundAmt.add(refundAmt);
 					allPayCnt = allPayCnt.add(new BigDecimal(payCnt));
 					allReFundCnt = allReFundCnt.add(new BigDecimal(refundCnt));
 					//营销汇总笔数
@@ -475,6 +493,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchLists.add(allPayCnt.toString());
 				mchLists.add(allReFundCnt.toString());
 				mchLists.add(allorderAmt.toString());
+				mchLists.add(allReFundAmt.toString());
 				mchLists.add(allpaidIn.toString());
 				mchLists.add(allmktAmt.toString());
 				mchLists.add(allplatMktAmt.toString());
@@ -632,20 +651,27 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		BigDecimal payAmt = new BigDecimal(0);
 		BigDecimal refundAmt = new BigDecimal(0);
 		BigDecimal preRefundAmt = new BigDecimal(0);
-		BigDecimal actAmt = new BigDecimal(0);
+		BigDecimal settleAmt = new BigDecimal(0);
+		BigDecimal actualAmt = new BigDecimal(0);
+		BigDecimal actualNetAmt = new BigDecimal(0);
 		for(ReStatisticsMch reStatisticsMch : mch){
-			payAmt = payAmt.add(reStatisticsMch.getPayActualAmt());
+//			payAmt = payAmt.add(reStatisticsMch.getPayActualAmt());
+			payAmt = payAmt.add(reStatisticsMch.getPayOrderSumAmt());
 			preRefundAmt = preRefundAmt.add(reStatisticsMch.getPayRefundPreAmt());
-			refundAmt = refundAmt.add(reStatisticsMch.getRefActualAmt());
-			actAmt = actAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
+			refundAmt = refundAmt.add(reStatisticsMch.getRefOrderSumAmt());
+			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getPayRefundPreAmt()));
+			actualAmt = actualAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
+
+			BigDecimal platFeeAmt = reStatisticsMch.getPayPlatFeeAmt().subtract(reStatisticsMch.getRefPlatFeeAmt());
+			BigDecimal galleryFeeAmt = reStatisticsMch.getPayGalleryFeeAmt().subtract(reStatisticsMch.getRefGalleryFeeAmt());
+			actualNetAmt = actualNetAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt));
 		}
-	/*	robFLog.setPayAmt(mch.getPayActualAmt());
-		robFLog.setRefundAmt(mch.getRefActualAmt());
-		robFLog.setActAmt(mch.getPayActualAmt().subtract(mch.getRefActualAmt()));*/
 		robFLog.setPayAmt(payAmt);
-		robFLog.setPreRefundAmt(preRefundAmt);
 		robFLog.setRefundAmt(refundAmt);
-		robFLog.setActAmt(actAmt);
+		// 商家实收总金额（账务统计->商家支付实收金额和-退商家实收金额和）
+		robFLog.setActualAmt(actualAmt);
+		robFLog.setSettleAmt(settleAmt);
+		robFLog.setActualNetAmt(actualNetAmt);
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}
@@ -668,7 +694,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String fileName = organId + "_" + billDate + "_业务明细.csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋账务明细查询";
-		String titles = "拆蛋交易号,商户订单号,业务类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,拆蛋服务费（元）,收单手续费（元）,备注";
+		String titles = "拆蛋交易号,商户订单号,业务类型,支付类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,拆蛋服务费（元）,收单手续费（元）,备注";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务明细列表");
 
 		return tempfile;
@@ -692,7 +718,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String fileName = organId + "_" + billDate + "_业务明细(汇总).csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋业务汇总查询";
-		String titles = "门店编号,门店名称,交易订单总笔数,退款订单总笔数,订单金额（元）,商家实收（元）,商家优惠（元）,拆蛋服务费（元）,收单手续费（元）";
+		String titles = "门店编号,门店名称,交易订单总笔数,退款订单总笔数,订单金额（元）,退款金额（元）,商家实收（元）,商家优惠（元）,拆蛋服务费（元）,收单手续费（元）";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务汇总列表");
 
 		return tempfile;
