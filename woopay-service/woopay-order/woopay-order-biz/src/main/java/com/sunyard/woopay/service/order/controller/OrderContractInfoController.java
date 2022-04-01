@@ -66,6 +66,9 @@ public class OrderContractInfoController {
 	@Autowired
 	private TsContractManager tsContractManager;
 
+	@Autowired
+	private ContractDownLoadManager contractDownLoadManager;
+
 	/**
 	 * 分页查询
 	 *
@@ -221,5 +224,12 @@ public class OrderContractInfoController {
 
 		return tsContractManager.tsContractDownload(tsContractReqDto);
 	}
+
+	@Inner(value = false)
+	@PostMapping(value = "/contract/downloadByOrder")
+	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto) {
+		return contractDownLoadManager.downloadByOrder(apiReqContractDto);
+	}
+
 
 }
