@@ -86,9 +86,11 @@ public class UserContractManager {
 				log.info("删除文件-------{},{}", contractFile.getName(), delete);
 			} catch (Exception e) {
 				log.info("用户合同下载异常", e);
+				response.setContentType("application/json");
 				responseError(response);
 			}
 		} else {
+			response.setContentType("application/json");
 			responseError(response);
 		}
 
