@@ -38,6 +38,7 @@ public class ContractRetrySchedule {
 		if (CollectionUtils.isNotEmpty(waitDealList)) {
 			waitDealList.stream().forEach(i -> {
 				ContractFlowDto dto = new ContractFlowDto();
+				dto.setExptId(i.getId());
 				dto.setOrderId(i.getOrderId());
 				dto.setNode(i.getExptScences());
 				dto.setContractInfoId(i.getContractId());

@@ -17,16 +17,10 @@
 
 package com.sunyard.woopay.service.order.service;
 
-import cn.hutool.http.HttpResponse;
-import cn.hutool.http.server.HttpServerResponse;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
-import org.apache.http.impl.bootstrap.HttpServer;
-
-import javax.servlet.http.HttpServletResponse;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -42,18 +36,21 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	/**
 	 * 下载单个
+	 *
 	 * @param id
 	 */
 	void downloadByContract(Long id, HttpServletResponse response);
 
 	/**
 	 * 批量下载
+	 *
 	 * @param ids
 	 */
-	void downloadByContracts(String ids,HttpServletResponse response);
+	void downloadByContracts(String ids, HttpServletResponse response);
 
 	Page<OrderContractInfo> pageList(Page page, OrderContractDto orderContractDto);
-	void updateStatus(Long contractId, String type);
+
+	void updateStatus(Long id, String contractId, String type);
 
 	boolean updateContractId(Long id, String contractId, String type);
 

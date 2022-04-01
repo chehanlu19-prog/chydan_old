@@ -28,6 +28,9 @@ public class ContractFlowDto {
 	private Integer exptId;
 	private OrderLogPay orderLogPay;
 	private String contractId;//
+	private String cStatus; //用户签章的状态
+	private String fStatus;//
+	private String mStatus;
 
 	// 存放用户合同组信息
 	private JSONObject tsJson;

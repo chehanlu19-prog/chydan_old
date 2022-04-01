@@ -1,0 +1,75 @@
+package com.sunyard.woopay.service.order.manager;
+
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
+import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
+import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
+import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
+import com.sunyard.woopay.service.order.service.OrderEsealCustInfoService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+
+/**
+ * @version 1.0
+ * @Description
+ * @Author: lvzhen
+ * @Date: 2022/3/31 19:38
+ */
+@Slf4j
+@Service
+public class ContractAsyncManager {
+
+	@Autowired
+	private AccountServiceFeign accountServiceFeign;
+
+	@Autowired
+	private OrderEsealCustInfoService custInfoService;
+
+	@Autowired
+	private ContractDownLoadManager contractDownLoadManager;
+
+	/**
+	 * 签署合同完成更新签章信息
+	 */
+	@Async()
+	public void Async(ContractFlowDto dto) {
+		try {
+			// 更新企业
+			if (dto.getMStatus() != null && !"02".equals(dto.getMStatus())) {
+				AcctEsealEntInfo reqDto = new AcctEsealEntInfo();
+				reqDto.setUserType("M");
+				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
+				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
+			}
+			// 更新资方
+			if (dto.getFStatus() != null && !"02".equals(dto.getFStatus())) {
+				AcctEsealEntInfo reqDto = new AcctEsealEntInfo();
+				reqDto.setUserType("P");
+				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
+				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
+			}
+			// 更新用户
+			if (dto.getCStatus() != null && !"02".equals(dto.getCStatus())) {
+				LambdaUpdateWrapper<OrderEsealCustInfo> updateWrapper = Wrappers.lambdaUpdate();
+				custInfoService.update(updateWrapper
+						.set(OrderEsealCustInfo::getDownloadStatus, "02")
+						.eq(OrderEsealCustInfo::getCustomerId, dto.getOrderLogPay().getCustomerId()));
+			}
+
+			if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
+				contractDownLoadManager.downloadTsPdf(dto.getContractId());
+			} else {
+				contractDownLoadManager.downloadApPdf(dto.getContractId());
+			}
+
+		} catch (Exception e) {
+			log.error("更新用户证书，下载合同文件异常：{}", e.getMessage());
+		}
+	}
+
+}

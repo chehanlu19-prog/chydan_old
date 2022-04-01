@@ -66,9 +66,9 @@ public class OrderContractInfoManager {
 			final ContractFlowDto dto2 = new ContractFlowDto();
 			dto2.setOrderId(orderId);
 			dto2.setOrderLogPay(orderLogPay);
-			dto.setContractInfoId(info.getId());
+			dto2.setContractInfoId(info.getId());
 			dto2.setNode(ContractNodeEnums.AP_NODE_201.getNode());
-			dto.setSucc();
+			dto2.setSucc();
 			dealManager.dealWorkSpace(dto2);
 		}
 
@@ -76,8 +76,8 @@ public class OrderContractInfoManager {
 	}
 
 	//更新状态
-	public void updateStatus(Long contractId, String type) {
-		orderContractInfoService.updateStatus(contractId, type);
+	public void updateStatus(Long id, String contractId,String type) {
+		orderContractInfoService.updateStatus(id,contractId, type);
 	}
 
 	public void updateContractId(Long id, String contrarctId, String type) {
