@@ -23,9 +23,10 @@ public class ContractTempletInfoManager {
 	private ContractTempletInfoService contractTempletInfoService;
 
 
-	ContractTempletInfo getInfoByOrder(String founderId, String type) {
+	public ContractTempletInfo getInfoByOrder(String founderId, String templetCategory, String type) {
 		LambdaQueryWrapper<ContractTempletInfo> wrapper = Wrappers.lambdaQuery();
 		wrapper.eq(ContractTempletInfo::getFunderId, founderId);
+		wrapper.eq(ContractTempletInfo::getTempletCategory, templetCategory);
 		wrapper.eq(ContractTempletInfo::getChannelType, type);
 		wrapper.last(" order by id desc limit 1");
 		return contractTempletInfoService.getOne(wrapper);

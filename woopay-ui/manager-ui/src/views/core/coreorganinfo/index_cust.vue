@@ -28,6 +28,7 @@
           <el-button type="text" size="small" icon="el-icon-menu" @click="dialogOpen(scope.row, 'OPEN')">
             开户
           </el-button>
+          <el-button v-if="" @click="esealDownload(scope.row)" type="text" size="small" icon="el-icon-download" :loading="scope.row.loading">下载签章</el-button>
         </template>
       </avue-crud>
     </basic-container>
@@ -217,6 +218,18 @@
           })
         } else {
           this.$message.warning("userType:" + row.userType);
+        }
+      },
+      //下载文档
+      async esealDownload(row) {
+        if (row.organId) {
+          row.loading = true
+        } else {
+          this.buttonloading1 = true;
+        }
+        if (row.organId) {
+          await this.downBlobFilePost('/account/acctesealentinfo/eseal/download', {userId: row.organId})
+          row.loading = false
         }
       },
     },

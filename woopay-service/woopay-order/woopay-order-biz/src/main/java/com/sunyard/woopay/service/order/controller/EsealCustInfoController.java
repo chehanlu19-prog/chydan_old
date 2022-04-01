@@ -124,9 +124,9 @@ public class EsealCustInfoController {
 	@ApiOperation(value = "下载个人签章", notes = "下载个人签章")
 	@PostMapping( value = "/eseal/download" )
 	@ParamVerify
-	public void downloadEntEseal(@RequestParam("account") String account, HttpServletResponse httpResponse) {
+	public void downloadEntEseal(@RequestBody CustEsealQueryReqDto reqDto, HttpServletResponse httpResponse) {
 		log.info("下载个人签章");
-		esealManager.downloadCustEseal(account,httpResponse);
+		esealManager.downloadCustEseal(reqDto.getCustomerId(),httpResponse);
 	}
 
 
