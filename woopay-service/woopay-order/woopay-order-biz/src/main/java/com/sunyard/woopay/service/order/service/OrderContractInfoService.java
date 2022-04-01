@@ -32,7 +32,6 @@ import javax.servlet.http.HttpServletResponse;
  */
 public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
-	void updateStatus(String contractId, String type);
 
 	/**
 	 * 下载单个
