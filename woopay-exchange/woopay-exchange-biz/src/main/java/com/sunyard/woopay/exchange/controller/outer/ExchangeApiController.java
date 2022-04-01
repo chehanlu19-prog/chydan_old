@@ -3,6 +3,7 @@ package com.sunyard.woopay.exchange.controller.outer;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -550,9 +551,10 @@ public class ExchangeApiController {
 	@PostMapping(value = "order/contract/queryByUser")
 	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
 		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
-		//return contractManager.userContractQuery(reqDto.getContent());
 		//todo
-		return  null;
+		ResponseDto responseDto = userContractManager.queryContractPage(reqDto.getContent());
+		System.out.println();
+		return  ApiRespDto.success(responseDto);
 	}
 
 	/**
@@ -568,4 +570,16 @@ public class ExchangeApiController {
 		userContractManager.downloadByOrder(apiReqDto.getContent(), response);
 	}
 
+	/**
+	 * 根据分期合同id下载分期合同
+	 *
+	 * @param response
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "order/contract/downloadByContractId")
+	public void downloadTsByContract(@RequestBody ApiReqDto<ContractDownReqDto> apiReqDto, HttpServletResponse response) {
+
+		userContractManager.downloadTsByContract(apiReqDto.getContent(), response);
+	}
 }

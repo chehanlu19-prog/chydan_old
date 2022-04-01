@@ -1,7 +1,11 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.service.order.dto.req.QueryTsContractReqDto;
+import com.sunyard.woopay.service.order.dto.req.TsContractReqDto;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,9 +33,25 @@ public class TsContractManager {
 	 * @param queryTsContractReqDto
 	 * @return
 	 */
-	public R refundResultNotify( QueryTsContractReqDto queryTsContractReqDto){
+	public R refundResultNotify(QueryTsContractReqDto queryTsContractReqDto){
 
-		//todo
-		return  null;
+		Page<OrderContractInfo> page = new Page<>();
+		page.setSize(Long.parseLong(queryTsContractReqDto.getPageSize()));
+		page.setCurrent(Long.parseLong(queryTsContractReqDto.getPageNo()));
+
+		Page<OrderContractInfo> pageInfo = orderContractInfoService.pageInfo(page, queryTsContractReqDto.getCustormerId());
+		if (page.getRecords().size()>0){
+			return R.ok(pageInfo.getRecords());
+		}
+		return  R.failed();
+	}
+
+	public R tsContractDownload(TsContractReqDto tsContractReqDto){
+
+		OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractReqDto.getContractId(), ContractTypeEnums.TS.getCode());
+		if (contractInfo != null){
+			return 	R.ok(contractInfo.getTsContractFileName());
+		}
+		return  R.failed();
 	}
 }

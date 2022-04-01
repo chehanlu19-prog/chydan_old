@@ -4,12 +4,16 @@ package com.sunyard.woopay.exchange.manager;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
+import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
-import com.sunyard.woopay.exchange.dto.ApiReqContractDto;
-import com.sunyard.woopay.exchange.dto.UserContractQueryReqDto;
-import com.sunyard.woopay.exchange.dto.UserContractQueryRespDto;
+import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.exchange.dto.*;
+import com.sunyard.woopay.exchange.enums.ContractResEnum;
 import com.sunyard.woopay.service.order.dto.req.ContractFIleReqDto;
+import com.sunyard.woopay.service.order.dto.req.QueryTsContractReqDto;
+import com.sunyard.woopay.service.order.dto.req.TsContractReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +23,14 @@ import org.springframework.stereotype.Service;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.net.URLEncoder;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
 
 /**
  * @description:
@@ -39,7 +51,7 @@ public class UserContractManager {
 	 * TODO 存放地址 :陶冶
 	 */
 	@Value("${staticCode.tempDir}")
-	private String staticCodeTempDir;
+	private String tempDir;
 
 
 	/**
@@ -47,10 +59,42 @@ public class UserContractManager {
 	 *
 	 * @param
 	 */
-	private UserContractQueryRespDto validateDuplicate(UserContractQueryReqDto userContractQueryReqDto) {
+	public ResponseDto queryContractPage(UserContractQueryReqDto userContractQueryReqDto) {
 
 		//todo
-		return null;
+		QueryTsContractReqDto queryTsContractReqDto = new QueryTsContractReqDto();
+		queryTsContractReqDto.setPageSize(userContractQueryReqDto.getPageSize());
+		queryTsContractReqDto.setPageNo(userContractQueryReqDto.getPageNo());
+		queryTsContractReqDto.setCustormerId(userContractQueryReqDto.getCustormerId());
+		R r = woopayOrderFeign.queryTsPageByCustomer(queryTsContractReqDto);
+		if (r.isFail()) {
+			//说明业务响应失败
+
+			return ResponseDto.failureResp(ContractResEnum.OD_CONTRACT_NOT_FOUND.getCode(), ContractResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
+		}
+		//业务相应成功
+		//UserContractDto repayPlanListRespDto = ConvertUtils.convertData(r.getData(), UserContractDto.class);
+
+
+		//响应结果
+		UserContractDto userContractDto = new UserContractDto();
+		List<UserContractDto> userContractDtos = new ArrayList<>();
+		UserContractQueryRespDto userContractQueryRespDto = new UserContractQueryRespDto();
+		//fegin响应结果
+		List<LinkedHashMap> orderContractInfo = (List<LinkedHashMap>) r.getData();
+		for (int i = 0; i < orderContractInfo.size(); i++) {
+			LinkedHashMap contractInfo = orderContractInfo.get(i);
+			userContractDto.setCreateTime(String.valueOf(contractInfo.get("createdTime")));
+			userContractDto.setContractId(String.valueOf(contractInfo.get("tsContractId")));
+			userContractDto.setContractName(String.valueOf(contractInfo.get("tsContractName")));
+			userContractDtos.add(userContractDto);
+		}
+		userContractQueryRespDto.setResult(ContractResEnum.S.getCode());
+		userContractQueryRespDto.setResultMsg(ContractResEnum.S.getMsg());
+		userContractQueryRespDto.setContractList(userContractDtos);
+
+		System.out.println();
+		return ResponseDto.successResp(userContractQueryRespDto);
 	}
 
 	/**
@@ -68,7 +112,7 @@ public class UserContractManager {
 		if (resDto.isSuccess()) {
 			InputStream fis = null;
 			try {
-				File contractFile = ossService.download(resDto.getData(), staticCodeTempDir);
+				File contractFile = ossService.download(resDto.getData(), tempDir);
 				fis = new BufferedInputStream(new FileInputStream(contractFile));
 				byte[] buffer = new byte[fis.available()];
 				fis.read(buffer);
@@ -86,13 +130,53 @@ public class UserContractManager {
 				log.info("删除文件-------{},{}", contractFile.getName(), delete);
 			} catch (Exception e) {
 				log.info("用户合同下载异常", e);
-				response.setContentType("application/json");
 				responseError(response);
 			}
 		} else {
-			response.setContentType("application/json");
 			responseError(response);
 		}
+
+	}
+
+	/**
+	 * 文件下载-根据合同id下载分期合同
+	 *taoye
+	 * @param response
+	 */
+	public void downloadTsByContract(ContractDownReqDto contractDownReqDto, HttpServletResponse response) {
+
+
+		//fegin参数
+		TsContractReqDto tsContractReqDto = new TsContractReqDto();
+		tsContractReqDto.setContractId(contractDownReqDto.getContractId());
+		R r = woopayOrderFeign.downloadByContract(tsContractReqDto, SecurityConstants.FROM);
+		if (r.isFail()){
+			 responseError(response);
+		}
+		//下载成功
+		InputStream fis = null;
+		try {
+			File contractFile = ossService.download(String.valueOf(r.getData()), tempDir);
+			fis = new BufferedInputStream(new FileInputStream(contractFile));
+			byte[] buffer = new byte[fis.available()];
+			fis.read(buffer);
+
+			response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(contractFile.getName(), "UTF-8"));
+			response.setHeader("Content-Length", "" + contractFile.length());
+			response.setContentType("application/octet-stream");
+
+			OutputStream oStream = new BufferedOutputStream(response.getOutputStream());
+			oStream.write(buffer);
+			oStream.flush();
+			oStream.close();
+			fis.close();
+			boolean delete = contractFile.delete();
+			log.info("删除文件-------{},{}", contractFile.getName(), delete);
+		} catch (Exception e) {
+			log.info("用户合同下载异常", e);
+			responseError(response);
+		}
+
 
 	}
 
