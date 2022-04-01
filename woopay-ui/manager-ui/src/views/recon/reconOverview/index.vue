@@ -26,8 +26,8 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">通道手续费金额</div>
-            <div class="value">{{statisticsData.galleryFeeAmt | changePrice}}<span>元</span></div>
+            <div class="label">实收净额</div>
+            <div class="value">{{statisticsData.actualNetAmt | changePrice}}<span>元</span></div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
@@ -46,8 +46,8 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">平台服务费金额</div>
-            <div class="value">{{statisticsData.platFeeAmt | changePrice}}<span>元</span></div>
+            <div class="label">商家优惠金额</div>
+            <div class="value">{{statisticsData.mktAmt | changePrice}}<span>元</span></div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
