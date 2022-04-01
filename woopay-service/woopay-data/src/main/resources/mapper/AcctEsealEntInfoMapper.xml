@@ -21,7 +21,7 @@
 
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.sunyard.woopay.data.entity.mapper.AcctEsealEntInfoMapper">
+<mapper namespace="com.sunyard.woopay.data.mapper.AcctEsealEntInfoMapper">
 
   <resultMap id="acctEsealEntInfoMap" type="com.sunyard.woopay.data.entity.AcctEsealEntInfo">
                   <id property="id" column="id"/>
@@ -44,6 +44,6 @@
 
 
 	<update id="updateDownloadStatus" parameterType="com.sunyard.woopay.data.entity.AcctEsealEntInfo">
-		update acct_eseal_ent_info set download_status=#{info.downloadStatus} where user_id={info.userId}
+		update acct_eseal_ent_info set download_status=#{downloadStatus} where user_id=#{userId}
 	</update>
 </mapper>

@@ -103,9 +103,22 @@ public class EsealManager {
 			custEseal.eq("customer_id",reqDto.getCustomerId());
 			OrderEsealCustInfo orderEsealCustInfo = orderEsealCustInfoService.getOne(custEseal);
 			if(null != orderEsealCustInfo){
+				custEsealQueryRespDto.setDownloadStatus(orderEsealCustInfo.getDownloadStatus());
 				if(CertApplyStatusEnum.ACTIVED.getCode().equals(orderEsealCustInfo.getApplyStatus())){
 					log.info("该用户证书已经申请成功！");
-					custEsealQueryRespDto.setDownloadStatus(orderEsealCustInfo.getDownloadStatus());
+					return R.ok(custEsealQueryRespDto);
+				}
+				//查询个人证书信息
+				log.info("查询证书信息入参{}",orderEsealCustInfo);
+				R queryEntCertResp = queryCustCert(orderEsealCustInfo);
+				if(queryEntCertResp.isSuccess()){
+					//客户新用户通知
+					MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
+					sendMessageNotifyReqDto.setEventId("EventId_00014");
+					EventParam eventParam = new EventParam();
+					eventParam.setAddress(customerInf.getPhoneNumber());
+					sendMessageNotifyReqDto.setEventParam(eventParam);
+					messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
 					return R.ok(custEsealQueryRespDto);
 				}
 			}else{
@@ -171,6 +184,7 @@ public class EsealManager {
 	public R asyncApplyCertStatus(OrderEsealCustInfo orderEsealCustInfo,String taskId){
 		try{
 			log.info("证书异步申请状态查询");
+			String applyStatus = "";
 			boolean stop = false;
 			while(!stop){
 				JSONObject requestBody = new JSONObject();
@@ -196,49 +210,68 @@ public class EsealManager {
 						||"6".equals(queryApplyStatusDate.getString("status"))){
 					return R.failed("证书申请失败，原因【{}】"+queryApplyStatusDate.getString("message"));
 				}
-				log.info("调上上签查询证书编号");
-				JSONObject requestBody1 = new JSONObject();
-				requestBody1.put("account",orderEsealCustInfo.getApplyId());
-				JSONObject getCertInfo = bestSignManager.bestSign(getCertInfoUrl, requestBody1,null);
-				log.info("调上上签查询证书编号出参{}"+getCertInfo);
-				if (getCertInfo.getIntValue("errno") != 0 || null == getCertInfo.getJSONObject("data")) {
-					//更新个人电子签章信息--申请失败
-					orderEsealCustInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
-					orderEsealCustInfoService.updateById(orderEsealCustInfo);
-					return R.failed("查询证书编号失败,失败原因"+getCertInfo.getIntValue("errno")+getCertInfo.getString("errmsg"));
+				R queryCustCertResp = queryCustCert(orderEsealCustInfo);
+				if(queryCustCertResp.isFail()){
+					return R.failed("查询证书详细信息失败"+queryCustCertResp.getMsg());
 				}
-				//调上上签获取证书详细信息
-				CertInfoReqDto certInfoReqDto = new CertInfoReqDto();
-				certInfoReqDto.setAccount(orderEsealCustInfo.getApplyId());
-				certInfoReqDto.setCertId(getCertInfo.getJSONObject("data").getString("certId"));
-				log.info("调上上签获取证书详细信息入参{}"+certInfoReqDto);
-				JSONObject certInfo = bestSignManager.bestSign(certInfoUrl, (JSONObject) JSONObject.toJSON(certInfoReqDto),null);
-				log.info("调上上签获取证书详细信息出参{}"+certInfo);
-				if (certInfo.getIntValue("errno") != 0 || null == certInfo.getJSONObject("data")) {
-					//更新个人电子签章信息--申请失败
-					orderEsealCustInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
-					orderEsealCustInfoService.updateById(orderEsealCustInfo);
-					return R.failed("获取证书详细信息失败,失败原因"+certInfo.getIntValue("errno")+certInfo.getString("errmsg"));
-				}
-				JSONObject certInfoDate = certInfo.getJSONObject("data");
-				//更新签章信息
-				orderEsealCustInfo.setCertId(certInfoDate.getString("certId"));
-				orderEsealCustInfo.setSubjectDn(certInfoDate.getString("subjectDN"));
-				orderEsealCustInfo.setIssuerDn(certInfoDate.getString("issuerDN"));
-				orderEsealCustInfo.setCertStartTime(certInfoDate.getString("startTime"));
-				orderEsealCustInfo.setCertStopTime(certInfoDate.getString("stopTime"));
-				orderEsealCustInfo.setCertRevokedTime(certInfoDate.getString("revokedTime"));
-				orderEsealCustInfo.setCertRevokedReason(certInfoDate.getString("revokedReason"));
-				orderEsealCustInfo.setApplyStatus(certInfoDate.getString("status"));
-				orderEsealCustInfoService.updateById(orderEsealCustInfo);
+				applyStatus = (String) queryCustCertResp.getData();
 				stop = true;
 			}
-			return R.ok(orderEsealCustInfo.getApplyStatus());
+			return R.ok(applyStatus);
 		}catch (Exception e){
 			log.error("证书异步申请状态查询异常",e);
 			return R.failed("证书异步申请状态查询异常");
 		}
 	}
+
+	/**
+	 * 查询证书编号
+	 * 查询证书详细信息
+	 */
+	public R queryCustCert(OrderEsealCustInfo orderEsealCustInfo){
+		try{
+			log.info("上上签查询证书信息");
+			JSONObject requestBody = new JSONObject();
+			requestBody.put("account",orderEsealCustInfo.getApplyId());
+			JSONObject getCertInfo = bestSignManager.bestSign(getCertInfoUrl, requestBody,null);
+			log.info("调上上签查询证书编号出参{}"+getCertInfo);
+			if (getCertInfo.getIntValue("errno") != 0 || null == getCertInfo.getJSONObject("data")) {
+				//更新个人电子签章信息--申请失败
+				orderEsealCustInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+				orderEsealCustInfoService.updateById(orderEsealCustInfo);
+				return R.failed("查询证书编号失败,失败原因"+getCertInfo.getIntValue("errno")+getCertInfo.getString("errmsg"));
+			}
+			//调上上签获取证书详细信息
+			CertInfoReqDto certInfoReqDto = new CertInfoReqDto();
+			certInfoReqDto.setAccount(orderEsealCustInfo.getApplyId());
+			certInfoReqDto.setCertId(getCertInfo.getJSONObject("data").getString("certId"));
+			log.info("调上上签获取证书详细信息入参{}"+certInfoReqDto);
+			JSONObject certInfo = bestSignManager.bestSign(certInfoUrl, (JSONObject) JSONObject.toJSON(certInfoReqDto),null);
+			log.info("调上上签获取证书详细信息出参{}"+certInfo);
+			if (certInfo.getIntValue("errno") != 0 || null == certInfo.getJSONObject("data")) {
+				//更新个人电子签章信息--申请失败
+				orderEsealCustInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+				orderEsealCustInfoService.updateById(orderEsealCustInfo);
+				return R.failed("获取证书详细信息失败,失败原因"+certInfo.getIntValue("errno")+certInfo.getString("errmsg"));
+			}
+			JSONObject certInfoDate = certInfo.getJSONObject("data");
+			//更新签章信息
+			orderEsealCustInfo.setCertId(certInfoDate.getString("certId"));
+			orderEsealCustInfo.setSubjectDn(certInfoDate.getString("subjectDN"));
+			orderEsealCustInfo.setIssuerDn(certInfoDate.getString("issuerDN"));
+			orderEsealCustInfo.setCertStartTime(certInfoDate.getString("startTime"));
+			orderEsealCustInfo.setCertStopTime(certInfoDate.getString("stopTime"));
+			orderEsealCustInfo.setCertRevokedTime(certInfoDate.getString("revokedTime"));
+			orderEsealCustInfo.setCertRevokedReason(certInfoDate.getString("revokedReason"));
+			orderEsealCustInfo.setApplyStatus(certInfoDate.getString("status"));
+			orderEsealCustInfoService.updateById(orderEsealCustInfo);
+			return R.ok(orderEsealCustInfo.getApplyStatus());
+		}catch (Exception e){
+			log.error("证书查询异常",e);
+			return R.failed("证书查询异常");
+		}
+	}
+
 
 	/**
 	 * 下载个人电子签章图片
