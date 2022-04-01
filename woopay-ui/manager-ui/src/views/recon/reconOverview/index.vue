@@ -199,8 +199,7 @@ export default {
     },
     initBillDateArr(){
       let today = new Date(dateFormat(new Date()).substr(0,10))
-      let yesterday = dateFormat(new Date())
-      let billDate= new Date(yesterday.substr(0,8)+(yesterday.substr(8,2)-1))
+      let billDate= new Date(today.getTime() - 3600 * 1000 * 24 * 1)
       this.billDate = billDate
       this.billDateArr = []
       this.billDateArr[1]=billDate
@@ -232,8 +231,8 @@ export default {
     },
     getStatisticsData(val){
       if(!val){
-        let yesterday = dateFormat(new Date())
-        this.billDate= new Date(yesterday.substr(0,8)+(yesterday.substr(8,2)-1))
+        let today = new Date(dateFormat(new Date()).substr(0,10))
+        this.billDate= new Date(today.getTime() - 3600 * 1000 * 24 * 1)
       }
       this.statisticsLoading = true
       const params = {
