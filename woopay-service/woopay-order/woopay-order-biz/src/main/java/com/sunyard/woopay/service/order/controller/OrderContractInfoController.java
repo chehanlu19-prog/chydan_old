@@ -227,7 +227,7 @@ public class OrderContractInfoController {
 
 	@Inner(value = false)
 	@PostMapping(value = "/contract/downloadByOrder")
-	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto) {
+	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto, @RequestHeader(SecurityConstants.FROM) String from) {
 		return contractDownLoadManager.downloadByOrder(apiReqContractDto);
 	}
 
