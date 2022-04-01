@@ -84,6 +84,7 @@ public class EntEsealManager {
 			//查询企业信息
 			CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
 			BeanUtils.copyProperties(reqDto,coreOrganQueryDto);
+			log.info("查询企业信息入参{}",coreOrganQueryDto);
 			R<CoreOrganResultDto> organInfo = coreFeign.queryOrganInfo(coreOrganQueryDto, SecurityConstants.FROM_IN);
 			if(organInfo.isFail() || null == organInfo.getData()){
 				return R.failed("查询企业信息失败");
@@ -106,7 +107,6 @@ public class EntEsealManager {
 
 			entEsealQueryRespDto.setAcctNo(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
 			entEsealQueryRespDto.setAcctName(elecAcctQueryRespDto.getAcctName());
-
 
 			//查询企业电子签章信息表
 			QueryWrapper entEseal = new QueryWrapper();
@@ -169,12 +169,14 @@ public class EntEsealManager {
 				return R.failed(applyCertStatus.getMsg());
 			}
 			entEsealQueryRespDto.setDownloadStatus(entEsealInfo.getDownloadStatus());
+			if(!CertApplyStatusEnum.ACTIVED.getCode().equals(applyCertStatus.getData())){
+				return R.failed("上上签证书状态为吊销");
+			}
 			return R.ok(entEsealQueryRespDto);
 		}catch (Exception e){
 			log.info("查询个人用户申请证书信息异常",e);
 			return R.failed("查询个人用户申请证书信息异常");
 		}
-
 	}
 
 	/**
@@ -222,6 +224,9 @@ public class EntEsealManager {
 				R getCertInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
 				log.info("调上上签查询证书编号出参{}"+getCertInfoResp);
 				if(getCertInfoResp.isFail() || null == getCertInfoResp.getData()){
+					//更新企业电子签章信息--申请失败
+					acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+					acctEsealEntInfoService.updateById(acctEsealEntInfo);
 					return R.failed("查询证书编号失败{}"+getCertInfoResp.getMsg());
 				}
 				bestSignRespDto = ConvertUtils.convertData(getCertInfoResp.getData(), BestSignRespDto.class);
@@ -236,6 +241,9 @@ public class EntEsealManager {
 				R certInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
 				log.info("调上上签获取证书详细信息出参{}"+certInfoResp);
 				if(certInfoResp.isFail() || null == certInfoResp.getData()){
+					//更新企业电子签章信息--申请失败
+					acctEsealEntInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+					acctEsealEntInfoService.updateById(acctEsealEntInfo);
 					return R.failed("获取证书详细信息失败"+certInfoResp.getMsg());
 				}
 				bestSignRespDto = ConvertUtils.convertData(certInfoResp.getData(), BestSignRespDto.class);
@@ -251,7 +259,7 @@ public class EntEsealManager {
 				acctEsealEntInfoService.updateById(acctEsealEntInfo);
 				stop = true;
 			}
-			return R.ok();
+			return R.ok(acctEsealEntInfo.getApplyStatus());
 		}catch (Exception e){
 			log.info("证书异步申请状态查询异常",e);
 			return R.failed("证书异步申请状态查询异常");
@@ -264,7 +272,6 @@ public class EntEsealManager {
 	public void downloadEntEseal(String account, HttpServletResponse response){
 		try{
 			log.info("前端下载企业签章入参:【{}】"+account);
-
 			//查询企业电子签章信息
 			QueryWrapper entEseal = new QueryWrapper();
 			entEseal.eq("user_id",account);

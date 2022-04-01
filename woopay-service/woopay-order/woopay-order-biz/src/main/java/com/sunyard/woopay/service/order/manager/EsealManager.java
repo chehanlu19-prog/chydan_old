@@ -13,6 +13,9 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
+import com.sunyard.woopay.service.message.dto.EventParam;
+import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.req.CertInfoReqDto;
 import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
@@ -54,6 +57,9 @@ public class EsealManager {
 
 	@Autowired
 	private OssService ossService;
+
+	@Autowired(required = false)
+	private MessageNotifyFeign messageNotifyFeign;
 
 	@Value("${bestSign.userRegUrl}")
 	private String userRegUrl;
@@ -141,6 +147,16 @@ public class EsealManager {
 			if(applyCertStatus.isFail()){
 				return R.failed(applyCertStatus.getMsg());
 			}
+			if(!CertApplyStatusEnum.ACTIVED.getCode().equals(applyCertStatus.getData())){
+				return R.failed("上上签证书状态为吊销");
+			}
+			//客户新用户通知
+			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
+			sendMessageNotifyReqDto.setEventId("EventId_00014");
+			EventParam eventParam = new EventParam();
+			eventParam.setAddress(customerInf.getPhoneNumber());
+			sendMessageNotifyReqDto.setEventParam(eventParam);
+			messageNotifyFeign.sendNotify(sendMessageNotifyReqDto,SecurityConstants.FROM_IN);
 			return R.ok(custEsealQueryRespDto);
 		}catch (Exception e){
 			log.info("查询个人用户申请证书信息异常",e);
@@ -186,6 +202,9 @@ public class EsealManager {
 				JSONObject getCertInfo = bestSignManager.bestSign(getCertInfoUrl, requestBody1,null);
 				log.info("调上上签查询证书编号出参{}"+getCertInfo);
 				if (getCertInfo.getIntValue("errno") != 0 || null == getCertInfo.getJSONObject("data")) {
+					//更新个人电子签章信息--申请失败
+					orderEsealCustInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+					orderEsealCustInfoService.updateById(orderEsealCustInfo);
 					return R.failed("查询证书编号失败,失败原因"+getCertInfo.getIntValue("errno")+getCertInfo.getString("errmsg"));
 				}
 				//调上上签获取证书详细信息
@@ -196,6 +215,9 @@ public class EsealManager {
 				JSONObject certInfo = bestSignManager.bestSign(certInfoUrl, (JSONObject) JSONObject.toJSON(certInfoReqDto),null);
 				log.info("调上上签获取证书详细信息出参{}"+certInfo);
 				if (certInfo.getIntValue("errno") != 0 || null == certInfo.getJSONObject("data")) {
+					//更新个人电子签章信息--申请失败
+					orderEsealCustInfo.setApplyStatus(CertApplyStatusEnum.APPLY_FAILD.getCode());
+					orderEsealCustInfoService.updateById(orderEsealCustInfo);
 					return R.failed("获取证书详细信息失败,失败原因"+certInfo.getIntValue("errno")+certInfo.getString("errmsg"));
 				}
 				JSONObject certInfoDate = certInfo.getJSONObject("data");
@@ -211,7 +233,7 @@ public class EsealManager {
 				orderEsealCustInfoService.updateById(orderEsealCustInfo);
 				stop = true;
 			}
-			return R.ok();
+			return R.ok(orderEsealCustInfo.getApplyStatus());
 		}catch (Exception e){
 			log.error("证书异步申请状态查询异常",e);
 			return R.failed("证书异步申请状态查询异常");
