@@ -17,17 +17,20 @@
         <div class="amount-item">
           <div class="amount">
             <div class="label">商家实收金额</div>
-            <div class="value">{{statisticsData.payAmt | changePrice}}<span>元</span></div>
+            <div class="value" v-if="statisticsData.payAmt">{{statisticsData.payAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <div class="count">
             <div class="label">笔数</div>
-            <div class="value">{{statisticsData.payCnt||0}}笔</div>
+            <div v-if="statisticsData.payCnt" class="value">{{statisticsData.payCnt||0}}<span>笔</span></div>
+            <div v-else>-</div>
           </div>
         </div>
         <div class="amount-item">
           <div class="amount">
             <div class="label">通道手续费金额</div>
-            <div class="value">{{statisticsData.galleryFeeAmt | changePrice}}<span>元</span></div>
+            <div v-if="statisticsData.galleryFeeAmt" class="value">{{statisticsData.galleryFeeAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
@@ -37,17 +40,20 @@
         <div class="amount-item">
           <div class="amount">
             <div class="label">退款订单金额</div>
-            <div class="value">{{statisticsData.refundAmt | changePrice}}<span>元</span></div>
+            <div v-if="statisticsData.refundAmt" class="value">{{statisticsData.refundAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <div class="count">
             <div class="label">笔数</div>
-            <div class="value">{{statisticsData.refundCnt||0}}笔</div>
+            <div v-if="statisticsData.refundCnt" class="value">{{statisticsData.refundCnt||0}}<span>笔</span></div>
+            <div v-else>-</div>
           </div>
         </div>
         <div class="amount-item">
           <div class="amount">
             <div class="label">平台服务费金额</div>
-            <div class="value">{{statisticsData.platFeeAmt | changePrice}}<span>元</span></div>
+            <div v-if="statisticsData.platFeeAmt" class="value">{{statisticsData.platFeeAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
@@ -299,7 +305,9 @@ export default {
         .value{
           font-size: 28px;
           font-weight: bold;
+          color: #00cc8f;
           span{
+            color: #2c3e50;
             margin-left: 5px;
             font-size: 16px;
           }
@@ -312,6 +320,10 @@ export default {
         .label{font-size: 14px;margin-right: 10px;}
         .value{
           font-size: 14px;
+          color: #00cc8f;
+          span{
+            color: #2c3e50;
+          }
         }
       }
     }

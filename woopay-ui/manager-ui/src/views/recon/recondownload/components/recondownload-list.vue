@@ -80,6 +80,9 @@
                 <template slot="mktAmt" slot-scope="scope" >
                     {{(scope.row.mktAmt || 0) | changePrice}}
                 </template>
+                <template slot="actualAmt" slot-scope="scope" >
+                    {{(scope.row.actualAmt || 0) | changePrice}}
+                </template>
             </avue-crud>
         </basic-container>
     </div>
