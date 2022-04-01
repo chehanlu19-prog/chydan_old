@@ -263,7 +263,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	@Override
 	public void updateStatus(Long id, String contractInfoId, String type) {
 
-		String signDate = DateUtils.getDateTime(DateUtils.STYLE_FULL);
+		String signDate = DateUtils.getDateTime(DateUtils.STYLE_YYYYMMDD);
 		OrderContractInfo info = this.getById(id);
 		if (info != null) {
 			if (ContractTypeEnums.TS.getCode().equals(type)) {
