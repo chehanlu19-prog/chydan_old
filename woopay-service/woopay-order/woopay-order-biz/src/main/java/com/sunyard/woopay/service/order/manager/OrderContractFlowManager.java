@@ -230,11 +230,13 @@ public class OrderContractFlowManager {
 			ContractNodeEnums item = ContractNodeEnums.getEnumByCode(dto.getNode());
 			switch (item) {
 				case TS_NODE_101:
+					doCustomerInfo(dto);
+					break;
 				case AP_NODE_201:
 					doMerchantInfo(dto);
 					break;
 				case TS_NODE_102:
-					doCustomerInfo(dto);
+					doMerchantInfo(dto);
 					break;
 				case TS_NODE_103:
 				case AP_NODE_203:
