@@ -8,8 +8,8 @@
           <div :class=" {'is-selected' : data.isSelected, 'is-disabled': computeMoreThanToday(data)}">
             {{ data.day.split('-').slice(2).join('-') }}
             <div v-if="loading===false">
-              <el-button v-if="dataListObj[data.day.replace(/-/g,'')]" type="text" @click="handleDownload(dataListObj[data.day.replace(/-/g,'')])">下载</el-button>
-              <span v-else class="no-bill">{{computeMoreThanToday(data)?'':'无账单'}}</span>
+              <el-button v-if="dataListObj[data.day.replace(/-/g,'')]&&dataListObj[data.day.replace(/-/g,'')].billFlag==='01'" type="text" @click="handleDownload(dataListObj[data.day.replace(/-/g,'')])">下载</el-button>
+              <span v-else class="no-bill">{{dataListObj[data.day.replace(/-/g,'')]?(dataListObj[data.day.replace(/-/g,'')].billFlag==='02'?'未生成':'无收支'):''}}</span>
             </div>
           </div>
         </template>
@@ -34,7 +34,7 @@ export default {
           current:1
         }
       },
-      dataListObj:{}, // {'20220301':1}
+      dataListObj:{}, // {'20220301':{}}
       dataList:[],
       loading: false,
       tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad'
@@ -84,6 +84,7 @@ export default {
         this.dataList.forEach(item=>{
           this.dataListObj[item.billDate] = item
         })
+        console.log(this.dataListObj)
         this.loading = false
       }).catch(() => {
         this.loading=false
