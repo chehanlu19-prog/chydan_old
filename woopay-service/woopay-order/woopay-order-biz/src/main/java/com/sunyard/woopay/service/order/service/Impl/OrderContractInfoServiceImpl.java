@@ -271,7 +271,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
 				info.setTsValidDate(strToDate(signDate));
 			} else {
-				info.setTsContractName(AP + "-" + contractInfoId + "-" + signDate);
+				info.setApContractName(AP + "-" + contractInfoId + "-" + signDate);
 				info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
 				info.setApValidDate(strToDate(signDate));
 			}
