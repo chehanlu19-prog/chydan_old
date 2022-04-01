@@ -21,7 +21,7 @@ import java.util.List;
 @Slf4j
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = WoopayPayTestApplication.class)
-public class Txn1015Demo {
+public class Txn1202Demo {
 
 	@Autowired
 	private WoopayClient woopayClient;
