@@ -81,7 +81,12 @@ public class UserContractManager {
 		List<UserContractDto> userContractDtos = new ArrayList<>();
 		UserContractQueryRespDto userContractQueryRespDto = new UserContractQueryRespDto();
 		//fegin响应结果
+		log.info("合同列表查询返回信息{}",r.getData());
 		List<LinkedHashMap> orderContractInfo = (List<LinkedHashMap>) r.getData();
+		if(null == orderContractInfo ){
+			log.error("合同列表查询处理异常");
+			return ResponseDto.failureResp(ContractResEnum.OD_CONTRACT_NOT_FOUND.getCode(), ContractResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
+		}
 		for (int i = 0; i < orderContractInfo.size(); i++) {
 			LinkedHashMap contractInfo = orderContractInfo.get(i);
 			userContractDto.setCreateTime(String.valueOf(contractInfo.get("createdTime")));
