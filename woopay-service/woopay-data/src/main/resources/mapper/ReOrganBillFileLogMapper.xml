@@ -38,6 +38,7 @@
 		<result property="mktCnt" column="mkt_cnt"/>
 		<result property="mktAmt" column="mkt_amt"/>
 	    <result property="actualAmt" column="actual_amt"/>
+	    <result property="actualNetAmt" column="actual_net_amt"/>
 	    <result property="settleAmt" column="settle_amt"/>
 		<result property="billFileId" column="bill_file_id"/>
 		<result property="billFileName" column="bill_file_name"/>
@@ -107,6 +108,7 @@
 			<if test="mktAmt != null" >mkt_amt,</if>
 			<if test="actualAmt != null" >actual_amt,</if>
 			<if test="settleAmt != null" >settle_amt,</if>
+			<if test="actualNetAmt != null" >actual_net_amt,</if>
 			<if test="billFileId != null" >bill_file_id,</if>
 			<if test="billFileName != null" >bill_file_name,</if>
 			<if test="createdTime != null" >created_time,</if>
@@ -128,6 +130,7 @@
 			<if test="mktAmt != null" >#{mktAmt},</if>
 			<if test="actualAmt != null" >#{actualAmt},</if>
 			<if test="settleAmt != null" >#{settleAmt},</if>
+			<if test="actualNetAmt != null" >#{actualNetAmt},</if>
 			<if test="billFileId != null" >#{billFileId},</if>
 			<if test="billFileName != null" >#{billFileName},</if>
 			<if test="createdTime != null" >#{createdTime},</if>

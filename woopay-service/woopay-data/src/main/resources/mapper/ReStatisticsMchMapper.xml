@@ -73,7 +73,7 @@
 	</select>
 
 	<select id="getPayActualAmt" resultType="string">
-		select IFNULL(sum(merchant_actual_amt),0)+IFNULL(sum(refund_pre_amt),0) from re_order_dtl_log
+		select IFNULL(sum(order_sum_amt),0)-IFNULL(sum(merchant_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate}
@@ -145,10 +145,10 @@
 	</select>
 
 	<select id="getRefActualAmt" resultType="string">
-		select IFNULL(sum(order_sum_amt),0)-IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
+		select IFNULL(sum(order_sum_amt),0)-IFNULL(sum(merchant_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id
+				where STORE_ID=#{storeId} and order_type ='02' and refund_type='00' and bill_date = #{billDate}
 			</when>
 			<otherwise>
 				where STORE_ID is null and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id
