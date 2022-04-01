@@ -201,7 +201,11 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 					}
 					//放款金额
 					if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
-						funderLists.add("-"+dtlLog.getFunderPayAmt().toString());
+						if(null!=dtlLog.getFunderPayAmt() && dtlLog.getFunderPayAmt().compareTo(BigDecimal.ZERO)==1){
+							funderLists.add("-"+dtlLog.getFunderPayAmt().toString());
+						} else {
+							funderLists.add("0.00");
+						}
 					} else {
 						funderLists.add("0.00");
 					}
@@ -348,7 +352,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 		robFLog.setRefundCnt(String.valueOf(refundCnt));
 		robFLog.setPayAmt(reStatisticsFund.getFunderPayAmt());
 		robFLog.setRefundAmt(reStatisticsFund.getMchRefundAmt());
-		robFLog.setActAmt(reStatisticsFund.getFunderPayTotalAmt());
+		robFLog.setActualAmt(reStatisticsFund.getFunderPayTotalAmt());
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}

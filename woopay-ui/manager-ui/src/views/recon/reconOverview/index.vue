@@ -28,8 +28,8 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">通道手续费金额</div>
-            <div v-if="statisticsData.galleryFeeAmt" class="value">{{statisticsData.galleryFeeAmt | changePrice}}<span>元</span></div>
+            <div class="label">实收净额</div>
+            <div v-if="statisticsData.actualNetAmt" class="value">{{statisticsData.actualNetAmt | changePrice}}<span>元</span></div>
             <div v-else>-</div>
           </div>
           <!-- <div class="count">
@@ -51,8 +51,8 @@
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">平台服务费金额</div>
-            <div v-if="statisticsData.platFeeAmt" class="value">{{statisticsData.platFeeAmt | changePrice}}<span>元</span></div>
+            <div class="label">商家优惠金额</div>
+            <div v-if="statisticsData.mktAmt" class="value">{{statisticsData.mktAmt | changePrice}}<span>元</span></div>
             <div v-else>-</div>
           </div>
           <!-- <div class="count">
