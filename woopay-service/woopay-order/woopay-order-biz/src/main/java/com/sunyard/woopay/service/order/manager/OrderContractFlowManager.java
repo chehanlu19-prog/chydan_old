@@ -206,9 +206,9 @@ public class OrderContractFlowManager {
 		messageNotifyRequestDto.setEventId("EventId_00015");
 		JSONObject requestJson = new JSONObject();
 		String dateTime = DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD);
-		requestJson.put("year",dateTime.substring(0,4));
-		requestJson.put("month",dateTime.substring(4,6));
-		requestJson.put("day",dateTime.substring(6,8));
+		requestJson.put("year", dateTime.substring(0, 4));
+		requestJson.put("month", dateTime.substring(4, 6));
+		requestJson.put("day", dateTime.substring(6, 8));
 		requestJson.put("orderId", po.getOrderId());
 		requestJson.put("contractType", po.getContractType());
 		requestJson.put("node", po.getNode());
@@ -729,7 +729,7 @@ public class OrderContractFlowManager {
 		JSONObject groupValues = new JSONObject();
 
 		groupValues.put("ts_num", dto.getOrderId() + "-BC");
-		templateValues.put("c_m_name", tsJson.get("m_name"));
+		groupValues.put("m_name", tsJson.get("m_name"));
 		templateValues.put("c_m_addr", tsJson.get("m_addr"));
 		templateValues.put("c_m_phone", tsJson.get("m_phone"));
 		templateValues.put("c_m_code", tsJson.get("m_code"));
@@ -738,6 +738,12 @@ public class OrderContractFlowManager {
 		templateValues.put("c_c_code", tsJson.get("c_code"));
 		templateValues.put("c_c_phone", tsJson.get("c_phone"));
 		templateValues.put("c_contract_date", DateUtils.toDateStr(dto.getOrderLogPay().getOrderPayTime()));
+		//日期拆成三个
+		String var1 = DateUtils.format(DateUtils.toDate(dto.getOrderLogPay().getOrderPayTime(),
+				DateUtils.STYLE_YYYYMMDDHHMMSS_24), DateUtils.STYLE_YYYYMMDD);
+		templateValues.put("c_date_y", var1.substring(0, 4));
+		templateValues.put("c_date_m", var1.substring(4, 6));
+		templateValues.put("c_date_d", var1.substring(6, 8));
 
 		// TODO 获取门店信息
 
@@ -759,7 +765,7 @@ public class OrderContractFlowManager {
 				}
 			}
 		} catch (Exception e) {
-
+			log.error("获取商品信息错误,商品信息为空！");
 		}
 
 		groupValues.put("order_sum_amt", String.valueOf(dto.getOrderLogPay().getOrderSumAmt()));
@@ -770,14 +776,14 @@ public class OrderContractFlowManager {
 		getStageInfo(dto, templateValues);
 		String orderPayTime = dto.getOrderLogPay().getOrderPayTime();
 		String dateStr = DateUtils.format(DateUtils.addDate(DateUtils.toDate(orderPayTime, DateUtils.STYLE_YYYYMMDDHHMMSS_24), 7), DateUtils.STYLE_TRANS_TIME);
-		templateValues.put("c_order_pay_time_y", dateStr.substring(0, 4));
-		templateValues.put("c_order_pay_time_m", dateStr.substring(4, 6));
-		templateValues.put("c_order_pay_time_d", dateStr.substring(6, 8));
-		templateValues.put("c_order_pay_time_h", dateStr.substring(8, 10));
-		templateValues.put("c_order_pay_time_M", dateStr.substring(10, 12));
+		templateValues.put("c_o_time_y", dateStr.substring(0, 4));
+		templateValues.put("c_o_time_m", dateStr.substring(4, 6));
+		templateValues.put("c_o_time_d", dateStr.substring(6, 8));
+		templateValues.put("c_o_time_h", dateStr.substring(8, 10));
+		templateValues.put("c_o_time_M", dateStr.substring(10, 12));
 
-		templateValues.put("t_num", dto.getOrderId() + "-NT");
-		templateValues.put("funder_pay_amt", String.valueOf(dto.getOrderLogPay().getFunderPayAmt()));
+		groupValues.put("t_num", dto.getOrderId() + "-NT");
+		groupValues.put("funder_pay_amt", String.valueOf(dto.getOrderLogPay().getFunderPayAmt()));
 		templateValues.put("t_funder_pay_amt2_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderPayAmt().doubleValue(), true, true));
 
 		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));
@@ -804,7 +810,7 @@ public class OrderContractFlowManager {
 		//变量组:
 		JSONObject groupValues = new JSONObject();
 
-		templateValues.put("ap_num", dto.getOrderId() + "-AP");
+		groupValues.put("ap_num", dto.getOrderId() + "-AP");
 
 		groupValues.put("ts_num", dto.getOrderId() + "-BC");
 
@@ -817,8 +823,9 @@ public class OrderContractFlowManager {
 
 		groupValues.put("funder_pay_amt", dto.getOrderLogPay().getFunderPayAmt());
 
-		templateValues.put("a_stage_plan_repay_date3", getStageDelay(dto));
-		templateValues.put("a_f_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderPayAmt().doubleValue(), true, true));
+		String stageDelay = getStageDelay(dto);
+		templateValues.put("a_s_date", stageDelay);
+		templateValues.put("a_f_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getFunderPayAmt().doubleValue(), true, true));
 		templateValues.put("a_m_bank_name", apJson.get("m_bank_name"));
 		templateValues.put("a_m_bank_account", apJson.get("m_bank_account"));
 		templateValues.put("a_m_id", dto.getOrderLogPay().getMerchantId());
@@ -831,6 +838,12 @@ public class OrderContractFlowManager {
 		groupValues.put("sys_date_d", sysDateJson.get("d"));
 
 		templateValues.put("re_num", dto.getOrderId() + "RE");
+
+		if (stageDelay != null && stageDelay.length() > 7) {
+			templateValues.put("a_s_y", stageDelay.substring(0, 4));
+			templateValues.put("a_s_m", stageDelay.substring(4, 6));
+			templateValues.put("a_s_d", stageDelay.substring(6, 8));
+		}
 
 		requestBody.put("templateValues", templateValues);
 		requestBody.put("groupValues", groupValues);
@@ -863,15 +876,15 @@ public class OrderContractFlowManager {
 							String planRepayDate = (String) varJson.get("planRepayDate");
 							JSONObject ymd = getYMD(planRepayDate);
 							if (ymd != null) {
-								templateValues.put("c_stage_plan_repay_date" + i + "_y", ymd.get("y"));
-								templateValues.put("c_stage_plan_repay_date" + i + "_m", ymd.get("m"));
-								templateValues.put("c_stage_plan_repay_date" + i + "_d", ymd.get("d"));
+								templateValues.put("c_s_date" + i + "_y", ymd.get("y"));
+								templateValues.put("c_s_date" + i + "_m", ymd.get("m"));
+								templateValues.put("c_s_date" + i + "_d", ymd.get("d"));
 							}
 						}
 						if (i == 3) {
 							if (i == 3) {
 								String planRepayDate = (String) varJson.get("planRepayDate");
-								templateValues.put("t_stage_plan_repay_date3", DateUtils.yyMMddToyy_MM_dd(planRepayDate));
+								templateValues.put("t_s_date", DateUtils.yyMMddToyy_MM_dd(planRepayDate));
 							}
 						}
 
