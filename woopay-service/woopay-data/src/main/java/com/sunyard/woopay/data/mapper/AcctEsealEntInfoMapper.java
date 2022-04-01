@@ -19,9 +19,7 @@ package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
-import com.sunyard.woopay.data.entity.CoreCodeBindInfo;
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
 
 /**
  * 企业电子签章信息表
@@ -32,6 +30,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface AcctEsealEntInfoMapper extends WoopayBaseMapper<AcctEsealEntInfo> {
 
-	boolean updateDownloadStatus(@Param("info") AcctEsealEntInfo acctEsealEntInfo);
+	int updateDownloadStatus(AcctEsealEntInfo acctEsealEntInfo);
 
 }

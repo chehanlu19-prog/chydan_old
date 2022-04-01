@@ -206,7 +206,6 @@ public class OrderContractInfoController {
 		orderContractInfoService.downloadByContracts(orderContractDto.getIds(), httpResponse);
 	}
 
-
 	/**
 	 * 根据用户id,查询用户的分期合同列表
 	 *
@@ -232,5 +231,12 @@ public class OrderContractInfoController {
 
 		return tsContractManager.tsContractDownload(tsContractReqDto);
 	}
+
+	@Inner(value = false)
+	@PostMapping(value = "/contract/downloadByOrder")
+	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto, @RequestHeader(SecurityConstants.FROM) String from) {
+		return contractDownLoadManager.downloadByOrder(apiReqContractDto);
+	}
+
 
 }

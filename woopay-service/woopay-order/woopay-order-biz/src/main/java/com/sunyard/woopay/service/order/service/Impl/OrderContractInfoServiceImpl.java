@@ -76,30 +76,6 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	@Autowired
 	private OssProperties ossProperties;
 
-	@Override
-	public void updateStatus(String contractId, String type) {
-
-		String signDate = DateUtils.getDateTime();
-		LambdaQueryWrapper<OrderContractInfo> wrapper = Wrappers.lambdaQuery();
-		if (ContractTypeEnums.TS.getCode().equals(type)) {
-			wrapper.eq(OrderContractInfo::getTsContractId, contractId);
-		} else {
-			wrapper.eq(OrderContractInfo::getApContractId, contractId);
-		}
-		wrapper.last(" limit 1");
-		OrderContractInfo info = this.getOne(wrapper);
-		if (info != null) {
-			if (ContractTypeEnums.TS.getCode().equals(type)) {
-				info.setTsContractName(TS + "-" + contractId + signDate);
-				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
-				info.setTsValidDate(strToDate(signDate));
-			} else {
-				info.setApContractId(AP + "-" + contractId + signDate);
-				info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
-				info.setApValidDate(strToDate(signDate));
-			}
-		}
-	}
 
 	@Override
 	public void downloadByContract(Long id, HttpServletResponse response) {
@@ -263,17 +239,18 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	@Override
 	public void updateStatus(Long id, String contractInfoId, String type) {
 
-		String signDate = DateUtils.getDateTime(DateUtils.STYLE_FULL);
+		String signDate = DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD);
+
 		OrderContractInfo info = this.getById(id);
 		if (info != null) {
 			if (ContractTypeEnums.TS.getCode().equals(type)) {
 				info.setTsContractName(TS + "-" + contractInfoId + "-" + signDate);
 				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
-				info.setTsValidDate(strToDate(signDate));
+				info.setTsValidDate(LocalDateTime.now());
 			} else {
-				info.setTsContractName(AP + "-" + contractInfoId + "-" + signDate);
+				info.setApContractName(AP + "-" + contractInfoId + "-" + signDate);
 				info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
-				info.setApValidDate(strToDate(signDate));
+				info.setApValidDate(LocalDateTime.now());
 			}
 
 			info.setUpdatedTime(LocalDateTime.now());

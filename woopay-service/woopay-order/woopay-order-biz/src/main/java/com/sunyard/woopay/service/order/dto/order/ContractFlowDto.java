@@ -54,7 +54,7 @@ public class ContractFlowDto {
 		resultInfoDto.setResultCode(false);
 		resultInfoDto.setErrno(code);
 		resultInfoDto.setResultMsg(msg);
-		this.setResultInfo(resultInfo);
+		this.setResultInfo(resultInfoDto);
 	}
 
 }

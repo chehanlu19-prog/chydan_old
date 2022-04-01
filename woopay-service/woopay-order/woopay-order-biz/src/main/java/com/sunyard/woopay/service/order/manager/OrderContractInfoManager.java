@@ -34,6 +34,7 @@ public class OrderContractInfoManager {
 
 	// 生成合同
 	public void signContract(String orderId) {
+		log.info("插入合同记录.");
 
 		//生成合同记录
 		OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderId, null);
@@ -51,8 +52,14 @@ public class OrderContractInfoManager {
 			info.setApContractStatus(ContractStatusEnums.CT_DOING.getCode());
 			info.setCreatedTime(LocalDateTime.now());
 			info.setUpdatedTime(LocalDateTime.now());
+			info.setTsDownloadType("01");
+			info.setApDownloadType("01");
 
-			orderContractInfoService.save(info);
+			boolean result = orderContractInfoService.save(info);
+			if (!result) {
+				log.error("合同记录表插入异常");
+				return;
+			}
 
 			// 执行用户合同组
 			final ContractFlowDto dto = new ContractFlowDto();
@@ -76,8 +83,8 @@ public class OrderContractInfoManager {
 	}
 
 	//更新状态
-	public void updateStatus(Long id, String contractId,String type) {
-		orderContractInfoService.updateStatus(id,contractId, type);
+	public void updateStatus(Long id, String contractId, String type) {
+		orderContractInfoService.updateStatus(id, contractId, type);
 	}
 
 	public void updateContractId(Long id, String contrarctId, String type) {
