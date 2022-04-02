@@ -138,7 +138,7 @@ public class OrderContractFlowManager {
 				// 结束
 				log.info("订单：{}的{}合同签署完成。", dto.getOrderId(), ContractTypeEnums.getEnumMsgByCode(dto.getNode()));
 				// 签署完成。更新合同状态
-				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getContractId(), dto.getContractType());
+				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getContractId(), dto.getContractType(), dto.getOrderLogPay().getCustomerName());
 
 				//异步更新
 				asyncManager.Async(dto);
