@@ -343,9 +343,9 @@ public class EsealManager {
 					log.error("批量更新企业信息失败");
 				}
 			}
-			log.info("下载个人电子签章图片完成");
+			log.info("下载企业电子签章图片完成");
 		}catch (Exception e){
-			log.error("下载个人电子签章图片异常",e);
+			log.error("下载企业电子签章图片异常",e);
 		}
 	}
 

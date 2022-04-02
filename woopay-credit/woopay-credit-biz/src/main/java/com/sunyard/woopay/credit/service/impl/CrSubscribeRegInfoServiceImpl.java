@@ -18,6 +18,7 @@ package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.credit.dto.req.SubscribeQueryReqDto;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import com.sunyard.woopay.credit.mapper.CrSubscribeRegInfoMapper;
 import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
@@ -53,5 +54,14 @@ public class CrSubscribeRegInfoServiceImpl extends ServiceImpl<CrSubscribeRegInf
 			queryWrapper.eq("template_id",crSubscribeRegInfo.getTemplateId());
 		}
 		return baseMapper.selectOne(queryWrapper);
+	}
+
+	@Override
+	public List<CrSubscribeRegInfo> subscribeQuery(SubscribeQueryReqDto reqDto) {
+		//查询订阅信息
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.eq("customer_id",reqDto.getCustomerId());
+		queryWrapper.eq("appid",reqDto.getAppId());
+		return baseMapper.selectList(queryWrapper);
 	}
 }

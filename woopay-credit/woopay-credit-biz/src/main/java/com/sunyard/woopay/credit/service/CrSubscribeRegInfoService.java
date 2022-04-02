@@ -18,6 +18,7 @@
 package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.credit.dto.req.SubscribeQueryReqDto;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 
 import java.util.List;
@@ -31,5 +32,7 @@ import java.util.List;
 public interface CrSubscribeRegInfoService extends IService<CrSubscribeRegInfo> {
 
 	CrSubscribeRegInfo query(CrSubscribeRegInfo crSubscribeRegInfo);
+
+	List<CrSubscribeRegInfo> subscribeQuery(SubscribeQueryReqDto reqDto);
 
 }

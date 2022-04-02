@@ -33,7 +33,7 @@ public class Txn1202Demo {
 	@Test
 	public void querySubscribe() throws Exception {
 		QuerySubscribeRequest subscribeRequest = new QuerySubscribeRequest();
-		subscribeRequest.setCustomerId("f002f7de987d43b6b8b00d16c1cd85a0");
+		subscribeRequest.setCustomerId("0052882520dc4240b1c4d9ef7ce846fc");
 		subscribeRequest.setAppId("wx40bfc69c8f07ea78");
 
 		WoopayResponse response = woopayClient.execute(subscribeRequest);
