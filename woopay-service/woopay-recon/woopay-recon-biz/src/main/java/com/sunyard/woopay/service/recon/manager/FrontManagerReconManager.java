@@ -235,7 +235,7 @@ public class FrontManagerReconManager {
 			}
 			// 查询结构对账单数据
 			IPage<ReOrganBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
-			if(StringUtils.isNotEmpty(bizContent.getBillStartDate()) && StringUtils.isNotEmpty(bizContent.getBillEndDate())){
+			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
 				// 拆分账单日期查询范围
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
 				Calendar cal = Calendar.getInstance();
