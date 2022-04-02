@@ -340,6 +340,6 @@ public interface WoopayOrderFeign {
 	 * 根据用户id,查询用户的分期合同列表
 	 * @return
 	 */
-	@PostMapping("/ordercontractinfo/queryPageByCustomer")
-	R<List<LinkedHashMap>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
+	@PostMapping(value = "/ordercontractinfo/queryPageByCustomer")
+	R<List<OrderContractInfo>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
 }

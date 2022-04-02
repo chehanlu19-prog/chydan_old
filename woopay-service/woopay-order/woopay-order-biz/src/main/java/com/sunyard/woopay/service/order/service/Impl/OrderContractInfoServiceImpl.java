@@ -33,6 +33,7 @@ import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
 import com.sunyard.woopay.service.order.dto.resp.ContractRespDto;
+import com.sunyard.woopay.service.order.enums.ContractStatusEnum;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
@@ -307,12 +308,12 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	 */
 	@Override
 	public Page<OrderContractInfo> pageInfo(Page page, String custormerId) {
+
 // eq相等   ne、neq不相等，   gt大于， lt小于 gte、ge大于等于   lte、le 小于等于
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("customer_id", custormerId);
-		queryWrapper.isNotNull("ts_contract_name");
-		queryWrapper.isNotNull("ts_contract_id");
-		queryWrapper.orderByDesc("created_time");
+		queryWrapper.eq("ts_contract_status", ContractStatusEnum.DOWNLOADED_CONTRACT.getCode());
+		queryWrapper.orderByDesc("created_time","id");
 		return baseMapper.selectPage(page, queryWrapper);
 	}
 

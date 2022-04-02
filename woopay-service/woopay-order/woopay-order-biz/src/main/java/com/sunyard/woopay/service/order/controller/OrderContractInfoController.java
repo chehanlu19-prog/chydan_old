@@ -213,16 +213,27 @@ public class OrderContractInfoController {
 	@Inner(value = false)
 	@ApiOperation(value = "根据用户id,查询用户的分期合同列表", notes = "根据用户id,查询用户的分期合同列表")
 	@PostMapping("/queryPageByCustomer")
-	public R queryPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto) {
-		R r = tsContractManager.refundResultNotify(queryTsContractReqDto);
-		return r;
+	public R<List<OrderContractInfo>> queryPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto) {
+		return tsContractManager.queryTsContractByCustomer(queryTsContractReqDto);
 	}
 
+	/**
+	 * 根据订单id下载分期合同
+	 * @param apiReqContractDto
+	 * @return
+	 */
 	@Inner(value = false)
 	@PostMapping(value = "/contract/downloadByOrder")
 	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto) {
 		return contractDownLoadManager.downloadByOrder(apiReqContractDto);
 	}
+
+	/**
+	 * 根据分期合同id下载文件
+	 * @param tsContractReqDto
+	 * @param from
+	 * @return
+	 */
 
 	@Inner(false)
 	@PostMapping(value = "/contract/downloadByContract")
