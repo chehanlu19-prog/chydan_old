@@ -1,11 +1,9 @@
 package com.sunyard.woopay.credit.manager;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.SubscribeList;
-import com.sunyard.woopay.credit.dto.req.SubscribeQueryReqDto;
 import com.sunyard.woopay.credit.dto.req.SubscribeReqDto;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
@@ -14,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.time.LocalDateTime;
 import java.util.List;

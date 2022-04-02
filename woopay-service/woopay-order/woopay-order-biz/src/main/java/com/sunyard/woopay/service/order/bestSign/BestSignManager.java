@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.bestSign;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.util.FileUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.ContractLogInfo;
@@ -156,7 +157,11 @@ public class BestSignManager {
 				return false;
 			}
 //			String localUrl = "/Users/lvali/Documents/woopay/"+account;
-//			FileUtils.writeBytesToFile(localUrl, responseBody);
+//			try {
+//				FileUtils.writeBytesToFile(localUrl, responseBytes);
+//			} catch (IOException ioException) {
+//				ioException.printStackTrace();
+//			}
 			return true;
 		}
 
