@@ -24,6 +24,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -79,46 +80,52 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
     private String generateDate;
 
     /**
-     * 收款汇总笔数
+     * 交易总笔数
      */
-    @ApiModelProperty(value="收款汇总笔数")
+    @ApiModelProperty(value="交易总笔数")
     private String payCnt;
 
     /**
-     * 收款汇总金额
+     * 交易总金额
      */
-    @ApiModelProperty(value="收款汇总金额")
+    @ApiModelProperty(value="交易总金额")
     private BigDecimal payAmt;
 
     /**
-     * 退款汇总笔数
+     * 商家退款总笔数
      */
-    @ApiModelProperty(value="退款汇总笔数")
+    @ApiModelProperty(value="商家退款总笔数")
     private String refundCnt;
 
     /**
-     * 退款汇总金额
+     * 商家退款总金额
      */
-    @ApiModelProperty(value="退款汇总金额")
+    @ApiModelProperty(value="商家退款总金额")
     private BigDecimal refundAmt;
 
     /**
-     * 营销汇总笔数
+     * 商家优惠总笔数
      */
-    @ApiModelProperty(value="营销汇总笔数")
+    @ApiModelProperty(value="商家优惠总笔数")
     private String mktCnt;
 
     /**
-     * 营销汇总金额
+     * 商家优惠总金额
      */
-    @ApiModelProperty(value="营销汇总金额")
+    @ApiModelProperty(value="商家优惠总金额")
     private BigDecimal mktAmt;
 
+    /**
+     * 实收总金额
+     */
+    @ApiModelProperty(value="实收总金额")
+    private BigDecimal actualAmt;
+
 	/**
-	 * 实收汇总金额
+	 * 在途结算总金额
 	 */
-	@ApiModelProperty(value="实收汇总金额")
-	private BigDecimal actAmt;
+	@ApiModelProperty(value="在途结算总金额")
+	private BigDecimal settleAmt;
 
     /**
      * 文件编号
@@ -143,5 +150,17 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
+
+    /**
+     * 退款备付金额
+     */
+    @ApiModelProperty(value="退款备付金额")
+    private BigDecimal preRefundAmt;
+
+	/**
+	 * 商家实收净额
+	 */
+	@ApiModelProperty(value="商家实收净额")
+	private BigDecimal actualNetAmt;
 
 }

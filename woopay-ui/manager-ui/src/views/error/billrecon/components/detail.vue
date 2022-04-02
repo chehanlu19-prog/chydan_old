@@ -78,12 +78,19 @@
           </tr>
         </thead>
         <tbody v-for="(detail,index) in errDetails" :key="index">
-          <tr v-for="(item,index) in detail.orderReconErrDtl" :key="index">
+          <tr v-for="(item,index) in detail.orderReconErrDtl" :key="index" v-show="detail.orderReconErrDtl">
             <td class="bold" :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{feeTypeObj[detail.feeType]}}</td>
             <td>{{item.galleryOrderId||item.splitOrderId}}</td>
             <td>{{item.orderAmt | changePrice}}</td>
             <td>{{orderStatusObjList[row.orderType][detail.feeType][item.orderStatus]||item.orderStatus}}</td>
             <td :rowspan="detail.orderReconErrDtl.length" v-if="index===0">{{detail.exceMsg}}</td>
+          </tr>
+          <tr v-show="!detail.orderReconErrDtl">
+            <td class="bold">{{feeTypeObj[detail.feeType]}}</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td >{{detail.exceMsg}}</td>
           </tr>
         </tbody>
       </table>
