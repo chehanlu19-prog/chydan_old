@@ -104,18 +104,18 @@
               }}
             </template>
           </el-table-column>
-          <el-table-column
-              prop="tsValidDate"
-              header-align="center"
-              align="center"
-              label="分期合同生效日期">
-          </el-table-column>
-          <el-table-column
-              prop="tsInvalidDate"
-              header-align="center"
-              align="center"
-              label="分期合同失效日期">
-          </el-table-column>
+<!--          <el-table-column-->
+<!--              prop="tsValidDate"-->
+<!--              header-align="center"-->
+<!--              align="center"-->
+<!--              label="分期合同生效日期">-->
+<!--          </el-table-column>-->
+<!--          <el-table-column-->
+<!--              prop="tsInvalidDate"-->
+<!--              header-align="center"-->
+<!--              align="center"-->
+<!--              label="分期合同失效日期">-->
+<!--          </el-table-column>-->
           <!--          <el-table-column-->
           <!--              prop="tsContractFileId"-->
           <!--              header-align="center"-->
@@ -134,15 +134,15 @@
           <!--              align="center"-->
           <!--              label="分期合同文件桶名">-->
           <!--          </el-table-column>-->
-          <el-table-column
-              prop="tsDownloadType"
-              header-align="center"
-              align="center"
-              label="分期合同下载状态">
-            <template slot-scope="scope">
-              {{ scope.row.tsDownloadType == '01' ? '未下载' : scope.row.tsDownloadType == '02' ? '已下载' : '未知' }}
-            </template>
-          </el-table-column>
+<!--          <el-table-column-->
+<!--              prop="tsDownloadType"-->
+<!--              header-align="center"-->
+<!--              align="center"-->
+<!--              label="分期合同下载状态">-->
+<!--            <template slot-scope="scope">-->
+<!--              {{ scope.row.tsDownloadType == '01' ? '未下载' : scope.row.tsDownloadType == '02' ? '已下载' : '未知' }}-->
+<!--            </template>-->
+<!--          </el-table-column>-->
           <!--          <el-table-column-->
           <!--              prop="tsDownloadErrDesc"-->
           <!--              header-align="center"-->
@@ -155,21 +155,21 @@
           <!--              align="center"-->
           <!--              label="转让合同编号">-->
           <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apContractName"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同名称">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apContractStatus"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同状态">-->
-          <!--            <template slot-scope="scope">-->
-          <!--              {{ scope.row.apContractStatus == '01' ? '签署中' : scope.row.apContractStatus == '02' ? '已完成' : '签署失败' }}-->
-          <!--            </template>-->
-          <!--          </el-table-column>-->
+                    <el-table-column
+                        prop="apContractName"
+                        header-align="center"
+                        align="center"
+                        label="转让合同名称">
+                    </el-table-column>
+                    <el-table-column
+                        prop="apContractStatus"
+                        header-align="center"
+                        align="center"
+                        label="转让合同状态">
+                      <template slot-scope="scope">
+                        {{ scope.row.apContractStatus == '01' ? '签署中' : scope.row.apContractStatus == '02' ? '已完成' : '签署失败' }}
+                      </template>
+                    </el-table-column>
           <!--          <el-table-column-->
           <!--              prop="apValidDate"-->
           <!--              header-align="center"-->
@@ -271,7 +271,7 @@
               <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row.id,'view')">
                 详情
               </el-button>
-              <el-button v-if="scope.row.apDownloadType=='02'" @click="contractDownload(scope.row)" type="text" size="small" icon="el-icon-download"
+              <el-button v-if="scope.row.apDownloadType=='02'||scope.row.tsDownloadType=='02'" @click="contractDownload(scope.row)" type="text" size="small" icon="el-icon-download"
                          :loading="scope.row.loading">下载
               </el-button>
 
@@ -402,7 +402,7 @@ export default {
         this.buttonloading1 = true;
       }
       if (row.id) {
-        await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContract', {id: row.id})
+        await this.downBlobFilePostToIo('/order/ordercontractinfo/DownloadByContract', {id: row.id})
         row.loading = false
       }
     },
@@ -420,7 +420,7 @@ export default {
       const data = {
         ids: ids.join(","),  // 把数组以字符串拼接起来，用逗号隔开
       };
-      await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContracts', data)
+      await this.downBlobFilePostToIo('/order/ordercontractinfo/DownloadByContracts', data)
             this.buttonloading1 = false
     },
 

@@ -190,8 +190,8 @@ public class OrderContractInfoController {
 	 */
 	@ApiOperation(value = "下载合同文件", notes = "下载合同文件")
 	@PostMapping("/DownloadByContract")
-	public void downloadByContract(@RequestBody OrderContractInfo orderContractInfo, HttpServletResponse httpResponse) {
-		orderContractInfoService.downloadByContract(orderContractInfo.getId(), httpResponse);
+	public Rresult downloadByContract(@RequestBody OrderContractInfo orderContractInfo, HttpServletResponse httpResponse) {
+		return orderContractInfoService.downloadByContract(orderContractInfo.getId(), httpResponse);
 	}
 
 	/**
@@ -202,8 +202,8 @@ public class OrderContractInfoController {
 	 */
 	@ApiOperation(value = "下载合同文件", notes = "下载合同文件")
 	@PostMapping("/DownloadByContracts")
-	public void downloadByContracts(@RequestBody OrderContractDto orderContractDto, HttpServletResponse httpResponse) {
-		orderContractInfoService.downloadByContracts(orderContractDto.getIds(), httpResponse);
+	public Rresult downloadByContracts(@RequestBody OrderContractDto orderContractDto, HttpServletResponse httpResponse) {
+		return orderContractInfoService.downloadByContracts(orderContractDto.getIds(), httpResponse);
 	}
 
 	/**
