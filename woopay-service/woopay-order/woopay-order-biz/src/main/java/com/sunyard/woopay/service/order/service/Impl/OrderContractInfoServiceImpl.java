@@ -16,15 +16,11 @@
  */
 package com.sunyard.woopay.service.order.service.Impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
-import com.sunyard.woopay.common.core.exception.BizException;
 import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.OssProperties;
@@ -92,7 +88,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 			return Rresult.ok(contractDto);
 		}
 		String zipFileName = contractZipFile(orderContractInfo, woopayUser.getOrganName(), contractTempDir);
-		if("false".equals(zipFileName)){
+		if ("false".equals(zipFileName)) {
 			contractDto.setResult(BizDealError.SYS_FILE_ISEMPTY.getCode());
 			contractDto.setResultMsg(BizDealError.SYS_FILE_ISEMPTY.getMsg());
 			return Rresult.ok(contractDto);
@@ -144,7 +140,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
 	@Override
 	public Rresult<ContractRespDto> downloadByContracts(String ids, HttpServletResponse response) {
-		ContractRespDto contractDto=new ContractRespDto();
+		ContractRespDto contractDto = new ContractRespDto();
 		WoopayUser woopayUser = SecurityUtils.getUser();
 		String[] idss = ids.split(",");
 		QueryWrapper<OrderContractInfo> queryWrapper = new QueryWrapper<>();
@@ -156,13 +152,13 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 				continue;
 			}
 			String tempZip = contractZipFile(orderContractInfo, woopayUser.getOrganName(), contractTempDir);
-			if("false".equals(tempZip)){
+			if ("false".equals(tempZip)) {
 				continue;
 			}
 			File zipFile = new File(tempZip);
 			temFileList.add(zipFile);
 		}
-		if(temFileList.size()<1){
+		if (temFileList.size() < 1) {
 			contractDto.setResult(BizDealError.SYS_FILE_ISEMPTY.getCode());
 			contractDto.setResultMsg(BizDealError.SYS_FILE_ISEMPTY.getMsg());
 			return Rresult.ok(contractDto);
@@ -251,11 +247,11 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	private String contractZipFile(OrderContractInfo orderContractInfo, String organName, String temFolder) {
 		// 1.从文件服务器下载所有需要的文件到临时目录
 //		String timeStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDDHHMMSS_24));
-		String zipFileName = temFolder + File.separator + orderContractInfo.getOutOrderId()+"_" + organName + ".zip";
+		String zipFileName = temFolder + File.separator + orderContractInfo.getOutOrderId() + "_" + organName + ".zip";
 
 		ArrayList<File> temFileList = new ArrayList<>();
 
-		if ( StringUtils.isNotEmpty(orderContractInfo.getTsContractFileName())) {
+		if (StringUtils.isNotEmpty(orderContractInfo.getTsContractFileName())) {
 			File tempFile = ossService.download(orderContractInfo.getTsContractFileName(), temFolder);
 //            ossService.download(orderContractInfo.getTsBucketName(), orderContractInfo.getTsContractFileName(), temFolder);
 			temFileList.add(tempFile);
@@ -265,7 +261,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 //            ossService.download(orderContractInfo.getApBucketName(), orderContractInfo.getApContractFileName(), temFolder);
 			temFileList.add(tempFile);
 		}
-		if(temFileList.size()<1){
+		if (temFileList.size() < 1) {
 			return "false";
 		}
 		// 2.打包zip文件
@@ -279,12 +275,13 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	}
 
 	@Override
-	public void updateStatus(Long id, String contractInfoId, String type,String cName) {
+	public void updateStatus(Long id, String contractInfoId, String type, String cName) {
 
 		String signDate = DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD);
 
 		OrderContractInfo info = this.getById(id);
 		if (info != null) {
+			info.setCustomerName(cName);
 			if (ContractTypeEnums.TS.getCode().equals(type)) {
 				info.setTsContractName(TS + "-" + contractInfoId + "-" + signDate);
 				info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
@@ -354,7 +351,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("customer_id", custormerId);
 		queryWrapper.eq("ts_contract_status", ContractStatusEnum.DOWNLOADED_CONTRACT.getCode());
-		queryWrapper.orderByDesc("created_time","id");
+		queryWrapper.orderByDesc("created_time", "id");
 		return baseMapper.selectPage(page, queryWrapper);
 	}
 
