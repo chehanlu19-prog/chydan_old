@@ -564,7 +564,6 @@ public class ExchangeApiController {
 	@ApiSign
 	@PostMapping(value = "order/contract/downloadByOrder")
 	public void downloadByOrder(@RequestBody ApiReqDto<ApiReqContractDto> apiReqDto, HttpServletResponse response) {
-
 		userContractManager.downloadByOrder(apiReqDto.getContent(), response);
 	}
 
@@ -577,7 +576,6 @@ public class ExchangeApiController {
 	@ApiSign
 	@PostMapping(value = "order/contract/downloadByContractId")
 	public void downloadTsByContract(@RequestBody ApiReqDto<ContractDownReqDto> apiReqDto, HttpServletResponse response) {
-
 		userContractManager.downloadTsByContract(apiReqDto.getContent(), response);
 	}
 }
