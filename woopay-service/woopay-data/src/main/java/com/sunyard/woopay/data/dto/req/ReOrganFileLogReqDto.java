@@ -14,6 +14,11 @@ import lombok.Data;
 public class ReOrganFileLogReqDto extends ReOrganBillFileLog {
 
 	/**
+	 * 查询模式：01-日历 02-列表
+	 */
+	private String queryFlag;
+
+	/**
 	 * 账单开始日期
 	 */
 	private String billStartDate;

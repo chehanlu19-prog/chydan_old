@@ -47,7 +47,7 @@
   </resultMap>
 
 	<select id="transReportTrendqQueryList" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
-		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,actual_amt,settle_amt
+		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,actual_amt,settle_amt,actual_net_amt
 		FROM re_organ_bill_file_log
 		<where>
 			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
@@ -148,7 +148,11 @@
 
 	<!--交易统计-->
 	<select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
-		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,actual_amt,settle_amt
+		SELECT
+			bill_id,bill_date,IFNULL(pay_cnt,0) as payCnt,IFNULL(pay_amt,0) as payAmt,
+			IFNULL(refund_cnt,0) as refundCnt,IFNULL(refund_amt,0) as refundAmt,IFNULL(mkt_cnt,0) as mktCnt,
+			IFNULL(mkt_amt,0) as mktAmt,IFNULL(actual_amt,0) as actualAmt,
+			IFNULL(settle_amt,0) as settleAmt,IFNULL(actual_net_amt,0) as actualNetAmt
 		FROM re_organ_bill_file_log
 		<where>
 			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
