@@ -191,7 +191,7 @@ export default {
         if(obj[item]){
           arr0.push(obj[item].payAmt||'0')
           arr1.push(obj[item].refundAmt||'0')
-          arr2.push(obj[item].actAmt||'0')
+          arr2.push(obj[item].actualAmt||'0')
         }else{
           arr0.push('0')
           arr1.push('0')
