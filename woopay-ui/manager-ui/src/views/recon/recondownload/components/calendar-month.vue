@@ -35,6 +35,7 @@ export default {
         fileType:'02',
         billStartDate:'',
         billEndDate:'',
+        queryFlag: '01',
         page:{
           size:12,
           current:1
