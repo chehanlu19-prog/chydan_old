@@ -223,45 +223,48 @@ public class ContractDownLoadManager {
 			if (200 == responseCode) {
 				log.info("请求上上签合同下载接口成功，转让合同id为{}", apContractId);
 				//判断是不是json
+				//判断是不是json
+				try {
+					String loggerResponseString = HttpClientSender.getLoggerString(responseBytes, 256);
+					JSONObject.parseObject(loggerResponseString);
+				} catch (Exception e) {
+					//json失败,说明是文件
+					InputStream inputStream = new ByteArrayInputStream(responseBytes);
+					//这里就通过用户组合同id,获取合同名称
+					OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
+					if (contractInfo != null) {
+						//定义保存合同的文件名称,合同文件名: 合同名-合同编号-合同签署时间
+						SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddhhmmss");
+						LocalDateTime tsValidDate = contractInfo.getTsValidDate();
+						String dateStr = dateFormat.format(tsValidDate);
+						String fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + apContractId + "-" + dateStr + ".pdf";
+						log.info("保存到oss服务器上的分期合同名:{}", fileName);
+						//String fileName =contractInfo.getTsContractName() + ".pdf";
+						//把流保存到oss默认桶的上面去
+						boolean b = ossService.upload(fileName, inputStream);
+						if (!b) {
+							//上传失败
+							contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+							int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+							if (i > 0) {
+								log.info("转让合同保存到oss服务器上失败了,修改了转让合同状态为未下载,ap_contract_id为{}", apContractId);
+							}
+							throw new BusinessProcessFailException(FileDownloadExpt.AP_UPLOAD_FAIL);
 
-
-				//json失败,说明是文件
-				InputStream inputStream = new ByteArrayInputStream(responseBytes);
-				//这里就通过用户组合同id,获取合同名称
-				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
-				if (contractInfo != null) {
-					//定义保存合同的文件名称,合同文件名: 合同名-合同编号-合同签署时间
-					SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddhhmmss");
-					LocalDateTime tsValidDate = contractInfo.getTsValidDate();
-					String dateStr = dateFormat.format(tsValidDate);
-					String fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + apContractId + "-" + dateStr + ".pdf";
-					log.info("保存到oss服务器上的分期合同名:{}", fileName);
-					//String fileName =contractInfo.getTsContractName() + ".pdf";
-					//把流保存到oss默认桶的上面去
-					boolean b = ossService.upload(fileName, inputStream);
-					if (!b) {
-						//上传失败
-						contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
-						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-						if (i > 0) {
-							log.info("转让合同保存到oss服务器上失败了,修改了转让合同状态为未下载,ap_contract_id为{}", apContractId);
+						} else {
+							//上传成功，修改合同对象的下载类型，下载文件名
+							contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+							contractInfo.setApContractFileName(fileName);
+							int i = orderContractInfoService.updateDownloadStatus(contractInfo);
+							if (i <= 0) {
+								log.info("转让合同保存到oss服务器成功，但是保存转让合同文件名称发生异常，ap_contract_id为{}", apContractId);
+							}
+							return true;
 						}
-						throw new BusinessProcessFailException(FileDownloadExpt.AP_UPLOAD_FAIL);
-
 					} else {
-						//上传成功，修改合同对象的下载类型，下载文件名
-						contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
-						contractInfo.setApContractFileName(fileName);
-						int i = orderContractInfoService.updateDownloadStatus(contractInfo);
-						if (i <= 0) {
-							log.info("转让合同保存到oss服务器成功，但是保存转让合同文件名称发生异常，ap_contract_id为{}", apContractId);
-						}
-						return true;
+						log.info("合同订单表暂无该转让合同id，无法保存到oss服务器，转让合同id为{}", apContractId);
 					}
-				} else {
-					log.info("合同订单表暂无该转让合同id，无法保存到oss服务器，转让合同id为{}", apContractId);
 				}
-
 
 			} else {
 				//说明异常
