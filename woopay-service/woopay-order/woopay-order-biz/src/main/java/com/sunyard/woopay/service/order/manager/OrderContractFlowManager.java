@@ -469,14 +469,6 @@ public class OrderContractFlowManager {
 					return;
 				}
 			}
-			if (isFailSignF(apJson)) {
-				// 重新获取资方信息
-				ResultInfoDto resultInfoDto = doFunderInfofeign(dto);
-				if (!resultInfoDto.isResultCode()) {
-					dto.setResultInfo(resultInfoDto);
-					return;
-				}
-			}
 			requestBody = getJsonObjectAP(dto);
 		}
 		JSONObject resJson = bestSignManager.bestSign(createContractPdfUrl, requestBody, dto.getOrderId());
