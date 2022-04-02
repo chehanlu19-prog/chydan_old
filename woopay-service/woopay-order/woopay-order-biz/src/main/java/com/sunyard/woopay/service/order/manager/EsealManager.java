@@ -351,7 +351,6 @@ public class EsealManager {
 		}
 	}
 
-
 	/**
 	 * 前端下载个人签章
 	 */
@@ -378,6 +377,9 @@ public class EsealManager {
 					log.info("{}下载签章上传至oss服务器失败",account);
 					return;
 				}
+				esealCustInfo.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
+				esealCustInfo.setEsealFileId(esealCustInfo.getApplyId()+"_sign.png");
+				orderEsealCustInfoService.updateById(esealCustInfo);
 			}else{
 				log.info("该证书未生成签章，不可下载");
 				return;
