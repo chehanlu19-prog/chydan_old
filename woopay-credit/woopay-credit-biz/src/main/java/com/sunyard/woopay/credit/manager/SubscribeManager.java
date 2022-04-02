@@ -88,24 +88,4 @@ public class SubscribeManager {
 			return R.failed("订阅通知异常！");
 		}
 	}
-
-	/**
-	 * 订阅通知查询
-	 */
-	public R subscribeQuery(SubscribeQueryReqDto reqDto) {
-		try {
-			//查询订阅信息
-			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("customer_id",reqDto.getCustomerId());
-			queryWrapper.eq("appid",reqDto.getAppId());
-			List<CrSubscribeRegInfo> subscribeRegInfoList = crSubscribeRegInfoService.list(queryWrapper);
-			if(subscribeRegInfoList.isEmpty()){
-				return R.failed("通过客户号以及appid查询订阅信息异常");
-			}
-			return R.ok(subscribeRegInfoList);
-		}catch (Exception e){
-			log.info("订阅通知查询异常", e);
-			return R.failed("订阅通知查询异常！");
-		}
-	}
 }
