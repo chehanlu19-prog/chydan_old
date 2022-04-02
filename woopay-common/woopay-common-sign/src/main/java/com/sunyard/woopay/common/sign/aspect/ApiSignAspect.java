@@ -70,7 +70,12 @@ public class ApiSignAspect {
                 case "NA":
                     convertContent(apiReqDto, realContentType);
                     response = (ApiRespDto) point.proceed();
-                    convertContent(response);
+                    log.error("response:{}",response);
+					//若 response为空 则直接返回---xiangli
+					if(response == null){
+						return response;
+					}
+					convertContent(response);
                     return response;
                 case "TOKEN":
                     // token通过请求头获取
@@ -87,7 +92,11 @@ public class ApiSignAspect {
                     }
                     convertContent(apiReqDto, realContentType);
                     response = (ApiRespDto) point.proceed();
-                    convertContent(response);
+					//若 response为空 则直接返回---xiangli
+                    if(response == null){
+						return response;
+					}
+					convertContent(response);
                     return response;
                 default:
                     // 读取数据密钥配置
@@ -104,6 +113,10 @@ public class ApiSignAspect {
                         apiReqDto.setContent(JSONUtil.toBean(bizContent, realContentType, true));
                     }
                     response = (ApiRespDto) point.proceed();
+                    //若 response为空 则直接返回---xiangli
+					if(response == null){
+						return response;
+					}
                     // 返回content为null, 跳过加密
                     if (response.getContent() != null) {
                         // 转换格式
