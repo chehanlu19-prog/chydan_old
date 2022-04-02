@@ -196,7 +196,7 @@ public class PayNotifyManager {
 
 				// 新增：支付成功，生成合同
 				log.info("支付成功，开始签署合同。");
-				orderContractInfoManager.signContract(orderLogPay.getOrderId());
+				orderContractInfoManager.signContract(orderLogPay.getOrderId(), reqDto.getResponseTime());
 			}
 			//更新订单表的额度变更状态
 			creditOrdPay.setOrderId(orderLogPay.getOrderId());

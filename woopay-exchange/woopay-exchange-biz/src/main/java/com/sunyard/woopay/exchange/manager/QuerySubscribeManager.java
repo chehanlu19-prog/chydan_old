@@ -43,20 +43,23 @@ public class QuerySubscribeManager {
 		log.info("查询订阅通知入参"+subscribeReqDto);
 		R querySubResp =  intoFeign.subscribeQuery(subscribeReqDto);
 		log.info("查询订阅通知出参{}"+querySubResp.getData());
-		if(querySubResp.isFail() || null == querySubResp.getData()){
+		if(querySubResp.isFail()){
 			throw new OrderPayDealException(OrderPayDealError.QUERY_SUBSCRIBE_FAILD.getCode(),querySubResp.getMsg());
 		}
 		List<QuerySubscribeRespDto.SubscribeList> list = new ArrayList<>();
 		List<CrSubscribeRegInfo> subscribeRegInfoList = (List<CrSubscribeRegInfo>) querySubResp.getData();
-		for(CrSubscribeRegInfo subscribeRegInfo:subscribeRegInfoList){
-			QuerySubscribeRespDto.SubscribeList subscribeList = new QuerySubscribeRespDto.SubscribeList();
-			subscribeList.setSubscribeStatus(subscribeRegInfo.getOperationType());
-			BeanUtils.copyProperties(subscribeRegInfo,subscribeList);
-			list.add(subscribeList);
+		if(subscribeRegInfoList.isEmpty()){
+			querySubscribeRespDto.setResultMsg("交易成功,该用户无订阅");
+		}else{
+			for(CrSubscribeRegInfo subscribeRegInfo:subscribeRegInfoList){
+				QuerySubscribeRespDto.SubscribeList subscribeList = new QuerySubscribeRespDto.SubscribeList();
+				subscribeList.setSubscribeStatus(subscribeRegInfo.getOperationType());
+				BeanUtils.copyProperties(subscribeRegInfo,subscribeList);
+				list.add(subscribeList);
+			}
+			querySubscribeRespDto.setResultMsg("交易成功");
 		}
-
 		querySubscribeRespDto.setResult("S");
-		querySubscribeRespDto.setResultMsg("交易成功");
 		querySubscribeRespDto.setSubscribeList(list);
 		return ApiRespDto.success(ResponseDto.successResp(querySubscribeRespDto));
 	}
