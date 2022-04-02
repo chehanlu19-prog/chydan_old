@@ -551,9 +551,7 @@ public class ExchangeApiController {
 	@PostMapping(value = "order/contract/queryByUser")
 	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
 		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
-		//todo
 		ResponseDto responseDto = userContractManager.queryContractPage(reqDto.getContent());
-		System.out.println();
 		return  ApiRespDto.success(responseDto);
 	}
 

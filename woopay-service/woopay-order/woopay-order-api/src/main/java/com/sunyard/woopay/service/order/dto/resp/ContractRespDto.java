@@ -18,6 +18,8 @@ public class ContractRespDto {
 
     private String resultMsg;
 
-    private OutputStream pdfStream;
+    private String fileName;
+
+    private String pdfBase;
 
 }
