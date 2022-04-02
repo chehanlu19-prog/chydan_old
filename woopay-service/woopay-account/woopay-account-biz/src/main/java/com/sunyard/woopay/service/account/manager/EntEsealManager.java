@@ -320,6 +320,9 @@ public class EntEsealManager {
 					log.info("{}下载签章上传至oss服务器失败",account);
 					return;
 				}
+				acctEsealEntInfo.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
+				acctEsealEntInfo.setEsealFileId(acctEsealEntInfo.getApplyId()+"_sign.png");
+				acctEsealEntInfoService.updateById(acctEsealEntInfo);
 			}else{
 				log.info("该证书未生成签章，不可下载");
 				return;
@@ -344,6 +347,4 @@ public class EntEsealManager {
 			log.info("前端下载企业签章异常",e);
 		}
 	}
-
-
 }
