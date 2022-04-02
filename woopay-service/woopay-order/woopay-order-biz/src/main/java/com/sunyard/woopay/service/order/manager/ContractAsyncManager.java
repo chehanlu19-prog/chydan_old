@@ -39,36 +39,45 @@ public class ContractAsyncManager {
 	@Async()
 	public void Async(ContractFlowDto dto) {
 		try {
+
 			// 更新企业
-			if (dto.getMStatus() != null && !"02".equals(dto.getMStatus())) {
+			if (dto.getMStatus() != null && "00".equals(dto.getMStatus())) {
+				log.info("开始更新企业{}证书状态", dto.getOrderLogPay().getMerchantId());
 				AcctEsealEntInfo reqDto = new AcctEsealEntInfo();
 				reqDto.setUserType("M");
 				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
+				reqDto.setDownloadStatus("01");
 				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
 			}
 			// 更新资方
-			if (dto.getFStatus() != null && !"02".equals(dto.getFStatus())) {
+			if (dto.getFStatus() != null && "00".equals(dto.getFStatus())) {
+				log.info("开始更新资方{}证书状态", dto.getOrderLogPay().getFunderId());
+
 				AcctEsealEntInfo reqDto = new AcctEsealEntInfo();
 				reqDto.setUserType("P");
 				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
+				reqDto.setDownloadStatus("01");
 				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
 			}
 			// 更新用户
-			if (dto.getCStatus() != null && !"02".equals(dto.getCStatus())) {
+			if (dto.getCStatus() != null && !"00".equals(dto.getCStatus())) {
+				log.info("开始更新用户{}证书状态", dto.getOrderLogPay().getCustomerId());
 				LambdaUpdateWrapper<OrderEsealCustInfo> updateWrapper = Wrappers.lambdaUpdate();
 				custInfoService.update(updateWrapper
-						.set(OrderEsealCustInfo::getDownloadStatus, "02")
+						.set(OrderEsealCustInfo::getDownloadStatus, "01")
 						.eq(OrderEsealCustInfo::getCustomerId, dto.getOrderLogPay().getCustomerId()));
 			}
 
 			if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
+				log.info("开始执行用户合同:{}下载...", dto.getContractId());
 				contractDownLoadManager.downloadTsPdf(dto.getContractId());
 			} else {
+				log.info("开始执行商务合同:{}下载...", dto.getContractId());
 				contractDownLoadManager.downloadApPdf(dto.getContractId());
 			}
 
 		} catch (Exception e) {
-			log.error("更新用户证书，下载合同文件异常：{}", e.getMessage());
+			log.error("更新用户证书和下载合同文件异常：{}", e.getMessage());
 		}
 	}
 
