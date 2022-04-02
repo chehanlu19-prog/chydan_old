@@ -33,7 +33,7 @@ public class OrderContractInfoManager {
 
 
 	// 生成合同
-	public void signContract(String orderId) {
+	public void signContract(String orderId, String payOrderTime) {
 		log.info("插入合同记录.");
 
 		//生成合同记录
@@ -60,6 +60,9 @@ public class OrderContractInfoManager {
 				log.error("合同记录表插入异常");
 				return;
 			}
+
+			// 此时响应时间还没设置到数据库中。
+			orderLogPay.setOrderPayTime(payOrderTime);
 
 			// 执行用户合同组
 			final ContractFlowDto dto = new ContractFlowDto();

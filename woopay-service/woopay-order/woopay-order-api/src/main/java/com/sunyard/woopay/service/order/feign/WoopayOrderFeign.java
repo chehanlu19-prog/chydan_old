@@ -13,6 +13,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -340,5 +341,5 @@ public interface WoopayOrderFeign {
 	 * @return
 	 */
 	@PostMapping("/ordercontractinfo/queryPageByCustomer")
-	R queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
+	R<List<LinkedHashMap>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
 }

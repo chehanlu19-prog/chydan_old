@@ -315,16 +315,19 @@ public class EntEsealManager {
 					CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode().equals(acctEsealEntInfo.getDownloadStatus())){
 				log.info("该签章已生成，还未从上上签下载或下载失败，需要先去上上签下载");
 				//从上上签下载签章图片至oss服务器
-				R downloadResp = woopayOrderFeign.signatureImageDownload(account);
+				R downloadResp = woopayOrderFeign.signatureImageDownload(acctEsealEntInfo.getApplyId());
 				if(downloadResp.isFail() || !(boolean) downloadResp.getData()){
 					log.info("{}下载签章上传至oss服务器失败",account);
 					return;
 				}
+				acctEsealEntInfo.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
+				acctEsealEntInfo.setEsealFileId(acctEsealEntInfo.getApplyId()+"_sign.png");
+				acctEsealEntInfoService.updateById(acctEsealEntInfo);
 			}else{
 				log.info("该证书未生成签章，不可下载");
 				return;
 			}
-			File entEsealFile = ossService.download(account+"_sign.png",tempDir);
+			File entEsealFile = ossService.download(acctEsealEntInfo.getApplyId()+"_sign.png",tempDir);
 			InputStream fis = new BufferedInputStream(new FileInputStream(entEsealFile));
 			byte[] buffer = new byte[fis.available()];
 			fis.read(buffer);
@@ -344,6 +347,4 @@ public class EntEsealManager {
 			log.info("前端下载企业签章异常",e);
 		}
 	}
-
-
 }
