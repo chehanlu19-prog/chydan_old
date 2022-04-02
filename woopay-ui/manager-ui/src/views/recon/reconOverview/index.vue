@@ -17,7 +17,7 @@
         <div class="amount-item">
           <div class="amount">
             <div class="label">商家实收金额</div>
-            <div class="value" v-if="statisticsData.payAmt">{{statisticsData.payAmt | changePrice}}<span>元</span></div>
+            <div class="value" v-if="statisticsData.actualAmt">{{statisticsData.actualAmt | changePrice}}<span>元</span></div>
             <div v-else>-</div>
           </div>
           <div class="count">
