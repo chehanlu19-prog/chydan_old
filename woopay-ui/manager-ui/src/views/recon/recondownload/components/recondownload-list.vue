@@ -103,7 +103,8 @@
                     billDateArr:[],
                     billStartDate:'',
                     billEndDate:'',
-                    organId:''
+                    organId:'',
+                    queryFlag: '02'
                 },
                 tableData: [],
                 page: {
@@ -203,7 +204,8 @@
                     billStartDate:'',
                     billEndDate:'',
                     billDateArr:[],
-                    organId:''
+                    organId:'',
+                    queryFlag: '02'
                 }
                 this.getList(this.page)
             },

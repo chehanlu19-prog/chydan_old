@@ -29,6 +29,7 @@ export default {
         fileType:'01',
         billStartDate:'',
         billEndDate:'',
+        queryFlag: '01',
         page:{
           size:31,
           current:1
