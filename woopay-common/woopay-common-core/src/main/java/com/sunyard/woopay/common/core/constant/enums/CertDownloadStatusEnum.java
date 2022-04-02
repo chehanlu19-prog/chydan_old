@@ -11,7 +11,7 @@ import java.util.Map;
  */
 public enum CertDownloadStatusEnum implements EnumAware {
 
-    UNDOWNLOAD("00", "已注册"),
+    UNDOWNLOAD("00", "未下载"),
 	SIDNED("01","已签章"),
 	DOWNLOAD("02", "已下载"),
 	DOWNLOAD_FAILD("03", "下载失败");
