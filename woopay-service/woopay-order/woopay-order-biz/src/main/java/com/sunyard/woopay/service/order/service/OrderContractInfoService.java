@@ -50,7 +50,7 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	Page<OrderContractInfo> pageList(Page page, OrderContractDto orderContractDto);
 
-	void updateStatus(Long id, String contractId, String type, String updateStatus);
+	void updateStatus(Long id, String contractId, String type, String cName);
 
 	boolean updateContractId(Long id, String contractId, String type);
 
