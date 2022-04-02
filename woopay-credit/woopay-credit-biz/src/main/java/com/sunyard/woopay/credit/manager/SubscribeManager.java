@@ -1,11 +1,9 @@
 package com.sunyard.woopay.credit.manager;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.SubscribeList;
-import com.sunyard.woopay.credit.dto.req.SubscribeQueryReqDto;
 import com.sunyard.woopay.credit.dto.req.SubscribeReqDto;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
@@ -14,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -86,26 +83,6 @@ public class SubscribeManager {
 		} catch (Exception e) {
 			log.info("订阅通知异常", e);
 			return R.failed("订阅通知异常！");
-		}
-	}
-
-	/**
-	 * 订阅通知查询
-	 */
-	public R subscribeQuery(SubscribeQueryReqDto reqDto) {
-		try {
-			//查询订阅信息
-			QueryWrapper queryWrapper = new QueryWrapper();
-			queryWrapper.eq("customer_id",reqDto.getCustomerId());
-			queryWrapper.eq("appid",reqDto.getAppId());
-			List<CrSubscribeRegInfo> subscribeRegInfoList = crSubscribeRegInfoService.list(queryWrapper);
-			if(subscribeRegInfoList.isEmpty()){
-				return R.failed("通过客户号以及appid查询订阅信息异常");
-			}
-			return R.ok(subscribeRegInfoList);
-		}catch (Exception e){
-			log.info("订阅通知查询异常", e);
-			return R.failed("订阅通知查询异常！");
 		}
 	}
 }

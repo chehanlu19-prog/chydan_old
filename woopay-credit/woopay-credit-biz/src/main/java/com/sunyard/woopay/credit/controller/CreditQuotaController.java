@@ -11,6 +11,7 @@ import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import com.sunyard.woopay.credit.manager.*;
+import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -49,6 +50,9 @@ public class CreditQuotaController {
 
 	@Autowired
 	private SubscribeManager subscribeManager;
+
+	@Autowired
+	private CrSubscribeRegInfoService crSubscribeRegInfoService;
 
     /**
      * 用户授信信息查询
@@ -285,6 +289,6 @@ public class CreditQuotaController {
 	@PostMapping(value = "/subscribe/query")
 	public R<List<CrSubscribeRegInfo>> subscribeQuery(@RequestBody SubscribeQueryReqDto reqDto) {
 		log.info("订阅通知查询请求参数:{}", JSON.toJSON(reqDto));
-		return subscribeManager.subscribeQuery(reqDto);
+		return R.ok(crSubscribeRegInfoService.subscribeQuery(reqDto));
 	}
 }
