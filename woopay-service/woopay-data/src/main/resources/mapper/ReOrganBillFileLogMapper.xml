@@ -148,7 +148,7 @@
 
 	<!--交易统计-->
 	<select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
-		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,actual_amt,settle_amt
+		SELECT bill_id,bill_date,IFNULL(pay_cnt,0),IFNULL(pay_amt,0),IFNULL(refund_cnt,0),IFNULL(refund_amt,0),IFNULL(mkt_cnt,0),IFNULL(mkt_amt,0),IFNULL(actual_amt,0),IFNULL(settle_amt,0),IFNULL(actual_net_amt,0)
 		FROM re_organ_bill_file_log
 		<where>
 			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
