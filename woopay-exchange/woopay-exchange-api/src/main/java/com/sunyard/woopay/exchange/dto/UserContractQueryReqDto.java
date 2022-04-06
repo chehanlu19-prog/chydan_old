@@ -23,7 +23,7 @@ public class UserContractQueryReqDto implements ApiReqContentDto {
 	 * 用户id
 	 */
 	@ApiModelProperty(value = "用户id")
-	private String custormerId;
+	private String customerId;
 
 	/**
 	 * 当前页数

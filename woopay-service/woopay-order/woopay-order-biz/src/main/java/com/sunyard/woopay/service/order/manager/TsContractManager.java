@@ -41,7 +41,7 @@ public class TsContractManager {
 		page.setSize(Long.parseLong(queryTsContractReqDto.getPageSize()));
 		page.setCurrent(Long.parseLong(queryTsContractReqDto.getPageNo()));
 
-		Page<OrderContractInfo> pageInfo = orderContractInfoService.pageInfo(page, queryTsContractReqDto.getCustormerId());
+		Page<OrderContractInfo> pageInfo = orderContractInfoService.pageInfo(page, queryTsContractReqDto.getCustomerId());
 		if (page.getRecords().size()>0){
 			return R.ok(pageInfo.getRecords());
 		}

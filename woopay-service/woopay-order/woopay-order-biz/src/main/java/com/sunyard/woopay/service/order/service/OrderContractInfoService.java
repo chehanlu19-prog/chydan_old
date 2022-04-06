@@ -58,6 +58,6 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	int updateDownloadStatus(OrderContractInfo orderContractInfo);
 
-	Page<OrderContractInfo> pageInfo(Page page, String custormerId);
+	Page<OrderContractInfo> pageInfo(Page page, String customerId);
 
 }

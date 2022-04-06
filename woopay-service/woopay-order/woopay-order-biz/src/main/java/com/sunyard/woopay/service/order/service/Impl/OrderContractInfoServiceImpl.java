@@ -341,15 +341,15 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	 * 用户合同列表分页查询
 	 *
 	 * @param page
-	 * @param custormerId 用户号
+	 * @param customerId 用户号
 	 * @return
 	 */
 	@Override
-	public Page<OrderContractInfo> pageInfo(Page page, String custormerId) {
+	public Page<OrderContractInfo> pageInfo(Page page, String customerId) {
 
 // eq相等   ne、neq不相等，   gt大于， lt小于 gte、ge大于等于   lte、le 小于等于
 		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.eq("customer_id", custormerId);
+		queryWrapper.eq("customer_id", customerId);
 		queryWrapper.eq("ts_contract_status", ContractStatusEnum.DOWNLOADED_CONTRACT.getCode());
 		queryWrapper.orderByDesc("created_time", "id");
 		return baseMapper.selectPage(page, queryWrapper);

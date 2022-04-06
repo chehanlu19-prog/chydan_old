@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 public class QueryTsContractReqDto {
 
 	@ApiModelProperty("用户id")
-	private String custormerId;
+	private String customerId;
 
 	@ApiModelProperty("当前页数")
 	private String pageNo;

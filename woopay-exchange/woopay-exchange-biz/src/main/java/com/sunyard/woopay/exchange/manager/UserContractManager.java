@@ -60,7 +60,7 @@ public class UserContractManager {
 		QueryTsContractReqDto queryTsContractReqDto = new QueryTsContractReqDto();
 		queryTsContractReqDto.setPageSize(userContractQueryReqDto.getPageSize());
 		queryTsContractReqDto.setPageNo(userContractQueryReqDto.getPageNo());
-		queryTsContractReqDto.setCustormerId(userContractQueryReqDto.getCustormerId());
+		queryTsContractReqDto.setCustomerId(userContractQueryReqDto.getCustomerId());
 		R<List<OrderContractInfo>> r = woopayOrderFeign.queryTsPageByCustomer(queryTsContractReqDto);
 		if (r.isFail()) {
 			//说明业务响应失败

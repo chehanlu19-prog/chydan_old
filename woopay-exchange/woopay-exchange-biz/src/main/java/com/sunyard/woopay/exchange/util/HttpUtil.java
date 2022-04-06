@@ -14,27 +14,38 @@ import java.net.URLEncoder;
 @Component
 public class HttpUtil {
 
-	public void fileStreamResponse( HttpServletResponse response,String fileName, byte[] data){
-		try{
+	public void fileStreamResponse(HttpServletResponse response, String fileName, byte[] data) {
+		OutputStream oStream = null;
+		try {
 			response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(fileName, "UTF-8"));
 			response.setHeader("Content-Length", "" + data.length);
 			response.setContentType("application/octet-stream");
-			OutputStream oStream = new BufferedOutputStream(response.getOutputStream());
+			oStream = new BufferedOutputStream(response.getOutputStream());
 			oStream.write(data);
-			oStream.close();
-		}catch (Exception e){
+
+		} catch (Exception e) {
 			log.info("用户合同下载异常", e);
 			response.setContentType("application/json;charset=utf-8");
 			responseError(response);
+		} finally {
+			if (oStream != null){
+				try {
+					oStream.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+
 		}
 	}
-	public byte[] streamToBytes(HttpServletResponse response,InputStream inStream){
+
+	public byte[] streamToBytes(HttpServletResponse response, InputStream inStream) {
 		ByteArrayOutputStream swapStream = null;
 		try {
 			swapStream = new ByteArrayOutputStream();
-			byte[] buff = new byte[100]; //buff用于存放循环读取的临时数据
+			byte[] buff = new byte[1024]; //buff用于存放循环读取的临时数据
 			int rc = 0;
-			while ((rc = inStream.read(buff, 0, 100)) > 0) {
+			while ((rc = inStream.read(buff, 0, 1024)) > 0) {
 				swapStream.write(buff, 0, rc);
 			}
 			byte[] data = swapStream.toByteArray();
