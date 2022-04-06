@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * @ClassName: TsContractManager
  * @Deescription: 分期合同-用户
@@ -33,18 +35,24 @@ public class TsContractManager {
 	 * @param queryTsContractReqDto
 	 * @return
 	 */
-	public R refundResultNotify(QueryTsContractReqDto queryTsContractReqDto){
+	public R<List<OrderContractInfo>> queryTsContractByCustomer(QueryTsContractReqDto queryTsContractReqDto){
 
 		Page<OrderContractInfo> page = new Page<>();
 		page.setSize(Long.parseLong(queryTsContractReqDto.getPageSize()));
 		page.setCurrent(Long.parseLong(queryTsContractReqDto.getPageNo()));
 
-		Page<OrderContractInfo> pageInfo = orderContractInfoService.pageInfo(page, queryTsContractReqDto.getCustormerId());
+		Page<OrderContractInfo> pageInfo = orderContractInfoService.pageInfo(page, queryTsContractReqDto.getCustomerId());
 		if (page.getRecords().size()>0){
 			return R.ok(pageInfo.getRecords());
 		}
 		return  R.failed();
 	}
+
+	/**
+	 * 根据合同id查询订单合同信息
+	 * @param tsContractReqDto
+	 * @return
+	 */
 
 	public R<String> tsContractDownload(TsContractReqDto tsContractReqDto){
 

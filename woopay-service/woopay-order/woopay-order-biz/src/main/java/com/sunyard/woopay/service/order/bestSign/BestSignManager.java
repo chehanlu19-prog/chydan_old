@@ -3,9 +3,10 @@ package com.sunyard.woopay.service.order.bestSign;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.util.FileUtils;
+import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.entity.ContractLogInfo;
 import com.sunyard.woopay.service.order.manager.ContractLogInfoManager;
 import com.sunyard.woopay.service.order.utils.HttpClientSender;
@@ -19,6 +20,8 @@ import org.springframework.stereotype.Service;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -52,6 +55,39 @@ public class BestSignManager {
 	@Autowired
 	private ContractLogInfoManager contractLogInfoManager;
 
+	/**
+	 * 批量下载企业签章
+	 */
+	public R<List<AcctEsealEntInfo>> downloadEntEsealBatch(List<AcctEsealEntInfo> list){
+		try {
+			log.info("批量从上上签下载企业签章入参{}",list);
+			List<AcctEsealEntInfo> downloadSuccList = new ArrayList();
+			for(AcctEsealEntInfo acctEsealEntInfo:list){
+				AcctEsealEntInfo downloadSucc = new AcctEsealEntInfo();
+				downloadSucc.setId(acctEsealEntInfo.getId());
+				Boolean flag = signatureImageDownload(acctEsealEntInfo.getApplyId());
+				if(!flag){
+					log.info("{}下载签章上传至oss服务器失败",acctEsealEntInfo.getApplyId());
+					downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode());
+				}else{
+					downloadSucc.setEsealFileId(acctEsealEntInfo.getApplyId()+"_sign.png");
+					downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
+				}
+				downloadSuccList.add(downloadSucc);
+			}
+			return R.ok(downloadSuccList);
+		}catch (Exception e){
+			log.error("批量下载企业签章异常");
+			return R.failed("批量下载企业签章异常");
+		}
+	}
+
+	/**
+	 * 上上签接口总入口
+	 * @param requestUrl
+	 * @param requestBody
+	 * @return
+	 */
 	public R bestSignEnter(String requestUrl, JSONObject requestBody) {
 		try {
 			JSONObject bestSignResp = bestSign(requestUrl,requestBody,null);

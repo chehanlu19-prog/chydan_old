@@ -2,10 +2,7 @@ package com.sunyard.woopay.service.order.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.data.entity.OrderLogAdjust;
-import com.sunyard.woopay.data.entity.OrderLogFund;
-import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.entity.OrderLogRefund;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.order.dto.req.*;
 import com.sunyard.woopay.service.order.dto.resp.GalleryCreateRespDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -340,6 +337,13 @@ public interface WoopayOrderFeign {
 	 * 根据用户id,查询用户的分期合同列表
 	 * @return
 	 */
-	@PostMapping("/ordercontractinfo/queryPageByCustomer")
-	R<List<LinkedHashMap>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
+	@PostMapping(value = "/ordercontractinfo/queryPageByCustomer")
+	R<List<OrderContractInfo>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
+
+	/**
+	 * 批量下载企业签章信息
+	 * @return
+	 */
+	@PostMapping("/order/eseal/download/batch")
+	R<List<AcctEsealEntInfo>>  downloadEntEsealBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
 }

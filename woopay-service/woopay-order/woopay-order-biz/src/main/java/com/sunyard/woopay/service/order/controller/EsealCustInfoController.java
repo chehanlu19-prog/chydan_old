@@ -21,6 +21,7 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.req.BestSignReqDto;
 import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
@@ -33,6 +34,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 /**
  * 上上签接口管理
@@ -79,44 +81,6 @@ public class EsealCustInfoController {
 		return R.ok(bestSignManager.signatureImageDownload(account));
 	}
 
-
-	/**
-	 * test
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "", notes = "")
-	@PostMapping( value = "/user" )
-	@ParamVerify
-	public R user(@RequestBody CustEsealQueryReqDto reqDto) {
-		log.info("调上上签接口请求参数:{}", JSON.toJSON(reqDto));
-		return esealManager.custEsealQuery(reqDto);
-	}
-
-	/**
-	 * test
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "", notes = "")
-	@PostMapping( value = "/download" )
-	@ParamVerify
-	public R download(@RequestBody CustEsealQueryReqDto reqDto) {
-		return R.ok(bestSignManager.signatureImageDownload(reqDto.getCustomerId()));
-	}
-
-	/**
-	 * test
-	 * @return
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "", notes = "")
-	@PostMapping( value = "/download1" )
-	@ParamVerify
-	public void download1() {
-//		esealManager.getSignatureImage();
-	}
-
 	/**
 	 * 下载个人签章
 	 */
@@ -129,6 +93,16 @@ public class EsealCustInfoController {
 		esealManager.downloadCustEseal(reqDto.getCustomerId(),httpResponse);
 	}
 
-
+	/**
+	 * 批量下载企业签章
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "批量下载企业签章", notes = "批量下载企业签章")
+	@PostMapping( value = "/download/batch" )
+	@ParamVerify
+	public R<List<AcctEsealEntInfo>> downloadEntEsealBatch(@RequestBody List<AcctEsealEntInfo> list) {
+		log.info("批量下载企业签章入参{}",list);
+		return bestSignManager.downloadEntEsealBatch(list);
+	}
 
 }
