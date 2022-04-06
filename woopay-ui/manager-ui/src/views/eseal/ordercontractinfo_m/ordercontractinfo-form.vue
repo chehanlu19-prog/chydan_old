@@ -86,13 +86,11 @@
       <el-col :span="12">
         <el-form-item label="转让合同状态" prop="apContractStatus">
           <!--          <el-input v-model="dataForm.apContractStatus"  :disabled="dialogType=='view'"  placeholder="转让合同状态:01-签署中,02-已完成,03-签署失败"></el-input>-->
-          <el-select v-model="dataForm.tsDownloadType" :disabled="dialogType=='view'"  placeholder="请选择转让合同状态" size="12">
-            <el-select v-model="dataForm.tsContractStatus" :disabled="dialogType=='view'"  placeholder="请选择分期合同状态" size="12">
+            <el-select v-model="dataForm.apContractStatus" :disabled="dialogType=='view'"  placeholder="请选择分期合同状态" size="12">
               <el-option value="01" label="签署中"></el-option>
               <el-option value="02" label="已完成"></el-option>
               <el-option value="03" label="签署失败"></el-option>
             </el-select>
-          </el-select>
         </el-form-item>
       </el-col>
       <el-col :span="12">
