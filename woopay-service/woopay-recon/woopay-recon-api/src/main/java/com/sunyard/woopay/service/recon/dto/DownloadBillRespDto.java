@@ -19,8 +19,4 @@ public class DownloadBillRespDto {
 	 */
 	@ApiModelProperty(value="对账单下载链接")
 	private String fileDownload;
-
-	public DownloadBillRespDto(String fileDownload) {
-		this.fileDownload = fileDownload;
-	}
 }

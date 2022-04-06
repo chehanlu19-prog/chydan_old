@@ -164,7 +164,7 @@ public class OrderContractInfoController {
 	@GetMapping("/queryByFunder")
 	@PreAuthorize("@pms.hasPermission('order_ordercontractinfo_view')")
 	public R queryByFunder(Page page, OrderContractDto orderContractDto) {
-		return R.ok(R.ok(orderContractInfoService.pageList(page, orderContractDto)));
+		return R.ok(orderContractInfoService.pageList(page, orderContractDto));
 	}
 
 	/**

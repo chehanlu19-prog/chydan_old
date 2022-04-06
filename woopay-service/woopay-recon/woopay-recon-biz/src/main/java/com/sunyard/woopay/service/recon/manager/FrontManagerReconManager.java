@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -24,7 +25,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -179,8 +182,8 @@ public class FrontManagerReconManager {
 		}
 		userId = user.getId().toString();
 		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getOrderDtlId());
-		//处理状态：03 处理失败
-		reOrderDtlLog.setHandlerStatus("03");
+		//处理状态：02 处理成功
+		reOrderDtlLog.setHandlerStatus("02");
 		//对账状态：01 对账成功
 		reOrderDtlLog.setReconStatus("01");
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByOrder(reOrderDtlLog,userId);
@@ -218,17 +221,81 @@ public class FrontManagerReconManager {
 	 * @param bizContent
 	 * @return
 	 */
-	public IPage<ReOrganBillFileLogRespDto> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent) {
+	public IPage<ReOrganBillFileLogRespDto> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
+		List<ReOrganBillFileLogRespDto> targetBillData = new ArrayList<>();
 		WoopayUser user = SecurityUtils.getUser();
 		if(user == null){
 			throw new BoaException("no_user_login","用户登录信息不存在！");
 		}
-		String orgType = user.getOrganType();
-		String orgId = user.getOrganId();
-		if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
-			bizContent.setOrganId(orgId);
+		try {
+			String orgType = user.getOrganType();
+			String orgId = user.getOrganId();
+			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
+				bizContent.setOrganId(orgId);
+			}
+			// 查询结构对账单数据
+			IPage<ReOrganBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
+			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
+				// 拆分账单日期查询范围
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+				Calendar cal = Calendar.getInstance();
+				cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+				int count = 0;
+				for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDplaus(cal)) {
+					String billDate = sdf.format(d);
+					boolean isHandler = false;
+					for(ReOrganBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+						if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+							// 已生成
+							billFileLog.setBillFlag("01");
+							targetBillData.add(billFileLog);
+							isHandler = true;
+							break;
+						}
+					}
+					// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+					if(!isHandler){
+						ReOrganBillFileLogRespDto billFileLog = new ReOrganBillFileLogRespDto();
+						billFileLog.setBillDate(billDate);
+						// 查询对账总流程进度
+						QueryWrapper queryWrapper = new QueryWrapper();
+						queryWrapper.eq("bill_date", billDate);
+						ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
+						if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+							billFileLog.setBillFlag("02");
+							targetBillData.add(billFileLog);
+							continue;
+						}
+						// 查询订单对账明细结果，判断是否为无收支
+						if(OrganTypeEnum.MERCHANT.getType().equals(orgType)){
+							queryWrapper.eq("merchant_id", orgId);
+						} else if(OrganTypeEnum.FUNDER.getType().equals(orgType)){
+							queryWrapper.eq("funder_id", orgId);
+						}
+						Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
+						if(total==0){
+							billFileLog.setBillFlag("03");
+						} else {
+							billFileLog.setBillFlag("02");
+						}
+						targetBillData.add(billFileLog);
+					}
+					count ++;
+				}
+				// 封装
+				respDtoIPage.setTotal(count);
+				respDtoIPage.setRecords(targetBillData);
+			}
+			return respDtoIPage;
+
+		} catch (Exception e) {
+			throw new BoaException("query_unknow_error","查询处理失败！");
 		}
-		return reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
+	}
+
+	public static long getDplaus(Calendar c) {
+		c.set(Calendar.DAY_OF_MONTH, c.get(Calendar.DAY_OF_MONTH) + 1);
+		return c.getTimeInMillis();
 	}
 
 	/**
@@ -261,10 +328,10 @@ public class FrontManagerReconManager {
 			throw new BoaException("no_user_login","用户登录信息不存在！");
 		}
 		String organId = woopayUser.getOrganId();
-		String organType = woopayUser.getOrganType();
+//		String organType = woopayUser.getOrganType();
 		bizContent.setOrganId(organId);
 		List<TransReportRespDto> transReportRespDtoList = reOrganBillFileLogMapper.transReportTrendqSum(bizContent);
-		for(TransReportRespDto transReportRespDto : transReportRespDtoList){
+		/*for(TransReportRespDto transReportRespDto : transReportRespDtoList){
 			if(organType.equals("M")){
 				TransReportRespDto transReportRespDto1 = reStatisticsMchMapper.calcFeeAmt(bizContent);
 				transReportRespDto.setGalleryFeeAmt(transReportRespDto1.getGalleryFeeAmt());
@@ -272,7 +339,7 @@ public class FrontManagerReconManager {
 			} else if(organType.equals("F")){
 				// 暂不做
 			}
-		}
+		}*/
 		return transReportRespDtoList;
 	}
 
@@ -296,17 +363,20 @@ public class FrontManagerReconManager {
 	 * @param downloadBillReqDto
 	 * @return
 	 */
-	public DownloadBillRespDto getDownloadUrl(DownloadBillReqDto downloadBillReqDto) {
+	public R<DownloadBillRespDto> getDownloadUrl(DownloadBillReqDto downloadBillReqDto) {
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.eq(StringUtils.isNotEmpty(downloadBillReqDto.getFileType()),"file_type",downloadBillReqDto.getFileType())
 				.eq(StringUtils.isNotEmpty(downloadBillReqDto.getOrganId()),"organ_id",downloadBillReqDto.getOrganId())
 				.eq(StringUtils.isNotEmpty(downloadBillReqDto.getBillDate()),"bill_date",downloadBillReqDto.getBillDate());
 		ReOrganBillFileLog reOrganBillFileLog = reOrganBillFileLogMapper.selectOne(queryWrapper);
 		if(reOrganBillFileLog == null){
-			throw new BoaException("BILL_FILE_NO_EXISTENT","对账文件不存在！");
+//			throw new BoaException("BILL_FILE_NO_EXISTENT","对账文件不存在！");
+			return R.failed("对账单文件不存在！");
 		}
 		String url = reconFileService.getFileUrl(fileBucket,reOrganBillFileLog.getBillFileName(),expireTime, Calendar.SECOND);
-		return new DownloadBillRespDto(url);
+		DownloadBillRespDto respDto = new DownloadBillRespDto();
+		respDto.setFileDownload(url);
+		return R.ok(respDto);
 	}
 
 	/**
