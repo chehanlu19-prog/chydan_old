@@ -24,7 +24,7 @@ public class HttpUtil {
 			oStream.write(data);
 
 		} catch (Exception e) {
-			log.info("用户合同下载异常", e);
+			log.info("用户合同下载异常", e.getMessage());
 			response.setContentType("application/json;charset=utf-8");
 			responseError(response);
 		} finally {
@@ -49,29 +49,43 @@ public class HttpUtil {
 				swapStream.write(buff, 0, rc);
 			}
 			byte[] data = swapStream.toByteArray();
-			swapStream.close();
-			inStream.close();
+
+
 			return data;
 		} catch (Exception e) {
 			log.info("用户合同下载异常", e);
 			response.setContentType("application/json;charset=utf-8");
 			responseError(response);
+		}finally {
+			try {
+				swapStream.close();
+				inStream.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
 		return null;
 	}
 
-	public void responseError(HttpServletResponse response) {
+	public void responseError(HttpServletResponse response)  {
+		OutputStream oStream = null;
 		try {
-			OutputStream oStream = new BufferedOutputStream(response.getOutputStream());
+			oStream = new BufferedOutputStream(response.getOutputStream());
 			ApiRespDto apiRespDto = new ApiRespDto();
 			apiRespDto.setCode("40004");
 			apiRespDto.setMsg("业务处理失败");
 			apiRespDto.setSubCode("OD_CONTRACT_NOT_FOUND");
 			apiRespDto.setSubMsg("抱歉，请耐心等待协议签署");
 			oStream.write(JSONObject.toJSONBytes(apiRespDto));
-			oStream.close();
+
 		} catch (IOException e) {
 			e.printStackTrace();
+		}finally {
+			try {
+				oStream.close();
+			} catch (IOException e) {
+				log.info("用户的分期合同下载异常,{}",e.getMessage());
+			}
 		}
 
 	}
