@@ -306,7 +306,7 @@
 </template>
 
 <script>
-import {delObj, queryByMerchant} from '@/api/eseal/ordercontractinfo'
+import {delObj, queryByFunder} from '@/api/eseal/ordercontractinfo'
 import TableForm from './ordercontractinfo-form'
 import {mapGetters, mapState} from 'vuex'
 import {getPTSelectDic} from "@/api/core/coreorganinfo";
@@ -382,7 +382,6 @@ export default {
         this.totalPage = response.data.data.total
       })
       this.dataListLoading = false
-      console.log(this.dataList)
     },
     // 每页数
     sizeChangeHandle(val) {
