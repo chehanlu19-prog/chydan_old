@@ -442,43 +442,65 @@ export function downBlobFilePostToIo(url, query) {
         responseType: "blob",
         data: query
     }).then(response => {
-        // 处理返回的文件流
-        if (response.code == 'SUCESS') {
-            if (response.data.result == 'S') {
-                const blob = response.data.pdfStream;
-                if (blob && blob.size === 0) {
-                    this.$notify.error("内容为空，无法下载");
-                    return;
+        // 如果返回的是json格式，将blob数据转为json数据。
+        if (response.data.type === 'application/json') {
+            // let reader = new FileReader()
+            // reader.readAsText(res.data, 'utf-8')
+            // reader.onload = (e) => {
+            //     // JSON.parse(reader.result) 转译后的json数据
+            //     res.data = JSON.parse(reader.result)
+            //     // 处理相关逻辑...
+            // }
+            var reader = new FileReader();
+            reader.addEventListener("load", function () {
+                // 根据读取形式返回结果
+                console.log(reader.result);
+            }, false);
+            reader.readAsText(response.data, 'utf-8');
+            reader.onload = function () {
+                let readerres = reader.result;
+                let parseObj = JSON.parse(readerres);
+                var data = parseObj.valueOf();
+                if (data.data.result != 'S') {
+                    this.$message({
+                        message: data.data.resultMsg,
+                        type: 'warning',
+                        center: true,
+                    });
                 }
-
-                let content = response.headers['content-disposition'].split(';') // 从响应头中拿到文件名
-                let fileName = content[1].split('=')[1] // 从响应头中拿到文件名
-                fileName = window.decodeURIComponent(fileName)
-
-                const link = document.createElement("a");
-                link.href = window.URL.createObjectURL(blob);
-                link.download = fileName;
-                document.body.appendChild(link);
-                link.click();
-                window.setTimeout(function () {
-                    window.URL.revokeObjectURL(blob);
-                    document.body.removeChild(link);
-                }, 0);
-            } else {
-                this.$message({
-                    type:"warning",
-                    message:response.data.resultMsg,
-                    duration:5000
-                })
             }
-        }else {
-            this.$message({
-                type:"warning",
-                message:response.msg,
-                duration:5000
-            })
+        } else {
+            // 文件流，下载文件逻辑...
+            const blob = response.data;
+            if (blob && blob.size === 0) {
+                this.$notify.error("内容为空，无法下载");
+                return;
+            }
+            let content = response.headers['content-disposition'].split(';') // 从响应头中拿到文件名
+            let fileName = content[1].split('=')[1] // 从响应头中拿到文件名
+            fileName = window.decodeURIComponent(fileName)
+
+            const link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            window.setTimeout(function () {
+                window.URL.revokeObjectURL(blob);
+                document.body.removeChild(link);
+            }, 0);
         }
     });
+}
+
+function b64toBlob(dataURI) {
+    const byteString = atob(dataURI);
+    const ab = new ArrayBuffer(byteString.length)
+    const ia = new Uint8Array(ab)
+    for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([ab]);
 }
 
 export function getQueryString(url, paraName) {

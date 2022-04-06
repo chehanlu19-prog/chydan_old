@@ -34,8 +34,10 @@ public class ContractRetrySchedule {
 
 		// 获取待处理的数据，
 		// 组装参数执行。
+		log.info("开始执行合同补签操作。");
 		List<OrderContractExpt> waitDealList = orderContractExptManager.findWaitDeal();
 		if (CollectionUtils.isNotEmpty(waitDealList)) {
+			log.info("查询到：{}条异常记录。", waitDealList.size());
 			waitDealList.stream().forEach(i -> {
 				ContractFlowDto dto = new ContractFlowDto();
 				dto.setExptId(i.getId());
@@ -49,5 +51,7 @@ public class ContractRetrySchedule {
 				dealManager.dealWorkSpace(dto);
 			});
 		}
+		log.info("开始执行合同补签完成。");
+
 	}
 }

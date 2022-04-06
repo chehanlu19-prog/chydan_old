@@ -24,15 +24,15 @@
               </el-date-picker>
             </el-form-item>
           </el-col>
-<!--          <el-col :span="5">-->
-<!--            <el-form-item label="创建结束日期:" prop="endTime">-->
-<!--              <el-date-picker-->
-<!--                  v-model="searchForm.endTime" value-format="yyyyMMdd"-->
-<!--                  type="date"-->
-<!--                  placeholder="请选择创建结束日期">-->
-<!--              </el-date-picker>-->
-<!--            </el-form-item>-->
-<!--          </el-col>-->
+          <!--          <el-col :span="5">-->
+          <!--            <el-form-item label="创建结束日期:" prop="endTime">-->
+          <!--              <el-date-picker-->
+          <!--                  v-model="searchForm.endTime" value-format="yyyyMMdd"-->
+          <!--                  type="date"-->
+          <!--                  placeholder="请选择创建结束日期">-->
+          <!--              </el-date-picker>-->
+          <!--            </el-form-item>-->
+          <!--          </el-col>-->
           <el-col :span="5">
             <el-form-item>
               <el-button type="primary" icon="el-icon-search" @click="searchDataList">搜索</el-button>
@@ -63,13 +63,13 @@
           <!--                    label="主键">-->
           <!--            </el-table-column>-->
 
-          <el-table-column type="selection" width="55" style="" :selectable="checkboxT" ></el-table-column>
-<!--          <el-table-column-->
-<!--              prop="orderId"-->
-<!--              header-align="center"-->
-<!--              align="center"-->
-<!--              label="订单号">-->
-<!--          </el-table-column>-->
+          <el-table-column type="selection" width="55" style="" :selectable="checkboxT"></el-table-column>
+          <!--          <el-table-column-->
+          <!--              prop="orderId"-->
+          <!--              header-align="center"-->
+          <!--              align="center"-->
+          <!--              label="订单号">-->
+          <!--          </el-table-column>-->
           <el-table-column
               prop="outOrderId"
               header-align="center"
@@ -99,37 +99,37 @@
               }}
             </template>
           </el-table-column>
-          <el-table-column
-              prop="tsValidDate"
+          <!--          <el-table-column
+                        prop="tsValidDate"
+                        header-align="center"
+                        align="center"
+                        label="分期合同生效日期">
+                    </el-table-column>
+                    <el-table-column
+                        prop="tsInvalidDate"
+                        header-align="center"
+                        align="center"
+                        label="分期合同失效日期">
+                    </el-table-column>-->
+<!--          <el-table-column
+              prop="tsContractFileId"
               header-align="center"
               align="center"
-              label="分期合同生效日期">
+              label="分期合同文件编号">
           </el-table-column>
           <el-table-column
-              prop="tsInvalidDate"
+              prop="tsContractFileName"
               header-align="center"
               align="center"
-              label="分期合同失效日期">
+              label="分期合同文件名称">
           </el-table-column>
-          <!--          <el-table-column-->
-          <!--              prop="tsContractFileId"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="分期合同文件编号">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="tsContractFileName"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="分期合同文件名称">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="tsBucketName"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="分期合同文件桶名">-->
-          <!--          </el-table-column>-->
           <el-table-column
+              prop="tsBucketName"
+              header-align="center"
+              align="center"
+              label="分期合同文件桶名">
+          </el-table-column>-->
+<!--          <el-table-column
               prop="tsDownloadType"
               header-align="center"
               align="center"
@@ -137,85 +137,85 @@
             <template slot-scope="scope">
               {{ scope.row.tsDownloadType == '01' ? '未下载' : scope.row.tsDownloadType == '02' ? '已下载' : '未知' }}
             </template>
+          </el-table-column>-->
+<!--          <el-table-column
+              prop="tsDownloadErrDesc"
+              header-align="center"
+              align="center"
+              label="分期合同下载错误描述">
           </el-table-column>
-          <!--          <el-table-column-->
-          <!--              prop="tsDownloadErrDesc"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="分期合同下载错误描述">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apContractId"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同编号">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apContractName"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同名称">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apContractStatus"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同状态">-->
-          <!--            <template slot-scope="scope">-->
-          <!--              {{ scope.row.apContractStatus == '01' ? '签署中' : scope.row.apContractStatus == '02' ? '已完成' : '签署失败' }}-->
-          <!--            </template>-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apValidDate"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同生效日期">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apInvalidDate"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同失效日期">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apContractFileId"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同文件编号">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apContractFileName"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同文件名称">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apBucketName"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同桶名">-->
-          <!--          </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="apDownloadType"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="转让合同下载状态">-->
-          <!--            <template slot-scope="scope">-->
-          <!--              {{ scope.row.apDownloadType == '01' ? '未下载' : scope.row.apDownloadType == '02' ? '已下载' : '未知' }}-->
-          <!--            </template>-->
-          <!--          </el-table-column>-->
-          <!--                      <el-table-column-->
-          <!--                    prop="apDownloadErrDesc"-->
-          <!--                    header-align="center"-->
-          <!--                    align="center"-->
-          <!--                    label="转让合同下载错误描述">-->
-          <!--            </el-table-column>-->
-          <!--          <el-table-column-->
-          <!--              prop="funderId"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="资金方编号">-->
-          <!--          </el-table-column>-->
+          <el-table-column
+              prop="apContractId"
+              header-align="center"
+              align="center"
+              label="转让合同编号">
+          </el-table-column>-->
+          <el-table-column
+              prop="apContractName"
+              header-align="center"
+              align="center"
+              label="转让合同名称">
+          </el-table-column>
+          <el-table-column
+              prop="apContractStatus"
+              header-align="center"
+              align="center"
+              label="转让合同状态">
+            <template slot-scope="scope">
+              {{ scope.row.apContractStatus == '01' ? '签署中' : scope.row.apContractStatus == '02' ? '已完成' : '签署失败' }}
+            </template>
+          </el-table-column>
+<!--          <el-table-column
+              prop="apValidDate"
+              header-align="center"
+              align="center"
+              label="转让合同生效日期">
+          </el-table-column>
+          <el-table-column
+              prop="apInvalidDate"
+              header-align="center"
+              align="center"
+              label="转让合同失效日期">
+          </el-table-column>
+          <el-table-column
+              prop="apContractFileId"
+              header-align="center"
+              align="center"
+              label="转让合同文件编号">
+          </el-table-column>
+          <el-table-column
+              prop="apContractFileName"
+              header-align="center"
+              align="center"
+              label="转让合同文件名称">
+          </el-table-column>
+          <el-table-column
+              prop="apBucketName"
+              header-align="center"
+              align="center"
+              label="转让合同桶名">
+          </el-table-column>
+          <el-table-column
+              prop="apDownloadType"
+              header-align="center"
+              align="center"
+              label="转让合同下载状态">
+            <template slot-scope="scope">
+              {{ scope.row.apDownloadType == '01' ? '未下载' : scope.row.apDownloadType == '02' ? '已下载' : '未知' }}
+            </template>
+          </el-table-column>
+          <el-table-column
+              prop="apDownloadErrDesc"
+              header-align="center"
+              align="center"
+              label="转让合同下载错误描述">
+          </el-table-column>
+          <el-table-column
+              prop="funderId"
+              header-align="center"
+              align="center"
+              label="资金方编号">
+          </el-table-column>-->
           <el-table-column
               prop="funderName"
               header-align="center"
@@ -266,7 +266,8 @@
               <el-button type="text" size="small" icon="el-icon-view" @click="addOrUpdateHandle(scope.row.id,'view')">
                 详情
               </el-button>
-              <el-button v-if="scope.row.apDownloadType=='02'" @click="contractDownload(scope.row)" type="text" size="small" icon="el-icon-download"
+              <el-button v-if="scope.row.apDownloadType=='02'||scope.row.tsDownloadType=='02'"
+                         @click="contractDownload(scope.row)" type="text" size="small" icon="el-icon-download"
                          :loading="scope.row.loading">下载
               </el-button>
 
@@ -318,7 +319,7 @@ export default {
       dataListLoading: false,
       addOrUpdateVisible: false,
       buttonloading1: false,
-      selecteGroups:[],
+      selecteGroups: [],
       pickerOptions: {
         shortcuts: [{
           text: '最近一周',
@@ -424,13 +425,13 @@ export default {
         this.buttonloading1 = true;
       }
       if (row.id) {
-        await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContract', {id: row.id})
+        await this.downBlobFilePostToIo('/order/ordercontractinfo/DownloadByContract', {id: row.id})
         row.loading = false
       }
     },
     async contractDownloadAll(row) {
-      this.multiplySelect=[];
-      if(this.selecteGroups.length==0){
+      this.multiplySelect = [];
+      if (this.selecteGroups.length == 0) {
         this.$message({
           type: "warning",
           message: "你还没有勾选任何文件呢!"
@@ -442,13 +443,13 @@ export default {
       const data = {
         ids: ids.join(","),  // 把数组以字符串拼接起来，用逗号隔开
       };
-      await this.downBlobFilePost('/order/ordercontractinfo/DownloadByContracts', data)
+      await this.downBlobFilePostToIo('/order/ordercontractinfo/DownloadByContracts', data)
       this.buttonloading1 = false
     },
 
 
     checkboxT(row, index) {
-      if (row.apDownloadType != "02"&&row.tsDownloadType !="02") {
+      if (row.apDownloadType != "02" && row.tsDownloadType != "02") {
         return false  //不可勾选
       } else {
         return true  //可勾选

@@ -551,9 +551,7 @@ public class ExchangeApiController {
 	@PostMapping(value = "order/contract/queryByUser")
 	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
 		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
-		//todo
 		ResponseDto responseDto = userContractManager.queryContractPage(reqDto.getContent());
-		System.out.println();
 		return  ApiRespDto.success(responseDto);
 	}
 
@@ -566,7 +564,6 @@ public class ExchangeApiController {
 	@ApiSign
 	@PostMapping(value = "order/contract/downloadByOrder")
 	public void downloadByOrder(@RequestBody ApiReqDto<ApiReqContractDto> apiReqDto, HttpServletResponse response) {
-
 		userContractManager.downloadByOrder(apiReqDto.getContent(), response);
 	}
 
@@ -579,7 +576,6 @@ public class ExchangeApiController {
 	@ApiSign
 	@PostMapping(value = "order/contract/downloadByContractId")
 	public void downloadTsByContract(@RequestBody ApiReqDto<ContractDownReqDto> apiReqDto, HttpServletResponse response) {
-
 		userContractManager.downloadTsByContract(apiReqDto.getContent(), response);
 	}
 }

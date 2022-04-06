@@ -337,13 +337,6 @@ public interface WoopayOrderFeign {
 	 * 根据用户id,查询用户的分期合同列表
 	 * @return
 	 */
-	@PostMapping("/ordercontractinfo/queryPageByCustomer")
-	R<List<LinkedHashMap>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
-
-	/**
-	 * 批量下载企业签章信息
-	 * @return
-	 */
-	@PostMapping("/order/eseal/download/batch")
-	R<List<AcctEsealEntInfo>>  downloadEntEsealBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
+	@PostMapping(value = "/ordercontractinfo/queryPageByCustomer")
+	R<List<OrderContractInfo>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
 }

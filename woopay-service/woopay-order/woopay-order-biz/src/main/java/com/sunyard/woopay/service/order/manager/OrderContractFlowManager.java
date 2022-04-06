@@ -122,7 +122,7 @@ public class OrderContractFlowManager {
 				OrderContractExpt expt = orderContractExptManager.getById(dto.getExptId());
 				if (expt != null) {
 					expt.setId(dto.getExptId());
-					expt.setExptScences(ContractExptEnums.EXPT_DONE.getCode());
+					expt.setExptStatus(ContractExptEnums.EXPT_DONE.getCode());
 					orderContractExptManager.updateExptStatus(expt);
 				}
 				//处理成功将异常信息设置为空，否则下一个节点还会更新。
@@ -138,7 +138,7 @@ public class OrderContractFlowManager {
 				// 结束
 				log.info("订单：{}的{}合同签署完成。", dto.getOrderId(), ContractTypeEnums.getEnumMsgByCode(dto.getNode()));
 				// 签署完成。更新合同状态
-				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getContractId(), dto.getContractType());
+				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getContractId(), dto.getContractType(), dto.getOrderLogPay().getCustomerName());
 
 				//异步更新
 				asyncManager.Async(dto);
@@ -157,7 +157,7 @@ public class OrderContractFlowManager {
 	 * @param
 	 */
 	public void saveExptInfo(ContractFlowDto po) {
-
+		log.info("订单：{}的节点：{}处理异常：", po.getOrderId(), po.getNode());
 		if (po.getExptId() != null && po.getExptId().compareTo(0) > 0) {
 			// 老的异常，更新重试次数
 			OrderContractExpt expt = orderContractExptManager.getById(po.getExptId());
@@ -202,6 +202,8 @@ public class OrderContractFlowManager {
 			}
 			orderContractExptManager.saveExpt(expt);
 		}
+
+		log.info("订单：{}开始发送异常信息邮件。", po.getOrderId());
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId("EventId_00015");
 		JSONObject requestJson = new JSONObject();
@@ -233,8 +235,6 @@ public class OrderContractFlowManager {
 					doCustomerInfo(dto);
 					break;
 				case AP_NODE_201:
-					doMerchantInfo(dto);
-					break;
 				case TS_NODE_102:
 					doMerchantInfo(dto);
 					break;
@@ -291,6 +291,7 @@ public class OrderContractFlowManager {
 			// 如果成功，则解析参数
 			if (respDtoR.isSuccess()) {
 
+				//设置卖方证书状态
 				dto.setMStatus(respDtoR.getData().getDownloadStatus());
 
 				// 获取用户成功，设置用户信息
@@ -318,6 +319,9 @@ public class OrderContractFlowManager {
 					apJson.put("m_bank_account", respDtoR.getData().getAcctNo());
 					dto.setApJson(apJson);
 				}
+
+				log.info("订单：{}获取卖方信息：{} 。", dto.getOrderId(), respDtoR.getData().getAccount());
+
 			} else {
 				log.info("获取卖方信息失败。错误代码：{},描述{}", respDtoR.getCode(), respDtoR.getMsg());
 				resultInfoDto.setResultCode(Boolean.FALSE);
@@ -335,7 +339,6 @@ public class OrderContractFlowManager {
 
 	//获取用户节点
 	public void doCustomerInfo(ContractFlowDto dto) {
-		log.info("oderId:{} 获取用户信息。", dto.getOrderId());
 		ResultInfoDto resultInfoDto = doCustomerInfofeign(dto);
 		if (!resultInfoDto.isResultCode()) {
 			dto.setResultInfo(resultInfoDto);
@@ -353,17 +356,32 @@ public class OrderContractFlowManager {
 		try {
 			R<CustEsealQueryRespDto> respDtoR = esealManager.custEsealQuery(reqDto);
 			if (respDtoR.isSuccess()) {
-				// 获取用户成功，设置用户信息
-				JSONObject tsJson = dto.getTsJson();
-				if (tsJson == null) {
-					tsJson = new JSONObject();
-				}
-				tsJson.put("c_name", respDtoR.getData().getCustomerName());
-				tsJson.put("c_code", respDtoR.getData().getIdNo());
-				tsJson.put("c_phone", respDtoR.getData().getPhoneNumber());
-				tsJson.put("c_sign", respDtoR.getData().getAccount());
 				dto.setCStatus(respDtoR.getData().getDownloadStatus());
-				dto.setTsJson(tsJson);
+				log.info("oderId:{} 获取用户信息：{}。", dto.getOrderId(), respDtoR.getData().getAccount());
+
+				// 获取用户成功，设置用户信息
+				if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
+					// 获取用户成功，设置用户信息
+					JSONObject tsJson = dto.getTsJson();
+					if (tsJson == null) {
+						tsJson = new JSONObject();
+					}
+					tsJson.put("c_name", respDtoR.getData().getCustomerName());
+					tsJson.put("c_code", respDtoR.getData().getIdNo());
+					tsJson.put("c_phone", respDtoR.getData().getPhoneNumber());
+					tsJson.put("c_sign", respDtoR.getData().getAccount());
+					dto.setTsJson(tsJson);
+				} else {
+					//商务合同组
+					JSONObject apJson = dto.getApJson();
+					if (apJson == null) {
+						apJson = new JSONObject();
+					}
+					apJson.put("c_name", respDtoR.getData().getCustomerName());
+					dto.setApJson(apJson);
+				}
+
+
 			} else {
 				log.info("获取用户信息失败。错误代码：{},描述{}", respDtoR.getCode(), respDtoR.getMsg());
 				resultInfoDto.setResultCode(Boolean.FALSE);
@@ -408,6 +426,9 @@ public class OrderContractFlowManager {
 				apJson.put("f_sign", respDtoR.getData().getAccount());
 				dto.setApJson(apJson);
 				dto.setFStatus(respDtoR.getData().getDownloadStatus());
+
+				log.info("订单：{}获取资方信息：{} 。", dto.getOrderId(), respDtoR.getData().getAccount());
+
 			} else {
 				log.info("获取资方信息失败。错误代码：{},描述{}", respDtoR.getCode(), respDtoR.getMsg());
 				resultInfoDto.setResultCode(Boolean.FALSE);
@@ -418,7 +439,6 @@ public class OrderContractFlowManager {
 			resultInfoDto.setResultCode(Boolean.FALSE);
 			resultInfoDto.setResultMsg(e.getMessage());
 		}
-
 
 		return resultInfoDto;
 	}
@@ -434,7 +454,7 @@ public class OrderContractFlowManager {
 		if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
 			JSONObject tsJson = dto.getTsJson();
 			if (isFailSignM(tsJson)) {
-				// 重新获取卖方证书,如果成功了，则继续执行，如果失败了，则回到该节点。
+				// 重新获取卖方证书
 				ResultInfoDto resultInfoDto = doMerchantInfofeign(dto);
 				if (!resultInfoDto.isResultCode()) {
 					dto.setResultInfo(resultInfoDto);
@@ -442,7 +462,7 @@ public class OrderContractFlowManager {
 				}
 			}
 			if (isFailSignC(tsJson)) {
-				// 重新获取卖方证书
+				// 重新获取用户证书
 				ResultInfoDto resultInfoDto = doCustomerInfofeign(dto);
 				if (!resultInfoDto.isResultCode()) {
 					dto.setResultInfo(resultInfoDto);
@@ -456,8 +476,16 @@ public class OrderContractFlowManager {
 
 			//判断用户账户，卖方账户是否有值
 			if (isFailSignM(apJson)) {
-				// 重新获取卖方证书,如果成功了，则继续执行，如果失败了，则回到该节点。
+				// 重新获取卖方证书
 				ResultInfoDto resultInfoDto = doMerchantInfofeign(dto);
+				if (!resultInfoDto.isResultCode()) {
+					dto.setResultInfo(resultInfoDto);
+					return;
+				}
+			}
+			if (isFailSignC(apJson)) {
+				// 重新获取用户信息
+				ResultInfoDto resultInfoDto = doCustomerInfofeign(dto);
 				if (!resultInfoDto.isResultCode()) {
 					dto.setResultInfo(resultInfoDto);
 					return;
@@ -467,10 +495,11 @@ public class OrderContractFlowManager {
 		}
 		JSONObject resJson = bestSignManager.bestSign(createContractPdfUrl, requestBody, dto.getOrderId());
 		if (resJson != null && resJson.getIntValue("errno") == 0) {
+			log.info("订单：{} 生成合同文件成功。", dto.getOrderId());
 			dto.setTemplateToken(resJson.getJSONObject("data").getString("templateToken"));
 		} else {
 			// 失败
-			log.info("根据模板d生成合同文件相应结果：{}", JSONObject.toJSONString(resJson));
+			log.info("根据模板d生成合同文件相应结果：{}", JSONObject.toJSONString(resJson.getIntValue("errno")));
 			ResultInfoDto resultInfoDto = new ResultInfoDto();
 			resultInfoDto.setResultCode(Boolean.FALSE);
 			resultInfoDto.setResultMsg(String.valueOf(resJson.get("errno")));
@@ -748,9 +777,8 @@ public class OrderContractFlowManager {
 		templateValues.put("c_c_code", tsJson.get("c_code"));
 		templateValues.put("c_c_phone", tsJson.get("c_phone"));
 		//日期拆成三个
-		if (dto.getOrderLogPay().getOrderPayTime() != null) {
-			String var1 = DateUtils.format(DateUtils.toDate(dto.getOrderLogPay().getOrderPayTime(),
-					DateUtils.STYLE_YYYYMMDDHHMMSS_24), DateUtils.STYLE_YYYYMMDD);
+		if (dto.getOrderLogPay().getOrderPayTime() != null && dto.getOrderLogPay().getOrderPayTime().length() >= 8) {
+			String var1 = dto.getOrderLogPay().getOrderPayTime();
 			templateValues.put("c_date_y", var1.substring(0, 4));
 			templateValues.put("c_date_m", var1.substring(4, 6));
 			templateValues.put("c_date_d", var1.substring(6, 8));
@@ -783,12 +811,11 @@ public class OrderContractFlowManager {
 		getStageInfo(dto, templateValues);
 		if (dto.getOrderLogPay().getOrderPayTime() != null) {
 			String orderPayTime = dto.getOrderLogPay().getOrderPayTime();
-			String dateStr = DateUtils.format(DateUtils.addDate(DateUtils.toDate(orderPayTime, DateUtils.STYLE_YYYYMMDDHHMMSS_24), 7), DateUtils.STYLE_TRANS_TIME);
-			templateValues.put("c_o_time_y", dateStr.substring(0, 4));
-			templateValues.put("c_o_time_m", dateStr.substring(4, 6));
-			templateValues.put("c_o_time_d", dateStr.substring(6, 8));
-			templateValues.put("c_o_time_h", dateStr.substring(8, 10));
-			templateValues.put("c_o_time_M", dateStr.substring(10, 12));
+			templateValues.put("c_o_time_y", orderPayTime.substring(0, 4));
+			templateValues.put("c_o_time_m", orderPayTime.substring(4, 6));
+			templateValues.put("c_o_time_d", orderPayTime.substring(6, 8));
+			templateValues.put("c_o_time_h", orderPayTime.substring(8, 10));
+			templateValues.put("c_o_time_M", orderPayTime.substring(10, 12));
 		}
 
 		groupValues.put("t_num", dto.getOrderId() + "-NT");
@@ -824,7 +851,7 @@ public class OrderContractFlowManager {
 
 		groupValues.put("ts_num", dto.getOrderId() + "-BC");
 
-		groupValues.put("c_name", dto.getOrderLogPay().getCustomerName());
+		groupValues.put("c_name", apJson.get("c_name"));
 
 		groupValues.put("m_name", apJson.get("m_name"));
 
@@ -836,11 +863,11 @@ public class OrderContractFlowManager {
 		String stageDelay = getStageDelay(dto);
 		templateValues.put("a_s_date", stageDelay);
 		if (dto.getOrderLogPay().getFunderPayAmt() != null) {
-			templateValues.put("a_f_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getFunderPayAmt().doubleValue(), true, true));
+			groupValues.put("funder_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getFunderPayAmt().doubleValue(), true, true));
 		}
 		templateValues.put("m_bank_name", apJson.get("m_bank_name"));
 		templateValues.put("m_bank_account", apJson.get("m_bank_account"));
-		templateValues.put("a_m_id", dto.getOrderLogPay().getMerchantId());
+		templateValues.put("m_id", dto.getOrderLogPay().getMerchantId());
 
 
 		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));

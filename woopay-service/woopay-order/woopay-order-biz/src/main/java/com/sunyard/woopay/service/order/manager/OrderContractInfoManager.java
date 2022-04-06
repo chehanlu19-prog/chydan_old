@@ -33,7 +33,7 @@ public class OrderContractInfoManager {
 
 
 	// 生成合同
-	public void signContract(String orderId) {
+	public void signContract(String orderId, String payOrderTime) {
 		log.info("插入合同记录.");
 
 		//生成合同记录
@@ -61,6 +61,9 @@ public class OrderContractInfoManager {
 				return;
 			}
 
+			// 此时响应时间还没设置到数据库中。
+			orderLogPay.setOrderPayTime(payOrderTime);
+
 			// 执行用户合同组
 			final ContractFlowDto dto = new ContractFlowDto();
 			dto.setOrderId(orderId);
@@ -83,8 +86,8 @@ public class OrderContractInfoManager {
 	}
 
 	//更新状态
-	public void updateStatus(Long id, String contractId, String type) {
-		orderContractInfoService.updateStatus(id, contractId, type);
+	public void updateStatus(Long id, String contractId, String type,String cName) {
+		orderContractInfoService.updateStatus(id, contractId, type,cName);
 	}
 
 	public void updateContractId(Long id, String contrarctId, String type) {

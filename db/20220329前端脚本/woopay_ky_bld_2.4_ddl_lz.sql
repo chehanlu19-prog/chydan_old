@@ -43,7 +43,7 @@ CREATE TABLE `order_contract_expt` (
    `order_id` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '订单id',
    `created_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
    `updated_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
-   `node_msg` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '用于存放节点需要的内容',
+   `node_msg` TEXT COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '用于存放节点需要的内容',
    PRIMARY KEY (`id`),
    KEY `idx_1` (`expt_status`,`retry_num`)
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='异常处理表';

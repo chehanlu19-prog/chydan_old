@@ -30,7 +30,6 @@ import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
-import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
@@ -48,7 +47,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -191,8 +189,8 @@ public class OrderContractInfoController {
 	 */
 	@ApiOperation(value = "下载合同文件", notes = "下载合同文件")
 	@PostMapping("/DownloadByContract")
-	public void downloadByContract(@RequestBody OrderContractInfo orderContractInfo, HttpServletResponse httpResponse) {
-		orderContractInfoService.downloadByContract(orderContractInfo.getId(), httpResponse);
+	public Rresult downloadByContract(@RequestBody OrderContractInfo orderContractInfo, HttpServletResponse httpResponse) {
+		return orderContractInfoService.downloadByContract(orderContractInfo.getId(), httpResponse);
 	}
 
 	/**
@@ -203,8 +201,8 @@ public class OrderContractInfoController {
 	 */
 	@ApiOperation(value = "下载合同文件", notes = "下载合同文件")
 	@PostMapping("/DownloadByContracts")
-	public void downloadByContracts(@RequestBody OrderContractDto orderContractDto, HttpServletResponse httpResponse) {
-		orderContractInfoService.downloadByContracts(orderContractDto.getIds(), httpResponse);
+	public Rresult downloadByContracts(@RequestBody OrderContractDto orderContractDto, HttpServletResponse httpResponse) {
+		return orderContractInfoService.downloadByContracts(orderContractDto.getIds(), httpResponse);
 	}
 
 	/**
@@ -215,15 +213,27 @@ public class OrderContractInfoController {
 	@Inner(value = false)
 	@ApiOperation(value = "根据用户id,查询用户的分期合同列表", notes = "根据用户id,查询用户的分期合同列表")
 	@PostMapping("/queryPageByCustomer")
-	public R<List<LinkedHashMap>> queryPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto) {
-		return tsContractManager.refundResultNotify(queryTsContractReqDto);
+	public R<List<OrderContractInfo>> queryPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto) {
+		return tsContractManager.queryTsContractByCustomer(queryTsContractReqDto);
 	}
 
+	/**
+	 * 根据订单id下载分期合同
+	 * @param apiReqContractDto
+	 * @return
+	 */
 	@Inner(value = false)
 	@PostMapping(value = "/contract/downloadByOrder")
 	public R<String> downloadByOrder(@RequestBody ApiReqContractDto apiReqContractDto) {
 		return contractDownLoadManager.downloadByOrder(apiReqContractDto);
 	}
+
+	/**
+	 * 根据分期合同id下载文件
+	 * @param tsContractReqDto
+	 * @param from
+	 * @return
+	 */
 
 	@Inner(false)
 	@PostMapping(value = "/contract/downloadByContract")
