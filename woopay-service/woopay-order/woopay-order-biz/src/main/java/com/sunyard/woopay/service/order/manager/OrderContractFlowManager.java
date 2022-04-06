@@ -821,7 +821,7 @@ public class OrderContractFlowManager {
 		groupValues.put("t_num", dto.getOrderId() + "-NT");
 		groupValues.put("funder_pay_amt", String.valueOf(dto.getOrderLogPay().getFunderPayAmt()));
 		if (dto.getOrderLogPay().getOrderPayAmt() != null) {
-			templateValues.put("t_funder_pay_amt2_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderPayAmt().doubleValue(), true, true));
+			templateValues.put("t_funder_pay_amt2_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getFunderPayAmt().doubleValue(), true, true));
 		}
 		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));
 		groupValues.put("sys_date_y", sysDateJson.get("y"));
