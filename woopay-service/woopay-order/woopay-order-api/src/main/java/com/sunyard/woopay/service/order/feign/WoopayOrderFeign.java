@@ -339,4 +339,11 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping(value = "/ordercontractinfo/queryPageByCustomer")
 	R<List<OrderContractInfo>> queryTsPageByCustomer(@RequestBody QueryTsContractReqDto queryTsContractReqDto);
+
+	/**
+	 * 批量下载企业签章信息
+	 * @return
+	 */
+	@PostMapping("/order/eseal/download/batch")
+	R<List<AcctEsealEntInfo>>  downloadEntEsealBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
 }

@@ -10,7 +10,6 @@ import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
-import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.EntEsealRegDto;
@@ -24,6 +23,7 @@ import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.order.dto.req.BestSignReqDto;
 import com.sunyard.woopay.service.order.dto.req.CertInfoReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.net.URLEncoder;
+import java.util.List;
 
 /**
  * @description:电子签章管理类
@@ -91,7 +92,9 @@ public class EntEsealManager {
 				return R.failed("查询企业信息失败");
 			}
 			CoreOrganResultDto coreOrganResultDto = organInfo.getData();
+			log.info("查询企业信息出参{}",coreOrganResultDto);
 			BeanUtils.copyProperties(coreOrganResultDto,entEsealQueryRespDto);
+
 			entEsealQueryRespDto.setAccount(coreOrganResultDto.getUnifiedSocialCreditCode());
 			//查询账户信息
 			ElecAcctQueryReqDto elecAcctQueryReqDto = new ElecAcctQueryReqDto();
@@ -222,11 +225,11 @@ public class EntEsealManager {
 				//申请失败，失败重试，无效申请
 				if("-1".equals(bestSignRespDto.getStatus()) || "4".equals(bestSignRespDto.getStatus())
 						||"6".equals(bestSignRespDto.getStatus())){
-					return R.failed("证书申请失败，原因【{}】"+bestSignRespDto.getMessage());
+					return R.failed("证书申请失败,原因:"+bestSignRespDto.getMessage());
 				}
 				R queryEntCertResp = queryEntCert(acctEsealEntInfo);
 				if(queryEntCertResp.isFail()){
-					return R.failed("查询证书详细信息失败"+queryEntCertResp.getMsg());
+					return R.failed("查询证书详细信息失败,原因:"+queryEntCertResp.getMsg());
 				}
 				applyStatus = (String) queryEntCertResp.getData();
 				stop = true;
@@ -246,11 +249,12 @@ public class EntEsealManager {
 		try{
 			BestSignReqDto bestSignReqDto = new BestSignReqDto();
 			BestSignRespDto bestSignRespDto = new BestSignRespDto();
-			log.info("调上上签查询证书编号");
+			//调上上签查询证书编号
 			JSONObject requestBody = new JSONObject();
 			requestBody.put("account",acctEsealEntInfo.getApplyId());
 			bestSignReqDto.setRequestUrl(getCertInfoUrl);
 			bestSignReqDto.setRequestBody(requestBody);
+			log.info("调上上签查询证书编号入参{}",bestSignReqDto);
 			R getCertInfoResp =  woopayOrderFeign.bestSign(bestSignReqDto,SecurityConstants.FROM_IN);
 			log.info("调上上签查询证书编号出参{}"+getCertInfoResp);
 			if(getCertInfoResp.isFail() || null == getCertInfoResp.getData()){
@@ -317,6 +321,9 @@ public class EntEsealManager {
 				//从上上签下载签章图片至oss服务器
 				R downloadResp = woopayOrderFeign.signatureImageDownload(acctEsealEntInfo.getApplyId());
 				if(downloadResp.isFail() || !(boolean) downloadResp.getData()){
+					acctEsealEntInfo.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode());
+					acctEsealEntInfo.setEsealFileId(acctEsealEntInfo.getApplyId()+"_sign.png");
+					acctEsealEntInfoService.updateById(acctEsealEntInfo);
 					log.info("{}下载签章上传至oss服务器失败",account);
 					return;
 				}
@@ -345,6 +352,31 @@ public class EntEsealManager {
 			log.info("删除文件-------{},{}", entEsealFile.getName(), delete);
 		}catch (Exception e){
 			log.info("前端下载企业签章异常",e);
+		}
+	}
+
+	/**
+	 * 下载企业电子签章图片
+	 */
+	@XxlJob("getEntSignatureImage")
+	public void getEntSignatureImage(){
+		try{
+			log.info("下载企业电子签章图片开始");
+			//查询企业电子签章信息表
+			List<AcctEsealEntInfo> entUndownloadResp = acctEsealEntInfoService.unDownloadEnt();
+			if(entUndownloadResp.isEmpty()){
+				log.info("无未下载签章图片的企业信息");
+			}else{
+				R downloadResp = woopayOrderFeign.downloadEntEsealBatch(entUndownloadResp,SecurityConstants.FROM_IN);
+				if(downloadResp.isFail() || null == downloadResp.getData()){
+					log.info("从上上签下载电子签章异常");
+				}
+				List<AcctEsealEntInfo> downloadSuccList = (List<AcctEsealEntInfo>) downloadResp.getData();
+				acctEsealEntInfoService.updateBatchById(downloadSuccList);
+			}
+			log.info("下载企业电子签章图片完成");
+		}catch (Exception e){
+			log.error("下载企业电子签章图片异常",e);
 		}
 	}
 }

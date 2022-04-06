@@ -284,70 +284,30 @@ public class EsealManager {
 			custEseal.in("download_status",CertDownloadStatusEnum.SIDNED.getCode(),CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode());
 			List<OrderEsealCustInfo> orderEsealCustInfoList = orderEsealCustInfoService.list(custEseal);
 			if(orderEsealCustInfoList.isEmpty()){
-				log.info("没有未下载的个人电子签章图图片");
-			}
-			List<OrderEsealCustInfo> downloadSuccList = new ArrayList();
-			for(OrderEsealCustInfo orderEsealCustInfo:orderEsealCustInfoList){
-				OrderEsealCustInfo downloadSucc = new OrderEsealCustInfo();
-				Boolean flag = bestSignManager.signatureImageDownload(orderEsealCustInfo.getApplyId());
-				if(!flag){
-					log.info("{}下载签章上传至oss服务器失败",orderEsealCustInfo.getCustomerId());
-					continue;
+				log.info("没有未下载的个人电子签章图片");
+			}else{
+				List<OrderEsealCustInfo> downloadSuccList = new ArrayList();
+				for(OrderEsealCustInfo orderEsealCustInfo:orderEsealCustInfoList){
+					OrderEsealCustInfo downloadSucc = new OrderEsealCustInfo();
+					Boolean flag = bestSignManager.signatureImageDownload(orderEsealCustInfo.getApplyId());
+					downloadSucc.setId(orderEsealCustInfo.getId());
+					if(!flag){
+						log.info("{}下载签章上传至oss服务器失败",orderEsealCustInfo.getCustomerId());
+						downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD_FAILD.getCode());
+//						continue;
+					}else{
+						downloadSucc.setEsealFileId(orderEsealCustInfo.getApplyId()+"_sign.png");
+						downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
+					}
+					downloadSuccList.add(downloadSucc);
 				}
-				downloadSucc.setId(orderEsealCustInfo.getId());
-				downloadSucc.setEsealFileId(orderEsealCustInfo.getApplyId()+"_sign.png");
-				downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
-				downloadSuccList.add(downloadSucc);
-			}
-
-			if(!downloadSuccList.isEmpty()){
-				orderEsealCustInfoService.updateBatchById(downloadSuccList);
+				if(!downloadSuccList.isEmpty()){
+					orderEsealCustInfoService.updateBatchById(downloadSuccList);
+				}
 			}
 			log.info("下载个人电子签章图片完成");
 		}catch (Exception e){
 			log.error("下载个人电子签章图片异常",e);
-		}
-	}
-
-	/**
-	 * 下载企业电子签章图片
-	 */
-	@XxlJob("getEntSignatureImage")
-	public void getEntSignatureImage(){
-		try{
-			log.info("下载企业电子签章图片开始");
-			//查询企业电子签章信息表
-			R<List<AcctEsealEntInfo>> entUndownloadResp = accountServiceFeign.unDownloadEnt(SecurityConstants.FROM_IN);
-			if(entUndownloadResp.isFail()){
-				log.error("查询未下载签章的企业信息失败");
-			}
-			List<AcctEsealEntInfo> unDownloadList = entUndownloadResp.getData();
-			if(unDownloadList.isEmpty()){
-				log.info("无未下载签章图片的企业信息");
-			}
-			List<AcctEsealEntInfo> downloadSuccList = new ArrayList();
-			for(AcctEsealEntInfo acctEsealEntInfo:unDownloadList){
-				AcctEsealEntInfo downloadSucc = new AcctEsealEntInfo();
-				Boolean flag = bestSignManager.signatureImageDownload(acctEsealEntInfo.getApplyId());
-				if(!flag){
-					log.info("{}下载签章上传至oss服务器失败",acctEsealEntInfo.getApplyId());
-					continue;
-				}
-				downloadSucc.setId(acctEsealEntInfo.getId());
-				downloadSucc.setEsealFileId(acctEsealEntInfo.getApplyId()+"_sign.png");
-				downloadSucc.setDownloadStatus(CertDownloadStatusEnum.DOWNLOAD.getCode());
-				downloadSuccList.add(downloadSucc);
-			}
-			if(!downloadSuccList.isEmpty()){
-				//更新下载信息
-				R update = accountServiceFeign.updateBatch(downloadSuccList,SecurityConstants.FROM_IN);
-				if(update.isFail()){
-					log.error("批量更新企业信息失败");
-				}
-			}
-			log.info("下载企业电子签章图片完成");
-		}catch (Exception e){
-			log.error("下载企业电子签章图片异常",e);
 		}
 	}
 
