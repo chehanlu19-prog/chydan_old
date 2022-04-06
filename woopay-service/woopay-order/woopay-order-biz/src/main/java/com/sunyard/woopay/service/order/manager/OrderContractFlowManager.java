@@ -122,7 +122,7 @@ public class OrderContractFlowManager {
 				OrderContractExpt expt = orderContractExptManager.getById(dto.getExptId());
 				if (expt != null) {
 					expt.setId(dto.getExptId());
-					expt.setExptScences(ContractExptEnums.EXPT_DONE.getCode());
+					expt.setExptStatus(ContractExptEnums.EXPT_DONE.getCode());
 					orderContractExptManager.updateExptStatus(expt);
 				}
 				//处理成功将异常信息设置为空，否则下一个节点还会更新。
