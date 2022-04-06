@@ -17,17 +17,20 @@
         <div class="amount-item">
           <div class="amount">
             <div class="label">商家实收金额</div>
-            <div class="value">{{statisticsData.payAmt | changePrice}}<span>元</span></div>
+            <div class="value" v-if="statisticsData.actualAmt">{{statisticsData.actualAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <div class="count">
             <div class="label">笔数</div>
-            <div class="value">{{statisticsData.payCnt||0}}笔</div>
+            <div v-if="statisticsData.payCnt" class="value">{{statisticsData.payCnt||0}}<span>笔</span></div>
+            <div v-else>-</div>
           </div>
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">通道手续费金额</div>
-            <div class="value">{{statisticsData.galleryFeeAmt | changePrice}}<span>元</span></div>
+            <div class="label">实收净额</div>
+            <div v-if="statisticsData.actualNetAmt" class="value">{{statisticsData.actualNetAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
@@ -37,17 +40,20 @@
         <div class="amount-item">
           <div class="amount">
             <div class="label">退款订单金额</div>
-            <div class="value">{{statisticsData.refundAmt | changePrice}}<span>元</span></div>
+            <div v-if="statisticsData.refundAmt" class="value">{{statisticsData.refundAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <div class="count">
             <div class="label">笔数</div>
-            <div class="value">{{statisticsData.refundCnt||0}}笔</div>
+            <div v-if="statisticsData.refundCnt" class="value">{{statisticsData.refundCnt||0}}<span>笔</span></div>
+            <div v-else>-</div>
           </div>
         </div>
         <div class="amount-item">
           <div class="amount">
-            <div class="label">平台服务费金额</div>
-            <div class="value">{{statisticsData.platFeeAmt | changePrice}}<span>元</span></div>
+            <div class="label">商家优惠金额</div>
+            <div v-if="statisticsData.mktAmt" class="value">{{statisticsData.mktAmt | changePrice}}<span>元</span></div>
+            <div v-else>-</div>
           </div>
           <!-- <div class="count">
             <div class="label">笔数</div>
@@ -185,7 +191,7 @@ export default {
         if(obj[item]){
           arr0.push(obj[item].payAmt||'0')
           arr1.push(obj[item].refundAmt||'0')
-          arr2.push(obj[item].actAmt||'0')
+          arr2.push(obj[item].actualAmt||'0')
         }else{
           arr0.push('0')
           arr1.push('0')
@@ -199,8 +205,7 @@ export default {
     },
     initBillDateArr(){
       let today = new Date(dateFormat(new Date()).substr(0,10))
-      let yesterday = dateFormat(new Date())
-      let billDate= new Date(yesterday.substr(0,8)+(yesterday.substr(8,2)-1))
+      let billDate= new Date(today.getTime() - 3600 * 1000 * 24 * 1)
       this.billDate = billDate
       this.billDateArr = []
       this.billDateArr[1]=billDate
@@ -232,8 +237,8 @@ export default {
     },
     getStatisticsData(val){
       if(!val){
-        let yesterday = dateFormat(new Date())
-        this.billDate= new Date(yesterday.substr(0,8)+(yesterday.substr(8,2)-1))
+        let today = new Date(dateFormat(new Date()).substr(0,10))
+        this.billDate= new Date(today.getTime() - 3600 * 1000 * 24 * 1)
       }
       this.statisticsLoading = true
       const params = {
@@ -300,7 +305,9 @@ export default {
         .value{
           font-size: 28px;
           font-weight: bold;
+          color: #00cc8f;
           span{
+            color: #2c3e50;
             margin-left: 5px;
             font-size: 16px;
           }
@@ -313,6 +320,10 @@ export default {
         .label{font-size: 14px;margin-right: 10px;}
         .value{
           font-size: 14px;
+          color: #00cc8f;
+          span{
+            color: #2c3e50;
+          }
         }
       }
     }

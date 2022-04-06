@@ -80,6 +80,31 @@
 		group by store_id,store_name,merchant_id
 	</select>
 
+	<select id="funderPayAmtCollection" resultType="string">
+		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and pay_type='01' and order_type='01'
+	</select>
+
+	<select id="funderPayAmtCollection1" resultType="string">
+		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='02' and order_id = prnt_order_id
+	</select>
+
+	<select id="funderOrderSumAmtCollection" resultType="string">
+		select IFNULL(sum(order_pay_amt),0) + IFNULL(sum(order_sum_ajust_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='03' and order_id != prnt_order_id
+	</select>
+
+	<select id="funderOrderSumAmtCollection1" resultType="string">
+		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='02' and refund_type='01'
+	</select>
+
+	<select id="getMchFunderOrderSumAmt" resultType="string">
+		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log
+		where prnt_order_id = #{prntOrderId} and prnt_order_id != order_id and refund_type = '01'
+	</select>
+
       <select id="queryReOrderDtlErrLogList" resultType="com.sunyard.woopay.data.dto.resp.ReOrderDtlLogRespDto">
             SELECT a.*
             FROM re_order_dtl_log a
@@ -115,7 +140,15 @@
             ORDER BY a.created_time DESC
       </select>
 
-	<select id="sumTotalAmt" resultType="int">
+	<select id="sumTotalAmt" resultType="string">
 		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log where  bill_date = #{billDate} AND (order_type = '01' OR (order_type IN ('02', '03') AND order_id = prnt_order_id))
 	</select>
+
+    <select id="findReOrderDtlLog" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
+        SELECT *
+        FROM re_order_dtl_log a
+        WHERE bill_date = #{billDate} AND funder_id = #{funderId}
+        AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))
+        order by field(order_type, '01','03','02');
+    </select>
 </mapper>

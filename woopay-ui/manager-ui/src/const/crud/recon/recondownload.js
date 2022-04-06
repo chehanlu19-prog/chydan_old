@@ -35,28 +35,32 @@ export const tableOption = {
       "prop": "billDate",
       "span": 12
     },{
-      "label": "收款汇总笔数",
+      "label": "交易总笔数",
       "prop": "payCnt",
       "span": 12
     },{
-      "label": "收款汇总金额",
+      "label": "交易总金额",
       "prop": "payAmt",
       "span": 12
     },{
-      "label": "退款汇总笔数",
+      "label": "商家退款总笔数",
       "prop": "refundCnt",
       "span": 12
     },{
-      "label": "退款汇总金额",
+      "label": "商家退款总金额",
       "prop": "refundAmt",
       "span": 12
     },{
-      "label": "营销汇总笔数",
+      "label": "商家优惠总笔数",
       "prop": "mktCnt",
       "span": 12
     },{
-      "label": "营销汇总金额",
+      "label": "商家优惠总金额",
       "prop": "mktAmt",
+      "span": 12
+    },{
+      "label": "商家实收总金额",
+      "prop": "actualAmt",
       "span": 12
     },{
       "label": "",

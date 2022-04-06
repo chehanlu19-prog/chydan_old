@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
 import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @FeignClient(value = "woopay-recon-biz", contextId = "92")
 public interface WoopayReconfeign {
 
-	@RequestMapping("/reconciliation/billFile/getReOrganBillFileLog")
+	@PostMapping("/reconciliation/billFile/getDownloadUrl")
 	R<DownloadBillRespDto> getReOrganBillFileLog(@RequestBody DownloadBillReqDto downloadBillReqDto);
 
 }

@@ -19,4 +19,10 @@ public class ReOrganBillFileLogRespDto extends ReOrganBillFileLog {
 	 */
 	@ApiModelProperty(value="机构名称")
 	private String organName;
+
+	/**
+	 * 账单标识：01-已生成 02-未生成 03-无收支
+	 */
+	@ApiModelProperty(value="账单标识")
+	private String billFlag;
 }

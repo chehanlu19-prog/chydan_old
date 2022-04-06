@@ -8,8 +8,8 @@
           <div :class=" {'is-selected' : data.isSelected, 'is-disabled': computeMoreThanToday(data)}">
             {{ data.day.split('-').slice(2).join('-') }}
             <div v-if="loading===false">
-              <el-button v-if="dataListObj[data.day.replace(/-/g,'')]" type="text" @click="handleDownload(dataListObj[data.day.replace(/-/g,'')])">下载</el-button>
-              <span v-else class="no-bill">{{computeMoreThanToday(data)?'':'无账单'}}</span>
+              <el-button v-if="dataListObj[data.day.replace(/-/g,'')]&&dataListObj[data.day.replace(/-/g,'')].billFlag==='01'" type="text" @click="handleDownload(dataListObj[data.day.replace(/-/g,'')])">下载</el-button>
+              <span v-else class="no-bill">{{getBillStatus(data)}}</span>
             </div>
           </div>
         </template>
@@ -29,12 +29,13 @@ export default {
         fileType:'01',
         billStartDate:'',
         billEndDate:'',
+        queryFlag: '01',
         page:{
           size:31,
           current:1
         }
       },
-      dataListObj:{}, // {'20220301':1}
+      dataListObj:{}, // {'20220301':{}}
       dataList:[],
       loading: false,
       tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad'
@@ -56,6 +57,13 @@ export default {
     this.selectedDate = new Date()
   },
   methods:{
+    getBillStatus(data) {
+      if(this.dataListObj[data.day.replace(/-/g,'')] && !this.computeMoreThanToday(data)) {
+        return this.dataListObj[data.day.replace(/-/g,'')].billFlag==='02'?'未生成':'无收支'
+      }else{
+        return ''
+      }
+    },
     computeMoreThanToday(val){
       const today = dateFormat(new Date())
       return new Date(val.day).getTime()>=new Date(today.substr(0,10)).getTime()
@@ -84,6 +92,7 @@ export default {
         this.dataList.forEach(item=>{
           this.dataListObj[item.billDate] = item
         })
+        console.log(this.dataListObj)
         this.loading = false
       }).catch(() => {
         this.loading=false
@@ -105,6 +114,7 @@ export default {
   }
   .no-bill{
     font-size: 12px;
+    color: #C0C4CC;
   }
   .is-disabled{
     color: #C0C4CC;

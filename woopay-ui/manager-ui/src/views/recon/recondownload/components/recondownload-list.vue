@@ -15,7 +15,7 @@
                 <template slot="fileTypeSearch">
                     <el-radio-group v-model="searchForm.fileType" @change="changeType">
                         <el-radio label="01">日账单</el-radio>
-                        <el-radio label="02">月账单</el-radio>
+                        <!-- <el-radio label="02">月账单</el-radio> -->
                     </el-radio-group>
                 </template>
                 <template slot="billDateArrSearch">
@@ -80,6 +80,9 @@
                 <template slot="mktAmt" slot-scope="scope" >
                     {{(scope.row.mktAmt || 0) | changePrice}}
                 </template>
+                <template slot="actualAmt" slot-scope="scope" >
+                    {{(scope.row.actualAmt || 0) | changePrice}}
+                </template>
             </avue-crud>
         </basic-container>
     </div>
@@ -100,7 +103,8 @@
                     billDateArr:[],
                     billStartDate:'',
                     billEndDate:'',
-                    organId:''
+                    organId:'',
+                    queryFlag: '02'
                 },
                 tableData: [],
                 page: {
@@ -200,7 +204,8 @@
                     billStartDate:'',
                     billEndDate:'',
                     billDateArr:[],
-                    organId:''
+                    organId:'',
+                    queryFlag: '02'
                 }
                 this.getList(this.page)
             },

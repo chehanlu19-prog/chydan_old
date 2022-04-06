@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.enums.AcctAmtTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctDrctnEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctTrxScenesEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -145,13 +146,13 @@ public class TradeSettleManager {
             }
             // 收款电子账簿
             AcctInfoElecBook recvElecBook = r2.getData();
-            recvElecBook.setUsableAmt(new BigDecimal(settleBalanceReqDto.getShouldSettleAmount()));
+            recvElecBook.setUsableAmt(actualAmt);
             inBookList.add(recvElecBook);
             AcctLogTrade acctLogTrade3 = packAcctLogTrade(settleBalanceReqDto,recvElecBook,AcctDrctnEnum.IN.getCode(),recvElecBook.getUsableAmt());
             acctLogTrades.add(acctLogTrade3);
             AcctInfoMain inAcctInfoMain = new AcctInfoMain();
             inAcctInfoMain.setAcctNo(recvElecBook.getAcctNo());
-            inAcctInfoMain.setUsableAmt(new BigDecimal(settleBalanceReqDto.getShouldSettleAmount()));
+            inAcctInfoMain.setUsableAmt(actualAmt);
             inMainList.add(inAcctInfoMain);
 
             // 更新处理资金分账结果，登记账务流水
@@ -218,7 +219,7 @@ public class TradeSettleManager {
         acctLogTrade.setAcctNo(elecBook.getAcctNo());
         acctLogTrade.setAcctDrctn(acctDrctn);
         acctLogTrade.setAcctAmt(acctAmount);
-        acctLogTrade.setTrxScenes("");
+        acctLogTrade.setTrxScenes(AcctTrxScenesEnum.SETTLE.getCode());
         acctLogTrade.setOrderId(settleBalanceReqDto.getSettleId());
         acctLogTrade.setType(elecBook.getBookType());
         acctLogTrade.setRemark(settleBalanceReqDto.getDescription());

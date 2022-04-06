@@ -3,6 +3,11 @@
     <basic-container>
       <el-form :inline="true" ref="searchForm" :model="searchForm" class="demo-form-inline" label-width="80px">
         <el-row :gutter="20">
+          <el-col :span="5">
+            <el-form-item label="订单号:" prop="orderId">
+              <el-input v-model="searchForm.orderId" placeholder="请输入订单号"></el-input>
+            </el-form-item>
+          </el-col>
           <el-col :span="4">
             <el-form-item label="外部订单号:" prop="outOrderId">
               <el-input v-model="searchForm.outOrderId"
@@ -64,12 +69,12 @@
           <!--            </el-table-column>-->
 
           <el-table-column type="selection" width="55" style="" :selectable="checkboxT"></el-table-column>
-          <!--          <el-table-column-->
-          <!--              prop="orderId"-->
-          <!--              header-align="center"-->
-          <!--              align="center"-->
-          <!--              label="订单号">-->
-          <!--          </el-table-column>-->
+                    <el-table-column
+                        prop="orderId"
+                        header-align="center"
+                        align="center"
+                        label="订单号">
+                    </el-table-column>
           <el-table-column
               prop="outOrderId"
               header-align="center"
@@ -209,19 +214,20 @@
               header-align="center"
               align="center"
               label="转让合同下载错误描述">
-          </el-table-column>
+          </el-table-column>-->
           <el-table-column
               prop="funderId"
               header-align="center"
               align="center"
-              label="资金方编号">
-          </el-table-column>-->
-          <el-table-column
-              prop="funderName"
-              header-align="center"
-              align="center"
-              label="资金方">
+              label="资方"
+          :formatter="funderFormat">
           </el-table-column>
+<!--          <el-table-column-->
+<!--              prop="funderName"-->
+<!--              header-align="center"-->
+<!--              align="center"-->
+<!--              label="资金方">-->
+<!--          </el-table-column>-->
           <!--                      <el-table-column-->
           <!--                    prop="customerId"-->
           <!--                    header-align="center"-->
@@ -234,18 +240,19 @@
               align="center"
               label="客户名称">
           </el-table-column>
-          <!--                      <el-table-column-->
-          <!--                    prop="merchantId"-->
-          <!--                    header-align="center"-->
-          <!--                    align="center"-->
-          <!--                    label="商户号">-->
-          <!--            </el-table-column>-->
-          <el-table-column
-              prop="merchantName"
-              header-align="center"
-              align="center"
-              label="商户名称">
-          </el-table-column>
+                                <el-table-column
+                              prop="merchantId"
+                              header-align="center"
+                              align="center"
+                              label="商户"
+                                :formatter="merchantFormat">
+                      </el-table-column>
+<!--          <el-table-column-->
+<!--              prop="merchantName"-->
+<!--              header-align="center"-->
+<!--              align="center"-->
+<!--              label="商户名称">-->
+<!--          </el-table-column>-->
           <el-table-column
               prop="createdTime"
               header-align="center"
@@ -299,11 +306,10 @@
 </template>
 
 <script>
-import {fetchList, delObj, queryByFunder, queryByMerchant} from '@/api/eseal/ordercontractinfo'
+import {delObj, queryByMerchant} from '@/api/eseal/ordercontractinfo'
 import TableForm from './ordercontractinfo-form'
 import {mapGetters, mapState} from 'vuex'
-import {codeGeneQuery} from "@/api/core/corestoreinfo";
-import {downBlobFilePostToIo} from "@/util";
+import {getPTSelectDic} from "@/api/core/coreorganinfo";
 
 export default {
   data() {
@@ -347,6 +353,7 @@ export default {
           }
         }]
       },
+      organData:[]
     }
   },
   components: {
@@ -354,6 +361,8 @@ export default {
   },
   created() {
     this.getDataList()
+    console.log(this.dataList)
+    this.getDict()
   },
   computed: {
     ...mapState({
@@ -373,6 +382,7 @@ export default {
         this.totalPage = response.data.data.total
       })
       this.dataListLoading = false
+      console.log(this.dataList)
     },
     // 每页数
     sizeChangeHandle(val) {
@@ -457,6 +467,25 @@ export default {
     },
     selectChanges(selection) {
       this.selecteGroups = selection;
+    },
+    getDict() {
+
+      getPTSelectDic({
+        type: ''
+      }).then(res => {
+        const _data1 = res.data.data;
+        this.organData = _data1;
+
+      })
+
+    },
+    funderFormat(row, column) {
+      let a2 = this.organData.find(item => item.organId == row.funderId)
+      return a2 ? a2.name : ''
+    },
+    merchantFormat(row, column) {
+      let a2 = this.organData.find(item => item.organId == row.merchantId)
+      return a2 ? a2.name : ''
     },
 
   }
