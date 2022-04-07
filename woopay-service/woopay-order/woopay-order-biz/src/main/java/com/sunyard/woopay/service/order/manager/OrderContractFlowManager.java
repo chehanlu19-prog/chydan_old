@@ -364,7 +364,11 @@ public class OrderContractFlowManager {
 			if (respDtoR.isSuccess()) {
 				dto.setCStatus(respDtoR.getData().getDownloadStatus());
 				log.info("oderId:{} 获取用户信息：{}。", dto.getOrderId(), respDtoR.getData().getAccount());
-
+				OrderLogPay logPay = dto.getOrderLogPay();
+				if (logPay != null) {
+					logPay.setCustomerName(respDtoR.getData().getCustomerName());
+					dto.setOrderLogPay(logPay);
+				}
 				// 获取用户成功，设置用户信息
 				if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
 					// 获取用户成功，设置用户信息
