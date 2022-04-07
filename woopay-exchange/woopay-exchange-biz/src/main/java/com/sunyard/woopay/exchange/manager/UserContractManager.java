@@ -4,6 +4,7 @@ package com.sunyard.woopay.exchange.manager;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.exchange.dto.*;
@@ -64,6 +65,7 @@ public class UserContractManager {
 		R<List<OrderContractInfo>> r = woopayOrderFeign.queryTsPageByCustomer(queryTsContractReqDto);
 		if (r.isFail()) {
 			//说明业务响应失败
+			log.info("用户分期合同列表查询结果为空,暂无相关合同数据");
 			return ResponseDto.failureResp(ContractResEnum.OD_CONTRACT_NOT_FOUND.getCode(), ContractResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
 		}
 		//业务相应成功
@@ -73,10 +75,10 @@ public class UserContractManager {
 		List<UserContractDto> userContractDtos = new ArrayList<>();
 		UserContractQueryRespDto userContractQueryRespDto = new UserContractQueryRespDto();
 		//fegin响应结果
-		log.info("根据用户号查询合同列表,返回的信息{}", r.getData());
+		log.info("用户根据用户号查询合同列表,返回的信息{}", r.getData());
 		List<OrderContractInfo> orderContractInfo = r.getData();
 		if (null == orderContractInfo) {
-			log.error("根据合同列表查询处理异常");
+			log.error("用户根据用户号查询合同列表,暂无相关合同数据");
 			return ResponseDto.failureResp(ContractResEnum.OD_CONTRACT_NOT_FOUND.getCode(), ContractResEnum.OD_CONTRACT_NOT_FOUND.getMsg());
 		}
 
@@ -94,6 +96,7 @@ public class UserContractManager {
 		userContractQueryRespDto.setResultMsg(ContractResEnum.S.getMsg());
 		userContractQueryRespDto.setContractList(userContractDtos);
 
+		log.info("用户根据用户号查询合同列表流程完成");
 		return ResponseDto.successResp(userContractQueryRespDto);
 	}
 
@@ -109,22 +112,30 @@ public class UserContractManager {
 		contractFIleReqDto.setCustomerId(apiReqContractDto.getCustomerId());
 
 		R<String> resDto = woopayOrderFeign.downloadByOrder(contractFIleReqDto, SecurityConstants.FROM);
-		if (resDto.isFail()) {
-			response.setContentType("application/json");
-			httpUtil.responseError(response);
-			return;
+
+		if (resDto.isSuccess()) {
+			String fileName = resDto.getData();
+			log.info("用户根据订单号下载分期合同,查询到的合同文件名为:{}", fileName);
+			//下载成功
+			try {
+				//文件名不为空
+				if (StringUtils.isNotEmpty(fileName)) {
+					InputStream inStream = ossService.loadStream(fileName);
+					byte[] data = httpUtil.streamToBytes(response, inStream);
+					httpUtil.fileStreamResponse(response, fileName, data);
+					return;
+				} else {
+					log.info("用户根据订单号下载分期合同失败,流程结束,错误原因暂未保存到oss服务器!");
+				}
+			} catch (Exception e) {
+				log.info("用户合同下载异常", e);
+			}
 		}
-		String fileName = resDto.getData();
-		//下载成功
-		try {
-			InputStream inStream =ossService.loadStream(fileName);
-			byte[] data = httpUtil.streamToBytes(response,inStream);
-			httpUtil.fileStreamResponse(response,fileName,data);
-		} catch (Exception e) {
-			log.info("用户合同下载异常", e);
-			response.setContentType("application/json;charset=utf-8");
-			httpUtil.responseError(response);
-		}
+
+		response.setContentType("application/json;charset=utf-8");
+		httpUtil.responseError(response);
+		log.info("用户根据订单号下载分期合同失败,流程结束");
+		return;
 	}
 
 	/**
@@ -138,21 +149,27 @@ public class UserContractManager {
 		TsContractReqDto tsContractReqDto = new TsContractReqDto();
 		tsContractReqDto.setContractId(contractDownReqDto.getContractId());
 		R<String> r = woopayOrderFeign.downloadByContract(tsContractReqDto, SecurityConstants.FROM);
-		if (r.isFail()) {
-			response.setContentType("application/json;charset=utf-8");
-			httpUtil.responseError(response);
-			return;
+		if (r.isSuccess()) {
+			String fileName = r.getData();
+			//下载成功
+			try {
+				if (StringUtils.isNotEmpty(fileName)) {
+					InputStream inStream = ossService.loadStream(fileName);
+					byte[] data = httpUtil.streamToBytes(response, inStream);
+					httpUtil.fileStreamResponse(response, fileName, data);
+					return;
+				} else {
+					log.info("用户根据合同id下载合同文件失败,流程结束,返回结果为:{},错误原因文件暂未保存到oss服务器", response);
+				}
+
+			} catch (Exception e) {
+				log.info("用户合同下载异常", e);
+			}
 		}
-		String fileName = r.getData();
-		//下载成功
-		try {
-			InputStream inStream =ossService.loadStream(fileName);
-			byte[] data = httpUtil.streamToBytes(response,inStream);
-			httpUtil.fileStreamResponse(response,fileName,data);
-		} catch (Exception e) {
-			log.info("用户合同下载异常", e);
-			response.setContentType("application/json;charset=utf-8");
-			httpUtil.responseError(response);
-		}
+
+		response.setContentType("application/json;charset=utf-8");
+		httpUtil.responseError(response);
+		log.info("用户根据合同id下载合同文件失败,流程结束");
+		return;
 	}
 }

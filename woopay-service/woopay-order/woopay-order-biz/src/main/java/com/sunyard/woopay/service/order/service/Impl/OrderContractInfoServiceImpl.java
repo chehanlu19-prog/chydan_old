@@ -18,6 +18,7 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -32,8 +33,10 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
+import com.sunyard.woopay.service.order.dto.req.OrderContractFileDto;
 import com.sunyard.woopay.service.order.dto.resp.ContractRespDto;
 import com.sunyard.woopay.service.order.enums.ContractStatusEnum;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractDownladTypeEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
@@ -345,7 +348,41 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
         return i;
     }
 
-    /**
+	@Override
+	public boolean updateDownloadStatusByContractId(OrderContractFileDto orderContractFileDto) {
+		UpdateWrapper<OrderContractInfo> wrapper = new UpdateWrapper<>();
+
+		if (ContractTypeEnums.TS.getCode().equalsIgnoreCase(orderContractFileDto.getContractType())){
+			//TS 分期合同
+			if (ContractDownladTypeEnums.DOWN_FAIL.equals(orderContractFileDto.getDownloadType())){
+				//下载失败，修改错误描述
+				wrapper.set("ts_download_err_desc",orderContractFileDto.getDownloadErrDesc())
+						.set("ts_download_type",ContractDownladTypeEnums.DOWN_FAIL.getCode());
+			}else {
+				//下载成功 桶名，文件名，下载类型
+				wrapper.set("ts_bucket_name",orderContractFileDto.getBucketName())
+						.set("ts_contract_file_name",orderContractFileDto.getContractFileName())
+						.set("ts_download_type",orderContractFileDto.getDownloadType());
+			}
+			wrapper.eq("ts_contract_id",orderContractFileDto.getContractId());
+		}else {
+			//AP
+			if (ContractDownladTypeEnums.DOWN_FAIL.equals(orderContractFileDto.getDownloadType())){
+				wrapper.set("ap_download_err_desc",orderContractFileDto.getDownloadErrDesc())
+						.set("ap_download_type",ContractDownladTypeEnums.DOWN_FAIL.getCode());
+			}else {
+				//下载成功 桶名，文件名，下载类型
+				wrapper.set("ap_bucket_name",orderContractFileDto.getBucketName())
+						.set("ap_contract_file_name",orderContractFileDto.getContractFileName())
+						.set("ap_download_type",orderContractFileDto.getDownloadType());
+			}
+			wrapper.eq("ap_contract_id",orderContractFileDto.getContractId());
+		}
+
+		return this.update(null,wrapper);
+	}
+
+	/**
      * 用户合同列表分页查询
      *
      * @param page

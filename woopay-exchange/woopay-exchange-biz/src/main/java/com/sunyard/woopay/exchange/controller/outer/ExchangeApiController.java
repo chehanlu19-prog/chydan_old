@@ -564,6 +564,7 @@ public class ExchangeApiController {
 	@ApiSign
 	@PostMapping(value = "order/contract/downloadByOrder")
 	public void downloadByOrder(@RequestBody ApiReqDto<ApiReqContractDto> apiReqDto, HttpServletResponse response) {
+		log.info("用户根据订单号下载合同文件,请请求参数:{}",JSON.toJSON(apiReqDto));
 		userContractManager.downloadByOrder(apiReqDto.getContent(), response);
 	}
 
@@ -576,6 +577,7 @@ public class ExchangeApiController {
 	@ApiSign
 	@PostMapping(value = "order/contract/downloadByContractId")
 	public void downloadTsByContract(@RequestBody ApiReqDto<ContractDownReqDto> apiReqDto, HttpServletResponse response) {
+		log.info("用户根据合同id下载分期合同,请求参数{}",JSON.toJSON(apiReqDto));
 		userContractManager.downloadTsByContract(apiReqDto.getContent(), response);
 	}
 }

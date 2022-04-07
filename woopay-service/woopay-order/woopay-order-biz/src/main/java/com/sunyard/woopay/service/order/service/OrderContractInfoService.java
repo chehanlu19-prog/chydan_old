@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
+import com.sunyard.woopay.service.order.dto.req.OrderContractFileDto;
 
 import javax.servlet.http.HttpServletResponse;
 
@@ -57,6 +58,13 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 	OrderContractInfo queryContractInfoByContractId(String contractId, String contractType);
 
 	int updateDownloadStatus(OrderContractInfo orderContractInfo);
+
+	/**
+	 * 根据合同id修改和文件下载状态
+	 * @param orderContractFileDto
+	 * @return
+	 */
+	boolean updateDownloadStatusByContractId(OrderContractFileDto orderContractFileDto);
 
 	Page<OrderContractInfo> pageInfo(Page page, String customerId);
 
