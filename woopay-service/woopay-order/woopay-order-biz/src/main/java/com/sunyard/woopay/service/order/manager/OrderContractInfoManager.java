@@ -31,6 +31,7 @@ public class OrderContractInfoManager {
 	@Autowired
 	private OrderContractDealManager dealManager;
 
+	private final static String TITIE_SUB = "的协议";
 
 	// 生成合同
 	public void signContract(String orderId, String payOrderTime) {
@@ -54,7 +55,7 @@ public class OrderContractInfoManager {
 			info.setUpdatedTime(LocalDateTime.now());
 			info.setTsDownloadType("01");
 			info.setApDownloadType("01");
-
+			info.setSubject(orderLogPay.getSubject() + TITIE_SUB);
 			boolean result = orderContractInfoService.save(info);
 			if (!result) {
 				log.error("合同记录表插入异常");
@@ -86,8 +87,8 @@ public class OrderContractInfoManager {
 	}
 
 	//更新状态
-	public void updateStatus(Long id, String contractId, String type,String cName) {
-		orderContractInfoService.updateStatus(id, contractId, type,cName);
+	public void updateStatus(Long id, String contractId, String type, String cName) {
+		orderContractInfoService.updateStatus(id, contractId, type, cName);
 	}
 
 	public void updateContractId(Long id, String contrarctId, String type) {
