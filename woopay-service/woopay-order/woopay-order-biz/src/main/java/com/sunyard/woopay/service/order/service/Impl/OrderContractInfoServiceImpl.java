@@ -356,7 +356,8 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("customer_id", customerId);
         queryWrapper.eq("ts_contract_status", ContractStatusEnum.DOWNLOADED_CONTRACT.getCode());
-        queryWrapper.orderByDesc("created_time", "id");
+        queryWrapper.orderByDesc("created_time");
+        queryWrapper.orderByAsc("id");
         return baseMapper.selectPage(page, queryWrapper);
     }
 

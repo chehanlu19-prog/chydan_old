@@ -69,7 +69,7 @@ public class UserContractManager {
 		//业务相应成功
 		//UserContractDto repayPlanListRespDto = ConvertUtils.convertData(r.getData(), UserContractDto.class);
 		//响应结果
-		UserContractDto userContractDto = new UserContractDto();
+		UserContractDto userContractDto = null;
 		List<UserContractDto> userContractDtos = new ArrayList<>();
 		UserContractQueryRespDto userContractQueryRespDto = new UserContractQueryRespDto();
 		//fegin响应结果
@@ -84,9 +84,10 @@ public class UserContractManager {
 		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		for (OrderContractInfo contractInfo : orderContractInfo) {
 
+			userContractDto = new UserContractDto();
 			userContractDto.setCreateTime(dtf.format(contractInfo.getTsValidDate()));
 			userContractDto.setContractId(String.valueOf(contractInfo.getTsContractId()));
-			userContractDto.setContractName(String.valueOf(contractInfo.getTsContractName()));
+			userContractDto.setContractName(String.valueOf(contractInfo.getSubject()));
 			userContractDtos.add(userContractDto);
 		}
 		userContractQueryRespDto.setResult(ContractResEnum.S.getCode());
