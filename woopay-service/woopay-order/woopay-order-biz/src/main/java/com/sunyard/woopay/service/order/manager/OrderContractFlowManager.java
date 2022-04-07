@@ -767,7 +767,7 @@ public class OrderContractFlowManager {
 		//变量组:
 		JSONObject groupValues = new JSONObject();
 
-		groupValues.put("ts_num", dto.getOrderId() + "-BC");
+		groupValues.put("ts_num", dto.getOrderId() + "-TS");
 		groupValues.put("m_name", tsJson.get("m_name"));
 		templateValues.put("c_m_addr", tsJson.get("m_addr"));
 		templateValues.put("c_m_phone", tsJson.get("m_phone"));
@@ -849,7 +849,7 @@ public class OrderContractFlowManager {
 
 		groupValues.put("ap_num", dto.getOrderId() + "-AP");
 
-		groupValues.put("ts_num", dto.getOrderId() + "-BC");
+		groupValues.put("ts_num", dto.getOrderId() + "-TS");
 
 		groupValues.put("c_name", apJson.get("c_name"));
 
@@ -876,7 +876,7 @@ public class OrderContractFlowManager {
 		groupValues.put("sys_date_m", sysDateJson.get("m"));
 		groupValues.put("sys_date_d", sysDateJson.get("d"));
 
-		templateValues.put("re_num", dto.getOrderId() + "RE");
+		templateValues.put("re_num", dto.getOrderId() + "-RE");
 
 		if (stageDelay != null && stageDelay.length() >= 10) {
 			templateValues.put("a_s_y", stageDelay.substring(0, 4));
