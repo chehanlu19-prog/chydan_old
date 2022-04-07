@@ -32,6 +32,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+
 /**
  * 合同处理流程
  *
@@ -87,6 +90,9 @@ public class OrderContractFlowManager {
 
 	@Autowired
 	private ContractAsyncManager asyncManager;
+
+
+	private final static String RMB = "人民币";
 
 	/**
 	 * //获取卖方信息
@@ -792,7 +798,7 @@ public class OrderContractFlowManager {
 					if (goodJson != null) {
 						templateValues.put("c_good_name" + index, goodJson.getString("goodName"));
 						templateValues.put("c_good_num" + index, goodJson.getString("quantity"));
-						templateValues.put("c_good_price" + index, goodJson.getString("goodPrice"));
+						templateValues.put("c_good_price" + index, convertMoney(goodJson.getString("goodPrice")));
 					}
 					if (i > 2) {
 						break;
@@ -803,10 +809,10 @@ public class OrderContractFlowManager {
 			log.error("获取商品信息错误,商品信息为空！");
 		}
 
-		groupValues.put("order_sum_amt", String.valueOf(dto.getOrderLogPay().getOrderSumAmt()));
-		groupValues.put("order_sum_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderSumAmt().doubleValue(), true, true));
-		groupValues.put("order_pay_amt", String.valueOf(dto.getOrderLogPay().getOrderPayAmt()));
-		groupValues.put("order_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getOrderPayAmt().doubleValue(), true, true));
+		groupValues.put("order_sum_amt", convertMoney(dto.getOrderLogPay().getOrderSumAmt()));
+		groupValues.put("order_sum_amt_upper", convertMoneyRt(dto.getOrderLogPay().getOrderSumAmt()));
+		groupValues.put("order_pay_amt", convertMoney(dto.getOrderLogPay().getOrderPayAmt()));
+		groupValues.put("order_pay_amt_upper", convertMoneyRt(dto.getOrderLogPay().getOrderPayAmt()));
 		// 设置分期信息
 		getStageInfo(dto, templateValues);
 		if (dto.getOrderLogPay().getOrderPayTime() != null) {
@@ -819,9 +825,9 @@ public class OrderContractFlowManager {
 		}
 
 		groupValues.put("t_num", dto.getOrderId() + "-NT");
-		groupValues.put("funder_pay_amt", String.valueOf(dto.getOrderLogPay().getFunderPayAmt()));
+		groupValues.put("funder_pay_amt", convertMoney(dto.getOrderLogPay().getFunderPayAmt()));
 		if (dto.getOrderLogPay().getOrderPayAmt() != null) {
-			templateValues.put("t_funder_pay_amt2_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getFunderPayAmt().doubleValue(), true, true));
+			templateValues.put("t_funder_pay_amt2_upper", convertMoneyRt(dto.getOrderLogPay().getFunderPayAmt()));
 		}
 		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));
 		groupValues.put("sys_date_y", sysDateJson.get("y"));
@@ -855,15 +861,15 @@ public class OrderContractFlowManager {
 
 		groupValues.put("m_name", apJson.get("m_name"));
 
-		groupValues.put("order_sum_amt", String.valueOf(dto.getOrderLogPay().getOrderSumAmt()));
-		groupValues.put("order_pay_amt", String.valueOf(dto.getOrderLogPay().getOrderPayAmt()));
+		groupValues.put("order_sum_amt", convertMoney(dto.getOrderLogPay().getOrderSumAmt()));
+		groupValues.put("order_pay_amt", convertMoney(dto.getOrderLogPay().getOrderPayAmt()));
 
-		groupValues.put("funder_pay_amt", String.valueOf(dto.getOrderLogPay().getFunderPayAmt()));
+		groupValues.put("funder_pay_amt", convertMoney(dto.getOrderLogPay().getFunderPayAmt()));
 
 		String stageDelay = getStageDelay(dto);
 		templateValues.put("a_s_date", stageDelay);
 		if (dto.getOrderLogPay().getFunderPayAmt() != null) {
-			groupValues.put("funder_pay_amt_upper", NumberChineseFormatter.format(dto.getOrderLogPay().getFunderPayAmt().doubleValue(), true, true));
+			groupValues.put("funder_pay_amt_upper", convertMoneyRt(dto.getOrderLogPay().getFunderPayAmt()));
 		}
 		templateValues.put("m_bank_name", apJson.get("m_bank_name"));
 		templateValues.put("m_bank_account", apJson.get("m_bank_account"));
@@ -890,6 +896,45 @@ public class OrderContractFlowManager {
 	}
 
 
+	/**
+	 * 金额格式转换
+	 *
+	 * @param var
+	 * @return
+	 */
+	private String convertMoney(BigDecimal var) {
+		if (var != null) {
+			return DecimalFormat.getNumberInstance().format(var.doubleValue());
+		}
+		return "";
+	}
+
+	/**
+	 * 金额格式转换
+	 *
+	 * @param var
+	 * @return
+	 */
+	private String convertMoney(String var) {
+		if (StringUtils.isNotBlank(var)) {
+			return DecimalFormat.getNumberInstance().format(Double.valueOf(var));
+		}
+		return "";
+	}
+
+	/**
+	 * 金额大写格式化
+	 *
+	 * @param var
+	 * @return
+	 */
+	private String convertMoneyRt(BigDecimal var) {
+		if (var != null) {
+			return RMB + NumberChineseFormatter.format(var.doubleValue(), true, true);
+		}
+		return "";
+	}
+
 	public void setOrderInfo(ContractFlowDto dto) {
 		if (dto.getOrderLogPay() == null) {
 			OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(dto.getOrderId(), null);
@@ -907,8 +952,8 @@ public class OrderContractFlowManager {
 					if (varJson != null) {
 						if (i == 0) {
 							//设置每期付款金额，大写
-							templateValues.put("c_stage_pay_amt", varJson.get("planRepayAmt"));
-							templateValues.put("c_stage_pay_amt_upper", NumberChineseFormatter.format(Double.valueOf(String.valueOf(varJson.get("planRepayAmt"))), true, true));
+							templateValues.put("c_stage_pay_amt", convertMoney(varJson.getString("planRepayAmt")));
+							templateValues.put("c_stage_pay_amt_upper", convertMoneyRt(new BigDecimal(varJson.getString("planRepayAmt"))));
 						}
 						if (i > 0) {
 							// 设置每期的数据
@@ -926,7 +971,6 @@ public class OrderContractFlowManager {
 								templateValues.put("t_s_date", DateUtils.yyMMddToyy_MM_dd(planRepayDate));
 							}
 						}
-
 					}
 				}
 			}
