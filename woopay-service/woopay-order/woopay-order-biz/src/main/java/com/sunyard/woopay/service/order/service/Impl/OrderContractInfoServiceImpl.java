@@ -78,17 +78,19 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
     @Override
     public Rresult downloadByContract(Long id, HttpServletResponse response) {
+        log.info("单个文件下载----------------------开始");
         ContractRespDto contractDto = new ContractRespDto();
         WoopayUser woopayUser = SecurityUtils.getUser();
         OrderContractInfo orderContractInfo = baseMapper.selectById(id);
         if (StringUtils.isEmpty(orderContractInfo.getApContractFileName()) && StringUtils.isEmpty(orderContractInfo.getTsContractFileName())) {
-//			throw new BizException(BizDealError.SYS_FILE_ISEMPTY.getCode(), BizDealError.SYS_FILE_ISEMPTY.getMsg());
+            log.error("合同文件不存在或未生成，下载失败！");
             contractDto.setResult(BizDealError.SYS_FILE_ISEMPTY.getCode());
             contractDto.setResultMsg(BizDealError.SYS_FILE_ISEMPTY.getMsg());
             return Rresult.ok(contractDto);
         }
-        String dateStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDD));
-        String zipFileName1 = contractTempDir + File.separator + woopayUser.getOrganName() + "_" + dateStr + ".zip";
+//        String dateStr = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DateUtils.STYLE_YYYYMMDD));
+        String orderId=woopayUser.getOrganType().equals("F")?orderContractInfo.getOrderId():orderContractInfo.getOutOrderId();
+        String zipFileName1 = contractTempDir + File.separator + woopayUser.getOrganName() + "_" + orderId + ".zip";
         String zipFileName = contractZipFile(orderContractInfo, woopayUser.getOrganName(), contractTempDir, zipFileName1);
         if ("false".equals(zipFileName)) {
             contractDto.setResult(BizDealError.SYS_FILE_ISEMPTY.getCode());
@@ -153,7 +155,8 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
             if (StringUtils.isEmpty(orderContractInfo.getApContractFileName()) && StringUtils.isEmpty(orderContractInfo.getTsContractFileName())) {
                 continue;
             }
-            String zipFileName1 = contractTempDir + File.separator + woopayUser.getOrganName() + "_" + orderContractInfo.getOutOrderId() + ".zip";
+            String orderId=woopayUser.getOrganType().equals("F")?orderContractInfo.getOrderId():orderContractInfo.getOutOrderId();
+            String zipFileName1 = contractTempDir + File.separator + woopayUser.getOrganName() + "_" + orderId + ".zip";
             String tempZip = contractZipFile(orderContractInfo, woopayUser.getOrganName(), contractTempDir,zipFileName1);
             if ("false".equals(tempZip)) {
                 continue;
