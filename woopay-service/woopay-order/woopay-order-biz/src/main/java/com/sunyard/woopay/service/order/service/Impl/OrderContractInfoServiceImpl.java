@@ -17,6 +17,8 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
@@ -287,37 +289,35 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
         String signDate = DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD);
 
-        OrderContractInfo info = this.getById(id);
-        if (info != null) {
-            info.setCustomerName(cName);
-            if (ContractTypeEnums.TS.getCode().equals(type)) {
-                info.setTsContractName(TS + "-" + contractInfoId + "-" + signDate);
-                info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
-                info.setTsValidDate(LocalDateTime.now());
-            } else {
-                info.setApContractName(AP + "-" + contractInfoId + "-" + signDate);
-                info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
-                info.setApValidDate(LocalDateTime.now());
-            }
+		LambdaUpdateWrapper<OrderContractInfo> wrapper = Wrappers.lambdaUpdate();
+		wrapper.set(OrderContractInfo::getCustomerName, cName);
+		if (ContractTypeEnums.TS.getCode().equals(type)) {
+			wrapper.set(OrderContractInfo::getTsContractName, TS + "-" + contractInfoId + "-" + signDate);
+			wrapper.set(OrderContractInfo::getTsContractStatus, ContractStatusEnums.CT_DONE.getCode());
+			wrapper.set(OrderContractInfo::getTsValidDate, LocalDateTime.now());
+		} else {
+			wrapper.set(OrderContractInfo::getApContractName, AP + "-" + contractInfoId + "-" + signDate);
+			wrapper.set(OrderContractInfo::getApContractStatus, ContractStatusEnums.CT_DONE.getCode());
+			wrapper.set(OrderContractInfo::getApValidDate, LocalDateTime.now());
+		}
 
-            info.setUpdatedTime(LocalDateTime.now());
-            this.updateById(info);
-        }
-    }
+		wrapper.eq(OrderContractInfo::getId, id);
+		this.update(wrapper);
+	}
 
-    @Override
-    public boolean updateContractId(Long id, String contractId, String type) {
-        OrderContractInfo info = this.getById(id);
-        if (info != null) {
-            if (ContractTypeEnums.TS.getCode().equals(type)) {
-                info.setTsContractId(contractId);
-            } else {
-                info.setApContractId(contractId);
-            }
-            return this.updateById(info);
-        }
-        return false;
-    }
+	@Override
+	public boolean updateContractId(Long id, String contractId, String type) {
+
+		LambdaUpdateWrapper<OrderContractInfo> wrapper = Wrappers.lambdaUpdate();
+		if (ContractTypeEnums.TS.getCode().equals(type)) {
+			wrapper.set(OrderContractInfo::getTsContractId, contractId);
+		} else {
+			wrapper.set(OrderContractInfo::getApContractId, contractId);
+		}
+		wrapper.eq(OrderContractInfo::getId, id);
+		return this.update(wrapper);
+
+	}
 
     /**
      * 根据合同id查询合同名称
