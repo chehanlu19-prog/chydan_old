@@ -2,10 +2,8 @@
 //
 //import cn.hutool.json.JSONUtil;
 //import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
-//import com.sunyard.woopay.common.core.util.DateUtils;
 //import com.sunyard.woopay.common.core.util.StringUtils;
 //import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
-//import com.sunyard.woopay.service.recon.manager.MonthStatementManager;
 //import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 //import com.xxl.job.core.context.XxlJobHelper;
 //import com.xxl.job.core.handler.annotation.XxlJob;
@@ -27,8 +25,8 @@
 //	@Autowired
 //	private SendMessageNotify sendMessageNotify;
 //
-//    @Autowired
-//    private MonthStatementManager monthStatementManager;
+////    @Autowired
+////    private MonthStatementManager monthStatementManager;
 //
 //	/**
 //     * 月度对账单生成
@@ -41,12 +39,11 @@
 //			String organId = readTime(param, "organId");
 //			String billMonth = readTime(param, "billMonth");
 //			if(StringUtils.isEmpty(billMonth)){
-//			    billMonth = DateUtils.getDate();
+//			    billMonth = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 //            }
-//            monthStatementManager.executePayRecon();
+////            monthStatementManager.generateStatement(organId, billMonth);
 //		} catch (Exception e){
-//			log.error("账务异常异常失败！",e);
-//
+//			log.error("月度对账单生成异常失败！",e);
 //			//发送异常至消息中心
 //			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
 //			messageNotifyDto.setEventId("EventId_00013");
