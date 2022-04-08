@@ -164,6 +164,7 @@ public class EsealManager {
 				return R.failed("上上签证书状态为吊销");
 			}
 			//客户新用户通知
+			log.info("客户新用户短信通知");
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			sendMessageNotifyReqDto.setEventId("EventId_00014");
 			EventParam eventParam = new EventParam();
@@ -186,7 +187,12 @@ public class EsealManager {
 			log.info("证书异步申请状态查询");
 			String applyStatus = "";
 			boolean stop = false;
+			int retryTimes = 0;
 			while(!stop){
+				retryTimes++;
+				if (retryTimes>5){
+					return R.failed("未查询到签章申请状态");
+				}
 				JSONObject requestBody = new JSONObject();
 				requestBody.put("taskId",taskId);
 				requestBody.put("account",orderEsealCustInfo.getApplyId());
