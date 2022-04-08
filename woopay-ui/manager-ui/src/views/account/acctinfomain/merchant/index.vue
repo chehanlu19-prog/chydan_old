@@ -15,9 +15,15 @@
                 <span class="mi-topT">总金额</span>
                 <div class="mi-Title2">¥{{fixedNum(dataRow.totalAmt,2)}}</div>
               </div>
-              <div class="mi-rightDiv">
+              <div class="borderRight mi-rightDiv">
                 <span class="mi-topT">账户状态</span>
                 <div class="mi-Title1">{{stuatusFormat(dataRow)}}</div>
+              </div>
+              <div class="mi-rightDiv">
+                <span class="mi-topT">签章</span>
+                <div class="mi-Title1">
+                  <el-button type="primary" @click="esealDownload">下载</el-button>
+                </div>
               </div>
             </el-row>
           </el-col>
@@ -141,7 +147,7 @@
   import tableForm from './withdrawal-form'
 
   import {
-    mapGetters
+    mapGetters, mapState
   } from 'vuex'
   export default {
     data() {
@@ -205,7 +211,9 @@
       this.getDict();
     },
     computed: {
-      ...mapGetters(['permissions'])
+      ...mapState({
+        userInfo: (state) => state.user.userInfo,
+      }),
     },
     methods: {
       addNum(num1,num2){
@@ -332,6 +340,16 @@
           this.dataRow = response.data.data.records[0];
         })
 
+      },
+      //下载签章
+      async esealDownload() {
+        if (this.userInfo.organId) {
+        } else {
+          this.buttonloading1 = true;
+        }
+        if (this.userInfo.organId) {
+          await this.downBlobFilePost('/account/acctesealentinfo/eseal/download', {userId: this.userInfo.organId})
+        }
       },
     }
   }
