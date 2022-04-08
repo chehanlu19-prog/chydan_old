@@ -147,7 +147,7 @@ public class OrderContractFlowManager {
 				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getContractId(), dto.getContractType(), dto.getOrderLogPay().getCustomerName());
 
 				//异步更新
-				asyncManager.Async(dto);
+				asyncManager.aSync(dto);
 			}
 		} else {
 			// 异常处理
