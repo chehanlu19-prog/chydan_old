@@ -125,7 +125,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
             log.info("删除文件-------{},{}", file.getName(), delete);
             return null;
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
+			e.printStackTrace();
             contractDto.setResult(BizDealError.SYS_FILE_ISEMPTY.getCode());
             contractDto.setResultMsg(BizDealError.SYS_FILE_ISEMPTY.getMsg());
             return Rresult.ok(contractDto);
@@ -354,7 +354,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
 		if (ContractTypeEnums.TS.getCode().equalsIgnoreCase(orderContractFileDto.getContractType())){
 			//TS 分期合同
-			if (ContractDownladTypeEnums.DOWN_FAIL.equals(orderContractFileDto.getDownloadType())){
+			if (ContractDownladTypeEnums.DOWN_FAIL.getCode().equals(orderContractFileDto.getDownloadType())){
 				//下载失败，修改错误描述
 				wrapper.set("ts_download_err_desc",orderContractFileDto.getDownloadErrDesc())
 						.set("ts_download_type",ContractDownladTypeEnums.DOWN_FAIL.getCode());
@@ -367,7 +367,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 			wrapper.eq("ts_contract_id",orderContractFileDto.getContractId());
 		}else {
 			//AP
-			if (ContractDownladTypeEnums.DOWN_FAIL.equals(orderContractFileDto.getDownloadType())){
+			if (ContractDownladTypeEnums.DOWN_FAIL.getCode().equals(orderContractFileDto.getDownloadType())){
 				wrapper.set("ap_download_err_desc",orderContractFileDto.getDownloadErrDesc())
 						.set("ap_download_type",ContractDownladTypeEnums.DOWN_FAIL.getCode());
 			}else {
