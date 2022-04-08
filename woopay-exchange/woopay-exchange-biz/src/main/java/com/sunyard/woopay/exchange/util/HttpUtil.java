@@ -1,6 +1,5 @@
 package com.sunyard.woopay.exchange.util;
 
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import lombok.extern.slf4j.Slf4j;
@@ -22,10 +21,11 @@ public class HttpUtil {
 			response.setContentType("application/octet-stream");
 			oStream = new BufferedOutputStream(response.getOutputStream());
 			oStream.write(data);
-
+			log.info("用户下载分期合同,返回的contentType:{},流程结束!", response.getContentType());
 		} catch (Exception e) {
 			log.info("用户合同下载异常", e.getMessage());
 			response.setContentType("application/json;charset=utf-8");
+			log.info("用户下载分期合同,返回的contentType:{},流程结束!", response.getContentType());
 			responseError(response);
 		} finally {
 			if (oStream != null){
@@ -49,8 +49,7 @@ public class HttpUtil {
 				swapStream.write(buff, 0, rc);
 			}
 			byte[] data = swapStream.toByteArray();
-
-
+			log.info("");
 			return data;
 		} catch (Exception e) {
 			log.info("用户合同下载异常", e);
@@ -77,6 +76,7 @@ public class HttpUtil {
 			apiRespDto.setSubCode("OD_CONTRACT_NOT_FOUND");
 			apiRespDto.setSubMsg("抱歉，请耐心等待协议签署");
 			oStream.write(JSONObject.toJSONBytes(apiRespDto));
+			log.info("下载合同失败，返回结果为:{}",JSONObject.toJSONString(apiRespDto));
 
 		} catch (IOException e) {
 			e.printStackTrace();

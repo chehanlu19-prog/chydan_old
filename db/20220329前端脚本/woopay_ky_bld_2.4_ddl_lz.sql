@@ -83,6 +83,7 @@ CREATE TABLE `order_contract_info` (
    `merchant_name` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci DEFAULT NULL COMMENT '商户名称',
    `created_time` datetime DEFAULT NULL,
    `updated_time` datetime DEFAULT NULL,
+   `subject` varchar(260) DEFAULT NULL COMMENT '订单标题',
    PRIMARY KEY (`id`),
    KEY `idx_1` (`order_id`,`customer_id`) USING BTREE COMMENT '用户订单详情页查询',
    KEY `idx_2` (`customer_id`) USING BTREE COMMENT '用户四次付协议查询',

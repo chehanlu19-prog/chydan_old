@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.manager;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
@@ -39,32 +40,32 @@ public class ContractAsyncManager {
 	@Async()
 	public void Async(ContractFlowDto dto) {
 		try {
-
+			Thread.sleep(500);
 			// 更新企业
-			if (dto.getMStatus() != null && "00".equals(dto.getMStatus())) {
+			if (dto.getMStatus() != null && CertDownloadStatusEnum.UNDOWNLOAD.getCode().equals(dto.getMStatus())) {
 				log.info("开始更新企业{}证书状态", dto.getOrderLogPay().getMerchantId());
 				AcctEsealEntInfo reqDto = new AcctEsealEntInfo();
 				reqDto.setUserType("M");
 				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
-				reqDto.setDownloadStatus("01");
+				reqDto.setDownloadStatus(CertDownloadStatusEnum.SIDNED.getCode());
 				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
 			}
 			// 更新资方
-			if (dto.getFStatus() != null && "00".equals(dto.getFStatus())) {
+			if (dto.getFStatus() != null && CertDownloadStatusEnum.UNDOWNLOAD.getCode().equals(dto.getFStatus())) {
 				log.info("开始更新资方{}证书状态", dto.getOrderLogPay().getFunderId());
 
 				AcctEsealEntInfo reqDto = new AcctEsealEntInfo();
 				reqDto.setUserType("P");
 				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
-				reqDto.setDownloadStatus("01");
+				reqDto.setDownloadStatus(CertDownloadStatusEnum.SIDNED.getCode());
 				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
 			}
 			// 更新用户
-			if (dto.getCStatus() != null && !"00".equals(dto.getCStatus())) {
+			if (dto.getCStatus() != null && CertDownloadStatusEnum.UNDOWNLOAD.getCode().equals(dto.getCStatus())) {
 				log.info("开始更新用户{}证书状态", dto.getOrderLogPay().getCustomerId());
 				LambdaUpdateWrapper<OrderEsealCustInfo> updateWrapper = Wrappers.lambdaUpdate();
 				custInfoService.update(updateWrapper
-						.set(OrderEsealCustInfo::getDownloadStatus, "01")
+						.set(OrderEsealCustInfo::getDownloadStatus, CertDownloadStatusEnum.SIDNED.getCode())
 						.eq(OrderEsealCustInfo::getCustomerId, dto.getOrderLogPay().getCustomerId()));
 			}
 

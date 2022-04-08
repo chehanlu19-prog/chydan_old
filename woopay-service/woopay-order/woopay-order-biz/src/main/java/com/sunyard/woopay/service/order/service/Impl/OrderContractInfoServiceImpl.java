@@ -17,6 +17,9 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
@@ -30,8 +33,10 @@ import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.data.mapper.OrderContractInfoMapper;
 import com.sunyard.woopay.service.order.dto.OrderContractDto;
+import com.sunyard.woopay.service.order.dto.req.OrderContractFileDto;
 import com.sunyard.woopay.service.order.dto.resp.ContractRespDto;
 import com.sunyard.woopay.service.order.enums.ContractStatusEnum;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractDownladTypeEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
@@ -287,37 +292,35 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
         String signDate = DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD);
 
-        OrderContractInfo info = this.getById(id);
-        if (info != null) {
-            info.setCustomerName(cName);
-            if (ContractTypeEnums.TS.getCode().equals(type)) {
-                info.setTsContractName(TS + "-" + contractInfoId + "-" + signDate);
-                info.setTsContractStatus(ContractStatusEnums.CT_DONE.getCode());
-                info.setTsValidDate(LocalDateTime.now());
-            } else {
-                info.setApContractName(AP + "-" + contractInfoId + "-" + signDate);
-                info.setApContractStatus(ContractStatusEnums.CT_DONE.getCode());
-                info.setApValidDate(LocalDateTime.now());
-            }
+		LambdaUpdateWrapper<OrderContractInfo> wrapper = Wrappers.lambdaUpdate();
+		wrapper.set(OrderContractInfo::getCustomerName, cName);
+		if (ContractTypeEnums.TS.getCode().equals(type)) {
+			wrapper.set(OrderContractInfo::getTsContractName, TS + "-" + contractInfoId + "-" + signDate);
+			wrapper.set(OrderContractInfo::getTsContractStatus, ContractStatusEnums.CT_DONE.getCode());
+			wrapper.set(OrderContractInfo::getTsValidDate, LocalDateTime.now());
+		} else {
+			wrapper.set(OrderContractInfo::getApContractName, AP + "-" + contractInfoId + "-" + signDate);
+			wrapper.set(OrderContractInfo::getApContractStatus, ContractStatusEnums.CT_DONE.getCode());
+			wrapper.set(OrderContractInfo::getApValidDate, LocalDateTime.now());
+		}
 
-            info.setUpdatedTime(LocalDateTime.now());
-            this.updateById(info);
-        }
-    }
+		wrapper.eq(OrderContractInfo::getId, id);
+		this.update(wrapper);
+	}
 
-    @Override
-    public boolean updateContractId(Long id, String contractId, String type) {
-        OrderContractInfo info = this.getById(id);
-        if (info != null) {
-            if (ContractTypeEnums.TS.getCode().equals(type)) {
-                info.setTsContractId(contractId);
-            } else {
-                info.setApContractId(contractId);
-            }
-            return this.updateById(info);
-        }
-        return false;
-    }
+	@Override
+	public boolean updateContractId(Long id, String contractId, String type) {
+
+		LambdaUpdateWrapper<OrderContractInfo> wrapper = Wrappers.lambdaUpdate();
+		if (ContractTypeEnums.TS.getCode().equals(type)) {
+			wrapper.set(OrderContractInfo::getTsContractId, contractId);
+		} else {
+			wrapper.set(OrderContractInfo::getApContractId, contractId);
+		}
+		wrapper.eq(OrderContractInfo::getId, id);
+		return this.update(wrapper);
+
+	}
 
     /**
      * 根据合同id查询合同名称
@@ -345,7 +348,41 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
         return i;
     }
 
-    /**
+	@Override
+	public boolean updateDownloadStatusByContractId(OrderContractFileDto orderContractFileDto) {
+		UpdateWrapper<OrderContractInfo> wrapper = new UpdateWrapper<>();
+
+		if (ContractTypeEnums.TS.getCode().equalsIgnoreCase(orderContractFileDto.getContractType())){
+			//TS 分期合同
+			if (ContractDownladTypeEnums.DOWN_FAIL.equals(orderContractFileDto.getDownloadType())){
+				//下载失败，修改错误描述
+				wrapper.set("ts_download_err_desc",orderContractFileDto.getDownloadErrDesc())
+						.set("ts_download_type",ContractDownladTypeEnums.DOWN_FAIL.getCode());
+			}else {
+				//下载成功 桶名，文件名，下载类型
+				wrapper.set("ts_bucket_name",orderContractFileDto.getBucketName())
+						.set("ts_contract_file_name",orderContractFileDto.getContractFileName())
+						.set("ts_download_type",orderContractFileDto.getDownloadType());
+			}
+			wrapper.eq("ts_contract_id",orderContractFileDto.getContractId());
+		}else {
+			//AP
+			if (ContractDownladTypeEnums.DOWN_FAIL.equals(orderContractFileDto.getDownloadType())){
+				wrapper.set("ap_download_err_desc",orderContractFileDto.getDownloadErrDesc())
+						.set("ap_download_type",ContractDownladTypeEnums.DOWN_FAIL.getCode());
+			}else {
+				//下载成功 桶名，文件名，下载类型
+				wrapper.set("ap_bucket_name",orderContractFileDto.getBucketName())
+						.set("ap_contract_file_name",orderContractFileDto.getContractFileName())
+						.set("ap_download_type",orderContractFileDto.getDownloadType());
+			}
+			wrapper.eq("ap_contract_id",orderContractFileDto.getContractId());
+		}
+
+		return this.update(null,wrapper);
+	}
+
+	/**
      * 用户合同列表分页查询
      *
      * @param page
@@ -359,7 +396,8 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
         QueryWrapper queryWrapper = new QueryWrapper();
         queryWrapper.eq("customer_id", customerId);
         queryWrapper.eq("ts_contract_status", ContractStatusEnum.DOWNLOADED_CONTRACT.getCode());
-        queryWrapper.orderByDesc("created_time", "id");
+        queryWrapper.orderByDesc("created_time");
+        queryWrapper.orderByAsc("id");
         return baseMapper.selectPage(page, queryWrapper);
     }
 

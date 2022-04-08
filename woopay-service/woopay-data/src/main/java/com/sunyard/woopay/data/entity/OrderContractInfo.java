@@ -229,4 +229,11 @@ public class OrderContractInfo extends Model<OrderContractInfo> {
     @ApiModelProperty(value="updatedTime")
     private LocalDateTime updatedTime;
 
+	/**
+	 * 订单标题
+	 */
+	@ApiModelProperty(value="subject")
+	private String subject;
+
+
 }

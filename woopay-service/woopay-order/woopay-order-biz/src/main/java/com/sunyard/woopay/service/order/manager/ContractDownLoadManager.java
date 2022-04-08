@@ -9,6 +9,7 @@ import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.ContractLogInfo;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.exchange.dto.ApiReqContractDto;
+import com.sunyard.woopay.service.order.dto.req.OrderContractFileDto;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractDownladTypeEnums;
 import com.sunyard.woopay.service.order.sendMerchant.enums.ContractTypeEnums;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
@@ -304,31 +305,35 @@ public class ContractDownLoadManager {
 
 				//保存到oss上面去
 				boolean b = ossService.upload(fileName, inputStream);
-				//拿到合同信息
-				OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(contractId, contractType);
+
+				OrderContractFileDto contractInfo = new OrderContractFileDto();
 				if (!b) {
 					//保存失败到oss
 					log.info("保存文件类型为{},合同id为{}到oss失败", contractType, contractId);
 					// 修改数据结果
-					int i = 0;
-					if (contractInfo != null) {
+					boolean i = false;
+
 						//修改为未下载，添加错误描述
 						if (ContractTypeEnums.AP.getCode().equalsIgnoreCase(contractType)) {
-							contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
-							contractInfo.setApDownloadErrDesc("从上上签拿到文件流成功,但保存到oss服务器上失败");
-							i = orderContractInfoService.updateDownloadStatus(contractInfo);
-							if (i > 0) {
-								log.info("修改合同类型未{},id为{}的下载类型为01未下载,添加文件下载错误描述:从上上签拿到文件流成功,但保存到oss服务器上失败",
+							contractInfo.setContractId(contractId);
+							contractInfo.setContractType(ContractTypeEnums.AP.getCode());
+							contractInfo.setDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+							contractInfo.setDownloadErrDesc("从上上签拿到文件流成功,但保存到oss服务器上失败");
+							i = orderContractInfoService.updateDownloadStatusByContractId(contractInfo);
+							if (i) {
+								log.info("修改合同类型为{},id为{}的下载类型为01未下载,添加文件下载错误描述:从上上签拿到文件流成功,但保存到oss服务器上失败",
 										ContractTypeEnums.AP.getCode(), contractId);
 							} else {
 								log.error("修改合同类型为{},id为{}的下载类型为01未下载,添加文件下载错误描述.该操作执行失败",
 										ContractTypeEnums.AP.getCode(), contractId);
 							}
 						} else {
-							contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
-							contractInfo.setTsDownloadErrDesc("从上上签拿到文件流成功,但保存到oss服务器上失败");
-							i = orderContractInfoService.updateDownloadStatus(contractInfo);
-							if (i > 0) {
+							contractInfo.setContractId(contractId);
+							contractInfo.setContractType(ContractTypeEnums.TS.getCode());
+							contractInfo.setDownloadType(ContractDownladTypeEnums.DOWN_FAIL.getCode());
+							contractInfo.setDownloadErrDesc("从上上签拿到文件流成功,但保存到oss服务器上失败");
+							i = orderContractInfoService.updateDownloadStatusByContractId(contractInfo);
+							if (i) {
 								log.info("修改合同类型未{},id为{}的下载类型为01未下载,添加文件下载错误描述:从上上签拿到文件流成功,但保存到oss服务器上失败",
 										ContractTypeEnums.TS.getCode(), contractId);
 							} else {
@@ -337,22 +342,23 @@ public class ContractDownLoadManager {
 							}
 						}
 
-					}
-					return false;
+
 				} else {
 					//保存到oss成功
 					log.info("保存文件类型为{},合同id为{}到oss成功", contractType, contractId);
 					//修改返回结果
-					int i = 0;
+					boolean i = false;
 					if (contractInfo != null) {
 						if (ContractTypeEnums.AP.getCode().equalsIgnoreCase(contractType)) {
 							//修改为已下载
-							contractInfo.setApDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
-							contractInfo.setApBucketName(bucketName);
-							contractInfo.setApContractFileName(fileName);
-							contractInfo.setApDownloadErrDesc("");
-							i = orderContractInfoService.updateDownloadStatus(contractInfo);
-							if (i > 0) {
+							contractInfo.setContractId(contractId);
+							contractInfo.setContractType(ContractTypeEnums.AP.getCode());
+							contractInfo.setDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+							contractInfo.setBucketName(bucketName);
+							contractInfo.setContractFileName(fileName);
+							contractInfo.setDownloadErrDesc("");
+							i = orderContractInfoService.updateDownloadStatusByContractId(contractInfo);
+							if (i) {
 								log.info("修改合同id为{}的下载类型为{}", contractId, ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
 								return true;
 							} else {
@@ -360,12 +366,14 @@ public class ContractDownLoadManager {
 							}
 						} else {
 							//转让合同
-							contractInfo.setTsDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
-							contractInfo.setTsBucketName(bucketName);
-							contractInfo.setTsContractFileName(fileName);
-							contractInfo.setTsDownloadErrDesc("");
-							i = orderContractInfoService.updateDownloadStatus(contractInfo);
-							if (i > 0) {
+							contractInfo.setContractType(ContractTypeEnums.TS.getCode());
+							contractInfo.setContractId(contractId);
+							contractInfo.setDownloadType(ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
+							contractInfo.setBucketName(bucketName);
+							contractInfo.setContractFileName(fileName);
+							contractInfo.setDownloadErrDesc("");
+							i = orderContractInfoService.updateDownloadStatusByContractId(contractInfo);
+							if (i ) {
 								log.info("修改合同类型为{}，id为{}的下载类型为{}",
 										contractType, contractId, ContractDownladTypeEnums.DOWN_SUCCESS.getCode());
 								return true;
