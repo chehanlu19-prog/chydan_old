@@ -66,7 +66,7 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
 
     private static final String TS = "分期付款合同书";
-    private static final String AP = "应收账款债券转让申请书及保理商核准单";
+    private static final String AP = "应收账款债权转让申请书及保理商核准单";
 
     /**
      * 合同本地服务器临时存放目录
