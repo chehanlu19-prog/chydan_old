@@ -540,7 +540,12 @@ public class ContractDownLoadManager {
 		OrderContractInfo info = orderContractInfoService.getOne(wrapper.eq(OrderContractInfo::getOrderId, apiReqContractDto.getOrderId())
 				.eq(OrderContractInfo::getCustomerId, apiReqContractDto.getCustomerId()).last("limit 1"));
 		if (info != null) {
-			return R.ok(info.getTsContractFileName());
+			String fileName = info.getTsContractFileName();
+			if (StringUtils.isEmpty(fileName) || StringUtils.isEmpty(info.getApContractFileName())){
+				//异步下载合同
+				downContractAgain(info);
+			}
+			return R.ok(fileName);
 		}
 		return R.failed();
 	}

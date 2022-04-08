@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.order.manager;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.service.order.dto.req.QueryTsContractReqDto;
 import com.sunyard.woopay.service.order.dto.req.TsContractReqDto;
@@ -63,7 +64,12 @@ public class TsContractManager {
 
 		OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractReqDto.getContractId(), ContractTypeEnums.TS.getCode());
 		if (contractInfo != null) {
-			return R.ok(contractInfo.getTsContractFileName());
+			String fileName = contractInfo.getTsContractFileName();
+			if (StringUtils.isEmpty(fileName) || StringUtils.isEmpty(contractInfo.getApContractFileName())){
+				//文件名为空，说明文件没有下载成功，异步下载
+				contractDownLoadManager.downContractAgain(contractInfo);
+			}
+			return R.ok(fileName);
 		}
 		return R.failed();
 	}
