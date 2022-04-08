@@ -908,7 +908,7 @@ public class OrderContractFlowManager {
 	 */
 	private String convertMoney(BigDecimal var) {
 		if (var != null) {
-			return DecimalFormat.getNumberInstance().format(var.doubleValue());
+			return "￥" + DecimalFormat.getNumberInstance().format(var.doubleValue());
 		}
 		return "";
 	}
@@ -921,7 +921,7 @@ public class OrderContractFlowManager {
 	 */
 	private String convertMoney(String var) {
 		if (StringUtils.isNotBlank(var)) {
-			return DecimalFormat.getNumberInstance().format(Double.valueOf(var));
+			return "￥" + DecimalFormat.getNumberInstance().format(Double.valueOf(var));
 		}
 		return "";
 	}
