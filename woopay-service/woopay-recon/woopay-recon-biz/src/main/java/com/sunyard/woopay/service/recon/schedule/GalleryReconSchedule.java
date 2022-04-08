@@ -175,8 +175,6 @@ public class GalleryReconSchedule {
 					errorCode ="RE_GALLERY_FAILD";
 					errorMsg = e.getMessage();
 				}
-
-
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());
 				//登记异常差错记录表
@@ -188,6 +186,8 @@ public class GalleryReconSchedule {
 				messageNotifyDto.setReconDate(reProcessLog.getReconDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
 				messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
 				sendMessageNotify.sendExceToMessage(messageNotifyDto);
+				//设置定时任务执行失败，进行重试
+				XxlJobHelper.handleFail("通道对账执行失败......");
 			}
 		}
 
