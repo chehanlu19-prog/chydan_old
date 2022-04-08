@@ -168,7 +168,7 @@ public class OrderContractFlowManager {
 			// 老的异常，更新重试次数
 			OrderContractExpt expt = orderContractExptManager.getById(po.getExptId());
 			if (expt != null) {
-				if (expt.getRetryNum().compareTo(0) > 0) {
+				if (expt.getRetryNum().compareTo(1) > 0) {
 					//异常次数减一
 					expt.setRetryNum(expt.getRetryNum() - 1);
 				} else {
