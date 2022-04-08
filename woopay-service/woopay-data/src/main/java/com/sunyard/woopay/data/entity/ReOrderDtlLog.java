@@ -200,6 +200,12 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     @ApiModelProperty(value="通道手续费")
     private BigDecimal galleryFeeAmt;
 
+	/**
+	 * 中金通道实收手续费
+	 */
+	@ApiModelProperty(value="中金通道实收手续费")
+	private BigDecimal galleryActualFeeAmt;
+
     /**
      * 退款备付金
      */
