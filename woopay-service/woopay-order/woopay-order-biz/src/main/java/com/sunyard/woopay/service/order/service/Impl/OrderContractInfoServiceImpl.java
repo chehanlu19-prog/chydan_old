@@ -401,8 +401,18 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
         return baseMapper.selectPage(page, queryWrapper);
     }
 
+	@Override
+	public List<OrderContractInfo> queryContractInfoByCustOrder(String orderId, String customerId) {
+		QueryWrapper<OrderContractInfo> wrapper = new QueryWrapper<>();
+		wrapper.eq(com.baomidou.mybatisplus.core.toolkit.StringUtils.isNotBlank(orderId),"orderId",orderId)
+				.eq(com.baomidou.mybatisplus.core.toolkit.StringUtils.isNotBlank(customerId),"customer_id",customerId)
+				.orderByDesc("id");
+		return  baseMapper.selectList(wrapper);
 
-    private LocalDateTime strToDate(String date) {
+	}
+
+
+	private LocalDateTime strToDate(String date) {
         return LocalDateTime.parse(date, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 }

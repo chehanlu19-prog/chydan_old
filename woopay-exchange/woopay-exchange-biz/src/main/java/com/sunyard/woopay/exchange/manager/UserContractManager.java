@@ -115,11 +115,12 @@ public class UserContractManager {
 
 		if (resDto.isSuccess()) {
 			String fileName = resDto.getData();
-			log.info("用户根据订单号下载分期合同,查询到的合同文件名为:{}", fileName);
-			//下载成功
+			log.info("用户根据订单号下载分期合同,传入订单号为:{},用户号为:{}查询到的合同文件名为:{}",apiReqContractDto.getOrderId(),apiReqContractDto.getCustomerId(), fileName);
+
 			try {
 				//文件名不为空
 				if (StringUtils.isNotEmpty(fileName)) {
+					//下载成功,返回文件给小程序
 					InputStream inStream = ossService.loadStream(fileName);
 					byte[] data = httpUtil.streamToBytes(response, inStream);
 					httpUtil.fileStreamResponse(response, fileName, data);
@@ -151,9 +152,10 @@ public class UserContractManager {
 		R<String> r = woopayOrderFeign.downloadByContract(tsContractReqDto, SecurityConstants.FROM);
 		if (r.isSuccess()) {
 			String fileName = r.getData();
-			//下载成功
+
 			try {
 				if (StringUtils.isNotEmpty(fileName)) {
+					//下载成功
 					InputStream inStream = ossService.loadStream(fileName);
 					byte[] data = httpUtil.streamToBytes(response, inStream);
 					httpUtil.fileStreamResponse(response, fileName, data);

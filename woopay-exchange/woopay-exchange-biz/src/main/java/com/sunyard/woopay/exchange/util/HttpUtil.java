@@ -49,7 +49,6 @@ public class HttpUtil {
 				swapStream.write(buff, 0, rc);
 			}
 			byte[] data = swapStream.toByteArray();
-			log.info("");
 			return data;
 		} catch (Exception e) {
 			log.info("用户合同下载异常", e);
@@ -75,6 +74,8 @@ public class HttpUtil {
 			apiRespDto.setMsg("业务处理失败");
 			apiRespDto.setSubCode("OD_CONTRACT_NOT_FOUND");
 			apiRespDto.setSubMsg("抱歉，请耐心等待协议签署");
+			apiRespDto.setSign("");
+			apiRespDto.setBizContent("");
 			oStream.write(JSONObject.toJSONBytes(apiRespDto));
 			log.info("下载合同失败，返回结果为:{}",JSONObject.toJSONString(apiRespDto));
 

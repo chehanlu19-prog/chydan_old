@@ -29,37 +29,42 @@ public class TsContractManager {
 	@Autowired
 	private OrderContractInfoService orderContractInfoService;
 
+	@Autowired
+	private ContractDownLoadManager contractDownLoadManager;
+
 	/**
 	 * 查询分期合同
 	 * 只返回需要的字段
+	 *
 	 * @param queryTsContractReqDto
 	 * @return
 	 */
-	public R<List<OrderContractInfo>> queryTsContractByCustomer(QueryTsContractReqDto queryTsContractReqDto){
+	public R<List<OrderContractInfo>> queryTsContractByCustomer(QueryTsContractReqDto queryTsContractReqDto) {
 
 		Page<OrderContractInfo> page = new Page<>();
 		page.setSize(Long.parseLong(queryTsContractReqDto.getPageSize()));
 		page.setCurrent(Long.parseLong(queryTsContractReqDto.getPageNo()));
 
 		Page<OrderContractInfo> pageInfo = orderContractInfoService.pageInfo(page, queryTsContractReqDto.getCustomerId());
-		if (page.getRecords().size()>0){
+		if (page.getRecords().size() > 0) {
 			return R.ok(pageInfo.getRecords());
 		}
-		return  R.failed();
+		return R.failed();
 	}
 
 	/**
 	 * 根据合同id查询订单合同信息
+	 *
 	 * @param tsContractReqDto
 	 * @return
 	 */
 
-	public R<String> tsContractDownload(TsContractReqDto tsContractReqDto){
+	public R<String> tsContractDownload(TsContractReqDto tsContractReqDto) {
 
 		OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractReqDto.getContractId(), ContractTypeEnums.TS.getCode());
-		if (contractInfo != null){
-			return 	R.ok(contractInfo.getTsContractFileName());
+		if (contractInfo != null) {
+			return R.ok(contractInfo.getTsContractFileName());
 		}
-		return  R.failed();
+		return R.failed();
 	}
 }
