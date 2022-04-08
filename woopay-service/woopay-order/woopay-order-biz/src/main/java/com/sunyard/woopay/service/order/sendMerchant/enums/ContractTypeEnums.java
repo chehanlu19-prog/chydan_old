@@ -13,7 +13,7 @@ public enum ContractTypeEnums implements EnumAware {
 	TS("TS", "用户合同组"),
 	AP("AP", "商务合同组"),
 	INSTALL_CONTRACT("INSTALL_CONTRACT","分期付款合同书"),
-	APPROVAL_SHEET("APPROVAL_SHEET","应收账款债券转让申请书及保理商核准单"),
+	APPROVAL_SHEET("APPROVAL_SHEET","应收账款债权转让申请书及保理商核准单"),
 
 	;
 	private String code;

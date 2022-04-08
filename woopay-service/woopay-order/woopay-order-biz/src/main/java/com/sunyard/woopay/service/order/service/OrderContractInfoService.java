@@ -25,6 +25,7 @@ import com.sunyard.woopay.service.order.dto.OrderContractDto;
 import com.sunyard.woopay.service.order.dto.req.OrderContractFileDto;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.List;
 
 /**
  * 合同订单表
@@ -67,5 +68,14 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 	boolean updateDownloadStatusByContractId(OrderContractFileDto orderContractFileDto);
 
 	Page<OrderContractInfo> pageInfo(Page page, String customerId);
+
+	/**
+	 * 根据订单号，用户号查询合同对象信息
+	 * @param orderId
+	 * @param customerId
+	 * @return
+	 */
+	List<OrderContractInfo> queryContractInfoByCustOrder(String orderId, String customerId);
+
 
 }

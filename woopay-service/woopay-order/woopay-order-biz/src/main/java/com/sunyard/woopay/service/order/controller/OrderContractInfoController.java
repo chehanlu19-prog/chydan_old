@@ -20,23 +20,18 @@ package com.sunyard.woopay.service.order.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.exchange.dto.ApiReqContractDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.log.annotation.SysLog;
-
-import com.sunyard.woopay.common.security.service.WoopayUser;
-import com.sunyard.woopay.common.security.util.SecurityUtils;
-import com.sunyard.woopay.data.entity.OrderContractInfo;
-import com.sunyard.woopay.service.core.dto.req.StatCodeDownloadReqDto;
-import com.sunyard.woopay.service.order.dto.OrderContractDto;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.exchange.dto.ApiReqContractDto;
+import com.sunyard.woopay.service.order.dto.OrderContractDto;
 import com.sunyard.woopay.service.order.dto.req.QueryTsContractReqDto;
 import com.sunyard.woopay.service.order.dto.req.TsContractReqDto;
 import com.sunyard.woopay.service.order.manager.ContractDownLoadManager;
+import com.sunyard.woopay.service.order.manager.OrderContractInfoManager;
 import com.sunyard.woopay.service.order.manager.TsContractManager;
 import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import io.swagger.annotations.Api;
@@ -68,6 +63,8 @@ public class OrderContractInfoController {
 
 	@Autowired
 	private ContractDownLoadManager contractDownLoadManager;
+	@Autowired
+	private OrderContractInfoManager orderContractInfoManager;
 
 	/**
 	 * 分页查询
@@ -241,7 +238,5 @@ public class OrderContractInfoController {
 
 		return tsContractManager.tsContractDownload(tsContractReqDto);
 	}
-
-
 
 }
