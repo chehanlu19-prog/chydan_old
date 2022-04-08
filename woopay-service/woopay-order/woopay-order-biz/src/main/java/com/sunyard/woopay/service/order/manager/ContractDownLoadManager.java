@@ -108,7 +108,7 @@ public class ContractDownLoadManager {
 						OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(tsContractId, ContractTypeEnums.TS.getCode());
 						if (contractInfo != null) {
 							//定义保存合同的文件名称
-							DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+							DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMdd");
 							LocalDateTime tsValidDate = contractInfo.getTsValidDate();
 							String dateStr = df.format(tsValidDate);
 							String fileName = ContractTypeEnums.INSTALL_CONTRACT.getMsg() + "-" + tsContractId + "-" + dateStr + ".pdf";
@@ -224,7 +224,7 @@ public class ContractDownLoadManager {
 					OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(apContractId, ContractTypeEnums.AP.getCode());
 					if (contractInfo != null) {
 						//定义保存合同的文件名称,合同文件名: 合同名-合同编号-合同签署时间
-						DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+						DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMdd");
 						LocalDateTime tsValidDate = contractInfo.getApValidDate();
 						String dateStr;
 						String fileName;
@@ -232,7 +232,7 @@ public class ContractDownLoadManager {
 							dateStr = df.format(tsValidDate);
 							fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + apContractId + "-" + dateStr + ".pdf";
 						} catch (Exception ee) {
-							SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+							SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
 							String format = sdf.format(new Date());
 							fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + apContractId + "-" + format + ".pdf";
 						}
@@ -487,7 +487,7 @@ public class ContractDownLoadManager {
 			InputStream inputStream = new ByteArrayInputStream(responseBytes);
 			OrderContractInfo contractInfo = orderContractInfoService.queryContractInfoByContractId(contractId, contractType);
 			if (contractInfo != null) {
-				DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+				DateTimeFormatter df = DateTimeFormatter.ofPattern("yyyyMMdd");
 				String fileName = "";
 				//有这份合同文件
 				if (ContractTypeEnums.AP.getCode().equalsIgnoreCase(contractType)) {
