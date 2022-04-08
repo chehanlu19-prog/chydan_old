@@ -27,8 +27,21 @@
                   <id property="platDataId" column="plat_data_id"/>
                         <result property="organId" column="organ_id"/>
                         <result property="billDate" column="bill_date"/>
+                        <result property="platRecvAmt" column="plat_recv_amt"/>
+                        <result property="platOutAmt" column="plat_out_amt"/>
+                        <result property="funderPayAmt" column="funder_pay_amt"/>
+                        <result property="onePayAmt" column="one_pay_amt"/>
+                        <result property="repayPayAmt" column="repay_pay_amt"/>
+                        <result property="refundOrderCnt" column="refund_order_cnt"/>
+                        <result property="refundSerialCnt" column="refund_serial_cnt"/>
+                        <result property="oneRefundAmt" column="one_refund_amt"/>
+                        <result property="repayRefundAmt" column="repay_refund_amt"/>
+                        <result property="acqRefundFee" column="acq_refund_fee"/>
+                        <result property="acqPayFee" column="acq_pay_fee"/>
+                        <result property="galleryRefundFee" column="gallery_refund_fee"/>
+                        <result property="galleryPayFee" column="gallery_pay_fee"/>
                         <result property="platFeeAmt" column="plat_fee_amt"/>
-                        <result property="mktAmt" column="mkt_amt"/>
+                        <result property="platMktAmt" column="plat_mkt_amt"/>
                         <result property="recvAmt" column="recv_amt"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
