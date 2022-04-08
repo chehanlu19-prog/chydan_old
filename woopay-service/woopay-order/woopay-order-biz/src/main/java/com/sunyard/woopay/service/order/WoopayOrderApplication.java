@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.security.annotation.EnableWoopayResourceServer;
 import com.sunyard.woopay.common.swagger.annotation.EnableWoopaySwagger2;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.web.servlet.ServletComponentScan;
 import org.springframework.cloud.client.SpringCloudApplication;
 import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableWoopayFeignClients
 @EnableWoopayResourceServer
 @EnableTransactionManagement
+@ServletComponentScan
 @MapperScan(basePackages = {"com.sunyard.woopay.data.mapper"})
 @Import(RabbitServiceImpl.class)
 @EnableAsync
