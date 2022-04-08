@@ -1,25 +1,32 @@
 package com.sunyard.woopay.service.account.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
+import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.service.account.dto.req.ElecAcctQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
 import com.sunyard.woopay.service.account.dto.req.EntEsealRegDto;
+import com.sunyard.woopay.service.account.dto.req.UserIncomeApplyReqDto;
 import com.sunyard.woopay.service.account.dto.resp.BestSignRespDto;
 import com.sunyard.woopay.service.account.dto.resp.ElecAcctQueryRespDto;
 import com.sunyard.woopay.service.account.dto.resp.EntEsealQueryRespDto;
 import com.sunyard.woopay.service.account.service.AcctEsealEntInfoService;
+import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.CoreOrganQueryDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
+import com.sunyard.woopay.service.core.entity.ConsigneePo;
 import com.sunyard.woopay.service.order.dto.req.BestSignReqDto;
 import com.sunyard.woopay.service.order.dto.req.CertInfoReqDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
@@ -45,6 +52,9 @@ public class EntEsealManager {
 
 	@Autowired
 	private AcctEsealEntInfoService acctEsealEntInfoService;
+
+	@Autowired
+	private AcctLogApplyService acctLogApplyService;
 
 	@Autowired
 	private OpenElecBookManager openElecBookManager;
@@ -111,6 +121,21 @@ public class EntEsealManager {
 
 			entEsealQueryRespDto.setAcctNo(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
 			entEsealQueryRespDto.setAcctName(elecAcctQueryRespDto.getAcctName());
+
+			//查询客服电话
+			QueryWrapper serviceQuery = new QueryWrapper();
+			serviceQuery.eq("blng_src_id",reqDto.getUserId());
+			serviceQuery.eq("blng_src_tp",reqDto.getUserType());
+			serviceQuery.eq("gallery_id",reqDto.getGalleryId());
+			serviceQuery.eq("apply_type", AcctOpenProcessEnum.INTO_PIECE_APPLY.getCode());
+			serviceQuery.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
+			AcctLogApply acctLogApply = acctLogApplyService.getOne(serviceQuery);
+			if(null == acctLogApply){
+				return R.failed("查询客服电话失败");
+			}
+			UserIncomeApplyReqDto userIncomeApplyReqDto = JSONUtil.toBean(JSONUtil.toJsonStr(acctLogApply.getApplyData()), UserIncomeApplyReqDto.class);
+			//客服电话
+			entEsealQueryRespDto.setPhoneNumber(userIncomeApplyReqDto.getServicePhone());
 
 			//查询企业电子签章信息表
 			QueryWrapper entEseal = new QueryWrapper();
@@ -199,7 +224,12 @@ public class EntEsealManager {
 			BestSignRespDto bestSignRespDto = new BestSignRespDto();
 			log.info("证书异步申请状态查询");
 			boolean stop = false;
+			int retryTimes = 0;
 			while(!stop){
+				retryTimes++;
+				if (retryTimes>5){
+					return R.failed("未查询到签章申请状态");
+				}
 				JSONObject requestBody = new JSONObject();
 				requestBody.put("taskId",taskId);
 				requestBody.put("account",acctEsealEntInfo.getApplyId());
