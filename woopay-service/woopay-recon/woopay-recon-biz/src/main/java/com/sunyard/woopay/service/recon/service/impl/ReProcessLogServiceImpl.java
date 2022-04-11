@@ -97,9 +97,18 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		List<Date> dateList = new ArrayList<>();
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		if(StringUtils.isNotEmpty(billDateI)){
-			if(!billDateI.matches(reg())){
+			try {
+				// 如果throw java.text.ParseException或者NullPointerException，就说明格式不对
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+				// 设置lenient为false. 否则SimpleDateFormat会比较宽松地验证日期，比如2007/02/29会被接受，并转换成2007/03/01
+				format.setLenient(false);
+				format.parse(billDateI);
+			}catch (Exception e){
 				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
 			}
+			/*if(!billDateI.matches(reg())){
+				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
+			}*/
 		} else {
 			billDateI = fmt.format(LocalDate.now().minus(Period.ofDays(1)));
 		}
