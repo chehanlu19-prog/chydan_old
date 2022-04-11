@@ -39,7 +39,7 @@
         <result property="updatedTime" column="updated_time"/>
     </resultMap>
 
-    <select id="selectBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReMchBillFileLogRespDto">
+    <select id="selectBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReFundBillFileLogRespDto">
         SELECT a.*,c.bill_file_name,c.bill_file_id ,b.name as organ_name
         FROM re_statistics_fund a
         left join core_organ_info b on a.organ_id = b.organ_id

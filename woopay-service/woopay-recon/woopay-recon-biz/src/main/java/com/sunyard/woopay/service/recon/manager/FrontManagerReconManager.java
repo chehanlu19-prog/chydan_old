@@ -282,14 +282,13 @@ public class FrontManagerReconManager {
 					}
 					count ++;
 				}
-				// 封装
 				respDtoIPage.setTotal(count);
 				respDtoIPage.setRecords(targetBillData);
 			}
 			return respDtoIPage;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.error("商户对账单列表查询失败！！！", e);
 			throw new BoaException("query_unknow_error","查询处理失败！");
 		}
 	}
@@ -473,7 +472,7 @@ public class FrontManagerReconManager {
 			return respDtoIPage;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.error("资方对账单列表查询失败！！！", e);
 			throw new BoaException("query_unknow_error","查询处理失败！");
 		}
 	}
@@ -547,7 +546,7 @@ public class FrontManagerReconManager {
 			return respDtoIPage;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.error("平台对账单列表查询失败！！！", e);
 			throw new BoaException("query_unknow_error","查询处理失败！");
 		}
 	}
