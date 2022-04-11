@@ -6,13 +6,11 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.data.entity.ContractTempletInfo;
-import com.sunyard.woopay.data.entity.OrderContractExpt;
-import com.sunyard.woopay.data.entity.OrderContractInfo;
-import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.account.dto.req.EntEsealQueryReqDto;
 import com.sunyard.woopay.service.account.dto.resp.EntEsealQueryRespDto;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -94,6 +92,9 @@ public class OrderContractFlowManager {
 
 
 	private final static String RMB = "人民币";
+
+	@Autowired
+	private CoreFeign coreFeign;
 
 	/**
 	 * //获取卖方信息
@@ -371,28 +372,15 @@ public class OrderContractFlowManager {
 					dto.setOrderLogPay(logPay);
 				}
 				// 获取用户成功，设置用户信息
-				if (ContractTypeEnums.TS.getCode().equals(dto.getContractType())) {
-					// 获取用户成功，设置用户信息
-					JSONObject tsJson = dto.getTsJson();
-					if (tsJson == null) {
-						tsJson = new JSONObject();
-					}
-					tsJson.put("c_name", respDtoR.getData().getCustomerName());
-					tsJson.put("c_code", respDtoR.getData().getIdNo());
-					tsJson.put("c_phone", respDtoR.getData().getPhoneNumber());
-					tsJson.put("c_sign", respDtoR.getData().getAccount());
-					dto.setTsJson(tsJson);
-				} else {
-					//商务合同组
-					JSONObject apJson = dto.getApJson();
-					if (apJson == null) {
-						apJson = new JSONObject();
-					}
-					apJson.put("c_name", respDtoR.getData().getCustomerName());
-					dto.setApJson(apJson);
+				JSONObject tsJson = dto.getTsJson();
+				if (tsJson == null) {
+					tsJson = new JSONObject();
 				}
-
-
+				tsJson.put("c_name", respDtoR.getData().getCustomerName());
+				tsJson.put("c_code", respDtoR.getData().getIdNo());
+				tsJson.put("c_phone", respDtoR.getData().getPhoneNumber());
+				tsJson.put("c_sign", respDtoR.getData().getAccount());
+				dto.setTsJson(tsJson);
 			} else {
 				log.info("获取用户信息失败。错误代码：{},描述{}", respDtoR.getCode(), respDtoR.getMsg());
 				resultInfoDto.setResultCode(Boolean.FALSE);
@@ -494,14 +482,20 @@ public class OrderContractFlowManager {
 					return;
 				}
 			}
-			if (isFailSignC(apJson)) {
-				// 重新获取用户信息
-				ResultInfoDto resultInfoDto = doCustomerInfofeign(dto);
-				if (!resultInfoDto.isResultCode()) {
-					dto.setResultInfo(resultInfoDto);
-					return;
-				}
+
+			//获取用户信息，直接去核心查询
+			CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
+			coreCustomerInf.setCustomerId(dto.getOrderLogPay().getCustomerId());
+			R<CoreCustomerInf> custInfo = coreFeign.queryCustomerInfByConditionAddFromIn(coreCustomerInf, SecurityConstants.FROM_IN);
+			if (custInfo.isFail() || null == custInfo.getData()) {
+				log.info("查询用户信息失败，{}", custInfo.getMsg());
+				dto.setFail();
+				return;
 			}
+			CoreCustomerInf customerInf = custInfo.getData();
+			apJson.put("c_name", customerInf.getIdName());
+			dto.setApJson(apJson);
+
 			requestBody = getJsonObjectAP(dto);
 		}
 		JSONObject resJson = bestSignManager.bestSign(createContractPdfUrl, requestBody, dto.getOrderId());
@@ -794,6 +788,12 @@ public class OrderContractFlowManager {
 			templateValues.put("c_date_m", var1.substring(4, 6));
 			templateValues.put("c_date_d", var1.substring(6, 8));
 		}
+		String storeName = "线下门店";
+		if ("00".equals(dto.getOrderLogPay().getBizScenes())) {
+			storeName = "品牌线上商城";
+		}
+		templateValues.put("c_store_name", storeName);
+
 		try {
 			JSONArray jsonArray = JSONArray.parseArray(String.valueOf(dto.getOrderLogPay().getGoodInfoList()));
 			if (jsonArray != null && jsonArray.size() > 0) {
@@ -822,6 +822,7 @@ public class OrderContractFlowManager {
 		getStageInfo(dto, templateValues);
 		if (dto.getOrderLogPay().getOrderPayTime() != null) {
 			String orderPayTime = dto.getOrderLogPay().getOrderPayTime();
+			orderPayTime = DateUtils.format(DateUtils.addDate(DateUtils.toDate(orderPayTime, DateUtils.STYLE_YYYYMMDDHHMMSS_24), 7), DateUtils.STYLE_YYYYMMDDHHMMSS_24);
 			templateValues.put("c_o_time_y", orderPayTime.substring(0, 4));
 			templateValues.put("c_o_time_m", orderPayTime.substring(4, 6));
 			templateValues.put("c_o_time_d", orderPayTime.substring(6, 8));
