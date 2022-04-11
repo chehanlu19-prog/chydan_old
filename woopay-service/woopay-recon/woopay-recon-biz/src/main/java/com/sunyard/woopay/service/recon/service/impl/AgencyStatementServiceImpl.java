@@ -79,6 +79,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	private CoreCustomerInfMapper coreCustomerInfMapper;
 
 	@Autowired
+	private ReStatisticsCollectMchMapper reStatisticsCollectMchMapper;
+
+	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
 	@Autowired
@@ -689,6 +692,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		collectMch.setActualAmt(actualAmt);
 		collectMch.setSettleAmt(settleAmt);
 		collectMch.setActualNetAmt(actualNetAmt);
+		reStatisticsCollectMchMapper.insert(collectMch);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}
 
