@@ -164,7 +164,8 @@ public class OrderReconCompare {
         BeanUtils.copyProperties(orderPlatDataPo, reOrderDtlLog);
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
-
+        // 通道手续费
+        BigDecimal galleryFeeAmt = BigDecimal.ZERO;
         // 判断是否存在结算中的标识
         boolean settleFlag = false;
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
@@ -243,6 +244,7 @@ public class OrderReconCompare {
                     } else {
                         // 比对金额、状态
                         orderReconErrDto = compare(orderReconDto, galleryPlatDataList.get(0));
+                        galleryFeeAmt = galleryPlatDataList.get(0).getGalleryFeeAmt();
                     }
                 }
             }
@@ -263,6 +265,7 @@ public class OrderReconCompare {
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
             }
         }
+        reOrderDtlLog.setGalleryActualFeeAmt(galleryFeeAmt);
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
@@ -307,7 +310,8 @@ public class OrderReconCompare {
             } else {
                 throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_FAILD);
             }
-            // 遍历费项
+
+//            BigDecimal gallery_fee_amt
             for(OrderReconDto orderReconDto : orderReconDtoList){
                 OrderReconErrDto orderReconErrDto = null;
                 if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
