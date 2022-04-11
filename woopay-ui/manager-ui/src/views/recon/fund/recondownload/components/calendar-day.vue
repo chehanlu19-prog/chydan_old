@@ -19,7 +19,7 @@
 </template>
 
 <script>
-import {fetchList} from '@/api/recon/recondownload'
+import {fetchFundList} from '@/api/recon/recondownload'
 import { dateFormat } from '@/filters/index'
 export default {
   data(){
@@ -87,7 +87,7 @@ export default {
     getList() {
       this.loading = true
       this.getBillDate()
-      fetchList(this.searchForm).then(response => {
+      fetchFundList(this.searchForm).then(response => {
         this.dataList = response.data.data.records
         this.dataList.forEach(item=>{
           this.dataListObj[item.billDate] = item

@@ -168,7 +168,6 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "分页查询商户对账单列表", notes = "分页查询商户对账单列表")
 	@GetMapping("/merchantCheckAcctList/queryPage" )
 	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
@@ -182,7 +181,6 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "分页查询资方对账单列表", notes = "分页查询资方对账单列表")
 	@GetMapping("/fundCheckAcctList/queryPage" )
 	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
@@ -196,7 +194,6 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return
 	 */
-//	@Inner(value = false)
 	@ApiOperation(value = "分页查询平台对账单列表", notes = "分页查询平台对账单列表")
 	@GetMapping("/platCheckAcctList/queryPage" )
 	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )

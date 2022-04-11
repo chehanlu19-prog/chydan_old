@@ -227,16 +227,16 @@ public class FrontManagerReconManager {
 	 */
 	public IPage<ReMchBillFileLogRespDto> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
 		List<ReMchBillFileLogRespDto> targetBillData = new ArrayList<>();
-//		WoopayUser user = SecurityUtils.getUser();
-//		if(user == null){
-//			throw new BoaException("no_user_login","用户登录信息不存在！");
-//		}
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
 		try {
-//			String orgType = user.getOrganType();
-//			String orgId = user.getOrganId();
-//			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
-//				bizContent.setOrganId(orgId);
-//			}
+			String orgType = user.getOrganType();
+			String orgId = user.getOrganId();
+			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
+				bizContent.setOrganId(orgId);
+			}
 			// 查询商户对账单数据
 			IPage<ReMchBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
 			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
@@ -271,7 +271,7 @@ public class FrontManagerReconManager {
 							continue;
 						}
 						// 查询订单对账明细结果，判断是否为无收支
-//						queryWrapper.eq("merchant_id", orgId);
+						queryWrapper.eq("merchant_id", orgId);
 						Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
 						if(total==0){
 							billFileLog.setBillFlag("03");
@@ -282,13 +282,13 @@ public class FrontManagerReconManager {
 					}
 					count ++;
 				}
-				// 封装
 				respDtoIPage.setTotal(count);
 				respDtoIPage.setRecords(targetBillData);
 			}
 			return respDtoIPage;
 
 		} catch (Exception e) {
+			log.error("商户对账单列表查询失败！！！", e);
 			throw new BoaException("query_unknow_error","查询处理失败！");
 		}
 	}
@@ -410,16 +410,16 @@ public class FrontManagerReconManager {
 	 */
 	public IPage<ReFundBillFileLogRespDto> queryFundCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
 		List<ReFundBillFileLogRespDto> targetBillData = new ArrayList<>();
-//		WoopayUser user = SecurityUtils.getUser();
-//		if(user == null){
-//			throw new BoaException("no_user_login","用户登录信息不存在！");
-//		}
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
 		try {
-//			String orgType = user.getOrganType();
-//			String orgId = user.getOrganId();
-//			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
-//				bizContent.setOrganId(orgId);
-//			}
+			String orgType = user.getOrganType();
+			String orgId = user.getOrganId();
+			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
+				bizContent.setOrganId(orgId);
+			}
 			// 查询资方对账单数据
 			IPage<ReFundBillFileLogRespDto> respDtoIPage = reStatisticsFundMapper.selectBillFileLogRespDtoList(page,bizContent);
 			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
@@ -454,7 +454,7 @@ public class FrontManagerReconManager {
 							continue;
 						}
 						// 查询订单对账明细结果，判断是否为无收支
-//						queryWrapper.eq("funder_id", orgId);
+						queryWrapper.eq("funder_id", orgId);
 						Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
 						if(total==0){
 							billFileLog.setBillFlag("03");
@@ -472,6 +472,7 @@ public class FrontManagerReconManager {
 			return respDtoIPage;
 
 		} catch (Exception e) {
+			log.error("资方对账单列表查询失败！！！", e);
 			throw new BoaException("query_unknow_error","查询处理失败！");
 		}
 	}
@@ -484,10 +485,10 @@ public class FrontManagerReconManager {
 	 */
 	public IPage<RePlatBillFileLogRespDto> queryPlatCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
 		List<RePlatBillFileLogRespDto> targetBillData = new ArrayList<>();
-//		WoopayUser user = SecurityUtils.getUser();
-//		if(user == null){
-//			throw new BoaException("no_user_login","用户登录信息不存在！");
-//		}
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
 		try {
 //			String orgType = user.getOrganType();
 //			String orgId = user.getOrganId();
@@ -545,6 +546,7 @@ public class FrontManagerReconManager {
 			return respDtoIPage;
 
 		} catch (Exception e) {
+			log.error("平台对账单列表查询失败！！！", e);
 			throw new BoaException("query_unknow_error","查询处理失败！");
 		}
 	}
