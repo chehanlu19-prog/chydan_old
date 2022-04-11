@@ -55,7 +55,7 @@ public class ContractAsyncManager {
 				log.info("开始更新资方{}证书状态", dto.getOrderLogPay().getFunderId());
 
 				AcctEsealEntInfo reqDto = new AcctEsealEntInfo();
-				reqDto.setUserType("P");
+				reqDto.setUserType("F");
 				reqDto.setUserId(dto.getOrderLogPay().getMerchantId());
 				reqDto.setDownloadStatus(CertDownloadStatusEnum.SIDNED.getCode());
 				accountServiceFeign.updateEntEseal(reqDto, SecurityConstants.FROM_IN);
