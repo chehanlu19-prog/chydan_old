@@ -76,7 +76,7 @@ public class ReStatisticsPlat extends Model<ReStatisticsPlat> {
     /**
      * 资方垫支金额
      */
-    @ApiModelProperty(value="资方垫支金额")
+    @ApiModelProperty(value="资方垫资金额")
     private BigDecimal funderPayAmt;
 
     /**

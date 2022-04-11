@@ -114,7 +114,7 @@
                 },
                 tableLoading: false,
                 tableOption: tableOption,
-                tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad',
+                tempUrl:'/recon/reconciliation/checkAcctFile/downLoad',
                 organIdListLoading: false,
                 organIdList:[]
             }

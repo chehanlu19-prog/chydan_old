@@ -1,6 +1,6 @@
 package com.sunyard.woopay.data.dto.resp;
 
-import com.sunyard.woopay.data.entity.ReStatisticsCollectMch;
+import com.sunyard.woopay.data.entity.ReStatisticsPlat;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
@@ -12,7 +12,7 @@ import lombok.Data;
  * @Version 1.0
  */
 @Data
-public class RePlatBillFileLogRespDto extends ReStatisticsCollectMch {
+public class RePlatBillFileLogRespDto extends ReStatisticsPlat {
 
 	/**
 	 * 机构名称
