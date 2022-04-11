@@ -1,4 +1,4 @@
-<template>
+file:///F:/project/2.3.1/woopay/woopay-ui/manager-ui/src/views/recon/recondownload<template>
   <div class="calendar">
     <div class="search-box">
       <el-radio-group v-model="searchForm.fileType" class="file-type" @change="changeType">
@@ -11,7 +11,8 @@
         @change="onChangeMDate"
         v-model="mDate"
         type="month"
-        placeholder="选择月">
+        placeholder="选择月"></el-date-picker
+>
       </el-date-picker>
       <el-date-picker
         class="picker"
