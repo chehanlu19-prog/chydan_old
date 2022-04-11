@@ -564,6 +564,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		QueryWrapper repaymentquery = new QueryWrapper();
 		repaymentquery.eq("order_type", "03");
 		repaymentquery.eq("bill_date", billDate);
+		repaymentquery.apply("order_id != prnt_order_id", "");
 		repaymentNum = String.valueOf(reOrderDtlLogService.count(repaymentquery));
 		totalAmt = String.valueOf(reOrderDtlLogService.sumTotalAmt(billDate));
 		MessageNotifyDto messageNotifyDto = new MessageNotifyDto();

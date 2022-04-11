@@ -331,15 +331,22 @@ public class FrontManagerReconManager {
 //		String organType = woopayUser.getOrganType();
 		bizContent.setOrganId(organId);
 		List<TransReportRespDto> transReportRespDtoList = reOrganBillFileLogMapper.transReportTrendqSum(bizContent);
-		/*for(TransReportRespDto transReportRespDto : transReportRespDtoList){
-			if(organType.equals("M")){
-				TransReportRespDto transReportRespDto1 = reStatisticsMchMapper.calcFeeAmt(bizContent);
-				transReportRespDto.setGalleryFeeAmt(transReportRespDto1.getGalleryFeeAmt());
-				transReportRespDto.setPlatFeeAmt(transReportRespDto1.getPlatFeeAmt());
-			} else if(organType.equals("F")){
-				// 暂不做
+		if(transReportRespDtoList.size()==0){
+			// 查询对账总流程进度
+			QueryWrapper queryWrapper = new QueryWrapper();
+			queryWrapper.eq("bill_date", bizContent.getBillDate());
+			ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
+			if(null!=reProcessLog && (reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+				TransReportRespDto transReportRespDto = new TransReportRespDto();
+				transReportRespDto.setActualAmt("0");
+				transReportRespDto.setActualNetAmt("0");
+				transReportRespDto.setMktAmt("0");
+				transReportRespDto.setRefundAmt("0");
+				transReportRespDto.setPayCnt("0");
+				transReportRespDto.setRefundCnt("0");
+				transReportRespDtoList.add(transReportRespDto);
 			}
-		}*/
+		}
 		return transReportRespDtoList;
 	}
 
