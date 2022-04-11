@@ -1,5 +1,5 @@
-INSERT INTO `message_event` (`event_id`, `event_name`, `event_description`, `encrypt_rule_id`, `sign_rule_id`, `retry_rule_id`, `data_rule_id`, `route_rule_id`, `template_id`, `email_template_id`) VALUES ('EventId_00015', '合同异常通知', '合同异常通知', 'EN_0001', 'sign_0001', '0002', 'dataRule0001', '0002', '0001', 'emailId-0004');
+INSERT INTO `message_event` (`event_id`, `event_name`, `event_description`, `encrypt_rule_id`, `sign_rule_id`, `retry_rule_id`, `data_rule_id`, `route_rule_id`, `template_id`, `email_template_id`) VALUES ('EventId_00015', '合同异常通知', '合同异常通知', 'EN_0001', 'sign_0001', '0002', 'dataRule0001', '0002', '0001', 'emailId_0004');
 INSERT INTO `email_template` (`email_template_id`, `email_template_name`, `subject`, `function_type`, `function_descript`, `email_template_content`) VALUES ('emailId_0004', '合同异常邮件', '【合同异常】订单号$orderId的$contractType合同异常', '2', '适用场景：合同签署异常', 'hanlu.che、li.xiang、zhen.lv ： \n 订单号$orderId的$contractType合同的$node节点异常，请及时处理。\n                                              Chydan平台 \n                                         $year$年$month$月$day$');
-INSERT INTO `user_email_template_conf` (`email_template_id`, `user_id`, `user_type`) VALUES ('emailId-0004', 'user_0009', '1');
-INSERT INTO `user_email_template_conf` (`email_template_id`, `user_id`, `user_type`) VALUES ('emailId-0004', 'user_0002', '1');
+INSERT INTO `user_email_template_conf` (`email_template_id`, `user_id`, `user_type`) VALUES ('emailId_0004', 'user_0009', '1');
+INSERT INTO `user_email_template_conf` (`email_template_id`, `user_id`, `user_type`) VALUES ('emailId_0004', 'user_0002', '1');
 INSERT INTO `user_info` (`user_id`, `user_name`, `user_type`, `email`) VALUES ('user_0009', 'zhen.lv', '1', '1445467567@qq.com');
