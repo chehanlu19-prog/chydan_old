@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -626,7 +627,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		return merchantAmt.toString();
 	}
 
+	@Transactional(rollbackFor = Exception.class)
 	private void insertReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billDate,String zipFileName){
+		// 机构对账单文件
 		LocalDate reconDay = LocalDate.now();
 		DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
 		ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
@@ -636,13 +639,19 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		robFLog.setFileType("01");
 		robFLog.setBillDate(billDate);
 		robFLog.setGenerateDate(dtfs.format(reconDay));
+		robFLog.setBillFileName(zipFileName);
 
+		// 商户机构对账汇总统计
+		ReStatisticsCollectMch collectMch = new ReStatisticsCollectMch();
+		collectMch.setCollectDataId(sequence.nextNo());
+		collectMch.setOrganId(orderDtlLog.getOrganId());
+		collectMch.setBillDate(billDate);
 		QueryWrapper mchQuery = new QueryWrapper();
 		mchQuery.eq("merchant_id",orderDtlLog.getOrganId());
 		mchQuery.eq("order_type","01");
 		mchQuery.eq("bill_date",billDate);
 		int billPayCnt = reOrderDtlLogService.count(mchQuery);
-		robFLog.setPayCnt(String.valueOf(billPayCnt));
+		collectMch.setPayCnt(String.valueOf(billPayCnt));
 
 		QueryWrapper mchQuery1 = new QueryWrapper();
 		mchQuery1.eq("merchant_id",orderDtlLog.getOrganId());
@@ -650,7 +659,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		mchQuery1.eq("bill_date",billDate);
 		mchQuery1.apply("order_id = prnt_order_id","");
 		int billRefundCnt = reOrderDtlLogService.count(mchQuery1);
-		robFLog.setRefundCnt(String.valueOf(billRefundCnt));
+		collectMch.setRefundCnt(String.valueOf(billRefundCnt));
 
 		QueryWrapper mchQuery2 = new QueryWrapper();
 		mchQuery2.eq("organ_id",orderDtlLog.getOrganId());
@@ -674,13 +683,12 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			BigDecimal galleryFeeAmt = reStatisticsMch.getPayGalleryFeeAmt().subtract(reStatisticsMch.getRefGalleryFeeAmt());
 			actualNetAmt = actualNetAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt));
 		}
-		robFLog.setPayAmt(payAmt);
-		robFLog.setRefundAmt(refundAmt);
+		collectMch.setPayAmt(payAmt);
+		collectMch.setRefundAmt(refundAmt);
 		// 商家实收总金额（账务统计->商家支付实收金额和-退商家实收金额和）
-		robFLog.setActualAmt(actualAmt);
-		robFLog.setSettleAmt(settleAmt);
-		robFLog.setActualNetAmt(actualNetAmt);
-		robFLog.setBillFileName(zipFileName);
+		collectMch.setActualAmt(actualAmt);
+		collectMch.setSettleAmt(settleAmt);
+		collectMch.setActualNetAmt(actualNetAmt);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}
 
