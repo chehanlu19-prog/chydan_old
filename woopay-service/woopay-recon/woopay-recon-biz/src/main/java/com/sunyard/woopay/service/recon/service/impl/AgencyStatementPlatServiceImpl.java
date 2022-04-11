@@ -259,6 +259,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 				platLists.add(reStatisticsPlat.getGalleryRefundFee().toString());//中金通道费退款金额（元）
 				list1.add(platLists);
 
+				trxPayCreateTime = processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 				File r1 = agencyStatementPlatCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
 
 				List<File> fileList = new ArrayList<>();
