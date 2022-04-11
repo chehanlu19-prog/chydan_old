@@ -495,6 +495,9 @@ public class OrderContractFlowManager {
 				dto.setFail();
 				return;
 			}
+			if(apJson == null){
+				apJson = new JSONObject();
+			}
 			CoreCustomerInf customerInf = custInfo.getData();
 			apJson.put("c_name", customerInf.getIdName());
 			dto.setApJson(apJson);
