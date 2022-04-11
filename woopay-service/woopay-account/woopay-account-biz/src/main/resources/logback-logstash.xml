@@ -46,7 +46,28 @@
 	<appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
 		<!--可以访问的logstash日志收集端口-->
 		<destination>${LOG_HOST}:4562</destination>
-		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>
+<!--		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>-->
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+			<providers>
+				<timestamp>
+					<timeZone>UTC</timeZone>
+				</timestamp>
+				<pattern>
+					<pattern>
+						{
+						"app": "${appName}",
+						"level": "%level",
+						"trace": "%X{traceId}",
+						"span": "%X{spanId}",
+						"thread": "%thread",
+						"class": "%logger{50}",
+						"message": "%msg",
+						"stack_trace": "%exception{10}"
+						}
+					</pattern>
+				</pattern>
+			</providers>
+		</encoder>
 	</appender>
 
 	<!-- 日志输出级别 -->

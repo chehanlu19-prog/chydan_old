@@ -54,13 +54,14 @@
 				<pattern>
 					<pattern>
 						{
-						"severity": "%level",
-						"service": "${APP_NAME:-}",
-						"trace": "%X{traceId:-}",
-						"span": "%X{spanId:-}",
+						"app": "${appName}",
+						"level": "%level",
+						"trace": "%X{traceId}",
+						"span": "%X{spanId}",
 						"thread": "%thread",
-						"class": "%logger{40}",
-						"message": "%msg"
+						"class": "%logger{50}",
+						"message": "%msg",
+						"stack_trace": "%exception{10}"
 						}
 					</pattern>
 				</pattern>
