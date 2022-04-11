@@ -140,22 +140,10 @@ public class ReStatisticsPlat extends Model<ReStatisticsPlat> {
     private BigDecimal galleryPayFee;
 
     /**
-     * 平台服务费
-     */
-    @ApiModelProperty(value="平台服务费")
-    private BigDecimal platFeeAmt;
-
-    /**
      * 平台营销金额
      */
     @ApiModelProperty(value="平台营销金额")
     private BigDecimal platMktAmt;
-
-    /**
-     * 应收金额
-     */
-    @ApiModelProperty(value="应收金额")
-    private BigDecimal recvAmt;
 
     /**
      * 创建时间

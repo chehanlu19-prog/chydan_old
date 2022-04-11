@@ -427,7 +427,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 			csvFileOutputStream.write(titleOne);
 			csvFileOutputStream.newLine();
 			// 商户号
-			csvFileOutputStream.write("#商户账号:["+organtId+"]");
+			csvFileOutputStream.write("#资方账号:["+organtId+"]");
 			csvFileOutputStream.newLine();
 			// 交易日期范围
 			csvFileOutputStream.write("#起始日期:["+transDateS+"] 终止日期:["+transDateE+"]");

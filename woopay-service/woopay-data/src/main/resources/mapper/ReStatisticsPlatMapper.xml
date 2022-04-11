@@ -40,9 +40,7 @@
                         <result property="acqPayFee" column="acq_pay_fee"/>
                         <result property="galleryRefundFee" column="gallery_refund_fee"/>
                         <result property="galleryPayFee" column="gallery_pay_fee"/>
-                        <result property="platFeeAmt" column="plat_fee_amt"/>
                         <result property="platMktAmt" column="plat_mkt_amt"/>
-                        <result property="recvAmt" column="recv_amt"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
