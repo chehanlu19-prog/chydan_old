@@ -159,7 +159,7 @@ public class RiskManager {
 					}
 					if(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyyMMdd")).equals(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")))){
 						HistoryDataDto historyDataDto = new HistoryDataDto();
-						historyDataDto.setHisLoanTime(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("YYYY-MM-DD hh24:mm:ss")));
+						historyDataDto.setHisLoanTime(crIouInfo.getCreatedTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd hh24:mm:ss")));
 						historyDataDto.setHisLoanAmount(crIouInfo.getBorrowAmt().toString());
 						historyDataDto.setHisLoanImei("");
 						historyDataDto.setHisLoanIp("");
