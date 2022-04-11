@@ -28,6 +28,6 @@ public enum ContractExptEnums implements EnumAware {
 
 	@Override
 	public String getMsg() {
-		return code;
+		return msg;
 	}
 }

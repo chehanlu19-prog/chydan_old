@@ -32,7 +32,7 @@ public class HttpUtil {
 				try {
 					oStream.close();
 				} catch (IOException e) {
-					e.printStackTrace();
+					log.error("发送异常:{}",e.getMessage());
 				}
 			}
 
@@ -51,15 +51,19 @@ public class HttpUtil {
 			byte[] data = swapStream.toByteArray();
 			return data;
 		} catch (Exception e) {
-			log.info("用户合同下载异常", e);
+			log.info("用户合同下载异常,{}", e.getMessage());
 			response.setContentType("application/json;charset=utf-8");
 			responseError(response);
 		}finally {
 			try {
-				swapStream.close();
-				inStream.close();
+				if (swapStream != null){
+					swapStream.close();
+				}
+				if (inStream != null){
+					inStream.close();
+				}
 			} catch (IOException e) {
-				e.printStackTrace();
+				log.error("发送异常,{}",e.getMessage());
 			}
 		}
 		return null;
@@ -80,12 +84,14 @@ public class HttpUtil {
 			log.info("下载合同失败，返回结果为:{}",JSONObject.toJSONString(apiRespDto));
 
 		} catch (IOException e) {
-			e.printStackTrace();
+			log.info("用户的分期合同下载异常,{}",e.getMessage());
 		}finally {
 			try {
-				oStream.close();
+				if (oStream != null){
+					oStream.close();
+				}
 			} catch (IOException e) {
-				log.info("用户的分期合同下载异常,{}",e.getMessage());
+				log.info("用户的分期合同下载关流异常,{}",e.getMessage());
 			}
 		}
 

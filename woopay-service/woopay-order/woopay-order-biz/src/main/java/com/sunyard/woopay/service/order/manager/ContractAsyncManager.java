@@ -38,7 +38,7 @@ public class ContractAsyncManager {
 	 * 签署合同完成更新签章信息
 	 */
 	@Async()
-	public void Async(ContractFlowDto dto) {
+	public void aSync(ContractFlowDto dto) {
 		try {
 			Thread.sleep(500);
 			// 更新企业
@@ -77,6 +77,9 @@ public class ContractAsyncManager {
 				contractDownLoadManager.downloadApPdf(dto.getContractId());
 			}
 
+		} catch (InterruptedException e) {
+			log.error("更新用户证书和下载合同文件异常：{}", e.getMessage());
+			Thread.currentThread().interrupt();
 		} catch (Exception e) {
 			log.error("更新用户证书和下载合同文件异常：{}", e.getMessage());
 		}

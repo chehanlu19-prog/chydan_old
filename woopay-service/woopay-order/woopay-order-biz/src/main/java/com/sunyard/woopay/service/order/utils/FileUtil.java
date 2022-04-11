@@ -25,7 +25,7 @@ public class FileUtil {
 	 * @param fileName
 	 * @param fis
 	 */
-	public boolean saveFileByStream(String filePath, String fileName, InputStream fis){
+	public boolean saveFileByStream(String filePath, String fileName, InputStream fis) {
 		FileOutputStream fos = null;
 		try {
 			byte[] temp = new byte[1024];
@@ -35,13 +35,29 @@ public class FileUtil {
 				fos.write(temp, 0, b);
 				fos.flush();
 			}
-			fis.close();
-			fos.close();
+
+
 			return true;
 		}catch (Exception e){
-			e.printStackTrace();
+			
 			log.info("解压合同文件异常："+e);
 			return false;
+		}finally {
+			if (fis != null){
+				try {
+					fis.close();
+				} catch (IOException e) {
+
+				}finally {
+					if (fos != null){
+						try {
+							fos.close();
+						} catch (IOException e) {
+							log.error("关流异常，{}",e.getMessage());
+						}
+					}
+				}
+			}
 		}
 	}
 
@@ -51,17 +67,19 @@ public class FileUtil {
 	 * @param outPutFilePath
 	 * @return
 	 */
-	public List<String> upZip(String zipFilePath, String outPutFilePath) {
+	public List<String> upZip(String zipFilePath, String outPutFilePath)  {
+		ZipInputStream zis = null;
+		BufferedOutputStream bos = null;
 		try {
 			File zipFile = new File(zipFilePath);
 			if (!zipFile.exists()) {
 				return null;
 			}
 			List<String> fileList = new ArrayList<String>();
-			ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFilePath), Charset.forName("UTF-8"));
+			 zis = new ZipInputStream(new FileInputStream(zipFilePath), Charset.forName("UTF-8"));
 			ZipEntry entry = null;
 			File file = null;
-			BufferedOutputStream bos = null;
+
 
 			while ((entry = zis.getNextEntry()) != null && !entry.isDirectory()) {
 				file = new File(outPutFilePath, entry.getName());
@@ -77,18 +95,29 @@ public class FileUtil {
 				bos.flush();
 				fileList.add(file.getAbsolutePath());
 			}
-			if (zis != null) {
-				zis.close();
-			}
-			if (bos != null) {
-				bos.close();
-			}
+
 			return fileList;
 
 		}catch (Exception e){
-			e.printStackTrace();
+			
 			log.info("解压合同文件异常："+e);
 			return null;
+		}finally {
+			if (bos != null){
+				try {
+					bos.close();
+				} catch (IOException e) {
+					log.error("关流异常，{}",e.getMessage());
+				}finally {
+					if (zis != null){
+						try {
+							zis.close();
+						} catch (IOException e) {
+							log.error("关流异常，{}",e.getMessage());
+						}
+					}
+				}
+			}
 		}
 	}
 

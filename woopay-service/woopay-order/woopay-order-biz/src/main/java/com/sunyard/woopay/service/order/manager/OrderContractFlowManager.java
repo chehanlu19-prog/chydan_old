@@ -33,6 +33,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 
 /**
@@ -147,7 +148,7 @@ public class OrderContractFlowManager {
 				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getContractId(), dto.getContractType(), dto.getOrderLogPay().getCustomerName());
 
 				//异步更新
-				asyncManager.Async(dto);
+				asyncManager.aSync(dto);
 			}
 		} else {
 			// 异常处理
@@ -908,7 +909,9 @@ public class OrderContractFlowManager {
 	 */
 	private String convertMoney(BigDecimal var) {
 		if (var != null) {
-			return "￥" + DecimalFormat.getNumberInstance().format(var.doubleValue());
+			DecimalFormat df = new DecimalFormat("##,##0.00");
+			df.setRoundingMode(RoundingMode.HALF_UP);
+			return "￥" + df.format(var.doubleValue());
 		}
 		return "";
 	}
@@ -921,7 +924,9 @@ public class OrderContractFlowManager {
 	 */
 	private String convertMoney(String var) {
 		if (StringUtils.isNotBlank(var)) {
-			return "￥" + DecimalFormat.getNumberInstance().format(Double.valueOf(var));
+			DecimalFormat df = new DecimalFormat("##,##0.00");
+			df.setRoundingMode(RoundingMode.HALF_UP);
+			return "￥" + df.format(Double.valueOf(var));
 		}
 		return "";
 	}
