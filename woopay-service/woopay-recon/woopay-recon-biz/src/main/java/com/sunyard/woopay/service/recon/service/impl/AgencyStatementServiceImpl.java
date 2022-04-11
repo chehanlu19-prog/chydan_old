@@ -83,6 +83,9 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	@Autowired
 	private AgencyStatementFundService agencyStatementFundService;
 
+	@Autowired
+	private AgencyStatementPlatService agencyStatementPlatService;
+
 	@Override
 	public void agencyStatementGeneration(String billTime,String reconTime) throws Exception{
 		//查询当日进度
@@ -138,8 +141,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					R mch = getAgencyStatementMch(processLog,processLog.getBillDate().format(fmt));
 					//进行资方对账单生成
 					R fund = agencyStatementFundService.agencyStatementFund(processLog);
+					//进行平台对账单生成
+					R plat = agencyStatementPlatService.agencyStatementPlat(processLog);
 					//成功发送邮件
-					agencyStatementFinsh(mch,fund,processLog);
+					agencyStatementFinsh(mch,fund,plat,processLog);
 				} else if ("03".equals(processLog.getProcessStatus()) && "50".equals(processLog.getProcessNode())) {
 					log.info("重新进行机构对账单生成");
 					//重新进行对账单生成
@@ -158,8 +163,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					R mch = getAgencyStatementMch(processLog,processLog.getBillDate().format(fmt));
 					//进行资方对账单生成
 					R fund = agencyStatementFundService.agencyStatementFund(processLog);
+					//进行平台对账单生成
+					R plat = agencyStatementPlatService.agencyStatementPlat(processLog);
 					//成功发送邮件
-					agencyStatementFinsh(mch,fund,processLog);
+					agencyStatementFinsh(mch,fund,plat,processLog);
 				}
 			} catch (Exception e){
 				log.error("对账单生成异常失败！！！", e);
@@ -182,8 +189,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		}
 	}
 
-	private void agencyStatementFinsh(R mch,R fund,ReProcessLog processLog){
-		if(mch.getCode() == 0 && fund.getCode() == 0){
+	private void agencyStatementFinsh(R mch,R fund,R plat,ReProcessLog processLog){
+		if(mch.isSuccess() && fund.isSuccess() && plat.isSuccess()){
 			updateProcessDtlLog(processLog.getProcessId(),"02","50","");
 			updateReProcessLog(processLog.getProcessId(),"02");
 			//发送通知至消息中心
@@ -191,7 +198,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			log.info("成功通知内容："+messageNotifyDto);
 			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		} else {
-			String errMsg = mch.getMsg()+fund.getMsg();
+			String errMsg = mch.getMsg()+fund.getMsg()+plat.getMsg();
 			updateProcessDtlLog(processLog.getProcessId(),"03","50",errMsg);
 			updateReProcessLog(processLog.getProcessId(),"03");
 			//发送异常至消息中心
