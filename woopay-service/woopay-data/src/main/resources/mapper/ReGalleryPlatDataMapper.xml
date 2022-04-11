@@ -47,6 +47,7 @@
                         <result property="remark" column="remark"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
+	  					<result property="galleryActualFeeAmt" column="gallery_actual_fee_amt"/>
             </resultMap>
 
 	<delete id="removeReGalleryPlatData">

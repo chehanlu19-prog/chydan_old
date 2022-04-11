@@ -164,8 +164,9 @@ public class OrderReconCompare {
         BeanUtils.copyProperties(orderPlatDataPo, reOrderDtlLog);
         reOrderDtlLog.setOrderDtlId(sequence.nextNo());
         reOrderDtlLog.setReconDate(reProcessDtlLog.getReconDate());
-        // 通道手续费
-        BigDecimal galleryFeeAmt = BigDecimal.ZERO;
+        // 通道实收手续费
+        BigDecimal galleryActualFeeAmt = BigDecimal.ZERO;
+
         // 判断是否存在结算中的标识
         boolean settleFlag = false;
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
@@ -244,7 +245,7 @@ public class OrderReconCompare {
                     } else {
                         // 比对金额、状态
                         orderReconErrDto = compare(orderReconDto, galleryPlatDataList.get(0));
-                        galleryFeeAmt = galleryPlatDataList.get(0).getGalleryFeeAmt();
+                        galleryActualFeeAmt = galleryPlatDataList.get(0).getGalleryActualFeeAmt();
                     }
                 }
             }
@@ -265,7 +266,7 @@ public class OrderReconCompare {
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
             }
         }
-        reOrderDtlLog.setGalleryActualFeeAmt(galleryFeeAmt);
+        reOrderDtlLog.setGalleryActualFeeAmt(galleryActualFeeAmt);
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
@@ -290,6 +291,8 @@ public class OrderReconCompare {
             throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
         }
         for(ReOrderPlatSubPo reOrderPlatSubPo : reOrderPlatSubPos){
+            // 通道实收手续费
+            BigDecimal galleryActualFeeAmt = BigDecimal.ZERO;
             // 订单对账结果
             ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
             BeanUtils.copyProperties(reOrderPlatSubPo, reOrderDtlLog);
@@ -310,8 +313,6 @@ public class OrderReconCompare {
             } else {
                 throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_FAILD);
             }
-
-//            BigDecimal gallery_fee_amt
             for(OrderReconDto orderReconDto : orderReconDtoList){
                 OrderReconErrDto orderReconErrDto = null;
                 if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
@@ -370,6 +371,7 @@ public class OrderReconCompare {
                         } else {
                             // 比对交易金额、交易状态
                             orderReconErrDto = compare(orderReconDto, reGalleryPlatDataList1.get(0));
+                            galleryActualFeeAmt = reGalleryPlatDataList1.get(0).getGalleryActualFeeAmt();
                         }
                     }
                 }
@@ -385,6 +387,7 @@ public class OrderReconCompare {
                 reOrderDtlLog.setHandlerStatus("00");
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
             }
+            reOrderDtlLog.setGalleryActualFeeAmt(galleryActualFeeAmt);
             reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrDtos));
             reOrderDtlLogs.add(reOrderDtlLog);
         }
