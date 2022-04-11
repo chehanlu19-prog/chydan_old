@@ -102,20 +102,6 @@ public class FrontManagerReconController {
 		return R.ok(frontManagerReconManager.dealOrderCheckAcctErrResultDetail(bizContent));
 	}
 
-
-	/**
-	 * 分页查询商户对账单列表
-	 * @param page 分页对象
-	 * @param bizContent 请求参数
-	 * @return
-	 */
-	@ApiOperation(value = "分页查询商户对账单列表", notes = "分页查询商户对账单列表")
-	@GetMapping("/merchantCheckAcctList/queryPage" )
-	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
-	public R getReOrganFileLogPage(Page page, ReOrganFileLogReqDto bizContent) {
-		return R.ok(frontManagerReconManager.queryMerchantCheckAcctList(page,bizContent));
-	}
-
 	/**
 	 * 对账单文件下载链接获取
 	 * @param downloadBillReqDto
@@ -128,18 +114,17 @@ public class FrontManagerReconController {
 	}
 
 
-
 	/**
-	 * 商户对账单文件下载
+	 * 对账单文件下载
 	 * @param billFileName
 	 * @return
 	 */
-	@SysLog("商户对账单文件下载" )
-	@ApiOperation(value = "商户对账单文件下载", notes = "商户对账单文件下载")
-	@GetMapping("/merchantCheckAcctFile/downLoad/{billFileName}")
+	@SysLog("对账单文件下载" )
+	@ApiOperation(value = "对账单文件下载", notes = "对账单文件下载")
+	@GetMapping("/checkAcctFile/downLoad/{billFileName}")
 	@PreAuthorize("@pms.hasPermission('recon_billfilelog_download')" )
 	public void downLoadMerchantCheckAcctFile(@PathVariable String billFileName, HttpServletResponse response) {
-		frontManagerReconManager.downLoadMerchantCheckAcctFile(billFileName,response);
+		frontManagerReconManager.downLoadCheckAcctFile(billFileName,response);
 	}
 
 	/**
@@ -177,6 +162,46 @@ public class FrontManagerReconController {
 		return R.ok(frontManagerReconManager.queryOrganInfoList(bizContent));
 	}
 
+	/**
+	 * 分页查询商户对账单列表
+	 * @param page 分页对象
+	 * @param bizContent 请求参数
+	 * @return
+	 */
+//	@Inner(value = false)
+	@ApiOperation(value = "分页查询商户对账单列表", notes = "分页查询商户对账单列表")
+	@GetMapping("/merchantCheckAcctList/queryPage" )
+	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
+	public R getReOrganFileLogPage(Page page, ReOrganFileLogReqDto bizContent) {
+		return R.ok(frontManagerReconManager.queryMerchantCheckAcctList(page,bizContent));
+	}
 
+	/**
+	 * 分页查询资方对账单列表
+	 * @param page 分页对象
+	 * @param bizContent 请求参数
+	 * @return
+	 */
+//	@Inner(value = false)
+	@ApiOperation(value = "分页查询资方对账单列表", notes = "分页查询资方对账单列表")
+	@GetMapping("/fundCheckAcctList/queryPage" )
+	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
+	public R getFundBillFilePage(Page page, ReOrganFileLogReqDto bizContent) {
+		return R.ok(frontManagerReconManager.queryFundCheckAcctList(page,bizContent));
+	}
+
+	/**
+	 * 分页查询平台对账单列表
+	 * @param page 分页对象
+	 * @param bizContent 请求参数
+	 * @return
+	 */
+//	@Inner(value = false)
+	@ApiOperation(value = "分页查询平台对账单列表", notes = "分页查询平台对账单列表")
+	@GetMapping("/platCheckAcctList/queryPage" )
+	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )
+	public R getPlatBillFilePage(Page page, ReOrganFileLogReqDto bizContent) {
+		return R.ok(frontManagerReconManager.queryPlatCheckAcctList(page,bizContent));
+	}
 
 }

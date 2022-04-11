@@ -17,9 +17,14 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
+import com.sunyard.woopay.data.dto.resp.ReFundBillFileLogRespDto;
 import com.sunyard.woopay.data.entity.ReStatisticsFund;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * 资方账务统计数据表
@@ -29,5 +34,7 @@ import org.apache.ibatis.annotations.Mapper;
  */
 @Mapper
 public interface ReStatisticsFundMapper extends WoopayBaseMapper<ReStatisticsFund> {
+
+    IPage<ReFundBillFileLogRespDto> selectBillFileLogRespDtoList(Page page, @Param("bizContent") ReOrganFileLogReqDto bizContent);
 
 }

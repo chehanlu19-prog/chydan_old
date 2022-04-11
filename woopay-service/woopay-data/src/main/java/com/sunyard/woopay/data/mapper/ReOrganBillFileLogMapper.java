@@ -21,14 +21,10 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
-import com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto;
-import com.sunyard.woopay.data.dto.resp.TransReportRespDto;
+import com.sunyard.woopay.data.dto.resp.ReMchBillFileLogRespDto;
 import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
-import com.sunyard.woopay.data.po.CollectionPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /**
  * 机构对账单文件表
@@ -39,17 +35,9 @@ import java.util.List;
 @Mapper
 public interface ReOrganBillFileLogMapper extends WoopayBaseMapper<ReOrganBillFileLog> {
 
-    List<TransReportRespDto> transReportTrendqQueryList(@Param("reOrganFileLogReqDto")ReOrganFileLogReqDto reOrganFileLogReqDto);
-
     int insert(ReOrganBillFileLog reOrganBillFileLog);
 
     int removeReOrganBillFileLog(String billDate);
 
-    int sumTotalAmt(String billDate);
-
-    IPage<ReOrganBillFileLogRespDto> selectReOrganBillFileLogRespDtoList(Page page, @Param("bizContent")  ReOrganFileLogReqDto bizContent);
-
-    List<TransReportRespDto> transReportTrendqSum(@Param("reOrganFileLogReqDto")ReOrganFileLogReqDto reOrganFileLogReqDto);
-
-    CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
+    IPage<ReMchBillFileLogRespDto> selectReOrganBillFileLogRespDtoList(Page page, @Param("bizContent")  ReOrganFileLogReqDto bizContent);
 }

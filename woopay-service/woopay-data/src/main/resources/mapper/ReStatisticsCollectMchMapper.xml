@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.ReStatisticsCollectMchMapper">
+
+  <resultMap id="reStatisticsCollectMchMap" type="com.sunyard.woopay.data.entity.ReStatisticsCollectMch">
+                  <id property="collectDataId" column="collect_data_id"/>
+                        <result property="organId" column="organ_id"/>
+                        <result property="billDate" column="bill_date"/>
+                        <result property="payCnt" column="pay_cnt"/>
+                        <result property="payAmt" column="pay_amt"/>
+                        <result property="refundCnt" column="refund_cnt"/>
+                        <result property="refundAmt" column="refund_amt"/>
+                        <result property="mktCnt" column="mkt_cnt"/>
+                        <result property="mktAmt" column="mkt_amt"/>
+                        <result property="actualAmt" column="actual_amt"/>
+                        <result property="actualNetAmt" column="actual_net_amt"/>
+                        <result property="settleAmt" column="settle_amt"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+      <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
+            <result property="count" column="COUNT"/>
+            <result property="sumAmt" column="SUM_AMT"/>
+      </resultMap>
+
+      <!--统计商户当日实收（结算金额）-->
+      <select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
+            SELECT count(1) as COUNT, sum(IFNULL(settle_amt, 0)) as SUM_AMT FROM re_statistics_collect_mch where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
+      </select>
+
+    <!--交易统计-->
+    <select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
+        SELECT
+        bill_id,bill_date,IFNULL(pay_cnt,0) as payCnt,IFNULL(pay_amt,0) as payAmt,
+        IFNULL(refund_cnt,0) as refundCnt,IFNULL(refund_amt,0) as refundAmt,IFNULL(mkt_cnt,0) as mktCnt,
+        IFNULL(mkt_amt,0) as mktAmt,IFNULL(actual_amt,0) as actualAmt,
+        IFNULL(settle_amt,0) as settleAmt,IFNULL(actual_net_amt,0) as actualNetAmt
+        FROM re_statistics_collect_mch
+        <where>
+            <if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
+                and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
+            </if>
+            <if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">
+                and bill_date &lt;= #{reOrganFileLogReqDto.billEndDate}
+            </if>
+            <if test="reOrganFileLogReqDto.billDate!=null and reOrganFileLogReqDto.billDate!=''">
+                and bill_date = #{reOrganFileLogReqDto.billDate}
+            </if>
+            <if test="reOrganFileLogReqDto.organId!=null and reOrganFileLogReqDto.organId!=''">
+                and organ_id = #{reOrganFileLogReqDto.organId}
+            </if>
+        </where>
+        ORDER BY created_time DESC
+    </select>
+
+    <select id="transReportTrendqQueryList" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
+        SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,actual_amt,settle_amt,actual_net_amt
+        FROM re_statistics_collect_mch
+        <where>
+            <if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
+                and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
+            </if>
+            <if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">
+                and bill_date &lt;= #{reOrganFileLogReqDto.billEndDate}
+            </if>
+            <if test="reOrganFileLogReqDto.billDate!=null and reOrganFileLogReqDto.billDate!=''">
+                and bill_date = #{reOrganFileLogReqDto.billDate}
+            </if>
+            <if test="reOrganFileLogReqDto.organId!=null and reOrganFileLogReqDto.organId!=''">
+                and organ_id = #{reOrganFileLogReqDto.organId}
+            </if>
+        </where>
+        ORDER BY created_time DESC
+    </select>
+
+</mapper>

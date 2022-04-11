@@ -19,7 +19,7 @@ import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.feign.WoopayOrderReconFeign;
-import com.sunyard.woopay.service.recon.service.ReOrganFileLogService;
+import com.sunyard.woopay.service.recon.service.ReStatisticsCollectMchService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
@@ -53,7 +53,7 @@ public class TravelToBalanceSchedule {
     private AccountServiceFeign accountServiceFeign;
 
     @Autowired
-    private ReOrganFileLogService reOrganFileLogService;
+    private ReStatisticsCollectMchService reStatisticsCollectMchService;
 
     /**
      * 将T-1日在途资金完成对账后结算至可用金额
@@ -127,7 +127,7 @@ public class TravelToBalanceSchedule {
     private void executeSettle(CoreOrganInfo organInfo, String billDate) {
         log.info("====》开始执行资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
         // 1. 计算当日入金额， 根据机构号、账单日期, 统计当日该机构所有支付订单信息
-        CollectionPo collectionPo = reOrganFileLogService.collectSettle(organInfo.getOrganId(), billDate);
+        CollectionPo collectionPo = reStatisticsCollectMchService.collectSettle(organInfo.getOrganId(), billDate);
         log.info("====》计算当日商户实收金额，数据：[{}]", JSONUtil.toJsonStr(collectionPo));
         if(collectionPo.getSumAmt().compareTo(BigDecimal.ZERO) < 1){
             log.info("====》商户【{}】当日无可结算资金", organInfo.getOrganId());

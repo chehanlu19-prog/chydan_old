@@ -32,8 +32,4 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReOrganFileLogServiceImpl extends ServiceImpl<ReOrganBillFileLogMapper, ReOrganBillFileLog> implements ReOrganFileLogService {
 
-    @Override
-    public CollectionPo collectSettle(String organId, String billDate) {
-        return baseMapper.calcInAmt(organId, billDate);
-    }
 }

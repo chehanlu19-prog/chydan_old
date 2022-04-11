@@ -23,14 +23,14 @@
 
 <mapper namespace="com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper">
 
-  <resultMap id="reOrganFileLogMap" type="com.sunyard.woopay.data.entity.ReOrganBillFileLog">
-        <id property="billId" column="bill_id"/>
+	<resultMap id="reOrganFileLogMap" type="com.sunyard.woopay.data.entity.ReOrganBillFileLog">
+		<id property="billId" column="bill_id"/>
 		<result property="organId" column="organ_id"/>
 		<result property="organType" column="organ_type"/>
 		<result property="fileType" column="file_type"/>
 		<result property="billDate" column="bill_date"/>
 		<result property="generateDate" column="generate_date"/>
-		<result property="payCnt" column="pay_cnt"/>
+		<!--<result property="payCnt" column="pay_cnt"/>
 		<result property="payAmt" column="pay_amt"/>
 	    <result property="preRefundAmt" column="pre_refund_amt"/>
 		<result property="refundCnt" column="refund_cnt"/>
@@ -39,37 +39,18 @@
 		<result property="mktAmt" column="mkt_amt"/>
 	    <result property="actualAmt" column="actual_amt"/>
 	    <result property="actualNetAmt" column="actual_net_amt"/>
-	    <result property="settleAmt" column="settle_amt"/>
+	    <result property="settleAmt" column="settle_amt"/>-->
 		<result property="billFileId" column="bill_file_id"/>
 		<result property="billFileName" column="bill_file_name"/>
 		<result property="createdTime" column="created_time"/>
 		<result property="updatedTime" column="updated_time"/>
-  </resultMap>
+	</resultMap>
 
-	<select id="transReportTrendqQueryList" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
-		SELECT bill_id,bill_date,pay_cnt,pay_amt,refund_cnt,refund_amt,mkt_cnt,mkt_amt,actual_amt,settle_amt,actual_net_amt
-		FROM re_organ_bill_file_log
-		<where>
-			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
-				and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
-			</if>
-			<if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">
-				and bill_date &lt;= #{reOrganFileLogReqDto.billEndDate}
-			</if>
-			<if test="reOrganFileLogReqDto.billDate!=null and reOrganFileLogReqDto.billDate!=''">
-				and bill_date = #{reOrganFileLogReqDto.billDate}
-			</if>
-			<if test="reOrganFileLogReqDto.organId!=null and reOrganFileLogReqDto.organId!=''">
-				and organ_id = #{reOrganFileLogReqDto.organId}
-			</if>
-			and file_type = '01'
-		</where>
-		ORDER BY created_time DESC
-	</select>
-
-	<select id="selectReOrganBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReOrganBillFileLogRespDto">
-		SELECT a.* ,b.name as organ_name
-		FROM re_organ_bill_file_log a left join core_organ_info b on a.organ_id = b.organ_id
+	<select id="selectReOrganBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReMchBillFileLogRespDto">
+		SELECT a.* ,c.*,b.name as organ_name
+		FROM re_organ_bill_file_log a
+		left join core_organ_info b on a.organ_id = b.organ_id
+		left join re_statistics_collect_mch c on a.organ_id = c.organ_id and a.bill_date = c.bill_date
 		<where>
 			<if test="bizContent.billStartDate!=null and bizContent.billStartDate!=''">
 				and a.bill_date &gt;= #{bizContent.billStartDate}
@@ -99,7 +80,7 @@
 			<if test="fileType != null" >file_type,</if>
 			<if test="billDate != null" >bill_date,</if>
 			<if test="generateDate != null" >generate_date,</if>
-			<if test="payCnt != null" >pay_cnt,</if>
+			<!--<if test="payCnt != null" >pay_cnt,</if>
 			<if test="payAmt != null" >pay_amt,</if>
 			<if test="preRefundAmt != null" >pre_refund_amt,</if>
 			<if test="refundCnt != null" >refund_cnt,</if>
@@ -108,7 +89,7 @@
 			<if test="mktAmt != null" >mkt_amt,</if>
 			<if test="actualAmt != null" >actual_amt,</if>
 			<if test="settleAmt != null" >settle_amt,</if>
-			<if test="actualNetAmt != null" >actual_net_amt,</if>
+			<if test="actualNetAmt != null" >actual_net_amt,</if>-->
 			<if test="billFileId != null" >bill_file_id,</if>
 			<if test="billFileName != null" >bill_file_name,</if>
 			<if test="createdTime != null" >created_time,</if>
@@ -121,7 +102,7 @@
 			<if test="fileType != null" >#{fileType},</if>
 			<if test="billDate != null" >#{billDate},</if>
 			<if test="generateDate != null" >#{generateDate},</if>
-			<if test="payCnt != null" >#{payCnt},</if>
+			<!--<if test="payCnt != null" >#{payCnt},</if>
 			<if test="payAmt != null" >#{payAmt},</if>
 			<if test="preRefundAmt != null" >#{preRefundAmt},</if>
 			<if test="refundCnt != null" >#{refundCnt},</if>
@@ -130,7 +111,7 @@
 			<if test="mktAmt != null" >#{mktAmt},</if>
 			<if test="actualAmt != null" >#{actualAmt},</if>
 			<if test="settleAmt != null" >#{settleAmt},</if>
-			<if test="actualNetAmt != null" >#{actualNetAmt},</if>
+			<if test="actualNetAmt != null" >#{actualNetAmt},</if>-->
 			<if test="billFileId != null" >#{billFileId},</if>
 			<if test="billFileName != null" >#{billFileName},</if>
 			<if test="createdTime != null" >#{createdTime},</if>
@@ -144,42 +125,6 @@
 
 	<select id="sumTotalAmt" resultType="int">
 		select IFNULL(sum(pay_amt) - sum(refund_amt),0) from re_organ_bill_file_log where  bill_date = #{billDate}
-	</select>
-
-	<!--交易统计-->
-	<select id="transReportTrendqSum" resultType="com.sunyard.woopay.data.dto.resp.TransReportRespDto">
-		SELECT
-			bill_id,bill_date,IFNULL(pay_cnt,0) as payCnt,IFNULL(pay_amt,0) as payAmt,
-			IFNULL(refund_cnt,0) as refundCnt,IFNULL(refund_amt,0) as refundAmt,IFNULL(mkt_cnt,0) as mktCnt,
-			IFNULL(mkt_amt,0) as mktAmt,IFNULL(actual_amt,0) as actualAmt,
-			IFNULL(settle_amt,0) as settleAmt,IFNULL(actual_net_amt,0) as actualNetAmt
-		FROM re_organ_bill_file_log
-		<where>
-			<if test="reOrganFileLogReqDto.billStartDate!=null and reOrganFileLogReqDto.billStartDate!=''">
-				and bill_date &gt;= #{reOrganFileLogReqDto.billStartDate}
-			</if>
-			<if test="reOrganFileLogReqDto.billEndDate!=null and reOrganFileLogReqDto.billEndDate!=''">
-				and bill_date &lt;= #{reOrganFileLogReqDto.billEndDate}
-			</if>
-			<if test="reOrganFileLogReqDto.billDate!=null and reOrganFileLogReqDto.billDate!=''">
-				and bill_date = #{reOrganFileLogReqDto.billDate}
-			</if>
-			<if test="reOrganFileLogReqDto.organId!=null and reOrganFileLogReqDto.organId!=''">
-				and organ_id = #{reOrganFileLogReqDto.organId}
-			</if>
-			and file_type = '01'
-		</where>
-		ORDER BY created_time DESC
-	</select>
-
-	<resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
-		<result property="count" column="COUNT"/>
-		<result property="sumAmt" column="SUM_AMT"/>
-	</resultMap>
-
-	<!--统计商户当日实收（支付-退款备付金）-->
-	<select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
-		SELECT count(1) as COUNT, sum(IFNULL(settle_amt, 0)) as SUM_AMT FROM re_organ_bill_file_log where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
 	</select>
 
 </mapper>

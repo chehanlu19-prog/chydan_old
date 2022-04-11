@@ -328,7 +328,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				reBillRecordLogService.save(reBillRecordLog);
 
 				//插入机构对账单文件表
-				insertReOrganBillFileLog(reStatisticsFund, orderDtlLog, billDate, zipFileName, payCnt, refundCnt);
+				insertReOrganBillFileLog(orderDtlLog, billDate, zipFileName);
 				log.info("资方对账单生成结束!!!!");
 			}
 			return R.ok();
@@ -338,7 +338,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 		}
 	}
 
-	private void insertReOrganBillFileLog(ReStatisticsFund reStatisticsFund, CoreOrganInfo orderDtlLog,String billDate,String zipFileName, int payCnt, int refundCnt){
+	private void insertReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billDate,String zipFileName){
 		LocalDate reconDay = LocalDate.now();
 		DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
 		ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
@@ -348,11 +348,11 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 		robFLog.setFileType("01");
 		robFLog.setBillDate(billDate);
 		robFLog.setGenerateDate(dtfs.format(reconDay));
-		robFLog.setPayCnt(String.valueOf(payCnt));
+		/*robFLog.setPayCnt(String.valueOf(payCnt));
 		robFLog.setRefundCnt(String.valueOf(refundCnt));
 		robFLog.setPayAmt(reStatisticsFund.getFunderPayAmt());
 		robFLog.setRefundAmt(reStatisticsFund.getMchRefundAmt());
-		robFLog.setActualAmt(reStatisticsFund.getFunderPayTotalAmt());
+		robFLog.setActualAmt(reStatisticsFund.getFunderPayTotalAmt());*/
 		robFLog.setBillFileName(zipFileName);
 		reOrganBillFileLogMapper.insert(robFLog);
 	}

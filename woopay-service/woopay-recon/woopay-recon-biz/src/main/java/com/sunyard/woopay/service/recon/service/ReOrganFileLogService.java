@@ -19,7 +19,6 @@ package com.sunyard.woopay.service.recon.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.ReOrganBillFileLog;
-import com.sunyard.woopay.data.po.CollectionPo;
 
 /**
  * 机构对账单文件表
@@ -29,5 +28,4 @@ import com.sunyard.woopay.data.po.CollectionPo;
  */
 public interface ReOrganFileLogService extends IService<ReOrganBillFileLog> {
 
-    CollectionPo collectSettle(String organId, String billDate);
 }

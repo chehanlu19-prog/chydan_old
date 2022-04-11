@@ -23,16 +23,42 @@
 
 <mapper namespace="com.sunyard.woopay.data.mapper.ReStatisticsFundMapper">
 
-  <resultMap id="reStatisticsFundMap" type="com.sunyard.woopay.data.entity.ReStatisticsFund">
-                  <id property="fundDataId" column="fund_data_id"/>
-                        <result property="organId" column="organ_id"/>
-                        <result property="billDate" column="bill_date"/>
-                        <result property="funderPayAmt" column="funder_pay_amt"/>
-                        <result property="mchRefundAmt" column="mch_refund_amt"/>
-                        <result property="repayAmt" column="repay_amt"/>
-                        <result property="refundCustAmt" column="refund_cust_amt"/>
-                        <result property="funderPayTotalAmt" column="funder_pay_total_amt"/>
-                        <result property="createdTime" column="created_time"/>
-                        <result property="updatedTime" column="updated_time"/>
-            </resultMap>
+    <resultMap id="reStatisticsFundMap" type="com.sunyard.woopay.data.entity.ReStatisticsFund">
+        <id property="fundDataId" column="fund_data_id"/>
+        <result property="organId" column="organ_id"/>
+        <result property="billDate" column="bill_date"/>
+        <result property="funderPayAmt" column="funder_pay_amt"/>
+        <result property="mchRefundAmt" column="mch_refund_amt"/>
+        <result property="repayAmt" column="repay_amt"/>
+        <result property="refundCustAmt" column="refund_cust_amt"/>
+        <result property="funderPayTotalAmt" column="funder_pay_total_amt"/>
+        <result property="payCnt" column="pay_cnt"/>
+        <result property="repayCnt" column="repay_cnt"/>
+        <result property="refundCnt" column="refund_cnt"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+    </resultMap>
+
+    <select id="selectBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReMchBillFileLogRespDto">
+        SELECT a.*,c.bill_file_name,c.bill_file_id ,b.name as organ_name
+        FROM re_statistics_fund a
+        left join core_organ_info b on a.organ_id = b.organ_id
+        left join re_organ_bill_file_log c on a.organ_id = c.organ_id and a.bill_date = c.bill_date
+        <where>
+            <if test="bizContent.billStartDate!=null and bizContent.billStartDate!=''">
+                and a.bill_date &gt;= #{bizContent.billStartDate}
+            </if>
+            <if test="bizContent.billEndDate!=null and bizContent.billEndDate!=''">
+                and a.bill_date &lt;= #{bizContent.billEndDate}
+            </if>
+            <if test="bizContent.billDate!=null and bizContent.billDate!=''">
+                and c.file_type = #{bizContent.fileType}
+            </if>
+            <if test="bizContent.organId!=null and bizContent.organId!=''">
+                and a.organ_id = #{bizContent.organId}
+            </if>
+        </where>
+        ORDER BY a.created_time DESC
+    </select>
+
 </mapper>
