@@ -96,6 +96,9 @@ public class OrderContractFlowManager {
 	@Autowired
 	private CoreFeign coreFeign;
 
+	private final static String DATE_TIME_19 = "yyyyMMddHHmmssSSS";
+
+
 	/**
 	 * //获取卖方信息
 	 * // 获取用户信息/资方信息
@@ -822,7 +825,7 @@ public class OrderContractFlowManager {
 		getStageInfo(dto, templateValues);
 		if (dto.getOrderLogPay().getOrderPayTime() != null) {
 			String orderPayTime = dto.getOrderLogPay().getOrderPayTime();
-			orderPayTime = DateUtils.format(DateUtils.addDate(DateUtils.toDate(orderPayTime, DateUtils.STYLE_YYYYMMDDHHMMSS_24), 7), DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+			orderPayTime = DateUtils.format(DateUtils.addDate(DateUtils.toDate(orderPayTime, DATE_TIME_19), 7), DATE_TIME_19);
 			templateValues.put("c_o_time_y", orderPayTime.substring(0, 4));
 			templateValues.put("c_o_time_m", orderPayTime.substring(4, 6));
 			templateValues.put("c_o_time_d", orderPayTime.substring(6, 8));
