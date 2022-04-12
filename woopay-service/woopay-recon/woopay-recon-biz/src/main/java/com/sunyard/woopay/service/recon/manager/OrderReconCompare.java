@@ -282,7 +282,6 @@ public class OrderReconCompare {
      * @return
      */
     public List<ReOrderDtlLog> executeRefundRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo){
-
         // 订单对账结果明细
         List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
         // 判断对账是否成功标识
@@ -293,6 +292,8 @@ public class OrderReconCompare {
             log.info("退款子单明细不存在，父订单：{}", JSONUtil.toJsonStr(orderPlatDataPo));
             throw new BusinessProcessFailException(ReconBizDealError.RE_ORDER_RECON_QUERY_DATA_FAILD);
         }
+        // 将退款子单中的通道手续费，进行累加，存放到退款父单中
+        BigDecimal totalGalleryActualFeeAmt = BigDecimal.ZERO;
         for(ReOrderPlatSubPo reOrderPlatSubPo : reOrderPlatSubPos){
             // 通道实收手续费
             BigDecimal galleryActualFeeAmt = BigDecimal.ZERO;
@@ -377,6 +378,7 @@ public class OrderReconCompare {
                             // 通道手续费
                             if(StringUtils.equals(orderReconDto.getFeeType(),"99")){
                                 galleryActualFeeAmt = reGalleryPlatDataList1.get(0).getGalleryActualFeeAmt();
+                                totalGalleryActualFeeAmt = totalGalleryActualFeeAmt.add(galleryActualFeeAmt);
                             }
                         }
                     }
@@ -410,6 +412,7 @@ public class OrderReconCompare {
             reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
+        reOrderDtlLog.setGalleryActualFeeAmt(totalGalleryActualFeeAmt);
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
     }
