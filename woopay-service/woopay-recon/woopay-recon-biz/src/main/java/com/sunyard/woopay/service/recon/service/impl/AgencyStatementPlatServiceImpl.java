@@ -289,7 +289,9 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					if("01".equals(dtlLog.getOrderType())){
 						platLists.add(orderPayAmt);
 					}else if("02".equals(dtlLog.getOrderType())){
-						platLists.add(orderPayAmt);
+						//查询退款用户首付金额
+						String onePayAmt =orderLogRefundMapper.getSumRefRepayAmt(dtlLog.getPrntOrderId(),"00");
+						platLists.add(onePayAmt);
 					}else if("03".equals(dtlLog.getOrderType())){
 						platLists.add("");
 					}
@@ -297,7 +299,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					if("01".equals(dtlLog.getOrderType())){
 						platLists.add("");
 					}else if("02".equals(dtlLog.getOrderType())){
-						//查询退款用户是否已还款，还款金额是多少
+						//查询退款用户已还款金额
 						String refRepayAmt =orderLogRefundMapper.getSumRefRepayAmt(dtlLog.getPrntOrderId(),"01");
 						platLists.add(refRepayAmt);
 					}else if("03".equals(dtlLog.getOrderType())){
@@ -453,7 +455,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 		}
 		String fileName = organId + "_" + billDate + "_业务明细.csv";
 		String titleOne = "#拆蛋业务明细查询";
-		String titles = "拆蛋交易号,商户订单号,业务类型,支付类型,商品名称,交易状态,结算状态,创建时间,完成时间,商家ID,商家主体,用户账户,订单金额（元）,首付用户实付金额（元）,尾款用户实付金额（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,资方垫资金额（元）,拆蛋服务费（元）,收单手续费（元）,中金通道费（元）,退款批次号";
+		String titles = "拆蛋交易号,商户订单号,业务类型,支付类型,商品名称,交易状态,结算状态,创建时间,完成时间,商户号/PID,商家主体,用户账户,订单金额（元）,首付用户实付金额（元）,尾款用户实付金额（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,资方垫资金额（元）,拆蛋服务费（元）,收单手续费（元）,中金通道费（元）,退款批次号";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务明细列表");
 
 		return tempfile;
