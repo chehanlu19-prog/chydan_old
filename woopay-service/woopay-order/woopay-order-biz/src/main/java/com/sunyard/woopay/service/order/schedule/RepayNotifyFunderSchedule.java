@@ -107,7 +107,7 @@ public class RepayNotifyFunderSchedule {
 				}
 				//查询还款订单的通道流水号
 				QueryWrapper galleryWq = new QueryWrapper();
-				galleryWq.eq("order_id",ordPay.getOrderId());
+				galleryWq.eq("order_id",ordPay.getPrntOrderId());
 				galleryWq.eq("order_type",OrderTypeEnum.REPAY.getCode());
 				OrderLogGallery logGallery = orderLogGalleryService.getOne(galleryWq);
 				if(null == logGallery){
