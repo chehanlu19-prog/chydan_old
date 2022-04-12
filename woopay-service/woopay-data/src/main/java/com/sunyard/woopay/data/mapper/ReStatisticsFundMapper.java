@@ -37,4 +37,6 @@ public interface ReStatisticsFundMapper extends WoopayBaseMapper<ReStatisticsFun
 
     IPage<ReFundBillFileLogRespDto> selectBillFileLogRespDtoList(Page page, @Param("bizContent") ReOrganFileLogReqDto bizContent);
 
+    ReStatisticsFund collectFeeAmt(@Param("organId")String organId, @Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
+
 }

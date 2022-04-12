@@ -127,4 +127,8 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 		return baseMapper.calcInAmt(organId, billDate);
 	}
 
+	@Override
+	public ReStatisticsMch collectFeeAmt(String storeId, String startBillDate, String endBillDate) {
+		return baseMapper.collectFeeAmt(storeId,startBillDate,endBillDate);
+	}
 }

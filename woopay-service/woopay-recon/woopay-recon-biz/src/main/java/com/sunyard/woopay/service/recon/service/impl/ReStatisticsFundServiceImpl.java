@@ -139,4 +139,9 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			return R.failed("资方账务统计失败。");
 		}
 	}
+
+	@Override
+	public ReStatisticsFund collectFeeAmt(String organId, String startBillDate, String endBillDate) {
+		return baseMapper.collectFeeAmt(organId,startBillDate,endBillDate);
+	}
 }

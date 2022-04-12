@@ -36,4 +36,6 @@ import org.apache.ibatis.annotations.Param;
 public interface ReStatisticsPlatMapper extends WoopayBaseMapper<ReStatisticsPlat> {
 
     IPage<RePlatBillFileLogRespDto> selectBillFileLogRespDtoList(Page page, @Param("bizContent") ReOrganFileLogReqDto bizContent);
+
+    ReStatisticsPlat collectFeeAmt(@Param("organId")String organId, @Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
 }

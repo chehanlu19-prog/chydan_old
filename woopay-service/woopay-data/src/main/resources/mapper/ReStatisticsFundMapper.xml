@@ -61,4 +61,15 @@
         ORDER BY a.created_time DESC
     </select>
 
+    <select id="collectFeeAmt" resultType="com.sunyard.woopay.data.entity.ReStatisticsFund" parameterType="map">
+        SELECT
+        organ_id,
+        sum(IFNULL(funder_pay_amt, 0)) as funderPayAmt,
+        sum(IFNULL(repay_amt, 0)) as repayAmt,
+        sum(IFNULL(mch_refund_amt, 0)) as mchRefundAmt,
+        sum(IFNULL(refund_cust_amt, 0)) as refundCustAmt
+        FROM re_statistics_fund
+        where BILL_DATE &gt;= #{startBillDate} and BILL_DATE &lt;= #{endBillDate} and ORGAN_ID = #{organId}
+    </select>
+
 </mapper>

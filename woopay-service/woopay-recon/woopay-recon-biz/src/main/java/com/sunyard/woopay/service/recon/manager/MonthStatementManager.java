@@ -159,28 +159,23 @@ public class MonthStatementManager {
             //汇总
             List<String> platLists = new ArrayList<>();
             // 查询平台汇总统计金额
-            QueryWrapper mchQuery3 = new QueryWrapper();
-            mchQuery3.eq("organ_id",coreOrganInfo.getOrganId());
-            mchQuery3.ge("bill_date",startBillDate);
-            mchQuery3.le("bill_date",endBillDate);
-            List<ReStatisticsPlat> reStatisticsPlats = reStatisticsPlatService.list(mchQuery3);
-            if(reStatisticsPlats.isEmpty()){
+            ReStatisticsPlat reStatisticsPlat = reStatisticsPlatService.collectFeeAmt(coreOrganInfo.getOrganId(),startBillDate,endBillDate);
+            if(reStatisticsPlat == null){
                 throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_PLAT_FAILD);
             }
-            for (ReStatisticsPlat reStatisticsPlat : reStatisticsPlats) {
-                platLists.add(reStatisticsPlat.getPlatRecvAmt().toString());//平台收入（元）
-                platLists.add(reStatisticsPlat.getPlatOutAmt().toString());//平台支出（元）
-                platLists.add(reStatisticsPlat.getFunderPayAmt().toString());//资方垫资金额（元）
-                platLists.add(reStatisticsPlat.getOnePayAmt().toString());//首付用户实付金额（元）
-                platLists.add(reStatisticsPlat.getRepayPayAmt().toString());//尾款用户实付金额（元）
-                platLists.add(reStatisticsPlat.getRefundOrderCnt());//退款订单数（元）
-                platLists.add(reStatisticsPlat.getRefundSerialCnt());//退款流水笔数（元）
-                platLists.add(reStatisticsPlat.getOneRefundAmt().toString());//首付退款金额（元）
-                platLists.add(reStatisticsPlat.getRepayRefundAmt().toString());//尾款退款金额（元）
-                platLists.add(reStatisticsPlat.getAcqRefundFee().toString());//收单手续费退款金额（元）
-                platLists.add(reStatisticsPlat.getGalleryRefundFee().toString());//中金通道费退款金额（元）
-                list1.add(platLists);
-            }
+            platLists.add(reStatisticsPlat.getPlatRecvAmt().toString());//平台收入（元）
+            platLists.add(reStatisticsPlat.getPlatOutAmt().toString());//平台支出（元）
+            platLists.add(reStatisticsPlat.getFunderPayAmt().toString());//资方垫资金额（元）
+            platLists.add(reStatisticsPlat.getOnePayAmt().toString());//首付用户实付金额（元）
+            platLists.add(reStatisticsPlat.getRepayPayAmt().toString());//尾款用户实付金额（元）
+            platLists.add(reStatisticsPlat.getRefundOrderCnt());//退款订单数（元）
+            platLists.add(reStatisticsPlat.getRefundSerialCnt());//退款流水笔数（元）
+            platLists.add(reStatisticsPlat.getOneRefundAmt().toString());//首付退款金额（元）
+            platLists.add(reStatisticsPlat.getRepayRefundAmt().toString());//尾款退款金额（元）
+            platLists.add(reStatisticsPlat.getAcqRefundFee().toString());//收单手续费退款金额（元）
+            platLists.add(reStatisticsPlat.getGalleryRefundFee().toString());//中金通道费退款金额（元）
+            list1.add(platLists);
+
             File r1 = agencyStatementPlatCollect(list1,coreOrganInfo.getOrganId(),startBillDate,endBillDate,billMonth);
             List<File> fileList = new ArrayList<>();
             fileList.add(r1);
@@ -409,21 +404,15 @@ public class MonthStatementManager {
             funderLists.add(String.valueOf(refundCnt));
 
             // 查询资方汇总统计金额
-            QueryWrapper mchQuery3 = new QueryWrapper();
-            mchQuery3.eq("organ_id",coreOrganInfo.getOrganId());
-            mchQuery3.ge("bill_date", startBillDate);
-            mchQuery3.le("bill_date", endBillDate);
-            List<ReStatisticsFund> reStatisticsFunds = reStatisticsFundService.list(mchQuery3);
-            if(reStatisticsFunds.isEmpty()){
+            ReStatisticsFund reStatisticsFund = reStatisticsFundService.collectFeeAmt(coreOrganInfo.getOrganId(),startBillDate,endBillDate);
+            if(reStatisticsFund == null){
                 throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_FUND_FAILD);
             }
-            for(ReStatisticsFund reStatisticsFund : reStatisticsFunds){
-                funderLists.add(reStatisticsFund.getFunderPayAmt().toString());//放款金额（元）
-                funderLists.add(reStatisticsFund.getRepayAmt().toString());//还款金额（元）
-                funderLists.add(reStatisticsFund.getMchRefundAmt().toString());//商家退款金额（元）
-                funderLists.add(reStatisticsFund.getRefundCustAmt().toString());//资方退客户金额（元）
-                list1.add(funderLists);
-            }
+            funderLists.add(reStatisticsFund.getFunderPayAmt().toString());//放款金额（元）
+            funderLists.add(reStatisticsFund.getRepayAmt().toString());//还款金额（元）
+            funderLists.add(reStatisticsFund.getMchRefundAmt().toString());//商家退款金额（元）
+            funderLists.add(reStatisticsFund.getRefundCustAmt().toString());//资方退客户金额（元）
+            list1.add(funderLists);
 
             File r1 = agencyStatementFundCollect(list1,coreOrganInfo.getOrganId(),startBillDate,endBillDate,billMonth);
             List<File> fileList = new ArrayList<>();
@@ -709,15 +698,7 @@ public class MonthStatementManager {
             // 统计各门店交易数据
             for (ReOrderDtlLog store : storeIds) {
                 List<String> mchLists = new ArrayList<>();
-                QueryWrapper wrapper1 = new QueryWrapper();
-                wrapper1.ge("bill_date", startBillDate);
-                wrapper1.le("bill_date", endBillDate);
-                wrapper1.eq("store_id", store.getStoreId());
-                /*List<ReStatisticsMch> rsMchs = reStatisticsMchService.list(wrapper1);
-                for(ReStatisticsMch rsMch : rsMchs){
-
-                }*/
-                ReStatisticsMch rsMch = null;
+                ReStatisticsMch rsMch = reStatisticsMchService.collectFeeAmt(store.getStoreId(), startBillDate, endBillDate);
                 log.info("当前账务汇总商户号为：" + rsMch.getOrganId());
                 //门店编号
                 mchLists.add(store.getStoreId());

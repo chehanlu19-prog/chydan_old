@@ -111,4 +111,9 @@ public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMap
 		}
 		return R.ok();
 	}
+
+	@Override
+	public ReStatisticsPlat collectFeeAmt(String organId, String startBillDate, String endBillDate) {
+		return baseMapper.collectFeeAmt(organId,startBillDate,endBillDate);
+	}
 }

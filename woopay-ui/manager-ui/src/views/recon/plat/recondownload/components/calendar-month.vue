@@ -3,19 +3,42 @@
     <div class="calendar-box" v-loading="loading">
       <div class="calendar">
         <div class="calendar-top">
-          <div class="year">{{selectYear}}年</div>
+          <div class="year">{{ selectYear }}年</div>
           <el-button-group>
-            <el-button size="mini" @click="changeYear('last')">上一年</el-button>
+            <el-button size="mini" @click="changeYear('last')"
+              >上一年</el-button
+            >
             <el-button size="mini" @click="changeYear('now')">今年</el-button>
-            <el-button size="mini" @click="changeYear('next')">下一年</el-button>
+            <el-button size="mini" @click="changeYear('next')"
+              >下一年</el-button
+            >
           </el-button-group>
         </div>
         <div class="calendar-content">
-          <div class="month" v-for="item in 12" :key="item" :class=" {'is-disabled': computeMoreThanToday(selectYear+'-'+item)}">
-            <div class="val">{{item}}月</div>
-            <div class="btn" v-if="loading===false">
-              <el-button v-if="dataListObj[selectYear+''+getTwo(item)]" type="text" @click="handleDownload(dataListObj[selectYear+''+getTwo(item)])">下载</el-button>
-              <span v-else class="no-bill">{{computeMoreThanToday(selectYear+'-'+item)?'':'无账单'}}</span>
+          <div
+            class="month"
+            v-for="item in 12"
+            :key="item"
+            :class="{
+              'is-disabled': computeMoreThanToday(selectYear + '-' + item),
+            }"
+          >
+            <div class="val">{{ item }}月</div>
+            <div class="btn" v-if="loading === false">
+              <el-button
+                v-if="
+                  dataListObj[selectYear + '' + getTwo(item)] &&
+                  dataListObj[selectYear + '' + getTwo(item)].billFlag === '01'
+                "
+                type="text"
+                @click="
+                  handleDownload(dataListObj[selectYear + '' + getTwo(item)])
+                "
+                >下载</el-button
+              >
+              <span v-else class="no-bill">{{
+                getBillStatus(selectYear, item)
+              }}</span>
             </div>
           </div>
         </div>
@@ -68,6 +91,19 @@ export default {
     this.selectedDate = new Date()
   },
   methods:{
+    getBillStatus(selectYear, item) {
+      if (
+        this.dataListObj[selectYear + "" + this.getTwo(item)] &&
+        !this.computeMoreThanToday(selectYear + "-" + this.getTwo(item))
+      ) {
+        return this.dataListObj[selectYear + "" + this.getTwo(item)]
+          .billFlag === "02"
+          ? "未生成"
+          : "无收支";
+      } else {
+        return "";
+      }
+    },
     computeMoreThanToday(val){
       const today = dateFormat(new Date())
       return new Date(val).getTime()>=new Date(today.substr(0,7)).getTime()

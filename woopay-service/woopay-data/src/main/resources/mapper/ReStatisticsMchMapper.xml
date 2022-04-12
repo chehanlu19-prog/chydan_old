@@ -235,4 +235,17 @@
 		</where>
 	</select>
 
+	<select id="collectFeeAmt" resultType="com.sunyard.woopay.data.entity.ReStatisticsMch" parameterType="map">
+		SELECT
+			organ_id,store_id,
+			sum(IFNULL(pay_order_sum_amt, 0)) as payOrderSumAmt,
+			sum(IFNULL(ref_order_sum_amt, 0)) as refOrderSumAmt,
+			sum(IFNULL(pay_actual_amt, 0)) as payActualAmt,
+			sum(IFNULL(pay_mch_mkt_amt, 0)) as payMchMktAmt,
+			sum(IFNULL(pay_plat_fee_amt, 0)) as payPlatFeeAmt,
+			sum(IFNULL(pay_gallery_fee_amt, 0)) as payGalleryFeeAmt
+		FROM re_statistics_mch
+		where BILL_DATE &gt;= #{startBillDate} and BILL_DATE &lt;= #{endBillDate} and STORE_ID = #{storeId}
+	</select>
+
 </mapper>
