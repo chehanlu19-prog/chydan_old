@@ -72,6 +72,8 @@ public class ReadMessageFromQueueServiceImpl {
 		// 收到消息后先移除队列中的原始消息
 		channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
 		try {
+			// 通知次数
+			int notifyCount = messageNotify.getNotifyCount();
 			// 发送规则
 			RouteRule routeRule = messageNotify.getMessageEvent().getRouteRule();
 			// 路由规则
@@ -79,6 +81,7 @@ public class ReadMessageFromQueueServiceImpl {
 			SendMessageByRouteService sendMessageByRouteService = serviceFactory.getBean(
 					"SendMessageByRouteService" + routeCompnent,
 					SendMessageByRouteService.class);
+			// 推送消息
 			MessageNotifyResult result = sendMessageByRouteService.sendMessageByRoute(messageNotify);
 			NotifyTask notifyTask = notifyTaskMapper.selectById(messageNotify.getNotifyTask().getTaskId());
 			if(notifyTask == null){
@@ -102,15 +105,19 @@ public class ReadMessageFromQueueServiceImpl {
 			// 没有剩余重试次数, 更新数据库通知失败
 			if (!retryCount) {
 				//将消息通知次数更新到任务表中
+				messageNotify.getNotifyTask().setSendCnt(notifyCount);
 				sendMessageService.failTask(messageNotify.getNotifyTask());
 				return;
 			}
+			// 通知次数加1
+			messageNotify.setNotifyCount(notifyCount+1);
 			// 下次通知时间 单位为秒
 			int nextTime = sendMessageService.getNextNotifyTime(messageNotify);
 			log.info("还存在重试次数，下一次重试时间为{}分钟以后！！！",nextTime);
 			rabbitService.sendMsgDelay(mqExchangeConfig.getExchangeName(),config.getRouteKey(),JSONUtil.toJsonStr(messageNotify),nextTime);
 			//更新任务表中通知的次数
 			notifyTask.setNextNotifyTime(String.valueOf(nextTime));
+			notifyTask.setSendCnt(notifyCount+1);
 			notifyTask.setUpdatedTime(LocalDateTime.now());
 			notifyTaskMapper.updateById(notifyTask);
 			log.info("====================》消息已经失败第{}次，现已成功放回队列！！！",messageNotify.getNotifyCount());

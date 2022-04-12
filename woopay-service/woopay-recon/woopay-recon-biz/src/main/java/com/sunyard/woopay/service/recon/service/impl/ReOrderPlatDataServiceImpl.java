@@ -26,7 +26,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
-import com.sunyard.woopay.data.entity.OrderLogRefund;
 import com.sunyard.woopay.data.entity.ReOrderPlatData;
 import com.sunyard.woopay.data.mapper.OrderLogAdjustMapper;
 import com.sunyard.woopay.data.mapper.ReOrderPlatDataMapper;
@@ -100,14 +99,19 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 				if(!orderLogAdjustList.isEmpty()){
 					reOrderPlatData.setOrderPayAjustData(JSONUtil.toJsonStr(orderLogAdjustList));
 				}
-				if(orderLogPay.getBizType().equals("00") || orderLogPay.getBizType().equals("01")){
-					reOrderPlatData.setPayType("01");
-					// 支付
+				if(orderLogPay.getBizType().equals("00")){
+					// 支付-全额
+					reOrderPlatData.setPayType("00");
 					reOrderPlatData.setOrderType("01");
-				} else {
+				} else if(orderLogPay.getBizType().equals("01")){
+					// 支付-分期
+					reOrderPlatData.setPayType("01");
+					reOrderPlatData.setOrderType("01");
+				} else{
 					// 还款
 					reOrderPlatData.setOrderType("03");
 				}
+
 				reOrderPlatData.setTrxPayTime(orderLogPay.getOrderPayTime());
 				reOrderPlatData.setTrxPayCreateTime(orderLogPay.getCreatedTime().toString());
 				reOrderPlatData.setProcessId(processId);

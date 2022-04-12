@@ -17,7 +17,7 @@
         <div class="amount-item">
           <div class="amount">
             <div class="label">商家实收金额</div>
-            <div class="value" v-if="statisticsData.payAmt">{{statisticsData.payAmt | changePrice}}<span>元</span></div>
+            <div class="value" v-if="statisticsData.actualAmt">{{statisticsData.actualAmt | changePrice}}<span>元</span></div>
             <div v-else>-</div>
           </div>
           <div class="count">
@@ -64,7 +64,7 @@
     </div>
     <div class="overview-box">
       <div class="box-top">
-        <div class="title">交易趋势</div>
+        <div class="title">交易金额趋势</div>
         <div class="search">
           交易日期：
           <el-date-picker
@@ -112,7 +112,7 @@ export default {
         legend: {
           right: 40,
           top:15,
-          data: ['收款订单', '退款订单', '实收金额']
+          data: ['收款订单金额', '退款订单金额', '商家实收金额']
         },
         grid: {
           left: '3%',
@@ -130,19 +130,19 @@ export default {
         },
         series: [
           {
-            name: '收款订单',
+            name: '收款订单金额',
             type: 'line',
             stack: 'Total',
             data: []
           },
           {
-            name: '退款订单',
+            name: '退款订单金额',
             type: 'line',
             stack: 'Total',
             data: []
           },
           {
-            name: '实收金额',
+            name: '商家实收金额',
             type: 'line',
             stack: 'Total',
             data: []
