@@ -53,20 +53,6 @@ public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMap
 
 	@Override
 	public R statisticalPlat(String billDate) throws Exception {
-	/*	//获取全部订单对账结果明细
-		List<ReOrderDtlLog> orderDtlList = reOrderDtlLogService.list();
-		//获取对应资方及商户ID
-		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("P");
-		BigDecimal platFeeAmt = new BigDecimal(0);//平台服务费
-		BigDecimal mktAmt = new BigDecimal(0);//营销金额
-		//BigDecimal recvAmt = new BigDecimal(0);//应收金额
-
-		for(ReOrderDtlLog orderDtl:orderDtlList){
-			platFeeAmt = platFeeAmt.add(orderDtl.getPlatFeeAmt()!=null?orderDtl.getPlatFeeAmt():new BigDecimal("0.00"));
-			mktAmt = mktAmt.add(orderDtl.getOrderSumAjustAmt()!=null?orderDtl.getOrderSumAjustAmt():new BigDecimal("0.00"));
-		}
-		BigDecimal recvAmt = platFeeAmt.subtract(mktAmt);*/
-
 		//获取对应资方及商户ID
 		List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("P");
 		ReStatisticsPlat plat = new ReStatisticsPlat();
@@ -75,7 +61,7 @@ public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMap
 
 		//平台收入 = 平台服务费+收单手续费
 		String platRecvAmt = reOrderDtlLogMapper.getPlatRecvAmt(billDate);
-		//平台支出 =平台营销金额 + 收单手续费 - 退平台营销金额
+		//平台支出 =平台营销金额 + 中金通道费 - 退平台营销金额
 		String platOutAmt = reOrderDtlLogMapper.getPlatOutAmt(billDate);
 		//平台营销金额
 		String platMktAmt = reOrderDtlLogMapper.getPlatMktAmt(billDate);
@@ -114,10 +100,10 @@ public class ReStatisticsPlatServiceImpl extends ServiceImpl<ReStatisticsPlatMap
 		plat.setRefundSerialCnt(refundSerialCnt);
 		plat.setOneRefundAmt(new BigDecimal(oneRefundAmt));
 		plat.setRepayRefundAmt(new BigDecimal(repayRefundAmt));
-		plat.setAcqPayFee(new BigDecimal(acqRefundFee));
-		plat.setAcqRefundFee(new BigDecimal(acqPayFee));
-		plat.setGalleryPayFee(new BigDecimal(galleryRefundFee));
-		plat.setGalleryRefundFee(new BigDecimal(galleryPayFee));
+		plat.setAcqPayFee(new BigDecimal(acqPayFee));
+		plat.setAcqRefundFee(new BigDecimal(acqRefundFee));
+		plat.setGalleryPayFee(new BigDecimal(galleryPayFee));
+		plat.setGalleryRefundFee(new BigDecimal(galleryRefundFee));
 		plat.setPlatMktAmt(new BigDecimal(platMktAmt));
 		plat.setOrganId(organList.get(0).getOrganId());
 		if(!super.save(plat)){

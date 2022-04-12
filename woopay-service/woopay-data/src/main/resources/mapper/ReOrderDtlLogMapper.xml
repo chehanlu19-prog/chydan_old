@@ -166,7 +166,7 @@
 		select IFNULL(sum(plat_fee_amt),0)+IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
 		where bill_date =#{billDate} and order_type='01'
 	</select>
-	<!--平台支出 = 平台营销金额 + 收单手续费 -->
+	<!--平台支出 = 平台营销金额 + 中金通道手续费 -->
 	<select id="getPlatOutAmt" resultType="string">
 		select IFNULL(sum(plat_mkt_amt),0)+IFNULL(sum(gallery_actual_fee_amt),0) from re_order_dtl_log
 		where bill_date =#{billDate} and order_type='01'
