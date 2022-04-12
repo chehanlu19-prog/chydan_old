@@ -35,6 +35,9 @@ public class UpdatePaymentPlanReqDto implements ApiReqContentDto {
 		@ApiModelProperty(value="实际还款金额")
 		private String repayAmt;
 
+		@ApiModelProperty(value="交易时间")
+		private String transTime;
+
 		@Override
 		public void validateParam() {
 			IntoException.isEmpty("还款计划编号",repayPlanId);

@@ -96,6 +96,7 @@
 		<result property="staffId" column="STAFF_ID"/>
 		<result property="quantity" column="QUANTITY"/>
 		<result property="riskSpendStatus" column="RISK_SPEND_STATUS"/>
+		<result property="repayNotifyStatus" column="REPAY_NOTIFY_STATUS"/>
 
 	</resultMap>
     <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">

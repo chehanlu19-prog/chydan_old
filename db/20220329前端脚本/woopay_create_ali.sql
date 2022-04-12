@@ -55,4 +55,6 @@ CREATE TABLE `acct_eseal_ent_info` (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
+--去除企业社会信息代码中的空格
+update  core_organ_expand_info  set PARAM_VALUE = REPLACE(PARAM_VALUE ,' ','') where PARAM_NAME='CorporationInfo'
 

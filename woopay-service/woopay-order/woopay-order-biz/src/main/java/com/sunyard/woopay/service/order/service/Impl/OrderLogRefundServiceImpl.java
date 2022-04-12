@@ -61,6 +61,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 		orderLogRefund.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
 		orderLogRefund.setUpdatedTime(currentTime);
 		orderLogRefund.setCreatedTime(currentTime);
+		orderLogRefund.setRefundApplyStatus(RefundApplyStatusEnum.NO_APPLY.getCode());
 		return super.save(orderLogRefund);
 	}
 

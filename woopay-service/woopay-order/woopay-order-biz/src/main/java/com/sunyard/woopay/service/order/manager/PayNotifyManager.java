@@ -24,6 +24,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.schedule.PayLoanSchedule;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -61,6 +62,9 @@ public class PayNotifyManager {
 
 	@Autowired
 	private AdjustReturnManage adjustReturnManage;
+
+	@Autowired
+	private PayLoanSchedule payLoanSchedule;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
@@ -193,6 +197,9 @@ public class PayNotifyManager {
 				//1 全额无借据、2 未生成、3 已生成
 				creditOrdPay.setIouCreateStatus("3");
 
+				//执行放款
+				log.info("支付成功，借据生成成功，执行放款");
+				payLoanSchedule.payFunderLoan(orderLogPay);
 
 				// 新增：支付成功，生成合同
 				log.info("支付成功，开始签署合同。");

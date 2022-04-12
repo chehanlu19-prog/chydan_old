@@ -16,7 +16,8 @@ public enum FunderPayStatusEnum implements EnumAware {
 	FUNDER_PAY_SUCCESS("3", "已垫资"),
 	FUNDER_PAY_FAILD("4", "垫资失败"),
     ACCT_SUCCESS("5", "已记账"),
-    NOTIFY_SUCCESS("6", "已通知信贷");
+    NOTIFY_SUCCESS("6", "已通知信贷"),
+	NOTIFY_FAILD("7", "通知信贷失败");
 
     private String code;
     private String msg;

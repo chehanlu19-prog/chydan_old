@@ -291,4 +291,15 @@ public class CreditQuotaController {
 		log.info("订阅通知查询请求参数:{}", JSON.toJSON(reqDto));
 		return R.ok(crSubscribeRegInfoService.subscribeQuery(reqDto));
 	}
+
+	/**
+	 * 客户还款通知资方
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户还款通知资方", notes = "客户还款通知资方")
+	@PostMapping(value = "/repayment/notify")
+	public R repayNotifyFunder(@RequestBody UpdatePaymentPlanReqDto reqDto) {
+		log.info("客户还款通知资方请求参数:{}", JSON.toJSON(reqDto));
+		return notifyManager.repaymentNotify(reqDto);
+	}
 }

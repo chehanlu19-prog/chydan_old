@@ -311,6 +311,13 @@ public class OrderLogPay extends Model<OrderLogPay> {
 	 */
 	@ApiModelProperty(value = "支用状态")
 	private String riskSpendStatus;
+
+	/**
+	 * 还款通知状态
+	 */
+	@ApiModelProperty(value = "还款通知状态")
+	private String repayNotifyStatus;
+
     /**
      * 创建时间
      */
@@ -385,13 +392,13 @@ public class OrderLogPay extends Model<OrderLogPay> {
     private String stageInfo;
 
 	/**
-	 * 分期信息
+	 * 交易日期
 	 */
 	@ApiModelProperty(value = "交易日期")
 	private String tradingDate;
 
 	/**
-	 * 分期信息
+	 * 交易时间
 	 */
 	@ApiModelProperty(value = "交易时间")
 	private String tradingTime;
