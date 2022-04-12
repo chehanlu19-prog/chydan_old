@@ -15,7 +15,7 @@
                 <template slot="fileTypeSearch">
                     <el-radio-group v-model="searchForm.fileType" @change="changeType">
                         <el-radio label="01">日账单</el-radio>
-                        <!-- <el-radio label="02">月账单</el-radio> -->
+                        <el-radio label="02">月账单</el-radio>
                     </el-radio-group>
                 </template>
                 <template slot="billDateArrSearch">
@@ -114,7 +114,7 @@
                 },
                 tableLoading: false,
                 tableOption: tableOption,
-                tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad',
+                tempUrl:'/recon/reconciliation/checkAcctFile/downLoad',
                 organIdListLoading: false,
                 organIdList:[]
             }

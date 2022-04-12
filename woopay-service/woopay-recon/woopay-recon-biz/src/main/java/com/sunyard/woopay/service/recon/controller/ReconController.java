@@ -41,7 +41,13 @@ public class ReconController {
 	@Autowired
 	private AgencyStatementSchedule agencyStatementSchedule;
 
-    /**
+	@Autowired
+	private MonthStatementSchedule monthStatementSchedule;
+
+	@Autowired
+	private TravelToBalanceSchedule travelToBalanceSchedule;
+
+	/**
      * 获取文件
      * @param bucket 桶名称
      * @param fileName 文件空间/名称
@@ -117,9 +123,6 @@ public class ReconController {
 		orderReconSchedule.orderReconTaskHandler();
 	}
 
-	@Autowired
-	private TravelToBalanceSchedule travelToBalanceSchedule;
-
 	/**
 	 * 商户资金结算
 	 */
@@ -130,4 +133,13 @@ public class ReconController {
 		travelToBalanceSchedule.travelToBalanceHandler();
 	}
 
+	/**
+	 * 月度对账单生成
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "月度对账单生成", notes = "月度对账单生成")
+	@RequestMapping("/monthStatementHandler")
+	public void monthStatementHandler() {
+		monthStatementSchedule.monthStatementHandler();
+	}
 }

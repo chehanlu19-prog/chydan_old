@@ -533,7 +533,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				if (!flag) {
 					ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 					reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
-					reBillRecordLog.setBillDate(LocalDate.parse(billDate, smf1));
+//					reBillRecordLog.setBillDate(LocalDate.parse(billDate, smf1));
+					reBillRecordLog.setBillDate(billDate);
 					reBillRecordLog.setRecorddate(LocalDate.now());
 					reBillRecordLog.setBillType("04");
 					reBillRecordLog.setFileType("01");
@@ -544,7 +545,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				}
 				ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 				reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
-				reBillRecordLog.setBillDate(LocalDate.parse(billDate, smf1));
+//				reBillRecordLog.setBillDate(LocalDate.parse(billDate, smf1));
+				reBillRecordLog.setBillDate(billDate);
 				reBillRecordLog.setRecorddate(LocalDate.now());
 				reBillRecordLog.setBillType("04");
 				reBillRecordLog.setFileType("01");

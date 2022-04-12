@@ -35,6 +35,11 @@ public enum ReconBizDealError implements EnumAware {
 	RE_MONTH_STATEMENT_GENERATE_FAILD("RE_MONTH_STATEMENT_GENERATE_FAILD","月度对账单文件生成失败!"),
 
 
+	RE_MONTH_FUND_CSV_FAILD("RE_MONTH_FUND_CSV_FAILD","资方月度对账单生成失败!"),
+	RE_MONTH_MCH_CSV_FAILD("RE_MONTH_MCH_CSV_FAILD","商户月度对账单生成失败!"),
+	RE_MONTH_PLAT_CSV_FAILD("RE_MONTH_PLAT_CSV_FAILD","平台月度对账单生成失败!"),
+
+
 
 	;
 	private String code;

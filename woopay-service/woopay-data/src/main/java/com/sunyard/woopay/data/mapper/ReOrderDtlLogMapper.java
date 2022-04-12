@@ -86,4 +86,6 @@ public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
 	String getGalleryPayFee(@Param("billDate") String billDate);
 
+	List<ReOrderDtlLog> getStoreIdDtls(@Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate, @Param("merchantId") String merchantId);
+
 }

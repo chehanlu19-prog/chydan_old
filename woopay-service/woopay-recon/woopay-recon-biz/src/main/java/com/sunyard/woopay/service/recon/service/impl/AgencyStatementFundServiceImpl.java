@@ -308,7 +308,8 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				if(! flag){
 					ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 					reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
-					reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+//					reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+					reBillRecordLog.setBillDate(billDate);
 					reBillRecordLog.setRecorddate(LocalDate.now());
 					reBillRecordLog.setBillType("05");
 					reBillRecordLog.setFileType("01");
@@ -319,7 +320,8 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				}
 				ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 				reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
-				reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+//				reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+				reBillRecordLog.setBillDate(billDate);
 				reBillRecordLog.setRecorddate(LocalDate.now());
 				reBillRecordLog.setBillType("05");
 				reBillRecordLog.setFileType("01");

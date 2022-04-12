@@ -234,4 +234,9 @@
 		where bill_date =#{billDate} and order_type='01'
 	</select>
 
+	<select id="getStoreIdDtls" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
+		select store_id,store_name,merchant_id from re_order_dtl_log
+		where order_type != '03' and bill_date &gt;=#{startBillDate} and bill_date &lt;=#{endBillDate} and merchant_id = #{merchantId}
+		group by store_id,store_name,merchant_id
+	</select>
 </mapper>
