@@ -247,4 +247,13 @@
 		where order_type != '03' and bill_date &gt;=#{startBillDate} and bill_date &lt;=#{endBillDate} and merchant_id = #{merchantId}
 		group by store_id,store_name,merchant_id
 	</select>
+
+	<select id="findMchReOrderDtlLog" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
+		SELECT *
+		FROM re_order_dtl_log
+		WHERE bill_date &gt;=#{startBillDate} and bill_date &lt;=#{endBillDate} and merchant_id = #{merchantId}
+		AND (order_type='01' or (order_id = prnt_order_id and order_type='02'))
+		order by field(order_type, '01','02');
+	</select>
+
 </mapper>

@@ -38,4 +38,6 @@ public interface ReOrderDtlLogService extends IService<ReOrderDtlLog> {
 	String sumTotalAmt(String billDate);
 
 	List<ReOrderDtlLog> findReOrderDtlLog(String funderId, String billDate);
+
+	List<ReOrderDtlLog> findMchReOrderDtlLog(String organId, String startBillDate, String endBillDate);
 }

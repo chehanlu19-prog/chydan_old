@@ -562,12 +562,7 @@ public class MonthStatementManager {
             }
             List<List<String>> list = new ArrayList<>();
             List<List<String>> list1 = new ArrayList<>();
-            QueryWrapper wrapper = new QueryWrapper();
-            wrapper.ge("bill_date", startBillDate);
-            wrapper.le("bill_date", endBillDate);
-            wrapper.eq("merchant_id", organId);
-            wrapper.apply("(order_type='01' or (order_id = prnt_order_id and order_type='02'))", "");
-            List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
+            List<ReOrderDtlLog> mchList = reOrderDtlLogService.findMchReOrderDtlLog(organId,startBillDate,endBillDate);
             //明细
             for (ReOrderDtlLog dtlLog : mchList) {
                 List<String> mchLists = new ArrayList<>();
@@ -711,65 +706,68 @@ public class MonthStatementManager {
             int refundCnt = 0;
             BigDecimal allPayCnt = new BigDecimal("0");
             BigDecimal allReFundCnt = new BigDecimal("0");
+            // 统计各门店交易数据
             for (ReOrderDtlLog store : storeIds) {
                 List<String> mchLists = new ArrayList<>();
                 QueryWrapper wrapper1 = new QueryWrapper();
                 wrapper1.ge("bill_date", startBillDate);
                 wrapper1.le("bill_date", endBillDate);
                 wrapper1.eq("store_id", store.getStoreId());
-                List<ReStatisticsMch> rsMchs = reStatisticsMchService.list(wrapper1);
+                /*List<ReStatisticsMch> rsMchs = reStatisticsMchService.list(wrapper1);
                 for(ReStatisticsMch rsMch : rsMchs){
-                    log.info("当前账务汇总商户号为：" + rsMch.getOrganId());
-                    //门店编号
-                    mchLists.add(store.getStoreId());
-                    //门店名称
-                    mchLists.add(store.getStoreName() != null ? store.getStoreName() : "");
 
-                    //交易订单总笔数
-                    QueryWrapper mchQuery = new QueryWrapper();
-                    mchQuery.eq("store_id", store.getStoreId());
-                    mchQuery.eq("order_type", "01");
-                    mchQuery.ge("bill_date", startBillDate);
-                    mchQuery.le("bill_date", endBillDate);
-                    payCnt = reOrderDtlLogService.count(mchQuery);
-                    mchLists.add(String.valueOf(payCnt));
-                    //退款订单总笔数
-                    QueryWrapper mchQuery1 = new QueryWrapper();
-                    mchQuery1.eq("store_id", store.getStoreId());
-                    mchQuery1.eq("order_type", "02");
-                    mchQuery1.ge("bill_date", startBillDate);
-                    mchQuery1.le("bill_date", endBillDate);
-                    mchQuery1.apply("order_id = prnt_order_id", "");
-                    refundCnt = reOrderDtlLogService.count(mchQuery1);
-                    mchLists.add(String.valueOf(refundCnt));
-                    //订单金额（元）
-                    BigDecimal orderAmt = rsMch.getPayOrderSumAmt().subtract(rsMch.getRefOrderSumAmt());
-                    mchLists.add(orderAmt.toString());
-                    //退款金额（元）
-                    BigDecimal refundAmt = rsMch.getRefOrderSumAmt();
-                    mchLists.add(refundAmt.toString());
-                    //商家实收（元）
-                    BigDecimal paidIn = rsMch.getPayActualAmt().subtract(rsMch.getRefActualAmt());
-                    mchLists.add(paidIn.toString());
-                    //商家优惠（元）
-                    BigDecimal mktAmt = rsMch.getPayMchMktAmt().subtract(rsMch.getRefMchMktAmt());
-                    mchLists.add(mktAmt.toString());
-                    //拆蛋服务费（元）
-                    BigDecimal platMktAmt = rsMch.getPayPlatFeeAmt().subtract(rsMch.getRefPlatFeeAmt());
-                    mchLists.add(platMktAmt.toString());
-                    //收单手续费（元）
-                    BigDecimal platFeeAmt = rsMch.getPayGalleryFeeAmt().subtract(rsMch.getRefGalleryFeeAmt());
-                    mchLists.add(platFeeAmt.toString());
-                    allorderAmt = allorderAmt.add(orderAmt);
-                    allpaidIn = allpaidIn.add(paidIn);
-                    allmktAmt = allmktAmt.add(mktAmt);
-                    allplatMktAmt = allplatMktAmt.add(platMktAmt);
-                    allplatFeeAmt = allplatFeeAmt.add(platFeeAmt);
-                    allReFundAmt = allReFundAmt.add(refundAmt);
-                    allPayCnt = allPayCnt.add(new BigDecimal(payCnt));
-                    allReFundCnt = allReFundCnt.add(new BigDecimal(refundCnt));
-                    list1.add(mchLists);
-                }
+                }*/
+                ReStatisticsMch rsMch = null;
+                log.info("当前账务汇总商户号为：" + rsMch.getOrganId());
+                //门店编号
+                mchLists.add(store.getStoreId());
+                //门店名称
+                mchLists.add(store.getStoreName() != null ? store.getStoreName() : "");
+
+                //交易订单总笔数
+                QueryWrapper mchQuery = new QueryWrapper();
+                mchQuery.eq("store_id", store.getStoreId());
+                mchQuery.eq("order_type", "01");
+                mchQuery.ge("bill_date", startBillDate);
+                mchQuery.le("bill_date", endBillDate);
+                payCnt = reOrderDtlLogService.count(mchQuery);
+                mchLists.add(String.valueOf(payCnt));
+                //退款订单总笔数
+                QueryWrapper mchQuery1 = new QueryWrapper();
+                mchQuery1.eq("store_id", store.getStoreId());
+                mchQuery1.eq("order_type", "02");
+                mchQuery1.ge("bill_date", startBillDate);
+                mchQuery1.le("bill_date", endBillDate);
+                mchQuery1.apply("order_id = prnt_order_id", "");
+                refundCnt = reOrderDtlLogService.count(mchQuery1);
+                mchLists.add(String.valueOf(refundCnt));
+                //订单金额（元）
+                BigDecimal orderAmt = rsMch.getPayOrderSumAmt().subtract(rsMch.getRefOrderSumAmt());
+                mchLists.add(orderAmt.toString());
+                //退款金额（元）
+                BigDecimal refundAmt = rsMch.getRefOrderSumAmt();
+                mchLists.add(refundAmt.toString());
+                //商家实收（元）
+                BigDecimal paidIn = rsMch.getPayActualAmt().subtract(rsMch.getRefActualAmt());
+                mchLists.add(paidIn.toString());
+                //商家优惠（元）
+                BigDecimal mktAmt = rsMch.getPayMchMktAmt().subtract(rsMch.getRefMchMktAmt());
+                mchLists.add(mktAmt.toString());
+                //拆蛋服务费（元）
+                BigDecimal platMktAmt = rsMch.getPayPlatFeeAmt().subtract(rsMch.getRefPlatFeeAmt());
+                mchLists.add(platMktAmt.toString());
+                //收单手续费（元）
+                BigDecimal platFeeAmt = rsMch.getPayGalleryFeeAmt().subtract(rsMch.getRefGalleryFeeAmt());
+                mchLists.add(platFeeAmt.toString());
+                allorderAmt = allorderAmt.add(orderAmt);
+                allpaidIn = allpaidIn.add(paidIn);
+                allmktAmt = allmktAmt.add(mktAmt);
+                allplatMktAmt = allplatMktAmt.add(platMktAmt);
+                allplatFeeAmt = allplatFeeAmt.add(platFeeAmt);
+                allReFundAmt = allReFundAmt.add(refundAmt);
+                allPayCnt = allPayCnt.add(new BigDecimal(payCnt));
+                allReFundCnt = allReFundCnt.add(new BigDecimal(refundCnt));
+                list1.add(mchLists);
             }
             List<String> mchLists = new ArrayList<>();
             mchLists.add("合计");
