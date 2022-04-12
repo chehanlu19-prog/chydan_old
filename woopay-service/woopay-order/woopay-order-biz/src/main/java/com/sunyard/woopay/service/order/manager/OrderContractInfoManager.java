@@ -87,8 +87,8 @@ public class OrderContractInfoManager {
 	}
 
 	//更新状态
-	public void updateStatus(Long id, String contractId, String type, String cName) {
-		orderContractInfoService.updateStatus(id, contractId, type, cName);
+	public void updateStatus(Long id, String contractId, String type) {
+		orderContractInfoService.updateStatus(id, contractId, type);
 	}
 
 	public void updateContractId(Long id, String contrarctId, String type) {
@@ -97,6 +97,10 @@ public class OrderContractInfoManager {
 
 	public OrderContractInfo getById(Long id) {
 		return orderContractInfoService.getById(id);
+	}
+
+	public void updateCustomName(Long id, String cName) {
+		orderContractInfoService.updateCustomName(id, cName);
 	}
 
 }

@@ -288,18 +288,17 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 	}
 
 	@Override
-	public void updateStatus(Long id, String contractInfoId, String type, String cName) {
+	public void updateStatus(Long id, String orderId, String type) {
 
 		String signDate = DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD);
 
 		LambdaUpdateWrapper<OrderContractInfo> wrapper = Wrappers.lambdaUpdate();
-		wrapper.set(OrderContractInfo::getCustomerName, cName);
 		if (ContractTypeEnums.TS.getCode().equals(type)) {
-			wrapper.set(OrderContractInfo::getTsContractName, TS + "-" + contractInfoId + "-" + signDate);
+			wrapper.set(OrderContractInfo::getTsContractName, TS + "-" + orderId + "-" + signDate);
 			wrapper.set(OrderContractInfo::getTsContractStatus, ContractStatusEnums.CT_DONE.getCode());
 			wrapper.set(OrderContractInfo::getTsValidDate, LocalDateTime.now());
 		} else {
-			wrapper.set(OrderContractInfo::getApContractName, AP + "-" + contractInfoId + "-" + signDate);
+			wrapper.set(OrderContractInfo::getApContractName, AP + "-" + orderId + "-" + signDate);
 			wrapper.set(OrderContractInfo::getApContractStatus, ContractStatusEnums.CT_DONE.getCode());
 			wrapper.set(OrderContractInfo::getApValidDate, LocalDateTime.now());
 		}
@@ -413,8 +412,11 @@ public class OrderContractInfoServiceImpl extends ServiceImpl<OrderContractInfoM
 
 	}
 
-
-	private LocalDateTime strToDate(String date) {
-		return LocalDateTime.parse(date, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+	@Override
+	public void updateCustomName(Long id, String cName) {
+		LambdaUpdateWrapper<OrderContractInfo> wrapper = Wrappers.lambdaUpdate();
+		wrapper.set(OrderContractInfo::getCustomerName, cName);
+		wrapper.eq(OrderContractInfo::getId, id);
+		this.update(wrapper);
 	}
 }

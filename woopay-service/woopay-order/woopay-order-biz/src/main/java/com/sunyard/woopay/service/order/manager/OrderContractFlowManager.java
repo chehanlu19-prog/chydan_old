@@ -149,7 +149,7 @@ public class OrderContractFlowManager {
 				// 结束
 				log.info("订单：{}的{}合同签署完成。", dto.getOrderId(), ContractTypeEnums.getEnumMsgByCode(dto.getNode()));
 				// 签署完成。更新合同状态
-				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getContractId(), dto.getContractType(), dto.getOrderLogPay().getCustomerName());
+				orderContractInfoManager.updateStatus(dto.getContractInfoId(), dto.getOrderId(), dto.getContractType());
 
 				//异步更新
 				asyncManager.aSync(dto);
@@ -369,11 +369,8 @@ public class OrderContractFlowManager {
 			if (respDtoR.isSuccess()) {
 				dto.setCStatus(respDtoR.getData().getDownloadStatus());
 				log.info("oderId:{} 获取用户信息：{}。", dto.getOrderId(), respDtoR.getData().getAccount());
-				OrderLogPay logPay = dto.getOrderLogPay();
-				if (logPay != null) {
-					logPay.setCustomerName(respDtoR.getData().getCustomerName());
-					dto.setOrderLogPay(logPay);
-				}
+				// 更新一下用户名称
+				orderContractInfoManager.updateCustomName(dto.getContractInfoId(), respDtoR.getData().getCustomerName());
 				// 获取用户成功，设置用户信息
 				JSONObject tsJson = dto.getTsJson();
 				if (tsJson == null) {
@@ -495,11 +492,10 @@ public class OrderContractFlowManager {
 				dto.setFail();
 				return;
 			}
-			if(apJson == null){
+			if (apJson == null) {
 				apJson = new JSONObject();
 			}
-			CoreCustomerInf customerInf = custInfo.getData();
-			apJson.put("c_name", customerInf.getIdName());
+			apJson.put("c_name", custInfo.getData().getIdName());
 			dto.setApJson(apJson);
 
 			requestBody = getJsonObjectAP(dto);
@@ -982,10 +978,8 @@ public class OrderContractFlowManager {
 							}
 						}
 						if (i == 3) {
-							if (i == 3) {
-								String planRepayDate = (String) varJson.get("planRepayDate");
-								templateValues.put("t_s_date", DateUtils.yyMMddToyy_MM_dd(planRepayDate));
-							}
+							String planRepayDate = (String) varJson.get("planRepayDate");
+							templateValues.put("t_s_date", DateUtils.yyMMddToyy_MM_dd(planRepayDate));
 						}
 					}
 				}

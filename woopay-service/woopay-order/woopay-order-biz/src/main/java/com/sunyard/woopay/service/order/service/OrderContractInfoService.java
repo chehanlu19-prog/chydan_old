@@ -52,7 +52,7 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	Page<OrderContractInfo> pageList(Page page, OrderContractDto orderContractDto);
 
-	void updateStatus(Long id, String contractId, String type, String cName);
+	void updateStatus(Long id, String orderId, String type);
 
 	boolean updateContractId(Long id, String contractId, String type);
 
@@ -77,5 +77,11 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 	 */
 	List<OrderContractInfo> queryContractInfoByCustOrder(String orderId, String customerId);
 
+	/**
+	 * 更新用户号
+	 * @param id
+	 * @param cName
+	 */
+	void updateCustomName(Long id,String cName);
 
 }
