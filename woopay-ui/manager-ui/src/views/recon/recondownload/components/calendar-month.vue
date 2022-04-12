@@ -92,8 +92,8 @@ export default {
     getBillDate(){
       if(this.selectedDate){
         let y = this.selectedDate.getFullYear()
-        this.searchForm.billEndDate = `${y+1}0101`
-        this.searchForm.billStartDate= `${y}0101`
+        this.searchForm.billEndDate = `${y+1}01`
+        this.searchForm.billStartDate= `${y}01`
       }else{
         this.searchForm.billStartDate = ''
         this.searchForm.billEndDate = ''
