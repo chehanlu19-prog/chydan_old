@@ -31,3 +31,9 @@ select '201',5,id,order_id,'01' from order_contract_info  where order_id in (sel
 
 -- 删除临时表
 DROP TABLE IF EXISTS `order_temp`;
+
+-- 模板
+INSERT INTO `contract_templet_info` VALUES (1,'523900339468894208',NULL,'164938872701000001','分期合同组-线上','ts','00','00',now(),now()),
+                                           (2,'523900339468894208',NULL,'164939594201000001','商务合同组','ap','00','00',now(),now()),
+                                           (3,'523900339468894208',NULL,'164939672501000001','分期合同组-线下','ts','01','00',now(),now()),
+                                           (4,'523900339468894208',NULL,'164939594201000001','商务合同组','ap','01','00',now(),now());
