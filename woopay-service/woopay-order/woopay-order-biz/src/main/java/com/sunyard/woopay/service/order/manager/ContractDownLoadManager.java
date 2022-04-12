@@ -300,28 +300,34 @@ public class ContractDownLoadManager {
 				//有这份合同文件
 				if (ContractTypeEnums.AP.getCode().equalsIgnoreCase(contractType)) {
 					//转让合同
-					//定义保存合同的文件名称,合同文件名: 合同名-合同编号-合同签署时间
-					LocalDateTime apValidDate = contractInfo.getApValidDate();
-					String apValidDateStr = df.format(apValidDate);
-					if (StringUtils.isNotEmpty(contractInfo.getApContractName())) {
-						fileName = contractInfo.getApContractName() + ".pdf";
-					} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
-						fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + contractInfo.getOrderId() + "-" + apValidDateStr + ".pdf";
-					} else {
-						log.error("转让合同名称没有生成,无法从上上签下载合同文件");
-						return null;
+					if (ContractStatusEnum.DOWNLOADED_CONTRACT.getCode().equals(contractInfo.getApContractStatus())){
+
+						//定义保存合同的文件名称,合同文件名: 合同名-合同编号-合同签署时间
+						LocalDateTime apValidDate = contractInfo.getApValidDate();
+						String apValidDateStr = df.format(apValidDate);
+						if (StringUtils.isNotEmpty(contractInfo.getApContractName())) {
+							fileName = contractInfo.getApContractName() + ".pdf";
+						} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
+							fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + contractInfo.getOrderId() + "-" + apValidDateStr + ".pdf";
+						} else {
+							log.error("转让合同名称没有生成,无法从上上签下载合同文件");
+							return null;
+						}
 					}
 				} else {
 					//分期合同 用户合同 TS
-					LocalDateTime tsValidDate = contractInfo.getTsValidDate();
-					String tsValidDateStr = df.format(tsValidDate);
-					if (StringUtils.isNotEmpty(contractInfo.getTsContractName())) {
-						fileName = contractInfo.getTsContractName() + ".pdf";
-					} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
-						fileName = ContractTypeEnums.INSTALL_CONTRACT.getMsg() + "-" + contractInfo.getOrderId() + "-" + tsValidDateStr + ".pdf";
-					} else {
-						log.error("分期合同名称没有生成,无法从上上签下载分期合同文件");
-						return null;
+					if (ContractStatusEnum.DOWNLOADED_CONTRACT.getCode().equalsIgnoreCase(contractInfo.getTsContractStatus())){
+						//合同状态已锁定
+						LocalDateTime tsValidDate = contractInfo.getTsValidDate();
+						String tsValidDateStr = df.format(tsValidDate);
+						if (StringUtils.isNotEmpty(contractInfo.getTsContractName())) {
+							fileName = contractInfo.getTsContractName() + ".pdf";
+						} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
+							fileName = ContractTypeEnums.INSTALL_CONTRACT.getMsg() + "-" + contractInfo.getOrderId() + "-" + tsValidDateStr + ".pdf";
+						} else {
+							log.error("分期合同名称没有生成,无法从上上签下载分期合同文件");
+							return null;
+						}
 					}
 
 				}
