@@ -170,7 +170,7 @@ public class GalleryDownloadRecFile {
 	 */
 	public void saveReBillRecordLog(ReProcessDtlLog reProcessDtlLog, R<StatementDownloadResDto> result, String fileName){
 		ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
-		reBillRecordLog.setBillDate(reProcessDtlLog.getBillDate());
+		reBillRecordLog.setBillDate(reProcessDtlLog.getBillDate().toString());
 		reBillRecordLog.setRecorddate(LocalDate.now());
 		reBillRecordLog.setBillType("01");//01-下载中金对账单文件 02-下载商户对账单文件 03-上传中金对账单文件
 		reBillRecordLog.setHandlerCode(result.getData().getResponseCode());
@@ -192,7 +192,7 @@ public class GalleryDownloadRecFile {
 	 */
 	public void saveReBillRecordLog(ReProcessDtlLog reProcessDtlLog, String fileName){
 		ReBillRecordLog upRecordLog = new ReBillRecordLog();
-		upRecordLog.setBillDate(reProcessDtlLog.getBillDate());
+		upRecordLog.setBillDate(reProcessDtlLog.getBillDate().toString());
 		upRecordLog.setRecorddate(LocalDate.now());
 		upRecordLog.setBillType("03");//01-下载中金对账单文件 02-下载商户对账单文件 03-上传中金对账单文件
 		upRecordLog.setFileType("01");//01-日账单 02-月账单

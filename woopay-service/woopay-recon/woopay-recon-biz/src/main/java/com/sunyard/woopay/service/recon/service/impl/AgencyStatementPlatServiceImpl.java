@@ -9,8 +9,8 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
-import com.sunyard.woopay.data.mapper.*;
-import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
+import com.sunyard.woopay.data.mapper.ReOrganBillFileLogMapper;
 import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
 import com.sunyard.woopay.service.recon.service.*;
@@ -22,13 +22,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
-import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * User: li.xiang
@@ -281,7 +282,8 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 				if(!flag){
 					ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 					reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
-					reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+//					reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+					reBillRecordLog.setBillDate(billDate);
 					reBillRecordLog.setRecorddate(LocalDate.now());
 					reBillRecordLog.setBillType("06");
 					reBillRecordLog.setFileType("01");
@@ -292,7 +294,8 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 				}
 				ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
 				reBillRecordLog.setOrganId(orderDtlLog.getOrganId());
-				reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+//				reBillRecordLog.setBillDate(LocalDate.parse(billDate,smf1));
+				reBillRecordLog.setBillDate(billDate);
 				reBillRecordLog.setRecorddate(LocalDate.now());
 				reBillRecordLog.setBillType("06");
 				reBillRecordLog.setFileType("01");

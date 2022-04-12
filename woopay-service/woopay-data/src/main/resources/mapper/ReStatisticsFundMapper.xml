@@ -51,7 +51,7 @@
             <if test="bizContent.billEndDate!=null and bizContent.billEndDate!=''">
                 and a.bill_date &lt;= #{bizContent.billEndDate}
             </if>
-            <if test="bizContent.billDate!=null and bizContent.billDate!=''">
+            <if test="bizContent.fileType!=null and bizContent.fileType!=''">
                 and c.file_type = #{bizContent.fileType}
             </if>
             <if test="bizContent.organId!=null and bizContent.organId!=''">

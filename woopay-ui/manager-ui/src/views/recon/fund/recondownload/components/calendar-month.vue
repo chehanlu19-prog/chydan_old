@@ -44,7 +44,7 @@ export default {
       dataListObj:{}, // {'202203':1}
       dataList:[],
       loading: false,
-      tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad'
+      tempUrl:'/recon/reconciliation/checkAcctFile/downLoad'
     }
   },
   watch:{

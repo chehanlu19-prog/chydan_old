@@ -245,7 +245,10 @@ public class OrderReconCompare {
                     } else {
                         // 比对金额、状态
                         orderReconErrDto = compare(orderReconDto, galleryPlatDataList.get(0));
-                        galleryActualFeeAmt = galleryPlatDataList.get(0).getGalleryActualFeeAmt();
+                        // 通道手续费
+                        if(StringUtils.equals(orderReconDto.getFeeType(),"99")){
+                            galleryActualFeeAmt = galleryPlatDataList.get(0).getGalleryActualFeeAmt();
+                        }
                     }
                 }
             }
@@ -371,7 +374,10 @@ public class OrderReconCompare {
                         } else {
                             // 比对交易金额、交易状态
                             orderReconErrDto = compare(orderReconDto, reGalleryPlatDataList1.get(0));
-                            galleryActualFeeAmt = reGalleryPlatDataList1.get(0).getGalleryActualFeeAmt();
+                            // 通道手续费
+                            if(StringUtils.equals(orderReconDto.getFeeType(),"99")){
+                                galleryActualFeeAmt = reGalleryPlatDataList1.get(0).getGalleryActualFeeAmt();
+                            }
                         }
                     }
                 }
