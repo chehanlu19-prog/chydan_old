@@ -1,8 +1,10 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.FunderPayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.SplitTypeEnum;
 import com.sunyard.woopay.common.core.util.ConvertUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -18,6 +20,7 @@ import com.sunyard.woopay.service.order.service.OrderLogSplitService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,10 +53,19 @@ public class ExecutePayLoan {
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogSplitService orderLogSplitService;
 
-
+	@Klock(keys = {"#ordPay.orderId"})
 	@Transactional(rollbackFor = {Exception.class} )
 	public OrderLogSplit executePayLoan(OrderLogPay ordPay) {
 		log.info("查询商户收款户账簿信息+商户对应的资金方账户信息");
+		//查询订单分账流水 --add by ali.lv
+		QueryWrapper splitQuery = new QueryWrapper();
+		splitQuery.eq("order_id",ordPay.getOrderId());
+		splitQuery.eq("split_type", SplitTypeEnum.FUN_LEND.getCode());
+		OrderLogSplit splitLog = orderLogSplitService.getOne(splitQuery);
+		if(null != splitLog){
+			log.info("该订单资方已经完成放款");
+			return splitLog;
+		}
 		R mchResult = accountManage.queryLoanElecBook(ordPay);
 		if(!mchResult.isSuccess()){
 			throw new OrderException("查询账簿信息失败:"+mchResult.getMsg());

@@ -66,6 +66,7 @@
         <result property="reserve4" column="RESERVE4"/>
         <result property="storeId" column="STORE_ID"/>
         <result property="storeName" column="STORE_NAME"/>
+	  	<result property="refundApplyStatus" column="REFUND_APPLY_STATUS"/>
   </resultMap>
 
 

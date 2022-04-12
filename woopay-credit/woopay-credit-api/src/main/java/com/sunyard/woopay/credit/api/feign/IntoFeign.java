@@ -155,6 +155,12 @@ public interface IntoFeign {
 	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
+	 * 还款通知资方
+	 */
+	@PostMapping("/cr/repayment/notify")
+	R repayNotifyFunder(@RequestBody UpdatePaymentPlanReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
 	 * 订阅通知
 	 */
 	@PostMapping("/cr/subscribe")
