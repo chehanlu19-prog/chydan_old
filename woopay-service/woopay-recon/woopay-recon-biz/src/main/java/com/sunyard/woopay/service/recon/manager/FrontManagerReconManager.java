@@ -309,16 +309,9 @@ public class FrontManagerReconManager {
 						if(!isHandler){
 							ReMchBillFileLogRespDto billFileLog = new ReMchBillFileLogRespDto();
 							billFileLog.setBillDate(billDate);
-							// 查询对账总流程进度
-							QueryWrapper queryWrapper = new QueryWrapper();
-							queryWrapper.eq("bill_date", billDate);
-							ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
-							if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
-								billFileLog.setBillFlag("02");
-								targetBillData.add(billFileLog);
-								continue;
-							}
 							// 查询订单对账明细结果，判断是否为无收支
+							QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.like("bill_date", billDate);
 							queryWrapper.eq("merchant_id", orgId);
 							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
 							if(total==0){
