@@ -256,4 +256,12 @@
 		order by field(order_type, '01','02');
 	</select>
 
+	<select id="findFundReOrderDtlLog" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
+		SELECT *
+		FROM re_order_dtl_log
+		WHERE bill_date &gt;=#{startBillDate} and bill_date &lt;=#{endBillDate} and funder_id = #{funderId}
+		AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))
+        order by field(order_type, '01','03','02');
+	</select>
+
 </mapper>

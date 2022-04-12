@@ -467,8 +467,8 @@ public class FrontManagerReconManager {
 			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
 				bizContent.setOrganId(orgId);
 			}
-			// 查询资方对账单数据
 			IPage<ReFundBillFileLogRespDto> respDtoIPage = reStatisticsFundMapper.selectBillFileLogRespDtoList(page,bizContent);
+			// 判断列表查询，还是日历查询
 			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
 				if(StringUtils.equals(bizContent.getFileType(), "01")){
 					// 拆分账单日期查询范围
@@ -541,7 +541,7 @@ public class FrontManagerReconManager {
 							// 查询订单对账明细结果，判断是否为无收支
 							QueryWrapper queryWrapper = new QueryWrapper();
 							queryWrapper.like("bill_date", billDate);
-							queryWrapper.eq("merchant_id", orgId);
+							queryWrapper.eq("funder_id", orgId);
 							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
 							if(total==0){
 								billFileLog.setBillFlag("03");

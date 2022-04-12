@@ -64,10 +64,10 @@
     <select id="collectFeeAmt" resultType="com.sunyard.woopay.data.entity.ReStatisticsFund" parameterType="map">
         SELECT
         organ_id,
-        sum(IFNULL(funder_pay_amt, 0)) as funderPayAmt,
-        sum(IFNULL(repay_amt, 0)) as repayAmt,
-        sum(IFNULL(mch_refund_amt, 0)) as mchRefundAmt,
-        sum(IFNULL(refund_cust_amt, 0)) as refundCustAmt
+        sum(IFNULL(funder_pay_amt, 0)) as funder_pay_amt,
+        sum(IFNULL(repay_amt, 0)) as repay_amt,
+        sum(IFNULL(mch_refund_amt, 0)) as mch_refund_amt,
+        sum(IFNULL(refund_cust_amt, 0)) as refund_cust_amt
         FROM re_statistics_fund
         where BILL_DATE &gt;= #{startBillDate} and BILL_DATE &lt;= #{endBillDate} and ORGAN_ID = #{organId}
     </select>

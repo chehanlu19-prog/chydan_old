@@ -48,49 +48,53 @@
 </template>
 
 <script>
-import {fetchPlatList} from '@/api/recon/recondownload'
-import { dateFormat } from '@/filters/index'
+import { fetchPlatList } from "@/api/recon/recondownload";
+import { dateFormat } from "@/filters/index";
 export default {
-  data(){
+  data() {
     return {
-      selectedDate:'',
-      searchForm:{
-        fileType:'02',
-        billStartDate:'',
-        billEndDate:'',
-        queryFlag: '01',
-        page:{
-          size:12,
-          current:1
+      selectedDate: "",
+      searchForm: {
+        fileType: "02",
+        billStartDate: "",
+        billEndDate: "",
+        queryFlag: "01",
+        page: {
+          size: 12,
+          current: 1,
+        },
+      },
+      dataListObj: {}, // {'202203':1}
+      dataList: [],
+      loading: false,
+      tempUrl: "/recon/reconciliation/checkAcctFile/downLoad",
+    };
+  },
+  watch: {
+    selectedDate: {
+      handler(newVal, oldVal) {
+        let newTime = newVal
+          ? newVal.getFullYear() + "" + newVal.getMonth()
+          : "";
+        let oldTime = oldVal
+          ? oldVal.getFullYear() + "" + oldVal.getMonth()
+          : "";
+        if (newTime !== oldTime) {
+          this.$emit("changeSelectedDate", newVal);
+          this.getList();
         }
       },
-      dataListObj:{}, // {'202203':1}
-      dataList:[],
-      loading: false,
-      tempUrl:'/recon/reconciliation/checkAcctFile/downLoad'
-    }
+    },
   },
-  watch:{
-    selectedDate:{
-      handler(newVal,oldVal){
-        let newTime = newVal?newVal.getFullYear()+''+newVal.getMonth():''
-        let oldTime = oldVal?oldVal.getFullYear()+''+oldVal.getMonth():''
-        if(newTime!==oldTime){
-          this.$emit('changeSelectedDate',newVal)
-          this.getList()
-        }
-      }
-    }
+  computed: {
+    selectYear() {
+      return this.selectedDate.getFullYear();
+    },
   },
-  computed:{
-    selectYear(){
-      return this.selectedDate.getFullYear()
-    }
+  created() {
+    this.selectedDate = new Date();
   },
-  created(){
-    this.selectedDate = new Date()
-  },
-  methods:{
+  methods: {
     getBillStatus(selectYear, item) {
       if (
         this.dataListObj[selectYear + "" + this.getTwo(item)] &&
@@ -104,110 +108,121 @@ export default {
         return "";
       }
     },
-    computeMoreThanToday(val){
-      const today = dateFormat(new Date())
-      return new Date(val).getTime()>=new Date(today.substr(0,7)).getTime()
+    computeMoreThanToday(val) {
+      const today = dateFormat(new Date());
+      return new Date(val).getTime() >= new Date(today.substr(0, 7)).getTime();
     },
-    changeYear(type){
-      switch(type){
-        case 'last':
-          this.selectedDate = new Date(this.selectedDate.getFullYear()-1+'')
+    changeYear(type) {
+      switch (type) {
+        case "last":
+          this.selectedDate = new Date(
+            this.selectedDate.getFullYear() - 1 + ""
+          );
           break;
-        case 'now':
-          this.selectedDate = new Date()
+        case "now":
+          this.selectedDate = new Date();
           break;
-        case 'next':
-          this.selectedDate = new Date(this.selectedDate.getFullYear()+1+'')
+        case "next":
+          this.selectedDate = new Date(
+            this.selectedDate.getFullYear() + 1 + ""
+          );
           break;
       }
     },
-    getTwo(val){
-      return val>9?val:('0'+val)
+    getTwo(val) {
+      return val > 9 ? val : "0" + val;
     },
     // 计算查询时间
-    getBillDate(){
-      if(this.selectedDate){
-        let y = this.selectedDate.getFullYear()
-        this.searchForm.billEndDate = `${y+1}01`
-        this.searchForm.billStartDate= `${y}01`
-      }else{
-        this.searchForm.billStartDate = ''
-        this.searchForm.billEndDate = ''
+    getBillDate() {
+      if (this.selectedDate) {
+        let y = this.selectedDate.getFullYear();
+        this.searchForm.billEndDate = `${y + 1}01`;
+        this.searchForm.billStartDate = `${y}01`;
+      } else {
+        this.searchForm.billStartDate = "";
+        this.searchForm.billEndDate = "";
       }
     },
     // 查询列表
     getList() {
-      this.loading = true
-      this.getBillDate()
-      fetchPlatList(this.searchForm).then(response => {
-        this.dataList = response.data.data.records
-        this.dataList.forEach(item=>{
-          this.dataListObj[item.billDate] = item
+      this.loading = true;
+      this.getBillDate();
+      fetchPlatList(this.searchForm)
+        .then((response) => {
+          this.dataList = response.data.data.records;
+          this.dataList.forEach((item) => {
+            this.dataListObj[item.billDate] = item;
+          });
+          this.loading = false;
         })
-        this.loading = false
-      }).catch(() => {
-        this.loading=false
-      })
+        .catch(() => {
+          this.loading = false;
+        });
     },
     handleDownload(row) {
-      this.downBlobFile(this.tempUrl+'/'+row.billFileName, {}, row.billFileName);
-    }
-  }
-}
+      this.downBlobFile(
+        this.tempUrl + "/" + row.billFileName,
+        {},
+        row.billFileName
+      );
+    },
+  },
+};
 </script>
 
 <style lang="scss" scoped>
-.calendar-box{
+.calendar-box {
   display: flex;
   justify-content: center;
-  .calendar{
+  .calendar {
     width: 700px;
-    .calendar-top{
+    .calendar-top {
       padding: 12px 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #EBEEF5;
-      .year{
+      border-bottom: 1px solid #ebeef5;
+      .year {
         font-size: 16px;
       }
     }
-    .calendar-content{
+    .calendar-content {
       margin-top: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      border-bottom: 1px solid #EBEEF5;
-      .month{
-        border: 1px solid #EBEEF5;
+      border-bottom: 1px solid #ebeef5;
+      .month {
+        border: 1px solid #ebeef5;
         width: 232px;
         text-align: center;
         height: 80px;
-        &:hover{
-          background-color: #F2F8FE;
+        &:hover {
+          background-color: #f2f8fe;
         }
-        .val{
+        .val {
           padding: 10px;
         }
       }
-      &>div:nth-child(3n+1){
+      & > div:nth-child(3n + 1) {
         border-right: none;
         border-bottom: none;
       }
-      &>div:nth-child(3n+2){
+      & > div:nth-child(3n + 2) {
         border-right: none;
         border-bottom: none;
       }
-      &>div:nth-child(3n){
+      & > div:nth-child(3n) {
         border-bottom: none;
       }
     }
   }
-  .no-bill{
+  .no-bill {
     font-size: 12px;
+    color: #c0c4cc;
   }
-  .is-disabled{
-    color: #C0C4CC;
+  .is-disabled {
+    color: #c0c4cc;
   }
 }
 </style>

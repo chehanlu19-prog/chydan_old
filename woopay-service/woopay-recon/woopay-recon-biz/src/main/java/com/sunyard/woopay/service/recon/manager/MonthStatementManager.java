@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.recon.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
+import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.DateUtils;
@@ -11,6 +12,7 @@ import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
+import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.service.*;
 import com.sunyard.woopay.service.recon.utils.ZipUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -131,11 +133,28 @@ public class MonthStatementManager {
                     generateStatementPlat(coreOrganInfo, startBillDate, endBillDate, billMonth);
                 }
             }
+            // 发送邮件通知
+            sendMessageNotify(billMonth);
             log.info("====》结束，月度对账单文件生成");
+
         } catch (Exception e) {
             log.error("月度对账单文件生成，业务处理失败：", e);
             throw new BusinessProcessFailException(ReconBizDealError.RE_MONTH_STATEMENT_GENERATE_FAILD);
         }
+    }
+
+    /**
+     * 发送消息通知
+     * @param billMonth
+     */
+    private void sendMessageNotify(String billMonth){
+        MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
+        messageNotifyDto.setEventId("EventId_00016");
+        messageNotifyDto.setEventType("2");
+        messageNotifyDto.setBillDate(billMonth);
+        messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORDER_RECON.getMsg());
+        sendMessageNotify.sendMonthExceToMessage(messageNotifyDto);
     }
 
     /**
@@ -147,6 +166,13 @@ public class MonthStatementManager {
      */
     private void generateStatementPlat(CoreOrganInfo coreOrganInfo, String startBillDate, String endBillDate, String billMonth) {
         try {
+            // 删除历史数据
+            QueryWrapper queryWrapper = new QueryWrapper();
+            queryWrapper.eq("organ_id",coreOrganInfo.getOrganId());
+            queryWrapper.eq("bill_date",billMonth);
+            reOrganBillFileLogMapper.delete(queryWrapper);
+            reStatisticsPlatService.remove(queryWrapper);
+
             QueryWrapper wrapper2 = new QueryWrapper();
             wrapper2.ge("bill_date",startBillDate);
             wrapper2.le("bill_date",endBillDate);
@@ -272,6 +298,13 @@ public class MonthStatementManager {
      */
     private void generateStatementFund(CoreOrganInfo coreOrganInfo, String startBillDate, String endBillDate, String billMonth) {
         try{
+            // 删除历史数据
+            QueryWrapper queryWrapper = new QueryWrapper();
+            queryWrapper.eq("organ_id",coreOrganInfo.getOrganId());
+            queryWrapper.eq("bill_date",billMonth);
+            reOrganBillFileLogMapper.delete(queryWrapper);
+            reStatisticsFundService.remove(queryWrapper);
+
             DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             QueryWrapper wrapper2 = new QueryWrapper();
             wrapper2.ge("bill_date", startBillDate);
@@ -283,7 +316,7 @@ public class MonthStatementManager {
             }
             List<List<String>> list = new ArrayList<>();
             List<List<String>> list1 = new ArrayList<>();
-            List<ReOrderDtlLog> funderList = reOrderDtlLogService.findReOrderDtlLog(coreOrganInfo.getOrganId(), billMonth);
+            List<ReOrderDtlLog> funderList = reOrderDtlLogService.findFundReOrderDtlLog(coreOrganInfo.getOrganId(), startBillDate, endBillDate);
             //明细
             for(ReOrderDtlLog dtlLog:funderList){
                 List<String> funderLists = new ArrayList<>();
@@ -454,7 +487,7 @@ public class MonthStatementManager {
             reBillRecordLogService.save(reBillRecordLog);
 
             //插入机构对账单文件表
-            insertFundReOrganBillFileLog(coreOrganInfo, billMonth, zipFileName);
+            insertFundReOrganBillFileLog(coreOrganInfo, billMonth, zipFileName, reStatisticsFund,startBillDate,endBillDate);
             log.info("资方月度对账单生成结束!!!!");
         } catch (Exception e){
             log.error("生成资方月度对账单失败，业务处理失败：", e);
@@ -515,18 +548,65 @@ public class MonthStatementManager {
         return tempfile;
     }
 
-    private void insertFundReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billDate,String zipFileName){
+    @Transactional(rollbackFor = Exception.class)
+    private void insertFundReOrganBillFileLog(CoreOrganInfo coreOrganInfo,String billDate,String zipFileName, ReStatisticsFund reStatisticsFund, String startBillDate, String endBillDate){
         LocalDate reconDay = LocalDate.now();
         DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
         ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
         robFLog.setBillId(sequence.nextNo());
-        robFLog.setOrganId(orderDtlLog.getOrganId());
-        robFLog.setOrganType(orderDtlLog.getType());
+        robFLog.setOrganId(coreOrganInfo.getOrganId());
+        robFLog.setOrganType(coreOrganInfo.getType());
         robFLog.setFileType("02");
         robFLog.setBillDate(billDate);
         robFLog.setGenerateDate(dtfs.format(reconDay));
         robFLog.setBillFileName(zipFileName);
         reOrganBillFileLogMapper.insert(robFLog);
+
+        BigDecimal funderPayAmt = reStatisticsFund.getFunderPayAmt();
+        BigDecimal repayAmt = reStatisticsFund.getRepayAmt();
+        BigDecimal mchRefundAmt = reStatisticsFund.getMchRefundAmt();
+        BigDecimal refundCustAmt = reStatisticsFund.getRefundCustAmt();
+        // 资方总垫资金额 = 资方放款金额+资方退客户金额-商家退款金额-还款金额
+        BigDecimal funderPayTotalAmt = funderPayAmt.add(refundCustAmt).subtract(repayAmt).subtract(mchRefundAmt);
+
+        // 记录资方账户统计
+        ReStatisticsFund fund = new ReStatisticsFund();
+        fund.setFundDataId(sequence.nextNo());
+        fund.setOrganId(coreOrganInfo.getOrganId());
+        fund.setBillDate(billDate);
+        fund.setFunderPayAmt(funderPayAmt);
+        fund.setRepayAmt(repayAmt);
+        fund.setRefundCustAmt(refundCustAmt);
+        fund.setMchRefundAmt(mchRefundAmt);
+        fund.setFunderPayTotalAmt(funderPayTotalAmt);
+
+        //资方放款总笔数
+        QueryWrapper mchQuery = new QueryWrapper();
+        mchQuery.eq("funder_id",coreOrganInfo.getOrganId());
+        mchQuery.eq("order_type","01");
+        mchQuery.ge("bill_date", startBillDate);
+        mchQuery.le("bill_date", endBillDate);
+        int payCnt = reOrderDtlLogService.count(mchQuery);
+        fund.setPayCnt(String.valueOf(payCnt));
+        //尾款支付总笔数
+        QueryWrapper mchQuery1 = new QueryWrapper();
+        mchQuery1.eq("funder_id",coreOrganInfo.getOrganId());
+        mchQuery1.eq("order_type","03");
+        mchQuery1.ge("bill_date", startBillDate);
+        mchQuery1.le("bill_date", endBillDate);
+        mchQuery1.apply("order_id != prnt_order_id","");
+        int payCnt1 = reOrderDtlLogService.count(mchQuery1);
+        fund.setRepayCnt(String.valueOf(payCnt1));
+        //退款订单总笔数
+        QueryWrapper mchQuery2 = new QueryWrapper();
+        mchQuery2.eq("funder_id",coreOrganInfo.getOrganId());
+        mchQuery2.eq("order_type","02");
+        mchQuery2.ge("bill_date", startBillDate);
+        mchQuery2.le("bill_date", endBillDate);
+        mchQuery2.apply("order_id = prnt_order_id","");
+        int refundCnt = reOrderDtlLogService.count(mchQuery2);
+        fund.setRefundCnt(String.valueOf(refundCnt));
+        reStatisticsFundService.save(fund);
     }
 
     /**
@@ -540,6 +620,13 @@ public class MonthStatementManager {
     private void generateStatementMch(CoreOrganInfo coreOrganInfo, String startBillDate, String endBillDate, String billMonth) throws Exception {
         DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         try{
+            // 删除历史数据
+            QueryWrapper queryWrapper = new QueryWrapper();
+            queryWrapper.eq("organ_id",coreOrganInfo.getOrganId());
+            queryWrapper.eq("bill_date",billMonth);
+            reOrganBillFileLogMapper.delete(queryWrapper);
+            reStatisticsCollectMchMapper.delete(queryWrapper);
+
             String organId = coreOrganInfo.getOrganId();
             QueryWrapper wrapper2 = new QueryWrapper();
             wrapper2.eq("organ_id", organId);

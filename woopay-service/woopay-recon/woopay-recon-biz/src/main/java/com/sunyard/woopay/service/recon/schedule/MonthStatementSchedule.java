@@ -1,7 +1,6 @@
 package com.sunyard.woopay.service.recon.schedule;
 
 import cn.hutool.json.JSONUtil;
-import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.MonthStatementManager;
@@ -35,10 +34,11 @@ public class MonthStatementSchedule {
 	@XxlJob("monthStatementHandler")
 	public void monthStatementHandler(){
 		log.info("=========>开始进行月度对账单生成");
+		String billMonth = null;
 		try {
 			String param = XxlJobHelper.getJobParam(); // 获取参数
 			String organId = readTime(param, "organId");
-			String billMonth = readTime(param, "billMonth");
+			billMonth = readTime(param, "billMonth");
 			if(StringUtils.isEmpty(billMonth)){
 			    billMonth = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
             }
@@ -47,12 +47,12 @@ public class MonthStatementSchedule {
 			log.error("月度对账单生成异常失败！",e);
 			//发送异常至消息中心
 			MessageNotifyDto messageNotifyDto = new MessageNotifyDto();
-			messageNotifyDto.setEventId("EventId_00013");
+			messageNotifyDto.setEventId("EventId_00017");
 			messageNotifyDto.setEventType("2");
 			messageNotifyDto.setPageUrl(pageUrl);
-			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM")));
-			messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
-			sendMessageNotify.sendExceToMessage(messageNotifyDto);
+			messageNotifyDto.setBillDate(billMonth);
+			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+			sendMessageNotify.sendMonthExceToMessage(messageNotifyDto);
 		}
 	}
 

@@ -70,17 +70,17 @@
       <select id="collectFeeAmt" resultType="com.sunyard.woopay.data.entity.ReStatisticsPlat" parameterType="map">
             SELECT
             organ_id,
-            sum(IFNULL(plat_recv_amt, 0)) as platRecvAmt,
-            sum(IFNULL(plat_out_amt, 0)) as platOutAmt,
-            sum(IFNULL(funder_pay_amt, 0)) as funderPayAmt,
-            sum(IFNULL(one_pay_amt, 0)) as onePayAmt,
-            sum(IFNULL(repay_pay_amt, 0)) as repayPayAmt,
-            sum(IFNULL(refund_order_cnt, 0)) as refundOrderCnt,
-            sum(IFNULL(refund_serial_cnt, 0)) as refundSerialCnt,
-            sum(IFNULL(one_refund_amt, 0)) as oneRefundAmt,
-            sum(IFNULL(repay_refund_amt, 0)) as repayRefundAmt,
-            sum(IFNULL(acq_refund_fee, 0)) as acqRefundFee,
-            sum(IFNULL(gallery_refund_fee, 0)) as galleryRefundFee
+            sum(IFNULL(plat_recv_amt, 0)) as plat_recv_amt,
+            sum(IFNULL(plat_out_amt, 0)) as plat_out_amt,
+            sum(IFNULL(funder_pay_amt, 0)) as funder_pay_amt,
+            sum(IFNULL(one_pay_amt, 0)) as one_pay_amt,
+            sum(IFNULL(repay_pay_amt, 0)) as repay_pay_amt,
+            sum(IFNULL(refund_order_cnt, 0)) as refund_order_cnt,
+            sum(IFNULL(refund_serial_cnt, 0)) as refund_serial_cnt,
+            sum(IFNULL(one_refund_amt, 0)) as one_refund_amt,
+            sum(IFNULL(repay_refund_amt, 0)) as repay_refund_amt,
+            sum(IFNULL(acq_refund_fee, 0)) as acq_refund_fee,
+            sum(IFNULL(gallery_refund_fee, 0)) as gallery_refund_fee
 
             FROM re_statistics_plat
             where BILL_DATE &gt;= #{startBillDate} and BILL_DATE &lt;= #{endBillDate} and ORGAN_ID = #{organId}
