@@ -294,6 +294,8 @@ public class OrderReconCompare {
         }
         // 将退款子单中的通道手续费，进行累加，存放到退款父单中
         BigDecimal totalGalleryActualFeeAmt = BigDecimal.ZERO;
+        // 平台营销金额
+        BigDecimal totalPlatMktFeeAmt = BigDecimal.ZERO;
         for(ReOrderPlatSubPo reOrderPlatSubPo : reOrderPlatSubPos){
             // 通道实收手续费
             BigDecimal galleryActualFeeAmt = BigDecimal.ZERO;
@@ -352,6 +354,8 @@ public class OrderReconCompare {
                                 // 平台优惠
                                 reOrderDtlLog.setPlatMktAmt(orderLogAdjust.getAdjustMktAmt());
                                 reOrderDtlLog.setPlatMktStatus(orderLogAdjust.getAdjustAcctStatus());
+                                String platMktAmt = orderLogAdjust.getAdjustMktAmt()==null?"0":orderLogAdjust.getAdjustMktAmt();
+                                totalPlatMktFeeAmt = totalPlatMktFeeAmt.add(new BigDecimal(platMktAmt));
                             }
                         }
                     }
@@ -412,6 +416,7 @@ public class OrderReconCompare {
             reOrderDtlLog.setHandlerStatus("00");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
         }
+        reOrderDtlLog.setPlatMktAmt(totalPlatMktFeeAmt.toString());
         reOrderDtlLog.setGalleryActualFeeAmt(totalGalleryActualFeeAmt);
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;

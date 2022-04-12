@@ -248,7 +248,7 @@ public class FrontManagerReconManager {
 					Calendar cal = Calendar.getInstance();
 					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
 					int count = 0;
-					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDplaus(cal)) {
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
 						String billDate = sdf.format(d);
 						boolean isHandler = false;
 						for(ReMchBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
@@ -289,7 +289,49 @@ public class FrontManagerReconManager {
 					respDtoIPage.setRecords(targetBillData);
 				} else {
 					// 月度账单
-
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMM");
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+					int count = 0;
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getMonth(cal)) {
+						String billDate = sdf.format(d);
+						boolean isHandler = false;
+						for(ReMchBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+							if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+								// 已生成
+								billFileLog.setBillFlag("01");
+								targetBillData.add(billFileLog);
+								isHandler = true;
+								break;
+							}
+						}
+						// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+						if(!isHandler){
+							ReMchBillFileLogRespDto billFileLog = new ReMchBillFileLogRespDto();
+							billFileLog.setBillDate(billDate);
+							// 查询对账总流程进度
+							QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.eq("bill_date", billDate);
+							ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
+							if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+								billFileLog.setBillFlag("02");
+								targetBillData.add(billFileLog);
+								continue;
+							}
+							// 查询订单对账明细结果，判断是否为无收支
+							queryWrapper.eq("merchant_id", orgId);
+							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
+							if(total==0){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}
+							targetBillData.add(billFileLog);
+						}
+						count ++;
+					}
+					respDtoIPage.setTotal(count);
+					respDtoIPage.setRecords(targetBillData);
 				}
 			}
 			return respDtoIPage;
@@ -300,8 +342,13 @@ public class FrontManagerReconManager {
 		}
 	}
 
-	public static long getDplaus(Calendar c) {
+	public static long getDay(Calendar c) {
 		c.set(Calendar.DAY_OF_MONTH, c.get(Calendar.DAY_OF_MONTH) + 1);
+		return c.getTimeInMillis();
+	}
+
+	public static long getMonth(Calendar c) {
+		c.set(Calendar.MONTH, c.get(Calendar.MONTH) + 1);
 		return c.getTimeInMillis();
 	}
 
@@ -435,7 +482,7 @@ public class FrontManagerReconManager {
 				Calendar cal = Calendar.getInstance();
 				cal.setTime(sdf.parse(bizContent.getBillStartDate()));
 				int count = 0;
-				for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDplaus(cal)) {
+				for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
 					String billDate = sdf.format(d);
 					boolean isHandler = false;
 					for(ReFundBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
@@ -510,7 +557,7 @@ public class FrontManagerReconManager {
 				Calendar cal = Calendar.getInstance();
 				cal.setTime(sdf.parse(bizContent.getBillStartDate()));
 				int count = 0;
-				for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDplaus(cal)) {
+				for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
 					String billDate = sdf.format(d);
 					boolean isHandler = false;
 					for(RePlatBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
