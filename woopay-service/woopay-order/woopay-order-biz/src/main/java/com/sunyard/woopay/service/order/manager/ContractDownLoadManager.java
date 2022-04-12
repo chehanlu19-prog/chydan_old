@@ -98,7 +98,7 @@ public class ContractDownLoadManager {
 			//请求上上签，拿到结果
 			Map<String, Object> response = downloadContractFromBestsign(requestUrl, contractId, contractType);
 
-			if (response != null){
+			if (response != null) {
 				//拿到响应码
 				int responseCode = Integer.parseInt(response.get("responseCode").toString());
 				log.info("请求上上签下载{}的响应码为:{},合同id为{}", contractType, responseCode, contractId);
@@ -129,10 +129,10 @@ public class ContractDownLoadManager {
 							contractInfo.setDownloadErrDesc("从上上签拿到文件流成功,但保存到oss服务器上失败");
 							i = orderContractInfoService.updateDownloadStatusByContractId(contractInfo);
 							if (i) {
-								log.info("修改合同类型为{},id为{}的下载类型为01未下载,添加文件下载错误描述:从上上签拿到文件流成功,但保存到oss服务器上失败",
+								log.info("修改合同类型为{},合同id为{}的下载类型为01未下载,添加文件下载错误描述:从上上签拿到文件流成功,但保存到oss服务器上失败,执行成功",
 										ContractTypeEnums.AP.getCode(), contractId);
 							} else {
-								log.error("修改合同类型为{},id为{}的下载类型为01未下载,添加文件下载错误描述.该操作执行失败",
+								log.error("修改合同类型为{},合同id为{}的下载类型为01未下载,添加文件下载错误描述.该操作执行失败",
 										ContractTypeEnums.AP.getCode(), contractId);
 							}
 						} else {
@@ -303,12 +303,27 @@ public class ContractDownLoadManager {
 					//定义保存合同的文件名称,合同文件名: 合同名-合同编号-合同签署时间
 					LocalDateTime apValidDate = contractInfo.getApValidDate();
 					String apValidDateStr = df.format(apValidDate);
-					fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + contractId + "-" + apValidDateStr + ".pdf";
+					if (StringUtils.isNotEmpty(contractInfo.getApContractName())) {
+						fileName = contractInfo.getApContractName() + ".pdf";
+					} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
+						fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + contractInfo.getOrderId() + "-" + apValidDateStr + ".pdf";
+					} else {
+						log.error("转让合同名称没有生成,无法从上上签下载合同文件");
+						return null;
+					}
 				} else {
 					//分期合同 用户合同 TS
 					LocalDateTime tsValidDate = contractInfo.getTsValidDate();
 					String tsValidDateStr = df.format(tsValidDate);
-					fileName = ContractTypeEnums.INSTALL_CONTRACT.getMsg() + "-" + contractId + "-" + tsValidDateStr + ".pdf";
+					if (StringUtils.isNotEmpty(contractInfo.getTsContractName())) {
+						fileName = contractInfo.getTsContractName() + ".pdf";
+					} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
+						fileName = ContractTypeEnums.INSTALL_CONTRACT.getMsg() + "-" + contractInfo.getOrderId() + "-" + tsValidDateStr + ".pdf";
+					} else {
+						log.error("分期合同名称没有生成,无法从上上签下载分期合同文件");
+						return null;
+					}
+
 				}
 				log.info("保存到oss服务器上的合同名:{}", fileName);
 				return fileName;
@@ -349,7 +364,7 @@ public class ContractDownLoadManager {
 				.eq(OrderContractInfo::getCustomerId, apiReqContractDto.getCustomerId()).last("limit 1"));
 		if (info != null) {
 			String fileName = info.getTsContractFileName();
-			if (StringUtils.isEmpty(fileName) || StringUtils.isEmpty(info.getApContractFileName())){
+			if (StringUtils.isEmpty(fileName) || StringUtils.isEmpty(info.getApContractFileName())) {
 				//异步下载合同
 				downContractAgain(info);
 			}
@@ -373,7 +388,7 @@ public class ContractDownLoadManager {
 				//ts合同id非空
 				if (StringUtils.isNotEmpty(orderContractInfo.getTsContractId())) {
 					log.info("对分期合同进行二次下载,合同id:{}", orderContractInfo.getTsContractId());
-					 downloadTsPdf(orderContractInfo.getTsContractId());
+					downloadTsPdf(orderContractInfo.getTsContractId());
 				}
 			}
 		}
@@ -385,7 +400,7 @@ public class ContractDownLoadManager {
 				//AP合同id非空
 				if (StringUtils.isNotEmpty(orderContractInfo.getApContractId())) {
 					log.info("对转让合同进行二次下载,合同id为{}", orderContractInfo.getApContractId());
-					 downloadApPdf(orderContractInfo.getApContractId());
+					downloadApPdf(orderContractInfo.getApContractId());
 				}
 			}
 		}
