@@ -353,7 +353,9 @@ public class PayNotifyManager {
 			log.info("当该还款订单支付成功后，调信贷更新还款计划及借据");
 			updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
 			//源支付订单放款成功则通知信贷
-			if(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(ordPay.getFunderPayStatus())){
+			log.info("查询源支付订单");
+			OrderLogPay oriPay = orderLogPayService.getById(ordPay.getRepayOriOrderId());
+			if(null != oriPay && FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(oriPay.getFunderPayStatus())){
 				updatePaymentPlanReqDto.setLoanStatus("Y");//放款通知状态
 			}
 			log.info("调信贷中心更新借据及还款计划入参：{}",updatePaymentPlanReqDto);
