@@ -839,6 +839,7 @@ public class OrderContractFlowManager {
 		}
 
 		groupValues.put("order_pay_adjust_amt", convertMoney(dto.getOrderLogPay().getOrderPayAmt().add(dto.getOrderLogPay().getOrderSumAjustAmt())));
+		groupValues.put("order_pay_adjust_amt_upper", convertMoneyRt(dto.getOrderLogPay().getOrderPayAmt().add(dto.getOrderLogPay().getOrderSumAjustAmt())));
 
 		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));
 		groupValues.put("sys_date_y", sysDateJson.get("y"));
