@@ -120,7 +120,7 @@ public class EntEsealManager {
 			ElecAcctQueryRespDto elecAcctQueryRespDto = ConvertUtils.convertData(queryElecAcct.getData(),ElecAcctQueryRespDto.class);
 
 			entEsealQueryRespDto.setAcctNo(elecAcctQueryRespDto.getOutUserId());//收款用户 ID
-			entEsealQueryRespDto.setAcctName(elecAcctQueryRespDto.getAcctName());
+			entEsealQueryRespDto.setAcctName(coreOrganResultDto.getUserName());
 
 			//查询客服电话
 			QueryWrapper serviceQuery = new QueryWrapper();
