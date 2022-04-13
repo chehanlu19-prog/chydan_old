@@ -21,7 +21,9 @@
             :key="item"
             :class="{
               'is-disabled': computeMoreThanToday(selectYear + '-' + item),
+              'is-checked': checkedMonth === item,
             }"
+            @click="handlerCheckedMonth(item)"
           >
             <div class="val">{{ item }}月</div>
             <div class="btn" v-if="loading === false">
@@ -68,6 +70,7 @@ export default {
       dataList: [],
       loading: false,
       tempUrl: "/recon/reconciliation/checkAcctFile/downLoad",
+      checkedMonth: 1,
     };
   },
   watch: {
@@ -95,6 +98,9 @@ export default {
     this.selectedDate = new Date();
   },
   methods: {
+    handlerCheckedMonth(item) {
+      this.checkedMonth = item;
+    },
     getBillStatus(selectYear, item) {
       if (
         this.dataListObj[selectYear + "" + this.getTwo(item)] &&
@@ -153,11 +159,21 @@ export default {
           this.dataList.forEach((item) => {
             this.dataListObj[item.billDate] = item;
           });
+          this.getCheckedMonth();
           this.loading = false;
         })
         .catch(() => {
           this.loading = false;
         });
+    },
+    getCheckedMonth() {
+      let y = this.selectedDate.getFullYear();
+      let nowy = new Date().getFullYear();
+      if (nowy === y) {
+        this.checkedMonth = new Date().getMonth() + 1;
+      } else {
+        this.checkedMonth = 1;
+      }
     },
     handleDownload(row) {
       this.downBlobFile(
@@ -198,6 +214,9 @@ export default {
         text-align: center;
         height: 80px;
         &:hover {
+          background-color: #f2f8fe;
+        }
+        &.is-checked {
           background-color: #f2f8fe;
         }
         .val {
