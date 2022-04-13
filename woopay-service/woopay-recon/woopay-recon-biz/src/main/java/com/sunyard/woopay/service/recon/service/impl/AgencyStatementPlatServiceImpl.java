@@ -70,6 +70,9 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 	private ReOrderDtlLogMapper reOrderDtlLogMapper;
 
 	@Autowired
+	private ReOrderDtlLogService reOrderDtlLogService;
+
+	@Autowired
 	private SendMessageNotify sendMessageNotify;
 
 	@Autowired
@@ -166,7 +169,10 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					if ("02".equals(dtlLog.getOrderType())) {
 						OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());
 						platLists.add(logPay.getOutOrderId() != null ? logPay.getOutOrderId() : "");
-					} else {
+					} else if("03".equals(dtlLog.getOrderType())){
+						ReOrderDtlLog reOrderDtlLog = reOrderDtlLogService.getById(dtlLog.getPrntOrderId());
+						platLists.add(reOrderDtlLog.getOutOrderId() !=null ? reOrderDtlLog.getOutOrderId() : "");
+					}else {
 						String outOrderId = dtlLog.getOutOrderId() != null ? dtlLog.getOutOrderId() : "";
 						platLists.add(outOrderId);
 					}
@@ -211,7 +217,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 							platLists.add("失败");
 						}
 					}else if("03".equals(dtlLog.getOrderType())){
-						if ("3".equals(dtlLog.getTxnStatus())) {
+						if ("3".equals(dtlLog.getTxnStatus()) || "7".equals(dtlLog.getTxnStatus()) || "6".equals(dtlLog.getTxnStatus())) {
 							platLists.add("成功");
 						}else{
 							platLists.add("失败");
