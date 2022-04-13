@@ -40,7 +40,7 @@ public class MonthStatementSchedule {
 			String organId = readTime(param, "organId");
 			billMonth = readTime(param, "billMonth");
 			if(StringUtils.isEmpty(billMonth)){
-			    billMonth = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMM"));
+			    billMonth = LocalDate.now().minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMM"));
             }
             monthStatementManager.generateStatement(organId, billMonth);
 		} catch (Exception e){

@@ -194,6 +194,7 @@ public class FrontManagerReconController {
 	 * @param bizContent 请求参数
 	 * @return
 	 */
+//	@Inner(false)
 	@ApiOperation(value = "分页查询平台对账单列表", notes = "分页查询平台对账单列表")
 	@GetMapping("/platCheckAcctList/queryPage" )
 	@PreAuthorize("@pms.hasPermission('recon_reorganbillfilelog_view')" )

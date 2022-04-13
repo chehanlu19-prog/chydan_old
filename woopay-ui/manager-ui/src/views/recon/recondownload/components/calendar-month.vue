@@ -243,5 +243,8 @@ export default {
   .is-disabled {
     color: #c0c4cc;
   }
+  .is-checked {
+    color: #c0c4cc;
+  }
 }
 </style>
