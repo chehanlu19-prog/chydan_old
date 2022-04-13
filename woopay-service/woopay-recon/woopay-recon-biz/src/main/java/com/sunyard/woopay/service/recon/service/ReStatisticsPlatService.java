@@ -30,4 +30,6 @@ import com.sunyard.woopay.data.entity.ReStatisticsPlat;
 public interface ReStatisticsPlatService extends IService<ReStatisticsPlat> {
 
 	R statisticalPlat(String billDate) throws Exception;
+
+	ReStatisticsPlat collectFeeAmt(String organId, String startBillDate, String endBillDate);
 }
