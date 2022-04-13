@@ -393,7 +393,7 @@ public class ContractDownLoadManager {
 	@Async()
 	public void downContractAgain(OrderContractInfo orderContractInfo) {
 		//TS合同文件未下载
-		if (!ContractDownladTypeEnums.DOWN_SUCCESS.equals(orderContractInfo.getTsDownloadType())) {
+		if (!ContractDownladTypeEnums.DOWN_SUCCESS.getCode().equals(orderContractInfo.getTsDownloadType())) {
 			//Ts合同锁定状态
 			if (ContractStatusEnum.DOWNLOADED_CONTRACT.getCode().equalsIgnoreCase(orderContractInfo.getTsContractStatus())) {
 				//ts合同id非空
@@ -405,7 +405,7 @@ public class ContractDownLoadManager {
 		}
 
 		//AP合同文件未下载
-		if (!ContractDownladTypeEnums.DOWN_SUCCESS.equals(orderContractInfo.getApDownloadType())) {
+		if (!ContractDownladTypeEnums.DOWN_SUCCESS.getCode().equals(orderContractInfo.getApDownloadType())) {
 			//AP合同锁定状态
 			if (ContractStatusEnum.DOWNLOADED_CONTRACT.getCode().equalsIgnoreCase(orderContractInfo.getApContractStatus())) {
 				//AP合同id非空

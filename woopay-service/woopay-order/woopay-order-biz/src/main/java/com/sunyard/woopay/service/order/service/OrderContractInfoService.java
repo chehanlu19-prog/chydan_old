@@ -62,6 +62,7 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	/**
 	 * 根据合同id修改和文件下载状态
+	 *
 	 * @param orderContractFileDto
 	 * @return
 	 */
@@ -71,6 +72,7 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 
 	/**
 	 * 根据订单号，用户号查询合同对象信息
+	 *
 	 * @param orderId
 	 * @param customerId
 	 * @return
@@ -82,6 +84,6 @@ public interface OrderContractInfoService extends IService<OrderContractInfo> {
 	 * @param id
 	 * @param cName
 	 */
-	void updateCustomName(Long id,String cName);
+	void updateCustomName(Long id, String cName);
 
 }
