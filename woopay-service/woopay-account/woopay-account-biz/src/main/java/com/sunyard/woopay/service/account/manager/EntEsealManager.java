@@ -34,6 +34,7 @@ import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
@@ -89,6 +90,7 @@ public class EntEsealManager {
 	 * @param reqDto
 	 * @return
 	 */
+	@Klock(keys = {"#reqDto.userId"})
 	public R<EntEsealQueryRespDto> entEsealQuery(EntEsealQueryReqDto reqDto){
 		try{
 			EntEsealQueryRespDto entEsealQueryRespDto = new EntEsealQueryRespDto();
