@@ -20,6 +20,9 @@ public class UpdatePaymentPlanReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value="还款计划列表")
 	private List<RepayPlanList> repayPlanList;
 
+	@ApiModelProperty(value="放款状态")
+	private String loanStatus;
+
 	@Data
 	public static class RepayPlanList implements ApiReqContentDto{
 

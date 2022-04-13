@@ -352,14 +352,22 @@ public class PayNotifyManager {
 		if(flag && null != repayPlanList && repayPlanList.size()>0){
 			log.info("当该还款订单支付成功后，调信贷更新还款计划及借据");
 			updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
+			//源支付订单放款成功则通知信贷
+			if(FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(ordPay.getFunderPayStatus())){
+				updatePaymentPlanReqDto.setLoanStatus("Y");//放款通知状态
+			}
 			log.info("调信贷中心更新借据及还款计划入参：{}",updatePaymentPlanReqDto);
 			R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto,SecurityConstants.FROM_IN);
 			log.info("调信贷中心更新借据及还款计划出参：{}",res);
 			if(res.isSuccess()){
 				//根据调信贷中心更新借据及还款计划结果更新其调信贷中心更新借据及还款计划结果标志
-				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode());
+				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode(),null);
+				//还款通知资方成功 更新还款通知状态
+				if(null != res.getData()){
+					orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,null,RepayNotifyStatusEnum.NOTIFIED.getCode());
+				}
 			}else{
-				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode());
+				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode(),null);
 				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
 		}

@@ -342,15 +342,6 @@ public class NotifyManager {
 			if(null == crIouInfo){
 				throw new CreditException(CreditError.NOT_FUND_IOU_INFO);
 			}
-			//恢复额度
-//			QuotaChangeReqDto quotaChangeReqDto = new QuotaChangeReqDto();
-//			quotaChangeReqDto.setMerchantId(crIouInfo.getMerchantId());
-//			quotaChangeReqDto.setChangeType("03");
-//			quotaChangeReqDto.setChangeAmout(new BigDecimal(reqDto.getRefundAmt()));
-//			R result = creditQuotaManager.quotaChange(quotaChangeReqDto);
-//			if(result.isFail()){
-//				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
-//			}
 			//更新借据状态 -6退款成功
 			updateCrIouInfo(reqDto.getOrderId(),CreditBillStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getGalleryOrderId());
 			if(!mchRefundNotifyFunder(crIouInfo,reqDto)){
@@ -404,6 +395,7 @@ public class NotifyManager {
 	public R repaymentPlanUpdate(UpdatePaymentPlanReqDto reqDto){
 		try {
 			log.info("还款时更新还款计划入参{}"+reqDto);
+			ResultRespDto respDto = new ResultRespDto();
 			for(UpdatePaymentPlanReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
 				//根据还款计划编号查询还款计划
 				CrRepaymentPlan crRepaymentPlanQuery = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
@@ -479,7 +471,14 @@ public class NotifyManager {
 				}
 			}
 			//还款通知资方
-//			repaymentNotify(reqDto,true);
+			if(StringUtils.isNotEmpty(reqDto.getLoanStatus())){
+				R notifyRes = repaymentNotify(reqDto);
+				if(notifyRes.isSuccess()){
+					respDto.setResult("S");
+					respDto.setResultMsg("还款通知资方成功");
+					return R.ok(respDto);
+				}
+			}
 			return R.ok();
 		} catch (Exception e) {
 			log.info("更新还款计划异常", e);
@@ -514,7 +513,7 @@ public class NotifyManager {
 
 				RepaymentPlanListDto repayPlanListDto = new RepaymentPlanListDto();
 				BeanUtils.copyProperties(crRepaymentPlanQuery,repayPlanListDto);
-				repayPlanListDto.setGalleryOrderId(crRepaymentPlanQuery.getGalleryId());
+				repayPlanListDto.setGalleryOrderId(repayPlan.getGalleryOrderId());
 				repayPlanListDto.setBorrowDate(iouInfo.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 				repayPlanListDto.setPlanRepayDate(crRepaymentPlanQuery.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 				repayPlanListDto.setPlanRepayAmt(crRepaymentPlanQuery.getPlanRepayAmt().toString());

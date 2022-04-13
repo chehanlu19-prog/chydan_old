@@ -95,19 +95,17 @@ public class RefundSplitSchedule {
 						BigDecimal applyAmount = BigDecimal.ZERO;
 						//遍历 需要退款分账的退款订单 计算总还款金额
 						for (OrderLogRefund subRepayRefundOrder: repayRefundOrderList) {
-							if(!RefundApplyStatusEnum.APPLYED.getCode().equals(orderLogRefund.getRefundApplyStatus())){
-								log.info("查询源还款订单是否还款通知资方成功");
-								OrderLogPay oriPay = orderLogPayService.getById(subRepayRefundOrder.getRefundOriOrderId());
-								if(null == oriPay){
-									flag = false;
-									log.error("查询还款源支付订单失败");
-									continue;
-								}
-								if(RepayNotifyStatusEnum.NO_NOTIFY.getCode().equals(oriPay.getRepayNotifyStatus())){
-									flag = false;
-									log.info("该还款订单还未通知资方还款成功，等待通知成功后处理");
-									continue;
-								}
+							log.info("查询源还款订单是否还款通知资方成功");
+							OrderLogPay oriPay = orderLogPayService.getById(subRepayRefundOrder.getRefundOriOrderId());
+							if(null == oriPay){
+								flag = false;
+								log.error("查询还款源支付订单失败");
+								continue;
+							}
+							if(RepayNotifyStatusEnum.NO_NOTIFY.getCode().equals(oriPay.getRepayNotifyStatus())){
+								flag = false;
+								log.info("该还款订单还未通知资方还款成功，等待通知成功后处理");
+								continue;
 							}
 							applyAmount = applyAmount.add(subRepayRefundOrder.getOrderSumAmt());
 						}
