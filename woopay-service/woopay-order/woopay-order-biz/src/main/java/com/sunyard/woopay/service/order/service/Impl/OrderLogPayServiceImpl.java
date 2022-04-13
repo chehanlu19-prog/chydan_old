@@ -403,10 +403,15 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
     }
 
     @Override
-    public void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag) {
+    public void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag,String repaynotifyStatus) {
         for (OrderLogPay orderLogPay : repaymentPlanUpdateOrders) {
             OrderLogPay ordPay = new OrderLogPay();
-            ordPay.setReserve1(flag);
+            if(StringUtils.isNotEmpty(flag)){
+				ordPay.setReserve1(flag);
+			}
+            if(StringUtils.isNotEmpty(repaynotifyStatus)){
+				ordPay.setRepayNotifyStatus(repaynotifyStatus);
+			}
             ordPay.setOrderId(orderLogPay.getOrderId());
             baseMapper.updateById(ordPay);
         }

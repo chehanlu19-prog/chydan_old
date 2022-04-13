@@ -63,7 +63,7 @@ public class UpdateRepaymentPlanSchedule {
 		R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto, SecurityConstants.FROM_IN);
 		if(res.isSuccess()){
 			//根据调信贷中心更新借据及还款计划结果更新其调信贷中心更新借据及还款计划结果标志
-			orderLogPayService.updateRepaymentPlanUpdateFlag(orderLogPays,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode());
+			orderLogPayService.updateRepaymentPlanUpdateFlag(orderLogPays,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode(),null);
 			log.info("===========================>调信贷中心更新借据及还款计划成功！");
 		}else{
 			log.error("===========================>调信贷中心更新借据及还款计划失败！");
