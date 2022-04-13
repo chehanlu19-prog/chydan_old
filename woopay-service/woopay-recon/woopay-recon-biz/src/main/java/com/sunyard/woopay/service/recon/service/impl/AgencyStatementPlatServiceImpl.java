@@ -170,7 +170,9 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 						OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());
 						platLists.add(logPay.getOutOrderId() != null ? logPay.getOutOrderId() : "");
 					} else if("03".equals(dtlLog.getOrderType())){
-						ReOrderDtlLog reOrderDtlLog = reOrderDtlLogService.getById(dtlLog.getPrntOrderId());
+						QueryWrapper wrapper1 = new QueryWrapper();
+						wrapper1.eq("order_id",dtlLog.getPrntOrderId());
+						ReOrderDtlLog reOrderDtlLog = reOrderDtlLogService.getOne(wrapper1);
 						platLists.add(reOrderDtlLog.getOutOrderId() !=null ? reOrderDtlLog.getOutOrderId() : "");
 					}else {
 						String outOrderId = dtlLog.getOutOrderId() != null ? dtlLog.getOutOrderId() : "";
