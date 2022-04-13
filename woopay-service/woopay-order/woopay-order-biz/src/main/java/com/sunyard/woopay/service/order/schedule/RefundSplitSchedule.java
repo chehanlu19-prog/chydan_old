@@ -97,12 +97,7 @@ public class RefundSplitSchedule {
 						for (OrderLogRefund subRepayRefundOrder: repayRefundOrderList) {
 							log.info("查询源还款订单是否还款通知资方成功");
 							OrderLogPay oriPay = orderLogPayService.getById(subRepayRefundOrder.getRefundOriOrderId());
-							if(null == oriPay){
-								flag = false;
-								log.error("查询还款源支付订单失败");
-								continue;
-							}
-							if(RepayNotifyStatusEnum.NO_NOTIFY.getCode().equals(oriPay.getRepayNotifyStatus())){
+							if(null != oriPay && RepayNotifyStatusEnum.NO_NOTIFY.getCode().equals(oriPay.getRepayNotifyStatus())){
 								flag = false;
 								log.info("该还款订单还未通知资方还款成功，等待通知成功后处理");
 								continue;
