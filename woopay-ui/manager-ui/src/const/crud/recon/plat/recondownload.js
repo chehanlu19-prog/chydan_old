@@ -74,11 +74,11 @@ export const tableOption = {
       "label": "收单手续费退款金额",
       "prop": "acqRefundFee",
       "span": 12
-    },{
+    }/* ,{
       "label": "收单手续费支付金额",
       "prop": "acqPayFee",
       "span": 12
-    },{
+    } */,{
       "label": "中金通道费退款金额",
       "prop": "galleryRefundFee",
       "span": 12

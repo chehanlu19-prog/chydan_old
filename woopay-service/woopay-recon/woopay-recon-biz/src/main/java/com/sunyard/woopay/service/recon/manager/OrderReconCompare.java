@@ -296,6 +296,7 @@ public class OrderReconCompare {
         BigDecimal totalGalleryActualFeeAmt = BigDecimal.ZERO;
         // 平台营销金额
         BigDecimal totalPlatMktFeeAmt = BigDecimal.ZERO;
+
         for(ReOrderPlatSubPo reOrderPlatSubPo : reOrderPlatSubPos){
             // 通道实收手续费
             BigDecimal galleryActualFeeAmt = BigDecimal.ZERO;
@@ -354,8 +355,9 @@ public class OrderReconCompare {
                                 // 平台优惠
                                 reOrderDtlLog.setPlatMktAmt(orderLogAdjust.getAdjustMktAmt());
                                 reOrderDtlLog.setPlatMktStatus(orderLogAdjust.getAdjustAcctStatus());
-                                String platMktAmt = orderLogAdjust.getAdjustMktAmt()==null?"0":orderLogAdjust.getAdjustMktAmt();
-                                totalPlatMktFeeAmt = totalPlatMktFeeAmt.add(new BigDecimal(platMktAmt));
+                                if(StringUtils.isNotEmpty(orderLogAdjust.getAdjustMktAmt())){
+                                    totalPlatMktFeeAmt = totalPlatMktFeeAmt.add(new BigDecimal(orderLogAdjust.getAdjustMktAmt()));
+                                }
                             }
                         }
                     }
@@ -381,8 +383,10 @@ public class OrderReconCompare {
                             orderReconErrDto = compare(orderReconDto, reGalleryPlatDataList1.get(0));
                             // 通道手续费
                             if(StringUtils.equals(orderReconDto.getFeeType(),"99")){
-                                galleryActualFeeAmt = reGalleryPlatDataList1.get(0).getGalleryActualFeeAmt();
-                                totalGalleryActualFeeAmt = totalGalleryActualFeeAmt.add(galleryActualFeeAmt);
+                                if(null != reGalleryPlatDataList1.get(0).getGalleryActualFeeAmt()){
+                                    galleryActualFeeAmt = reGalleryPlatDataList1.get(0).getGalleryActualFeeAmt();
+                                    totalGalleryActualFeeAmt = totalGalleryActualFeeAmt.add(galleryActualFeeAmt);
+                                }
                             }
                         }
                     }
