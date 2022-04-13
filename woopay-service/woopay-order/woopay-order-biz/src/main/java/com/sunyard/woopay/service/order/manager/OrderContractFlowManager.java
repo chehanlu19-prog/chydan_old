@@ -837,6 +837,9 @@ public class OrderContractFlowManager {
 		if (dto.getOrderLogPay().getOrderPayAmt() != null) {
 			templateValues.put("t_funder_pay_amt2_upper", convertMoneyRt(dto.getOrderLogPay().getFunderPayAmt()));
 		}
+
+		groupValues.put("order_pay_adjust_amt", convertMoney(dto.getOrderLogPay().getOrderPayAmt().add(dto.getOrderLogPay().getOrderSumAjustAmt())));
+
 		JSONObject sysDateJson = getYMD(DateUtils.getDateTime(DateUtils.FORMAT_YYYYMMDD));
 		groupValues.put("sys_date_y", sysDateJson.get("y"));
 		groupValues.put("sys_date_m", sysDateJson.get("m"));
@@ -873,6 +876,8 @@ public class OrderContractFlowManager {
 		groupValues.put("order_pay_amt", convertMoney(dto.getOrderLogPay().getOrderPayAmt()));
 
 		groupValues.put("funder_pay_amt", convertMoney(dto.getOrderLogPay().getFunderPayAmt()));
+
+		groupValues.put("order_pay_adjust_amt", convertMoney(dto.getOrderLogPay().getOrderPayAmt().add(dto.getOrderLogPay().getOrderSumAjustAmt())));
 
 		String stageDelay = getStageDelay(dto);
 		templateValues.put("a_s_date", stageDelay);
@@ -962,11 +967,6 @@ public class OrderContractFlowManager {
 				for (int i = 0; i < stageInfoJson.size(); i++) {
 					JSONObject varJson = (JSONObject) stageInfoJson.get(i);
 					if (varJson != null) {
-						if (i == 0) {
-							//设置每期付款金额，大写
-							templateValues.put("c_stage_pay_amt", convertMoney(varJson.getString("planRepayAmt")));
-							templateValues.put("c_stage_pay_amt_upper", convertMoneyRt(new BigDecimal(varJson.getString("planRepayAmt"))));
-						}
 						if (i > 0) {
 							// 设置每期的数据
 							String planRepayDate = (String) varJson.get("planRepayDate");
@@ -978,6 +978,9 @@ public class OrderContractFlowManager {
 							}
 						}
 						if (i == 3) {
+							//设置每期付款金额，大写
+							templateValues.put("c_stage_pay_amt", convertMoney(varJson.getString("planRepayAmt")));
+							templateValues.put("c_stage_pay_amt_upper", convertMoneyRt(new BigDecimal(varJson.getString("planRepayAmt"))));
 							String planRepayDate = (String) varJson.get("planRepayDate");
 							templateValues.put("t_s_date", DateUtils.yyMMddToyy_MM_dd(planRepayDate));
 						}
