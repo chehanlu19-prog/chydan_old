@@ -93,4 +93,6 @@ public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 	List<ReOrderDtlLog> findFundReOrderDtlLog(@Param("funderId") String funderId, @Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
 
 	List<ReOrderDtlLog> findMchReOrderDtlLog(@Param("merchantId") String merchantId, @Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
+
+	List<ReOrderDtlLog> findMonthReOrderDtlLogByPalt(@Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
 }
