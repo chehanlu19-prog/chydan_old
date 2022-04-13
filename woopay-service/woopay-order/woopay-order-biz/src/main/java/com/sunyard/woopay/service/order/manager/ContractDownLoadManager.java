@@ -307,11 +307,14 @@ public class ContractDownLoadManager {
 						String apValidDateStr = df.format(apValidDate);
 						if (StringUtils.isNotEmpty(contractInfo.getApContractName())) {
 							fileName = contractInfo.getApContractName() + ".pdf";
+							log.info("保存到oss服务器上的合同名:{}", fileName);
+							return fileName;
 						} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
 							fileName = ContractTypeEnums.APPROVAL_SHEET.getMsg() + "-" + contractInfo.getOrderId() + "-" + apValidDateStr + ".pdf";
+							log.info("保存到oss服务器上的合同名:{}", fileName);
+							return fileName;
 						} else {
 							log.error("转让合同名称没有生成,无法从上上签下载合同文件");
-							return null;
 						}
 					}
 				} else {
@@ -322,17 +325,19 @@ public class ContractDownLoadManager {
 						String tsValidDateStr = df.format(tsValidDate);
 						if (StringUtils.isNotEmpty(contractInfo.getTsContractName())) {
 							fileName = contractInfo.getTsContractName() + ".pdf";
+							log.info("保存到oss服务器上的合同名:{}", fileName);
+							return fileName;
 						} else if (StringUtils.isNotEmpty(contractInfo.getOrderId())) {
 							fileName = ContractTypeEnums.INSTALL_CONTRACT.getMsg() + "-" + contractInfo.getOrderId() + "-" + tsValidDateStr + ".pdf";
+							log.info("保存到oss服务器上的合同名:{}", fileName);
+							return fileName;
 						} else {
 							log.error("分期合同名称没有生成,无法从上上签下载分期合同文件");
-							return null;
 						}
 					}
 
 				}
-				log.info("保存到oss服务器上的合同名:{}", fileName);
-				return fileName;
+
 			}
 		}
 		return null;
