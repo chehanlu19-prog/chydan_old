@@ -285,6 +285,7 @@ public class PayNotifyManager {
 	public void repayResultHandle(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
 		//父单支付成功标志
 		boolean flag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode());
+		boolean loanSucc = true;//源支付单放款成功标志
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		/*if(!flag){
 			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
@@ -337,10 +338,17 @@ public class PayNotifyManager {
 					repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
 					repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
 					repayPlan.setRepayOrderId(orderLogPay.getOrderId());
+					repayPlan.setTransTime(updatePayOrder.getTradingDate()+updatePayOrder.getTradingTime());
 					repayPlanList.add(repayPlan);
 					//临时存放通道支付流水号
 					orderLogPay.setReserve2(reqDto.getGalleryPayNo());
 					repaymentPlanUpdateOrders.add(updatePayOrder);
+
+					log.info("查询源支付订单");
+					OrderLogPay oriPay = orderLogPayService.getById(orderLogPay.getRepayOriOrderId());
+					if(null == oriPay || !FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(oriPay.getFunderPayStatus())){
+						loanSucc = false;
+					}
 				}
 				//若存在营销，调小程序：订单支付成功通知接口
 				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
@@ -353,9 +361,7 @@ public class PayNotifyManager {
 			log.info("当该还款订单支付成功后，调信贷更新还款计划及借据");
 			updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
 			//源支付订单放款成功则通知信贷
-			log.info("查询源支付订单");
-			OrderLogPay oriPay = orderLogPayService.getById(ordPay.getRepayOriOrderId());
-			if(null != oriPay && FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(oriPay.getFunderPayStatus())){
+			if(loanSucc){
 				updatePaymentPlanReqDto.setLoanStatus("Y");//放款通知状态
 			}
 			log.info("调信贷中心更新借据及还款计划入参：{}",updatePaymentPlanReqDto);
