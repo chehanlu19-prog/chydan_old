@@ -385,11 +385,7 @@ public class MonthStatementManager {
             //汇总
             List<String> platLists = new ArrayList<>();
             // 查询平台汇总统计金额
-            QueryWrapper mchQuery3 = new QueryWrapper();
-            mchQuery3.eq("organ_id",coreOrganInfo.getOrganId());
-            mchQuery3.ge("bill_date", startBillDate);
-            mchQuery3.le("bill_date", endBillDate);
-            ReStatisticsPlat reStatisticsPlat = reStatisticsPlatService.getOne(mchQuery3);
+            ReStatisticsPlat reStatisticsPlat = reStatisticsPlatService.collectFeeAmt(coreOrganInfo.getOrganId(),startBillDate,endBillDate);
             if(reStatisticsPlat == null){
                 throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_PLAT_FAILD);
             }
