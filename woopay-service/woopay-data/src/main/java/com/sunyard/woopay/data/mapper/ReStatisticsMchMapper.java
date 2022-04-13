@@ -64,4 +64,6 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
 
 	TransReportRespDto calcFeeAmt(@Param("bizContent")ReOrganFileLogReqDto bizContent);
+
+	ReStatisticsMch collectFeeAmt(@Param("storeId")String storeId,@Param("startBillDate") String startBillDate,@Param("endBillDate") String endBillDate);
 }
