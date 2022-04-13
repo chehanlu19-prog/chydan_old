@@ -80,7 +80,10 @@
             sum(IFNULL(one_refund_amt, 0)) as one_refund_amt,
             sum(IFNULL(repay_refund_amt, 0)) as repay_refund_amt,
             sum(IFNULL(acq_refund_fee, 0)) as acq_refund_fee,
-            sum(IFNULL(gallery_refund_fee, 0)) as gallery_refund_fee
+            sum(IFNULL(acq_pay_fee, 0)) as acq_pay_fee,
+            sum(IFNULL(gallery_refund_fee, 0)) as gallery_refund_fee,
+            sum(IFNULL(gallery_pay_fee, 0)) as gallery_pay_fee,
+            sum(IFNULL(plat_mkt_amt, 0)) as plat_mkt_amt
 
             FROM re_statistics_plat
             where BILL_DATE &gt;= #{startBillDate} and BILL_DATE &lt;= #{endBillDate} and ORGAN_ID = #{organId}

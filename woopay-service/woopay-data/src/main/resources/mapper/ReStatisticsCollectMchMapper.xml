@@ -47,7 +47,7 @@
 
       <!--统计商户当日实收（结算金额）-->
       <select id="calcInAmt" resultMap="collectionPoMap" parameterType="map">
-            SELECT count(1) as COUNT, sum(IFNULL(settle_amt, 0)) as SUM_AMT FROM re_statistics_collect_mch where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
+            SELECT count(1) as COUNT, IFNULL(sum(settle_amt), 0) as SUM_AMT FROM re_statistics_collect_mch where BILL_DATE = #{billDate} and ORGAN_ID = #{organId}
       </select>
 
     <!--交易统计-->

@@ -215,7 +215,6 @@ public class MonthStatementManager {
             FileOutputStream fos2 = new FileOutputStream(zipFile);
             ZipUtil.toZip(fileList,fos2);
             //上传
-            DateTimeFormatter smf1 = DateTimeFormatter.ofPattern("yyyyMMdd");
             boolean flag = ossService.upload(zipFileName, zipFile);
             if(!flag){
                 ReBillRecordLog reBillRecordLog = new ReBillRecordLog();
@@ -240,7 +239,7 @@ public class MonthStatementManager {
             reBillRecordLogService.save(reBillRecordLog);
 
             //插入机构对账单文件表
-            insertPlatReOrganBillFileLog(coreOrganInfo, billMonth, zipFileName);
+            insertPlatReOrganBillFileLog(coreOrganInfo, billMonth, zipFileName, reStatisticsPlat);
             log.info("平台月度对账单生成结束!!!!");
         } catch (Exception e) {
             log.error("生成平台月度对账单失败，业务处理失败：", e);
@@ -275,18 +274,24 @@ public class MonthStatementManager {
         return tempfile;
     }
 
-    private void insertPlatReOrganBillFileLog(CoreOrganInfo orderDtlLog,String billDate,String zipFileName){
+    @Transactional(rollbackFor = Exception.class)
+    private void insertPlatReOrganBillFileLog(CoreOrganInfo coreOrganInfo,String billDate,String zipFileName, ReStatisticsPlat reStatisticsPlat){
         LocalDate reconDay = LocalDate.now();
         DateTimeFormatter dtfs = DateTimeFormatter.ofPattern("yyyyMMdd");
         ReOrganBillFileLog robFLog = new ReOrganBillFileLog();
         robFLog.setBillId(sequence.nextNo());
-        robFLog.setOrganId(orderDtlLog.getOrganId());
-        robFLog.setOrganType(orderDtlLog.getType());
+        robFLog.setOrganId(coreOrganInfo.getOrganId());
+        robFLog.setOrganType(coreOrganInfo.getType());
         robFLog.setFileType("02");
         robFLog.setBillDate(billDate);
         robFLog.setGenerateDate(dtfs.format(reconDay));
         robFLog.setBillFileName(zipFileName);
         reOrganBillFileLogMapper.insert(robFLog);
+
+        reStatisticsPlat.setPlatDataId(sequence.nextNo());
+        reStatisticsPlat.setOrganId(coreOrganInfo.getOrganId());
+        reStatisticsPlat.setBillDate(billDate);
+        reStatisticsPlatService.save(reStatisticsPlat);
     }
 
     /**
