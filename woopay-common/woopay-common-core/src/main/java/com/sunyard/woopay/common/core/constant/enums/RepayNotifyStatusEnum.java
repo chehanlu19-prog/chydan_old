@@ -10,8 +10,8 @@ import java.util.Map;
  */
 public enum RepayNotifyStatusEnum implements EnumAware {
 
-    NO_NOTIFY("0", "未通知"),
-	NOTIFIED("1", "已通知");
+    NO_NOTIFY("00", "未通知"),
+	NOTIFIED("01", "已通知");
 
     private String code;
     private String msg;

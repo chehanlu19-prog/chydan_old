@@ -88,11 +88,24 @@ public class RefundSplitSchedule {
 					refundQueryWrapper.eq("REFUND_TYPE", RefundTypeEnum.REFUND.getCode());
 					List<OrderLogRefund> repayRefundOrderList = orderLogRefundService.list(refundQueryWrapper);
 					log.info("repayRefundOrderList:{}",repayRefundOrderList);
-					if(!repayRefundOrderList.isEmpty()){
+					//当退款有还款订单 && 还款订单未做向资方申请退款
+					if(!repayRefundOrderList.isEmpty() && RefundApplyStatusEnum.NO_APPLY.getCode().equals(orderLogRefund.getRefundApplyStatus())){
+						boolean flag = true;
+						//查询源还款订单是否还款通知资方成功
 						BigDecimal applyAmount = BigDecimal.ZERO;
 						//遍历 需要退款分账的退款订单 计算总还款金额
 						for (OrderLogRefund subRepayRefundOrder: repayRefundOrderList) {
+							log.info("查询源还款订单是否还款通知资方成功");
+							OrderLogPay oriPay = orderLogPayService.getById(subRepayRefundOrder.getRefundOriOrderId());
+							if(null != oriPay && RepayNotifyStatusEnum.NO_NOTIFY.getCode().equals(oriPay.getRepayNotifyStatus())){
+								flag = false;
+								log.info("该还款订单还未通知资方还款成功，等待通知成功后处理");
+								continue;
+							}
 							applyAmount = applyAmount.add(subRepayRefundOrder.getOrderSumAmt());
+						}
+						if(!flag){
+							continue;
 						}
 						CustRefundApplyReqDto custRefundApplyReqDto = new CustRefundApplyReqDto();
 						custRefundApplyReqDto.setOrderId(orderLogRefund.getRefundOriOrderId());
@@ -104,6 +117,11 @@ public class RefundSplitSchedule {
 							log.error("调信贷-客户退款申请失败：{} 退款订单号{} ", result.getMsg(),orderLogRefund.getRefundId());
 							continue;
 						}
+						//更新客户向资方退款申请状态 -已申请
+						OrderLogRefund upApplySts = new OrderLogRefund();
+						upApplySts.setRefundId(orderLogRefund.getRefundId());
+						upApplySts.setRefundApplyStatus(RefundApplyStatusEnum.APPLYED.getCode());
+						orderLogRefundService.updateById(upApplySts);
 					}
 				}else if(RefundTypeEnum.REFUND.getCode().equals(orderLogRefund.getRefundType())){
 					QueryWrapper<OrderLogRefund> refundQueryWrapper = new QueryWrapper<>();

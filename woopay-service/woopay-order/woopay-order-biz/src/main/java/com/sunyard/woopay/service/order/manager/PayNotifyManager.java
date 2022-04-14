@@ -24,6 +24,7 @@ import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.schedule.PayLoanSchedule;
 import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -61,6 +62,9 @@ public class PayNotifyManager {
 
 	@Autowired
 	private AdjustReturnManage adjustReturnManage;
+
+	@Autowired
+	private PayLoanSchedule payLoanSchedule;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
@@ -193,6 +197,9 @@ public class PayNotifyManager {
 				//1 全额无借据、2 未生成、3 已生成
 				creditOrdPay.setIouCreateStatus("3");
 
+				//执行放款
+				log.info("支付成功，借据生成成功，执行放款");
+				payLoanSchedule.payFunderLoan(orderLogPay);
 
 				// 新增：支付成功，生成合同
 				log.info("支付成功，开始签署合同。");
@@ -278,6 +285,7 @@ public class PayNotifyManager {
 	public void repayResultHandle(PayResultnNotifyReqDto reqDto,OrderLogPay ordPay) {
 		//父单支付成功标志
 		boolean flag = reqDto.getOrderStatus().equals(OrderStatusEnum.PAY_SUCCESS.getCode());
+		boolean loanSucc = true;//源支付单放款成功标志
 		OrderLogGallery orderLogGallery = new OrderLogGallery();
 		/*if(!flag){
 			orderLogGallery.setTrxStatus(GalleryOrderStatusEnum.PAY_FAILD.getCode());//3 已支付、4支付失败
@@ -330,10 +338,17 @@ public class PayNotifyManager {
 					repayPlan.setRepayAmt(String.valueOf(orderLogPay.getPayAmt()));
 					repayPlan.setGalleryOrderId(reqDto.getGalleryPayNo());
 					repayPlan.setRepayOrderId(orderLogPay.getOrderId());
+					repayPlan.setTransTime(updatePayOrder.getTradingDate()+updatePayOrder.getTradingTime());
 					repayPlanList.add(repayPlan);
 					//临时存放通道支付流水号
 					orderLogPay.setReserve2(reqDto.getGalleryPayNo());
 					repaymentPlanUpdateOrders.add(updatePayOrder);
+
+					log.info("查询源支付订单");
+					OrderLogPay oriPay = orderLogPayService.getById(orderLogPay.getRepayOriOrderId());
+					if(null == oriPay || !FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(oriPay.getFunderPayStatus())){
+						loanSucc = false;
+					}
 				}
 				//若存在营销，调小程序：订单支付成功通知接口
 				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
@@ -345,14 +360,22 @@ public class PayNotifyManager {
 		if(flag && null != repayPlanList && repayPlanList.size()>0){
 			log.info("当该还款订单支付成功后，调信贷更新还款计划及借据");
 			updatePaymentPlanReqDto.setRepayPlanList(repayPlanList);
+			//源支付订单放款成功则通知信贷
+			if(loanSucc){
+				updatePaymentPlanReqDto.setLoanStatus("Y");//放款通知状态
+			}
 			log.info("调信贷中心更新借据及还款计划入参：{}",updatePaymentPlanReqDto);
 			R res = intoFeign.repaymentPlanUpdate(updatePaymentPlanReqDto,SecurityConstants.FROM_IN);
 			log.info("调信贷中心更新借据及还款计划出参：{}",res);
 			if(res.isSuccess()){
 				//根据调信贷中心更新借据及还款计划结果更新其调信贷中心更新借据及还款计划结果标志
-				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode());
+				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.SUCCESS.getCode(),null);
+				//还款通知资方成功 更新还款通知状态
+				if(null != res.getData()){
+					orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,null,RepayNotifyStatusEnum.NOTIFIED.getCode());
+				}
 			}else{
-				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode());
+				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode(),null);
 				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
 		}

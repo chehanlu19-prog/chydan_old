@@ -86,69 +86,6 @@ public class CompensateSchedule {
 	}
 
 	/**
-	 * 放款通知资方失败 补偿
-	 */
-	@XxlJob("loadNotifyCptHandler")
-	public void loadNotifyCpt(){
-		try {
-			log.info("放款通知资方失败补偿");
-			QueryWrapper ressiueQuery = new QueryWrapper();
-			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
-			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.LOAN_NOTIFY_FUNDER.getCode());
-			ressiueQuery.le("reissue_times",times);
-			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
-			for(CrReissueInfo reissueInfo:reissueInfoList){
-
-				updateReissue(reissueInfo,false);
-				CrIouInfo iouInfo = crIouInfoService.getById(reissueInfo.getOrgnReissueNo());
-				log.info("借据信息{}"+iouInfo);
-				//资方
-				CustLoanNotify custLoanNotify = new CustLoanNotify();
-				BeanUtils.copyProperties(iouInfo,custLoanNotify);
-				custLoanNotify.setOrderId(iouInfo.getPayOrderNo());
-				custLoanNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
-				custLoanNotify.setLoanAmt(iouInfo.getBorrowAmt().toString());
-				//根据借据号查询借据还款计划
-				QueryWrapper wrapperRepay = new QueryWrapper();
-				wrapperRepay.eq("iou_id",iouInfo.getIouId());
-				List<CrRepaymentPlan> crRepaymentPlanList = crRepaymentPlanService.list(wrapperRepay);
-				if(crRepaymentPlanList.size() <= 0 ){
-					throw new CreditException(CreditError.NOT_FUND_REPAYMENT);
-				}
-				List<RepayPlanListDto> repayPlanList = new ArrayList<>();
-				for(CrRepaymentPlan list:crRepaymentPlanList){
-					BeanUtils.copyProperties(list,custLoanNotify);
-					RepayPlanListDto repayPlanListDto = new RepayPlanListDto();
-					BeanUtils.copyProperties(list,repayPlanListDto);
-					repayPlanListDto.setBorrowDate(iouInfo.getBorrowDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-					repayPlanListDto.setPlanRepayDate(list.getPlanRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-					repayPlanListDto.setPlanRepayAmt(String.valueOf(list.getPlanRepayAmt()));
-					repayPlanListDto.setCurrentDay(String.valueOf(list.getCurrentDay()));
-					repayPlanListDto.setOverdueDay(String.valueOf(list.getOverdueDay()));
-					repayPlanListDto.setOverdueAmt(String.valueOf(list.getOverdueAmt()));
-					if("2".equals(list.getRepayStatus())){
-						repayPlanListDto.setActualRepayDate(list.getActualRepayDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-						repayPlanListDto.setActualRepayAmt(list.getActualRepayAmt().toString());
-					}
-					repayPlanList.add(repayPlanListDto);
-				}
-				custLoanNotify.setGalleryOrderId(iouInfo.getGalleryId());
-				custLoanNotify.setRepayPlanList(repayPlanList);
-				log.info("放款通知资方入参：{}",custLoanNotify);
-				FunderInterDto funderInterDto = new FunderInterDto();
-				funderInterDto.setCustLoanNotify(custLoanNotify);
-				ResultRespDto resultRespDto = funderManager.funderInter(funderInterDto);
-				if(null != resultRespDto && "S".equals(resultRespDto.getResult())){
-					updateReissue(reissueInfo,true);
-				}
-			}
-		} catch (Exception e) {
-			log.info("放款通知通知资方失败补偿", e);
-			throw new CreditException("",e.getMessage());
-		}
-	}
-
-	/**
 	 * 客户退款通知资方失败 补偿
 	 */
 	@XxlJob("custRefundNotifyCptHandler")
@@ -231,42 +168,6 @@ public class CompensateSchedule {
 			throw new CreditException("",e.getMessage());
 		}
 	}
-
-	/**
-	 * 还款通知资方补偿
-	 */
-	@XxlJob("repaymentNotifyCptHandler")
-	public void repaymentNotifyCpt(){
-		try {
-			log.info("客户还款通知资方失败补偿");
-			QueryWrapper ressiueQuery = new QueryWrapper();
-			ressiueQuery.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
-			ressiueQuery.eq("reissue_mode",CreditReissueModeEnum.REPAY_NOTIFY_FUNDER.getCode());
-//			ressiueQuery.le("reissue_times",times);
-			List<CrReissueInfo> reissueInfoList = crReissueInfoService.list(ressiueQuery);
-			for(CrReissueInfo reissueInfo:reissueInfoList) {
-				updateReissue(reissueInfo,false);
-				CrRepaymentPlan repaymentPlan = crRepaymentPlanService.getById(reissueInfo.getOrgnReissueNo());
-				UpdatePaymentPlanReqDto  dto = new UpdatePaymentPlanReqDto();
-				List<UpdatePaymentPlanReqDto.RepayPlanList> repayPlanLists = new ArrayList<>();
-				UpdatePaymentPlanReqDto.RepayPlanList repayPlanList = new UpdatePaymentPlanReqDto.RepayPlanList();
-				repayPlanList.setRepayPlanId(repaymentPlan.getRepayPlanId());
-				repayPlanList.setRepayOrderId(repaymentPlan.getRepayOrderId());
-				repayPlanList.setGalleryOrderId(repaymentPlan.getGalleryId());
-				repayPlanList.setRepayAmt(repaymentPlan.getActualRepayAmt().toString());
-				repayPlanLists.add(repayPlanList);
-				dto.setRepayPlanList(repayPlanLists);
-				if(notifyManager.repaymentNotify(dto,false)){
-					updateReissue(reissueInfo,true);
-				}
-			}
-			log.info("客户还款通知资方失败补偿完成");
-		} catch (Exception e) {
-			log.info("客户还款通知资方失败补偿异常", e);
-			throw new CreditException("",e.getMessage());
-		}
-	}
-
 
 	/**
 	 * 还款逾期费用自动跑批
@@ -507,7 +408,6 @@ public class CompensateSchedule {
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
-//			eventParam.setAddress("15216036017");
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
 			map.put("homeAddr",notifyAppletUrl);

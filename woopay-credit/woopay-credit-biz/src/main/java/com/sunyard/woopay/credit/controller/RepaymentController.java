@@ -59,17 +59,6 @@ public class RepaymentController {
 	}
 
 	/**
-	 * 更新借据还款计划
-	 */
-//	@Inner(value = false)
-//	@ApiOperation(value = "更新借据还款计划", notes = "更新借据还款计划")
-//	@PostMapping(value = "/plan/update")
-//	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req) {
-//		log.info("更新借据还款计划请求参数:{}", JSON.toJSON(req));
-//		return notifyManager.repaymentPlanUpdate(req);
-//	}
-
-	/**
 	 * 根据还款计划编号查询还款计划
 	 * @return
 	 */
