@@ -61,10 +61,9 @@ export default {
         billStartDate: "",
         billEndDate: "",
         queryFlag: "01",
-        page: {
-          size: 12,
-          current: 1,
-        },
+        size: 12,
+        current: 1,
+        
       },
       dataListObj: {}, // {'202203':1}
       dataList: [],
