@@ -68,14 +68,11 @@
                 <template slot="refundAmt" slot-scope="scope" >
                     {{scope.row.refundAmt | changePrice}}
                 </template>
-                <template slot="payCnt" slot-scope="scope" >
-                    {{scope.row.payCnt || 0}}笔
+                <template slot="refundOrderCnt" slot-scope="scope" >
+                    {{scope.row.refundOrderCnt || 0}}笔
                 </template>
-                <template slot="refundCnt" slot-scope="scope" >
-                    {{scope.row.refundCnt || 0}}笔
-                </template>
-                <template slot="mktCnt" slot-scope="scope" >
-                    {{scope.row.mktCnt || 0}}笔
+                <template slot="refundSerialCnt" slot-scope="scope" >
+                    {{scope.row.refundSerialCnt || 0}}笔
                 </template>
                 <template slot="mktAmt" slot-scope="scope" >
                     {{(scope.row.mktAmt || 0) | changePrice}}
@@ -162,7 +159,15 @@
                 return arr.join('')
             },
             changeType(){
-                this.searchForm.billDateArr = []
+                // this.searchForm.billDateArr = []
+                this.searchForm = {
+                    fileType:this.searchForm.fileType,
+                    billStartDate:'',
+                    billEndDate:'',
+                    billDateArr:[],
+                    organId:'',
+                    queryFlag: '02'
+                }
             },
             getList(page, params) {
                 this.tableLoading = true
@@ -170,8 +175,8 @@
                     this.searchForm.billStartDate = this.searchForm.billDateArr?this.searchForm.billDateArr[0].replace(/-/g,''):''
                     this.searchForm.billEndDate = this.searchForm.billDateArr?this.searchForm.billDateArr[1].replace(/-/g,''):''
                     if(this.searchForm.fileType==='02'){
-                        this.searchForm.billStartDate=this.searchForm.billStartDate+'01'
-                        this.searchForm.billEndDate=this.searchForm.billEndDate+'01'
+                        this.searchForm.billStartDate=this.searchForm.billStartDate
+                        this.searchForm.billEndDate=this.searchForm.billEndDate
                     }
                 }
                 fetchPlatList(Object.assign({

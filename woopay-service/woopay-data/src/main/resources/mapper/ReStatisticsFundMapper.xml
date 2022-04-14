@@ -40,7 +40,7 @@
     </resultMap>
 
     <select id="selectBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReFundBillFileLogRespDto">
-        SELECT a.*,c.bill_file_name,c.bill_file_id ,b.name as organ_name
+        SELECT a.*,c.bill_file_name,c.bill_file_id,c.file_type ,b.name as organ_name
         FROM re_statistics_fund a
         left join core_organ_info b on a.organ_id = b.organ_id
         left join re_organ_bill_file_log c on a.organ_id = c.organ_id and a.bill_date = c.bill_date

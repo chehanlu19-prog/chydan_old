@@ -269,6 +269,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 		for (CoreOrganInfo orderDtlLog : organList) {
 			try{
+				QueryWrapper wrappers = new QueryWrapper();
+				wrappers.eq("bill_date", billDate);
+				wrappers.eq("organ_id", orderDtlLog.getOrganId());
+				reStatisticsCollectMchMapper.delete(wrappers);
+
 				QueryWrapper wrapper2 = new QueryWrapper();
 				wrapper2.eq("bill_date", billDate);
 				wrapper2.eq("organ_id", orderDtlLog.getOrganId());
