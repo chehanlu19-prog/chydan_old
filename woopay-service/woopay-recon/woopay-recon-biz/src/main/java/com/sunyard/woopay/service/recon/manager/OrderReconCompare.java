@@ -234,6 +234,7 @@ public class OrderReconCompare {
                         BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
                         reOrderPlatData.setNextReconFlag("1");
                         reOrderPlatDataService.updateById(reOrderPlatData);
+                        return null;
                     }
                     String feeType = orderReconDto.getFeeType();
                     orderReconErrDto = handlerErr(feeType, true, null);

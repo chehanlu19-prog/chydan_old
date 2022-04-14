@@ -225,7 +225,7 @@
 	<select id="pageQueryRefundOrderData" parameterType="map" resultType="com.sunyard.woopay.data.po.OrderLogRefundPo">
 		select
 			olr.*,
-			olp.order_pay_ajust_amt,olp.funder_pay_amt,olp.order_sum_ajust_amt
+			olp.order_pay_ajust_amt,olp.funder_pay_amt,olp.order_sum_ajust_amt,olp.FUNDER_PAY_STATUS,olp.BIZ_TYPE
 		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
 		where olr.REFUND_STATUS != '1' and (olp.funder_pay_status not in ('1','4') or olp.funder_pay_status is null) and olr.REFUND_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</select>
