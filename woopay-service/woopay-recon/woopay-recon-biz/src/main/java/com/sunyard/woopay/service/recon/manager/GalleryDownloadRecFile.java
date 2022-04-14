@@ -102,7 +102,7 @@ public class GalleryDownloadRecFile {
 				throw new BusinessProcessFailException(ReconBizDealError.RE_DOWNLOAD_FAILD);
 		}
 		//更新对账进度明细表，执行结果：执行成功，执行状态：20-通道对账单下载
-		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_SUCCESS.getCode(),null);
 		if(!upFlag){
 			throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 		}
@@ -243,7 +243,7 @@ public class GalleryDownloadRecFile {
 				throw new BusinessProcessFailException(ReconBizDealError.RE_DOWNLOAD_FAILD);
 		}
 		//更新对账进度明细执行结果
-		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode());
+		upFlag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), ReconProcessStatusEnum.EXEC_SUCCESS.getCode(),null);
 		if(!upFlag){
 			throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 		}

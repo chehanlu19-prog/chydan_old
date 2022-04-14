@@ -88,7 +88,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 	public R agencyStatementPlat(ReProcessLog processLog) throws Exception{
 		//删除平台对账单生成记录
 		deleteForFileLog(processLog.getBillDate());
-		//资方对账文件生成
+		//平台对账文件生成
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		//使用平台对账单时开放
 		return getAgencyStatementPlat(processLog,processLog.getBillDate().format(fmt));
@@ -108,7 +108,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 		String mchMsg = "";
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		try{
-			//资方对账文件生成
+			//平台对账文件生成
 			getAgencyStatementPlat(processLog,billDay.format(fmt));
 		} catch (Exception e){
 			String errorCode = null;
@@ -145,6 +145,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 	 */
 	private R getAgencyStatementPlat(ReProcessLog processLog,String billDate) throws Exception {
 		try{
+
 			List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("P");
 			DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 			for(CoreOrganInfo orderDtlLog:organList){
@@ -160,6 +161,9 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 
 				List<ReOrderDtlLog> platList = reOrderDtlLogMapper.findReOrderDtlLogByPalt( billDate);
 				String trxPayCreateTime = "";
+				if (platList.isEmpty() || platList == null){
+					return R.ok();
+				}
 				//明细
 				for(ReOrderDtlLog dtlLog:platList){
 					List<String> platLists = new ArrayList<>();
