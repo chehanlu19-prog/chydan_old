@@ -96,7 +96,7 @@ CREATE TABLE `order_contract_info` (
 alter table cr_customer_operate_log alter column resp_code set default 'S';
 
 
---个人电子签章信息表
+-- 个人电子签章信息表
 DROP TABLE IF EXISTS `order_eseal_cust_info`;
 CREATE TABLE `order_eseal_cust_info` (
                                          `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',
@@ -120,7 +120,7 @@ CREATE TABLE `order_eseal_cust_info` (
 
 SET FOREIGN_KEY_CHECKS = 1;
 
---企业电子签章信息表
+-- 企业电子签章信息表
 DROP TABLE IF EXISTS `acct_eseal_ent_info`;
 CREATE TABLE `acct_eseal_ent_info` (
                                        `id` bigint NOT NULL AUTO_INCREMENT COMMENT '编号',

@@ -9,10 +9,10 @@ create table sys_menu_bak like sys_menu;
 insert into sys_menu_bak select * from sys_menu;
 
 
---修改客户操作日志表默认值
+-- 修改客户操作日志表默认值
 update cr_customer_operate_log set resp_code='S' where resp_code is null;
 
--------资方四次付协议管理
+-- 资方四次付协议管理
 insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
 values ( '10474', '/eseal/ordercontractinfo/index', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '四次付协议管理', 1);
 
@@ -28,7 +28,7 @@ SELECT @parentId, 'order_ordercontractinfo_del', '1', null, '1',  '0', '2018-05-
 insert into `sys_menu` ( `parent_id`, `permission`, `type`, `path`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
 SELECT @parentId, 'order_ordercontractinfo_export', '1', null, '1',  '0', '2018-05-15 21:35:18', '3', '2018-07-29 13:38:59', '导入导出', 1;
 
--------商户四次付协议管理
+-- 商户四次付协议管理
 insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
 values ( '10475', '/eseal/ordercontractinfo_m/index', '', '0', 'icon-bangzhushouji', '0', '2018-01-20 13:17:19', '8', '2018-07-29 13:38:19', '四次付协议管理', 1);
 
