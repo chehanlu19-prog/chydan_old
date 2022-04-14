@@ -33,7 +33,7 @@ public interface ReProcessDtlLogService extends IService<ReProcessDtlLog> {
 
 	public boolean saveInfo(String processId, LocalDate billDate);
 
-	public boolean updateGalleryExecResult(String nodeId,String processStatus);
+	public boolean updateGalleryExecResult(String nodeId,String processStatus,String errorMsg);
 
 	public boolean updateGalleryExecing(String nodeId,String RetryNum,String progress);
 

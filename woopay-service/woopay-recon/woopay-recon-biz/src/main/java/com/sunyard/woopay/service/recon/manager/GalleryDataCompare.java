@@ -134,7 +134,7 @@ public class GalleryDataCompare {
 				status = ReconProcessStatusEnum.EXEC_SUCCESS.getCode();
 			}
 			//更新对账进度明细表，执行结果：执行成功
-			upFlag =reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), status);
+			upFlag =reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(), status,null);
 			if(!upFlag){
 				throw new BusinessProcessFailException(ReconBizDealError.RE_UPDATE_TABLE_DATA_FAILD);
 			}
