@@ -17,7 +17,7 @@ INSERT INTO `woopayx_message`.`message_event` (`event_id`, `event_name`, `event_
 INSERT INTO `woopayx_message`.`sms_template` (`template_id`, `template_name`, `template_content`, `meta_data`) VALUES ('0008', '新用户通知', '欢迎使用Chydan拆蛋！您已支付完成并通过电子签名签署完成首个拆蛋订单！Chydan拆蛋可以将您的消费拆成4次付。每次支付间隔双周，周几买，尾款就周几付！', NULL);
 
 INSERT INTO `message_event` (`event_id`, `event_name`, `event_description`, `encrypt_rule_id`, `sign_rule_id`, `retry_rule_id`, `data_rule_id`, `route_rule_id`, `template_id`, `email_template_id`) VALUES ('EventId_00015', '合同异常通知', '合同异常通知', 'EN_0001', 'sign_0001', '0002', 'dataRule0001', '0002', '0001', 'emailId_0004');
-INSERT INTO `email_template` (`email_template_id`, `email_template_name`, `subject`, `function_type`, `function_descript`, `email_template_content`) VALUES ('emailId_0004', '合同异常邮件', '【合同异常】订单号$orderId的$contractType合同异常', '2', '适用场景：合同签署异常', 'hanlu.che、li.xiang、zhen.lv ： \n 订单号$orderId的$contractType合同的$node节点异常，请及时处理。\n                                              Chydan平台 \n                                         $year$年$month$月$day$');
+INSERT INTO `email_template` (`email_template_id`, `email_template_name`, `subject`, `function_type`, `function_descript`, `email_template_content`) VALUES ('emailId_0004', '合同异常邮件', '【合同异常】订单号$orderId$的$contractType$合同异常', '2', '适用场景：合同签署异常', '订单号$orderId$的$contractType$合同的$node$节点异常，请及时处理。\n                                              Chydan平台 \n                                         $year$年$month$月$day$日');
 INSERT INTO `user_email_template_conf` (`email_template_id`, `user_id`, `user_type`) VALUES ('emailId_0004', 'user_0002', '1');
 
 
