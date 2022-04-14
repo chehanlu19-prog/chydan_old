@@ -173,6 +173,14 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 				reOrderPlatData.setBillDate(billDate);
 				reOrderPlatData.setTxnStatus(orderLogRefund.getRefundStatus());
 				reOrderPlatData.setNextReconFlag("0");
+				reOrderPlatData.setFunderPayStatus(orderLogRefund.getFunderPayStatus());
+				if(orderLogRefund.getBizType().equals("00")){
+					// 支付-全额
+					reOrderPlatData.setPayType("00");
+				} else if(orderLogRefund.getBizType().equals("01")){
+					// 支付-分期
+					reOrderPlatData.setPayType("01");
+				}
 				reOrderPlatDataList.add(reOrderPlatData);
 			}
 			success = reOrderPlatDataMapper.insertBatchSomeColumn(reOrderPlatDataList);
