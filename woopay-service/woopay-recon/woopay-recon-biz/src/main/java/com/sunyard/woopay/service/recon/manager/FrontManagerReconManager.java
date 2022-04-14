@@ -354,7 +354,6 @@ public class FrontManagerReconManager {
 			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
 				bizContent.setOrganId(orgId);
 			}
-			page.setSize(31);
 			// 查询商户对账单数据
 			IPage<ReMchBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
 			// 日历模式下
@@ -471,7 +470,6 @@ public class FrontManagerReconManager {
 			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
 				bizContent.setOrganId(orgId);
 			}
-			page.setSize(31);
 			IPage<ReFundBillFileLogRespDto> respDtoIPage = reStatisticsFundMapper.selectBillFileLogRespDtoList(page,bizContent);
 			// 判断列表查询，还是日历查询
 			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
@@ -581,7 +579,6 @@ public class FrontManagerReconManager {
 			throw new BoaException("no_user_login","用户登录信息不存在！");
 		}
 		try {
-			page.setSize(31);
 			// 查询平台对账单数据
 			IPage<RePlatBillFileLogRespDto> respDtoIPage = reStatisticsPlatMapper.selectBillFileLogRespDtoList(page,bizContent);
 			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
