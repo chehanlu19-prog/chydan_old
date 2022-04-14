@@ -665,9 +665,7 @@ public class FrontManagerReconManager {
 					respDtoIPage.setTotal(count);
 					respDtoIPage.setRecords(targetBillData);
 				}
-				log.info("平台对账单列表查询 target：{}", JSONUtil.toJsonStr(targetBillData));
 			}
-			log.info("平台对账单列表查询：{}", JSONUtil.toJsonStr(respDtoIPage.getRecords()));
 			return respDtoIPage;
 
 		} catch (Exception e) {
