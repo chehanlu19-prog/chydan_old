@@ -93,6 +93,7 @@ CREATE TABLE `order_contract_info` (
    KEY `idx_6` (`ap_contract_id`) USING BTREE COMMENT '转让合同id'
 ) ENGINE=InnoDB  DEFAULT CHARSET=utf8 COMMENT='合同订单表';
 
+alter table cr_customer_operate_log alter column resp_code set default 'S';
 
 
 --个人电子签章信息表

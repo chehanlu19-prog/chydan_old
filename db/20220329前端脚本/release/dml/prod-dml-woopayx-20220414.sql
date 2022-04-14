@@ -9,12 +9,8 @@ create table sys_menu_bak like sys_menu;
 insert into sys_menu_bak select * from sys_menu;
 
 
-
-
-use woopayx;
 --修改客户操作日志表默认值
 update cr_customer_operate_log set resp_code='S' where resp_code is null;
-alter table cr_customer_operate_log alter column resp_code set default 'S';
 
 -------资方四次付协议管理
 insert into `sys_menu` ( `parent_id`, `path`, `permission`, `type`, `icon`, `del_flag`, `create_time`, `sort`, `update_time`, `name`, `tenant_id`)
