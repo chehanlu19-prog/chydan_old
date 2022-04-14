@@ -45,7 +45,7 @@ public class AgencyStatementSchedule {
 			messageNotifyDto.setEventType("2");
 			messageNotifyDto.setPageUrl(pageUrl);
 			messageNotifyDto.setReconDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
-			messageNotifyDto.setReconNode(ReconProcessNodeEnum.GALLERY_CICC_RECON.getMsg());
+			messageNotifyDto.setReconNode(ReconProcessNodeEnum.ORGAN_BILL_PROD.getMsg());
 			sendMessageNotify.sendExceToMessage(messageNotifyDto);
 		}
 	}

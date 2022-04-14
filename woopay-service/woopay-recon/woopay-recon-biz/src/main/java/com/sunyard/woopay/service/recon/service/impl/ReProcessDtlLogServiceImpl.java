@@ -61,11 +61,14 @@ public class ReProcessDtlLogServiceImpl extends ServiceImpl<ReProcessDtlLogMappe
 	}
 
 	@Override
-	public boolean updateGalleryExecResult(String nodeId,String processStatus) {
+	public boolean updateGalleryExecResult(String nodeId,String processStatus,String errorMsg) {
 		//更新对账进度明细表 执行状态：执行中
 		ReProcessDtlLog rePrDtlLog = new ReProcessDtlLog();
 		rePrDtlLog.setNodeId(nodeId);
 		rePrDtlLog.setStatus(processStatus);
+		if(StringUtils.isNotEmpty(errorMsg)){
+			rePrDtlLog.setErrorMsg(errorMsg);
+		}
 		return super.updateById(rePrDtlLog);
 	}
 

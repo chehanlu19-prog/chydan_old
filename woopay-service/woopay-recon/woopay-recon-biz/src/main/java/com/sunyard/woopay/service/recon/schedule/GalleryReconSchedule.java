@@ -155,7 +155,7 @@ public class GalleryReconSchedule {
 					}catch (Exception e){
 						log.error("通道对账异常失败！！！", e);
 						//更新对账明细表进度 执行状态：失败
-						boolean flag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode());
+						boolean flag = reProcessDtlLogService.updateGalleryExecResult(reProcessDtlLog.getNodeId(),ReconProcessStatusEnum.EXEC_FAILD.getCode(),e.getMessage());
 						if(!flag){
 							log.error("更新对账明细表进度 执行状态为失败时失败");
 						}
