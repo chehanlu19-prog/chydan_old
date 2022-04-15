@@ -235,6 +235,11 @@ public class ReGalleryPlatDataServiceImpl extends ServiceImpl<ReGalleryPlatDataM
 	}
 
 	@Override
+	public int updateBatchFaildByGalleryId(List<ReGalleryPlatData> dataList) {
+		return baseMapper.updateBatchFaildByGalleryId(dataList);
+	}
+
+	@Override
 	public int updateReconStatusInitial(String processId, String galleryId) {
 		return baseMapper.updateReconStatusInitial(processId,galleryId);
 	}

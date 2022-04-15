@@ -43,6 +43,8 @@ public interface ReGalleryPlatDataService extends IService<ReGalleryPlatData> {
 
 	int updateBatchByGalleryId(List<ReGalleryPlatData> dataList);
 
+	int updateBatchFaildByGalleryId(List<ReGalleryPlatData> dataList);
+
 	int updateReconStatusInitial(String processId,String galleryId);
 
 }
