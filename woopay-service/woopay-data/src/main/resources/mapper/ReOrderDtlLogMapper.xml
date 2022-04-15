@@ -82,13 +82,13 @@
 	</select>
 
 	<select id="funderPayAmtCollection" resultType="string">
-		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and funder_id = #{funderId} and pay_type='01' and order_type='01'
+	   select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
+	   where bill_date =#{billDate} and funder_id = #{funderId} and pay_type='01' and order_type='01' and funder_pay_status='6'
 	</select>
 
 	<select id="funderPayAmtCollection1" resultType="string">
 		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='02' and order_id = prnt_order_id
+		where bill_date =#{billDate} and funder_id = #{funderId} and order_type='02' and order_id = prnt_order_id and pay_type='01' and funder_pay_status='6'
 	</select>
 
 	<select id="funderOrderSumAmtCollection" resultType="string">
@@ -154,92 +154,92 @@
     </select>
 
 	<select id="findReOrderDtlLogByPalt" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
-        SELECT *
-        FROM re_order_dtl_log a
-        WHERE bill_date = #{billDate}
-        AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))
-        order by field(order_type, '01','03','02');
-    </select>
+		SELECT *
+		FROM re_order_dtl_log a
+		WHERE bill_date = #{billDate}
+		AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))
+		order by field(order_type, '01','03','02') and recon_status='02';
+	</select>
 
 	<!--平台收入-->
 	<select id="getPlatRecvAmt" resultType="string">
 		select IFNULL(sum(plat_fee_amt),0)+IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='01'
+		where bill_date =#{billDate} and order_type='01' and recon_status='02'
 	</select>
 	<!--平台支出 = 平台营销金额 + 中金通道手续费 -->
 	<select id="getPlatOutAmt" resultType="string">
 		select IFNULL(sum(plat_mkt_amt),0)+IFNULL(sum(gallery_actual_fee_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='01'
+		where bill_date =#{billDate} and order_type='01' and recon_status='02'
 	</select>
 	<!--平台营销金额-->
 	<select id="getPlatMktAmt" resultType="string">
 		select IFNULL(sum(plat_mkt_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and (order_type='01' or (order_type='03' and order_id != prnt_order_id))
+		where bill_date =#{billDate} and (order_type='01' or (order_type='03' and order_id != prnt_order_id)) and recon_status='02'
 	</select>
 	<!--退平台营销金额-->
 	<select id="getRefundPlatMktAmt" resultType="string">
 		select IFNULL(sum(plat_mkt_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id
+		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id and recon_status='02'
 	</select>
 	<!--资方放款金额-->
 	<select id="getFunderPayAmt" resultType="string">
 		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and pay_type='01' and order_type='01'
+		where bill_date =#{billDate} and pay_type='01' and order_type='01' and funder_pay_status='6' and recon_status='02'
 	</select>
 	<!--退资方放款金额-->
 	<select id="getRefFunderPayAmt" resultType="string">
-		select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id
+	   select IFNULL(sum(funder_pay_amt),0) from re_order_dtl_log
+	   where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id and funder_pay_status='6' and recon_status='02'
 	</select>
 	<!--首付用户实付金额-->
 	<select id="getOnePayAmt" resultType="string">
 		select IFNULL(sum(order_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='01'
+		where bill_date =#{billDate} and order_type='01' and recon_status='02'
 	</select>
 	<!--尾款用户实付金额-->
 	<select id="getRepayPayAmt" resultType="string">
 		select IFNULL(sum(order_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='03'and order_id != prnt_order_id
+		where bill_date =#{billDate} and order_type='03'and order_id != prnt_order_id and recon_status='02'
 	</select>
 	<!--退款订单笔数-->
 	<select id="getRefundOrderCnt" resultType="string">
 		select IFNULL(count(*),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id
+		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id and recon_status='02'
 	</select>
 	<!--退款流水笔数-->
 	<select id="getRefundSerialCnt" resultType="string">
 		select IFNULL(count(*),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02'
+		where bill_date =#{billDate} and order_type='02' and recon_status='02'
 	</select>
 	<!--退首付用户实付金额-->
 	<select id="getOneRefundAmt" resultType="string">
 		select IFNULL(sum(order_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02' and refund_type='00'
+		where bill_date =#{billDate} and order_type='02' and refund_type='00' and recon_status='02'
 	</select>
 	<!--退尾款用户实付金额-->
 	<select id="getRepayRefundAmt" resultType="string">
-			select IFNULL(sum(order_pay_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02' and refund_type='01'
+		select IFNULL(sum(order_pay_amt),0) from re_order_dtl_log
+		where bill_date =#{billDate} and order_type='02' and refund_type='01' and recon_status='02'
 	</select>
 	<!--收单手续费退款金额-->
 	<select id="getAcqRefundFee" resultType="string">
 		select IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id
+		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id and recon_status='02'
 	</select>
 	<!--收单手续费支付金额-->
 	<select id="getAcqPayFee" resultType="string">
 		select IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='01'
+		where bill_date =#{billDate} and order_type='01' and recon_status='02'
 	</select>
 	<!--中金通道费退款金额-->
 	<select id="getGalleryRefundFee" resultType="string">
 		select IFNULL(sum(gallery_actual_fee_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id
+		where bill_date =#{billDate} and order_type='02' and order_id = prnt_order_id and recon_status='02'
 	</select>
 	<!--中金通道费支付金额-->
 	<select id="getGalleryPayFee" resultType="string">
 		select IFNULL(sum(gallery_actual_fee_amt),0) from re_order_dtl_log
-		where bill_date =#{billDate} and order_type='01'
+		where bill_date =#{billDate} and order_type='01' and recon_status='02'
 	</select>
 
 	<select id="getStoreIdDtls" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
@@ -260,7 +260,7 @@
 		SELECT *
 		FROM re_order_dtl_log
 		WHERE bill_date &gt;=#{startBillDate} and bill_date &lt;=#{endBillDate} and funder_id = #{funderId}
-		AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))
+		AND ( (order_type='01' AND pay_type='01' AND funder_pay_status='6')  OR (order_type='03' AND order_id != prnt_order_id ) OR (order_type='02' AND order_id = prnt_order_id AND pay_type='01' AND funder_pay_status='6'))
         order by field(order_type, '01','03','02');
 	</select>
 
