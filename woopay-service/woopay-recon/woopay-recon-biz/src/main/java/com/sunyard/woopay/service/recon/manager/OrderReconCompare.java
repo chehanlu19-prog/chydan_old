@@ -684,13 +684,15 @@ public class OrderReconCompare {
         orderReconDto4.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto4);
         // 5.资方垫资金额（分账），考虑跨日到账
-        OrderReconDto orderReconDto5 = new OrderReconDto();
-        orderReconDto5.setOrderId(reOrderPlat.getOrderId());
-        orderReconDto5.setTxnType("04");
-        orderReconDto5.setFeeType("02");
-        orderReconDto5.setTxnAmt(reOrderPlat.getFunderPayAmt()==null?BigDecimal.ZERO:reOrderPlat.getFunderPayAmt());
-        orderReconDto5.setTxnStatus(reOrderPlat.getFunderPayStatus());
-        orderReconDtoList.add(orderReconDto5);
+        if(!(StringUtils.equals(reOrderPlat.getTxnStatus(),"6") && StringUtils.equals(reOrderPlat.getFunderPayStatus(),"1"))){
+            OrderReconDto orderReconDto5 = new OrderReconDto();
+            orderReconDto5.setOrderId(reOrderPlat.getOrderId());
+            orderReconDto5.setTxnType("04");
+            orderReconDto5.setFeeType("02");
+            orderReconDto5.setTxnAmt(reOrderPlat.getFunderPayAmt()==null?BigDecimal.ZERO:reOrderPlat.getFunderPayAmt());
+            orderReconDto5.setTxnStatus(reOrderPlat.getFunderPayStatus());
+            orderReconDtoList.add(orderReconDto5);
+        }
         // 6.营销金额（分账）
         OrderReconDto orderReconDto6 = new OrderReconDto();
         orderReconDto6.setOrderId(reOrderPlat.getOrderId());
@@ -734,14 +736,15 @@ public class OrderReconCompare {
         orderReconDto3.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto3);
         // 4.退资方垫资金额（分账）
-        OrderReconDto orderReconDto4 = new OrderReconDto();
-        orderReconDto4.setOrderId(reOrderPlat.getOrderId());
-        orderReconDto4.setTxnType("04");
-        orderReconDto4.setFeeType("05");
-        orderReconDto4.setTxnAmt(reOrderPlat.getFunderPayAmt()==null?BigDecimal.ZERO:reOrderPlat.getFunderPayAmt());
-        orderReconDto4.setTxnStatus(reOrderPlat.getSplitStatus());
-        orderReconDtoList.add(orderReconDto4);
-
+        if(!StringUtils.equals(reOrderPlat.getFunderPayStatus(),"1")){
+            OrderReconDto orderReconDto4 = new OrderReconDto();
+            orderReconDto4.setOrderId(reOrderPlat.getOrderId());
+            orderReconDto4.setTxnType("04");
+            orderReconDto4.setFeeType("05");
+            orderReconDto4.setTxnAmt(reOrderPlat.getFunderPayAmt()==null?BigDecimal.ZERO:reOrderPlat.getFunderPayAmt());
+            orderReconDto4.setTxnStatus(reOrderPlat.getSplitStatus());
+            orderReconDtoList.add(orderReconDto4);
+        }
         return orderReconDtoList;
     }
 
