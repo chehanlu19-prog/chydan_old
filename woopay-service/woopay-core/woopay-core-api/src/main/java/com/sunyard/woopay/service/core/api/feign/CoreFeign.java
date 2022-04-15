@@ -103,4 +103,10 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreInnerInvoke/query/organInfo")
 	R<CoreOrganResultDto> queryOrganInfo(@RequestBody CoreOrganQueryDto queryDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 更新客户信息表
+	 */
+	@PostMapping(value = "/core/customer/update")
+	R updateCustomerInfo(@RequestBody CoreCustomerInf customerInf, @RequestHeader(SecurityConstants.FROM) String from);
 }
