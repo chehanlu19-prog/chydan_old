@@ -173,10 +173,10 @@
 		SELECT IFNULL(SUM(funder_pay_amt),0) FROM re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='02' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
+				where STORE_ID=#{storeId} and order_type ='02' and refund_type='00' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='02' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
+				where STORE_ID is null and order_type ='02' and refund_type='00' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
 			</otherwise>
 		</choose>
 	</select>
