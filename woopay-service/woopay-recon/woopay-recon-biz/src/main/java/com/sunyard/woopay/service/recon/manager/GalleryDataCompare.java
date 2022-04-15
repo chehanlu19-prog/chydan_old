@@ -206,6 +206,7 @@ public class GalleryDataCompare {
 		List<ReGalleryRsltDtl> galleryLocalDiffList = convertGalleryDiffSet(localDiffSet,reProcessDtlLog);
 		// 外部数据差集
 		List<ReGalleryRsltDtl> galleryOuterDiffList = convertGalleryDiffSet(outerDiffSet,reProcessDtlLog);
+		List<ReGalleryPlatData> updateResultDetails = new ArrayList<>();
 		// 遍历本地数据、外部数据差集集合，找出单边账、金额不等、状态不一等数据
 		for(ReGalleryRsltDtl boaLocalDiff : galleryLocalDiffList){
 			count++;
@@ -216,6 +217,11 @@ public class GalleryDataCompare {
 					// 通过交易状态、金额，来判断为啥匹配不上，正常情况下只有这两种可能
 					ReGalleryRsltDtlError boaResultDetail = handlerCompareSet(boaOuterDiff, boaLocalDiff, reProcessDtlLog);
 					galleryResultDetailsEr.add(boaResultDetail);
+					ReGalleryPlatData reGalleryPlatData = new ReGalleryPlatData();
+					reGalleryPlatData.setGalleryOrderId(boaLocalDiff.getGalleryOrderId());
+					reGalleryPlatData.setReconStatus(ReconStatusEnum.FAILD.getCode());//03 对账失败
+					updateResultDetails.add(reGalleryPlatData);
+
 					// 设置移除标识，不再重复记录到对账结果明细数据表中
 					boaOuterDiff.setReconStatus("03");
 					boaLocalDiff.setReconStatus("03");
@@ -224,6 +230,8 @@ public class GalleryDataCompare {
 			if(count == 500){
 				// 批量新增
 				reGalleryRsltDtlErrorService.saveBatch(galleryResultDetailsEr);
+				reGalleryPlatDataService.updateBatchFaildByGalleryId(updateResultDetails);
+				updateResultDetails.clear();
 				galleryResultDetailsEr.clear();
 			}
 		}
@@ -231,6 +239,8 @@ public class GalleryDataCompare {
 			// 批量新增
 			reGalleryRsltDtlErrorService.saveBatch(galleryResultDetailsEr);
 			galleryResultDetailsEr.clear();
+			reGalleryPlatDataService.updateBatchFaildByGalleryId(updateResultDetails);
+			updateResultDetails.clear();
 		}
 		// 保存本地差集数据至对账结果明细
 		saveBoaDiffListData(galleryLocalDiffList, reProcessDtlLog,"S");
@@ -288,6 +298,7 @@ public class GalleryDataCompare {
 			resultDetailEr.setOrderId(reGalleryPlatData.getOrderId());
 			resultDetailEr.setSplitType(reGalleryPlatData.getSplitType());
 			srcObject.set("srcPlatDataId",reGalleryPlatData.getPlatGalleryDataId());
+
 		}
 		resultDetailEr.setSrcGalleryData(JSONUtil.toJsonStr(srcObject));
 
@@ -331,7 +342,8 @@ public class GalleryDataCompare {
 				// 批量新增
 				reGalleryRsltDtlErrorService.saveBatch(localBoaResultDetails2);
 				if(updateResultDetails.size()>0){
-					reGalleryPlatDataService.updateBatchByGalleryId(updateResultDetails);
+					reGalleryPlatDataService.updateBatchFaildByGalleryId(updateResultDetails);
+					updateResultDetails.clear();
 				}
 				localBoaResultDetails2.clear();
 			}
@@ -340,7 +352,8 @@ public class GalleryDataCompare {
 			// 批量新增
 			reGalleryRsltDtlErrorService.saveBatch(localBoaResultDetails2);
 			if(updateResultDetails.size()>0){
-				reGalleryPlatDataService.updateBatchByGalleryId(updateResultDetails);
+				reGalleryPlatDataService.updateBatchFaildByGalleryId(updateResultDetails);
+				updateResultDetails.clear();
 			}
 			localBoaResultDetails2.clear();
 		}
