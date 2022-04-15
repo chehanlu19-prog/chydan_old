@@ -1,19 +1,20 @@
 package com.sunyard.woopay.service.core.controller;
 
-import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.po.CustResultDto;
-import com.sunyard.woopay.data.po.CustomerResultDto;
 import com.sunyard.woopay.service.core.dto.CustomerAuthDto;
 import com.sunyard.woopay.service.core.dto.CustomerFaceDto;
 import com.sunyard.woopay.service.core.dto.CustomerQueryDto;
 import com.sunyard.woopay.service.core.dto.CustomerSyncDto;
+import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -37,6 +38,9 @@ public class CoreCustomerInfoController {
 
     @Autowired
     private CustomerService customerService;
+
+    @Autowired
+	private CoreCustomerInfService coreCustomerInfService;
 
 	@SysLog("客户信息同步")
 	@ApiOperation("1101-客户信息同步")
@@ -89,4 +93,15 @@ public class CoreCustomerInfoController {
 		log.info("查询客户信息 返回参数{}", JSONUtil.toJsonStr(result));
 		return result;
     }
+
+	/**
+	 * 更新客户信息
+	 */
+	@ApiOperation("更新客户信息")
+	@PostMapping(value = "/update")
+	@Inner(value = false)
+	public R customerInfoUpdate(@RequestBody CoreCustomerInf customerInf) {
+		log.info("更新客户信息 请求参数{}", JSONUtil.toJsonStr(customerInf));
+		return R.ok(coreCustomerInfService.updateById(customerInf));
+	}
 }
