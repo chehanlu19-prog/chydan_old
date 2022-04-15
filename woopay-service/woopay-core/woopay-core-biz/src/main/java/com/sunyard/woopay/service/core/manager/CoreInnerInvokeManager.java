@@ -242,7 +242,7 @@ public class CoreInnerInvokeManager {
 					organResultDto.setPhoneNumber(coreOrganInfo.getContactPersonPhone());
 					organResultDto.setUnifiedSocialCreditCode(corporationInfo.getUnifiedSocialCreditCode());
 					organResultDto.setOrganId(coreOrganInfo.getOrganId());
-					organResultDto.setUserName(coreOrganInfo.getName());
+					organResultDto.setUserName(corporationInfo.getCorporationName());
 				}else if("Consignee".equals(organExpInfo.getParamName())){
 					log.info("经办人信息，{}", JSONUtil.toJsonStr(JSONUtil.toJsonStr(organExpInfo.getParamValue())));
 					ConsigneePo consigneePo = JSONUtil.toBean(JSONUtil.toJsonStr(organExpInfo.getParamValue()), ConsigneePo.class);

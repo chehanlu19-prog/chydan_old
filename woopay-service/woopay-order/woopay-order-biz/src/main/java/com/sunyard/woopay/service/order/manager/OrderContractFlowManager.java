@@ -481,6 +481,8 @@ public class OrderContractFlowManager {
 					dto.setResultInfo(resultInfoDto);
 					return;
 				}
+				// 如果成功，则重新获取apJson的内容
+				apJson = dto.getApJson();
 			}
 
 			//获取用户信息，直接去核心查询
