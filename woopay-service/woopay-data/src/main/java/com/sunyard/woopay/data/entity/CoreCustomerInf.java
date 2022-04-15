@@ -17,9 +17,11 @@
 
 package com.sunyard.woopay.data.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -93,6 +95,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 扩展字段
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="扩展字段")
     private Object ext;
     /**

@@ -5,25 +5,23 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.exception.CreditException;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.DateUtils;
-import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
-import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.NotifyManager;
+import com.sunyard.woopay.credit.manager.WechatManager;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrReissueInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.ExtDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -59,6 +57,10 @@ public class CompensateSchedule {
 	private final FunderManager funderManager;
 	@Autowired
 	private final NotifyManager notifyManager;
+
+	@Autowired
+	private final WechatManager wechatManager;
+
 	@Autowired
 	private WoopayOrderFeign woopayOrderFeign;
 	@Autowired
@@ -70,18 +72,28 @@ public class CompensateSchedule {
 
 	@Value("${sendMsg.appletUrl}")
 	private String appletUrl;
+	@Value("${sendMsg.accessTokenUrl}")
+	private String accessTokenUrl;
+	@Value("${sendMsg.appSecret}")
+	private String appSecret;
+	@Value("${sendMsg.appId}")
+	private String appId;
+	@Value("${sendMsg.envVersion}")
+	private String envVersion;
+
 	@Value("${query.times}")
 	private String times;
 
 	@Value("${notify.appletUrl}")
 	private String notifyAppletUrl;
 
-	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, CrSubscribeRegInfoService crSubscribeRegInfoService) {
+	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, WechatManager wechatManager, CrSubscribeRegInfoService crSubscribeRegInfoService) {
 		this.crIouInfoService = crIouInfoService;
 		this.crRepaymentPlanService = crRepaymentPlanService;
 		this.crReissueInfoService = crReissueInfoService;
 		this.funderManager = funderManager;
 		this.notifyManager = notifyManager;
+		this.wechatManager = wechatManager;
 		this.crSubscribeRegInfoService = crSubscribeRegInfoService;
 	}
 
@@ -240,6 +252,18 @@ public class CompensateSchedule {
 	public void repaymentNotify(){
 		try {
 			log.info("开始发送还款通知");
+			AccessTokenReqDto accessTokenReqDto = new AccessTokenReqDto();
+			accessTokenReqDto.setAccessTokenUrl(accessTokenUrl);
+			accessTokenReqDto.setAppid(appId);
+			accessTokenReqDto.setGrant_type("client_credential");
+			accessTokenReqDto.setSecret(appSecret);
+			log.info("获取小程序接口调用凭证入参{}",accessTokenReqDto);
+			String access_token = wechatManager.getAccessToken(accessTokenReqDto);
+			log.info("获取小程序接口调用凭证出参{}",access_token);
+			if(StringUtils.isEmpty(access_token)){
+				log.error("获取微信token失败");
+				return;
+			}
 			LocalDateTime runningTime = null;
 			LocalDateTime currentZero = LocalDateTime.of(LocalDateTime.now().toLocalDate(), LocalTime.MIN);
 			QueryWrapper queryWrapper = new QueryWrapper();
@@ -282,12 +306,11 @@ public class CompensateSchedule {
 						}
 					}
 					//短信通知
-					if(!PhoneSendMsg(iouInfo,repaymentPlan)){
+					if(!PhoneSendMsg(iouInfo,repaymentPlan,access_token)){
 						//失败进入补发
 						notifyManager.saveReissueInfo(repaymentPlan.getRepayPlanId(),CreditReissueModeEnum.PHONE.getCode());
 						continue;
 					}
-
 				}
 			}
 			log.info("发送还款通知完成");
@@ -302,17 +325,18 @@ public class CompensateSchedule {
 	public boolean AppletSendMsg(CrIouInfo iouInfo,CrRepaymentPlan repaymentPlan,CrSubscribeRegInfo crSubscribeRegInfo){
 		try {
 			log.info("小程序信息发消息中心开始");
-			boolean flag = true;
+
 			//根据支付订单编号查询源支付订单
 			log.info("查询源支付订单入参{}"+repaymentPlan.getPayOrderId());
 			R orderResult = woopayOrderFeign.payOrderQueryInfoAddFromIn(PayOrderQueryReqDto.build(repaymentPlan.getPayOrderId(),""),SecurityConstants.FROM_IN);
 			log.info("查询支付订单返回参数"+orderResult.getData());
 			if(orderResult.isFail()){
 				log.info("查询源支付订单失败");
-				flag = false;
+				return false;
 			}
 			PayOrderQueryInfoRespDto payOrderQueryInfoRespDto  = ConvertUtils.convertData(orderResult.getData(),PayOrderQueryInfoRespDto.class);
 			log.info("查询源支付订单出参{}"+payOrderQueryInfoRespDto);
+
 			MessageNotifyRequestDto sendNotifyReqDto = new MessageNotifyRequestDto();
 			sendNotifyReqDto.setEventId("EventId_00001");
 			EventParam eventParam = new EventParam();
@@ -381,7 +405,7 @@ public class CompensateSchedule {
 			if(r.isFail() || null == r.getData()){
 				return false;
 			}
-			return flag;
+			return true;
 		} catch (Exception e) {
 			e.printStackTrace();
 			log.error("小程序信息发消息中心异常");
@@ -392,10 +416,10 @@ public class CompensateSchedule {
 	/**
 	 * 短信发消息中心
 	 */
-	public boolean PhoneSendMsg(CrIouInfo iouInfo,CrRepaymentPlan repaymentPlan){
+	public boolean PhoneSendMsg(CrIouInfo iouInfo,CrRepaymentPlan repaymentPlan,String access_token){
 		try {
-			boolean flag = true;
-			log.info("");
+			log.info("用户【{}】短信发消息中心开始",iouInfo.getCustomerId());
+			String url_link = "";
 			//查询用户手机号
 			CoreCustomerInf coreCustomerInf = new CoreCustomerInf();
 			coreCustomerInf.setCustomerId(iouInfo.getCustomerId());
@@ -403,14 +427,58 @@ public class CompensateSchedule {
 			CoreCustomerInf coreCustomerInfo = r1.getData();
 			if(null == coreCustomerInfo){
 				log.info("用户信息不存在");
-				flag = false;
+				return false;
 			}
+			boolean flag = true;
+			if(null != coreCustomerInfo.getExt()){
+				ExtDto extDto = ConvertUtils.convertData(JSONObject.parseObject((String) coreCustomerInfo.getExt()),ExtDto.class);
+				Date expireDate = DateUtils.toDate(extDto.getExpireDate(),DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+				Date nearExpireTime = DateUtils.subtractDate(expireDate,7);
+
+				Date nowTime  = DateUtils.toDate(DateUtils.getDateTime(), DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+				if(nowTime.before(nearExpireTime)){
+					url_link = extDto.getUrl_link();
+					flag = false;
+				}
+			}
+			if(flag){
+				UrlLinkReqDto urlLinkReqDto = new UrlLinkReqDto();
+				urlLinkReqDto.setAccess_token(access_token);
+				urlLinkReqDto.setPath("/pages/home/index");
+				urlLinkReqDto.setEnv_version(envVersion);
+				urlLinkReqDto.setExpire_type(1);
+				urlLinkReqDto.setExpire_time(30);
+
+//				UrlLinkReqDto.CloudBase cloudBase = new UrlLinkReqDto.CloudBase();
+//				cloudBase.setEnv(envVersion);
+//				urlLinkReqDto.setCloud_base(cloudBase);
+				log.info("获取用户Url_link入参{}",urlLinkReqDto);
+				url_link = wechatManager.getUrlLink(urlLinkReqDto);
+				if(StringUtils.isEmpty(url_link)){
+					log.info("获取用户url_link失败");
+					return false;
+				}
+				// 计算失效时间
+				String nowDate = DateUtils.format(new Date(),"yyyyMMddHHmmss");
+				String expireTime = DateUtils.addDate(nowDate, 30,DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+
+				ExtDto extUpdate = new ExtDto();
+				extUpdate.setUrl_link(url_link);
+				extUpdate.setExpireDate(expireTime);
+				CoreCustomerInf customerUpdate = new CoreCustomerInf();
+				customerUpdate.setCustomerId(iouInfo.getCustomerId());
+				customerUpdate.setExt(extUpdate);
+//				customerUpdate.setExt(JSONUtil.toJsonStr(extUpdate));
+				log.info("更新客户信息表入参{}",customerUpdate);
+				R res = coreFeign.updateCustomerInfo(customerUpdate,SecurityConstants.FROM_IN);
+			}
+
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
 			EventParam eventParam = new EventParam();
 			eventParam.setAddress(coreCustomerInfo.getPhoneNumber());
 			Map map = new HashMap();
 			map.put("brandName",iouInfo.getMerchantName());
-			map.put("homeAddr",notifyAppletUrl);
+			map.put("homeAddr",url_link);
 			if(CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())){
 				sendMessageNotifyReqDto.setEventId("EventId_00006");
 				map.put("payTimes",String.valueOf(repaymentPlan.getCurrentDay()+1));
@@ -429,13 +497,15 @@ public class CompensateSchedule {
 			if(r.isFail() || null == r.getData()){
 				return false;
 			}
-			return flag;
+			return true;
 		} catch (Exception e) {
 			e.printStackTrace();
 			log.error("短信发消息中心异常");
 			return false;
 		}
 	}
+
+
 
 	/**
 	 * 短信/小程序消息失败补偿
@@ -444,6 +514,20 @@ public class CompensateSchedule {
 	public void sendMsgFailedCpt(){
 		try {
 			log.info("短信消息发送失败补偿");
+
+			AccessTokenReqDto accessTokenReqDto = new AccessTokenReqDto();
+			accessTokenReqDto.setAccessTokenUrl(accessTokenUrl);
+			accessTokenReqDto.setAppid(appId);
+			accessTokenReqDto.setGrant_type("client_credential");
+			accessTokenReqDto.setSecret(appSecret);
+			log.info("获取小程序接口调用凭证入参{}",accessTokenReqDto);
+			String access_token = wechatManager.getAccessToken(accessTokenReqDto);
+			log.info("获取小程序接口调用凭证出参{}",access_token);
+			if(StringUtils.isEmpty(access_token)){
+				log.error("获取微信token失败");
+				return;
+			}
+
 			QueryWrapper queryWrapper = new QueryWrapper();
 			queryWrapper.eq("reissue_type",CreditReissueTypeEnum.FAILD.getCode());
 			queryWrapper.in("reissue_mode",CreditReissueModeEnum.APPLET.getCode(),CreditReissueModeEnum.PHONE.getCode());
@@ -475,9 +559,10 @@ public class CompensateSchedule {
 					if(!AppletSendMsg(iouInfo,repaymentPlan,crSubscribeRegInfo)){
 						flag = false;
 					}
-				}else{
+				}
+				else{
 					//短信通知
-					if(!PhoneSendMsg(iouInfo,repaymentPlan)){
+					if(!PhoneSendMsg(iouInfo,repaymentPlan,access_token)){
 						flag = false;
 					}
 				}

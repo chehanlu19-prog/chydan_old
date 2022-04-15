@@ -11,6 +11,7 @@ import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.RepaymentPlanManage;
+import com.sunyard.woopay.credit.schedule.CompensateSchedule;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -33,6 +34,9 @@ public class RepaymentController {
 	private RepaymentPlanManage repaymentManage;
 	@Autowired
 	private NotifyManager notifyManager;
+
+	@Autowired
+	private CompensateSchedule compensateSchedule;
 
 	/**
 	 * 借据还款计划查询（外部）
@@ -104,5 +108,13 @@ public class RepaymentController {
 	public R refund(@RequestBody RefundReqDto reqDto) {
 		log.info("退款成功:{}", reqDto);
 		return repaymentManage.refund(reqDto);
+	}
+
+
+	@Inner(value = false)
+	@ApiOperation(value = "", notes = "")
+	@PostMapping(value = "/test")
+	public void test() {
+		compensateSchedule.repaymentNotify();
 	}
 }
