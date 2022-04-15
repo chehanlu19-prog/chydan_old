@@ -146,8 +146,8 @@
 	</select>
 
 	<select id="getRefActualAmt" resultType="string">
-		select IFNULL(sum(order_sum_amt),0)-IFNULL(sum(merchant_mkt_amt) - IFNULL((SELECT IFNULL(SUM(funder_pay_amt),0) FROM re_order_dtl_log WHERE order_type ='02' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
-		),0) from re_order_dtl_log
+		select IFNULL(sum(order_sum_amt),0)-IFNULL(sum(merchant_mkt_amt),0) - (SELECT IFNULL(SUM(funder_pay_amt),0) FROM re_order_dtl_log WHERE order_type ='02' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
+		) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
 				where STORE_ID=#{storeId} and order_type ='02' and refund_type='00' and bill_date = #{billDate} and recon_status='02'
