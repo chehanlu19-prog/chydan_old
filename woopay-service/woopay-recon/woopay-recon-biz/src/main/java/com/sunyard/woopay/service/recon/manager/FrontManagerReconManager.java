@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.recon.manager;
 
-import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -16,10 +15,7 @@ import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
 import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.service.recon.exception.BoaException;
-import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlErrorService;
-import com.sunyard.woopay.service.recon.service.ReHandlerErrorLogService;
-import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
-import com.sunyard.woopay.service.recon.service.ReconFileService;
+import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -76,6 +72,9 @@ public class FrontManagerReconManager {
 
 	@Autowired
 	private ReStatisticsPlatMapper reStatisticsPlatMapper;
+
+	@Autowired
+	private ReBillRecordLogService reBillRecordLogService;
 
 	@Value("${oss.bucketName}")
 	private String fileBucket;
@@ -426,12 +425,18 @@ public class FrontManagerReconManager {
 						if(!isHandler){
 							ReMchBillFileLogRespDto billFileLog = new ReMchBillFileLogRespDto();
 							billFileLog.setBillDate(billDate);
+
+							QueryWrapper queryWrapper1 = new QueryWrapper();
+							queryWrapper1.eq("organ_id",orgId);
+							queryWrapper1.eq("bill_date",billDate);
+							Integer total1 = reBillRecordLogService.count(queryWrapper1);
+
 							// 查询订单对账明细结果，判断是否为无收支
 							QueryWrapper queryWrapper = new QueryWrapper();
 							queryWrapper.like("bill_date", billDate);
 							queryWrapper.eq("merchant_id", orgId);
 							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
-							if(total==0){
+							if(total1>0 && total==0){
 								billFileLog.setBillFlag("03");
 							} else {
 								billFileLog.setBillFlag("02");
@@ -541,12 +546,18 @@ public class FrontManagerReconManager {
 						if(!isHandler){
 							ReFundBillFileLogRespDto billFileLog = new ReFundBillFileLogRespDto();
 							billFileLog.setBillDate(billDate);
+
+							QueryWrapper queryWrapper1 = new QueryWrapper();
+							queryWrapper1.eq("organ_id",orgId);
+							queryWrapper1.eq("bill_date",billDate);
+							Integer total1 = reBillRecordLogService.count(queryWrapper1);
+
 							// 查询订单对账明细结果，判断是否为无收支
 							QueryWrapper queryWrapper = new QueryWrapper();
 							queryWrapper.like("bill_date", billDate);
 							queryWrapper.eq("funder_id", orgId);
 							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
-							if(total==0){
+							if(total1>0 && total==0){
 								billFileLog.setBillFlag("03");
 							} else {
 								billFileLog.setBillFlag("02");
@@ -649,11 +660,16 @@ public class FrontManagerReconManager {
 						if(!isHandler){
 							RePlatBillFileLogRespDto billFileLog = new RePlatBillFileLogRespDto();
 							billFileLog.setBillDate(billDate);
+							QueryWrapper queryWrapper1 = new QueryWrapper();
+							queryWrapper1.eq("organ_id",user.getOrganId());
+							queryWrapper1.eq("bill_date",billDate);
+							Integer total1 = reBillRecordLogService.count(queryWrapper1);
+
 							// 查询订单对账明细结果，判断是否为无收支
 							QueryWrapper queryWrapper = new QueryWrapper();
 							queryWrapper.like("bill_date", billDate);
 							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
-							if(total==0){
+							if(total1>0 && total==0){
 								billFileLog.setBillFlag("03");
 							} else {
 								billFileLog.setBillFlag("02");

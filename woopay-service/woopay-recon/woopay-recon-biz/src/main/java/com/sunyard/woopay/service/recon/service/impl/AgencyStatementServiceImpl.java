@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
@@ -374,16 +375,20 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					String orderSumAmt = dtlLog.getOrderSumAmt() != null ? dtlLog.getOrderSumAmt().toString() : "0.00";
 					// 商家实收：订单应付金额-平台服务费+资方放款金额-收单手续费
 					String merchantAmt = "";
+					BigDecimal merchantMktAmt = BigDecimal.ZERO;
 					if ("01".equals(dtlLog.getOrderType())) {
 //						merchantAmt = String.valueOf(dtlLog.getMerchantActualAmt().add(dtlLog.getRefundPreAmt()));
 						// 商家实收 = 订单金额-商家优惠
-						BigDecimal merchantMktAmt = dtlLog.getMerchantMktAmt()==null?BigDecimal.ZERO:new BigDecimal(dtlLog.getMerchantMktAmt());
+						merchantMktAmt = dtlLog.getMerchantMktAmt()==null?BigDecimal.ZERO:new BigDecimal(dtlLog.getMerchantMktAmt());
 						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(merchantMktAmt));
 					} else if ("02".equals(dtlLog.getOrderType())) {
 						//merchantAmt = mchReMerchantAmt(dtlLog);
 //						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(dtlLog.getGalleryFeeAmt()));
-						BigDecimal merchantMktAmt = dtlLog.getMerchantMktAmt()==null?BigDecimal.ZERO:new BigDecimal(dtlLog.getMerchantMktAmt());
+						merchantMktAmt = dtlLog.getMerchantMktAmt()==null?BigDecimal.ZERO:new BigDecimal(dtlLog.getMerchantMktAmt());
 						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(merchantMktAmt));
+					}
+					if(!StringUtils.equals(dtlLog.getFunderPayStatus(), "06")){
+						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(merchantMktAmt).subtract(dtlLog.getFunderPayAmt()));
 					}
 					//收单手续费
 					String galleryFeeAmt = dtlLog.getGalleryFeeAmt() != null ? dtlLog.getGalleryFeeAmt().toString() : "0.00";

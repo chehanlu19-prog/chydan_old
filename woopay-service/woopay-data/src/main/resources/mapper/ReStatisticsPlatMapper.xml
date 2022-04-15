@@ -64,7 +64,7 @@
                         and a.organ_id = #{bizContent.organId}
                   </if>
             </where>
-            ORDER BY a.created_time DESC
+            ORDER BY a.bill_date DESC
       </select>
 
       <select id="collectFeeAmt" resultType="com.sunyard.woopay.data.entity.ReStatisticsPlat" parameterType="map">

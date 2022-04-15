@@ -158,6 +158,7 @@ public class OrderReconCompare {
      */
     public List<ReOrderDtlLog> executePayRecon(ReProcessDtlLog reProcessDtlLog, ReOrderPlatDataPo orderPlatDataPo){
 
+        String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
         // 订单对账结果明细
         List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
         ReOrderDtlLog reOrderDtlLog = new ReOrderDtlLog();
@@ -170,9 +171,9 @@ public class OrderReconCompare {
         // 判断是否存在结算中的标识
         boolean settleFlag = false;
         List<OrderReconErrDto> orderReconErrList = new ArrayList<OrderReconErrDto>();
-
         // 拆分费项：实际支付金额、平台手续费、通道手续费、退款备付金、资方垫资金额、营销金额（商家优惠和平台优惠）
         List<OrderReconDto> orderReconDtoList = splitPayFee(orderPlatDataPo);
+
         for(OrderReconDto orderReconDto : orderReconDtoList){
             OrderReconErrDto orderReconErrDto = null;
             if(orderReconDto.getTxnAmt().compareTo(BigDecimal.ZERO) == 0){
@@ -204,7 +205,6 @@ public class OrderReconCompare {
                         orderReconDto.setTxnStatus(orderLogAdjust.getAdjustAcctStatus());
                         // 比对金额、状态
                         orderReconErrDto = compare(orderReconDto, galleryPlatData);
-
                         if(galleryPlatData.getPyerSrcTp().equals("M")){
                             // 商户优惠
                             reOrderDtlLog.setMerchantMktAmt(orderLogAdjust.getAdjustMktAmt());
@@ -223,18 +223,21 @@ public class OrderReconCompare {
                 }
                 List<ReGalleryPlatData> galleryPlatDataList = reGalleryPlatDataService.list(queryWrapper);
                 if(galleryPlatDataList.isEmpty()){
-                    // 未从平台通道数据中获取到数据，放到下一日进行比对
                     if(StringUtils.equals(orderReconDto.getFeeType(), "02") ||
                             StringUtils.equals(orderReconDto.getFeeType(), "03")){
                         // 结算中
                         settleFlag = true;
                         reOrderDtlLog.setReconStatus(ReconStatusEnum.SETTLE.getCode());
-                        // 更新平台订单数据，下一日比对标识“是”，下一日对账继续执行
+                        // 更新平台订单数据，下一日比对标识“是”，放到下一日进行比对
                         ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
                         BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
                         reOrderPlatData.setNextReconFlag("1");
                         reOrderPlatDataService.updateById(reOrderPlatData);
-                        return null;
+
+                        // 订单的账单日期与对账流程中的账单日期不一致，表明该订单为跨日交易，这会依旧没对上，放到下一天去，就不做任何处理了
+                        if(!StringUtils.equals(billDate, orderPlatDataPo.getBillDate())){
+                            return reOrderDtlLogs;
+                        }
                     }
                     String feeType = orderReconDto.getFeeType();
                     orderReconErrDto = handlerErr(feeType, true, null);
@@ -272,6 +275,10 @@ public class OrderReconCompare {
         }
         reOrderDtlLog.setGalleryActualFeeAmt(galleryActualFeeAmt);
         reOrderDtlLog.setErrDetails(JSONUtil.toJsonStr(orderReconErrList));
+        if(!StringUtils.equals(billDate, orderPlatDataPo.getBillDate())){
+            reOrderDtlLog.setBillDate(billDate);
+            reOrderDtlLog.setProcessId(reProcessDtlLog.getProcessId());
+        }
         reOrderDtlLogs.add(reOrderDtlLog);
         return reOrderDtlLogs;
     }
