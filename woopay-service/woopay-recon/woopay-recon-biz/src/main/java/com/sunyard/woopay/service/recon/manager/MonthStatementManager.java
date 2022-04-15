@@ -175,6 +175,7 @@ public class MonthStatementManager {
             queryWrapper.eq("bill_date",billMonth);
             reOrganBillFileLogMapper.delete(queryWrapper);
             reStatisticsPlatService.remove(queryWrapper);
+            reBillRecordLogService.remove(queryWrapper);
 
             QueryWrapper wrapper2 = new QueryWrapper();
             wrapper2.ge("bill_date", startBillDate);
@@ -533,6 +534,7 @@ public class MonthStatementManager {
             queryWrapper.eq("bill_date",billMonth);
             reOrganBillFileLogMapper.delete(queryWrapper);
             reStatisticsFundService.remove(queryWrapper);
+            reBillRecordLogService.remove(queryWrapper);
 
             DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             QueryWrapper wrapper2 = new QueryWrapper();
@@ -855,6 +857,7 @@ public class MonthStatementManager {
             queryWrapper.eq("bill_date",billMonth);
             reOrganBillFileLogMapper.delete(queryWrapper);
             reStatisticsCollectMchMapper.delete(queryWrapper);
+            reBillRecordLogService.remove(queryWrapper);
 
             String organId = coreOrganInfo.getOrganId();
             QueryWrapper wrapper2 = new QueryWrapper();
