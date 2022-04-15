@@ -265,7 +265,10 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					//商家优惠
 					String merchantMktAmt = dtlLog.getMerchantMktAmt() != null ? dtlLog.getMerchantMktAmt() : "0.00";
 					// 资方垫资金额
-					String funderPayAmt = dtlLog.getFunderPayAmt() != null ? dtlLog.getFunderPayAmt().toString() : "0.00";
+					String funderPayAmt = "0.00";
+					if("6".equals(dtlLog.getFunderPayStatus())){
+						funderPayAmt = dtlLog.getFunderPayAmt() != null ? dtlLog.getFunderPayAmt().toString() : "0.00";
+					}
 					//拆蛋服务费
 					String platFeeAmt = dtlLog.getPlatFeeAmt() != null ? dtlLog.getPlatFeeAmt().toString() : "0.00";
 					//收单手续费
