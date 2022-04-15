@@ -230,7 +230,7 @@
 	 </select>
 
 	<!--批量更新对账状态，根据通道流水编号-->
-<!--	<update id="updateBatchByGalleryId" parameterType="java.util.List">
+	<update id="updateBatchFaildByGalleryId" parameterType="java.util.List">
 		<foreach collection="list" item="item" index="index" separator=";">
 			UPDATE re_gallery_plat_data
 			<set>
@@ -238,7 +238,7 @@
 			</set>
 			WHERE gallery_order_id = #{item.galleryOrderId,jdbcType=VARCHAR}
 		</foreach>
-	</update>-->
+	</update>
 	<!--批量更新对账状态，根据通道流水编号-->
 	<update id="updateBatchByGalleryId" parameterType="java.util.List">
 		<foreach collection="list" item="item" index="index" separator=";">
