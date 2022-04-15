@@ -251,7 +251,8 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				QueryWrapper mchQuery = new QueryWrapper();
 				mchQuery.eq("funder_id",orderDtlLog.getOrganId());
 				mchQuery.eq("order_type","01");
-				mchQuery.eq("bill_date",billDate);
+				mchQuery.eq("order_type","01");
+				mchQuery.eq("funder_pay_status","6");
 				int payCnt = reOrderDtlLogService.count(mchQuery);
 				funderLists.add(String.valueOf(payCnt));
 				//尾款支付总笔数
@@ -266,6 +267,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				QueryWrapper mchQuery2 = new QueryWrapper();
 				mchQuery2.eq("funder_id",orderDtlLog.getOrganId());
 				mchQuery2.eq("order_type","02");
+				mchQuery2.eq("funder_pay_status","6");
 				mchQuery2.eq("bill_date",billDate);
 				mchQuery2.apply("order_id = prnt_order_id","");
 				int refundCnt = reOrderDtlLogService.count(mchQuery2);
