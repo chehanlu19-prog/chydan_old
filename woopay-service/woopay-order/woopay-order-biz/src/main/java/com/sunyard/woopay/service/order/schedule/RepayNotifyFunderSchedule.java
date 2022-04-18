@@ -75,7 +75,7 @@ public class RepayNotifyFunderSchedule {
 				OrderLogPay orilogPay = orderLogPayService.getById(ordPay.getRepayOriOrderId());
 				if(null == orilogPay){
 					log.error("查询源支付订单失败");
-					return;
+					continue;
 				}
 
 				//通过支付流水表查询分账流水表
@@ -85,7 +85,7 @@ public class RepayNotifyFunderSchedule {
 				OrderLogSplit splitLog = orderLogSplitService.getOne(splitQuery);
 				if(null != splitLog){
 					log.info("查询源还款订单的资方分账流水失败");
-					return;
+					continue;
 				}
 
 				if(!FunderPayStatusEnum.NOTIFY_SUCCESS.getCode().equals(orilogPay.getFunderPayStatus())){
@@ -96,13 +96,13 @@ public class RepayNotifyFunderSchedule {
 						R loanResult =intoFeign.loanNotify(reqDto, SecurityConstants.FROM_IN);
 						log.info("调信贷中心发起放款服务出参：【{}】",loanResult);
 						if(!loanResult.isSuccess()){
-							return;
+							continue;
 						}
 						//更新支付订单表的订单状态为：已通知
 						orderLogPayService.updateFunderPayStatus(orilogPay,FunderPayStatusEnum.NOTIFY_SUCCESS.getCode());
 					}else{
 						log.info("资方还未放款,等待资方放款后通知资方还款");
-						return;
+						continue;
 					}
 				}
 				//查询还款订单的通道流水号
@@ -112,7 +112,7 @@ public class RepayNotifyFunderSchedule {
 				OrderLogGallery logGallery = orderLogGalleryService.getOne(galleryWq);
 				if(null == logGallery){
 					log.error("查询{}还款订单的通道流水失败",ordPay.getOrderId());
-					return;
+					continue;
 				}
 
 				UpdatePaymentPlanReqDto.RepayPlanList repayPlan = new UpdatePaymentPlanReqDto.RepayPlanList();
