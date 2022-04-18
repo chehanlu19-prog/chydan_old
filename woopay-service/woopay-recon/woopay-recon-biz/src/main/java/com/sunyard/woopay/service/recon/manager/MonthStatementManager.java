@@ -355,13 +355,13 @@ public class MonthStatementManager {
                 }else if("02".equals(dtlLog.getOrderType())){
                     platLists.add(funderPayAmt);
                 }else if("03".equals(dtlLog.getOrderType())){
-                    platLists.add("");
+                    platLists.add("0.00");
                 }
                 //拆蛋服务费
                 if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
                     platLists.add(platFeeAmt);
                 }else{
-                    platLists.add("");
+                    platLists.add("0.00");
                 }
                 //收单手续费
                 if("01".equals(dtlLog.getOrderType())){
@@ -369,7 +369,7 @@ public class MonthStatementManager {
                 }else if("02".equals(dtlLog.getOrderType())){
                     platLists.add(acqFeeAmt);
                 }else if("03".equals(dtlLog.getOrderType())){
-                    platLists.add("");
+                    platLists.add("0.00");
                 }
                 //中金通道费
                 platLists.add(galleryActualFeeAmt);
@@ -481,7 +481,7 @@ public class MonthStatementManager {
      * @param billMonth
      * @return
      */
-    private File agencyStatementPlatCollect(List<List<String>> exportData, String organId, String startBillDate,String endBillDate,String billMonth){
+    private File agencyStatementPlatCollect(List<List<String>> exportData, String organId, String billMonth, String startBillDate,String endBillDate){
         String reconDateS = DateUtils.toDateYmdStr(startBillDate) + " 00:00:00";
         String reconDateE = DateUtils.toDateYmdStr(endBillDate) + " 23:59:59";
         // 生成对账单文件

@@ -234,10 +234,10 @@ public class OrderReconCompare {
                         reOrderPlatData.setNextReconFlag("1");
                         reOrderPlatDataService.updateById(reOrderPlatData);
 
-                        // 订单的账单日期与对账流程中的账单日期不一致，表明该订单为跨日交易，这会依旧没对上，放到下一天去，就不做任何处理了
+                        /*// 订单的账单日期与对账流程中的账单日期不一致，表明该订单为跨日交易，这会依旧没对上，放到下一天去，就不做任何处理了
                         if(!StringUtils.equals(billDate, orderPlatDataPo.getBillDate())){
                             return reOrderDtlLogs;
-                        }
+                        }*/
                     }
                     String feeType = orderReconDto.getFeeType();
                     orderReconErrDto = handlerErr(feeType, true, null);
