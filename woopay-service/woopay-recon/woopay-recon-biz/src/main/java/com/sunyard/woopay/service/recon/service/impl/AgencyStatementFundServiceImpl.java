@@ -154,6 +154,9 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 
 				List<ReOrderDtlLog> funderList = reOrderDtlLogService.findReOrderDtlLog(orderDtlLog.getOrganId(), billDate);
 				String trxPayCreateTime = "";
+				if (funderList.isEmpty() || funderList == null){
+					return R.ok();
+				}
 				//明细
 				for(ReOrderDtlLog dtlLog:funderList){
 					List<String> funderLists = new ArrayList<>();

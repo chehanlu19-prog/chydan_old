@@ -109,6 +109,8 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			QueryWrapper mchQuery = new QueryWrapper();
 			mchQuery.eq("funder_id",info.getOrganId());
 			mchQuery.eq("order_type","01");
+			mchQuery.eq("pay_type","01");
+			mchQuery.eq("funder_pay_status","6");
 			mchQuery.eq("bill_date",billDate);
 			mchQuery.eq("pay_type","01");
 			mchQuery.eq("funder_pay_status","6");
@@ -126,6 +128,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			QueryWrapper mchQuery2 = new QueryWrapper();
 			mchQuery2.eq("funder_id",info.getOrganId());
 			mchQuery2.eq("order_type","02");
+			mchQuery2.eq("funder_pay_status","6");
 			mchQuery2.eq("bill_date",billDate);
 			mchQuery2.eq("funder_pay_status","6");
 			mchQuery.eq("pay_type","01");
