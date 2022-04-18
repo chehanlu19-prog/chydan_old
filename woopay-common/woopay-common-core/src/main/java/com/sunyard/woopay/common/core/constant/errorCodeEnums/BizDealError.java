@@ -24,6 +24,8 @@ public enum BizDealError implements EnumAware {
 	CHANNEL_SERVICE_ERROR("CHANNEL_SERVICE_ERROR","渠道服务不可用！"),
 	BASE_TEX_SERVICE_ERROR("BASE_TEX_SERVICE_ERROR","请求基础交易服务异常！"),
 	USER_IS_BLACKLIST_ERROR("USER_IS_BLACKLIST_ERROR","该用户存在交易风险隐患！"),
+	ALL_SYS_ERROR("ALL_SYS_ERROR","系统异常请稍后再试"),
+	SYS_FILE_ISEMPTY("SYS_FILE_ISEMPTY","文件不存在，下载失败"),
 
 	//订单相关
 	ORDER_NOT_ADJUST("ORDER_NOT_ADJUST", "订单非可调整状态"),
@@ -120,8 +122,8 @@ public enum BizDealError implements EnumAware {
 	CR_FACE_CONFIRM_FAILD("CR_FACE_CONFIRM_FAILD","认证失败，请联系客服人员或使用全额支付"),
 	CR_FACE_IDINFO_INCON("CR_FACE_IDINFO_INCON","身份信息填写错误，请检查后重新输入"),
 	CR_FACE_NAME_EXCE("CR_FACE_NAME_EXCE","未实名或实名失败，请重新进行实名"),
-	CR_SYS_NETWORK_ERROR("CR_AUTH_RETRY_EXCE","网络异常，请重新认证"),
-	CR_SYS_ERROR("CR_AUTH_OTHER_EXCE","系统处理异常，请联系客服人员"),
+	CR_SYS_NETWORK_ERROR("CR_SYS_NETWORK_ERROR","网络异常，请重新认证"),
+	CR_SYS_ERROR("CR_SYS_ERROR","系统处理异常，请联系客服人员"),
 	CR_AUTH_NO_SAME_WHITELISTC("CR_AUTH_NO_SAME_WHITELISTC","认证失败，但属于白名单"),
 	CR_AUTH_NO_SAME_ERROR("CR_AUTH_NO_SAME_ERROR","信息填写错误，请重新输入"),
 	CR_AUTH_NO_SAMEN_NO_WHITELIST("CR_AUTH_NO_SAMEN_NO_WHITELIST","认证失败，请使用本人手机号码进行认证"),

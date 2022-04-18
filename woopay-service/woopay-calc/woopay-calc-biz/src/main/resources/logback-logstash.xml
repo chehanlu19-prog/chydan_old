@@ -17,7 +17,7 @@
 	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
 		<encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
 			<!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符-->
-			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{50} - %msg%n</pattern>
 		</encoder>
 	</appender>
 
@@ -32,7 +32,7 @@
 		</rollingPolicy>
 		<layout class="ch.qos.logback.classic.PatternLayout">
 			<!--格式化输出：%d表示日期，%thread表示线程名，%-5level：级别从左显示5个字符宽度%msg：日志消息，%n是换行符-->
-			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n
+			<pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-},%X{spanId:-}] %logger{50} - %msg%n
 			</pattern>
 		</layout>
 		<!--日志文件最大的大小-->
@@ -46,7 +46,27 @@
 	<appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
 		<!--可以访问的logstash日志收集端口-->
 		<destination>${LOG_HOST}:4563</destination>
-		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>
+<!--		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>-->
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+			<providers>
+				<timestamp>
+					<timeZone>UTC</timeZone>
+				</timestamp>
+				<pattern>
+					<pattern>
+						{
+						"severity": "%level",
+						"service": "${APP_NAME:-}",
+						"trace": "%X{traceId:-}",
+						"span": "%X{spanId:-}",
+						"thread": "%thread",
+						"class": "%logger{40}",
+						"message": "%msg"
+						}
+					</pattern>
+				</pattern>
+			</providers>
+		</encoder>
 	</appender>
 
 	<!-- 日志输出级别 -->

@@ -36,6 +36,7 @@ public enum OrderPayDealError implements EnumAware {
 	ACCT_INFO_MAIN_NUM_ERROR("40001092","账户信息数量异常"),
 	NO_IP_ERROR("40001100","ip及其他设备信息不存在"),
 	SUBSCRIBE_FAILD("40001052","订阅通知失败"),
+	QUERY_SUBSCRIBE_FAILD("40001052","查询订阅通知失败"),
 	CUSTOMER_NOT_FIND("40001053","客户ID不能为空"),
 	SUBSCRIBE_FAILD_PARAM_ERROR("40001053","订阅通知失败,参数值只能为1或2"),
 	CUSTOMER_INFO_NOT_FUNDER("40001054","用户信息不存在"),
