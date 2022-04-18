@@ -373,16 +373,13 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					}
 					//订单金额
 					String orderSumAmt = dtlLog.getOrderSumAmt() != null ? dtlLog.getOrderSumAmt().toString() : "0.00";
-					// 商家实收：订单金额-商家优惠 -待放款的资方放款金额
+					// 商家实收：订单金额-商家优惠
 					String merchantAmt = "";
 					BigDecimal merchantMktAmt = BigDecimal.ZERO;
 					if ("01".equals(dtlLog.getOrderType()) || "02".equals(dtlLog.getOrderType())) {
-						// 商家实收 = 订单金额-商家优惠 -待放款的资方放款金额
+						// 商家实收 = 订单金额-商家优惠
 						merchantMktAmt = dtlLog.getMerchantMktAmt()==null?BigDecimal.ZERO:new BigDecimal(dtlLog.getMerchantMktAmt());
 						merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(merchantMktAmt));
-						if(StringUtils.equals(dtlLog.getPayType(), "01") && !StringUtils.equals(dtlLog.getFunderPayStatus(), "6")){
-							merchantAmt = String.valueOf(dtlLog.getOrderSumAmt().subtract(merchantMktAmt).subtract(dtlLog.getFunderPayAmt()));
-						}
 					}
 					//收单手续费
 					String galleryFeeAmt = dtlLog.getGalleryFeeAmt() != null ? dtlLog.getGalleryFeeAmt().toString() : "0.00";
