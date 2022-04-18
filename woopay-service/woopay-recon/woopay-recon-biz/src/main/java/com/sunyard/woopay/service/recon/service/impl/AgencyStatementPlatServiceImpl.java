@@ -334,13 +334,13 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					}else if("02".equals(dtlLog.getOrderType())){
 						platLists.add(funderPayAmt);
 					}else if("03".equals(dtlLog.getOrderType())){
-						platLists.add("");
+						platLists.add("0.00");
 					}
 					//拆蛋服务费
 					if("01".equals(dtlLog.getOrderType()) && "01".equals(dtlLog.getPayType())){
 						platLists.add(platFeeAmt);
 					}else{
-						platLists.add("");
+						platLists.add("0.00");
 					}
 					//收单手续费
 					if("01".equals(dtlLog.getOrderType())){
@@ -348,7 +348,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					}else if("02".equals(dtlLog.getOrderType())){
 						platLists.add(acqFeeAmt);
 					}else if("03".equals(dtlLog.getOrderType())){
-						platLists.add("");
+						platLists.add("0.00");
 					}
 					//中金通道费
 					platLists.add(galleryActualFeeAmt);
