@@ -72,7 +72,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				//商家实收金额 = 订单总金额-商家营销金额 - (待放款的资方垫资金额)
 				String payActualAmt = statisticsMchMapper.getPayActualAmt(info.getStoreId(),billDate);
 				//待放款的资方垫资金额
-				String waitFunderPayAmt =statisticsMchMapper.getWaitFunderPayAmt(info.getStoreId(),billDate);
+				//String waitFunderPayAmt =statisticsMchMapper.getWaitFunderPayAmt(info.getStoreId(),billDate);
 				//退款备付金
 				String payRefundPreAmt = statisticsMchMapper.getPayRefundPreAmt(info.getStoreId(),billDate);
 				//拆蛋优惠
@@ -86,7 +86,7 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				// 商家实退金额 = 订单总金额-商家营销金额
 				String refActualAmt = statisticsMchMapper.getRefActualAmt(info.getStoreId(),billDate);
 				//待放款的资方垫资金额
-				String refWaitFunderPayAmt =statisticsMchMapper.getRefWaitFunderPayAmt(info.getStoreId(),billDate);
+				//String refWaitFunderPayAmt =statisticsMchMapper.getRefWaitFunderPayAmt(info.getStoreId(),billDate);
 				//退拆蛋优惠
 				String refPlatMktAmt = statisticsMchMapper.getRefPlatMktAmt(info.getStoreId(),billDate);
 				//退商家优惠
@@ -104,14 +104,14 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				mch.setPayOrderSumAmt(new BigDecimal(payOrderSumAmt!=null?payOrderSumAmt:"0.00"));
 				mch.setPayPlatFeeAmt(new BigDecimal(payPlatFeeAmt!=null?payPlatFeeAmt:"0.00"));
 				mch.setPayGalleryFeeAmt(new BigDecimal(galleryFeeAmt!=null?galleryFeeAmt:"0.00"));
-				mch.setPayActualAmt(new BigDecimal(payActualAmt).subtract(new BigDecimal(waitFunderPayAmt)));
+				mch.setPayActualAmt(new BigDecimal(payActualAmt!=null?payActualAmt:"0.00"));
 				mch.setPayRefundPreAmt(new BigDecimal(payRefundPreAmt!=null?payRefundPreAmt:"0.00"));
 				mch.setPayPlatMktAmt(new BigDecimal(payPlatMktAmt!=null?payPlatMktAmt:"0.00"));
 				mch.setPayMchMktAmt(new BigDecimal(payMchMktAmt));
 				mch.setRefOrderSumAmt(new BigDecimal(refOrderSumAmt!=null?refOrderSumAmt:"0.00"));
 				mch.setRefPlatFeeAmt(new BigDecimal(refPlatFeeAmt!=null?refPlatFeeAmt:"0.00"));
 				mch.setRefGalleryFeeAmt(new BigDecimal(refGalleryFeeAmt!=null?refGalleryFeeAmt:"0.00"));
-				mch.setRefActualAmt(new BigDecimal(refActualAmt).subtract(new BigDecimal(refWaitFunderPayAmt)));
+				mch.setRefActualAmt(new BigDecimal(refActualAmt!=null?refActualAmt:"0.00"));
 				mch.setRefPlatMktAmt(new BigDecimal(refPlatMktAmt!=null?refPlatMktAmt:"0.00"));
 				mch.setRefMchMktAmt(new BigDecimal(refMchMktAmt));
 				if(!super.save(mch)){
