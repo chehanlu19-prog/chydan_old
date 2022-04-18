@@ -264,7 +264,6 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				mchQuery1.eq("funder_id",orderDtlLog.getOrganId());
 				mchQuery1.eq("order_type","03");
 				mchQuery1.eq("bill_date",billDate);
-                mchQuery1.eq("pay_type","01");
 				mchQuery1.apply("order_id != prnt_order_id","");
 				int payCnt1 = reOrderDtlLogService.count(mchQuery1);
 				funderLists.add(String.valueOf(payCnt1));
