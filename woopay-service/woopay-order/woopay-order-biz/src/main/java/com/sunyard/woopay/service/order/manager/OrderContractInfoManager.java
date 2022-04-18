@@ -1,0 +1,102 @@
+package com.sunyard.woopay.service.order.manager;
+
+import com.sunyard.woopay.data.entity.OrderContractInfo;
+import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractNodeEnums;
+import com.sunyard.woopay.service.order.sendMerchant.enums.ContractStatusEnums;
+import com.sunyard.woopay.service.order.service.OrderContractInfoService;
+import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+/**
+ * @Author: lvzhen
+ * @Date: 2022/3/29 14:38
+ */
+
+@Slf4j
+@Service
+public class OrderContractInfoManager {
+
+	@Autowired
+	private OrderLogPayService orderLogPayService;
+
+	@Autowired
+	private OrderContractInfoService orderContractInfoService;
+
+	@Autowired
+	private OrderContractDealManager dealManager;
+
+	private final static String TITIE_SUB = "的协议";
+
+	// 生成合同
+	public void signContract(String orderId, String payOrderTime) {
+		log.info("插入合同记录.");
+
+		//生成合同记录
+		OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderId, null);
+		if (orderLogPay != null) {
+			OrderContractInfo info = new OrderContractInfo();
+			info.setOrderId(orderLogPay.getOrderId());
+			info.setOutOrderId(orderLogPay.getOutOrderId());
+			info.setFunderId(orderLogPay.getFunderId());
+			info.setFunderName(orderLogPay.getFunderName());
+			info.setMerchantId(orderLogPay.getMerchantId());
+			info.setMerchantName(orderLogPay.getMerchantName());
+			info.setCustomerId(orderLogPay.getCustomerId());
+			info.setCustomerName(orderLogPay.getCustomerName());
+			info.setTsContractStatus(ContractStatusEnums.CT_DOING.getCode());
+			info.setApContractStatus(ContractStatusEnums.CT_DOING.getCode());
+			info.setCreatedTime(LocalDateTime.now());
+			info.setUpdatedTime(LocalDateTime.now());
+			info.setTsDownloadType("01");
+			info.setApDownloadType("01");
+			info.setSubject(orderLogPay.getSubject() + TITIE_SUB);
+			boolean result = orderContractInfoService.save(info);
+			if (!result) {
+				log.error("合同记录表插入异常");
+				return;
+			}
+
+			// 此时响应时间还没设置到数据库中。
+			orderLogPay.setOrderPayTime(payOrderTime);
+
+			// 执行用户合同组
+			final ContractFlowDto dto = new ContractFlowDto();
+			dto.setOrderId(orderId);
+			dto.setOrderLogPay(orderLogPay);
+			dto.setNode(ContractNodeEnums.TS_NODE_101.getNode());
+			dto.setContractInfoId(info.getId());
+			dto.setSucc();
+			dealManager.dealWorkSpace(dto);
+			// 执行商务合同组
+			final ContractFlowDto dto2 = new ContractFlowDto();
+			dto2.setOrderId(orderId);
+			dto2.setOrderLogPay(orderLogPay);
+			dto2.setContractInfoId(info.getId());
+			dto2.setNode(ContractNodeEnums.AP_NODE_201.getNode());
+			dto2.setSucc();
+			dealManager.dealWorkSpace(dto2);
+		}
+
+
+	}
+
+	//更新状态
+	public void updateStatus(Long id, String contractId, String type, String cName) {
+		orderContractInfoService.updateStatus(id, contractId, type, cName);
+	}
+
+	public void updateContractId(Long id, String contrarctId, String type) {
+		orderContractInfoService.updateContractId(id, contrarctId, type);
+	}
+
+	public OrderContractInfo getById(Long id) {
+		return orderContractInfoService.getById(id);
+	}
+
+}

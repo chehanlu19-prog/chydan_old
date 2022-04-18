@@ -34,7 +34,7 @@
 			<maxHistory>30</maxHistory>
 		</rollingPolicy>
 		<encoder>
-			<pattern>%date [%thread] %-5level [%logger{50}] %file:%line - %msg%n</pattern>
+			<pattern>%date [%thread] %-5level [%logger{50}] [%X{traceId}] %file:%line - %msg%n</pattern>
 		</encoder>
 	</appender>
 
@@ -47,7 +47,7 @@
 			<maxHistory>30</maxHistory>
 		</rollingPolicy>
 		<encoder>
-			<pattern>%date [%thread] %-5level [%logger{50}] %file:%line - %msg%n</pattern>
+			<pattern>%date [%thread] %-5level [%X{traceId}] [%logger{50}] %file:%line - %msg%n</pattern>
 		</encoder>
 		<filter class="ch.qos.logback.classic.filter.ThresholdFilter">
 			<level>ERROR</level>
@@ -64,7 +64,27 @@
 	<appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
 		<!--可以访问的logstash日志收集端口-->
 		<destination>${LOG_HOST}:4568</destination>
-		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>
+<!--		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LogstashEncoder"/>-->
+		<encoder charset="UTF-8" class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+			<providers>
+				<timestamp>
+					<timeZone>UTC</timeZone>
+				</timestamp>
+				<pattern>
+					<pattern>
+						{
+						"severity": "%level",
+						"service": "${APP_NAME:-}",
+						"trace": "%X{traceId:-}",
+						"span": "%X{spanId:-}",
+						"thread": "%thread",
+						"class": "%logger{40}",
+						"message": "%msg"
+						}
+					</pattern>
+				</pattern>
+			</providers>
+		</encoder>
 	</appender>
 
 	<!-- Level: FATAL 0  ERROR 3  WARN 4  INFO 6  DEBUG 7 -->

@@ -1,0 +1,33 @@
+DROP TABLE IF EXISTS `order_temp`;
+-- 创建临时表
+create  table order_temp(
+                            `id` bigint NOT NULL AUTO_INCREMENT,
+                            `order_id` varchar(64),
+                            `OUT_ORDER_ID` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                            `CUSTOMER_ID` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                            `FUNDER_ID` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                            `FUNDER_NAME` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                            `MERCHANT_ID` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                            `MERCHANT_NAME` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                            `subject` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+                            PRIMARY KEY (`id`)
+)Engine=InnoDB default charset utf8;
+
+-- 插入待处理的数据，查询条件：支付成功(3,6,7)并且biz-type是01，并且订单号不存在合同表中的数据
+insert into order_temp (order_id,OUT_ORDER_ID,CUSTOMER_ID,FUNDER_ID,FUNDER_NAME,MERCHANT_ID,MERCHANT_NAME,subject)
+select order_id,OUT_ORDER_ID,CUSTOMER_ID,FUNDER_ID,FUNDER_NAME,MERCHANT_ID,MERCHANT_NAME,subject from order_log_pay o
+where o.order_status in('3','6','7') and o.biz_type = '01' and o.merchant_id ='538113045101019136'
+  and  not exists(select order_id from order_contract_info  where o.order_id = order_id);
+
+-- 插入合同表
+insert into order_contract_info (order_id,out_order_id,customer_id,funder_id,FUNDER_NAME,merchant_id,MERCHANT_NAME,ts_contract_status,ap_contract_status,ts_download_type,ap_download_type,subject)
+select order_id,OUT_ORDER_ID,CUSTOMER_ID,FUNDER_ID,FUNDER_NAME,MERCHANT_ID,MERCHANT_NAME,'01','01','01','01',CONCAT(subject,'的协议')from order_temp;
+-- 插入异常表
+insert into order_contract_expt (expt_scences,retry_num,contract_id,order_id,expt_status)
+select '101',5,id,order_id,'01' from order_contract_info  where order_id in (select order_id from order_temp);
+
+insert into order_contract_expt (expt_scences,retry_num,contract_id,order_id,expt_status)
+select '201',5,id,order_id,'01' from order_contract_info  where order_id in (select order_id from order_temp );
+
+-- 删除临时表
+DROP TABLE IF EXISTS `order_temp`;

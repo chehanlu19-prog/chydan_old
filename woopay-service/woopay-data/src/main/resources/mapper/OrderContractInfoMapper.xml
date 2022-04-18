@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.OrderContractInfoMapper">
+
+  <resultMap id="orderContractInfoMap" type="com.sunyard.woopay.data.entity.OrderContractInfo">
+                  <id property="id" column="id"/>
+                        <result property="orderId" column="order_id"/>
+                        <result property="outOrderId" column="out_order_id"/>
+                        <result property="tsContractId" column="ts_contract_id"/>
+                        <result property="tsContractName" column="ts_contract_name"/>
+                        <result property="tsContractStatus" column="ts_contract_status"/>
+                        <result property="tsValidDate" column="ts_valid_date"/>
+                        <result property="tsInvalidDate" column="ts_invalid_date"/>
+                        <result property="tsContractFileId" column="ts_contract_file_id"/>
+                        <result property="tsContractFileName" column="ts_contract_file_name"/>
+                        <result property="tsBucketName" column="ts_bucket_name"/>
+                        <result property="tsDownloadType" column="ts_download_type"/>
+                        <result property="tsDownloadErrDesc" column="ts_download_err_desc"/>
+                        <result property="apContractId" column="ap_contract_id"/>
+                        <result property="apContractName" column="ap_contract_name"/>
+                        <result property="apContractStatus" column="ap_contract_status"/>
+                        <result property="apValidDate" column="ap_valid_date"/>
+                        <result property="apInvalidDate" column="ap_invalid_date"/>
+                        <result property="apContractFileId" column="ap_contract_file_id"/>
+                        <result property="apContractFileName" column="ap_contract_file_name"/>
+                        <result property="apBucketName" column="ap_bucket_name"/>
+                        <result property="apDownloadType" column="ap_download_type"/>
+                        <result property="apDownloadErrDesc" column="ap_download_err_desc"/>
+                        <result property="funderId" column="funder_id"/>
+                        <result property="funderName" column="funder_name"/>
+                        <result property="customerId" column="customer_id"/>
+                        <result property="customerName" column="customer_name"/>
+                        <result property="merchantId" column="merchant_id"/>
+                        <result property="merchantName" column="merchant_name"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+	  					<result property="subject" column="subject"/>
+
+  </resultMap>
+
+      <select id="listByIds" parameterType="map" resultMap="orderContractInfoMap">
+            select ts_contract_file_name,ts_bucket_name,ap_contract_file_name,ap_bucket_name where id in
+            <foreach collection="array" open="(" item="ids" separator="," close=")">
+                  #{ids}
+            </foreach>
+
+      </select>
+</mapper>

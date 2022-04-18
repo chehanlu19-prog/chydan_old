@@ -399,7 +399,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         ApiRespContentDto apiRespContentDto = new ApiRespContentDto();
 
         CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(authDto.getCustomerId());
-        if (coreCustomerInf == null) {
+        if (null == coreCustomerInf) {
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户信息不存在")));
         }
         //TODO 后续改进
@@ -410,13 +410,13 @@ public class CoreCustomerServiceImpl implements CustomerService {
         log.info("根据实名三要素进行数据匹配,{}", infoDto);
         CoreCustomerInf customerInf = getByAuthThree(infoDto);
         log.info("实名三要素匹配到的客户信息,{}", customerInf);
-        if(customerInf==null){
+        if(null==customerInf){
             log.info("根据实名三要素进行数据匹配---不存在首次使用，去调实名认证接口");
             if (Integer.parseInt(coreCustomerInf.getErrAuthNum()) <3) {
                 //不存在或者失败次数少于3
                 coreCustomerInf.setErrAuthNum(coreCustomerInf.getErrAuthNum());
                 apiRespContentDto = invokingAuthFace(infoDto,null, coreCustomerInf);
-                if(apiRespContentDto.getResult().equals("success")){
+                if("success".equals(apiRespContentDto.getResult())){
                     updateCustomerSucc(coreCustomerInf,infoDto,null);
                     apiRespContentDto.setResult("S");
                     log.info("认证成功，三要素信息{}，客户信息{}",infoDto,coreCustomerInf);
@@ -437,7 +437,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
             }
         }else {
-            if (customerInf.getRealNameStatus().equals("00")) {
+            if ("00".equals(customerInf.getRealNameStatus())) {
                 //存在实名信息
                 log.info("已经存在实名通过的账号--返回实名通过，调人脸再次处理");
                 apiRespContentDto.setResult("S");
@@ -492,7 +492,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
         ApiRespContentDto apiRespContentDto = new ApiRespContentDto();
 
         CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(customerFaceDto.getCustomerId());
-        if (coreCustomerInf == null) {
+        if (null == coreCustomerInf) {
             return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto("F", "客户信息不存在")));
         }
         if (Integer.parseInt(coreCustomerInf.getErrAuthNum())>=3) {
@@ -505,7 +505,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 //            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
-        if (!coreCustomerInf.getRealNameStatus().equals("00")) {
+        if (!"00".equals(coreCustomerInf.getRealNameStatus())) {
             //实名未通过
             log.info("实名未通过，请重新实名");
             apiRespContentDto.setResult(BizDealError.CR_FACE_NAME_EXCE.getCode());
@@ -528,7 +528,7 @@ public class CoreCustomerServiceImpl implements CustomerService {
 //            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.FACE_RECOGN.getCode(),JSONObject.toJSONString(customerFaceDto),apiRespContentDto));
             return ApiRespDto.success(ResponseDto.successResp(apiRespContentDto));
         }
-        if (coreCustomerInf.getFaceRecognition().equals("00")) {
+        if ("00".equals(coreCustomerInf.getFaceRecognition())) {
             //人脸通过
             log.info("人脸已经通过");
             apiRespContentDto.setResult("S");
@@ -617,14 +617,14 @@ public class CoreCustomerServiceImpl implements CustomerService {
                 return apiRespContentDto;
             }
             RiskInterfaceRespDto respDto = result.getData();
-            if (respDto == null || !respDto.getRecode().equals("00000000")) {
+            if (null == respDto || !"00000000".equals(respDto.getRecode())) {
                 apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
                 apiRespContentDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
                 return apiRespContentDto;
             }
             AccessRespDto accessRespDto = ConvertUtils.convertData(respDto.getData(), AccessRespDto.class);
             log.info("处理风控返回结果{}", accessRespDto);
-            if(accessRespDto.getDecisionResult().equals("1")){//1 通过 2 拒绝 3 人工（暂不输出）
+            if("1".equals(accessRespDto.getDecisionResult())){//1 通过 2 拒绝 3 人工（暂不输出）
                 //通过
                 apiRespContentDto.setResult("success");
             }else {
@@ -634,8 +634,11 @@ public class CoreCustomerServiceImpl implements CustomerService {
             return apiRespContentDto;
         } catch (Exception e) {
             log.error("系统异常:{}", e.getMessage());
+            apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
+            apiRespContentDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
+            return apiRespContentDto;
             //更新调用结果为失败
-            throw new OrderPayDealException(BizDealError.CR_SYS_ERROR);
+//            throw new OrderPayDealException(BizDealError.CR_SYS_ERROR);
         }
     }
 

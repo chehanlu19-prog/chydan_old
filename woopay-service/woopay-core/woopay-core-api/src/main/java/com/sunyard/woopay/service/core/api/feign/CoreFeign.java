@@ -8,6 +8,7 @@ import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.dto.CodeStoreDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -93,4 +94,13 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/core/query/gallery/infos")
 	R<List<CoreAcqGalleryInfo>> queryGalleryInfos( @RequestHeader(SecurityConstants.FROM) String from);
+
+
+	/**
+	 * 获取机构信息
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value = "/coreInnerInvoke/query/organInfo")
+	R<CoreOrganResultDto> queryOrganInfo(@RequestBody CoreOrganQueryDto queryDto,@RequestHeader(SecurityConstants.FROM) String from);
 }

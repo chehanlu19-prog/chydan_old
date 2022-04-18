@@ -44,6 +44,8 @@
           <el-button type="text" size="small" icon="el-icon-tickets" @click="handleDetail(scope.row,scope.index)">
             证件详情
           </el-button>
+          <el-button v-if="" @click="esealDownload(scope.row)" type="text" size="small" icon="el-icon-download" :loading="scope.row.loading">下载个人签章</el-button>
+
         </template>
       </avue-crud>
     </basic-container>
@@ -174,6 +176,18 @@ export default {
     handleClose(){
       this.dialogFormVisible = false
       this.$refs.form1.resetFields()
+    },
+    //下载文档
+    async esealDownload(row) {
+      if (row.customerId) {
+        row.loading = true
+      } else {
+        this.buttonloading1 = true;
+      }
+      if (row.customerId) {
+        await this.downBlobFilePost('/order/order/eseal/eseal/download', {customerId: row.customerId})
+        row.loading = false
+      }
     },
   }
 }

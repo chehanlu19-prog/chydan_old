@@ -6,11 +6,14 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
+import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 /**
  * @author li.xiang
@@ -208,10 +211,17 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/inner/user/customer/query")
 	ResponseDto<CreditQuotaQueryRespDto> customerCreditQuery(@RequestBody CreditQuotaQueryReqDto req);
-	/*
+
+	/**
 	 * 新增客户操作流水日志
 	 * @return
 	 */
 	@PostMapping("/credit/risk/customer/operate")
 	R custOperate(@RequestBody CustOperateLogReqDto req);
+
+	/**
+	 * 查询订阅通知
+	 */
+	@PostMapping("/cr/subscribe/query")
+	R<List<CrSubscribeRegInfo>> subscribeQuery(@RequestBody SubscribeQueryReqDto reqDto);
 }
