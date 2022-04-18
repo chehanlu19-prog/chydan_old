@@ -667,6 +667,16 @@ public final class DateUtils {
         return "";
     }
 
+    public static String toDateYmdStr(String date) {
+        if (date != null && !StringUtils.isEmpty(date)) {
+            String yyyy = date.substring(0, 4);
+            String MM = date.substring(4, 6);
+            String dd = date.substring(6, 8);
+            return yyyy + "-" + MM + "-" + dd;
+        }
+        return "";
+    }
+
     /**
      * 将日期中的斜线（或横线）去掉
      */
