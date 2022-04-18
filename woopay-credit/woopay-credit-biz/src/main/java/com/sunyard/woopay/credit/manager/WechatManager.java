@@ -7,7 +7,6 @@ import com.sunyard.woopay.common.core.util.HttpTools;
 import com.sunyard.woopay.common.core.util.enums.RequestMethodEnum;
 import com.sunyard.woopay.credit.dto.req.AccessTokenReqDto;
 import com.sunyard.woopay.credit.dto.req.UrlLinkReqDto;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

@@ -12,6 +12,7 @@ import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
+import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.WechatManager;
@@ -467,8 +468,7 @@ public class CompensateSchedule {
 				extUpdate.setExpireDate(expireTime);
 				CoreCustomerInf customerUpdate = new CoreCustomerInf();
 				customerUpdate.setCustomerId(iouInfo.getCustomerId());
-				customerUpdate.setExt(extUpdate);
-//				customerUpdate.setExt(JSONUtil.toJsonStr(extUpdate));
+				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
 				log.info("更新客户信息表入参{}",customerUpdate);
 				R res = coreFeign.updateCustomerInfo(customerUpdate,SecurityConstants.FROM_IN);
 			}
@@ -559,8 +559,7 @@ public class CompensateSchedule {
 					if(!AppletSendMsg(iouInfo,repaymentPlan,crSubscribeRegInfo)){
 						flag = false;
 					}
-				}
-				else{
+				}else{
 					//短信通知
 					if(!PhoneSendMsg(iouInfo,repaymentPlan,access_token)){
 						flag = false;
