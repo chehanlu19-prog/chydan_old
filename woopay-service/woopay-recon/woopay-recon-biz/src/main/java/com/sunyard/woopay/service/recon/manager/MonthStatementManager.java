@@ -455,8 +455,8 @@ public class MonthStatementManager {
      * @return
      */
     private File agencyStatementPlat(List<List<String>> exportData,String organId,String billMonth, String startBillDate, String endBillDate){
-        String reconDateE = endBillDate + " 23:59:59";
-        String reconDateS = startBillDate + " 00:00:00";
+        String reconDateS = DateUtils.toDateYmdStr(startBillDate) + " 00:00:00";
+        String reconDateE = DateUtils.toDateYmdStr(endBillDate) + " 23:59:59";
         // 生成对账单文件
         String fileTempPath = new StringBuffer(mchantZipPath).toString();
         // 创建商户对账单文件生成存放目录
@@ -482,8 +482,8 @@ public class MonthStatementManager {
      * @return
      */
     private File agencyStatementPlatCollect(List<List<String>> exportData, String organId, String startBillDate,String endBillDate,String billMonth){
-        String reconDateE = endBillDate + " 23:59:59";
-        String reconDateS = startBillDate + " 00:00:00";
+        String reconDateS = DateUtils.toDateYmdStr(startBillDate) + " 00:00:00";
+        String reconDateE = DateUtils.toDateYmdStr(endBillDate) + " 23:59:59";
         // 生成对账单文件
         String fileTempPath = new StringBuffer(mchantZipPath).toString();
         // 创建商户对账单文件生成存放目录
@@ -747,8 +747,8 @@ public class MonthStatementManager {
      * @return
      */
     private File agencyStatementFundCollect(List<List<String>> exportData, String organId, String startBillDate,String endBillDate,String billMonth){
-        String reconDateE = endBillDate + " 23:59:59";
-        String reconDateS = startBillDate + " 00:00:00";
+        String reconDateS = DateUtils.toDateYmdStr(startBillDate) + " 00:00:00";
+        String reconDateE = DateUtils.toDateYmdStr(endBillDate) + " 23:59:59";
         // 生成对账单文件
         String fileTempPath = new StringBuffer(mchantZipPath).toString();
         // 创建商户对账单文件生成存放目录
@@ -774,8 +774,8 @@ public class MonthStatementManager {
      * @return
      */
     private File agencyStatementFund(List<List<String>> exportData,String organId,String startBillDate,String endBillDate,String billMonth){
-        String reconDateE = endBillDate + " 23:59:59";
-        String reconDateS = startBillDate + " 00:00:00";
+        String reconDateS = DateUtils.toDateYmdStr(startBillDate) + " 00:00:00";
+        String reconDateE = DateUtils.toDateYmdStr(endBillDate) + " 23:59:59";
         // 生成对账单文件
         String fileTempPath = new StringBuffer(mchantZipPath).toString();
         // 创建商户对账单文件生成存放目录
@@ -1185,8 +1185,8 @@ public class MonthStatementManager {
      * @return
      */
     private File agencyStatementMch(List<List<String>> exportData,String organId,String startBillDate,String endBillDate, String billMonth){
-        String reconDateS = startBillDate + " 00:00:00";
-        String reconDateE = endBillDate + " 23:59:59";
+        String reconDateS = DateUtils.toDateYmdStr(startBillDate) + " 00:00:00";
+        String reconDateE = DateUtils.toDateYmdStr(endBillDate) + " 23:59:59";
         // 生成对账单文件
         String fileTempPath = new StringBuffer(mchantZipPath).toString();
         // 创建商户对账单文件生成存放目录
@@ -1206,8 +1206,8 @@ public class MonthStatementManager {
      * @return
      */
     private File agencyStatementMchCollect(List<List<String>> exportData,String organId,String startBillDate,String endBillDate, String billMonth){
-        String reconDateS = startBillDate + " 00:00:00";
-        String reconDateE = endBillDate + " 23:59:59";
+        String reconDateS = DateUtils.toDateYmdStr(startBillDate) + " 00:00:00";
+        String reconDateE = DateUtils.toDateYmdStr(endBillDate) + " 23:59:59";
         // 生成对账单文件
         String fileTempPath = new StringBuffer(mchantZipPath).toString();
         // 创建商户对账单文件生成存放目录
