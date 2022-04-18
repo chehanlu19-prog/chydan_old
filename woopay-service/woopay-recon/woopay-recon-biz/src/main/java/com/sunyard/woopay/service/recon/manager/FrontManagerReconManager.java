@@ -391,6 +391,7 @@ public class FrontManagerReconManager {
 							}
 							// 查询订单对账明细结果，判断是否为无收支
 							queryWrapper.eq("merchant_id", orgId);
+							queryWrapper.notIn("order_type", "03");
 							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
 							if(total==0){
 								billFileLog.setBillFlag("03");
@@ -509,10 +510,12 @@ public class FrontManagerReconManager {
 								targetBillData.add(billFileLog);
 								continue;
 							}
-							// 查询订单对账明细结果，判断是否为无收支
-							queryWrapper.eq("funder_id", orgId);
-							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
-							if(total==0){
+							queryWrapper.eq("organ_id", orgId);
+							ReStatisticsFund reStatisticsFund = reStatisticsFundMapper.selectOne(queryWrapper);
+							if(reStatisticsFund!=null
+									&& Integer.valueOf(reStatisticsFund.getPayCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRefundCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRepayCnt())==0 ){
 								billFileLog.setBillFlag("03");
 							} else {
 								billFileLog.setBillFlag("02");
@@ -553,11 +556,20 @@ public class FrontManagerReconManager {
 							Integer total1 = reBillRecordLogService.count(queryWrapper1);
 
 							// 查询订单对账明细结果，判断是否为无收支
-							QueryWrapper queryWrapper = new QueryWrapper();
+							/*QueryWrapper queryWrapper = new QueryWrapper();
 							queryWrapper.like("bill_date", billDate);
 							queryWrapper.eq("funder_id", orgId);
 							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
 							if(total1>0 && total==0){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}*/
+							ReStatisticsFund reStatisticsFund = reStatisticsFundMapper.selectOne(queryWrapper1);
+							if(total1>0 && reStatisticsFund!=null
+									&& Integer.valueOf(reStatisticsFund.getPayCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRefundCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRepayCnt())==0 ){
 								billFileLog.setBillFlag("03");
 							} else {
 								billFileLog.setBillFlag("02");
