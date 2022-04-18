@@ -640,14 +640,25 @@ public class MonthStatementManager {
             //汇总
             List<String> funderLists = new ArrayList<>();
 
+            // 查询资方汇总统计金额
+            ReStatisticsFund reStatisticsFund = reStatisticsFundService.collectFeeAmt(coreOrganInfo.getOrganId(),startBillDate,endBillDate);
+            if(reStatisticsFund == null){
+                throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_FUND_FAILD);
+            }
+
             //资方放款总笔数
             QueryWrapper mchQuery = new QueryWrapper();
             mchQuery.eq("funder_id",coreOrganInfo.getOrganId());
             mchQuery.eq("order_type","01");
             mchQuery.ge("bill_date", startBillDate);
             mchQuery.le("bill_date", endBillDate);
+            mchQuery.eq("pay_type","01");
+            mchQuery.eq("funder_pay_status","6");
+
             int payCnt = reOrderDtlLogService.count(mchQuery);
             funderLists.add(String.valueOf(payCnt));
+            reStatisticsFund.setPayCnt(String.valueOf(payCnt));
+
             //尾款支付总笔数
             QueryWrapper mchQuery1 = new QueryWrapper();
             mchQuery1.eq("funder_id",coreOrganInfo.getOrganId());
@@ -657,21 +668,21 @@ public class MonthStatementManager {
             mchQuery1.apply("order_id != prnt_order_id","");
             int payCnt1 = reOrderDtlLogService.count(mchQuery1);
             funderLists.add(String.valueOf(payCnt1));
+            reStatisticsFund.setRepayCnt(String.valueOf(payCnt1));
+
             //退款订单总笔数
             QueryWrapper mchQuery2 = new QueryWrapper();
             mchQuery2.eq("funder_id",coreOrganInfo.getOrganId());
             mchQuery2.eq("order_type","02");
             mchQuery2.ge("bill_date", startBillDate);
             mchQuery2.le("bill_date", endBillDate);
+            mchQuery2.eq("funder_pay_status","6");
+            mchQuery2.eq("pay_type","01");
             mchQuery2.apply("order_id = prnt_order_id","");
             int refundCnt = reOrderDtlLogService.count(mchQuery2);
             funderLists.add(String.valueOf(refundCnt));
+            reStatisticsFund.setRefundCnt(String.valueOf(refundCnt));
 
-            // 查询资方汇总统计金额
-            ReStatisticsFund reStatisticsFund = reStatisticsFundService.collectFeeAmt(coreOrganInfo.getOrganId(),startBillDate,endBillDate);
-            if(reStatisticsFund == null){
-                throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_FUND_FAILD);
-            }
             funderLists.add(reStatisticsFund.getFunderPayAmt().toString());//放款金额（元）
             funderLists.add(reStatisticsFund.getRepayAmt().toString());//还款金额（元）
             funderLists.add(reStatisticsFund.getMchRefundAmt().toString());//商家退款金额（元）
@@ -799,45 +810,16 @@ public class MonthStatementManager {
         BigDecimal refundCustAmt = reStatisticsFund.getRefundCustAmt();
         // 资方总垫资金额 = 资方放款金额+资方退客户金额-商家退款金额-还款金额
         BigDecimal funderPayTotalAmt = funderPayAmt.add(refundCustAmt).subtract(repayAmt).subtract(mchRefundAmt);
-
         // 记录资方账户统计
-        ReStatisticsFund fund = new ReStatisticsFund();
-        fund.setFundDataId(sequence.nextNo());
-        fund.setOrganId(coreOrganInfo.getOrganId());
-        fund.setBillDate(billDate);
-        fund.setFunderPayAmt(funderPayAmt);
-        fund.setRepayAmt(repayAmt);
-        fund.setRefundCustAmt(refundCustAmt);
-        fund.setMchRefundAmt(mchRefundAmt);
-        fund.setFunderPayTotalAmt(funderPayTotalAmt);
-
-        //资方放款总笔数
-        QueryWrapper mchQuery = new QueryWrapper();
-        mchQuery.eq("funder_id",coreOrganInfo.getOrganId());
-        mchQuery.eq("order_type","01");
-        mchQuery.ge("bill_date", startBillDate);
-        mchQuery.le("bill_date", endBillDate);
-        int payCnt = reOrderDtlLogService.count(mchQuery);
-        fund.setPayCnt(String.valueOf(payCnt));
-        //尾款支付总笔数
-        QueryWrapper mchQuery1 = new QueryWrapper();
-        mchQuery1.eq("funder_id",coreOrganInfo.getOrganId());
-        mchQuery1.eq("order_type","03");
-        mchQuery1.ge("bill_date", startBillDate);
-        mchQuery1.le("bill_date", endBillDate);
-        mchQuery1.apply("order_id != prnt_order_id","");
-        int payCnt1 = reOrderDtlLogService.count(mchQuery1);
-        fund.setRepayCnt(String.valueOf(payCnt1));
-        //退款订单总笔数
-        QueryWrapper mchQuery2 = new QueryWrapper();
-        mchQuery2.eq("funder_id",coreOrganInfo.getOrganId());
-        mchQuery2.eq("order_type","02");
-        mchQuery2.ge("bill_date", startBillDate);
-        mchQuery2.le("bill_date", endBillDate);
-        mchQuery2.apply("order_id = prnt_order_id","");
-        int refundCnt = reOrderDtlLogService.count(mchQuery2);
-        fund.setRefundCnt(String.valueOf(refundCnt));
-        reStatisticsFundService.save(fund);
+        reStatisticsFund.setFundDataId(sequence.nextNo());
+        reStatisticsFund.setOrganId(coreOrganInfo.getOrganId());
+        reStatisticsFund.setBillDate(billDate);
+        reStatisticsFund.setFunderPayAmt(funderPayAmt);
+        reStatisticsFund.setRepayAmt(repayAmt);
+        reStatisticsFund.setRefundCustAmt(refundCustAmt);
+        reStatisticsFund.setMchRefundAmt(mchRefundAmt);
+        reStatisticsFund.setFunderPayTotalAmt(funderPayTotalAmt);
+        reStatisticsFundService.save(reStatisticsFund);
     }
 
     /**
