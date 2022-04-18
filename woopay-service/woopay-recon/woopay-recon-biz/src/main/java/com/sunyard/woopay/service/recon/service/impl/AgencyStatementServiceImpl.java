@@ -463,6 +463,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					mchQuery1.eq("store_id", store.getStoreId());
 					mchQuery1.eq("order_type", "02");
 					mchQuery1.eq("bill_date", billDate);
+					mchQuery1.le("recon_status", "02");
 					mchQuery1.apply("order_id = prnt_order_id", "");
 					refundCnt = reOrderDtlLogService.count(mchQuery1);
 					mchLists.add(String.valueOf(refundCnt));

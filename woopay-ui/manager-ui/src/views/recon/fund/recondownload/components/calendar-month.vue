@@ -23,7 +23,6 @@
               'is-disabled': computeMoreThanToday(selectYear + '-' + item),
               'is-checked': checkedMonth === item,
             }"
-            @click="handlerCheckedMonth(item)"
           >
             <div class="val">{{ item }}月</div>
             <div class="btn" v-if="loading === false">
