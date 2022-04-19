@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
@@ -424,7 +425,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					mchLists.add("");
 					list.add(mchLists);
 				}
-				File r = agencyStatementMch(list, orderDtlLog.getOrganId(), trxPayCreateTime);
+				File r = agencyStatementMch(list, orderDtlLog.getOrganId(), billDate);
 				//汇总
 				List<ReOrderDtlLog> storeIds = reOrderDtlLogMapper.getStoreId(billDate, orderDtlLog.getOrganId());
 				BigDecimal allorderAmt = new BigDecimal("0.00");
@@ -513,7 +514,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				mchLists.add(allplatMktAmt.toString());
 				mchLists.add(allplatFeeAmt.toString());
 				list1.add(mchLists);
-				File r1 = agencyStatementMchCollect(list1, orderDtlLog.getOrganId(), trxPayCreateTime);
+				File r1 = agencyStatementMchCollect(list1, orderDtlLog.getOrganId(), billDate);
 
 				List<File> fileList = new ArrayList<>();
 				fileList.add(r);
@@ -658,6 +659,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		mchQuery.eq("merchant_id",orderDtlLog.getOrganId());
 		mchQuery.eq("order_type","01");
 		mchQuery.eq("bill_date",billDate);
+		mchQuery.eq("recon_status","02");
 		int billPayCnt = reOrderDtlLogService.count(mchQuery);
 		collectMch.setPayCnt(String.valueOf(billPayCnt));
 
@@ -665,6 +667,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		mchQuery1.eq("merchant_id",orderDtlLog.getOrganId());
 		mchQuery1.eq("order_type","02");
 		mchQuery1.eq("bill_date",billDate);
+		mchQuery1.eq("recon_status","02");
 		mchQuery1.apply("order_id = prnt_order_id","");
 		int billRefundCnt = reOrderDtlLogService.count(mchQuery1);
 		collectMch.setRefundCnt(String.valueOf(billRefundCnt));
@@ -706,9 +709,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 * @return
 	 */
 	private File agencyStatementMch(List<List<String>> exportData,String organId,String billDate){
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String reconDateE = billDate + " 23:59:59";
-		String reconDateS = billDate + " 00:00:00";
+		String reconDateE = DateUtils.toDateYmdStr(billDate) + " 23:59:59";
+		String reconDateS = DateUtils.toDateYmdStr(billDate) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建商户对账单文件生成存放目录
@@ -730,9 +732,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 	 * @return
 	 */
 	private File agencyStatementMchCollect(List<List<String>> exportData, String organId, String billDate){
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String reconDateE = billDate + " 23:59:59";
-		String reconDateS = billDate + " 00:00:00";
+		String reconDateE = DateUtils.toDateYmdStr(billDate) + " 23:59:59";
+		String reconDateS = DateUtils.toDateYmdStr(billDate) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建商户对账单文件生成存放目录

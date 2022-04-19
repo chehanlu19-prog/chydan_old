@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -160,7 +161,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 				List<List<String>> list1 = new ArrayList<>();
 
 				List<ReOrderDtlLog> platList = reOrderDtlLogMapper.findReOrderDtlLogByPalt( billDate);
-				String trxPayCreateTime = "";
+//				String trxPayCreateTime = "";
 				if (platList.isEmpty() || platList == null){
 					return R.ok();
 				}
@@ -168,7 +169,12 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 				for(ReOrderDtlLog dtlLog:platList){
 					List<String> platLists = new ArrayList<>();
 					//拆蛋交易号
-					platLists.add(dtlLog.getOrderId());
+//					platLists.add(dtlLog.getOrderId());
+					if ("02".equals(dtlLog.getOrderType())) {
+						platLists.add(dtlLog.getRefundOriOrderId());
+					} else {
+						platLists.add(dtlLog.getOrderId());
+					}
 					//商户订单号
 					if ("02".equals(dtlLog.getOrderType())) {
 						OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());
@@ -237,7 +243,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					}
 					//创建时间
 					platLists.add(smf.format(dtlLog.getTrxPayCreateTime()));
-					trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0,10);
+//					trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0,10);
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -361,7 +367,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					}
 					list.add(platLists);
 				}
-				File r = agencyStatementPlat(list,orderDtlLog.getOrganId(),trxPayCreateTime);
+				File r = agencyStatementPlat(list,orderDtlLog.getOrganId(),billDate);
 				//汇总
 				List<String> platLists = new ArrayList<>();
 				// 查询平台汇总统计金额
@@ -385,8 +391,8 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 				platLists.add(reStatisticsPlat.getGalleryRefundFee().toString());//中金通道费退款金额（元）
 				list1.add(platLists);
 
-				trxPayCreateTime = processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-				File r1 = agencyStatementPlatCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
+//				trxPayCreateTime = processLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+				File r1 = agencyStatementPlatCollect(list1,orderDtlLog.getOrganId(),billDate);
 
 				List<File> fileList = new ArrayList<>();
 				fileList.add(r);
@@ -458,9 +464,8 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 	 * @return
 	 */
 	private File agencyStatementPlat(List<List<String>> exportData,String organId,String billDate){
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String reconDateE = billDate + " 23:59:59";
-		String reconDateS = billDate + " 00:00:00";
+		String reconDateE = DateUtils.toDateYmdStr(billDate) + " 23:59:59";
+		String reconDateS = DateUtils.toDateYmdStr(billDate) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建商户对账单文件生成存放目录
@@ -481,9 +486,8 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 	 * @return
 	 */
 	private File agencyStatementPlatCollect(List<List<String>> exportData, String organId, String billDate){
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String reconDateE = billDate + " 23:59:59";
-		String reconDateS = billDate + " 00:00:00";
+		String reconDateE = DateUtils.toDateYmdStr(billDate) + " 23:59:59";
+		String reconDateS = DateUtils.toDateYmdStr(billDate) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建平台对账单文件生成存放目录

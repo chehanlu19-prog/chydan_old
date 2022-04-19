@@ -112,6 +112,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			mchQuery.eq("pay_type","01");
 			mchQuery.eq("funder_pay_status","6");
 			mchQuery.eq("bill_date",billDate);
+			mchQuery.eq("recon_status","02");
 			int payCnt = reOrderDtlLogService.count(mchQuery);
 			fund.setPayCnt(String.valueOf(payCnt));
 			//尾款支付总笔数
@@ -119,6 +120,7 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			mchQuery1.eq("funder_id",info.getOrganId());
 			mchQuery1.eq("order_type","03");
 			mchQuery1.eq("bill_date",billDate);
+			mchQuery1.eq("recon_status","02");
 			mchQuery1.apply("order_id != prnt_order_id","");
 			int payCnt1 = reOrderDtlLogService.count(mchQuery1);
 			fund.setRepayCnt(String.valueOf(payCnt1));
@@ -128,7 +130,8 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			mchQuery2.eq("order_type","02");
 			mchQuery2.eq("bill_date",billDate);
 			mchQuery2.eq("funder_pay_status","6");
-			mchQuery.eq("pay_type","01");
+			mchQuery2.eq("pay_type","01");
+			mchQuery2.eq("recon_status","02");
 			mchQuery2.apply("order_id = prnt_order_id","");
 			int refundCnt = reOrderDtlLogService.count(mchQuery2);
 			fund.setRefundCnt(String.valueOf(refundCnt));
