@@ -12,7 +12,9 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.dto.req.ReOrganFileLogReqDto;
+import com.sunyard.woopay.data.dto.resp.ReFundBillFileLogRespDto;
 import com.sunyard.woopay.data.dto.resp.ReMchBillFileLogRespDto;
+import com.sunyard.woopay.data.dto.resp.RePlatBillFileLogRespDto;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
@@ -33,9 +35,11 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import static com.sunyard.woopay.service.recon.manager.FrontManagerReconManager.getDay;
 import static com.sunyard.woopay.service.recon.service.impl.AgencyStatementServiceImpl.createCsvFile;
 
 /**
@@ -102,6 +106,15 @@ public class MonthStatementManager {
     @Autowired
     private OrderLogRefundMapper orderLogRefundMapper;
 
+    @Autowired
+    private ReProcessLogMapper reProcessLogMapper;
+
+    @Autowired
+    private ReStatisticsFundMapper reStatisticsFundMapper;
+
+    @Autowired
+    private ReStatisticsPlatMapper reStatisticsPlatMapper;
+
     /**
      * 生成对账单
      * @param organtId
@@ -111,10 +124,11 @@ public class MonthStatementManager {
     public void generateStatement(String organtId, String billMonth) throws Exception{
         try {
             log.info("====》开始，月度对账单文件生成，日期：{}",billMonth);
-            QueryWrapper queryWrapper = new QueryWrapper();
-            queryWrapper.eq(StringUtils.isNotEmpty(organtId),"organ_id", organtId);
-            queryWrapper.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
-            List<CoreOrganInfo> organList = coreOrganInfoMapper.selectList(queryWrapper);
+            QueryWrapper queryWrappers = new QueryWrapper();
+            queryWrappers.eq(StringUtils.isNotEmpty(organtId),"organ_id", organtId);
+            queryWrappers.eq("deleted_flag", DeletedFlagEnum.DEFAULT.getCode());
+            List<CoreOrganInfo> organList = coreOrganInfoMapper.selectList(queryWrappers);
+
             for (CoreOrganInfo coreOrganInfo : organList) {
                 // 校验月度账单是否已生成
                 QueryWrapper queryWrapper1 = new QueryWrapper();
@@ -130,23 +144,128 @@ public class MonthStatementManager {
                 String startBillDate = billMonth + "01";
                 String endBillDate = DateUtils.lastDateOfMonth(startBillDate, "yyyyMMdd");
 
-                // TODO 校验日账单是否有生成完成
-                /*Page page = new Page();
+                // 校验日账单是否有生成完成
+                Page page = new Page();
                 page.setSize(31);
                 ReOrganFileLogReqDto bizContent = new ReOrganFileLogReqDto();
                 bizContent.setBillStartDate(startBillDate);
                 bizContent.setBillEndDate(endBillDate);
-                IPage<ReMchBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
-                */
-
+                bizContent.setOrganId(coreOrganInfo.getOrganId());
+                bizContent.setFileType("01");
+                // 拆分账单日期查询范围
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(sdf.parse(bizContent.getBillStartDate()));
 
                 if(StringUtils.equals(coreOrganInfo.getType(), "M")){
+
+                    IPage<ReMchBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
+                    for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
+                        String billDate = sdf.format(d);
+                        boolean isHandler = false;
+                        for(ReMchBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+                            if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+                                // 已生成
+                                isHandler = true;
+                                break;
+                            }
+                        }
+                        if(!isHandler){
+                            // 查询对账总流程进度
+                            QueryWrapper queryWrapper2 = new QueryWrapper();
+                            queryWrapper2.eq("bill_date", billDate);
+                            ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper2);
+                            if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+                                // 未生成
+                                log.error("====》商户:[{}]，账单日期[{}]，日账单文件未生成", coreOrganInfo.getOrganId(), billDate);
+                                throw new RuntimeException("商户日账单文件未生成！");
+                            }
+                            // 查询订单对账明细结果，判断是否为无收支
+                            queryWrapper2.eq("merchant_id", coreOrganInfo.getOrganId());
+                            queryWrapper2.notIn("order_type", "03");
+                            Integer total = reOrderDtlLogMapper.selectCount(queryWrapper2);
+                            if(total!=0){
+                                // 未生成
+                                log.error("====》商户:[{}]，账单日期[{}]，日账单文件未生成", coreOrganInfo.getOrganId(), billDate);
+                                throw new RuntimeException("商户日账单文件未生成！");
+                            }
+                        }
+                    }
                     // 商户月度账单
                     generateStatementMch(coreOrganInfo, startBillDate, endBillDate, billMonth);
+
                 } else if(StringUtils.equals(coreOrganInfo.getType(), "F")){
+                    IPage<ReFundBillFileLogRespDto> respDtoIPage = reStatisticsFundMapper.selectBillFileLogRespDtoList(page,bizContent);
+                    for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
+                        String billDate = sdf.format(d);
+                        boolean isHandler = false;
+                        for(ReFundBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+                            if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+                                // 已生成
+                                isHandler = true;
+                                break;
+                            }
+                        }
+                        if(!isHandler){
+                            // 查询对账总流程进度
+                            QueryWrapper queryWrapper3 = new QueryWrapper();
+                            queryWrapper3.eq("bill_date", billDate);
+                            ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper3);
+                            if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+                                // 未生成
+                                log.error("====》资方:[{}]，账单日期[{}]，日账单文件未生成", coreOrganInfo.getOrganId(), billDate);
+                                throw new RuntimeException("资方日账单文件未生成！");
+                            }
+                            queryWrapper3.eq("organ_id", coreOrganInfo.getOrganId());
+                            ReStatisticsFund reStatisticsFund = reStatisticsFundMapper.selectOne(queryWrapper3);
+                            if(reStatisticsFund!=null
+                                    && Integer.valueOf(reStatisticsFund.getPayCnt())==0
+                                    && Integer.valueOf(reStatisticsFund.getRefundCnt())==0
+                                    && Integer.valueOf(reStatisticsFund.getRepayCnt())==0 ){
+                                continue;
+                            } else {
+                                // 未生成
+                                log.error("====》资方:[{}]，账单日期[{}]，日账单文件未生成", coreOrganInfo.getOrganId(), billDate);
+                                throw new RuntimeException("资方日账单文件未生成！");
+                            }
+                        }
+                    }
                     // 资方月度账单
                     generateStatementFund(coreOrganInfo, startBillDate, endBillDate, billMonth);
+
                 } else if(StringUtils.equals(coreOrganInfo.getType(), "P")){
+                    IPage<RePlatBillFileLogRespDto> respDtoIPage = reStatisticsPlatMapper.selectBillFileLogRespDtoList(page,bizContent);
+                    for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
+                        String billDate = sdf.format(d);
+                        boolean isHandler = false;
+                        for(RePlatBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+                            if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+                                // 已生成
+                                isHandler = true;
+                                break;
+                            }
+                        }
+                        if(!isHandler){
+                            // 查询对账总流程进度
+                            QueryWrapper queryWrapper4 = new QueryWrapper();
+                            queryWrapper4.eq("bill_date", billDate);
+                            ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper4);
+                            if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+                                // 未生成
+                                log.error("====》平台:[{}]，账单日期[{}]，日账单文件未生成", coreOrganInfo.getOrganId(), billDate);
+                                throw new RuntimeException("平台日账单文件未生成！");
+                            }
+                            queryWrapper4.eq("organ_id", coreOrganInfo.getOrganId());
+                            ReStatisticsPlat reStatisticsPlat = reStatisticsPlatMapper.selectOne(queryWrapper4);
+                            if(reStatisticsPlat!=null){
+                                continue;
+                            } else {
+                                // 未生成
+                                log.error("====》平台:[{}]，账单日期[{}]，日账单文件未生成", coreOrganInfo.getOrganId(), billDate);
+                                throw new RuntimeException("平台日账单文件未生成！");
+                            }
+                        }
+                    }
                     // 平台月度账单
                     generateStatementPlat(coreOrganInfo, startBillDate, endBillDate, billMonth);
                 }
