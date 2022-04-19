@@ -125,6 +125,16 @@ public class MonthStatementManager {
                 // 转换日期范围
                 String startBillDate = billMonth + "01";
                 String endBillDate = DateUtils.lastDateOfMonth(startBillDate, "yyyyMMdd");
+
+                // TODO 校验日账单是否有生成完成
+                /*Page page = new Page();
+                page.setSize(31);
+                ReOrganFileLogReqDto bizContent = new ReOrganFileLogReqDto();
+                bizContent.setBillStartDate(startBillDate);
+                bizContent.setBillEndDate(endBillDate);
+                IPage<ReMchBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);*/
+
+
                 if(StringUtils.equals(coreOrganInfo.getType(), "M")){
                     // 商户月度账单
                     generateStatementMch(coreOrganInfo, startBillDate, endBillDate, billMonth);
@@ -658,8 +668,8 @@ public class MonthStatementManager {
             mchQuery.ge("bill_date", startBillDate);
             mchQuery.le("bill_date", endBillDate);
             mchQuery.eq("pay_type","01");
+            mchQuery.eq("recon_status","02");
             mchQuery.eq("funder_pay_status","6");
-
             int payCnt = reOrderDtlLogService.count(mchQuery);
             funderLists.add(String.valueOf(payCnt));
             reStatisticsFund.setPayCnt(String.valueOf(payCnt));
@@ -670,6 +680,7 @@ public class MonthStatementManager {
             mchQuery1.eq("order_type","03");
             mchQuery1.ge("bill_date", startBillDate);
             mchQuery1.le("bill_date", endBillDate);
+            mchQuery1.eq("recon_status","02");
             mchQuery1.apply("order_id != prnt_order_id","");
             int payCnt1 = reOrderDtlLogService.count(mchQuery1);
             funderLists.add(String.valueOf(payCnt1));
@@ -683,6 +694,7 @@ public class MonthStatementManager {
             mchQuery2.le("bill_date", endBillDate);
             mchQuery2.eq("funder_pay_status","6");
             mchQuery2.eq("pay_type","01");
+            mchQuery2.eq("recon_status","02");
             mchQuery2.apply("order_id = prnt_order_id","");
             int refundCnt = reOrderDtlLogService.count(mchQuery2);
             funderLists.add(String.valueOf(refundCnt));

@@ -257,6 +257,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				mchQuery.eq("order_type","01");
                 mchQuery.eq("bill_date",billDate);
                 mchQuery.eq("pay_type","01");
+				mchQuery.eq("recon_status","02");
 				mchQuery.eq("funder_pay_status","6");
 				int payCnt = reOrderDtlLogService.count(mchQuery);
 				funderLists.add(String.valueOf(payCnt));
@@ -265,6 +266,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				mchQuery1.eq("funder_id",orderDtlLog.getOrganId());
 				mchQuery1.eq("order_type","03");
 				mchQuery1.eq("bill_date",billDate);
+				mchQuery1.eq("recon_status","02");
 				mchQuery1.apply("order_id != prnt_order_id","");
 				int payCnt1 = reOrderDtlLogService.count(mchQuery1);
 				funderLists.add(String.valueOf(payCnt1));
@@ -275,6 +277,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				mchQuery2.eq("funder_pay_status","6");
 				mchQuery2.eq("bill_date",billDate);
                 mchQuery2.eq("pay_type","01");
+				mchQuery2.eq("recon_status","02");
 				mchQuery2.apply("order_id = prnt_order_id","");
 				int refundCnt = reOrderDtlLogService.count(mchQuery2);
 				funderLists.add(String.valueOf(refundCnt));
