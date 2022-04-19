@@ -698,7 +698,7 @@ public class OrderReconCompare {
         orderReconDto4.setTxnStatus(reOrderPlat.getSplitStatus());
         orderReconDtoList.add(orderReconDto4);
         // 5.资方垫资金额（分账），考虑跨日到账
-        if(!(StringUtils.equals(reOrderPlat.getTxnStatus(),"6") && StringUtils.equals(reOrderPlat.getFunderPayStatus(),"1"))){
+        if(!((StringUtils.equals(reOrderPlat.getTxnStatus(),"6")||StringUtils.equals(reOrderPlat.getTxnStatus(),"7")) && StringUtils.equals(reOrderPlat.getFunderPayStatus(),"1"))){
             OrderReconDto orderReconDto5 = new OrderReconDto();
             orderReconDto5.setOrderId(reOrderPlat.getOrderId());
             orderReconDto5.setTxnType("04");
