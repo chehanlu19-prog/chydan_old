@@ -219,12 +219,12 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	}
 
 	@Override
-	public int count(String processId, String nextReconFlag) {
-		return baseMapper.countPlatData(processId, nextReconFlag);
+	public int count(String processId, String billDate, String nextReconFlag) {
+		return baseMapper.countPlatData(processId, billDate, nextReconFlag);
 	}
 
 	@Override
-	public List<ReOrderPlatDataPo> page(int size, int index, String processId, String nextReconFlag) {
-		return baseMapper.pageQueryPlatData(size, index, processId, nextReconFlag);
+	public List<ReOrderPlatDataPo> page(int size, int index, String processId, String billDate, String nextReconFlag) {
+		return baseMapper.pageQueryPlatData(size, index, processId, billDate, nextReconFlag);
 	}
 }

@@ -193,7 +193,12 @@ public class MonthStatementManager {
             for(ReOrderDtlLog dtlLog:platList){
                 List<String> platLists = new ArrayList<>();
                 //拆蛋交易号
-                platLists.add(dtlLog.getOrderId());
+//                platLists.add(dtlLog.getOrderId());
+                if ("02".equals(dtlLog.getOrderType())) {
+                    platLists.add(dtlLog.getRefundOriOrderId());
+                } else {
+                    platLists.add(dtlLog.getOrderId());
+                }
                 //商户订单号
                 if ("02".equals(dtlLog.getOrderType())) {
                     OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());

@@ -80,8 +80,9 @@ public class OrderReconCompare {
                 reOrderDtlLogService.remove(queryWrapper);
             }
 
+            String billDate = reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
             // 统计平台订单数据源总记录数
-            int orderPlatCount = reOrderPlatDataService.count(reProcessDtlLog.getProcessId(), "1");
+            int orderPlatCount = reOrderPlatDataService.count(reProcessDtlLog.getProcessId(),billDate, "1");
             log.info("统计平台订单数据源，总记录数：{} 条", orderPlatCount);
             // 批量处理业务
             for(int i=0; i<orderPlatCount; i+=500){
@@ -89,7 +90,7 @@ public class OrderReconCompare {
                 List<ReOrderDtlLog> reOrderDtlLogList = new ArrayList<>();
 
                 // 分页获取平台订单数据源
-                List<ReOrderPlatDataPo> orderPlatDataPoList = reOrderPlatDataService.page(500, i, reProcessDtlLog.getProcessId(), "1");
+                List<ReOrderPlatDataPo> orderPlatDataPoList = reOrderPlatDataService.page(500, i, reProcessDtlLog.getProcessId(),billDate, "1");
                 // 根据订单类型，执行具体对账业务逻辑块
                 for(ReOrderPlatDataPo orderPlatDataPo : orderPlatDataPoList){
                     List<ReOrderDtlLog> reOrderDtlLogs = new ArrayList<>();
