@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
@@ -246,7 +247,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 					funderLists.add("");
 					list.add(funderLists);
 				}
-				File r = agencyStatementMch(list,orderDtlLog.getOrganId(),trxPayCreateTime);
+				File r = agencyStatementMch(list,orderDtlLog.getOrganId(),billDate);
 				//汇总
 				List<String> funderLists = new ArrayList<>();
 
@@ -292,7 +293,7 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 				funderLists.add(reStatisticsFund.getRefundCustAmt().toString());//资方退客户金额（元）
 				list1.add(funderLists);
 
-				File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),trxPayCreateTime);
+				File r1 = agencyStatementMchCollect(list1,orderDtlLog.getOrganId(),billDate);
 
 				List<File> fileList = new ArrayList<>();
 				fileList.add(r);
@@ -371,9 +372,8 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	 * @return
 	 */
 	private File agencyStatementMch(List<List<String>> exportData,String organId,String billDate){
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String reconDateE = billDate + " 23:59:59";
-		String reconDateS = billDate + " 00:00:00";
+		String reconDateE = DateUtils.toDateYmdStr(billDate) + " 23:59:59";
+		String reconDateS = DateUtils.toDateYmdStr(billDate) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建商户对账单文件生成存放目录
@@ -395,9 +395,8 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 	 * @return
 	 */
 	private File agencyStatementMchCollect(List<List<String>> exportData, String organId, String billDate){
-		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
-		String reconDateE = billDate + " 23:59:59";
-		String reconDateS = billDate + " 00:00:00";
+		String reconDateE = DateUtils.toDateYmdStr(billDate) + " 23:59:59";
+		String reconDateS = DateUtils.toDateYmdStr(billDate) + " 00:00:00";
 		// 生成对账单文件
 		String fileTempPath = new StringBuffer(mchantZipPath).toString();
 		// 创建商户对账单文件生成存放目录
