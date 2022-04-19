@@ -42,4 +42,6 @@ public interface ReOrderDtlLogService extends IService<ReOrderDtlLog> {
 	List<ReOrderDtlLog> findMchReOrderDtlLog(String organId, String startBillDate, String endBillDate);
 
 	List<ReOrderDtlLog> findFundReOrderDtlLog(String funderId, String startBillDate, String endBillDate);
+
+	boolean updateIsMonthFlag(ReOrderDtlLog reOrderDtlLogOld);
 }

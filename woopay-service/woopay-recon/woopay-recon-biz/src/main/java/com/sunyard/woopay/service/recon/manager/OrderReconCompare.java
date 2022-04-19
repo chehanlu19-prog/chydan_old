@@ -112,6 +112,7 @@ public class OrderReconCompare {
                     }
                     // 存放到订单对账结果明细
                     for(ReOrderDtlLog reOrderDtlLog : reOrderDtlLogs){
+                        reOrderDtlLog.setIsMonthFlag("0");
                         reOrderDtlLogList.add(reOrderDtlLog);
                     }
                 }
@@ -233,6 +234,12 @@ public class OrderReconCompare {
                         BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
                         reOrderPlatData.setNextReconFlag("1");
                         reOrderPlatDataService.updateById(reOrderPlatData);
+                        // 更新订单对账结果明细中的月度对账标识
+                        ReOrderDtlLog reOrderDtlLogOld = new ReOrderDtlLog();
+                        reOrderDtlLogOld.setIsMonthFlag("1");
+                        reOrderDtlLogOld.setOrderId(reOrderPlatData.getOrderId());
+                        reOrderDtlLogOld.setBillDate(reProcessDtlLog.getBillDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+                        reOrderDtlLogService.updateIsMonthFlag(reOrderDtlLogOld);
 
                         /*// 订单的账单日期与对账流程中的账单日期不一致，表明该订单为跨日交易，这会依旧没对上，放到下一天去，就不做任何处理了
                         if(!StringUtils.equals(billDate, orderPlatDataPo.getBillDate())){

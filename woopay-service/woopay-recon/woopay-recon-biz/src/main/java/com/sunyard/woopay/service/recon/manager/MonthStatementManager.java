@@ -1012,7 +1012,7 @@ public class MonthStatementManager {
                 mchQuery.eq("order_type", "01");
                 mchQuery.ge("bill_date", startBillDate);
                 mchQuery.le("bill_date", endBillDate);
-                mchQuery.le("recon_status", "02");
+                mchQuery.eq("recon_status", "02");
                 payCnt = reOrderDtlLogService.count(mchQuery);
                 mchLists.add(String.valueOf(payCnt));
                 //退款订单总笔数
@@ -1021,7 +1021,7 @@ public class MonthStatementManager {
                 mchQuery1.eq("order_type", "02");
                 mchQuery1.ge("bill_date", startBillDate);
                 mchQuery1.le("bill_date", endBillDate);
-                mchQuery1.le("recon_status", "02");
+                mchQuery1.eq("recon_status", "02");
                 mchQuery1.apply("order_id = prnt_order_id", "");
                 refundCnt = reOrderDtlLogService.count(mchQuery1);
                 mchLists.add(String.valueOf(refundCnt));
@@ -1138,6 +1138,7 @@ public class MonthStatementManager {
         mchQuery.eq("order_type","01");
         mchQuery.ge("bill_date", startBillDate);
         mchQuery.le("bill_date", endBillDate);
+        mchQuery.eq("recon_status", "02");
         int billPayCnt = reOrderDtlLogService.count(mchQuery);
         collectMch.setPayCnt(String.valueOf(billPayCnt));
 
@@ -1146,6 +1147,7 @@ public class MonthStatementManager {
         mchQuery1.eq("order_type","02");
         mchQuery1.ge("bill_date", startBillDate);
         mchQuery1.le("bill_date", endBillDate);
+        mchQuery1.eq("recon_status", "02");
         mchQuery1.apply("order_id = prnt_order_id","");
         int billRefundCnt = reOrderDtlLogService.count(mchQuery1);
         collectMch.setRefundCnt(String.valueOf(billRefundCnt));
