@@ -60,4 +60,9 @@ public class ReOrderDtlLogServiceImpl extends ServiceImpl<ReOrderDtlLogMapper, R
     public List<ReOrderDtlLog> findFundReOrderDtlLog(String funderId, String startBillDate, String endBillDate) {
         return baseMapper.findFundReOrderDtlLog(funderId, startBillDate, endBillDate);
     }
+
+    @Override
+    public boolean updateIsMonthFlag(ReOrderDtlLog reOrderDtlLogOld) {
+        return baseMapper.updateMothFlag(reOrderDtlLogOld);
+    }
 }

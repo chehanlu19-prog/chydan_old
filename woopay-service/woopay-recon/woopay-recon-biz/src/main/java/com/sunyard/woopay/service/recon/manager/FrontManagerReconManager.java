@@ -188,8 +188,8 @@ public class FrontManagerReconManager {
 		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getOrderDtlId());
 		//处理状态：02 处理成功
 		reOrderDtlLog.setHandlerStatus("02");
-		//对账状态：01 对账成功
-		reOrderDtlLog.setReconStatus("01");
+		//对账状态：02 对账成功
+		reOrderDtlLog.setReconStatus("02");
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByOrder(reOrderDtlLog,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
 		return reOrderDtlLogMapper.updateById(reOrderDtlLog);
@@ -637,9 +637,9 @@ public class FrontManagerReconManager {
 								targetBillData.add(billFileLog);
 								continue;
 							}
-							// 查询订单对账明细结果，判断是否为无收支
-							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
-							if(total==0){
+							queryWrapper.eq("organ_id", user.getOrganId());
+							ReStatisticsPlat reStatisticsPlat = reStatisticsPlatMapper.selectOne(queryWrapper);
+							if(reStatisticsPlat!=null){
 								billFileLog.setBillFlag("03");
 							} else {
 								billFileLog.setBillFlag("02");

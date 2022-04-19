@@ -338,4 +338,10 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     @ApiModelProperty(value="商户营销状态")
     private String merchantMktStatus;
 
+    /**
+     * 月度账单标识
+     */
+    @ApiModelProperty(value="月度账单标识：0-默认 1-不含")
+    private String isMonthFlag;
+
 }
