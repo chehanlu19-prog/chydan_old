@@ -1,5 +1,7 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.alibaba.nacos.common.utils.CollectionUtils;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.data.entity.OrderContractInfo;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.dto.order.ContractFlowDto;
@@ -9,9 +11,14 @@ import com.sunyard.woopay.service.order.service.OrderContractInfoService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author: lvzhen
@@ -22,24 +29,38 @@ import java.time.LocalDateTime;
 @Service
 public class OrderContractInfoManager {
 
+	private final static String TITIE_SUB = "的协议";
 	@Autowired
 	private OrderLogPayService orderLogPayService;
-
 	@Autowired
 	private OrderContractInfoService orderContractInfoService;
-
 	@Autowired
 	private OrderContractDealManager dealManager;
 
-	private final static String TITIE_SUB = "的协议";
+	@Value("${contract.whiteList:}")
+	private String writerList;
+
+	@Value("${contract.whiteAmount:10}")
+	private String whiteAmount;
+
 
 	// 生成合同
 	public void signContract(String orderId, String payOrderTime) {
-		log.info("插入合同记录.");
+		log.info("开始处理订单：{}的合同流程.", orderId);
 
 		//生成合同记录
 		OrderLogPay orderLogPay = orderLogPayService.queryByOrderId(orderId, null);
 		if (orderLogPay != null) {
+			// 增加白名单判断：如果商户命中，并且金额小于指定金额，则不生成合同。
+			if (StringUtils.isNotEmpty(writerList)) {
+				List<String> collect = Arrays.stream(writerList.split(","))
+						.filter(i -> StringUtils.equals(i, orderLogPay.getMerchantId())).collect(Collectors.toList());
+				if (CollectionUtils.isNotEmpty(collect) && orderLogPay.getOrderSumAmt().compareTo(new BigDecimal(whiteAmount)) < 0) {
+					log.info("合同：{}的商户为：{}，金额为：{}，无须生成合同。", orderId, orderLogPay.getMerchantId(), orderLogPay.getOrderSumAmt());
+					return;
+				}
+			}
+			log.info("插入合同记录.");
 			OrderContractInfo info = new OrderContractInfo();
 			info.setOrderId(orderLogPay.getOrderId());
 			info.setOutOrderId(orderLogPay.getOutOrderId());
