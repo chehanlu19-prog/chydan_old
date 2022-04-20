@@ -93,7 +93,6 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyyMMdd");
 		//使用平台对账单时开放
 		return getAgencyStatementPlat(processLog,processLog.getBillDate().format(fmt));
-		//return R.ok();
 	}
 
 	private void deleteForFileLog(LocalDate billDay){
@@ -146,7 +145,6 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 	 */
 	private R getAgencyStatementPlat(ReProcessLog processLog,String billDate) throws Exception {
 		try{
-
 			List<CoreOrganInfo> organList = coreOrganInfoMapper.queryStatisticalOrderId("P");
 			DateTimeFormatter smf = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 			for(CoreOrganInfo orderDtlLog:organList){
@@ -161,7 +159,6 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 				List<List<String>> list1 = new ArrayList<>();
 
 				List<ReOrderDtlLog> platList = reOrderDtlLogMapper.findReOrderDtlLogByPalt( billDate);
-//				String trxPayCreateTime = "";
 				if (platList.isEmpty() || platList == null){
 					return R.ok();
 				}
@@ -243,7 +240,6 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					}
 					//创建时间
 					platLists.add(smf.format(dtlLog.getTrxPayCreateTime()));
-//					trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0,10);
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
