@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.recon.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -526,6 +527,7 @@ public class MonthStatementManager {
             List<String> platLists = new ArrayList<>();
             // 查询平台汇总统计金额
             ReStatisticsPlat reStatisticsPlat = reStatisticsPlatService.collectFeeAmt(coreOrganInfo.getOrganId(),startBillDate,endBillDate);
+            log.info("=========================平台月度对账单，汇总统计金额：{}", JSONUtil.toJsonStr(reStatisticsPlat));
             if(reStatisticsPlat == null){
                 throw new BusinessProcessFailException(ReconBizDealError.RE_STATISTIC_PLAT_FAILD);
             }
