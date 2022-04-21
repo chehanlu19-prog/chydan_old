@@ -381,7 +381,8 @@ public class GalleryDataCompare {
 			ReGalleryPlatData reGalleryPlatData = reGalleryPlatDataService.getOne(
 					Wrappers.<ReGalleryPlatData>lambdaQuery()
 							.eq(ReGalleryPlatData::getProcessId, reProcessDtlLog.getProcessId())
-							.eq(ReGalleryPlatData::getGalleryOrderId, obj.getGalleryOrderId()));
+							.eq(ReGalleryPlatData::getGalleryOrderId, obj.getGalleryOrderId())
+							.eq(ReGalleryPlatData::getIsGalleryRe, "Y"));
 			if(null != reGalleryPlatData){
 				resultDetailEr.setOrderType(reGalleryPlatData.getOrderType());
 				resultDetailEr.setOrderId(reGalleryPlatData.getOrderId());
