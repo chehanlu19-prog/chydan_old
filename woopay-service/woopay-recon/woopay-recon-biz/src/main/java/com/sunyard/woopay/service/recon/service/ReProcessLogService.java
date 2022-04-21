@@ -33,7 +33,7 @@ public interface ReProcessLogService extends IService<ReProcessLog> {
 
 	public List<ReProcessLog> queryGalleryReconData(String reconDate);
 
-	void processLogStart(String startTime,String endTime,String billDate)throws Exception;
+	void processLogStart(String billDate)throws Exception;
 
 	void processLogBatchStart(List<Date> billDate);
 

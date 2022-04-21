@@ -670,7 +670,7 @@ public class OrderReconCompare {
         orderReconDto1.setOrderId(reOrderPlat.getOrderId());
         orderReconDto1.setTxnType("00");
         orderReconDto1.setFeeType("99");
-        orderReconDto1.setTxnAmt(reOrderPlat.getOrderPayAmt());
+        orderReconDto1.setTxnAmt(reOrderPlat.getActualPayAmt());
         orderReconDto1.setTxnStatus(reOrderPlat.getTxnStatus());
         orderReconDtoList.add(orderReconDto1);
         // 2.平台手续费（分账）
@@ -800,7 +800,7 @@ public class OrderReconCompare {
         orderReconDto1.setOrderId(orderPlatDataPo.getOrderId());
         orderReconDto1.setTxnType("06");
         orderReconDto1.setFeeType("99");
-        orderReconDto1.setTxnAmt(orderPlatDataPo.getOrderPayAmt()==null?BigDecimal.ZERO:orderPlatDataPo.getOrderPayAmt());
+        orderReconDto1.setTxnAmt(orderPlatDataPo.getActualPayAmt()==null?BigDecimal.ZERO:orderPlatDataPo.getActualPayAmt());
         orderReconDto1.setTxnStatus(orderPlatDataPo.getTxnStatus());
         orderReconDtoList.add(orderReconDto1);
         // 2.营销金额（分账）

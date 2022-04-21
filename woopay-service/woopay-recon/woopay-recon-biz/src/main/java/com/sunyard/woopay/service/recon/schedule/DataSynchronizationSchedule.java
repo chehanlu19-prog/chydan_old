@@ -12,8 +12,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Calendar;
+
+import static com.sunyard.woopay.service.recon.manager.FrontManagerReconManager.getDay;
 
 
 /**
@@ -36,7 +40,18 @@ public class DataSynchronizationSchedule {
 		String startTime = readTime(param, "startTime");
 		String endTime = readTime(param, "endTime");
 		try {
-			reProcessLogService.processLogStart(startTime,endTime,param);
+			if(StringUtils.isNotEmpty(startTime,endTime)){
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+				Calendar cal = Calendar.getInstance();
+				cal.setTime(sdf.parse(startTime));
+				for (long d = cal.getTimeInMillis(); d <= sdf.parse(endTime).getTime(); d = getDay(cal)) {
+					String billDate = sdf.format(d);
+					reProcessLogService.processLogStart(billDate);
+				}
+			}else{
+				reProcessLogService.processLogStart(param);
+			}
+
 		} catch (Exception e){
 			log.error("数据同步异常差错！！！",e);
 			//发送异常至消息中心
