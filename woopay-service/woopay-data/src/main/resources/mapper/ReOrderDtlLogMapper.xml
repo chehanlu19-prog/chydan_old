@@ -43,6 +43,7 @@
 		<result property="funderName" column="funder_name"/>
 		<result property="orderSumAmt" column="order_sum_amt"/>
 		<result property="orderPayAmt" column="order_pay_amt"/>
+		<result property="actualPayAmt" column="actual_pay_amt"/>
 		<result property="refundOriOrderId" column="refund_ori_order_id"/>
 		<result property="orderSumAjustAmt" column="order_sum_ajust_amt"/>
 		<result property="orderPayAjustAmt" column="order_pay_ajust_amt"/>

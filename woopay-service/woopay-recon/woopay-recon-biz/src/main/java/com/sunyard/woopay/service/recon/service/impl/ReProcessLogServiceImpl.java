@@ -92,9 +92,7 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 	private ReProcessLogService reProcessLogService;
 
 	@Override
-	public void processLogStart(String startTime,String endTime,String billDateI) throws Exception{
-		//获取时间段
-		List<Date> dateList = new ArrayList<>();
+	public void processLogStart(String billDateI) throws Exception{
 		DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 		if(StringUtils.isNotEmpty(billDateI)){
 			try {
@@ -106,15 +104,10 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			}catch (Exception e){
 				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
 			}
-			/*if(!billDateI.matches(reg())){
-				throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","时间格式错误");
-			}*/
 		} else {
 			billDateI = fmt.format(LocalDate.now().minus(Period.ofDays(1)));
 		}
-		if(startTime != null && endTime != null){
-			dateList = getDateList(startTime,endTime);
-		}
+
 		//同步下一日对比标识内容状态
 		syncNextDayStatus();
 		//查询当日对账进度表
@@ -191,13 +184,12 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			} catch (Exception e){
 				log.error("数据同步异常！！！", e);
 				String errorCode = null;
-				String errorMsge = null;
 				if (e instanceof BusinessProcessFailException) {
 					errorCode =((BusinessProcessFailException) e).getErrCode();
-					errorMsge = ((BusinessProcessFailException) e).getMessage();
+					errorMsg = ((BusinessProcessFailException) e).getMessage();
 				}else{
 					errorCode ="RE_ORDER_FAILD";
-					errorMsge = e.getMessage();
+					errorMsg = e.getMessage();
 				}
 				//更新对账总进度 执行状态：失败
 				reProcessLogService.updateExecStatus(reProcessLog,ReconProcessStatusEnum.EXEC_FAILD.getCode());

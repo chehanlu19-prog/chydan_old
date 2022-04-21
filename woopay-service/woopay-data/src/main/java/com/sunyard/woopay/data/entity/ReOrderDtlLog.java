@@ -171,6 +171,12 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     private BigDecimal orderPayAmt;
 
     /**
+     * 订单实付金额(应付金额-当前订单的营销金额)
+     */
+    @ApiModelProperty(value="订单实付金额(应付金额-当前订单的营销金额)")
+    private BigDecimal actualPayAmt;
+
+    /**
      * 退款源订单号
      */
     @ApiModelProperty(value="退款源订单号")
