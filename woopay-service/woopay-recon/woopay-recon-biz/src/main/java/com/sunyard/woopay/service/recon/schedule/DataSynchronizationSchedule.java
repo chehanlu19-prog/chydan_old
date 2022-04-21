@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.recon.schedule;
 
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
+import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.service.recon.dto.MessageNotifyDto;
 import com.sunyard.woopay.service.recon.manager.SendMessageNotify;
@@ -41,7 +42,11 @@ public class DataSynchronizationSchedule {
 		String endTime = readTime(param, "endTime");
 		try {
 			if(StringUtils.isNotEmpty(startTime,endTime)){
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+				// 校验日期格式
+				verifyDate(startTime);
+				verifyDate(endTime);
+				// 根据起始日期，拆分获取所有日期
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				Calendar cal = Calendar.getInstance();
 				cal.setTime(sdf.parse(startTime));
 				for (long d = cal.getTimeInMillis(); d <= sdf.parse(endTime).getTime(); d = getDay(cal)) {
@@ -64,6 +69,18 @@ public class DataSynchronizationSchedule {
 			e.printStackTrace();
 		}
 
+	}
+
+	private void verifyDate(String billDate){
+		try {
+			// 如果throw java.text.ParseException或者NullPointerException，就说明格式不对
+			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+			// 设置lenient为false. 否则SimpleDateFormat会比较宽松地验证日期，比如2007/02/29会被接受，并转换成2007/03/01
+			format.setLenient(false);
+			format.parse(billDate);
+		}catch (Exception e){
+			throw new BusinessProcessFailException("RE_SYNCDATE_FAILD","日期范围，时间格式错误");
+		}
 	}
 
 	private String readTime(String param, String time) {

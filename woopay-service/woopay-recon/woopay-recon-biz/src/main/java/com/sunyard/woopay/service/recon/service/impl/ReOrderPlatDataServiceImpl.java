@@ -118,6 +118,7 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 				reOrderPlatData.setBillDate(billDate);
 				reOrderPlatData.setTxnStatus(orderLogPay.getOrderStatus());
 				reOrderPlatData.setNextReconFlag("0");
+				reOrderPlatData.setActualPayAmt(orderLogPay.getPayAmt());
 				reOrderPlatDataList.add(reOrderPlatData);
 			}
 			success = reOrderPlatDataMapper.insertBatchSomeColumn(reOrderPlatDataList);
