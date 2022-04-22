@@ -165,16 +165,10 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     private BigDecimal orderSumAmt;
 
     /**
-     * 交易金额
-     */
-    @ApiModelProperty(value="交易金额")
-    private BigDecimal orderPayAmt;
-
-    /**
      * 订单实付金额(应付金额-当前订单的营销金额)
      */
     @ApiModelProperty(value="订单实付金额(应付金额-当前订单的营销金额)")
-    private BigDecimal actualPayAmt;
+    private BigDecimal orderPayAmt;
 
     /**
      * 退款源订单号
@@ -349,5 +343,21 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
      */
     @ApiModelProperty(value="月度账单标识：0-默认 1-不含")
     private String isMonthFlag;
+
+    /**
+     * 操作者编号
+     */
+    @ApiModelProperty(value="操作者编号")
+    private String operatorId;
+    /**
+     * 操作者名称
+     */
+    @ApiModelProperty(value="操作者名称")
+    private String operatorName;
+    /**
+     * 来源
+     */
+    @ApiModelProperty(value="来源")
+    private String source;
 
 }

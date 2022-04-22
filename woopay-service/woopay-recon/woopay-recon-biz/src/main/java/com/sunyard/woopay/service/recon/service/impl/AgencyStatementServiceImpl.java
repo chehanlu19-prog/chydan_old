@@ -362,7 +362,12 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					mchLists.add(dtlLog.getStoreId());
 					mchLists.add(dtlLog.getStoreName());
 					//操作员
-					mchLists.add("");
+					if(StringUtils.isNotEmpty(dtlLog.getOperatorName())){
+						mchLists.add(dtlLog.getOperatorName());
+					} else {
+						mchLists.add("");
+					}
+
 					//对方账户
 					CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
 					if (custName != null) {
