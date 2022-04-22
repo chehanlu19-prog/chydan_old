@@ -43,7 +43,6 @@
 		<result property="funderName" column="funder_name"/>
 		<result property="orderSumAmt" column="order_sum_amt"/>
 		<result property="orderPayAmt" column="order_pay_amt"/>
-		<result property="actualPayAmt" column="actual_pay_amt"/>
 		<result property="refundOriOrderId" column="refund_ori_order_id"/>
 		<result property="orderSumAjustAmt" column="order_sum_ajust_amt"/>
 		<result property="orderPayAjustAmt" column="order_pay_ajust_amt"/>
@@ -75,6 +74,9 @@
 		<result property="merchantMktAmt" column="merchant_mkt_amt"/>
 		<result property="merchantMktStatus" column="merchant_mkt_status"/>
 		<result property="isMonthFlag" column="is_month_flag"/>
+		<result property="operatorId" column="OPERATOR_ID"/>
+		<result property="operatorName" column="OPERATOR_NAME"/>
+		<result property="source" column="SOURCE"/>
 	</resultMap>
 
 	<select id="getStoreId" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">

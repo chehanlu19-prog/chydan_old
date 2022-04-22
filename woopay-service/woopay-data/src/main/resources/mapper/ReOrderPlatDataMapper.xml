@@ -46,7 +46,6 @@
                         <result property="trxPayCreateTime" column="trx_pay_create_time"/>
                         <result property="orderSumAmt" column="order_sum_amt"/>
                         <result property="orderPayAmt" column="order_pay_amt"/>
-	  					<result property="actualPayAmt" column="actual_pay_amt"/>
                         <result property="refundOriOrderId" column="refund_ori_order_id"/>
                         <result property="orderSumAjustAmt" column="order_sum_ajust_amt"/>
                         <result property="orderPayAjustAmt" column="order_pay_ajust_amt"/>
@@ -68,6 +67,9 @@
 	  					<result property="payType" column="pay_type"/>
 	  					<result property="nextReconFlag" column="next_recon_flag"/>
 	  					<result property="orderPayAjustData" column="order_pay_ajust_data"/>
+						<result property="operatorId" column="OPERATOR_ID"/>
+						<result property="operatorName" column="OPERATOR_NAME"/>
+						<result property="source" column="SOURCE"/>
             </resultMap>
 
 	<delete id="removeReOrderPlatData" >
@@ -280,7 +282,6 @@
 		<result property="funderName" column="funder_name"/>
 		<result property="orderSumAmt" column="order_sum_amt"/>
 		<result property="orderPayAmt" column="order_pay_amt"/>
-		<result property="actualPayAmt" column="actual_pay_amt"/>
 		<result property="refundOriOrderId" column="refund_ori_order_id"/>
 		<result property="orderSumAjustAmt" column="order_sum_ajust_amt"/>
 		<result property="orderPayAjustAmt" column="order_pay_ajust_amt"/>
@@ -303,6 +304,9 @@
 		<result property="trxPayTime" column="trx_pay_time"/>
 		<result property="trxPayCreateTime" column="trx_pay_create_time"/>
 		<result property="orderPayAjustData" column="order_pay_ajust_data"/>
+		<result property="operatorId" column="OPERATOR_ID"/>
+		<result property="operatorName" column="OPERATOR_NAME"/>
+		<result property="source" column="SOURCE"/>
 		<collection
 				property="reOrderPlatSubPos"
 				javaType="ArrayList"

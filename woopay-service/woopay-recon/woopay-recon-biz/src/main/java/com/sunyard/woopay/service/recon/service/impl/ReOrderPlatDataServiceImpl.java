@@ -118,7 +118,7 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 				reOrderPlatData.setBillDate(billDate);
 				reOrderPlatData.setTxnStatus(orderLogPay.getOrderStatus());
 				reOrderPlatData.setNextReconFlag("0");
-				reOrderPlatData.setActualPayAmt(orderLogPay.getPayAmt());
+				reOrderPlatData.setOrderPayAmt(orderLogPay.getPayAmt());
 				reOrderPlatDataList.add(reOrderPlatData);
 			}
 			success = reOrderPlatDataMapper.insertBatchSomeColumn(reOrderPlatDataList);
@@ -175,6 +175,9 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 				reOrderPlatData.setTxnStatus(orderLogRefund.getRefundStatus());
 				reOrderPlatData.setNextReconFlag("0");
 				reOrderPlatData.setFunderPayStatus(orderLogRefund.getFunderPayStatus());
+				reOrderPlatData.setOperatorId(orderLogRefund.getOperatorId());
+				reOrderPlatData.setOperatorName(orderLogRefund.getOperatorName());
+				reOrderPlatData.setSource(orderLogRefund.getSource());
 				if(orderLogRefund.getBizType().equals("00")){
 					// 支付-全额
 					reOrderPlatData.setPayType("00");
