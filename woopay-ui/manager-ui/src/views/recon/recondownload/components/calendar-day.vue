@@ -30,15 +30,13 @@ export default {
         billStartDate:'',
         billEndDate:'',
         queryFlag: '01',
-        page:{
-          size:31,
-          current:1
-        }
+        size:31,
+        current:1
       },
       dataListObj:{}, // {'20220301':{}}
       dataList:[],
       loading: false,
-      tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad'
+      tempUrl:'/recon/reconciliation/checkAcctFile/downLoad'
     }
   },
   watch:{

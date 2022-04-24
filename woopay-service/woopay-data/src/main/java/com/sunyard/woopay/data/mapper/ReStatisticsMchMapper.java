@@ -40,6 +40,8 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	String getPayGalleryFeeAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//商家实收金额
 	String getPayActualAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//待放款的资方垫资金额
+	String getWaitFunderPayAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退款备付金
 	String getPayRefundPreAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//拆蛋优惠
@@ -52,6 +54,8 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	String getRefGalleryFeeAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退商家实收金额
 	String getRefActualAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
+	//退待放款的资方垫资金额
+	String getRefWaitFunderPayAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退拆蛋优惠
 	String getRefPlatMktAmt(@Param("storeId")String storeId,@Param("billDate") String billDate);
 	//退商家优惠
@@ -64,4 +68,6 @@ public interface ReStatisticsMchMapper extends WoopayBaseMapper<ReStatisticsMch>
 	CollectionPo calcInAmt(@Param("organId") String organId, @Param("billDate") String billDate);
 
 	TransReportRespDto calcFeeAmt(@Param("bizContent")ReOrganFileLogReqDto bizContent);
+
+	ReStatisticsMch collectFeeAmt(@Param("storeId")String storeId,@Param("startBillDate") String startBillDate,@Param("endBillDate") String endBillDate);
 }

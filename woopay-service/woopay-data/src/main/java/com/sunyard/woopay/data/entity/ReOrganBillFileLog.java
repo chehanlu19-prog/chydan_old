@@ -80,64 +80,16 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
     private String generateDate;
 
     /**
-     * 交易总笔数
-     */
-    @ApiModelProperty(value="交易总笔数")
-    private String payCnt;
-
-    /**
-     * 交易总金额
-     */
-    @ApiModelProperty(value="交易总金额")
-    private BigDecimal payAmt;
-
-    /**
-     * 商家退款总笔数
-     */
-    @ApiModelProperty(value="商家退款总笔数")
-    private String refundCnt;
-
-    /**
-     * 商家退款总金额
-     */
-    @ApiModelProperty(value="商家退款总金额")
-    private BigDecimal refundAmt;
-
-    /**
-     * 商家优惠总笔数
-     */
-    @ApiModelProperty(value="商家优惠总笔数")
-    private String mktCnt;
-
-    /**
-     * 商家优惠总金额
-     */
-    @ApiModelProperty(value="商家优惠总金额")
-    private BigDecimal mktAmt;
-
-    /**
-     * 实收总金额
-     */
-    @ApiModelProperty(value="实收总金额")
-    private BigDecimal actualAmt;
-
-	/**
-	 * 在途结算总金额
-	 */
-	@ApiModelProperty(value="在途结算总金额")
-	private BigDecimal settleAmt;
-
-    /**
      * 文件编号
      */
     @ApiModelProperty(value="文件编号")
     private String billFileId;
 
-	/**
-	 * 文件名称
-	 */
-	@ApiModelProperty(value="文件名称")
-	private String billFileName;
+    /**
+     * 文件名称
+     */
+    @ApiModelProperty(value="文件名称")
+    private String billFileName;
 
     /**
      * 创建时间
@@ -150,17 +102,5 @@ public class ReOrganBillFileLog extends Model<ReOrganBillFileLog> {
      */
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
-
-    /**
-     * 退款备付金额
-     */
-    @ApiModelProperty(value="退款备付金额")
-    private BigDecimal preRefundAmt;
-
-	/**
-	 * 商家实收净额
-	 */
-	@ApiModelProperty(value="商家实收净额")
-	private BigDecimal actualNetAmt;
 
 }

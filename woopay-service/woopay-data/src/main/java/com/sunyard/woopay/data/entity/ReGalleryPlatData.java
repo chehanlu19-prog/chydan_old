@@ -182,4 +182,10 @@ public class ReGalleryPlatData extends Model<ReGalleryPlatData> {
     @ApiModelProperty(value="修改时间")
     private LocalDateTime updatedTime;
 
+    /**
+     * 中金通道实收手续费
+     */
+    @ApiModelProperty(value="中金通道实收手续费")
+    private BigDecimal galleryActualFeeAmt;
+
 }

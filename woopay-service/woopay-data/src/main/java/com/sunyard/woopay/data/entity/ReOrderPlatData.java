@@ -165,9 +165,9 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     private BigDecimal orderSumAmt;
 
     /**
-     * 交易金额：退款订单时，订单应退金额；支付订单时，订单应付金额
+     * 订单实付金额(应付金额-当前订单的营销金额)
      */
-    @ApiModelProperty(value="交易金额：退款订单时，订单应退金额；支付订单时，订单应付金额")
+    @ApiModelProperty(value="交易金额：退款订单时，订单应退金额；支付订单时，订单实付金额")
     private BigDecimal orderPayAmt;
 
     /**
@@ -301,4 +301,20 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
      */
     @ApiModelProperty(value="订单调整数据")
     private Object orderPayAjustData;
+
+    /**
+     * 操作者编号
+     */
+    @ApiModelProperty(value="操作者编号")
+    private String operatorId;
+    /**
+     * 操作者名称
+     */
+    @ApiModelProperty(value="操作者名称")
+    private String operatorName;
+    /**
+     * 来源
+     */
+    @ApiModelProperty(value="来源")
+    private String source;
 }

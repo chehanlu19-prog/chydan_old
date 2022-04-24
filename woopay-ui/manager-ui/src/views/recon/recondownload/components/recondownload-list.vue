@@ -15,7 +15,7 @@
                 <template slot="fileTypeSearch">
                     <el-radio-group v-model="searchForm.fileType" @change="changeType">
                         <el-radio label="01">日账单</el-radio>
-                        <!-- <el-radio label="02">月账单</el-radio> -->
+                        <el-radio label="02">月账单</el-radio>
                     </el-radio-group>
                 </template>
                 <template slot="billDateArrSearch">
@@ -114,7 +114,7 @@
                 },
                 tableLoading: false,
                 tableOption: tableOption,
-                tempUrl:'/recon/reconciliation/merchantCheckAcctFile/downLoad',
+                tempUrl:'/recon/reconciliation/checkAcctFile/downLoad',
                 organIdListLoading: false,
                 organIdList:[]
             }
@@ -130,7 +130,7 @@
                 return changePrice(key)
             }
         },
-        
+
         mounted(){
         },
         methods: {
@@ -152,6 +152,7 @@
                 }
             },
             changeDate(row){
+                console.info(row)
                 let val = row.billDate
                 const arr = val.split('')
                 arr.splice(4,0,'-')
@@ -162,7 +163,15 @@
                 return arr.join('')
             },
             changeType(){
-                this.searchForm.billDateArr = []
+                // this.searchForm.billDateArr = []
+                this.searchForm = {
+                    fileType:this.searchForm.fileType,
+                    billStartDate:'',
+                    billEndDate:'',
+                    billDateArr:[],
+                    organId:'',
+                    queryFlag: '02'
+                }
             },
             getList(page, params) {
                 this.tableLoading = true
@@ -170,8 +179,8 @@
                     this.searchForm.billStartDate = this.searchForm.billDateArr?this.searchForm.billDateArr[0].replace(/-/g,''):''
                     this.searchForm.billEndDate = this.searchForm.billDateArr?this.searchForm.billDateArr[1].replace(/-/g,''):''
                     if(this.searchForm.fileType==='02'){
-                        this.searchForm.billStartDate=this.searchForm.billStartDate+'01'
-                        this.searchForm.billEndDate=this.searchForm.billEndDate+'01'
+                        this.searchForm.billStartDate=this.searchForm.billStartDate
+                        this.searchForm.billEndDate=this.searchForm.billEndDate
                     }
                 }
                 fetchList(Object.assign({

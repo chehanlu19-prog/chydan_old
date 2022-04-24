@@ -92,6 +92,24 @@ public class ReStatisticsFund extends Model<ReStatisticsFund> {
     private BigDecimal funderPayTotalAmt;
 
     /**
+     * 资方放款总笔数
+     */
+    @ApiModelProperty(value="资方放款总笔数")
+    private String payCnt;
+
+    /**
+     * 尾款支付总笔数
+     */
+    @ApiModelProperty(value="尾款支付总笔数")
+    private String repayCnt;
+
+    /**
+     * 退款订单总笔数
+     */
+    @ApiModelProperty(value="退款订单总笔数")
+    private String refundCnt;
+
+    /**
      * 创建时间
      */
     @ApiModelProperty(value="创建时间")

@@ -69,8 +69,10 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				String payPlatFeeAmt = statisticsMchMapper.getPayPlatFeeAmt(info.getStoreId(),billDate);
 				//通道手续费
 				String galleryFeeAmt = statisticsMchMapper.getPayGalleryFeeAmt(info.getStoreId(),billDate);
-				//商家实收金额 = 订单总金额-商家营销金额
+				//商家实收金额 = 订单总金额-商家营销金额 - (待放款的资方垫资金额)
 				String payActualAmt = statisticsMchMapper.getPayActualAmt(info.getStoreId(),billDate);
+				//待放款的资方垫资金额
+				//String waitFunderPayAmt =statisticsMchMapper.getWaitFunderPayAmt(info.getStoreId(),billDate);
 				//退款备付金
 				String payRefundPreAmt = statisticsMchMapper.getPayRefundPreAmt(info.getStoreId(),billDate);
 				//拆蛋优惠
@@ -83,6 +85,8 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 				String refGalleryFeeAmt = statisticsMchMapper.getRefGalleryFeeAmt(info.getStoreId(),billDate);
 				// 商家实退金额 = 订单总金额-商家营销金额
 				String refActualAmt = statisticsMchMapper.getRefActualAmt(info.getStoreId(),billDate);
+				//待放款的资方垫资金额
+				//String refWaitFunderPayAmt =statisticsMchMapper.getRefWaitFunderPayAmt(info.getStoreId(),billDate);
 				//退拆蛋优惠
 				String refPlatMktAmt = statisticsMchMapper.getRefPlatMktAmt(info.getStoreId(),billDate);
 				//退商家优惠
@@ -127,4 +131,8 @@ public class ReStatisticsMchServiceImpl extends ServiceImpl<ReStatisticsMchMappe
 		return baseMapper.calcInAmt(organId, billDate);
 	}
 
+	@Override
+	public ReStatisticsMch collectFeeAmt(String storeId, String startBillDate, String endBillDate) {
+		return baseMapper.collectFeeAmt(storeId,startBillDate,endBillDate);
+	}
 }

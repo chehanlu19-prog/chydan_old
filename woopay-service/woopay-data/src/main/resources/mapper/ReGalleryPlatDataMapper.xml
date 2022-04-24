@@ -47,6 +47,7 @@
                         <result property="remark" column="remark"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
+	  					<result property="galleryActualFeeAmt" column="gallery_actual_fee_amt"/>
             </resultMap>
 
 	<delete id="removeReGalleryPlatData">
@@ -229,13 +230,23 @@
 	 </select>
 
 	<!--批量更新对账状态，根据通道流水编号-->
-	<update id="updateBatchByGalleryId" parameterType="java.util.List">
+	<update id="updateBatchFaildByGalleryId" parameterType="java.util.List">
 		<foreach collection="list" item="item" index="index" separator=";">
 			UPDATE re_gallery_plat_data
 			<set>
 				recon_status = #{item.reconStatus,jdbcType=DECIMAL}
 			</set>
 			WHERE gallery_order_id = #{item.galleryOrderId,jdbcType=VARCHAR}
+		</foreach>
+	</update>
+	<!--批量更新对账状态，根据通道流水编号-->
+	<update id="updateBatchByGalleryId" parameterType="java.util.List">
+		<foreach collection="list" item="item" index="index" separator=";">
+			UPDATE re_gallery_plat_data t1 INNER JOIN (SELECT recv_fee_amt,refund_fee_amt,txn_type,gallery_order_id FROM re_gallery_bill_data WHERE gallery_order_id = #{item.galleryOrderId,jdbcType=VARCHAR}) AS t2 ON t1.gallery_order_id = t2.gallery_order_id
+			<set> t1.recon_status = #{item.reconStatus,jdbcType=DECIMAL},
+			t1.gallery_actual_fee_amt = (CASE WHEN t2.txn_type ='5011' THEN t2.recv_fee_amt WHEN t2.txn_type ='5021' THEN t2.refund_fee_amt ELSE NULL END)
+			</set>
+			WHERE t1.gallery_order_id = #{item.galleryOrderId,jdbcType=VARCHAR};
 		</foreach>
 	</update>
 

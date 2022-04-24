@@ -37,5 +37,5 @@ public interface OrderLogRefundMapper extends WoopayBaseMapper<OrderLogRefund> {
 	//前端查询主订单
 	Page<OrderLogRefund> queryPage(@Param("page") Page page, @Param("query") QueryRefundReqDto queryRefundReqDto);
 
-
+	String getSumRefRepayAmt(@Param("prntRefundId") String prntRefundId ,@Param("refundType") String refundType);
 }

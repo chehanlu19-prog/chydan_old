@@ -60,7 +60,7 @@ public class ReBillRecordLog extends Model<ReBillRecordLog> {
      * 对账单日期
      */
     @ApiModelProperty(value="对账单日期")
-    private LocalDate billDate;
+    private String billDate;
 
     /**
      * 记录日期

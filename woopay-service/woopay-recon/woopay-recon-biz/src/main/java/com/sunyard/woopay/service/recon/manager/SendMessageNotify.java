@@ -107,5 +107,32 @@ public class SendMessageNotify {
 
 	}
 
+	public void sendMonthExceToMessage(MessageNotifyDto messageNotifyDto){
+		//调消息中心通知
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		messageNotifyRequestDto.setEventId(messageNotifyDto.getEventId());
+		EventParam eventParam = new EventParam();
+		Map<String,Object> map = new HashMap();
+		//账单日期
+		map.put("billYear",messageNotifyDto.getBillDate().substring(0,4));
+		map.put("billMonth",messageNotifyDto.getBillDate().substring(4,6));
+		//对账日期
+		map.put("year",messageNotifyDto.getReconDate().substring(0,4));
+		map.put("month",messageNotifyDto.getReconDate().substring(4,6));
+		map.put("day",messageNotifyDto.getReconDate().substring(6,8));
+		if(StringUtils.isNotEmpty(pageUrl)){
+			map.put("pageUrl",pageUrl);
+		}
+		eventParam.setTemplateParam(map);
+		messageNotifyRequestDto.setEventParam(eventParam);
+		log.info("通知消息中心【异常通知】入参：{}",messageNotifyRequestDto);
+		R resultMess = messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
+		log.info("通知消息中心【异常通知】出参：{}",resultMess);
+		if(!resultMess.isSuccess()){
+			log.info("发消息中心失败");
+		}
+
+	}
+
 
 }

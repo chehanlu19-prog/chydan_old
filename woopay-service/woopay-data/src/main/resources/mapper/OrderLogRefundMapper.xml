@@ -108,4 +108,9 @@
 			and p.REFUND_ID = i.PRNT_REFUND_ID
 		</where>
 	</select>
+
+	<select id="getSumRefRepayAmt" resultType="java.lang.String">
+		select IFNULL(sum(order_sh_refund_amt),0.00) from order_log_refund where prnt_refund_id= #{prntRefundId} and refund_type = #{refundType}
+	</select>
+
 </mapper>
