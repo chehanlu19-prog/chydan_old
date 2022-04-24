@@ -17,17 +17,11 @@
 
 package com.sunyard.woopay.data.po;
 
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.extension.activerecord.Model;
 import com.sunyard.woopay.data.entity.OrderLogRefund;
-import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
  * 退款订单流水表
@@ -61,4 +55,10 @@ public class OrderLogRefundPo extends OrderLogRefund {
      */
     @ApiModelProperty(value = "资金方垫资状态")
     private String funderPayStatus;
+
+    /**
+     * 支付类型：00-全额/01-分期/02-还款
+     */
+    @ApiModelProperty(value = "支付类型")
+    private String bizType;
 }

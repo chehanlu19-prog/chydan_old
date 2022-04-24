@@ -52,10 +52,10 @@
 		select IFNULL(sum(plat_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate} and recon_status='02'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID is null and order_type ='01' and bill_date = #{billDate} and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -64,10 +64,10 @@
 		select IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate} and recon_status='02'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID is null and order_type ='01' and bill_date = #{billDate} and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -76,10 +76,22 @@
 		select IFNULL(sum(order_sum_amt),0)-IFNULL(sum(merchant_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate} and recon_status='02'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID is null and order_type ='01' and bill_date = #{billDate} and recon_status='02'
+			</otherwise>
+		</choose>
+	</select>
+	<!--待放款的资方垫资金额-->
+	<select id="getWaitFunderPayAmt" resultType="string">
+		SELECT IFNULL(SUM(funder_pay_amt),0) FROM re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type ='01' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type ='01' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
 			</otherwise>
 		</choose>
 	</select>
@@ -88,10 +100,10 @@
 		select IFNULL(sum(refund_pre_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID=#{storeId} and order_type ='01' and bill_date = #{billDate} and recon_status='02'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='01' and bill_date = #{billDate}
+				where STORE_ID is null and order_type ='01' and bill_date = #{billDate} and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -100,10 +112,10 @@
 		select IFNULL(sum(plat_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where  STORE_ID=#{storeId} and order_type !='02' and bill_date=#{billDate}
+				where  STORE_ID=#{storeId} and order_type !='02' and bill_date=#{billDate} and recon_status='02'
 			</when>
 			<otherwise>
-				where bill_date=#{billDate} and STORE_ID is null and order_type !='02'
+				where bill_date=#{billDate} and STORE_ID is null and order_type !='02' and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -112,10 +124,10 @@
 		select IFNULL(sum(merchant_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='01'
+				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='01' and recon_status='02'
 			</when>
 			<otherwise>
-				where bill_date=#{billDate} and STORE_ID is null and order_type ='01'
+				where bill_date=#{billDate} and STORE_ID is null and order_type ='01' and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -124,10 +136,10 @@
 		select IFNULL(sum(plat_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate}
+				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate} and recon_status='02'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='02' and bill_date = #{billDate}
+				where STORE_ID is null and order_type ='02' and bill_date = #{billDate} and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -136,10 +148,10 @@
 		select IFNULL(sum(gallery_fee_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id
+				where STORE_ID=#{storeId} and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id and recon_status='02'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id
+				where STORE_ID is null and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -148,10 +160,23 @@
 		select IFNULL(sum(order_sum_amt),0)-IFNULL(sum(merchant_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where STORE_ID=#{storeId} and order_type ='02' and refund_type='00' and bill_date = #{billDate}
+				where STORE_ID=#{storeId} and order_type ='02' and refund_type='00' and bill_date = #{billDate} and recon_status='02'
 			</when>
 			<otherwise>
-				where STORE_ID is null and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id
+				where STORE_ID is null and order_type ='02' and bill_date = #{billDate} and order_id = prnt_order_id and recon_status='02'
+			</otherwise>
+		</choose>
+	</select>
+
+	<!--退待放款的资方垫资金额-->
+	<select id="getRefWaitFunderPayAmt" resultType="string">
+		SELECT IFNULL(SUM(funder_pay_amt),0) FROM re_order_dtl_log
+		<choose>
+			<when test="storeId != null">
+				where STORE_ID=#{storeId} and order_type ='02' and refund_type='00' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
+			</when>
+			<otherwise>
+				where STORE_ID is null and order_type ='02' and refund_type='00' AND bill_date = #{billDate} AND recon_status='02' AND pay_type='01' AND funder_pay_status!='6'
 			</otherwise>
 		</choose>
 	</select>
@@ -160,10 +185,10 @@
 		select IFNULL(sum(plat_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where  STORE_ID=#{storeId} and order_type ='02' and bill_date=#{billDate} and order_id != prnt_order_id
+				where  STORE_ID=#{storeId} and order_type ='02' and bill_date=#{billDate} and order_id != prnt_order_id and recon_status='02'
 			</when>
 			<otherwise>
-				where bill_date=#{billDate} and STORE_ID is null and order_type !='02'
+				where bill_date=#{billDate} and STORE_ID is null and order_type !='02' and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -172,10 +197,10 @@
 		select IFNULL(sum(merchant_mkt_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='02' and refund_type='00'
+				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='02' and refund_type='00' and recon_status='02'
 			</when>
 			<otherwise>
-				where bill_date=#{billDate} and STORE_ID is null and order_type ='02' and refund_type='00'
+				where bill_date=#{billDate} and STORE_ID is null and order_type ='02' and refund_type='00' and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -184,10 +209,10 @@
 		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='01'
+				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='01' and recon_status='02'
 			</when>
 			<otherwise>
-				where bill_date=#{billDate} and STORE_ID is null and order_type ='01'
+				where bill_date=#{billDate} and STORE_ID is null and order_type ='01' and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -196,10 +221,10 @@
 		select IFNULL(sum(order_sum_amt),0) from re_order_dtl_log
 		<choose>
 			<when test="storeId != null">
-				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='02' and order_id = prnt_order_id
+				where bill_date=#{billDate} and STORE_ID=#{storeId} and order_type ='02' and order_id = prnt_order_id and recon_status='02'
 			</when>
 			<otherwise>
-				where bill_date=#{billDate} and STORE_ID is null and order_type ='02' and order_id = prnt_order_id
+				where bill_date=#{billDate} and STORE_ID is null and order_type ='02' and order_id = prnt_order_id and recon_status='02'
 			</otherwise>
 		</choose>
 	</select>
@@ -233,6 +258,23 @@
 				and organ_id = #{bizContent.organId}
 			</if>
 		</where>
+	</select>
+
+	<select id="collectFeeAmt" resultType="com.sunyard.woopay.data.entity.ReStatisticsMch" parameterType="map">
+		SELECT
+			store_id,
+			sum(IFNULL(pay_order_sum_amt, 0)) as pay_order_sum_amt,
+			sum(IFNULL(ref_order_sum_amt, 0)) as ref_order_sum_amt,
+			sum(IFNULL(pay_actual_amt, 0)) as pay_actual_amt,
+			sum(IFNULL(ref_actual_amt, 0)) as ref_actual_amt,
+			sum(IFNULL(pay_mch_mkt_amt, 0)) as pay_mch_mkt_amt,
+			sum(IFNULL(ref_mch_mkt_amt, 0)) as ref_mch_mkt_amt,
+			sum(IFNULL(pay_plat_fee_amt, 0)) as pay_plat_fee_amt,
+			sum(IFNULL(ref_plat_fee_amt, 0)) as ref_plat_fee_amt,
+			sum(IFNULL(pay_gallery_fee_amt, 0)) as pay_gallery_fee_amt,
+			sum(IFNULL(ref_gallery_fee_amt, 0)) as ref_gallery_fee_amt
+		FROM re_statistics_mch
+		where BILL_DATE &gt;= #{startBillDate} and BILL_DATE &lt;= #{endBillDate} and STORE_ID = #{storeId}
 	</select>
 
 </mapper>

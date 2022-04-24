@@ -67,6 +67,9 @@
 	  					<result property="payType" column="pay_type"/>
 	  					<result property="nextReconFlag" column="next_recon_flag"/>
 	  					<result property="orderPayAjustData" column="order_pay_ajust_data"/>
+						<result property="operatorId" column="OPERATOR_ID"/>
+						<result property="operatorName" column="OPERATOR_NAME"/>
+						<result property="source" column="SOURCE"/>
             </resultMap>
 
 	<delete id="removeReOrderPlatData" >
@@ -225,9 +228,9 @@
 	<select id="pageQueryRefundOrderData" parameterType="map" resultType="com.sunyard.woopay.data.po.OrderLogRefundPo">
 		select
 			olr.*,
-			olp.order_pay_ajust_amt,olp.funder_pay_amt,olp.order_sum_ajust_amt
+			olp.order_pay_ajust_amt,olp.funder_pay_amt,olp.order_sum_ajust_amt,olp.FUNDER_PAY_STATUS,olp.BIZ_TYPE
 		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
-		where olr.REFUND_STATUS != '1' and (olp.funder_pay_status not in ('1','4') or olp.funder_pay_status is null) and olr.REFUND_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+		where olr.REFUND_STATUS != '1' and olr.REFUND_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</select>
 
 
@@ -244,7 +247,7 @@
 		from re_order_plat_data
 		where process_id = #{processId}
 		AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03'))
-		or next_recon_flag = #{nextReconFlag}
+		or (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate})
 	</select>
 
 
@@ -255,7 +258,7 @@
 		FROM re_order_plat_data
 		WHERE process_id = #{processId}
 		AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03'))
-		OR next_recon_flag = #{nextReconFlag}
+		OR (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate})
 		limit #{startIndex},#{pageSize}
 	</select>
 
@@ -301,6 +304,9 @@
 		<result property="trxPayTime" column="trx_pay_time"/>
 		<result property="trxPayCreateTime" column="trx_pay_create_time"/>
 		<result property="orderPayAjustData" column="order_pay_ajust_data"/>
+		<result property="operatorId" column="OPERATOR_ID"/>
+		<result property="operatorName" column="OPERATOR_NAME"/>
+		<result property="source" column="SOURCE"/>
 		<collection
 				property="reOrderPlatSubPos"
 				javaType="ArrayList"

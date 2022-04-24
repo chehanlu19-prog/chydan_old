@@ -54,5 +54,47 @@ public interface ReOrderDtlLogMapper extends WoopayBaseMapper<ReOrderDtlLog> {
 
 	List<ReOrderDtlLog> findReOrderDtlLog(@Param("funderId") String funderId, @Param("billDate") String billDate);
 
+	List<ReOrderDtlLog> findReOrderDtlLogByPalt( @Param("billDate") String billDate);
+
+	String getPlatRecvAmt(@Param("billDate") String billDate);
+
+	String getPlatOutAmt(@Param("billDate") String billDate);
+
+	String getPlatMktAmt(@Param("billDate") String billDate);
+
+	String getRefundPlatMktAmt(@Param("billDate") String billDate);
+
+	String getFunderPayAmt(@Param("billDate") String billDate);
+
+	String getRefFunderPayAmt(@Param("billDate") String billDate);
+
+	String getOnePayAmt(@Param("billDate") String billDate);
+
+	String getRepayPayAmt(@Param("billDate") String billDate);
+
+	String getRefundOrderCnt(@Param("billDate") String billDate);
+
+	String getRefundSerialCnt(@Param("billDate") String billDate);
+
+	String getOneRefundAmt(@Param("billDate") String billDate);
+
+	String getRepayRefundAmt(@Param("billDate") String billDate);
+
+	String getAcqRefundFee(@Param("billDate") String billDate);
+
+	String getAcqPayFee(@Param("billDate") String billDate);
+
+	String getGalleryRefundFee(@Param("billDate") String billDate);
+
+	String getGalleryPayFee(@Param("billDate") String billDate);
+
 	List<ReOrderDtlLog> getStoreIdDtls(@Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate, @Param("merchantId") String merchantId);
+
+	List<ReOrderDtlLog> findFundReOrderDtlLog(@Param("funderId") String funderId, @Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
+
+	List<ReOrderDtlLog> findMchReOrderDtlLog(@Param("merchantId") String merchantId, @Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
+
+	List<ReOrderDtlLog> findMonthReOrderDtlLogByPalt(@Param("startBillDate") String startBillDate, @Param("endBillDate") String endBillDate);
+
+	boolean updateMothFlag(ReOrderDtlLog reOrderDtlLogOld);
 }

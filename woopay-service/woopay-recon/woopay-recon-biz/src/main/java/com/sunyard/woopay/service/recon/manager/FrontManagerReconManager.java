@@ -15,10 +15,7 @@ import com.sunyard.woopay.data.mapper.*;
 import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
 import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import com.sunyard.woopay.service.recon.exception.BoaException;
-import com.sunyard.woopay.service.recon.service.ReGalleryRsltDtlErrorService;
-import com.sunyard.woopay.service.recon.service.ReHandlerErrorLogService;
-import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
-import com.sunyard.woopay.service.recon.service.ReconFileService;
+import com.sunyard.woopay.service.recon.service.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -68,9 +65,16 @@ public class FrontManagerReconManager {
 	private ReOrderDtlLogService reOrderDtlLogService;
 
 	@Autowired
-	private ReStatisticsMchMapper reStatisticsMchMapper;
+	private ReStatisticsCollectMchMapper reStatisticsCollectMchMapper;
 
+	@Autowired
+	private ReStatisticsFundMapper reStatisticsFundMapper;
 
+	@Autowired
+	private ReStatisticsPlatMapper reStatisticsPlatMapper;
+
+	@Autowired
+	private ReBillRecordLogService reBillRecordLogService;
 
 	@Value("${oss.bucketName}")
 	private String fileBucket;
@@ -184,8 +188,8 @@ public class FrontManagerReconManager {
 		ReOrderDtlLog reOrderDtlLog = reOrderDtlLogMapper.selectById(reCheckAcctDealReqDto.getOrderDtlId());
 		//处理状态：02 处理成功
 		reOrderDtlLog.setHandlerStatus("02");
-		//对账状态：01 对账成功
-		reOrderDtlLog.setReconStatus("01");
+		//对账状态：02 对账成功
+		reOrderDtlLog.setReconStatus("02");
 		ReHandlerErrorLog reHandlerErrorLog = packageReHandlerErrorLogByOrder(reOrderDtlLog,userId);
 		saveReHandlerErrorLog(reHandlerErrorLog);
 		return reOrderDtlLogMapper.updateById(reOrderDtlLog);
@@ -215,86 +219,15 @@ public class FrontManagerReconManager {
 		return reHandlerErrorLog;
 	}
 
-	/**
-	 * 商户对账单列表查询
-	 * @param page
-	 * @param bizContent
-	 * @return
-	 */
-	public IPage<ReOrganBillFileLogRespDto> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
-		List<ReOrganBillFileLogRespDto> targetBillData = new ArrayList<>();
-		WoopayUser user = SecurityUtils.getUser();
-		if(user == null){
-			throw new BoaException("no_user_login","用户登录信息不存在！");
-		}
-		try {
-			String orgType = user.getOrganType();
-			String orgId = user.getOrganId();
-			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
-				bizContent.setOrganId(orgId);
-			}
-			// 查询结构对账单数据
-			IPage<ReOrganBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
-			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
-				// 拆分账单日期查询范围
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-				Calendar cal = Calendar.getInstance();
-				cal.setTime(sdf.parse(bizContent.getBillStartDate()));
-				int count = 0;
-				for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDplaus(cal)) {
-					String billDate = sdf.format(d);
-					boolean isHandler = false;
-					for(ReOrganBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
-						if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
-							// 已生成
-							billFileLog.setBillFlag("01");
-							targetBillData.add(billFileLog);
-							isHandler = true;
-							break;
-						}
-					}
-					// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
-					if(!isHandler){
-						ReOrganBillFileLogRespDto billFileLog = new ReOrganBillFileLogRespDto();
-						billFileLog.setBillDate(billDate);
-						// 查询对账总流程进度
-						QueryWrapper queryWrapper = new QueryWrapper();
-						queryWrapper.eq("bill_date", billDate);
-						ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
-						if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
-							billFileLog.setBillFlag("02");
-							targetBillData.add(billFileLog);
-							continue;
-						}
-						// 查询订单对账明细结果，判断是否为无收支
-						if(OrganTypeEnum.MERCHANT.getType().equals(orgType)){
-							queryWrapper.eq("merchant_id", orgId);
-						} else if(OrganTypeEnum.FUNDER.getType().equals(orgType)){
-							queryWrapper.eq("funder_id", orgId);
-						}
-						Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
-						if(total==0){
-							billFileLog.setBillFlag("03");
-						} else {
-							billFileLog.setBillFlag("02");
-						}
-						targetBillData.add(billFileLog);
-					}
-					count ++;
-				}
-				// 封装
-				respDtoIPage.setTotal(count);
-				respDtoIPage.setRecords(targetBillData);
-			}
-			return respDtoIPage;
 
-		} catch (Exception e) {
-			throw new BoaException("query_unknow_error","查询处理失败！");
-		}
+
+	public static long getDay(Calendar c) {
+		c.set(Calendar.DAY_OF_MONTH, c.get(Calendar.DAY_OF_MONTH) + 1);
+		return c.getTimeInMillis();
 	}
 
-	public static long getDplaus(Calendar c) {
-		c.set(Calendar.DAY_OF_MONTH, c.get(Calendar.DAY_OF_MONTH) + 1);
+	public static long getMonth(Calendar c) {
+		c.set(Calendar.MONTH, c.get(Calendar.MONTH) + 1);
 		return c.getTimeInMillis();
 	}
 
@@ -303,7 +236,7 @@ public class FrontManagerReconManager {
 	 * @param billFileName
 	 * @return
 	 */
-	public void downLoadMerchantCheckAcctFile(String billFileName,HttpServletResponse response) {
+	public void downLoadCheckAcctFile(String billFileName,HttpServletResponse response) {
 		reconFileService.getFile(fileBucket, billFileName, response);
 	}
 
@@ -330,7 +263,8 @@ public class FrontManagerReconManager {
 		String organId = woopayUser.getOrganId();
 //		String organType = woopayUser.getOrganType();
 		bizContent.setOrganId(organId);
-		List<TransReportRespDto> transReportRespDtoList = reOrganBillFileLogMapper.transReportTrendqSum(bizContent);
+//		List<TransReportRespDto> transReportRespDtoList = reOrganBillFileLogMapper.transReportTrendqSum(bizContent);
+		List<TransReportRespDto> transReportRespDtoList = reStatisticsCollectMchMapper.transReportTrendqSum(bizContent);
 		if(transReportRespDtoList.size()==0){
 			// 查询对账总流程进度
 			QueryWrapper queryWrapper = new QueryWrapper();
@@ -362,7 +296,7 @@ public class FrontManagerReconManager {
 		}
 		String organId = woopayUser.getOrganId();
 		bizContent.setOrganId(organId);
-		return reOrganBillFileLogMapper.transReportTrendqQueryList(bizContent);
+		return reStatisticsCollectMchMapper.transReportTrendqQueryList(bizContent);
 	}
 
 	/**
@@ -400,4 +334,372 @@ public class FrontManagerReconManager {
 		queryWrapper.orderByDesc("created_time");
 		return coreOrganInfoMapper.selectList(queryWrapper);
 	}
+
+	/**
+	 * 商户对账单列表查询
+	 * @param page
+	 * @param bizContent
+	 * @return
+	 */
+	public IPage<ReMchBillFileLogRespDto> queryMerchantCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
+		List<ReMchBillFileLogRespDto> targetBillData = new ArrayList<>();
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
+		try {
+			String orgType = user.getOrganType();
+			String orgId = user.getOrganId();
+			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
+				bizContent.setOrganId(orgId);
+			}
+			// 查询商户对账单数据
+			IPage<ReMchBillFileLogRespDto> respDtoIPage = reOrganBillFileLogMapper.selectReOrganBillFileLogRespDtoList(page,bizContent);
+			// 日历模式下
+			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
+				// 日账单
+				if(StringUtils.equals(bizContent.getFileType(), "01")){
+					// 拆分账单日期查询范围
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+					int count = 0;
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
+						String billDate = sdf.format(d);
+						boolean isHandler = false;
+						for(ReMchBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+							if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+								// 已生成
+								billFileLog.setBillFlag("01");
+								targetBillData.add(billFileLog);
+								isHandler = true;
+								break;
+							}
+						}
+						// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+						if(!isHandler){
+							ReMchBillFileLogRespDto billFileLog = new ReMchBillFileLogRespDto();
+							billFileLog.setBillDate(billDate);
+							// 查询对账总流程进度
+							QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.eq("bill_date", billDate);
+							ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
+							if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+								billFileLog.setBillFlag("02");
+								targetBillData.add(billFileLog);
+								continue;
+							}
+							// 查询订单对账明细结果，判断是否为无收支
+							queryWrapper.eq("merchant_id", orgId);
+							queryWrapper.notIn("order_type", "03");
+							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
+							if(total==0){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}
+							targetBillData.add(billFileLog);
+						}
+						count ++;
+					}
+					respDtoIPage.setTotal(count);
+					respDtoIPage.setRecords(targetBillData);
+				} else {
+					// 月度账单
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMM");
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+					int count = 0;
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getMonth(cal)) {
+						String billDate = sdf.format(d);
+						boolean isHandler = false;
+						for(ReMchBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+							if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+								// 已生成
+								billFileLog.setBillFlag("01");
+								targetBillData.add(billFileLog);
+								isHandler = true;
+								break;
+							}
+						}
+						// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+						if(!isHandler){
+							ReMchBillFileLogRespDto billFileLog = new ReMchBillFileLogRespDto();
+							billFileLog.setBillDate(billDate);
+
+							QueryWrapper queryWrapper1 = new QueryWrapper();
+							queryWrapper1.eq("organ_id",orgId);
+							queryWrapper1.eq("bill_date",billDate);
+							Integer total1 = reBillRecordLogService.count(queryWrapper1);
+
+							// 查询订单对账明细结果，判断是否为无收支
+							QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.like("bill_date", billDate);
+							queryWrapper.eq("merchant_id", orgId);
+							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
+							if(total1>0 && total==0){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}
+							targetBillData.add(billFileLog);
+						}
+						count ++;
+					}
+					respDtoIPage.setTotal(count);
+					respDtoIPage.setRecords(targetBillData);
+				}
+			}
+			return respDtoIPage;
+
+		} catch (Exception e) {
+			log.error("商户对账单列表查询失败！！！", e);
+			throw new BoaException("query_unknow_error","查询处理失败！");
+		}
+	}
+
+	/**
+	 * 资方对账单列表查询
+	 * @param page
+	 * @param bizContent
+	 * @return
+	 */
+	public IPage<ReFundBillFileLogRespDto> queryFundCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
+		List<ReFundBillFileLogRespDto> targetBillData = new ArrayList<>();
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
+		try {
+			String orgType = user.getOrganType();
+			String orgId = user.getOrganId();
+			if(!OrganTypeEnum.PLATFORM.getType().equals(orgType)){
+				bizContent.setOrganId(orgId);
+			}
+			IPage<ReFundBillFileLogRespDto> respDtoIPage = reStatisticsFundMapper.selectBillFileLogRespDtoList(page,bizContent);
+			// 判断列表查询，还是日历查询
+			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
+				if(StringUtils.equals(bizContent.getFileType(), "01")){
+					// 拆分账单日期查询范围
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+					int count = 0;
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
+						String billDate = sdf.format(d);
+						boolean isHandler = false;
+						for(ReFundBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+							if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+								// 已生成
+								billFileLog.setBillFlag("01");
+								targetBillData.add(billFileLog);
+								isHandler = true;
+								break;
+							}
+						}
+						// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+						if(!isHandler){
+							ReFundBillFileLogRespDto billFileLog = new ReFundBillFileLogRespDto();
+							billFileLog.setBillDate(billDate);
+							// 查询对账总流程进度
+							QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.eq("bill_date", billDate);
+							ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
+							if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+								billFileLog.setBillFlag("02");
+								targetBillData.add(billFileLog);
+								continue;
+							}
+							queryWrapper.eq("organ_id", orgId);
+							ReStatisticsFund reStatisticsFund = reStatisticsFundMapper.selectOne(queryWrapper);
+							if(reStatisticsFund!=null
+									&& Integer.valueOf(reStatisticsFund.getPayCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRefundCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRepayCnt())==0 ){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}
+							targetBillData.add(billFileLog);
+						}
+						count ++;
+					}
+					// 封装
+					respDtoIPage.setTotal(count);
+					respDtoIPage.setRecords(targetBillData);
+				} else {
+					// 月度账单
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMM");
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+					int count = 0;
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getMonth(cal)) {
+						String billDate = sdf.format(d);
+						boolean isHandler = false;
+						for(ReFundBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+							if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+								// 已生成
+								billFileLog.setBillFlag("01");
+								targetBillData.add(billFileLog);
+								isHandler = true;
+								break;
+							}
+						}
+						// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+						if(!isHandler){
+							ReFundBillFileLogRespDto billFileLog = new ReFundBillFileLogRespDto();
+							billFileLog.setBillDate(billDate);
+
+							QueryWrapper queryWrapper1 = new QueryWrapper();
+							queryWrapper1.eq("organ_id",orgId);
+							queryWrapper1.eq("bill_date",billDate);
+							Integer total1 = reBillRecordLogService.count(queryWrapper1);
+
+							// 查询订单对账明细结果，判断是否为无收支
+							/*QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.like("bill_date", billDate);
+							queryWrapper.eq("funder_id", orgId);
+							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
+							if(total1>0 && total==0){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}*/
+							ReStatisticsFund reStatisticsFund = reStatisticsFundMapper.selectOne(queryWrapper1);
+							if(total1>0 && reStatisticsFund!=null
+									&& Integer.valueOf(reStatisticsFund.getPayCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRefundCnt())==0
+									&& Integer.valueOf(reStatisticsFund.getRepayCnt())==0 ){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}
+							targetBillData.add(billFileLog);
+						}
+						count ++;
+					}
+					respDtoIPage.setTotal(count);
+					respDtoIPage.setRecords(targetBillData);
+				}
+			}
+			return respDtoIPage;
+
+		} catch (Exception e) {
+			log.error("资方对账单列表查询失败！！！", e);
+			throw new BoaException("query_unknow_error","查询处理失败！");
+		}
+	}
+
+	/**
+	 * 平台对账单列表查询
+	 * @param page
+	 * @param bizContent
+	 * @return
+	 */
+	public IPage<RePlatBillFileLogRespDto> queryPlatCheckAcctList(Page page, ReOrganFileLogReqDto bizContent){
+		WoopayUser user = SecurityUtils.getUser();
+		if(user == null){
+			throw new BoaException("no_user_login","用户登录信息不存在！");
+		}
+		try {
+			// 查询平台对账单数据
+			IPage<RePlatBillFileLogRespDto> respDtoIPage = reStatisticsPlatMapper.selectBillFileLogRespDtoList(page,bizContent);
+			if(StringUtils.equals(bizContent.getQueryFlag(),"01")){
+				List<RePlatBillFileLogRespDto> targetBillData = new ArrayList<>();
+				if(StringUtils.equals(bizContent.getFileType(), "01")){
+					// 拆分账单日期查询范围
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+					int count = 0;
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getDay(cal)) {
+						String billDate = sdf.format(d);
+						boolean isHandler = false;
+						for(RePlatBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+							if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+								// 已生成
+								billFileLog.setBillFlag("01");
+								targetBillData.add(billFileLog);
+								isHandler = true;
+								break;
+							}
+						}
+						// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+						if(!isHandler){
+							RePlatBillFileLogRespDto billFileLog = new RePlatBillFileLogRespDto();
+							billFileLog.setBillDate(billDate);
+							// 查询对账总流程进度
+							QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.eq("bill_date", billDate);
+							ReProcessLog reProcessLog = reProcessLogMapper.selectOne(queryWrapper);
+							if(null==reProcessLog || !(reProcessLog.getProcessNode().equals("50") && reProcessLog.getProcessStatus().equals("02"))){
+								billFileLog.setBillFlag("02");
+								targetBillData.add(billFileLog);
+								continue;
+							}
+							queryWrapper.eq("organ_id", user.getOrganId());
+							ReStatisticsPlat reStatisticsPlat = reStatisticsPlatMapper.selectOne(queryWrapper);
+							if(reStatisticsPlat!=null){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}
+							targetBillData.add(billFileLog);
+						}
+						count ++;
+					}
+					respDtoIPage.setTotal(count);
+					respDtoIPage.setRecords(targetBillData);
+				} else {
+					// 拆分账单日期查询范围
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMM");
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(sdf.parse(bizContent.getBillStartDate()));
+					int count = 0;
+					for (long d = cal.getTimeInMillis(); d <= sdf.parse(bizContent.getBillEndDate()).getTime(); d = getMonth(cal)) {
+						String billDate = sdf.format(d);
+						boolean isHandler = false;
+						for(RePlatBillFileLogRespDto billFileLog : respDtoIPage.getRecords()){
+							if(StringUtils.equals(billFileLog.getBillDate(), billDate)){
+								// 已生成
+								billFileLog.setBillFlag("01");
+								targetBillData.add(billFileLog);
+								isHandler = true;
+								break;
+							}
+						}
+						// 没有找到对账单生成记录，需要判断是未生成还是当日无收支
+						if(!isHandler){
+							RePlatBillFileLogRespDto billFileLog = new RePlatBillFileLogRespDto();
+							billFileLog.setBillDate(billDate);
+							QueryWrapper queryWrapper1 = new QueryWrapper();
+							queryWrapper1.eq("organ_id",user.getOrganId());
+							queryWrapper1.eq("bill_date",billDate);
+							Integer total1 = reBillRecordLogService.count(queryWrapper1);
+
+							// 查询订单对账明细结果，判断是否为无收支
+							QueryWrapper queryWrapper = new QueryWrapper();
+							queryWrapper.like("bill_date", billDate);
+							Integer total = reOrderDtlLogMapper.selectCount(queryWrapper);
+							if(total1>0 && total==0){
+								billFileLog.setBillFlag("03");
+							} else {
+								billFileLog.setBillFlag("02");
+							}
+							targetBillData.add(billFileLog);
+						}
+						count ++;
+					}
+					respDtoIPage.setTotal(count);
+					respDtoIPage.setRecords(targetBillData);
+				}
+			}
+			return respDtoIPage;
+
+		} catch (Exception e) {
+			log.error("平台对账单列表查询失败！！！", e);
+			throw new BoaException("query_unknow_error","查询处理失败！");
+		}
+	}
+
 }

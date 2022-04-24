@@ -16,6 +16,7 @@
  */
 package com.sunyard.woopay.service.recon.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -25,6 +26,7 @@ import com.sunyard.woopay.data.entity.ReStatisticsFund;
 import com.sunyard.woopay.data.mapper.CoreOrganInfoMapper;
 import com.sunyard.woopay.data.mapper.ReOrderDtlLogMapper;
 import com.sunyard.woopay.data.mapper.ReStatisticsFundMapper;
+import com.sunyard.woopay.service.recon.service.ReOrderDtlLogService;
 import com.sunyard.woopay.service.recon.service.ReStatisticsFundService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -51,6 +53,9 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 
 	@Autowired
 	private ReOrderDtlLogMapper reOrderDtlLogMapper;
+
+	@Autowired
+	private ReOrderDtlLogService reOrderDtlLogService;
 
 	@Override
 	public R statisticalFund(String billDate) throws Exception{
@@ -99,6 +104,38 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 			fund.setRefundCustAmt(refundCustAmt);
 			fund.setMchRefundAmt(mchRefundAmt);
 			fund.setFunderPayTotalAmt(funderPayTotalAmt);
+
+			//资方放款总笔数
+			QueryWrapper mchQuery = new QueryWrapper();
+			mchQuery.eq("funder_id",info.getOrganId());
+			mchQuery.eq("order_type","01");
+			mchQuery.eq("pay_type","01");
+			mchQuery.eq("funder_pay_status","6");
+			mchQuery.eq("bill_date",billDate);
+			mchQuery.eq("recon_status","02");
+			int payCnt = reOrderDtlLogService.count(mchQuery);
+			fund.setPayCnt(String.valueOf(payCnt));
+			//尾款支付总笔数
+			QueryWrapper mchQuery1 = new QueryWrapper();
+			mchQuery1.eq("funder_id",info.getOrganId());
+			mchQuery1.eq("order_type","03");
+			mchQuery1.eq("bill_date",billDate);
+			mchQuery1.eq("recon_status","02");
+			mchQuery1.apply("order_id != prnt_order_id","");
+			int payCnt1 = reOrderDtlLogService.count(mchQuery1);
+			fund.setRepayCnt(String.valueOf(payCnt1));
+			//退款订单总笔数
+			QueryWrapper mchQuery2 = new QueryWrapper();
+			mchQuery2.eq("funder_id",info.getOrganId());
+			mchQuery2.eq("order_type","02");
+			mchQuery2.eq("bill_date",billDate);
+			mchQuery2.eq("funder_pay_status","6");
+			mchQuery2.eq("pay_type","01");
+			mchQuery2.eq("recon_status","02");
+			mchQuery2.apply("order_id = prnt_order_id","");
+			int refundCnt = reOrderDtlLogService.count(mchQuery2);
+			fund.setRefundCnt(String.valueOf(refundCnt));
+
 			if(super.save(fund)){
 				success = true;
 			}
@@ -108,5 +145,10 @@ public class ReStatisticsFundServiceImpl extends ServiceImpl<ReStatisticsFundMap
 		} else {
 			return R.failed("资方账务统计失败。");
 		}
+	}
+
+	@Override
+	public ReStatisticsFund collectFeeAmt(String organId, String startBillDate, String endBillDate) {
+		return baseMapper.collectFeeAmt(organId,startBillDate,endBillDate);
 	}
 }

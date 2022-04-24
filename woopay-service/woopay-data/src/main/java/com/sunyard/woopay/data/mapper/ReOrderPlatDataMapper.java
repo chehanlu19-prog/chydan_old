@@ -46,9 +46,9 @@ public interface ReOrderPlatDataMapper extends WoopayBaseMapper<ReOrderPlatData>
 
 	int insertReOrderPlatDataForReFund(@Param("processId") String processId,@Param("BillDay") String BillDay,@Param("pageOne") int pageOne,@Param("pageTwo") int pageTwo);
 
-	int countPlatData(@Param("processId") String processId, @Param("nextReconFlag") String nextReconFlag);
+	int countPlatData(@Param("processId") String processId, @Param("billDate") String billDate, @Param("nextReconFlag") String nextReconFlag);
 
-	List<ReOrderPlatDataPo> pageQueryPlatData(@Param("pageSize") int pageSize, @Param("startIndex") int startIndex, @Param("processId") String processId, @Param("nextReconFlag") String nextReconFlag);
+	List<ReOrderPlatDataPo> pageQueryPlatData(@Param("pageSize") int pageSize, @Param("startIndex") int startIndex, @Param("processId") String processId, @Param("billDate") String billDate, @Param("nextReconFlag") String nextReconFlag);
 
 	/**
 	 * 查询支付订单数据
