@@ -45,8 +45,8 @@ public class MerchantCreditQuotaReqDto implements ApiReqContentDto {
 	@Override
 	public void validateParam() {
 		IntoException.isEmpty("商户编号",merchantId);
-		IntoException.isEmpty("商户名称",merchantName);
+//		IntoException.isEmpty("商户名称",merchantName);
 		IntoException.isEmpty("资方编号",funderId);
-		IntoException.isEmpty("资方名称",funderName);
+//		IntoException.isEmpty("资方名称",funderName);
 	}
 }
