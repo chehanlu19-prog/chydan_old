@@ -129,6 +129,7 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			}
 			queryWrapper.eq("prnt_refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
 			queryWrapper.ne("refund_id",queryOrderLogRefundReqDto.getPrntRefundId());
+			queryWrapper.orderByDesc("refund_id");
 			IPage<OrderLogRefund> orderInfo = super.page(page, queryWrapper);
 			List<OrderLogRefund> list = orderInfo.getRecords();
 			queryOrderLogRefundRespDto.setList(list);
@@ -160,7 +161,9 @@ public class OrderLogRefundServiceImpl extends ServiceImpl<OrderLogRefundMapper,
 			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getStoreName())){
 				queryRefundReqDto.setStoreName(queryOrderLogRefundReqDto.getStoreName());
 			}
-			queryWrapper.orderByDesc("refund_id");
+			if(StringUtils.isNotEmpty(queryOrderLogRefundReqDto.getCustomerId())){
+				queryRefundReqDto.setCustomerId(queryOrderLogRefundReqDto.getCustomerId());
+			}
 			Page<OrderLogRefund> listPage = baseMapper.queryPage(page,queryRefundReqDto);
 			List<OrderLogRefund> list = listPage.getRecords();
 			queryOrderLogRefundRespDto.setList(list);

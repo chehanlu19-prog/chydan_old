@@ -77,7 +77,8 @@ export const tableOption = {
       "type": "input",
       "label": "客户编号",
       "prop": "customerId",
-      "span": 12
+      "span": 12,
+      search: true
     },	  {
       "type": "input",
       "label": "客户名称",
