@@ -245,6 +245,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         if (StringUtils.isNotEmpty(queryOrderLogPayReqDto.getStoreName())) {
             queryWrapper.like("store_name", queryOrderLogPayReqDto.getStoreName());
         }
+        if (StringUtils.isNotEmpty(queryOrderLogPayReqDto.getCustomerId())) {
+            queryWrapper.eq("customer_id", queryOrderLogPayReqDto.getCustomerId());
+        }
         queryWrapper.notIn("biz_type", BizTypeEnum.REPAY.getCode());//去掉还款的订单
         //区分线上/线下
         if (queryOrderLogPayReqDto.getBizScenes().equals(BizScenesEnum.ONLINE.getCode())) {

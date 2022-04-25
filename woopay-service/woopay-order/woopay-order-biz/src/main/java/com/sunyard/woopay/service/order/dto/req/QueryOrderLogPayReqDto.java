@@ -65,4 +65,10 @@ public class QueryOrderLogPayReqDto {
 
 	@ApiModelProperty(value = "支付场景 00线上 /线下 01被扫 02主扫动态码 03 主扫静态码")
 	private String bizScenes;
+
+	/**
+	 * 客户编号
+	 */
+	@ApiModelProperty(value = "客户编号")
+	private String customerId;
 }

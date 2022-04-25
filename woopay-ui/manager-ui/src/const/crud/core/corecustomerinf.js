@@ -29,7 +29,8 @@ export const tableOption = {
       "type": "input",
       "label": "手机号码",
       "prop": "phoneNumber",
-      "span": 12
+      "span": 12,
+        "search":true
     },	  {
       "type": "input",
       "label": "邮箱",

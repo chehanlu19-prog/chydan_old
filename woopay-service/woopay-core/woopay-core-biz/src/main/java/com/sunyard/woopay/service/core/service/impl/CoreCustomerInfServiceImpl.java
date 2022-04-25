@@ -40,6 +40,7 @@ public class CoreCustomerInfServiceImpl extends ServiceImpl<CoreCustomerInfMappe
 		QueryWrapper queryWrapper=new QueryWrapper();
 		queryWrapper.like(coreCustomerInf.getCustomerId()!=null,"customer_id",coreCustomerInf.getCustomerId())
 				.like(coreCustomerInf.getCustomerName()!=null,"customer_name",coreCustomerInf.getCustomerName())
+				.eq(coreCustomerInf.getPhoneNumber()!=null,"phone_number",coreCustomerInf.getPhoneNumber())
 				.eq(coreCustomerInf.getCustomerStatus()!=null,"customer_status",coreCustomerInf.getCustomerStatus())
 				.eq(coreCustomerInf.getRealNameStatus()!=null,"real_name_status",coreCustomerInf.getRealNameStatus())
 				.eq(coreCustomerInf.getFaceRecognition()!=null,"face_recognition",coreCustomerInf.getFaceRecognition()).orderByDesc("customer_id");
