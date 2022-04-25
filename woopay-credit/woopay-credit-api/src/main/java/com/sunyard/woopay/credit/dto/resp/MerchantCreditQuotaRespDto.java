@@ -21,6 +21,9 @@ public class MerchantCreditQuotaRespDto {
 	@ApiModelProperty(value = "默认额度")
 	private String usableQuota;
 
+	@ApiModelProperty(value="失效时间")
+	private String invalidTime;
+
 	@ApiModelProperty(value = "是否可以分期")
 	private String canStage;
 

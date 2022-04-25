@@ -11,16 +11,10 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.*;
-import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
-import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
-import com.sunyard.woopay.credit.dto.resp.CustomerCreditQuotaRespDto;
-import com.sunyard.woopay.credit.dto.resp.RiskSpendRespDto;
+import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.mapper.CoreCustomerInfMapper;
 import com.sunyard.woopay.service.core.dto.DevcInfo;
@@ -40,7 +34,9 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -227,6 +223,26 @@ public class CoreUserQuotaServiceImpl implements UserQuotaService {
 		payOrderUpdateReqDto.setDevcInfo(JSONUtil.toJsonStr(riskControlDto.getDevcInfo()));
 		payOrderUpdateReqDto.setRiskSpendStatus("01");
 		woopayOrderFeign.updateById(payOrderUpdateReqDto);
+
+		//查询商户额度有效期
+		MerchantCreditQuotaReqDto reqDto = new MerchantCreditQuotaReqDto();
+		reqDto.setMerchantId(orderLogPay.getMerchantId());
+		reqDto.setMerchantName(orderLogPay.getMerchantName());
+		reqDto.setFunderId(orderLogPay.getFunderId());
+		log.info("商户额度授信 请求信贷中心参数{}", JSONUtil.toJsonStr(reqDto));
+		R result = intoFeign.merchantCreditQuota(reqDto);
+		log.info("商户额度授信 信贷中心返回结果{}", JSONUtil.toJsonStr(result));
+		MerchantCreditQuotaRespDto merchantCreditQuotaRespDto =
+						ConvertUtils.convertData(result.getData(), MerchantCreditQuotaRespDto.class);
+		if(null == merchantCreditQuotaRespDto || StringUtils.isEmpty(merchantCreditQuotaRespDto.getInvalidTime())){
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_REFUSE_MCH_INVALIDTIME_FAILD.getCode(), BizDealError.CR_REFUSE_MCH_INVALIDTIME_FAILD.getMsg()));
+		}
+		Date invalidTime = DateUtils.toDate(merchantCreditQuotaRespDto.getInvalidTime(),DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+		Date nowTime  = DateUtils.toDate(DateUtils.getDateTime(), DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+		if(nowTime.after(invalidTime)){
+			//当前时间在有效期之后，过期
+			return ResponseDto.successResp(new ApiRespContentDto(BizDealError.CR_ALL_OVERDUE_PAYMENT.getCode(), BizDealError.CR_ALL_OVERDUE_PAYMENT.getMsg()));
+		}
 
 		//调风控全额付
 		R<RiskSpendRespDto> allRiskSpend = riskSpendReqDto(CanStageEnum.NO.getCode(),riskControlDto,idCardJson,customerInf,null,orderLogPay.getBizScenes());
