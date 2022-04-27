@@ -117,4 +117,8 @@
 		select IFNULL(sum(order_sh_refund_amt),0.00) from order_log_refund where prnt_refund_id= #{prntRefundId} and refund_type = #{refundType}
 	</select>
 
+    <select id="getSyncStatus" resultType="com.sunyard.woopay.data.entity.OrderLogRefund">
+        select * from order_log_refund where REFUND_ID = #{orderId}
+    </select>
+
 </mapper>

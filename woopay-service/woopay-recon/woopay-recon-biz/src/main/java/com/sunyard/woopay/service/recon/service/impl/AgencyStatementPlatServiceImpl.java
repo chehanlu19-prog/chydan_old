@@ -223,7 +223,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 						if ("3".equals(dtlLog.getTxnStatus())) {
 							platLists.add("成功");
 						}else{
-							platLists.add("失败");
+							platLists.add("退款中");
 						}
 					}else if("03".equals(dtlLog.getOrderType())){
 						if ("3".equals(dtlLog.getTxnStatus()) || "7".equals(dtlLog.getTxnStatus()) || "6".equals(dtlLog.getTxnStatus())) {
