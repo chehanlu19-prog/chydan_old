@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
@@ -38,6 +39,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -134,7 +136,7 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 	//@Override
 	private R insertReOrderPlatDataForReFund(String processId,String billDate) {
 		int success = 0;
-		int orderNum = reOrderPlatDataMapper.getRefundMax(billDate);
+		int orderNum = reOrderPlatDataMapper.getRefundMax(DateUtils.toDateYmdStr(billDate));
 		if(orderNum == 0){
 			return R.ok();
 		}
@@ -149,7 +151,7 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 //			success = reOrderPlatDataMapper.insertReOrderPlatDataForReFund(processId,billDate,num,1000);
 			List<ReOrderPlatData> reOrderPlatDataList = new ArrayList<>();
 			// 查询退款订单
-			List<OrderLogRefundPo> orderLogRefundPoList = reOrderPlatDataMapper.pageQueryRefundOrderData(billDate,num,1000);
+			List<OrderLogRefundPo> orderLogRefundPoList = reOrderPlatDataMapper.pageQueryRefundOrderData(DateUtils.toDateYmdStr(billDate),num,1000);
 			for(OrderLogRefundPo orderLogRefund : orderLogRefundPoList){
 				// 平台订单数据源
 				ReOrderPlatData reOrderPlatData = new ReOrderPlatData();

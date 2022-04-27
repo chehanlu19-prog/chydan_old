@@ -81,7 +81,7 @@
 	</select>
 
 	<select id="getRefundMax" resultType="int">
-		select count(*) from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%')
+		select count(*) from order_log_refund where REFUND_STATUS != '1' and CREATED_TIME like CONCAT(#{BillDay},'%')
 	</select>
 
 	<insert id="insertReOrderPlatDataForOrder">
@@ -230,7 +230,7 @@
 			olr.*,
 			olp.order_pay_ajust_amt,olp.funder_pay_amt,olp.order_sum_ajust_amt,olp.FUNDER_PAY_STATUS,olp.BIZ_TYPE
 		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
-		where olr.REFUND_STATUS != '1' and olr.REFUND_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+		where olr.CREATED_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</select>
 
 

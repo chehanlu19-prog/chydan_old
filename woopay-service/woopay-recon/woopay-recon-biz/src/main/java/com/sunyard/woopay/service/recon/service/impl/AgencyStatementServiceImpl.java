@@ -341,6 +341,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					} else if ("02".equals(dtlLog.getOrderType())) {
 						if ("3".equals(dtlLog.getTxnStatus())) {
 							mchLists.add("成功");
+						} else {
+							mchLists.add("退款中");
 						}
 					}
 
