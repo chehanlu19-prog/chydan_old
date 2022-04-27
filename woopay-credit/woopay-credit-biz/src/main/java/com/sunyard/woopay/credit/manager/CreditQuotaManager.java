@@ -368,6 +368,9 @@ public class CreditQuotaManager {
 			}
 			respDto.setDefaultQuota(creditInfo.getDefaultQuota().toString());
 			respDto.setUsableQuota(creditInfo.getUsableQuota().toString());
+			if(null != creditInfo.getInvalidTime()){
+				respDto.setInvalidTime(creditInfo.getInvalidTime().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+			}
 			respDto.setCanStage("Y");
 			return R.ok(respDto);
 		}catch (Exception e){

@@ -137,6 +137,8 @@ public enum BizDealError implements EnumAware {
 	CR_SYS_RISK_ERROR("CR_SYS_RISK_ERROR","风控系统异常，请联系客服处理"),
 	CR_SYS_PAY_ERROR("CR_SYS_PAY_ERROR","支付系统异常，请联系客服处理"),
 	CR_REFUSE_PAYMENT("CR_REFUSE_PAYMENT","风控全额付失败，拒绝支付"),
+	CR_ALL_OVERDUE_PAYMENT("CR_ALL_OVERDUE_PAYMENT","商户额度超过有效期，需全额支付"),
+	CR_REFUSE_MCH_INVALIDTIME_FAILD("CR_REFUSE_MCH_INVALIDTIME_FAILD","查询商户额度失效时间失败，拒绝支付"),
 	CR_ALL_PAYMENT("CR_ALL_PAYMENT","客户借款申请失败,需全额支付"),
 	CR_ALL_UPDATE_ORDER_FAILD("CR_ALL_UPDATE_ORDER_FAILD","更新订单信息失败,需全额支付"),
 	CR_ALL_STAGE_IS_NULL("CR_ALL_STAGE_IS_NULL","分期信息为空,请全额支付"),
