@@ -109,9 +109,6 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 			billDateI = fmt.format(LocalDate.now().minus(Period.ofDays(1)));
 		}
 
-		//同步下一日对比标识内容状态
-		syncNextDayStatus();
-
 		//查询当日对账进度表
 		QueryWrapper queryWrapper = new QueryWrapper();
 		queryWrapper.eq("bill_date",billDateI);
@@ -119,6 +116,10 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		LocalDate LbillDate = LocalDate.parse(billDateI,fmt);
 		DateTimeFormatter fmt1 = DateTimeFormatter.ofPattern("yyyyMMdd");
 		String billDate = fmt1.format(LbillDate);
+
+		//同步下一日对比标识内容状态
+//		syncNextDayStatus(billDate);
+
 		String errorMsg = "";
 		//存在对账记录
 		if(processLog != null){
@@ -267,28 +268,31 @@ public class ReProcessLogServiceImpl extends ServiceImpl<ReProcessLogMapper, ReP
 		return null;
 	}
 
-	/**
-	 * 同步下一日对比标识内容状态
-	 */
-	private void syncNextDayStatus(){
-		QueryWrapper syncQuery = new QueryWrapper();
-		syncQuery.eq("next_recon_flag","1");
-		List<ReOrderPlatData> list = reOrderPlatDataService.list(syncQuery);
-		for(ReOrderPlatData orderPlatData:list){
-			if(StringUtils.equals(orderPlatData.getOrderType(),"02")){
-				// 同步退款订单数据
-				OrderLogRefund orderLogRefund = orderLogRefundMapper.getSyncStatus(orderPlatData.getOrderId());
-				orderPlatData.setTxnStatus(orderLogRefund.getRefundStatus());
-				orderPlatData.setSplitStatus(orderLogRefund.getSplitStatus());
-			} else {
-				// 同步支付、还款订单数据
-				OrderLogPay orderPay = orderLogPayMapper.getSyncStatus(orderPlatData.getOrderId());
-				orderPlatData.setFunderPayStatus(orderPay.getFunderPayStatus());
-				orderPlatData.setSplitStatus(orderPay.getSplitStatus());
-			}
-			reOrderPlatDataService.updateById(orderPlatData);
-		}
-	}
+//	/**
+//	 * 同步下一日对比标识内容状态
+//	 */
+//	public void syncNextDayStatus(String billDate){
+//		QueryWrapper syncQuery = new QueryWrapper();
+//		syncQuery.eq("next_recon_flag","1");
+//		List<ReOrderPlatData> list = reOrderPlatDataService.list(syncQuery);
+//		for(ReOrderPlatData orderPlatData:list){
+//			if(StringUtils.equals(orderPlatData.getOrderType(),"02")){
+//				// 同步退款订单数据
+//				OrderLogRefund orderLogRefund = orderLogRefundMapper.getSyncStatus(orderPlatData.getOrderId());
+//				if(StringUtils.isNotEmpty(orderLogRefund.getRefundTime()) && StringUtils.equals(orderLogRefund.getRefundTime().substring(0,8), billDate)){
+//					// 退款完成时间不为空，并且跟账单日期（退款创建时间）是同一天，说明"退款成功"
+//					orderPlatData.setTxnStatus(orderLogRefund.getRefundStatus());
+//				}
+//				orderPlatData.setSplitStatus(orderLogRefund.getSplitStatus());
+//			} else {
+//				// 同步支付、还款订单数据
+//				OrderLogPay orderPay = orderLogPayMapper.getSyncStatus(orderPlatData.getOrderId());
+//				orderPlatData.setFunderPayStatus(orderPay.getFunderPayStatus());
+//				orderPlatData.setSplitStatus(orderPay.getSplitStatus());
+//			}
+//			reOrderPlatDataService.updateById(orderPlatData);
+//		}
+//	}
 
 	/**
 	 * 新建对账进度及对账节点明细

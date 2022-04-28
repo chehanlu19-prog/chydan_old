@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
@@ -39,7 +40,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -174,7 +174,12 @@ public class ReOrderPlatDataServiceImpl extends ServiceImpl<ReOrderPlatDataMappe
 				reOrderPlatData.setTrxPayCreateTime(orderLogRefund.getCreatedTime().toString());
 				reOrderPlatData.setProcessId(processId);
 				reOrderPlatData.setBillDate(billDate);
-				reOrderPlatData.setTxnStatus(orderLogRefund.getRefundStatus());
+				if(StringUtils.isEmpty(orderLogRefund.getRefundTime()) || !StringUtils.equals(orderLogRefund.getRefundTime().substring(0,8), billDate)){
+					// 退款完成时间为空，或者跟账单日期（退款创建时间）不是同一天，说明"退款中"
+					reOrderPlatData.setTxnStatus("2");
+				} else {
+					reOrderPlatData.setTxnStatus(orderLogRefund.getRefundStatus());
+				}
 				reOrderPlatData.setNextReconFlag("0");
 				reOrderPlatData.setFunderPayStatus(orderLogRefund.getFunderPayStatus());
 				reOrderPlatData.setOperatorId(orderLogRefund.getOperatorId());
