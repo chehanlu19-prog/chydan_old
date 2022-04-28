@@ -247,7 +247,7 @@
 		from re_order_plat_data
 		where process_id = #{processId}
 		AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03'))
-		or (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate})
+		or (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate} AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03')))
 	</select>
 
 
@@ -258,7 +258,7 @@
 		FROM re_order_plat_data
 		WHERE process_id = #{processId}
 		AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03'))
-		OR (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate})
+		OR (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate} AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03')))
 		limit #{startIndex},#{pageSize}
 	</select>
 

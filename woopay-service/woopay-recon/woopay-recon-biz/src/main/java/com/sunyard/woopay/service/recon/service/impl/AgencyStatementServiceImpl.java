@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.*;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -358,8 +359,12 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					Date time = sdf.parse(dtlLog.getTrxPayTime());
-					mchLists.add(sdf1.format(time));
+					if(StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+						Date time = sdf.parse(dtlLog.getTrxPayTime());
+						mchLists.add(sdf1.format(time));
+					} else {
+						mchLists.add("");
+					}
 					//门店
 					mchLists.add(dtlLog.getStoreId());
 					mchLists.add(dtlLog.getStoreName());
