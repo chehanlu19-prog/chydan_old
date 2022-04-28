@@ -405,8 +405,12 @@ public class MonthStatementManager {
                 //完成时间
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
                 SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                Date time = sdf.parse(dtlLog.getTrxPayTime());
-                platLists.add(sdf1.format(time));
+                if(StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+                    Date time = sdf.parse(dtlLog.getTrxPayTime());
+                    platLists.add(sdf1.format(time));
+                } else {
+                    platLists.add("");
+                }
                 //商户号/PID
                 platLists.add(dtlLog.getMerchantId()!= null ? dtlLog.getMerchantId() : "");
                 //商家主体
@@ -722,8 +726,12 @@ public class MonthStatementManager {
                 //完成时间
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
                 SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                Date time = sdf.parse(dtlLog.getTrxPayTime());
-                funderLists.add(sdf1.format(time));
+                if(StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+                    Date time = sdf.parse(dtlLog.getTrxPayTime());
+                    funderLists.add(sdf1.format(time));
+                } else {
+                    funderLists.add("");
+                }
                 //对方账户
                 CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
                 if(custName != null){
@@ -1059,8 +1067,12 @@ public class MonthStatementManager {
                 //完成时间
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
                 SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                Date time = sdf.parse(dtlLog.getTrxPayTime());
-                mchLists.add(sdf1.format(time));
+                if(StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+                    Date time = sdf.parse(dtlLog.getTrxPayTime());
+                    mchLists.add(sdf1.format(time));
+                } else {
+                    mchLists.add("");
+                }
                 //门店
                 mchLists.add(dtlLog.getStoreId());
                 mchLists.add(dtlLog.getStoreName());

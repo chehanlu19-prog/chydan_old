@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
@@ -192,8 +193,12 @@ public class AgencyStatementFundServiceImpl implements AgencyStatementFundServic
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					Date time = sdf.parse(dtlLog.getTrxPayTime());
-					funderLists.add(sdf1.format(time));
+					if(StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+						Date time = sdf.parse(dtlLog.getTrxPayTime());
+						funderLists.add(sdf1.format(time));
+					} else {
+						funderLists.add("");
+					}
 					//对方账户
 					CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
 					if(custName != null){
