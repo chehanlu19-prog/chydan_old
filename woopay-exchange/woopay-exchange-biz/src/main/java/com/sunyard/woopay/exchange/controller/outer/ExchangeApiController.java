@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
@@ -134,6 +135,18 @@ public class ExchangeApiController {
 
 	@Autowired
 	private UserContractManager userContractManager;
+
+    @Autowired
+    @Qualifier(value = " applyMktAcctService")
+    private AbstractCommonReqService  applyMktAcctService;
+
+    @Autowired
+    @Qualifier(value = " appendMktAcctService")
+    private AbstractCommonReqService  appendMktAcctService;
+
+    @Autowired
+    @Qualifier(value = "releaseMktAcctService")
+    private AbstractCommonReqService  releaseMktAcctService;
 
 	/**
 	 * 支付订单预创建
@@ -580,4 +593,49 @@ public class ExchangeApiController {
 		log.info("用户根据合同id下载分期合同,请求参数{}",JSON.toJSON(apiReqDto));
 		userContractManager.downloadTsByContract(apiReqDto.getContent(), response);
 	}
+
+    /**
+     * 营销池资金申请
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("营销池资金申请")
+    @Inner(value = false)
+    @PostMapping(value = "/mkt/account/apply")
+    public ApiRespDto<String> applyMkt(@RequestBody ApiReqDto<MktApplyReqDto> reqDto) {
+        log.info("营销池资金申请请求参数:{}", JSON.toJSON(reqDto));
+        return  applyMktAcctService.service(reqDto);
+    }
+
+    /**
+     * 营销池资金释放
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("营销池资金释放")
+    @Inner(value = false)
+    @PostMapping(value = "/mkt/account/release")
+    public ApiRespDto<String> releaseMkt(@RequestBody ApiReqDto<MktReleaseReqDto> reqDto) {
+        log.info("营销池资金释放请求参数:{}", JSON.toJSON(reqDto));
+        return releaseMktAcctService.service(reqDto);
+    }
+
+    /**
+     * 营销池资金追加
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("营销池资金追加")
+    @Inner(value = false)
+    @PostMapping(value = "/mkt/account/append")
+    public ApiRespDto<String> appendMkt(@RequestBody ApiReqDto<MktAppendReqDto> reqDto) {
+        log.info("营销池资金追加请求参数:{}", JSON.toJSON(reqDto));
+        return appendMktAcctService.service(reqDto);
+    }
 }

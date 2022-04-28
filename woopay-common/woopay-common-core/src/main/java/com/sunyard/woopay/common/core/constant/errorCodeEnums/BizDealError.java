@@ -90,6 +90,10 @@ public enum BizDealError implements EnumAware {
 	ACCT_ELEC_USABLED_AMT_ERROR("ACCT_ELEC_USABLED_AMT_ERROR","电子账簿余额不足"),
 	ACCT_OUT_NOT_ILLEGEL("ACCT_OUT_NOT_ILLEGEL","目前只支持商户和平台的营销调整"),
 	ACCT_OUT_TOO_MUCH_ILLEGEL("ACCT_OUT_TOO_MUCH_ILLEGEL","一个营销账户所属机构，只能有一条营销调整数据"),
+	MKT_AMOUNT_APPLY_LACK("MKT_AMOUNT_APPLY_LACK","营销资金不足，申请失败！"),
+	MKT_AMOUNT_REL_LACK("MKT_AMOUNT_REL_LACK","营销池资金不足，释放失败！"),
+	MKT_AMOUNT_APPEND_LACK("MKT_AMOUNT_APPEND_LACK","营销资金不足，追加失败！"),
+	MKT_BOOK_NO_ACCT("MKT_BOOK_NO_ACCT","该账户暂未开通营销账簿，操作失败！"),
 
 
 	//信贷中心相关

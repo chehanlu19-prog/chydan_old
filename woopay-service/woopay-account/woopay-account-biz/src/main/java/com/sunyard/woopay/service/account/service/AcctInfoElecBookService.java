@@ -23,6 +23,7 @@ import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -74,4 +75,8 @@ public interface AcctInfoElecBookService extends IService<AcctInfoElecBook> {
     R deleteInfo(String bookNo);
 
     R updateinfo(AcctInfoElecBook acctInfoElecBook);
+
+    Boolean quotaChangeByElecFreeze(String bookNo, BigDecimal changeAmount);
+
+    Boolean releaseAmount(String bookNo, BigDecimal changeAmount);
 }
