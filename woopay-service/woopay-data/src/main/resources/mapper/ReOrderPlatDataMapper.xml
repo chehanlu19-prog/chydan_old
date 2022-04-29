@@ -320,7 +320,8 @@
 		SELECT
 		*
 		FROM re_order_plat_data
-		WHERE prnt_order_id != order_id and prnt_order_id = #{prntOrderId}
+		WHERE (prnt_order_id != order_id and prnt_order_id = #{prntOrderId} and next_recon_flag = '0')
+		OR (prnt_order_id != order_id and prnt_order_id = #{prntOrderId} and next_recon_flag = '1')
 	</select>
 
 </mapper>
