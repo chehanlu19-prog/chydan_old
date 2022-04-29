@@ -355,11 +355,10 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					}
 					//创建时间
 					mchLists.add(smf.format(dtlLog.getTrxPayCreateTime()));
-					trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0, 10);
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					if(StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+					if("02".equals(dtlLog.getReconStatus()) && StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
 						Date time = sdf.parse(dtlLog.getTrxPayTime());
 						mchLists.add(sdf1.format(time));
 					} else {

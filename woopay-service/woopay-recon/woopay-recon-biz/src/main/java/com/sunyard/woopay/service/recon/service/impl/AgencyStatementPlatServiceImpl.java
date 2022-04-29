@@ -244,7 +244,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					if(StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+					if("02".equals(dtlLog.getReconStatus()) && StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
 						Date time = sdf.parse(dtlLog.getTrxPayTime());
 						platLists.add(sdf1.format(time));
 					} else {

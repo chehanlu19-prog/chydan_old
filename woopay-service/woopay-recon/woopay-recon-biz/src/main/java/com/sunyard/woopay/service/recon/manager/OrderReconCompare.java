@@ -297,6 +297,12 @@ public class OrderReconCompare {
         if(orderReconErrList.isEmpty()){
             reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+            // 更新平台订单数据
+            ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+            BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
+            reOrderPlatData.setNextReconFlag("2");
+            reOrderPlatDataService.updateById(reOrderPlatData);
+
         } else {
             if(settleFlag){
                 // 结算中
@@ -312,7 +318,20 @@ public class OrderReconCompare {
         if(!StringUtils.equals(billDate, orderPlatDataPo.getBillDate())){
             reOrderDtlLog.setBillDate(billDate);
             reOrderDtlLog.setProcessId(reProcessDtlLog.getProcessId());
-            reOrderDtlLog.setIsMonthFlag("1");
+            if(StringUtils.equals(reOrderDtlLog.getReconStatus(), ReconStatusEnum.SUCCESS.getCode())){
+                // 跨日交易，对账对平，更改结果明细月度账单标识
+                QueryWrapper queryWrapper = new QueryWrapper();
+                queryWrapper.eq("order_id", reOrderDtlLog.getOrderId());
+                queryWrapper.eq("is_month_flag", "0");
+                ReOrderDtlLog oldReOrderDtlLog = reOrderDtlLogService.getOne(queryWrapper);
+                if(oldReOrderDtlLog != null){
+                    oldReOrderDtlLog.setIsMonthFlag("1");
+                    reOrderDtlLogService.updateById(oldReOrderDtlLog);
+                }
+                reOrderDtlLog.setIsMonthFlag("0");
+            } else {
+                reOrderDtlLog.setIsMonthFlag("1");
+            }
         }else {
             reOrderDtlLog.setIsMonthFlag("0");
         }
@@ -471,6 +490,11 @@ public class OrderReconCompare {
                 // 对账成功
                 reOrderDtlLog.setHandlerStatus("04");
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+                // 更新平台订单数据
+                ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+                BeanUtils.copyProperties(reOrderPlatSubPo, reOrderPlatData);
+                reOrderPlatData.setNextReconFlag("2");
+                reOrderPlatDataService.updateById(reOrderPlatData);
             } else {
                 reconFlag = false;
                 if(subSettleFlag){
@@ -489,7 +513,20 @@ public class OrderReconCompare {
             if(!StringUtils.equals(billDate, reOrderPlatSubPo.getBillDate())){
                 reOrderDtlLog.setBillDate(billDate);
                 reOrderDtlLog.setProcessId(reProcessDtlLog.getProcessId());
-                reOrderDtlLog.setIsMonthFlag("1");
+                if(StringUtils.equals(reOrderDtlLog.getReconStatus(), ReconStatusEnum.SUCCESS.getCode())){
+                    // 跨日交易，对账对平，更改结果明细月度账单标识
+                    QueryWrapper queryWrapper = new QueryWrapper();
+                    queryWrapper.eq("order_id", reOrderDtlLog.getOrderId());
+                    queryWrapper.eq("is_month_flag", "0");
+                    ReOrderDtlLog oldReOrderDtlLog = reOrderDtlLogService.getOne(queryWrapper);
+                    if(oldReOrderDtlLog != null){
+                        oldReOrderDtlLog.setIsMonthFlag("1");
+                        reOrderDtlLogService.updateById(oldReOrderDtlLog);
+                    }
+                    reOrderDtlLog.setIsMonthFlag("0");
+                } else {
+                    reOrderDtlLog.setIsMonthFlag("1");
+                }
             }else {
                 reOrderDtlLog.setIsMonthFlag("0");
             }
@@ -504,12 +541,16 @@ public class OrderReconCompare {
         if(reconFlag){
             reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+            // 更新平台订单数据
+            ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+            BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
+            reOrderPlatData.setNextReconFlag("2");
+            reOrderPlatDataService.updateById(reOrderPlatData);
         } else {
             if(settleFlag){
                 // 结算中
                 reOrderDtlLog.setHandlerStatus("00");
                 reOrderDtlLog.setReconStatus(ReconStatusEnum.SETTLE.getCode());
-
                 // 更新平台订单数据，下一日比对标识“是”，放到下一日进行比对
                 ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
                 BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
@@ -526,7 +567,20 @@ public class OrderReconCompare {
         if(!StringUtils.equals(billDate, orderPlatDataPo.getBillDate())){
             reOrderDtlLog.setBillDate(billDate);
             reOrderDtlLog.setProcessId(reProcessDtlLog.getProcessId());
-            reOrderDtlLog.setIsMonthFlag("1");
+            if(StringUtils.equals(reOrderDtlLog.getReconStatus(), ReconStatusEnum.SUCCESS.getCode())){
+                // 跨日交易，对账对平，更改结果明细月度账单标识
+                QueryWrapper queryWrapper = new QueryWrapper();
+                queryWrapper.eq("order_id", reOrderDtlLog.getOrderId());
+                queryWrapper.eq("is_month_flag", "0");
+                ReOrderDtlLog oldReOrderDtlLog = reOrderDtlLogService.getOne(queryWrapper);
+                if(oldReOrderDtlLog != null){
+                    oldReOrderDtlLog.setIsMonthFlag("1");
+                    reOrderDtlLogService.updateById(oldReOrderDtlLog);
+                }
+                reOrderDtlLog.setIsMonthFlag("0");
+            } else {
+                reOrderDtlLog.setIsMonthFlag("1");
+            }
         }else {
             reOrderDtlLog.setIsMonthFlag("0");
         }
@@ -600,6 +654,11 @@ public class OrderReconCompare {
         if(orderReconErrList.isEmpty()){
             reOrderDtlLog.setHandlerStatus("04");
             reOrderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+            // 更新平台订单数据
+            ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+            BeanUtils.copyProperties(orderPlatDataPo, reOrderPlatData);
+            reOrderPlatData.setNextReconFlag("2");
+            reOrderPlatDataService.updateById(reOrderPlatData);
             reconFlag = true;
         } else {
             reOrderDtlLog.setHandlerStatus("00");
@@ -617,6 +676,11 @@ public class OrderReconCompare {
             if(reconFlag){
                 orderDtlLog.setHandlerStatus("04");
                 orderDtlLog.setReconStatus(ReconStatusEnum.SUCCESS.getCode());
+                // 更新平台订单数据
+                ReOrderPlatData reOrderPlatData = new ReOrderPlatData();
+                BeanUtils.copyProperties(reOrderPlatSubPo, reOrderPlatData);
+                reOrderPlatData.setNextReconFlag("2");
+                reOrderPlatDataService.updateById(reOrderPlatData);
             } else {
                 orderDtlLog.setHandlerStatus("00");
                 orderDtlLog.setReconStatus(ReconStatusEnum.FAILD.getCode());
