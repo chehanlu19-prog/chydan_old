@@ -33,7 +33,7 @@ public class DepositLessNotifySchedule {
 	private CrDepositFunderInfoService crDepositFunderInfoService;
 
 	@XxlJob("depositLessHandler")
-	public void sendDepositLessInfo(){
+	public void sendDepositLessInfo() {
 		//1.查询cr_deposit_**表
 		List<CrDepositFunderInfo> crDepositFunderInfos = crDepositFunderInfoService.list();
 
@@ -44,22 +44,22 @@ public class DepositLessNotifySchedule {
 		JSONObject requestJson = new JSONObject();
 		EventParam eventParam = new EventParam();
 
-		requestJson.put("year",dateTime.substring(0,5));
-		requestJson.put("month",dateTime.substring(4,6));
-		requestJson.put("day",dateTime.substring(6,8));
+		requestJson.put("year", dateTime.substring(0, 4));
+		requestJson.put("month", dateTime.substring(4, 6));
+		requestJson.put("day", dateTime.substring(6, 8));
 		messageNotifyRequestDto.setEventId("EventId_00018");
 		//判断达到阈值
 		for (CrDepositFunderInfo crDepositFunderInfo : crDepositFunderInfos) {
-			if (crDepositFunderInfo.getTotalAmt().intValue() < depositNum){
-				requestJson.put("$funderName",crDepositFunderInfo.getFunderName());
-				requestJson.put("totalAmt",crDepositFunderInfo.getTotalAmt().intValue());
-				log.info("保证金不足通知邮件参数:{}",requestJson);
+			if (crDepositFunderInfo.getTotalAmt().intValue() < depositNum) {
+				requestJson.put("funderName", crDepositFunderInfo.getFunderName());
+				requestJson.put("totalAmt", crDepositFunderInfo.getTotalAmt().intValue());
+				log.info("保证金不足通知邮件参数:{}", requestJson);
 				eventParam.setTemplateParam(requestJson);
 				messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
 				messageNotifyRequestDto.setEventParam(eventParam);
+				//发送消息
+				messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 			}
-			//发送消息
-			messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 		}
 		log.info("保证金不足通知邮件结束");
 	}
