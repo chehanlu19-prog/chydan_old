@@ -35,7 +35,7 @@ import java.util.Map;
  */
 @Service
 @Slf4j
-public class DepositChangeNotifyMangager {
+public class DepositChangeNotifyManager {
 
 	@Autowired(required = false)
 	private CoreFeign coreFeign;

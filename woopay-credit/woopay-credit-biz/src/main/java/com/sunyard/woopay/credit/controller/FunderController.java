@@ -9,7 +9,7 @@ import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.credit.dto.req.DepositNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantIncome;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
-import com.sunyard.woopay.credit.manager.DepositChangeNotifyMangager;
+import com.sunyard.woopay.credit.manager.DepositChangeNotifyManager;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -37,7 +37,7 @@ public class FunderController {
 	private FunderManager funderManager;
 
 	@Autowired
-	private DepositChangeNotifyMangager depositChangeNotifyMangager;
+	private DepositChangeNotifyManager depositChangeNotifyManager;
 
 	/**
 	 * 商户进件
@@ -59,6 +59,6 @@ public class FunderController {
 	@PostMapping(value = "/security/deposit/change/notify")
 	public ApiRespDto<ResultRespDto> merchantIncome(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
 		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
-		return depositChangeNotifyMangager.depositChange(reqDto.getContent(),reqDto.getSourceId());
+		return depositChangeNotifyManager.depositChange(reqDto.getContent(),reqDto.getSourceId());
 	}
 }
