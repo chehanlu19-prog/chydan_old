@@ -286,12 +286,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				}
 				List<List<String>> list = new ArrayList<>();
 				List<List<String>> list1 = new ArrayList<>();
-				QueryWrapper wrapper = new QueryWrapper();
-				wrapper.eq("bill_date", billDate);
-				wrapper.eq("merchant_id", orderDtlLog.getOrganId());
-				wrapper.apply("(order_type='01' or (order_id = prnt_order_id and order_type='02'))", "");
-				List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
-				String trxPayCreateTime = "";
+//				QueryWrapper wrapper = new QueryWrapper();
+//				wrapper.eq("bill_date", billDate);
+//				wrapper.eq("merchant_id", orderDtlLog.getOrganId());
+//				wrapper.apply("(order_type='01' or (order_id = prnt_order_id and order_type='02')) order by field(order_type, '01','03','02')", "");
+				List<ReOrderDtlLog> mchList = reOrderDtlLogService.findReOrderDtlLogByMch(orderDtlLog.getOrganId(),billDate);
 				//明细
 				for (ReOrderDtlLog dtlLog : mchList) {
 					List<String> mchLists = new ArrayList<>();
