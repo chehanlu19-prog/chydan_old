@@ -29,6 +29,7 @@ import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.service.AcctInfoElecBookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -105,6 +106,18 @@ public class AcctInfoElecBookServiceImpl extends ServiceImpl<AcctInfoElecBookMap
 			return R.failed(false,"修改失败");
 		}
 
+	}
+
+	@Override
+	@Transactional
+	public Boolean quotaChangeByElecFreeze(String bookNo, BigDecimal changeAmount) {
+		return SqlHelper.retBool(baseMapper.quotaChangeByElecFreeze(bookNo,changeAmount));
+	}
+
+	@Override
+	@Transactional
+	public Boolean releaseAmount(String bookNo, BigDecimal changeAmount) {
+		return SqlHelper.retBool(baseMapper.releaseChangeByElecFreeze(bookNo,changeAmount));
 	}
 
 	@Override

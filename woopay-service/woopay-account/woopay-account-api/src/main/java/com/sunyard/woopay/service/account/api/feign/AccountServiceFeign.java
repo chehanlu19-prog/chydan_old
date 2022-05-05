@@ -238,4 +238,20 @@ public interface AccountServiceFeign {
 	@PostMapping("/acctesealentinfo/update")
 	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
+    /**
+     * 申请/追加营销池资金
+     * @param mktPoolReqDto
+     * @return
+     */
+    @PostMapping("/elec/book/applyAndAppendElecBook")
+    R applyAndAppendElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
+
+    /**
+     * 释放营销资金
+     * @param mktPoolReqDto
+     * @return
+     */
+    @PostMapping("/elec/book/releaseElecBook")
+    R releaseElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
+
 }

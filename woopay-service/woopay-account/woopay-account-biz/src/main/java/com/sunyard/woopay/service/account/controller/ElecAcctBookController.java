@@ -22,6 +22,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.po.ElecBookPo;
 import com.sunyard.woopay.service.account.dto.req.*;
 import com.sunyard.woopay.service.account.dto.resp.BookQueryRespDto;
+import com.sunyard.woopay.service.account.manager.MktpoolManager;
 import com.sunyard.woopay.service.account.manager.OpenElecBookManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -44,6 +45,10 @@ public class ElecAcctBookController {
 
     @Autowired
     private OpenElecBookManager openElecBookManager;
+
+
+    @Autowired
+    private MktpoolManager mktpoolManager;
 
     /**
      * 电子账簿批量查询
@@ -134,4 +139,29 @@ public class ElecAcctBookController {
     public R<BookQueryRespDto> findElecBook(@RequestBody BookQueryReqDto bookQueryReqDto) {
         return openElecBookManager.findElecBook(bookQueryReqDto);
     }
+
+    /**
+     * 营销池资金申请/追加
+     * @param mktPoolReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "营销池资金申请/追加", notes = "营销池资金申请/追加")
+    @PostMapping("/book/applyAndAppendElecBook")
+    public R applyAndAppendElecBook(@RequestBody MktPoolReqDto mktPoolReqDto) {
+        return mktpoolManager.applyAndAppendMkt(mktPoolReqDto);
+    }
+
+    /**
+     * 营销池资金释放
+     * @param mktPoolReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "营销池资金释放", notes = "营销池资金释放")
+    @PostMapping("/book/releaseElecBook")
+    public R releaseElecBook(@RequestBody MktPoolReqDto mktPoolReqDto) {
+        return mktpoolManager.releaseMkt(mktPoolReqDto);
+    }
+
 }
