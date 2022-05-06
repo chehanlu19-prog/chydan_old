@@ -61,7 +61,7 @@
 			ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL}
 		</set>
 		where finance_control_date = #{dataFinanceControl.financeControlDate,jdbcType=DATE} and
-		      funder_id = #{dataFinanceControl.funderId,javaType=VARCHAR}
+		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
 	</insert>
 
 </mapper>

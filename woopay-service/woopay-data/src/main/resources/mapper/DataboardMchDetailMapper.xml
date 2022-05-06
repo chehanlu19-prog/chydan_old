@@ -59,7 +59,7 @@
 			mch_ovd_order_amt = mch_ovd_order_amt + #{databoardMchDetail.mchOvdOrderAmt,jdbcType=DECIMAL}
 		</set>
 		where mch_detail_date = #{databoardMchDetail.mchDetailDate,jdbcType=DATE} and
-			  merchant_id = #{databoardMchDetail.merchantId,javaType=VARCHAR}
+			  merchant_id = #{databoardMchDetail.merchantId,jdbcType=VARCHAR}
 	</insert>
 
 </mapper>
