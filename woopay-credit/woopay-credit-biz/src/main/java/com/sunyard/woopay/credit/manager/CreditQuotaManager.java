@@ -3,6 +3,7 @@ package com.sunyard.woopay.credit.manager;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.codingapi.tx.annotation.TxTransaction;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
@@ -23,7 +24,9 @@ import com.sunyard.woopay.credit.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.credit.service.CrUserCreditInfoService;
 import com.sunyard.woopay.credit.service.CrUserQuotaLogService;
+import com.sunyard.woopay.data.entity.DataboardCusum;
 import com.sunyard.woopay.data.entity.RepayPlan;
+import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -140,6 +143,28 @@ public class CreditQuotaManager {
 		}catch (Exception e){
 			log.error("用户授信信息查询，发送请求失败！！！", e);
 			return ResponseDto.failureResp(RespCode.FAIL.value(),e.getMessage());
+		}
+	}
+
+	/**
+	 * 查询用户授信信息
+	 * @return
+	 */
+	public R userCreditQuery(UserCreditQueryReqDto reqDto){
+		try{
+			reqDto.validateParam();
+			log.info("查询用户授信信息入参{}",reqDto);
+			//根据客户号或者商户号查询授信信息表
+			CrUserCreditInfo crUserCreditInfo =crUserCreditInfoService.queryUserCrInfo(reqDto.getQueryType(),reqDto.getUserId());
+			UserCreditQueryRespDto userCreditQueryRespDto = new UserCreditQueryRespDto();
+			if(crUserCreditInfo==null){
+				return R.failed("未查询到用户授信信息");
+			}
+			BeanUtils.copyProperties(crUserCreditInfo,userCreditQueryRespDto);
+			return R.ok(userCreditQueryRespDto);
+		}catch (Exception e){
+			log.error("查询用户授信信息失败", e);
+			return R.failed("查询用户授信信息失败");
 		}
 	}
 
@@ -289,6 +314,16 @@ public class CreditQuotaManager {
 				creditAmt = new BigDecimal(custInComeRespDto.getDefaultQuota());
 			}
 			updateCrUserInfo(creditInfo,CreditStatusEnum.CREDIT_FUNDER_SUCC.getCode(),creditAmt,creditAmt);
+
+			//TODO 更新数据看板
+			DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();//更新看板数据请求Dto
+			DataboardCusum databoardCusum = new DataboardCusum();
+			databoardCusum.setCusumCreditSuccNum(1);
+			updateReqDto.setDataboardCusum(databoardCusum);
+			//更新看板数据
+			log.info("更新看板数据入参{}",updateReqDto);
+			woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
+
 			respDto.setDefaultQuota(String.valueOf(creditAmt));
 			respDto.setUsableQuota(String.valueOf(creditAmt));
 			return R.ok(respDto);

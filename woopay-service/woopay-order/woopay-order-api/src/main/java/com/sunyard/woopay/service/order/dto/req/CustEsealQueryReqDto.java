@@ -18,6 +18,9 @@ public class CustEsealQueryReqDto implements BaseReqContentDto {
 	@ApiModelProperty("客户号")
 	private String customerId;
 
+	@ApiModelProperty("商户名称")
+	private String merchantName;
+
 	@Override
 	public void validateParam() {
 		OrderException.isEmpty("客户号",customerId);

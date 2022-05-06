@@ -3,6 +3,7 @@ package com.sunyard.woopay.credit.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
+import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
@@ -12,10 +13,7 @@ import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.credit.dto.req.*;
-import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
-import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
-import com.sunyard.woopay.credit.dto.resp.PaymentPlanRespDto;
-import com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto;
+import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
@@ -391,6 +389,69 @@ public class RepaymentPlanManage {
 		} catch (Exception e) {
 			log.info("生成借据还款计划异常", e);
 			return "";
+		}
+	}
+
+	/**
+	 * 查询订单/还款计划是否提前还款
+	 */
+	public R earlyRepay(EarlyRepayReqDto reqDto){
+		try{
+			log.info("查询订单/还款计划是否提前还款入参{}",reqDto);
+			if(reqDto.getRepayPlanList().isEmpty()){
+				return R.failed("请求参数异常，无还款计划编号");
+			}
+			String customerId = "";
+			EarlyRepayRespDto earlyRepayRespDto = new EarlyRepayRespDto();
+			earlyRepayRespDto.setIsPrepayOrder(true);//提前还款订单
+			earlyRepayRespDto.setIsAdvanceCleanOrder(true);//提前清账订单
+			for(EarlyRepayReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
+				repayPlan.validateParam();
+				CrRepaymentPlan crRepaymentPlan = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
+				if(null == crRepaymentPlan){
+					return R.failed("查询还款计划异常");
+				}
+				customerId = crRepaymentPlan.getCustomerId();
+				//如果在还款日t-1日之前还款，就属于提前还款订单
+				String earlyRepayDate = crRepaymentPlan.getPlanRepayDate().minusDays(2).format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+				if(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")).compareTo(earlyRepayDate) != -1){
+					earlyRepayRespDto.setIsPrepayOrder(false);//提前还款订单
+				}
+				if(crRepaymentPlan.getOverdueDay() > 0){//逾期订单
+					earlyRepayRespDto.setIsPrepayOrder(false);//提前还款订单
+					earlyRepayRespDto.setIsOvdRepayOrder(true);//逾期还款订单
+				}
+
+				QueryWrapper repayWq = new QueryWrapper();
+				repayWq.eq("pay_order_id",repayPlan.getPayOrderId());
+				List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(repayWq);
+				if(repaymentPlanList.isEmpty()){
+					return R.failed("查询还款计划异常");
+				}
+				for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
+					if(repaymentPlan.getOverdueDay() > 0){//逾期
+						earlyRepayRespDto.setIsAdvanceCleanOrder(false);//提前清账订单
+					}
+					if(!CreditRepayStatusEnum.REPAY_SUCCESS.getCode().equals(repaymentPlan.getRepayStatus())){//未还款
+						earlyRepayRespDto.setIsAdvanceCleanOrder(false);//提前清账订单
+					}
+				}
+			}
+			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()){
+				log.info("该订单为提前还款订单，查询该客户是否为当日首次提前还款");
+				QueryWrapper firstPerpayWq = new QueryWrapper();
+				firstPerpayWq.eq("customer_id",customerId);
+				firstPerpayWq.eq("actual_repay_date",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				firstPerpayWq.select("DISTINCT pay_order_id,customerId").orderByAsc("updated_time");
+				List<CrRepaymentPlan> crRepaymentPlans = crRepaymentPlanService.list(firstPerpayWq);
+				if(crRepaymentPlans.size() == 1){
+					earlyRepayRespDto.setIsPrepayCust(true);
+				}
+			}
+			return R.ok(earlyRepayRespDto);
+		}catch (Exception e){
+			log.info("查询订单/还款计划是否提前还款异常", e);
+			return R.failed("查询订单/还款计划是否提前还款异常");
 		}
 	}
 

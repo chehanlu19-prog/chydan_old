@@ -18,16 +18,12 @@ import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
 import com.sunyard.woopay.credit.dto.req.UpdatePaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CaclStageRuleRespDto;
 import com.sunyard.woopay.credit.dto.resp.LoanNotifyRespDto;
-import com.sunyard.woopay.data.entity.OrderLogAdjust;
-import com.sunyard.woopay.data.entity.OrderLogGallery;
-import com.sunyard.woopay.data.entity.OrderLogPay;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.channel.dto.notify.PayNotifyDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
 import com.sunyard.woopay.service.order.schedule.PayLoanSchedule;
-import com.sunyard.woopay.service.order.service.OrderLogAdjustService;
-import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
-import com.sunyard.woopay.service.order.service.OrderLogPayService;
+import com.sunyard.woopay.service.order.service.*;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
@@ -65,6 +61,9 @@ public class PayNotifyManager {
 
 	@Autowired
 	private PayLoanSchedule payLoanSchedule;
+
+	@Autowired
+	private DataboardManager databoardManager;
 
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogGalleryService orderLogGalleryService;
@@ -116,7 +115,7 @@ public class PayNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
-	@Klock(keys = {"#reqDto.orderId"})
+//	@Klock(keys = {"#reqDto.orderId"})
 	public R payResultnNotify(PayResultnNotifyReqDto reqDto) {
 		try {
 			log.info("收到支付结果通知入参：{}",reqDto);
@@ -175,7 +174,8 @@ public class PayNotifyManager {
 				payOrderMessage.sendToMessageNotify(orderLogPay);
 				//若存在营销，调小程序：订单支付成功通知接口
 				adjustReturnManage.notifyMkt(orderLogPay.getOrderId(),AdjustAcctStatusEnum.ADJUSTED.getCode());
-
+				//TODO 更新看板
+				databoardManager.payUpdate(reqDto);
 			}
 			if(successFlag && BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				RepaymentPlanCreateReqDto repayReqDto = loanNotifyReqDto(orderLogPay,orderLogGallery);
@@ -204,6 +204,7 @@ public class PayNotifyManager {
 				// 新增：支付成功，生成合同
 				log.info("支付成功，开始签署合同。");
 				orderContractInfoManager.signContract(orderLogPay.getOrderId(), reqDto.getResponseTime());
+
 			}
 			//更新订单表的额度变更状态
 			creditOrdPay.setOrderId(orderLogPay.getOrderId());
@@ -379,6 +380,8 @@ public class PayNotifyManager {
 				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
 		}
+		//TODO 支付成功更新看板数据
+		databoardManager.repayUpdate(reqDto);
 /*		if(!flag){
 			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(ordPay.getOrderId());
 			if (!list.isEmpty()) {
