@@ -45,7 +45,7 @@
             </resultMap>
 
 	<insert id="updateFinanceControl" parameterType="com.sunyard.woopay.data.entity.DataboardFinanceControl">
-		update dateboard_finance_control
+		update databoard_finance_control
 		<set>
 			loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
 			return_total_amt = return_total_amt + #{dataFinanceControl.refundTotalAmt,jdbcType=DECIMAL},

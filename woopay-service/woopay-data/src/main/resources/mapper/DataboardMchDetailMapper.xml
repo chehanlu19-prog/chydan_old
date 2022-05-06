@@ -46,7 +46,7 @@
             </resultMap>
 
 	<insert id="updateMchDetail" parameterType="com.sunyard.woopay.data.entity.DataboardMchDetail">
-		update databorad_mch_detail
+		update databoard_mch_detail
 		<set>
 			pay_order_num = pay_order_num + #{databoardMchDetail.payOrderNum,jdbcType=INTEGER},
 			pay_total_amt = pay_total_amt + #{databoardMchDetail.payTotalAmt,jdbcType=DECIMAL},
