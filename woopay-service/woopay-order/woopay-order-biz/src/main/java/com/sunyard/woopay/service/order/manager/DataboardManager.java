@@ -163,8 +163,9 @@ public class DataboardManager {
 				if(null != mchDetailExist){
 					BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 				}
-				databoardMchDetail.setPayOrderNum(1);
-				databoardMchDetail.setPayTotalAmt(orderLogPay.getOrderSumAmt());
+				databoardMchDetail.setPayOrderNum(1);//交易订单数
+				databoardMchDetail.setPayTotalAmt(orderLogPay.getOrderSumAmt());//交易总金额
+				databoardMchDetail.setServiceFeeIncome(orderLogPay.getPlatFeeAmt());//服务费收入
 				//查询该客户是否在当日首次在该商户下下单成功
 				List<OrderLogPay> custMchTodayPay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),orderLogPay.getMerchantId(),OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.STAGE.getCode(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
 				if(custMchTodayPay.isEmpty()){

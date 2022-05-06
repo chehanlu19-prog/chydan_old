@@ -52,6 +52,7 @@
 			pay_total_amt = pay_total_amt + #{databoardMchDetail.payTotalAmt,jdbcType=DECIMAL},
 			pay_cust_num = pay_cust_num + #{databoardMchDetail.payCustNum,jdbcType=INTEGER},
 			refund_order_num = refund_order_num + #{databoardMchDetail.refundOrderNum,jdbcType=DECIMAL},
+			service_fee_income = service_fee_income + #{databoardMchDetail.serviceFeeIncome,jdbcType=DECIMAL},
 			refund_total_amt = refund_total_amt + #{databoardMchDetail.refundTotalAmt,jdbcType=DECIMAL},
 			online_order_num = online_order_num + #{databoardMchDetail.onlineOrderNum,jdbcType=INTEGER},
 			store_order_num = store_order_num + #{databoardMchDetail.storeOrderNum,jdbcType=INTEGER},

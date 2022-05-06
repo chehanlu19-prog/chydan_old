@@ -115,7 +115,7 @@ public class PayNotifyManager {
 	 * @param reqDto
 	 * @return
 	 */
-//	@Klock(keys = {"#reqDto.orderId"})
+	@Klock(keys = {"#reqDto.orderId"})
 	public R payResultnNotify(PayResultnNotifyReqDto reqDto) {
 		try {
 			log.info("收到支付结果通知入参：{}",reqDto);
