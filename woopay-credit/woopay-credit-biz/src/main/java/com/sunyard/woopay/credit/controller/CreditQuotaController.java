@@ -302,4 +302,15 @@ public class CreditQuotaController {
 		log.info("客户还款通知资方请求参数:{}", JSON.toJSON(reqDto));
 		return notifyManager.repaymentNotify(reqDto);
 	}
+
+	/**
+	 * 查询用户授信信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询用户授信信息", notes = "查询用户授信信息")
+	@PostMapping(value = "/user/credit/query")
+	public R userCreditQuery(@RequestBody UserCreditQueryReqDto reqDto) {
+		log.info("查询用户授信信息请求参数:{}", JSON.toJSON(reqDto));
+		return creditQuotaManager.userCreditQuery(reqDto);
+	}
 }

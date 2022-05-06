@@ -6,13 +6,13 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.*;
+import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
-import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.WechatManager;
@@ -21,12 +21,16 @@ import com.sunyard.woopay.credit.service.CrReissueInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
+import com.sunyard.woopay.data.entity.DataboardCusum;
+import com.sunyard.woopay.data.entity.DataboardFinanceControl;
+import com.sunyard.woopay.data.entity.DataboardMchDetail;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.ExtDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.sunyard.woopay.service.message.dto.WechatParam;
+import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -37,6 +41,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -209,14 +214,14 @@ public class CompensateSchedule {
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 
 					//更新源支付订单还款状态
-					PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
-					payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
-					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
-					//更新源订单表还款状态
-					R orderResult = woopayOrderFeign.updateByIdAddFromIn(payOrderUpdateReqDto,SecurityConstants.FROM_IN);
-					if(orderResult.isFail()){
-						log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
-					}
+//					PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+//					payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
+//					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
+//					//更新源订单表还款状态
+//					R orderResult = woopayOrderFeign.updateByIdAddFromIn(payOrderUpdateReqDto,SecurityConstants.FROM_IN);
+//					if(orderResult.isFail()){
+//						log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
+//					}
 				}
 				//计划时间-当前时间=1 待付款提醒 计划还款日前一天上午十点
 				if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()==1){
@@ -239,9 +244,72 @@ public class CompensateSchedule {
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 				}
 			}
+			//TODO 更新数据看板
+			updateDataboard();
 			log.info("计算还款逾期跑批结束");
 		} catch (Exception e) {
 			log.error("还款逾期费用自动跑批异常");
+		}
+	}
+
+	/**
+	 * 更新数据看板
+	 */
+	public void updateDataboard(){
+		try {
+			log.info("逾期跑批后更新数据看板");
+			//查询当日逾期订单数
+			List<CollectionPo> todayOvdOrderList = crRepaymentPlanService.todayOvdOrder(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			if(todayOvdOrderList.isEmpty()){
+				log.info("无当日在逾期状态订单");
+				return;
+			}
+			DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();//更新看板数据请求Dto
+			List<DataboardFinanceControl> financeControlList = new ArrayList<>();
+			int todayOvdOrderum = 0;
+			for(com.sunyard.woopay.credit.dto.CollectionPo collectionPo:todayOvdOrderList){
+				todayOvdOrderum = todayOvdOrderum + collectionPo.getOrderNum();
+
+				DataboardFinanceControl financeControl = new DataboardFinanceControl();
+				financeControl.setFunderId(collectionPo.getFunderId());//资方编号
+				financeControl.setOvdOrderNum(collectionPo.getOrderNum());//当日逾期订单数
+				financeControl.setOvdCustNum(collectionPo.getCustNum());//当日逾期订单人数
+				financeControl.setOvdTotalAmt(collectionPo.getPlanRepayAmt());//当日逾期金额
+				financeControl.setFinanceControlDate(LocalDateTime.now());
+				financeControlList.add(financeControl);
+			}
+			updateReqDto.setFinanceControlList(financeControlList);//金融监控看板
+			//查询累计逾期订单数
+			CollectionPo cusumOvdOrder = crRepaymentPlanService.cusumOvdOrder();
+			if(null == cusumOvdOrder){
+				log.info("无累计逾期订单数");
+			}else{
+				DataboardCusum databoardCusum = new DataboardCusum();
+				databoardCusum.setCusumOvdOrderNum(cusumOvdOrder.getOrderNum());//累计逾期订单数
+				databoardCusum.setCusumDefCustNum(cusumOvdOrder.getCustNum());//累计曾违约客户数
+				databoardCusum.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
+				databoardCusum.setCusumDate(LocalDateTime.now());
+				updateReqDto.setDataboardCusum(databoardCusum);//累计看板
+			}
+			List<DataboardMchDetail> mchDetailList = new ArrayList<>();
+			//查询商户超6天未还款订单金额
+			List<CollectionPo> ovd6Days = crRepaymentPlanService.ovd6days();
+			if(ovd6Days.isEmpty()){
+				log.info("查询商户超6天逾期未还款金额失败");
+			}else{
+				for(CollectionPo collectionPo:ovd6Days){
+					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
+					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
+					databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
+					mchDetailList.add(databoardMchDetail);
+				}
+				updateReqDto.setDataboardMchDetail(mchDetailList);
+			}
+			//更新看板数据
+			log.info("更新看板数据入参{}",updateReqDto);
+			woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
+		} catch (Exception e) {
+			log.info("逾期跑批后更新看板数据异常{}",e);
 		}
 	}
 

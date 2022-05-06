@@ -76,4 +76,10 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> selectOrdersByReserve1(String reserve1);
 
+	List<OrderLogPay> custFirstPay(String customerId,String merchantId, String orderStatus,String bizType,String nowDate,String orderId);
+
+	List<OrderLogPay> storeFirstPay(String merchantId, String storeId, String orderStatus, String bizType, String nowDate);
+
+	List<OrderLogPay> todayOvdOrder();
+
 }

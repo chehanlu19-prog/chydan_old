@@ -225,6 +225,7 @@ public class CoreInnerInvokeManager {
 			if(null == coreOrganInfo){
 				return R.failed("查询机构信息失败");
 			}
+			organResultDto.setOrganName(coreOrganInfo.getName());
 
 			//企业信息
 			QueryWrapper organExpInfoQuery = new QueryWrapper();

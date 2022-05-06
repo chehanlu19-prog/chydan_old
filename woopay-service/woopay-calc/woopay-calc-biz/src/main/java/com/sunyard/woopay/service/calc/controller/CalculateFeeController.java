@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
+import com.sunyard.woopay.service.calc.dto.QueryFeeReqDto;
 import com.sunyard.woopay.service.calc.manager.CalculateFeeManage;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -29,6 +30,14 @@ public class CalculateFeeController {
 	public R<String> calclateFee(@RequestBody CalcuFeeReqDto calcuFeeReqDto) {
 		log.info("计费接口入参：{}", JSON.toJSONString(calcuFeeReqDto));
 		return calculateFeeManage.calculate(calcuFeeReqDto);
+	}
+
+	@ApiOperation(value = "查询计费信息",notes = "计费")
+	@PostMapping("/query/calcfeeinfo")
+	@Inner(value = false)
+	public R<String> feeQuery(@RequestBody QueryFeeReqDto queryFeeReqDto) {
+		log.info("计费接口入参：{}", JSON.toJSONString(queryFeeReqDto));
+		return calculateFeeManage.feeQuery(queryFeeReqDto);
 	}
 
 }

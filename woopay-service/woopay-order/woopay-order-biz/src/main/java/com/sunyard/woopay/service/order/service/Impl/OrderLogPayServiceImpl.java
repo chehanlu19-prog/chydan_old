@@ -430,4 +430,62 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         return baseMapper.selectList(queryWrapper);
     }
 
+	@Override
+	public List<OrderLogPay> custFirstPay(String customerId, String merchantId, String orderStatus, String bizType, String nowDate,String orderId) {
+		QueryWrapper custWq = new QueryWrapper();
+		if(StringUtils.isNotEmpty(customerId)){
+			custWq.eq("customer_id",customerId);
+		}
+		if(StringUtils.isNotEmpty(merchantId)){
+			custWq.eq("merchant_id",merchantId);
+		}
+		if(StringUtils.isNotEmpty(orderStatus)){
+			custWq.eq("order_status", orderStatus);
+		}
+		if(StringUtils.isNotEmpty(bizType)){
+			custWq.eq("biz_type",bizType);
+			if(BizTypeEnum.REPAY.getCode().equals(bizType)){
+				custWq.eq("prnt_order_id",orderId);
+			}
+		}
+		if(StringUtils.isNotEmpty(nowDate)){
+			custWq.eq("trading_date", nowDate);
+		}
+		return baseMapper.selectList(custWq);
+	}
+
+	@Override
+	public List<OrderLogPay> storeFirstPay(String merchantId, String storeId, String orderStatus,String bizType, String nowDate) {
+		QueryWrapper mchWq = new QueryWrapper();
+		if(StringUtils.isNotEmpty(merchantId)){
+			mchWq.eq("merchant_id",merchantId);
+		}
+		if(StringUtils.isNotEmpty(storeId)){
+			mchWq.eq("store_id", storeId);
+		}
+		if(StringUtils.isNotEmpty(orderStatus)){
+			mchWq.eq("order_status", orderStatus);
+		}
+		if(StringUtils.isNotEmpty(bizType)){
+			mchWq.eq("biz_type",bizType);
+		}
+		if(StringUtils.isNotEmpty(nowDate)){
+			mchWq.eq("trading_date", nowDate);
+		}
+		mchWq.in("biz_scenes",BizScenesEnum.PASSIVE_SCAN.getCode(),BizScenesEnum.INITIATIVE_SCAN_DYNAMIC.getCode(),BizScenesEnum.INITIATIVE_SCAN_STATIC.getCode());
+		return baseMapper.selectList(mchWq);
+	}
+
+	/**
+	 * 查询当日在逾期状态订单数
+	 * @return
+	 */
+	@Override
+	public List<OrderLogPay> todayOvdOrder() {
+		QueryWrapper ovdWq = new QueryWrapper();
+		ovdWq.eq("repay_status",RepayStatusEnum.OVERDUE.getCode());
+		ovdWq.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+		return baseMapper.selectList(ovdWq);
+	}
+
 }
