@@ -214,14 +214,14 @@ public class CompensateSchedule {
 					crRepaymentPlanService.updateById(crRepaymentPlan);
 
 					//更新源支付订单还款状态
-//					PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
-//					payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
-//					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
-//					//更新源订单表还款状态
-//					R orderResult = woopayOrderFeign.updateByIdAddFromIn(payOrderUpdateReqDto,SecurityConstants.FROM_IN);
-//					if(orderResult.isFail()){
-//						log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
-//					}
+					PayOrderUpdateReqDto payOrderUpdateReqDto = new PayOrderUpdateReqDto();
+					payOrderUpdateReqDto.setOrderId(repaymentPlan.getPayOrderId());
+					payOrderUpdateReqDto.setRepayStatus(RepayStatusEnum.OVERDUE.getCode());
+					//更新源订单表还款状态
+					R orderResult = woopayOrderFeign.updateByIdAddFromIn(payOrderUpdateReqDto,SecurityConstants.FROM_IN);
+					if(orderResult.isFail()){
+						log.error("计算逾期费用跑批成功后，更新订单信息失败！源订单号{}"+repaymentPlan.getPayOrderId());
+					}
 				}
 				//计划时间-当前时间=1 待付款提醒 计划还款日前一天上午十点
 				if(Duration.between(nowDate, repaymentPlan.getPlanRepayDate()).toDays()==1){
@@ -301,6 +301,7 @@ public class CompensateSchedule {
 					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
 					databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
+					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
 					mchDetailList.add(databoardMchDetail);
 				}
 				updateReqDto.setDataboardMchDetail(mchDetailList);
