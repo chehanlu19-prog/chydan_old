@@ -112,8 +112,6 @@ public class DataboardManager {
 				databoardCusum.setCusumGmv(orderLogPay.getOrderSumAmt());//累计交易总金额
 				databoardCusum.setCusumServiceFee(orderLogPay.getPlatFeeAmt());//累计服务费收入
 				databoardCusum.setCusumDate(LocalDateTime.now());
-				//TODO 更新累计看板
-				databoardCusumService.saveOrUpdate(databoardCusum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 
 				//交易看板
 				databoardTrx.setPayOrderNum(1);
@@ -195,6 +193,8 @@ public class DataboardManager {
 				//TODO 更新商户明细看板
 				databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			}
+			//TODO 更新累计看板
+			databoardCusumService.saveOrUpdate(databoardCusum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		} catch (Exception e) {
 			log.info("支付成功后更新看板数据异常{}",e);
 		}
