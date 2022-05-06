@@ -207,11 +207,11 @@ public class OpenBindCardManager {
 			if (StringUtils.equals(bindBankCardReqDto.getAcctType(), "00")) {
 				// 小额打款
 				cardBindDto.setBindingWay("20");
-//				cardBindDto.setBankAccountType("12");
+				cardBindDto.setBankAccountType("12");
 			} else if (StringUtils.equals(bindBankCardReqDto.getAcctType(), "01")) {
 				// 短信验证
 				cardBindDto.setBindingWay("10");
-//				cardBindDto.setBankAccountType("11");
+				cardBindDto.setBankAccountType("11");
 				//2022.5.6 -add by lvzhen
 				// 如果是绑卡operationFlag和个体户，则填写证件类型和证件号
 				cardBindDto.setCredentialType(bindBankCardReqDto.getCredentialType());
