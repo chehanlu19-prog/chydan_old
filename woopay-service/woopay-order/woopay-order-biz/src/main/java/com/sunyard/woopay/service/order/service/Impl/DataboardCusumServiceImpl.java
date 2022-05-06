@@ -23,6 +23,9 @@ import com.sunyard.woopay.data.mapper.DataboardCusumMapper;
 import com.sunyard.woopay.service.order.service.DataboardCusumService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 /**
  * 累计看板
  *
@@ -39,9 +42,11 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 		todayWq.eq("cusum_date",nowDate);
 		DataboardCusum todayCusum = baseMapper.selectOne(todayWq);
 		if(null == todayCusum){
-			return baseMapper.insert(databoardCusum);//save
-		}else{
-			return baseMapper.updateCusum(databoardCusum);//update
+			QueryWrapper yesterdayWq = new QueryWrapper();
+			yesterdayWq.eq("cusum_date", LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			DataboardCusum yesterdayCusum = baseMapper.selectOne(yesterdayWq);
+			baseMapper.insert(yesterdayCusum);//复制昨日数据
 		}
+		return baseMapper.updateCusum(databoardCusum);//update
 	}
 }

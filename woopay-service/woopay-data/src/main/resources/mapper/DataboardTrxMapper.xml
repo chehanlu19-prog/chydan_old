@@ -41,7 +41,7 @@
             </resultMap>
 
 	<insert id="updateTrx" parameterType="com.sunyard.woopay.data.entity.DataboardTrx">
-		update databoard_cusum
+		update databoard_trx
 		<set>
 			pay_order_num = pay_order_num + #{databoardTrx.payOrderNum,jdbcType=INTEGER},
 			pay_cust_num = pay_cust_num + #{databoardTrx.payCustNum,jdbcType=INTEGER},
