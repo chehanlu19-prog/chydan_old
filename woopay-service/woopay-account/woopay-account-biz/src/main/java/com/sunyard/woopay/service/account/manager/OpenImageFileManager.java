@@ -212,7 +212,7 @@ public class OpenImageFileManager {
 				imageInfos.add(businessLicenseCopy);
 
 				// 根据法人证件类型获取中金的证件类型
-				JSONObject typeJson = getType(reqDto.getLegalPersonInfo().getType());
+				JSONObject typeJson = getType(reqDto.getOperatorInfo().getCredentialType());
 				String legalPersonFrontImageType = typeJson.getString(FRONT_IMAGE_TYPE);
 				String legalPersonReverseImageType = typeJson.getString(REVERSE_IMAGE_TYPE);
 
