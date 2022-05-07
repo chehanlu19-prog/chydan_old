@@ -42,7 +42,7 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 		if(null == todayTrx){
 			return baseMapper.insert(databoardTrx);
 		}else{
-			return baseMapper.updateTrx(databoardTrx);
+			return baseMapper.updateTrx(databoardTrx,nowDate);
 		}
 	}
 }

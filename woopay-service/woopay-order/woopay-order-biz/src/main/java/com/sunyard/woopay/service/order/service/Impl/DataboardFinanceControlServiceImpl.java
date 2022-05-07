@@ -41,7 +41,7 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 		if(null == financeControl){
 			return baseMapper.insert(databoardFinanceControl);
 		}else{
-			return baseMapper.updateFinanceControl(databoardFinanceControl);
+			return baseMapper.updateFinanceControl(databoardFinanceControl,nowDate);
 		}
 	}
 }

@@ -52,6 +52,6 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				baseMapper.insert(yesterdayCusum);//复制昨日数据
 			}
 		}
-		return baseMapper.updateCusum(databoardCusum);//update
+		return baseMapper.updateCusum(databoardCusum,nowDate);//update
 	}
 }

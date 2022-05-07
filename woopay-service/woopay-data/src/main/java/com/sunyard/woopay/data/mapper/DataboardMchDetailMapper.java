@@ -32,6 +32,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardMchDetailMapper extends WoopayBaseMapper<DataboardMchDetail> {
 
-	int updateMchDetail(@Param("databoardMchDetail") DataboardMchDetail databoardMchDetail);
+	int updateMchDetail(@Param("databoardMchDetail") DataboardMchDetail databoardMchDetail,@Param("nowDate") String nowDate);
 
 }
