@@ -88,4 +88,16 @@ public interface AcctInfoElecBookMapper extends WoopayBaseMapper<AcctInfoElecBoo
     int quotaChangeByElecFreeze(@Param("bookNo")String bookNo,@Param("changeAmount")BigDecimal changeAmount);
 
     int releaseChangeByElecFreeze(@Param("bookNo")String bookNo,@Param("changeAmount")BigDecimal changeAmount);
+
+    /**
+     * 营销账簿冻结入账
+     * @param info
+     */
+    void updateFreeAmtIn(@Param("info")AcctInfoElecBook info);
+
+    /**
+     * 营销账簿冻结出账
+     * @param info
+     */
+    void updateFreeAmtOut(@Param("info")AcctInfoElecBook info);
 }

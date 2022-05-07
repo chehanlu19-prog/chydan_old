@@ -134,4 +134,10 @@ private static final long serialVersionUID = 1L;
 
     @ApiModelProperty(value="人脸图片(oss地址)")
     private String  faceImg;
+
+    /**
+     * 手机号码
+     */
+    @ApiModelProperty(value="曾用手机号码")
+    private String oldPhoneNumber;
 }

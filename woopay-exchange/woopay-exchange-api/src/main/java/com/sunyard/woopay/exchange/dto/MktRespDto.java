@@ -1,5 +1,6 @@
 package com.sunyard.woopay.exchange.dto;
 
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import lombok.Data;
 
 /**
@@ -10,8 +11,6 @@ import lombok.Data;
  * @version:
  */
 @Data
-public class MktRespDto {
-    private String result;
+public class MktRespDto extends ApiRespContentDto {
 
-    private String resultMsg;
 }

@@ -24,7 +24,10 @@ import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 
 /**
  * 保证金资方流水表
@@ -32,6 +35,7 @@ import org.springframework.stereotype.Service;
  * @author pigx code generator
  * @date 2022-04-28 10:32:42
  */
+@Slf4j
 @Service
 public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderFlowMapper, CrDepositFunderFlow> implements CrDepositFunderFlowService {
 
@@ -42,10 +46,17 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
 		wrapper.eq(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
-				.ge(StringUtils.isNotEmpty(dto.getStartDate()), "DATE_FORMAT(changed_time,'%Y-%m-%d')", dto.getStartDate().substring(0, 10))
-				.le(StringUtils.isNotEmpty(dto.getEndDate()), "DATE_FORMAT(changed_time,'%Y-%m-%d')", dto.getEndDate().substring(0, 10))
 				.orderByDesc("id");
 
+
+		LocalDate startDate = dto.getStartDate();
+		if (startDate != null) {
+			wrapper.gt("changed_time", startDate);
+		}
+		LocalDate endDate = dto.getEndDate();
+		if (endDate != null) {
+			wrapper.lt("changed_time", endDate);
+		}
 		return baseMapper.selectPage(page, wrapper);
 	}
 }

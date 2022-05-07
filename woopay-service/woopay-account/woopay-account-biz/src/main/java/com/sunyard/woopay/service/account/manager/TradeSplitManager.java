@@ -109,11 +109,19 @@ public class TradeSplitManager {
             // 分账：支付分账、退款分账、营销分账、营销退款分账
             if(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_PAY.getCode())
                     || StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT.getCode())){
-
-                // 校验出账电子账簿可用余额是否满足
-                if(new BigDecimal(splitInfo.getSplitAmount()).compareTo(payElecBook.getData().getUsableAmt()) == 1){
-                    log.error("电子账簿可用余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
-                    return R.failed("电子账簿可用余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
+                //TODO 营销分账 可用余额改冻结余额
+                if(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT.getCode())){
+                    // 校验出账电子账簿可用余额是否满足
+                    if(new BigDecimal(splitInfo.getSplitAmount()).compareTo(payElecBook.getData().getFreezeAmt()) == 1){
+                        log.error("营销账簿冻结余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
+                        return R.failed("营销账簿冻结余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
+                    }
+                }else {
+                    // 校验出账电子账簿可用余额是否满足
+                    if(new BigDecimal(splitInfo.getSplitAmount()).compareTo(payElecBook.getData().getUsableAmt()) == 1){
+                        log.error("电子账簿可用余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
+                        return R.failed("电子账簿可用余额资金不足，无法进行分账！【"+splitInfo.getPayBookNo()+"】");
+                    }
                 }
                 // 处理付款数据
                 splitPayAmtOut(splitInfo, payElecBook.getData(), outMainList, outBookList, acctLogTradeList);
@@ -317,6 +325,7 @@ public class TradeSplitManager {
                     }
                 }
             }
+            //如果是营销账簿的话，仍用原有逻辑。划转字段用可用字段改成冻结字段
             recvBook.setUsableAmt(new BigDecimal(splitInfo.getSplitAmount()));
             inBookList.add(recvBook);
             AcctLogTrade acctLogTrade3 = packAcctLogTrade(splitInfo,recvBook,AcctDrctnEnum.IN.getCode(),recvBook.getUsableAmt());
