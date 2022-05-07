@@ -54,6 +54,6 @@
 			balpmt_refund_amt = balpmt_refund_amt + #{databoardTrx.balpmtRefundAmt,jdbcType=DECIMAL},
 			new_cust_order_num = new_cust_order_num + #{databoardTrx.newCustOrderNum,jdbcType=INTEGER}
 		</set>
-		where trx_date = #{databoardTrx.trxDate,jdbcType=DATE}
+		where trx_date = #{nowDate,jdbcType=DATE}
 	</insert>
 </mapper>

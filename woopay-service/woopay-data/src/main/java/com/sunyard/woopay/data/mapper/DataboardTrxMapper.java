@@ -31,6 +31,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardTrxMapper extends WoopayBaseMapper<DataboardTrx> {
 
-	int updateTrx(@Param("databoardTrx") DataboardTrx databoardTrx);
+	int updateTrx(@Param("databoardTrx") DataboardTrx databoardTrx,@Param("nowDate") String nowDate);
 
 }

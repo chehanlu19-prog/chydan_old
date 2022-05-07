@@ -32,6 +32,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardFinanceControlMapper extends WoopayBaseMapper<DataboardFinanceControl> {
 
-	int updateFinanceControl(@Param("dataFinanceControl") DataboardFinanceControl databoardFinanceControl);
+	int updateFinanceControl(@Param("dataFinanceControl") DataboardFinanceControl databoardFinanceControl,@Param("nowDate") String nowDate);
 
 }

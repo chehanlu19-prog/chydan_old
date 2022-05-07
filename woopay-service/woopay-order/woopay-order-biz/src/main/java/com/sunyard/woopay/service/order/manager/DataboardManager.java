@@ -370,6 +370,8 @@ public class DataboardManager {
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
 					DataboardMchDetail mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					if(null != mchDetailExist){
+						mchDetailExist.setMchOvdOrderAmt(mchDetail.getMchOvdOrderAmt());//逾期6天未偿金额
+						mchDetailExist.setMchDetailDate(LocalDateTime.now());
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
 					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));

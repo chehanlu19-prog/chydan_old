@@ -41,7 +41,7 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 		if(null == mchDetail){
 			return baseMapper.insert(databoardMchDetail);
 		}else{
-			return baseMapper.updateMchDetail(databoardMchDetail);
+			return baseMapper.updateMchDetail(databoardMchDetail,nowDate);
 		}
 	}
 }

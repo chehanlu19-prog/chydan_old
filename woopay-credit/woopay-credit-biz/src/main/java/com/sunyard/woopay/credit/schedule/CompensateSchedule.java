@@ -301,7 +301,7 @@ public class CompensateSchedule {
 					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
 					databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
-					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
+//					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
 					mchDetailList.add(databoardMchDetail);
 				}
 				updateReqDto.setDataboardMchDetail(mchDetailList);

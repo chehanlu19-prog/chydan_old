@@ -31,6 +31,6 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardCusumMapper extends WoopayBaseMapper<DataboardCusum> {
 
-	int updateCusum(@Param("databoardCusum") DataboardCusum databoardCusum);
+	int updateCusum(@Param("databoardCusum") DataboardCusum databoardCusum,@Param("nowDate") String nowDate);
 
 }
