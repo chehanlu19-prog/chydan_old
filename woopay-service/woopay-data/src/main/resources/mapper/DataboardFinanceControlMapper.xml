@@ -44,24 +44,46 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<insert id="updateFinanceControl" parameterType="com.sunyard.woopay.data.entity.DataboardFinanceControl">
+	<update id="updateFinanceControl" parameterType="com.sunyard.woopay.data.entity.DataboardFinanceControl">
 		update databoard_finance_control
 		<set>
-			loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
-			return_total_amt = return_total_amt + #{dataFinanceControl.refundTotalAmt,jdbcType=DECIMAL},
-			refund_total_amt = refund_total_amt + #{dataFinanceControl.refundTotalAmt,jdbcType=DECIMAL},
-			prepay_order_num = prepay_order_num + #{dataFinanceControl.prepayOrderNum,jdbcType=INTEGER},
-			prepay_cust_num = prepay_cust_num + #{dataFinanceControl.prepayCustNum,jdbcType=INTEGER},
-			today_earlyclear_num = today_earlyclear_num + #{dataFinanceControl.todayEarlyclearNum,jdbcType=INTEGER},
-			ovd_order_num = ovd_order_num + #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
-			ovd_cust_num = ovd_cust_num + #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
-			ovd_total_amt = ovd_total_amt + #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
-			ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
-			ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
-			ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL}
+			<if test="dataFinanceControl.loanTotalAmt!=null and dataFinanceControl.loanTotalAmt !=''">
+				loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.returnTotalAmt!=null and dataFinanceControl.returnTotalAmt !=''">
+				return_total_amt = return_total_amt + #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.refundTotalAmt!=null and dataFinanceControl.refundTotalAmt !=''">
+				refund_total_amt = refund_total_amt + #{dataFinanceControl.refundTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.prepayOrderNum!=null and dataFinanceControl.prepayOrderNum !=''">
+				prepay_order_num = prepay_order_num + #{dataFinanceControl.prepayOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.prepayCustNum!=null and dataFinanceControl.prepayCustNum !=''">
+				prepay_cust_num = prepay_cust_num + #{dataFinanceControl.prepayCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.todayEarlyclearNum!=null and dataFinanceControl.todayEarlyclearNum !=''">
+				today_earlyclear_num = today_earlyclear_num + #{dataFinanceControl.todayEarlyclearNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdOrderNum!=null and dataFinanceControl.ovdOrderNum !=''">
+				ovd_order_num = ovd_order_num + #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdCustNum!=null and dataFinanceControl.ovdCustNum !=''">
+				ovd_cust_num = ovd_cust_num + #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdRepayOrderNum!=null and dataFinanceControl.ovdRepayOrderNum !=''">
+				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
+				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
+				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL}
+			</if>
+			finance_control_date = #{dataFinanceControl.financeControlDate,jdbcType=DATE}
 		</set>
 		where finance_control_date = #{nowDate,jdbcType=DATE} and
 		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
-	</insert>
+	</update>
 
 </mapper>

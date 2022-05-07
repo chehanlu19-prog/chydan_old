@@ -40,20 +40,41 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<insert id="updateTrx" parameterType="com.sunyard.woopay.data.entity.DataboardTrx">
+	<update id="updateTrx" parameterType="com.sunyard.woopay.data.entity.DataboardTrx">
 		update databoard_trx
 		<set>
-			pay_order_num = pay_order_num + #{databoardTrx.payOrderNum,jdbcType=INTEGER},
-			pay_cust_num = pay_cust_num + #{databoardTrx.payCustNum,jdbcType=INTEGER},
-			trx_total_amt = trx_total_amt + #{databoardTrx.trxTotalAmt,jdbcType=DECIMAL},
-			movepin_contractor_num = movepin_contractor_num + #{databoardTrx.movepinContractorNum,jdbcType=INTEGER},
-			balpmt_order_num = balpmt_order_num + #{databoardTrx.balpmtOrderNum,jdbcType=INTEGER},
-			balpmt_cust_num = balpmt_cust_num + #{databoardTrx.balpmtCustNum,jdbcType=INTEGER},
-			refund_total_amt = refund_total_amt + #{databoardTrx.refundTotalAmt,jdbcType=DECIMAL},
-			pay_refund_amt = pay_refund_amt + #{databoardTrx.payRefundAmt,jdbcType=DECIMAL},
-			balpmt_refund_amt = balpmt_refund_amt + #{databoardTrx.balpmtRefundAmt,jdbcType=DECIMAL},
-			new_cust_order_num = new_cust_order_num + #{databoardTrx.newCustOrderNum,jdbcType=INTEGER}
+			<if test="databoardTrx.payOrderNum!=null and databoardTrx.payOrderNum !=''">
+				pay_order_num = pay_order_num + #{databoardTrx.payOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardTrx.payCustNum!=null and databoardTrx.payCustNum !=''">
+				pay_cust_num = pay_cust_num + #{databoardTrx.payCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardTrx.trxTotalAmt!=null and databoardTrx.trxTotalAmt !=''">
+				trx_total_amt = trx_total_amt + #{databoardTrx.trxTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardTrx.movepinContractorNum!=null and databoardTrx.movepinContractorNum !=''">
+				movepin_contractor_num = movepin_contractor_num + #{databoardTrx.movepinContractorNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardTrx.balpmtOrderNum!=null and databoardTrx.balpmtOrderNum !=''">
+				balpmt_order_num = balpmt_order_num + #{databoardTrx.balpmtOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardTrx.balpmtCustNum!=null and databoardTrx.balpmtCustNum !=''">
+				balpmt_cust_num = balpmt_cust_num + #{databoardTrx.balpmtCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardTrx.refundTotalAmt!=null and databoardTrx.refundTotalAmt !=''">
+				refund_total_amt = refund_total_amt + #{databoardTrx.refundTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardTrx.payRefundAmt!=null and databoardTrx.payRefundAmt !=''">
+				pay_refund_amt = pay_refund_amt + #{databoardTrx.payRefundAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardTrx.balpmtRefundAmt!=null and databoardTrx.balpmtRefundAmt !=''">
+				balpmt_refund_amt = balpmt_refund_amt + #{databoardTrx.balpmtRefundAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardTrx.newCustOrderNum!=null and databoardTrx.newCustOrderNum !=''">
+				new_cust_order_num = new_cust_order_num + #{databoardTrx.newCustOrderNum,jdbcType=INTEGER},
+			</if>
+			trx_date = #{databoardTrx.trxDate,jdbcType=DATE}
 		</set>
 		where trx_date = #{nowDate,jdbcType=DATE}
-	</insert>
+	</update>
 </mapper>
