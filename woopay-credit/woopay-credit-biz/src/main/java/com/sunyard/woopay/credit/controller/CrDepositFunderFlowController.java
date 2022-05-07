@@ -17,21 +17,17 @@
 
 package com.sunyard.woopay.credit.controller;
 
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
+import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
-import groovy.util.logging.Slf4j;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 保证金资方流水表
@@ -42,87 +38,24 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/crdepositfunderflow" )
+@RequestMapping("/crdepositfunderflow")
 @Api(value = "crdepositfunderflow", tags = "保证金资方流水表管理")
 public class CrDepositFunderFlowController {
 
-    private final  CrDepositFunderFlowService crDepositFunderFlowService;
-
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param crDepositFunderFlow 保证金资方流水表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_view')" )
-    public R getCrDepositFunderFlowPage(Page page, CrDepositFunderFlow crDepositFunderFlow) {
-        return R.ok(crDepositFunderFlowService.page(page, Wrappers.query(crDepositFunderFlow)));
-    }
+	private final CrDepositFunderFlowService crDepositFunderFlowService;
 
 
-    /**
-     * 通过id查询保证金资方流水表
-     * @param id id
-     * @return R
-     */
-    @ApiOperation(value = "通过id查询", notes = "通过id查询")
-    @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_view')" )
-    public R getById(@PathVariable("id" ) Long id) {
-        return R.ok(crDepositFunderFlowService.getById(id));
-    }
+	/**
+	 * 保证金流水表分页查询
+	 * @param page
+	 * @param dto
+	 * @return
+	 */
+	@Inner(value = false)
+	@GetMapping("/pageList")
+	public Rresult queryPageList(Page page, DepositPageReqDto dto) {
+		log.info("保证金流水表分页查询,参数:{}", dto);
+		return Rresult.ok(crDepositFunderFlowService.queryPageList(page, dto));
+	}
 
-    /**
-     * 新增保证金资方流水表
-     * @param crDepositFunderFlow 保证金资方流水表
-     * @return R
-     */
-    @ApiOperation(value = "新增保证金资方流水表", notes = "新增保证金资方流水表")
-    @SysLog("新增保证金资方流水表" )
-    @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_add')" )
-    public R save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
-        return R.ok(crDepositFunderFlowService.save(crDepositFunderFlow));
-    }
-
-    /**
-     * 修改保证金资方流水表
-     * @param crDepositFunderFlow 保证金资方流水表
-     * @return R
-     */
-    @ApiOperation(value = "修改保证金资方流水表", notes = "修改保证金资方流水表")
-    @SysLog("修改保证金资方流水表" )
-    @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_edit')" )
-    public R updateById(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
-        return R.ok(crDepositFunderFlowService.updateById(crDepositFunderFlow));
-    }
-
-    /**
-     * 通过id删除保证金资方流水表
-     * @param id id
-     * @return R
-     */
-    @ApiOperation(value = "通过id删除保证金资方流水表", notes = "通过id删除保证金资方流水表")
-    @SysLog("通过id删除保证金资方流水表" )
-    @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_del')" )
-    public R removeById(@PathVariable Long id) {
-        return R.ok(crDepositFunderFlowService.removeById(id));
-    }
-
-
-    /**
-     * 导出excel 表格
-     * @param crDepositFunderFlow 查询条件
-     * @return excel 文件流
-     */
-    @ResponseExcel
-    @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_export')" )
-    public List<CrDepositFunderFlow> export(CrDepositFunderFlow crDepositFunderFlow) {
-        return crDepositFunderFlowService.list(Wrappers.query(crDepositFunderFlow));
-    }
 }

@@ -16,7 +16,11 @@
  */
 package com.sunyard.woopay.credit.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
@@ -31,4 +35,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderFlowMapper, CrDepositFunderFlow> implements CrDepositFunderFlowService {
 
+	@Override
+	public Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto) {
+
+
+		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
+		wrapper.eq(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
+				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
+				.ge(StringUtils.isNotEmpty(dto.getStartDate()), "DATE_FORMAT(changed_time,'%Y-%m-%d')", dto.getStartDate().substring(0, 10))
+				.le(StringUtils.isNotEmpty(dto.getEndDate()), "DATE_FORMAT(changed_time,'%Y-%m-%d')", dto.getEndDate().substring(0, 10))
+				.orderByDesc("id");
+
+		return baseMapper.selectPage(page, wrapper);
+	}
 }

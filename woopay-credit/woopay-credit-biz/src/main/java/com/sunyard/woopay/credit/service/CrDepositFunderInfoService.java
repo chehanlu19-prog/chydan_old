@@ -20,6 +20,8 @@ package com.sunyard.woopay.credit.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 
+import java.util.List;
+
 /**
  * 保证金资方统计信息表
  *
@@ -29,6 +31,8 @@ import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 
 public interface CrDepositFunderInfoService extends IService<CrDepositFunderInfo> {
 
-	public int updateByFunderId(CrDepositFunderInfo crDepositFunderInfo);
+	int updateByFunderId(CrDepositFunderInfo crDepositFunderInfo);
+
+	List<CrDepositFunderInfo> queryAll();
 
 }

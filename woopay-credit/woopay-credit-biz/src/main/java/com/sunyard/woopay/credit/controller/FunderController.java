@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/funder" )
+@RequestMapping("/funder")
 @Api(value = "funder", tags = "资方")
 public class FunderController {
 
@@ -59,6 +59,6 @@ public class FunderController {
 	@PostMapping(value = "/security/deposit/change/notify")
 	public ApiRespDto<ResultRespDto> merchantIncome(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
 		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
-		return depositChangeNotifyManager.depositChange(reqDto.getContent(),reqDto.getSourceId());
+		return depositChangeNotifyManager.depositChange(reqDto);
 	}
 }

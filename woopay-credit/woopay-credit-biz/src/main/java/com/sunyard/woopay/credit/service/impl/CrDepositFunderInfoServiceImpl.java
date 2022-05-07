@@ -17,12 +17,16 @@
 package com.sunyard.woopay.credit.service.impl;
 
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderInfoMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 保证金资方统计信息表
@@ -31,6 +35,7 @@ import org.springframework.stereotype.Service;
  * @date 2022-04-28 10:32:42
  */
 @Service
+@Slf4j
 public class CrDepositFunderInfoServiceImpl extends ServiceImpl<CrDepositFunderInfoMapper, CrDepositFunderInfo> implements CrDepositFunderInfoService {
 
 	@Override
@@ -43,5 +48,11 @@ public class CrDepositFunderInfoServiceImpl extends ServiceImpl<CrDepositFunderI
 				.set("frozen_amt", crDepositFunderInfo.getFrozenAmt())
 				.eq("funder_id", crDepositFunderInfo.getFunderId());
 		return baseMapper.update(null, wrapper);
+	}
+
+	@Override
+	public List<CrDepositFunderInfo> queryAll() {
+		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
+		return baseMapper.selectList(wrapper);
 	}
 }

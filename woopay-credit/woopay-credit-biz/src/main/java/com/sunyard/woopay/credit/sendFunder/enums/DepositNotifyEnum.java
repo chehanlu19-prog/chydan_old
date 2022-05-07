@@ -31,4 +31,16 @@ public enum DepositNotifyEnum implements EnumAware {
 		this.msg = msg;
 	}
 
+	public static DepositNotifyEnum getInstance(String code){
+
+		DepositNotifyEnum depositNotify = null;
+		DepositNotifyEnum[] values = DepositNotifyEnum.values();
+		for (DepositNotifyEnum depositNotifyEnum:values){
+			if (depositNotifyEnum.getCode().equals(code)){
+				depositNotify = depositNotifyEnum;
+			}
+		}
+		return depositNotify;
+	}
+
 }

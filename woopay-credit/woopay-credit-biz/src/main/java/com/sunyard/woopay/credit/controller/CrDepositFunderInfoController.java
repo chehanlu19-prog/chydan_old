@@ -20,12 +20,13 @@ package com.sunyard.woopay.credit.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import groovy.util.logging.Slf4j;
-import org.springframework.security.access.prepost.PreAuthorize;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
@@ -42,87 +43,112 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/crdepositfunderinfo" )
+@RequestMapping("/crdepositfunderinfo")
 @Api(value = "crdepositfunderinfo", tags = "保证金资方统计信息表管理")
 public class CrDepositFunderInfoController {
 
-    private final  CrDepositFunderInfoService crDepositFunderInfoService;
+	private final CrDepositFunderInfoService crDepositFunderInfoService;
 
-    /**
-     * 分页查询
-     * @param page 分页对象
-     * @param crDepositFunderInfo 保证金资方统计信息表
-     * @return
-     */
-    @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')" )
-    public R getCrDepositFunderInfoPage(Page page, CrDepositFunderInfo crDepositFunderInfo) {
-        return R.ok(crDepositFunderInfoService.page(page, Wrappers.query(crDepositFunderInfo)));
-    }
-
-
-    /**
-     * 通过id查询保证金资方统计信息表
-     * @param id id
-     * @return R
-     */
-    @ApiOperation(value = "通过id查询", notes = "通过id查询")
-    @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')" )
-    public R getById(@PathVariable("id" ) Long id) {
-        return R.ok(crDepositFunderInfoService.getById(id));
-    }
-
-    /**
-     * 新增保证金资方统计信息表
-     * @param crDepositFunderInfo 保证金资方统计信息表
-     * @return R
-     */
-    @ApiOperation(value = "新增保证金资方统计信息表", notes = "新增保证金资方统计信息表")
-    @SysLog("新增保证金资方统计信息表" )
-    @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_add')" )
-    public R save(@RequestBody CrDepositFunderInfo crDepositFunderInfo) {
-        return R.ok(crDepositFunderInfoService.save(crDepositFunderInfo));
-    }
-
-    /**
-     * 修改保证金资方统计信息表
-     * @param crDepositFunderInfo 保证金资方统计信息表
-     * @return R
-     */
-    @ApiOperation(value = "修改保证金资方统计信息表", notes = "修改保证金资方统计信息表")
-    @SysLog("修改保证金资方统计信息表" )
-    @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_edit')" )
-    public R updateById(@RequestBody CrDepositFunderInfo crDepositFunderInfo) {
-        return R.ok(crDepositFunderInfoService.updateById(crDepositFunderInfo));
-    }
-
-    /**
-     * 通过id删除保证金资方统计信息表
-     * @param id id
-     * @return R
-     */
-    @ApiOperation(value = "通过id删除保证金资方统计信息表", notes = "通过id删除保证金资方统计信息表")
-    @SysLog("通过id删除保证金资方统计信息表" )
-    @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_del')" )
-    public R removeById(@PathVariable Long id) {
-        return R.ok(crDepositFunderInfoService.removeById(id));
-    }
+	/**
+	 * 分页查询
+	 *
+	 * @param page                分页对象
+	 * @param crDepositFunderInfo 保证金资方统计信息表
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/page")
+	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')" )
+	public R getCrDepositFunderInfoPage(Page page, CrDepositFunderInfo crDepositFunderInfo) {
+		return R.ok(crDepositFunderInfoService.page(page, Wrappers.query(crDepositFunderInfo)));
+	}
 
 
-    /**
-     * 导出excel 表格
-     * @param crDepositFunderInfo 查询条件
-     * @return excel 文件流
-     */
-    @ResponseExcel
-    @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_export')" )
-    public List<CrDepositFunderInfo> export(CrDepositFunderInfo crDepositFunderInfo) {
-        return crDepositFunderInfoService.list(Wrappers.query(crDepositFunderInfo));
-    }
+	/**
+	 * 通过id查询保证金资方统计信息表
+	 *
+	 * @param id id
+	 * @return R
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "通过id查询", notes = "通过id查询")
+	@GetMapping("/{id}")
+	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')" )
+	public R getById(@PathVariable("id") Long id) {
+		return R.ok(crDepositFunderInfoService.getById(id));
+	}
+
+	/**
+	 * 新增保证金资方统计信息表
+	 *
+	 * @param crDepositFunderInfo 保证金资方统计信息表
+	 * @return R
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "新增保证金资方统计信息表", notes = "新增保证金资方统计信息表")
+	@SysLog("新增保证金资方统计信息表")
+	@PostMapping
+	// @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_add')" )
+	public R save(@RequestBody CrDepositFunderInfo crDepositFunderInfo) {
+		return R.ok(crDepositFunderInfoService.save(crDepositFunderInfo));
+	}
+
+	/**
+	 * 修改保证金资方统计信息表
+	 *
+	 * @param crDepositFunderInfo 保证金资方统计信息表
+	 * @return R
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "修改保证金资方统计信息表", notes = "修改保证金资方统计信息表")
+	@SysLog("修改保证金资方统计信息表")
+	@PutMapping
+	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_edit')" )
+	public R updateById(@RequestBody CrDepositFunderInfo crDepositFunderInfo) {
+		return R.ok(crDepositFunderInfoService.updateById(crDepositFunderInfo));
+	}
+
+	/**
+	 * 通过id删除保证金资方统计信息表
+	 *
+	 * @param id id
+	 * @return R
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "通过id删除保证金资方统计信息表", notes = "通过id删除保证金资方统计信息表")
+	@SysLog("通过id删除保证金资方统计信息表")
+	@DeleteMapping("/{id}")
+	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_del')" )
+	public R removeById(@PathVariable Long id) {
+		return R.ok(crDepositFunderInfoService.removeById(id));
+	}
+
+
+	/**
+	 * 导出excel 表格
+	 *
+	 * @param crDepositFunderInfo 查询条件
+	 * @return excel 文件流
+	 */
+	@Inner(value = false)
+	@ResponseExcel
+	@GetMapping("/export")
+	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_export')" )
+	public List<CrDepositFunderInfo> export(CrDepositFunderInfo crDepositFunderInfo) {
+		return crDepositFunderInfoService.list(Wrappers.query(crDepositFunderInfo));
+	}
+
+	/**
+	 * 查询表中所有记录
+	 *
+	 * @return
+	 */
+	@Inner(value = false)
+	@GetMapping("/funderStatistics")
+	public Rresult queryAll() {
+
+		return Rresult.ok(crDepositFunderInfoService.queryAll());
+	}
+
 }

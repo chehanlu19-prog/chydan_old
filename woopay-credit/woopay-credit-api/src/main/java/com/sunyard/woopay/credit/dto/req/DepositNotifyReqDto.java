@@ -5,6 +5,8 @@ import com.sunyard.woopay.common.core.dto.ApiReqContentDto;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * @author taoye
  * @version 1.0
@@ -45,7 +47,7 @@ public class DepositNotifyReqDto implements ApiReqContentDto {
 	 * 还款计划列表
 	 */
 	@ApiModelProperty(value = "还款计划列表")
-	private RepayPlanList repayPlanList;
+	private List<String> repayPlanList;
 
 	/**
 	 * 变动时间

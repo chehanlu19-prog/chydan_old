@@ -17,7 +17,9 @@
 
 package com.sunyard.woopay.credit.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 
 /**
@@ -28,4 +30,6 @@ import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
  */
 public interface CrDepositFunderFlowService extends IService<CrDepositFunderFlow> {
 
+
+	Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto);
 }

@@ -63,6 +63,12 @@ public class CrDepositFunderFlow extends Model<CrDepositFunderFlow> {
     @ApiModelProperty(value="资方名称")
     private String funderName;
 
+	/**
+	 * 操作者 默认系统
+	 */
+	@ApiModelProperty(value="操作者")
+	private String operator;
+
     /**
      * 变动发生时间
      */
@@ -73,7 +79,7 @@ public class CrDepositFunderFlow extends Model<CrDepositFunderFlow> {
      * 通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻     5-充值
      */
     @ApiModelProperty(value="通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻     5-充值")
-    private String noticeType;
+		private String noticeType;
 
     /**
      * 当前保证金比例
@@ -81,11 +87,6 @@ public class CrDepositFunderFlow extends Model<CrDepositFunderFlow> {
     @ApiModelProperty(value="当前保证金比例")
     private BigDecimal depositRatio;
 
-    /**
-     * 保证金总金额
-     */
-    @ApiModelProperty(value="保证金总金额")
-    private BigDecimal totalDeposit;
 
     /**
      * 保证金可用金额
@@ -136,29 +137,5 @@ public class CrDepositFunderFlow extends Model<CrDepositFunderFlow> {
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
 
-    /**
-     * 备用1
-     */
-    @ApiModelProperty(value="备用1")
-    private String reserve1;
-
-    /**
-     * 备用2
-     */
-    @ApiModelProperty(value="备用2")
-    private String reserve2;
-
-    /**
-     * 备用3
-     */
-    @ApiModelProperty(value="备用3")
-    private String reserve3;
-
-    /**
-     * 备用4
-     */
-	@TableField(typeHandler = JacksonTypeHandler.class)
-    @ApiModelProperty(value="备用4")
-    private Object reserve4;
 
 }
