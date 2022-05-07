@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.DataboardCusumMapper">
+
+  <resultMap id="databoardCusumMap" type="com.sunyard.woopay.data.entity.DataboardCusum">
+                  <id property="id" column="id"/>
+                        <result property="cusumOrderNum" column="cusum_order_num"/>
+                        <result property="cusumCustNum" column="cusum_cust_num"/>
+                        <result property="cusumCreditSuccNum" column="cusum_credit_succ_num"/>
+                        <result property="cusumGmv" column="cusum_gmv"/>
+                        <result property="cusumContractorNum" column="cusum_contractor_num"/>
+                        <result property="cusumOvdOrderNum" column="cusum_ovd_order_num"/>
+                        <result property="cusumDefCustNum" column="cusum_def_cust_num"/>
+                        <result property="cusumEarlyclearNum" column="cusum_earlyclear_num"/>
+	  					<result property="todayOvdOrderNum" column="today_ovd_order_num"/>
+                        <result property="cusumServiceFee" column="cusum_service_fee"/>
+                        <result property="cusumTotalOrderNum" column="cusum_total_order_num"/>
+                        <result property="cusumTotalCustNum" column="cusum_total_cust_num"/>
+                        <result property="cusumTotalGmv" column="cusum_total_gmv"/>
+                        <result property="cusumDate" column="cusum_date"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<insert id="updateCusum" parameterType="com.sunyard.woopay.data.entity.DataboardCusum">
+		update databoard_cusum
+		<set>
+			cusum_order_num = cusum_order_num + #{databoardCusum.cusumOrderNum,jdbcType=INTEGER},
+			cusum_cust_num = cusum_cust_num + #{databoardCusum.cusumCustNum,jdbcType=INTEGER},
+			cusum_credit_succ_num = cusum_credit_succ_num + #{databoardCusum.cusumCreditSuccNum,jdbcType=INTEGER},
+			cusum_gmv = cusum_gmv + #{databoardCusum.cusumGmv,jdbcType=DECIMAL},
+			cusum_contractor_num = cusum_contractor_num + #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
+			cusum_ovd_order_num = cusum_ovd_order_num + #{databoardCusum.cusumOvdOrderNum,jdbcType=INTEGER},
+			cusum_def_cust_num = cusum_def_cust_num + #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
+			cusum_earlyclear_num = cusum_earlyclear_num + #{databoardCusum.cusumEarlyclearNum,jdbcType=INTEGER},
+			today_ovd_order_num = today_ovd_order_num + #{databoardCusum.todayOvdOrderNum,jdbcType=INTEGER},
+			cusum_service_fee = cusum_service_fee + #{databoardCusum.cusumServiceFee,jdbcType=DECIMAL},
+			cusum_total_order_num = cusum_total_order_num + #{databoardCusum.cusumTotalOrderNum,jdbcType=INTEGER},
+			cusum_total_cust_num = cusum_total_cust_num + #{databoardCusum.cusumTotalCustNum,jdbcType=INTEGER},
+			cusum_total_gmv = cusum_total_gmv + #{databoardCusum.cusumTotalGmv,jdbcType=DECIMAL}
+		</set>
+		where cusum_date = #{databoardCusum.cusumDate,jdbcType=DATE}
+	</insert>
+</mapper>

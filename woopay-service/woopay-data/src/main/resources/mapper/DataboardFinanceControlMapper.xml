@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.DataboardFinanceControlMapper">
+
+  <resultMap id="databoardFinanceControlMap" type="com.sunyard.woopay.data.entity.DataboardFinanceControl">
+                  <id property="id" column="id"/>
+                        <result property="funderId" column="funder_id"/>
+                        <result property="funderName" column="funder_name"/>
+                        <result property="loanTotalAmt" column="loan_total_amt"/>
+                        <result property="returnTotalAmt" column="return_total_amt"/>
+                        <result property="refundTotalAmt" column="refund_total_amt"/>
+                        <result property="prepayOrderNum" column="prepay_order_num"/>
+                        <result property="prepayCustNum" column="prepay_cust_num"/>
+                        <result property="todayEarlyclearNum" column="today_earlyclear_num"/>
+                        <result property="ovdOrderNum" column="ovd_order_num"/>
+                        <result property="ovdCustNum" column="ovd_cust_num"/>
+                        <result property="ovdTotalAmt" column="ovd_total_amt"/>
+                        <result property="ovdRepayOrderNum" column="ovd_repay_order_num"/>
+                        <result property="ovdRepayCustNum" column="ovd_repay_cust_num"/>
+                        <result property="ovdRepayAmt" column="ovd_repay_amt"/>
+                        <result property="financeControlDate" column="finance_control_date"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<insert id="updateFinanceControl" parameterType="com.sunyard.woopay.data.entity.DataboardFinanceControl">
+		update databoard_finance_control
+		<set>
+			loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+			return_total_amt = return_total_amt + #{dataFinanceControl.refundTotalAmt,jdbcType=DECIMAL},
+			refund_total_amt = refund_total_amt + #{dataFinanceControl.refundTotalAmt,jdbcType=DECIMAL},
+			prepay_order_num = prepay_order_num + #{dataFinanceControl.prepayOrderNum,jdbcType=INTEGER},
+			prepay_cust_num = prepay_cust_num + #{dataFinanceControl.prepayCustNum,jdbcType=INTEGER},
+			today_earlyclear_num = today_earlyclear_num + #{dataFinanceControl.todayEarlyclearNum,jdbcType=INTEGER},
+			ovd_order_num = ovd_order_num + #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
+			ovd_cust_num = ovd_cust_num + #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
+			ovd_total_amt = ovd_total_amt + #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+			ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
+			ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
+			ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL}
+		</set>
+		where finance_control_date = #{dataFinanceControl.financeControlDate,jdbcType=DATE} and
+		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
+	</insert>
+
+</mapper>

@@ -230,4 +230,16 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/subscribe/query")
 	R<List<CrSubscribeRegInfo>> subscribeQuery(@RequestBody SubscribeQueryReqDto reqDto);
+
+	/**
+	 * 查询用户授信信息
+	 */
+	@PostMapping("/cr/user/credit/query")
+	R<UserCreditQueryRespDto> userCreditQuery(@RequestBody UserCreditQueryReqDto reqDto);
+
+	/**
+	 * 查询订单/还款计划是否提前还款
+	 */
+	@PostMapping("/credit/repayment/early/repay")
+	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto);
 }

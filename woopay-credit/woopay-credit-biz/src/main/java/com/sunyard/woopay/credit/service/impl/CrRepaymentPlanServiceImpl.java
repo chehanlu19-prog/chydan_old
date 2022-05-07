@@ -17,10 +17,10 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
@@ -85,4 +85,21 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 		}
 		return baseMapper.queryPage(page,crRepaymentPlanReqDto);
     }
+
+	@Override
+	public List<CollectionPo> todayOvdOrder(String nowDate) {
+		return baseMapper.todayOvdOrder(nowDate);
+	}
+
+
+	@Override
+	public CollectionPo cusumOvdOrder() {
+		return baseMapper.cusumOvdOrder();
+	}
+
+	@Override
+	public List<CollectionPo> ovd6days() {
+		return baseMapper.ovd6days();
+	}
+
 }

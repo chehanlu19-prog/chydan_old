@@ -74,6 +74,9 @@ public class RefundNotifyManager {
 	private RefundManage refundManage;
 
 	@Autowired
+	private DataboardManager databoardManager;
+
+	@Autowired
 	private MessageNotifyFeign messageNotifyFeign;
 
 	private final FunderConfig funderConfig;
@@ -207,6 +210,8 @@ public class RefundNotifyManager {
 					if(!orderLogPayService.updateById(creditOrdPay)){
 						log.info("更新支付订单流水表的额度变更状态失败！");
 					}
+					//TODO 更新数据看板
+					databoardManager.refundUpdate(orderLogRefund.getPrntRefundId());
 				}
 
 			/*	//退款成功通知信贷

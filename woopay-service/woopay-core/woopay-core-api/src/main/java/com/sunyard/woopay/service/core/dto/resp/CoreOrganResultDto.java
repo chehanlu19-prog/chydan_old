@@ -35,7 +35,10 @@ public class CoreOrganResultDto extends Model<CoreOrganResultDto> {
     @ApiModelProperty(value="机构编号")
     private String organId;
 
-    @ApiModelProperty(value="机构名称")
+	@ApiModelProperty(value="机构名称")
+	private String organName;
+
+    @ApiModelProperty(value="机构主体名称")
     private String userName;
 
     @ApiModelProperty(value="地址")
