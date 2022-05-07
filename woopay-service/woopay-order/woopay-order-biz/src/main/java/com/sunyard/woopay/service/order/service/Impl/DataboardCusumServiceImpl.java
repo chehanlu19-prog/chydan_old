@@ -45,9 +45,12 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 			QueryWrapper yesterdayWq = new QueryWrapper();
 			yesterdayWq.eq("cusum_date", LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			DataboardCusum yesterdayCusum = baseMapper.selectOne(yesterdayWq);
-			yesterdayCusum.setCusumDate(LocalDateTime.now());
-			yesterdayCusum.setTodayOvdOrderNum(0);
-			baseMapper.insert(yesterdayCusum);//复制昨日数据
+			if(null != yesterdayCusum){
+				yesterdayCusum.setId(null);
+				yesterdayCusum.setCusumDate(LocalDateTime.now());
+				yesterdayCusum.setTodayOvdOrderNum(0);
+				baseMapper.insert(yesterdayCusum);//复制昨日数据
+			}
 		}
 		return baseMapper.updateCusum(databoardCusum);//update
 	}

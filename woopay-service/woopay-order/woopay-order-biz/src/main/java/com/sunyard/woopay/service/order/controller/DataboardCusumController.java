@@ -54,8 +54,6 @@ import java.util.List;
 public class DataboardCusumController {
 
     private final DataboardCusumService databoardCusumService;
-    @Autowired
-    private DataboardManager databoardManager;
 
     /**
      * 分页查询
@@ -135,14 +133,4 @@ public class DataboardCusumController {
         return databoardCusumService.list(Wrappers.query(databoardCusum));
     }
 
-	/**
-	 * 保存或更新看板数据
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "保存或更新看板数据", notes = "保存或更新看板数据")
-	@PostMapping( value = "/saveOrUpdate" )
-	public R saveOrUpdateDataBoard(@RequestBody DataboradUpdateReqDto req) {
-		log.info("保存或更新看板数据请求参数:{}", JSON.toJSON(req));
-		return databoardManager.saveOrUpdateDataBoard(req);
-	}
 }
