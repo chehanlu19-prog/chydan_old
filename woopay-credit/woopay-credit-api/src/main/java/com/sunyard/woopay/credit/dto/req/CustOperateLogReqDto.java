@@ -33,7 +33,9 @@ public class CustOperateLogReqDto implements ApiReqContentDto {
      * 00-实名认证
 	 * 01-人脸识别
 	 * 02-全额付
-	 * 03-四次付
+	 * 03-四次付主动
+	 * 04-四次付被动
+	 * 05-手机号修改
 	 */
 	@ApiModelProperty(value="调用类型")
 	private String invokeType;

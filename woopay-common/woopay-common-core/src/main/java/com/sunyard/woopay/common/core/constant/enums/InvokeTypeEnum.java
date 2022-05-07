@@ -15,6 +15,7 @@ public enum InvokeTypeEnum implements EnumAware {
 	FULL_PAYMENT("02", " 全额付"),
 	STAGE_PAYMENT("03", " 四次付"),
 	ADMIN("04", "准入"),
+    PHONE_UPD("05", "手机号修改"),
 
 	APPLET_TO_PAY("00","小程序调支付"),
 	PAY_TO_RISK("01","支付调风控"),

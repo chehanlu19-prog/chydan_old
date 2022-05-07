@@ -928,6 +928,78 @@ public class CoreCustomerServiceImpl implements CustomerService {
         return ApiRespDto.success(ResponseDto.successResp(custResultDto));
     }
 
+    /**
+     * 手机号修改
+     * @param customerPhoneUpdDto
+     * @return
+     */
+    @Override
+    public ApiRespContentDto phoneUpd(CustomerPhoneUpdDto customerPhoneUpdDto) {
+        log.info("客户手机号修改，入参{}",customerPhoneUpdDto);
+        ApiRespContentDto apiRespContentDto = new ApiRespContentDto();
+        //查询客户信息
+        CoreCustomerInf coreCustomerInf = coreCustomerInfMapper.selectById(customerPhoneUpdDto.getCustomerId());
+        if (null == coreCustomerInf) {
+            log.info("客户信息不存在！");
+            return new ApiRespContentDto("F", "客户信息不存在");
+        }
+        //记调用流水
+//        intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.PHONE_UPD.getCode(),"01",JSONObject.toJSONString(customerPhoneUpdDto),null));
+        if(coreCustomerInf.getPhoneNumber().equals(customerPhoneUpdDto.getPhoneNumber())){
+            log.info("【{}】该手机号已完成认证！请勿重复修改！",customerPhoneUpdDto.getPhoneNumber());
+            return new ApiRespContentDto(BizDealError.CORE_PHONE_SAME.getCode(), BizDealError.CORE_PHONE_SAME.getMsg());
+        }
+        if(!"00".equals(coreCustomerInf.getRealNameStatus())&&!"00".equals(coreCustomerInf.getFaceRecognition())){
+            log.info("该客户还未通过新客准入");
+            return new ApiRespContentDto(BizDealError.CORE_PHONE_NO_AUTH.getCode(), BizDealError.CORE_PHONE_NO_AUTH.getMsg());
+        }
+        //验证错误次数
+        CustOperateLogReqDto custOperateLogReqDto=new CustOperateLogReqDto();
+        custOperateLogReqDto.setCustomerId(coreCustomerInf.getCustomerId());
+        custOperateLogReqDto.setInvokeType(InvokeTypeEnum.PHONE_UPD.getCode());
+        R<List> logResult=intoFeign.queryOperate(custOperateLogReqDto);
+        if(logResult.getData().size()>=3&&null!=logResult.getData()){
+            log.error("新手机【{}】号验证次数超限，修改失败",customerPhoneUpdDto.getPhoneNumber());
+            return new ApiRespContentDto(BizDealError.CORE_PHONE_FAIL_EXCE.getCode(), BizDealError.CORE_PHONE_FAIL_EXCE.getMsg());
+        }
+        //发送三要素
+        AuthInfo authInfo=new AuthInfo();
+        authInfo.setIdNo(coreCustomerInf.getIdNo());
+        authInfo.setName(coreCustomerInf.getIdName());
+        authInfo.setPhoneNumber(customerPhoneUpdDto.getPhoneNumber());
+        apiRespContentDto = invokingAuthFaceByPhone(authInfo,null, coreCustomerInf);
+        if("success".equals(apiRespContentDto.getResult())){
+            apiRespContentDto.setResult("S");
+            log.info("认证成功，三要素信息{}，客户信息{}",authInfo,coreCustomerInf);
+        }else {
+            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.PHONE_UPD.getCode(),"01",JSONObject.toJSONString(customerPhoneUpdDto),apiRespContentDto));
+            return apiRespContentDto;
+        }
+        //发送人脸
+        log.info("上传人脸图片至oss");
+        String fileName=ossFacePath+"/"+coreCustomerInf.getIdName()+coreCustomerInf.getIdNo()+"_"+DateUtils.getDateTime()+".jpeg";
+        //上传人脸图片至ossx
+        upload(fileName,customerPhoneUpdDto.getFaceInfo());
+        CustomerFaceDto customerFaceDto=new CustomerFaceDto();
+        customerFaceDto.setCustomerId(coreCustomerInf.getCustomerId());
+        customerFaceDto.setFaceInfo(customerPhoneUpdDto.getFaceInfo());
+        apiRespContentDto = invokingAuthFaceByPhone(null,customerFaceDto, coreCustomerInf);
+        if("success".equals(apiRespContentDto.getResult())){
+            apiRespContentDto.setResult("S");
+            log.info("人脸认证成功，客户信息{}",authInfo,coreCustomerInf);
+        }else {
+            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.PHONE_UPD.getCode(),"01",JSONObject.toJSONString(customerPhoneUpdDto),apiRespContentDto));
+            return apiRespContentDto;
+        }
+        //修改客户信息
+        log.info("三要素-人脸均认证通过，可更换手机号，新手机号【{}】，曾用手机号【{}】",customerPhoneUpdDto.getPhoneNumber(),coreCustomerInf.getPhoneNumber());
+        String oldPhone=coreCustomerInf.getPhoneNumber();
+        coreCustomerInf.setOldPhoneNumber(oldPhone);
+        coreCustomerInf.setPhoneNumber(customerPhoneUpdDto.getPhoneNumber());
+        coreCustomerInfMapper.updateById(coreCustomerInf);
+        return new ApiRespContentDto("S", "修改手机号成功");
+    }
+
     //记录操作日志
     private CustOperateLogReqDto writeLog(CoreCustomerInf coreCustomerInf,String type,String status,String info,ApiRespContentDto apiRespContentDto){
         CustOperateLogReqDto custOperateLogReqDto=new CustOperateLogReqDto();
@@ -970,5 +1042,139 @@ public class CoreCustomerServiceImpl implements CustomerService {
             log.error("文件({})上传失败", fileName, e);
         }
         return result;
+    }
+
+    /**
+     * 调用风控实名人脸接口
+     *
+     * @param infoDto
+     */
+    private ApiRespContentDto invokingAuthFaceByPhone(AuthInfo infoDto, CustomerFaceDto customerFaceDto,CoreCustomerInf coreCustomerInf) {
+
+        RiskInterfaceReqDto riskInterfaceReqDto=new RiskInterfaceReqDto();
+        if(infoDto!=null){
+            riskInterfaceReqDto = makeAuthDto(infoDto);
+        }else {
+            riskInterfaceReqDto=makeFaceDto(customerFaceDto,coreCustomerInf);
+        }
+        ApiRespContentDto apiRespContentDto = new ApiRespContentDto();
+        try {
+            //发送实名认证请求
+            CustOperateReqDto custOperateReqDto=new CustOperateReqDto();
+            custOperateReqDto.setOperateId(sequence.nextNo());
+            custOperateReqDto.setInvokeType(InvokeTypeEnum.PAY_TO_RISK.getCode());
+            custOperateReqDto.setCustomerId(coreCustomerInf.getCustomerId());
+            custOperateReqDto.setHeadInfo(JSONObject.toJSONString(riskInterfaceReqDto));
+            riskInterfaceReqDto.setCustOperateReqDto(custOperateReqDto);
+            log.info("调风控接口实名/人脸认证入参：{}", riskInterfaceReqDto);
+            R<RiskInterfaceRespDto> result = intoFeign.risk(riskInterfaceReqDto);
+            log.info("调风控接口实名/人脸认证出参：{}", result);
+            if (result.isFail()) {
+                apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
+                return apiRespContentDto;
+            }
+            RiskInterfaceRespDto respDto = result.getData();
+            if (null == respDto || !"00000000".equals(respDto.getRecode())) {
+                apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
+                return apiRespContentDto;
+            }
+            AccessRespDto accessRespDto = ConvertUtils.convertData(respDto.getData(), AccessRespDto.class);
+            log.info("处理风控返回结果{}", accessRespDto);
+            if("1".equals(accessRespDto.getDecisionResult())){//1 通过 2 拒绝 3 人工（暂不输出）
+                //通过
+                apiRespContentDto.setResult("success");
+            }else {
+                //拒绝
+                apiRespContentDto = makePhoneAuth(accessRespDto, coreCustomerInf);
+            }
+            return apiRespContentDto;
+        } catch (Exception e) {
+            log.error("系统异常:{}", e.getMessage());
+            apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
+            apiRespContentDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
+            return apiRespContentDto;
+            //更新调用结果为失败
+//            throw new OrderPayDealException(BizDealError.CR_SYS_ERROR);
+        }
+    }
+
+    private ApiRespContentDto makePhoneAuth(AccessRespDto accessRespDto, CoreCustomerInf coreCustomerInf) {
+        ApiRespContentDto apiRespContentDto = new ApiRespContentDto();
+
+        switch (accessRespDto.getRiskDecisionNote3()) {
+            case "USER_INFO_SUCCESS":
+                //成功 根据身份证号查询授信信息
+                log.info("实名认证成功！根据身份证号查询用户授信信息");
+                apiRespContentDto.setResult("success");
+                break;
+            case "USER_INFO_ONE_INCON":
+                //信息填写错误，请检查后重新输入
+                apiRespContentDto.setResult(BizDealError.CORE_PHONE_AUTH_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CORE_PHONE_AUTH_ERROR.getMsg());
+                break;
+            case "USER_INFO_INCON_WHITELIST":
+                //认证失败，但属于白名单客户--返回成功
+                log.info("认证失败，但属于白名单客户--返回成功");
+                AuthInfo authInfo=new AuthInfo();
+                updateCustomerSucc(coreCustomerInf,null,null);
+                apiRespContentDto.setResult("success");
+                break;
+            case "USER_INFO_INCON_NO_WHITELIST":
+                //认证失败，请使用本人手机号码认证
+                log.info("认证失败，请使用本人手机号码认证");
+                apiRespContentDto.setResult(BizDealError.CORE_PHONE_AUTH_FAIL.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CORE_PHONE_AUTH_FAIL.getMsg());
+                break;
+            case "AUTH_OTHER_EXCE":
+                //系统处理异常，请联系客服人员
+                apiRespContentDto.setResult(BizDealError.CR_SYS_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CR_SYS_ERROR.getMsg());
+                break;
+            case "USER_OTHER_ERROR":
+                //网络异常，请重新认证
+                apiRespContentDto.setResult(BizDealError.CR_SYS_NETWORK_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CR_SYS_NETWORK_ERROR.getMsg());
+                break;
+            case "USER_FACE_SUCCESS":
+                //人脸识别成功
+                log.info("人脸识别成功！根据身份证号查询用户授信信息");
+                apiRespContentDto.setResult("success");
+                break;
+            case "FACE_RETRY_EXCE":
+                //识别失败，请重新拍照认证
+                log.info("人脸图片识别失败！请重新拍照");
+                apiRespContentDto.setResult(BizDealError.CORE_PHONE_FACE_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CORE_PHONE_FACE_ERROR.getMsg());
+                break;
+            case "USER_FACE_FAILD":
+                //识别失败，请重新拍照认证
+                log.info("人脸图片识别失败！请重新拍照");
+                apiRespContentDto.setResult(BizDealError.CORE_PHONE_FACE_FAIL.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CORE_PHONE_FACE_FAIL.getMsg());
+                break;
+            case "USER_FACE_INCON_ERROR":
+                //认证失败，请联系客服人员或使用全额支付
+                log.info("人脸认证失败！");
+                apiRespContentDto.setResult(BizDealError.CORE_PHONE_FACE_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CORE_PHONE_FACE_ERROR.getMsg());
+                break;
+            case "USER_FACE_IDINFO_INCON":
+                //身份信息填写错误，请检查后重新输入
+                log.info("身份信息填写错误，请检查后重新输入");
+                apiRespContentDto.setResult(BizDealError.CORE_PHONE_FACE_ERROR.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CORE_PHONE_FACE_ERROR.getMsg());
+                break;
+            case "USER_FACE_OTHER_FAILD":
+                //系统处理异常，请联系客服人员
+                log.info("系统处理异常，请联系客服人员");
+                apiRespContentDto.setResult(BizDealError.CR_FACE_IDINFO_INCON.getCode());
+                apiRespContentDto.setResultMsg(BizDealError.CR_FACE_IDINFO_INCON.getMsg());
+                break;
+            default:
+                break;
+        }
+        return apiRespContentDto;
     }
 }

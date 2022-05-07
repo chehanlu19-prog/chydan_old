@@ -177,10 +177,10 @@
             UPDATE acct_info_elec_book
             <set>
                 UPDATED_TIME = now(),
-                FREEZE_AMT = FREEZE_AMT + #{item.usableAmt,jdbcType=DECIMAL},
-                TOTAL_AMT = TOTAL_AMT + #{item.usableAmt,jdbcType=DECIMAL}
+                FREEZE_AMT = FREEZE_AMT + #{info.usableAmt,jdbcType=DECIMAL},
+                TOTAL_AMT = TOTAL_AMT + #{info.usableAmt,jdbcType=DECIMAL}
             </set>
-            WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+            WHERE BOOK_NO = #{info.bookNo,jdbcType=VARCHAR}
     </update>
 
     <!--更新营销账簿冻结余额，出账-->
@@ -188,10 +188,10 @@
             UPDATE acct_info_elec_book
             <set>
                 UPDATED_TIME = now(),
-                FREEZE_AMT = FREEZE_AMT - #{item.pendAmt,jdbcType=DECIMAL},
-                TOTAL_AMT = TOTAL_AMT - #{item.pendAmt,jdbcType=DECIMAL}
+                FREEZE_AMT = FREEZE_AMT - #{info.usableAmt,jdbcType=DECIMAL},
+                TOTAL_AMT = TOTAL_AMT - #{info.usableAmt,jdbcType=DECIMAL}
             </set>
-            WHERE BOOK_NO = #{item.bookNo,jdbcType=VARCHAR}
+            WHERE BOOK_NO = #{info.bookNo,jdbcType=VARCHAR}
 
     </update>
 

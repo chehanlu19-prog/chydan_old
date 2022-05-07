@@ -230,4 +230,11 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/subscribe/query")
 	R<List<CrSubscribeRegInfo>> subscribeQuery(@RequestBody SubscribeQueryReqDto reqDto);
+
+	/**
+	 * 查询客户操作流水日志
+	 * @return
+	 */
+	@PostMapping("/credit/risk/customer/operate/query")
+	R<List> queryOperate(@RequestBody CustOperateLogReqDto req);
 }
