@@ -263,11 +263,12 @@ public class DataboardManager {
 			earlyRepayReqDto.setRepayPlanList(repayPlanLists);
 			log.info("查询订单/还款计划是否提前还款入参{}",earlyRepayReqDto);
 			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto);
-			if(earlyRepayResult.isFail()){
+			if(earlyRepayResult.isFail() || null == earlyRepayResult.getData()){
 				log.info("查询订单/还款计划是否提前还款异常");
 				return;
 			}
-			EarlyRepayRespDto earlyRepayRespDto = new EarlyRepayRespDto();
+			log.info("查询订单/还款计划是否提前还款出参{}",earlyRepayResult.getData());
+			EarlyRepayRespDto earlyRepayRespDto = (EarlyRepayRespDto) earlyRepayResult.getData();
 
 			//该订单是提前清账订单
 			if(null != earlyRepayRespDto.getIsAdvanceCleanOrder() && earlyRepayRespDto.getIsAdvanceCleanOrder()){
