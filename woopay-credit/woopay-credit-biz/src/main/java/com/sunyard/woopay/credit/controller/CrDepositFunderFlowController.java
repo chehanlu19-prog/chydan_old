@@ -23,7 +23,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
@@ -142,9 +141,8 @@ public class CrDepositFunderFlowController {
 	 * @param dto
 	 * @return
 	 */
-	@Inner(value = false)
 	@PostMapping("/pageList")
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_view')")
+	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_view')")
 	public Rresult queryPageList( @RequestBody DepositPageReqDto dto) {
 		log.info("保证金流水表分页查询,参数:{}", dto);
 		return Rresult.ok(crDepositFunderFlowService.queryPageList( new Page(Long.parseLong(dto.getCurrent()),Long.parseLong(dto.getSize())), dto),"查询成功");
