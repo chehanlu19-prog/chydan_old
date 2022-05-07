@@ -30,6 +30,7 @@ import groovy.util.logging.Slf4j;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -59,7 +60,7 @@ public class CrDepositFunderInfoController {
 	@Inner(value = false)
 	@ApiOperation(value = "分页查询", notes = "分页查询")
 	@GetMapping("/page")
-	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')" )
+	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')")
 	public R getCrDepositFunderInfoPage(Page page, CrDepositFunderInfo crDepositFunderInfo) {
 		return R.ok(crDepositFunderInfoService.page(page, Wrappers.query(crDepositFunderInfo)));
 	}
@@ -74,7 +75,7 @@ public class CrDepositFunderInfoController {
 	@Inner(value = false)
 	@ApiOperation(value = "通过id查询", notes = "通过id查询")
 	@GetMapping("/{id}")
-	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')" )
+	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')")
 	public R getById(@PathVariable("id") Long id) {
 		return R.ok(crDepositFunderInfoService.getById(id));
 	}
@@ -89,7 +90,7 @@ public class CrDepositFunderInfoController {
 	@ApiOperation(value = "新增保证金资方统计信息表", notes = "新增保证金资方统计信息表")
 	@SysLog("新增保证金资方统计信息表")
 	@PostMapping
-	// @PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_add')" )
+	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_add')")
 	public R save(@RequestBody CrDepositFunderInfo crDepositFunderInfo) {
 		return R.ok(crDepositFunderInfoService.save(crDepositFunderInfo));
 	}
@@ -104,7 +105,7 @@ public class CrDepositFunderInfoController {
 	@ApiOperation(value = "修改保证金资方统计信息表", notes = "修改保证金资方统计信息表")
 	@SysLog("修改保证金资方统计信息表")
 	@PutMapping
-	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_edit')" )
+	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_edit')")
 	public R updateById(@RequestBody CrDepositFunderInfo crDepositFunderInfo) {
 		return R.ok(crDepositFunderInfoService.updateById(crDepositFunderInfo));
 	}
@@ -119,7 +120,7 @@ public class CrDepositFunderInfoController {
 	@ApiOperation(value = "通过id删除保证金资方统计信息表", notes = "通过id删除保证金资方统计信息表")
 	@SysLog("通过id删除保证金资方统计信息表")
 	@DeleteMapping("/{id}")
-	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_del')" )
+	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_del')")
 	public R removeById(@PathVariable Long id) {
 		return R.ok(crDepositFunderInfoService.removeById(id));
 	}
@@ -134,7 +135,7 @@ public class CrDepositFunderInfoController {
 	@Inner(value = false)
 	@ResponseExcel
 	@GetMapping("/export")
-	//@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_export')" )
+	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_export')")
 	public List<CrDepositFunderInfo> export(CrDepositFunderInfo crDepositFunderInfo) {
 		return crDepositFunderInfoService.list(Wrappers.query(crDepositFunderInfo));
 	}
@@ -145,10 +146,11 @@ public class CrDepositFunderInfoController {
 	 * @return
 	 */
 	@Inner(value = false)
+	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_view')")
 	@GetMapping("/funderStatistics")
 	public Rresult queryAll() {
 
-		return Rresult.ok(crDepositFunderInfoService.queryAll());
+		return Rresult.ok(crDepositFunderInfoService.queryAll(),"查询成功");
 	}
 
 }

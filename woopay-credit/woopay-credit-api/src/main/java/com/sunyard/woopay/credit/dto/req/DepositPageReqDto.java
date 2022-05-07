@@ -16,6 +16,17 @@ import java.time.LocalDate;
 public class DepositPageReqDto {
 
 	/**
+	 * 当前页数
+	 */
+	@ApiModelProperty(value = "当前页数")
+	private String current;
+
+	/**
+	 * 页面大小
+	 */
+	@ApiModelProperty(value = "页面大小")
+	private String size;
+	/**
 	 * 资方名称
 	 */
 	@ApiModelProperty(value = "资方名称")
