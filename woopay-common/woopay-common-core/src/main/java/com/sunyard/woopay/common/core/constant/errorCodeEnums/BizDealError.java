@@ -134,8 +134,13 @@ public enum BizDealError implements EnumAware {
 	CR_AUTH_IS_EXIST("CR_AUTH_IS_EXIST","已存在其他账号，请使用该账号四次付权益"),
 	CR_AUTH_NUM_EXCE("CR_AUTH_NUM_EXCE","实名认证失败且次数超过三次"),
 	CR_FACE_NUM_EXCE("CR_FACE_NUM_EXCE","人脸认证失败且次数超过三次"),
-
-
+	CORE_PHONE_SAME("CORE_PHONE_SAME","该手机号已完成认证！请勿重复修改"),
+	CORE_PHONE_FACE_ERROR("CORE_PHONE_FACE_ERROR","人脸识别不通过，修改手机号失败！"),
+	CORE_PHONE_FACE_FAIL("CORE_PHONE_FACE_FAIL","人脸图片不清晰，修改手机号失败！"),
+	CORE_PHONE_AUTH_ERROR("CORE_PHONE_AUTH_ERROR","新手机号验证失败，请更换手机号重试或继续使用原有手机号！"),
+	CORE_PHONE_AUTH_FAIL("CORE_PHONE_AUTH_FAIL","非本人手机号，修改失败！请更换手机号重试或继续使用原有手机号"),
+	CORE_PHONE_FAIL_EXCE("CORE_PHONE_FAIL_EXCE","新手机号验证次数超限，修改失败！"),
+	CORE_PHONE_NO_AUTH("CORE_PHONE_NO_AUTH","未完成准⼊，修改⼿机号失败！"),
 
 	CR_ACCESS_FAILD("CR_ACCESS_FAILD","综合资质不足，准入失败"),
 	CR_SYS_RISK_ERROR("CR_SYS_RISK_ERROR","风控系统异常，请联系客服处理"),

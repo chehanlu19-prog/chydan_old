@@ -30,4 +30,6 @@ public interface CustomerService {
     ApiRespDto<ApiRespContentDto> faceRisk(ApiReqDto<CustomerFaceDto> apiReqDto);
 
     ApiRespDto<CustResultDto> queryRisk(ApiReqDto<CustomerQueryDto> apiReqDto);
+
+    ApiRespContentDto phoneUpd(CustomerPhoneUpdDto customerPhoneUpdDto);
 }

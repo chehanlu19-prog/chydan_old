@@ -232,6 +232,13 @@ public interface IntoFeign {
 	R<List<CrSubscribeRegInfo>> subscribeQuery(@RequestBody SubscribeQueryReqDto reqDto);
 
 	/**
+	 * 查询客户操作流水日志
+	 * @return
+	 */
+	@PostMapping("/credit/risk/customer/operate/query")
+	R<List> queryOperate(@RequestBody CustOperateLogReqDto req);
+
+	/*
 	 * 查询用户授信信息
 	 */
 	@PostMapping("/cr/user/credit/query")
