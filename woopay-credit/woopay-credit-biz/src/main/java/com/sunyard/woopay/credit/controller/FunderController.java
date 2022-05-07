@@ -1,9 +1,15 @@
 package com.sunyard.woopay.credit.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.credit.dto.req.DepositNotifyReqDto;
 import com.sunyard.woopay.credit.dto.req.MerchantIncome;
+import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
+import com.sunyard.woopay.credit.manager.DepositChangeNotifyManager;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -23,12 +29,15 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/funder" )
+@RequestMapping("/funder")
 @Api(value = "funder", tags = "资方")
 public class FunderController {
 
 	@Autowired
 	private FunderManager funderManager;
+
+	@Autowired
+	private DepositChangeNotifyManager depositChangeNotifyManager;
 
 	/**
 	 * 商户进件
@@ -41,4 +50,15 @@ public class FunderController {
 		return funderManager.merchantIncome(req);
 	}
 
+	/**
+	 * 资方保证金通知
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@ApiOperation(value = "资方保证金通知", notes = "资方保证金通知")
+	@PostMapping(value = "/security/deposit/change/notify")
+	public ApiRespDto<ResultRespDto> merchantIncome(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
+		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
+		return depositChangeNotifyManager.depositChange(reqDto);
+	}
 }

@@ -132,9 +132,6 @@ public class ExchangeApiController {
     @Qualifier(value = "queryRepayResultService")
     private AbstractCommonReqService queryRepayResultService;
 
-    @Autowired
-	private ContractManager  contractManager;
-
 	@Autowired
 	private UserContractManager userContractManager;
 

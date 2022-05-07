@@ -80,6 +80,30 @@
 			</if>
 		</where>
 	</select>
+	<resultMap id="collectionMap" type="com.sunyard.woopay.credit.dto.CollectionPo">
+		<result property="orderNum" column="OrderNum"/>
+		<result property="funderId" column="funderId"/>
+		<result property="custNum" column="custNum"/>
+		<result property="planRepayAmt" column="planRepayAmt"/>
+		<result property="merchantId" column="merchantId"/>
+	</resultMap>
+
+	<select id="todayOvdOrder" resultMap="collectionMap" parameterType="map">
+    	select count(distinct pay_order_id) orderNum, count(distinct customer_id) custNum, funder_id funderId,count(plan_repay_amt) planRepayAmt from cr_repayment_plan where repay_status = '4'
+		<if test="nowDate != null and !(nowDate).equals('')">
+			and DATE_FORMAT(UPDATED_TIME, '%Y%m%d')  = #{nowDate}
+		</if>
+		group by funder_id
+	</select>
+
+	<select id="cusumOvdOrder" resultMap="collectionMap" parameterType="map">
+		select count(distinct pay_order_id) orderNum,count(distinct customer_id) custNum, count(plan_repay_amt) planRepayAmt from cr_repayment_plan where OVERDUE_DAY > 0
+	</select>
+
+	<select id="ovd6days" resultMap="collectionMap" parameterType="map">
+		select count(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b where a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6) and a.repay_status in('0','4') group by merchant_id
+	</select>
+
 </mapper>
 
 

@@ -17,14 +17,16 @@
 
 package com.sunyard.woopay.credit.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.io.Serializable;
+
 import java.time.LocalDateTime;
 
 /**
@@ -67,32 +69,35 @@ public class CrCustomerOperateLog extends Model<CrCustomerOperateLog> {
     private String orderId;
 
     /**
-     * 调用方向 00小程序调支付 01支付调风控
+     * 调用方向 00小程序调支付 01支付调风控 02富盛调拆蛋 03拆蛋调富盛
      */
-    @ApiModelProperty(value="调用方向 00小程序调支付 01支付调风控")
+    @ApiModelProperty(value="调用方向 00小程序调支付 01支付调风控 02富盛调拆蛋 03拆蛋调富盛")
     private String invokeDrctn;
 
     /**
-     * 调用类型 00实名认证 01人脸识别 02全额付 03四次付主动 04四次付被动
+     * 调用类型 00实名认证 01人脸识别 02全额付 03四次付主动 04四次付被动 05保证金变动通知
      */
-    @ApiModelProperty(value="调用类型 00实名认证 01人脸识别 02全额付 03四次付主动 04四次付被动")
+    @ApiModelProperty(value="调用类型 00实名认证 01人脸识别 02全额付 03四次付主动 04四次付被动 05保证金变动通知")
     private String invokeType;
 
     /**
      * 请求头信息
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="请求头信息")
     private Object headInfo;
 
     /**
      * 请求信息
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="请求信息")
     private Object reqInfo;
 
     /**
      * 响应信息
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="响应信息")
     private Object respInfo;
 

@@ -357,4 +357,11 @@ public interface WoopayOrderFeign {
 	 */
 	@PostMapping("/order/eseal/download/batch")
 	R<List<AcctEsealEntInfo>> downloadEntEsealBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 更新看板数据
+	 */
+	@PostMapping("/databoard/saveOrUpdate")
+	R saveDataBoard(@RequestBody DataboradUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
 }

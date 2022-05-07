@@ -15,10 +15,16 @@ public enum InvokeTypeEnum implements EnumAware {
 	FULL_PAYMENT("02", " 全额付"),
 	STAGE_PAYMENT("03", " 四次付"),
 	ADMIN("04", "准入"),
-    PHONE_UPD("05", "手机号修改"),
+
+    PHONE_UPD("06", "手机号修改"),
+
+	DEPOSIT_NOTIFY("05","保证金通知"),
+
 
 	APPLET_TO_PAY("00","小程序调支付"),
 	PAY_TO_RISK("01","支付调风控"),
+	FUSHEN_TO_CHYDAN("02","富盛调拆蛋"),
+	CHYDAN_TO_FUSHEN("03","拆蛋调富盛"),
 
 	INVOKE_SUCC("00","调用成功"),
 	INVOKE_FAILD("01","调用失败");

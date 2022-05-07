@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.credit.dto.req.EarlyRepayReqDto;
 import com.sunyard.woopay.credit.dto.req.RefundReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
 import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
@@ -110,11 +111,22 @@ public class RepaymentController {
 		return repaymentManage.refund(reqDto);
 	}
 
+	/**
+	 * 查询订单/还款计划是否提前还款
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询订单/还款计划是否提前还款", notes = "查询订单/还款计划是否提前还款")
+	@PostMapping(value = "/repayment/early/repay")
+	public R earlyRepay(@RequestBody EarlyRepayReqDto reqDto) {
+		log.info("查询订单/还款计划是否提前还款入参:{}", reqDto);
+		return repaymentManage.earlyRepay(reqDto);
+	}
 
 	@Inner(value = false)
-	@ApiOperation(value = "", notes = "")
 	@PostMapping(value = "/test")
 	public void test() {
-		compensateSchedule.repaymentNotify();
+		compensateSchedule.caclOverDueAmt();
 	}
+
 }

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.DataboardTrxMapper">
+
+  <resultMap id="databoardTrxMap" type="com.sunyard.woopay.data.entity.DataboardTrx">
+                  <id property="id" column="id"/>
+                        <result property="payOrderNum" column="pay_order_num"/>
+                        <result property="payCustNum" column="pay_cust_num"/>
+                        <result property="trxTotalAmt" column="trx_total_amt"/>
+                        <result property="movepinContractorNum" column="movepin_contractor_num"/>
+                        <result property="balpmtOrderNum" column="balpmt_order_num"/>
+                        <result property="balpmtCustNum" column="balpmt_cust_num"/>
+                        <result property="refundTotalAmt" column="refund_total_amt"/>
+                        <result property="payRefundAmt" column="pay_refund_amt"/>
+                        <result property="balpmtRefundAmt" column="balpmt_refund_amt"/>
+                        <result property="newCustOrderNum" column="new_cust_order_num"/>
+                        <result property="trxDate" column="trx_date"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<insert id="updateTrx" parameterType="com.sunyard.woopay.data.entity.DataboardTrx">
+		update databoard_trx
+		<set>
+			pay_order_num = pay_order_num + #{databoardTrx.payOrderNum,jdbcType=INTEGER},
+			pay_cust_num = pay_cust_num + #{databoardTrx.payCustNum,jdbcType=INTEGER},
+			trx_total_amt = trx_total_amt + #{databoardTrx.trxTotalAmt,jdbcType=DECIMAL},
+			movepin_contractor_num = movepin_contractor_num + #{databoardTrx.movepinContractorNum,jdbcType=INTEGER},
+			balpmt_order_num = balpmt_order_num + #{databoardTrx.balpmtOrderNum,jdbcType=INTEGER},
+			balpmt_cust_num = balpmt_cust_num + #{databoardTrx.balpmtCustNum,jdbcType=INTEGER},
+			refund_total_amt = refund_total_amt + #{databoardTrx.refundTotalAmt,jdbcType=DECIMAL},
+			pay_refund_amt = pay_refund_amt + #{databoardTrx.payRefundAmt,jdbcType=DECIMAL},
+			balpmt_refund_amt = balpmt_refund_amt + #{databoardTrx.balpmtRefundAmt,jdbcType=DECIMAL},
+			new_cust_order_num = new_cust_order_num + #{databoardTrx.newCustOrderNum,jdbcType=INTEGER}
+		</set>
+		where trx_date = #{nowDate,jdbcType=DATE}
+	</insert>
+</mapper>
