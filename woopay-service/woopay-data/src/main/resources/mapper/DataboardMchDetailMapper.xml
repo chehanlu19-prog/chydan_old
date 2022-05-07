@@ -45,22 +45,43 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<insert id="updateMchDetail" parameterType="com.sunyard.woopay.data.entity.DataboardMchDetail">
+	<update id="updateMchDetail" parameterType="com.sunyard.woopay.data.entity.DataboardMchDetail">
 		update databoard_mch_detail
 		<set>
-			pay_order_num = pay_order_num + #{databoardMchDetail.payOrderNum,jdbcType=INTEGER},
-			pay_total_amt = pay_total_amt + #{databoardMchDetail.payTotalAmt,jdbcType=DECIMAL},
-			pay_cust_num = pay_cust_num + #{databoardMchDetail.payCustNum,jdbcType=INTEGER},
-			refund_order_num = refund_order_num + #{databoardMchDetail.refundOrderNum,jdbcType=DECIMAL},
-			service_fee_income = service_fee_income + #{databoardMchDetail.serviceFeeIncome,jdbcType=DECIMAL},
-			refund_total_amt = refund_total_amt + #{databoardMchDetail.refundTotalAmt,jdbcType=DECIMAL},
-			online_order_num = online_order_num + #{databoardMchDetail.onlineOrderNum,jdbcType=INTEGER},
-			store_order_num = store_order_num + #{databoardMchDetail.storeOrderNum,jdbcType=INTEGER},
-			store_movepin_num = store_movepin_num + #{databoardMchDetail.storeMovepinNum,jdbcType=INTEGER},
-			mch_ovd_order_amt = mch_ovd_order_amt + #{databoardMchDetail.mchOvdOrderAmt,jdbcType=DECIMAL}
+			<if test="databoardMchDetail.payOrderNum!=null and databoardMchDetail.payOrderNum !=''">
+				pay_order_num = pay_order_num + #{databoardMchDetail.payOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardMchDetail.payTotalAmt!=null and databoardMchDetail.payTotalAmt !=''">
+				pay_total_amt = pay_total_amt + #{databoardMchDetail.payTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardMchDetail.payCustNum!=null and databoardMchDetail.payCustNum !=''">
+				pay_cust_num = pay_cust_num + #{databoardMchDetail.payCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardMchDetail.refundOrderNum!=null and databoardMchDetail.refundOrderNum !=''">
+				refund_order_num = refund_order_num + #{databoardMchDetail.refundOrderNum,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardMchDetail.serviceFeeIncome!=null and databoardMchDetail.serviceFeeIncome !=''">
+				service_fee_income = service_fee_income + #{databoardMchDetail.serviceFeeIncome,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardMchDetail.refundTotalAmt!=null and databoardMchDetail.refundTotalAmt !=''">
+				refund_total_amt = refund_total_amt + #{databoardMchDetail.refundTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardMchDetail.onlineOrderNum!=null and databoardMchDetail.onlineOrderNum !=''">
+				online_order_num = online_order_num + #{databoardMchDetail.onlineOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardMchDetail.storeOrderNum!=null and databoardMchDetail.storeOrderNum !=''">
+				store_order_num = store_order_num + #{databoardMchDetail.storeOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardMchDetail.storeMovepinNum!=null and databoardMchDetail.storeMovepinNum !=''">
+				store_movepin_num = store_movepin_num + #{databoardMchDetail.storeMovepinNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardMchDetail.mchOvdOrderAmt!=null and databoardMchDetail.mchOvdOrderAmt !=''">
+				mch_ovd_order_amt = mch_ovd_order_amt + #{databoardMchDetail.mchOvdOrderAmt,jdbcType=DECIMAL},
+			</if>
+			mch_detail_date = #{databoardMchDetail.mchDetailDate,jdbcType=DATE}
 		</set>
 		where mch_detail_date = #{nowDate,jdbcType=DATE} and
 			  merchant_id = #{databoardMchDetail.merchantId,jdbcType=VARCHAR}
-	</insert>
+	</update>
 
 </mapper>
