@@ -1,0 +1,1 @@
+ALTER TABLE core_customer_inf add old_phone_number char(16)  CHARACTER SET 'utf8mb4' COLLATE 'utf8mb4_general_ci'  DEFAULT '' COMMENT '曾用手机号' ;

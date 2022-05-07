@@ -169,7 +169,11 @@ public class OrderAdjustServiceImpl extends AbstractCommonReqService<OrderAdjust
 			if(!bookQueryRespDtoR.getData().getStatus().equals(AcctBookStatusEnum.NORMAL.getCode())){
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ACCT_NO_STATUS_ERROR.getCode(), BizDealError.ACCT_NO_STATUS_ERROR.getMsg())));
 			}
-			if(bookQueryRespDtoR.getData().getUsableAmt().compareTo(entry.getValue())==-1){
+//			if(bookQueryRespDtoR.getData().getUsableAmt().compareTo(entry.getValue())==-1){
+//				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ACCT_ELEC_USABLED_AMT_ERROR.getCode(), BizDealError.ACCT_ELEC_USABLED_AMT_ERROR.getMsg())));
+//			}
+			//TODO 改为调整营销账簿冻结余额
+			if(bookQueryRespDtoR.getData().getFreezeAmt().compareTo(entry.getValue())==-1){
 				return ApiRespDto.success(ResponseDto.successResp(new ApiRespContentDto(BizDealError.ACCT_ELEC_USABLED_AMT_ERROR.getCode(), BizDealError.ACCT_ELEC_USABLED_AMT_ERROR.getMsg())));
 			}
 		}

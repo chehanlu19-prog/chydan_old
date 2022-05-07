@@ -10,10 +10,7 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.po.CustResultDto;
-import com.sunyard.woopay.service.core.dto.CustomerAuthDto;
-import com.sunyard.woopay.service.core.dto.CustomerFaceDto;
-import com.sunyard.woopay.service.core.dto.CustomerQueryDto;
-import com.sunyard.woopay.service.core.dto.CustomerSyncDto;
+import com.sunyard.woopay.service.core.dto.*;
 import com.sunyard.woopay.service.core.service.CoreCustomerInfService;
 import com.sunyard.woopay.service.core.service.CustomerService;
 import io.swagger.annotations.Api;
@@ -103,5 +100,16 @@ public class CoreCustomerInfoController {
 	public R customerInfoUpdate(@RequestBody CoreCustomerInf customerInf) {
 		log.info("更新客户信息 请求参数{}", JSONUtil.toJsonStr(customerInf));
 		return R.ok(coreCustomerInfService.updateById(customerInf));
+	}
+
+	/**
+	 * 更新客户信息
+	 */
+	@ApiOperation("客户修改手机号-1108")
+	@PostMapping(value = "/phone/update")
+	@Inner(value = false)
+	public R<ApiRespContentDto> customerPhoneUpdate(@RequestBody CustomerPhoneUpdDto customerPhoneUpdDto) {
+		log.info("客户修改手机号 请求参数{}", JSONUtil.toJsonStr(customerPhoneUpdDto));
+		return R.ok(customerService.phoneUpd(customerPhoneUpdDto));
 	}
 }

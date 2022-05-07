@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * @description:风控
  * @author: ali.lv
@@ -64,5 +66,18 @@ public class RiskController {
 	public R custOperate(@RequestBody CustOperateLogReqDto req) {
 		log.info("新增客户操作流水记录请求参数:{}", JSON.toJSON(req));
 		return riskManage.custOperate(req);
+	}
+
+	/**
+	 * 查询客户操作流水日志
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询客户操作流水日志", notes = "查询客户操作流水日志")
+	@PostMapping(value = "/risk/customer/operate/query")
+	public R<List> custOperateSearch(@RequestBody CustOperateLogReqDto req) {
+		log.info("查询客户操作流水日志:{}", JSON.toJSON(req));
+		return riskManage.custOperateSearch(req);
 	}
 }

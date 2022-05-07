@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
@@ -13,6 +14,7 @@ import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.core.dto.CustomerPhoneUpdDto;
 import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
 import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import io.swagger.annotations.ApiOperation;
@@ -144,6 +146,9 @@ public class ExchangeApiController {
     @Autowired
     @Qualifier(value = "releaseMktAcctService")
     private AbstractCommonReqService  releaseMktAcctService;
+
+    @Autowired
+    private CustomerPhoneManager customerPhoneManager;
 
 	/**
 	 * 支付订单预创建
@@ -634,5 +639,20 @@ public class ExchangeApiController {
     public ApiRespDto<String> appendMkt(@RequestBody ApiReqDto<MktAppendReqDto> reqDto) {
         log.info("营销池资金追加请求参数:{}", JSON.toJSON(reqDto));
         return appendMktAcctService.service(reqDto);
+    }
+
+    /**
+     * 手机号修改
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("手机号修改")
+    @Inner(value = false)
+    @PostMapping(value = "/customer/phone/update")
+    public ApiRespDto<String> phoneUpd(@RequestBody ApiReqDto<CustomerPhoneUpdDto> reqDto) {
+        log.info("手机号修改:{}", JSON.toJSON(reqDto));
+        return customerPhoneManager.phoneUpd(reqDto.getContent());
     }
 }

@@ -1,6 +1,7 @@
 package com.sunyard.woopay.service.account.service.impl;
 
 import cn.hutool.json.JSONUtil;
+import com.sunyard.woopay.common.core.constant.enums.AcctBookTypeEnum;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.entity.AcctInfoElecBook;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -46,8 +47,27 @@ public class AcctSplitServiceImpl implements AcctSplitService {
                 JSONUtil.toJsonStr(outMainList),JSONUtil.toJsonStr(inBookList),JSONUtil.toJsonStr(outBookList));
         acctInfoMainMapper.updateUsableAmtIn(inMainList);
         acctInfoMainMapper.updateUsableAmtOut(outMainList);
-        acctInfoElecBookMapper.updateUsableAmtIn(inBookList);
-        acctInfoElecBookMapper.updateUsableAmtOut(outBookList);
+//        acctInfoElecBookMapper.updateUsableAmtIn(inBookList);
+//        acctInfoElecBookMapper.updateUsableAmtOut(outBookList);
+        //遍历区分营销账簿单独处理
+        for(int i=0;i<inBookList.size();i++){
+            if(AcctBookTypeEnum.MKT_BOOK.getCode().equals(inBookList.get(i).getBookType())){
+                acctInfoElecBookMapper.updateFreeAmtIn(inBookList.get(i));
+                inBookList.remove(i);
+            }
+        }
+        if(inBookList.size()>0){
+            acctInfoElecBookMapper.updateUsableAmtIn(inBookList);
+        }
+        for(int i=0;i<outBookList.size();i++){
+            if(AcctBookTypeEnum.MKT_BOOK.getCode().equals(outBookList.get(i).getBookType())){
+                acctInfoElecBookMapper.updateFreeAmtOut(outBookList.get(i));
+                outBookList.remove(i);
+            }
+        }
+        if(outBookList.size()>0){
+            acctInfoElecBookMapper.updateUsableAmtOut(outBookList);
+        }
         LocalDateTime currentTime = LocalDateTime.now();
         for(AcctLogTrade acctLogTrade : acctLogTradeList){
             acctLogTrade.setAcctDate(DateUtils.getDate());

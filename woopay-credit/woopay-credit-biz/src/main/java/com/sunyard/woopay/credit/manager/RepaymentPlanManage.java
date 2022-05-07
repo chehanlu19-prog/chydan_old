@@ -442,7 +442,7 @@ public class RepaymentPlanManage {
 				QueryWrapper firstPerpayWq = new QueryWrapper();
 				firstPerpayWq.eq("customer_id",customerId);
 				firstPerpayWq.eq("actual_repay_date",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-				firstPerpayWq.select("DISTINCT pay_order_id,customerId").orderByAsc("updated_time");
+				firstPerpayWq.select("DISTINCT pay_order_id","updated_time").orderByAsc("updated_time");
 				List<CrRepaymentPlan> crRepaymentPlans = crRepaymentPlanService.list(firstPerpayWq);
 				if(crRepaymentPlans.size() == 1){
 					earlyRepayRespDto.setIsPrepayCust(true);

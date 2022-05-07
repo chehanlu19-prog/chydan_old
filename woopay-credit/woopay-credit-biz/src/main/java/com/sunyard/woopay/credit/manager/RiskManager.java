@@ -34,6 +34,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -374,6 +375,26 @@ public class RiskManager {
 		}catch (Exception e){
 			log.error("新增客户操作流水异常！！！", e);
 			return R.failed("新增客户操作流水异常"+e.getMessage());
+		}
+	}
+
+	/**
+	 * 查询客户操作流水日志
+	 */
+	public R<List> custOperateSearch(CustOperateLogReqDto req) {
+		try{
+			log.info("查询客户操作流水日志入参{}"+req);
+			req.validateParam();
+			QueryWrapper<CrCustomerOperateLog> queryWrapper=new QueryWrapper<>();
+			queryWrapper.eq(req.getCustomerId()!=null,"customer_id",req.getCustomerId())
+					.eq(req.getInvokeType()!=null,"invoke_type",req.getInvokeType())
+					.ge("DATE_FORMAT(created_time,'%Y%m%d')",LocalDateTime.now().minus(30, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			List<CrCustomerOperateLog> list=new ArrayList<>();
+			list=crCustomerOperateLogService.list(queryWrapper);
+			return R.ok(list);
+		}catch (Exception e){
+			log.error("查询客户操作流水日志操作异常！！！", e);
+			return R.failed("查询客户操作流水日志操作异常"+e.getMessage());
 		}
 	}
 }
