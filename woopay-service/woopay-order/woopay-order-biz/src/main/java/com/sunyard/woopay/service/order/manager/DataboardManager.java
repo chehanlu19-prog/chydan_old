@@ -110,8 +110,7 @@ public class DataboardManager {
 					databoardCusum.setCusumCustNum(1);//累计下单人数
 				}
 				databoardCusum.setCusumGmv(orderLogPay.getOrderSumAmt());//累计交易总金额
-				databoardCusum.setCusumServiceFee(orderLogPay.getPlatFeeAmt());//累计服务费收入
-				databoardCusum.setCusumDate(LocalDateTime.now());
+				databoardCusum.setCusumServiceFee(orderLogPay.getPlatFeeAmt());//累计服务费收
 
 				//交易看板
 				databoardTrx.setPayOrderNum(1);
@@ -192,9 +191,11 @@ public class DataboardManager {
 					databoardMchDetail.setStoreMovepinNum(1);//门店动销数
 				}
 				//TODO 更新商户明细看板
+				databoardMchDetail.setMchDetailDate(LocalDateTime.now());
 				databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			}
 			//TODO 更新累计看板
+			databoardCusum.setCusumDate(LocalDateTime.now());
 			databoardCusumService.saveOrUpdate(databoardCusum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		} catch (Exception e) {
 			log.info("支付成功后更新看板数据异常{}",e);
@@ -246,6 +247,7 @@ public class DataboardManager {
 						databoardTrx.setBalpmtCustNum(1);//尾款订单人数
 					}
 					//更新交易看板数据
+					databoardTrx.setTrxDate(LocalDateTime.now());
 					databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					continue;
 				}
@@ -288,7 +290,9 @@ public class DataboardManager {
 			financeControlSum.setReturnTotalAmt(repayAmt);//回款总金额
 			financeControlSum.setFinanceControlDate(LocalDateTime.now());//金融监控日期
 			//TODO 更新数据看板
+			databoardCusum.setCusumDate(LocalDateTime.now());
 			databoardCusumService.saveOrUpdate(databoardCusum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			financeControlSum.setFinanceControlDate(LocalDateTime.now());
 			financeControlService.saveOrUpdate(financeControlSum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		} catch (Exception e) {
 			log.info("还款成功后更新看板数据异常{}",e);
@@ -392,7 +396,7 @@ public class DataboardManager {
 		QueryFeeReqDto queryFeeReqDto = new QueryFeeReqDto();
 		queryFeeReqDto.setBlingSrcType("M");
 		queryFeeReqDto.setBlingSrcId(merchantId);
-		queryFeeReqDto.setType("01");
+		queryFeeReqDto.setType(type);
 		R feeResult = txnBaseFeign.feeQuery(queryFeeReqDto);
 		if(feeResult.isFail() || null == feeResult.getData()){
 			log.info("查询商户费率失败");
@@ -409,6 +413,7 @@ public class DataboardManager {
 	 * 判断商户当日有无数据
 	 */
 	public DataboardMchDetail mchDetailExist(String merchantId){
+		log.info("判断商户当日有无数据");
 		DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 		//查询当日商户交易看板数据
 		QueryWrapper mchWq = new QueryWrapper();
