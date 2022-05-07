@@ -361,7 +361,7 @@ public interface WoopayOrderFeign {
 	/**
 	 * 更新看板数据
 	 */
-	@PostMapping("/databoardcusum/saveOrUpdate")
+	@PostMapping("/databoard/saveOrUpdate")
 	R saveDataBoard(@RequestBody DataboradUpdateReqDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
 
 }
