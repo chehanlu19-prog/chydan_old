@@ -91,11 +91,9 @@ public class DataboardManager {
 				databoardCusum.setCusumTotalCustNum(1);//累计全平台下单人数
 			}
 
-			//全额付订单
-			if(BizTypeEnum.ALL.getCode().equals(orderLogPay.getBizType())){
-				databoardCusum.setCusumTotalOrderNum(1);//累计全平台订单数
-				databoardCusum.setCusumTotalGmv(orderLogPay.getOrderSumAmt());//累计全平台交易总金额
-			}
+			databoardCusum.setCusumTotalOrderNum(1);//累计全平台订单数
+			databoardCusum.setCusumTotalGmv(orderLogPay.getOrderSumAmt());//累计全平台交易总金额
+
 			//分期付订单
 			if(BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				//累计看板
@@ -239,7 +237,7 @@ public class DataboardManager {
 					log.info("该订单为父订单");
 					databoardTrx.setBalpmtOrderNum(1);//尾款订单数
 					//查询该客户是当日还款首次
-					List<OrderLogPay> custFirstRepay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.REPAY.getCode(),null,orderLogPay.getOrderId());
+					List<OrderLogPay> custFirstRepay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.REPAY.getCode(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),orderLogPay.getOrderId());
 					if(custFirstRepay.isEmpty()){
 						log.info("查询该客户今日首次还款失败");
 						return;
@@ -374,6 +372,7 @@ public class DataboardManager {
 					if(null != mchDetailExist){
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
+					mchDetail.setMchDetailDate(LocalDateTime.now());
 					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 				}
 			}

@@ -78,7 +78,7 @@
 			<if test="databoardMchDetail.mchOvdOrderAmt!=null and databoardMchDetail.mchOvdOrderAmt !=''">
 				mch_ovd_order_amt = mch_ovd_order_amt + #{databoardMchDetail.mchOvdOrderAmt,jdbcType=DECIMAL},
 			</if>
-			mch_detail_date = #{databoardMchDetail.mchDetailDate,jdbcType=DATE}
+			1=1
 		</set>
 		where mch_detail_date = #{nowDate,jdbcType=DATE} and
 			  merchant_id = #{databoardMchDetail.merchantId,jdbcType=VARCHAR}

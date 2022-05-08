@@ -73,7 +73,7 @@
 			<if test="databoardTrx.newCustOrderNum!=null and databoardTrx.newCustOrderNum !=''">
 				new_cust_order_num = new_cust_order_num + #{databoardTrx.newCustOrderNum,jdbcType=INTEGER},
 			</if>
-			trx_date = #{databoardTrx.trxDate,jdbcType=DATE}
+			1=1
 		</set>
 		where trx_date = #{nowDate,jdbcType=DATE}
 	</update>

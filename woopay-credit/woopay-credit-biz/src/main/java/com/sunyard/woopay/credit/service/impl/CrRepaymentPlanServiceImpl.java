@@ -22,7 +22,9 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
+import com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -100,6 +102,11 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	@Override
 	public List<CollectionPo> ovd6days() {
 		return baseMapper.ovd6days();
+	}
+
+	@Override
+	public Page<OverdueDetailQueryRespDto> overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
+		return baseMapper.overdueDetail(page,overdueDetailQueryReqDto);
 	}
 
 }
