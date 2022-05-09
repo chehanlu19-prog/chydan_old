@@ -7,7 +7,11 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.po.CusumQueryReqDto;
 import com.sunyard.woopay.data.po.TrxQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
+import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
+import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDetailReqDto;
+import com.sunyard.woopay.service.order.manager.DataboardFinanceControlManager;
 import com.sunyard.woopay.service.order.manager.DataboardManager;
+import com.sunyard.woopay.service.order.manager.DataboardMchDetailManager;
 import com.sunyard.woopay.service.order.service.DataboardCusumService;
 import com.sunyard.woopay.service.order.service.DataboardTrxService;
 import io.swagger.annotations.Api;
@@ -24,13 +28,17 @@ import org.springframework.web.bind.annotation.*;
  **/
 @RestController
 @AllArgsConstructor
-@RequestMapping("/databoard" )
+@RequestMapping("/databoard")
 @Api(value = "databoard", tags = "数据看板管理")
 @Slf4j
 public class DataboardController {
 
 	@Autowired
 	private DataboardManager databoardManager;
+	@Autowired
+	private DataboardMchDetailManager databoardMchDetailManager;
+	@Autowired
+	private DataboardFinanceControlManager financeControlManager;
 
 	@Autowired
 	private DataboardCusumService databoardCusumService;
@@ -43,7 +51,7 @@ public class DataboardController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "保存或更新看板数据", notes = "保存或更新看板数据")
-	@PostMapping( value = "/saveOrUpdate" )
+	@PostMapping(value = "/saveOrUpdate")
 	public R saveOrUpdateDataBoard(@RequestBody DataboradUpdateReqDto req) {
 		log.info("保存或更新看板数据请求参数:{}", JSON.toJSON(req));
 		return databoardManager.saveOrUpdateDataBoard(req);
@@ -54,10 +62,10 @@ public class DataboardController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "累计看板查询", notes = "累计看板查询")
-	@GetMapping( value = "/cusum/query" )
+	@GetMapping(value = "/cusum/query")
 	public R cusumQuery(Page page, CusumQueryReqDto req) {
 		log.info("累计看板查询请求参数:{}", JSON.toJSON(req));
-		return R.ok(databoardCusumService.cusumQuery(page,req));
+		return R.ok(databoardCusumService.cusumQuery(page, req));
 	}
 
 	/**
@@ -65,10 +73,47 @@ public class DataboardController {
 	 */
 	@Inner(value = false)
 	@ApiOperation(value = "交易看板查询", notes = "交易看板查询")
-	@GetMapping( value = "/trx/query" )
+	@GetMapping(value = "/trx/query")
 	public R cusumQuery(Page page, TrxQueryReqDto req) {
 		log.info("交易看板查询请求参数:{}", JSON.toJSON(req));
-		return R.ok(databoardTrxService.trxQuery(page,req));
+		return R.ok(databoardTrxService.trxQuery(page, req));
+	}
+
+	/**
+	 * 商户明细看板列表查询
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
+	@GetMapping("/mchDetail/query")
+//	@PreAuthorize("@pms.hasPermission('databoard_mchDetail_query')")
+	public R queryMchDetail(QueryDataBoardMchDetailReqDto req) {
+		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
+		return R.ok(databoardMchDetailManager.queryMchDetail(req));
+	}
+
+	/**
+	 * 商户资产看板
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
+	@GetMapping("/mchAssets/query")
+//	@PreAuthorize("@pms.hasPermission('databoard_mchAssets_query')")
+	public R queryMchAssets(QueryDataBoardMchDetailReqDto req) {
+		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
+		return R.ok(databoardMchDetailManager.queryMchAssets(req));
+	}
+
+
+	/**
+	 * 金融监控看板列表查询
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "金融监控看板列表查询", notes = "金融监控看板列表查询")
+	@GetMapping("/financeControl/query")
+//	@PreAuthorize("@pms.hasPermission('databoard_financeControl_query')")
+	public R queryFinanceControl(QueryDataBoardFinanceReqDto req) {
+		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
+		return R.ok(financeControlManager.queryFinanceControl(req));
 	}
 
 }

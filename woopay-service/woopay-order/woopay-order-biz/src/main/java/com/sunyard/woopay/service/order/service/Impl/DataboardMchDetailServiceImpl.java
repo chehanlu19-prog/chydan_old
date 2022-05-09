@@ -18,10 +18,18 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto;
 import com.sunyard.woopay.data.entity.DataboardMchDetail;
 import com.sunyard.woopay.data.mapper.DataboardMchDetailMapper;
+import com.sunyard.woopay.data.po.order.board.QueryDataBoardMchDetailPo;
+import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDetailReqDto;
 import com.sunyard.woopay.service.order.service.DataboardMchDetailService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 商户明细看板
@@ -32,16 +40,43 @@ import org.springframework.stereotype.Service;
 @Service
 public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetailMapper, DataboardMchDetail> implements DataboardMchDetailService {
 
+	@Autowired
+	private DataboardMchDetailMapper databoardMchDetailMapper;
+
 	@Override
 	public int saveOrUpdate(DataboardMchDetail databoardMchDetail, String nowDate) {
 		QueryWrapper mdWq = new QueryWrapper();
-		mdWq.eq("merchant_id",databoardMchDetail.getMerchantId());
-		mdWq.eq("mch_detail_date",nowDate);
+		mdWq.eq("merchant_id", databoardMchDetail.getMerchantId());
+		mdWq.eq("mch_detail_date", nowDate);
 		DataboardMchDetail mchDetail = baseMapper.selectOne(mdWq);
-		if(null == mchDetail){
+		if (null == mchDetail) {
 			return baseMapper.insert(databoardMchDetail);
-		}else{
-			return baseMapper.updateMchDetail(databoardMchDetail,nowDate);
+		} else {
+			return baseMapper.updateMchDetail(databoardMchDetail, nowDate);
 		}
+	}
+
+	/**
+	 * 查询商户明细看板
+	 * @param reqDto
+	 * @return
+	 */
+	@Override
+	public List<QueryMchDetailRespDto> queryMchDetail(QueryDataBoardMchDetailReqDto reqDto) {
+		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
+		BeanUtils.copyProperties(reqDto, po);
+		return databoardMchDetailMapper.queryMchDetail(po);
+	}
+
+	/**
+	 * 查询商户资产看板
+	 * @param reqDto
+	 * @return
+	 */
+	@Override
+	public List<QueryMchAssetsRespDto> queryMchAssets(QueryDataBoardMchDetailReqDto reqDto) {
+		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
+		BeanUtils.copyProperties(reqDto, po);
+		return databoardMchDetailMapper.queryMchAssets(po);
 	}
 }

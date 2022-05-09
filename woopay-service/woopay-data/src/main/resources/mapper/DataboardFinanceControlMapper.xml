@@ -86,4 +86,28 @@
 		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
 	</update>
 
+    <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto">
+        <result property="onLoanAmt" column="onLoanAmt"/>
+        <result property="earlyclearRate" column="earlyclearRate"/>
+        <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>
+        <result property="financeControlDate" column="finance_control_date"/>
+    </resultMap>
+	<select id="queryFinanceControl" resultMap="queryMap">
+		select var.*,c.cusum_earlyclear_num/c.cusum_order_num as cusumEarlyclearRate from(select
+		d.funder_id,d.funder_name,d.loan_total_amt,d.return_total_amt,(d.loan_total_amt-d.return_total_amt-d.refund_total_amt)
+		as onLoanAmt,d.prepay_order_num,d.prepay_cust_num,d.today_earlyclear_num/t.pay_order_num as earlyclearRate,
+		d.ovd_order_num,d.ovd_cust_num,d.ovd_total_amt,d.ovd_repay_order_num,d.ovd_repay_cust_num,d.ovd_repay_amt,d.finance_control_date
+		from databoard_finance_control d LEFT JOIN databoard_trx t on d.finance_control_date = t.trx_date) var
+		LEFT JOIN databoard_cusum c on var.finance_control_date = c.cusum_date
+		where 1 = 1
+		<if test="queryData.funderId != null and queryData.funderId !='' ">
+			and var.funder_id = #{queryData.funderId}
+		</if>
+		<if test="queryData.funderName != null and queryData.funderName !='' ">
+			and var.funder_name = #{queryData.funderName}
+		</if>
+		<if test="queryData.financeControlDate != null and queryData.financeControlDate !='' ">
+			and DATE_FORMAT(var.finance_control_date, '%Y-%m-%d') = #{queryData.financeControlDate}
+		</if>
+	</select>
 </mapper>
