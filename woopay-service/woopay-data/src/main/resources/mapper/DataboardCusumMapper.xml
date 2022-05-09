@@ -43,23 +43,50 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
-	<insert id="updateCusum" parameterType="com.sunyard.woopay.data.entity.DataboardCusum">
+	<update id="updateCusum" parameterType="com.sunyard.woopay.data.entity.DataboardCusum">
 		update databoard_cusum
 		<set>
-			cusum_order_num = cusum_order_num + #{databoardCusum.cusumOrderNum,jdbcType=INTEGER},
-			cusum_cust_num = cusum_cust_num + #{databoardCusum.cusumCustNum,jdbcType=INTEGER},
-			cusum_credit_succ_num = cusum_credit_succ_num + #{databoardCusum.cusumCreditSuccNum,jdbcType=INTEGER},
-			cusum_gmv = cusum_gmv + #{databoardCusum.cusumGmv,jdbcType=DECIMAL},
-			cusum_contractor_num = cusum_contractor_num + #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
-			cusum_ovd_order_num = #{databoardCusum.cusumOvdOrderNum,jdbcType=INTEGER},
-			cusum_def_cust_num = #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
-			cusum_earlyclear_num = cusum_earlyclear_num + #{databoardCusum.cusumEarlyclearNum,jdbcType=INTEGER},
-			today_ovd_order_num = #{databoardCusum.todayOvdOrderNum,jdbcType=INTEGER},
-			cusum_service_fee = cusum_service_fee + #{databoardCusum.cusumServiceFee,jdbcType=DECIMAL},
-			cusum_total_order_num = cusum_total_order_num + #{databoardCusum.cusumTotalOrderNum,jdbcType=INTEGER},
-			cusum_total_cust_num = cusum_total_cust_num + #{databoardCusum.cusumTotalCustNum,jdbcType=INTEGER},
-			cusum_total_gmv = cusum_total_gmv + #{databoardCusum.cusumTotalGmv,jdbcType=DECIMAL}
+			<if test="databoardCusum.cusumOrderNum!=null and databoardCusum.cusumOrderNum !=''">
+				cusum_order_num = cusum_order_num + #{databoardCusum.cusumOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumCustNum!=null and databoardCusum.cusumCustNum !=''">
+				cusum_cust_num = cusum_cust_num + #{databoardCusum.cusumCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumCreditSuccNum!=null and databoardCusum.cusumCreditSuccNum !=''">
+				cusum_credit_succ_num = cusum_credit_succ_num + #{databoardCusum.cusumCreditSuccNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumContractorNum!=null and databoardCusum.cusumContractorNum !=''">
+				cusum_contractor_num = cusum_contractor_num + #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumOvdOrderNum!=null and databoardCusum.cusumOvdOrderNum !=''">
+				cusum_ovd_order_num = #{databoardCusum.cusumOvdOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumDefCustNum!=null and databoardCusum.cusumDefCustNum !=''">
+				cusum_def_cust_num = #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumEarlyclearNum!=null and databoardCusum.cusumEarlyclearNum !=''">
+				cusum_earlyclear_num = cusum_earlyclear_num + #{databoardCusum.cusumEarlyclearNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.todayOvdOrderNum!=null and databoardCusum.todayOvdOrderNum !=''">
+				today_ovd_order_num = #{databoardCusum.todayOvdOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumServiceFee!=null and databoardCusum.cusumServiceFee !=''">
+				cusum_service_fee = cusum_service_fee + #{databoardCusum.cusumServiceFee,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardCusum.cusumTotalOrderNum!=null and databoardCusum.cusumTotalOrderNum !=''">
+				cusum_total_order_num = cusum_total_order_num + #{databoardCusum.cusumTotalOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumTotalCustNum!=null and databoardCusum.cusumTotalCustNum !=''">
+				cusum_total_cust_num = cusum_total_cust_num + #{databoardCusum.cusumTotalCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumTotalGmv!=null and databoardCusum.cusumTotalGmv !=''">
+				cusum_total_gmv = cusum_total_gmv + #{databoardCusum.cusumTotalGmv,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardCusum.cusumGmv!=null and databoardCusum.cusumGmv !=''">
+				cusum_gmv = cusum_gmv + #{databoardCusum.cusumGmv,jdbcType=DECIMAL},
+			</if>
+			1=1
 		</set>
 		where cusum_date = #{nowDate,jdbcType=DATE}
-	</insert>
+	</update>
 </mapper>

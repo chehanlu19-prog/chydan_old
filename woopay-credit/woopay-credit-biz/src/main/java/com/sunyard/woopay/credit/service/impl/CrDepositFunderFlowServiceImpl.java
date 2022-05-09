@@ -24,6 +24,7 @@ import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -34,6 +35,7 @@ import java.time.LocalDate;
  * @author pigx code generator
  * @date 2022-04-28 10:32:42
  */
+@Slf4j
 @Service
 public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderFlowMapper, CrDepositFunderFlow> implements CrDepositFunderFlowService {
 

@@ -23,25 +23,21 @@
 
 <mapper namespace="com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper">
 
-  <resultMap id="crDepositFunderFlowMap" type="com.sunyard.woopay.credit.entity.CrDepositFunderFlow">
-                  <id property="id" column="id"/>
-                        <result property="funderId" column="funder_id"/>
-                        <result property="funderName" column="funder_name"/>
-                        <result property="changedTime" column="changed_time"/>
-                        <result property="noticeType" column="notice_type"/>
-                        <result property="depositRatio" column="deposit_ratio"/>
-                        <result property="totalDeposit" column="total_deposit"/>
-                        <result property="usableAmt" column="usable_amt"/>
-                        <result property="frozenAmt" column="frozen_amt"/>
-                        <result property="changeUsableAmt" column="change_usable_amt"/>
-                        <result property="changeFrozenAmt" column="change_frozen_amt"/>
-                        <result property="orderId" column="order_id"/>
-                        <result property="repayPlanList" column="repay_plan_list"/>
-                        <result property="createdTime" column="created_time"/>
-                        <result property="updatedTime" column="updated_time"/>
-                        <result property="reserve1" column="reserve1"/>
-                        <result property="reserve2" column="reserve2"/>
-                        <result property="reserve3" column="reserve3"/>
-                        <result property="reserve4" column="reserve4"/>
-            </resultMap>
+	<resultMap id="crDepositFunderFlowMap" type="com.sunyard.woopay.credit.entity.CrDepositFunderFlow">
+		<id property="id" column="id"/>
+		<result property="funderId" column="funder_id"/>
+		<result property="funderName" column="funder_name"/>
+		<result property="changedTime" column="changed_time"/>
+		<result property="operator" column="operator"/>
+		<result property="noticeType" column="notice_type"/>
+		<result property="depositRatio" column="deposit_ratio"/>
+		<result property="usableAmt" column="usable_amt"/>
+		<result property="frozenAmt" column="frozen_amt"/>
+		<result property="changeUsableAmt" column="change_usable_amt"/>
+		<result property="changeFrozenAmt" column="change_frozen_amt"/>
+		<result property="orderId" column="order_id"/>
+		<result property="repayPlanList" column="repay_plan_list"/>
+		<result property="createdTime" column="created_time"/>
+		<result property="updatedTime" column="updated_time"/>
+	</resultMap>
 </mapper>

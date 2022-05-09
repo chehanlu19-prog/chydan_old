@@ -430,9 +430,11 @@ public class RepaymentPlanManage {
 				}
 				for(CrRepaymentPlan repaymentPlan:repaymentPlanList){
 					if(repaymentPlan.getOverdueDay() > 0){//逾期
+						log.info("该订单有逾期还款计划");
 						earlyRepayRespDto.setIsAdvanceCleanOrder(false);//提前清账订单
 					}
 					if(!CreditRepayStatusEnum.REPAY_SUCCESS.getCode().equals(repaymentPlan.getRepayStatus())){//未还款
+						log.info("该订单有未还款的还款计划");
 						earlyRepayRespDto.setIsAdvanceCleanOrder(false);//提前清账订单
 					}
 				}
