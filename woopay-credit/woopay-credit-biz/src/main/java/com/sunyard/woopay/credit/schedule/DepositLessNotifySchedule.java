@@ -50,7 +50,10 @@ public class DepositLessNotifySchedule {
 		messageNotifyRequestDto.setEventId("EventId_00018");
 		//判断达到阈值
 		for (CrDepositFunderInfo crDepositFunderInfo : crDepositFunderInfos) {
-			if (crDepositFunderInfo.getTotalAmt().intValue() < depositNum) {
+			/*- 当可取保证金余额 ＜ 可用金额下限 时
+			- 可取保证金金额 = 可用金额X - [ ∑单订单未偿金额AR * （1-拆蛋出资比例r%）]*/
+			//目前暂定我们可用金额少于阈值
+			if (crDepositFunderInfo.getUsableAmt().intValue() < depositNum) {
 				requestJson.put("funderName", crDepositFunderInfo.getFunderName());
 				requestJson.put("totalAmt", crDepositFunderInfo.getTotalAmt().intValue());
 				log.info("保证金不足通知邮件参数:{}", requestJson);

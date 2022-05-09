@@ -120,8 +120,9 @@ public class DepositChangeNotifyManager {
 			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg("通知类型不在枚举值中,请核对或者联系拆蛋");
 
-			 addLogInfo(reqDto,resultRespDto,InvokeTypeEnum.INVOKE_FAILD.getCode(),RespCode.WRONG_PARAM.getCode(),RespCode.WRONG_PARAM.getMsg());
+			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg());
 
+			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
 			return ApiRespDto.fail(RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg()).build(resultRespDto);
 		}
 		//根据通知类型判断是否字段必填
@@ -156,8 +157,8 @@ public class DepositChangeNotifyManager {
 			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg(judgeRes);
 
-		 addLogInfo(reqDto,resultRespDto,InvokeTypeEnum.INVOKE_FAILD.getCode(),RespCode.MISS_REQUIRED_PARAM.getCode(),RespCode.MISS_REQUIRED_PARAM.getMsg());
-
+			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.MISS_REQUIRED_PARAM.getCode(), RespCode.MISS_REQUIRED_PARAM.getMsg());
+			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
 			return ApiRespDto.fail(RespCode.MISS_REQUIRED_PARAM.getCode(), RespCode.MISS_REQUIRED_PARAM.getMsg()).build(resultRespDto);
 		}
 		//根据sourceId拿到资方名称
@@ -166,12 +167,15 @@ public class DepositChangeNotifyManager {
 		if (coreOrganResultDtoR == null) {
 			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg("查无该sourceId对应的资方信息,请联系拆蛋平台");
-			if (coreOrganResultDtoR.isFail()) {
-				resultRespDto.setResultMsg("查无该sourceId对应的资方信息,错误信息:" + coreOrganResultDtoR.getMsg() + "请联系拆蛋平台");
-			}
 			//添加日志
 			boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 
+			return ApiRespDto.fail(RespCode.FAIL.getCode(), RespCode.FAIL.getMsg()).build(resultRespDto);
+		} else if (coreOrganResultDtoR.isFail()) {
+			resultRespDto.setResultMsg("查无该sourceId对应的资方信息,错误信息:" + coreOrganResultDtoR.getMsg() + "请联系拆蛋平台");
+			//添加日志
+			boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
 			return ApiRespDto.fail(RespCode.FAIL.getCode(), RespCode.FAIL.getMsg()).build(resultRespDto);
 		}
 		//保存到数据库
@@ -200,15 +204,15 @@ public class DepositChangeNotifyManager {
 			crDepositFunderInfo.setFunderName(funderName);
 			crDepositFunderInfo.setUsableAmt(new BigDecimal(usableAmt));
 			crDepositFunderInfo.setFrozenAmt(new BigDecimal(frozenAmt));
-			crDepositFunderInfo.setTotalAmt(new BigDecimal(Double.parseDouble(usableAmt) + Double.parseDouble(frozenAmt)));
+			crDepositFunderInfo.setTotalAmt(BigDecimal.valueOf(Double.parseDouble(usableAmt) + Double.parseDouble(frozenAmt)));
 			int i = crDepositFunderInfoService.updateByFunderId(crDepositFunderInfo);
 			if (i > 0) {
 				log.info("保证金通知,修改保证金资方统计信息表成功,{}", crDepositFunderFlow);
 				resultRespDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
 				resultRespDto.setResultMsg("保证金通知成功");
 				//添加日志
-				boolean b = addLogInfo(reqDto,resultRespDto,InvokeTypeEnum.INVOKE_SUCC.getCode(),RespCode.SUCCESS.getCode(),RespCode.SUCCESS.getMsg());
-
+				boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_SUCC.getCode(), RespCode.SUCCESS.getCode(), RespCode.SUCCESS.getMsg());
+				log.info("保证金通知成功,流程结束");
 				return ApiRespDto.success().build(resultRespDto);
 			}
 		}
@@ -218,8 +222,8 @@ public class DepositChangeNotifyManager {
 		resultRespDto.setResultMsg("保证金通知失败");
 		respDto.build(resultRespDto);
 		//添加日志
-		boolean b= addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
-
+		boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+		log.info("保证金通知失败,流程结束");
 		return respDto;
 
 
@@ -228,8 +232,8 @@ public class DepositChangeNotifyManager {
 	/**
 	 * 根据通知类型判断必填字段是否填了
 	 *
-	 * @param notifyType
-	 * @param map
+	 * @param notifyType 通知类型
+	 * @param map 必填参数
 	 * @return
 	 */
 	private String judgeByNotifyType(String notifyType, Map<String, String> map) {
@@ -238,8 +242,9 @@ public class DepositChangeNotifyManager {
 		resMsg.append("通知类型为:" + notifyType + "时");
 		for (String key : map.keySet()) {
 			//System.out.println("key= "+key + " and value= " + map.get(key));
+			//还款计划判断list的长度是否为0
 			if ("repayPlanList".equals(key)) {
-				if ( "0".equals(map.get(key))){
+				if ("0".equals(map.get(key))) {
 					resMsg.append("," + "参数:" + key + "必填");
 					flag = false;
 				}
@@ -291,25 +296,22 @@ public class DepositChangeNotifyManager {
 		}
 		crCustomerOperateLog.setHeadInfo(reqDto.getSourceId());
 		R<CoreOrganResultDto> coreOrganResultDtoR = queryFunderInfo(reqDto.getSourceId());
-		if (coreOrganResultDtoR == null) {
-			//这里暂时可以先写固定值,资方一旦多了，这里就可能有bug
-			crCustomerOperateLog.setInvokeDrctn(InvokeTypeEnum.FUSHEN_TO_CHYDAN.getCode());
-		} else {
-			crCustomerOperateLog.setInvokeDrctn(InvokeTypeEnum.FUSHEN_TO_CHYDAN.getCode());
-		}
+		//这里暂时可以先写固定值,资方一旦多了，这里就可能有bug
+		crCustomerOperateLog.setInvokeDrctn(InvokeTypeEnum.FUSHEN_TO_CHYDAN.getCode());
+
 		DepositNotifyReqDto content = reqDto.getContent();
-		JSONObject reqInfo = (JSONObject)JSON.toJSON(content);
+		JSONObject reqInfo = (JSONObject) JSON.toJSON(content);
 		crCustomerOperateLog.setReqInfo(reqInfo);
-		JSONObject respInfoJson = (JSONObject)JSONObject.toJSON(respInfo);
+		JSONObject respInfoJson = (JSONObject) JSONObject.toJSON(respInfo);
 		crCustomerOperateLog.setRespInfo(respInfoJson);
 		crCustomerOperateLog.setInvokeStatus(invokeStatus);
 		crCustomerOperateLog.setRespCode(respCode);
 		crCustomerOperateLog.setRespMsg(respMsg);
 		boolean save = crCustomerOperateLogService.save(crCustomerOperateLog);
 		if (save) {
-			log.info("保证金通知,保存crCustmoerOperateLog日志成功,{}", crCustomerOperateLog);
+			log.info("保证金通知,保存crCustomerOperateLog日志成功,{}", crCustomerOperateLog);
 		} else {
-			log.info("保证金通知,保存crCustmoerOperateLog日志失败,{}", crCustomerOperateLog);
+			log.info("保证金通知,保存crCustomerOperateLog日志失败,{}", crCustomerOperateLog);
 		}
 		return save;
 	}
