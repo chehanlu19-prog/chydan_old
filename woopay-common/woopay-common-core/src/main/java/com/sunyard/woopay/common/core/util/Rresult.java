@@ -19,7 +19,6 @@
 
 package com.sunyard.woopay.common.core.util;
 
-import com.sunyard.woopay.common.core.constant.CommonConstants;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
@@ -62,9 +61,9 @@ public class Rresult<T> implements Serializable {
 	 */
 	public boolean isSuccess() {
 		if (code.equals("SUCCESS")) {
-			return false;
-		} else {
 			return true;
+		} else {
+			return false;
 		}
 	}
 

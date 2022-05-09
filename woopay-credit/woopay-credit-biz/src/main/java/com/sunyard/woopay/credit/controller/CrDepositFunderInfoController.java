@@ -24,11 +24,13 @@ import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import groovy.util.logging.Slf4j;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,6 +50,9 @@ import java.util.List;
 public class CrDepositFunderInfoController {
 
 	private final CrDepositFunderInfoService crDepositFunderInfoService;
+
+	@Autowired
+	private final DepositFunderInfoManager depositFunderInfoManager;
 
 	/**
 	 * 分页查询
@@ -128,7 +133,7 @@ public class CrDepositFunderInfoController {
 	 */
 	@ResponseExcel
 	@GetMapping("/export")
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderinfo_export')")
+	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_export')")
 	public List<CrDepositFunderInfo> export(CrDepositFunderInfo crDepositFunderInfo) {
 		return crDepositFunderInfoService.list(Wrappers.query(crDepositFunderInfo));
 	}
@@ -142,7 +147,19 @@ public class CrDepositFunderInfoController {
 	@GetMapping("/funderStatistics")
 	public Rresult queryAll() {
 
-		return Rresult.ok(crDepositFunderInfoService.queryAll(),"查询成功");
+		return Rresult.ok(crDepositFunderInfoService.queryAll(), "查询成功");
+	}
+
+	/**
+	 * 保证金汇总，总金额，可用金额，冻结金额
+	 *
+	 * @return
+	 */
+	//@Inner(value = false)
+	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
+	@GetMapping("/funderTotal")
+	public Rresult queryDepositAll() {
+		return Rresult.ok(depositFunderInfoManager.queryTotalDeposit(), "查询成功");
 	}
 
 }
