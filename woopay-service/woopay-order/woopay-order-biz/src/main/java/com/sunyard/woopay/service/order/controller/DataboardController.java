@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * @description:
+ * @description:数据看板管理
  * @author: ali.lv
  * @create: 2022/5/6 5:48 下午
  **/

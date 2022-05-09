@@ -25,6 +25,8 @@ import com.sunyard.woopay.data.po.TrxQueryRespPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 交易看板
  *
@@ -36,6 +38,6 @@ public interface DataboardTrxMapper extends WoopayBaseMapper<DataboardTrx> {
 
 	int updateTrx(@Param("databoardTrx") DataboardTrx databoardTrx,@Param("nowDate") String nowDate);
 
-	Page<TrxQueryRespPo> trxQuery(@Param("page") Page page, @Param("query") TrxQueryReqDto trxQueryReqDto);
+	List<TrxQueryRespPo> trxQuery(@Param("page") Page page, @Param("query") TrxQueryReqDto trxQueryReqDto);
 
 }
