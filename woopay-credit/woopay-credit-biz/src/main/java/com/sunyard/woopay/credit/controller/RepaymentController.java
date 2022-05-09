@@ -1,18 +1,17 @@
 package com.sunyard.woopay.credit.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.credit.dto.req.EarlyRepayReqDto;
-import com.sunyard.woopay.credit.dto.req.RefundReqDto;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.RepaymentPlanManage;
 import com.sunyard.woopay.credit.schedule.CompensateSchedule;
+import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -38,6 +37,9 @@ public class RepaymentController {
 
 	@Autowired
 	private CompensateSchedule compensateSchedule;
+
+	@Autowired
+	private CrRepaymentPlanService crRepaymentPlanService;
 
 	/**
 	 * 借据还款计划查询（外部）
@@ -121,6 +123,18 @@ public class RepaymentController {
 	public R earlyRepay(@RequestBody EarlyRepayReqDto reqDto) {
 		log.info("查询订单/还款计划是否提前还款入参:{}", reqDto);
 		return repaymentManage.earlyRepay(reqDto);
+	}
+
+	/**
+	 * 前端查询逾期明细
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "前端查询逾期明细", notes = "前端查询逾期明细")
+	@GetMapping(value = "/repayment/overdueDetail/query")
+	public R overdueDetailQuery(Page page, OverdueDetailQueryReqDto reqDto) {
+		log.info("前端查询逾期明细入参:{}", reqDto);
+		return R.ok(crRepaymentPlanService.overdueDetail(page,reqDto));
 	}
 
 	@Inner(value = false)

@@ -19,6 +19,7 @@ import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.CoreOrganQueryDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
+import com.sunyard.woopay.service.order.dto.req.MchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.service.*;
 import lombok.AllArgsConstructor;
@@ -90,11 +91,9 @@ public class DataboardManager {
 				databoardCusum.setCusumTotalCustNum(1);//累计全平台下单人数
 			}
 
-			//全额付订单
-			if(BizTypeEnum.ALL.getCode().equals(orderLogPay.getBizType())){
-				databoardCusum.setCusumTotalOrderNum(1);//累计全平台订单数
-				databoardCusum.setCusumTotalGmv(orderLogPay.getOrderSumAmt());//累计全平台交易总金额
-			}
+			databoardCusum.setCusumTotalOrderNum(1);//累计全平台订单数
+			databoardCusum.setCusumTotalGmv(orderLogPay.getOrderSumAmt());//累计全平台交易总金额
+
 			//分期付订单
 			if(BizTypeEnum.STAGE.getCode().equals(orderLogPay.getBizType())){
 				//累计看板
@@ -158,7 +157,7 @@ public class DataboardManager {
 				financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 
 				//更新商户交易看板
-				DataboardMchDetail mchDetailExist = mchDetailExist(orderLogPay.getMerchantId());
+				MchDetailRespDto mchDetailExist = mchDetailExist(orderLogPay.getMerchantId());
 				if(null != mchDetailExist){
 					BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 				}
@@ -238,7 +237,7 @@ public class DataboardManager {
 					log.info("该订单为父订单");
 					databoardTrx.setBalpmtOrderNum(1);//尾款订单数
 					//查询该客户是当日还款首次
-					List<OrderLogPay> custFirstRepay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.REPAY.getCode(),null,orderLogPay.getOrderId());
+					List<OrderLogPay> custFirstRepay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.REPAY.getCode(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),orderLogPay.getOrderId());
 					if(custFirstRepay.isEmpty()){
 						log.info("查询该客户今日首次还款失败");
 						return;
@@ -263,11 +262,12 @@ public class DataboardManager {
 			earlyRepayReqDto.setRepayPlanList(repayPlanLists);
 			log.info("查询订单/还款计划是否提前还款入参{}",earlyRepayReqDto);
 			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto);
-			if(earlyRepayResult.isFail()){
+			if(earlyRepayResult.isFail() || null == earlyRepayResult.getData()){
 				log.info("查询订单/还款计划是否提前还款异常");
 				return;
 			}
-			EarlyRepayRespDto earlyRepayRespDto = new EarlyRepayRespDto();
+			log.info("查询订单/还款计划是否提前还款出参{}",earlyRepayResult.getData());
+			EarlyRepayRespDto earlyRepayRespDto = (EarlyRepayRespDto) earlyRepayResult.getData();
 
 			//该订单是提前清账订单
 			if(null != earlyRepayRespDto.getIsAdvanceCleanOrder() && earlyRepayRespDto.getIsAdvanceCleanOrder()){
@@ -326,14 +326,14 @@ public class DataboardManager {
 					log.info("该订单为父退款订单");
 					databoardTrx.setRefundTotalAmt(logRefund.getOrderSumAmt());//交易退款总金额
 					financeControl.setFunderId(logRefund.getFunderId());//资方编号
+					MchDetailRespDto mchDetailExist = mchDetailExist(logRefund.getMerchantId());
+					if(null != mchDetailExist){
+						BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
+					}
 					databoardMchDetail.setRefundTotalAmt(logRefund.getOrderSumAmt());//商户退款金额
 					databoardMchDetail.setRefundOrderNum(1);//商户退款订单数
 					databoardMchDetail.setMerchantId(logRefund.getMerchantId());//商户编号
 					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
-					DataboardMchDetail mchDetailExist = mchDetailExist(logRefund.getMerchantId());
-					if(null != mchDetailExist){
-						BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
-					}
 					databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					continue;
 				}
@@ -368,12 +368,11 @@ public class DataboardManager {
 			if(!req.getDataboardMchDetail().isEmpty()){
 				log.info("更新商户看板数据");
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
-					DataboardMchDetail mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
+					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					if(null != mchDetailExist){
-						mchDetailExist.setMchOvdOrderAmt(mchDetail.getMchOvdOrderAmt());//逾期6天未偿金额
-						mchDetailExist.setMchDetailDate(LocalDateTime.now());
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
+					mchDetail.setMchDetailDate(LocalDateTime.now());
 					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 				}
 			}
@@ -414,9 +413,9 @@ public class DataboardManager {
 	/**
 	 * 判断商户当日有无数据
 	 */
-	public DataboardMchDetail mchDetailExist(String merchantId){
+	public MchDetailRespDto mchDetailExist(String merchantId){
 		log.info("判断商户当日有无数据");
-		DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
+		MchDetailRespDto mchDetailRespDto = new MchDetailRespDto();
 		//查询当日商户交易看板数据
 		QueryWrapper mchWq = new QueryWrapper();
 		mchWq.eq("merchant_id",merchantId);
@@ -424,7 +423,7 @@ public class DataboardManager {
 		DataboardMchDetail todayMchDetail = databoardMchDetailService.getOne(mchWq);
 		if(null == todayMchDetail){
 			log.info("该商户还未有今日商户交易信息");
-			databoardMchDetail.setMerchantId(merchantId);
+			mchDetailRespDto.setMerchantId(merchantId);
 			//查询商户主体名称
 			CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
 			coreOrganQueryDto.setUserType(UserTypeEnum.MCH_TYPE.getCode());
@@ -437,15 +436,15 @@ public class DataboardManager {
 			}
 			CoreOrganResultDto coreOrganResultDto = organInfo.getData();
 			log.info("查询商户主体名称出参{}",coreOrganResultDto);
-			databoardMchDetail.setMerchantMainName(coreOrganResultDto.getUserName());//商户主体名称
+			mchDetailRespDto.setMerchantMainName(coreOrganResultDto.getUserName());//商户主体名称
 
 			String mchServicefee = serviceFee(merchantId,"01");
-			databoardMchDetail.setServiceFee(mchServicefee);//服务费费率
+			mchDetailRespDto.setServiceFee(mchServicefee);//服务费费率
 //			String mchRakebackfee = serviceFee(orderLogPay.getMerchantId(),"01");
 //			databoardMchDetail.setRakeBakeFee(mchRakebackfee); //返拥费率
-			databoardMchDetail.setRakeBakeFee("0"); //返佣费率
-			databoardMchDetail.setMerchantName(coreOrganResultDto.getOrganName());
+			mchDetailRespDto.setRakeBakeFee("0"); //返佣费率
+			mchDetailRespDto.setMerchantName(coreOrganResultDto.getOrganName());
 		}
-		return databoardMchDetail;
+		return mchDetailRespDto;
 	}
 }
