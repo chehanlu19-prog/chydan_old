@@ -130,7 +130,7 @@ public class CrDepositFunderFlowController {
 	 */
 	@ResponseExcel
 	@GetMapping("/export")
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_export')")
+	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_export')")
 	public List<CrDepositFunderFlow> export(CrDepositFunderFlow crDepositFunderFlow) {
 		return crDepositFunderFlowService.list(Wrappers.query(crDepositFunderFlow));
 	}
