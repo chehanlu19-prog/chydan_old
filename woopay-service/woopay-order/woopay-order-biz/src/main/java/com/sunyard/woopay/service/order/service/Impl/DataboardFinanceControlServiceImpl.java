@@ -28,6 +28,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -59,6 +60,9 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 	public List<FinanceControlQueryRespDto> queryFinanceControl(QueryDataBoardFinanceReqDto reqDto) {
 		QueryDataBoardFinancePo po = new QueryDataBoardFinancePo();
 		BeanUtils.copyProperties(reqDto, po);
+		if (reqDto.getFinanceControlDate() != null) {
+			po.setFinanceControlDate(reqDto.getFinanceControlDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+		}
 		return databoardFinanceControlMapper.queryFinanceControl(po);
 	}
 }

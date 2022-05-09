@@ -29,6 +29,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -58,6 +59,7 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 
 	/**
 	 * 查询商户明细看板
+	 *
 	 * @param reqDto
 	 * @return
 	 */
@@ -65,11 +67,15 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 	public List<QueryMchDetailRespDto> queryMchDetail(QueryDataBoardMchDetailReqDto reqDto) {
 		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
 		BeanUtils.copyProperties(reqDto, po);
+		if (reqDto.getMchDetailDate() != null) {
+			po.setMchDetailDate(reqDto.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+		}
 		return databoardMchDetailMapper.queryMchDetail(po);
 	}
 
 	/**
 	 * 查询商户资产看板
+	 *
 	 * @param reqDto
 	 * @return
 	 */
@@ -77,6 +83,9 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 	public List<QueryMchAssetsRespDto> queryMchAssets(QueryDataBoardMchDetailReqDto reqDto) {
 		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
 		BeanUtils.copyProperties(reqDto, po);
+		if (reqDto.getMchDetailDate() != null) {
+			po.setMchDetailDate(reqDto.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+		}
 		return databoardMchDetailMapper.queryMchAssets(po);
 	}
 }

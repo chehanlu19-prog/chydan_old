@@ -3,6 +3,9 @@ package com.sunyard.woopay.service.order.dto.req.order.borad;
 import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
 import io.swagger.annotations.ApiModel;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 
 /**
  * @version 1.0
@@ -17,7 +20,9 @@ public class QueryDataBoardMchDetailReqDto implements BaseReqContentDto {
 
 	private String merchantId;
 	private String merchantName;
-	private String mchDetailDate;
+
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	private LocalDate mchDetailDate;
 
 	@Override
 	public void validateParam() {
