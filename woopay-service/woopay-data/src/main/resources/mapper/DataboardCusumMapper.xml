@@ -89,4 +89,33 @@
 		</set>
 		where cusum_date = #{nowDate,jdbcType=DATE}
 	</update>
+
+	<resultMap id="CusumQueryMap" type="com.sunyard.woopay.data.po.CusumQueryRespPo">
+		<result property="cusumOrderNum" column="cusum_order_num"/>
+		<result property="cusumCustNum" column="cusum_cust_num"/>
+		<result property="cusumCreditSuccNum" column="cusum_credit_num"/>
+		<result property="cusumGmv" column="cusum_gmv"/>
+		<result property="cusumContractorNum" column="cusum_contractor_num"/>
+		<result property="cusumDefaultRate" column="cusumDefaultRate"/>
+		<result property="cusumDefCustNum" column="cusum_def_cust_num"/>
+		<result property="overdueOrderRate" column="overdueOrderRate"/>
+		<result property="cusumServiceFee" column="cusum_service_fee"/>
+		<result property="feeAverageRate" column="feeAverageRate"/>
+		<result property="cusumTotalOrderNum" column="cusum_total_order_num"/>
+		<result property="cusumTotalCustNum" column="cusum_total_cust_num"/>
+		<result property="cusumTotalGmv" column="cusum_total_gmv"/>
+		<result property="cusumDate" column="cusum_date"/>
+	</resultMap>
+
+	<select id="cusumQuery" resultMap="CusumQueryMap" parameterType="map">
+		select * ,Round(cusum_ovd_order_num/cusum_order_num,2) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,2) as overdueOrderRate,
+			   Round(cusum_service_fee/cusum_gmv,2) as feeAverageRate
+		from databoard_cusum
+		    <where>
+				1=1
+				<if test="query.cusumDate!=null and query.cusumDate !=''">
+					cusum_date=#{query.cusumDate,jdbcType=DATE}
+				</if>
+			</where>
+	</select>
 </mapper>

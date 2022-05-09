@@ -1,19 +1,21 @@
 package com.sunyard.woopay.service.order.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.data.po.CusumQueryReqDto;
+import com.sunyard.woopay.data.po.TrxQueryReqDto;
 import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.manager.DataboardManager;
+import com.sunyard.woopay.service.order.service.DataboardCusumService;
+import com.sunyard.woopay.service.order.service.DataboardTrxService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @description:
@@ -30,6 +32,12 @@ public class DataboardController {
 	@Autowired
 	private DataboardManager databoardManager;
 
+	@Autowired
+	private DataboardCusumService databoardCusumService;
+
+	@Autowired
+	private DataboardTrxService databoardTrxService;
+
 	/**
 	 * 保存或更新看板数据
 	 */
@@ -39,6 +47,28 @@ public class DataboardController {
 	public R saveOrUpdateDataBoard(@RequestBody DataboradUpdateReqDto req) {
 		log.info("保存或更新看板数据请求参数:{}", JSON.toJSON(req));
 		return databoardManager.saveOrUpdateDataBoard(req);
+	}
+
+	/**
+	 * 累计看板查询
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "累计看板查询", notes = "累计看板查询")
+	@GetMapping( value = "/cusum/query" )
+	public R cusumQuery(Page page, CusumQueryReqDto req) {
+		log.info("累计看板查询请求参数:{}", JSON.toJSON(req));
+		return R.ok(databoardCusumService.cusumQuery(page,req));
+	}
+
+	/**
+	 * 交易看板查询
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "交易看板查询", notes = "交易看板查询")
+	@GetMapping( value = "/trx/query" )
+	public R cusumQuery(Page page, TrxQueryReqDto req) {
+		log.info("交易看板查询请求参数:{}", JSON.toJSON(req));
+		return R.ok(databoardTrxService.trxQuery(page,req));
 	}
 
 }

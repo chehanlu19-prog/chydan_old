@@ -41,6 +41,9 @@
                         <result property="storeMovepinNum" column="store_movepin_num"/>
                         <result property="mchOvdOrderAmt" column="mch_ovd_order_amt"/>
 	  					<result property="mchDetailDate" column="mch_detail_date"/>
+	  					<result property="usableQuota" column="usable_quota"/>
+	  					<result property="defaultQuota" column="default_quota"/>
+	 	 				<result property="invalidTime" column="invalid_time"/>
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
@@ -77,6 +80,16 @@
 			</if>
 			<if test="databoardMchDetail.mchOvdOrderAmt!=null and databoardMchDetail.mchOvdOrderAmt !=''">
 				mch_ovd_order_amt = mch_ovd_order_amt + #{databoardMchDetail.mchOvdOrderAmt,jdbcType=DECIMAL},
+			</if>
+
+			<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
+				usable_quota = usable_quota + #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardMchDetail.defaultQuota!=null and databoardMchDetail.defaultQuota !=''">
+				default_quota = default_quota + #{databoardMchDetail.defaultQuota,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardMchDetail.invalidTime!=null and databoardMchDetail.invalidTime !=''">
+				invalid_time = #{databoardMchDetail.invalidTime,jdbcType=DATE},
 			</if>
 			1=1
 		</set>

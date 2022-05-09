@@ -17,8 +17,11 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.DataboardTrx;
+import com.sunyard.woopay.data.po.TrxQueryReqDto;
+import com.sunyard.woopay.data.po.TrxQueryRespPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -32,5 +35,7 @@ import org.apache.ibatis.annotations.Param;
 public interface DataboardTrxMapper extends WoopayBaseMapper<DataboardTrx> {
 
 	int updateTrx(@Param("databoardTrx") DataboardTrx databoardTrx,@Param("nowDate") String nowDate);
+
+	Page<TrxQueryRespPo> trxQuery(@Param("page") Page page, @Param("query") TrxQueryReqDto trxQueryReqDto);
 
 }

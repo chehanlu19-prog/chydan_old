@@ -77,4 +77,33 @@
 		</set>
 		where trx_date = #{nowDate,jdbcType=DATE}
 	</update>
+
+	<resultMap id="TrxQueryMap" type="com.sunyard.woopay.data.po.TrxQueryRespPo">
+		<result property="payOrderNum" column="pay_order_num"/>
+		<result property="payCustNum" column="pay_cust_num"/>
+		<result property="trxTotalAmt" column="trx_total_num"/>
+		<result property="movepinContractorNum" column="movepin_contractor_num"/>
+		<!--<result property="sevenMovepinContractorNum" column="sevenMovepinContractorNum"/>-->
+		<result property="balpmtOrderNum" column="balpmt_order_num"/>
+		<result property="balpmtCustNum" column="balpmt_cust_num"/>
+		<result property="unitPrice" column="unitPrice"/>
+		<result property="custUnitPrice" column="custUnitPrice"/>
+		<result property="refundTotalAmt" column="refund_total_amt"/>
+		<result property="payRefundAmt" column="pay_refund_amt"/>
+		<result property="balpmtRefundAmt" column="balpmt_refund_amt"/>
+		<result property="newCustOrderRate" column="newCustOrderRate"/>
+		<result property="trxDate" column="trx_date"/>
+	</resultMap>
+
+	<select id="trxQuery" resultMap="TrxQueryMap" parameterType="map">
+			select *,Round(trx_total_amt/pay_order_num ,2) as unitPrice, Round(trx_total_amt/payCustNum ,2) as custUnitPrice, Round(new_cust_order_num/pay_order_num) as newCustOrderRate
+			from databoard_trx
+			<where>
+				1=1
+				<if test="query.trxDate!=null and query.trxDate !=''">
+					trx_date=#{query.trxDate,jdbcType=DATE}
+				</if>
+			</where>
+	</select>
+
 </mapper>

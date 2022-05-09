@@ -140,6 +140,24 @@ public class DataboardMchDetail extends Model<DataboardMchDetail> {
     private BigDecimal mchOvdOrderAmt;
 
 	/**
+	 * 可用额度
+	 */
+	@ApiModelProperty(value="可用额度")
+	private BigDecimal usableQuota;
+
+	/**
+	 * 授信额度
+	 */
+	@ApiModelProperty(value="授信额度")
+	private BigDecimal defaultQuota;
+
+	/**
+	 * 商户额度有效期
+	 */
+	@ApiModelProperty(value="商户额度有效期")
+	private LocalDateTime invalidTime;
+
+	/**
 	 * 商户信息日期
 	 */
 	@ApiModelProperty(value="商户信息日期")

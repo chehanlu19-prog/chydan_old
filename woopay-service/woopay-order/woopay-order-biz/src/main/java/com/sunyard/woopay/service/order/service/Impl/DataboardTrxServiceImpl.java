@@ -17,12 +17,17 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.DataboardTrx;
 import com.sunyard.woopay.data.mapper.DataboardTrxMapper;
+import com.sunyard.woopay.data.po.TrxQueryReqDto;
+import com.sunyard.woopay.data.po.TrxQueryRespPo;
+import com.sunyard.woopay.service.order.dto.resp.TrxQueryRespDto;
 import com.sunyard.woopay.service.order.service.DataboardTrxService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 /**
  * 交易看板
@@ -44,5 +49,15 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 		}else{
 			return baseMapper.updateTrx(databoardTrx,nowDate);
 		}
+	}
+
+	@Override
+	public TrxQueryRespDto trxQuery(Page page, TrxQueryReqDto trxQueryReqDto) {
+		TrxQueryRespDto trxQueryRespDto = new TrxQueryRespDto();
+		Page<TrxQueryRespPo> listPage = baseMapper.trxQuery(page,trxQueryReqDto);
+		List<TrxQueryRespPo> list = listPage.getRecords();
+		trxQueryRespDto.setList(list);
+		trxQueryRespDto.setNum(listPage.getTotal());
+		return trxQueryRespDto;
 	}
 }
