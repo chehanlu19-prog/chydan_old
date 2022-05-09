@@ -85,7 +85,7 @@
 			<if test="databoardCusum.cusumGmv!=null and databoardCusum.cusumGmv !=''">
 				cusum_gmv = cusum_gmv + #{databoardCusum.cusumGmv,jdbcType=DECIMAL},
 			</if>
-			cusum_date = #{nowDate,jdbcType=DATE}
+			1=1
 		</set>
 		where cusum_date = #{nowDate,jdbcType=DATE}
 	</update>

@@ -21,7 +21,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
+import com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -44,5 +46,7 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 	CollectionPo cusumOvdOrder();
 
 	List<CollectionPo> ovd6days();
+
+	Page<OverdueDetailQueryRespDto> overdueDetail(@Param("page") Page page, @Param("query") OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 
 }

@@ -80,7 +80,7 @@
 			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
 				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL}
 			</if>
-			finance_control_date = #{dataFinanceControl.financeControlDate,jdbcType=DATE}
+			1=1
 		</set>
 		where finance_control_date = #{nowDate,jdbcType=DATE} and
 		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
