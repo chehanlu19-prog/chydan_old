@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.dto.resp;
+package com.sunyard.woopay.data.po;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel(value = "累计看板")
-public class CusumQueryRespDto {
+public class CusumQueryRespPo {
 
 	/**
 	 * 累计订单数

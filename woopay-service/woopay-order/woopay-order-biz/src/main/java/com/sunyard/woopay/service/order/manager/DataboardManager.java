@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.alibaba.nacos.common.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
@@ -22,16 +23,18 @@ import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.MchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.service.*;
-import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @description:更新看板
@@ -40,16 +43,21 @@ import java.util.List;
  **/
 @Slf4j
 @Service
-@AllArgsConstructor
 public class DataboardManager {
 
-	private final DataboardCusumService databoardCusumService;
-	private final DataboardTrxService databoardTrxService;
-	private final DataboardFinanceControlService financeControlService;
-	private final DataboardMchDetailService databoardMchDetailService;
+	@Autowired
+	private DataboardCusumService databoardCusumService;
+	@Autowired
+	private DataboardTrxService databoardTrxService;
+	@Autowired
+	private DataboardFinanceControlService financeControlService;
+	@Autowired
+	private DataboardMchDetailService databoardMchDetailService;
 
-	private final OrderLogPayService orderLogPayService;
-	private final OrderLogRefundService orderLogRefundService;
+	@Autowired
+	private OrderLogPayService orderLogPayService;
+	@Autowired
+	private OrderLogRefundService orderLogRefundService;
 
 	@Autowired
 	private IntoFeign intoFeign;
@@ -57,6 +65,9 @@ public class DataboardManager {
 	private CoreFeign coreFeign;
 	@Autowired
 	private TxnBaseFeign txnBaseFeign;
+
+	@Value("${contract.whiteList:}")
+	private String writeList;
 
 	/**
 	 * 支付成功更新看板数据
@@ -79,7 +90,11 @@ public class DataboardManager {
 				log.info("查询源支付订单失败");
 				return;
 			}
-
+			// 增加白名单判断：如果商户命中，则不登记看板
+			boolean whiteListFlag = mchWhiteList(orderLogPay.getMerchantId());
+			if(!whiteListFlag){
+				return;
+			}
 			//查询客户是否首次支付下单支付成功
 			List<OrderLogPay> custPay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),null,null,null);
 			if(custPay.isEmpty()){
@@ -233,6 +248,12 @@ public class DataboardManager {
 			List<EarlyRepayReqDto.RepayPlanList> repayPlanLists = new ArrayList<>();
 			BigDecimal repayAmt = BigDecimal.ZERO;
 			for (OrderLogPay orderLogPay:orderLogList) {
+				// 增加白名单判断：如果商户命中，则不登记看板
+				boolean whiteListFlag = mchWhiteList(orderLogPay.getMerchantId());
+				if(!whiteListFlag){
+					return;
+				}
+
 				if(orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 					log.info("该订单为父订单");
 					databoardTrx.setBalpmtOrderNum(1);//尾款订单数
@@ -322,6 +343,11 @@ public class DataboardManager {
 
 			BigDecimal repayAmt = BigDecimal.ZERO;//尾款退款总金额
 			for(OrderLogRefund logRefund:logRefundList){
+				// 增加白名单判断：如果商户命中，则不登记看板
+				boolean whiteListFlag = mchWhiteList(logRefund.getMerchantId());
+				if(!whiteListFlag){
+					return;
+				}
 				if(logRefund.getRefundId().equals(logRefund.getPrntRefundId())){
 					log.info("该订单为父退款订单");
 					databoardTrx.setRefundTotalAmt(logRefund.getOrderSumAmt());//交易退款总金额
@@ -368,6 +394,11 @@ public class DataboardManager {
 			if(!req.getDataboardMchDetail().isEmpty()){
 				log.info("更新商户看板数据");
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
+					// 增加白名单判断：如果商户命中，则不登记看板
+					boolean whiteListFlag = mchWhiteList(mchDetail.getMerchantId());
+					if(!whiteListFlag){
+						continue;
+					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					if(null != mchDetailExist){
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
@@ -446,5 +477,24 @@ public class DataboardManager {
 			mchDetailRespDto.setMerchantName(coreOrganResultDto.getOrganName());
 		}
 		return mchDetailRespDto;
+	}
+
+	/**
+	 * 商户白名单
+	 * @param merchantId
+	 * @return
+	 */
+	public Boolean mchWhiteList(String merchantId){
+		boolean flag = true;
+        // 增加白名单判断：如果商户命中，则不登记看板数据
+		if (StringUtils.isNotEmpty(writeList)) {
+			List<String> collect = Arrays.stream(writeList.split(","))
+					.filter(i -> StringUtils.equals(i, merchantId)).collect(Collectors.toList());
+			if (CollectionUtils.isNotEmpty(collect) ) {
+				log.info("该商户无需登记看板");
+				flag = false;
+			}
+		}
+		return flag;
 	}
 }

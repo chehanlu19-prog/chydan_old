@@ -17,8 +17,11 @@
 
 package com.sunyard.woopay.service.order.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.DataboardCusum;
+import com.sunyard.woopay.data.po.CusumQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.CusumQueryRespDto;
 
 /**
  * 累计看板
@@ -29,5 +32,7 @@ import com.sunyard.woopay.data.entity.DataboardCusum;
 public interface DataboardCusumService extends IService<DataboardCusum> {
 
 	int saveOrUpdate(DataboardCusum databoardCusum,String nowDate);
+
+	CusumQueryRespDto cusumQuery(Page page, CusumQueryReqDto cusumQueryReqDto);
 
 }

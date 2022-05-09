@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.dto.resp;
+package com.sunyard.woopay.data.po;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel(value = "交易看板")
-public class TrxQueryRespDto {
+public class TrxQueryRespPo {
 
 	/**
 	 * 首付订单数

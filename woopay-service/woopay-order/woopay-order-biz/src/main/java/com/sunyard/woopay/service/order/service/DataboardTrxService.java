@@ -17,8 +17,13 @@
 
 package com.sunyard.woopay.service.order.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.DataboardTrx;
+import com.sunyard.woopay.data.po.CusumQueryReqDto;
+import com.sunyard.woopay.data.po.TrxQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.CusumQueryRespDto;
+import com.sunyard.woopay.service.order.dto.resp.TrxQueryRespDto;
 
 /**
  * 交易看板
@@ -29,5 +34,7 @@ import com.sunyard.woopay.data.entity.DataboardTrx;
 public interface DataboardTrxService extends IService<DataboardTrx> {
 
 	int saveOrUpdate(DataboardTrx databoardTrx,String nowDate);
+
+	TrxQueryRespDto trxQuery(Page page, TrxQueryReqDto trxQueryReqDto);
 
 }
