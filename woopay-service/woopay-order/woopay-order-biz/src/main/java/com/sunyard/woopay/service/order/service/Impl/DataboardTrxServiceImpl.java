@@ -57,7 +57,9 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 		Page<TrxQueryRespPo> listPage = baseMapper.trxQuery(page,trxQueryReqDto);
 		List<TrxQueryRespPo> list = listPage.getRecords();
 		trxQueryRespDto.setList(list);
-		trxQueryRespDto.setNum(listPage.getTotal());
+		trxQueryRespDto.setTotal(listPage.getTotal());
+		trxQueryRespDto.setCurrent(listPage.getCurrent());
+		trxQueryRespDto.setSize(listPage.getSize());
 		return trxQueryRespDto;
 	}
 }

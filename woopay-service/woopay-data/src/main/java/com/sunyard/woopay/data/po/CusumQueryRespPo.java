@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -111,6 +112,6 @@ public class CusumQueryRespPo {
 	 * 累计日期
 	 */
 	@ApiModelProperty(value="累计日期")
-	private LocalDateTime cusumDate;
+	private LocalDate cusumDate;
 
 }
