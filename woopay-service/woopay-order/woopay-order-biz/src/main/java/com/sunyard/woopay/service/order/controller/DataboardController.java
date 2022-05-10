@@ -50,7 +50,7 @@ public class DataboardController {
 	/**
 	 * 保存或更新看板数据
 	 */
-	@Inner(value = true)
+	@Inner(value = false)
 	@ApiOperation(value = "保存或更新看板数据", notes = "保存或更新看板数据")
 	@PostMapping(value = "/saveOrUpdate")
 	public R saveOrUpdateDataBoard(@RequestBody DataboradUpdateReqDto req) {
@@ -61,7 +61,6 @@ public class DataboardController {
 	/**
 	 * 累计看板查询
 	 */
-	@Inner(value = true)
 	@ApiOperation(value = "累计看板查询", notes = "累计看板查询")
 	@GetMapping(value = "/cusum/query")
 	@PreAuthorize("@pms.hasPermission('cusum_query_view')" )
@@ -73,7 +72,6 @@ public class DataboardController {
 	/**
 	 * 交易看板查询
 	 */
-	@Inner(value = true)
 	@ApiOperation(value = "交易看板查询", notes = "交易看板查询")
 	@GetMapping(value = "/trx/query")
 	@PreAuthorize("@pms.hasPermission('trx_query_view')" )
@@ -85,7 +83,6 @@ public class DataboardController {
 	/**
 	 * 商户明细看板列表查询
 	 */
-	@Inner(value = true)
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchDetail/query")
 	@PreAuthorize("@pms.hasPermission('mchDetail_query_view')")
@@ -97,7 +94,6 @@ public class DataboardController {
 	/**
 	 * 商户资产看板
 	 */
-	@Inner(value = true)
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchAssets/query")
 	@PreAuthorize("@pms.hasPermission('mchAssets_query_view')")
@@ -110,7 +106,6 @@ public class DataboardController {
 	/**
 	 * 金融监控看板列表查询
 	 */
-	@Inner(value = true)
 	@ApiOperation(value = "金融监控看板列表查询", notes = "金融监控看板列表查询")
 	@GetMapping("/financeControl/query")
 	@PreAuthorize("@pms.hasPermission('financeControl_query_view')")

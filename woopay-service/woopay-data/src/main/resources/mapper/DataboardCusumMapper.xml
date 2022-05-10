@@ -108,8 +108,8 @@
 	</resultMap>
 
 	<select id="cusumQuery" resultMap="CusumQueryMap" parameterType="map">
-		select * ,Round(cusum_ovd_order_num/cusum_order_num,2) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,2) as overdueOrderRate,
-			   Round(cusum_service_fee/cusum_gmv,2) as feeAverageRate
+		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
+			   Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
 		from databoard_cusum
 		    <where>
 				1=1
@@ -120,8 +120,8 @@
 	</select>
 
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
-		select * ,Round(cusum_ovd_order_num/cusum_order_num,2) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,2) as overdueOrderRate,
-		Round(cusum_service_fee/cusum_gmv,2) as feeAverageRate
+		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
+		Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
 		from databoard_cusum where cusum_date=#{searchDate}
 	</select>
 

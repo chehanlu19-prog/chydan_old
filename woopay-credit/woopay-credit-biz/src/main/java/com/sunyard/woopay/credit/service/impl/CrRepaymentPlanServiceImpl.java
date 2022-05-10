@@ -25,6 +25,7 @@ import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
 import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
 import com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto;
+import com.sunyard.woopay.credit.dto.resp.OverdueDetailRespDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -105,9 +106,13 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
-	public List<OverdueDetailQueryRespDto> overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
-		List<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQueryReqDto);
-		return listPage;
+	public OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
+		OverdueDetailRespDto overdueDetailRespDto = new OverdueDetailRespDto();
+		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQueryReqDto);
+		List<OverdueDetailQueryRespDto> list = listPage.getRecords();
+		overdueDetailRespDto.setList(list);
+		overdueDetailRespDto.setNum(listPage.getTotal());
+		return overdueDetailRespDto;
 	}
 
 }
