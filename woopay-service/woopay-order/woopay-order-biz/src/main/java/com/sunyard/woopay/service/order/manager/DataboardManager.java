@@ -150,7 +150,7 @@ public class DataboardManager {
 					databoardTrx.setMovepinContractorNum(1);
 				}
 				//查询该客户是否是当日授信成功的用户
-				R userCreditResult = intoFeign.userCreditQuery(UserCreditQueryReqDto.build("C",orderLogPay.getCustomerId()));
+				R userCreditResult = intoFeign.userCreditQuery(UserCreditQueryReqDto.build("C",orderLogPay.getCustomerId()),SecurityConstants.FROM_IN);
 				if(userCreditResult.isFail() || null == userCreditResult.getData()){
 					log.info("查询用户授信信息失败");
 				}
@@ -282,7 +282,7 @@ public class DataboardManager {
 			}
 			earlyRepayReqDto.setRepayPlanList(repayPlanLists);
 			log.info("查询订单/还款计划是否提前还款入参{}",earlyRepayReqDto);
-			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto);
+			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto,SecurityConstants.FROM_IN);
 			if(earlyRepayResult.isFail() || null == earlyRepayResult.getData()){
 				log.info("查询订单/还款计划是否提前还款异常");
 				return;
