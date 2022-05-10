@@ -27,6 +27,7 @@ import com.sunyard.woopay.data.mapper.DataboardCusumMapper;
 import com.sunyard.woopay.data.po.CusumQueryPo;
 import com.sunyard.woopay.data.po.CusumQueryReqDto;
 import com.sunyard.woopay.data.po.CusumQueryRespPo;
+import com.sunyard.woopay.service.order.dto.resp.CusumQueryRespDto;
 import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 import com.sunyard.woopay.service.order.service.DataboardCusumService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,10 +79,12 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 	}
 
 	@Override
-	public List<CusumQueryRespPo> cusumQuery(Page page, CusumQueryReqDto cusumQueryReqDto) {
-		List<CusumQueryRespPo> respList = new ArrayList<>();
-		List<CusumQueryRespPo> listPage = baseMapper.cusumQuery(page,cusumQueryReqDto);
-		for(CusumQueryRespPo cusumPo:listPage){
+	public CusumQueryRespDto cusumQuery(Page page, CusumQueryReqDto cusumQueryReqDto) {
+		CusumQueryRespDto cusumQueryRespDto = new CusumQueryRespDto();
+		Page<CusumQueryRespPo> listPage = baseMapper.cusumQuery(page,cusumQueryReqDto);
+		List<CusumQueryRespPo> list = listPage.getRecords();
+		List<CusumQueryRespPo> listResult = new ArrayList<>();
+		for(CusumQueryRespPo cusumPo:list){
 			CusumQueryRespPo ydayCusumPo = baseMapper.cusumQueryByDate(cusumPo.getCusumDate().minusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			if(null != ydayCusumPo){
 				CusumQueryPo ydayCusumResultPo = cacl(cusumPo,ydayCusumPo);
@@ -92,15 +95,16 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				CusumQueryPo lweekCusumResultPo = cacl(cusumPo,lweekCusumPo);
 				cusumPo.setLweekCusumPerc(lweekCusumResultPo);
 			}
-			respList.add(cusumPo);
+			listResult.add(cusumPo);
 		}
-		return respList;
+		cusumQueryRespDto.setList(listResult);
+		cusumQueryRespDto.setNum(listPage.getTotal());
+		return cusumQueryRespDto;
 	}
 
 	public CusumQueryPo cacl(CusumQueryRespPo cusumPo,CusumQueryRespPo caclCusumPo){
 		CusumQueryPo cusumQueryPo = new CusumQueryPo();
 		//累计下单人数
-
 		if(null != cusumPo.getCusumOrderNum() && null != caclCusumPo.getCusumOrderNum()){
 			cusumQueryPo.setOrderNumPerc(cacl(new BigDecimal(cusumPo.getCusumOrderNum().toString()),new BigDecimal(caclCusumPo.getCusumOrderNum().toString())));
 		}
