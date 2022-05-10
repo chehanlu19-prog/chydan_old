@@ -134,7 +134,7 @@
                invalid_time,
                usable_quota,
                mch_ovd_order_amt,
-               mch_ovd_order_amt / (default_quota - usable_quota) as buybackOutstandingRate,
+               ROUND(mch_ovd_order_amt / (default_quota - usable_quota),4) as buybackOutstandingRate,
                mch_detail_date
         from databoard_mch_detail
         where 1=1
