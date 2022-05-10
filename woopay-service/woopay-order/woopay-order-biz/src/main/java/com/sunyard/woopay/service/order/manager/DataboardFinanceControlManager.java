@@ -1,13 +1,12 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
 import com.sunyard.woopay.service.order.service.DataboardFinanceControlService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * @version 1.0
@@ -25,8 +24,8 @@ public class DataboardFinanceControlManager {
 	private DataboardFinanceControlService financeControlService;
 
 
-	public List<FinanceControlQueryRespDto> queryFinanceControl(QueryDataBoardFinanceReqDto reqDto) {
-		return financeControlService.queryFinanceControl(reqDto);
+	public FinanceControlQueryRespDto queryFinanceControl(Page page, QueryDataBoardFinanceReqDto reqDto) {
+		return financeControlService.queryFinanceControl(page, reqDto);
 	}
 
 }
