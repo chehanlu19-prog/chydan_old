@@ -19,6 +19,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -49,7 +50,7 @@ public class DataboardController {
 	/**
 	 * 保存或更新看板数据
 	 */
-	@Inner(value = false)
+	@Inner(value = true)
 	@ApiOperation(value = "保存或更新看板数据", notes = "保存或更新看板数据")
 	@PostMapping(value = "/saveOrUpdate")
 	public R saveOrUpdateDataBoard(@RequestBody DataboradUpdateReqDto req) {
@@ -60,9 +61,10 @@ public class DataboardController {
 	/**
 	 * 累计看板查询
 	 */
-	@Inner(value = false)
+	@Inner(value = true)
 	@ApiOperation(value = "累计看板查询", notes = "累计看板查询")
 	@GetMapping(value = "/cusum/query")
+	@PreAuthorize("@pms.hasPermission('cusum_query_view')" )
 	public R cusumQuery(Page page, CusumQueryReqDto req) {
 		log.info("累计看板查询请求参数:{}", JSON.toJSON(req));
 		return R.ok(databoardCusumService.cusumQuery(page, req));
@@ -71,9 +73,10 @@ public class DataboardController {
 	/**
 	 * 交易看板查询
 	 */
-	@Inner(value = false)
+	@Inner(value = true)
 	@ApiOperation(value = "交易看板查询", notes = "交易看板查询")
 	@GetMapping(value = "/trx/query")
+	@PreAuthorize("@pms.hasPermission('trx_query_view')" )
 	public R cusumQuery(Page page, TrxQueryReqDto req) {
 		log.info("交易看板查询请求参数:{}", JSON.toJSON(req));
 		return R.ok(databoardTrxService.trxQuery(page, req));
@@ -82,10 +85,10 @@ public class DataboardController {
 	/**
 	 * 商户明细看板列表查询
 	 */
-	@Inner(value = false)
+	@Inner(value = true)
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchDetail/query")
-//	@PreAuthorize("@pms.hasPermission('databoard_mchDetail_query')")
+	@PreAuthorize("@pms.hasPermission('mchDetail_query_view')")
 	public R queryMchDetail(QueryDataBoardMchDetailReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
 		return R.ok(databoardMchDetailManager.queryMchDetail(req));
@@ -94,10 +97,10 @@ public class DataboardController {
 	/**
 	 * 商户资产看板
 	 */
-	@Inner(value = false)
+	@Inner(value = true)
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchAssets/query")
-//	@PreAuthorize("@pms.hasPermission('databoard_mchAssets_query')")
+	@PreAuthorize("@pms.hasPermission('mchAssets_query_view')")
 	public R queryMchAssets(QueryDataBoardMchDetailReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
 		return R.ok(databoardMchDetailManager.queryMchAssets(req));
@@ -107,10 +110,10 @@ public class DataboardController {
 	/**
 	 * 金融监控看板列表查询
 	 */
-	@Inner(value = false)
+	@Inner(value = true)
 	@ApiOperation(value = "金融监控看板列表查询", notes = "金融监控看板列表查询")
 	@GetMapping("/financeControl/query")
-//	@PreAuthorize("@pms.hasPermission('databoard_financeControl_query')")
+	@PreAuthorize("@pms.hasPermission('financeControl_query_view')")
 	public R queryFinanceControl(QueryDataBoardFinanceReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
 		return R.ok(financeControlManager.queryFinanceControl(req));

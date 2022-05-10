@@ -299,7 +299,7 @@ public class CompensateSchedule {
 					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
 					databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
 					QueryWrapper creditWq = new QueryWrapper();
-					creditWq.eq("user_type","M");
+					creditWq.eq("type","M");
 					creditWq.eq("merchant_id",collectionPo.getMerchantId());
 					CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(creditWq);
 					if(null == crUserCreditInfo){
@@ -309,7 +309,6 @@ public class CompensateSchedule {
 						databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());//默认额度
 						databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());//额度有效期
 					}
-//					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
 					mchDetailList.add(databoardMchDetail);
 				}
 				updateReqDto.setDataboardMchDetail(mchDetailList);

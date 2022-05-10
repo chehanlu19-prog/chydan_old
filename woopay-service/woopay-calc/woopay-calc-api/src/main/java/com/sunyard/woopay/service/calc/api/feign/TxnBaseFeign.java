@@ -178,5 +178,5 @@ public interface TxnBaseFeign {
 	 * @return
 	 */
 	@PostMapping(value = "/corecalculate/query/calcfeeinfo")
-	R<QueryFeeRespDto> feeQuery(@RequestBody QueryFeeReqDto queryFeeReqDto);
+	R<QueryFeeRespDto> feeQuery(@RequestBody QueryFeeReqDto queryFeeReqDto, @RequestHeader(SecurityConstants.FROM_IN) String from);
 }
