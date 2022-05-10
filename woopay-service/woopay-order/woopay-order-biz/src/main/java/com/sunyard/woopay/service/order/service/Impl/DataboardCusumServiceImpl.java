@@ -98,7 +98,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 			listResult.add(cusumPo);
 		}
 		cusumQueryRespDto.setList(listResult);
-		cusumQueryRespDto.setNum(listPage.getTotal());
+		cusumQueryRespDto.setTotal(listPage.getTotal());
+		cusumQueryRespDto.setCurrent(listPage.getCurrent());
+		cusumQueryRespDto.setSize(listPage.getSize());
 		return cusumQueryRespDto;
 	}
 

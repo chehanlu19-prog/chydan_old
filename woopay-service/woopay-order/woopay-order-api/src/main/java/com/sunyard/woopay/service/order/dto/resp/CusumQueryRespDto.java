@@ -17,7 +17,13 @@ import java.util.List;
 public class CusumQueryRespDto {
 
 	@ApiModelProperty("总条数")
-	private long num;
+	private long total;
+
+	@ApiModelProperty("当前页面")
+	private long current;
+
+	@ApiModelProperty("条数")
+	private long size;
 
 	@ApiModelProperty("数据列表")
 	private List<CusumQueryRespPo> list;

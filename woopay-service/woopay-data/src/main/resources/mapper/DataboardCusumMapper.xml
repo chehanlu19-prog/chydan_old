@@ -113,8 +113,8 @@
 		from databoard_cusum
 		    <where>
 				1=1
-				<if test="query.cusumDate!=null and query.cusumDate !=''">
-					and cusum_date=#{query.cusumDate,jdbcType=DATE}
+				<if test="query.cusumDate!=null">
+					and cusum_date = #{query.cusumDate}
 				</if>
 			</where>
 	</select>
@@ -122,7 +122,7 @@
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
 		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
 		Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
-		from databoard_cusum where cusum_date=#{searchDate}
+		from databoard_cusum where cusum_date = #{searchDate}
 	</select>
 
 </mapper>

@@ -111,7 +111,9 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQueryReqDto);
 		List<OverdueDetailQueryRespDto> list = listPage.getRecords();
 		overdueDetailRespDto.setList(list);
-		overdueDetailRespDto.setNum(listPage.getTotal());
+		overdueDetailRespDto.setTotal(listPage.getTotal());
+		overdueDetailRespDto.setCurrent(listPage.getCurrent());
+		overdueDetailRespDto.setSize(listPage.getSize());
 		return overdueDetailRespDto;
 	}
 
