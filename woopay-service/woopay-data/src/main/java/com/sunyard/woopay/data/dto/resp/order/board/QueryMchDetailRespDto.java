@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.dto.resp;
+package com.sunyard.woopay.data.dto.resp.order.board;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel(value = "商户交易明细看板")
-public class MchDetailQueryRespDto {
+public class QueryMchDetailRespDto {
 
 	/**
 	 * 商户编号

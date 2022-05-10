@@ -18,7 +18,11 @@
 package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
+import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
+
+import java.util.List;
 
 /**
  * 金融监控看板
@@ -28,6 +32,8 @@ import com.sunyard.woopay.data.entity.DataboardFinanceControl;
  */
 public interface DataboardFinanceControlService extends IService<DataboardFinanceControl> {
 
-	int saveOrUpdate(DataboardFinanceControl databoardFinanceControl,String nowDate);
+	int saveOrUpdate(DataboardFinanceControl databoardFinanceControl, String nowDate);
+
+	List<FinanceControlQueryRespDto> queryFinanceControl(QueryDataBoardFinanceReqDto reqDto);
 
 }

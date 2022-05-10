@@ -18,10 +18,18 @@ package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.data.mapper.DataboardFinanceControlMapper;
+import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
+import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
 import com.sunyard.woopay.service.order.service.DataboardFinanceControlService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /**
  * 金融监控看板
@@ -32,16 +40,29 @@ import org.springframework.stereotype.Service;
 @Service
 public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFinanceControlMapper, DataboardFinanceControl> implements DataboardFinanceControlService {
 
+	@Autowired
+	private DataboardFinanceControlMapper databoardFinanceControlMapper;
+
 	@Override
 	public int saveOrUpdate(DataboardFinanceControl databoardFinanceControl, String nowDate) {
 		QueryWrapper fcWq = new QueryWrapper();
-		fcWq.eq("finance_control_date",nowDate);
-		fcWq.eq("funder_id",databoardFinanceControl.getFunderId());
+		fcWq.eq("finance_control_date", nowDate);
+		fcWq.eq("funder_id", databoardFinanceControl.getFunderId());
 		DataboardFinanceControl financeControl = baseMapper.selectOne(fcWq);
-		if(null == financeControl){
+		if (null == financeControl) {
 			return baseMapper.insert(databoardFinanceControl);
-		}else{
-			return baseMapper.updateFinanceControl(databoardFinanceControl,nowDate);
+		} else {
+			return baseMapper.updateFinanceControl(databoardFinanceControl, nowDate);
 		}
+	}
+
+	@Override
+	public List<FinanceControlQueryRespDto> queryFinanceControl(QueryDataBoardFinanceReqDto reqDto) {
+		QueryDataBoardFinancePo po = new QueryDataBoardFinancePo();
+		BeanUtils.copyProperties(reqDto, po);
+		if (reqDto.getFinanceControlDate() != null) {
+			po.setFinanceControlDate(reqDto.getFinanceControlDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+		}
+		return databoardFinanceControlMapper.queryFinanceControl(po);
 	}
 }

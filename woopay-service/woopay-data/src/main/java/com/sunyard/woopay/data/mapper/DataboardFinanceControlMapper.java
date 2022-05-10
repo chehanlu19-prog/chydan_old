@@ -18,10 +18,13 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.data.entity.DataboardCusum;
+import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
+import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 金融监控看板
@@ -32,6 +35,7 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardFinanceControlMapper extends WoopayBaseMapper<DataboardFinanceControl> {
 
-	int updateFinanceControl(@Param("dataFinanceControl") DataboardFinanceControl databoardFinanceControl,@Param("nowDate") String nowDate);
+	int updateFinanceControl(@Param("dataFinanceControl") DataboardFinanceControl databoardFinanceControl, @Param("nowDate") String nowDate);
 
+	List<FinanceControlQueryRespDto> queryFinanceControl(@Param("queryData") QueryDataBoardFinancePo financePo);
 }

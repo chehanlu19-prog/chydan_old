@@ -97,4 +97,57 @@
 			  merchant_id = #{databoardMchDetail.merchantId,jdbcType=VARCHAR}
 	</update>
 
+    <resultMap id="mchDetail" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto">
+        <result property="custUnitPrice" column="pay_cust_num"/>
+        <result property="mchDetailDate" column="mch_detail_date"/>
+    </resultMap>
+
+    <resultMap id="mchAssets" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto">
+        <result property="merchantDefaultQuota" column="default_quota"/>
+        <result property="merchantInvalidTime" column="invalid_time"/>
+        <result property="merchantUsableQuota" column="usable_quota"/>
+        <result property="buybackOutstandingRate" column="buybackOutstandingRate"/>
+        <result property="mchDetailDate" column="mch_detail_date"/>
+    </resultMap>
+
+    <select id="queryMchDetail" resultMap="mchDetail">
+        select merchant_id,merchant_name,merchant_main_name,service_fee,rake_bake_fee,
+               service_fee_income,pay_order_num,pay_total_amt,pay_cust_num,refund_order_num,
+               refund_total_amt,online_order_num,store_order_num,store_movepin_num,mch_detail_date
+        from databoard_mch_detail where 1=1
+        <if test="mchReq.merchantId != null and mchReq.merchantId !='' ">
+            and merchant_id = #{mchReq.merchantId}
+        </if>
+        <if test="mchReq.merchantName != null and mchReq.merchantName !='' ">
+            and merchant_name = #{mchReq.merchantName}
+        </if>
+        <if test="mchReq.mchDetailDate != null and mchReq.mchDetailDate !='' ">
+            and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') = #{mchReq.mchDetailDate}
+        </if>
+    </select>
+
+    <select id="queryMchAssets" resultMap="mchAssets">
+        select merchant_id,
+               merchant_name,
+               merchant_main_name,
+               default_quota,
+               invalid_time,
+               usable_quota,
+               mch_ovd_order_amt,
+               ROUND(mch_ovd_order_amt / (default_quota - usable_quota),4) as buybackOutstandingRate,
+               mch_detail_date
+        from databoard_mch_detail
+        where 1=1
+        <if test="mchReq.merchantId != null and mchReq.merchantId !='' ">
+            and merchant_id = #{mchReq.merchantId}
+        </if>
+        <if test="mchReq.merchantName != null and mchReq.merchantName !='' ">
+            and merchant_name = #{mchReq.merchantName}
+        </if>
+        <if test="mchReq.mchDetailDate != null and mchReq.mchDetailDate !='' ">
+            and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') = #{mchReq.mchDetailDate}
+        </if>
+    </select>
+
+
 </mapper>
