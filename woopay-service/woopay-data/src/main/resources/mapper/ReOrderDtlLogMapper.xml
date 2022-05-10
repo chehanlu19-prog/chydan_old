@@ -115,7 +115,7 @@
 		FROM re_order_dtl_log a
 		<where>
 			((a.prnt_order_id IS NULL AND a.order_type = '01') or (a.prnt_order_id != a.order_id AND a.order_type = '02') or (a.prnt_order_id = a.order_id AND a.order_type = '03'))
-			and a.handler_status!='04'
+			and a.handler_status!='04' and a.recon_status='03'
 			<if test="bizContent.reconStartDate!=null and bizContent.reconStartDate!=''">
 				and a.bill_date &gt;= #{bizContent.reconStartDate}
 			</if>
