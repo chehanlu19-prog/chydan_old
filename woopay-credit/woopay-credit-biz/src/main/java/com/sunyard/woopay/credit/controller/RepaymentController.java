@@ -17,6 +17,7 @@ import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -129,9 +130,10 @@ public class RepaymentController {
 	 * 前端查询逾期明细
 	 * @return
 	 */
-	@Inner(value = false)
+	@Inner(value = true)
 	@ApiOperation(value = "前端查询逾期明细", notes = "前端查询逾期明细")
 	@GetMapping(value = "/repayment/overdueDetail/query")
+	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
 	public R overdueDetailQuery(Page page, OverdueDetailQueryReqDto reqDto) {
 		log.info("前端查询逾期明细入参:{}", reqDto);
 		return R.ok(crRepaymentPlanService.overdueDetail(page,reqDto));
