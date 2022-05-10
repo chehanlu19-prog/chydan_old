@@ -248,5 +248,13 @@ public interface IntoFeign {
 	 * 查询订单/还款计划是否提前还款
 	 */
 	@PostMapping("/credit/repayment/early/repay")
-	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto);
+
+	/**
+	 * 获取小程序跳转链接
+	 * @return
+	 */
+
+	@PostMapping("/crdepositfunderflow/linkUrl")
+	R<String> getLinkUrl();
 }

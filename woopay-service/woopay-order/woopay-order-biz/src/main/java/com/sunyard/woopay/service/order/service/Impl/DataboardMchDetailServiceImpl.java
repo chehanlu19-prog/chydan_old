@@ -17,8 +17,11 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailListRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto;
 import com.sunyard.woopay.data.entity.DataboardMchDetail;
 import com.sunyard.woopay.data.mapper.DataboardMchDetailMapper;
@@ -30,7 +33,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 /**
  * 商户明细看板
@@ -64,13 +66,17 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 	 * @return
 	 */
 	@Override
-	public List<QueryMchDetailRespDto> queryMchDetail(QueryDataBoardMchDetailReqDto reqDto) {
+	public QueryMchDetailRespDto queryMchDetail(Page page, QueryDataBoardMchDetailReqDto reqDto) {
 		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
 		BeanUtils.copyProperties(reqDto, po);
 		if (reqDto.getMchDetailDate() != null) {
 			po.setMchDetailDate(reqDto.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
-		return databoardMchDetailMapper.queryMchDetail(po);
+		Page<QueryMchDetailListRespDto> dtoList = databoardMchDetailMapper.queryMchDetail(page, po);
+
+		return QueryMchDetailRespDto.builder().total(dtoList.getTotal())
+				.current(dtoList.getCurrent()).size(dtoList.getSize()).list(dtoList.getRecords())
+				.build();
 	}
 
 	/**
@@ -80,12 +86,15 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 	 * @return
 	 */
 	@Override
-	public List<QueryMchAssetsRespDto> queryMchAssets(QueryDataBoardMchDetailReqDto reqDto) {
+	public QueryMchAssetsRespDto queryMchAssets(Page page, QueryDataBoardMchDetailReqDto reqDto) {
 		QueryDataBoardMchDetailPo po = new QueryDataBoardMchDetailPo();
 		BeanUtils.copyProperties(reqDto, po);
 		if (reqDto.getMchDetailDate() != null) {
 			po.setMchDetailDate(reqDto.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
-		return databoardMchDetailMapper.queryMchAssets(po);
+		Page<QueryMchAssetsListRespDto> dtoList = databoardMchDetailMapper.queryMchAssets(page, po);
+
+		return QueryMchAssetsRespDto.builder().total(dtoList.getTotal()).current(dtoList.getCurrent())
+				.size(dtoList.getSize()).list(dtoList.getRecords()).build();
 	}
 }

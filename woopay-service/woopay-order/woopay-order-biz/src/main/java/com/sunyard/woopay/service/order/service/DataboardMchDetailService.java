@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.order.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto;
@@ -35,8 +36,8 @@ public interface DataboardMchDetailService extends IService<DataboardMchDetail> 
 
 	int saveOrUpdate(DataboardMchDetail databoardMchDetail,String nowDate);
 
-	List<QueryMchDetailRespDto> queryMchDetail(QueryDataBoardMchDetailReqDto reqDto);
+	QueryMchDetailRespDto queryMchDetail(Page page, QueryDataBoardMchDetailReqDto reqDto);
 
-	List<QueryMchAssetsRespDto> queryMchAssets(QueryDataBoardMchDetailReqDto reqDto);
+	QueryMchAssetsRespDto queryMchAssets(Page page,QueryDataBoardMchDetailReqDto reqDto);
 
 }

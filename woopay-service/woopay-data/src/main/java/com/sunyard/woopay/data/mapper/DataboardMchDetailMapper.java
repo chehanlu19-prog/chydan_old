@@ -17,15 +17,14 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
-import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailListRespDto;
 import com.sunyard.woopay.data.entity.DataboardMchDetail;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardMchDetailPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /**
  * 商户明细看板
@@ -39,9 +38,8 @@ public interface DataboardMchDetailMapper extends WoopayBaseMapper<DataboardMchD
 	int updateMchDetail(@Param("databoardMchDetail") DataboardMchDetail databoardMchDetail, @Param("nowDate") String nowDate);
 
 
-	List<QueryMchDetailRespDto> queryMchDetail(@Param("mchReq") QueryDataBoardMchDetailPo po);
+	Page<QueryMchDetailListRespDto> queryMchDetail(@Param("page") Page page, @Param("mchReq") QueryDataBoardMchDetailPo po);
 
-	List<QueryMchAssetsRespDto> queryMchAssets(@Param("mchReq") QueryDataBoardMchDetailPo po);
-
+	Page<QueryMchAssetsListRespDto> queryMchAssets(@Param("page") Page page, @Param("mchReq") QueryDataBoardMchDetailPo po);
 
 }

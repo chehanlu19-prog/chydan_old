@@ -17,7 +17,9 @@
 package com.sunyard.woopay.service.order.service.Impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.data.mapper.DataboardFinanceControlMapper;
@@ -29,7 +31,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 /**
  * 金融监控看板
@@ -57,12 +58,16 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 	}
 
 	@Override
-	public List<FinanceControlQueryRespDto> queryFinanceControl(QueryDataBoardFinanceReqDto reqDto) {
+	public FinanceControlQueryRespDto queryFinanceControl(Page page, QueryDataBoardFinanceReqDto reqDto) {
 		QueryDataBoardFinancePo po = new QueryDataBoardFinancePo();
 		BeanUtils.copyProperties(reqDto, po);
 		if (reqDto.getFinanceControlDate() != null) {
 			po.setFinanceControlDate(reqDto.getFinanceControlDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
-		return databoardFinanceControlMapper.queryFinanceControl(po);
+		Page<FinanceControlQueryListRespDto> list = databoardFinanceControlMapper.queryFinanceControl(page, po);
+
+		return FinanceControlQueryRespDto.builder().total(list.getTotal()).current(list.getCurrent())
+				.size(list.getSize()).list(list.getRecords()).build();
+
 	}
 }
