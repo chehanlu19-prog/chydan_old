@@ -72,7 +72,6 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 		if (reqDto.getMchDetailDate() != null) {
 			po.setMchDetailDate(reqDto.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
-		po.setPage(page.getCurrent(), page.getSize());
 		Page<QueryMchDetailListRespDto> dtoList = databoardMchDetailMapper.queryMchDetail(page, po);
 
 		return QueryMchDetailRespDto.builder().total(dtoList.getTotal())
@@ -93,7 +92,6 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 		if (reqDto.getMchDetailDate() != null) {
 			po.setMchDetailDate(reqDto.getMchDetailDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
 		}
-		po.setPage(page.getCurrent(), page.getSize());
 		Page<QueryMchAssetsListRespDto> dtoList = databoardMchDetailMapper.queryMchAssets(page, po);
 
 		return QueryMchAssetsRespDto.builder().total(dtoList.getTotal()).current(dtoList.getCurrent())
