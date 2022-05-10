@@ -429,7 +429,7 @@ public class DataboardManager {
 		queryFeeReqDto.setBlingSrcType("M");
 		queryFeeReqDto.setBlingSrcId(merchantId);
 		queryFeeReqDto.setType(type);
-		R feeResult = txnBaseFeign.feeQuery(queryFeeReqDto);
+		R feeResult = txnBaseFeign.feeQuery(queryFeeReqDto,SecurityConstants.FROM_IN);
 		if(feeResult.isFail() || null == feeResult.getData()){
 			log.info("查询商户费率失败");
 			return null;
