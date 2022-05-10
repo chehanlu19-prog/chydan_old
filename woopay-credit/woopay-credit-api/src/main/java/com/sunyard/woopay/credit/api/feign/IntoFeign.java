@@ -249,4 +249,12 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/credit/repayment/early/repay")
 	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto);
+
+	/**
+	 * 获取小程序跳转链接
+	 * @return
+	 */
+
+	@PostMapping("/crdepositfunderflow/linkUrl")
+	R<String> getLinkUrl();
 }

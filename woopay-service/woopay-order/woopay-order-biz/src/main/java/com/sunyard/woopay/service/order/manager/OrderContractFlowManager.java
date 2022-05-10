@@ -65,10 +65,10 @@ public class OrderContractFlowManager {
 	@Autowired
 	private OrderContractInfoManager orderContractInfoManager;
 
-	@Autowired
+	@Autowired(required = false)
 	private AccountServiceFeign accountServiceFeign;
 
-	@Autowired
+	@Autowired(required = false)
 	private MessageNotifyFeign messageNotifyFeign;
 
 	@Value("${bestSign.account}")
@@ -93,7 +93,7 @@ public class OrderContractFlowManager {
 
 	private final static String RMB = "人民币";
 
-	@Autowired
+	@Autowired(required = false)
 	private CoreFeign coreFeign;
 
 	private final static String DATE_TIME_19 = "yyyyMMddHHmmssSSS";
@@ -364,6 +364,7 @@ public class OrderContractFlowManager {
 
 		CustEsealQueryReqDto reqDto = new CustEsealQueryReqDto();
 		reqDto.setCustomerId(dto.getOrderLogPay().getCustomerId());
+		reqDto.setMerchantName(dto.getOrderLogPay().getMerchantName());
 		try {
 			R<CustEsealQueryRespDto> respDtoR = esealManager.custEsealQuery(reqDto);
 			if (respDtoR.isSuccess()) {
