@@ -86,9 +86,9 @@ public class DataboardController {
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchDetail/query")
 	@PreAuthorize("@pms.hasPermission('mchDetail_query_view')")
-	public R queryMchDetail(QueryDataBoardMchDetailReqDto req) {
+	public R queryMchDetail(Page page, QueryDataBoardMchDetailReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
-		return R.ok(databoardMchDetailManager.queryMchDetail(req));
+		return R.ok(databoardMchDetailManager.queryMchDetail(page, req));
 	}
 
 	/**
@@ -97,9 +97,9 @@ public class DataboardController {
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchAssets/query")
 	@PreAuthorize("@pms.hasPermission('mchAssets_query_view')")
-	public R queryMchAssets(QueryDataBoardMchDetailReqDto req) {
+	public R queryMchAssets(Page page, QueryDataBoardMchDetailReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
-		return R.ok(databoardMchDetailManager.queryMchAssets(req));
+		return R.ok(databoardMchDetailManager.queryMchAssets(page, req));
 	}
 
 
@@ -109,9 +109,9 @@ public class DataboardController {
 	@ApiOperation(value = "金融监控看板列表查询", notes = "金融监控看板列表查询")
 	@GetMapping("/financeControl/query")
 	@PreAuthorize("@pms.hasPermission('financeControl_query_view')")
-	public R queryFinanceControl(QueryDataBoardFinanceReqDto req) {
+	public R queryFinanceControl(Page page, QueryDataBoardFinanceReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
-		return R.ok(financeControlManager.queryFinanceControl(req));
+		return R.ok(financeControlManager.queryFinanceControl(page, req));
 	}
 
 }

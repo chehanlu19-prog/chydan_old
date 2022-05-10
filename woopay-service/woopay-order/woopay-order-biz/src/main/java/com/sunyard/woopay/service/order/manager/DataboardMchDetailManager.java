@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDetailReqDto;
@@ -7,8 +8,6 @@ import com.sunyard.woopay.service.order.service.DataboardMchDetailService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * @version 1.0
@@ -29,8 +28,8 @@ public class DataboardMchDetailManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public List<QueryMchDetailRespDto> queryMchDetail(QueryDataBoardMchDetailReqDto reqDto) {
-		return databoardMchDetailService.queryMchDetail(reqDto);
+	public QueryMchDetailRespDto queryMchDetail(Page page, QueryDataBoardMchDetailReqDto reqDto) {
+		return databoardMchDetailService.queryMchDetail(page, reqDto);
 	}
 
 	/**
@@ -39,8 +38,8 @@ public class DataboardMchDetailManager {
 	 * @param reqDto
 	 * @return
 	 */
-	public List<QueryMchAssetsRespDto> queryMchAssets(QueryDataBoardMchDetailReqDto reqDto) {
-		return databoardMchDetailService.queryMchAssets(reqDto);
+	public QueryMchAssetsRespDto queryMchAssets(Page page, QueryDataBoardMchDetailReqDto reqDto) {
+		return databoardMchDetailService.queryMchAssets(page, reqDto);
 	}
 
 

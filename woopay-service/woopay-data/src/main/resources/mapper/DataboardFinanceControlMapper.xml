@@ -86,7 +86,7 @@
 		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
 	</update>
 
-    <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto">
+    <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto">
         <result property="onLoanAmt" column="onLoanAmt"/>
         <result property="earlyclearRate" column="earlyclearRate"/>
         <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>
