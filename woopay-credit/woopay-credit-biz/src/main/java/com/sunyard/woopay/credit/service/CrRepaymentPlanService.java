@@ -57,7 +57,7 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
 	List<CollectionPo> ovd6days();
 
-	Page<OverdueDetailQueryRespDto> overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
+	List<OverdueDetailQueryRespDto> overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 
 
 }

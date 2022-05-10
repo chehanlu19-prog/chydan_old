@@ -105,8 +105,9 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
-	public Page<OverdueDetailQueryRespDto> overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
-		return baseMapper.overdueDetail(page,overdueDetailQueryReqDto);
+	public List<OverdueDetailQueryRespDto> overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
+		List<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQueryReqDto);
+		return listPage;
 	}
 
 }

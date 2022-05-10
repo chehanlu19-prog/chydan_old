@@ -9,17 +9,11 @@ import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
-import com.sunyard.woopay.credit.entity.CrIouInfo;
-import com.sunyard.woopay.credit.entity.CrReissueInfo;
-import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
-import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
+import com.sunyard.woopay.credit.entity.*;
 import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.WechatManager;
-import com.sunyard.woopay.credit.service.CrIouInfoService;
-import com.sunyard.woopay.credit.service.CrReissueInfoService;
-import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
-import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
+import com.sunyard.woopay.credit.service.*;
 import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.DataboardCusum;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
@@ -71,6 +65,8 @@ public class CompensateSchedule {
 	private WoopayOrderFeign woopayOrderFeign;
 	@Autowired
 	private final CrSubscribeRegInfoService crSubscribeRegInfoService;
+	@Autowired
+	private final CrUserCreditInfoService crUserCreditInfoService;
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
 	@Autowired(required = false)
@@ -93,7 +89,7 @@ public class CompensateSchedule {
 	@Value("${notify.appletUrl}")
 	private String notifyAppletUrl;
 
-	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, WechatManager wechatManager, CrSubscribeRegInfoService crSubscribeRegInfoService) {
+	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, WechatManager wechatManager, CrSubscribeRegInfoService crSubscribeRegInfoService, CrUserCreditInfoService crUserCreditInfoService) {
 		this.crIouInfoService = crIouInfoService;
 		this.crRepaymentPlanService = crRepaymentPlanService;
 		this.crReissueInfoService = crReissueInfoService;
@@ -101,6 +97,7 @@ public class CompensateSchedule {
 		this.notifyManager = notifyManager;
 		this.wechatManager = wechatManager;
 		this.crSubscribeRegInfoService = crSubscribeRegInfoService;
+		this.crUserCreditInfoService = crUserCreditInfoService;
 	}
 
 	/**
@@ -301,6 +298,17 @@ public class CompensateSchedule {
 					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
 					databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
+					QueryWrapper creditWq = new QueryWrapper();
+					creditWq.eq("user_type","M");
+					creditWq.eq("merchant_id",collectionPo.getMerchantId());
+					CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(creditWq);
+					if(null == crUserCreditInfo){
+						log.info("查询商户授信额度失败");
+					}else{
+						databoardMchDetail.setUsableQuota(crUserCreditInfo.getUsableQuota());//可用额度
+						databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());//默认额度
+						databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());//额度有效期
+					}
 //					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
 					mchDetailList.add(databoardMchDetail);
 				}

@@ -18,7 +18,12 @@
 package com.sunyard.woopay.service.order.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto;
 import com.sunyard.woopay.data.entity.DataboardMchDetail;
+import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardMchDetailReqDto;
+
+import java.util.List;
 
 /**
  * 商户明细看板
@@ -29,5 +34,9 @@ import com.sunyard.woopay.data.entity.DataboardMchDetail;
 public interface DataboardMchDetailService extends IService<DataboardMchDetail> {
 
 	int saveOrUpdate(DataboardMchDetail databoardMchDetail,String nowDate);
+
+	List<QueryMchDetailRespDto> queryMchDetail(QueryDataBoardMchDetailReqDto reqDto);
+
+	List<QueryMchAssetsRespDto> queryMchAssets(QueryDataBoardMchDetailReqDto reqDto);
 
 }

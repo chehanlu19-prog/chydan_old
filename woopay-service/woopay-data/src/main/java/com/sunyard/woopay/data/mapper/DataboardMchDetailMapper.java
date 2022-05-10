@@ -18,10 +18,14 @@
 package com.sunyard.woopay.data.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.data.entity.DataboardFinanceControl;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto;
+import com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto;
 import com.sunyard.woopay.data.entity.DataboardMchDetail;
+import com.sunyard.woopay.data.po.order.board.QueryDataBoardMchDetailPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 商户明细看板
@@ -32,6 +36,12 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardMchDetailMapper extends WoopayBaseMapper<DataboardMchDetail> {
 
-	int updateMchDetail(@Param("databoardMchDetail") DataboardMchDetail databoardMchDetail,@Param("nowDate") String nowDate);
+	int updateMchDetail(@Param("databoardMchDetail") DataboardMchDetail databoardMchDetail, @Param("nowDate") String nowDate);
+
+
+	List<QueryMchDetailRespDto> queryMchDetail(@Param("mchReq") QueryDataBoardMchDetailPo po);
+
+	List<QueryMchAssetsRespDto> queryMchAssets(@Param("mchReq") QueryDataBoardMchDetailPo po);
+
 
 }

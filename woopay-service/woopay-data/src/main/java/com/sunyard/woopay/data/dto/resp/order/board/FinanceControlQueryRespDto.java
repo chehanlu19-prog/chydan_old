@@ -1,4 +1,4 @@
-package com.sunyard.woopay.service.order.dto.resp;
+package com.sunyard.woopay.data.dto.resp.order.board;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -15,6 +15,9 @@ import java.time.LocalDateTime;
 @Data
 @ApiModel(value = "金融监控看板")
 public class FinanceControlQueryRespDto {
+
+
+	private String funderId;
 
 	/**
 	 * 资方名称
@@ -62,7 +65,7 @@ public class FinanceControlQueryRespDto {
 	 * 累计提前清账率
 	 */
 	@ApiModelProperty(value="累计提前清账率")
-	private Integer cusumEarlyclearRate;
+	private String cusumEarlyclearRate;
 
 	/**
 	 * 逾期订单数

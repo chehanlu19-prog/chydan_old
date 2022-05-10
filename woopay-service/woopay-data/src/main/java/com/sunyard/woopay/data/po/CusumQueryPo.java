@@ -1,11 +1,8 @@
-package com.sunyard.woopay.service.order.dto.resp;
+package com.sunyard.woopay.data.po;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 /**
  * @description:累计看板查询返回Dto
@@ -14,89 +11,83 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel(value = "累计看板")
-public class CusumQueryRespDto {
+public class CusumQueryPo {
 
 	/**
 	 * 累计订单数
 	 */
 	@ApiModelProperty(value="累计订单数")
-	private Integer cusumOrderNum;
+	private String orderNumPerc;
 
 	/**
 	 * 累计下单人数
 	 */
 	@ApiModelProperty(value="累计下单人数")
-	private Integer cusumCustNum;
+	private String custNumPerc;
 
 	/**
 	 * 累计授信成功用户数
 	 */
 	@ApiModelProperty(value="累计授信成功用户数")
-	private Integer cusumCreditSuccNum;
+	private String creditSuccNumPerc;
 
 	/**
 	 * 累计交易总金额
 	 */
 	@ApiModelProperty(value="累计交易总金额")
-	private BigDecimal cusumGmv;
+	private String gmvPerc;
 
 	/**
 	 * 累计签约商户数
 	 */
 	@ApiModelProperty(value="累计签约商户数")
-	private Integer cusumContractorNum;
+	private String contractorNumPerc;
 
 	/**
 	 * 累计违约率
 	 */
 	@ApiModelProperty(value="累计违约率")
-	private Integer cusumDefaultRate;
+	private String defaultRatePerc;
 
 	/**
 	 * 累计曾违约用户数
 	 */
 	@ApiModelProperty(value="累计曾违约用户数")
-	private Integer cusumDefCustNum;
+	private String defCustNumPerc;
 
 	/**
 	 * 逾期订单率
 	 */
 	@ApiModelProperty(value="逾期订单率")
-	private Integer overdueOrderRate;
+	private String overdueOrderRatePerc;
 
 	/**
 	 * 累计服务费收入
 	 */
 	@ApiModelProperty(value="累计服务费收入")
-	private BigDecimal cusumServiceFee;
+	private String serviceFeePerc;
 
 	/**
 	 * 平均费率
 	 */
 	@ApiModelProperty(value="平均费率")
-	private String feeAverageRate;
+	private String feeAverageRatePerc;
 
 	/**
 	 * 累计全平台订单数
 	 */
 	@ApiModelProperty(value="累计全平台订单数")
-	private Integer cusumTotalOrderNum;
+	private String totalOrderNumPerc;
 
 	/**
 	 * 累计全平台下单人数
 	 */
 	@ApiModelProperty(value="累计全平台下单人数")
-	private Integer cusumTotalCustNum;
+	private String totalCustNumPerc;
 
 	/**
 	 * 累计全平台交易总金额
 	 */
 	@ApiModelProperty(value="累计全平台交易总金额")
-	private BigDecimal cusumTotalGmv;
-
-	/**
-	 * 累计日期
-	 */
-	@ApiModelProperty(value="累计日期")
-	private LocalDateTime cusumDate;
+	private String totalGmvPerc;
 }

@@ -17,10 +17,15 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.DataboardCusum;
+import com.sunyard.woopay.data.po.CusumQueryReqDto;
+import com.sunyard.woopay.data.po.CusumQueryRespPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 累计看板
@@ -33,4 +38,7 @@ public interface DataboardCusumMapper extends WoopayBaseMapper<DataboardCusum> {
 
 	int updateCusum(@Param("databoardCusum") DataboardCusum databoardCusum,@Param("nowDate") String nowDate);
 
+	List<CusumQueryRespPo> cusumQuery(@Param("page") Page page, @Param("query") CusumQueryReqDto cusumQueryReqDto);
+
+	CusumQueryRespPo cusumQueryByDate(@Param("searchDate") String searchDate);
 }
