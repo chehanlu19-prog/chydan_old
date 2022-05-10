@@ -28,6 +28,10 @@ public class EntEsealQueryReqDto implements BaseReqContentDto {
 	@ApiModelProperty("通道编号")
 	private String galleryId;
 
+	/*@NotNull
+	@ApiModelProperty("通道编号")
+	private String galleryId;*/
+
 	@Override
 	public void validateParam() {
 		ParamValidateUtils.validate(this);

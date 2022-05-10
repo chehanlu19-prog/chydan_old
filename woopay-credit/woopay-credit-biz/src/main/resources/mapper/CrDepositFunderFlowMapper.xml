@@ -40,4 +40,44 @@
 		<result property="createdTime" column="created_time"/>
 		<result property="updatedTime" column="updated_time"/>
 	</resultMap>
+	<select id="queryList"  resultType="com.sunyard.woopay.credit.dto.resp.DepositDownLoadRespDto">
+		SELECT
+		c.id,
+		CASE
+		notice_type
+		WHEN '1' THEN '冻结'
+		WHEN '2' THEN '逾期抵扣'
+		WHEN '3' THEN '收买撤销抵扣'
+		WHEN '4' THEN '解冻'
+		WHEN '5' THEN '充值'
+		WHEN '6' THEN '收买撤销解冻'
+		ELSE '未知类型'
+		END AS notice_type ,
+		c.funder_id,
+		c.funder_name,
+		c.change_frozen_amt,
+		c.change_usable_amt,
+		c.order_id,
+		c.repay_plan_list,
+		c.operator,
+		c.changed_time,
+		c.remark
+		FROM
+		cr_deposit_funder_flow as c
+		where  1=1
+			<if test="query.funderName!=null and !(query.funderName).equals('')">
+				and c.funder_name like concat('%', #{query.funderName}, '%')
+			</if>
+			<if test="query.noticeType!=null and query.noticeType != ''">
+				and c.notice_type = #{query.noticeType}
+			</if>
+			<if test="query.startDate!=null ">
+				and c.changed_time >= #{query.startDate}
+			</if>
+			<if test="query.endDate!=null ">
+				and c.changed_time &lt;= #{query.endDate}
+			</if>
+		ORDER BY
+		c.id DESC
+	</select>
 </mapper>

@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
@@ -143,6 +144,7 @@ public class CrDepositFunderInfoController {
 	 *
 	 * @return
 	 */
+	@Inner(value = false)
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderStatistics")
 	public Rresult queryAll() {
@@ -151,11 +153,11 @@ public class CrDepositFunderInfoController {
 	}
 
 	/**
-	 * 保证金汇总，总金额，可用金额，冻结金额
+	 * 保证金汇总，总金额，可用金额，冻结金额\
 	 *
 	 * @return
 	 */
-	//@Inner(value = false)
+	@Inner(value = false)
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderTotal")
 	public Rresult queryDepositAll() {

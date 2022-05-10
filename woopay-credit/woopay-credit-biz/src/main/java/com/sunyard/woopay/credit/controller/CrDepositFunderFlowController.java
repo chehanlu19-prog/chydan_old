@@ -21,19 +21,21 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
+import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 保证金资方流水表
@@ -50,6 +52,9 @@ public class CrDepositFunderFlowController {
 
 	private final CrDepositFunderFlowService crDepositFunderFlowService;
 
+
+	@Autowired
+	private DepositFunderInfoManager depositFunderInfoManager;
 
 	/**
 	 * 分页查询
@@ -123,16 +128,17 @@ public class CrDepositFunderFlowController {
 
 
 	/**
-	 * 导出excel 表格
-	 *
-	 * @param crDepositFunderFlow 查询条件
-	 * @return excel 文件流
+	 * 保证金流水下载
+	 * @param dto
+	 * @param response
 	 */
-	@ResponseExcel
+
+	@Inner(value = false)
 	@GetMapping("/export")
-	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_export')")
-	public List<CrDepositFunderFlow> export(CrDepositFunderFlow crDepositFunderFlow) {
-		return crDepositFunderFlowService.list(Wrappers.query(crDepositFunderFlow));
+	@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
+	public void download(DepositPageReqDto dto, HttpServletResponse response) {
+		log.info("保证金流水下载,参数:{}", dto);
+		depositFunderInfoManager.depositDownload(dto, response);
 	}
 
 	/**
@@ -141,12 +147,13 @@ public class CrDepositFunderFlowController {
 	 * @param dto
 	 * @return
 	 */
-	//@Inner(value = false)
+	@Inner(value = false)
 	@PostMapping("/pageList")
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_view')")
-	public Rresult queryPageList( @RequestBody DepositPageReqDto dto) {
+	public Rresult queryPageList(@RequestBody DepositPageReqDto dto) {
 		log.info("保证金流水表分页查询,参数:{}", dto);
-		return Rresult.ok(crDepositFunderFlowService.queryPageList( new Page(Long.parseLong(dto.getCurrent()),Long.parseLong(dto.getSize())), dto),"查询成功");
+		return Rresult.ok(crDepositFunderFlowService.queryPageList(new Page(Long.parseLong(dto.getCurrent()), Long.parseLong(dto.getSize())), dto), "查询成功");
 	}
+
 
 }

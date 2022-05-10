@@ -18,8 +18,13 @@
 package com.sunyard.woopay.credit.mapper;
 
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
+import com.sunyard.woopay.credit.dto.resp.DepositDownLoadRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 保证金资方流水表
@@ -30,4 +35,5 @@ import org.apache.ibatis.annotations.Mapper;
 @Mapper
 public interface CrDepositFunderFlowMapper extends WoopayBaseMapper<CrDepositFunderFlow> {
 
+	List<DepositDownLoadRespDto> queryList(@Param("query")DepositPageReqDto dto);
 }

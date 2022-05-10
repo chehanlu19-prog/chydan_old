@@ -125,6 +125,12 @@ public class CrDepositFunderFlow extends Model<CrDepositFunderFlow> {
     @ApiModelProperty(value="还款计划列表")
     private Object repayPlanList;
 
+	/**
+	 * 备注
+	 */
+	@ApiModelProperty(value="备注")
+	private String remark;
+
     /**
      * 创建时间
      */
