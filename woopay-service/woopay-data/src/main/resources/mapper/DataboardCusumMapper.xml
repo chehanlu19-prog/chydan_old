@@ -56,7 +56,7 @@
 				cusum_credit_succ_num = cusum_credit_succ_num + #{databoardCusum.cusumCreditSuccNum,jdbcType=INTEGER},
 			</if>
 			<if test="databoardCusum.cusumContractorNum!=null and databoardCusum.cusumContractorNum !=''">
-				cusum_contractor_num = cusum_contractor_num + #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
+				cusum_contractor_num = #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
 			</if>
 			<if test="databoardCusum.cusumOvdOrderNum!=null and databoardCusum.cusumOvdOrderNum !=''">
 				cusum_ovd_order_num = #{databoardCusum.cusumOvdOrderNum,jdbcType=INTEGER},

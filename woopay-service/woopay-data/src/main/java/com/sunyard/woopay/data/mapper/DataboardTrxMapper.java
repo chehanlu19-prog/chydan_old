@@ -25,8 +25,6 @@ import com.sunyard.woopay.data.po.TrxQueryRespPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.List;
-
 /**
  * 交易看板
  *
