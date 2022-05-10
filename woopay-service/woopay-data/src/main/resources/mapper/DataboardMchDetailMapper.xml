@@ -97,12 +97,12 @@
 			  merchant_id = #{databoardMchDetail.merchantId,jdbcType=VARCHAR}
 	</update>
 
-    <resultMap id="mchDetail" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailRespDto">
+    <resultMap id="mchDetail" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchDetailListRespDto">
         <result property="custUnitPrice" column="pay_cust_num"/>
         <result property="mchDetailDate" column="mch_detail_date"/>
     </resultMap>
 
-    <resultMap id="mchAssets" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsRespDto">
+    <resultMap id="mchAssets" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto">
         <result property="merchantDefaultQuota" column="default_quota"/>
         <result property="merchantInvalidTime" column="invalid_time"/>
         <result property="merchantUsableQuota" column="usable_quota"/>
