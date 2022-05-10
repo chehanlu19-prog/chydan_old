@@ -50,6 +50,7 @@ public class DataboardController {
 	/**
 	 * 保存或更新看板数据
 	 */
+	@Inner(value = false)
 	@ApiOperation(value = "保存或更新看板数据", notes = "保存或更新看板数据")
 	@PostMapping(value = "/saveOrUpdate")
 	public R saveOrUpdateDataBoard(@RequestBody DataboradUpdateReqDto req) {

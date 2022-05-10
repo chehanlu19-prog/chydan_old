@@ -4,7 +4,9 @@ import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
+import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 /**
@@ -16,8 +18,9 @@ import java.util.Date;
 @ApiModel("交易看板查询")
 public class TrxQueryReqDto implements BaseReqContentDto {
 
-	@ApiModelProperty("交易日期")
-	private Date trxDate;
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	@ApiModelProperty(value = "交易日期")
+	private LocalDate trxDate;
 
 	@Override
 	public void validateParam() {
