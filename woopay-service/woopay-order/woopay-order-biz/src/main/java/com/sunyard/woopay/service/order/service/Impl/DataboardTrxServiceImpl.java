@@ -23,7 +23,6 @@ import com.sunyard.woopay.data.entity.DataboardTrx;
 import com.sunyard.woopay.data.mapper.DataboardTrxMapper;
 import com.sunyard.woopay.data.po.TrxQueryReqDto;
 import com.sunyard.woopay.data.po.TrxQueryRespPo;
-import com.sunyard.woopay.service.order.dto.resp.TrxQueryRespDto;
 import com.sunyard.woopay.service.order.service.DataboardTrxService;
 import org.springframework.stereotype.Service;
 
@@ -52,12 +51,8 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 	}
 
 	@Override
-	public TrxQueryRespDto trxQuery(Page page, TrxQueryReqDto trxQueryReqDto) {
-		TrxQueryRespDto trxQueryRespDto = new TrxQueryRespDto();
-		Page<TrxQueryRespPo> listPage = baseMapper.trxQuery(page,trxQueryReqDto);
-		List<TrxQueryRespPo> list = listPage.getRecords();
-		trxQueryRespDto.setList(list);
-		trxQueryRespDto.setNum(listPage.getTotal());
-		return trxQueryRespDto;
+	public List<TrxQueryRespPo> trxQuery(Page page, TrxQueryReqDto trxQueryReqDto) {
+		List<TrxQueryRespPo> listPage = baseMapper.trxQuery(page,trxQueryReqDto);
+		return listPage;
 	}
 }

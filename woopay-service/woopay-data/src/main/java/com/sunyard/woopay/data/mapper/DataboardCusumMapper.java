@@ -25,6 +25,8 @@ import com.sunyard.woopay.data.po.CusumQueryRespPo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 累计看板
  *
@@ -36,5 +38,7 @@ public interface DataboardCusumMapper extends WoopayBaseMapper<DataboardCusum> {
 
 	int updateCusum(@Param("databoardCusum") DataboardCusum databoardCusum,@Param("nowDate") String nowDate);
 
-	Page<CusumQueryRespPo> cusumQuery(@Param("page") Page page, @Param("query") CusumQueryReqDto cusumQueryReqDto);
+	List<CusumQueryRespPo> cusumQuery(@Param("page") Page page, @Param("query") CusumQueryReqDto cusumQueryReqDto);
+
+	CusumQueryRespPo cusumQueryByDate(@Param("searchDate") String searchDate);
 }
