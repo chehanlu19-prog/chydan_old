@@ -130,7 +130,6 @@ public class RepaymentController {
 	 * 前端查询逾期明细
 	 * @return
 	 */
-	@Inner(value = true)
 	@ApiOperation(value = "前端查询逾期明细", notes = "前端查询逾期明细")
 	@GetMapping(value = "/repayment/overdueDetail/query")
 	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
