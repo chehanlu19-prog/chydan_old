@@ -55,11 +55,7 @@ public class DepositFunderInfoManager {
 		BigDecimal usableAmount = new BigDecimal(0);
 		BigDecimal frozenAmount = new BigDecimal(0);
 		LocalDateTime updateTime = LocalDateTime.now();
-		for (CrDepositFunderInfo info : infos) {
-			totalAmount = totalAmount.add(info.getTotalAmt());
-			usableAmount = usableAmount.add(info.getUsableAmt());
-			frozenAmount = frozenAmount.add(info.getFrozenAmt());
-		}
+
 		for (int i = 0; i < infos.size(); i++) {
 			CrDepositFunderInfo crDepositFunderInfo = infos.get(i);
 			totalAmount = totalAmount.add(crDepositFunderInfo.getTotalAmt());
