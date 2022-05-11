@@ -55,7 +55,8 @@ public class DepositLessNotifySchedule {
 			//目前暂定我们可用金额少于阈值
 			if (crDepositFunderInfo.getUsableAmt().intValue() < depositNum) {
 				requestJson.put("funderName", crDepositFunderInfo.getFunderName());
-				requestJson.put("totalAmt", crDepositFunderInfo.getTotalAmt().intValue());
+				//这个变量应该不叫这个名字
+				requestJson.put("totalAmt", crDepositFunderInfo.getUsableAmt().intValue());
 				log.info("保证金不足通知邮件参数:{}", requestJson);
 				eventParam.setTemplateParam(requestJson);
 				messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));

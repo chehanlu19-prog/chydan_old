@@ -255,5 +255,5 @@ public interface IntoFeign {
 	 * @return
 	 */
 	@PostMapping("/wechat/linkUrl")
-	R<String> getLinkUrl();
+	R<String> getLinkUrl(@RequestHeader(SecurityConstants.FROM) String from);
 }

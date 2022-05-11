@@ -1,6 +1,7 @@
 package com.sunyard.woopay.credit.controller;
 
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.manager.WechatManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,7 @@ public class WechatController {
 	 * @return
 	 */
 
+	@Inner(value = false)
 	@PostMapping("/linkUrl")
 	public R getLinkUrl(){
 		return R.ok(wechatManager.getUrlLink());

@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.CertApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.CertDownloadStatusEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
@@ -14,6 +15,7 @@ import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.data.entity.OrderEsealCustInfo;
 import com.sunyard.woopay.service.account.api.feign.AccountServiceFeign;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.ExtDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -32,10 +34,7 @@ import org.springframework.stereotype.Service;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.net.URLEncoder;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @description:电子签章管理类
@@ -187,32 +186,53 @@ public class EsealManager {
 	 * @param customerInf
 	 */
 	public void sendMsg(CustEsealQueryReqDto reqDto, CoreCustomerInf customerInf) {
-		//客户新用户通知
-		log.info("客户新用户短信通知");
-		MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-		sendMessageNotifyReqDto.setEventId("EventId_00014");
-		EventParam eventParam = new EventParam();
-		Map<String, Object> paramMap = new HashMap<>(2);
-		//两个参数
 
-		R<String> linkUrl = intoFeign.getLinkUrl();
-		if (linkUrl.isFail()) {
-			//这里就邮件发送失败
-			log.error("获取跳转链接地址失败,新用户短信通知失败,流程结束.{}", linkUrl.getData());
-			return;
+		try {
+			//客户新用户通知
+			log.info("客户新用户短信通知");
+			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
+			sendMessageNotifyReqDto.setEventId("EventId_00014");
+			EventParam eventParam = new EventParam();
+			Map<String, Object> paramMap = new HashMap<>(2);
+			//两个参数
+
+			R<String> linkUrl = intoFeign.getLinkUrl(SecurityConstants.FROM_IN);
+			if (linkUrl.isFail()) {
+				//这里就短信发送失败
+				log.error("获取跳转链接地址失败,新用户短信通知失败,流程结束.{}", linkUrl.getData());
+				return;
+			}
+			//首页跳转链接
+			String linkUrlStr = linkUrl.getData();
+			if (StringUtils.isNotEmpty(linkUrlStr)) {
+				paramMap.put("homeAddr", linkUrl.getData());
+				//商户名称
+				paramMap.put("merchantName", reqDto.getMerchantName());
+				log.info("客户新用户短信通知发送,参数信息:{}", paramMap);
+				eventParam.setTemplateParam(paramMap);
+				eventParam.setAddress(customerInf.getPhoneNumber());
+				sendMessageNotifyReqDto.setEventParam(eventParam);
+
+
+				R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
+
+				//更新用户表
+				String nowDate = DateUtils.format(new Date(),"yyyyMMddHHmmss");
+				String expireTime = DateUtils.addDate(nowDate, 30,DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+
+				ExtDto extUpdate = new ExtDto();
+				extUpdate.setUrl_link(linkUrlStr);
+				extUpdate.setExpireDate(expireTime);
+				CoreCustomerInf customerUpdate = new CoreCustomerInf();
+				customerUpdate.setCustomerId(reqDto.getCustomerId());
+				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
+				log.info("更新客户信息表入参{}",customerUpdate);
+				R res = coreFeign.updateCustomerInfo(customerUpdate,SecurityConstants.FROM_IN);
+			}
+		}catch (Exception e){
+			log.error("新用户短信通知失败,流程结束.{}",e.getMessage());
 		}
-		//首页跳转链接
-		String linkUrlStr = linkUrl.getData();
-		if (StringUtils.isNotEmpty(linkUrlStr)) {
-			paramMap.put("homeAddr", linkUrl.getData());
-			//商户名称
-			paramMap.put("merchantName", reqDto.getMerchantName());
-			log.info("客户新用户短信通知发送,参数信息:{}", paramMap);
-			eventParam.setTemplateParam(paramMap);
-			eventParam.setAddress(customerInf.getPhoneNumber());
-			sendMessageNotifyReqDto.setEventParam(eventParam);
-			messageNotifyFeign.sendNotify(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
-		}
+
 	}
 
 	/**
