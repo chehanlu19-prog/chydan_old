@@ -238,15 +238,23 @@ public interface IntoFeign {
 	@PostMapping("/credit/risk/customer/operate/query")
 	R<List> queryOperate(@RequestBody CustOperateLogReqDto req);
 
-	/*
+	/**
 	 * 查询用户授信信息
 	 */
 	@PostMapping("/cr/user/credit/query")
-	R<UserCreditQueryRespDto> userCreditQuery(@RequestBody UserCreditQueryReqDto reqDto);
+	R<UserCreditQueryRespDto> userCreditQuery(@RequestBody UserCreditQueryReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
 	 * 查询订单/还款计划是否提前还款
 	 */
 	@PostMapping("/credit/repayment/early/repay")
-	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto);
+	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 获取小程序跳转链接
+	 * @return
+	 */
+
+	@PostMapping("/crdepositfunderflow/linkUrl")
+	R<String> getLinkUrl();
 }

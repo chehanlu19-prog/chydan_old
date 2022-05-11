@@ -241,6 +241,10 @@ public class RepaymentPlanManage {
 				updateRepayPlan.setUpdatedTime(LocalDateTime.now());
 				crRepaymentPlanService.updateById(updateRepayPlan);
 			}
+			if(BigDecimal.ZERO.equals(unRepayAmt)){
+				log.info("没有未恢复的额度");
+				return R.ok();
+			}
 			QueryWrapper iouWrapper = new QueryWrapper();
 			iouWrapper.eq("pay_order_no",reqDto.getPayOrderId());
 			CrIouInfo iouInfo = crIouInfoService.getOne(iouWrapper);

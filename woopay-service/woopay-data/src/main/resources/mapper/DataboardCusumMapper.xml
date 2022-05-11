@@ -56,7 +56,7 @@
 				cusum_credit_succ_num = cusum_credit_succ_num + #{databoardCusum.cusumCreditSuccNum,jdbcType=INTEGER},
 			</if>
 			<if test="databoardCusum.cusumContractorNum!=null and databoardCusum.cusumContractorNum !=''">
-				cusum_contractor_num = cusum_contractor_num + #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
+				cusum_contractor_num = #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
 			</if>
 			<if test="databoardCusum.cusumOvdOrderNum!=null and databoardCusum.cusumOvdOrderNum !=''">
 				cusum_ovd_order_num = #{databoardCusum.cusumOvdOrderNum,jdbcType=INTEGER},
@@ -113,8 +113,8 @@
 		from databoard_cusum
 		    <where>
 				1=1
-				<if test="query.cusumDate!=null and query.cusumDate !=''">
-					and cusum_date=#{query.cusumDate,jdbcType=DATE}
+				<if test="query.cusumDate!=null">
+					and cusum_date = #{query.cusumDate}
 				</if>
 			</where>
 	</select>
@@ -122,7 +122,7 @@
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
 		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
 		Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
-		from databoard_cusum where cusum_date=#{searchDate}
+		from databoard_cusum where cusum_date = #{searchDate}
 	</select>
 
 </mapper>

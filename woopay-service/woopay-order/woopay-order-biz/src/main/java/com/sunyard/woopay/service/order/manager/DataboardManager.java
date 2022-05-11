@@ -150,7 +150,7 @@ public class DataboardManager {
 					databoardTrx.setMovepinContractorNum(1);
 				}
 				//查询该客户是否是当日授信成功的用户
-				R userCreditResult = intoFeign.userCreditQuery(UserCreditQueryReqDto.build("C",orderLogPay.getCustomerId()));
+				R userCreditResult = intoFeign.userCreditQuery(UserCreditQueryReqDto.build("C",orderLogPay.getCustomerId()),SecurityConstants.FROM_IN);
 				if(userCreditResult.isFail() || null == userCreditResult.getData()){
 					log.info("查询用户授信信息失败");
 				}
@@ -282,7 +282,7 @@ public class DataboardManager {
 			}
 			earlyRepayReqDto.setRepayPlanList(repayPlanLists);
 			log.info("查询订单/还款计划是否提前还款入参{}",earlyRepayReqDto);
-			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto);
+			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto,SecurityConstants.FROM_IN);
 			if(earlyRepayResult.isFail() || null == earlyRepayResult.getData()){
 				log.info("查询订单/还款计划是否提前还款异常");
 				return;
@@ -385,13 +385,13 @@ public class DataboardManager {
 	 */
 	public R saveOrUpdateDataBoard(DataboradUpdateReqDto req){
 		try {
-			log.info("逾期跑批后更新看板数据");
+			log.info("更新看板数据");
 			req.validateParam();
 			if(null != req.getDataboardCusum()){
 				log.info("更新累计看板数据");
 				databoardCusumService.saveOrUpdate(req.getDataboardCusum(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			}
-			if(!req.getDataboardMchDetail().isEmpty()){
+			if(null != req.getDataboardMchDetail() && !req.getDataboardMchDetail().isEmpty()){
 				log.info("更新商户看板数据");
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
 					// 增加白名单判断：如果商户命中，则不登记看板
@@ -400,6 +400,7 @@ public class DataboardManager {
 						continue;
 					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
+					log.info("查询商户费率出参：{}",mchDetailExist);
 					if(null != mchDetailExist){
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
@@ -407,7 +408,7 @@ public class DataboardManager {
 					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 				}
 			}
-			if(!req.getFinanceControlList().isEmpty()){
+			if(null != req.getFinanceControlList() && !req.getFinanceControlList().isEmpty()){
 				log.info("更新金融监控看板数据");
 				for(DataboardFinanceControl financeControl: req.getFinanceControlList()){
 					financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
@@ -445,7 +446,7 @@ public class DataboardManager {
 	 * 判断商户当日有无数据
 	 */
 	public MchDetailRespDto mchDetailExist(String merchantId){
-		log.info("判断商户当日有无数据");
+		log.info("判断商户当日有无数据{}",merchantId);
 		MchDetailRespDto mchDetailRespDto = new MchDetailRespDto();
 		//查询当日商户交易看板数据
 		QueryWrapper mchWq = new QueryWrapper();
@@ -454,7 +455,7 @@ public class DataboardManager {
 		DataboardMchDetail todayMchDetail = databoardMchDetailService.getOne(mchWq);
 		if(null == todayMchDetail){
 			log.info("该商户还未有今日商户交易信息");
-			mchDetailRespDto.setMerchantId(merchantId);
+//			mchDetailRespDto.setMerchantId(merchantId);
 			//查询商户主体名称
 			CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
 			coreOrganQueryDto.setUserType(UserTypeEnum.MCH_TYPE.getCode());

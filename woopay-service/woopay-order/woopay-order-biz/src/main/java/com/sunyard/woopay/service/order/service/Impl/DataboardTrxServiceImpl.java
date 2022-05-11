@@ -21,12 +21,17 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.DataboardTrx;
 import com.sunyard.woopay.data.mapper.DataboardTrxMapper;
+import com.sunyard.woopay.data.mapper.OrderLogPayMapper;
 import com.sunyard.woopay.data.po.TrxQueryReqDto;
 import com.sunyard.woopay.data.po.TrxQueryRespPo;
 import com.sunyard.woopay.service.order.dto.resp.TrxQueryRespDto;
+import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 import com.sunyard.woopay.service.order.service.DataboardTrxService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,6 +43,8 @@ import java.util.List;
 @Service
 public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, DataboardTrx> implements DataboardTrxService {
 
+	@Autowired
+	public OrderLogPayMapper orderLogPayMapper;
 
 	@Override
 	public int saveOrUpdate(DataboardTrx databoardTrx, String nowDate) {
@@ -55,9 +62,20 @@ public class DataboardTrxServiceImpl extends ServiceImpl<DataboardTrxMapper, Dat
 	public TrxQueryRespDto trxQuery(Page page, TrxQueryReqDto trxQueryReqDto) {
 		TrxQueryRespDto trxQueryRespDto = new TrxQueryRespDto();
 		Page<TrxQueryRespPo> listPage = baseMapper.trxQuery(page,trxQueryReqDto);
+		List<TrxQueryRespPo> result = new ArrayList<>();
 		List<TrxQueryRespPo> list = listPage.getRecords();
-		trxQueryRespDto.setList(list);
-		trxQueryRespDto.setNum(listPage.getTotal());
+		for(TrxQueryRespPo po:list){
+			//查询七日动销商户数
+			String sevenMovePinNum = orderLogPayMapper.sevenMovePin(po.getTrxDate().minusDays(7).format(DateTimeFormatter.ofPattern ("yyyyMMdd")),po.getTrxDate().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			if(StringUtil.isNotEmpty(sevenMovePinNum)){
+				po.setSevenMovepinContractorNum(Integer.valueOf(sevenMovePinNum));
+			}
+			result.add(po);
+		}
+		trxQueryRespDto.setList(result);
+		trxQueryRespDto.setTotal(listPage.getTotal());
+		trxQueryRespDto.setCurrent(listPage.getCurrent());
+		trxQueryRespDto.setSize(listPage.getSize());
 		return trxQueryRespDto;
 	}
 }

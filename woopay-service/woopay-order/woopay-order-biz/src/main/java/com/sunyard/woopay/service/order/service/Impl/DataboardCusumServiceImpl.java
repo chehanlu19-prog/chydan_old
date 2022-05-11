@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.data.entity.AcctLogApply;
 import com.sunyard.woopay.data.entity.DataboardCusum;
 import com.sunyard.woopay.data.mapper.AcctLogApplyMapper;
@@ -55,6 +56,7 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 	public int saveOrUpdate(DataboardCusum databoardCusum,String nowDate) {
 		//查询进件成功商户数
 		QueryWrapper applyWq = new QueryWrapper();
+		applyWq.eq("apply_type", AcctOpenProcessEnum.SIGN_APPLY.getCode());//进件
 		applyWq.eq("apply_status", AcctApplyStatusEnum.SUCCESS.getCode());
 		List<AcctLogApply> acctLogApplyList = acctLogApplyMapper.selectList(applyWq);
 		databoardCusum.setCusumContractorNum(acctLogApplyList.size());
@@ -98,7 +100,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 			listResult.add(cusumPo);
 		}
 		cusumQueryRespDto.setList(listResult);
-		cusumQueryRespDto.setNum(listPage.getTotal());
+		cusumQueryRespDto.setTotal(listPage.getTotal());
+		cusumQueryRespDto.setCurrent(listPage.getCurrent());
+		cusumQueryRespDto.setSize(listPage.getSize());
 		return cusumQueryRespDto;
 	}
 
