@@ -101,7 +101,7 @@ public class DepositFunderInfoManager {
 
 			log.info("保证金流水下载查询结果,{}", depositDownLoadRespDtos);
 
-			EasyExcel.write(response.getOutputStream(), DepositDownLoadRespDto.class).autoCloseStream(Boolean.FALSE).sheet("保证金流水")
+			EasyExcel.write(response.getOutputStream(), DepositDownLoadRespDto.class).autoCloseStream(Boolean.TRUE).sheet("保证金流水")
 					.doWrite(depositDownLoadRespDtos);
 		} catch (Exception e) {
 			// 重置response
@@ -109,7 +109,7 @@ public class DepositFunderInfoManager {
 			response.setContentType("application/json");
 			response.setCharacterEncoding("utf-8");
 			Map<String, String> map = new HashMap<>();
-			map.put("code", "failure");
+			map.put("code", "FAIL");
 			map.put("msg", "下载文件失败" + e.getMessage());
 			map.put("data", "");
 			try {

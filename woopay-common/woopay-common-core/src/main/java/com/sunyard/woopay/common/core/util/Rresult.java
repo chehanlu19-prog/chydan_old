@@ -19,6 +19,7 @@
 
 package com.sunyard.woopay.common.core.util;
 
+import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.*;
@@ -45,6 +46,7 @@ public class Rresult<T> implements Serializable {
 	@Getter
 	@Setter
 	@ApiModelProperty(value = "返回标记：成功标记=SUCCESS，失败标记=其他错误码")
+	//参考ResultCode枚举,缺少可以自行补
 	private String code;
 
 	@Getter
@@ -60,7 +62,7 @@ public class Rresult<T> implements Serializable {
 	 * 判断服务是否调用成功
 	 */
 	public boolean isSuccess() {
-		if (code.equals("SUCCESS")) {
+		if (code.equals(ResultCode.SUCCESS.getCode())) {
 			return true;
 		} else {
 			return false;
@@ -73,7 +75,7 @@ public class Rresult<T> implements Serializable {
 	 * @return
 	 */
 	public boolean isFail() {
-		if (!code.equals("SUCCESS")) {
+		if (!code.equals(ResultCode.SUCCESS.getCode())) {
 			return true;
 		} else {
 			return false;
@@ -81,15 +83,15 @@ public class Rresult<T> implements Serializable {
 	}
 
 	public static <T> Rresult<T> ok() {
-		return restResult(null, "SUCCESS", null);
+		return restResult(null, ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMsg());
 	}
 
 	public static <T> Rresult<T> ok(T data) {
-		return restResult(data, "SUCCESS", null);
+		return restResult(data, ResultCode.SUCCESS.getCode(), null);
 	}
 
 	public static <T> Rresult<T> ok(T data, String msg) {
-		return restResult(data, "SUCCESS", msg);
+		return restResult(data, ResultCode.SUCCESS.getCode(), msg);
 	}
 
 	public static <T> Rresult<T> failed(String code) {
