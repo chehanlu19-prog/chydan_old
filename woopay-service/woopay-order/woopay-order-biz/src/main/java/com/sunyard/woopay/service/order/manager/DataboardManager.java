@@ -385,13 +385,13 @@ public class DataboardManager {
 	 */
 	public R saveOrUpdateDataBoard(DataboradUpdateReqDto req){
 		try {
-			log.info("逾期跑批后更新看板数据");
+			log.info("更新看板数据");
 			req.validateParam();
 			if(null != req.getDataboardCusum()){
 				log.info("更新累计看板数据");
 				databoardCusumService.saveOrUpdate(req.getDataboardCusum(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			}
-			if(!req.getDataboardMchDetail().isEmpty()){
+			if(null == req.getDataboardMchDetail() || !req.getDataboardMchDetail().isEmpty()){
 				log.info("更新商户看板数据");
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
 					// 增加白名单判断：如果商户命中，则不登记看板
@@ -407,7 +407,7 @@ public class DataboardManager {
 					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 				}
 			}
-			if(!req.getFinanceControlList().isEmpty()){
+			if(null == req.getFinanceControlList() || !req.getFinanceControlList().isEmpty()){
 				log.info("更新金融监控看板数据");
 				for(DataboardFinanceControl financeControl: req.getFinanceControlList()){
 					financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
