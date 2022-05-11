@@ -88,6 +88,10 @@
 		<result property="merchantId" column="merchantId"/>
 	</resultMap>
 
+	<resultMap id="overdueDetailMap" type="com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto">
+		<result property="usedQuota" column="usedQuota"/>
+	</resultMap>
+
 	<select id="todayOvdOrder" resultMap="collectionMap" parameterType="map">
     	select count(distinct pay_order_id) orderNum, count(distinct customer_id) custNum, funder_id funderId,count(plan_repay_amt) planRepayAmt from cr_repayment_plan where repay_status = '4'
 		<if test="nowDate != null and !(nowDate).equals('')">
@@ -104,8 +108,8 @@
 		select count(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b where a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6) and a.repay_status in('0','4') group by merchant_id
 	</select>
 
-	<select id="overdueDetail" parameterType="map" resultType="com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto">
-		select * from cr_repayment_plan c, cr_user_credit_info u ,core_customer_inf o
+	<select id="overdueDetail" resultMap="overdueDetailMap" parameterType="map">
+		select *,(u.default_quota-u.usable_quota) usedQuota from cr_repayment_plan c, cr_user_credit_info u ,core_customer_inf o
 		<where>
 			c.customer_id = u.customer_id and  c.customer_id = o.customer_id and c.repay_status = '4'
 			<if test="query.customerId!=null and !(query.customerId).equals('')">
