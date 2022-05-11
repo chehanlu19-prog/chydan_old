@@ -238,7 +238,7 @@ public interface IntoFeign {
 	@PostMapping("/credit/risk/customer/operate/query")
 	R<List> queryOperate(@RequestBody CustOperateLogReqDto req);
 
-	/*
+	/**
 	 * 查询用户授信信息
 	 */
 	@PostMapping("/cr/user/credit/query")
