@@ -254,7 +254,6 @@ public interface IntoFeign {
 	 * 获取小程序跳转链接
 	 * @return
 	 */
-
-	@PostMapping("/crdepositfunderflow/linkUrl")
+	@PostMapping("/wechat/linkUrl")
 	R<String> getLinkUrl();
 }

@@ -8,7 +8,9 @@ import com.sunyard.woopay.common.core.util.enums.RequestMethodEnum;
 import com.sunyard.woopay.credit.dto.req.AccessTokenReqDto;
 import com.sunyard.woopay.credit.dto.req.UrlLinkReqDto;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -25,6 +27,10 @@ public class WechatManager {
 
 	@Value("${sendMsg.addressUrl}")
 	private String addressUrl;
+
+	//读取配置文件
+	@Autowired
+	private Environment env;
 
 	/**
 	 * 获取微信Api access_token
@@ -96,5 +102,42 @@ public class WechatManager {
 			log.error("获取微信Url_Link异常{}",e);
 			return null;
 		}
+	}
+
+	/**
+	 * 请求微信小程序，获取跳转链接,用于用户首次购买成功发送短信通知
+	 */
+
+	public String getUrlLink() {
+		//定义返回结果
+		String urlLink = null;
+		AccessTokenReqDto tokenReqDto = new AccessTokenReqDto();
+		String grant_type = "client_credential";
+		String appid = env.getProperty("sendMsg.appId");
+		String secret = env.getProperty("sendMsg.appSecret");
+		String accessTokenUrl = env.getProperty("sendMsg.accessTokenUrl");
+		tokenReqDto.setAccessTokenUrl(accessTokenUrl);
+		tokenReqDto.setAppid(appid);
+		tokenReqDto.setSecret(secret);
+		tokenReqDto.setGrant_type(grant_type);
+
+
+		log.info("获取accessToken,请求参数:{}", tokenReqDto);
+		String accessToken = getAccessToken(tokenReqDto);
+		log.info("获取accessToken,返回结果:{}", accessToken);
+		if (accessToken != null) {
+			UrlLinkReqDto urlLinkReqDto = new UrlLinkReqDto();
+			urlLinkReqDto.setAccess_token(accessToken);
+			urlLinkReqDto.setPath("/pages/home/index");
+			urlLinkReqDto.setEnv_version(env.getProperty("sendMsg.envVersion"));
+			urlLinkReqDto.setExpire_type(1);
+			urlLinkReqDto.setExpire_time(30);
+			//获取链接地址
+			log.info("获取urlLink,请求参数:{}", urlLinkReqDto);
+			urlLink = getUrlLink(urlLinkReqDto);
+			log.info("获取urlLink,返回类型:{}", urlLinkReqDto);
+		}
+		return urlLink;
+
 	}
 }

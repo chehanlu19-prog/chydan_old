@@ -2,9 +2,7 @@ package com.sunyard.woopay.credit.manager;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.fastjson.JSON;
-import com.sunyard.woopay.credit.dto.req.AccessTokenReqDto;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
-import com.sunyard.woopay.credit.dto.req.UrlLinkReqDto;
 import com.sunyard.woopay.credit.dto.resp.DepositDownLoadRespDto;
 import com.sunyard.woopay.credit.dto.resp.DepostTotalRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
@@ -12,7 +10,6 @@ import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletResponse;
@@ -40,12 +37,7 @@ public class DepositFunderInfoManager {
 
 	@Autowired
 	private CrDepositFunderFlowMapper depositFunderFlowMapper;
-	//读取配置文件
-	@Autowired
-	private Environment env;
 
-	@Autowired
-	private WechatManager wechatManager;
 
 	public DepostTotalRespDto queryTotalDeposit() {
 		DepostTotalRespDto depostTotalRespDto = new DepostTotalRespDto();
@@ -121,42 +113,6 @@ public class DepositFunderInfoManager {
 
 	}
 
-	/**
-	 * 请求微信小程序，获取跳转链接,用于用户首次购买成功发送短信通知
-	 * 这个代码不知道放哪，所以就放着这里
-	 */
 
-	public String getUrlLink() {
-		//定义返回结果
-		String urlLink = null;
-		AccessTokenReqDto tokenReqDto = new AccessTokenReqDto();
-		String grant_type = "client_credential";
-		String appid = env.getProperty("sendMsg.appId");
-		String secret = env.getProperty("sendMsg.appSecret");
-		String accessTokenUrl = env.getProperty("sendMsg.accessTokenUrl");
-		tokenReqDto.setAccessTokenUrl(accessTokenUrl);
-		tokenReqDto.setAppid(appid);
-		tokenReqDto.setSecret(secret);
-		tokenReqDto.setGrant_type(grant_type);
-
-
-		log.info("获取accessToken,请求参数:{}", tokenReqDto);
-		String accessToken = wechatManager.getAccessToken(tokenReqDto);
-		log.info("获取accessToken,返回结果:{}", accessToken);
-		if (accessToken != null) {
-			UrlLinkReqDto urlLinkReqDto = new UrlLinkReqDto();
-			urlLinkReqDto.setAccess_token(accessToken);
-			urlLinkReqDto.setPath("/pages/home/index");
-			urlLinkReqDto.setEnv_version(env.getProperty("sendMsg.envVersion"));
-			urlLinkReqDto.setExpire_type(1);
-			urlLinkReqDto.setExpire_time(30);
-			//获取链接地址
-			log.info("获取urlLink,请求参数:{}", urlLinkReqDto);
-			urlLink = wechatManager.getUrlLink(urlLinkReqDto);
-			log.info("获取urlLink,返回类型:{}", urlLinkReqDto);
-		}
-		return urlLink;
-
-	}
 
 }

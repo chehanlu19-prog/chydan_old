@@ -22,7 +22,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
@@ -133,7 +132,6 @@ public class CrDepositFunderFlowController {
 	 * @param response
 	 */
 
-	//@Inner(value = false)
 	@GetMapping("/export")
 	@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
 	public void download(DepositPageReqDto dto, HttpServletResponse response) {
@@ -154,16 +152,6 @@ public class CrDepositFunderFlowController {
 		return Rresult.ok(crDepositFunderFlowService.queryPageList(new Page(Long.parseLong(dto.getCurrent()), Long.parseLong(dto.getSize())), dto), "查询成功");
 	}
 
-	/**
-	 * 查询链接地址
-	 * 这个代码不应该放在这里,暂时放在这里
-	 * @return
-	 */
 
-	@Inner(value = false)
-	@PostMapping("/linkUrl")
-	public R getLinkUrl(){
-		return R.ok(depositFunderInfoManager.getUrlLink());
-	}
 
 }
