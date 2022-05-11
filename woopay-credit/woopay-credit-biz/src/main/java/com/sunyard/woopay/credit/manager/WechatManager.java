@@ -28,6 +28,9 @@ public class WechatManager {
 	@Value("${sendMsg.addressUrl}")
 	private String addressUrl;
 
+	@Value("${sendMsg.path}")
+	private String path;
+
 	//读取配置文件
 	@Autowired
 	private Environment env;
@@ -128,7 +131,7 @@ public class WechatManager {
 		if (accessToken != null) {
 			UrlLinkReqDto urlLinkReqDto = new UrlLinkReqDto();
 			urlLinkReqDto.setAccess_token(accessToken);
-			urlLinkReqDto.setPath("/pages/home/index");
+			urlLinkReqDto.setPath(path);
 			urlLinkReqDto.setEnv_version(env.getProperty("sendMsg.envVersion"));
 			urlLinkReqDto.setExpire_type(1);
 			urlLinkReqDto.setExpire_time(30);

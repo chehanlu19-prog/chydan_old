@@ -61,7 +61,7 @@ public class CompensateSchedule {
 	@Autowired
 	private final WechatManager wechatManager;
 
-	@Autowired
+	@Autowired(required = false)
 	private WoopayOrderFeign woopayOrderFeign;
 	@Autowired
 	private final CrSubscribeRegInfoService crSubscribeRegInfoService;
@@ -88,6 +88,9 @@ public class CompensateSchedule {
 
 	@Value("${notify.appletUrl}")
 	private String notifyAppletUrl;
+
+	@Value("${sendMsg.path}")
+	private String path;
 
 	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, WechatManager wechatManager, CrSubscribeRegInfoService crSubscribeRegInfoService, CrUserCreditInfoService crUserCreditInfoService) {
 		this.crIouInfoService = crIouInfoService;
@@ -521,7 +524,7 @@ public class CompensateSchedule {
 			if(flag){
 				UrlLinkReqDto urlLinkReqDto = new UrlLinkReqDto();
 				urlLinkReqDto.setAccess_token(access_token);
-				urlLinkReqDto.setPath("/pages/home/index");
+				urlLinkReqDto.setPath(path);
 				urlLinkReqDto.setEnv_version(envVersion);
 				urlLinkReqDto.setExpire_type(1);
 				urlLinkReqDto.setExpire_time(30);

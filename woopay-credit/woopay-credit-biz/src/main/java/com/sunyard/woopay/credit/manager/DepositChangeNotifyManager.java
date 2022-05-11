@@ -191,7 +191,9 @@ public class DepositChangeNotifyManager {
 		crDepositFunderFlow.setChangeFrozenAmt(new BigDecimal(changeFrozenAmt));
 		crDepositFunderFlow.setChangeUsableAmt(new BigDecimal(changeUsableAmt));
 		crDepositFunderFlow.setOrderId(orderId);
-		crDepositFunderFlow.setRepayPlanList(repayPlanList);
+		if (repayPlanList.size() > 0){
+			crDepositFunderFlow.setRepayPlanList(repayPlanList);
+		}
 
 		//操作人默认为系统
 		crDepositFunderFlow.setOperator("系统");
