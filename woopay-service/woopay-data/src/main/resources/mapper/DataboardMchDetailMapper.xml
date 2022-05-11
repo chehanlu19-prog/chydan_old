@@ -105,7 +105,7 @@
     <resultMap id="mchAssets" type="com.sunyard.woopay.data.dto.resp.order.board.QueryMchAssetsListRespDto">
         <result property="merchantDefaultQuota" column="default_quota"/>
         <result property="merchantInvalidTime" column="invalid_time"/>
-        <result property="merchantUsableQuota" column="usable_quota"/>
+        <result property="merchantUsedQuota" column="used_quota"/>
         <result property="buybackOutstandingRate" column="buybackOutstandingRate"/>
         <result property="mchDetailDate" column="mch_detail_date"/>
     </resultMap>
@@ -132,7 +132,7 @@
                merchant_main_name,
                default_quota,
                invalid_time,
-               usable_quota,
+               default_quota-usable_quota as used_quota,
                mch_ovd_order_amt,
                ROUND(mch_ovd_order_amt / (default_quota - usable_quota),4) as buybackOutstandingRate,
                mch_detail_date
