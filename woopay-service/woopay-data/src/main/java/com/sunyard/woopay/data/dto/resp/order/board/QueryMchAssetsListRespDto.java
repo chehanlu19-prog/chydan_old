@@ -46,10 +46,10 @@ public class QueryMchAssetsListRespDto {
 	private String merchantInvalidTime;
 
 	/**
-	 * 商户已用额度
+	 * 商户可用额度
 	 */
-	@ApiModelProperty(value="商户已用额度")
-	private BigDecimal merchantUsedQuota;
+	@ApiModelProperty(value="商户可用额度")
+	private BigDecimal merchantUsableQuota;
 
 	/**
 	 * 商户逾期AR回购未偿还金额
