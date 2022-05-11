@@ -41,8 +41,8 @@ public class MchDetailRespDto extends Model<MchDetailRespDto> {
 	/**
 	 * 商户编号
 	 */
-	@ApiModelProperty(value = "商户编号")
-	private String merchantId;
+//	@ApiModelProperty(value = "商户编号")
+//	private String merchantId;
 
 	/**
 	 * 商户名称

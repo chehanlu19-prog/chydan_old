@@ -400,6 +400,7 @@ public class DataboardManager {
 						continue;
 					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
+					log.info("查询商户费率出参：{}",mchDetailExist);
 					if(null != mchDetailExist){
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
@@ -445,7 +446,7 @@ public class DataboardManager {
 	 * 判断商户当日有无数据
 	 */
 	public MchDetailRespDto mchDetailExist(String merchantId){
-		log.info("判断商户当日有无数据");
+		log.info("判断商户当日有无数据{}",merchantId);
 		MchDetailRespDto mchDetailRespDto = new MchDetailRespDto();
 		//查询当日商户交易看板数据
 		QueryWrapper mchWq = new QueryWrapper();
@@ -454,7 +455,7 @@ public class DataboardManager {
 		DataboardMchDetail todayMchDetail = databoardMchDetailService.getOne(mchWq);
 		if(null == todayMchDetail){
 			log.info("该商户还未有今日商户交易信息");
-			mchDetailRespDto.setMerchantId(merchantId);
+//			mchDetailRespDto.setMerchantId(merchantId);
 			//查询商户主体名称
 			CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
 			coreOrganQueryDto.setUserType(UserTypeEnum.MCH_TYPE.getCode());
