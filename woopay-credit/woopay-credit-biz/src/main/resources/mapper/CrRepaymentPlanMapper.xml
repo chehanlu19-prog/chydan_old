@@ -113,13 +113,13 @@
 		<where>
 			c.customer_id = u.customer_id and  c.customer_id = o.customer_id and c.repay_status = '4'
 			<if test="query.customerId!=null and !(query.customerId).equals('')">
-				and c.customer_id  = =#{query.customerId}
+				and c.customer_id  = #{query.customerId}
 			</if>
 			<if test="query.customerName!=null and !(query.customerName).equals('')">
-				and c.customer_name  = =#{query.customerName}
+				and o.id_name  = #{query.customerName}
 			</if>
 			<if test="query.phoneNumber!=null and !(query.phoneNumber).equals('')">
-				and o.phone_number  = =#{query.phoneNumber}
+				and o.phone_number  = #{query.phoneNumber}
 			</if>
 		</where>
 	</select>
