@@ -28,7 +28,7 @@ public class OverdueDetailQueryRespDto {
 	 * 身份证号码
 	 */
 	@ApiModelProperty(value="身份证号码")
-	private String idCard;
+	private String idNo;
 
 	/**
 	 * 手机号码
@@ -40,7 +40,7 @@ public class OverdueDetailQueryRespDto {
 	 * 订单号
 	 */
 	@ApiModelProperty(value="订单号")
-	private String orderId;
+	private String payOrderId;
 
 	/**
 	 * 还款计划编号
@@ -58,19 +58,19 @@ public class OverdueDetailQueryRespDto {
 	 * 逾期金额
 	 */
 	@ApiModelProperty(value="逾期金额")
-	private String overdayAmt;
+	private String overdueAmt;
 
 	/**
 	 * 计划还款日期
 	 */
 	@ApiModelProperty(value="计划还款日期")
-	private String planRepayDay;
+	private String planRepayDate;
 
 	/**
 	 * 逾期天数
 	 */
 	@ApiModelProperty(value="逾期天数")
-	private String overdayDay;
+	private String overdueDay;
 
 	/**
 	 * 授信额度
