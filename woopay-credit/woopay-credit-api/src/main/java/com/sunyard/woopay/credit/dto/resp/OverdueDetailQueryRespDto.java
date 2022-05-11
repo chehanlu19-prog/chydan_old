@@ -79,8 +79,14 @@ public class OverdueDetailQueryRespDto {
 	private String defaultQuota;
 
 	/**
-	 * 可用额度
+	 * 已使用额度
 	 */
-	@ApiModelProperty(value="可用额度")
-	private String usableQuota;
+	@ApiModelProperty(value="已使用额度")
+	private String usedQuota;
+
+	/**
+	 * 曾用手机号
+	 */
+	@ApiModelProperty(value="曾用手机号")
+	private String oldPhoneNumber;
 }
