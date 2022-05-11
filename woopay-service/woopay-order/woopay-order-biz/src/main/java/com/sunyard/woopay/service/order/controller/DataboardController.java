@@ -3,6 +3,7 @@ package com.sunyard.woopay.service.order.controller;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.po.CusumQueryReqDto;
 import com.sunyard.woopay.data.po.TrxQueryReqDto;
@@ -64,9 +65,9 @@ public class DataboardController {
 	@ApiOperation(value = "累计看板查询", notes = "累计看板查询")
 	@GetMapping(value = "/cusum/query")
 	@PreAuthorize("@pms.hasPermission('cusum_query_view')" )
-	public R cusumQuery(Page page, CusumQueryReqDto req) {
+	public Rresult cusumQuery(Page page, CusumQueryReqDto req) {
 		log.info("累计看板查询请求参数:{}", JSON.toJSON(req));
-		return R.ok(databoardCusumService.cusumQuery(page, req));
+		return Rresult.ok(databoardCusumService.cusumQuery(page, req));
 	}
 
 	/**
@@ -75,9 +76,9 @@ public class DataboardController {
 	@ApiOperation(value = "交易看板查询", notes = "交易看板查询")
 	@GetMapping(value = "/trx/query")
 	@PreAuthorize("@pms.hasPermission('trx_query_view')" )
-	public R cusumQuery(Page page, TrxQueryReqDto req) {
+	public Rresult cusumQuery(Page page, TrxQueryReqDto req) {
 		log.info("交易看板查询请求参数:{}", JSON.toJSON(req));
-		return R.ok(databoardTrxService.trxQuery(page, req));
+		return Rresult.ok(databoardTrxService.trxQuery(page, req));
 	}
 
 	/**
@@ -86,9 +87,9 @@ public class DataboardController {
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchDetail/query")
 	@PreAuthorize("@pms.hasPermission('mchDetail_query_view')")
-	public R queryMchDetail(Page page, QueryDataBoardMchDetailReqDto req) {
+	public Rresult queryMchDetail(Page page, QueryDataBoardMchDetailReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
-		return R.ok(databoardMchDetailManager.queryMchDetail(page, req));
+		return Rresult.ok(databoardMchDetailManager.queryMchDetail(page, req));
 	}
 
 	/**
@@ -97,9 +98,9 @@ public class DataboardController {
 	@ApiOperation(value = "商户明细看板列表查询", notes = "商户明细看板列表查询")
 	@GetMapping("/mchAssets/query")
 	@PreAuthorize("@pms.hasPermission('mchAssets_query_view')")
-	public R queryMchAssets(Page page, QueryDataBoardMchDetailReqDto req) {
+	public Rresult queryMchAssets(Page page, QueryDataBoardMchDetailReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
-		return R.ok(databoardMchDetailManager.queryMchAssets(page, req));
+		return Rresult.ok(databoardMchDetailManager.queryMchAssets(page, req));
 	}
 
 
@@ -109,9 +110,9 @@ public class DataboardController {
 	@ApiOperation(value = "金融监控看板列表查询", notes = "金融监控看板列表查询")
 	@GetMapping("/financeControl/query")
 	@PreAuthorize("@pms.hasPermission('financeControl_query_view')")
-	public R queryFinanceControl(Page page, QueryDataBoardFinanceReqDto req) {
+	public Rresult queryFinanceControl(Page page, QueryDataBoardFinanceReqDto req) {
 		log.info("金融监控看板列表查询:{}", JSON.toJSON(req));
-		return R.ok(financeControlManager.queryFinanceControl(page, req));
+		return Rresult.ok(financeControlManager.queryFinanceControl(page, req));
 	}
 
 }

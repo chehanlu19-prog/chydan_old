@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.manager.NotifyManager;
@@ -133,9 +134,9 @@ public class RepaymentController {
 	@ApiOperation(value = "前端查询逾期明细", notes = "前端查询逾期明细")
 	@GetMapping(value = "/repayment/overdueDetail/query")
 	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
-	public R overdueDetailQuery(Page page, OverdueDetailQueryReqDto reqDto) {
+	public Rresult overdueDetailQuery(Page page, OverdueDetailQueryReqDto reqDto) {
 		log.info("前端查询逾期明细入参:{}", reqDto);
-		return R.ok(crRepaymentPlanService.overdueDetail(page,reqDto));
+		return Rresult.ok(crRepaymentPlanService.overdueDetail(page,reqDto));
 	}
 
 	@Inner(value = false)
