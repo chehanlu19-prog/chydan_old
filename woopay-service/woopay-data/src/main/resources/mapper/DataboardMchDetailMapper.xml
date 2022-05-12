@@ -88,7 +88,7 @@
 			<if test="databoardMchDetail.defaultQuota!=null and databoardMchDetail.defaultQuota !=''">
 				default_quota = default_quota + #{databoardMchDetail.defaultQuota,jdbcType=DECIMAL},
 			</if>
-			<if test="databoardMchDetail.invalidTime!=null and databoardMchDetail.invalidTime !=''">
+			<if test="databoardMchDetail.invalidTime!=null ">
 				invalid_time = #{databoardMchDetail.invalidTime,jdbcType=DATE},
 			</if>
 			UPDATED_TIME = now()

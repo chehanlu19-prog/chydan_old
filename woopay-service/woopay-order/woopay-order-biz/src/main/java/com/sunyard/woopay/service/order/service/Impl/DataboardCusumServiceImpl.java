@@ -250,7 +250,7 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 			}
 			//累计授信成功用户数
 			if(null != cusumPo.getCusumCreditSuccNum() && null != caclCusumPo.getCusumCreditSuccNum()){
-				cusumQueryPo.setCusumCreditSuccNum(calc(new BigDecimal(cusumPo.getCusumCreditSuccNum().toString()),new BigDecimal(caclCusumPo.getCusumCreditSuccNum().toString()),null));
+				cusumQueryPo.setCusumCreditSuccNum(calc(new BigDecimal(cusumPo.getCusumCreditSuccNum().toString()),new BigDecimal(caclCusumPo.getCusumCreditSuccNum().toString()),new BigDecimal(lweekCusumPo.getCusumCreditSuccNum().toString())));
 			}
 			//累计交易总金额
 			cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),caclCusumPo.getCusumGmv(),null));
