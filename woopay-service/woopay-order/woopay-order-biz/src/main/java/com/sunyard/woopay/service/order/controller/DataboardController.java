@@ -71,6 +71,21 @@ public class DataboardController {
 	}
 
 	/**
+	 * 累计看板环比数据查询
+	 */
+//	@Inner(value = false)
+	@ApiOperation(value = "累计看板环比数据查询", notes = "累计看板环比数据查询")
+	@GetMapping(value = "/cusum/compare")
+	@PreAuthorize("@pms.hasPermission('cusum_compare_view')" )
+	public Rresult cusumCompare(CusumQueryReqDto req) {
+		log.info("累计看板环比数据查询请求参数:{}", JSON.toJSON(req));
+		if(null == req.getCusumDate()){
+			return Rresult.failed("查询日期为空");
+		}
+		return Rresult.ok(databoardCusumService.cusumCompare(req));
+	}
+
+	/**
 	 * 交易看板查询
 	 */
 	@ApiOperation(value = "交易看板查询", notes = "交易看板查询")

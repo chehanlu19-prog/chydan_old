@@ -97,18 +97,6 @@ public class CusumQueryRespPo {
 	private BigDecimal cusumTotalGmv;
 
 	/**
-	 * 较昨日
-	 */
-	@ApiModelProperty(value="较昨日")
-	private CusumQueryPo ydayCusumPerc;
-
-	/**
-	 * 较上周
-	 */
-	@ApiModelProperty(value="较上周")
-	private CusumQueryPo lweekCusumPerc;
-
-	/**
 	 * 累计日期
 	 */
 	@ApiModelProperty(value="累计日期")
