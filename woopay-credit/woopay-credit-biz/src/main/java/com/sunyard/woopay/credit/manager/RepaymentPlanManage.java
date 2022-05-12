@@ -241,7 +241,7 @@ public class RepaymentPlanManage {
 				updateRepayPlan.setUpdatedTime(LocalDateTime.now());
 				crRepaymentPlanService.updateById(updateRepayPlan);
 			}
-			if(BigDecimal.ZERO.equals(unRepayAmt)){
+			if(BigDecimal.ZERO.compareTo(unRepayAmt) == 0){
 				log.info("没有未恢复的额度");
 				return R.ok();
 			}
