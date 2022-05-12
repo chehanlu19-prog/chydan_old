@@ -32,8 +32,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -145,7 +143,7 @@ public class TravelToBalanceSchedule {
                 || StringUtils.isEmpty(orderLogSettle.getSettleStatus())
                 || StringUtils.equals(orderLogSettle.getSettleStatus(), "0")
                 || StringUtils.equals(orderLogSettle.getSettleStatus(), "3")) {
-            executeSettle(organInfo, billDate);
+            executeSettle(organInfo, billDate, orderLogSettle);
         } else if (StringUtils.equals(orderLogSettle.getSettleStatus(), "1")) {
             log.info("====》商户:[{}],账单日期[{}],资金正在结算中, 不可重复发起", organInfo.getOrganId(), billDate);
         } else {
@@ -153,7 +151,7 @@ public class TravelToBalanceSchedule {
         }
     }
 
-    private void executeSettle(CoreOrganInfo organInfo, String billDate) throws Exception{
+    private void executeSettle(CoreOrganInfo organInfo, String billDate, OrderLogSettle orderLogSettle) throws Exception{
         log.info("====》开始执行资金划转任务，商户:[{}],账单日期[{}]", organInfo.getOrganId(), billDate);
         // 1. 计算当日入金额， 根据机构号、账单日期, 统计当日该机构所有支付订单信息
         CollectionPo collectionPo = reStatisticsCollectMchService.collectSettle(organInfo.getOrganId(), billDate);
@@ -170,7 +168,6 @@ public class TravelToBalanceSchedule {
         }
         List<CoreAcqGalleryInfo> list = result.getData();
         for(CoreAcqGalleryInfo coreAcqGalleryInfo : list){
-            OrderLogSettle orderLogSettle = null;
             try {
                 // 2. 计算当日在途退款出账金额
                 R<CollectionPo> r1 = accountServiceFeign.countOutPendAmt(organInfo.getOrganId(), organInfo.getType(), coreAcqGalleryInfo.getGalleryId(), billDate, SecurityConstants.FROM_IN);
@@ -189,18 +186,21 @@ public class TravelToBalanceSchedule {
                     return;
                 }
                 // 4. 记录结算订单
-                orderLogSettle = OrderLogSettleBuilder.instance().logId(sequence.nextNo())
-                        .billDate(billDate)
-                        .organId(organInfo.getOrganId())
-                        .shouldSettleAmt(settleAmt)
-                        .actualSettleAmt(BigDecimal.ZERO).build();
-                R<Boolean> r2 = woopayOrderReconFeign.recordSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
-                log.info("====》记录结算订单，数据：【{}】，结果：【{}】",JSONUtil.toJsonStr(orderLogSettle), JSONUtil.toJsonStr(r2));
-                if (r2.isFail() || !r2.getData()) {
-                    // 订单记录失败, 结束, 执行下一条
-                    log.error("====》商户[{}]，结算订单生成失败", organInfo.getOrganId());
-                    throw new BusinessProcessFailException(ReconBizDealError.TR_ORDER_SETTLE_GENERATE_FAILD);
+                if(orderLogSettle == null){
+                    orderLogSettle = OrderLogSettleBuilder.instance().logId(sequence.nextNo())
+                            .billDate(billDate)
+                            .organId(organInfo.getOrganId())
+                            .shouldSettleAmt(settleAmt)
+                            .actualSettleAmt(BigDecimal.ZERO).build();
+                    R<Boolean> r2 = woopayOrderReconFeign.recordSettleLog(orderLogSettle, SecurityConstants.FROM_IN);
+                    log.info("====》记录结算订单，数据：【{}】，结果：【{}】",JSONUtil.toJsonStr(orderLogSettle), JSONUtil.toJsonStr(r2));
+                    if (r2.isFail() || !r2.getData()) {
+                        // 订单记录失败, 结束, 执行下一条
+                        log.error("====》商户[{}]，结算订单生成失败", organInfo.getOrganId());
+                        throw new BusinessProcessFailException(ReconBizDealError.TR_ORDER_SETTLE_GENERATE_FAILD);
+                    }
                 }
+
                 // 5. 记录成功后, 调用账户中心分账接口进行分账
                 ElecBookBatchQueryReqDto reqDto = new ElecBookBatchQueryReqDto();
                 reqDto.setBlngSrcId(organInfo.getOrganId());
