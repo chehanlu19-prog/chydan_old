@@ -29,10 +29,17 @@ public class DepositDownLoadRespDto {
 	private String id;
 
 	/**
+	 * 通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻  5-充值 6-收买撤销解冻
+	 */
+	@ApiModelProperty(value = "通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻 5-充值 6-收买撤销解冻")
+	@ExcelProperty("记账类型")
+	private String noticeType;
+
+	/**
 	 * 资方id,与core_organ_info的organ_id关联
 	 */
 	@ApiModelProperty(value = "资方id,与core_organ_info的organ_id关联")
-	@ExcelProperty("资方机构号")
+	@ExcelProperty("资方账号")
 	private String funderId;
 
 	/**
@@ -42,27 +49,6 @@ public class DepositDownLoadRespDto {
 	@ApiModelProperty(value = "资方名称")
 	@ExcelProperty("资方名称")
 	private String funderName;
-
-	/**
-	 * 操作者 默认系统
-	 */
-	@ApiModelProperty(value = "操作者")
-	@ExcelProperty("操作人")
-	private String operator;
-
-	/**
-	 * 变动发生时间
-	 */
-	@ApiModelProperty(value = "变动发生时间")
-	@ExcelProperty("操作日期")
-	private String changedTime;
-
-	/**
-	 * 通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻  5-充值 6-收买撤销解冻
-	 */
-	@ApiModelProperty(value = "通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻 5-充值 6-收买撤销解冻")
-	@ExcelProperty("记账类型")
-	private String noticeType;
 
 	/**
 	 * 可用余额变动的金额，带负号表示减少，无符号表示增多
@@ -91,6 +77,20 @@ public class DepositDownLoadRespDto {
 	@ApiModelProperty(value = "还款计划列表")
 	@ExcelProperty("关联还款计划")
 	private String repayPlanList;
+
+	/**
+	 * 操作者 默认系统
+	 */
+	@ApiModelProperty(value = "操作者")
+	@ExcelProperty("操作人")
+	private String operator;
+
+	/**
+	 * 变动发生时间
+	 */
+	@ApiModelProperty(value = "变动发生时间")
+	@ExcelProperty("操作日期")
+	private String changedTime;
 
 	/**
 	 * 备注

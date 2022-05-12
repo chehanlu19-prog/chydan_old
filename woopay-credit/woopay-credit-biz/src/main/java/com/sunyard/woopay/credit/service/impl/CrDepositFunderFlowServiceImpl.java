@@ -28,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 /**
  * 保证金资方流水表
@@ -50,13 +52,18 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 
 
 		LocalDate startDate = dto.getStartDate();
-		if (startDate != null) {
-			wrapper.gt("changed_time", startDate);
-		}
 		LocalDate endDate = dto.getEndDate();
-		if (endDate != null) {
-			wrapper.lt("changed_time", endDate);
+		if (startDate != null) {
+			LocalDateTime startTime = LocalDateTime.of(startDate, LocalTime.MIN);//当天零点
+			wrapper.ge("changed_time", startTime);
+			if (endDate != null) {
+				LocalDateTime endTime = LocalDateTime.of(endDate, LocalTime.MAX); //当天最后一秒
+				wrapper.le("changed_time", endTime);
+
+			}
+
 		}
+
 		return baseMapper.selectPage(page, wrapper);
 	}
 }

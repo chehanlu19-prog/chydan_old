@@ -16,7 +16,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
@@ -89,6 +91,17 @@ public class DepositFunderInfoManager {
 				String funderName = dto.getFunderName();
 				dto.setFunderName('%' + funderName + '%');
 			}*/
+			LocalDate startDate = dto.getStartDate();
+			LocalDate endDate = dto.getEndDate();
+			if (startDate != null) {
+				LocalDateTime startTime = LocalDateTime.of(startDate, LocalTime.MIN);//当天零点
+				dto.setStartTime(startTime);
+				if (endDate != null) {
+					LocalDateTime endTime = LocalDateTime.of(endDate, LocalTime.MAX); //当天最后一秒
+					dto.setEndTime(endTime);
+				}
+
+			}
 			List<DepositDownLoadRespDto> depositDownLoadRespDtos = depositFunderFlowMapper.queryList(dto);
 
 			log.info("保证金流水下载查询结果,{}", depositDownLoadRespDtos);

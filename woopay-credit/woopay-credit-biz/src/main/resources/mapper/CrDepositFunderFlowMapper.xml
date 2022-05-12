@@ -72,10 +72,10 @@
 				and c.notice_type = #{query.noticeType}
 			</if>
 			<if test="query.startDate!=null ">
-				and c.changed_time >= #{query.startDate}
+				and c.changed_time >= #{query.startTime}
 			</if>
 			<if test="query.endDate!=null ">
-				and c.changed_time &lt;= #{query.endDate}
+				and c.changed_time &lt;= #{query.endTime}
 			</if>
 		ORDER BY
 		c.id DESC

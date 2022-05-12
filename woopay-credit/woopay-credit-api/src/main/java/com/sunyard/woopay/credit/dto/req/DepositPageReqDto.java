@@ -5,6 +5,7 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * @author taoye
@@ -38,16 +39,30 @@ public class DepositPageReqDto {
 	@ApiModelProperty(value = "记账类型")
 	private String noticeType;
 	/**
-	 * 开始时间
+	 * 开始日期
 	 */
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@ApiModelProperty(value = "开始时间")
 	private LocalDate startDate;
 
 	/**
-	 * 结束时间
+	 * 结束日期
 	 */
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	@ApiModelProperty(value = "结束时间")
 	private LocalDate endDate;
+
+	/**
+	 * 开始日期时间
+	 */
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	@ApiModelProperty(value = "开始日期时间")
+	private LocalDateTime startTime;
+
+	/**
+	 * 结束日期时间
+	 */
+	@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+	@ApiModelProperty(value = "结束日期时间")
+	private LocalDateTime endTime;
 }
