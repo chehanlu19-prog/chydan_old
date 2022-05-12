@@ -22,7 +22,6 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.annotation.ParamVerify;
 import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
 import com.sunyard.woopay.service.order.bestSign.BestSignManager;
 import com.sunyard.woopay.service.order.dto.req.BestSignReqDto;
 import com.sunyard.woopay.service.order.dto.req.CustEsealQueryReqDto;
@@ -104,16 +103,6 @@ public class EsealCustInfoController {
 	public R<List<AcctEsealEntInfo>> downloadEntEsealBatch(@RequestBody List<AcctEsealEntInfo> list) {
 		log.info("批量下载企业签章入参{}",list);
 		return bestSignManager.downloadEntEsealBatch(list);
-	}
-
-	/**
-	 *测试发送短信,正式环境需要删除,taoye
-	 */
-	@Inner(value = false)
-	@ApiOperation(value = "测试发送短信", notes = "测试发送短信")
-	@GetMapping( value = "/sendMsg" )
-	public void sendMsg(CustEsealQueryReqDto reqDto, CoreCustomerInf customerInf){
-		esealManager.sendMsg(reqDto,customerInf);
 	}
 
 

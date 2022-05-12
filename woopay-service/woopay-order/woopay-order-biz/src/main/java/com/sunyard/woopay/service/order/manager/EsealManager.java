@@ -214,11 +214,11 @@ public class EsealManager {
 				sendMessageNotifyReqDto.setEventParam(eventParam);
 
 
-				R r = messageNotifyFeign.sendNotify(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
+				messageNotifyFeign.sendNotify(sendMessageNotifyReqDto, SecurityConstants.FROM_IN);
 
 				//更新用户表
-				String nowDate = DateUtils.format(new Date(),"yyyyMMddHHmmss");
-				String expireTime = DateUtils.addDate(nowDate, 30,DateUtils.STYLE_YYYYMMDDHHMMSS_24);
+				String nowDate = DateUtils.format(new Date(), "yyyyMMddHHmmss");
+				String expireTime = DateUtils.addDate(nowDate, 30, DateUtils.STYLE_YYYYMMDDHHMMSS_24);
 
 				ExtDto extUpdate = new ExtDto();
 				extUpdate.setUrl_link(linkUrlStr);
@@ -226,11 +226,11 @@ public class EsealManager {
 				CoreCustomerInf customerUpdate = new CoreCustomerInf();
 				customerUpdate.setCustomerId(reqDto.getCustomerId());
 				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
-				log.info("更新客户信息表入参{}",customerUpdate);
-				R res = coreFeign.updateCustomerInfo(customerUpdate,SecurityConstants.FROM_IN);
+				log.info("更新客户信息表入参{}", customerUpdate);
+				coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
 			}
-		}catch (Exception e){
-			log.error("新用户短信通知失败,流程结束.{}",e.getMessage());
+		} catch (Exception e) {
+			log.error("新用户短信通知失败,流程结束.{}", e.getMessage());
 		}
 
 	}
