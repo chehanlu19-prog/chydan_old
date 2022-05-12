@@ -580,7 +580,7 @@ public class CompensateSchedule {
 			return true;
 		} catch (Exception e) {
 			e.printStackTrace();
-			log.error("短信发消息中心异常");
+			log.error("短信发消息中心异常!",e);
 			return false;
 		}
 	}
