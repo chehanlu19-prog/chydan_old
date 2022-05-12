@@ -38,5 +38,7 @@ public interface DataboardCusumMapper extends WoopayBaseMapper<DataboardCusum> {
 
 	Page<CusumQueryRespPo> cusumQuery(@Param("page") Page page, @Param("query") CusumQueryReqDto cusumQueryReqDto);
 
+	CusumQueryRespPo cusumQuery(@Param("query") CusumQueryReqDto cusumQueryReqDto);
+
 	CusumQueryRespPo cusumQueryByDate(@Param("searchDate") String searchDate);
 }
