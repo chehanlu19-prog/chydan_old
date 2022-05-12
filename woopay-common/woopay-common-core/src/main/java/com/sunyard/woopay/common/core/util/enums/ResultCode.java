@@ -11,7 +11,7 @@ public enum ResultCode {
 	FAIL("FAIL", "返回失败"),
 	UNKNOWN_EXCEPTION("UNKNOWN_EXCEPTION", "未知异常"),
 	UNKNOWN_ERROR("UNKNOWN_ERROR", "系统异常"),
-	DATEBASE_ERROR("DATEBASE_ERROR","数据库异常");
+	DATEBASE_ERROR("SYS_ERROR_DB","数据库异常");
 
 	private String code;
 	private String msg;

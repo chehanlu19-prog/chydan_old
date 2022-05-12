@@ -547,7 +547,8 @@ public class CompensateSchedule {
 				extUpdate.setExpireDate(expireTime);
 				CoreCustomerInf customerUpdate = new CoreCustomerInf();
 				customerUpdate.setCustomerId(iouInfo.getCustomerId());
-				customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
+				//customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
+				customerUpdate.setExt(extUpdate);
 				log.info("更新客户信息表入参{}", customerUpdate);
 				R res = coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
 			}
