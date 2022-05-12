@@ -697,12 +697,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			payAmt = payAmt.add(reStatisticsMch.getPayOrderSumAmt());
 			preRefundAmt = preRefundAmt.add(reStatisticsMch.getPayRefundPreAmt());
 			refundAmt = refundAmt.add(reStatisticsMch.getRefOrderSumAmt());
-			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getPayRefundPreAmt()));
+//			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getPayRefundPreAmt()));
 			actualAmt = actualAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
 
 			BigDecimal platFeeAmt = reStatisticsMch.getPayPlatFeeAmt().subtract(reStatisticsMch.getRefPlatFeeAmt());
 			BigDecimal galleryFeeAmt = reStatisticsMch.getPayGalleryFeeAmt().subtract(reStatisticsMch.getRefGalleryFeeAmt());
+
+			// 商家实收净额
 			actualNetAmt = actualNetAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt));
+			// 结算金额=商家实收净额-退款备付金
+			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt).subtract(reStatisticsMch.getPayRefundPreAmt()));
 		}
 		collectMch.setPayAmt(payAmt);
 		collectMch.setRefundAmt(refundAmt);
