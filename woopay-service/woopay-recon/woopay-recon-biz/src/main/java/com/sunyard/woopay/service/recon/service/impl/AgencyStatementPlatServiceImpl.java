@@ -7,6 +7,7 @@ import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
 import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.oss.service.OssService;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.*;
@@ -223,7 +224,7 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 						if ("3".equals(dtlLog.getTxnStatus())) {
 							platLists.add("成功");
 						}else{
-							platLists.add("失败");
+							platLists.add("退款中");
 						}
 					}else if("03".equals(dtlLog.getOrderType())){
 						if ("3".equals(dtlLog.getTxnStatus()) || "7".equals(dtlLog.getTxnStatus()) || "6".equals(dtlLog.getTxnStatus())) {
@@ -243,8 +244,12 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					Date time = sdf.parse(dtlLog.getTrxPayTime());
-					platLists.add(sdf1.format(time));
+					if("02".equals(dtlLog.getReconStatus()) && StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+						Date time = sdf.parse(dtlLog.getTrxPayTime());
+						platLists.add(sdf1.format(time));
+					} else {
+						platLists.add("");
+					}
 					//商户号/PID
 					platLists.add(dtlLog.getMerchantId()!= null ? dtlLog.getMerchantId() : "");
 					//商家主体

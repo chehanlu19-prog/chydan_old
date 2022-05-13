@@ -124,6 +124,7 @@
         <if test="mchReq.mchDetailDate != null and mchReq.mchDetailDate !='' ">
             and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') = #{mchReq.mchDetailDate}
         </if>
+        order by mch_detail_date DESC,id DESC
     </select>
 
     <select id="queryMchAssets" resultMap="mchAssets">
@@ -147,6 +148,7 @@
         <if test="mchReq.mchDetailDate != null and mchReq.mchDetailDate !='' ">
             and DATE_FORMAT(mch_detail_date, '%Y-%m-%d') = #{mchReq.mchDetailDate}
         </if>
+        order by mch_detail_date DESC,id DESC
     </select>
 
 

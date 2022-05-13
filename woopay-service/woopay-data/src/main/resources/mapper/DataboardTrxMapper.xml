@@ -104,6 +104,7 @@
 					and trx_date=#{query.trxDate,jdbcType=DATE}
 				</if>
 			</where>
+			order by trx_date desc,id desc
 	</select>
 
 

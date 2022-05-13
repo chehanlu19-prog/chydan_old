@@ -81,7 +81,7 @@
 	</select>
 
 	<select id="getRefundMax" resultType="int">
-		select count(*) from order_log_refund where REFUND_STATUS != '1' and REFUND_TIME like CONCAT(#{BillDay},'%')
+		select count(*) from order_log_refund where REFUND_STATUS != '1' and CREATED_TIME like CONCAT(#{BillDay},'%')
 	</select>
 
 	<insert id="insertReOrderPlatDataForOrder">
@@ -230,7 +230,7 @@
 			olr.*,
 			olp.order_pay_ajust_amt,olp.funder_pay_amt,olp.order_sum_ajust_amt,olp.FUNDER_PAY_STATUS,olp.BIZ_TYPE
 		from order_log_refund olr left join order_log_pay olp on olr.refund_ori_order_id=olp.ORDER_ID
-		where olr.REFUND_STATUS != '1' and olr.REFUND_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
+		where olr.CREATED_TIME like CONCAT(#{billDay},'%') limit #{pageOne},#{pageTwo}
 	</select>
 
 
@@ -247,7 +247,7 @@
 		from re_order_plat_data
 		where process_id = #{processId}
 		AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03'))
-		or (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate})
+		or (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate} AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03')))
 	</select>
 
 
@@ -258,7 +258,7 @@
 		FROM re_order_plat_data
 		WHERE process_id = #{processId}
 		AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03'))
-		OR (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate})
+		OR (next_recon_flag = #{nextReconFlag} and bill_date &lt;=#{billDate} AND ((prnt_order_id IS NULL AND order_type = '01') or (prnt_order_id = order_id AND order_type = '02') or (prnt_order_id = order_id AND order_type = '03')))
 		limit #{startIndex},#{pageSize}
 	</select>
 
@@ -320,7 +320,8 @@
 		SELECT
 		*
 		FROM re_order_plat_data
-		WHERE prnt_order_id != order_id and prnt_order_id = #{prntOrderId}
+		WHERE (prnt_order_id != order_id and prnt_order_id = #{prntOrderId} and next_recon_flag = '0')
+		OR (prnt_order_id != order_id and prnt_order_id = #{prntOrderId} and next_recon_flag = '1')
 	</select>
 
 </mapper>
