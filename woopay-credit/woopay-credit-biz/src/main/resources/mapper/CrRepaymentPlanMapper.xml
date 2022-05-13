@@ -122,6 +122,7 @@
 				and o.phone_number  = #{query.phoneNumber}
 			</if>
 		</where>
+		order by c.CREATED_TIME desc
 	</select>
 
 </mapper>

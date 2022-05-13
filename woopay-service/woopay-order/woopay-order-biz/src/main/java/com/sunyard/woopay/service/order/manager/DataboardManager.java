@@ -474,7 +474,7 @@ public class DataboardManager {
 			mchDetailRespDto.setServiceFee(mchServicefee);//服务费费率
 //			String mchRakebackfee = serviceFee(orderLogPay.getMerchantId(),"01");
 //			databoardMchDetail.setRakeBakeFee(mchRakebackfee); //返拥费率
-			mchDetailRespDto.setRakeBakeFee("0"); //返佣费率
+			mchDetailRespDto.setRakeBakeFee("-"); //返佣费率
 			mchDetailRespDto.setMerchantName(coreOrganResultDto.getOrganName());
 		}
 		return mchDetailRespDto;
