@@ -378,19 +378,19 @@ public class MonthStatementManager {
                 if ("01".equals(dtlLog.getOrderType())) {
                     if ("3".equals(dtlLog.getTxnStatus()) || "7".equals(dtlLog.getTxnStatus()) || "6".equals(dtlLog.getTxnStatus())) {
                         platLists.add("成功");
-                    }else{
+                    } else{
                         platLists.add("失败");
                     }
                 } else if ("02".equals(dtlLog.getOrderType())) {
                     if ("3".equals(dtlLog.getTxnStatus())) {
                         platLists.add("成功");
-                    }else{
-                        platLists.add("失败");
+                    } else {
+                        platLists.add("退款中");
                     }
                 }else if("03".equals(dtlLog.getOrderType())){
                     if ("3".equals(dtlLog.getTxnStatus()) || "7".equals(dtlLog.getTxnStatus()) || "6".equals(dtlLog.getTxnStatus())) {
                         platLists.add("成功");
-                    }else{
+                    } else{
                         platLists.add("失败");
                     }
                 }
@@ -405,8 +405,12 @@ public class MonthStatementManager {
                 //完成时间
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
                 SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                Date time = sdf.parse(dtlLog.getTrxPayTime());
-                platLists.add(sdf1.format(time));
+                if("02".equals(dtlLog.getReconStatus()) && StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+                    Date time = sdf.parse(dtlLog.getTrxPayTime());
+                    platLists.add(sdf1.format(time));
+                } else {
+                    platLists.add("");
+                }
                 //商户号/PID
                 platLists.add(dtlLog.getMerchantId()!= null ? dtlLog.getMerchantId() : "");
                 //商家主体
@@ -722,8 +726,12 @@ public class MonthStatementManager {
                 //完成时间
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
                 SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                Date time = sdf.parse(dtlLog.getTrxPayTime());
-                funderLists.add(sdf1.format(time));
+                if("02".equals(dtlLog.getReconStatus()) && StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+                    Date time = sdf.parse(dtlLog.getTrxPayTime());
+                    funderLists.add(sdf1.format(time));
+                } else {
+                    funderLists.add("");
+                }
                 //对方账户
                 CustNameResultDto custName = coreCustomerInfMapper.queryCustNameById(dtlLog.getCustomerId());
                 if(custName != null){
@@ -1044,6 +1052,8 @@ public class MonthStatementManager {
                 } else if ("02".equals(dtlLog.getOrderType())) {
                     if ("3".equals(dtlLog.getTxnStatus())) {
                         mchLists.add("成功");
+                    } else {
+                        mchLists.add("退款中");
                     }
                 }
                 //结算状态
@@ -1057,8 +1067,12 @@ public class MonthStatementManager {
                 //完成时间
                 SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
                 SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                Date time = sdf.parse(dtlLog.getTrxPayTime());
-                mchLists.add(sdf1.format(time));
+                if("02".equals(dtlLog.getReconStatus()) && StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+                    Date time = sdf.parse(dtlLog.getTrxPayTime());
+                    mchLists.add(sdf1.format(time));
+                } else {
+                    mchLists.add("");
+                }
                 //门店
                 mchLists.add(dtlLog.getStoreId());
                 mchLists.add(dtlLog.getStoreName());
@@ -1314,12 +1328,14 @@ public class MonthStatementManager {
             payAmt = payAmt.add(reStatisticsMch.getPayOrderSumAmt());
             preRefundAmt = preRefundAmt.add(reStatisticsMch.getPayRefundPreAmt());
             refundAmt = refundAmt.add(reStatisticsMch.getRefOrderSumAmt());
-            settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getPayRefundPreAmt()));
+//            settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getPayRefundPreAmt()));
             actualAmt = actualAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
 
             BigDecimal platFeeAmt = reStatisticsMch.getPayPlatFeeAmt().subtract(reStatisticsMch.getRefPlatFeeAmt());
             BigDecimal galleryFeeAmt = reStatisticsMch.getPayGalleryFeeAmt().subtract(reStatisticsMch.getRefGalleryFeeAmt());
             actualNetAmt = actualNetAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt));
+            // 结算金额=商家实收净额-退款备付金
+            settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt).subtract(reStatisticsMch.getPayRefundPreAmt()));
         }
         collectMch.setPayAmt(payAmt);
         collectMch.setRefundAmt(refundAmt);

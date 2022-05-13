@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.*;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -285,12 +286,11 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 				}
 				List<List<String>> list = new ArrayList<>();
 				List<List<String>> list1 = new ArrayList<>();
-				QueryWrapper wrapper = new QueryWrapper();
-				wrapper.eq("bill_date", billDate);
-				wrapper.eq("merchant_id", orderDtlLog.getOrganId());
-				wrapper.apply("(order_type='01' or (order_id = prnt_order_id and order_type='02'))", "");
-				List<ReOrderDtlLog> mchList = reOrderDtlLogService.list(wrapper);
-				String trxPayCreateTime = "";
+//				QueryWrapper wrapper = new QueryWrapper();
+//				wrapper.eq("bill_date", billDate);
+//				wrapper.eq("merchant_id", orderDtlLog.getOrganId());
+//				wrapper.apply("(order_type='01' or (order_id = prnt_order_id and order_type='02')) order by field(order_type, '01','03','02')", "");
+				List<ReOrderDtlLog> mchList = reOrderDtlLogService.findReOrderDtlLogByMch(orderDtlLog.getOrganId(),billDate);
 				//明细
 				for (ReOrderDtlLog dtlLog : mchList) {
 					List<String> mchLists = new ArrayList<>();
@@ -341,6 +341,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					} else if ("02".equals(dtlLog.getOrderType())) {
 						if ("3".equals(dtlLog.getTxnStatus())) {
 							mchLists.add("成功");
+						} else {
+							mchLists.add("退款中");
 						}
 					}
 
@@ -352,12 +354,15 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 					}
 					//创建时间
 					mchLists.add(smf.format(dtlLog.getTrxPayCreateTime()));
-					trxPayCreateTime = smf.format(dtlLog.getTrxPayCreateTime()).substring(0, 10);
 					//完成时间
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 					SimpleDateFormat sdf1 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					Date time = sdf.parse(dtlLog.getTrxPayTime());
-					mchLists.add(sdf1.format(time));
+					if("02".equals(dtlLog.getReconStatus()) && StringUtils.isNotEmpty(dtlLog.getTrxPayTime())){
+						Date time = sdf.parse(dtlLog.getTrxPayTime());
+						mchLists.add(sdf1.format(time));
+					} else {
+						mchLists.add("");
+					}
 					//门店
 					mchLists.add(dtlLog.getStoreId());
 					mchLists.add(dtlLog.getStoreName());
@@ -692,12 +697,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 			payAmt = payAmt.add(reStatisticsMch.getPayOrderSumAmt());
 			preRefundAmt = preRefundAmt.add(reStatisticsMch.getPayRefundPreAmt());
 			refundAmt = refundAmt.add(reStatisticsMch.getRefOrderSumAmt());
-			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getPayRefundPreAmt()));
+//			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getPayRefundPreAmt()));
 			actualAmt = actualAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()));
 
 			BigDecimal platFeeAmt = reStatisticsMch.getPayPlatFeeAmt().subtract(reStatisticsMch.getRefPlatFeeAmt());
 			BigDecimal galleryFeeAmt = reStatisticsMch.getPayGalleryFeeAmt().subtract(reStatisticsMch.getRefGalleryFeeAmt());
+
+			// 商家实收净额
 			actualNetAmt = actualNetAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt));
+			// 结算金额=商家实收净额-退款备付金
+			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt).subtract(reStatisticsMch.getPayRefundPreAmt()));
 		}
 		collectMch.setPayAmt(payAmt);
 		collectMch.setRefundAmt(refundAmt);

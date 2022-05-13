@@ -293,7 +293,7 @@ public class ReOrderPlatData extends Model<ReOrderPlatData> {
     /**
      * 下一日比对标识：0-否 1-是
      */
-    @ApiModelProperty(value="下一日比对标识：0-否 1-是")
+    @ApiModelProperty(value="下一日比对标识：0-否 1-是 2-对平")
     private String nextReconFlag;
 
     /**

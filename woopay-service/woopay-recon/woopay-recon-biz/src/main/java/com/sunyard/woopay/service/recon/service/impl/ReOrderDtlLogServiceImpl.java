@@ -65,4 +65,9 @@ public class ReOrderDtlLogServiceImpl extends ServiceImpl<ReOrderDtlLogMapper, R
     public boolean updateIsMonthFlag(ReOrderDtlLog reOrderDtlLogOld) {
         return baseMapper.updateMothFlag(reOrderDtlLogOld);
     }
+
+    @Override
+    public List<ReOrderDtlLog> findReOrderDtlLogByMch(String mchId, String billDate) {
+        return baseMapper.findReOrderDtlLogByMch(mchId, billDate);
+    }
 }

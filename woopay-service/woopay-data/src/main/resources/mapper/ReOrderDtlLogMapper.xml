@@ -115,7 +115,7 @@
 		FROM re_order_dtl_log a
 		<where>
 			((a.prnt_order_id IS NULL AND a.order_type = '01') or (a.prnt_order_id != a.order_id AND a.order_type = '02') or (a.prnt_order_id = a.order_id AND a.order_type = '03'))
-			and a.handler_status!='04'
+			and a.handler_status!='04' and a.recon_status='03'
 			<if test="bizContent.reconStartDate!=null and bizContent.reconStartDate!=''">
 				and a.bill_date &gt;= #{bizContent.reconStartDate}
 			</if>
@@ -160,8 +160,10 @@
 	<select id="findReOrderDtlLogByPalt" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
 		SELECT *
 		FROM re_order_dtl_log a
-		WHERE bill_date = #{billDate} and is_month_flag='0'
-		AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id))
+		WHERE (bill_date = #{billDate} and is_month_flag='0'
+		AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id)))
+		or (bill_date = #{billDate} and DATE_FORMAT(bill_date,'%Y-%m-%d')=SUBSTR(trx_pay_create_time,1,10) and recon_status='04'
+			AND (order_type='01' or (order_type='03' and order_id != prnt_order_id) or (order_type='02' and order_id = prnt_order_id)))
 		order by field(order_type, '01','03','02');
 	</select>
 
@@ -281,4 +283,13 @@
 		update re_order_dtl_log set is_month_flag = #{isMonthFlag}
 		where order_id = #{orderId} and is_month_flag='0' and bill_date &lt; #{billDate}
 	</update>
+
+	<select id="findReOrderDtlLogByMch" resultType="com.sunyard.woopay.data.entity.ReOrderDtlLog">
+		SELECT *
+		FROM re_order_dtl_log
+		WHERE bill_date = #{billDate} AND merchant_id = #{merchantId}
+		AND (order_type='01' or (order_id = prnt_order_id and order_type='02'))
+		order by field(order_type, '01','03','02');
+	</select>
+
 </mapper>

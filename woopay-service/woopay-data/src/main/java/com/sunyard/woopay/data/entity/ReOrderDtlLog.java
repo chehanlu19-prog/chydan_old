@@ -341,7 +341,7 @@ public class ReOrderDtlLog extends Model<ReOrderDtlLog> {
     /**
      * 月度账单标识
      */
-    @ApiModelProperty(value="月度账单标识：0-默认 1-不含")
+    @ApiModelProperty(value="月度账单标识：0-默认 1-不含 2-对平")
     private String isMonthFlag;
 
     /**

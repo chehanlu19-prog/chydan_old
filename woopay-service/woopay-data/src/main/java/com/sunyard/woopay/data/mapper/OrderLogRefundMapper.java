@@ -33,6 +33,7 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface OrderLogRefundMapper extends WoopayBaseMapper<OrderLogRefund> {
 
+	OrderLogRefund getSyncStatus(String orderId);
 
 	//前端查询主订单
 	Page<OrderLogRefund> queryPage(@Param("page") Page page, @Param("query") QueryRefundReqDto queryRefundReqDto);
