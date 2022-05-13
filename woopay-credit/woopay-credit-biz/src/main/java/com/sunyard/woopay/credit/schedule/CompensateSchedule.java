@@ -529,9 +529,6 @@ public class CompensateSchedule {
 				urlLinkReqDto.setExpire_type(1);
 				urlLinkReqDto.setExpire_time(30);
 
-//				UrlLinkReqDto.CloudBase cloudBase = new UrlLinkReqDto.CloudBase();
-//				cloudBase.setEnv(envVersion);
-//				urlLinkReqDto.setCloud_base(cloudBase);
 				log.info("获取用户Url_link入参{}", urlLinkReqDto);
 				url_link = wechatManager.getUrlLink(urlLinkReqDto);
 				if (StringUtils.isEmpty(url_link)) {
@@ -645,7 +642,8 @@ public class CompensateSchedule {
 					if (!AppletSendMsg(iouInfo, repaymentPlan, crSubscribeRegInfo)) {
 						flag = false;
 					}
-				} else {
+				}
+				if (CreditReissueModeEnum.PHONE.getCode().equals(reissueInfo.getReissueMode())) {
 					//短信通知
 					if (!PhoneSendMsg(iouInfo, repaymentPlan, access_token)) {
 						flag = false;
