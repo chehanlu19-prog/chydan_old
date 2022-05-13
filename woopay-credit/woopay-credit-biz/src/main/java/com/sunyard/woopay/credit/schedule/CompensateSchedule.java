@@ -550,7 +550,7 @@ public class CompensateSchedule {
 				//customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
 				customerUpdate.setExt(extUpdate);
 				log.info("更新客户信息表入参{}", customerUpdate);
-				R res = coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
+				coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
 			}
 
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
@@ -633,6 +633,13 @@ public class CompensateSchedule {
 					QueryWrapper queryWrapper1 = new QueryWrapper();
 					queryWrapper1.eq("customer_id", iouInfo.getCustomerId());
 					queryWrapper1.eq("operation_type", "1");
+					if (CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())) {
+						queryWrapper1.eq("template_id", CreditTemplateIdEnum.PENGING_REPAY.getCode());
+					} else if (CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())) {
+						queryWrapper1.eq("template_id", CreditTemplateIdEnum.OVERDUE_WARN.getCode());
+					} else if (CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())) {
+						queryWrapper1.eq("template_id", CreditTemplateIdEnum.OVERDUE_NOTIFY.getCode());
+					}
 					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
 					//小程序通知
 					if (!AppletSendMsg(iouInfo, repaymentPlan, crSubscribeRegInfo)) {
