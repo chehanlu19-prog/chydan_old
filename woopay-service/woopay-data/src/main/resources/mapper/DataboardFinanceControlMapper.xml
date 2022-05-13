@@ -109,5 +109,6 @@
 		<if test="queryData.financeControlDate != null and queryData.financeControlDate !='' ">
 			and DATE_FORMAT(var.finance_control_date, '%Y-%m-%d') = #{queryData.financeControlDate}
 		</if>
+        order by finance_control_date DESC,id DESC
 	</select>
 </mapper>
