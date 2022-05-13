@@ -582,7 +582,6 @@ public class CompensateSchedule {
 		}
 	}
 
-
 	/**
 	 * 短信/小程序消息失败补偿
 	 */
@@ -590,7 +589,6 @@ public class CompensateSchedule {
 	public void sendMsgFailedCpt() {
 		try {
 			log.info("短信消息发送失败补偿");
-
 			AccessTokenReqDto accessTokenReqDto = new AccessTokenReqDto();
 			accessTokenReqDto.setAccessTokenUrl(accessTokenUrl);
 			accessTokenReqDto.setAppid(appId);
@@ -665,6 +663,7 @@ public class CompensateSchedule {
 	 * @return
 	 */
 	public boolean updateReissue(CrReissueInfo reissueInfo, boolean flag) {
+		log.info("更新补发信息入惨{}{}",reissueInfo,flag);
 		CrReissueInfo updateReissue = new CrReissueInfo();
 		BeanUtils.copyProperties(reissueInfo, updateReissue);
 		if (flag) {
