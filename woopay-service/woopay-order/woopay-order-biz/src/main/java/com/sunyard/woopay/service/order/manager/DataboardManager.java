@@ -177,9 +177,11 @@ public class DataboardManager {
 
 				//更新商户交易看板
 				MchDetailRespDto mchDetailExist = mchDetailExist(orderLogPay.getMerchantId());
+				log.info("查询商户费率出参：{}",mchDetailExist);
 				if(null != mchDetailExist){
 					BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 				}
+				databoardMchDetail.setMerchantId(orderLogPay.getMerchantId());
 				databoardMchDetail.setPayOrderNum(1);//交易订单数
 				databoardMchDetail.setPayTotalAmt(orderLogPay.getOrderSumAmt());//交易总金额
 				databoardMchDetail.setServiceFeeIncome(orderLogPay.getPlatFeeAmt());//服务费收入
@@ -357,9 +359,11 @@ public class DataboardManager {
 					databoardTrx.setRefundTotalAmt(logRefund.getOrderSumAmt());//交易退款总金额
 					financeControl.setFunderId(logRefund.getFunderId());//资方编号
 					MchDetailRespDto mchDetailExist = mchDetailExist(logRefund.getMerchantId());
+					log.info("查询商户费率出参：{}",mchDetailExist);
 					if(null != mchDetailExist){
 						BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 					}
+					databoardMchDetail.setMerchantId(logRefund.getMerchantId());
 					databoardMchDetail.setRefundTotalAmt(logRefund.getOrderSumAmt());//商户退款金额
 					databoardMchDetail.setRefundOrderNum(1);//商户退款订单数
 					databoardMchDetail.setMerchantId(logRefund.getMerchantId());//商户编号
