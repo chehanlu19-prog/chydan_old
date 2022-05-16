@@ -38,6 +38,12 @@ public class DepositPageReqDto {
 	 */
 	@ApiModelProperty(value = "记账类型")
 	private String noticeType;
+
+	/**
+	 * 订单号
+	 */
+	@ApiModelProperty(value = "订单号")
+	private String orderId;
 	/**
 	 * 开始日期
 	 */
