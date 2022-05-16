@@ -705,8 +705,8 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 
 			// 商家实收净额
 			actualNetAmt = actualNetAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt));
-			// 结算金额=商家实收净额-退款备付金
-			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(reStatisticsMch.getRefActualAmt()).subtract(platFeeAmt).subtract(galleryFeeAmt).subtract(reStatisticsMch.getPayRefundPreAmt()));
+			// 结算金额=商家支付实收净额-退款备付金
+			settleAmt = settleAmt.add(reStatisticsMch.getPayActualAmt().subtract(platFeeAmt).subtract(reStatisticsMch.getPayGalleryFeeAmt()).subtract(reStatisticsMch.getPayRefundPreAmt()));
 		}
 		collectMch.setPayAmt(payAmt);
 		collectMch.setRefundAmt(refundAmt);
