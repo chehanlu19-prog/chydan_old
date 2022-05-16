@@ -42,6 +42,73 @@
                         <result property="createdTime" column="created_time"/>
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
+	<!--累计订单数 累计下单人数 累计交易总金额 累计服务费收入-->
+	<select id="cusumStageOrder" resultType="com.sunyard.woopay.data.po.CusumOrderPo">
+		select count(order_id) cusumOrderNum,count(distinct customer_id) cusumCustNum,sum(order_sum_amt) cusumGmv,
+			   sum(plat_fee_amt) cusumServiceFee
+		from order_log_pay
+		<where>
+			biz_type='01' and order_status in ('3','6')
+			<if test="merchantId !=null and merchantId !=''">
+				and merchant_id !=  #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--累计全平台订单数 累计全平台下单人数 累计全平台交易总金额-->
+	<select id="cusumAllOrder" resultType="com.sunyard.woopay.data.po.CusumOrderPo">
+		select count(order_id) cusumTotalOrderNum,count(distinct customer_id) cusumTotalCustNum,sum(order_sum_amt) cusumTotalGmv
+		from order_log_pay
+		<where>
+			biz_type in('01','00') and order_status in ('3','6')
+			<if test="merchantId !=null and merchantId !=''">
+				and merchant_id !=  #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--累计授信成功用户数-->
+	<select id="cusumCreditOrder" resultType="java.lang.String">
+		select count(*) cusumCreditSuccNum from cr_user_credit_info where credit_status='05' and type='C'
+	</select>
+	<!--累计签约商户数-->
+	<select id="cusumContractor" resultType="java.lang.String">
+		select count(*) from acct_log_apply where apply_type='05' and apply_status='S'
+	</select>
+	<!--累计逾期订单数 累计曾违约用户数-->
+	<select id="cusumOvdOrder" resultType="com.sunyard.woopay.data.po.CusumOrderPo">
+		select count(distinct c.pay_order_id) cusumOvdOrderNum,count(distinct c.customer_id) cusumDefCustNum
+		from cr_repayment_plan c,cr_iou_info i
+		<where>
+			c.OVERDUE_DAY > 0 and c.IOU_ID=i.iou_id
+			<if test="merchantId !=null and merchantId !=''">
+				and merchant_id !=  #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--当日在逾期状态订单数-->
+	<select id="todayOvdOrder" resultType="java.lang.String">
+		select count(distinct c.pay_order_id) todayOvdOrderNum from cr_repayment_plan c ,
+		cr_iou_info i
+		<where>
+			c.repay_status = '4' and c.IOU_ID=i.iou_id
+			<if test="merchantId !=null and merchantId !=''">
+				and i.merchant_id !=  #{merchantId}
+			</if>
+		</where>
+	</select>
+	<!--累计提前清账数/当日提前清账数-->
+	<select id="cusumEarlyclear" resultType="java.lang.String">
+		select count(c.pay_order_id) from cr_repayment_plan c,(select pay_order_id,iou_id from cr_repayment_plan
+		where current_day ='3' and plan_repay_date > actual_repay_date) d ,cr_iou_info i
+		<where>
+			c.PAY_ORDER_ID=d.pay_order_id and c.iou_id = i.iou_id and d.iou_id = i.iou_id and c.overdue_day &lt;= 0
+			<if test="merchantId !=null and merchantId !=''">
+				and i.merchant_id !=  #{merchantId}
+			</if>
+			<if test="nowDate !=null and nowDate !=''">
+				and c.plan_repay_date !=  #{nowDate}
+			</if>
+		</where>
+	</select>
 
 	<update id="updateCusum" parameterType="com.sunyard.woopay.data.entity.DataboardCusum">
 		update databoard_cusum

@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.data.entity.DataboardCusum;
 import com.sunyard.woopay.data.mapper.DataboardCusumMapper;
 import com.sunyard.woopay.data.po.ComparePo;
+import com.sunyard.woopay.data.po.CusumOrderPo;
 import com.sunyard.woopay.data.po.CusumQueryReqDto;
 import com.sunyard.woopay.data.po.CusumQueryRespPo;
 import com.sunyard.woopay.service.order.dto.resp.CusumCompareRespDto;
@@ -93,6 +94,67 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 		cusumCompareRespDto = cacl(respPo,ydayCusumPo,lweekCusumPo);
 
 		return cusumCompareRespDto;
+	}
+
+	/**
+	 * 跑批更新累计看板数据
+	 * @param
+	 * @return
+	 */
+	@Override
+	public int cusumDataboard(String merchantId) {
+		DataboardCusum databoardCusum = new DataboardCusum();
+		//累计订单数 累计下单人数 累计交易总金额 累计服务费收入
+		CusumOrderPo stagePo = baseMapper.cusumStageOrder(merchantId);
+		if(null != stagePo){
+			databoardCusum.setCusumOrderNum(stagePo.getCusumOrderNum());
+			databoardCusum.setCusumCustNum(stagePo.getCusumCustNum());
+			databoardCusum.setCusumGmv(stagePo.getCusumGmv());
+			databoardCusum.setCusumServiceFee(stagePo.getCusumServiceFee());
+		}
+		//累计全平台订单数 累计全平台下单人数 累计全平台交易总金额
+		CusumOrderPo allPo = baseMapper.cusumAllOrder(merchantId);
+		if(null != allPo){
+			databoardCusum.setCusumTotalOrderNum(allPo.getCusumTotalOrderNum());
+			databoardCusum.setCusumTotalCustNum(allPo.getCusumTotalCustNum());
+			databoardCusum.setCusumTotalGmv(allPo.getCusumTotalGmv());
+		}
+		//累计授信成功用户数
+		String creditSucc = baseMapper.cusumCreditOrder();
+		if(StringUtil.isNotEmpty(creditSucc)){
+			databoardCusum.setCusumCreditSuccNum(Integer.valueOf(creditSucc));
+		}
+		//累计签约商户数
+		String contractorNum = baseMapper.cusumContractor();
+		if(StringUtil.isNotEmpty(contractorNum)){
+			databoardCusum.setCusumContractorNum(Integer.valueOf(contractorNum));
+		}
+		//累计逾期订单数 累计曾违约用户数
+		CusumOrderPo defPo = baseMapper.cusumOvdOrder(merchantId);
+		if(null != defPo){
+			databoardCusum.setCusumOvdOrderNum(defPo.getCusumOvdOrderNum());
+			databoardCusum.setCusumDefCustNum(defPo.getCusumDefCustNum());
+		}
+		//当日在逾期状态订单数
+		String todayOvdOrderNum = baseMapper.todayOvdOrder(merchantId);
+		if(StringUtil.isNotEmpty(todayOvdOrderNum)){
+			databoardCusum.setTodayOvdOrderNum(Integer.valueOf(todayOvdOrderNum));
+		}
+		//累计提前清账数
+		String earlyClear = baseMapper.cusumEarlyclear(null,merchantId);
+		if(StringUtil.isNotEmpty(earlyClear)){
+			databoardCusum.setCusumEarlyclearNum(Integer.valueOf(earlyClear));
+		}
+		databoardCusum.setCusumDate(LocalDateTime.now().minusDays(1));
+
+		//查询今日数据
+		QueryWrapper yesterdayWq = new QueryWrapper();
+		yesterdayWq.eq("cusum_date", LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		DataboardCusum yesterdayCusum = baseMapper.selectOne(yesterdayWq);
+		if(null != yesterdayCusum){
+			baseMapper.deleteById(yesterdayCusum.getId());
+		}
+		return baseMapper.insert(databoardCusum);
 	}
 
 
