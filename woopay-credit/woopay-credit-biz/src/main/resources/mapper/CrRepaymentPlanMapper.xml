@@ -93,19 +93,38 @@
 	</resultMap>
 
 	<select id="todayOvdOrder" resultMap="collectionMap" parameterType="map">
-    	select count(distinct pay_order_id) orderNum, count(distinct customer_id) custNum, funder_id funderId,count(plan_repay_amt) planRepayAmt from cr_repayment_plan where repay_status = '4'
+    	select count(distinct r.pay_order_id) orderNum, count(distinct r.customer_id) custNum, r.funder_id funderId,count(r.plan_repay_amt) planRepayAmt
+    	from cr_repayment_plan r,cr_iou_info o where r.repay_status = '4' and  o.iou_id = r.iou_id
 		<if test="nowDate != null and !(nowDate).equals('')">
-			and DATE_FORMAT(UPDATED_TIME, '%Y%m%d')  = #{nowDate}
+			and DATE_FORMAT(r.UPDATED_TIME, '%Y%m%d')  = #{nowDate}
 		</if>
-		group by funder_id
+		<if test="merchantId != null and !(merchantId).equals('')">
+			and o.merchant_id != #{merchantId}
+		</if>
+		group by r.funder_id
 	</select>
 
 	<select id="cusumOvdOrder" resultMap="collectionMap" parameterType="map">
-		select count(distinct pay_order_id) orderNum,count(distinct customer_id) custNum, count(plan_repay_amt) planRepayAmt from cr_repayment_plan where OVERDUE_DAY > 0
+		select count(distinct r.pay_order_id) orderNum,count(distinct r.customer_id) custNum, count(r.plan_repay_amt) planRepayAmt
+		from cr_repayment_plan r,cr_iou_info o
+		<where>
+		 r.OVERDUE_DAY > 0 and  o.iou_id = r.iou_id
+		 <if test="merchantId != null and !(merchantId).equals('')">
+			and o.merchant_id != #{merchantId}
+		 </if>
+		</where>
 	</select>
 
 	<select id="ovd6days" resultMap="collectionMap" parameterType="map">
-		select count(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b where a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6) and a.repay_status in('0','4') group by merchant_id
+		select count(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b
+		<where>
+			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6)
+			and a.repay_status in('0','4')
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and b.merchant_id != #{merchantId}
+			</if>
+		</where>
+		group by b.merchant_id
 	</select>
 
 	<select id="overdueDetail" resultMap="overdueDetailMap" parameterType="map">

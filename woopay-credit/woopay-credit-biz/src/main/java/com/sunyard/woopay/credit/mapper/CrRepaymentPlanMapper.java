@@ -41,11 +41,11 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 
     Page<CrRepaymentPlanResDto> queryPage(@Param("page") Page page, @Param("query") CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
-	List<CollectionPo> todayOvdOrder(@Param("nowDate") String nowDate);
+	List<CollectionPo> todayOvdOrder(@Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
 
-	CollectionPo cusumOvdOrder();
+	CollectionPo cusumOvdOrder(@Param("merchantId") String merchantId);
 
-	List<CollectionPo> ovd6days();
+	List<CollectionPo> ovd6days(@Param("merchantId") String merchantId);
 
 	Page<OverdueDetailQueryRespDto> overdueDetail(@Param("page") Page page, @Param("query") OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 

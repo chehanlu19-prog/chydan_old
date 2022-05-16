@@ -51,11 +51,11 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
     Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
     //查询逾期订单
-	List<CollectionPo> todayOvdOrder(String nowDate);
+	List<CollectionPo> todayOvdOrder(String merchantId,String nowDate);
 
-	CollectionPo cusumOvdOrder();
+	CollectionPo cusumOvdOrder(String merchantId);
 
-	List<CollectionPo> ovd6days();
+	List<CollectionPo> ovd6days(String merchantId);
 
 	OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 
