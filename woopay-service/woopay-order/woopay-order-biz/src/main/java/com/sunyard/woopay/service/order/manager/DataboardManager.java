@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -23,12 +24,15 @@ import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.MchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.service.*;
+import com.xxl.job.core.context.XxlJobHelper;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -68,6 +72,45 @@ public class DataboardManager {
 
 	@Value("${contract.whiteList:}")
 	private String writeList;
+
+
+	/**
+	 * 跑批更新看板信息
+	 */
+	@XxlJob("Databoard")
+	public void updateDataboard(){
+		try{
+			String nowDate = null;
+			String param = XxlJobHelper.getJobParam(); // 获取参数
+			nowDate = readTime(param, nowDate);
+			if(StringUtils.isEmpty(nowDate)){
+				nowDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+			}
+			//更新累计看板信息
+			databoardCusumService.cusumDataboard(writeList);
+
+//			nowDate = "2022-04-13";
+//			//更新交易看板
+//			databoardTrxService.trxDataboard(nowDate,writeList);
+//
+//			//更新金融监控看板
+//			financeControlService.financeControlDataboard(nowDate,writeList);
+		}catch (Exception e){
+
+		}
+	}
+
+
+	private String readTime(String param, String time) {
+		if (StringUtils.isEmpty(param)) {
+			return null;
+		}
+		if (JSONUtil.isJson(param)) {
+			return JSONUtil.parseObj(param).get(time, String.class);
+		}
+		return null;
+	}
+
 
 	/**
 	 * 支付成功更新看板数据
