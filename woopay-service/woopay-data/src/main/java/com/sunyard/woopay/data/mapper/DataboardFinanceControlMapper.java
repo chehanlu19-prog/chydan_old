@@ -37,4 +37,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 	int updateFinanceControl(@Param("dataFinanceControl") DataboardFinanceControl databoardFinanceControl, @Param("nowDate") String nowDate);
 
 	Page<FinanceControlQueryListRespDto> queryFinanceControl(@Param("page") Page page,@Param("queryData") QueryDataBoardFinancePo financePo);
+
+	String funderName (@Param("funderId")String funderId);
+
 }
