@@ -405,7 +405,7 @@ public class DataboardManager {
 //					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					log.info("查询商户费率出参：{}",mchDetailExist);
-					if(StringUtils.isNotEmpty(mchDetailExist.getMerchantName())){
+					if(null != mchDetailExist){
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
 					mchDetail.setMchDetailDate(LocalDateTime.now());
@@ -480,6 +480,8 @@ public class DataboardManager {
 //			databoardMchDetail.setRakeBakeFee(mchRakebackfee); //返拥费率
 			mchDetailRespDto.setRakeBakeFee("-"); //返佣费率
 			mchDetailRespDto.setMerchantName(coreOrganResultDto.getOrganName());
+		}else{
+			mchDetailRespDto = null;
 		}
 		return mchDetailRespDto;
 	}

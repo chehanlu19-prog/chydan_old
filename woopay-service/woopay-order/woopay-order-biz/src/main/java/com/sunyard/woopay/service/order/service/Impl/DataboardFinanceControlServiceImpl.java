@@ -19,18 +19,28 @@ package com.sunyard.woopay.service.order.service.Impl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.data.mapper.DataboardFinanceControlMapper;
+import com.sunyard.woopay.data.po.FinanceControlOrderPo;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
+import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 import com.sunyard.woopay.service.order.service.DataboardFinanceControlService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 
 /**
  * 金融监控看板
@@ -39,6 +49,7 @@ import java.time.format.DateTimeFormatter;
  * @date 2022-04-28 10:34:20
  */
 @Service
+@Slf4j
 public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFinanceControlMapper, DataboardFinanceControl> implements DataboardFinanceControlService {
 
 	@Autowired
@@ -46,6 +57,11 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 
 	@Override
 	public int saveOrUpdate(DataboardFinanceControl databoardFinanceControl, String nowDate) {
+		//查询资方名称
+		String funderName = baseMapper.funderName(databoardFinanceControl.getFunderId());
+		if(StringUtil.isNotEmpty(funderName)){
+			databoardFinanceControl.setFunderName(funderName);
+		}
 		QueryWrapper fcWq = new QueryWrapper();
 		fcWq.eq("finance_control_date", nowDate);
 		fcWq.eq("funder_id", databoardFinanceControl.getFunderId());
