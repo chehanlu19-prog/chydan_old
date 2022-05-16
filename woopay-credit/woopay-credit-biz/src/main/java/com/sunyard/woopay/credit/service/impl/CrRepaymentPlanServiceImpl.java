@@ -90,19 +90,19 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
     }
 
 	@Override
-	public List<CollectionPo> todayOvdOrder(String nowDate) {
-		return baseMapper.todayOvdOrder(nowDate);
+	public List<CollectionPo> todayOvdOrder(String nowDate,String merchantId) {
+		return baseMapper.todayOvdOrder(nowDate,merchantId);
 	}
 
 
 	@Override
-	public CollectionPo cusumOvdOrder() {
-		return baseMapper.cusumOvdOrder();
+	public CollectionPo cusumOvdOrder(String merchantId) {
+		return baseMapper.cusumOvdOrder(merchantId);
 	}
 
 	@Override
-	public List<CollectionPo> ovd6days() {
-		return baseMapper.ovd6days();
+	public List<CollectionPo> ovd6days(String merchantId) {
+		return baseMapper.ovd6days(merchantId);
 	}
 
 	@Override

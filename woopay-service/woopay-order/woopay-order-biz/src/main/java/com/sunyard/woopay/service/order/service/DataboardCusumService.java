@@ -38,6 +38,4 @@ public interface DataboardCusumService extends IService<DataboardCusum> {
 
 	CusumCompareRespDto cusumCompare(CusumQueryReqDto cusumQueryReqDto);
 
-	int cusumDataboard(String merchantId);
-
 }

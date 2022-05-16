@@ -73,45 +73,6 @@ public class DataboardManager {
 	@Value("${contract.whiteList:}")
 	private String writeList;
 
-
-	/**
-	 * 跑批更新看板信息
-	 */
-	@XxlJob("Databoard")
-	public void updateDataboard(){
-		try{
-			String nowDate = null;
-			String param = XxlJobHelper.getJobParam(); // 获取参数
-			nowDate = readTime(param, nowDate);
-			if(StringUtils.isEmpty(nowDate)){
-				nowDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-			}
-			//更新累计看板信息
-			databoardCusumService.cusumDataboard(writeList);
-
-//			nowDate = "2022-04-13";
-//			//更新交易看板
-//			databoardTrxService.trxDataboard(nowDate,writeList);
-//
-//			//更新金融监控看板
-//			financeControlService.financeControlDataboard(nowDate,writeList);
-		}catch (Exception e){
-
-		}
-	}
-
-
-	private String readTime(String param, String time) {
-		if (StringUtils.isEmpty(param)) {
-			return null;
-		}
-		if (JSONUtil.isJson(param)) {
-			return JSONUtil.parseObj(param).get(time, String.class);
-		}
-		return null;
-	}
-
-
 	/**
 	 * 支付成功更新看板数据
 	 * @param
@@ -438,10 +399,10 @@ public class DataboardManager {
 				log.info("更新商户看板数据");
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
 					// 增加白名单判断：如果商户命中，则不登记看板
-					boolean whiteListFlag = mchWhiteList(mchDetail.getMerchantId());
-					if(!whiteListFlag){
-						continue;
-					}
+//					boolean whiteListFlag = mchWhiteList(mchDetail.getMerchantId());
+//					if(!whiteListFlag){
+//						continue;
+//					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					log.info("查询商户费率出参：{}",mchDetailExist);
 					if(null != mchDetailExist){
