@@ -238,7 +238,7 @@ public class TravelToBalanceSchedule {
                 if(r3.isFail() || r3.getData().getResult().equals("F")){
                     // 结算失败
                     orderLogSettle.setSettleStatus("3");
-                    orderLogSettle.setStatusMsg(r3.getData().getResultMsg());
+                    orderLogSettle.setStatusMsg(r3.getMsg());
                 } else {
                     // 结算成功
                     orderLogSettle.setSettleStatus("2");
