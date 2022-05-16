@@ -405,7 +405,7 @@ public class DataboardManager {
 //					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					log.info("查询商户费率出参：{}",mchDetailExist);
-					if(null != mchDetailExist){
+					if(StringUtils.isNotEmpty(mchDetailExist.getMerchantName())){
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
 					mchDetail.setMchDetailDate(LocalDateTime.now());
