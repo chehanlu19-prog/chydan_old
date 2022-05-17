@@ -303,7 +303,7 @@ public class CompensateSchedule {
 				for (CollectionPo collectionPo : ovd6Days) {
 					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
-					if(StringUtils.isNotEmpty(collectionPo.getPlanRepayAmt()) && "0".equals(collectionPo.getPlanRepayAmt())){
+					if(StringUtils.isNotEmpty(collectionPo.getPlanRepayAmt()) && !"0".equals(collectionPo.getPlanRepayAmt())){
 						databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
 						QueryWrapper creditWq = new QueryWrapper();
 						creditWq.eq("type", "M");
