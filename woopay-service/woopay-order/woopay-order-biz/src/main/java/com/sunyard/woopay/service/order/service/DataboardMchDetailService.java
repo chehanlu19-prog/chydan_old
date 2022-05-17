@@ -39,5 +39,4 @@ public interface DataboardMchDetailService extends IService<DataboardMchDetail> 
 	QueryMchDetailRespDto queryMchDetail(Page page, QueryDataBoardMchDetailReqDto reqDto);
 
 	QueryMchAssetsRespDto queryMchAssets(Page page,QueryDataBoardMchDetailReqDto reqDto);
-
 }

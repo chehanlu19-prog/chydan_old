@@ -57,6 +57,8 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
 	List<CollectionPo> ovd6days(String merchantId);
 
+	String onLoanAmt(String funderId,String merchantId);
+
 	OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 
 

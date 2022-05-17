@@ -37,5 +37,4 @@ public interface DataboardTrxMapper extends WoopayBaseMapper<DataboardTrx> {
 	int updateTrx(@Param("databoardTrx") DataboardTrx databoardTrx,@Param("nowDate") String nowDate);
 
 	Page<TrxQueryRespPo> trxQuery(@Param("page") Page page, @Param("query") TrxQueryReqDto trxQueryReqDto);
-
 }

@@ -106,6 +106,11 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
+	public String onLoanAmt(String funderId,String merchantId) {
+		return baseMapper.onLoanAmt(funderId,merchantId);
+	}
+
+	@Override
 	public OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
 		OverdueDetailRespDto overdueDetailRespDto = new OverdueDetailRespDto();
 		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQueryReqDto);

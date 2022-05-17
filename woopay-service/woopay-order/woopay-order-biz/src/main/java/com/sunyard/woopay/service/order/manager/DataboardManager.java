@@ -264,7 +264,7 @@ public class DataboardManager {
 					log.info("该订单为父订单");
 					databoardTrx.setBalpmtOrderNum(1);//尾款订单数
 					//查询该客户是当日还款首次
-					List<OrderLogPay> custFirstRepay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.REPAY.getCode(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),orderLogPay.getOrderId());
+					List<OrderLogPay> custFirstRepay = orderLogPayService.custFirstPay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.REPAY.getCode(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),orderLogPay.getPrntOrderId());
 					if(custFirstRepay.isEmpty()){
 						log.info("查询该客户今日首次还款失败");
 						return;
@@ -380,7 +380,7 @@ public class DataboardManager {
 			databoardTrx.setBalpmtRefundAmt(repayAmt);//尾款退款总金额
 			databoardTrx.setTrxDate(LocalDateTime.now());
 			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-			financeControl.setRefundTotalAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
+			financeControl.setReturnTotalAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
 			financeControl.setFinanceControlDate(LocalDateTime.now());
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 		}catch (Exception e){
@@ -402,11 +402,6 @@ public class DataboardManager {
 			if(null != req.getDataboardMchDetail() && !req.getDataboardMchDetail().isEmpty()){
 				log.info("更新商户看板数据");
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
-					// 增加白名单判断：如果商户命中，则不登记看板
-//					boolean whiteListFlag = mchWhiteList(mchDetail.getMerchantId());
-//					if(!whiteListFlag){
-//						continue;
-//					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					log.info("查询商户费率出参：{}",mchDetailExist);
 					if(null != mchDetailExist){

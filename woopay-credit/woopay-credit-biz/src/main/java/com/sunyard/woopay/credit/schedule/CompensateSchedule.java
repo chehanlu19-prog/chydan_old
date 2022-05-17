@@ -273,11 +273,15 @@ public class CompensateSchedule {
 			for (com.sunyard.woopay.credit.dto.CollectionPo collectionPo : todayOvdOrderList) {
 				todayOvdOrderum = todayOvdOrderum + collectionPo.getOrderNum();
 
+				String onLoanAmt = crRepaymentPlanService.onLoanAmt(collectionPo.getFunderId(),whiteList);
 				DataboardFinanceControl financeControl = new DataboardFinanceControl();
 				financeControl.setFunderId(collectionPo.getFunderId());//资方编号
 				financeControl.setOvdOrderNum(collectionPo.getOrderNum());//当日逾期订单数
 				financeControl.setOvdCustNum(collectionPo.getCustNum());//当日逾期订单人数
 				financeControl.setOvdTotalAmt(collectionPo.getPlanRepayAmt());//当日逾期金额
+				if(StringUtils.isNotEmpty(onLoanAmt)){
+					financeControl.setOnloanTotalAmt(new BigDecimal(onLoanAmt));//在贷余额
+				}
 				financeControl.setFinanceControlDate(LocalDateTime.now());
 				financeControlList.add(financeControl);
 			}
@@ -289,6 +293,9 @@ public class CompensateSchedule {
 			} else {
 				DataboardCusum databoardCusum = new DataboardCusum();
 				databoardCusum.setCusumOvdOrderNum(cusumOvdOrder.getOrderNum());//累计逾期订单数
+				if(StringUtils.isNotEmpty(cusumOvdOrder.getPlanRepayAmt())){
+					databoardCusum.setCusumOverdueAmt(new BigDecimal(cusumOvdOrder.getPlanRepayAmt()));//累计逾期总金额
+				}
 				databoardCusum.setCusumDefCustNum(cusumOvdOrder.getCustNum());//累计曾违约客户数
 				databoardCusum.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
 				databoardCusum.setCusumDate(LocalDateTime.now());
