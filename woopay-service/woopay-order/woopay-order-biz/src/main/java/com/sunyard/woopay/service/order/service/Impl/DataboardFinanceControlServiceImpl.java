@@ -49,16 +49,16 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 
 	@Override
 	public int saveOrUpdate(DataboardFinanceControl databoardFinanceControl, String nowDate) {
-		//查询资方名称
-		String funderName = baseMapper.funderName(databoardFinanceControl.getFunderId());
-		if(StringUtil.isNotEmpty(funderName)){
-			databoardFinanceControl.setFunderName(funderName);
-		}
 		QueryWrapper fcWq = new QueryWrapper();
 		fcWq.eq("finance_control_date", nowDate);
 		fcWq.eq("funder_id", databoardFinanceControl.getFunderId());
 		DataboardFinanceControl financeControl = baseMapper.selectOne(fcWq);
 		if (null == financeControl) {
+			//查询资方名称
+			String funderName = baseMapper.funderName(databoardFinanceControl.getFunderId());
+			if(StringUtil.isNotEmpty(funderName)){
+				databoardFinanceControl.setFunderName(funderName);
+			}
 			return baseMapper.insert(databoardFinanceControl);
 		} else {
 			return baseMapper.updateFinanceControl(databoardFinanceControl, nowDate);
