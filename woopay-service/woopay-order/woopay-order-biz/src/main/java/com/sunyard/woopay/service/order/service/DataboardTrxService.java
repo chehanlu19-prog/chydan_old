@@ -34,5 +34,4 @@ public interface DataboardTrxService extends IService<DataboardTrx> {
 	int saveOrUpdate(DataboardTrx databoardTrx,String nowDate);
 
 	TrxQueryRespDto trxQuery(Page page, TrxQueryReqDto trxQueryReqDto);
-
 }

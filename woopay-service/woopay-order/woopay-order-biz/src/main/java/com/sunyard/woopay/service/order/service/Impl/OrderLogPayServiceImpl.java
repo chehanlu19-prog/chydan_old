@@ -445,7 +445,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if(StringUtils.isNotEmpty(bizType)){
 			custWq.eq("biz_type",bizType);
 			if(BizTypeEnum.REPAY.getCode().equals(bizType)){
-				custWq.eq("prnt_order_id",orderId);
+				custWq.eq("order_id",orderId);
 			}
 		}
 		if(StringUtils.isNotEmpty(nowDate)){

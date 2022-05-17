@@ -29,7 +29,7 @@
                         <result property="funderName" column="funder_name"/>
                         <result property="loanTotalAmt" column="loan_total_amt"/>
                         <result property="returnTotalAmt" column="return_total_amt"/>
-                        <result property="refundTotalAmt" column="refund_total_amt"/>
+                        <result property="onloanTotalAmt" column="onloan_total_amt"/>
                         <result property="prepayOrderNum" column="prepay_order_num"/>
                         <result property="prepayCustNum" column="prepay_cust_num"/>
                         <result property="todayEarlyclearNum" column="today_earlyclear_num"/>
@@ -64,8 +64,8 @@
 			<if test="dataFinanceControl.returnTotalAmt!=null and dataFinanceControl.returnTotalAmt !=''">
 				return_total_amt = return_total_amt + #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
 			</if>
-			<if test="dataFinanceControl.refundTotalAmt!=null and dataFinanceControl.refundTotalAmt !=''">
-				refund_total_amt = refund_total_amt + #{dataFinanceControl.refundTotalAmt,jdbcType=DECIMAL},
+			<if test="dataFinanceControl.onloanTotalAmt!=null and dataFinanceControl.onloanTotalAmt !=''">
+				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.onloanTotalAmt,jdbcType=DECIMAL},
 			</if>
 			<if test="dataFinanceControl.prepayOrderNum!=null and dataFinanceControl.prepayOrderNum !=''">
 				prepay_order_num = prepay_order_num + #{dataFinanceControl.prepayOrderNum,jdbcType=INTEGER},
@@ -89,7 +89,7 @@
 				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
-				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL}
+				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
 			</if>
 			UPDATED_TIME = now()
 		</set>
@@ -104,9 +104,9 @@
         <result property="financeControlDate" column="finance_control_date"/>
     </resultMap>
 	<select id="queryFinanceControl" resultMap="queryMap">
-		select var.*,ROUND(c.cusum_earlyclear_num/c.cusum_order_num,4) as cusumEarlyclearRate from(select
-		d.funder_id,d.funder_name,d.loan_total_amt,d.return_total_amt,(d.loan_total_amt-d.return_total_amt-d.refund_total_amt)
-		as onLoanAmt,d.prepay_order_num,d.prepay_cust_num,ROUND(d.today_earlyclear_num/t.pay_order_num,4) as earlyclearRate,
+		select var.*,ROUND(c.cusum_earlyclear_num/c.cusum_order_num,4) as cusumEarlyclearRate,ROUND(var.today_earlyclear_num/c.cusum_order_num,4) as earlyclearRate from(select
+		d.funder_id,d.funder_name,d.loan_total_amt,d.return_total_amt,d.onloan_total_amt
+		as onLoanAmt,d.prepay_order_num,d.prepay_cust_num,d.today_earlyclear_num,
 		d.ovd_order_num,d.ovd_cust_num,d.ovd_total_amt,d.ovd_repay_order_num,d.ovd_repay_cust_num,d.ovd_repay_amt,d.finance_control_date
 		from databoard_finance_control d LEFT JOIN databoard_trx t on d.finance_control_date = t.trx_date) var
 		LEFT JOIN databoard_cusum c on var.finance_control_date = c.cusum_date

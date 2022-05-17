@@ -85,6 +85,12 @@ public class DataboardCusum extends Model<DataboardCusum> {
     @ApiModelProperty(value="累计逾期订单数")
     private Integer cusumOvdOrderNum;
 
+	/**
+	 * 累计逾期总金额
+	 */
+	@ApiModelProperty(value="累计逾期总金额")
+	private BigDecimal cusumOverdueAmt;
+
     /**
      * 累计曾违约用户数
      */

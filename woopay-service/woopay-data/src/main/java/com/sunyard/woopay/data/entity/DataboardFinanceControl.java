@@ -77,7 +77,7 @@ public class DataboardFinanceControl extends Model<DataboardFinanceControl> {
      * 实际放款资金规模
      */
     @ApiModelProperty(value="退款总金额")
-    private BigDecimal refundTotalAmt;
+    private BigDecimal onloanTotalAmt;
 
     /**
      * 提前还款订单数

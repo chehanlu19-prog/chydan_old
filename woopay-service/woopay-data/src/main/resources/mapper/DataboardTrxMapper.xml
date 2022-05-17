@@ -106,6 +106,4 @@
 			</where>
 			order by trx_date desc,id desc
 	</select>
-
-
 </mapper>
