@@ -48,6 +48,7 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
 		wrapper.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
+				.like(StringUtils.isNotEmpty(dto.getOrderId()),"order_id",dto.getOrderId())
 				.orderByDesc("id");
 
 

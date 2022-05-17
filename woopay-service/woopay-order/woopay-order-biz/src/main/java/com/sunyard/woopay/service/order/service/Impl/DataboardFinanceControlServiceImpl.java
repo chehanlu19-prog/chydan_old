@@ -25,7 +25,9 @@ import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.data.mapper.DataboardFinanceControlMapper;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
+import com.sunyard.woopay.service.order.sendMerchant.util.StringUtil;
 import com.sunyard.woopay.service.order.service.DataboardFinanceControlService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -39,6 +41,7 @@ import java.time.format.DateTimeFormatter;
  * @date 2022-04-28 10:34:20
  */
 @Service
+@Slf4j
 public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFinanceControlMapper, DataboardFinanceControl> implements DataboardFinanceControlService {
 
 	@Autowired
@@ -51,6 +54,11 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 		fcWq.eq("funder_id", databoardFinanceControl.getFunderId());
 		DataboardFinanceControl financeControl = baseMapper.selectOne(fcWq);
 		if (null == financeControl) {
+			//查询资方名称
+			String funderName = baseMapper.funderName(databoardFinanceControl.getFunderId());
+			if(StringUtil.isNotEmpty(funderName)){
+				databoardFinanceControl.setFunderName(funderName);
+			}
 			return baseMapper.insert(databoardFinanceControl);
 		} else {
 			return baseMapper.updateFinanceControl(databoardFinanceControl, nowDate);

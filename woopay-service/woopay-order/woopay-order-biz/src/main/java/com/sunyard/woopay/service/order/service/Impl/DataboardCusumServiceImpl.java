@@ -95,7 +95,6 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 		return cusumCompareRespDto;
 	}
 
-
 	public CusumCompareRespDto cacl(CusumQueryRespPo cusumPo,CusumQueryRespPo caclCusumPo,CusumQueryRespPo lweekCusumPo){
 		CusumCompareRespDto cusumQueryPo = new CusumCompareRespDto();
 		if(null == caclCusumPo && null == lweekCusumPo){

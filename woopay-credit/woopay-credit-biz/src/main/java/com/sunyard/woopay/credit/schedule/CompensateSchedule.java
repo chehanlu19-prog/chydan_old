@@ -92,6 +92,9 @@ public class CompensateSchedule {
 	@Value("${sendMsg.path}")
 	private String path;
 
+	@Value("${databoard.whiteList}")
+	private String whiteList;
+
 	public CompensateSchedule(CrIouInfoService crIouInfoService, CrRepaymentPlanService crRepaymentPlanService, CrReissueInfoService crReissueInfoService, FunderManager funderManager, NotifyManager notifyManager, WechatManager wechatManager, CrSubscribeRegInfoService crSubscribeRegInfoService, CrUserCreditInfoService crUserCreditInfoService) {
 		this.crIouInfoService = crIouInfoService;
 		this.crRepaymentPlanService = crRepaymentPlanService;
@@ -259,7 +262,7 @@ public class CompensateSchedule {
 		try {
 			log.info("逾期跑批后更新数据看板");
 			//查询当日逾期订单数
-			List<CollectionPo> todayOvdOrderList = crRepaymentPlanService.todayOvdOrder(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+			List<CollectionPo> todayOvdOrderList = crRepaymentPlanService.todayOvdOrder(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
 			if (todayOvdOrderList.isEmpty()) {
 				log.info("无当日在逾期状态订单");
 				return;
@@ -280,7 +283,7 @@ public class CompensateSchedule {
 			}
 			updateReqDto.setFinanceControlList(financeControlList);//金融监控看板
 			//查询累计逾期订单数
-			CollectionPo cusumOvdOrder = crRepaymentPlanService.cusumOvdOrder();
+			CollectionPo cusumOvdOrder = crRepaymentPlanService.cusumOvdOrder(whiteList);
 			if (null == cusumOvdOrder) {
 				log.info("无累计逾期订单数");
 			} else {
@@ -293,26 +296,28 @@ public class CompensateSchedule {
 			}
 			List<DataboardMchDetail> mchDetailList = new ArrayList<>();
 			//查询商户超6天未还款订单金额
-			List<CollectionPo> ovd6Days = crRepaymentPlanService.ovd6days();
+			List<CollectionPo> ovd6Days = crRepaymentPlanService.ovd6days(whiteList);
 			if (ovd6Days.isEmpty()) {
 				log.info("查询商户超6天逾期未还款金额失败");
 			} else {
 				for (CollectionPo collectionPo : ovd6Days) {
 					DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 					databoardMchDetail.setMerchantId(collectionPo.getMerchantId());
-					databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
-					QueryWrapper creditWq = new QueryWrapper();
-					creditWq.eq("type", "M");
-					creditWq.eq("merchant_id", collectionPo.getMerchantId());
-					CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(creditWq);
-					if (null == crUserCreditInfo) {
-						log.info("查询商户授信额度失败");
-					} else {
-						databoardMchDetail.setUsableQuota(crUserCreditInfo.getUsableQuota());//可用额度
-						databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());//默认额度
-						databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());//额度有效期
+					if(StringUtils.isNotEmpty(collectionPo.getPlanRepayAmt()) && !"0".equals(collectionPo.getPlanRepayAmt())){
+						databoardMchDetail.setMchOvdOrderAmt(new BigDecimal(collectionPo.getPlanRepayAmt()));
+						QueryWrapper creditWq = new QueryWrapper();
+						creditWq.eq("type", "M");
+						creditWq.eq("merchant_id", collectionPo.getMerchantId());
+						CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(creditWq);
+						if (null == crUserCreditInfo) {
+							log.info("查询商户授信额度失败");
+						} else {
+							databoardMchDetail.setUsableQuota(crUserCreditInfo.getUsableQuota());//可用额度
+							databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());//默认额度
+							databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());//额度有效期
+						}
+						mchDetailList.add(databoardMchDetail);
 					}
-					mchDetailList.add(databoardMchDetail);
 				}
 				updateReqDto.setDataboardMchDetail(mchDetailList);
 			}
@@ -529,9 +534,6 @@ public class CompensateSchedule {
 				urlLinkReqDto.setExpire_type(1);
 				urlLinkReqDto.setExpire_time(30);
 
-//				UrlLinkReqDto.CloudBase cloudBase = new UrlLinkReqDto.CloudBase();
-//				cloudBase.setEnv(envVersion);
-//				urlLinkReqDto.setCloud_base(cloudBase);
 				log.info("获取用户Url_link入参{}", urlLinkReqDto);
 				url_link = wechatManager.getUrlLink(urlLinkReqDto);
 				if (StringUtils.isEmpty(url_link)) {
@@ -550,7 +552,7 @@ public class CompensateSchedule {
 				//customerUpdate.setExt(JSONObject.toJSONString(extUpdate));
 				customerUpdate.setExt(extUpdate);
 				log.info("更新客户信息表入参{}", customerUpdate);
-				R res = coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
+				coreFeign.updateCustomerInfo(customerUpdate, SecurityConstants.FROM_IN);
 			}
 
 			MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
@@ -585,7 +587,6 @@ public class CompensateSchedule {
 		}
 	}
 
-
 	/**
 	 * 短信/小程序消息失败补偿
 	 */
@@ -593,7 +594,6 @@ public class CompensateSchedule {
 	public void sendMsgFailedCpt() {
 		try {
 			log.info("短信消息发送失败补偿");
-
 			AccessTokenReqDto accessTokenReqDto = new AccessTokenReqDto();
 			accessTokenReqDto.setAccessTokenUrl(accessTokenUrl);
 			accessTokenReqDto.setAppid(appId);
@@ -633,12 +633,20 @@ public class CompensateSchedule {
 					QueryWrapper queryWrapper1 = new QueryWrapper();
 					queryWrapper1.eq("customer_id", iouInfo.getCustomerId());
 					queryWrapper1.eq("operation_type", "1");
+					if (CreditTemplateTypeEnum.PENGING_REPAY.getCode().equals(repaymentPlan.getTemplateType())) {
+						queryWrapper1.eq("template_id", CreditTemplateIdEnum.PENGING_REPAY.getCode());
+					} else if (CreditTemplateTypeEnum.OVERDUE_WARN.getCode().equals(repaymentPlan.getTemplateType())) {
+						queryWrapper1.eq("template_id", CreditTemplateIdEnum.OVERDUE_WARN.getCode());
+					} else if (CreditTemplateTypeEnum.OVERDUE_NOTIFY.getCode().equals(repaymentPlan.getTemplateType())) {
+						queryWrapper1.eq("template_id", CreditTemplateIdEnum.OVERDUE_NOTIFY.getCode());
+					}
 					CrSubscribeRegInfo crSubscribeRegInfo = crSubscribeRegInfoService.getOne(queryWrapper1);
 					//小程序通知
 					if (!AppletSendMsg(iouInfo, repaymentPlan, crSubscribeRegInfo)) {
 						flag = false;
 					}
-				} else {
+				}
+				if (CreditReissueModeEnum.PHONE.getCode().equals(reissueInfo.getReissueMode())) {
 					//短信通知
 					if (!PhoneSendMsg(iouInfo, repaymentPlan, access_token)) {
 						flag = false;
@@ -660,6 +668,7 @@ public class CompensateSchedule {
 	 * @return
 	 */
 	public boolean updateReissue(CrReissueInfo reissueInfo, boolean flag) {
+		log.info("更新补发信息入惨{}{}",reissueInfo,flag);
 		CrReissueInfo updateReissue = new CrReissueInfo();
 		BeanUtils.copyProperties(reissueInfo, updateReissue);
 		if (flag) {

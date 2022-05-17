@@ -44,6 +44,17 @@
                         <result property="updatedTime" column="updated_time"/>
             </resultMap>
 
+	<!--资方名称-->
+	<select id="funderName" resultType="java.lang.String">
+		select name from core_organ_info
+		<where>
+			type='F'
+			<if test="funderId!=null and funderId !=''">
+				and organ_id = #{funderId}
+			</if>
+		</where>
+	</select>
+
 	<update id="updateFinanceControl" parameterType="com.sunyard.woopay.data.entity.DataboardFinanceControl">
 		update databoard_finance_control
 		<set>

@@ -11,6 +11,7 @@ import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,6 +33,9 @@ public class DepositLessNotifySchedule {
 	@Autowired
 	private CrDepositFunderInfoService crDepositFunderInfoService;
 
+	@Autowired
+	private Environment env;
+
 	@XxlJob("depositLessHandler")
 	public void sendDepositLessInfo() {
 		//1.查询cr_deposit_**表
@@ -40,6 +44,9 @@ public class DepositLessNotifySchedule {
 		//封装消息参数
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 
+		//拿到保证金看板跳转链接地址
+		String url = env.getProperty("depositLess.url");
+
 		String dateTime = DateUtils.getDateTime(); //20220502122334
 		JSONObject requestJson = new JSONObject();
 		EventParam eventParam = new EventParam();
@@ -47,6 +54,7 @@ public class DepositLessNotifySchedule {
 		requestJson.put("year", dateTime.substring(0, 4));
 		requestJson.put("month", dateTime.substring(4, 6));
 		requestJson.put("day", dateTime.substring(6, 8));
+		requestJson.put("url",url);
 		messageNotifyRequestDto.setEventId("EventId_00018");
 		//判断达到阈值
 		for (CrDepositFunderInfo crDepositFunderInfo : crDepositFunderInfos) {
@@ -56,7 +64,7 @@ public class DepositLessNotifySchedule {
 			if (crDepositFunderInfo.getUsableAmt().intValue() < depositNum) {
 				requestJson.put("funderName", crDepositFunderInfo.getFunderName());
 				//这个变量应该不叫这个名字
-				requestJson.put("totalAmt", crDepositFunderInfo.getUsableAmt().intValue());
+				requestJson.put("usableAmt", crDepositFunderInfo.getUsableAmt().doubleValue());
 				log.info("保证金不足通知邮件参数:{}", requestJson);
 				eventParam.setTemplateParam(requestJson);
 				messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));

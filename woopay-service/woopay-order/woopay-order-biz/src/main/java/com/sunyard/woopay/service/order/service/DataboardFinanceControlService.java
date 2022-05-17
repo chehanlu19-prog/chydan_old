@@ -23,8 +23,6 @@ import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.service.order.dto.req.order.borad.QueryDataBoardFinanceReqDto;
 
-import java.util.List;
-
 /**
  * 金融监控看板
  *

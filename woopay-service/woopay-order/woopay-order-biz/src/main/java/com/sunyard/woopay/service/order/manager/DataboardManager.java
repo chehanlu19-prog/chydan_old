@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -23,12 +24,15 @@ import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.MchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.service.*;
+import com.xxl.job.core.context.XxlJobHelper;
+import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -173,9 +177,11 @@ public class DataboardManager {
 
 				//更新商户交易看板
 				MchDetailRespDto mchDetailExist = mchDetailExist(orderLogPay.getMerchantId());
+				log.info("查询商户费率出参：{}",mchDetailExist);
 				if(null != mchDetailExist){
 					BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 				}
+				databoardMchDetail.setMerchantId(orderLogPay.getMerchantId());
 				databoardMchDetail.setPayOrderNum(1);//交易订单数
 				databoardMchDetail.setPayTotalAmt(orderLogPay.getOrderSumAmt());//交易总金额
 				databoardMchDetail.setServiceFeeIncome(orderLogPay.getPlatFeeAmt());//服务费收入
@@ -353,9 +359,11 @@ public class DataboardManager {
 					databoardTrx.setRefundTotalAmt(logRefund.getOrderSumAmt());//交易退款总金额
 					financeControl.setFunderId(logRefund.getFunderId());//资方编号
 					MchDetailRespDto mchDetailExist = mchDetailExist(logRefund.getMerchantId());
+					log.info("查询商户费率出参：{}",mchDetailExist);
 					if(null != mchDetailExist){
 						BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 					}
+					databoardMchDetail.setMerchantId(logRefund.getMerchantId());
 					databoardMchDetail.setRefundTotalAmt(logRefund.getOrderSumAmt());//商户退款金额
 					databoardMchDetail.setRefundOrderNum(1);//商户退款订单数
 					databoardMchDetail.setMerchantId(logRefund.getMerchantId());//商户编号
@@ -395,10 +403,10 @@ public class DataboardManager {
 				log.info("更新商户看板数据");
 				for(DataboardMchDetail mchDetail: req.getDataboardMchDetail()){
 					// 增加白名单判断：如果商户命中，则不登记看板
-					boolean whiteListFlag = mchWhiteList(mchDetail.getMerchantId());
-					if(!whiteListFlag){
-						continue;
-					}
+//					boolean whiteListFlag = mchWhiteList(mchDetail.getMerchantId());
+//					if(!whiteListFlag){
+//						continue;
+//					}
 					MchDetailRespDto mchDetailExist = mchDetailExist(mchDetail.getMerchantId());
 					log.info("查询商户费率出参：{}",mchDetailExist);
 					if(null != mchDetailExist){
@@ -476,6 +484,8 @@ public class DataboardManager {
 //			databoardMchDetail.setRakeBakeFee(mchRakebackfee); //返拥费率
 			mchDetailRespDto.setRakeBakeFee("0"); //返佣费率
 			mchDetailRespDto.setMerchantName(coreOrganResultDto.getOrganName());
+		}else{
+			mchDetailRespDto = null;
 		}
 		return mchDetailRespDto;
 	}

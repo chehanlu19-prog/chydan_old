@@ -117,6 +117,7 @@
 					and cusum_date = #{query.cusumDate}
 				</if>
 			</where>
+			order by cusum_date desc,id desc
 	</select>
 
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
