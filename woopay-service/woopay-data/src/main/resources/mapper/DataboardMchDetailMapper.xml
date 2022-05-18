@@ -81,12 +81,11 @@
 			<if test="databoardMchDetail.mchOvdOrderAmt!=null and databoardMchDetail.mchOvdOrderAmt !=''">
 				mch_ovd_order_amt = mch_ovd_order_amt + #{databoardMchDetail.mchOvdOrderAmt,jdbcType=DECIMAL},
 			</if>
-
 			<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
-				usable_quota = usable_quota + #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
+				usable_quota = #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
 			</if>
 			<if test="databoardMchDetail.defaultQuota!=null and databoardMchDetail.defaultQuota !=''">
-				default_quota = default_quota + #{databoardMchDetail.defaultQuota,jdbcType=DECIMAL},
+				default_quota = #{databoardMchDetail.defaultQuota,jdbcType=DECIMAL},
 			</if>
 			<if test="databoardMchDetail.invalidTime!=null ">
 				invalid_time = #{databoardMchDetail.invalidTime,jdbcType=DATE},

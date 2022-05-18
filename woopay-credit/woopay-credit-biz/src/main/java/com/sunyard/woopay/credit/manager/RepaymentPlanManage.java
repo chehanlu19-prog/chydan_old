@@ -417,7 +417,7 @@ public class RepaymentPlanManage {
 				}
 				customerId = crRepaymentPlan.getCustomerId();
 				//如果在还款日t-1日之前还款，就属于提前还款订单
-				String earlyRepayDate = crRepaymentPlan.getPlanRepayDate().minusDays(2).format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
+				String earlyRepayDate = crRepaymentPlan.getPlanRepayDate().minusDays(1).format(DateTimeFormatter.ofPattern ("yyyyMMdd"));
 				if(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")).compareTo(earlyRepayDate) != -1){
 					earlyRepayRespDto.setIsPrepayOrder(false);//提前还款订单
 				}
