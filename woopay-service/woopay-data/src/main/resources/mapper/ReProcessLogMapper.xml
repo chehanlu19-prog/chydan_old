@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.ReProcessLogMapper">
+
+  <resultMap id="reProcessLogMap" type="com.sunyard.woopay.data.entity.ReProcessLog">
+                        <result property="processId" column="process_id"/>
+                        <result property="billDate" column="bill_date"/>
+                        <result property="reconDate" column="recon_date"/>
+                        <result property="startTime" column="start_time"/>
+                        <result property="endTime" column="end_time"/>
+                        <result property="processNode" column="process_node"/>
+                        <result property="processStatus" column="process_status"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+
+
+	<select id="queryGalleryReconData" resultType="com.sunyard.woopay.data.entity.ReProcessLog">
+		SELECT process_id,bill_date,recon_date,start_time,end_time,process_node,process_status,created_time,updated_time
+		FROM re_process_log
+		where recon_date=#{reconDate} and (process_node = '10' and process_status = '02') or (process_node = '20' and process_status = '03')
+	</select>
+
+	<select id="queryReprocessList" resultType="com.sunyard.woopay.data.dto.resp.ReProcessRespDto">
+		SELECT a.*,b.error_msg
+		FROM re_process_log a left join re_process_dtl_log b on a.process_id=b.process_id and a.process_node=b.node_type
+		<where>
+			<if test="reProcessReqDto.reconStartDate!=null and reProcessReqDto.reconStartDate!=''">
+				and a.recon_date &gt;= #{reProcessReqDto.reconStartDate}
+			</if>
+			<if test="reProcessReqDto.reconEndDate!=null and reProcessReqDto.reconEndDate!=''">
+				and a.recon_date &lt;= #{reProcessReqDto.reconEndDate}
+			</if>
+			<if test="reProcessReqDto.processNode!=null and reProcessReqDto.processNode!=''">
+				and a.process_node = #{reProcessReqDto.processNode}
+			</if>
+			<if test="reProcessReqDto.processStatus!=null and reProcessReqDto.processStatus!=''">
+				and a.process_status = #{reProcessReqDto.processStatus}
+			</if>
+		</where>
+		ORDER BY a.created_time DESC
+	</select>
+
+	<select id="queryOrderReconData" resultMap="reProcessLogMap">
+		SELECT process_id,bill_date,recon_date,start_time,end_time,process_node,process_status,created_time,updated_time
+		FROM re_process_log
+		<where>
+			<if test="reconDate!=null and reconDate!=''">
+				and recon_date = #{reconDate}
+			</if>
+			<if test="billDate!=null and billDate!=''">
+				or bill_date = #{billDate}
+			</if>
+			and (process_node = '20' and process_status = '02') or (process_node = '30' and process_status = '03')
+		</where>
+	</select>
+
+</mapper>

@@ -35,4 +35,9 @@ public class GoodInfo {
      * 商品价格
      */
     private String goodPrice;
+
+    /**
+     * 商品数量
+     */
+    private String quantity ;
 }

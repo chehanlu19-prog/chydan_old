@@ -21,6 +21,7 @@ import com.sunyard.woopay.service.channel.dto.response.RefundResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
 import com.sunyard.woopay.service.order.dto.req.RefundResultNotifyReqDto;
 import com.sunyard.woopay.service.order.exception.OrderException;
+import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
 import com.sunyard.woopay.service.order.manager.RefundNotifyManager;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import com.sunyard.woopay.service.order.service.OrderLogPayService;
@@ -63,6 +64,8 @@ public class RefundSchedule {
 	private final OrderLogPayService orderLogPayService;
 	private final OrderLogRefundService orderLogRefundService;
 	private final OrderLogGalleryService orderLogGalleryService;
+	private final AdjustReturnManage adjustReturnManage;
+
 	/**
 	 * 执行退款
 	 */
@@ -100,7 +103,10 @@ public class RefundSchedule {
 				log.info("必须等所有子退款单都分账完成后，才能进行退款！");
 				continue;
 			}
-
+			if(RefundTypeEnum.PAY.getCode().equals(orderLogRefund.getRefundType())){
+				//通知营销
+				adjustReturnManage.notifyMkt(orderLogRefund.getRefundOriOrderId(),AdjustAcctStatusEnum.BACK.getCode());
+			}
 			//通道退款
 			gallerRefund(orderLogRefund);
 
@@ -127,14 +133,25 @@ public class RefundSchedule {
 				log.error("原通道流水为空！");
 				return;
 			}
-			//创建通道流水
+			/*//创建通道流水
 			OrderLogGallery refundLogGallery =orderLogGalleryCreate(orderLogRefund,oriOrderLogGallery);
 			if(!orderLogGalleryService.saveInfo(refundLogGallery)){
 				log.error("登记通道流水表失败");
 				return;
 			}
 			//中金退款-商户退回客户首付金额
-			RefundDto refundDto=refundDto(orderLogRefund,refundLogGallery.getGalleryOrderId(),oriOrderLogGallery,orderLogPay);
+			RefundDto refundDto=refundDto(orderLogRefund,refundLogGallery.getGalleryOrderId(),oriOrderLogGallery,orderLogPay);*/
+			//通道流水编号
+			String galleryOrderId = sequence.nextNo();
+			//中金退款-商户退回客户首付金额-入参
+			RefundDto refundDto=refundDto(orderLogRefund,galleryOrderId,oriOrderLogGallery,orderLogPay);
+			//创建通道流水
+			OrderLogGallery refundLogGallery =orderLogGalleryCreate(orderLogRefund,oriOrderLogGallery,galleryOrderId);
+			refundLogGallery.setRemark(JSONUtil.toJsonStr(refundDto.getSplitItemsList()));
+			if(!orderLogGalleryService.saveInfo(refundLogGallery)){
+				log.error("登记通道流水表失败");
+				return;
+			}
 			log.info("中金通道退款入参：{}",refundDto);
 			R result = cpcnServiceFeign.refund(refundDto, SecurityConstants.FROM_IN);
 			log.info("中金通道退款出参：{}",result);
@@ -234,10 +251,10 @@ public class RefundSchedule {
 	 * 退款订单创建通道支付流水表
 	 * @return
 	 */
-	public OrderLogGallery orderLogGalleryCreate(OrderLogRefund orderLogRefund,OrderLogGallery oriOrdGallery){
+	public OrderLogGallery orderLogGalleryCreate(OrderLogRefund orderLogRefund,OrderLogGallery oriOrdGallery,String galleryOrderId){
 		try {
 			OrderLogGallery orderLogGallery = new OrderLogGallery();
-			orderLogGallery.setGalleryOrderId(sequence.nextNo());
+			orderLogGallery.setGalleryOrderId(galleryOrderId);
 			orderLogGallery.setOrderId(orderLogRefund.getRefundId());//所属订单编号
 			orderLogGallery.setOrderType(OrderTypeEnum.REFUND.getCode());//订单类别 01-退款
 			if(StringUtils.isNotEmpty(oriOrdGallery.getPyeeNo())){

@@ -22,11 +22,13 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.AmtSplitAcctReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctBatchReqDto;
 import com.sunyard.woopay.service.account.dto.req.AmtTradeAcctReqDto;
+import com.sunyard.woopay.service.account.dto.req.SettleBalanceReqDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtSplitAcctRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctBatchRespDto;
 import com.sunyard.woopay.service.account.dto.resp.AmtTradeAcctRespDto;
-import com.sunyard.woopay.service.account.manager.TradeRecodBatchManager;
+import com.sunyard.woopay.service.account.dto.resp.SettleBalanceRespDto;
 import com.sunyard.woopay.service.account.manager.TradeRecodManager;
+import com.sunyard.woopay.service.account.manager.TradeSettleManager;
 import com.sunyard.woopay.service.account.manager.TradeSplitManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -57,7 +59,7 @@ public class AcctTradeController {
     private TradeRecodManager tradeRecodManager;
 
     @Autowired
-    private TradeRecodBatchManager tradeRecodBatchManager;
+    private TradeSettleManager tradeSettleManager;
 
     /**
      * 记账
@@ -68,7 +70,19 @@ public class AcctTradeController {
     @ApiOperation(value = "记账交易", notes = "记账交易")
     @PostMapping("/trade/record" )
     public R<AmtTradeAcctRespDto> tradeRecord(@RequestBody AmtTradeAcctReqDto amtTradeAcctReqDto) {
-        return tradeRecodManager.recordAcctHandler(amtTradeAcctReqDto);
+        return tradeRecodManager.singleRecordAcctHandler(amtTradeAcctReqDto);
+    }
+
+    /**
+     * 批量记账
+     * @param amtTradeAcctBatchReqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
+    @PostMapping("/trade/record/batch" )
+    public R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto) {
+        return tradeRecodManager.batchRecordAcctHandler(amtTradeAcctBatchReqDto);
     }
 
     /**
@@ -84,14 +98,15 @@ public class AcctTradeController {
     }
 
     /**
-     * 批量记账
-     * @param amtTradeAcctBatchReqDto
+     * 资金结算
+     * @param settleBalanceReqDto
      * @return
      */
     @Inner(value = false)
-    @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
-    @PostMapping("/trade/record/batch" )
-    public R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto) {
-        return tradeRecodBatchManager.recordAcctHandler(amtTradeAcctBatchReqDto);
+    @ApiOperation(value = "资金结算", notes = "资金结算")
+    @PostMapping("/trade/settle")
+    public R<SettleBalanceRespDto> tradeSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto){
+        return tradeSettleManager.executeSettle(settleBalanceReqDto);
     }
+
 }

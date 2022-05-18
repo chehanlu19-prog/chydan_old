@@ -11,7 +11,7 @@ import java.util.Map;
 public enum CreditTemplateIdEnum implements EnumAware {
 
     PENGING_REPAY("CJVre4xqDhCpHJUDVcQa9PFj-xnoLI0kXReCcAXmo9o", "待付款提醒"),
-	OVERDUE_WARN("YT8-c0ue2yE9EXosUj_xf5fWPZ2eO4oQ7XcFydQ_XIs", "逾期预警"),
+    OVERDUE_WARN("H_kIoGFsctBOu7YqaCMRtPKAGrrte_mXsOPLKzNi3fw", "逾期预警"),
 	OVERDUE_NOTIFY("o6joy1yOxLmQOOKUWIwv8XoB5uddd6yWOn6HoG2roq8", "逾期通知");
 
     private String code;

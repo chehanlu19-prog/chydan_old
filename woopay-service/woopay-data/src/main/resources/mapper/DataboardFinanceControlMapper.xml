@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.DataboardFinanceControlMapper">
+
+  <resultMap id="databoardFinanceControlMap" type="com.sunyard.woopay.data.entity.DataboardFinanceControl">
+                  <id property="id" column="id"/>
+                        <result property="funderId" column="funder_id"/>
+                        <result property="funderName" column="funder_name"/>
+                        <result property="loanTotalAmt" column="loan_total_amt"/>
+                        <result property="returnTotalAmt" column="return_total_amt"/>
+                        <result property="onloanTotalAmt" column="onloan_total_amt"/>
+                        <result property="prepayOrderNum" column="prepay_order_num"/>
+                        <result property="prepayCustNum" column="prepay_cust_num"/>
+                        <result property="todayEarlyclearNum" column="today_earlyclear_num"/>
+                        <result property="ovdOrderNum" column="ovd_order_num"/>
+                        <result property="ovdCustNum" column="ovd_cust_num"/>
+                        <result property="ovdTotalAmt" column="ovd_total_amt"/>
+                        <result property="ovdRepayOrderNum" column="ovd_repay_order_num"/>
+                        <result property="ovdRepayCustNum" column="ovd_repay_cust_num"/>
+                        <result property="ovdRepayAmt" column="ovd_repay_amt"/>
+                        <result property="financeControlDate" column="finance_control_date"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<!--资方名称-->
+	<select id="funderName" resultType="java.lang.String">
+		select name from core_organ_info
+		<where>
+			type='F'
+			<if test="funderId!=null and funderId !=''">
+				and organ_id = #{funderId}
+			</if>
+		</where>
+	</select>
+
+	<update id="updateFinanceControl" parameterType="com.sunyard.woopay.data.entity.DataboardFinanceControl">
+		update databoard_finance_control
+		<set>
+			<if test="dataFinanceControl.loanTotalAmt!=null and dataFinanceControl.loanTotalAmt !=''">
+				loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.returnTotalAmt!=null and dataFinanceControl.returnTotalAmt !=''">
+				return_total_amt = return_total_amt + #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.onloanTotalAmt!=null and dataFinanceControl.onloanTotalAmt !=''">
+				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.onloanTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.prepayOrderNum!=null and dataFinanceControl.prepayOrderNum !=''">
+				prepay_order_num = prepay_order_num + #{dataFinanceControl.prepayOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.prepayCustNum!=null and dataFinanceControl.prepayCustNum !=''">
+				prepay_cust_num = prepay_cust_num + #{dataFinanceControl.prepayCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.todayEarlyclearNum!=null and dataFinanceControl.todayEarlyclearNum !=''">
+				today_earlyclear_num = today_earlyclear_num + #{dataFinanceControl.todayEarlyclearNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdOrderNum!=null and dataFinanceControl.ovdOrderNum !=''">
+				ovd_order_num = ovd_order_num + #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdCustNum!=null and dataFinanceControl.ovdCustNum !=''">
+				ovd_cust_num = ovd_cust_num + #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdRepayOrderNum!=null and dataFinanceControl.ovdRepayOrderNum !=''">
+				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
+				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
+				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
+			</if>
+			UPDATED_TIME = now()
+		</set>
+		where finance_control_date = #{nowDate,jdbcType=DATE} and
+		      funder_id = #{dataFinanceControl.funderId,jdbcType=VARCHAR}
+	</update>
+
+    <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto">
+        <result property="onLoanAmt" column="onLoanAmt"/>
+        <result property="earlyclearRate" column="earlyclearRate"/>
+        <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>
+        <result property="financeControlDate" column="finance_control_date"/>
+    </resultMap>
+	<select id="queryFinanceControl" resultMap="queryMap">
+		select var.*,ROUND(c.cusum_earlyclear_num/c.cusum_order_num,4) as cusumEarlyclearRate,ROUND(var.today_earlyclear_num/c.cusum_order_num,4) as earlyclearRate from(select
+		d.funder_id,d.funder_name,d.loan_total_amt,d.return_total_amt,d.onloan_total_amt
+		as onLoanAmt,d.prepay_order_num,d.prepay_cust_num,d.today_earlyclear_num,
+		d.ovd_order_num,d.ovd_cust_num,d.ovd_total_amt,d.ovd_repay_order_num,d.ovd_repay_cust_num,d.ovd_repay_amt,d.finance_control_date
+		from databoard_finance_control d LEFT JOIN databoard_trx t on d.finance_control_date = t.trx_date) var
+		LEFT JOIN databoard_cusum c on var.finance_control_date = c.cusum_date
+		where 1 = 1
+		<if test="queryData.funderId != null and queryData.funderId !='' ">
+			and var.funder_id = #{queryData.funderId}
+		</if>
+		<if test="queryData.funderName != null and queryData.funderName !='' ">
+			and var.funder_name = #{queryData.funderName}
+		</if>
+		<if test="queryData.financeControlDate != null and queryData.financeControlDate !='' ">
+			and DATE_FORMAT(var.finance_control_date, '%Y-%m-%d') = #{queryData.financeControlDate}
+		</if>
+        order by finance_control_date DESC,id DESC
+	</select>
+</mapper>

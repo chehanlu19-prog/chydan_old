@@ -9,7 +9,9 @@ import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.CreditQuotaQueryRespDto;
+import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import com.sunyard.woopay.credit.manager.*;
+import com.sunyard.woopay.credit.service.CrSubscribeRegInfoService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
@@ -19,6 +21,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * @Description:授信额度管理Controller
@@ -46,6 +50,9 @@ public class CreditQuotaController {
 
 	@Autowired
 	private SubscribeManager subscribeManager;
+
+	@Autowired
+	private CrSubscribeRegInfoService crSubscribeRegInfoService;
 
     /**
      * 用户授信信息查询
@@ -165,7 +172,7 @@ public class CreditQuotaController {
 	 * @return
 	 */
 	@Inner(value = false)
-	@ApiOperation(value = "商户退款通知", notes = "商户退款通知")
+	@ApiOperation(value = "客户退款申请", notes = "客户退款申请")
 	@PostMapping(value = "/customer/refund/apply")
 	public R custRefundApply(@RequestBody CustRefundApplyReqDto req) {
 		log.info("商户退款通知请求参数:{}", JSON.toJSON(req));
@@ -227,7 +234,7 @@ public class CreditQuotaController {
 	@Inner(value = false)
 	@ApiOperation(value = "判断额度是否足够", notes = "判断额度是否足够")
 	@PostMapping(value = "/quato/is/enough")
-	public R quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
+	public ResponseDto quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto) {
 		log.info("判断额度是否足够请求参数:{}", JSON.toJSON(reqDto));
 		return creditQuotaManager.quatoIsEnough(reqDto);
 	}
@@ -256,5 +263,54 @@ public class CreditQuotaController {
 	public R borrowCancel(@RequestBody CustBorrowCancelReqDto req) {
 		log.info("借款申请取消通知请求参数:{}", JSON.toJSON(req));
 		return creditQuotaManager.borrowCancel(req);
+	}
+
+	/**
+	 * 客户授信查询--提供给客户信息查询接口
+	 *
+	 * @param req
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户授信查询", notes = "客户授信查询")
+	@PostMapping(value = "/inner/user/customer/query")
+	public ResponseDto customerCreditQuery(@RequestBody CreditQuotaQueryReqDto req) {
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(req));
+		ResponseDto result = creditQuotaManager.customerCreditQuery(req);
+		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(result));
+		return result;
+	}
+
+	/**
+	 * 订阅通知查询
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "订阅通知查询", notes = "订阅通知查询")
+	@PostMapping(value = "/subscribe/query")
+	public R<List<CrSubscribeRegInfo>> subscribeQuery(@RequestBody SubscribeQueryReqDto reqDto) {
+		log.info("订阅通知查询请求参数:{}", JSON.toJSON(reqDto));
+		return R.ok(crSubscribeRegInfoService.subscribeQuery(reqDto));
+	}
+
+	/**
+	 * 客户还款通知资方
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "客户还款通知资方", notes = "客户还款通知资方")
+	@PostMapping(value = "/repayment/notify")
+	public R repayNotifyFunder(@RequestBody UpdatePaymentPlanReqDto reqDto) {
+		log.info("客户还款通知资方请求参数:{}", JSON.toJSON(reqDto));
+		return notifyManager.repaymentNotify(reqDto);
+	}
+
+	/**
+	 * 查询用户授信信息
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询用户授信信息", notes = "查询用户授信信息")
+	@PostMapping(value = "/user/credit/query")
+	public R userCreditQuery(@RequestBody UserCreditQueryReqDto reqDto) {
+		log.info("查询用户授信信息请求参数:{}", JSON.toJSON(reqDto));
+		return creditQuotaManager.userCreditQuery(reqDto);
 	}
 }

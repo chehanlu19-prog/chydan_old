@@ -1,21 +1,24 @@
 package com.sunyard.woopay.credit.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.credit.dto.req.RefundReqDto;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanCreateReqDto;
-import com.sunyard.woopay.credit.dto.req.RepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.RepaymentPlanManage;
+import com.sunyard.woopay.credit.schedule.CompensateSchedule;
+import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -33,6 +36,12 @@ public class RepaymentController {
 	private RepaymentPlanManage repaymentManage;
 	@Autowired
 	private NotifyManager notifyManager;
+
+	@Autowired
+	private CompensateSchedule compensateSchedule;
+
+	@Autowired
+	private CrRepaymentPlanService crRepaymentPlanService;
 
 	/**
 	 * 借据还款计划查询（外部）
@@ -57,17 +66,6 @@ public class RepaymentController {
 		log.info("借据还款计划查询请求参数:{}", JSON.toJSON(req));
 		return repaymentManage.repaymentPlanQuery(req);
 	}
-
-	/**
-	 * 更新借据还款计划
-	 */
-//	@Inner(value = false)
-//	@ApiOperation(value = "更新借据还款计划", notes = "更新借据还款计划")
-//	@PostMapping(value = "/plan/update")
-//	public R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto req) {
-//		log.info("更新借据还款计划请求参数:{}", JSON.toJSON(req));
-//		return notifyManager.repaymentPlanUpdate(req);
-//	}
 
 	/**
 	 * 根据还款计划编号查询还款计划
@@ -116,4 +114,35 @@ public class RepaymentController {
 		log.info("退款成功:{}", reqDto);
 		return repaymentManage.refund(reqDto);
 	}
+
+	/**
+	 * 查询订单/还款计划是否提前还款
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "查询订单/还款计划是否提前还款", notes = "查询订单/还款计划是否提前还款")
+	@PostMapping(value = "/repayment/early/repay")
+	public R earlyRepay(@RequestBody EarlyRepayReqDto reqDto) {
+		log.info("查询订单/还款计划是否提前还款入参:{}", reqDto);
+		return repaymentManage.earlyRepay(reqDto);
+	}
+
+	/**
+	 * 前端查询逾期明细
+	 * @return
+	 */
+	@ApiOperation(value = "前端查询逾期明细", notes = "前端查询逾期明细")
+	@GetMapping(value = "/repayment/overdueDetail/query")
+	@PreAuthorize("@pms.hasPermission('overdueDetail_query_view')" )
+	public Rresult overdueDetailQuery(Page page, OverdueDetailQueryReqDto reqDto) {
+		log.info("前端查询逾期明细入参:{}", reqDto);
+		return Rresult.ok(crRepaymentPlanService.overdueDetail(page,reqDto));
+	}
+
+	@Inner(value = false)
+	@PostMapping(value = "/test")
+	public void test() {
+		compensateSchedule.caclOverDueAmt();
+	}
+
 }

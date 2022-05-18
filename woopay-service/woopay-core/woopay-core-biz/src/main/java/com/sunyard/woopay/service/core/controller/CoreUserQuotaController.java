@@ -4,9 +4,11 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
+import com.sunyard.woopay.service.core.dto.RiskControlDto;
 import com.sunyard.woopay.service.core.dto.req.CoreCreditQuotaQueryReqDto;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.UserQuotaDto;
@@ -57,15 +59,30 @@ public class CoreUserQuotaController {
 	 * @param apiReqDto
 	 * @return
 	 */
+//	@ApiSign
+//	@Inner(value = false)
+//	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
+//	@PostMapping(value = "/query")
+//	public ApiRespDto<UserQuotaResultDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto) {
+//		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(apiReqDto));
+//		ResponseDto<UserQuotaResultDto> result = userQuotaService.userCreditQuotaQuery(apiReqDto);
+//		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
+//		return ApiRespDto.success(result);
+//	}
+
+	/**
+	 * 支用检查
+	 * @param apiReqDto
+	 * @return
+	 */
 	@ApiSign
 	@Inner(value = false)
-	@ApiOperation(value = "用户授信信息查询", notes = "用户授信信息查询")
-	@PostMapping(value = "/query")
-	public ApiRespDto<UserQuotaResultDto> userCreditQuotaQuery(@RequestBody ApiReqDto<CoreCreditQuotaQueryReqDto> apiReqDto) {
-		log.info("用户授信信息查询请求参数:{}", JSON.toJSON(apiReqDto));
-		ApiRespDto<UserQuotaResultDto> result = userQuotaService.userCreditQuotaQuery(apiReqDto);
-		log.info("核心-用户授信 返回参数 {}", JSONUtil.toJsonStr(result));
-		return result;
+	@ApiOperation(value = "支用检查", notes = "支用检查")
+	@PostMapping(value = "/risk/control")
+	public ApiRespDto<UserQuotaResultDto> riskControl(@RequestBody ApiReqDto<RiskControlDto> apiReqDto) {
+		log.info("支用检查请求参数:{}", JSON.toJSON(apiReqDto));
+		ResponseDto<UserQuotaResultDto> result = userQuotaService.orderRiskControl(apiReqDto);
+		log.info("核心-支用检查 返回参数 {}", JSONUtil.toJsonStr(result));
+		return ApiRespDto.success(result);
 	}
-
 }

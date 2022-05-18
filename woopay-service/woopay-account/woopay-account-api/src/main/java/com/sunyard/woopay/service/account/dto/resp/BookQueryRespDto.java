@@ -59,4 +59,10 @@ public class BookQueryRespDto {
 
     @ApiModelProperty(value="电子账簿状态")
     private String status;
+
+    /**
+     * 电子账簿冻结余额
+     */
+    @ApiModelProperty(value="电子账簿冻结余额")
+    private BigDecimal freezeAmt;
 }

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.ReGalleryBillDataMapper">
+
+  <resultMap id="reGalleryBillDataMap" type="com.sunyard.woopay.data.entity.ReGalleryBillData">
+                  <!--<id property="id" column="id"/>-->
+                        <id property="galleryDataId" column="gallery_data_id"/>
+	  					<result property="galleryId" column="GALLERY_ID"/>
+                        <result property="processId" column="process_id"/>
+                        <result property="nodeId" column="node_id"/>
+                        <result property="orderId" column="order_id"/>
+                        <result property="billDate" column="bill_date"/>
+                        <result property="txnDate" column="txn_date"/>
+                        <result property="txnType" column="txn_type"/>
+                        <result property="productType" column="product_type"/>
+                        <result property="txnAmt" column="txn_amt"/>
+                        <result property="txnStatus" column="txn_status"/>
+                        <result property="galleryOrderId" column="gallery_order_id"/>
+                        <result property="oriGalleryOrderId" column="ori_gallery_order_id"/>
+                        <result property="settleFlag" column="settle_flag"/>
+                        <result property="settleAmt" column="settle_amt"/>
+                        <result property="recvFeeAmt" column="recv_fee_amt"/>
+                        <result property="refundFeeAmt" column="refund_fee_amt"/>
+                        <result property="subject" column="subject"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<!--查询待对账的数据，处理成字符串-->
+	<select id="findGalleryBillData" parameterType="java.lang.String" resultType="java.lang.String">
+	  SELECT
+	   CONCAT(gallery_order_id,',',txn_amt,',',txn_status) as billData
+	  FROM re_gallery_bill_data
+	  WHERE node_id = #{nodeId} and (txn_type = '5011' or (txn_type = '5021' and product_type is null))
+	 </select>
+
+</mapper>

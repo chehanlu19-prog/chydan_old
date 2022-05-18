@@ -1,9 +1,6 @@
 package com.sunyard.woopay.service.order.manager;
 
-import com.sunyard.woopay.common.core.constant.enums.ChargeOffStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.RepaymentPlanUpdateFlagEnum;
-import com.sunyard.woopay.common.core.constant.enums.SplitStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.*;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
@@ -148,6 +145,8 @@ public class RepaymentCreateManager {
 				//还款订单编号
 				subOrderLogPay.setRepayPlanId(orderInfoDtoList.get(i).getRepayPlanId());
 				subOrderLogPay.setRepayStatus(RepayStatusEnum.WAIT_REPAY.getCode());
+				//新增还款通知状态
+				subOrderLogPay.setRepayNotifyStatus(RepayNotifyStatusEnum.NO_NOTIFY.getCode());
 				orderLogPayService.saveRepayInfo(subOrderLogPay);
 			}
 			//返回参数

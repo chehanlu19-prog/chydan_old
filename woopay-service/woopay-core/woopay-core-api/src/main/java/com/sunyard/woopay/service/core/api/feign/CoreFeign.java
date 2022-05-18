@@ -1,13 +1,17 @@
 package com.sunyard.woopay.service.core.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.PayMethResultDto;
 import com.sunyard.woopay.service.core.dto.CodeStoreDto;
+import com.sunyard.woopay.service.core.dto.CustomerPhoneUpdDto;
 import com.sunyard.woopay.service.core.dto.PayMethQueryDto;
 import com.sunyard.woopay.service.core.dto.req.*;
+import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
 import com.sunyard.woopay.service.core.dto.resp.CoreStoreResultDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -85,4 +89,33 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/coreInnerInvoke/queryAcqRouteInfo")
 	R<CoreAcqRoute> queryAcqRouteInfo(@RequestBody AcqRuleQueryDto reqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询通道信息
+	 * @param from
+	 * @return
+	 */
+	@PostMapping(value = "/core/query/gallery/infos")
+	R<List<CoreAcqGalleryInfo>> queryGalleryInfos( @RequestHeader(SecurityConstants.FROM) String from);
+
+
+	/**
+	 * 获取机构信息
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value = "/coreInnerInvoke/query/organInfo")
+	R<CoreOrganResultDto> queryOrganInfo(@RequestBody CoreOrganQueryDto queryDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 更新客户信息表
+	 */
+	@PostMapping(value = "/core/customer/update")
+	R updateCustomerInfo(@RequestBody CoreCustomerInf customerInf, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 修改手机号-1108
+	 */
+	@PostMapping(value = "/core/customer/phone/update")
+	R<ApiRespContentDto> customerPhoneUpdate(@RequestBody CustomerPhoneUpdDto customerPhoneUpdDto);
 }

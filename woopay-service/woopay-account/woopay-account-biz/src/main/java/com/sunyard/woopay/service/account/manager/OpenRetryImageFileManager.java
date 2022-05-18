@@ -252,17 +252,23 @@ public class OpenRetryImageFileManager {
                 // 个体工商户
                 photoCopyCollectDto.setUserType("13");
                 for (int i = 0; i < rejectImageTypes.length; i++) {
-                    if(StringUtils.equals("10",rejectImageTypes[i])){
+					if(StringUtils.equals("10",rejectImageTypes[i])
+							|| StringUtils.equals("60",rejectImageTypes[i])
+							|| StringUtils.equals("50",rejectImageTypes[i])
+							|| StringUtils.equals("55",rejectImageTypes[i])){
                         // 身份证人像面
                         ImageInfo legalPersonIdCardCopy = new ImageInfo();
-                        legalPersonIdCardCopy.setImageType("10");
+                        legalPersonIdCardCopy.setImageType(rejectImageTypes[i]);
                         legalPersonIdCardCopy.setImageContent(loadImageFile(reqDto.getOperatorInfo().getCopy()));
                         imageInfos.add(legalPersonIdCardCopy);
 
-                    } else if(StringUtils.equals("11",rejectImageTypes[i])){
+					} else if(StringUtils.equals("11",rejectImageTypes[i])
+							|| StringUtils.equals("61",rejectImageTypes[i])
+							|| StringUtils.equals("51",rejectImageTypes[i])
+							|| StringUtils.equals("56",rejectImageTypes[i])){
                         // 身份证国徽面
                         ImageInfo legalPersonIdCardNational = new ImageInfo();
-                        legalPersonIdCardNational.setImageType("11");
+                        legalPersonIdCardNational.setImageType(rejectImageTypes[i]);
                         legalPersonIdCardNational.setImageContent(loadImageFile(reqDto.getOperatorInfo().getNational()));
                         imageInfos.add(legalPersonIdCardNational);
 

@@ -245,6 +245,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         if (StringUtils.isNotEmpty(queryOrderLogPayReqDto.getStoreName())) {
             queryWrapper.like("store_name", queryOrderLogPayReqDto.getStoreName());
         }
+        if (StringUtils.isNotEmpty(queryOrderLogPayReqDto.getCustomerId())) {
+            queryWrapper.eq("customer_id", queryOrderLogPayReqDto.getCustomerId());
+        }
         queryWrapper.notIn("biz_type", BizTypeEnum.REPAY.getCode());//去掉还款的订单
         //区分线上/线下
         if (queryOrderLogPayReqDto.getBizScenes().equals(BizScenesEnum.ONLINE.getCode())) {
@@ -334,7 +337,7 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         orderLogPay.setOrderPayAjustAmt(BigDecimal.ZERO);
         orderLogPay.setFunderPayStatus(null);//资方垫资状态
         orderLogPay.setFunderPayAmt(null);//资方垫资金额
-        orderLogPay.setSplitStatus(null);//分账状态
+        //orderLogPay.setSplitStatus(null);//分账状态
         orderLogPay.setRepayStatus(null);//还款状态
         orderLogPay.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());//未删除标记
         orderLogPay.setUpdatedTime(currentTime);
@@ -403,10 +406,15 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
     }
 
     @Override
-    public void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag) {
+    public void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag,String repaynotifyStatus) {
         for (OrderLogPay orderLogPay : repaymentPlanUpdateOrders) {
             OrderLogPay ordPay = new OrderLogPay();
-            ordPay.setReserve1(flag);
+            if(StringUtils.isNotEmpty(flag)){
+				ordPay.setReserve1(flag);
+			}
+            if(StringUtils.isNotEmpty(repaynotifyStatus)){
+				ordPay.setRepayNotifyStatus(repaynotifyStatus);
+			}
             ordPay.setOrderId(orderLogPay.getOrderId());
             baseMapper.updateById(ordPay);
         }
@@ -421,5 +429,63 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
         }
         return baseMapper.selectList(queryWrapper);
     }
+
+	@Override
+	public List<OrderLogPay> custFirstPay(String customerId, String merchantId, String orderStatus, String bizType, String nowDate,String orderId) {
+		QueryWrapper custWq = new QueryWrapper();
+		if(StringUtils.isNotEmpty(customerId)){
+			custWq.eq("customer_id",customerId);
+		}
+		if(StringUtils.isNotEmpty(merchantId)){
+			custWq.eq("merchant_id",merchantId);
+		}
+		if(StringUtils.isNotEmpty(orderStatus)){
+			custWq.eq("order_status", orderStatus);
+		}
+		if(StringUtils.isNotEmpty(bizType)){
+			custWq.eq("biz_type",bizType);
+			if(BizTypeEnum.REPAY.getCode().equals(bizType)){
+				custWq.eq("order_id",orderId);
+			}
+		}
+		if(StringUtils.isNotEmpty(nowDate)){
+			custWq.eq("trading_date", nowDate);
+		}
+		return baseMapper.selectList(custWq);
+	}
+
+	@Override
+	public List<OrderLogPay> storeFirstPay(String merchantId, String storeId, String orderStatus,String bizType, String nowDate) {
+		QueryWrapper mchWq = new QueryWrapper();
+		if(StringUtils.isNotEmpty(merchantId)){
+			mchWq.eq("merchant_id",merchantId);
+		}
+		if(StringUtils.isNotEmpty(storeId)){
+			mchWq.eq("store_id", storeId);
+		}
+		if(StringUtils.isNotEmpty(orderStatus)){
+			mchWq.eq("order_status", orderStatus);
+		}
+		if(StringUtils.isNotEmpty(bizType)){
+			mchWq.eq("biz_type",bizType);
+		}
+		if(StringUtils.isNotEmpty(nowDate)){
+			mchWq.eq("trading_date", nowDate);
+		}
+		mchWq.in("biz_scenes",BizScenesEnum.PASSIVE_SCAN.getCode(),BizScenesEnum.INITIATIVE_SCAN_DYNAMIC.getCode(),BizScenesEnum.INITIATIVE_SCAN_STATIC.getCode());
+		return baseMapper.selectList(mchWq);
+	}
+
+	/**
+	 * 查询当日在逾期状态订单数
+	 * @return
+	 */
+	@Override
+	public List<OrderLogPay> todayOvdOrder() {
+		QueryWrapper ovdWq = new QueryWrapper();
+		ovdWq.eq("repay_status",RepayStatusEnum.OVERDUE.getCode());
+		ovdWq.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+		return baseMapper.selectList(ovdWq);
+	}
 
 }

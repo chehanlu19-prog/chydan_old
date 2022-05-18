@@ -19,8 +19,11 @@ package com.sunyard.woopay.credit.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
+import com.sunyard.woopay.credit.dto.resp.OverdueDetailRespDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 
 import java.util.List;
@@ -46,5 +49,17 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 	List<CrRepaymentPlan> queryDayBeforeRepay();
 
     Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto);
+
+    //查询逾期订单
+	List<CollectionPo> todayOvdOrder(String merchantId,String nowDate);
+
+	CollectionPo cusumOvdOrder(String merchantId);
+
+	List<CollectionPo> ovd6days(String merchantId);
+
+	String onLoanAmt(String funderId,String merchantId);
+
+	OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
+
 
 }

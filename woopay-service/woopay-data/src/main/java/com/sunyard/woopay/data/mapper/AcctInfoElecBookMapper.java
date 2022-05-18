@@ -25,6 +25,7 @@ import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -83,4 +84,20 @@ public interface AcctInfoElecBookMapper extends WoopayBaseMapper<AcctInfoElecBoo
      * @return
      */
     CollectionPo countRefundAmt(@Param("acctNo") String acctNo);
+
+    int quotaChangeByElecFreeze(@Param("bookNo")String bookNo,@Param("changeAmount")BigDecimal changeAmount);
+
+    int releaseChangeByElecFreeze(@Param("bookNo")String bookNo,@Param("changeAmount")BigDecimal changeAmount);
+
+    /**
+     * 营销账簿冻结入账
+     * @param info
+     */
+    void updateFreeAmtIn(@Param("info")AcctInfoElecBook info);
+
+    /**
+     * 营销账簿冻结出账
+     * @param info
+     */
+    void updateFreeAmtOut(@Param("info")AcctInfoElecBook info);
 }

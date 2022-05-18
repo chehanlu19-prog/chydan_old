@@ -7,7 +7,6 @@ import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.api.feign.IntoFeign;
 import com.sunyard.woopay.credit.dto.req.CustBorrowCancelReqDto;
-import com.sunyard.woopay.data.entity.OrderLogAdjust;
 import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.order.manager.AdjustReturnManage;
 import com.sunyard.woopay.service.order.manager.PayNotifyManager;
@@ -76,7 +75,7 @@ public class OrderCloseSchedule {
 					log.info("更新订单【"+ordPay.getOrderId()+"】状态为:订单关闭时失败！");
 				}
 
-				//当改订单使用过优惠券时，通知营销中心回退优惠券，并修改订单调整表的状态
+	/*			//当改订单使用过优惠券时，通知营销中心回退优惠券，并修改订单调整表的状态
 				List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(orderLogPay.getOrderId());
 				if (!list.isEmpty()) {
 					log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行优惠券回退！");
@@ -88,7 +87,7 @@ public class OrderCloseSchedule {
 						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，优惠券回退发送失败！");
 					}
 				}
-
+*/
 				//分期付的支付订单关闭时，发借款申请取消通知
 				log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，开始进行借款申请取消通知发送！");
 				if(orderLogPay.getBizType().equals(BizTypeEnum.STAGE.getCode())){
@@ -101,7 +100,7 @@ public class OrderCloseSchedule {
 						log.info("订单【"+orderLogPay.getOrderId()+"】关闭时，借款申请取消通知发送成功！");
 					}
 				}
-
+				payNotifyManager.updateAdjustOrder(orderLogPay);
 			}catch (Exception e){
 				log.info("当前订单号【{}】关闭失败",orderLogPay.getOrderId(),e);
 			}

@@ -229,6 +229,12 @@ public class QueryPayOrderRespDto extends ApiRespContentDto {
 		 */
 		@ApiModelProperty(value="资方名称")
 		private String funderName;
+
+		/**
+		 * 资方名称
+		 */
+		@ApiModelProperty(value="用户实际还款金额")
+		private String customerRepayAmt;
 	}
 
 }

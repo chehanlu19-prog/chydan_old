@@ -25,6 +25,7 @@
 
   <resultMap id="orderLogGalleryMap" type="com.sunyard.woopay.data.entity.OrderLogGallery">
                   <id property="galleryOrderId" column="GALLERY_ORDER_ID"/>
+	  					<result property="galleryId" column="GALLERY_ID"/>
                         <result property="orderId" column="ORDER_ID"/>
                         <result property="orderType" column="ORDER_TYPE"/>
 	  					<result property="payMethId" column="PAY_METH_ID"/>
@@ -38,6 +39,7 @@
                         <result property="galleryFeeAmt" column="GALLERY_FEE_AMT"/>
                         <result property="actualAmt" column="ACTUAL_AMT"/>
                         <result property="trxStatus" column="TRX_STATUS"/>
+	                    <result property="trxPayTime" column="TRX_PAY_TIME"/>
                         <result property="respCode" column="RESP_CODE"/>
                         <result property="respMsg" column="RESP_MSG"/>
                         <result property="createdTime" column="CREATED_TIME"/>
@@ -49,4 +51,5 @@
                         <result property="reserve3" column="RESERVE3"/>
                         <result property="reserve4" column="RESERVE4"/>
             </resultMap>
+
 </mapper>

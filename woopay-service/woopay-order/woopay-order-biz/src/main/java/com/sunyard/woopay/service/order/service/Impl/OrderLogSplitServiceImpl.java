@@ -78,6 +78,9 @@ public class OrderLogSplitServiceImpl extends ServiceImpl<OrderLogSplitMapper, O
 		if(StringUtils.isNotEmpty(orderLogSplit.getRespMsg())){
 			ordSplit.setRespMsg(orderLogSplit.getRespMsg());
 		}
+		if(StringUtils.isNotEmpty(orderLogSplit.getTrxPayTime())){
+			ordSplit.setTrxPayTime(orderLogSplit.getTrxPayTime());
+		}
 		ordSplit.setUpdatedTime(LocalDateTime.now());
 		return super.updateById(ordSplit);
 	}

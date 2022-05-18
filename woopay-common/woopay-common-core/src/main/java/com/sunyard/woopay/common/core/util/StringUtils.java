@@ -779,16 +779,19 @@ public class StringUtils {
      * @return
      */
     public static String dealTemplate(String content, Map contentParamMap) {
+    	if(StringUtils.isEmpty(content) || StringUtils.getStrCount(content,"[$]")<2){
+    		return content;
+		}
         Scanner sc = new Scanner(content);
         StringBuffer buf = new StringBuffer();
         try {
             Pattern p = Pattern.compile("[$]([^$]*?)[$]");
             while (sc.hasNext()) {
-                System.out.println(sc.toString());
+//                System.out.println(sc.toString());
                 Matcher m = p.matcher(sc.nextLine());
                 while (m.find()) {
                     //查找并替换参数
-                    System.out.println(m.group(1));
+//                    System.out.println(m.group(1));
                     //从map中根据key获取值
                     m.appendReplacement(buf, contentParamMap.get(m.group(1)) != null ? contentParamMap.get(m.group(1)).toString() : "");
                 }
@@ -801,5 +804,19 @@ public class StringUtils {
         }
         return buf.toString();
     }
+
+	/**
+	 * 查询字符串中出现指定字符的次数
+	 * @param str1 原字符串
+	 * @param str2 要检索的字符串或字符 $
+	 * @return cnt 返回的所检索的字符串或字符在原字符串str1中出现的次数
+	 */
+    public static int getStrCount(String str1,String str2){
+    	int cnt = 0;
+		if(str1.contains("$")){
+			cnt = str1.length() - str1.replaceAll(str2,"").length();
+		}
+		return cnt;
+	}
 
 }

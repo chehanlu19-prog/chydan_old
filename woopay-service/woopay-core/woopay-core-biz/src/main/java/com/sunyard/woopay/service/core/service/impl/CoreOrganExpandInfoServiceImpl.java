@@ -213,10 +213,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             String jsonString = JSONUtil.toJsonStr(info.getParamValue());
             PhotoCopyPo photoCopyPo = JSONUtil.toBean(jsonString, PhotoCopyPo.class);
 
-            // 获取法人信息
-            CoreOrganExpandInfo legal = this.find(coreOrganExpandInfo.getOrganId(), "LegalPerson");
-            LegalPersonPo legalPersonPo = JSONUtil.toBean(JSONUtil.toJsonStr(legal.getParamValue()), LegalPersonPo.class);
-            ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo, legalPersonPo);
+            ImageFileCollectReqDto dto = buildImageDto(photoCopyPo, coreOrganInfo);
 //            dto.setIsRetry(isRetryUpload);
 
             R r = null;
@@ -364,7 +361,7 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
 
 
     //影印件上传-组装数据
-    public ImageFileCollectReqDto buildImageDto(PhotoCopyPo photoCopyPo, CoreOrganInfo coreOrganInfo, LegalPersonPo legalPersonPo) {
+    public ImageFileCollectReqDto buildImageDto(PhotoCopyPo photoCopyPo, CoreOrganInfo coreOrganInfo) {
         log.info("开始组装影印件上传数据========================");
         //组装影印上传数据
         ImageFileCollectReqDto dto = new ImageFileCollectReqDto();
@@ -382,6 +379,10 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
             //身份证国徽
             PhotoCopyInfo idCardTna = photoCopyPo.getIdCardTna();
             legalPersonInfo.setNational(idCardTna.getFileName());
+
+			// 获取法人信息
+			CoreOrganExpandInfo legal = this.find(coreOrganInfo.getOrganId(), "LegalPerson");
+			LegalPersonPo legalPersonPo = JSONUtil.toBean(JSONUtil.toJsonStr(legal.getParamValue()), LegalPersonPo.class);
             legalPersonInfo.setType(legalPersonPo.getLegalCredentialType());
 
             //开户证明
@@ -408,7 +409,14 @@ public class CoreOrganExpandInfoServiceImpl extends ServiceImpl<CoreOrganExpandI
         } else { //个人
             //经营者身份信息
             OperatorInfo operatorInfo = new OperatorInfo();
-            //身份证人像
+
+            // 查询经营者信息
+			CoreOrganExpandInfo var1 = this.find(coreOrganInfo.getOrganId(), "RetailerCertInfo");
+			RetailerCertPo retailerCertPo = JSONUtil.toBean(JSONUtil.toJsonStr(var1.getParamValue()), RetailerCertPo.class);
+			// 设置经营者证件类型
+			operatorInfo.setCredentialType(retailerCertPo.getManagerCredentialType());
+
+			//身份证人像
             PhotoCopyInfo retaidCardFace = photoCopyPo.getRetailerIdCardFace();
             operatorInfo.setCopy(retaidCardFace.getFileName());
             //身份证国徽

@@ -24,6 +24,8 @@ import com.sunyard.woopay.data.po.OrgNameResultDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 机构信息表
  *
@@ -37,4 +39,5 @@ public interface CoreOrganInfoMapper extends WoopayBaseMapper<CoreOrganInfo> {
 
     OrgNameResultDto queryOrgNameById(String organId);
 
+    List<CoreOrganInfo> queryStatisticalOrderId(String type);
 }

@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.account.manager;
 
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.AcctApplyStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.AcctOpenProcessEnum;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
@@ -13,6 +14,9 @@ import com.sunyard.woopay.common.core.util.enums.RespCode;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.entity.AcctLogApply;
+import com.sunyard.woopay.data.entity.DataboardCusum;
+import com.sunyard.woopay.data.entity.DataboardMchDetail;
+import com.sunyard.woopay.data.mapper.DataboardCusumMapper;
 import com.sunyard.woopay.service.account.dto.req.UserSignApplyReqDto;
 import com.sunyard.woopay.service.account.dto.resp.UserSignApplyRespDto;
 import com.sunyard.woopay.service.account.enums.AcctBizError;
@@ -22,10 +26,16 @@ import com.sunyard.woopay.service.account.service.AcctLogApplyService;
 import com.sunyard.woopay.service.channel.dto.request.SignApplyDto;
 import com.sunyard.woopay.service.channel.dto.response.SignApplyResDto;
 import com.sunyard.woopay.service.channel.feign.CpcnServiceFeign;
+import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
+import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author daoq.c
@@ -48,6 +58,10 @@ public class OpenSignApplyManager {
 
     @Autowired
     private AcctLogApplyService acctLogApplyService;
+
+	@Autowired
+	private WoopayOrderFeign woopayOrderFeign;
+
 
     /**
      * 签约申请
@@ -145,6 +159,16 @@ public class OpenSignApplyManager {
                 acctLogApply.setGalleryBackId(signApplyResDto.getApplyNo());
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.ACCEPT.getCode());
                 userSignApplyRespDto.setResult(AcctApplyStatusEnum.ACCEPT.getCode());
+
+                //TODO 更新数据看板
+				DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();//更新看板数据请求Dto
+				DataboardCusum databoardCusum = new DataboardCusum();
+				databoardCusum.setCusumContractorNum(1);//累计签约商户数
+				databoardCusum.setCusumDate(LocalDateTime.now());
+				updateReqDto.setDataboardCusum(databoardCusum);//累计看板
+				//更新看板数据
+				log.info("更新看板数据入参{}",updateReqDto);
+				woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
             } else {
                 // 受理失败
                 acctLogApply.setApplyStatus(AcctApplyStatusEnum.FAILED.getCode());

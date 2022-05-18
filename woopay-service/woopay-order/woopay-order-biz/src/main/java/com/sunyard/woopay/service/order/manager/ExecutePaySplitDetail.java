@@ -78,10 +78,12 @@ public class ExecutePaySplitDetail {
 		}
 		log.info("营销分账-支持支付和还款营销");
 		List<OrderLogSplit> list = createMktFeeSplit(ordPay);
-		splitList.addAll(list);
+//		splitList.addAll(list);
+		list.addAll(splitList);
 		//遍历分账流水表，判断那些需要通道转账，那些需要账户中心记账
-		if(splitList !=null && splitList.size()>0){
-			for(OrderLogSplit orderLogSplit : splitList){
+//		if(splitList !=null && splitList.size()>0){
+		if(list !=null && list.size()>0){
+			for(OrderLogSplit orderLogSplit : list){
 				if (SplitStatusEnum.WAIT_SPLIT.getCode().equals(orderLogSplit.getSplitStatus())) {
 					galleryList.add(orderLogSplit);
 					bookList.add(orderLogSplit);

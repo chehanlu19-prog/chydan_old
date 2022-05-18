@@ -66,6 +66,7 @@
         <result property="reserve4" column="RESERVE4"/>
         <result property="storeId" column="STORE_ID"/>
         <result property="storeName" column="STORE_NAME"/>
+	  	<result property="refundApplyStatus" column="REFUND_APPLY_STATUS"/>
   </resultMap>
 
 
@@ -104,7 +105,20 @@
             <if test="query.storeName!=null and !(query.storeName).equals('')">
                 and i.STORE_NAME like concat('%',#{query.storeName},'%')
             </if>
+            <if test="query.customerId!=null and !(query.customerId).equals('')">
+                and p.customer_id like concat('%',#{query.customerId},'%')
+            </if>
 			and p.REFUND_ID = i.PRNT_REFUND_ID
 		</where>
+        order by p.refund_id desc
 	</select>
+
+	<select id="getSumRefRepayAmt" resultType="java.lang.String">
+		select IFNULL(sum(order_sh_refund_amt),0.00) from order_log_refund where prnt_refund_id= #{prntRefundId} and refund_type = #{refundType}
+	</select>
+
+    <select id="getSyncStatus" resultType="com.sunyard.woopay.data.entity.OrderLogRefund">
+        select * from order_log_refund where REFUND_ID = #{orderId}
+    </select>
+
 </mapper>

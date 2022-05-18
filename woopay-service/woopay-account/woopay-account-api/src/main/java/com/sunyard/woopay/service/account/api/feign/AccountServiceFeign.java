@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.account.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.data.entity.AcctEsealEntInfo;
 import com.sunyard.woopay.data.entity.BankAcctBindInfo;
 import com.sunyard.woopay.data.po.CollectionPo;
 import com.sunyard.woopay.data.po.ElecBookPo;
@@ -199,5 +200,58 @@ public interface AccountServiceFeign {
     @ApiOperation(value = "批量记账交易", notes = "批量记账交易")
     @PostMapping("/acct/trade/record/batch" )
     R<AmtTradeAcctBatchRespDto> tradeRecordBatch(@RequestBody AmtTradeAcctBatchReqDto amtTradeAcctBatchReqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+    /**
+     * 资金结算
+     * @param settleBalanceReqDto
+     * @param from
+     * @return
+     */
+    @PostMapping("/acct/trade/settle")
+    R<SettleBalanceRespDto> tradeAcctSettle(@RequestBody SettleBalanceReqDto settleBalanceReqDto, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query")
+	R<EntEsealQueryRespDto> entEsealQuery(@RequestBody EntEsealQueryReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询所有未下载签章图片的企业信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/query/undownload")
+	R<List<AcctEsealEntInfo>> unDownloadEnt(@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 批量更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update/batch")
+	R updateBatch(@RequestBody List<AcctEsealEntInfo> list, @RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 更新企业签章信息
+	 * @return
+	 */
+	@PostMapping("/acctesealentinfo/update")
+	R updateEntEseal(@RequestBody AcctEsealEntInfo reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+    /**
+     * 申请/追加营销池资金
+     * @param mktPoolReqDto
+     * @return
+     */
+    @PostMapping("/elec/book/applyAndAppendElecBook")
+    R applyAndAppendElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
+
+    /**
+     * 释放营销资金
+     * @param mktPoolReqDto
+     * @return
+     */
+    @PostMapping("/elec/book/releaseElecBook")
+    R releaseElecBook(@RequestBody MktPoolReqDto mktPoolReqDto);
 
 }

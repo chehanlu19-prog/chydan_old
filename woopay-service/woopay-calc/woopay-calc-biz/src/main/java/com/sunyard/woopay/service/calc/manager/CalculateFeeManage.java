@@ -1,11 +1,15 @@
 package com.sunyard.woopay.service.calc.manager;
 
 import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.core.conditions.query.Query;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.fee.FeeUtils;
+import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.data.entity.CalcCostRule;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
+import com.sunyard.woopay.service.calc.dto.QueryFeeReqDto;
+import com.sunyard.woopay.service.calc.dto.QueryFeeRespDto;
 import com.sunyard.woopay.service.calc.enums.CalcFeeError;
 import com.sunyard.woopay.service.calc.service.CalcCostRuleService;
 import lombok.AllArgsConstructor;
@@ -124,5 +128,27 @@ public class CalculateFeeManage {
 		log.info("商户 {} 计费成功，计费金额 {}", reqDto.getBlingSrcId(), feeAmount.toPlainString());
 		return R.ok(feeAmount.toPlainString(), "计费成功");
 
+	}
+
+	/**
+	 * 查询计费信息
+	 */
+	public R feeQuery(QueryFeeReqDto reqDto){
+		try{
+			log.info("查询计费信息入参{}",reqDto);
+			QueryFeeRespDto queryFeeRespDto = new QueryFeeRespDto();
+			QueryWrapper<CalcCostRule> queryWrapper = new QueryWrapper<>();
+			queryWrapper.eq("BLNG_SRC_TYPE", reqDto.getBlingSrcType());
+			queryWrapper.eq("BLNG_SRC_ID", reqDto.getBlingSrcId());
+			queryWrapper.eq("TYPE", reqDto.getType());
+			queryWrapper.eq("STATUS", OPEN);
+			queryWrapper.eq("DELETED_FLAG", "0");
+			CalcCostRule calcCostRule = calcCostRuleService.getOne(queryWrapper);
+			BeanUtils.copyProperties(calcCostRule,queryFeeRespDto);
+			return R.ok(queryFeeRespDto);
+		}catch (Exception e){
+			log.info("查询计费信息异常");
+			return R.failed("查询计费信息异常");
+		}
 	}
 }

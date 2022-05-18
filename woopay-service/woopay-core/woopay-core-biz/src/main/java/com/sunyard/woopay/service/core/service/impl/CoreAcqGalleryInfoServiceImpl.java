@@ -31,6 +31,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -111,6 +113,16 @@ public class CoreAcqGalleryInfoServiceImpl extends ServiceImpl<CoreAcqGalleryInf
 	@Override
 	public List<CoreAcqGalleryInfo> selectDic() {
 		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("DELETED_FLAG", "0");
+		return baseMapper.selectList(queryWrapper);
+	}
+
+	@Override
+	public List<CoreAcqGalleryInfo> selectGalleryInfos() {
+		QueryWrapper queryWrapper=new QueryWrapper();
+		queryWrapper.eq("status", "00");
+		queryWrapper.le("DATE_FORMAT(gallery_effect_time,'%Y%m%d%H%i%s')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
+		queryWrapper.ge("DATE_FORMAT(gallery_invalid_time,'%Y%m%d%H%i%s')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMddHHmmss")));
 		queryWrapper.eq("DELETED_FLAG", "0");
 		return baseMapper.selectList(queryWrapper);
 	}

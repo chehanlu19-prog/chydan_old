@@ -16,11 +16,7 @@ import lombok.Data;
 public class DownloadBillResponse extends WoopayResponseContent {
 
 	/**
-	 * 对账单文件名
+	 * 对账单下载链接
 	 */
-	private String fileName;
-	/**
-	 * 对账数据
-	 */
-	private String fileData;
+	private String fileDownload;
 }

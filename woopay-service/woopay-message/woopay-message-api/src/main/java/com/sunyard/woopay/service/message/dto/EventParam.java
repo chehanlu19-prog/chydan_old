@@ -25,12 +25,6 @@ public class EventParam implements Serializable {
 	@ApiModelProperty(value="目标地址")
 	private String address;
 
-//	@ApiModelProperty(value="签名字段")
-//	private String signKey;
-
-	@ApiModelProperty(value="加密字段")
-	private String encryptKey;
-
 	@ApiModelProperty(value="RSA密钥参数")
 	private SignRSAParam signRSAParam;
 

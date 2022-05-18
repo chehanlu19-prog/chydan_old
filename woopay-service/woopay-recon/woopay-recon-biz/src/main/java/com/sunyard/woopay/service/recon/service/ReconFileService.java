@@ -22,6 +22,7 @@ import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.data.entity.ReconFile;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.Date;
 
 /**
  * 对账文件表
@@ -48,4 +49,16 @@ public interface ReconFileService extends IService<ReconFile> {
      * @param bucketName
      */
     void saveOrUpdateReconLog(CoreOrganInfo coreOrganInfo, String galleryId, String reconDate, String trxScences, String fileName, String bucketName);
+
+
+	/**
+	 * 获取文件外链
+	 * @param bucketName bucket名称
+	 * @param objectName 文件名称
+	 * @param expires 过期时间
+	 * @param calender 时间单位 例如：Calendar.SECOND 秒
+	 * @return url
+	 */
+    String getFileUrl(String bucketName, String objectName, Integer expires,Integer calender);
+
 }

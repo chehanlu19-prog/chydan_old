@@ -17,6 +17,7 @@
 
 package com.sunyard.woopay.service.order.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
@@ -135,7 +136,8 @@ public class OrderLogSettleController {
     @Inner(false)
     @RequestMapping(value = "/findOne")
     public R<OrderLogSettle> findOne(@RequestParam("organId") String organId, @RequestParam("billDate") String billDate) {
-        return R.ok(orderLogSettleService.findOne(organId, billDate));
+        OrderLogSettle orderLogSettle = orderLogSettleService.findOne(organId, billDate);
+        return R.ok(orderLogSettle);
     }
 
     @Inner(false)

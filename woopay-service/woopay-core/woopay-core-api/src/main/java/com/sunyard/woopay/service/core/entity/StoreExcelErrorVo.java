@@ -23,11 +23,9 @@ import com.alibaba.excel.annotation.write.style.*;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.springframework.data.redis.connection.convert.SetConverter;
 
-import javax.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
-import java.util.Set;
+
 
 /**
  * 门店信息表excel导入实体
@@ -55,94 +53,94 @@ public class StoreExcelErrorVo {
 	@ExcelIgnore
 	private String id;
 
-    /**
-     * 机构编号
-     */
+	/**
+	 * 机构编号
+	 */
 	@ApiModelProperty(value="机构编号")
 	@ExcelIgnore
 	private String organId;
 
-    /**
-     * 部门编号
-     */
-    @ApiModelProperty(value="部门编号")
+	/**
+	 * 部门编号
+	 */
+	@ApiModelProperty(value="部门编号")
 //	@NotBlank(message = "部门编号不能为空")
 	@ExcelProperty("部门编号")
-    private String deptId;
+	private String deptId;
 
-    /**
-     * 门店编号
-     */
-    @ApiModelProperty(value="门店编号")
+	/**
+	 * 门店编号
+	 */
+	@ApiModelProperty(value="门店编号")
 //	@NotBlank(message = "门店编号不能为空")
 	@ExcelProperty("门店编号")
-    private String storeId;
+	private String storeId;
 
-    /**
-     * 门店名称
-     */
-    @ApiModelProperty(value="门店名称")
+	/**
+	 * 门店名称
+	 */
+	@ApiModelProperty(value="门店名称")
 //	@NotBlank(message = "门店名称不能为空")
 	@ExcelProperty("门店名称")
-    private String storeName;
+	private String storeName;
 
-    /**
-     * 门店地址
-     */
-    @ApiModelProperty(value="门店地址")
+	/**
+	 * 门店地址
+	 */
+	@ApiModelProperty(value="门店地址")
 	@ExcelProperty("门店地址")
-    private String storeAddr;
+	private String storeAddr;
 
-    /**
-     * 门店电话
-     */
-    @ApiModelProperty(value="门店电话")
+	/**
+	 * 门店电话
+	 */
+	@ApiModelProperty(value="门店电话")
 	@ExcelProperty("门店电话")
-    private String storePhone;
+	private String storePhone;
 
-    /**
-     * 门店联系人
-     */
-    @ApiModelProperty(value="门店联系人")
+	/**
+	 * 门店联系人
+	 */
+	@ApiModelProperty(value="门店联系人")
 //	@NotBlank(message = "门店联系人不能为空")
 	@ExcelProperty("门店联系人")
-    private String contactPerson;
+	private String contactPerson;
 
-    /**
-     * 门店联系人手机号
-     */
-    @ApiModelProperty(value="门店联系人手机号")
+	/**
+	 * 门店联系人手机号
+	 */
+	@ApiModelProperty(value="门店联系人手机号")
 //	@NotBlank(message = "门店联系人手机号不能为空")
 	@ExcelProperty("门店联系人手机号")
-    private String contactPersonPhone;
+	private String contactPersonPhone;
 
-    /**
-     * 状态：00-正常 01-关闭
-     */
-    @ApiModelProperty(value="状态：00-正常 01-关闭")
+	/**
+	 * 状态：00-正常 01-关闭
+	 */
+	@ApiModelProperty(value="状态：00-正常 01-关闭")
 	@ExcelIgnore
-    private String status;
+	private String status;
 
-    /**
-     * 删除标记：0 正常 1 删除
-     */
-    @ApiModelProperty(value="删除标记：0 正常 1 删除")
+	/**
+	 * 删除标记：0 正常 1 删除
+	 */
+	@ApiModelProperty(value="删除标记：0 正常 1 删除")
 	@ExcelIgnore
-    private String deletedFlag;
+	private String deletedFlag;
 
-    /**
-     * 创建时间
-     */
-    @ApiModelProperty(value="创建时间")
+	/**
+	 * 创建时间
+	 */
+	@ApiModelProperty(value="创建时间")
 	@ExcelIgnore
-    private LocalDateTime createdTime;
+	private LocalDateTime createdTime;
 
-    /**
-     * 更新时间
-     */
-    @ApiModelProperty(value="更新时间")
+	/**
+	 * 更新时间
+	 */
+	@ApiModelProperty(value="更新时间")
 	@ExcelIgnore
-    private LocalDateTime updatedTime;
+	private LocalDateTime updatedTime;
 
 	@ExcelProperty(value = "导入失败原因")
 	private String errorMsg;

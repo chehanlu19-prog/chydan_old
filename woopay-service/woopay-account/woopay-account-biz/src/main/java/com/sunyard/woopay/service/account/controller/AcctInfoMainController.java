@@ -21,6 +21,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
 import com.sunyard.woopay.data.uidto.AcctInfoMainBookDto;
 import com.sunyard.woopay.service.account.service.AcctInfoMainService;
@@ -121,5 +122,17 @@ public class AcctInfoMainController {
 	@PreAuthorize("@pms.hasPermission('account_acctinfomain_view_mf')" )
 	public R pageInfoMorF(Page page, AcctInfoMainBookDto acctInfoMain) throws Exception {
 		return R.ok(acctInfoMainService.pageInfoMorF(page, acctInfoMain));
+	}
+
+	/**
+	 * 通过外部用户号查询账户信息表
+	 * @param outUserId
+	 * @return
+	 */
+	@ApiOperation(value = "通过外部用户号查询账户信息表", notes = "通过外部用户号查询账户信息表")
+	@GetMapping("/queryAcctBanlance/{outUserId}" )
+	@PreAuthorize("@pms.hasPermission('queryBanlance_view')" )
+	public R queryAcctBanlance(@PathVariable("outUserId" ) String outUserId) {
+		return R.ok(acctInfoMainService.queryAcctBanlance(outUserId));
 	}
 }

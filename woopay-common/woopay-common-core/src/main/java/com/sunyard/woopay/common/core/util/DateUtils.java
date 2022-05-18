@@ -88,6 +88,7 @@ public final class DateUtils {
     public static final String REGEXP_YYYYMMDD = "^\\d{8}$";
     private static FastDateFormat fastDateFormat;
     public static final String FORMAT_YYYYMMDD = "yyyyMMdd";
+	public static final String FORMAT_YYYYMM = "yyyyMM";
 
     /**
      * @return java.lang.String
@@ -662,6 +663,16 @@ public final class DateUtils {
             String mm = date.substring(10, 12);
             String ss = date.substring(12, 14);
             return yyyy + "-" + MM + "-" + dd + " " + HH + ":" + mm + ":" + ss;
+        }
+        return "";
+    }
+
+    public static String toDateYmdStr(String date) {
+        if (date != null && !StringUtils.isEmpty(date)) {
+            String yyyy = date.substring(0, 4);
+            String MM = date.substring(4, 6);
+            String dd = date.substring(6, 8);
+            return yyyy + "-" + MM + "-" + dd;
         }
         return "";
     }

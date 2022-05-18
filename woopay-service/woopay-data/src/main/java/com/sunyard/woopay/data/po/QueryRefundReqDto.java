@@ -71,4 +71,9 @@ public class QueryRefundReqDto {
 	@ApiModelProperty(value="门店名称")
 	private String storeName;
 
+	/**
+	 * 客户编号
+	 */
+	@ApiModelProperty(value="客户编号")
+	private String customerId;
 }

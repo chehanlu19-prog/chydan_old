@@ -2,15 +2,21 @@ package com.sunyard.woopay.exchange.controller.outer;
 
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.exchange.dto.*;
 import com.sunyard.woopay.exchange.dto.staticdto.PrecreatePayOrderStaticReqDto;
 import com.sunyard.woopay.exchange.manager.*;
 import com.sunyard.woopay.exchange.service.AbstractCommonReqService;
+import com.sunyard.woopay.service.core.dto.CustomerPhoneUpdDto;
+import com.sunyard.woopay.service.recon.dto.DownloadBillReqDto;
+import com.sunyard.woopay.service.recon.dto.DownloadBillRespDto;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +25,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * @Description
@@ -105,6 +113,9 @@ public class ExchangeApiController {
     @Autowired
     private PreStaticPayOrderManager preOrderCreateStatic;
 
+	@Autowired
+	private QuerySubscribeManager querySubscribeManager;
+
     @Autowired
     @Qualifier(value = "queryPayOrderInfoService")
     private AbstractCommonReqService queryPayOrderInfoService;
@@ -117,19 +128,41 @@ public class ExchangeApiController {
     @Qualifier(value = "queryCodeStoreService")
     private AbstractCommonReqService queryCodeStoreService;
 
-    /**
-     * 支付订单预创建
-     *
-     * @param reqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiSign
-    @PostMapping(value = "order/pay/precreate")
-    public ApiRespDto<String> preOrderCreate(@RequestBody ApiReqDto<PrecreatePayOrderReqDto> reqDto) throws Exception {
-        log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
-        return prePayOrderManager.preOrderCreate(reqDto, reqDto.getContent());
-    }
+    @Autowired
+    @Qualifier(value = "queryRepayResultService")
+    private AbstractCommonReqService queryRepayResultService;
+
+	@Autowired
+	private UserContractManager userContractManager;
+
+    @Autowired
+    @Qualifier(value = " applyMktAcctService")
+    private AbstractCommonReqService  applyMktAcctService;
+
+    @Autowired
+    @Qualifier(value = " appendMktAcctService")
+    private AbstractCommonReqService  appendMktAcctService;
+
+    @Autowired
+    @Qualifier(value = "releaseMktAcctService")
+    private AbstractCommonReqService  releaseMktAcctService;
+
+    @Autowired
+    private CustomerPhoneManager customerPhoneManager;
+
+	/**
+	 * 支付订单预创建
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "order/pay/precreate")
+	public ApiRespDto<String> preOrderCreate(@RequestBody ApiReqDto<PrecreatePayOrderReqDto> reqDto) throws Exception {
+		log.info("支付订单预创建请求参数:{}", JSON.toJSON(reqDto));
+		return prePayOrderManager.preOrderCreate(reqDto, reqDto.getContent());
+	}
 
     /**
      * 支付订单调整
@@ -186,6 +219,20 @@ public class ExchangeApiController {
         log.info("订阅通知请求参数:{}", JSON.toJSON(reqDto));
         return subscribeManager.subscribe(reqDto.getContent());
     }
+
+	/**
+	 * 查询订阅通知
+	 *
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "wechat/subscribe/queryByUser")
+	public ApiRespDto<String> querySubscribe(@RequestBody ApiReqDto<QuerySubscribeDto> reqDto) {
+		log.info("订阅通知查询请求参数:{}", JSON.toJSON(reqDto));
+		return querySubscribeManager.querySubscribe(reqDto.getContent());
+	}
 
     /**
      * 支付订单查询-SDK
@@ -389,7 +436,7 @@ public class ExchangeApiController {
     @ApiSign
     @Inner(value = false)
     @PostMapping(value = "/bill/download")
-    public ApiRespDto<String> downloadBill(@RequestBody ApiReqDto<DownloadBillReqDto> reqDto) {
+    public ApiRespDto<DownloadBillRespDto> downloadBill(@RequestBody ApiReqDto<DownloadBillReqDto> reqDto) {
         log.info("对账单下载请求参数:{}", JSON.toJSON(reqDto));
         return downloadBillService.service(reqDto);
     }
@@ -491,5 +538,121 @@ public class ExchangeApiController {
     public ApiRespDto<String> preCodeStore(@RequestBody ApiReqDto<QueryCodeStoreDto> reqDto) throws Exception {
         log.info("二维码信息查询请求参数:{}", JSON.toJSON(reqDto));
         return queryCodeStoreService.service(reqDto);
+    }
+
+    /**
+     * 还款结果查询（支持合并还款）
+     *
+     * @param reqDto
+     * @return
+     */
+    @Inner(value = false)
+    @ApiSign
+    @PostMapping(value = "order/repayment/result/query")
+    public ApiRespDto<String> queryRepayResult(@RequestBody ApiReqDto<QueryRepayResulReqDto> reqDto) throws Exception {
+        log.info("还款结果查询（支持合并还款）请求参数:{}", JSON.toJSON(reqDto));
+        return queryRepayResultService.service(reqDto);
+    }
+
+	/**
+	 * 用户合同查询
+	 *
+	 * @param reqDto ApiReqDto请求报文头<UserContractQueryReqDto请求报文体>
+	 * @return
+	 *
+	 */
+	@ApiSign
+	@Inner(value = false)
+	@PostMapping(value = "order/contract/queryByUser")
+	public ApiRespDto<String> userContractQuery(@RequestBody ApiReqDto<UserContractQueryReqDto> reqDto) {
+		log.info("用户合同查询请求参数:{}", JSON.toJSON(reqDto));
+		ResponseDto responseDto = userContractManager.queryContractPage(reqDto.getContent());
+		return  ApiRespDto.success(responseDto);
+	}
+
+	/**
+	 * 用户文件下载
+	 *
+	 * @param response
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "order/contract/downloadByOrder")
+	public void downloadByOrder(@RequestBody ApiReqDto<ApiReqContractDto> apiReqDto, HttpServletResponse response) {
+		log.info("用户根据订单号下载合同文件,请请求参数:{}",JSON.toJSON(apiReqDto));
+		userContractManager.downloadByOrder(apiReqDto.getContent(), response);
+	}
+
+	/**
+	 * 根据分期合同id下载分期合同
+	 *
+	 * @param response
+	 */
+	@Inner(value = false)
+	@ApiSign
+	@PostMapping(value = "order/contract/downloadByContractId")
+	public void downloadTsByContract(@RequestBody ApiReqDto<ContractDownReqDto> apiReqDto, HttpServletResponse response) {
+		log.info("用户根据合同id下载分期合同,请求参数{}",JSON.toJSON(apiReqDto));
+		userContractManager.downloadTsByContract(apiReqDto.getContent(), response);
+	}
+
+    /**
+     * 营销池资金申请
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("营销池资金申请")
+    @Inner(value = false)
+    @PostMapping(value = "/mkt/account/apply")
+    public ApiRespDto<String> applyMkt(@RequestBody ApiReqDto<MktApplyReqDto> reqDto) {
+        log.info("营销池资金申请请求参数:{}", JSON.toJSON(reqDto));
+        return  applyMktAcctService.service(reqDto);
+    }
+
+    /**
+     * 营销池资金释放
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("营销池资金释放")
+    @Inner(value = false)
+    @PostMapping(value = "/mkt/account/release")
+    public ApiRespDto<String> releaseMkt(@RequestBody ApiReqDto<MktReleaseReqDto> reqDto) {
+        log.info("营销池资金释放请求参数:{}", JSON.toJSON(reqDto));
+        return releaseMktAcctService.service(reqDto);
+    }
+
+    /**
+     * 营销池资金追加
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("营销池资金追加")
+    @Inner(value = false)
+    @PostMapping(value = "/mkt/account/append")
+    public ApiRespDto<String> appendMkt(@RequestBody ApiReqDto<MktAppendReqDto> reqDto) {
+        log.info("营销池资金追加请求参数:{}", JSON.toJSON(reqDto));
+        return appendMktAcctService.service(reqDto);
+    }
+
+    /**
+     * 手机号修改
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiSign
+    @SysLog("手机号修改")
+    @Inner(value = false)
+    @PostMapping(value = "/customer/phone/update")
+    public ApiRespDto<String> phoneUpd(@RequestBody ApiReqDto<CustomerPhoneUpdDto> reqDto) {
+        log.info("手机号修改:{}", JSON.toJSON(reqDto));
+        return customerPhoneManager.phoneUpd(reqDto.getContent());
     }
 }

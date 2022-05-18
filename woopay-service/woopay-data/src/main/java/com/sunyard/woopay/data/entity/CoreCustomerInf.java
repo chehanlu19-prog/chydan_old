@@ -17,9 +17,11 @@
 
 package com.sunyard.woopay.data.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -93,6 +95,7 @@ private static final long serialVersionUID = 1L;
     /**
      * 扩展字段
      */
+	@TableField(typeHandler = JacksonTypeHandler.class)
     @ApiModelProperty(value="扩展字段")
     private Object ext;
     /**
@@ -110,4 +113,31 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
+
+    @ApiModelProperty(value="授信状态")
+    private String  creditStatus;
+
+    @ApiModelProperty(value="实名失败次数")
+    private String  errAuthNum;
+
+    @ApiModelProperty(value="人脸失败次数")
+    private String  errFaceNum;
+
+    @ApiModelProperty(value="失败原因")
+    private String  errCode;
+
+    @ApiModelProperty(value="姓名")
+    private String  idName;
+
+    @ApiModelProperty(value="身份证号")
+    private String  idNo;
+
+    @ApiModelProperty(value="人脸图片(oss地址)")
+    private String  faceImg;
+
+    /**
+     * 手机号码
+     */
+    @ApiModelProperty(value="曾用手机号码")
+    private String oldPhoneNumber;
 }

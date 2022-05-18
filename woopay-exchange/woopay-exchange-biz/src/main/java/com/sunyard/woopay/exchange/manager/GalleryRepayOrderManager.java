@@ -92,18 +92,18 @@ public class GalleryRepayOrderManager {
 	private String funderId ;
 
 	public ApiRespDto<String> galleryRepayOrderCreate(OrderRepaymentPayReqDto reqContentDto) {
-		try{
-			reqContentDto.validateParam();
-			//查询并校验订单信息
-			PayOrderQueryInfoRespDto orderLogPayDto = validateOrderInfo(reqContentDto);
-			//去支付通道下支付订单
-			OrderPayRespDto orderPayRespDto = customerPay(orderLogPayDto,reqContentDto);
-			log.info("下单结果：【{}】", orderPayRespDto);
-			return ApiRespDto.success(ResponseDto.successResp(orderPayRespDto));
-		}catch (Exception e){
+		/*try{*/
+		reqContentDto.validateParam();
+		//查询并校验订单信息
+		PayOrderQueryInfoRespDto orderLogPayDto = validateOrderInfo(reqContentDto);
+		//去支付通道下支付订单
+		OrderPayRespDto orderPayRespDto = customerPay(orderLogPayDto,reqContentDto);
+		log.info("下单结果：【{}】", orderPayRespDto);
+		return ApiRespDto.success(ResponseDto.successResp(orderPayRespDto));
+	/*	}catch (Exception e){
 			log.error("通道下单异常失败！！！", e);
 			return ApiRespDto.fail(RespCode.FAIL.value(), e.getMessage());
-		}
+		}*/
 	}
 
 	/**
@@ -257,7 +257,7 @@ public class GalleryRepayOrderManager {
 	/**
 	 * 去支付通道下支付单
 	 */
-	private OrderPayRespDto customerPay(PayOrderQueryInfoRespDto orderLogPay, OrderRepaymentPayReqDto reqContentDto) throws Exception {
+	private OrderPayRespDto customerPay(PayOrderQueryInfoRespDto orderLogPay, OrderRepaymentPayReqDto reqContentDto){
 		OrderPayRespDto orderPayRespDto = new OrderPayRespDto();
 		PayApiDto payApiDto = new PayApiDto();
 		//主要参数

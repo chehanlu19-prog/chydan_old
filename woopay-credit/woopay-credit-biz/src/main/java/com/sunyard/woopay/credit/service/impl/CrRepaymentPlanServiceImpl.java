@@ -17,12 +17,15 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.credit.dto.CollectionPo;
 import com.sunyard.woopay.credit.dto.req.CrRepaymentPlanReqDto;
+import com.sunyard.woopay.credit.dto.req.OverdueDetailQueryReqDto;
 import com.sunyard.woopay.credit.dto.resp.CrRepaymentPlanResDto;
+import com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto;
+import com.sunyard.woopay.credit.dto.resp.OverdueDetailRespDto;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.mapper.CrRepaymentPlanMapper;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -85,4 +88,38 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 		}
 		return baseMapper.queryPage(page,crRepaymentPlanReqDto);
     }
+
+	@Override
+	public List<CollectionPo> todayOvdOrder(String nowDate,String merchantId) {
+		return baseMapper.todayOvdOrder(nowDate,merchantId);
+	}
+
+
+	@Override
+	public CollectionPo cusumOvdOrder(String merchantId) {
+		return baseMapper.cusumOvdOrder(merchantId);
+	}
+
+	@Override
+	public List<CollectionPo> ovd6days(String merchantId) {
+		return baseMapper.ovd6days(merchantId);
+	}
+
+	@Override
+	public String onLoanAmt(String funderId,String merchantId) {
+		return baseMapper.onLoanAmt(funderId,merchantId);
+	}
+
+	@Override
+	public OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto) {
+		OverdueDetailRespDto overdueDetailRespDto = new OverdueDetailRespDto();
+		Page<OverdueDetailQueryRespDto> listPage = baseMapper.overdueDetail(page,overdueDetailQueryReqDto);
+		List<OverdueDetailQueryRespDto> list = listPage.getRecords();
+		overdueDetailRespDto.setList(list);
+		overdueDetailRespDto.setTotal(listPage.getTotal());
+		overdueDetailRespDto.setCurrent(listPage.getCurrent());
+		overdueDetailRespDto.setSize(listPage.getSize());
+		return overdueDetailRespDto;
+	}
+
 }

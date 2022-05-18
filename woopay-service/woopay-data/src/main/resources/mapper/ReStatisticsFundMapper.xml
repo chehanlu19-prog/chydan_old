@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.ReStatisticsFundMapper">
+
+    <resultMap id="reStatisticsFundMap" type="com.sunyard.woopay.data.entity.ReStatisticsFund">
+        <id property="fundDataId" column="fund_data_id"/>
+        <result property="organId" column="organ_id"/>
+        <result property="billDate" column="bill_date"/>
+        <result property="funderPayAmt" column="funder_pay_amt"/>
+        <result property="mchRefundAmt" column="mch_refund_amt"/>
+        <result property="repayAmt" column="repay_amt"/>
+        <result property="refundCustAmt" column="refund_cust_amt"/>
+        <result property="funderPayTotalAmt" column="funder_pay_total_amt"/>
+        <result property="payCnt" column="pay_cnt"/>
+        <result property="repayCnt" column="repay_cnt"/>
+        <result property="refundCnt" column="refund_cnt"/>
+        <result property="createdTime" column="created_time"/>
+        <result property="updatedTime" column="updated_time"/>
+    </resultMap>
+
+    <select id="selectBillFileLogRespDtoList" resultType="com.sunyard.woopay.data.dto.resp.ReFundBillFileLogRespDto">
+        SELECT a.*,c.bill_file_name,c.bill_file_id,c.file_type ,b.name as organ_name
+        FROM re_statistics_fund a
+        left join core_organ_info b on a.organ_id = b.organ_id
+        left join re_organ_bill_file_log c on a.organ_id = c.organ_id and a.bill_date = c.bill_date
+        <where>
+            <if test="bizContent.billStartDate!=null and bizContent.billStartDate!=''">
+                and a.bill_date &gt;= #{bizContent.billStartDate}
+            </if>
+            <if test="bizContent.billEndDate!=null and bizContent.billEndDate!=''">
+                and a.bill_date &lt;= #{bizContent.billEndDate}
+            </if>
+            <if test="bizContent.fileType!=null and bizContent.fileType!=''">
+                and c.file_type = #{bizContent.fileType}
+            </if>
+            <if test="bizContent.organId!=null and bizContent.organId!=''">
+                and a.organ_id = #{bizContent.organId}
+            </if>
+        </where>
+        ORDER BY a.bill_date DESC
+    </select>
+
+    <select id="collectFeeAmt" resultType="com.sunyard.woopay.data.entity.ReStatisticsFund" parameterType="map">
+        SELECT
+        organ_id,
+        sum(IFNULL(funder_pay_amt, 0)) as funder_pay_amt,
+        sum(IFNULL(repay_amt, 0)) as repay_amt,
+        sum(IFNULL(mch_refund_amt, 0)) as mch_refund_amt,
+        sum(IFNULL(refund_cust_amt, 0)) as refund_cust_amt
+        FROM re_statistics_fund
+        where BILL_DATE &gt;= #{startBillDate} and BILL_DATE &lt;= #{endBillDate} and ORGAN_ID = #{organId}
+    </select>
+
+</mapper>

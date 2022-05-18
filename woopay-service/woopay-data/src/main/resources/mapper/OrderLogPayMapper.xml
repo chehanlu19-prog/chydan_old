@@ -95,6 +95,8 @@
 		<result property="sourceId" column="SOURCE_ID"/>
 		<result property="staffId" column="STAFF_ID"/>
 		<result property="quantity" column="QUANTITY"/>
+		<result property="riskSpendStatus" column="RISK_SPEND_STATUS"/>
+		<result property="repayNotifyStatus" column="REPAY_NOTIFY_STATUS"/>
 
 	</resultMap>
     <resultMap id="collectionPoMap" type="com.sunyard.woopay.data.po.CollectionPo">
@@ -133,4 +135,18 @@
 			</if>
 		</where>
 	</select>
+
+	<select id="getSyncStatus" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select * from order_log_pay where order_id = #{orderId}
+	</select>
+
+	<select id="getExceSubject" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select * from order_log_pay where order_id = #{refundOriOrderId}
+	</select>
+
+	<select id="sevenMovePin" resultType="java.lang.String">
+		select count(distinct merchant_id) movePinNum from order_log_pay
+		where TRADING_DATE >= #{startDate} and TRADING_DATE &lt;= #{endDate} and biz_type='01'
+	</select>
+
 </mapper>

@@ -2,6 +2,7 @@ package com.sunyard.woopay.exchange.service.Impl;
 
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -193,6 +194,9 @@ public class QueryPayOrderServiceImpl extends AbstractCommonReqService<QueryPayO
 				}
 				repayPlanDto.setPlanRepayDate(list.getPlanRepayDate());
 				repayPlanDto.setActualRepayDate(list.getActualRepayDate());
+				if(list.getRepayStatus().equals(RepayStatusEnum.REPAY_SUCCESS.getCode())){
+					repayPlanDto.setCustomerRepayAmt(String.valueOf(list.getActualRepayAmt()));
+				}
 				repayPlanDtos.add(repayPlanDto);
 			}
 		}

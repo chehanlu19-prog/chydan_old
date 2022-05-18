@@ -72,8 +72,14 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> querySubList(String prntOrderId);
 
-	void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag);
+	void updateRepaymentPlanUpdateFlag(List<OrderLogPay> repaymentPlanUpdateOrders, String flag,String repaynotifyStatus);
 
 	List<OrderLogPay> selectOrdersByReserve1(String reserve1);
+
+	List<OrderLogPay> custFirstPay(String customerId,String merchantId, String orderStatus,String bizType,String nowDate,String orderId);
+
+	List<OrderLogPay> storeFirstPay(String merchantId, String storeId, String orderStatus, String bizType, String nowDate);
+
+	List<OrderLogPay> todayOvdOrder();
 
 }

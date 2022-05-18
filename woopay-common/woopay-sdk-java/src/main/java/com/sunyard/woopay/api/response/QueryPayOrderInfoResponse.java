@@ -176,4 +176,79 @@ public class QueryPayOrderInfoResponse extends WoopayResponseContent {
 		 */
 		private String storeName;
 	}
+
+	@Data
+	public static class RepayPlanDtoList{
+		/**
+		 * 还款计划编号
+		 */
+		private String repayPlanId;
+		/**
+		 * 支付订单编号
+		 */
+		private String payOrderId;
+		/**
+		 * 客户编号
+		 */
+		private String customerId;
+		/**
+		 * 资方编号
+		 */
+		private String funderId;
+		/**
+		 * 币种
+		 */
+		private String currency;
+		/**
+		 * 计划还款日期
+		 */
+		private String planRepayDate;
+		/**
+		 * 计划还款金额
+		 */
+		private String planRepayAmt;
+		/**
+		 * 当前期数
+		 */
+		private String currentDay;
+		/**
+		 * 逾期天数
+		 */
+		private String overdueDay;
+		/**
+		 * 逾期金额
+		 */
+		private String overdueAmt;
+		/**
+		 * 实际还款日期
+		 */
+		private String actualRepayDate;
+		/**
+		 * 实际还款金额
+		 */
+		private String actualRepayAmt;
+		/**
+		 * 还款状态
+		 */
+		private String repayStatus;
+		/**
+		 * 借款日期
+		 */
+		private String borrowDate;
+
+		/**
+		 * 客户名称
+		 */
+		private String customerName;
+
+		/**
+		 * 资方名称
+		 */
+		private String funderName;
+
+		/**
+		 * 用户实际还款金额
+		 */
+		private String customerRepayAmt;
+	}
 }

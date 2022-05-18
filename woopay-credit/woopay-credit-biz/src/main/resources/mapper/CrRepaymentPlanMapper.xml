@@ -80,6 +80,84 @@
 			</if>
 		</where>
 	</select>
+	<resultMap id="collectionMap" type="com.sunyard.woopay.credit.dto.CollectionPo">
+		<result property="orderNum" column="OrderNum"/>
+		<result property="funderId" column="funderId"/>
+		<result property="custNum" column="custNum"/>
+		<result property="planRepayAmt" column="planRepayAmt"/>
+		<result property="merchantId" column="merchantId"/>
+	</resultMap>
+
+	<resultMap id="overdueDetailMap" type="com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto">
+		<result property="usedQuota" column="usedQuota"/>
+	</resultMap>
+
+	<select id="todayOvdOrder" resultMap="collectionMap" parameterType="map">
+    	select count(distinct r.pay_order_id) orderNum, count(distinct r.customer_id) custNum, r.funder_id funderId,sum(r.plan_repay_amt) planRepayAmt
+    	from cr_repayment_plan r,cr_iou_info o where r.repay_status = '4' and  o.iou_id = r.iou_id
+		<if test="nowDate != null and !(nowDate).equals('')">
+			and DATE_FORMAT(r.UPDATED_TIME, '%Y%m%d')  = #{nowDate}
+		</if>
+		<if test="merchantId != null and !(merchantId).equals('')">
+			and o.merchant_id != #{merchantId}
+		</if>
+		group by r.funder_id
+	</select>
+	<!--在贷余额-->
+	<select id="onLoanAmt" resultType="java.lang.String">
+		select sum(c.plan_repay_amt) from cr_repayment_plan c,cr_iou_info i
+		 <where>
+		c.iou_id = i.iou_id and c.repay_status in('0','4')
+		<if test="funderId != null and !funderId.equals('')">
+			 and c.funder_id = #{funderId}
+		 </if>
+		 <if test="merchantId != null and !(merchantId).equals('')">
+			and i.merchant_id != #{merchantId}
+		 </if>
+		 </where>
+	</select>
+
+	<select id="cusumOvdOrder" resultMap="collectionMap" parameterType="map">
+		select count(distinct r.pay_order_id) orderNum,count(distinct r.customer_id) custNum, count(r.plan_repay_amt) planRepayAmt,
+		       sum(r.plan_repay_amt) planRepayAmt
+		from cr_repayment_plan r,cr_iou_info o
+		<where>
+		 r.OVERDUE_DAY > 0 and  o.iou_id = r.iou_id
+		 <if test="merchantId != null and !(merchantId).equals('')">
+			and o.merchant_id != #{merchantId}
+		 </if>
+		</where>
+	</select>
+
+	<select id="ovd6days" resultMap="collectionMap" parameterType="map">
+		select count(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b
+		<where>
+			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6)
+			and a.repay_status in('0','4')
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and b.merchant_id != #{merchantId}
+			</if>
+		</where>
+		group by b.merchant_id
+	</select>
+
+	<select id="overdueDetail" resultMap="overdueDetailMap" parameterType="map">
+		select *,(u.default_quota-u.usable_quota) usedQuota,(c.plan_repay_amt + c.overdue_amt) overdueAmt from cr_repayment_plan c, cr_user_credit_info u ,core_customer_inf o
+		<where>
+			c.customer_id = u.customer_id and  c.customer_id = o.customer_id and c.repay_status = '4'
+			<if test="query.customerId!=null and !(query.customerId).equals('')">
+				and c.customer_id  = #{query.customerId}
+			</if>
+			<if test="query.customerName!=null and !(query.customerName).equals('')">
+				and o.id_name  = #{query.customerName}
+			</if>
+			<if test="query.phoneNumber!=null and !(query.phoneNumber).equals('')">
+				and o.phone_number  = #{query.phoneNumber}
+			</if>
+		</where>
+		order by c.plan_repay_date desc
+	</select>
+
 </mapper>
 
 

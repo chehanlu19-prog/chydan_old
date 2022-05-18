@@ -4,6 +4,8 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.service.calc.dto.CalcuFeeReqDto;
+import com.sunyard.woopay.service.calc.dto.QueryFeeReqDto;
+import com.sunyard.woopay.service.calc.dto.QueryFeeRespDto;
 import com.sunyard.woopay.service.calc.entity.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
@@ -169,4 +171,12 @@ public interface TxnBaseFeign {
 	 */
 	@PostMapping(value = "/corecalculate/calcfee")
 	R calclateFee(@RequestBody CalcuFeeReqDto calcuFeeReqDto);
+
+	/**
+	 * 计费计算接口
+	 * @param
+	 * @return
+	 */
+	@PostMapping(value = "/corecalculate/query/calcfeeinfo")
+	R<QueryFeeRespDto> feeQuery(@RequestBody QueryFeeReqDto queryFeeReqDto, @RequestHeader(SecurityConstants.FROM_IN) String from);
 }

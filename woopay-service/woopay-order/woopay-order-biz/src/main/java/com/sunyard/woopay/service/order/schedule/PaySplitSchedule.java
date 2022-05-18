@@ -23,6 +23,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -55,7 +58,13 @@ public class PaySplitSchedule {
 	public void splitAcctSchedule(){
 		//查询订单表中状态为支付中的流水 条件：订单状态为待分账，查询日期为当天的订单
 		log.info("分账服务开始：");
-		List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(),null,SplitStatusEnum.WAIT_SPLIT.getCode(),null);
+		//List<OrderLogPay> orderList = orderLogPayService.queryByOrderStatus(OrderStatusEnum.PAY_SUCCESS.getCode(),null,SplitStatusEnum.WAIT_SPLIT.getCode(),null);
+		QueryWrapper queryWrapper = new QueryWrapper();
+		queryWrapper.in("order_status",OrderStatusEnum.PAY_SUCCESS.getCode(),OrderStatusEnum.REFUNDING.getCode());
+		queryWrapper.eq("split_status",SplitStatusEnum.WAIT_SPLIT.getCode());
+		queryWrapper.le("DATE_FORMAT(CREATED_TIME,'%Y%m%d')", LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		queryWrapper.ge("DATE_FORMAT(CREATED_TIME,'%Y%m%d')",LocalDateTime.now().minus( 3, ChronoUnit.DAYS ).format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+		List<OrderLogPay> orderList = orderLogPayService.list(queryWrapper);
 		if(orderList ==null || orderList.size()<=0){
 			log.info("未查询到可分账的订单列表！");
 			return;
@@ -164,6 +173,7 @@ public class PaySplitSchedule {
 			}else{
 				successFlag =false;
 			}
+			orderLogSplit.setTrxPayTime(resDto.getResponseTime());
 			orderLogSplit.setRespMsg(resDto.getResponseMessage());
 			orderLogSplit.setRespCode(resDto.getResponseCode());
 			orderLogSplitService.updateSplitStatus(orderLogSplit,orderLogSplit.getSplitStatus());

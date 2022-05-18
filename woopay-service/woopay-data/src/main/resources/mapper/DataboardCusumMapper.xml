@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  ~
+  ~      Copyright (c) 2018-2025, woopay All rights reserved.
+  ~
+  ~  Redistribution and use in source and binary forms, with or without
+  ~  modification, are permitted provided that the following conditions are met:
+  ~
+  ~ Redistributions of source code must retain the above copyright notice,
+  ~  this list of conditions and the following disclaimer.
+  ~  Redistributions in binary form must reproduce the above copyright
+  ~  notice, this list of conditions and the following disclaimer in the
+  ~  documentation and/or other materials provided with the distribution.
+  ~  Neither the name of the pig4cloud.com developer nor the names of its
+  ~  contributors may be used to endorse or promote products derived from
+  ~  this software without specific prior written permission.
+  ~  Author: woopay
+  ~
+  -->
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.sunyard.woopay.data.mapper.DataboardCusumMapper">
+
+  <resultMap id="databoardCusumMap" type="com.sunyard.woopay.data.entity.DataboardCusum">
+                  <id property="id" column="id"/>
+                        <result property="cusumOrderNum" column="cusum_order_num"/>
+                        <result property="cusumCustNum" column="cusum_cust_num"/>
+                        <result property="cusumCreditSuccNum" column="cusum_credit_succ_num"/>
+                        <result property="cusumGmv" column="cusum_gmv"/>
+                        <result property="cusumContractorNum" column="cusum_contractor_num"/>
+                        <result property="cusumOvdOrderNum" column="cusum_ovd_order_num"/>
+                        <result property="cusumDefCustNum" column="cusum_def_cust_num"/>
+                        <result property="cusumEarlyclearNum" column="cusum_earlyclear_num"/>
+	  					<result property="todayOvdOrderNum" column="today_ovd_order_num"/>
+	  					<result property="cusumOverdueAmt" column="cusum_overdue_amt"/>
+                        <result property="cusumServiceFee" column="cusum_service_fee"/>
+                        <result property="cusumTotalOrderNum" column="cusum_total_order_num"/>
+                        <result property="cusumTotalCustNum" column="cusum_total_cust_num"/>
+                        <result property="cusumTotalGmv" column="cusum_total_gmv"/>
+                        <result property="cusumDate" column="cusum_date"/>
+                        <result property="createdTime" column="created_time"/>
+                        <result property="updatedTime" column="updated_time"/>
+            </resultMap>
+
+	<update id="updateCusum" parameterType="com.sunyard.woopay.data.entity.DataboardCusum">
+		update databoard_cusum
+		<set>
+			<if test="databoardCusum.cusumOrderNum!=null and databoardCusum.cusumOrderNum !=''">
+				cusum_order_num = cusum_order_num + #{databoardCusum.cusumOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumCustNum!=null and databoardCusum.cusumCustNum !=''">
+				cusum_cust_num = cusum_cust_num + #{databoardCusum.cusumCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumCreditSuccNum!=null and databoardCusum.cusumCreditSuccNum !=''">
+				cusum_credit_succ_num = cusum_credit_succ_num + #{databoardCusum.cusumCreditSuccNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumContractorNum!=null and databoardCusum.cusumContractorNum !=''">
+				cusum_contractor_num = cusum_contractor_num + #{databoardCusum.cusumContractorNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumOvdOrderNum!=null and databoardCusum.cusumOvdOrderNum !=''">
+				cusum_ovd_order_num = #{databoardCusum.cusumOvdOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumOverdueAmt!=null and databoardCusum.cusumOverdueAmt !=''">
+				cusum_overdue_amt = #{databoardCusum.cusumOverdueAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardCusum.cusumDefCustNum!=null and databoardCusum.cusumDefCustNum !=''">
+				cusum_def_cust_num = #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumEarlyclearNum!=null and databoardCusum.cusumEarlyclearNum !=''">
+				cusum_earlyclear_num = cusum_earlyclear_num + #{databoardCusum.cusumEarlyclearNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.todayOvdOrderNum!=null and databoardCusum.todayOvdOrderNum !=''">
+				today_ovd_order_num = #{databoardCusum.todayOvdOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumServiceFee!=null and databoardCusum.cusumServiceFee !=''">
+				cusum_service_fee = cusum_service_fee + #{databoardCusum.cusumServiceFee,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardCusum.cusumTotalOrderNum!=null and databoardCusum.cusumTotalOrderNum !=''">
+				cusum_total_order_num = cusum_total_order_num + #{databoardCusum.cusumTotalOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumTotalCustNum!=null and databoardCusum.cusumTotalCustNum !=''">
+				cusum_total_cust_num = cusum_total_cust_num + #{databoardCusum.cusumTotalCustNum,jdbcType=INTEGER},
+			</if>
+			<if test="databoardCusum.cusumTotalGmv!=null and databoardCusum.cusumTotalGmv !=''">
+				cusum_total_gmv = cusum_total_gmv + #{databoardCusum.cusumTotalGmv,jdbcType=DECIMAL},
+			</if>
+			<if test="databoardCusum.cusumGmv!=null and databoardCusum.cusumGmv !=''">
+				cusum_gmv = cusum_gmv + #{databoardCusum.cusumGmv,jdbcType=DECIMAL},
+			</if>
+			UPDATED_TIME = now()
+		</set>
+		where cusum_date = #{nowDate,jdbcType=DATE}
+	</update>
+
+	<resultMap id="CusumQueryMap" type="com.sunyard.woopay.data.po.CusumQueryRespPo">
+		<result property="cusumOrderNum" column="cusum_order_num"/>
+		<result property="cusumCustNum" column="cusum_cust_num"/>
+		<result property="cusumCreditSuccNum" column="cusum_credit_succ_num"/>
+		<result property="cusumGmv" column="cusum_gmv"/>
+		<result property="cusumContractorNum" column="cusum_contractor_num"/>
+		<result property="cusumDefaultRate" column="cusumDefaultRate"/>
+		<result property="cusumDefCustNum" column="cusum_def_cust_num"/>
+		<result property="overdueOrderRate" column="overdueOrderRate"/>
+		<result property="cusumServiceFee" column="cusum_service_fee"/>
+		<result property="feeAverageRate" column="feeAverageRate"/>
+		<result property="cusumTotalOrderNum" column="cusum_total_order_num"/>
+		<result property="cusumTotalCustNum" column="cusum_total_cust_num"/>
+		<result property="cusumTotalGmv" column="cusum_total_gmv"/>
+		<result property="cusumDate" column="cusum_date"/>
+	</resultMap>
+
+	<select id="cusumQuery" resultMap="CusumQueryMap" parameterType="map">
+		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
+			   Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
+		from databoard_cusum
+		    <where>
+				1=1
+				<if test="query.cusumDate!=null">
+					and cusum_date = #{query.cusumDate}
+				</if>
+			</where>
+			order by cusum_date desc,id desc
+	</select>
+
+	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
+		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
+		Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
+		from databoard_cusum where cusum_date = #{searchDate}
+	</select>
+
+</mapper>

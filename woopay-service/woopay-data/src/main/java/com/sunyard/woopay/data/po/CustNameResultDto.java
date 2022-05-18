@@ -18,4 +18,7 @@ public class CustNameResultDto {
 
 	@ApiModelProperty(value = "客户号")
 	private String customerId;
+
+	@ApiModelProperty(value = "手机号")
+	private String phoneNumber;
 }

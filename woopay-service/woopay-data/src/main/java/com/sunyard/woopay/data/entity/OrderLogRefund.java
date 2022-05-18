@@ -254,4 +254,10 @@ private static final long serialVersionUID = 1L;
      */
     @ApiModelProperty(value = "门店名称")
     private String storeName;
+
+	/**
+	 * 客户向资方申请退款状态
+	 */
+	@ApiModelProperty(value = "退款申请状态")
+	private String refundApplyStatus;
 }

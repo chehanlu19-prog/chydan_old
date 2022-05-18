@@ -1,0 +1,70 @@
+/*
+ *    Copyright (c) 2018-2025, woopay All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * Redistributions of source code must retain the above copyright notice,
+ * this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ * notice, this list of conditions and the following disclaimer in the
+ * documentation and/or other materials provided with the distribution.
+ * Neither the name of the pig4cloud.com developer nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ * Author: woopay
+ */
+package com.sunyard.woopay.credit.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
+import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
+import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
+import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+/**
+ * 保证金资方流水表
+ *
+ * @author pigx code generator
+ * @date 2022-04-28 10:32:42
+ */
+@Slf4j
+@Service
+public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderFlowMapper, CrDepositFunderFlow> implements CrDepositFunderFlowService {
+
+	@Override
+	public Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto) {
+
+
+		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
+		wrapper.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
+				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
+				.like(StringUtils.isNotEmpty(dto.getOrderId()),"order_id",dto.getOrderId())
+				.orderByDesc("id");
+
+
+		LocalDate startDate = dto.getStartDate();
+		LocalDate endDate = dto.getEndDate();
+		if (startDate != null) {
+			LocalDateTime startTime = LocalDateTime.of(startDate, LocalTime.MIN);//当天零点
+			wrapper.ge("changed_time", startTime);
+			if (endDate != null) {
+				LocalDateTime endTime = LocalDateTime.of(endDate, LocalTime.MAX); //当天最后一秒
+				wrapper.le("changed_time", endTime);
+
+			}
+
+		}
+
+		return baseMapper.selectPage(page, wrapper);
+	}
+}

@@ -4,9 +4,9 @@ apiVersion: 1.0
 #服务端地址
 #serviceAddress: 106.14.167.185:9100
 #本地
-#serviceAddress: localhost:8001
+serviceAddress: localhost:8001
 #sit
-serviceAddress: 47.103.34.255:9100
+#serviceAddress: 47.103.34.255:9100
 # 签名类型
 signType: MD5
 sourceType: P
@@ -18,6 +18,6 @@ encryptType: base64
 #sit
 sourceId: 10000
 #ND5加密秘钥
-#md5Key: c60cf4c9668b21eadb5c5116e3fec549
+md5Key: c60cf4c9668b21eadb5c5116e3fec549
 #sit
-md5key: 1981c75c80b602f7916d3a32171ad60a
+#md5key: 1981c75c80b602f7916d3a32171ad60a

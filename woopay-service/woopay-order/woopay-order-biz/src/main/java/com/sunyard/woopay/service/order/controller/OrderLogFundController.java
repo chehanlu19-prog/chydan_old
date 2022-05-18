@@ -41,7 +41,7 @@ import java.util.List;
 /**
  * 资金操作订单流水表
  *
- * @author pigx code generator
+ * @author pigx code order
  * @date 2021-12-16 17:33:04
  */
 @RestController
@@ -81,7 +81,11 @@ public class OrderLogFundController {
         if (!StringUtils.equals(user.getOrganType(), "M")) {
             return R.failed("非法用户");
         }
+        if(StringUtils.isEmpty(user.getOrganId())){
+            return R.failed("非法用户");
+        }
         orderLogFund.setBlngSrcTp(user.getOrganType());
+        orderLogFund.setBlngSrcId(user.getOrganId());
         return R.ok(orderLogFundService.pageInfo(page, orderLogFund));
     }
 

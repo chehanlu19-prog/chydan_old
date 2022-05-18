@@ -68,7 +68,7 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
      * 源类型
      */
     @SignField
-    @ApiModelProperty(value = "请求源类型", example = "M-商户,P-平台,C-前端", required = true)
+    @ApiModelProperty(value = "请求源类型", example = "M-商户,P-平台,C-前端,F-资方", required = true)
     private String sourceType;
 
     /**
@@ -133,7 +133,8 @@ public class ApiReqDto<T extends ApiReqContentDto> implements Validate, Serializ
         }
         // 请求源类型必须合法 TODO 修改为字典判断
         if (!(StringUtils.equalsIgnoreCase(this.sourceType, "M") ||
-                StringUtils.equalsIgnoreCase(this.sourceType, "P"))) {
+                StringUtils.equalsIgnoreCase(this.sourceType, "P") ||
+				StringUtils.equalsIgnoreCase(this.sourceType, "F"))) {
             throw new ParamValidateIllegalException(ApiError.ILLEGAL_SOURCETYPE);
         }
         // 交易码必输 TODO 增加交易码合法性判断

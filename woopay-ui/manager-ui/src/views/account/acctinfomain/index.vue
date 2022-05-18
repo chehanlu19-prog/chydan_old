@@ -81,6 +81,8 @@
           </el-table-column>
           <el-table-column prop="pendAmt" header-align="center" align="center" label="在途余额">
           </el-table-column>
+          <el-table-column prop="freezeAmt" header-align="center" align="center" label="冻结余额">
+          </el-table-column>
 
 
           <el-table-column prop="status" header-align="center" align="center" label="账户状态" :formatter="stuatusFormat">
@@ -115,7 +117,7 @@
         </el-pagination>
       </div>
       <!-- 弹窗, 新增 / 修改 -->
-      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatusData" :ismain="ismain"
+      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatus Data" :ismain="ismain"
         :booktypeData="booktypeData" :acctypeData="acctypeData" :statusData="statusData" :blngSrcTpData="blngSrcTpData"
         :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList">
       </table-form>

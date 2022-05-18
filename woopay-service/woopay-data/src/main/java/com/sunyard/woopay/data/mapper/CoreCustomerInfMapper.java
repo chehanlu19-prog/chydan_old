@@ -23,6 +23,8 @@ import com.sunyard.woopay.data.po.CustNameResultDto;
 import com.sunyard.woopay.data.po.CustomerResultDto;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * 客户基本信息表
  *
@@ -37,4 +39,8 @@ public interface CoreCustomerInfMapper extends WoopayBaseMapper<CoreCustomerInf>
     String queryIdInfo(String customerId);
 
     CustNameResultDto queryCustNameById(String customerId);
+
+    void updateBatch(List<CoreCustomerInf> list);
+
+    List<CoreCustomerInf> listFailNum();
 }

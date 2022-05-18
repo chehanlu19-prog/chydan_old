@@ -6,11 +6,14 @@ import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
 import com.sunyard.woopay.credit.dto.resp.*;
+import com.sunyard.woopay.credit.entity.CrSubscribeRegInfo;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 /**
  * @author li.xiang
@@ -152,6 +155,12 @@ public interface IntoFeign {
 	R repaymentPlanUpdate(@RequestBody UpdatePaymentPlanReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
 
 	/**
+	 * 还款通知资方
+	 */
+	@PostMapping("/cr/repayment/notify")
+	R repayNotifyFunder(@RequestBody UpdatePaymentPlanReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
 	 * 订阅通知
 	 */
 	@PostMapping("/cr/subscribe")
@@ -174,7 +183,7 @@ public interface IntoFeign {
 	 * 判断额度是否足够
 	 */
 	@PostMapping("/cr/quato/is/enough")
-	R<QuatoIsEnoughRespDto> quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto);
+	ResponseDto<QuatoIsEnoughRespDto> quatoIsEnough(@RequestBody QuatoIsEnoughReqDto reqDto);
 
 
 	/**
@@ -195,4 +204,56 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/cr/customer/borrow/cancel")
 	R borrowCancel(@RequestBody CustBorrowCancelReqDto req,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 风控支用接口
+	 */
+	@PostMapping("/credit/risk")
+	R<RiskInterfaceRespDto> risk(@RequestBody RiskInterfaceReqDto reqDto);
+
+	/**
+	 * 客户授信查询--提供给客户信息查询接口
+	 * @return
+	 */
+	@PostMapping("/cr/inner/user/customer/query")
+	ResponseDto<CreditQuotaQueryRespDto> customerCreditQuery(@RequestBody CreditQuotaQueryReqDto req);
+
+	/**
+	 * 新增客户操作流水日志
+	 * @return
+	 */
+	@PostMapping("/credit/risk/customer/operate")
+	R custOperate(@RequestBody CustOperateLogReqDto req);
+
+	/**
+	 * 查询订阅通知
+	 */
+	@PostMapping("/cr/subscribe/query")
+	R<List<CrSubscribeRegInfo>> subscribeQuery(@RequestBody SubscribeQueryReqDto reqDto);
+
+	/**
+	 * 查询客户操作流水日志
+	 * @return
+	 */
+	@PostMapping("/credit/risk/customer/operate/query")
+	R<List> queryOperate(@RequestBody CustOperateLogReqDto req);
+
+	/**
+	 * 查询用户授信信息
+	 */
+	@PostMapping("/cr/user/credit/query")
+	R<UserCreditQueryRespDto> userCreditQuery(@RequestBody UserCreditQueryReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 查询订单/还款计划是否提前还款
+	 */
+	@PostMapping("/credit/repayment/early/repay")
+	R<EarlyRepayRespDto> earlyRepay(@RequestBody EarlyRepayReqDto reqDto,@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 获取小程序跳转链接
+	 * @return
+	 */
+	@PostMapping("/wechat/linkUrl")
+	R<String> getLinkUrl(@RequestHeader(SecurityConstants.FROM) String from);
 }

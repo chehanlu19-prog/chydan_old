@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.order.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.data.entity.OrderLogAdjust;
+import com.sunyard.woopay.service.order.dto.req.AdjustUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.QueryOrderLogAdjustReqDto;
 import com.sunyard.woopay.service.order.dto.resp.QueryOrderLogAdjustRespDto;
 
@@ -45,6 +46,20 @@ public interface OrderLogAdjustService extends IService<OrderLogAdjust> {
 	List<OrderLogAdjust> getByAdjustMktId(String adjustMktId);
 
 	//通过订单号将调整订单状态置为已回退
-	boolean returnByOrderId(String orderId);
+	boolean returnByOrderId(String orderId,String adjustAcctStatus);
+
+	List<OrderLogAdjust> getByOrderIdAndStatus(String orderId,String adjustAcctStatus);
+
+	//通过订单号将调整订单状态
+	boolean adjustUpdate(OrderLogAdjust orderLogAdjust);
+
+	//通过支付订单号查询已调整状态的调整订单
+	List<OrderLogAdjust> queryAdjust(OrderLogAdjust orderLogAdjust);
+
+	//通过调整流水号查询已调整状态的调整订单
+	List<OrderLogAdjust> getByAdjustMktIdList(String adjustMktId);
+
+	//查询已登记或已调整订单
+	List<OrderLogAdjust> AdjustMktIdList(String orderId);
 
 }

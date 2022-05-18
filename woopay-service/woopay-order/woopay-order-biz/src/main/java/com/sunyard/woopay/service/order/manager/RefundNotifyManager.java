@@ -74,6 +74,9 @@ public class RefundNotifyManager {
 	private RefundManage refundManage;
 
 	@Autowired
+	private DataboardManager databoardManager;
+
+	@Autowired
 	private MessageNotifyFeign messageNotifyFeign;
 
 	private final FunderConfig funderConfig;
@@ -207,6 +210,8 @@ public class RefundNotifyManager {
 					if(!orderLogPayService.updateById(creditOrdPay)){
 						log.info("更新支付订单流水表的额度变更状态失败！");
 					}
+					//TODO 更新数据看板
+					databoardManager.refundUpdate(orderLogRefund.getPrntRefundId());
 				}
 
 			/*	//退款成功通知信贷
@@ -248,6 +253,8 @@ public class RefundNotifyManager {
 		changeReqDto.setCustomerId(ordPay.getCustomerId());
 		changeReqDto.setMerchantId(ordPay.getMerchantId());
 		changeReqDto.setChangeType(QuotaChangeEnum.RECOVER.getCode());
+		changeReqDto.setOrderId(ordPay.getOrderId());
+		changeReqDto.setPayScenes(ordPay.getBizScenes());
 		log.info("调信贷中心恢复额度入参:{}",changeReqDto);
 		R result = intoFeign.quotaChange(changeReqDto, SecurityConstants.FROM_IN);
 		if(result.isFail()){
@@ -327,6 +334,7 @@ public class RefundNotifyManager {
 			orderLogGallery1.setTrxStatus(reqDto.getOrderStatus());//3 已支付、4支付失败
 		}
 		orderLogGallery1.setActualAmt(new BigDecimal(reqDto.getApplyAmt()));
+		orderLogGallery1.setTrxPayTime(reqDto.getResponseTime());
 		orderLogGallery1.setRespCode(reqDto.getResponseCode());
 		orderLogGallery1.setRespMsg(reqDto.getResponseMessage());
 		orderLogGallery1.setUpdatedTime(LocalDateTime.now());
@@ -390,12 +398,13 @@ public class RefundNotifyManager {
 		request.setSourceType(funderConfig.getSourceType());
 		request.setSourceId(funderConfig.getSourceId());
 		request.setTransCode(refundReqDto.getTxnCode());
-		String plaintext = JSONUtil.toJsonStr(refundReqDto);
-		if (StringUtil.isEmpty(funderConfig.getEncryptType())) {
+		request.setBizContent(JSONUtil.toJsonStr(refundReqDto));
+		//String plaintext = JSONUtil.toJsonStr(refundReqDto);
+	/*	if (StringUtil.isEmpty(funderConfig.getEncryptType())) {
 			request.setBizContent(plaintext);
 		}else if (StringUtil.equalsIgnoreCase("base64", funderConfig.getEncryptType())) {
 			request.setBizContent(Base64.getEncoder().encodeToString(plaintext.getBytes("UTF-8")));
-		}
+		}*/
 		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
 		messageNotifyRequestDto.setEventId("EventId_00003");
 		EventParam eventParam = new EventParam();
