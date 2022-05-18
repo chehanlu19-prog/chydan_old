@@ -104,7 +104,7 @@ public class DepositFunderInfoManager {
 			}
 			List<DepositDownLoadRespDto> depositDownLoadRespDtos = depositFunderFlowMapper.queryList(dto);
 
-			log.info("保证金流水下载查询结果,{}", depositDownLoadRespDtos);
+			log.info("保证金流水下载查询结果,共{}条记录,流程结束", depositDownLoadRespDtos.size());
 
 			EasyExcel.write(response.getOutputStream(), DepositDownLoadRespDto.class).autoCloseStream(Boolean.TRUE).sheet("保证金流水")
 					.doWrite(depositDownLoadRespDtos);
