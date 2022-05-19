@@ -35,4 +35,6 @@ public interface CrDepositFunderInfoService extends IService<CrDepositFunderInfo
 
 	List<CrDepositFunderInfo> queryAll();
 
+	CrDepositFunderInfo queryOne(String funderName);
+
 }

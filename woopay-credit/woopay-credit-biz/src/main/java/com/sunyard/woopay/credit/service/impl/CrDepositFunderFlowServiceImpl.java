@@ -17,11 +17,15 @@
 package com.sunyard.woopay.credit.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
+import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import lombok.extern.slf4j.Slf4j;
@@ -44,11 +48,12 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 	@Override
 	public Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto) {
 
-
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
 		wrapper.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
-				.like(StringUtils.isNotEmpty(dto.getOrderId()),"order_id",dto.getOrderId())
+				.like(StringUtils.isNotEmpty(dto.getOrderId()), "order_id", dto.getOrderId())
+				.eq("DELETED_FLAG", "0")
+				.ne("operator", "F")
 				.orderByDesc("id");
 
 
@@ -67,4 +72,19 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 
 		return baseMapper.selectPage(page, wrapper);
 	}
+
+	@Override
+	public ApiRespContentDto loginDelete(Long id) {
+
+		UpdateWrapper<CrDepositFunderFlow> wrapper = new UpdateWrapper<>();
+		wrapper.set("DELETED_FLAG", "1")
+				.eq("id", id);
+		int update = baseMapper.update(null, wrapper);
+		if (update > 0) {
+			return new ApiRespContentDto(TradeStatus.TRADE_STATU_SUCCESS.value(), "删除成功");
+		}
+		return new ApiRespContentDto(TradeStatus.TRADE_STATU_FAIL.value(), "删除失败");
+	}
+
+
 }

@@ -16,6 +16,7 @@ import com.sunyard.woopay.common.sign.annotation.ApiSign;
 import com.sunyard.woopay.common.sign.dto.SignKeys;
 import com.sunyard.woopay.common.sign.service.SecurityService;
 import com.sunyard.woopay.common.sign.service.SignService;
+import com.sunyard.woopay.common.sign.service.impl.SignServiceMD5Impl;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -30,6 +31,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -231,4 +233,70 @@ public class ApiSignAspect {
         }
     }*/
 
+	public static void main(String[] args) {
+		System.out.println("11");
+		String apiUrl = "http://localhost:8000/funder/security/deposit/change/notify";
+		Map<String, String> request = new HashMap<>();
+
+		//最外层参数值
+		Map<String, Object> bizContent = new HashMap<>();
+
+		/*
+		 */
+/*bizContent.put("organId", "523578740114980864");//
+		bizContent.put("fileType", "01");//
+		bizContent.put("billDate", "20220320");//*//*
+
+
+		bizContent.put("noticeType", "1");
+		DepositAmtInfo depositAmtInfo = new DepositAmtInfo();
+		depositAmtInfo.setUsableAmt("1");
+		depositAmtInfo.setFrozenAmt("12");
+
+		JSONObject depositAmtInfoJson = (JSONObject) JSONObject.toJSON(depositAmtInfo);
+		bizContent.put("depositAmtInfo", depositAmtInfoJson);
+
+		DepositAmtChgInfo depositAmtChgInfo = new DepositAmtChgInfo();
+		depositAmtChgInfo.setDepositRatio("0.30");
+		depositAmtChgInfo.setChangeFrozenAmt("-120");
+		depositAmtChgInfo.setChangeUsableAmt("+120");
+		JSONObject depositAmtChgInfoJson = (JSONObject) JSONObject.toJSON(depositAmtChgInfo);
+		bizContent.put("depositAmtChgInfo", depositAmtChgInfoJson);
+
+		bizContent.put("orderId", "1235845");
+		List<String> repayPlanList = new ArrayList<>();
+		repayPlanList.add("145632");
+		repayPlanList.add("365412");
+		repayPlanList.add("985214");
+		JSONArray repayPlanListJson = (JSONArray) JSONObject.toJSON(repayPlanList);
+
+		bizContent.put("repayPlanList", repayPlanListJson);
+		bizContent.put("changedTime","20220405120524");
+		bizContent.put("content","");
+		bizContent.put("reserved","");
+*/
+
+		//最外层参数
+		request.put("reqDate", "20220519");
+		request.put("reqTime", "055105");
+		request.put("signType", "MD5");
+		request.put("version", "0.1");
+		request.put("transCode", "4012");
+		request.put("sourceType", "F");
+		request.put("sourceId", "523900339468894208");
+		request.put("bizContent", "eyJkZXBvc2l0QW10SW5mbyI6eyJ1c2FibGVBbXQiOiI1NDU2MS4xOTAwMCIsImZyb3plbkFtdCI6IjU0MzguODEwMDAifSwiZGVwb3NpdEFtdENoZ0luZm8iOnsiY2hhbmdlVXNhYmxlQW10IjoiMTE2Ljg1MDAwIiwiY2hhbmdlRnJvemVuQW10IjoiLTExNi44NTAwMCIsImRlcG9zaXRSYXRpbyI6IjEuMDAwMDAifSwib3JkZXJJZCI6IjU3OTM1OTc5NDM5NDAzODI3MiIsIm5vdGljZVR5cGUiOiI2IiwiY2hhbmdlZFRpbWUiOiIyMDIyMDUxOTAxMDUxMiIsInJlcGF5UGxhbkxpc3QiOltdfQ==");
+//		request.put("bizContent", JSONUtil.toJsonStr(bizContent));
+
+
+		SignKeys signKeys = new SignKeys();
+		signKeys.setKey("d008949d84e94e3828e6506163c29ddC");
+		SignService signService = new SignServiceMD5Impl();
+		// 生成签名
+
+		//log.info("data:{}", AnnotationUtils.read(request, SignField.class));
+		String sign = signService.sign(request,signKeys);
+		//log.info("sign:{}",sign);
+		request.put("sign", sign);
+		System.out.println("SIGN:"+sign);
+	}
 }

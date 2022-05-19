@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
@@ -89,12 +90,13 @@ public class CrDepositFunderFlowController {
 	 * @param crDepositFunderFlow 保证金资方流水表
 	 * @return R
 	 */
+	//@Inner(value = false)
 	@ApiOperation(value = "新增保证金资方流水表", notes = "新增保证金资方流水表")
-	@SysLog("新增保证金资方流水表")
-	@PostMapping
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_add')")
-	public R save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
-		return R.ok(crDepositFunderFlowService.save(crDepositFunderFlow));
+	//@SysLog("新增保证金资方流水表")
+	@PostMapping("/add")
+	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_add')")
+	public Rresult save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
+		return Rresult.ok(depositFunderInfoManager.addDepositFlow(crDepositFunderFlow));
 	}
 
 	/**
@@ -117,21 +119,23 @@ public class CrDepositFunderFlowController {
 	 * @param id id
 	 * @return R
 	 */
+	//@Inner(value = false)
 	@ApiOperation(value = "通过id删除保证金资方流水表", notes = "通过id删除保证金资方流水表")
-	@SysLog("通过id删除保证金资方流水表")
+	//@SysLog("通过id删除保证金资方流水表")
 	@DeleteMapping("/{id}")
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_del')")
-	public R removeById(@PathVariable Long id) {
-		return R.ok(crDepositFunderFlowService.removeById(id));
+	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_del')")
+	public Rresult removeById(@PathVariable Long id) {
+		return Rresult.ok(crDepositFunderFlowService.loginDelete(id));
 	}
 
 
 	/**
 	 * 保证金流水下载
+	 *
 	 * @param dto
 	 * @param response
 	 */
-
+	//@Inner(value = false)
 	@GetMapping("/export")
 	@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
 	public void download(DepositPageReqDto dto, HttpServletResponse response) {
@@ -145,6 +149,7 @@ public class CrDepositFunderFlowController {
 	 * @param dto
 	 * @return
 	 */
+	//@Inner(value = false)
 	@PostMapping("/pageList")
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_view')")
 	public Rresult queryPageList(@RequestBody DepositPageReqDto dto) {

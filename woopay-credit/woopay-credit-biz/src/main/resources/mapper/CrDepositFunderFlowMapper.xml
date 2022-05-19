@@ -65,6 +65,8 @@
 		FROM
 		cr_deposit_funder_flow as c
 		where  1=1
+		  and operator != 'F'
+		  and DELETED_FLAG = '0'
 			<if test="query.funderName!=null and !(query.funderName).equals('')">
 				and c.funder_name like concat('%', #{query.funderName}, '%')
 			</if>
