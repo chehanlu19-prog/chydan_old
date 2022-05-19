@@ -151,9 +151,9 @@ public class DepositFunderInfoManager {
 			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
 			crDepositFunderFlow.setUpdatedTime(LocalDateTime.now());
 			//todo 上线这里需要改
-			//crDepositFunderFlow.setOperator(woopayUser.getUsername());
+			crDepositFunderFlow.setOperator(woopayUser.getUsername());
 			//本地用这个
-			crDepositFunderFlow.setOperator("本地测试操作人固定值");
+			//crDepositFunderFlow.setOperator("本地测试操作人固定值");
 			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
 			boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 			if (save) {
