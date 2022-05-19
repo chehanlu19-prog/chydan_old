@@ -114,14 +114,16 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         //TODO 处理同一订单下，多期逾期重复订单
         Set<OrderSetData> setOrder=new HashSet<>();
         for(OrderLogPay  orderLogPayInfo:repayList){
-            OrderSetData orderSetData=new OrderSetData();
-            orderSetData.setOrderId(orderLogPayInfo.getOrderId());
-            orderSetData.setRepayOriOrderId(orderLogPayInfo.getRepayOriOrderId());
-            setOrder.add(orderSetData);
+            if(!orderLogPayInfo.getOrderId().equals(orderId)){//判断为子单
+                OrderSetData orderSetData=new OrderSetData();
+                orderSetData.setPrntOrderId(orderLogPayInfo.getPrntOrderId());
+                orderSetData.setRepayOriOrderId(orderLogPayInfo.getRepayOriOrderId());
+                setOrder.add(orderSetData);
+            }
         }
 
         for(OrderSetData  set:setOrder){
-            if(!set.getOrderId().equals(orderId)){//判断为子单
+//            if(!set.getOrderId().equals(orderId)){//判断为子单
                 //REPAY_ORI_ORDER_ID 查询关联的订单信息
                 //查询订单信息
                 PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
@@ -136,7 +138,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
                 //组装返回dto
                 RepayOrderInfoDto repayOrderInfoDto=makeRepayOrderInfoDto(orderDto);
                 orderInfoList.add(repayOrderInfoDto);
-            }
+//            }
         }
         queryRepayResultRespDto.setOrderInfoList(orderInfoList);
         queryRepayResultRespDto.setResult("S");
@@ -284,7 +286,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
 
 @Data
 class OrderSetData{
-    private String orderId;
+    private String prntOrderId;
 
     private String repayOriOrderId;
 }
