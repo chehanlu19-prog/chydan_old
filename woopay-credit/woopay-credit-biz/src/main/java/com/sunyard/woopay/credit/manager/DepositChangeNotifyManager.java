@@ -205,8 +205,8 @@ public class DepositChangeNotifyManager {
 			crDepositFunderFlow.setRepayPlanList(repayPlanList);
 		}
 
-		//操作人默认为系统
-		crDepositFunderFlow.setOperator("系统");
+		//资方通知统一为F
+		crDepositFunderFlow.setOperator("F");
 
 		boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 		if (save) {

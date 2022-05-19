@@ -90,9 +90,7 @@ public class CrDepositFunderFlowController {
 	 * @param crDepositFunderFlow 保证金资方流水表
 	 * @return R
 	 */
-	//@Inner(value = false)
 	@ApiOperation(value = "新增保证金资方流水表", notes = "新增保证金资方流水表")
-	//@SysLog("新增保证金资方流水表")
 	@PostMapping("/add")
 	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_add')")
 	public Rresult save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
@@ -106,9 +104,8 @@ public class CrDepositFunderFlowController {
 	 * @return R
 	 */
 	@ApiOperation(value = "修改保证金资方流水表", notes = "修改保证金资方流水表")
-	@SysLog("修改保证金资方流水表")
 	@PutMapping
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_edit')")
+	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_edit')")
 	public R updateById(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
 		return R.ok(crDepositFunderFlowService.updateById(crDepositFunderFlow));
 	}
@@ -119,9 +116,7 @@ public class CrDepositFunderFlowController {
 	 * @param id id
 	 * @return R
 	 */
-	//@Inner(value = false)
 	@ApiOperation(value = "通过id删除保证金资方流水表", notes = "通过id删除保证金资方流水表")
-	//@SysLog("通过id删除保证金资方流水表")
 	@DeleteMapping("/{id}")
 	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_del')")
 	public Rresult removeById(@PathVariable Long id) {
@@ -135,7 +130,6 @@ public class CrDepositFunderFlowController {
 	 * @param dto
 	 * @param response
 	 */
-	//@Inner(value = false)
 	@GetMapping("/export")
 	@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
 	public void download(DepositPageReqDto dto, HttpServletResponse response) {
@@ -149,13 +143,10 @@ public class CrDepositFunderFlowController {
 	 * @param dto
 	 * @return
 	 */
-	//@Inner(value = false)
 	@PostMapping("/pageList")
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_view')")
 	public Rresult queryPageList(@RequestBody DepositPageReqDto dto) {
 		log.info("保证金流水表分页查询,参数:{}", dto);
 		return Rresult.ok(crDepositFunderFlowService.queryPageList(new Page(Long.parseLong(dto.getCurrent()), Long.parseLong(dto.getSize())), dto), "查询成功");
 	}
-
-
 }

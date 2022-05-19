@@ -46,21 +46,23 @@ public class CrDepositFunderInfoServiceImpl extends ServiceImpl<CrDepositFunderI
 				.set("total_amt", crDepositFunderInfo.getTotalAmt())
 				.set("usable_amt", crDepositFunderInfo.getUsableAmt())
 				.set("frozen_amt", crDepositFunderInfo.getFrozenAmt())
-				.eq("funder_id", crDepositFunderInfo.getFunderId());
+				.eq("funder_id", crDepositFunderInfo.getFunderId())
+				.eq("operator", "F");
 		return baseMapper.update(null, wrapper);
 	}
 
 	@Override
 	public List<CrDepositFunderInfo> queryAll() {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
+		wrapper.eq("operator","M");
 		return baseMapper.selectList(wrapper);
 	}
 
 	@Override
 	public CrDepositFunderInfo queryOne(String funderName) {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
-		wrapper.eq("operator","M")
-				.eq("funder_name",funderName);
+		wrapper.eq("operator", "M")
+				.eq("funder_name", funderName);
 		return baseMapper.selectOne(wrapper);
 	}
 }
