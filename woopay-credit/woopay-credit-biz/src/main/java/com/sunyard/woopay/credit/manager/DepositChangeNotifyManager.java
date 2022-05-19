@@ -134,9 +134,7 @@ public class DepositChangeNotifyManager {
 				map.put("depositRatio", depositRatio);
 				break;
 			case "2":
-			case "3":
 			case "4":
-			case "6":
 				//冻结金额变的金额
 				map.put("changeFrozenAmt", changeFrozenAmt);
 				//当前保证金的比例
@@ -146,11 +144,23 @@ public class DepositChangeNotifyManager {
 				//还款计划列表
 				map.put("repayPlanList", String.valueOf(repayPlanList.size()));
 				break;
+			case "3":
+			case "6":
+				//冻结金额变的金额
+				map.put("changeFrozenAmt", changeFrozenAmt);
+				//当前保证金的比例
+				map.put("depositRatio", depositRatio);
+				//订单号
+				map.put("orderId", orderId);
+				break;
 			case "5":
 				break;
 			default:
 				log.error("通知类型:{}不在字典值内", noticeType);
-				break;
+				resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
+				resultRespDto.setResultMsg("通知类型不在字典值内");
+				addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg());
+				return ApiRespDto.fail(RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg()).build(resultRespDto);
 		}
 		String judgeRes = judgeByNotifyType(noticeType, map);
 		if (judgeRes != null) {
@@ -195,8 +205,8 @@ public class DepositChangeNotifyManager {
 			crDepositFunderFlow.setRepayPlanList(repayPlanList);
 		}
 
-		//操作人默认为系统
-		crDepositFunderFlow.setOperator("系统");
+		//资方通知统一为F
+		crDepositFunderFlow.setOperator("F");
 
 		boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 		if (save) {

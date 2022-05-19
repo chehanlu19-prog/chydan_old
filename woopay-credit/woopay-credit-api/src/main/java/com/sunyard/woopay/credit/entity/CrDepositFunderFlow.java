@@ -76,7 +76,7 @@ public class CrDepositFunderFlow extends Model<CrDepositFunderFlow> {
     private LocalDateTime changedTime;
 
     /**
-     * 通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻     5-充值
+     * 通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻   5-充值 6-收买撤销解冻
      */
     @ApiModelProperty(value="通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻     5-充值")
 		private String noticeType;
@@ -143,5 +143,10 @@ public class CrDepositFunderFlow extends Model<CrDepositFunderFlow> {
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
 
+	/**
+	 * 逻辑删除
+	 */
+	@ApiModelProperty(value="逻辑删除 0未删  1已删")
+	private String deletedFlag;
 
 }
