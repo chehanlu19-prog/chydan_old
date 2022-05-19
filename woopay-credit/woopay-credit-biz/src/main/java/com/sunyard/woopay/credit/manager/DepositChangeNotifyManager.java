@@ -128,31 +128,24 @@ public class DepositChangeNotifyManager {
 		//根据通知类型判断是否字段必填
 		switch (noticeType) {
 			case "1":
-				//冻结金额变的金额
-				map.put("changeFrozenAmt", changeFrozenAmt);
-				//当前保证金的比例
-				map.put("depositRatio", depositRatio);
-				break;
 			case "2":
 			case "4":
-				//冻结金额变的金额
-				map.put("changeFrozenAmt", changeFrozenAmt);
-				//当前保证金的比例
-				map.put("depositRatio", depositRatio);
-				//订单号
-				map.put("orderId", orderId);
-				//还款计划列表
-				map.put("repayPlanList", String.valueOf(repayPlanList.size()));
-				break;
 			case "3":
 			case "6":
 				//冻结金额变的金额
 				map.put("changeFrozenAmt", changeFrozenAmt);
 				//当前保证金的比例
 				map.put("depositRatio", depositRatio);
-				//订单号
-				map.put("orderId", orderId);
 				break;
+
+				//冻结金额变的金额
+				//map.put("changeFrozenAmt", changeFrozenAmt);
+				//当前保证金的比例
+				//map.put("depositRatio", depositRatio);
+				//订单号
+				//map.put("orderId", orderId);
+				//还款计划列表
+				//map.put("repayPlanList", String.valueOf(repayPlanList.size()));
 			case "5":
 				break;
 			default:
