@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -123,7 +124,12 @@ public class DepositChangeNotifyManager {
 			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg());
 
 			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
-			return ApiRespDto.fail(RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg()).build(resultRespDto);
+			ResponseDto<Object> responseDto = new ResponseDto<>();
+			responseDto.setCode(RespCode.WRONG_PARAM.getCode());
+			responseDto.setMsg(RespCode.WRONG_PARAM.getMsg());
+			responseDto.setSubCode(resultRespDto.getResult());
+			responseDto.setSubMsg(resultRespDto.getResultMsg());
+			return ApiRespDto.fail(responseDto).build(resultRespDto);
 		}
 		//根据通知类型判断是否字段必填
 		switch (noticeType) {
@@ -160,7 +166,12 @@ public class DepositChangeNotifyManager {
 				resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 				resultRespDto.setResultMsg("通知类型不在字典值内");
 				addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg());
-				return ApiRespDto.fail(RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg()).build(resultRespDto);
+				ResponseDto<Object> responseDto = new ResponseDto<>();
+				responseDto.setCode(RespCode.WRONG_PARAM.getCode());
+				responseDto.setMsg(RespCode.WRONG_PARAM.getMsg());
+				responseDto.setSubCode(resultRespDto.getResult());
+				responseDto.setSubMsg(resultRespDto.getResultMsg());
+				return ApiRespDto.fail(responseDto).build(resultRespDto);
 		}
 		String judgeRes = judgeByNotifyType(noticeType, map);
 		if (judgeRes != null) {
@@ -169,7 +180,12 @@ public class DepositChangeNotifyManager {
 
 			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.MISS_REQUIRED_PARAM.getCode(), RespCode.MISS_REQUIRED_PARAM.getMsg());
 			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
-			return ApiRespDto.fail(RespCode.MISS_REQUIRED_PARAM.getCode(), RespCode.MISS_REQUIRED_PARAM.getMsg()).build(resultRespDto);
+			ResponseDto<Object> responseDto = new ResponseDto<>();
+			responseDto.setCode(RespCode.MISS_REQUIRED_PARAM.getCode());
+			responseDto.setMsg(RespCode.MISS_REQUIRED_PARAM.getMsg());
+			responseDto.setSubCode(resultRespDto.getResult());
+			responseDto.setSubMsg(resultRespDto.getResultMsg());
+			return ApiRespDto.fail(responseDto).build(resultRespDto);
 		}
 		//根据sourceId拿到资方名称
 
@@ -180,13 +196,23 @@ public class DepositChangeNotifyManager {
 			//添加日志
 			boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 
-			return ApiRespDto.fail(RespCode.FAIL.getCode(), RespCode.FAIL.getMsg()).build(resultRespDto);
+			ResponseDto<Object> responseDto = new ResponseDto<>();
+			responseDto.setCode(RespCode.FAIL.getCode());
+			responseDto.setMsg(RespCode.FAIL.getMsg());
+			responseDto.setSubCode(resultRespDto.getResult());
+			responseDto.setSubMsg(resultRespDto.getResultMsg());
+			return ApiRespDto.fail(responseDto).build(resultRespDto);
 		} else if (coreOrganResultDtoR.isFail()) {
 			resultRespDto.setResultMsg("查无该sourceId对应的资方信息,错误信息:" + coreOrganResultDtoR.getMsg() + "请联系拆蛋平台");
 			//添加日志
 			boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
-			return ApiRespDto.fail(RespCode.FAIL.getCode(), RespCode.FAIL.getMsg()).build(resultRespDto);
+			ResponseDto<Object> responseDto = new ResponseDto<>();
+			responseDto.setCode(RespCode.FAIL.getCode());
+			responseDto.setMsg(RespCode.FAIL.getMsg());
+			responseDto.setSubCode(resultRespDto.getResult());
+			responseDto.setSubMsg(resultRespDto.getResultMsg());
+			return ApiRespDto.fail(responseDto).build(resultRespDto);
 		}
 		//保存到数据库
 		String funderName = coreOrganResultDtoR.getData().getUserName();
@@ -225,11 +251,18 @@ public class DepositChangeNotifyManager {
 				//添加日志
 				boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_SUCC.getCode(), RespCode.SUCCESS.getCode(), RespCode.SUCCESS.getMsg());
 				log.info("保证金通知成功,流程结束");
-				return ApiRespDto.success().build(resultRespDto);
+				ResponseDto<Object> responseDto = new ResponseDto<>();
+				responseDto.setCode(RespCode.SUCCESS.getCode());
+				responseDto.setMsg(RespCode.SUCCESS.getMsg());
+				responseDto.setSubCode(resultRespDto.getResult());
+				responseDto.setSubMsg(resultRespDto.getResultMsg());
+				return ApiRespDto.ok(responseDto).build(resultRespDto);
 			}
 		}
 		respDto.setCode(RespCode.FAIL.getCode());
 		respDto.setMsg(RespCode.FAIL.getMsg());
+		respDto.setSubCode(TradeStatus.TRADE_STATU_FAIL.value());
+		respDto.setSubMsg("保证金通知失败");
 		resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 		resultRespDto.setResultMsg("保证金通知失败");
 		respDto.build(resultRespDto);
