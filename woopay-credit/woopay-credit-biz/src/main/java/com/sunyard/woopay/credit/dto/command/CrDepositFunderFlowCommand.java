@@ -17,7 +17,7 @@
 
 package com.sunyard.woopay.credit.dto.command;
 
-import com.sunyard.woopay.common.core.constant.enums.credit.DepositTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -109,13 +109,12 @@ public class CrDepositFunderFlowCommand {
 
 
 	/**
-	 * 计算金额： 如果是借款申请，则可用余额减amt，冻结余额加amt，可用变动金额-amt，冻结变动金额+amt；
-	 * 如果是借款申请取消，则可用余额加amt，冻结余额减amt，可用变动金额+amt，冻结变动金额-amt;
-	 * 如果是还款，则可用余额加amt,冻结-amt，可用变动金额+amt，冻结变动-amt;
-	 * 如果是退款，则可用余额加amt，冻结余额减amt，可用变动金额+amt，冻结变动金额-amt;
+	 * 计算金额： 如果是冻结，则可用余额减amt，冻结余额加amt，可用变动金额-amt，冻结变动金额+amt；
+	 * 如果是解冻，则可用余额加amt，冻结余额减amt，可用变动金额+amt，冻结变动金额-amt;
 	 */
-	public void caleAmt(String changeType, BigDecimal amt) {
-		switch (DepositTypeEnum.get(changeType)) {
+	public void caleAmt(String noticeType, BigDecimal amt) {
+
+		switch (PlatDepositEnum.get(noticeType)) {
 			case BORROW:
 				this.setUsableAmt(this.getUsableAmt().subtract(amt));
 				this.setFrozenAmt(this.getFrozenAmt().add(amt));

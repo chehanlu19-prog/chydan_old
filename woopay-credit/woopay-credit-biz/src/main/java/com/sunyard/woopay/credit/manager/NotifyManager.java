@@ -4,7 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.enums.*;
-import com.sunyard.woopay.common.core.constant.enums.credit.DepositTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -478,7 +478,7 @@ public class NotifyManager {
 				// 还款触发平台保证金事件
 				depositPlatEventPublisher.publish(DepositDTO.builder()
 						.orderId(crRepaymentPlan.getPayOrderId())
-						.changeType(DepositTypeEnum.REPAY.getCode())
+						.changeType(PlatDepositEnum.REPAY.getCode())
 						.amt(crRepaymentPlan.getPlanRepayAmt()).build());
 
 			}

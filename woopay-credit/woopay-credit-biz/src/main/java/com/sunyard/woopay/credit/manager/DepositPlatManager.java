@@ -1,25 +1,25 @@
 package com.sunyard.woopay.credit.manager;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
-import com.sunyard.woopay.common.core.constant.enums.credit.DepositTypeEnum;
-import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.CollectionUtils;
-import com.sunyard.woopay.common.core.util.ConvertUtils;
-import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
+import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.dto.command.CrDepositFunderFlowCommand;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
+import com.sunyard.woopay.credit.service.CrFunderCntFeeRuleService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
-import com.sunyard.woopay.data.entity.OrderLogPay;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
+import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,10 +57,15 @@ public class DepositPlatManager {
 	@Autowired
 	private CrRepaymentPlanService crRepaymentPlanService;
 
+	@Autowired
+	private CrFunderCntFeeRuleService crFunderCntFeeRuleService;
+
 
 	/**
 	 * 增加平台保证金变动信息
 	 *
+	 * @param dto: 如果是资方调用，则设置noticeType属性。
+	 *             如果是内部调用，则设置changeType属性，因为要对金额做处理。
 	 * @return
 	 */
 	public void saveDepositPlat(DepositDTO dto) {
@@ -84,7 +89,7 @@ public class DepositPlatManager {
 			log.info("订单：{}不存在", dto.getOrderId());
 			return;
 		}
-		OrderLogPay orderLogPay = ConvertUtils.convertData(r.getData(), OrderLogPay.class);
+		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
 		if (orderLogPay == null) {
 			log.info("订单：{}不存在", dto.getOrderId());
 			return;
@@ -94,10 +99,17 @@ public class DepositPlatManager {
 		command.setFunderName(orderLogPay.getFunderName());
 		command.setChangedTime(LocalDateTime.now());
 		command.setOperator("P");
-		command.setNoticeType(dto.getChangeType());
-		//TODO 当前保证金比例 这个在哪里获取
+		// 出资比例
+		CrFunderCntFeeRule one = crFunderCntFeeRuleService.getOne(Wrappers.lambdaQuery(CrFunderCntFeeRule.class)
+				.eq(CrFunderCntFeeRule::getFunderId, orderLogPay.getFunderId())
+				.eq(CrFunderCntFeeRule::getDeletedFlag, "0")
+				.last("order by id desc limit 1"));
+		BigDecimal rate = new BigDecimal("1");
+		if (one != null) {
+			rate = one.getDepositRatio();
+		}
+		command.setDepositRatio(rate);
 
-		//type 只有冻结和解冻。如果是冻结。则可用减，解冻余额加；反着相反。
 		command.setUsableAmt(depositFunderInfo.getUsableAmt());
 		command.setFrozenAmt(depositFunderInfo.getFrozenAmt());
 
@@ -106,18 +118,31 @@ public class DepositPlatManager {
 		if (CollectionUtils.isNotEmpty(repaymentPlans)) {
 			command.setRepayPlanList(repaymentPlans.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
 		}
-		//处理金额：如果是借款申请，那金额就是需要冻结的金额。如果是借款申请取消，那解冻金额就是金额。如果是还款，那解冻金额就是金额，如果是退款，那解冻金额就是未还款金额。
-		BigDecimal dealAmt = dto.getAmt();
-		if (DepositTypeEnum.REFUND.getCode().equals(dto.getChangeType())) {
-			//如果是退款，则变动的金额是未还款金额。
-			dealAmt = repaymentPlans.stream().map(CrRepaymentPlan::getPlanRepayAmt).reduce(BigDecimal::add).orElse(BigDecimal.ZERO);
-		} else if (DepositTypeEnum.BORROW_CANCEL.getCode().equals(dto.getChangeType())) {
-			// 需要获取到金额
-			dealAmt = orderLogPay.getFunderPayAmt();
-		}
-		// 计算金额
-		command.caleAmt(dto.getChangeType(), dealAmt);
 
+		BigDecimal dealAmt = dto.getAmt();
+		// 如果是内部事件，则需要计算出资比例
+		if (StringUtils.isEmpty(dto.getNoticeType())
+				&& StringUtils.isNotEmpty(dto.getChangeType())) {
+			//处理金额：如果是借款申请，那金额就是需要冻结的金额。如果是借款申请取消，那解冻金额就是金额。
+			// 如果是还款，那解冻金额就是金额，如果是退款，那解冻金额就是未还款金额。
+
+			if (PlatDepositEnum.REFUND.getCode().equals(dto.getChangeType())) {
+				//如果是退款，则变动的金额是未还款金额。
+				dealAmt = repaymentPlans.stream().map(CrRepaymentPlan::getPlanRepayAmt).reduce(BigDecimal::add).orElse(BigDecimal.ZERO);
+			} else if (PlatDepositEnum.BORROW_CANCEL.getCode().equals(dto.getChangeType())) {
+				// 借款申请取消
+				dealAmt = orderLogPay.getFunderPayAmt();
+			}
+			//保证调整金额等于金额*出资比例
+			dealAmt = dealAmt.multiply(rate);
+			//将内部事件类型转换为统一
+			dto.setNoticeType(PlatDepositEnum.caleEnum(dto.getChangeType()));
+
+			// 计算金额
+			command.caleAmt(dto.getChangeType(), dealAmt);
+		}
+
+		command.setNoticeType(dto.getNoticeType());
 		command.setOrderId(dto.getOrderId());
 		CrDepositFunderFlow crDepositFunderFlow = new CrDepositFunderFlow();
 		BeanUtils.copyProperties(command, crDepositFunderFlow);

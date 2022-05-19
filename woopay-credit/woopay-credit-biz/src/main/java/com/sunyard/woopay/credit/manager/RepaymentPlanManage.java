@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
-import com.sunyard.woopay.common.core.constant.enums.credit.DepositTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
@@ -269,7 +269,7 @@ public class RepaymentPlanManage {
 			// 退款触发平台保证金事件
 			depositPlatEventPublisher.publish(DepositDTO.builder()
 					.orderId(iouInfo.getPayOrderNo())
-					.changeType(DepositTypeEnum.REFUND.getCode())
+					.changeType(PlatDepositEnum.REFUND.getCode())
 					.amt(unRepayAmt).build());
 
 			return R.ok();

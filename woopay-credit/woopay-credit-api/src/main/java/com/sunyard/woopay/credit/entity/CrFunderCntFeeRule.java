@@ -53,7 +53,7 @@ public class CrFunderCntFeeRule extends Model<CrFunderCntFeeRule> {
      * 逻辑删除，0未删除，1已删除
      */
     @ApiModelProperty(value="逻辑删除，0未删除，1已删除")
-    private String deleted;
+    private String deletedFlag;
 
     /**
      * 资方编号

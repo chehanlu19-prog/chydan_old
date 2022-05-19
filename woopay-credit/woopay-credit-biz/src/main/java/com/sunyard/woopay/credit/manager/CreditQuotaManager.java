@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
-import com.sunyard.woopay.common.core.constant.enums.credit.DepositTypeEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -755,7 +755,7 @@ public class CreditQuotaManager {
 			// 添加借款申请事件
 			depositPlatEventPublisher.publish(DepositDTO.builder()
 					.orderId(reqDto.getOrderId())
-					.changeType(DepositTypeEnum.BORROW.getCode())
+					.changeType(PlatDepositEnum.BORROW.getCode())
 					.amt(new BigDecimal(reqDto.getBorrowAmt())).build());
 
 			return R.ok();
@@ -923,7 +923,7 @@ public class CreditQuotaManager {
 			// 添加借款申请事件
 			depositPlatEventPublisher.publish(DepositDTO.builder()
 					.orderId(reqDto.getOrderId())
-					.changeType(DepositTypeEnum.BORROW.getCode()).build());
+					.changeType(PlatDepositEnum.BORROW_CANCEL.getCode()).build());
 
 			return R.ok();
 		} catch (Exception e) {
