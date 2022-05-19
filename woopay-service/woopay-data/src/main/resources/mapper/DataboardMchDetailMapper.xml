@@ -87,18 +87,20 @@
 					usable_quota = #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
 				</if>
 			</if>
+			<if test="databoardMchDetail.defaultQuota == null || databoardMchDetail.defaultQuota ==''">
+				<if test="type != null">/*支付*/
+					<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
+						usable_quota = usable_quota - #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
+					</if>
+				</if>
+				<if test="type == null || type == ''">/*还款/退款*/
+					<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
+						usable_quota = usable_quota + #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
+					</if>
+				</if>
+			</if>
 			<if test="databoardMchDetail.invalidTime!=null ">
 				invalid_time = #{databoardMchDetail.invalidTime,jdbcType=DATE},
-			</if>
-			<if test="type='01'">/*支付*/
-				<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
-					usable_quota = usable_quota - #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
-				</if>
-			</if>
-			<if test="type='02'">/*还款/退款*/
-				<if test="databoardMchDetail.usableQuota!=null and databoardMchDetail.usableQuota !=''">
-					usable_quota = usable_quota + #{databoardMchDetail.usableQuota,jdbcType=DECIMAL},
-				</if>
 			</if>
 			UPDATED_TIME = now()
 		</set>

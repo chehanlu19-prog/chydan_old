@@ -290,8 +290,8 @@ public class DataboardManager {
 				BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 			}
 			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
-			databoardMchDetail.setUsableQuota(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//可用余额
-			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),"02");
+			databoardMchDetail.setUsableQuota(repayAmt);//可用余额
+			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
 
 			earlyRepayReqDto.setRepayPlanList(repayPlanLists);
 			log.info("查询订单/还款计划是否提前还款入参{}",earlyRepayReqDto);
@@ -390,7 +390,7 @@ public class DataboardManager {
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
 			databoardMchDetail.setUsableQuota(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//可用余额
-			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),"02");
+			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
 		}catch (Exception e){
 			log.info("退款成功后更新看板数据异常{}",e);
 		}
