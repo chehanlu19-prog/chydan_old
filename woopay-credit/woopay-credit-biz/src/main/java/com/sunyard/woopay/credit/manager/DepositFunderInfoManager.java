@@ -2,11 +2,17 @@ package com.sunyard.woopay.credit.manager;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.fastjson.JSON;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.sunyard.woopay.common.core.util.enums.TradeStatus;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.dto.resp.DepositDownLoadRespDto;
 import com.sunyard.woopay.credit.dto.resp.DepostTotalRespDto;
+import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
+import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +22,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.sql.Wrapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -36,6 +43,9 @@ public class DepositFunderInfoManager {
 
 	@Autowired
 	private CrDepositFunderInfoService crDepositFunderInfoService;
+
+	@Autowired
+	private CrDepositFunderFlowService crDepositFunderFlowService;
 
 	@Autowired
 	private CrDepositFunderFlowMapper depositFunderFlowMapper;
@@ -87,10 +97,7 @@ public class DepositFunderInfoManager {
 			String fileName = URLEncoder.encode(tempfileName, "UTF-8").replaceAll("\\+", "%20");
 			response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
 
-			/*if (StringUtils.isNotEmpty(dto.getFunderName())) {
-				String funderName = dto.getFunderName();
-				dto.setFunderName('%' + funderName + '%');
-			}*/
+
 			LocalDate startDate = dto.getStartDate();
 			LocalDate endDate = dto.getEndDate();
 			if (startDate != null) {
@@ -127,5 +134,35 @@ public class DepositFunderInfoManager {
 	}
 
 
+	public ApiRespContentDto addDepositFlow(CrDepositFunderFlow crDepositFunderFlow) {
+		String funderName = crDepositFunderFlow.getFunderName();
+		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(funderName);
+
+		//WoopayUser woopayUser = SecurityUtils.getUser();
+
+		if (funderInfo != null) {
+
+			BigDecimal usableAmt = funderInfo.getUsableAmt().add(crDepositFunderFlow.getChangeFrozenAmt());
+			BigDecimal frozenAmt = funderInfo.getFrozenAmt().add(crDepositFunderFlow.getChangeFrozenAmt());
+			crDepositFunderFlow.setUsableAmt(usableAmt);
+			crDepositFunderFlow.setFrozenAmt(frozenAmt);
+			crDepositFunderFlow.setFunderId(funderInfo.getFunderId());
+			crDepositFunderFlow.setNoticeType(crDepositFunderFlow.getNoticeType());
+			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
+			crDepositFunderFlow.setOperator("测试");
+			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
+			boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
+			if (save) {
+				funderInfo.setUsableAmt(usableAmt);
+				funderInfo.setFrozenAmt(frozenAmt);
+				boolean b = crDepositFunderInfoService.updateById(funderInfo);
+				if (b) {
+					return new ApiRespContentDto(TradeStatus.TRADE_STATU_SUCCESS.value(), "添加成功");
+				}
+			}
+		}
+		return new ApiRespContentDto(TradeStatus.TRADE_STATU_FAIL.value(), "添加失败");
+
+	}
 
 }
