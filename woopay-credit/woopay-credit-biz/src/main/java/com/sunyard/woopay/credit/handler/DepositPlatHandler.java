@@ -6,6 +6,7 @@ import com.sunyard.woopay.credit.manager.DepositPlatManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
@@ -21,9 +22,15 @@ public class DepositPlatHandler {
 	@Autowired
 	private DepositPlatManager depositPlatManager;
 
-	@TransactionalEventListener(fallbackExecution = true)
+	/**
+	 * 平台保证金变动事件： 在借款申请，借款申请取消，还款，退款 时触发。
+	 *
+	 * @param event
+	 */
+	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
 	public void handleEvent(DepositPlatEvent event) {
 		try {
+			log.info("开始处理保证金变动事件。");
 			DepositDTO dto = (DepositDTO) event.getSource();
 			if (null != dto) {
 				depositPlatManager.saveDepositPlat(dto);

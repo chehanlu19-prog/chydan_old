@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.codingapi.tx.annotation.TxTransaction;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.enums.credit.DepositTypeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.BizDealError;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -19,6 +20,8 @@ import com.sunyard.woopay.credit.entity.CrCustomerOperateLog;
 import com.sunyard.woopay.credit.entity.CrUserCreditInfo;
 import com.sunyard.woopay.credit.entity.CrUserQuotaLog;
 import com.sunyard.woopay.credit.enums.CreditError;
+import com.sunyard.woopay.credit.event.DepositDTO;
+import com.sunyard.woopay.credit.event.DepositPlatEventPublisher;
 import com.sunyard.woopay.credit.mapper.CrUserCreditInfoMapper;
 import com.sunyard.woopay.credit.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -83,14 +86,16 @@ public class CreditQuotaManager {
 
 	@Value("${riskPass.merchantId}")
 	private String riskPassMchId;
+	@Value("${riskPass.amount}")
+	private String riskPassAmount;
+
+	@Autowired
+	private DepositPlatEventPublisher depositPlatEventPublisher;
+
 
 	public CreditQuotaManager(CrUserCreditInfoService crUserCreditInfoService) {
 		this.crUserCreditInfoService = crUserCreditInfoService;
 	}
-
-	@Value("${riskPass.amount}")
-	private String riskPassAmount;
-
 
 	/**
 	 * 用户授信信息查询
@@ -746,6 +751,13 @@ public class CreditQuotaManager {
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				throw new CreditException(CreditError.BORROW_APPLY_FAILD);
 			}
+
+			// 添加借款申请事件
+			depositPlatEventPublisher.publish(DepositDTO.builder()
+					.orderId(reqDto.getOrderId())
+					.changeType(DepositTypeEnum.BORROW.getCode())
+					.amt(new BigDecimal(reqDto.getBorrowAmt())).build());
+
 			return R.ok();
 		} catch (Exception e) {
 			log.error("向资方申请放款异常", e);
@@ -892,7 +904,8 @@ public class CreditQuotaManager {
 	 * 借款申请取消通知
 	 * @return
 	 */
-	public R borrowCancel(CustBorrowCancelReqDto reqDto){
+	@Transactional(rollbackFor = {Exception.class})
+	public R borrowCancel(CustBorrowCancelReqDto reqDto) {
 		try {
 			log.info("开始借款申请取消通知：{}",reqDto);
 			log.info("借款申请取消通知入参：{}",reqDto.getOrderId());
@@ -905,6 +918,13 @@ public class CreditQuotaManager {
 			if(null == resultRespDto || "F".equals(resultRespDto.getResult())){
 				throw new CreditException(CreditError.NOTIFY_FUNDER_FAILD);
 			}
+
+
+			// 添加借款申请事件
+			depositPlatEventPublisher.publish(DepositDTO.builder()
+					.orderId(reqDto.getOrderId())
+					.changeType(DepositTypeEnum.BORROW.getCode()).build());
+
 			return R.ok();
 		} catch (Exception e) {
 			log.info("借款申请取消通知失败",e);

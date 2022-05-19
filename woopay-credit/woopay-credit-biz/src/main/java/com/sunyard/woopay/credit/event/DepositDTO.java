@@ -15,12 +15,26 @@ import java.math.BigDecimal;
 @Builder
 public class DepositDTO {
 
-	//订单id
+	/**
+	 * 订单id
+	 */
 	private String orderId;
 	/**
-	 * 类型：00-借款请求，01-借款取消，02-还款， 03-退款
+	 * 类型：00-借款请求，01-借款取消，02-还款， 03-退款：
+	 * DepositTypeEnum
 	 */
 	private String changeType;
-	// 涉及金额
+	/**
+	 * 金额
+	 */
 	private BigDecimal amt;
+
+	public DepositDTO build(String orderId, String changeType, BigDecimal amt) {
+		return DepositDTO.builder()
+				.orderId(orderId)
+				.changeType(changeType)
+				.amt(amt)
+				.build();
+	}
+
 }
