@@ -26,14 +26,13 @@ import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.dto.resp.RePayOrderQueryInfoRespDto;
 import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author ：hwx
@@ -112,13 +111,21 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         }
         List<OrderLogPay> repayList=listResult.getData();
         log.info("【处理单笔还款订单--成功】------查询还款订单列表回参{}",repayList);
-
+        //TODO 处理同一订单下，多期逾期重复订单
+        Set<OrderSetData> setOrder=new HashSet<>();
         for(OrderLogPay  orderLogPayInfo:repayList){
-            if(!orderLogPayInfo.getOrderId().equals(orderId)){//判断为子单
+            OrderSetData orderSetData=new OrderSetData();
+            orderSetData.setOrderId(orderLogPayInfo.getOrderId());
+            orderSetData.setRepayOriOrderId(orderLogPayInfo.getRepayOriOrderId());
+            setOrder.add(orderSetData);
+        }
+
+        for(OrderSetData  set:setOrder){
+            if(!set.getOrderId().equals(orderId)){//判断为子单
                 //REPAY_ORI_ORDER_ID 查询关联的订单信息
                 //查询订单信息
                 PayOrderQueryReqDto payOrderQueryReqDto = new PayOrderQueryReqDto();
-                payOrderQueryReqDto.setOrderId(orderLogPayInfo.getRepayOriOrderId());
+                payOrderQueryReqDto.setOrderId(set.getRepayOriOrderId());
                 R orderQueryResault = woopayOrderFeign.payOrderQueryInfo(payOrderQueryReqDto);
                 if (orderQueryResault.isFail()) {
                     //TODO 返回值处理
@@ -244,7 +251,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
             throw  new OrderPayDealException(BizDealError.CREDIT_SERVICE_ERROR);
         }
         PaymentPlanRespDto respDtos = ConvertUtils.convertData(result.getBizContent(), PaymentPlanRespDto.class);
-        List<com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
+        List<RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
         log.info("还款计划{}"+repayList);
         //还款计划列表
         if(null != repayList && repayList.size() > 0){
@@ -273,4 +280,11 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
         return repayPlanDtos;
     }
 
+}
+
+@Data
+class OrderSetData{
+    private String orderId;
+
+    private String repayOriOrderId;
 }
