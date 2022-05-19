@@ -60,9 +60,11 @@
 		<set>
 			<if test="dataFinanceControl.loanTotalAmt!=null and dataFinanceControl.loanTotalAmt !=''">
 				loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
 			</if>
 			<if test="dataFinanceControl.returnTotalAmt!=null and dataFinanceControl.returnTotalAmt !=''">
 				return_total_amt = return_total_amt + #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
+				onloan_total_amt = onloan_total_amt - #{dataFinanceControl.returnTotalAmt,jdbcType=DECIMAL},
 			</if>
 			<if test="dataFinanceControl.onloanTotalAmt!=null and dataFinanceControl.onloanTotalAmt !=''">
 				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.onloanTotalAmt,jdbcType=DECIMAL},

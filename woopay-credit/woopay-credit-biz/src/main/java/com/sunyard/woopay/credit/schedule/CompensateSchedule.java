@@ -262,7 +262,7 @@ public class CompensateSchedule {
 		try {
 			log.info("逾期跑批后更新数据看板");
 			//查询当日逾期订单数
-			List<CollectionPo> todayOvdOrderList = crRepaymentPlanService.todayOvdOrder(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+			List<CollectionPo> todayOvdOrderList = crRepaymentPlanService.todayOvdOrder(LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
 			if (todayOvdOrderList.isEmpty()) {
 				log.info("无当日在逾期状态订单");
 				return;

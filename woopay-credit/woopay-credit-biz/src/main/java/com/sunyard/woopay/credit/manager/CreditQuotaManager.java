@@ -668,24 +668,23 @@ public class CreditQuotaManager {
 				}
 			}
 			crUserQuotaLogService.saveBatch(userQuotaLogList);
-
-			//todo 更新商户资产看板
-			DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();//更新看板数据请求Dto
-			List<DataboardMchDetail> mchDetailList = new ArrayList<>();
-			DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
-			QueryWrapper qw = new QueryWrapper();
-			qw.eq("type","M");
-			qw.eq("merchant_id",quotaLogReqDto.getMerchantId());
-			CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(qw);
-			databoardMchDetail.setMerchantId(quotaLogReqDto.getMerchantId());
-			databoardMchDetail.setUsableQuota(crUserCreditInfo.getUsableQuota());
-			databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());
-			databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());
-			mchDetailList.add(databoardMchDetail);
-			updateReqDto.setDataboardMchDetail(mchDetailList);
-			//更新看板数据
-			log.info("更新看板数据入参{}",updateReqDto);
-			woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
+//			//todo 更新商户资产看板
+//			DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();//更新看板数据请求Dto
+//			List<DataboardMchDetail> mchDetailList = new ArrayList<>();
+//			DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
+//			QueryWrapper qw = new QueryWrapper();
+//			qw.eq("type","M");
+//			qw.eq("merchant_id",quotaLogReqDto.getMerchantId());
+//			CrUserCreditInfo crUserCreditInfo = crUserCreditInfoService.getOne(qw);
+//			databoardMchDetail.setMerchantId(quotaLogReqDto.getMerchantId());
+//			databoardMchDetail.setUsableQuota(crUserCreditInfo.getUsableQuota());
+//			databoardMchDetail.setDefaultQuota(crUserCreditInfo.getDefaultQuota());
+//			databoardMchDetail.setInvalidTime(crUserCreditInfo.getInvalidTime());
+//			mchDetailList.add(databoardMchDetail);
+//			updateReqDto.setDataboardMchDetail(mchDetailList);
+//			//更新看板数据
+//			log.info("更新看板数据入参{}",updateReqDto);
+//			woopayOrderFeign.saveDataBoard(updateReqDto, SecurityConstants.FROM_IN);
 			return R.ok();
 		} catch (Exception e) {
 			log.error("保存额度变更日志失败！！", e);

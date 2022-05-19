@@ -96,7 +96,7 @@
     	select count(distinct r.pay_order_id) orderNum, count(distinct r.customer_id) custNum, r.funder_id funderId,sum(r.plan_repay_amt) planRepayAmt
     	from cr_repayment_plan r,cr_iou_info o where r.repay_status = '4' and  o.iou_id = r.iou_id
 		<if test="nowDate != null and !(nowDate).equals('')">
-			and DATE_FORMAT(r.UPDATED_TIME, '%Y%m%d')  = #{nowDate}
+			and r.plan_repay_date  = #{nowDate}
 		</if>
 		<if test="merchantId != null and !(merchantId).equals('')">
 			and o.merchant_id != #{merchantId}

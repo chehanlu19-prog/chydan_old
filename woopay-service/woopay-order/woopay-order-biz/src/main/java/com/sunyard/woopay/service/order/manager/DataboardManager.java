@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.order.manager;
 
-import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -24,15 +23,12 @@ import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.MchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.service.*;
-import com.xxl.job.core.context.XxlJobHelper;
-import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -212,7 +208,8 @@ public class DataboardManager {
 				}
 				//TODO 更新商户明细看板
 				databoardMchDetail.setMchDetailDate(LocalDateTime.now());
-				databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				databoardMchDetail.setUsableQuota(orderLogPay.getFunderPayAmt());
+				databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),"01");
 			}
 			//TODO 更新累计看板
 			databoardCusum.setCusumDate(LocalDateTime.now());
@@ -259,7 +256,7 @@ public class DataboardManager {
 				if(!whiteListFlag){
 					return;
 				}
-
+				databoardMchDetail.setMerchantId(orderLogPay.getMerchantId());
 				if(orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 					log.info("该订单为父订单");
 					databoardTrx.setBalpmtOrderNum(1);//尾款订单数
@@ -286,6 +283,16 @@ public class DataboardManager {
 				financeControlSum.setFunderId(orderLogPay.getFunderId());
 				repayAmt = repayAmt.add(orderLogPay.getOrderSumAmt());
 			}
+			//更新商户交易看板
+			MchDetailRespDto mchDetailExist = mchDetailExist(databoardMchDetail.getMerchantId());
+			log.info("查询商户费率出参：{}",mchDetailExist);
+			if(null != mchDetailExist){
+				BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
+			}
+			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
+			databoardMchDetail.setUsableQuota(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//可用余额
+			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),"02");
+
 			earlyRepayReqDto.setRepayPlanList(repayPlanLists);
 			log.info("查询订单/还款计划是否提前还款入参{}",earlyRepayReqDto);
 			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto,SecurityConstants.FROM_IN);
@@ -367,8 +374,6 @@ public class DataboardManager {
 					databoardMchDetail.setRefundTotalAmt(logRefund.getOrderSumAmt());//商户退款金额
 					databoardMchDetail.setRefundOrderNum(1);//商户退款订单数
 					databoardMchDetail.setMerchantId(logRefund.getMerchantId());//商户编号
-					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
-					databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					continue;
 				}
 				if(RefundTypeEnum.PAY.getCode().equals(logRefund.getRefundType())){//退支付
@@ -377,19 +382,22 @@ public class DataboardManager {
 					repayAmt = repayAmt.add(logRefund.getOrderShRefundAmt());
 				}
 			}
-			databoardTrx.setBalpmtRefundAmt(repayAmt);//尾款退款总金额
+			databoardTrx.setBalpmtRefundAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//尾款退款总金额
 			databoardTrx.setTrxDate(LocalDateTime.now());
 			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-			financeControl.setReturnTotalAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
+			financeControl.setReturnTotalAmt(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//资方退款总金额
 			financeControl.setFinanceControlDate(LocalDateTime.now());
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
+			databoardMchDetail.setUsableQuota(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//可用余额
+			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),"02");
 		}catch (Exception e){
 			log.info("退款成功后更新看板数据异常{}",e);
 		}
 	}
 
 	/**
-	 * 逾期跑批后更新看板数据
+	 * 更新看板数据
 	 */
 	public R saveOrUpdateDataBoard(DataboradUpdateReqDto req){
 		try {
@@ -408,7 +416,7 @@ public class DataboardManager {
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
 					mchDetail.setMchDetailDate(LocalDateTime.now());
-					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
 				}
 			}
 			if(null != req.getFinanceControlList() && !req.getFinanceControlList().isEmpty()){
