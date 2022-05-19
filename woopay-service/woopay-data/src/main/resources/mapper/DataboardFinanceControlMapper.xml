@@ -106,7 +106,8 @@
         <result property="financeControlDate" column="finance_control_date"/>
     </resultMap>
 	<select id="queryFinanceControl" resultMap="queryMap">
-		select var.*,ROUND(c.cusum_earlyclear_num/c.cusum_order_num,4) as cusumEarlyclearRate,ROUND(var.today_earlyclear_num/c.cusum_order_num,4) as earlyclearRate from(select
+		select var.*,IFNULL(ROUND(c.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
+		       IFNULL(ROUND(var.today_earlyclear_num/c.cusum_order_num,4),'0') as earlyclearRate from(select
 		d.funder_id,d.funder_name,d.loan_total_amt,d.return_total_amt,d.onloan_total_amt
 		as onLoanAmt,d.prepay_order_num,d.prepay_cust_num,d.today_earlyclear_num,
 		d.ovd_order_num,d.ovd_cust_num,d.ovd_total_amt,d.ovd_repay_order_num,d.ovd_repay_cust_num,d.ovd_repay_amt,d.finance_control_date
