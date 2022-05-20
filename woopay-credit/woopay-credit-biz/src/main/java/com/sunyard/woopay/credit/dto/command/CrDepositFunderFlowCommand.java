@@ -17,7 +17,10 @@
 
 package com.sunyard.woopay.credit.dto.command;
 
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
+import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.event.DepositDTO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -106,6 +109,23 @@ public class CrDepositFunderFlowCommand {
 	 * 备注
 	 */
 	private String remark;
+
+
+	public void init(CrDepositFunderInfo info, DepositDTO dto) {
+		this.setChangedTime(LocalDateTime.now());
+		this.setOperator(OrganTypeEnum.PLATFORM.getType());
+		this.setUsableAmt(info.getUsableAmt());
+		this.setFrozenAmt(info.getFrozenAmt());
+		this.setNoticeType(dto.getNoticeType());
+		this.setDepositRatio(dto.getDepositRatio());
+		this.setChangeUsableAmt(dto.getChangeUsableAmt());
+		this.setChangeFrozenAmt(dto.getChangeFrozenAmt());
+		this.setRepayPlanList(dto.getRepaymentPlan());
+		this.setOrderId(dto.getOrderId());
+		this.setFunderId(dto.getFunderId());
+		this.setFunderName(dto.getFunderName());
+
+	}
 
 
 	/**

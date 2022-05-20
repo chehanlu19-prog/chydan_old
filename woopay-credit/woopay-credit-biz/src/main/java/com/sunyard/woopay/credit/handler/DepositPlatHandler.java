@@ -6,7 +6,6 @@ import com.sunyard.woopay.credit.manager.DepositPlatManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
@@ -27,23 +26,10 @@ public class DepositPlatHandler {
 	 *
 	 * @param event
 	 */
-	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+	@TransactionalEventListener(fallbackExecution = true)
 	public void handleEvent(DepositPlatEvent event) {
 		try {
 			log.info("开始处理保证金变动事件。");
-			DepositDTO dto = (DepositDTO) event.getSource();
-			if (null != dto) {
-				depositPlatManager.saveDepositPlat(dto);
-			}
-		} catch (Exception e) {
-			log.info("记录平台保证金异常：{}", e.getMessage());
-		}
-	}
-
-	@TransactionalEventListener(fallbackExecution = true)
-	public void handleEventNoTx(DepositPlatEvent event) {
-		try {
-			log.info("开始处理保证金变动事件(不带事务)。");
 			DepositDTO dto = (DepositDTO) event.getSource();
 			if (null != dto) {
 				depositPlatManager.saveDepositPlat(dto);

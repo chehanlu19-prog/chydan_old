@@ -1,7 +1,9 @@
 package com.sunyard.woopay.credit.event;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -14,6 +16,8 @@ import java.util.List;
  */
 @Data
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class DepositDTO {
 
 	/**
@@ -30,6 +34,11 @@ public class DepositDTO {
 	 * 通知类型，1-冻结 2-逾期抵扣 3-收买撤销抵扣 4-解冻 5-充值 6-收买撤销解冻'
 	 */
 	private String noticeType;
+
+	private BigDecimal usableAmt;
+
+	private BigDecimal frozenAmt;
+
 	/**
 	 * 可用余额变动的金额，带负号表示减少，无符号表示增多
 	 */
@@ -48,5 +57,9 @@ public class DepositDTO {
 	private List<String> repaymentPlan;
 
 
+	private BigDecimal depositRatio;
 
+	private String funderId;
+
+	private String funderName;
 }

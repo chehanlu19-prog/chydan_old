@@ -1,20 +1,20 @@
 package com.sunyard.woopay.credit.manager;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
+import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.dto.command.CrDepositFunderFlowCommand;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
-import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.credit.service.CrFunderCntFeeRuleService;
-import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
@@ -27,9 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * @version 1.0
@@ -52,8 +50,7 @@ public class DepositPlatManager {
 	private WoopayOrderFeign woopayOrderFeign;
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
-	@Autowired
-	private CrRepaymentPlanService crRepaymentPlanService;
+
 	@Autowired
 	private CrFunderCntFeeRuleService crFunderCntFeeRuleService;
 
@@ -66,137 +63,138 @@ public class DepositPlatManager {
 	 */
 	@Transactional(rollbackFor = Exception.class)
 	public void saveDepositPlat(DepositDTO dto) {
-		log.info("平台保证金变动记录：订单{}执行{}操作", dto.getOrderId(), dto.getChangeType());
+		log.info("平台保证金变动记录入参:{}", JSONObject.toJSONString(dto));
+
+		PayOrderQueryInfoRespDto orderLogPay = null;
+		// 获取到那个资方：如果是内部调用。则从订单中获取
+		if (StringUtils.isNotEmpty(dto.getOrderId())) {
+			PayOrderQueryReqDto orderDto = new PayOrderQueryReqDto();
+			orderDto.setOrderId(dto.getOrderId());
+			R r = woopayOrderFeign.payOrderQueryInfo(orderDto);
+			if (r.isFail()) {
+				log.info("订单：{}不存在", dto.getOrderId());
+				return;
+			}
+			orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
+			if (orderLogPay == null) {
+				log.info("订单：{}不存在", dto.getOrderId());
+				return;
+			}
+			dto.setFunderId(orderLogPay.getFunderId());
+			dto.setFunderName(orderLogPay.getFunderName());
+		}
+
+		if (StringUtils.isEmpty(dto.getFunderName())) {
+			CoreOrganInfo organInfo = queryFunderInfo(dto.getFunderId());
+			dto.setFunderName(organInfo != null ? organInfo.getName() : null);
+		}
+
 		// 先查询出平台的可用余额和冻结余额。
 		CrDepositFunderInfo depositFunderInfo = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
-				.eq(CrDepositFunderInfo::getOperator, "P").last(LIMIT));
+				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
+				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()).last(LIMIT));
 		if (depositFunderInfo == null) {
 			// 如果平台保证金为空，则插入一条数据，根据资方的保证金信息插入。
-			CrDepositFunderInfo depositPlat = saveInfo();
+			CrDepositFunderInfo depositPlat = saveInfo(dto);
 			if (null == depositPlat) {
 				return;
 			}
 			depositFunderInfo = new CrDepositFunderInfo();
 			BeanUtils.copyProperties(depositPlat, depositFunderInfo);
 		}
-		PayOrderQueryReqDto orderDto = new PayOrderQueryReqDto();
-		orderDto.setOrderId(dto.getOrderId());
-		R r = woopayOrderFeign.payOrderQueryInfo(orderDto);
-		if (r.isFail()) {
-			log.info("订单：{}不存在", dto.getOrderId());
-			return;
-		}
-		PayOrderQueryInfoRespDto orderLogPay = ConvertUtils.convertData(r.getData(), PayOrderQueryInfoRespDto.class);
-		if (orderLogPay == null) {
-			log.info("订单：{}不存在", dto.getOrderId());
-			return;
-		}
-		CrDepositFunderFlowCommand command = new CrDepositFunderFlowCommand();
-		command.setFunderId(orderLogPay.getFunderId());
-		command.setFunderName(orderLogPay.getFunderName());
-		command.setChangedTime(LocalDateTime.now());
-		command.setOperator("P");
-		// 出资比例
-		CrFunderCntFeeRule one = crFunderCntFeeRuleService.getOne(Wrappers.lambdaQuery(CrFunderCntFeeRule.class)
-				.eq(CrFunderCntFeeRule::getFunderId, orderLogPay.getFunderId())
-				.eq(CrFunderCntFeeRule::getDeletedFlag, "0")
-				.last(LIMIT));
-		BigDecimal rate = new BigDecimal("1");
-		if (one != null) {
-			rate = one.getDepositRatio();
-		}
-		command.setDepositRatio(rate);
 
-		command.setUsableAmt(depositFunderInfo.getUsableAmt());
-		command.setFrozenAmt(depositFunderInfo.getFrozenAmt());
-
-		BigDecimal dealAmt = dto.getAmt();
-		// 如果是内部事件，则需要计算出资比例
 		if (StringUtils.isNotEmpty(dto.getChangeType())) {
-			innerDeal(dto, orderLogPay, command, rate, dealAmt);
+			dto.setNoticeType(PlatDepositEnum.caleEnum(dto.getChangeType()));
 		}
 
-		// 传递过来的信息
-		if (dto.getRepaymentPlan() != null) {
-			command.setRepayPlanList(dto.getRepaymentPlan());
+		CrDepositFunderFlowCommand command = new CrDepositFunderFlowCommand();
+		command.init(depositFunderInfo, dto);
+
+		// 如果是内部事件，则需要计算出资比例
+		if (StringUtils.isNotEmpty(dto.getChangeType()) && orderLogPay != null) {
+			dealType(dto, command, orderLogPay);
 		}
-		command.setNoticeType(dto.getNoticeType());
-		command.setOrderId(dto.getOrderId());
+
 		CrDepositFunderFlow crDepositFunderFlow = new CrDepositFunderFlow();
 		BeanUtils.copyProperties(command, crDepositFunderFlow);
 		depositFunderFlowService.save(crDepositFunderFlow);
 
+		BigDecimal totalAmt = command.getUsableAmt().add(command.getFrozenAmt())
+				.add(command.getChangeUsableAmt()).add(command.getChangeFrozenAmt());
+		log.info("资方：{}保证金可用余额：{}，冻结余额：{},可用变更金额：{},冻结变更金额：{},", command.getFunderId(), command.getUsableAmt(), command.getFrozenAmt(),
+				command.getChangeUsableAmt(), command.getChangeFrozenAmt());
 		// 修改保证金余额
 		depositFunderInfoService.update(Wrappers.lambdaUpdate(CrDepositFunderInfo.class)
 				.set(CrDepositFunderInfo::getUsableAmt, command.getUsableAmt())
 				.set(CrDepositFunderInfo::getFrozenAmt, command.getFrozenAmt())
-				.eq(CrDepositFunderInfo::getOperator, "P"));
+				.set(CrDepositFunderInfo::getTotalAmt, totalAmt)
+				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
+				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()));
 
-	}
-
-	private void innerDeal(DepositDTO dto, PayOrderQueryInfoRespDto orderLogPay, CrDepositFunderFlowCommand command, BigDecimal rate, BigDecimal dealAmt) {
-		//处理金额：如果是借款申请，那金额就是需要冻结的金额。如果是借款申请取消，那解冻金额就是金额。
-		// 如果是还款，那解冻金额就是金额，如果是退款，那解冻金额就是未还款金额。
-		switch (PlatDepositEnum.get(dto.getChangeType())) {
-			case BORROW:
-				List<CrRepaymentPlan> repaymentPlans = getRepayPlan(dto.getOrderId());
-				command.setRepayPlanList(repaymentPlans.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
-				break;
-			case BORROW_CANCEL:
-				// 借款申请取消
-				dealAmt = orderLogPay.getFunderPayAmt();
-				break;
-			default:
-				break;
-		}
-		//保证调整金额等于金额*出资比例
-		dealAmt = dealAmt.multiply(rate);
-		//将内部事件类型转换为统一
-		dto.setNoticeType(PlatDepositEnum.caleEnum(dto.getChangeType()));
-		// 计算金额
-		command.caleAmt(dto.getChangeType(), dealAmt);
 	}
 
 	/**
-	 * 获取还款计划
+	 * 处理内部调用
 	 *
-	 * @param orderId
+	 * @param dto
+	 * @param command
+	 * @param orderLogPay
 	 * @return
 	 */
-	public List<CrRepaymentPlan> getRepayPlan(String orderId) {
-		CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
-		crRepaymentPlan.setPayOrderId(orderId);
-		crRepaymentPlan.setRepayStatus("0");
-		//查询还款计划
-		return crRepaymentPlanService.repaymentPlanQuery(crRepaymentPlan);
+	private void dealType(DepositDTO dto, CrDepositFunderFlowCommand command, PayOrderQueryInfoRespDto orderLogPay) {
+		BigDecimal dealAmt = dto.getAmt();
+		// 出资比例
+		CrFunderCntFeeRule one = crFunderCntFeeRuleService.getOne(Wrappers.lambdaQuery(CrFunderCntFeeRule.class)
+				.eq(CrFunderCntFeeRule::getFunderId, orderLogPay.getFunderId())
+				.eq(CrFunderCntFeeRule::getDeletedFlag, "0").last(LIMIT));
+		// 如果比例为空，则默认1
+		BigDecimal rate = one == null ? new BigDecimal("1") : one.getDepositRatio();
+		command.setDepositRatio(rate);
+
+		if (PlatDepositEnum.BORROW_CANCEL.getCode().equals(dto.getChangeType())) {
+			// 如果是借款申请取消，是没有金额的，所以需要获取到资方垫付金额
+			dealAmt = orderLogPay.getFunderPayAmt();
+		}
+		//保证调整金额等于金额*出资比例
+		dealAmt = dealAmt.multiply(rate);
+		// 计算金额:设置可用和冻结金额
+		command.caleAmt(dto.getChangeType(), dealAmt);
+
 	}
 
-
-	public CrDepositFunderInfo saveInfo() {
+	public CrDepositFunderInfo saveInfo(DepositDTO dto) {
 		// 插入一条记录。数据铺底方式,查询出资方的保证金金额。
 		CrDepositFunderInfo info = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
-				.eq(CrDepositFunderInfo::getOperator, "F").last(LIMIT));
+				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType())
+				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()).last(LIMIT));
 		if (info == null) {
 			// 如果连资方的信息都没有，那就记录不了
 			log.info("资方信息都没有，不记录平台保证金信息。");
 			return null;
 		}
-		CoreOrganInfo organInfo = queryFunderInfo();
 		CrDepositFunderInfo var1 = new CrDepositFunderInfo();
-		var1.setFunderId(organInfo != null ? organInfo.getOrganId() : null);
-		var1.setFunderName(organInfo != null ? organInfo.getName() : null);
-		var1.setTotalAmt(info.getTotalAmt());
-		var1.setUsableAmt(info.getUsableAmt());
-		var1.setFrozenAmt(info.getFrozenAmt());
-		var1.setOperator("P");
+		var1.setFunderId(dto.getFunderId());
+		var1.setFunderName(dto.getFunderName());
+		if (dto.getUsableAmt() != null && BigDecimal.ZERO.compareTo(dto.getUsableAmt()) < 0) {
+			var1.setTotalAmt(dto.getUsableAmt().add(dto.getFrozenAmt()));
+			var1.setUsableAmt(dto.getUsableAmt());
+			var1.setFrozenAmt(dto.getFrozenAmt());
+		} else {
+			var1.setTotalAmt(info.getTotalAmt());
+			var1.setUsableAmt(info.getUsableAmt());
+			var1.setFrozenAmt(info.getFrozenAmt());
+		}
+
+		var1.setOperator(OrganTypeEnum.PLATFORM.getType());
 		depositFunderInfoService.save(var1);
 		return var1;
 	}
 
 
-	private CoreOrganInfo queryFunderInfo() {
+	private CoreOrganInfo queryFunderInfo(String funderId) {
 		OrganInfoQueryDto dto = new OrganInfoQueryDto();
-		dto.setType("P");
+		dto.setType(OrganTypeEnum.FUNDER.getType());
+		dto.setOrganId(funderId);
 		R<List<CoreOrganInfo>> r = coreFeign.queryOrgInfoListByCondition(SecurityConstants.FROM_IN, dto);
 		if (r.isSuccess() && CollectionUtils.isNotEmpty(r.getData())) {
 			return r.getData().stream().findFirst().orElse(null);
