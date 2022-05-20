@@ -54,4 +54,10 @@ public interface CoreOrganInfoService extends IService<CoreOrganInfo> {
 	CoreOrganInfo queryOrgInfo(CoreOrganInfo coreOrganInfo);
 
     List<CoreOrganInfo> queryOrgInfoListByCondition(CoreOrganInfo coreOrganInfo);
+
+	/**
+	 * 查询所有资方信息
+	 * @return
+	 */
+	List<CoreOrganInfo> queryAllFunderInfo();
 }

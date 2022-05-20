@@ -19,7 +19,9 @@ package com.sunyard.woopay.service.core.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.service.CoreOrganInfoService;
@@ -175,6 +177,18 @@ public class CoreOrganInfoController {
 	@ApiOperation(value = "获取机构下拉列表数据-平台使用", notes = "获取机构下拉列表数据-平台使用")
 	public R selectDicAll() {
 		return R.ok(coreOrganInfoService.selectDicAll());
+	}
+
+	/**
+	 * 查询所有-有用的--资方的信息
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "分页查询", notes = "分页查询")
+	@GetMapping("/funder" )
+	//@PreAuthorize("@pms.hasPermission('core_funderorganinfo_view')" )
+	public Rresult getFundersInfo() {
+		return Rresult.ok(coreOrganInfoService.queryAllFunderInfo(),"查询成功");
 	}
 
 }
