@@ -183,10 +183,9 @@ public class CoreOrganInfoController {
 	 * 查询所有-有用的--资方的信息
 	 * @return
 	 */
-	@Inner(value = false)
 	@ApiOperation(value = "分页查询", notes = "分页查询")
 	@GetMapping("/funder" )
-	//@PreAuthorize("@pms.hasPermission('core_funderorganinfo_view')" )
+	@PreAuthorize("@pms.hasPermission('core_funderorganinfo_view')" )
 	public Rresult getFundersInfo() {
 		return Rresult.ok(coreOrganInfoService.queryAllFunderInfo(),"查询成功");
 	}

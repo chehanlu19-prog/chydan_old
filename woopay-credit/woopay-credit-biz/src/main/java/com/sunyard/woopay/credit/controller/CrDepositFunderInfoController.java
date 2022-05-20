@@ -145,8 +145,7 @@ public class CrDepositFunderInfoController {
 	 *
 	 * @return
 	 */
-	@Inner(value = false)
-	//@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
+	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderStatistics")
 	public Rresult queryAll() {
 
@@ -159,8 +158,7 @@ public class CrDepositFunderInfoController {
 	 * @return
 	 */
 
-	@Inner(value = false)
-	//@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
+	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderTotal")
 	public Rresult queryDepositAll() {
 		return Rresult.ok(depositFunderInfoManager.queryTotalDeposit(), "查询成功");

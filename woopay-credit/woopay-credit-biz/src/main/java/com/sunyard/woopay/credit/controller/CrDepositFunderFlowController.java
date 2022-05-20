@@ -90,10 +90,9 @@ public class CrDepositFunderFlowController {
 	 * @param crDepositFunderFlow 保证金资方流水表
 	 * @return R
 	 */
-	@Inner(value = false)
 	@ApiOperation(value = "新增保证金资方流水表", notes = "新增保证金资方流水表")
 	@PostMapping("/add")
-	//@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_add')")
+	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_add')")
 	public Rresult save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
 		return Rresult.ok(depositFunderInfoManager.addDepositFlow(crDepositFunderFlow));
 	}
@@ -117,9 +116,8 @@ public class CrDepositFunderFlowController {
 	 * @param id id
 	 * @return R
 	 */
-	@Inner(value = false)
 	@ApiOperation(value = "通过id删除保证金资方流水表", notes = "通过id删除保证金资方流水表")
-	//@DeleteMapping("/{id}")
+	@DeleteMapping("/{id}")
 	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_del')")
 	public Rresult removeById(@PathVariable Long id) {
 		return Rresult.ok(crDepositFunderFlowService.loginDelete(id));
@@ -132,9 +130,8 @@ public class CrDepositFunderFlowController {
 	 * @param dto
 	 * @param response
 	 */
-	@Inner(value = false)
 	@GetMapping("/export")
-	//@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
+	@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
 	public void download(DepositPageReqDto dto, HttpServletResponse response) {
 		log.info("保证金流水下载,参数:{}", dto);
 		depositFunderInfoManager.depositDownload(dto, response);
@@ -146,9 +143,8 @@ public class CrDepositFunderFlowController {
 	 * @param dto
 	 * @return
 	 */
-	@Inner(value = false)
 	@PostMapping("/pageList")
-	//@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_view')")
+	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderflow_view')")
 	public Rresult queryPageList(@RequestBody DepositPageReqDto dto) {
 		log.info("保证金流水表分页查询,参数:{}", dto);
 		return Rresult.ok(crDepositFunderFlowService.queryPageList(new Page(Long.parseLong(dto.getCurrent()), Long.parseLong(dto.getSize())), dto), "查询成功");
