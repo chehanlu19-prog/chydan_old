@@ -135,8 +135,7 @@ public class DepositFunderInfoManager {
 
 
 	public ApiRespContentDto addDepositFlow(CrDepositFunderFlow crDepositFunderFlow) {
-		String funderName = crDepositFunderFlow.getFunderName();
-		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(funderName);
+		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderName());
 
 		WoopayUser woopayUser = SecurityUtils.getUser();
 
@@ -150,7 +149,16 @@ public class DepositFunderInfoManager {
 			crDepositFunderFlow.setNoticeType(crDepositFunderFlow.getNoticeType());
 			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
 			crDepositFunderFlow.setUpdatedTime(LocalDateTime.now());
-			crDepositFunderFlow.setOperator(woopayUser.getUsername());
+			//todo
+			if (woopayUser != null) {
+				if (woopayUser.getUsername() != null) {
+
+					crDepositFunderFlow.setOperator(woopayUser.getUsername());
+				} else {
+					crDepositFunderFlow.setOperator("test");
+				}
+			}
+
 			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
 			boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 			if (save) {
