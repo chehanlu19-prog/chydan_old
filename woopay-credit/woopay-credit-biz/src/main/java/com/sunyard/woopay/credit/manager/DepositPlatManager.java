@@ -57,7 +57,9 @@ public class DepositPlatManager {
 	/**
 	 * 增加平台保证金变动信息
 	 *
-	 * @param dto: 如果是资方调用，则设置noticeType属性。
+	 * @param dto: 如果是资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性,
+	 *             order 可选属性;
+	 *             <p>
 	 *             如果是内部调用，则设置changeType属性，因为要对金额做处理。
 	 * @return
 	 */
