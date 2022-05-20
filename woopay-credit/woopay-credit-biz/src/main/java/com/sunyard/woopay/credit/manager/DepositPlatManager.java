@@ -24,6 +24,7 @@ import com.sunyard.woopay.service.order.feign.WoopayOrderFeign;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -68,6 +69,7 @@ public class DepositPlatManager {
 	 *             如果是内部调用，则设置changeType属性，因为要对金额做处理。
 	 * @return
 	 */
+	@Transactional(rollbackFor = Exception.class)
 	public void saveDepositPlat(DepositDTO dto) {
 		log.info("平台保证金变动记录：订单{}执行{}操作", dto.getOrderId(), dto.getChangeType());
 		// 先查询出平台的可用余额和冻结余额。
@@ -84,7 +86,7 @@ public class DepositPlatManager {
 		}
 		PayOrderQueryReqDto orderDto = new PayOrderQueryReqDto();
 		orderDto.setOrderId(dto.getOrderId());
-		R r = woopayOrderFeign.payOrderQuery(orderDto);
+		R r = woopayOrderFeign.payOrderQueryInfo(orderDto);
 		if (r.isFail()) {
 			log.info("订单：{}不存在", dto.getOrderId());
 			return;
@@ -149,10 +151,10 @@ public class DepositPlatManager {
 		depositFunderFlowService.save(crDepositFunderFlow);
 
 		// 修改保证金余额
-		depositFunderInfo.setUsableAmt(command.getUsableAmt());
-		depositFunderInfo.setFrozenAmt(command.getFrozenAmt());
-
-		depositFunderInfoService.updateById(depositFunderInfo);
+		depositFunderInfoService.update(Wrappers.lambdaUpdate(CrDepositFunderInfo.class)
+				.set(CrDepositFunderInfo::getUsableAmt, command.getUsableAmt())
+				.set(CrDepositFunderInfo::getFrozenAmt, command.getFrozenAmt())
+				.eq(CrDepositFunderInfo::getOperator, "P"));
 
 	}
 
@@ -162,7 +164,7 @@ public class DepositPlatManager {
 	 * @param orderId
 	 * @return
 	 */
-	private List<CrRepaymentPlan> getRepayPlan(String orderId) {
+	public List<CrRepaymentPlan> getRepayPlan(String orderId) {
 		CrRepaymentPlan crRepaymentPlan = new CrRepaymentPlan();
 		crRepaymentPlan.setPayOrderId(orderId);
 		crRepaymentPlan.setRepayStatus("0");
@@ -171,7 +173,7 @@ public class DepositPlatManager {
 	}
 
 
-	private CrDepositFunderInfo saveInfo() {
+	public CrDepositFunderInfo saveInfo() {
 		// 插入一条记录。数据铺底方式,查询出资方的保证金金额。
 		CrDepositFunderInfo info = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
 				.eq(CrDepositFunderInfo::getOperator, "F").last("order by id desc limit 1"));

@@ -39,4 +39,18 @@ public class DepositPlatHandler {
 			log.info("记录平台保证金异常：{}", e.getMessage());
 		}
 	}
+
+	@TransactionalEventListener(fallbackExecution = true)
+	public void handleEventNoTx(DepositPlatEvent event) {
+		try {
+			log.info("开始处理保证金变动事件(不带事务)。");
+			DepositDTO dto = (DepositDTO) event.getSource();
+			if (null != dto) {
+				depositPlatManager.saveDepositPlat(dto);
+			}
+		} catch (Exception e) {
+			log.info("记录平台保证金异常：{}", e.getMessage());
+		}
+	}
+
 }
