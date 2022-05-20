@@ -134,6 +134,7 @@ public class DepositChangeNotifyManager {
 		//根据通知类型判断是否字段必填
 		switch (noticeType) {
 			case "1":
+			case "4":
 			case "6":
 				//冻结金额变的金额
 				map.put("changeFrozenAmt", changeFrozenAmt);
@@ -144,7 +145,6 @@ public class DepositChangeNotifyManager {
 				break;
 			case "2":
 			case "3":
-			case "4":
 				//冻结金额变的金额
 				map.put("changeFrozenAmt", changeFrozenAmt);
 				//当前保证金的比例
