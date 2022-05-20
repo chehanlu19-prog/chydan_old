@@ -41,5 +41,11 @@ public class DepositDTO {
 
 	private BigDecimal amt;
 
+	/**
+	 * 还款计划列表
+	 */
+	private Object repaymentPlan;
+
+
 
 }

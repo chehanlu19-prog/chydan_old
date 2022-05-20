@@ -115,11 +115,6 @@ public class DepositPlatManager {
 		command.setUsableAmt(depositFunderInfo.getUsableAmt());
 		command.setFrozenAmt(depositFunderInfo.getFrozenAmt());
 
-		// 获取还款计划还未还款的信息
-		List<CrRepaymentPlan> repaymentPlans = getRepayPlan(dto.getOrderId());
-		if (CollectionUtils.isNotEmpty(repaymentPlans)) {
-			command.setRepayPlanList(repaymentPlans.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
-		}
 
 		BigDecimal dealAmt = dto.getAmt();
 		// 如果是内部事件，则需要计算出资比例
@@ -127,7 +122,10 @@ public class DepositPlatManager {
 				&& StringUtils.isNotEmpty(dto.getChangeType())) {
 			//处理金额：如果是借款申请，那金额就是需要冻结的金额。如果是借款申请取消，那解冻金额就是金额。
 			// 如果是还款，那解冻金额就是金额，如果是退款，那解冻金额就是未还款金额。
-
+			List<CrRepaymentPlan> repaymentPlans = getRepayPlan(dto.getOrderId());
+			if (CollectionUtils.isNotEmpty(repaymentPlans)) {
+				command.setRepayPlanList(repaymentPlans.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
+			}
 			if (PlatDepositEnum.REFUND.getCode().equals(dto.getChangeType())) {
 				//如果是退款，则变动的金额是未还款金额。
 				dealAmt = repaymentPlans.stream().map(CrRepaymentPlan::getPlanRepayAmt).reduce(BigDecimal::add).orElse(BigDecimal.ZERO);
@@ -144,6 +142,10 @@ public class DepositPlatManager {
 			command.caleAmt(dto.getChangeType(), dealAmt);
 		}
 
+		// 传递过来的信息
+		if (dto.getRepaymentPlan() != null) {
+			command.setRepayPlanList(dto.getRepaymentPlan());
+		}
 		command.setNoticeType(dto.getNoticeType());
 		command.setOrderId(dto.getOrderId());
 		CrDepositFunderFlow crDepositFunderFlow = new CrDepositFunderFlow();
