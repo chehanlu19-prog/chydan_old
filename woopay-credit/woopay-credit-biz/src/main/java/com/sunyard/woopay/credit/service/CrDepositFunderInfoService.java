@@ -41,9 +41,9 @@ public interface CrDepositFunderInfoService extends IService<CrDepositFunderInfo
 
 	/**
 	 * 这个是平台操作的那条记录
-	 * @param funderName
+	 * @param funderId
 	 * @return
 	 */
-	CrDepositFunderInfo queryOne(String funderName);
+	CrDepositFunderInfo queryOne(String funderId);
 
 }

@@ -55,8 +55,14 @@
 		END AS notice_type ,
 		c.funder_id,
 		c.funder_name,
-		c.change_frozen_amt,
-		c.change_usable_amt,
+		case
+		when  change_frozen_amt > 0 then CONCAT('+',change_frozen_amt)
+		ELSE change_frozen_amt
+		end change_frozen_amt,
+		case
+		when  change_usable_amt > 0 then CONCAT('+',change_usable_amt)
+		ELSE change_usable_amt
+		end change_usable_amt,
 		c.order_id,
 		c.repay_plan_list,
 		c.operator,
@@ -67,6 +73,9 @@
 		where  1=1
 		  and operator != 'F'
 		  and DELETED_FLAG = '0'
+			<if test="query.orderId !=null and query.orderId != ''">
+				and c.order_id like concat('%', #{query.orderId}, '%')
+			</if>
 			<if test="query.funderName!=null and !(query.funderName).equals('')">
 				and c.funder_name like concat('%', #{query.funderName}, '%')
 			</if>

@@ -54,15 +54,15 @@ public class CrDepositFunderInfoServiceImpl extends ServiceImpl<CrDepositFunderI
 	@Override
 	public List<CrDepositFunderInfo> queryAll() {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
-		wrapper.eq("operator","M");
+		wrapper.eq("operator","P");
 		return baseMapper.selectList(wrapper);
 	}
 
 	@Override
-	public CrDepositFunderInfo queryOne(String funderName) {
+	public CrDepositFunderInfo queryOne(String funderId) {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
-		wrapper.eq("operator", "M")
-				.eq("funder_name", funderName);
+		wrapper.eq("operator", "P")
+				.eq("funder_id", funderId);
 		return baseMapper.selectOne(wrapper);
 	}
 }

@@ -49,7 +49,25 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 	public Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto) {
 
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
-		wrapper.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
+		wrapper.select(
+				"id",
+				"funder_id",
+				"funder_name",
+				"changed_time",
+				" case when operator = 'P' then '系统'  end as operator",
+				"notice_type",
+				"deposit_ratio",
+				"usable_amt",
+				"frozen_amt",
+				"change_usable_amt",
+				"change_frozen_amt",
+				"order_id",
+				"repay_plan_list",
+				"remark",
+				"created_time",
+				"updated_time",
+				"DELETED_FLAG")
+				.like(StringUtils.isNotEmpty(dto.getFunderName()), "funder_name", dto.getFunderName())
 				.eq(StringUtils.isNotEmpty(dto.getNoticeType()), "notice_type", dto.getNoticeType())
 				.like(StringUtils.isNotEmpty(dto.getOrderId()), "order_id", dto.getOrderId())
 				.eq("DELETED_FLAG", "0")

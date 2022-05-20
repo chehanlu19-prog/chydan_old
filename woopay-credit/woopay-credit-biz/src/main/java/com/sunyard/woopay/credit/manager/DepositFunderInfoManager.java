@@ -135,8 +135,7 @@ public class DepositFunderInfoManager {
 
 
 	public ApiRespContentDto addDepositFlow(CrDepositFunderFlow crDepositFunderFlow) {
-		String funderName = crDepositFunderFlow.getFunderName();
-		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(funderName);
+		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId());
 
 		WoopayUser woopayUser = SecurityUtils.getUser();
 
@@ -150,20 +149,22 @@ public class DepositFunderInfoManager {
 			crDepositFunderFlow.setNoticeType(crDepositFunderFlow.getNoticeType());
 			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
 			crDepositFunderFlow.setUpdatedTime(LocalDateTime.now());
-			if(woopayUser != null){
+			//todo
+			if (woopayUser != null) {
+				if (woopayUser.getUsername() != null) {
 
-				//todo 上线这里需要改
-				//crDepositFunderFlow.setOperator(woopayUser.getUsername());
+					crDepositFunderFlow.setOperator(woopayUser.getUsername());
+				}
 			}else {
-
-				//本地用这个
-				crDepositFunderFlow.setOperator("本地测试操作人固定值");
+				crDepositFunderFlow.setOperator("test");
 			}
+
 			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
 			boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 			if (save) {
 				funderInfo.setUsableAmt(usableAmt);
 				funderInfo.setFrozenAmt(frozenAmt);
+				funderInfo.setTotalAmt(usableAmt.add(frozenAmt));
 				funderInfo.setUpdatedTime(LocalDateTime.now());
 				boolean b = crDepositFunderInfoService.updateById(funderInfo);
 				if (b) {
