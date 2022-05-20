@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * @version 1.0
@@ -44,7 +45,7 @@ public class DepositDTO {
 	/**
 	 * 还款计划列表
 	 */
-	private Object repaymentPlan;
+	private List<String> repaymentPlan;
 
 
 

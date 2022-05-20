@@ -43,24 +43,19 @@ import java.util.stream.Collectors;
 public class DepositPlatManager {
 
 
+	private static final String LIMIT = "order by id desc limit 1";
 	@Autowired
 	private CrDepositFunderFlowService depositFunderFlowService;
-
 	@Autowired
 	private CrDepositFunderInfoService depositFunderInfoService;
-
 	@Autowired(required = false)
 	private WoopayOrderFeign woopayOrderFeign;
-
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
-
 	@Autowired
 	private CrRepaymentPlanService crRepaymentPlanService;
-
 	@Autowired
 	private CrFunderCntFeeRuleService crFunderCntFeeRuleService;
-
 
 	/**
 	 * 增加平台保证金变动信息
@@ -74,7 +69,7 @@ public class DepositPlatManager {
 		log.info("平台保证金变动记录：订单{}执行{}操作", dto.getOrderId(), dto.getChangeType());
 		// 先查询出平台的可用余额和冻结余额。
 		CrDepositFunderInfo depositFunderInfo = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
-				.eq(CrDepositFunderInfo::getOperator, "P").last("order by id desc limit 1"));
+				.eq(CrDepositFunderInfo::getOperator, "P").last(LIMIT));
 		if (depositFunderInfo == null) {
 			// 如果平台保证金为空，则插入一条数据，根据资方的保证金信息插入。
 			CrDepositFunderInfo depositPlat = saveInfo();
@@ -105,7 +100,7 @@ public class DepositPlatManager {
 		CrFunderCntFeeRule one = crFunderCntFeeRuleService.getOne(Wrappers.lambdaQuery(CrFunderCntFeeRule.class)
 				.eq(CrFunderCntFeeRule::getFunderId, orderLogPay.getFunderId())
 				.eq(CrFunderCntFeeRule::getDeletedFlag, "0")
-				.last("order by id desc limit 1"));
+				.last(LIMIT));
 		BigDecimal rate = new BigDecimal("1");
 		if (one != null) {
 			rate = one.getDepositRatio();
@@ -115,31 +110,10 @@ public class DepositPlatManager {
 		command.setUsableAmt(depositFunderInfo.getUsableAmt());
 		command.setFrozenAmt(depositFunderInfo.getFrozenAmt());
 
-
 		BigDecimal dealAmt = dto.getAmt();
 		// 如果是内部事件，则需要计算出资比例
-		if (StringUtils.isEmpty(dto.getNoticeType())
-				&& StringUtils.isNotEmpty(dto.getChangeType())) {
-			//处理金额：如果是借款申请，那金额就是需要冻结的金额。如果是借款申请取消，那解冻金额就是金额。
-			// 如果是还款，那解冻金额就是金额，如果是退款，那解冻金额就是未还款金额。
-			List<CrRepaymentPlan> repaymentPlans = getRepayPlan(dto.getOrderId());
-			if (CollectionUtils.isNotEmpty(repaymentPlans)) {
-				command.setRepayPlanList(repaymentPlans.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
-			}
-			if (PlatDepositEnum.REFUND.getCode().equals(dto.getChangeType())) {
-				//如果是退款，则变动的金额是未还款金额。
-				dealAmt = repaymentPlans.stream().map(CrRepaymentPlan::getPlanRepayAmt).reduce(BigDecimal::add).orElse(BigDecimal.ZERO);
-			} else if (PlatDepositEnum.BORROW_CANCEL.getCode().equals(dto.getChangeType())) {
-				// 借款申请取消
-				dealAmt = orderLogPay.getFunderPayAmt();
-			}
-			//保证调整金额等于金额*出资比例
-			dealAmt = dealAmt.multiply(rate);
-			//将内部事件类型转换为统一
-			dto.setNoticeType(PlatDepositEnum.caleEnum(dto.getChangeType()));
-
-			// 计算金额
-			command.caleAmt(dto.getChangeType(), dealAmt);
+		if (StringUtils.isNotEmpty(dto.getChangeType())) {
+			innerDeal(dto, orderLogPay, command, rate, dealAmt);
 		}
 
 		// 传递过来的信息
@@ -160,6 +134,29 @@ public class DepositPlatManager {
 
 	}
 
+	private void innerDeal(DepositDTO dto, PayOrderQueryInfoRespDto orderLogPay, CrDepositFunderFlowCommand command, BigDecimal rate, BigDecimal dealAmt) {
+		//处理金额：如果是借款申请，那金额就是需要冻结的金额。如果是借款申请取消，那解冻金额就是金额。
+		// 如果是还款，那解冻金额就是金额，如果是退款，那解冻金额就是未还款金额。
+		switch (PlatDepositEnum.get(dto.getChangeType())) {
+			case BORROW:
+				List<CrRepaymentPlan> repaymentPlans = getRepayPlan(dto.getOrderId());
+				command.setRepayPlanList(repaymentPlans.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
+				break;
+			case BORROW_CANCEL:
+				// 借款申请取消
+				dealAmt = orderLogPay.getFunderPayAmt();
+				break;
+			default:
+				break;
+		}
+		//保证调整金额等于金额*出资比例
+		dealAmt = dealAmt.multiply(rate);
+		//将内部事件类型转换为统一
+		dto.setNoticeType(PlatDepositEnum.caleEnum(dto.getChangeType()));
+		// 计算金额
+		command.caleAmt(dto.getChangeType(), dealAmt);
+	}
+
 	/**
 	 * 获取还款计划
 	 *
@@ -178,7 +175,7 @@ public class DepositPlatManager {
 	public CrDepositFunderInfo saveInfo() {
 		// 插入一条记录。数据铺底方式,查询出资方的保证金金额。
 		CrDepositFunderInfo info = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
-				.eq(CrDepositFunderInfo::getOperator, "F").last("order by id desc limit 1"));
+				.eq(CrDepositFunderInfo::getOperator, "F").last(LIMIT));
 		if (info == null) {
 			// 如果连资方的信息都没有，那就记录不了
 			log.info("资方信息都没有，不记录平台保证金信息。");
@@ -201,10 +198,9 @@ public class DepositPlatManager {
 		OrganInfoQueryDto dto = new OrganInfoQueryDto();
 		dto.setType("P");
 		R<List<CoreOrganInfo>> r = coreFeign.queryOrgInfoListByCondition(SecurityConstants.FROM_IN, dto);
-		if (r.isSuccess()) {
-			if (CollectionUtils.isNotEmpty(r.getData())) {
-				return r.getData().stream().findFirst().orElse(null);
-			}
+		if (r.isSuccess() && CollectionUtils.isNotEmpty(r.getData())) {
+			return r.getData().stream().findFirst().orElse(null);
+
 		}
 		return null;
 	}

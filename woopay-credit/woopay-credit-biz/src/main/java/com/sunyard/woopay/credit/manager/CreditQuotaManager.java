@@ -920,7 +920,7 @@ public class CreditQuotaManager {
 			}
 
 
-			// 添加借款申请事件
+			// 添加借款申请取消事件
 			depositPlatEventPublisher.publish(DepositDTO.builder()
 					.orderId(reqDto.getOrderId())
 					.changeType(PlatDepositEnum.BORROW_CANCEL.getCode()).build());

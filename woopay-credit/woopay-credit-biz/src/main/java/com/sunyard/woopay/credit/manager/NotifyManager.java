@@ -476,10 +476,13 @@ public class NotifyManager {
 					throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
 				}
 				// 还款触发平台保证金事件
+				List<String> list = new ArrayList<>();
+				list.add(repayPlan.getRepayPlanId());
 				depositPlatEventPublisher.publish(DepositDTO.builder()
 						.orderId(crRepaymentPlan.getPayOrderId())
 						.changeType(PlatDepositEnum.REPAY.getCode())
-						.amt(crRepaymentPlan.getPlanRepayAmt()).build());
+						.amt(crRepaymentPlan.getPlanRepayAmt())
+						.repaymentPlan(list).build());
 
 			}
 			//还款通知资方
