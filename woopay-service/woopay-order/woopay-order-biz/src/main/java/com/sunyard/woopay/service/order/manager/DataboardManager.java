@@ -309,7 +309,7 @@ public class DataboardManager {
 			//该订单是提前清账订单
 			if(null != earlyRepayRespDto.getIsAdvanceCleanOrder() && earlyRepayRespDto.getIsAdvanceCleanOrder()){
 				financeControlSum.setTodayEarlyclearNum(1);//当日提前清账订单数
-				databoardCusum.setCusumEarlyclearNum(1);//累计提前清账数
+				financeControlSum.setCusumEarlyclearNum(1);//累计提前清账数
 			}
 			//该订单是提前还款订单
 			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()){
