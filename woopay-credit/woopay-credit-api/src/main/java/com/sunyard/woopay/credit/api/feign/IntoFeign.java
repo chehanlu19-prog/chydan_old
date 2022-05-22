@@ -2,6 +2,7 @@ package com.sunyard.woopay.credit.api.feign;
 
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.credit.dto.req.*;
@@ -256,4 +257,12 @@ public interface IntoFeign {
 	 */
 	@PostMapping("/wechat/linkUrl")
 	R<String> getLinkUrl(@RequestHeader(SecurityConstants.FROM) String from);
+
+	/**
+	 * 保证金变动通知
+	 * @return
+	 */
+	@PostMapping(value = "/security/deposit/change/notify/inner")
+	ApiRespDto<ResultRespDto> depositChangeNotify(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto,
+												  @RequestHeader(SecurityConstants.FROM) String from);
 }

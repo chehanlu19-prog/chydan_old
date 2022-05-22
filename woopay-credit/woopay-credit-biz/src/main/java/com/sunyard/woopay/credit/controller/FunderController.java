@@ -56,8 +56,8 @@ public class FunderController {
 	@Inner(value = false)
 	@ApiSign
 	@ApiOperation(value = "资方保证金通知", notes = "资方保证金通知")
-	@PostMapping(value = "/security/deposit/change/notify")
-	public ApiRespDto<ResultRespDto> merchantIncome(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
+	@PostMapping(value = "/security/deposit/change/notify/inner")
+	public ApiRespDto<ResultRespDto> depositChangeNotify(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
 		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
 		return depositChangeNotifyManager.depositChange(reqDto);
 	}
