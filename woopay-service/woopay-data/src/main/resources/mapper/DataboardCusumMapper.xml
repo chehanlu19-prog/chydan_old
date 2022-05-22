@@ -67,9 +67,6 @@
 			<if test="databoardCusum.cusumDefCustNum!=null and databoardCusum.cusumDefCustNum !=''">
 				cusum_def_cust_num = #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
 			</if>
-			<if test="databoardCusum.cusumEarlyclearNum!=null and databoardCusum.cusumEarlyclearNum !=''">
-				cusum_earlyclear_num = cusum_earlyclear_num + #{databoardCusum.cusumEarlyclearNum,jdbcType=INTEGER},
-			</if>
 			<if test="databoardCusum.todayOvdOrderNum!=null and databoardCusum.todayOvdOrderNum !=''">
 				today_ovd_order_num = #{databoardCusum.todayOvdOrderNum,jdbcType=INTEGER},
 			</if>
