@@ -121,9 +121,10 @@
 	</select>
 
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
-		select * ,Round(cusum_ovd_order_num/cusum_order_num,4) as cusumDefaultRate,Round(today_ovd_order_num/cusum_order_num,4) as overdueOrderRate,
-		Round(cusum_service_fee/cusum_gmv,4) as feeAverageRate
-		from databoard_cusum where cusum_date = #{searchDate}
+		select * ,Round(d.cusum_ovd_order_num/d.cusum_order_num,4) as cusumDefaultRate,Round(f.today_ovd_order_num/d.cusum_order_num,4) as overdueOrderRate,
+		Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate
+		from databoard_cusum d, (select sum(today_ovd_order_num) today_ovd_order_num,finance_control_date from databoard_finance_control group by finance_control_date) f
+		where d.cusum_date=f.finance_control_date and d.cusum_date = #{searchDate}
 	</select>
 
 </mapper>
