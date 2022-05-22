@@ -112,12 +112,12 @@
 			   Round(d.cusum_service_fee/d.cusum_gmv,4) as feeAverageRate
 		from databoard_cusum d ,(select sum(today_ovd_order_num) today_ovd_order_num,finance_control_date from databoard_finance_control group by finance_control_date) f
 		    <where>
-				1=1 d.cusum_date=f.finance_control_date
+				1=1 and d.cusum_date=f.finance_control_date
 				<if test="query.cusumDate!=null">
 					and d.cusum_date = #{query.cusumDate}
 				</if>
 			</where>
-			order by d.cusum_date desc,id desc
+			order by d.cusum_date desc,d.id desc
 	</select>
 
 	<select id="cusumQueryByDate" resultMap="CusumQueryMap" parameterType="map">
