@@ -90,8 +90,8 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
     }
 
 	@Override
-	public Integer todayOnOvdOrder(String nowDate,String merchantId) {
-		return baseMapper.todayOnOvdOrder(nowDate,merchantId);
+	public Integer todayOnOvdOrder(String merchantId) {
+		return baseMapper.todayOnOvdOrder(merchantId);
 	}
 
 	@Override

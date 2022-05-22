@@ -298,6 +298,9 @@ public class CompensateSchedule {
 				if(StringUtils.isNotEmpty(cusumBuybackAmt)){
 					financeControl.setCusumBuybackAmt(new BigDecimal(cusumBuybackAmt));
 				}
+				//查询当日在逾期状态订单数
+				Integer todayOvdOrderum = crRepaymentPlanService.todayOnOvdOrder(whiteList);
+				financeControl.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
 				financeControl.setFinanceControlDate(LocalDateTime.now());
 				financeControlList.add(financeControl);
 			}
@@ -333,9 +336,6 @@ public class CompensateSchedule {
 					databoardCusum.setCusumOverdueAmt(new BigDecimal(cusumOvdOrder.getPlanRepayAmt()));//累计逾期总金额
 				}
 				databoardCusum.setCusumDefCustNum(cusumOvdOrder.getCustNum());//累计曾违约客户数
-				//查询当日在逾期状态订单数
-				Integer todayOvdOrderum = crRepaymentPlanService.todayOnOvdOrder(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-				databoardCusum.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
 				databoardCusum.setCusumDate(LocalDateTime.now());
 				updateReqDto.setDataboardCusum(databoardCusum);//累计看板
 			}

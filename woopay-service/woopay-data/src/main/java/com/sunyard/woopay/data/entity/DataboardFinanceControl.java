@@ -128,6 +128,12 @@ public class DataboardFinanceControl extends Model<DataboardFinanceControl> {
     private BigDecimal ovdTotalAmt;
 
 	/**
+	 * 当日在逾期状态订单数
+	 */
+	@ApiModelProperty(value="当日在逾期状态订单数")
+	private Integer todayOvdOrderNum;
+
+	/**
 	 * 累计逾期总金额
 	 */
 	@ApiModelProperty(value="累计逾期总金额")

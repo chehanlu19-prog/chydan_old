@@ -50,8 +50,8 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
     Page<CrRepaymentPlanResDto> queryPage(Page page, CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
-	//查询逾期订单
-	Integer todayOnOvdOrder(String nowDate,String merchantId);
+	//查询在逾期状态订单数
+	Integer todayOnOvdOrder(String merchantId);
 
     //查询逾期订单
 	String todayOvdOrder(String funderId,String merchantId,String nowDate);

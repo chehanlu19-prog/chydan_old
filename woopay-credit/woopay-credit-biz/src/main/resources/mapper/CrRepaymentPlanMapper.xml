@@ -99,9 +99,6 @@
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and o.merchant_id != #{merchantId}
 			</if>
-			<if test="nowDate != null and !(nowDate).equals('')">
-				and c.plan_repay_date = #{nowDate}
-			</if>
 		</where>
 	</select>
 

@@ -41,7 +41,7 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 
     Page<CrRepaymentPlanResDto> queryPage(@Param("page") Page page, @Param("query") CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
-    Integer todayOnOvdOrder(@Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
+    Integer todayOnOvdOrder(@Param("merchantId") String merchantId);
 	String todayOvdOrder(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
 
 	String todayOvdCust(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);

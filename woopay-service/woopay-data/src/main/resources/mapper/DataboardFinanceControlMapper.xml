@@ -35,6 +35,7 @@
                         <result property="todayEarlyclearNum" column="today_earlyclear_num"/>
 	  					<result property="todayEarlyclearCustNum" column="today_earlyclear_cust_num"/>
 	  					<result property="cusumEarlyclearNum" column="cusum_earlyclear_num"/>
+	  					<result property="todayOvdOrderNum" column="today_ovd_order_num"/>
                         <result property="ovdOrderNum" column="ovd_order_num"/>
                         <result property="ovdCustNum" column="ovd_cust_num"/>
                         <result property="ovdTotalAmt" column="ovd_total_amt"/>
@@ -155,6 +156,9 @@
 			</if>
 			<if test="dataFinanceControl.ovdRepayOrderNum!=null and dataFinanceControl.ovdRepayOrderNum !=''">
 				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
+			</if>
+			<if test="dataFinanceControl.todayOvdOrderNum!=null and dataFinanceControl.todayOvdOrderNum !=''">
+				today_ovd_order_num = today_ovd_order_num - #{dataFinanceControl.todayOvdOrderNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
 				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
