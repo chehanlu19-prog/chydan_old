@@ -38,6 +38,10 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 
 	Page<FinanceControlQueryListRespDto> queryFinanceControl(@Param("page") Page page,@Param("queryData") QueryDataBoardFinancePo financePo);
 
-	String funderName (@Param("funderId")String funderId);
+	String cusumOvdAmt (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+	String onloanAmt (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+	String cusumEarlyclearNum (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+	String cusumLoanAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+	String overdueStatusAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
 
 }
