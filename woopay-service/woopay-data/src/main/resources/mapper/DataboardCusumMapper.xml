@@ -32,7 +32,6 @@
                         <result property="cusumContractorNum" column="cusum_contractor_num"/>
                         <result property="cusumOvdOrderNum" column="cusum_ovd_order_num"/>
                         <result property="cusumDefCustNum" column="cusum_def_cust_num"/>
-                        <result property="cusumEarlyclearNum" column="cusum_earlyclear_num"/>
 	  					<result property="todayOvdOrderNum" column="today_ovd_order_num"/>
 	  					<result property="cusumOverdueAmt" column="cusum_overdue_amt"/>
                         <result property="cusumServiceFee" column="cusum_service_fee"/>
