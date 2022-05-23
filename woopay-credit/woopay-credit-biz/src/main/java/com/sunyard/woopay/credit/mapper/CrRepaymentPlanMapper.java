@@ -57,7 +57,5 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 	Page<OverdueDetailQueryRespDto> overdueDetail(@Param("page") Page page, @Param("query") OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 
 	String onLoanAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
-
-	String cusumBuybackAmtOvd(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
-	String cusumBuybackAmtUnRepay(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
+	String cusumBuybackAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
 }

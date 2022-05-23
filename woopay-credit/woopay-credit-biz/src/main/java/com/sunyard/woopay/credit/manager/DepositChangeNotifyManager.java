@@ -5,6 +5,8 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.dto.ApiRespDto;
+import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -17,7 +19,6 @@ import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrCustomerOperateLog;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
-import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.sendFunder.enums.DepositNotifyEnum;
 import com.sunyard.woopay.credit.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
@@ -63,12 +64,10 @@ public class DepositChangeNotifyManager {
 	@Autowired
 	private CrCustomerOperateLogService crCustomerOperateLogService;
 
-	@Autowired
-	private DepositPlatManager depositPlatManager;
 
-
-	public R<ResultRespDto> depositChange(ApiReqDto<DepositNotifyReqDto> reqDto) {
+	public ApiRespDto<ResultRespDto> depositChange(ApiReqDto<DepositNotifyReqDto> reqDto) {
 		//定义返回类型
+		ApiRespDto<ResultRespDto> respDto = new ApiRespDto<>();
 		ResultRespDto resultRespDto = new ResultRespDto();
 
 		//先拿到请求体

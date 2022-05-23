@@ -193,10 +193,12 @@
 		</where>
 	</select>
 	<!--累计逾期回购金额-->
-	<!--<select id="cusumBuybackAmt" resultType="java.lang.String">
-		select sum(a.plan_repay_amt) planRepayAmt from cr_repayment_plan a, cr_iou_info b
+	<select id="cusumBuybackAmt" resultType="java.lang.String">
+		select sum(a.plan_repay_amt) from cr_repayment_plan a, cr_iou_info b
 		<where>
-			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6)
+			a.iou_id = b.iou_id
+			and a.pay_order_id in(select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY>6)
+			and a.repay_status in('0','4')
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and b.merchant_id != #{merchantId}
 			</if>
@@ -204,8 +206,9 @@
 				and a.funder_id != #{funderId}
 			</if>
 		</where>
-	</select>-->
-	<select id="cusumBuybackAmtOvd" resultType="java.lang.String">
+	</select>
+
+	<!--<select id="cusumBuybackAmtOvd" resultType="java.lang.String">
 		select sum(a.plan_repay_amt) planRepayAmt from cr_repayment_plan a, cr_iou_info b
 		<where>
 			a.iou_id = b.iou_id and a.overdue_day>6 and a.repay_status='4'
@@ -221,7 +224,7 @@
 	<select id="cusumBuybackAmtUnRepay" resultType="java.lang.String">
 		select sum(a.plan_repay_amt) planRepayAmt from cr_repayment_plan a, cr_iou_info b
 		<where>
-			a.iou_id = b.iou_id and a.pay_order_id in(select pay_order_id from cr_repayment_plan where OVERDUE_DAY>6 and REPAY_STATUS='4') and a.repay_status='0'
+			a.iou_id = b.iou_id and a.pay_order_id in(select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY>6) and a.repay_status='0'
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and b.merchant_id != #{merchantId}
 			</if>
@@ -229,7 +232,7 @@
 				and a.funder_id != #{funderId}
 			</if>
 		</where>
-	</select>
+	</select>-->
 	<!--在贷余额-->
 	<select id="onLoanAmt" resultType="java.lang.String">
 		select sum(c.plan_repay_amt) from cr_repayment_plan c,cr_iou_info i
