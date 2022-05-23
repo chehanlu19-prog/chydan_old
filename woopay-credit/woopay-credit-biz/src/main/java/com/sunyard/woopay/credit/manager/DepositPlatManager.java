@@ -65,8 +65,6 @@ public class DepositPlatManager {
 	public void saveDepositPlat(DepositDTO dto) {
 		log.info("资方通知平台保证金变动记录入参:{}", JSONObject.toJSONString(dto));
 
-		CoreOrganInfo organInfo = queryFunderInfo(dto.getFunderId());
-		dto.setFunderName(organInfo != null ? organInfo.getName() : null);
 		// 先查询出平台的可用余额和冻结余额。
 		CrDepositFunderInfo depositFunderInfo = getCrDepositFunderInfo(dto);
 		if (depositFunderInfo == null) {
@@ -151,6 +149,11 @@ public class DepositPlatManager {
 	 * @return
 	 */
 	public CrDepositFunderInfo getCrDepositFunderInfo(DepositDTO dto) {
+
+		if (StringUtils.isEmpty(dto.getFunderName())) {
+			CoreOrganInfo organInfo = queryFunderInfo(dto.getFunderId());
+			dto.setFunderName(organInfo != null ? organInfo.getName() : null);
+		}
 		CrDepositFunderInfo depositFunderInfo = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
 				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
 				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()).last(LIMIT));
@@ -180,6 +183,7 @@ public class DepositPlatManager {
 				.set(CrDepositFunderInfo::getUsableAmt, command.getUsableAmt())
 				.set(CrDepositFunderInfo::getFrozenAmt, command.getFrozenAmt())
 				.set(CrDepositFunderInfo::getTotalAmt, totalAmt)
+				.set(CrDepositFunderInfo::getFunderName, dto.getFunderName())
 				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
 				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()));
 	}
