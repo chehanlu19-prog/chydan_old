@@ -54,14 +54,14 @@ public class DepositDownLoadRespDto {
 	 * 可用余额变动的金额，带负号表示减少，无符号表示增多
 	 */
 	@ApiModelProperty(value = "可用余额变动的金额，带负号表示减少，无符号表示增多")
-	@ExcelProperty("可用金额")
+	@ExcelProperty("可用金额变动")
 	private String changeUsableAmt;
 
 	/**
 	 * 冻结金额变动的金额，带负号表示减少，无符号表示增多
 	 */
 	@ApiModelProperty(value = "冻结金额变动的金额，带负号表示减少，无符号表示增多")
-	@ExcelProperty("冻结金额")
+	@ExcelProperty("冻结金额变动")
 	private String changeFrozenAmt;
 
 	/**

@@ -116,11 +116,12 @@ public class CrDepositFunderFlowController {
 	 * @param id id
 	 * @return R
 	 */
+	//@Inner(value = false)
 	@ApiOperation(value = "通过id删除保证金资方流水表", notes = "通过id删除保证金资方流水表")
 	@DeleteMapping("/{id}")
 	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_del')")
 	public Rresult removeById(@PathVariable Long id) {
-		return Rresult.ok(crDepositFunderFlowService.loginDelete(id));
+		return Rresult.ok(depositFunderInfoManager.loginDelete(id));
 	}
 
 

@@ -34,6 +34,6 @@ public interface CrDepositFunderFlowService extends IService<CrDepositFunderFlow
 
 	Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto);
 
-	ApiRespContentDto loginDelete(Long id);
+	int loginDelete(Long id);
 
 }
