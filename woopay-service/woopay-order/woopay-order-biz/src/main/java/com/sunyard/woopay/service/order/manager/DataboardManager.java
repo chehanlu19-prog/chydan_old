@@ -105,7 +105,6 @@ public class DataboardManager {
 				log.info("该客户首次下单支付成功");
 				databoardCusum.setCusumTotalCustNum(1);//累计全平台下单人数
 			}
-
 			databoardCusum.setCusumTotalOrderNum(1);//累计全平台订单数
 			databoardCusum.setCusumTotalGmv(orderLogPay.getOrderSumAmt());//累计全平台交易总金额
 
@@ -165,7 +164,6 @@ public class DataboardManager {
 
 				//金融监控看板
 				financeControl.setFunderId(orderLogPay.getFunderId());//资方编号
-				financeControl.setFunderName(orderLogPay.getFunderName());//资方名称
 				financeControl.setLoanTotalAmt(orderLogPay.getFunderPayAmt());//放款总金额
 				financeControl.setFinanceControlDate(LocalDateTime.now());//金融监控日期
 				//TODO 更新金融金控看板
@@ -177,7 +175,7 @@ public class DataboardManager {
 				if(null != mchDetailExist){
 					BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
 				}
-				databoardMchDetail.setMerchantId(orderLogPay.getMerchantId());
+				databoardMchDetail.setMerchantId(orderLogPay.getMerchantId());//商户编号
 				databoardMchDetail.setPayOrderNum(1);//交易订单数
 				databoardMchDetail.setPayTotalAmt(orderLogPay.getOrderSumAmt());//交易总金额
 				databoardMchDetail.setServiceFeeIncome(orderLogPay.getPlatFeeAmt());//服务费收入
@@ -234,10 +232,6 @@ public class DataboardManager {
 			//商户看板
 			DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 
-			//查询当日在逾期状态订单数
-//			List<OrderLogPay> ovdOrderNumList = orderLogPayService.todayOvdOrder();
-//			databoardCusum.setTodayOvdOrderNum(ovdOrderNumList.size());//当日在逾期状态订单数
-
 			//通过订单号查询还款订单列表
 			QueryWrapper Wrapper = new QueryWrapper();
 			Wrapper.eq("prnt_order_id",reqDto.getOrderId());
@@ -246,7 +240,6 @@ public class DataboardManager {
 				log.info("查询所有还款订单失败");
 				return;
 			}
-
 			EarlyRepayReqDto earlyRepayReqDto = new EarlyRepayReqDto();
 			List<EarlyRepayReqDto.RepayPlanList> repayPlanLists = new ArrayList<>();
 			BigDecimal repayAmt = BigDecimal.ZERO;
@@ -279,10 +272,9 @@ public class DataboardManager {
 				repayPlan.setRepayPlanId(orderLogPay.getRepayPlanId());
 				repayPlan.setPayOrderId(orderLogPay.getRepayOriOrderId());
 				repayPlanLists.add(repayPlan);
+				//还款源订单号
+				repayOriOrderId = orderLogPay.getRepayOriOrderId();
 
-				repayOriOrderId = orderLogPay.getRepayOriOrderId();//还款源订单号
-
-				financeControlSum.setFunderName(orderLogPay.getFunderName());
 				financeControlSum.setFunderId(orderLogPay.getFunderId());
 				repayAmt = repayAmt.add(orderLogPay.getOrderSumAmt());
 			}
@@ -326,12 +318,12 @@ public class DataboardManager {
 				if(repayOrderNum.isEmpty()){
 					log.info("查询还款订单条数信息失败");
 					return;
-				}else{
-					financeControlSum.setTodayOvdOrderNum(repayOrderNum.size());//当日在逾期状态订单数
 				}
+				financeControlSum.setTodayOvdOrderNum(repayOrderNum.size());//当日在逾期状态订单数
 				financeControlSum.setOvdRepayOrderNum(1);//当日逾期还款订单数
 				financeControlSum.setOvdRepayCustNum(1);//当日逾期还款订单人数
 				financeControlSum.setOvdRepayAmt(repayAmt);//当日逾期还款总金额
+				financeControlSum.setOverdueStatusAmt(repayAmt);//处于逾期状态总金额
 			}
 			if(null != earlyRepayRespDto.getIsPrepayCust() && earlyRepayRespDto.getIsPrepayCust()){
 				financeControlSum.setPrepayCustNum(1);//提前还款订单人数
@@ -481,7 +473,6 @@ public class DataboardManager {
 		DataboardMchDetail todayMchDetail = databoardMchDetailService.getOne(mchWq);
 		if(null == todayMchDetail){
 			log.info("该商户还未有今日商户交易信息");
-//			mchDetailRespDto.setMerchantId(merchantId);
 			//查询商户主体名称
 			CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
 			coreOrganQueryDto.setUserType(UserTypeEnum.MCH_TYPE.getCode());

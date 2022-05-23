@@ -163,6 +163,9 @@
 			<if test="dataFinanceControl.ovdRepayCustNum!=null and dataFinanceControl.ovdRepayCustNum !=''">
 				ovd_repay_cust_num = ovd_repay_cust_num + #{dataFinanceControl.ovdRepayCustNum,jdbcType=INTEGER},
 			</if>
+			<if test="dataFinanceControl.overdueStatusAmt!=null and dataFinanceControl.overdueStatusAmt !=''">
+				overdue_status_amt = overdue_status_amt - #{dataFinanceControl.overdueStatusAmt,jdbcType=DECIMAL},
+			</if>
 			<if test="dataFinanceControl.ovdRepayAmt!=null and dataFinanceControl.ovdRepayAmt !=''">
 				ovd_repay_amt = ovd_repay_amt + #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
 				cusum_overdue_amt = cusum_overdue_amt - #{dataFinanceControl.ovdRepayAmt,jdbcType=DECIMAL},
@@ -175,13 +178,11 @@
 	</update>
 
     <resultMap id="queryMap" type="com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto">
-        <!--<result property="onLoanAmt" column="onLoanAmt"/>-->
-        <!--<result property="earlyclearRate" column="earlyclearRate"/>-->
         <result property="cusumEarlyclearRate" column="cusumEarlyclearRate"/>
         <result property="financeControlDate" column="finance_control_date"/>
     </resultMap>
 	<select id="queryFinanceControl" resultMap="queryMap">
-		select var.*,IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
+		select var.*,var.overdue_status_amt cusumOverdueAmt, IFNULL(ROUND(var.cusum_earlyclear_num/c.cusum_order_num,4),'0') as cusumEarlyclearRate,
 		IFNULL(ROUND(var.cusum_buyback_amt/var.cusum_loan_amt,4),'0') as riskInvestmentRate,
 		IFNULL(ROUND(var.overdue_status_amt/var.onloan_total_amt,4),'0') as overdueRate,
 		IFNULL(ROUND(var.overdue_status_amt/c.cusum_gmv,4),'0') as overdueGmvRate from(select
