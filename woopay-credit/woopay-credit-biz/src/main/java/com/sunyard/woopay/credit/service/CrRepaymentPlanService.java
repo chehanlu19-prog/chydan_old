@@ -65,7 +65,9 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 	String todayBuyBackAmt(String funderId,String merchantId,String nowDate);
 
 	//累计逾期回购金额
-	String cusumBuybackAmt(String funderId,String merchantId);
+	String cusumBuybackAmtOvd(String funderId,String merchantId);
+
+	String cusumBuybackAmtUnRepay(String funderId,String merchantId);
 
 	CollectionPo cusumOvdOrder(String merchantId);
 

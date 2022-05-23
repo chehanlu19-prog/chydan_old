@@ -503,4 +503,9 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		return baseMapper.selectList(ovdWq);
 	}
 
+	@Override
+	public List<OrderLogPay> ovdRepayOrderNum(String nowDate,String orderId) {
+		return baseMapper.ovdRepayOrderNum(nowDate,orderId);
+	}
+
 }

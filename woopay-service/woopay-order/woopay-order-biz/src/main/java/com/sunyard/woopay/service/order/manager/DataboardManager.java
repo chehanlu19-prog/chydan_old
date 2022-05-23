@@ -321,6 +321,14 @@ public class DataboardManager {
 			}
 			//该订单是逾期还款订单
 			if(null != earlyRepayRespDto.getIsOvdRepayOrder() && earlyRepayRespDto.getIsOvdRepayOrder()){
+				//查询还款订单数
+				List<OrderLogPay> repayOrderNum = orderLogPayService.ovdRepayOrderNum(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),reqDto.getOrderId());
+				if(repayOrderNum.isEmpty()){
+					log.info("查询还款订单条数信息失败");
+					return;
+				}else{
+					financeControlSum.setTodayOvdOrderNum(repayOrderNum.size());//当日在逾期状态订单数
+				}
 				financeControlSum.setOvdRepayOrderNum(1);//当日逾期还款订单数
 				financeControlSum.setOvdRepayCustNum(1);//当日逾期还款订单人数
 				financeControlSum.setOvdRepayAmt(repayAmt);//当日逾期还款总金额

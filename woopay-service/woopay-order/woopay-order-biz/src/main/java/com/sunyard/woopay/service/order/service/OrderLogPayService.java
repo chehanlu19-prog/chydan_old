@@ -84,4 +84,6 @@ public interface OrderLogPayService extends IService<OrderLogPay> {
 
 	List<OrderLogPay> firstRepayOrder(String orderId,String nowDate);
 
+	List<OrderLogPay> ovdRepayOrderNum(String nowDate,String orderId);
+
 }
