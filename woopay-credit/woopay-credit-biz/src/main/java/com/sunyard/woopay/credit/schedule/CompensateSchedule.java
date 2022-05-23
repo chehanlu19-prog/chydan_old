@@ -14,12 +14,10 @@ import com.sunyard.woopay.credit.manager.FunderManager;
 import com.sunyard.woopay.credit.manager.NotifyManager;
 import com.sunyard.woopay.credit.manager.WechatManager;
 import com.sunyard.woopay.credit.service.*;
-import com.sunyard.woopay.data.entity.CoreCustomerInf;
-import com.sunyard.woopay.data.entity.DataboardCusum;
-import com.sunyard.woopay.data.entity.DataboardFinanceControl;
-import com.sunyard.woopay.data.entity.DataboardMchDetail;
+import com.sunyard.woopay.data.entity.*;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.ExtDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
 import com.sunyard.woopay.service.message.dto.EventParam;
 import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
@@ -261,27 +259,54 @@ public class CompensateSchedule {
 	public void updateDataboard() {
 		try {
 			log.info("逾期跑批后更新数据看板");
-			//查询当日逾期订单数
-			List<CollectionPo> todayOvdOrderList = crRepaymentPlanService.todayOvdOrder(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
-			if (todayOvdOrderList.isEmpty()) {
-				log.info("无当日在逾期状态订单");
-				return;
+			//更新看板数据请求Dto
+			DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();
+			//查询资方编号 资方名称
+			OrganInfoQueryDto condition = new OrganInfoQueryDto("F", null);
+			R<List<CoreOrganInfo>> r = coreFeign.queryOrgInfoListByCondition(SecurityConstants.FROM_IN, condition);
+			if (r.isFail() || CollectionUtils.isEmpty(r.getData())) {
+				log.info("查询资方信息失败");
 			}
-			DataboradUpdateReqDto updateReqDto = new DataboradUpdateReqDto();//更新看板数据请求Dto
 			List<DataboardFinanceControl> financeControlList = new ArrayList<>();
-			int todayOvdOrderum = 0;
-			for (com.sunyard.woopay.credit.dto.CollectionPo collectionPo : todayOvdOrderList) {
-				todayOvdOrderum = todayOvdOrderum + collectionPo.getOrderNum();
-
-				String onLoanAmt = crRepaymentPlanService.onLoanAmt(collectionPo.getFunderId(),whiteList);
+			List<CoreOrganInfo> organList = r.getData();
+			for(CoreOrganInfo list:organList){
 				DataboardFinanceControl financeControl = new DataboardFinanceControl();
-				financeControl.setFunderId(collectionPo.getFunderId());//资方编号
-				financeControl.setOvdOrderNum(collectionPo.getOrderNum());//当日逾期订单数
-				financeControl.setOvdCustNum(collectionPo.getCustNum());//当日逾期订单人数
-				financeControl.setOvdTotalAmt(collectionPo.getPlanRepayAmt());//当日逾期金额
-				if(StringUtils.isNotEmpty(onLoanAmt)){
-					financeControl.setOnloanTotalAmt(new BigDecimal(onLoanAmt));//在贷余额
+				financeControl.setFunderId(list.getOrganId());//资方编号
+				financeControl.setFunderName(list.getName());//资方名称
+				//查询当日新增逾期订单数
+				String todayOvdOrder = crRepaymentPlanService.todayOvdOrder(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				if(StringUtils.isNotEmpty()){
+					financeControl.setOvdOrderNum(Integer.parseInt(todayOvdOrder));
 				}
+				//查询当日新增逾期订单人数
+				String todayOvdCust = crRepaymentPlanService.todayOvdCust(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				if(StringUtils.isNotEmpty(todayOvdCust)){
+					financeControl.setOvdCustNum(Integer.parseInt(todayOvdCust));
+				}
+				//查询当日新增逾期金额
+				String todayOvdAmt = crRepaymentPlanService.todayOvdAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				if(StringUtils.isNotEmpty(todayOvdAmt)){
+					financeControl.setOvdTotalAmt(new BigDecimal(todayOvdAmt));
+				}
+				//查询当日需回购金额
+				String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				if(StringUtils.isNotEmpty(todayBuyBackAmt)){
+					financeControl.setTodayBuybackAmt(new BigDecimal(todayBuyBackAmt));
+				}
+				//查询当日在逾期状态订单数
+				Integer todayOvdOrderum = crRepaymentPlanService.todayOnOvdOrder(whiteList);
+				financeControl.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
+				//累计逾期回购总金额
+				BigDecimal cusumBuyBackAmt = BigDecimal.ZERO;
+				String cusumBuybackAmtOvd = crRepaymentPlanService.cusumBuybackAmtOvd(list.getOrganId(),whiteList);
+				if(StringUtils.isNotEmpty(cusumBuybackAmtOvd)){
+					cusumBuyBackAmt = cusumBuyBackAmt.add(new BigDecimal(cusumBuybackAmtOvd));
+				}
+				String cusumBuybackAmtUnRepay = crRepaymentPlanService.cusumBuybackAmtUnRepay(list.getOrganId(),whiteList);
+				if(StringUtils.isNotEmpty(cusumBuybackAmtUnRepay)){
+					cusumBuyBackAmt = cusumBuyBackAmt.add(new BigDecimal(cusumBuybackAmtUnRepay));
+				}
+				financeControl.setCusumBuybackAmt(cusumBuyBackAmt);
 				financeControl.setFinanceControlDate(LocalDateTime.now());
 				financeControlList.add(financeControl);
 			}
@@ -297,7 +322,6 @@ public class CompensateSchedule {
 					databoardCusum.setCusumOverdueAmt(new BigDecimal(cusumOvdOrder.getPlanRepayAmt()));//累计逾期总金额
 				}
 				databoardCusum.setCusumDefCustNum(cusumOvdOrder.getCustNum());//累计曾违约客户数
-				databoardCusum.setTodayOvdOrderNum(todayOvdOrderum);//当日在逾期状态订单数
 				databoardCusum.setCusumDate(LocalDateTime.now());
 				updateReqDto.setDataboardCusum(databoardCusum);//累计看板
 			}

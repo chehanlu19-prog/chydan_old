@@ -488,4 +488,24 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		return baseMapper.selectList(ovdWq);
 	}
 
+	/**
+	 * 查询原订单是否在当日首次还款
+	 * @return
+	 */
+	@Override
+	public List<OrderLogPay> firstRepayOrder(String orderId,String nowDate) {
+		QueryWrapper ovdWq = new QueryWrapper();
+		ovdWq.eq("order_status",OrderStatusEnum.PAY_SUCCESS.getCode());
+		ovdWq.eq("repay_ori_order_id",orderId);
+		if(StringUtils.isNotEmpty(nowDate)){
+			ovdWq.eq("trading_date", nowDate);
+		}
+		return baseMapper.selectList(ovdWq);
+	}
+
+	@Override
+	public List<OrderLogPay> ovdRepayOrderNum(String nowDate,String orderId) {
+		return baseMapper.ovdRepayOrderNum(nowDate,orderId);
+	}
+
 }

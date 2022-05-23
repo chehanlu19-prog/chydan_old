@@ -41,7 +41,14 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 
     Page<CrRepaymentPlanResDto> queryPage(@Param("page") Page page, @Param("query") CrRepaymentPlanReqDto crRepaymentPlanReqDto);
 
-	List<CollectionPo> todayOvdOrder(@Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
+    Integer todayOnOvdOrder(@Param("merchantId") String merchantId);
+	String todayOvdOrder(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
+
+	String todayOvdCust(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
+
+	String todayOvdAmt(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
+	String todayBuyBackAmt(@Param("funderId") String funderId, @Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
+
 
 	CollectionPo cusumOvdOrder(@Param("merchantId") String merchantId);
 
@@ -51,4 +58,6 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 
 	String onLoanAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
 
+	String cusumBuybackAmtOvd(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
+	String cusumBuybackAmtUnRepay(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
 }
