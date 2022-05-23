@@ -120,8 +120,11 @@ public class OpenAccountManage {
         // 2.创建交易请求对象
         Tx4613Request tx4613Request = new Tx4613Request();
         BeanUtils.copyProperties(cardBindConfirmDto, tx4613Request);
-		String reqAmount = NumberUtils.yuanToCentString(cardBindConfirmDto.getAmount());
-		tx4613Request.setAmount(reqAmount);
+		//验证方式为打款验证时，获取打款金额
+		if("20".equals(cardBindConfirmDto.getVerifyWay())){
+			String reqAmount = NumberUtils.yuanToCentString(cardBindConfirmDto.getAmount());
+			tx4613Request.setAmount(reqAmount);
+		}
 		tx4613Request.setInstitutionID(woopayConfig.getInstitutionID());
 		InteractionDto result = txnSendService.execute(woopayConfig.getInterfaceII(), tx4613Request);
         Tx4613Response tx4613ResDto = new Tx4613Response(result.getMessage(), result.getSignature());
