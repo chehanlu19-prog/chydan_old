@@ -4,7 +4,6 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.enums.*;
-import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -19,8 +18,6 @@ import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
-import com.sunyard.woopay.credit.event.DepositDTO;
-import com.sunyard.woopay.credit.event.DepositPlatEventPublisher;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrReissueInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -60,15 +57,12 @@ public class NotifyManager {
 	private final CreditQuotaManager creditQuotaManager;
 	@Autowired
 	private final FunderManager funderManager;
-	private final CrReissueInfoService crReissueInfoService;
 	@Autowired
 	private WoopayOrderFeign woopayOrderFeign;
 	@Autowired
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
-	@Autowired
-	private DepositPlatEventPublisher depositPlatEventPublisher;
-
+	private final CrReissueInfoService crReissueInfoService;
 
 	/**
 	 * 放款通知资方
@@ -348,12 +342,12 @@ public class NotifyManager {
 			if(null == crIouInfo){
 				throw new CreditException(CreditError.NOT_FUND_IOU_INFO);
 			}
+			//更新借据状态 -6退款成功
+			updateCrIouInfo(reqDto.getOrderId(),CreditBillStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getGalleryOrderId());
 			if(!mchRefundNotifyFunder(crIouInfo,reqDto)){
 				log.info("商户退款通知失败");
 				saveReissueInfo(crIouInfo.getIouId(),CreditReissueModeEnum.MCH_REFUND_NOTIFY_FUNDER.getCode());
 			}
-			//更新借据状态 -6退款成功
-			updateCrIouInfo(reqDto.getOrderId(),CreditBillStatusEnum.REFUND_SUCCESS.getCode(),reqDto.getGalleryOrderId());
 			return R.ok();
 		} catch (Exception e) {
 			log.info("商户退款通知异常");
@@ -375,7 +369,7 @@ public class NotifyManager {
 		mchRefundNotify.setLoanAmt(String.valueOf(crIouInfo.getBorrowAmt()));
 		mchRefundNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
 		mchRefundNotify.setRepayNum(String.valueOf(crIouInfo.getRepayNum()));
-		if(null == crIouInfo.getRepayAmt() || BigDecimal.ZERO == crIouInfo.getRepayAmt() ){
+		if(null == crIouInfo.getRepayAmt() || BigDecimal.ZERO == crIouInfo.getRepayAmt()){
 			mchRefundNotify.setRepayAmt("0.00");
 		}else{
 			mchRefundNotify.setRepayAmt(crIouInfo.getRepayAmt().toString());
@@ -482,15 +476,6 @@ public class NotifyManager {
 				if(result.isFail()){
 					throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
 				}
-				// 还款触发平台保证金事件
-				List<String> list = new ArrayList<>();
-				list.add(repayPlan.getRepayPlanId());
-				depositPlatEventPublisher.publish(DepositDTO.builder()
-						.orderId(crRepaymentPlan.getPayOrderId())
-						.changeType(PlatDepositEnum.REPAY.getCode())
-						.amt(crRepaymentPlan.getPlanRepayAmt())
-						.repaymentPlan(list).build());
-
 			}
 			//还款通知资方
 			if(StringUtils.isNotEmpty(reqDto.getLoanStatus())){
