@@ -32,7 +32,7 @@ public class DepositPlatHandler {
 			log.info("开始处理保证金变动事件。");
 			DepositDTO dto = (DepositDTO) event.getSource();
 			if (null != dto) {
-				depositPlatManager.saveDepositPlat(dto);
+				depositPlatManager.saveDepositPlatInner(dto);
 			}
 		} catch (Exception e) {
 			log.info("记录平台保证金异常：{}", e.getMessage());

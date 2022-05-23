@@ -59,16 +59,34 @@ public class DepositPlatManager {
 	 *
 	 * @param dto: 如果是资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性,
 	 *             order 可选属性;
-	 *             <p>
-	 *             如果是内部调用，则设置changeType属性，因为要对金额做处理。
 	 * @return
 	 */
 	@Transactional(rollbackFor = Exception.class)
 	public void saveDepositPlat(DepositDTO dto) {
+		log.info("资方通知平台保证金变动记录入参:{}", JSONObject.toJSONString(dto));
+
+		CoreOrganInfo organInfo = queryFunderInfo(dto.getFunderId());
+		dto.setFunderName(organInfo != null ? organInfo.getName() : null);
+		// 先查询出平台的可用余额和冻结余额。
+		CrDepositFunderInfo depositFunderInfo = getCrDepositFunderInfo(dto);
+		if (depositFunderInfo == null) {
+			log.info("平台保证金信息为空，结束流程。");
+			return;
+		}
+
+		CrDepositFunderFlowCommand command = getCrDepositFunderFlowCommand(dto, depositFunderInfo);
+
+		dealData(dto, command);
+
+	}
+
+
+	@Transactional(rollbackFor = Exception.class)
+	public void saveDepositPlatInner(DepositDTO dto) {
 		log.info("平台保证金变动记录入参:{}", JSONObject.toJSONString(dto));
 
 		PayOrderQueryInfoRespDto orderLogPay = null;
-		// 获取到那个资方：如果是内部调用。则从订单中获取
+		// 获取到那个资方，从订单中获取
 		if (StringUtils.isNotEmpty(dto.getOrderId())) {
 			PayOrderQueryReqDto orderDto = new PayOrderQueryReqDto();
 			orderDto.setOrderId(dto.getOrderId());
@@ -86,12 +104,53 @@ public class DepositPlatManager {
 			dto.setFunderName(orderLogPay.getFunderName());
 		}
 
-		if (StringUtils.isEmpty(dto.getFunderName())) {
-			CoreOrganInfo organInfo = queryFunderInfo(dto.getFunderId());
-			dto.setFunderName(organInfo != null ? organInfo.getName() : null);
+		// 先查询出平台的可用余额和冻结余额。
+		CrDepositFunderInfo depositFunderInfo = getCrDepositFunderInfo(dto);
+		if (depositFunderInfo == null) {
+			log.info("平台保证金信息为空，结束流程。");
+			return;
 		}
 
-		// 先查询出平台的可用余额和冻结余额。
+		dto.setNoticeType(PlatDepositEnum.caleEnum(dto.getChangeType()));
+
+		CrDepositFunderFlowCommand command = getCrDepositFunderFlowCommand(dto, depositFunderInfo);
+
+		// 需要计算出资比例
+		if (orderLogPay != null) {
+			dealType(dto, command, orderLogPay);
+		}
+
+		dealData(dto, command);
+
+	}
+
+	/**
+	 * 计算出资比例
+	 *
+	 * @param dto
+	 * @param depositFunderInfo
+	 * @return
+	 */
+	public CrDepositFunderFlowCommand getCrDepositFunderFlowCommand(DepositDTO dto, CrDepositFunderInfo depositFunderInfo) {
+		CrDepositFunderFlowCommand command = new CrDepositFunderFlowCommand();
+		command.init(depositFunderInfo, dto);
+		// 出资比例
+		CrFunderCntFeeRule one = crFunderCntFeeRuleService.getOne(Wrappers.lambdaQuery(CrFunderCntFeeRule.class)
+				.eq(CrFunderCntFeeRule::getFunderId, dto.getFunderId())
+				.eq(CrFunderCntFeeRule::getDeletedFlag, "0").last(LIMIT));
+		// 如果比例为空，则默认1
+		BigDecimal rate = one == null ? new BigDecimal("1") : one.getDepositRatio();
+		command.setDepositRatio(rate);
+		return command;
+	}
+
+	/**
+	 * 获取平台保证金总额
+	 *
+	 * @param dto
+	 * @return
+	 */
+	public CrDepositFunderInfo getCrDepositFunderInfo(DepositDTO dto) {
 		CrDepositFunderInfo depositFunderInfo = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
 				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
 				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()).last(LIMIT));
@@ -99,30 +158,21 @@ public class DepositPlatManager {
 			// 如果平台保证金为空，则插入一条数据，根据资方的保证金信息插入。
 			CrDepositFunderInfo depositPlat = saveInfo(dto);
 			if (null == depositPlat) {
-				return;
+				return null;
 			}
 			depositFunderInfo = new CrDepositFunderInfo();
 			BeanUtils.copyProperties(depositPlat, depositFunderInfo);
 		}
+		return depositFunderInfo;
+	}
 
-		if (StringUtils.isNotEmpty(dto.getChangeType())) {
-			dto.setNoticeType(PlatDepositEnum.caleEnum(dto.getChangeType()));
-		}
 
-		CrDepositFunderFlowCommand command = new CrDepositFunderFlowCommand();
-		command.init(depositFunderInfo, dto);
-
-		// 如果是内部事件，则需要计算出资比例
-		if (StringUtils.isNotEmpty(dto.getChangeType()) && orderLogPay != null) {
-			dealType(dto, command, orderLogPay);
-		}
-
+	public void dealData(DepositDTO dto, CrDepositFunderFlowCommand command) {
 		CrDepositFunderFlow crDepositFunderFlow = new CrDepositFunderFlow();
 		BeanUtils.copyProperties(command, crDepositFunderFlow);
 		depositFunderFlowService.save(crDepositFunderFlow);
 
-		BigDecimal totalAmt = command.getUsableAmt().add(command.getFrozenAmt())
-				.add(command.getChangeUsableAmt()).add(command.getChangeFrozenAmt());
+		BigDecimal totalAmt = command.getUsableAmt().add(command.getFrozenAmt());
 		log.info("资方：{}保证金可用余额：{}，冻结余额：{},可用变更金额：{},冻结变更金额：{},", command.getFunderId(), command.getUsableAmt(), command.getFrozenAmt(),
 				command.getChangeUsableAmt(), command.getChangeFrozenAmt());
 		// 修改保证金余额
@@ -132,8 +182,8 @@ public class DepositPlatManager {
 				.set(CrDepositFunderInfo::getTotalAmt, totalAmt)
 				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.PLATFORM.getType())
 				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()));
-
 	}
+
 
 	/**
 	 * 处理内部调用
@@ -145,30 +195,37 @@ public class DepositPlatManager {
 	 */
 	private void dealType(DepositDTO dto, CrDepositFunderFlowCommand command, PayOrderQueryInfoRespDto orderLogPay) {
 		BigDecimal dealAmt = dto.getAmt();
-		// 出资比例
-		CrFunderCntFeeRule one = crFunderCntFeeRuleService.getOne(Wrappers.lambdaQuery(CrFunderCntFeeRule.class)
-				.eq(CrFunderCntFeeRule::getFunderId, orderLogPay.getFunderId())
-				.eq(CrFunderCntFeeRule::getDeletedFlag, "0").last(LIMIT));
-		// 如果比例为空，则默认1
-		BigDecimal rate = one == null ? new BigDecimal("1") : one.getDepositRatio();
-		command.setDepositRatio(rate);
+
 
 		if (PlatDepositEnum.BORROW_CANCEL.getCode().equals(dto.getChangeType())) {
 			// 如果是借款申请取消，是没有金额的，所以需要获取到资方垫付金额
 			dealAmt = orderLogPay.getFunderPayAmt();
 		}
 		//保证调整金额等于金额*出资比例
-		dealAmt = dealAmt.multiply(rate);
+		dealAmt = dealAmt.multiply(command.getDepositRatio());
 		// 计算金额:设置可用和冻结金额
 		command.caleAmt(dto.getChangeType(), dealAmt);
 
 	}
 
+	/**
+	 * 初始化一条平台记录。
+	 *
+	 * @param dto
+	 * @return
+	 */
 	public CrDepositFunderInfo saveInfo(DepositDTO dto) {
 		// 插入一条记录。数据铺底方式,查询出资方的保证金金额。
 		CrDepositFunderInfo info = depositFunderInfoService.getOne(new LambdaQueryWrapper<CrDepositFunderInfo>()
 				.eq(CrDepositFunderInfo::getOperator, OrganTypeEnum.FUNDER.getType())
 				.eq(CrDepositFunderInfo::getFunderId, dto.getFunderId()).last(LIMIT));
+		// 如果查询为空，但是属于资方调用的时候，则使用资方的信息
+		if (info == null && StringUtils.isNotEmpty(dto.getNoticeType())) {
+			info = new CrDepositFunderInfo();
+			info.setTotalAmt(dto.getUsableAmt().add(dto.getFrozenAmt()));
+			info.setUsableAmt(dto.getUsableAmt());
+			info.setFrozenAmt(dto.getFrozenAmt());
+		}
 		if (info == null) {
 			// 如果连资方的信息都没有，那就记录不了
 			log.info("资方信息都没有，不记录平台保证金信息。");
@@ -177,16 +234,9 @@ public class DepositPlatManager {
 		CrDepositFunderInfo var1 = new CrDepositFunderInfo();
 		var1.setFunderId(dto.getFunderId());
 		var1.setFunderName(dto.getFunderName());
-		if (dto.getUsableAmt() != null && BigDecimal.ZERO.compareTo(dto.getUsableAmt()) < 0) {
-			var1.setTotalAmt(dto.getUsableAmt().add(dto.getFrozenAmt()));
-			var1.setUsableAmt(dto.getUsableAmt());
-			var1.setFrozenAmt(dto.getFrozenAmt());
-		} else {
-			var1.setTotalAmt(info.getTotalAmt());
-			var1.setUsableAmt(info.getUsableAmt());
-			var1.setFrozenAmt(info.getFrozenAmt());
-		}
-
+		var1.setTotalAmt(info.getTotalAmt());
+		var1.setUsableAmt(info.getUsableAmt());
+		var1.setFrozenAmt(info.getFrozenAmt());
 		var1.setOperator(OrganTypeEnum.PLATFORM.getType());
 		depositFunderInfoService.save(var1);
 		return var1;

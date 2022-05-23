@@ -112,12 +112,11 @@ public class CrDepositFunderFlowCommand {
 
 
 	public void init(CrDepositFunderInfo info, DepositDTO dto) {
-		this.setChangedTime(LocalDateTime.now());
+		this.setChangedTime(dto.getChangedTime() == null ? LocalDateTime.now() : dto.getChangedTime());
 		this.setOperator(OrganTypeEnum.PLATFORM.getType());
 		this.setUsableAmt(info.getUsableAmt());
 		this.setFrozenAmt(info.getFrozenAmt());
 		this.setNoticeType(dto.getNoticeType());
-		this.setDepositRatio(dto.getDepositRatio());
 		this.setChangeUsableAmt(dto.getChangeUsableAmt());
 		this.setChangeFrozenAmt(dto.getChangeFrozenAmt());
 		this.setRepayPlanList(dto.getRepaymentPlan());
