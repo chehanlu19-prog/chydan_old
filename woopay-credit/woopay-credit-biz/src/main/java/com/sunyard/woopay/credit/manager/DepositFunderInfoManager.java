@@ -2,7 +2,12 @@ package com.sunyard.woopay.credit.manager;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.fastjson.JSON;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -174,6 +179,31 @@ public class DepositFunderInfoManager {
 		}
 		return new ApiRespContentDto(TradeStatus.TRADE_STATU_FAIL.value(), "添加失败");
 
+	}
+
+	public ApiRespContentDto loginDelete(Long id){
+		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
+		wrapper.eq("id",id);
+
+		CrDepositFunderFlow depositFunderFlow = crDepositFunderFlowService.getOne(wrapper);
+		int i = crDepositFunderFlowService.loginDelete(id);
+		if (i > 0){
+			List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll();
+			for (CrDepositFunderInfo info : infos) {
+				if (info.getFunderId().equals(depositFunderFlow.getFunderId())){
+					info.setFrozenAmt(info.getFrozenAmt().add(depositFunderFlow.getChangeFrozenAmt()));
+					info.setUsableAmt(info.getUsableAmt().add(depositFunderFlow.getChangeUsableAmt()));
+					info.setTotalAmt(info.getUsableAmt().add(info.getFrozenAmt()));
+					info.setUpdatedTime(LocalDateTime.now());
+					boolean b = crDepositFunderInfoService.updateById(info);
+					if (b){
+						return new ApiRespContentDto(ResultCode.SUCCESS.getCode(),"删除成功");
+					}
+				}
+			}
+
+		}
+		return new ApiRespContentDto( ResultCode.FAIL.getCode(),"删除失败");
 	}
 
 }

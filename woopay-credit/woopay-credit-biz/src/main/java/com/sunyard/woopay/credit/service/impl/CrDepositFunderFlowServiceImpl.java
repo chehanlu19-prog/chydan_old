@@ -92,16 +92,13 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 	}
 
 	@Override
-	public ApiRespContentDto loginDelete(Long id) {
+	public int loginDelete(Long id) {
 
 		UpdateWrapper<CrDepositFunderFlow> wrapper = new UpdateWrapper<>();
 		wrapper.set("DELETED_FLAG", "1")
 				.eq("id", id);
-		int update = baseMapper.update(null, wrapper);
-		if (update > 0) {
-			return new ApiRespContentDto(TradeStatus.TRADE_STATU_SUCCESS.value(), "删除成功");
-		}
-		return new ApiRespContentDto(TradeStatus.TRADE_STATU_FAIL.value(), "删除失败");
+		return baseMapper.update(null, wrapper);
+
 	}
 
 

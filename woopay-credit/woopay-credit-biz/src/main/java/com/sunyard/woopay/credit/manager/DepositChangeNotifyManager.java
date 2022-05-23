@@ -210,6 +210,7 @@ public class DepositChangeNotifyManager {
 					//资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性
 					DepositDTO dto = new DepositDTO();
 					dto.setFunderId(crDepositFunderFlow.getFunderId());
+					dto.setFunderName(crDepositFunderFlow.getFunderName());
 					dto.setNoticeType(crDepositFunderFlow.getNoticeType());
 					dto.setUsableAmt(crDepositFunderFlow.getUsableAmt());
 					dto.setFrozenAmt(crDepositFunderFlow.getFrozenAmt());
