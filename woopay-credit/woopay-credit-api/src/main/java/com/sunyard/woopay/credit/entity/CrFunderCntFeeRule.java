@@ -103,6 +103,12 @@ public class CrFunderCntFeeRule extends Model<CrFunderCntFeeRule> {
     @ApiModelProperty(value="息费计费规则")
     private String interestRatioRule;
 
+	/**
+	 * 操作人
+	 */
+	@ApiModelProperty(value="操作人")
+	private String operator;
+
     /**
      * 创建时间
      */

@@ -20,9 +20,14 @@ package com.sunyard.woopay.credit.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
+import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
+import com.sunyard.woopay.credit.manager.FunderCntFeeRuleManager;
 import com.sunyard.woopay.credit.service.CrFunderCntFeeRuleService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import io.swagger.annotations.Api;
@@ -46,31 +51,25 @@ public class CrFunderCntFeeRuleController {
 
     private final  CrFunderCntFeeRuleService crFunderCntFeeRuleService;
 
+    @Autowired
+	private FunderCntFeeRuleManager funderCntFeeRuleManager;
+
     /**
      * 分页查询
-     * @param page 分页对象
-     * @param crFunderCntFeeRule 资方计费规则
+
      * @return
      */
+    //@Inner(value = false)
     @ApiOperation(value = "分页查询", notes = "分页查询")
-    @GetMapping("/page" )
-    @PreAuthorize("@pms.hasPermission('generator_crfundercntfeerule_view')" )
-    public R getCrFunderCntFeeRulePage(Page page, CrFunderCntFeeRule crFunderCntFeeRule) {
-        return R.ok(crFunderCntFeeRuleService.page(page, Wrappers.query(crFunderCntFeeRule)));
+    @PostMapping("/page" )
+    @PreAuthorize("@pms.hasPermission('credit_fundercntfeerule_view')" )
+    public Rresult getCrFunderCntFeeRulePage(  @RequestBody CrFunderCntFeeRuleDto crFunderCntFeeRule) {
+        return Rresult.ok(
+        		crFunderCntFeeRuleService.pageList(new Page(crFunderCntFeeRule.getCurrent(),crFunderCntFeeRule.getSize()), crFunderCntFeeRule));
     }
 
 
-    /**
-     * 通过id查询资方计费规则
-     * @param id id
-     * @return R
-     */
-    @ApiOperation(value = "通过id查询", notes = "通过id查询")
-    @GetMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_crfundercntfeerule_view')" )
-    public R getById(@PathVariable("id" ) Long id) {
-        return R.ok(crFunderCntFeeRuleService.getById(id));
-    }
+
 
     /**
      * 新增资方计费规则
@@ -80,9 +79,9 @@ public class CrFunderCntFeeRuleController {
     @ApiOperation(value = "新增资方计费规则", notes = "新增资方计费规则")
     @SysLog("新增资方计费规则" )
     @PostMapping
-    @PreAuthorize("@pms.hasPermission('generator_crfundercntfeerule_add')" )
-    public R save(@RequestBody CrFunderCntFeeRule crFunderCntFeeRule) {
-        return R.ok(crFunderCntFeeRuleService.save(crFunderCntFeeRule));
+    @PreAuthorize("@pms.hasPermission('credit_fundercntfeerule_add')" )
+    public Rresult save(@RequestBody CrFunderCntFeeRule crFunderCntFeeRule) {
+        return funderCntFeeRuleManager.addCntFeeRule(crFunderCntFeeRule);
     }
 
     /**
@@ -93,9 +92,9 @@ public class CrFunderCntFeeRuleController {
     @ApiOperation(value = "修改资方计费规则", notes = "修改资方计费规则")
     @SysLog("修改资方计费规则" )
     @PutMapping
-    @PreAuthorize("@pms.hasPermission('generator_crfundercntfeerule_edit')" )
-    public R updateById(@RequestBody CrFunderCntFeeRule crFunderCntFeeRule) {
-        return R.ok(crFunderCntFeeRuleService.updateById(crFunderCntFeeRule));
+    @PreAuthorize("@pms.hasPermission('credit_fundercntfeerule_edit')" )
+    public Rresult updateById(@RequestBody CrFunderCntFeeRule crFunderCntFeeRule) {
+        return crFunderCntFeeRuleService.updateRule(crFunderCntFeeRule);
     }
 
     /**
@@ -106,21 +105,10 @@ public class CrFunderCntFeeRuleController {
     @ApiOperation(value = "通过id删除资方计费规则", notes = "通过id删除资方计费规则")
     @SysLog("通过id删除资方计费规则" )
     @DeleteMapping("/{id}" )
-    @PreAuthorize("@pms.hasPermission('generator_crfundercntfeerule_del')" )
-    public R removeById(@PathVariable Long id) {
-        return R.ok(crFunderCntFeeRuleService.removeById(id));
+    @PreAuthorize("@pms.hasPermission('credit_fundercntfeerule_del')" )
+    public Rresult removeById(@PathVariable Long id) {
+        return crFunderCntFeeRuleService.loginDel(id);
     }
 
 
-    /**
-     * 导出excel 表格
-     * @param crFunderCntFeeRule 查询条件
-     * @return excel 文件流
-     */
-    @ResponseExcel
-    @GetMapping("/export")
-    @PreAuthorize("@pms.hasPermission('generator_crfundercntfeerule_export')" )
-    public List<CrFunderCntFeeRule> export(CrFunderCntFeeRule crFunderCntFeeRule) {
-        return crFunderCntFeeRuleService.list(Wrappers.query(crFunderCntFeeRule));
-    }
 }

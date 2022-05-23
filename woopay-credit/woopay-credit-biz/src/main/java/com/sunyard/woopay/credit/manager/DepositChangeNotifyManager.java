@@ -5,7 +5,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -18,6 +17,7 @@ import com.sunyard.woopay.credit.dto.resp.ResultRespDto;
 import com.sunyard.woopay.credit.entity.CrCustomerOperateLog;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.sendFunder.enums.DepositNotifyEnum;
 import com.sunyard.woopay.credit.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
@@ -63,20 +63,18 @@ public class DepositChangeNotifyManager {
 	@Autowired
 	private CrCustomerOperateLogService crCustomerOperateLogService;
 
+	@Autowired
+	private DepositPlatManager depositPlatManager;
 
-	public ApiRespDto<ResultRespDto> depositChange(ApiReqDto<DepositNotifyReqDto> reqDto) {
+
+	public R<ResultRespDto> depositChange(ApiReqDto<DepositNotifyReqDto> reqDto) {
 		//定义返回类型
-		ApiRespDto<ResultRespDto> respDto = new ApiRespDto<>();
 		ResultRespDto resultRespDto = new ResultRespDto();
-
-		//添加资方接口对接日志
-		//CrCustomerOperateLog crCustomerOperateLog = new CrCustomerOperateLog();
 
 		//先拿到请求体
 		DepositNotifyReqDto depositNotifyReqDto = reqDto.getContent();
 		//再拿到sourceId
 		String sourceId = reqDto.getSourceId();
-
 		// 通知类型
 		String noticeType = depositNotifyReqDto.getNoticeType();
 		//保证金信息
@@ -101,11 +99,6 @@ public class DepositChangeNotifyManager {
 		String changedTime = depositNotifyReqDto.getChangedTime();
 
 		LocalDateTime changeTime = LocalDateTime.parse(changedTime, DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-		//通知内容
-		String content = depositNotifyReqDto.getContent();
-		//保留字段
-		Object reserved = depositNotifyReqDto.getReserved();
-
 
 		Map map = new HashMap<String, String>();
 		map.put("usableAmt", usableAmt);
@@ -119,22 +112,24 @@ public class DepositChangeNotifyManager {
 			//通知类型不在枚举中
 			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg("通知类型不在枚举值中,请核对或者联系拆蛋");
-
 			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg());
-
-			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
-			return ApiRespDto.fail(RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg()).build(resultRespDto);
+			log.info("保证金通知失败,错误原因为:{},流程结束", resultRespDto.getResultMsg());
+			return R.failed(resultRespDto);
 		}
 		//根据通知类型判断是否字段必填
 		switch (noticeType) {
 			case "1":
+			case "4":
+			case "6":
 				//冻结金额变的金额
 				map.put("changeFrozenAmt", changeFrozenAmt);
 				//当前保证金的比例
 				map.put("depositRatio", depositRatio);
+				//订单号
+				map.put("orderId", orderId);
 				break;
 			case "2":
-			case "4":
+			case "3":
 				//冻结金额变的金额
 				map.put("changeFrozenAmt", changeFrozenAmt);
 				//当前保证金的比例
@@ -144,32 +139,19 @@ public class DepositChangeNotifyManager {
 				//还款计划列表
 				map.put("repayPlanList", String.valueOf(repayPlanList.size()));
 				break;
-			case "3":
-			case "6":
-				//冻结金额变的金额
-				map.put("changeFrozenAmt", changeFrozenAmt);
-				//当前保证金的比例
-				map.put("depositRatio", depositRatio);
-				//订单号
-				map.put("orderId", orderId);
-				break;
 			case "5":
 				break;
 			default:
 				log.error("通知类型:{}不在字典值内", noticeType);
-				resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
-				resultRespDto.setResultMsg("通知类型不在字典值内");
-				addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg());
-				return ApiRespDto.fail(RespCode.WRONG_PARAM.getCode(), RespCode.WRONG_PARAM.getMsg()).build(resultRespDto);
+
 		}
 		String judgeRes = judgeByNotifyType(noticeType, map);
 		if (judgeRes != null) {
 			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg(judgeRes);
-
 			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.MISS_REQUIRED_PARAM.getCode(), RespCode.MISS_REQUIRED_PARAM.getMsg());
-			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
-			return ApiRespDto.fail(RespCode.MISS_REQUIRED_PARAM.getCode(), RespCode.MISS_REQUIRED_PARAM.getMsg()).build(resultRespDto);
+			log.info("保证金通知失败,错误原因为:{},流程结束", resultRespDto.getResultMsg());
+			return R.failed(resultRespDto);
 		}
 		//根据sourceId拿到资方名称
 
@@ -178,15 +160,15 @@ public class DepositChangeNotifyManager {
 			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg("查无该sourceId对应的资方信息,请联系拆蛋平台");
 			//添加日志
-			boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
-
-			return ApiRespDto.fail(RespCode.FAIL.getCode(), RespCode.FAIL.getMsg()).build(resultRespDto);
+			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+			return R.failed(resultRespDto);
 		} else if (coreOrganResultDtoR.isFail()) {
+			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg("查无该sourceId对应的资方信息,错误信息:" + coreOrganResultDtoR.getMsg() + "请联系拆蛋平台");
 			//添加日志
-			boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
-			log.info("保证金通知失败,错误原因为:{},流程结束",resultRespDto.getResultMsg());
-			return ApiRespDto.fail(RespCode.FAIL.getCode(), RespCode.FAIL.getMsg()).build(resultRespDto);
+			addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+			log.info("保证金通知失败,错误原因为:{},流程结束", resultRespDto.getResultMsg());
+			return R.failed(resultRespDto);
 		}
 		//保存到数据库
 		String funderName = coreOrganResultDtoR.getData().getUserName();
@@ -201,11 +183,11 @@ public class DepositChangeNotifyManager {
 		crDepositFunderFlow.setChangeFrozenAmt(new BigDecimal(changeFrozenAmt));
 		crDepositFunderFlow.setChangeUsableAmt(new BigDecimal(changeUsableAmt));
 		crDepositFunderFlow.setOrderId(orderId);
-		if (repayPlanList.size() > 0){
+		if (repayPlanList.size() > 0) {
 			crDepositFunderFlow.setRepayPlanList(repayPlanList);
 		}
 
-		//资方通知统一为F
+		//资方通知统一设置为F
 		crDepositFunderFlow.setOperator("F");
 
 		boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
@@ -219,33 +201,36 @@ public class DepositChangeNotifyManager {
 			crDepositFunderInfo.setTotalAmt(BigDecimal.valueOf(Double.parseDouble(usableAmt) + Double.parseDouble(frozenAmt)));
 			int i = crDepositFunderInfoService.updateByFunderId(crDepositFunderInfo);
 			if (i > 0) {
+				if (DepositNotifyEnum.OVERDUE_DEDUCTION.getCode().equals(noticeType)
+						|| DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(noticeType)
+						|| DepositNotifyEnum.RECHARGE.getCode().equals(noticeType)
+						|| DepositNotifyEnum.BUY_OFF_UNFROZEN.getCode().equals(noticeType)) {
+
+					//通知平台记账
+					notifyPlat(crDepositFunderFlow);
+				}
 				log.info("保证金通知,修改保证金资方统计信息表成功,{}", crDepositFunderFlow);
 				resultRespDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
 				resultRespDto.setResultMsg("保证金通知成功");
 				//添加日志
-				boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_SUCC.getCode(), RespCode.SUCCESS.getCode(), RespCode.SUCCESS.getMsg());
+				addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_SUCC.getCode(), RespCode.SUCCESS.getCode(), RespCode.SUCCESS.getMsg());
 				log.info("保证金通知成功,流程结束");
-				return ApiRespDto.success().build(resultRespDto);
+				return R.ok(resultRespDto);
 			}
 		}
-		respDto.setCode(RespCode.FAIL.getCode());
-		respDto.setMsg(RespCode.FAIL.getMsg());
 		resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 		resultRespDto.setResultMsg("保证金通知失败");
-		respDto.build(resultRespDto);
 		//添加日志
-		boolean b = addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
+		addLogInfo(reqDto, resultRespDto, InvokeTypeEnum.INVOKE_FAILD.getCode(), RespCode.FAIL.getCode(), RespCode.FAIL.getMsg());
 		log.info("保证金通知失败,流程结束");
-		return respDto;
-
-
+		return R.failed(resultRespDto);
 	}
 
 	/**
 	 * 根据通知类型判断必填字段是否填了
 	 *
 	 * @param notifyType 通知类型
-	 * @param map 必填参数
+	 * @param map        必填参数
 	 * @return
 	 */
 	private String judgeByNotifyType(String notifyType, Map<String, String> map) {
@@ -257,11 +242,11 @@ public class DepositChangeNotifyManager {
 			//还款计划判断list的长度是否为0
 			if ("repayPlanList".equals(key)) {
 				if ("0".equals(map.get(key))) {
-					resMsg.append("," + "参数:" + key + "必填");
+					resMsg.append(",参数:" + key + "非空");
 					flag = false;
 				}
 			} else if (StringUtils.isEmpty(map.get(key))) {
-				resMsg.append("," + "参数:" + key + "必填");
+				resMsg.append(",参数:" + key + "必填");
 				flag = false;
 			}
 		}
@@ -277,7 +262,6 @@ public class DepositChangeNotifyManager {
 	 * @param sourceId
 	 * @return
 	 */
-
 	private R<CoreOrganResultDto> queryFunderInfo(String sourceId) {
 		CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
 		coreOrganQueryDto.setUserType(TradeStatus.TRADE_STATU_FAIL.value());
@@ -293,7 +277,6 @@ public class DepositChangeNotifyManager {
 	 */
 	private boolean addLogInfo(ApiReqDto<DepositNotifyReqDto> reqDto
 			, ResultRespDto respInfo, String invokeStatus, String respCode, String respMsg) {
-
 		//添加资方接口对接日志
 		CrCustomerOperateLog crCustomerOperateLog = new CrCustomerOperateLog();
 		crCustomerOperateLog.setCustomerId(reqDto.getSourceId());
@@ -310,7 +293,6 @@ public class DepositChangeNotifyManager {
 		R<CoreOrganResultDto> coreOrganResultDtoR = queryFunderInfo(reqDto.getSourceId());
 		//这里暂时可以先写固定值,资方一旦多了，这里就可能有bug
 		crCustomerOperateLog.setInvokeDrctn(InvokeTypeEnum.FUSHEN_TO_CHYDAN.getCode());
-
 		DepositNotifyReqDto content = reqDto.getContent();
 		JSONObject reqInfo = (JSONObject) JSON.toJSON(content);
 		crCustomerOperateLog.setReqInfo(reqInfo);
@@ -326,5 +308,23 @@ public class DepositChangeNotifyManager {
 			log.info("保证金通知,保存crCustomerOperateLog日志失败,{}", crCustomerOperateLog);
 		}
 		return save;
+	}
+
+	/**
+	 * 资方主动发起的保证金通知,调用平台记账
+	 *
+	 * @param crDepositFunderFlow
+	 */
+	private void notifyPlat(CrDepositFunderFlow crDepositFunderFlow) {
+		//资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性
+		DepositDTO dto = new DepositDTO();
+		dto.setFunderId(crDepositFunderFlow.getFunderId());
+		dto.setNoticeType(crDepositFunderFlow.getNoticeType());
+		dto.setUsableAmt(crDepositFunderFlow.getUsableAmt());
+		dto.setFrozenAmt(crDepositFunderFlow.getFrozenAmt());
+		dto.setChangeFrozenAmt(crDepositFunderFlow.getChangeFrozenAmt());
+		dto.setChangeUsableAmt(crDepositFunderFlow.getChangeUsableAmt());
+		dto.setChangedTime(crDepositFunderFlow.getChangedTime());
+		depositPlatManager.saveDepositPlat(dto);
 	}
 }

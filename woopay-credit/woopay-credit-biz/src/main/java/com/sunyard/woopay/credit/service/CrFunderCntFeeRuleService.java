@@ -17,7 +17,11 @@
 
 package com.sunyard.woopay.credit.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
+import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
 
 /**
@@ -28,4 +32,10 @@ import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
  */
 public interface CrFunderCntFeeRuleService extends IService<CrFunderCntFeeRule> {
 
+	Page<CrFunderCntFeeRule> pageList(Page page,CrFunderCntFeeRuleDto crFunderCntFeeRule);
+
+
+	Rresult loginDel(long id);
+
+	Rresult updateRule(CrFunderCntFeeRule rule);
 }
