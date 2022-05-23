@@ -81,10 +81,15 @@
 	</select>
 
 	<!--累计提前清账数-->
-	<select id="cusumEarlyclearNum" resultType="java.lang.String">
-		select count(r.pay_order_id) from cr_repayment_plan r,cr_iou_info c
+	<resultMap id="earlyclearMap" type="com.sunyard.woopay.data.dto.resp.EarlyclearRespDto">
+		<result property="payOrderId" column="pay_order_id"/>
+		<result property="num" column="num"/>
+	</resultMap>
+	<select id="cusumEarlyclearNum" resultMap="earlyclearMap">
+		select count(r.pay_order_id) num,pay_order_id from cr_repayment_plan r, cr_iou_info c
 		<where>
-			r.iou_id= c.iou_id and r.actual_repay_date is not null
+			PAY_ORDER_ID in (select DISTINCT pay_order_id from cr_repayment_plan where OVERDUE_DAY=0)
+			and actual_repay_date is not null group by pay_order_id having num=3
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and c.merchant_id != #{merchantId}
 			</if>

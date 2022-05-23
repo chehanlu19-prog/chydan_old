@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.data.dto.resp.EarlyclearRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
@@ -36,6 +37,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /**
  * 金融监控看板
@@ -74,9 +76,11 @@ public class DataboardFinanceControlServiceImpl extends ServiceImpl<DataboardFin
 					databoardFinanceControl.setOnloanTotalAmt(new BigDecimal(onloanAmt));
 				}
 				//累计提前清账数
-				String earlyClearNum = baseMapper.cusumEarlyclearNum(databoardFinanceControl.getFunderId(),merchantId);
-				if(StringUtils.isNotEmpty(earlyClearNum)){
-					databoardFinanceControl.setCusumEarlyclearNum(Integer.valueOf(earlyClearNum));
+				List<EarlyclearRespDto> earlyClearNum = baseMapper.cusumEarlyclearNum(databoardFinanceControl.getFunderId(),merchantId);
+				if(earlyClearNum.isEmpty()){
+					databoardFinanceControl.setCusumEarlyclearNum(0);
+				}else{
+					databoardFinanceControl.setCusumEarlyclearNum(earlyClearNum.size());
 				}
 				//累计放款总金额
 				String cusumLoanAmt = baseMapper.cusumLoanAmt(databoardFinanceControl.getFunderId(),merchantId);
