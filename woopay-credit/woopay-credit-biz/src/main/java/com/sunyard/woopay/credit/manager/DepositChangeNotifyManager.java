@@ -201,13 +201,28 @@ public class DepositChangeNotifyManager {
 			crDepositFunderInfo.setTotalAmt(BigDecimal.valueOf(Double.parseDouble(usableAmt) + Double.parseDouble(frozenAmt)));
 			int i = crDepositFunderInfoService.updateByFunderId(crDepositFunderInfo);
 			if (i > 0) {
+				//判断是否需要通知平台记账
 				if (DepositNotifyEnum.OVERDUE_DEDUCTION.getCode().equals(noticeType)
 						|| DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(noticeType)
 						|| DepositNotifyEnum.RECHARGE.getCode().equals(noticeType)
 						|| DepositNotifyEnum.BUY_OFF_UNFROZEN.getCode().equals(noticeType)) {
 
+					//资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性
+					DepositDTO dto = new DepositDTO();
+					dto.setFunderId(crDepositFunderFlow.getFunderId());
+					dto.setNoticeType(crDepositFunderFlow.getNoticeType());
+					dto.setUsableAmt(crDepositFunderFlow.getUsableAmt());
+					dto.setFrozenAmt(crDepositFunderFlow.getFrozenAmt());
+					dto.setChangeFrozenAmt(crDepositFunderFlow.getChangeFrozenAmt());
+					dto.setChangeUsableAmt(crDepositFunderFlow.getChangeUsableAmt());
+					dto.setChangedTime(crDepositFunderFlow.getChangedTime());
+					dto.setOrderId(crDepositFunderFlow.getOrderId());
+					if (repayPlanList.size() > 0) {
+						dto.setRepaymentPlan(repayPlanList);
+					}
+
 					//通知平台记账
-					notifyPlat(crDepositFunderFlow);
+					depositPlatManager.saveDepositPlat(dto);
 				}
 				log.info("保证金通知,修改保证金资方统计信息表成功,{}", crDepositFunderFlow);
 				resultRespDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
@@ -310,21 +325,4 @@ public class DepositChangeNotifyManager {
 		return save;
 	}
 
-	/**
-	 * 资方主动发起的保证金通知,调用平台记账
-	 *
-	 * @param crDepositFunderFlow
-	 */
-	private void notifyPlat(CrDepositFunderFlow crDepositFunderFlow) {
-		//资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性
-		DepositDTO dto = new DepositDTO();
-		dto.setFunderId(crDepositFunderFlow.getFunderId());
-		dto.setNoticeType(crDepositFunderFlow.getNoticeType());
-		dto.setUsableAmt(crDepositFunderFlow.getUsableAmt());
-		dto.setFrozenAmt(crDepositFunderFlow.getFrozenAmt());
-		dto.setChangeFrozenAmt(crDepositFunderFlow.getChangeFrozenAmt());
-		dto.setChangeUsableAmt(crDepositFunderFlow.getChangeUsableAmt());
-		dto.setChangedTime(crDepositFunderFlow.getChangedTime());
-		depositPlatManager.saveDepositPlat(dto);
-	}
 }

@@ -91,17 +91,144 @@
 	<resultMap id="overdueDetailMap" type="com.sunyard.woopay.credit.dto.resp.OverdueDetailQueryRespDto">
 		<result property="usedQuota" column="usedQuota"/>
 	</resultMap>
+	<!--当日在逾期状态订单数-->
+	<select id="todayOnOvdOrder" resultType="java.lang.Integer">
+		select count(c.pay_order_id) from cr_repayment_plan c,cr_iou_info o
+		<where>
+			c.iou_id = o.iou_id and repay_status='4'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and o.merchant_id != #{merchantId}
+			</if>
+		</where>
+	</select>
 
-	<select id="todayOvdOrder" resultMap="collectionMap" parameterType="map">
-    	select count(distinct r.pay_order_id) orderNum, count(distinct r.customer_id) custNum, r.funder_id funderId,sum(r.plan_repay_amt) planRepayAmt
-    	from cr_repayment_plan r,cr_iou_info o where r.repay_status = '4' and  o.iou_id = r.iou_id
-		<if test="nowDate != null and !(nowDate).equals('')">
-			and DATE_FORMAT(r.UPDATED_TIME, '%Y%m%d')  = #{nowDate}
-		</if>
-		<if test="merchantId != null and !(merchantId).equals('')">
-			and o.merchant_id != #{merchantId}
-		</if>
-		group by r.funder_id
+	<!--查询当日新增逾期订单数-->
+	<select id="todayOvdOrder" resultType="java.lang.String">
+		select count(c.pay_order_id) from cr_repayment_plan c,cr_iou_info o
+		<where>
+			c.iou_id = o.iou_id and c.pay_order_id in
+			(select b.pay_order_id from(select count(pay_order_id) t,pay_order_id from cr_repayment_plan where overdue_day>0 group by pay_order_id having(t)=1) b)
+			 and c.overdue_day>0 and c.repay_status='4'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and o.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and c.funder_id = #{funderId}
+			</if>
+			<if test="nowDate != null and !(nowDate).equals('')">
+				and c.plan_repay_date = #{nowDate}
+			</if>
+		</where>
+	</select>
+	<!--当日新增逾期订单人数-->
+	<select id="todayOvdCust" resultType="java.lang.String">
+		select count(c.customer_id) from cr_repayment_plan c,cr_iou_info o
+		<where>
+			c.iou_id = o.iou_id and c.customer_id in
+			(select b.customer_id from(select count(customer_id) t,customer_id from cr_repayment_plan where overdue_day>0 group by customer_id having(t)=1) b)
+			and c.overdue_day>0 and c.repay_status='4'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and o.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and o.funder_id = #{funderId}
+			</if>
+			<if test="nowDate != null and !(nowDate).equals('')">
+				and c.plan_repay_date = #{nowDate}
+			</if>
+		</where>
+	</select>
+	<!--当日新增逾期总金额-->
+	<select id="todayOvdAmt" resultType="java.lang.String">
+		select sum(r.plan_repay_amt) from cr_repayment_plan r,cr_iou_info c
+		<where>
+			r.iou_id= c.iou_id and r.repay_status='4'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and c.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and r.funder_id = #{funderId}
+			</if>
+			<if test="nowDate != null and !(nowDate).equals('')">
+				and r.plan_repay_date = #{nowDate}
+			</if>
+		</where>
+	</select>
+	<!--当日需回购金额-->
+	<select id="todayBuyBackAmt" resultType="java.lang.String">
+		select sum(plan_repay_amt) from cr_repayment_plan c,cr_iou_info o
+		<where>
+			c.iou_id = o.iou_id and c.pay_order_id in(select pay_order_id from cr_repayment_plan
+			<where>
+				pay_order_id in (select b.pay_order_id from(select count(pay_order_id) t,pay_order_id from cr_repayment_plan where overdue_day>6 group by pay_order_id having(t)=1) b)
+				<if test="nowDate != null and !(nowDate).equals('')">
+					and plan_repay_date = #{nowDate}
+				</if>
+				and repay_status='4')
+			</where>
+			and c.repay_status in('0','4')
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and o.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and c.funder_id = #{funderId}
+			</if>
+		</where>
+	</select>
+
+	<!--累计逾期总金额-->
+	<select id="cusumOvdAmt" resultType="java.lang.String">
+		select sum(r.plan_repay_amt) from cr_repayment_plan r,cr_iou_info c
+		<where>
+			r.iou_id= c.iou_id and r.overdue_day > '0'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and c.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and r.funder_id = #{funderId}
+			</if>
+			<if test="nowDate != null and !(nowDate).equals('')">
+				and r.plan_repay_date = #{nowDate}
+			</if>
+		</where>
+	</select>
+	<!--累计逾期回购金额-->
+	<!--<select id="cusumBuybackAmt" resultType="java.lang.String">
+		select sum(a.plan_repay_amt) planRepayAmt from cr_repayment_plan a, cr_iou_info b
+		<where>
+			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6)
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and b.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and a.funder_id != #{funderId}
+			</if>
+		</where>
+	</select>-->
+	<select id="cusumBuybackAmtOvd" resultType="java.lang.String">
+		select sum(a.plan_repay_amt) planRepayAmt from cr_repayment_plan a, cr_iou_info b
+		<where>
+			a.iou_id = b.iou_id and a.overdue_day>6 and a.repay_status='4'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and b.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and a.funder_id != #{funderId}
+			</if>
+		</where>
+	</select>
+
+	<select id="cusumBuybackAmtUnRepay" resultType="java.lang.String">
+		select sum(a.plan_repay_amt) planRepayAmt from cr_repayment_plan a, cr_iou_info b
+		<where>
+			a.iou_id = b.iou_id and a.pay_order_id in(select pay_order_id from cr_repayment_plan where OVERDUE_DAY>6 and REPAY_STATUS='4') and a.repay_status='0'
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and b.merchant_id != #{merchantId}
+			</if>
+			<if test="funderId != null and !(funderId).equals('')">
+				and a.funder_id != #{funderId}
+			</if>
+		</where>
 	</select>
 	<!--在贷余额-->
 	<select id="onLoanAmt" resultType="java.lang.String">
@@ -118,7 +245,7 @@
 	</select>
 
 	<select id="cusumOvdOrder" resultMap="collectionMap" parameterType="map">
-		select count(distinct r.pay_order_id) orderNum,count(distinct r.customer_id) custNum, count(r.plan_repay_amt) planRepayAmt,
+		select count(distinct r.pay_order_id) orderNum,count(distinct r.customer_id) custNum,
 		       sum(r.plan_repay_amt) planRepayAmt
 		from cr_repayment_plan r,cr_iou_info o
 		<where>
@@ -129,10 +256,11 @@
 		</where>
 	</select>
 
+	<!--商户逾期超6天未偿金额-->
 	<select id="ovd6days" resultMap="collectionMap" parameterType="map">
-		select count(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b
+		select sum(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b
 		<where>
-			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6)
+			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6 and repay_status='4')
 			and a.repay_status in('0','4')
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and b.merchant_id != #{merchantId}

@@ -35,7 +35,7 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface DataboardMchDetailMapper extends WoopayBaseMapper<DataboardMchDetail> {
 
-	int updateMchDetail(@Param("databoardMchDetail") DataboardMchDetail databoardMchDetail, @Param("nowDate") String nowDate);
+	int updateMchDetail(@Param("databoardMchDetail") DataboardMchDetail databoardMchDetail, @Param("nowDate") String nowDate, @Param("type") String type);
 
 
 	Page<QueryMchDetailListRespDto> queryMchDetail(@Param("page") Page page, @Param("mchReq") QueryDataBoardMchDetailPo po);
