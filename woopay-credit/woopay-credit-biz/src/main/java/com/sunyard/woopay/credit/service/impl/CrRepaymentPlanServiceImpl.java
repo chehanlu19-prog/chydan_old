@@ -115,15 +115,9 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
-	public String cusumBuybackAmtOvd(String funderId,String merchantId) {
-		return baseMapper.cusumBuybackAmtOvd(funderId,merchantId);
+	public String cusumBuybackAmt(String funderId,String merchantId) {
+		return baseMapper.cusumBuybackAmt(funderId,merchantId);
 	}
-
-	@Override
-	public String cusumBuybackAmtUnRepay(String funderId,String merchantId) {
-		return baseMapper.cusumBuybackAmtUnRepay(funderId,merchantId);
-	}
-
 
 	@Override
 	public CollectionPo cusumOvdOrder(String merchantId) {
