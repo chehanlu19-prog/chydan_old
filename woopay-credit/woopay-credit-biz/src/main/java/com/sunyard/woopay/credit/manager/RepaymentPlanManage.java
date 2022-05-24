@@ -69,6 +69,8 @@ public class RepaymentPlanManage {
 	}
 	@Value("${query.days}")
 	private String days;
+	@Value("${databoard.whiteList}")
+	private String whiteList;
 
 
 	/**
@@ -422,6 +424,7 @@ public class RepaymentPlanManage {
 			EarlyRepayRespDto earlyRepayRespDto = new EarlyRepayRespDto();
 			earlyRepayRespDto.setIsPrepayOrder(true);//提前还款订单
 			earlyRepayRespDto.setIsAdvanceCleanOrder(true);//提前清账订单
+			earlyRepayRespDto.setIsAdvanceCleanCust(false);//提前清账人数
 			for(EarlyRepayReqDto.RepayPlanList repayPlan:reqDto.getRepayPlanList()){
 				repayPlan.validateParam();
 				CrRepaymentPlan crRepaymentPlan = crRepaymentPlanService.getById(repayPlan.getRepayPlanId());
@@ -454,6 +457,27 @@ public class RepaymentPlanManage {
 						log.info("该订单有未还款的还款计划");
 						earlyRepayRespDto.setIsAdvanceCleanOrder(false);//提前清账订单
 					}
+				}
+			}
+			int repaySize = 0;
+			if(earlyRepayRespDto.getIsAdvanceCleanOrder()){
+				//查询客户是否在当日首次清账
+				List<CrRepaymentPlan> list = crRepaymentPlanService.clear(customerId,LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				if(list.size() == 1){
+					earlyRepayRespDto.setIsAdvanceCleanCust(true);//提前清账人数
+				}else{
+					for(CrRepaymentPlan repaymentPlan:list){
+						QueryWrapper wq = new QueryWrapper();
+						wq.eq("pay_order_id",repaymentPlan.getPayOrderId());
+						wq.gt("overdue_day",0);
+						List<CrRepaymentPlan> repayList = crRepaymentPlanService.list(wq);
+						if(repayList.isEmpty()){
+							repaySize = repaySize+1;
+						}
+					}
+				}
+				if(1 == repaySize){
+					earlyRepayRespDto.setIsAdvanceCleanCust(true);
 				}
 			}
 			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()){

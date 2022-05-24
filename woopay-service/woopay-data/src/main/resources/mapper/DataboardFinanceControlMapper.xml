@@ -152,6 +152,9 @@
 			<if test="dataFinanceControl.todayEarlyclearNum!=null and dataFinanceControl.todayEarlyclearNum !=''">
 				today_earlyclear_num = today_earlyclear_num + #{dataFinanceControl.todayEarlyclearNum,jdbcType=INTEGER},
 			</if>
+			<if test="dataFinanceControl.todayEarlyclearCustNum!=null and dataFinanceControl.todayEarlyclearCustNum !=''">
+				today_earlyclear_cust_num = today_earlyclear_cust_num + #{dataFinanceControl.todayEarlyclearCustNum,jdbcType=INTEGER},
+			</if>
 			<if test="dataFinanceControl.cusumEarlyclearNum!=null and dataFinanceControl.cusumEarlyclearNum !=''">
 				cusum_earlyclear_num = cusum_earlyclear_num + #{dataFinanceControl.cusumEarlyclearNum,jdbcType=INTEGER},
 			</if>

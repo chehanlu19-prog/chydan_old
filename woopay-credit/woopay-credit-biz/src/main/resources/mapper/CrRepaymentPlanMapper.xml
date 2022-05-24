@@ -155,15 +155,15 @@
 		</where>
 	</select>
 	<!--当日需回购金额-->
-	<select id="todayBuyBackAmt" resultType="java.lang.String">
+	<!--<select id="todayBuyBackAmt" resultType="java.lang.String">
 		select sum(plan_repay_amt) from cr_repayment_plan c,cr_iou_info o
 		<where>
 			c.iou_id = o.iou_id and c.pay_order_id in(select pay_order_id from cr_repayment_plan
 			<where>
 				pay_order_id in (select b.pay_order_id from(select count(pay_order_id) t,pay_order_id from cr_repayment_plan where overdue_day>0 group by pay_order_id having(t)=1) b)
-				<!--<if test="nowDate != null and !(nowDate).equals('')">
+				&lt;!&ndash;<if test="nowDate != null and !(nowDate).equals('')">
 					and plan_repay_date = #{nowDate}
-				</if>-->
+				</if>&ndash;&gt;
 				and repay_status='4' and overdue_day = 6)
 			</where>
 			and c.repay_status in('0','4')
@@ -174,7 +174,22 @@
 				and c.funder_id = #{funderId}
 			</if>
 		</where>
+	</select>-->
+	<select id="todayBuyBackAmt" resultType="java.lang.String">
+		SELECT sum( d.PLAN_REPAY_AMT ) FROM cr_iou_info c,(SELECT * FROM cr_repayment_plan cr
+		INNER JOIN (SELECT pay_order_id payOrderId, CURRENT_DAY currentDay FROM cr_repayment_plan
+		WHERE PAY_ORDER_ID IN ( SELECT b.pay_order_id FROM ( SELECT count( pay_order_id ) t, pay_order_id FROM cr_repayment_plan WHERE overdue_day > 0 GROUP BY pay_order_id HAVING ( t )= 1 ) b )
+		AND overdue_day = '6'  AND repay_status = '4' ) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
+		cr.PAY_ORDER_ID = tt.payOrderId  AND cr.CURRENT_DAY >= tt.currentDay ) d
+		<where>
+			c.iou_id = d.iou_id
+			<if test="merchantId != null and !(merchantId).equals('')">
+				and c.merchant_id != #{merchantId}
+			</if>
+		</where>
+
 	</select>
+
 
 	<!--累计逾期总金额-->
 	<select id="cusumOvdAmt" resultType="java.lang.String">
@@ -261,6 +276,22 @@
 			</if>
 		</where>
 		order by c.plan_repay_date desc
+	</select>
+
+	<select id="clear" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+		select c.* from cr_repayment_plan c,cr_iou_info o
+		<where>
+			c.iou_id = o.iou_id and c.current_day='3'
+			<if test="nowDate!=null and !nowDate.equals('')">
+				and c.actual_repay_date = #{nowDate}
+			</if>
+			<if test="merchantId!=null and !merchantId.equals('')">
+				and o.merchant_id  != #{merchantId}
+			</if>
+			<if test="customerId!=null and !customerId.equals('')">
+				and c.customer_id = #{customerId}
+			</if>
+		</where>
 	</select>
 
 </mapper>

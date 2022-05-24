@@ -120,6 +120,11 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
+	public List<CrRepaymentPlan> clear(String customerId,String nowDate,String merchantId) {
+		return baseMapper.clear(customerId,nowDate,merchantId);
+	}
+
+	@Override
 	public CollectionPo cusumOvdOrder(String merchantId) {
 		return baseMapper.cusumOvdOrder(merchantId);
 	}

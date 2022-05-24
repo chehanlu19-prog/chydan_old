@@ -75,5 +75,7 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
 	OverdueDetailRespDto overdueDetail(Page page, OverdueDetailQueryReqDto overdueDetailQueryReqDto);
 
+	List<CrRepaymentPlan> clear(String customerId,String nowDate,String merchantId);
+
 
 }
