@@ -150,6 +150,10 @@ public class ExchangeApiController {
     @Autowired
     private CustomerPhoneManager customerPhoneManager;
 
+    @Autowired
+    @Qualifier(value = "platWithdrawService")
+    private AbstractCommonReqService platWithdrawService;
+
 	/**
 	 * 支付订单预创建
 	 *
@@ -654,5 +658,27 @@ public class ExchangeApiController {
     public ApiRespDto<String> phoneUpd(@RequestBody ApiReqDto<CustomerPhoneUpdDto> reqDto) {
         log.info("手机号修改:{}", JSON.toJSON(reqDto));
         return customerPhoneManager.phoneUpd(reqDto.getContent());
+    }
+
+    /**
+     * 管理控制台提现_平台
+     *
+     * @param reqDto
+     * @return
+     */
+    @ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
+    @PostMapping(value = "/acct/inner/withdraw")
+    public ApiRespDto<RefundOrderRespDto> platWithdrawInner(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
+        log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
+        if (StringUtils.isEmpty(reqDto.getReqDate())) {
+            ParamValidateUtils.throwMissParamException("reqDate");
+        }
+        if (StringUtils.isEmpty(reqDto.getReqTime())) {
+            ParamValidateUtils.throwMissParamException("reqTime");
+        }
+        if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "1")) {
+            ParamValidateUtils.throwIllegalParamException("operatorSource");
+        }
+        return acctWithdrawService.service(reqDto);
     }
 }

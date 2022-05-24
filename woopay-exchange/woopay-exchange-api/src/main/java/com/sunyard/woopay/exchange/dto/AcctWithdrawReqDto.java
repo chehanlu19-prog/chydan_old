@@ -101,6 +101,11 @@ public class AcctWithdrawReqDto implements ApiReqContentDto {
     @ApiModelProperty(value = "提现方式:0-快速到账 1-普通到账")
     private String withdrawType;
 
+    @ApiModelProperty(value = "手机号")
+    private String phoneNumber;
+
+    @ApiModelProperty(value = "短信验证码")
+    private String smsCode;
 
     @Override
     public void validateParam() {
