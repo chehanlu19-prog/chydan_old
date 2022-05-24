@@ -241,4 +241,14 @@ public class OrderLogFundDto extends Model<OrderLogFundDto> {
     private String bankId;
 
     private String bankAccountType;
+
+    /**
+     * 付款方
+     */
+    private String payer;
+
+    /**
+     * 收款方
+     */
+    private String cashier;
 }
