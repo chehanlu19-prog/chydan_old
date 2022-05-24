@@ -133,6 +133,7 @@
 		<set>
 			<if test="dataFinanceControl.loanTotalAmt!=null and dataFinanceControl.loanTotalAmt !=''">
 				loan_total_amt = loan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
+				cusum_loan_amt = cusum_loan_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
 				onloan_total_amt = onloan_total_amt + #{dataFinanceControl.loanTotalAmt,jdbcType=DECIMAL},
 			</if>
 			<if test="dataFinanceControl.returnTotalAmt!=null and dataFinanceControl.returnTotalAmt !=''">
