@@ -58,6 +58,10 @@
         <result property="acctStatus" column="ACCT_STATUS"/>
         <result property="ebankPayUrl" column="EBANK_PAY_URL"/>
         <result property="bankId" column="bank_id"/>
+		<result property="payerId" column="payer_id"/>
+		<result property="payerName" column="payer_name"/>
+		<result property="cashierId" column="cashier_id"/>
+		<result property="cashierName" column="cashier_name"/>
         <result property="bankAccountType" column="bank_account_type"/>
     </resultMap>
 
@@ -78,4 +82,37 @@
     <select id="queryByTypeAndStatus" resultMap="orderLogFundPoMap" parameterType="map">
         SELECT f.*, g.GALLERY_ORDER_ID, g.ORDER_TYPE, g.TRX_STATUS, g.RESP_CODE, g.RESP_MSG FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where f.action_type=#{actionType} and f.ORDER_STATUS=#{orderStatus}
     </select>
+
+	<select id="platFundOperateLog" resultType="com.sunyard.woopay.data.po.PlatFundOperateLogPo">
+		select * from order_log_fund
+		<where>
+			<if test="reqDto.operateName!=null and reqDto.operateName!=''">
+				and operate_name = #{reqDto.operateName}
+			</if>
+			<if test="reqDto.actionType!=null and reqDto.actionType!=''">
+				and action_type = #{reqDto.actionType}
+			</if>
+			<if test="reqDto.payerId!=null and reqDto.payerId!=''">
+				and payer_id = #{reqDto.payerId}
+			</if>
+			<if test="reqDto.payerName!=null and reqDto.payerName!=''">
+				and payer_name = #{reqDto.payerName}
+			</if>
+			<if test="reqDto.cashierId!=null and reqDto.cashierId!=''">
+				and cashier_id = #{reqDto.cashierId}
+			</if>
+			<if test="reqDto.cashierName!=null and reqDto.cashierName!=''">
+				and cashier_name = #{reqDto.cashierName}
+			</if>
+			<if test="reqDto.orderStatus!=null and reqDto.orderStatus!=''">
+				and order_status = #{reqDto.orderStatus}
+			</if>
+			<if test="reqDto.startDate!=null and reqDto.endDate!=null">
+				and str_to_date(i.created_time,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
+			</if>
+		</where>
+		limit #{reqDto.current} #{reqDto.size} order by created_time desc
+	</select>
+
+	
 </mapper>
