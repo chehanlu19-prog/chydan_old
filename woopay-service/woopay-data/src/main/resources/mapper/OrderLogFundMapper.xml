@@ -83,11 +83,11 @@
         SELECT f.*, g.GALLERY_ORDER_ID, g.ORDER_TYPE, g.TRX_STATUS, g.RESP_CODE, g.RESP_MSG FROM order_log_fund f left join order_log_gallery g on f.ORDER_ID = g.ORDER_ID where f.action_type=#{actionType} and f.ORDER_STATUS=#{orderStatus}
     </select>
 
-	<select id="platFundOperateLog" resultType="com.sunyard.woopay.data.po.PlatFundOperateLogPo">
+	<select id="platFundOperateLog" parameterType="com.sunyard.woopay.data.po.PlatFundOperateLogReqDto" resultType="com.sunyard.woopay.data.po.PlatFundOperateLogPo">
 		select * from order_log_fund
 		<where>
-			<if test="reqDto.operateName!=null and reqDto.operateName!=''">
-				and operate_name = #{reqDto.operateName}
+			<if test="reqDto.operatorName!=null and reqDto.operatorName!=''">
+				and operate_name = #{reqDto.operatorName}
 			</if>
 			<if test="reqDto.actionType!=null and reqDto.actionType!=''">
 				and action_type = #{reqDto.actionType}
@@ -111,7 +111,7 @@
 				and str_to_date(i.created_time,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
 			</if>
 		</where>
-		limit #{reqDto.current} #{reqDto.size} order by created_time desc
+		order by created_time desc
 	</select>
 
 	

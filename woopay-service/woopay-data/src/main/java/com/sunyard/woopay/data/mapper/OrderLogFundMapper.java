@@ -41,5 +41,5 @@ public interface OrderLogFundMapper extends WoopayBaseMapper<OrderLogFund> {
 
     List<OrderLogFundPo> queryByTypeAndStatus(@Param("actionType") String actionType, @Param("orderStatus")String orderStatus);
 
-    Page<PlatFundOperateLogPo> platFundOperateLog(@Param("page") Page page,@Param("reqDto") PlatFundOperateLogReqDto reqDto);
+    Page<PlatFundOperateLogPo> platFundOperateLog(@Param("page") Page page,@Param("reqDto") PlatFundOperateLogReqDto platFundOperateLogReqDto);
 }
