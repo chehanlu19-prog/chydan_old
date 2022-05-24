@@ -23,16 +23,14 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
-import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
-import groovy.util.logging.Slf4j;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -148,7 +146,7 @@ public class CrDepositFunderInfoController {
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderStatistics")
 	public Rresult queryAll() {
-
+		log.info("查询保所有资方的保证金信息");
 		return Rresult.ok(crDepositFunderInfoService.queryAll(), "查询成功");
 	}
 
@@ -161,6 +159,7 @@ public class CrDepositFunderInfoController {
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderTotal")
 	public Rresult queryDepositAll() {
+		log.info("保证金汇总查询");
 		return Rresult.ok(depositFunderInfoManager.queryTotalDeposit(), "查询成功");
 	}
 
