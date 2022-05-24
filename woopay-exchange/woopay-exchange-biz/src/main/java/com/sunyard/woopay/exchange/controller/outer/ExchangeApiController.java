@@ -667,7 +667,7 @@ public class ExchangeApiController {
      * @return
      */
     @ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
-    @PostMapping(value = "/acct/inner/withdraw")
+    @PostMapping(value = "/platform/withdraw")
     public ApiRespDto<RefundOrderRespDto> platWithdrawInner(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
         log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
         if (StringUtils.isEmpty(reqDto.getReqDate())) {
