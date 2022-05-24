@@ -6,6 +6,7 @@ import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
@@ -151,8 +152,7 @@ public class ExchangeApiController {
     private CustomerPhoneManager customerPhoneManager;
 
     @Autowired
-    @Qualifier(value = "platWithdrawService")
-    private AbstractCommonReqService platWithdrawService;
+    private PlatWithdrawManager platWithdrawManager;
 
 	/**
 	 * 支付订单预创建
@@ -668,17 +668,8 @@ public class ExchangeApiController {
      */
     @ApiOperation(value = "管理控制台提现_平台", notes = "管理控制台提现_平台")
     @PostMapping(value = "/platform/withdraw")
-    public ApiRespDto<RefundOrderRespDto> platWithdrawInner(@RequestBody ApiReqDto<AcctWithdrawReqDto> reqDto) {
+    public Rresult platWithdrawInner(@RequestBody PlatWithdrawReqDto reqDto) {
         log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
-        if (StringUtils.isEmpty(reqDto.getReqDate())) {
-            ParamValidateUtils.throwMissParamException("reqDate");
-        }
-        if (StringUtils.isEmpty(reqDto.getReqTime())) {
-            ParamValidateUtils.throwMissParamException("reqTime");
-        }
-        if (!StringUtils.equals(reqDto.getContent().getOperatorSource(), "1")) {
-            ParamValidateUtils.throwIllegalParamException("operatorSource");
-        }
-        return acctWithdrawService.service(reqDto);
+        return platWithdrawManager.platWithdraw(reqDto);
     }
 }

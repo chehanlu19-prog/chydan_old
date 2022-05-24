@@ -38,11 +38,11 @@ public class OutController {
 	 * @param withdrawalSmsReqDto
 	 * @return
 	 */
-	@Inner(value = false)
+//	@Inner(value = false)
 	@ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
 	@PostMapping("/smsCode/send")
-	public Rresult imageFileCollect(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
-		return smsSendManager.sendSmsCode(withdrawalSmsReqDto.getPhoneNumber(), withdrawalSmsReqDto.getType(), withdrawalSmsReqDto.getAmount());
+	public Rresult sendCodeSms(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
+		return smsSendManager.phoneSmsCode(withdrawalSmsReqDto);
 	}
 
 	/**
