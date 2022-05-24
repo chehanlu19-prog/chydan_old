@@ -972,7 +972,9 @@ public class CoreCustomerServiceImpl implements CustomerService {
             apiRespContentDto.setResult("S");
             log.info("认证成功，三要素信息{}，客户信息{}",authInfo,coreCustomerInf);
         }else {
-            intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.PHONE_UPD.getCode(),"01",JSONObject.toJSONString(customerPhoneUpdDto),apiRespContentDto));
+            if(!"CORE_PHONE_FACE_FAIL".equals(apiRespContentDto.getResult())){
+                intoFeign.custOperate(writeLog(coreCustomerInf,InvokeTypeEnum.PHONE_UPD.getCode(),"01",JSONObject.toJSONString(customerPhoneUpdDto),apiRespContentDto));
+            }
             return apiRespContentDto;
         }
         //发送人脸

@@ -11,9 +11,6 @@ import lombok.NoArgsConstructor;
  * @desc 平台转账，收付款双方信息
  * @date 2022/5/24 15:32
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @ApiModel(value = "平台转账，收付款双方信息DTO")
 public class PayeeAndPayeeRespDto {
 }
