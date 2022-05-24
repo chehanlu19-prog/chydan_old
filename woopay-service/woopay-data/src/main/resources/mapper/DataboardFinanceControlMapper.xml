@@ -89,13 +89,14 @@
 		select count(r.pay_order_id) num,pay_order_id from cr_repayment_plan r, cr_iou_info c
 		<where>
 			PAY_ORDER_ID in (select DISTINCT pay_order_id from cr_repayment_plan where OVERDUE_DAY=0)
-			and actual_repay_date is not null group by pay_order_id having num=3
+			and actual_repay_date is not null
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and c.merchant_id != #{merchantId}
 			</if>
 			<if test="funderId != null and !(funderId).equals('')">
 				and r.funder_id = #{funderId}
 			</if>
+			group by pay_order_id having num=3
 		</where>
 	</select>
 
