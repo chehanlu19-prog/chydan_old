@@ -4,6 +4,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.rabbitmq.client.Channel;
 import com.sunyard.woopay.common.core.constant.enums.*;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.dto.MessageDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
@@ -18,6 +19,7 @@ import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
+import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrReissueInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
@@ -63,6 +65,9 @@ public class NotifyManager {
 	@Qualifier("snowflakeSequence")
 	private Sequence sequence;
 	private final CrReissueInfoService crReissueInfoService;
+
+	@Autowired
+	private DepositPlatEventPublisher depositPlatEventPublisher;
 
 	/**
 	 * 放款通知资方
@@ -476,6 +481,15 @@ public class NotifyManager {
 				if(result.isFail()){
 					throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
 				}
+				// 还款触发平台保证金事件
+				List<String> list = new ArrayList<>();
+				list.add(repayPlan.getRepayPlanId());
+				depositPlatEventPublisher.publish(DepositDTO.builder()
+						.orderId(crRepaymentPlan.getPayOrderId())
+						.changeType(PlatDepositEnum.REPAY.getCode())
+						.amt(crRepaymentPlan.getPlanRepayAmt())
+						.repaymentPlan(list).build());
+
 			}
 			//还款通知资方
 			if(StringUtils.isNotEmpty(reqDto.getLoanStatus())){
