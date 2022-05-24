@@ -289,7 +289,7 @@ public class CompensateSchedule {
 					financeControl.setOvdTotalAmt(new BigDecimal(todayOvdAmt));
 				}
 				//查询当日需回购金额
-				String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
+				String todayBuyBackAmt = crRepaymentPlanService.todayBuyBackAmt(list.getOrganId(),LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
 				if(StringUtils.isNotEmpty(todayBuyBackAmt)){
 					financeControl.setTodayBuybackAmt(new BigDecimal(todayBuyBackAmt));
 				}

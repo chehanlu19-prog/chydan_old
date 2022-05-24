@@ -160,11 +160,11 @@
 		<where>
 			c.iou_id = o.iou_id and c.pay_order_id in(select pay_order_id from cr_repayment_plan
 			<where>
-				pay_order_id in (select b.pay_order_id from(select count(pay_order_id) t,pay_order_id from cr_repayment_plan where overdue_day>6 group by pay_order_id having(t)=1) b)
-				<if test="nowDate != null and !(nowDate).equals('')">
+				pay_order_id in (select b.pay_order_id from(select count(pay_order_id) t,pay_order_id from cr_repayment_plan where overdue_day>0 group by pay_order_id having(t)=1) b)
+				<!--<if test="nowDate != null and !(nowDate).equals('')">
 					and plan_repay_date = #{nowDate}
-				</if>
-				and repay_status='4')
+				</if>-->
+				and repay_status='4' and overdue_day = 6)
 			</where>
 			and c.repay_status in('0','4')
 			<if test="merchantId != null and !(merchantId).equals('')">
@@ -197,7 +197,7 @@
 		select sum(a.plan_repay_amt) from cr_repayment_plan a, cr_iou_info b
 		<where>
 			a.iou_id = b.iou_id
-			and a.pay_order_id in(select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY>6)
+			and a.pay_order_id in(select distinct pay_order_id from cr_repayment_plan where OVERDUE_DAY>=6)
 			and a.repay_status in('0','4')
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and b.merchant_id != #{merchantId}
@@ -237,7 +237,7 @@
 	<select id="ovd6days" resultMap="collectionMap" parameterType="map">
 		select sum(a.plan_repay_amt) planRepayAmt, b.merchant_id merchantId from cr_repayment_plan a, cr_iou_info b
 		<where>
-			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>6 and repay_status='4')
+			a.iou_id = b.iou_id and a.pay_order_id in (select distinct pay_order_id from cr_repayment_plan where overdue_day>=6 and repay_status='4')
 			and a.repay_status in('0','4')
 			<if test="merchantId != null and !(merchantId).equals('')">
 				and b.merchant_id != #{merchantId}
