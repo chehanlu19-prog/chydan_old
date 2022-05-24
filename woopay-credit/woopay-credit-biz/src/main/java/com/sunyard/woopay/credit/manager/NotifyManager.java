@@ -20,6 +20,7 @@ import com.sunyard.woopay.credit.entity.CrReissueInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
 import com.sunyard.woopay.credit.event.DepositDTO;
+import com.sunyard.woopay.credit.event.DepositPlatEventPublisher;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrReissueInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
