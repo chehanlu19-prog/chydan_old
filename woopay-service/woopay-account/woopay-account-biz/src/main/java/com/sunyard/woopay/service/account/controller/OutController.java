@@ -4,6 +4,7 @@ import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.account.dto.req.PayeeAndPayerReqDto;
 import com.sunyard.woopay.service.account.dto.req.WithdrawalSmsReqDto;
+import com.sunyard.woopay.service.account.manager.PayerWithPayeeManager;
 import com.sunyard.woopay.service.account.manager.SmsCodeManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -32,6 +33,9 @@ public class OutController {
 	@Autowired
 	private SmsCodeManager smsSendManager;
 
+	@Autowired
+	private PayerWithPayeeManager payerWithPayeeManager;
+
 	/**
 	 * 发送短信验证码
 	 *
@@ -56,7 +60,7 @@ public class OutController {
 	@PostMapping("/getBookNoAndBankList")
 	public Rresult getPayerWithPayee(@RequestBody PayeeAndPayerReqDto dto) {
 		log.info("查询收款方和付款方信息,入参信息:{}", dto);
+		return payerWithPayeeManager.getPayee(dto);
 
-		return null;
 	}
 }
