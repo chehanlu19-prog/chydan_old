@@ -2,12 +2,13 @@ package com.sunyard.woopay.service.account.controller;
 
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.security.annotation.Inner;
-import com.sunyard.woopay.service.account.dto.req.ImageFileCollectReqDto;
+import com.sunyard.woopay.service.account.dto.req.PayeeAndPayerReqDto;
 import com.sunyard.woopay.service.account.dto.req.WithdrawalSmsReqDto;
 import com.sunyard.woopay.service.account.manager.SmsCodeManager;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,24 +22,41 @@ import org.springframework.web.bind.annotation.RestController;
  * @modified By：
  * @version: 1.0
  */
+@Slf4j
 @RestController
 @AllArgsConstructor
-@RequestMapping("/outCommon" )
+@RequestMapping("/outCommon")
 @Api(value = "outCommon", tags = "提供外部/管理端接口")
 public class OutController {
 
-    @Autowired
-    private SmsCodeManager smsSendManager;
+	@Autowired
+	private SmsCodeManager smsSendManager;
 
-    /**
-     * 发送短信验证码
-     * @param withdrawalSmsReqDto
-     * @return
-     */
-    @Inner(value = false)
-    @ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
-    @PostMapping("/smsCode/send" )
-    public Rresult imageFileCollect(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
-        return smsSendManager.sendSmsCode(withdrawalSmsReqDto.getPhoneNumber(),withdrawalSmsReqDto.getType(),withdrawalSmsReqDto.getAmount());
-    }
+	/**
+	 * 发送短信验证码
+	 *
+	 * @param withdrawalSmsReqDto
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
+	@PostMapping("/smsCode/send")
+	public Rresult imageFileCollect(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
+		return smsSendManager.sendSmsCode(withdrawalSmsReqDto.getPhoneNumber(), withdrawalSmsReqDto.getType(), withdrawalSmsReqDto.getAmount());
+	}
+
+	/**
+	 * 平台提现,获取收款方和付款方信息
+	 *
+	 * @param dto
+	 * @return
+	 */
+	@Inner(value = false)
+	@ApiOperation(value = "平台提现,获取收款方和付款方信息", notes = "平台提现,获取收款方和付款方信息")
+	@PostMapping("/getBookNoAndBankList")
+	public Rresult getPayerWithPayee(@RequestBody PayeeAndPayerReqDto dto) {
+		log.info("查询收款方和付款方信息,入参信息:{}", dto);
+
+		return null;
+	}
 }
