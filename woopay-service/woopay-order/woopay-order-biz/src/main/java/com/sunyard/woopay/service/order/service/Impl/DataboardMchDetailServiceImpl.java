@@ -47,7 +47,7 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 	private DataboardMchDetailMapper databoardMchDetailMapper;
 
 	@Override
-	public int saveOrUpdate(DataboardMchDetail databoardMchDetail, String nowDate) {
+	public int saveOrUpdate(DataboardMchDetail databoardMchDetail, String nowDate,String type) {
 		QueryWrapper mdWq = new QueryWrapper();
 		mdWq.eq("merchant_id", databoardMchDetail.getMerchantId());
 		mdWq.eq("mch_detail_date", nowDate);
@@ -55,7 +55,7 @@ public class DataboardMchDetailServiceImpl extends ServiceImpl<DataboardMchDetai
 		if (null == mchDetail) {
 			return baseMapper.insert(databoardMchDetail);
 		} else {
-			return baseMapper.updateMchDetail(databoardMchDetail, nowDate);
+			return baseMapper.updateMchDetail(databoardMchDetail, nowDate,type);
 		}
 	}
 

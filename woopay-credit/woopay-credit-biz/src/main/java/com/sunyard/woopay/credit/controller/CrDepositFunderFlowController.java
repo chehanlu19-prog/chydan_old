@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
@@ -90,11 +91,10 @@ public class CrDepositFunderFlowController {
 	 * @return R
 	 */
 	@ApiOperation(value = "新增保证金资方流水表", notes = "新增保证金资方流水表")
-	@SysLog("新增保证金资方流水表")
-	@PostMapping
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_add')")
-	public R save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
-		return R.ok(crDepositFunderFlowService.save(crDepositFunderFlow));
+	@PostMapping("/add")
+	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_add')")
+	public Rresult save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
+		return Rresult.ok(depositFunderInfoManager.addDepositFlow(crDepositFunderFlow));
 	}
 
 	/**
@@ -104,9 +104,8 @@ public class CrDepositFunderFlowController {
 	 * @return R
 	 */
 	@ApiOperation(value = "修改保证金资方流水表", notes = "修改保证金资方流水表")
-	@SysLog("修改保证金资方流水表")
 	@PutMapping
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_edit')")
+	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_edit')")
 	public R updateById(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
 		return R.ok(crDepositFunderFlowService.updateById(crDepositFunderFlow));
 	}
@@ -117,21 +116,21 @@ public class CrDepositFunderFlowController {
 	 * @param id id
 	 * @return R
 	 */
+	//@Inner(value = false)
 	@ApiOperation(value = "通过id删除保证金资方流水表", notes = "通过id删除保证金资方流水表")
-	@SysLog("通过id删除保证金资方流水表")
 	@DeleteMapping("/{id}")
-	@PreAuthorize("@pms.hasPermission('generator_crdepositfunderflow_del')")
-	public R removeById(@PathVariable Long id) {
-		return R.ok(crDepositFunderFlowService.removeById(id));
+	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_del')")
+	public Rresult removeById(@PathVariable Long id) {
+		return Rresult.ok(depositFunderInfoManager.loginDelete(id));
 	}
 
 
 	/**
 	 * 保证金流水下载
+	 *
 	 * @param dto
 	 * @param response
 	 */
-
 	@GetMapping("/export")
 	@PreAuthorize("@pms.hasPermission('credit_depositflow_export')")
 	public void download(DepositPageReqDto dto, HttpServletResponse response) {
@@ -151,6 +150,4 @@ public class CrDepositFunderFlowController {
 		log.info("保证金流水表分页查询,参数:{}", dto);
 		return Rresult.ok(crDepositFunderFlowService.queryPageList(new Page(Long.parseLong(dto.getCurrent()), Long.parseLong(dto.getSize())), dto), "查询成功");
 	}
-
-
 }

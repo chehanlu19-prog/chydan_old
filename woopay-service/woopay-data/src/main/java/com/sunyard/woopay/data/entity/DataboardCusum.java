@@ -97,17 +97,11 @@ public class DataboardCusum extends Model<DataboardCusum> {
     @ApiModelProperty(value="累计曾违约用户数")
     private Integer cusumDefCustNum;
 
-    /**
-     * 累计提前清账率
-     */
-    @ApiModelProperty(value="累计提前清账率")
-    private Integer cusumEarlyclearNum;
-
 	/**
 	 * 当日在逾期状态订单数
 	 */
-	@ApiModelProperty(value="当日在逾期状态订单数")
-	private Integer todayOvdOrderNum;
+//	@ApiModelProperty(value="当日在逾期状态订单数")
+//	private Integer todayOvdOrderNum;
 
     /**
      * 累计服务费收入

@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
 import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
+import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.exception.CreditException;
@@ -17,6 +18,8 @@ import com.sunyard.woopay.credit.dto.resp.*;
 import com.sunyard.woopay.credit.entity.CrIouInfo;
 import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
 import com.sunyard.woopay.credit.enums.CreditError;
+import com.sunyard.woopay.credit.event.DepositDTO;
+import com.sunyard.woopay.credit.event.DepositPlatEventPublisher;
 import com.sunyard.woopay.credit.service.CrIouInfoService;
 import com.sunyard.woopay.credit.service.CrRepaymentPlanService;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +57,9 @@ public class RepaymentPlanManage {
 	private final CreditQuotaManager creditQuotaManager;
 	@Autowired
 	private final StageRuleManager stageRuleManager;
+
+	@Autowired
+	private DepositPlatEventPublisher depositPlatEventPublisher;
 
 	public RepaymentPlanManage(CrRepaymentPlanService crRepaymentPlanService, CrIouInfoService crIouInfoService, CreditQuotaManager creditQuotaManager, StageRuleManager stageRuleManager) {
 		this.crRepaymentPlanService = crRepaymentPlanService;
@@ -259,6 +265,13 @@ public class RepaymentPlanManage {
 			if(result.isFail()){
 				throw new CreditException(CreditError.RECOVERY_QUOTA_FAILD);
 			}
+
+			// 退款触发平台保证金事件
+			depositPlatEventPublisher.publish(DepositDTO.builder()
+					.orderId(iouInfo.getPayOrderNo())
+					.changeType(PlatDepositEnum.REFUND.getCode())
+					.amt(unRepayAmt).build());
+
 			return R.ok();
 		} catch (Exception e) {
 			log.info("退款成功通知", e);

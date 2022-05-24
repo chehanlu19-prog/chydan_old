@@ -23,6 +23,7 @@ import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.excel.annotation.ResponseExcel;
 import com.sunyard.woopay.common.log.annotation.SysLog;
+import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.manager.DepositFunderInfoManager;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
@@ -31,6 +32,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -151,10 +153,11 @@ public class CrDepositFunderInfoController {
 	}
 
 	/**
-	 * 保证金汇总，总金额，可用金额，冻结金额\
+	 * 保证金汇总，总金额，可用金额，冻结金额 更新时间
 	 *
 	 * @return
 	 */
+
 	@PreAuthorize("@pms.hasPermission('credit_crdepositfunderinfo_view')")
 	@GetMapping("/funderTotal")
 	public Rresult queryDepositAll() {

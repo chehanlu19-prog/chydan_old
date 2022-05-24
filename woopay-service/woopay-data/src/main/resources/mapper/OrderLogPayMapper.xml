@@ -149,4 +149,9 @@
 		where TRADING_DATE >= #{startDate} and TRADING_DATE &lt;= #{endDate} and biz_type='01'
 	</select>
 
+	<select id="ovdRepayOrderNum" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
+		select count(distinct repay_ori_order_id) from order_log_pay where biz_type='02'
+		and PRNT_ORDER_ID=#{orderId} and TRADING_DATE=#{nowDate}
+	</select>
+
 </mapper>

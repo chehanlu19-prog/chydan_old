@@ -91,4 +91,7 @@ public class CrDepositFunderInfo extends Model<CrDepositFunderInfo> {
     @ApiModelProperty(value="更新时间")
     private LocalDateTime updatedTime;
 
+	@ApiModelProperty(value="操作者")
+	private String operator;
+
 }

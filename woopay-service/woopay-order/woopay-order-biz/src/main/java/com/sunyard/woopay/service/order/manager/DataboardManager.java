@@ -1,6 +1,5 @@
 package com.sunyard.woopay.service.order.manager;
 
-import cn.hutool.json.JSONUtil;
 import com.alibaba.nacos.common.utils.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.SecurityConstants;
@@ -24,15 +23,12 @@ import com.sunyard.woopay.service.order.dto.req.DataboradUpdateReqDto;
 import com.sunyard.woopay.service.order.dto.req.MchDetailRespDto;
 import com.sunyard.woopay.service.order.dto.req.PayResultnNotifyReqDto;
 import com.sunyard.woopay.service.order.service.*;
-import com.xxl.job.core.context.XxlJobHelper;
-import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -173,7 +169,7 @@ public class DataboardManager {
 				financeControl.setLoanTotalAmt(orderLogPay.getFunderPayAmt());//放款总金额
 				financeControl.setFinanceControlDate(LocalDateTime.now());//金融监控日期
 				//TODO 更新金融金控看板
-				financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 
 				//更新商户交易看板
 				MchDetailRespDto mchDetailExist = mchDetailExist(orderLogPay.getMerchantId());
@@ -212,7 +208,8 @@ public class DataboardManager {
 				}
 				//TODO 更新商户明细看板
 				databoardMchDetail.setMchDetailDate(LocalDateTime.now());
-				databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				databoardMchDetail.setUsableQuota(orderLogPay.getFunderPayAmt());
+				databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),"01");
 			}
 			//TODO 更新累计看板
 			databoardCusum.setCusumDate(LocalDateTime.now());
@@ -238,8 +235,8 @@ public class DataboardManager {
 			DataboardMchDetail databoardMchDetail = new DataboardMchDetail();
 
 			//查询当日在逾期状态订单数
-			List<OrderLogPay> ovdOrderNumList = orderLogPayService.todayOvdOrder();
-			databoardCusum.setTodayOvdOrderNum(ovdOrderNumList.size());//当日在逾期状态订单数
+//			List<OrderLogPay> ovdOrderNumList = orderLogPayService.todayOvdOrder();
+//			databoardCusum.setTodayOvdOrderNum(ovdOrderNumList.size());//当日在逾期状态订单数
 
 			//通过订单号查询还款订单列表
 			QueryWrapper Wrapper = new QueryWrapper();
@@ -253,13 +250,14 @@ public class DataboardManager {
 			EarlyRepayReqDto earlyRepayReqDto = new EarlyRepayReqDto();
 			List<EarlyRepayReqDto.RepayPlanList> repayPlanLists = new ArrayList<>();
 			BigDecimal repayAmt = BigDecimal.ZERO;
+			String repayOriOrderId = "";
 			for (OrderLogPay orderLogPay:orderLogList) {
 				// 增加白名单判断：如果商户命中，则不登记看板
 				boolean whiteListFlag = mchWhiteList(orderLogPay.getMerchantId());
 				if(!whiteListFlag){
 					return;
 				}
-
+				databoardMchDetail.setMerchantId(orderLogPay.getMerchantId());
 				if(orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 					log.info("该订单为父订单");
 					databoardTrx.setBalpmtOrderNum(1);//尾款订单数
@@ -282,10 +280,22 @@ public class DataboardManager {
 				repayPlan.setPayOrderId(orderLogPay.getRepayOriOrderId());
 				repayPlanLists.add(repayPlan);
 
+				repayOriOrderId = orderLogPay.getRepayOriOrderId();//还款源订单号
+
 				financeControlSum.setFunderName(orderLogPay.getFunderName());
 				financeControlSum.setFunderId(orderLogPay.getFunderId());
 				repayAmt = repayAmt.add(orderLogPay.getOrderSumAmt());
 			}
+			//更新商户交易看板
+			MchDetailRespDto mchDetailExist = mchDetailExist(databoardMchDetail.getMerchantId());
+			log.info("查询商户费率出参：{}",mchDetailExist);
+			if(null != mchDetailExist){
+				BeanUtils.copyProperties(mchDetailExist,databoardMchDetail);
+			}
+			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
+			databoardMchDetail.setUsableQuota(repayAmt);//可用余额
+			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
+
 			earlyRepayReqDto.setRepayPlanList(repayPlanLists);
 			log.info("查询订单/还款计划是否提前还款入参{}",earlyRepayReqDto);
 			R earlyRepayResult = intoFeign.earlyRepay(earlyRepayReqDto,SecurityConstants.FROM_IN);
@@ -299,14 +309,26 @@ public class DataboardManager {
 			//该订单是提前清账订单
 			if(null != earlyRepayRespDto.getIsAdvanceCleanOrder() && earlyRepayRespDto.getIsAdvanceCleanOrder()){
 				financeControlSum.setTodayEarlyclearNum(1);//当日提前清账订单数
-				databoardCusum.setCusumEarlyclearNum(1);//累计提前清账数
+				financeControlSum.setCusumEarlyclearNum(1);//累计提前清账数
 			}
 			//该订单是提前还款订单
 			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()){
-				financeControlSum.setPrepayOrderNum(1);//提前还款订单数
+				//查询是否在当日首次提前还款源订单
+				List<OrderLogPay> firstRepayOrder = orderLogPayService.firstRepayOrder(repayOriOrderId,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+				if(!firstRepayOrder.isEmpty() && firstRepayOrder.size()<2){
+					financeControlSum.setPrepayOrderNum(1);//提前还款订单数
+				}
 			}
 			//该订单是逾期还款订单
 			if(null != earlyRepayRespDto.getIsOvdRepayOrder() && earlyRepayRespDto.getIsOvdRepayOrder()){
+				//查询还款订单数
+				List<OrderLogPay> repayOrderNum = orderLogPayService.ovdRepayOrderNum(LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),reqDto.getOrderId());
+				if(repayOrderNum.isEmpty()){
+					log.info("查询还款订单条数信息失败");
+					return;
+				}else{
+					financeControlSum.setTodayOvdOrderNum(repayOrderNum.size());//当日在逾期状态订单数
+				}
 				financeControlSum.setOvdRepayOrderNum(1);//当日逾期还款订单数
 				financeControlSum.setOvdRepayCustNum(1);//当日逾期还款订单人数
 				financeControlSum.setOvdRepayAmt(repayAmt);//当日逾期还款总金额
@@ -320,7 +342,7 @@ public class DataboardManager {
 			databoardCusum.setCusumDate(LocalDateTime.now());
 			databoardCusumService.saveOrUpdate(databoardCusum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			financeControlSum.setFinanceControlDate(LocalDateTime.now());
-			financeControlService.saveOrUpdate(financeControlSum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			financeControlService.saveOrUpdate(financeControlSum,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 		} catch (Exception e) {
 			log.info("还款成功后更新看板数据异常{}",e);
 		}
@@ -367,8 +389,6 @@ public class DataboardManager {
 					databoardMchDetail.setRefundTotalAmt(logRefund.getOrderSumAmt());//商户退款金额
 					databoardMchDetail.setRefundOrderNum(1);//商户退款订单数
 					databoardMchDetail.setMerchantId(logRefund.getMerchantId());//商户编号
-					databoardMchDetail.setMchDetailDate(LocalDateTime.now());
-					databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 					continue;
 				}
 				if(RefundTypeEnum.PAY.getCode().equals(logRefund.getRefundType())){//退支付
@@ -377,23 +397,26 @@ public class DataboardManager {
 					repayAmt = repayAmt.add(logRefund.getOrderShRefundAmt());
 				}
 			}
-			databoardTrx.setBalpmtRefundAmt(repayAmt);//尾款退款总金额
+			databoardTrx.setBalpmtRefundAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//尾款退款总金额
 			databoardTrx.setTrxDate(LocalDateTime.now());
 			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-			financeControl.setReturnTotalAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
+			financeControl.setReturnTotalAmt(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//资方退款总金额
 			financeControl.setFinanceControlDate(LocalDateTime.now());
-			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
+			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
+			databoardMchDetail.setUsableQuota(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//可用余额
+			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
 		}catch (Exception e){
 			log.info("退款成功后更新看板数据异常{}",e);
 		}
 	}
 
 	/**
-	 * 逾期跑批后更新看板数据
+	 * 逾期跑批后更新看板数据入参
 	 */
 	public R saveOrUpdateDataBoard(DataboradUpdateReqDto req){
 		try {
-			log.info("更新看板数据");
+			log.info("逾期跑批后更新看板数据入参{}",req);
 			req.validateParam();
 			if(null != req.getDataboardCusum()){
 				log.info("更新累计看板数据");
@@ -408,13 +431,13 @@ public class DataboardManager {
 						BeanUtils.copyProperties(mchDetailExist,mchDetail);
 					}
 					mchDetail.setMchDetailDate(LocalDateTime.now());
-					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					databoardMchDetailService.saveOrUpdate(mchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
 				}
 			}
 			if(null != req.getFinanceControlList() && !req.getFinanceControlList().isEmpty()){
 				log.info("更新金融监控看板数据");
 				for(DataboardFinanceControl financeControl: req.getFinanceControlList()){
-					financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 				}
 			}
 			return R.ok();

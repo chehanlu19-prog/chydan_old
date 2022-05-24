@@ -35,5 +35,10 @@ import java.util.List;
 @Mapper
 public interface CrDepositFunderFlowMapper extends WoopayBaseMapper<CrDepositFunderFlow> {
 
+	/**
+	 * 下载保证金流水查询
+	 * @param dto
+	 * @return
+	 */
 	List<DepositDownLoadRespDto> queryList(@Param("query")DepositPageReqDto dto);
 }

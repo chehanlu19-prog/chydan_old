@@ -173,5 +173,13 @@ public class CoreOrganInfoServiceImpl extends ServiceImpl<CoreOrganInfoMapper, C
 		return baseMapper.selectList(queryWrapper);
 	}
 
+	@Override
+	public List<CoreOrganInfo> queryAllFunderInfo() {
+		QueryWrapper<CoreOrganInfo> wrapper = new QueryWrapper<>();
+		wrapper.eq("TYPE","F")
+				.eq("DELETED_FLAG","0");
+		return baseMapper.selectList(wrapper);
+	}
+
 
 }

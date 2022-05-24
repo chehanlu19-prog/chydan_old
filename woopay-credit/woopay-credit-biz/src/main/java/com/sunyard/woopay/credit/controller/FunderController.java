@@ -2,7 +2,6 @@ package com.sunyard.woopay.credit.controller;
 
 import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.common.sign.annotation.ApiSign;
@@ -54,10 +53,9 @@ public class FunderController {
 	 * 资方保证金通知
 	 */
 	@Inner(value = false)
-	@ApiSign
 	@ApiOperation(value = "资方保证金通知", notes = "资方保证金通知")
-	@PostMapping(value = "/security/deposit/change/notify")
-	public ApiRespDto<ResultRespDto> merchantIncome(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
+	@PostMapping(value = "/deposit/notify/inner")
+	public R<ResultRespDto> depositChangeNotify(@RequestBody ApiReqDto<DepositNotifyReqDto> reqDto) {
 		log.info("资方保证金通知请求参数:{}", JSON.toJSON(reqDto));
 		return depositChangeNotifyManager.depositChange(reqDto);
 	}

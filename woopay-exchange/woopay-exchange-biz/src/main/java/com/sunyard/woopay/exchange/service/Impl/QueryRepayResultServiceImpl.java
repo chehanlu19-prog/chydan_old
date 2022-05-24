@@ -121,7 +121,6 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
                 setOrder.add(orderSetData);
             }
         }
-
         for(OrderSetData  set:setOrder){
 //            if(!set.getOrderId().equals(orderId)){//判断为子单
             //REPAY_ORI_ORDER_ID 查询关联的订单信息
@@ -253,7 +252,7 @@ public class QueryRepayResultServiceImpl extends AbstractCommonReqService<QueryR
             throw  new OrderPayDealException(BizDealError.CREDIT_SERVICE_ERROR);
         }
         PaymentPlanRespDto respDtos = ConvertUtils.convertData(result.getBizContent(), PaymentPlanRespDto.class);
-        List<com.sunyard.woopay.credit.dto.resp.RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
+        List<RepayPlanListRespDto> repayList = respDtos.getRepayPlanList();
         log.info("还款计划{}"+repayList);
         //还款计划列表
         if(null != repayList && repayList.size() > 0){
