@@ -362,15 +362,22 @@ public class NotifyManager {
 	 * @return
 	 */
 	public boolean mchRefundNotifyFunder(CrIouInfo crIouInfo,MchRefundNotifyReqDto reqDto){
+		log.info("借据信息{}",crIouInfo);
 		MchRefundNotify mchRefundNotify = new MchRefundNotify();
 		BeanUtils.copyProperties(crIouInfo,mchRefundNotify);
 		BeanUtils.copyProperties(reqDto,mchRefundNotify);
 		mchRefundNotify.setLoanAmt(String.valueOf(crIouInfo.getBorrowAmt()));
 		mchRefundNotify.setTransTime(DateUtils.format(new Date(),"yyyyMMddHHmmss"));
-		if(!CreditBillStatusEnum.PART_REPAY.getCode().equals(crIouInfo.getBillStatus()) || !CreditBillStatusEnum.REPAID.getCode().equals(crIouInfo.getBillStatus()) ){
-			mchRefundNotify.setRepayNum("0");
+		mchRefundNotify.setRepayNum(String.valueOf(crIouInfo.getRepayNum()));
+		if(null == crIouInfo.getRepayAmt() || BigDecimal.ZERO == crIouInfo.getRepayAmt()){
 			mchRefundNotify.setRepayAmt("0.00");
+		}else{
+			mchRefundNotify.setRepayAmt(crIouInfo.getRepayAmt().toString());
 		}
+//		if(!CreditBillStatusEnum.PART_REPAY.getCode().equals(crIouInfo.getBillStatus()) || !CreditBillStatusEnum.REPAID.getCode().equals(crIouInfo.getBillStatus()) ){
+//			mchRefundNotify.setRepayNum("0");
+//			mchRefundNotify.setRepayAmt("0.00");
+//		}
 		if(null == crIouInfo.getOverdueTotalAmt()){
 			mchRefundNotify.setOverdueAmt("0.00");
 		}
