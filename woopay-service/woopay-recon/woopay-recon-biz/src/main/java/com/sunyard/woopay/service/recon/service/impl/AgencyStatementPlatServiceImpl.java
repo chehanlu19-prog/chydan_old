@@ -206,6 +206,8 @@ public class AgencyStatementPlatServiceImpl implements AgencyStatementPlatServic
 						//支付
 						OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getOrderId());
 						platLists.add(BizScenesEnum.get(logPay.getBizScenes()).getMsg());
+					}else {
+						platLists.add("-");
 					}
 					//支付类型
 					if ("01".equals(dtlLog.getOrderType())) {
