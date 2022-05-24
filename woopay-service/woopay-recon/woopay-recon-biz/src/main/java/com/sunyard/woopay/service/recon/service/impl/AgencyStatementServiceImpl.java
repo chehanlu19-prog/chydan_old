@@ -2,6 +2,7 @@ package com.sunyard.woopay.service.recon.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.sunyard.woopay.common.core.constant.enums.BizScenesEnum;
 import com.sunyard.woopay.common.core.constant.enums.ReconProcessNodeEnum;
 import com.sunyard.woopay.common.core.constant.errorCodeEnums.ReconBizDealError;
 import com.sunyard.woopay.common.core.exception.BusinessProcessFailException;
@@ -315,6 +316,16 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 						mchLists.add("支付");
 					} else if ("02".equals(dtlLog.getOrderType())) {
 						mchLists.add("退款");
+					}
+					//TODO 支付场景
+					if("02".equals(dtlLog.getOrderType())){
+						//退款
+						OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getRefundOriOrderId());
+						mchLists.add(BizScenesEnum.get(logPay.getBizScenes()).getMsg());
+					}else if("01".equals(dtlLog.getOrderType())){
+						//支付
+						OrderLogPay logPay = orderLogPayMapper.getExceSubject(dtlLog.getOrderId());
+						mchLists.add(BizScenesEnum.get(logPay.getBizScenes()).getMsg());
 					}
 					// 支付类型
 					if ("01".equals(dtlLog.getOrderType())) {
@@ -735,7 +746,7 @@ public class AgencyStatementServiceImpl implements AgencyStatementService {
 		String fileName = organId + "_" + billDate + "_业务明细.csv";
 		// TODO 待优化
 		String titleOne = "#拆蛋账务明细查询";
-		String titles = "拆蛋交易号,商户订单号,业务类型,支付类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,拆蛋服务费（元）,收单手续费（元）,备注";
+		String titles = "拆蛋交易号,商户订单号,业务类型,支付场景,支付类型,商品名称,交易状态,结算状态,创建时间,完成时间,门店编号,门店名称,操作员,对方账户,订单金额（元）,商家实收（元）,拆蛋优惠（元）,商家优惠（元）,券核销金额（元）,券名称,退款批次号/请求号,拆蛋服务费（元）,收单手续费（元）,备注";
 		File tempfile = createCsvFile(exportData, fileTempPath, fileName, titles, reconDateS,reconDateE, organId,titleOne,"业务明细列表");
 
 		return tempfile;

@@ -65,6 +65,11 @@ public class CalcCostRuleServiceImpl extends ServiceImpl<CalcCostRuleMapper, Cal
 		queryWrapper.clear();
 		queryWrapper.eq("DELETED_FLAG", "0");
 		queryWrapper.eq("TYPE", calcCostRule.getType());
+		if(StringUtils.isNotEmpty(calcCostRule.getCategory())){
+			queryWrapper.eq("category",calcCostRule.getCategory());
+		}else {
+			queryWrapper.isNull("category");
+		}
 
 		if (isPlatType(calcCostRule)) {
 			queryWrapper.eq("BlNG_SRC_TYPE", BlngSrcTpEnum.PLATFORM.getCode());
