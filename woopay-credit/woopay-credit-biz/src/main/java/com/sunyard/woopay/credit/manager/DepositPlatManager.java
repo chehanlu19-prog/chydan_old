@@ -16,7 +16,6 @@ import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
-import com.sunyard.woopay.credit.service.CrFunderCntFeeRuleService;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
@@ -55,8 +54,7 @@ public class DepositPlatManager {
 	@Autowired(required = false)
 	private CoreFeign coreFeign;
 
-	@Autowired
-	private CrFunderCntFeeRuleService crFunderCntFeeRuleService;
+
 
 
 	/**
