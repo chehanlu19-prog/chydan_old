@@ -15,27 +15,35 @@
  * Author: woopay
  */
 
-package com.sunyard.woopay.credit.service;
+package com.sunyard.woopay.service.core.dto.req;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.sunyard.woopay.common.core.util.R;
-import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
-import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 /**
- * 资方计费规则
+ * 扩展信息Dto
  *
  * @author pigx code generator
- * @date 2022-05-19 14:43:45
+ * @date 2022-01-10 14:37:29
  */
-public interface CrFunderCntFeeRuleService extends IService<CrFunderCntFeeRule> {
+@Data
+@ApiModel
+public class OrganExpendInfoQueryDto implements BaseReqContentDto {
 
-	Page<CrFunderCntFeeRule> pageList(Page page,CrFunderCntFeeRuleDto crFunderCntFeeRule);
+	@NotNull
+	@ApiModelProperty("机构id")
+	private String organId;
 
+	@NotNull
+	@ApiModelProperty("类型")
+	private String paramName;
 
-	Rresult loginDel(long id);
-
-	Rresult updateRule(CrFunderCntFeeRule rule);
+	@Override
+	public void validateParam() {
+		ParamValidateUtils.validate(this);
+	}
 }
