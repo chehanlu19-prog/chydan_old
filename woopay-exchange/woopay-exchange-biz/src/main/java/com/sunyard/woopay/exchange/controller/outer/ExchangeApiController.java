@@ -148,6 +148,9 @@ public class ExchangeApiController {
     @Qualifier(value = "releaseMktAcctService")
     private AbstractCommonReqService  releaseMktAcctService;
 
+	@Autowired
+	private PlatAcctTransManager  platAcctTransManager;
+
     @Autowired
     private CustomerPhoneManager customerPhoneManager;
 
@@ -672,4 +675,16 @@ public class ExchangeApiController {
         log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
         return platWithdrawManager.platWithdraw(reqDto);
     }
+
+	/**
+	 * 管理控制台_平台账簿划转
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiOperation(value = "管理控制台_平台账簿划转", notes = "管理控制台_平台账簿划转")
+	@PostMapping(value = "/platform/trans")
+	public Rresult platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
+		log.info("平台账簿划转请求参数:{}", JSON.toJSON(reqDto));
+		return platAcctTransManager.platAcctTrans(reqDto);
+	}
 }
