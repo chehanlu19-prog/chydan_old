@@ -95,9 +95,6 @@
 			<if test="reqDto.operatorName!=null and reqDto.operatorName!=''">
 				and operate_name = #{reqDto.operatorName}
 			</if>
-			<if test="reqDto.operatorName!=null and reqDto.operatorName!=''">
-				and operate_name = #{reqDto.operatorName}
-			</if>
 			<if test="reqDto.actionType!=null and reqDto.actionType!=''">
 				and action_type = #{reqDto.actionType}
 			</if>
@@ -117,7 +114,7 @@
 				and order_status = #{reqDto.orderStatus}
 			</if>
 			<if test="reqDto.startDate!=null and reqDto.endDate!=null">
-				and str_to_date(i.request_date,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
+				and DATE_FORMAT(request_date,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
 			</if>
 		</where>
 		order by created_time desc
