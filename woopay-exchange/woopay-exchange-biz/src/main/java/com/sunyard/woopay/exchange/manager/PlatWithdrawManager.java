@@ -95,7 +95,7 @@ public class PlatWithdrawManager {
         }
         //发送提现订单
         Rresult withdrawResult=makeWithdraw(platWithdrawReqDto,context);
-        return Rresult.ok();
+        return withdrawResult;
     }
 
     /**

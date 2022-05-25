@@ -24,6 +24,7 @@ import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.exception.OrderPayDealException;
 import com.sunyard.woopay.common.core.util.BeanUtils;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
@@ -142,5 +143,26 @@ public class AcctInfoMainServiceImpl extends ServiceImpl<AcctInfoMainMapper, Acc
 			return R.failed(e.getMessage());
 		}
 		return R.ok(acctInfoRespDto);
+	}
+
+	@Override
+	public Rresult getDetailPlat() {
+		AcctInfoMainBookDto acctInfoMainBookDto=new AcctInfoMainBookDto();
+		Page page=new Page();
+		WoopayUser woopayUser= SecurityUtils.getUser();
+		if(null==woopayUser){
+			acctInfoMainBookDto.setBlngSrcTp("P");
+		}else {
+			acctInfoMainBookDto.setBlngSrcId(woopayUser.getOrganId());
+			acctInfoMainBookDto.setBlngSrcTp(woopayUser.getOrganType());
+		}
+		Page<AcctInfoMainBookDto> pageList=baseMapper.pageInfoMain(page,acctInfoMainBookDto);
+		List<AcctInfoMainBookDto> list=pageList.getRecords();
+		for(int i=0;i<list.size();i++){
+
+			List<AcctInfoMainBookDto> bookList=acctInfoElecBookMapper.pageInfoBook(list.get(i).getAcctNo());
+			list.get(i).setChildren(bookList);
+		}
+		return Rresult.ok(list);
 	}
 }
