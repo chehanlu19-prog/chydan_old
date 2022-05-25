@@ -96,6 +96,7 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 
 		UpdateWrapper<CrDepositFunderFlow> wrapper = new UpdateWrapper<>();
 		wrapper.set("DELETED_FLAG", "1")
+				.set("updated_time",LocalDateTime.now())
 				.eq("id", id);
 		return baseMapper.update(null, wrapper);
 

@@ -1,5 +1,6 @@
 package com.sunyard.woopay.service.channel.cpcn.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.service.channel.cpcn.manager.OpenAccountManage;
@@ -45,6 +46,7 @@ public class OpenAccountController {
     @PostMapping("/photoCopyCollect")
     public R<PhotoCopyCollectResDto> photoCopyCollect(@RequestBody PhotoCopyCollectDto copyCollectDto) {
         try {
+			log.info("影印件采集接口请求参数：{}", JSON.toJSON(copyCollectDto));
             return openAccountManage.photoCopyCollect(copyCollectDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -65,6 +67,7 @@ public class OpenAccountController {
     @PostMapping("/cardBind")
     public R<CardBindResDto> cardBind(@RequestBody CardBindDto cardBindDto) {
         try {
+			log.info("绑卡接口请求参数：{}", JSON.toJSON(cardBindDto));
             return openAccountManage.cardBind(cardBindDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -85,6 +88,7 @@ public class OpenAccountController {
     @PostMapping("/cardBindConfirm")
     public R<CardBindConfirmResDto> cardBindConfirm(@RequestBody CardBindConfirmDto cardBindConfirmDto) {
         try {
+        	log.info("绑卡确认接口请求参数：{}", JSON.toJSON(cardBindConfirmDto));
             return openAccountManage.cardBindConfirm(cardBindConfirmDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -105,6 +109,7 @@ public class OpenAccountController {
     @PostMapping("/openAccount")
     public R<OpenAccountResDto> openAccount(@RequestBody OpenAccountDto openAccountDto) {
         try {
+			log.info("开户接口请求参数：{}", JSON.toJSON(openAccountDto));
             return openAccountManage.openAccount(openAccountDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -125,6 +130,7 @@ public class OpenAccountController {
     @PostMapping("/accountOrCardQuery")
     public R<AccountOrCardQueryResDto> accountOrCardQuery(@RequestBody AccountOrCardQueryDto accountOrCardQueryDto) {
         try {
+			log.info("户/绑卡查询请求参数：{}", JSON.toJSON(accountOrCardQueryDto));
             return openAccountManage.accountOrCardQuery(accountOrCardQueryDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -145,6 +151,7 @@ public class OpenAccountController {
     @PostMapping("/recharge")
     public R<RechargeResDto> recharge(@RequestBody RechargeDto rechargeDto) {
         try {
+			log.info("充值请求参数：{}", JSON.toJSON(rechargeDto));
             return openAccountManage.recharge(rechargeDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -165,6 +172,7 @@ public class OpenAccountController {
     @PostMapping("/withDrawal")
     public R<WithDrawalResDto> withDrawal(@RequestBody WithDrawalDto withDrawalDto) {
         try {
+			log.info("提现请求参数：{}", JSON.toJSON(withDrawalDto));
             return openAccountManage.withDrawal(withDrawalDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -185,6 +193,7 @@ public class OpenAccountController {
     @PostMapping("/rechargeOrWithDrawalQuery")
     public R<RechargeOrWithDrawalQueryResDto> rechargeOrWithDrawalQuery(@RequestBody RechargeOrWithDrawalQueryDto rechargeOrWithDrawalQueryDto) {
         try {
+			log.info("充值/提现查询请求参数：{}", JSON.toJSON(rechargeOrWithDrawalQueryDto));
             return openAccountManage.rechargeOrWithDrawalQuery(rechargeOrWithDrawalQueryDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -205,6 +214,7 @@ public class OpenAccountController {
     @PostMapping("/balanceFreezeOrUnfreeze")
     public R<BalanceFreezeOrUnfreezeResDto> balanceFreezeOrUnfreeze(@RequestBody BalanceFreezeOrUnfreezeDto balanceFreezeOrUnfreezeDto) {
         try {
+			log.info("余额冻结/解冻请求参数：{}", JSON.toJSON(balanceFreezeOrUnfreezeDto));
             return openAccountManage.balanceFreezeOrUnfreeze(balanceFreezeOrUnfreezeDto);
         } catch (Exception e) {
             log.info("系统异常", e);
@@ -225,6 +235,7 @@ public class OpenAccountController {
     @PostMapping("/balanceFreezeOrUnfreezeQuery")
     public R<BalanceFreezeOrUnfreezeQueryResDto> balanceFreezeOrUnfreezeQuery(@RequestBody BalanceFreezeOrUnfreezeQueryDto balanceFreezeOrUnfreezeQueryDto) {
         try {
+			log.info("余额冻结/解冻查询请求参数：{}", JSON.toJSON(balanceFreezeOrUnfreezeQueryDto));
             return openAccountManage.balanceFreezeOrUnfreezeQuery(balanceFreezeOrUnfreezeQueryDto);
         } catch (Exception e) {
             log.info("系统异常", e);

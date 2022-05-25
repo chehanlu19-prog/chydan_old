@@ -20,16 +20,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
 import com.sunyard.woopay.credit.mapper.CrFunderCntFeeRuleMapper;
 import com.sunyard.woopay.credit.service.CrFunderCntFeeRuleService;
-import org.springframework.security.core.parameters.P;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -38,6 +38,7 @@ import org.springframework.stereotype.Service;
  * @author pigx code generator
  * @date 2022-05-19 14:43:45
  */
+@Slf4j
 @Service
 public class CrFunderCntFeeRuleServiceImpl extends ServiceImpl<CrFunderCntFeeRuleMapper, CrFunderCntFeeRule> implements CrFunderCntFeeRuleService {
 
@@ -58,11 +59,11 @@ public class CrFunderCntFeeRuleServiceImpl extends ServiceImpl<CrFunderCntFeeRul
 				.eq("id", id)
 				.eq("deleted_flag", "0");
 
-		int i = baseMapper.update(null, updateWrapper);
-		if (i > 0) {
-			return Rresult.ok("删除成功");
+		boolean update = this.update(null, updateWrapper);
+		if (update) {
+			return Rresult.ok();
 		}
-		return Rresult.failed("删除失败");
+		return Rresult.failed(ResultCode.FAIL.getCode(),"删除失败");
 	}
 
 	@Override
@@ -70,11 +71,13 @@ public class CrFunderCntFeeRuleServiceImpl extends ServiceImpl<CrFunderCntFeeRul
 		UpdateWrapper<CrFunderCntFeeRule> wrapper = new UpdateWrapper<>();
 
 		WoopayUser woopayUser = SecurityUtils.getUser();
-		wrapper.set("deposit_ratio", rule.getDepositRatio())
+		String s = String.valueOf(rule.getDepositRatio());
+		log.info("s:{}",s);
+		wrapper.set( "deposit_ratio", rule.getDepositRatio())
 				.set("deposit_prerev_ratio", rule.getDepositPrerevRatio())
 				.set("deposit_adequate_ratio", rule.getDepositAdequateRatio())
 				.set("min_usable_amt", rule.getMinUsableAmt())
-				.set("interest_ratio", rule.getInterestRatioRule())
+				.set("interest_ratio", rule.getInterestRatio())
 				.eq("funder_id", rule.getFunderId())
 				.eq("deleted_flag", "0");
 		if (woopayUser != null){
@@ -85,8 +88,10 @@ public class CrFunderCntFeeRuleServiceImpl extends ServiceImpl<CrFunderCntFeeRul
 
 		int i = baseMapper.update(null, wrapper);
 		if (i > 0) {
-			return Rresult.ok("更新成功");
+			return Rresult.ok();
 		}
-		return Rresult.failed("更新失败");
+		return Rresult.failed(ResultCode.FAIL.getCode(),"更新失败");
 	}
+
+
 }

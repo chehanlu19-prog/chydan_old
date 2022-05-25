@@ -235,4 +235,11 @@ public class OrderLogFund extends Model<OrderLogFund> {
     private String bankId;
 
     private String bankAccountType;
+
+	private String payerId;
+
+	private String payerName;
+	private String cashierId;
+	private String cashierName;
+
 }

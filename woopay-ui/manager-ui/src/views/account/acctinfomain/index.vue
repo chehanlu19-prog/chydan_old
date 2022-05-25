@@ -117,7 +117,7 @@
         </el-pagination>
       </div>
       <!-- 弹窗, 新增 / 修改 -->
-      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatus Data" :ismain="ismain"
+      <table-form v-if="addOrUpdateVisible" :accbookstatusData="accbookstatusData" :ismain="ismain"
         :booktypeData="booktypeData" :acctypeData="acctypeData" :statusData="statusData" :blngSrcTpData="blngSrcTpData"
         :galleryData="galleryData" :acctNoData="acctNoData" ref="addOrUpdate" @refreshDataList="getDataList">
       </table-form>

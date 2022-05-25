@@ -17,9 +17,12 @@
 
 package com.sunyard.woopay.data.mapper;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
 import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
+import com.sunyard.woopay.data.po.PlatFundOperateLogPo;
+import com.sunyard.woopay.data.po.PlatFundOperateLogReqDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -37,4 +40,6 @@ public interface OrderLogFundMapper extends WoopayBaseMapper<OrderLogFund> {
     List<OrderLogFundPo> queryByTypeAndStatusDelay(@Param("actionType") String actionType, @Param("orderStatus") String orderStatus, @Param("second") int second);
 
     List<OrderLogFundPo> queryByTypeAndStatus(@Param("actionType") String actionType, @Param("orderStatus")String orderStatus);
+
+    Page<PlatFundOperateLogPo> platFundOperateLog(@Param("page") Page page,@Param("reqDto") PlatFundOperateLogReqDto platFundOperateLogReqDto);
 }

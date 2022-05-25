@@ -20,6 +20,7 @@ package com.sunyard.woopay.service.account.controller;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.core.util.R;
+import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.log.annotation.SysLog;
 import com.sunyard.woopay.common.security.annotation.Inner;
 import com.sunyard.woopay.data.entity.AcctInfoMain;
@@ -135,4 +136,15 @@ public class AcctInfoMainController {
 	public R queryAcctBanlance(@PathVariable("outUserId" ) String outUserId) {
 		return R.ok(acctInfoMainService.queryAcctBanlance(outUserId));
 	}
+
+    /**
+     * 获取平台账户账簿信息(平台)
+     * @return
+     */
+//    @Inner(value = false)
+    @ApiOperation(value = "获取平台账户账簿信息(平台)", notes = "获取平台账户账簿信息(平台)")
+    @GetMapping("/plat/getDetail" )
+    public Rresult queryPlatAcct() {
+        return acctInfoMainService.getDetailPlat();
+    }
 }

@@ -2,11 +2,8 @@ package com.sunyard.woopay.credit.manager;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
-import com.sunyard.woopay.common.core.dto.ApiRespDto;
-import com.sunyard.woopay.common.core.dto.ResponseDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -24,9 +21,9 @@ import com.sunyard.woopay.credit.sendFunder.enums.DepositNotifyEnum;
 import com.sunyard.woopay.credit.service.CrCustomerOperateLogService;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
-import com.sunyard.woopay.service.core.dto.req.CoreOrganQueryDto;
-import com.sunyard.woopay.service.core.dto.resp.CoreOrganResultDto;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -157,7 +154,7 @@ public class DepositChangeNotifyManager {
 		}
 		//根据sourceId拿到资方名称
 
-		R<CoreOrganResultDto> coreOrganResultDtoR = queryFunderInfo(sourceId);
+		R<CoreOrganInfo> coreOrganResultDtoR = queryFunderInfo(sourceId);
 		if (coreOrganResultDtoR == null) {
 			resultRespDto.setResult(TradeStatus.TRADE_STATU_FAIL.value());
 			resultRespDto.setResultMsg("查无该sourceId对应的资方信息,请联系拆蛋平台");
@@ -173,7 +170,7 @@ public class DepositChangeNotifyManager {
 			return R.failed(resultRespDto);
 		}
 		//保存到数据库
-		String funderName = coreOrganResultDtoR.getData().getUserName();
+		String funderName = coreOrganResultDtoR.getData().getName();
 		CrDepositFunderFlow crDepositFunderFlow = new CrDepositFunderFlow();
 		crDepositFunderFlow.setFunderId(sourceId);
 		crDepositFunderFlow.setFunderName(funderName);
@@ -280,11 +277,11 @@ public class DepositChangeNotifyManager {
 	 * @param sourceId
 	 * @return
 	 */
-	private R<CoreOrganResultDto> queryFunderInfo(String sourceId) {
-		CoreOrganQueryDto coreOrganQueryDto = new CoreOrganQueryDto();
-		coreOrganQueryDto.setUserType(TradeStatus.TRADE_STATU_FAIL.value());
-		coreOrganQueryDto.setUserId(sourceId);
-		return coreFeign.queryOrganInfo(coreOrganQueryDto, SecurityConstants.FROM_IN);
+	private R<CoreOrganInfo> queryFunderInfo(String sourceId) {
+		OrganInfoQueryDto organInfoQueryDto = new OrganInfoQueryDto();
+		organInfoQueryDto.setOrganId(sourceId);
+		organInfoQueryDto.setType("F");
+		return coreFeign.queryOrgInfoByCondition(organInfoQueryDto);
 	}
 
 	/**
@@ -308,7 +305,7 @@ public class DepositChangeNotifyManager {
 			}
 		}
 		crCustomerOperateLog.setHeadInfo(reqDto.getSourceId());
-		R<CoreOrganResultDto> coreOrganResultDtoR = queryFunderInfo(reqDto.getSourceId());
+		R<CoreOrganInfo> coreOrganResultDtoR = queryFunderInfo(reqDto.getSourceId());
 		//这里暂时可以先写固定值,资方一旦多了，这里就可能有bug
 		crCustomerOperateLog.setInvokeDrctn(InvokeTypeEnum.FUSHEN_TO_CHYDAN.getCode());
 		DepositNotifyReqDto content = reqDto.getContent();

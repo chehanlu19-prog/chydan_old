@@ -40,85 +40,73 @@ import java.time.LocalDateTime;
 @ApiModel(value = "资方计费规则")
 public class CrFunderCntFeeRule extends Model<CrFunderCntFeeRule> {
 
-    private static final long serialVersionUID = 1L;
-
-    /**
-     * 主键
-     */
-    @TableId
-    @ApiModelProperty(value="主键")
-    private Long id;
-
-    /**
-     * 逻辑删除，0未删除，1已删除
-     */
-    @ApiModelProperty(value="逻辑删除，0未删除，1已删除")
-    private String deletedFlag;
-
-    /**
-     * 资方编号
-     */
-    @ApiModelProperty(value="资方编号")
-    private String funderId;
-
-    /**
-     * 资方名称
-     */
-    @ApiModelProperty(value="资方名称")
-    private String funderName;
-
-    /**
-     * 拆蛋出资比例
-     */
-    @ApiModelProperty(value="拆蛋出资比例")
-    private BigDecimal depositRatio;
-
-    /**
-     * 保证金预留比例
-     */
-    @ApiModelProperty(value="保证金预留比例")
-    private BigDecimal depositPrerevRatio;
-
-    /**
-     * 资金充足率
-     */
-    @ApiModelProperty(value="资金充足率")
-    private BigDecimal depositAdequateRatio;
-
-    /**
-     * 可用金额下限
-     */
-    @ApiModelProperty(value="可用金额下限")
-    private BigDecimal minUsableAmt;
-
-    /**
-     * 息费费率
-     */
-    @ApiModelProperty(value="息费费率")
-    private BigDecimal interestRatio;
-
-    /**
-     * 息费计费规则
-     */
-    @ApiModelProperty(value="息费计费规则")
-    private String interestRatioRule;
+	private static final long serialVersionUID = 1L;
 
 	/**
-	 * 操作人
+	 * 主键
 	 */
-	@ApiModelProperty(value="操作人")
-	private String operator;
+	@TableId
+	@ApiModelProperty(value = "主键")
+	private Long id;
 
-    /**
-     * 创建时间
-     */
-    @ApiModelProperty(value="创建时间")
-    private LocalDateTime createdTime;
+	/**
+	 * 逻辑删除，0未删除，1已删除
+	 */
+	@ApiModelProperty(value = "逻辑删除，0未删除，1已删除")
+	private String deletedFlag;
 
-    /**
-     * 更新时间
-     */
-    @ApiModelProperty(value="更新时间")
-    private LocalDateTime updatedTime;
+	/**
+	 * 资方编号
+	 */
+	@ApiModelProperty(value = "资方编号")
+	private String funderId;
+
+	/**
+	 * 资方名称
+	 */
+	@ApiModelProperty(value = "资方名称")
+	private String funderName;
+
+	/**
+	 * 保证金比例,取值[0,1]
+	 */
+	@ApiModelProperty(value = "保证金比例,取值[0,1]")
+	private BigDecimal depositRatio;
+
+	/**
+	 * 资金充足率,取值(0,1]
+	 */
+	@ApiModelProperty(value = "资金充足率,取值(0,1]")
+	private BigDecimal depositAdequateRatio;
+
+	/**
+	 * 可用金额预警,取值(0,99999999999999]
+	 */
+	@ApiModelProperty(value = "可用金额预警,取值(0,99999999999999]")
+	private BigDecimal minUsableAmt;
+
+	/**
+	 * 息费费率,取值(0.100]
+	 */
+	@ApiModelProperty(value = "息费费率,取值(0.100]")
+	private BigDecimal interestRatio;
+
+	/**
+	 * 息费折扣系数,取值(0.1]
+	 */
+	@ApiModelProperty(value = "息费折扣系数,取值(0.1]")
+	private BigDecimal depositPrerevRatio;
+
+	/**
+	 * 创建时间
+	 */
+	@ApiModelProperty(value = "创建时间")
+	private LocalDateTime createdTime;
+
+	/**
+	 * 更新时间
+	 */
+	@ApiModelProperty(value = "更新时间")
+	private LocalDateTime updatedTime;
 
 }

@@ -138,7 +138,7 @@ public enum BizDealError implements EnumAware {
 	CORE_PHONE_FACE_ERROR("CORE_PHONE_FACE_ERROR","人脸识别不通过，修改手机号失败！"),
 	CORE_PHONE_FACE_FAIL("CORE_PHONE_FACE_FAIL","人脸图片不清晰，修改手机号失败！"),
 	CORE_PHONE_AUTH_ERROR("CORE_PHONE_AUTH_ERROR","新手机号验证失败，请更换手机号重试或继续使用原有手机号！"),
-	CORE_PHONE_AUTH_FAIL("CORE_PHONE_AUTH_FAIL","非本人手机号，修改失败！请更换手机号重试或继续使用原有手机号"),
+	CORE_PHONE_AUTH_FAIL("CORE_PHONE_AUTH_FAIL","修改失败,请使用本人手机号验证"),
 	CORE_PHONE_FAIL_EXCE("CORE_PHONE_FAIL_EXCE","新手机号验证次数超限，修改失败！"),
 	CORE_PHONE_NO_AUTH("CORE_PHONE_NO_AUTH","未完成准⼊，修改⼿机号失败！"),
 

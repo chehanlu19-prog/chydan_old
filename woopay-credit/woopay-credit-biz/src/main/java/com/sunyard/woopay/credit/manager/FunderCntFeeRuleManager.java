@@ -1,18 +1,18 @@
 package com.sunyard.woopay.credit.manager;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
-import com.sunyard.woopay.common.core.util.StringUtils;
+import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
 import com.sunyard.woopay.credit.service.CrFunderCntFeeRuleService;
+import com.sunyard.woopay.data.entity.CoreOrganInfo;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * @author taoye
@@ -28,6 +28,9 @@ public class FunderCntFeeRuleManager {
 	@Autowired
 	private CrFunderCntFeeRuleService cntFeeRuleService;
 
+	@Autowired(required = false)
+	private CoreFeign coreFeign;
+
 	/**
 	 * 新增计费规则
 	 * 1.先判断该资方有无记录
@@ -37,34 +40,29 @@ public class FunderCntFeeRuleManager {
 	 * @param crFunderCntFeeRule
 	 * @return
 	 */
-	public Rresult addCntFeeRule(CrFunderCntFeeRule crFunderCntFeeRule) {
-		String funderId = crFunderCntFeeRule.getFunderId();
+	public Rresult<ApiRespContentDto> addCntFeeRule(CrFunderCntFeeRule crFunderCntFeeRule) {
 		BaseMapper<CrFunderCntFeeRule> baseMapper = cntFeeRuleService.getBaseMapper();
-		QueryWrapper<CrFunderCntFeeRule> wrapper = new QueryWrapper<>();
-		if (StringUtils.isNotEmpty(crFunderCntFeeRule.getFunderId())) {
-			wrapper.eq("funder_id", crFunderCntFeeRule.getFunderId())
-					.eq("deleted_flag", "0");
-		}
-		List<CrFunderCntFeeRule> crFunderCntFeeRules = baseMapper.selectList(wrapper);
-		if (crFunderCntFeeRules != null) {
 
-			if (crFunderCntFeeRules.size() > 0) {
-
-				UpdateWrapper<CrFunderCntFeeRule> updateWrapper = new UpdateWrapper<>();
-				updateWrapper.set("deleted_flag", "1")
-						.eq("funder_id", crFunderCntFeeRule.getFunderId())
-						.eq("deleted_flag", "0");
-				int i = baseMapper.update(null, wrapper);
-
+		OrganInfoQueryDto organInfoQueryDto = new OrganInfoQueryDto();
+		organInfoQueryDto.setOrganId(crFunderCntFeeRule.getFunderId());
+		organInfoQueryDto.setType("F");
+		R<CoreOrganInfo> coreOrganInfoR = coreFeign.queryOrgInfoByCondition(organInfoQueryDto);
+		if (coreOrganInfoR != null){
+			if (coreOrganInfoR.isSuccess()) {
+				CoreOrganInfo coreOrganInfo = coreOrganInfoR.getData();
+				if (coreOrganInfo != null){
+					crFunderCntFeeRule.setFunderName(coreOrganInfo.getName());
+					int i = baseMapper.insert(crFunderCntFeeRule);
+					if (i > 0) {
+						return Rresult.ok();
+					}
+				}
+			}else if (coreOrganInfoR.isFail()){
+				return Rresult.failed(ResultCode.FAIL.getCode(),coreOrganInfoR.getMsg());
 			}
 		}
-		int i = baseMapper.insert(crFunderCntFeeRule);
-		if (i > 0){
-			return Rresult.ok();
-		}
-		return Rresult.failed("F","添加失败");
 
+		return Rresult.failed(ResultCode.FAIL.getCode(),"添加失败");
 	}
-
 
 }
