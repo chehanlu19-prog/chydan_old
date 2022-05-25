@@ -25,7 +25,10 @@ import com.sunyard.woopay.data.entity.OrderLogFund;
 import com.sunyard.woopay.data.entity.OrderLogGallery;
 import com.sunyard.woopay.data.mapper.OrderLogFundMapper;
 import com.sunyard.woopay.data.po.OrderLogFundPo;
+import com.sunyard.woopay.data.po.PlatFundOperateLogPo;
+import com.sunyard.woopay.data.po.PlatFundOperateLogReqDto;
 import com.sunyard.woopay.service.order.dto.OrderLogFundDto;
+import com.sunyard.woopay.service.order.dto.resp.PlatFundOperateLogRespDto;
 import com.sunyard.woopay.service.order.service.OrderLogFundService;
 import com.sunyard.woopay.service.order.service.OrderLogGalleryService;
 import lombok.extern.slf4j.Slf4j;
@@ -131,4 +134,19 @@ public class OrderLogFundServiceImpl extends ServiceImpl<OrderLogFundMapper, Ord
     public OrderLogFund queryWithdraw(String outOrderId) {
         return baseMapper.selectOne(Wrappers.<OrderLogFund>lambdaQuery().eq(OrderLogFund::getOutOrderId, outOrderId).eq(OrderLogFund::getActionType, "1"));
     }
+
+	@Override
+	public PlatFundOperateLogRespDto platFundOperateLog(PlatFundOperateLogReqDto reqDto) {
+		PlatFundOperateLogRespDto platFundOperateLogRespDto = new PlatFundOperateLogRespDto();
+    	Page page= new Page();
+    	page.setCurrent(reqDto.getCurrent());
+    	page.setSize(reqDto.getSize());
+		Page<PlatFundOperateLogPo> listPage = baseMapper.platFundOperateLog(page,reqDto);
+		List<PlatFundOperateLogPo> list = listPage.getRecords();
+		platFundOperateLogRespDto.setList(list);
+		platFundOperateLogRespDto.setTotal(listPage.getTotal());
+		platFundOperateLogRespDto.setCurrent(listPage.getCurrent());
+		platFundOperateLogRespDto.setSize(listPage.getSize());
+		return platFundOperateLogRespDto;
+	}
 }
