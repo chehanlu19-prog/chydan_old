@@ -27,6 +27,7 @@ import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.service.core.dto.BindConfirmDto;
 import com.sunyard.woopay.service.core.dto.IncomeApplyInfoDto;
 import com.sunyard.woopay.service.core.dto.SignApplyInfoDto;
+import com.sunyard.woopay.service.core.dto.req.OrganExpendInfoQueryDto;
 import com.sunyard.woopay.service.core.manager.OpenSignManager;
 import com.sunyard.woopay.service.core.service.CoreOrganExpandInfoService;
 import io.swagger.annotations.Api;
