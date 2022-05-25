@@ -117,7 +117,7 @@
 				and order_status = #{reqDto.orderStatus}
 			</if>
 			<if test="reqDto.startDate!=null and reqDto.endDate!=null">
-				and str_to_date(i.created_time,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
+				and str_to_date(i.request_date,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
 			</if>
 		</where>
 		order by created_time desc
