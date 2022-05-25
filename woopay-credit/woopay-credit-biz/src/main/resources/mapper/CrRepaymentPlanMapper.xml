@@ -178,7 +178,7 @@
 	<select id="todayBuyBackAmt" resultType="java.lang.String">
 		SELECT sum( d.PLAN_REPAY_AMT ) FROM cr_iou_info c,(SELECT * FROM cr_repayment_plan cr
 		INNER JOIN (SELECT pay_order_id payOrderId, CURRENT_DAY currentDay FROM cr_repayment_plan
-		WHERE PAY_ORDER_ID IN ( SELECT b.pay_order_id FROM ( SELECT count( pay_order_id ) t, pay_order_id FROM cr_repayment_plan WHERE overdue_day > 0 GROUP BY pay_order_id HAVING ( t )= 1 ) b )
+		WHERE PAY_ORDER_ID IN ( SELECT b.pay_order_id FROM ( SELECT count( pay_order_id ) t, pay_order_id FROM cr_repayment_plan WHERE overdue_day > 5 GROUP BY pay_order_id HAVING ( t )= 1 ) b )
 		AND overdue_day = '6'  AND repay_status = '4' ) tt ON cr.PAY_ORDER_ID = tt.payOrderId WHERE
 		cr.PAY_ORDER_ID = tt.payOrderId  AND cr.CURRENT_DAY >= tt.currentDay ) d
 		<where>
