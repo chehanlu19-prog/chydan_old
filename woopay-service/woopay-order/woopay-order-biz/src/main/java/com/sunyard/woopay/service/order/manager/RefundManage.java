@@ -23,6 +23,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.klock.annotation.Klock;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -60,6 +61,7 @@ public class RefundManage {
      * @param reqDto
      * @return
      */
+	@Klock(keys = {"#reqDto.orderId"})
     public R invokeRefund(InvokeRefundReqDto reqDto) {
         try {
             //1.入参校验
