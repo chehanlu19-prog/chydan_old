@@ -218,7 +218,7 @@
 				and b.merchant_id != #{merchantId}
 			</if>
 			<if test="funderId != null and !(funderId).equals('')">
-				and a.funder_id != #{funderId}
+				and a.funder_id = #{funderId}
 			</if>
 		</where>
 	</select>
