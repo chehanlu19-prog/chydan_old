@@ -38,8 +38,7 @@ public class PlatAcctTransReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "出账账簿号")
 	private String bookNo;
 
-	@NotNull
-	@RangeLength(min = 2, max = 2)
+	@MaxLength(2)
 	@ApiModelProperty(value = "出账账簿类型")
 	private String bookType;
 
@@ -47,8 +46,7 @@ public class PlatAcctTransReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "划转账簿号")
 	private String transBookNo;
 
-	@NotNull
-	@RangeLength(min = 2, max = 2)
+	@MaxLength(2)
 	@ApiModelProperty(value = "划转账簿类型")
 	private String transBookType;
 
@@ -60,8 +58,7 @@ public class PlatAcctTransReqDto implements ApiReqContentDto {
 	@ApiModelProperty(value = "备注")
 	private String remark;
 
-	@NotNull
-	@RangeLength(min = 1, max = 32)
+	@MaxLength(11)
 	@ApiModelProperty(value = "操作人手机号")
 	private String phoneNumber;
 

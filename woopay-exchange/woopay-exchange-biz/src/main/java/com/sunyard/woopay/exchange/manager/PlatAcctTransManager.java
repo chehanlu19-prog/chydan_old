@@ -102,15 +102,13 @@ public class PlatAcctTransManager{
 			throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), bookNoResult.getMsg());
 		}
 		ElecBookQueryRespDto respDto  = ConvertUtils.convertData(bookNoResult.getData(),ElecBookQueryRespDto.class);
-		String payerName = respDto.getBookName();
 		R transBookNoResult = accountServiceFeign.queryElecBook(reqContentDto.getTransBookNo());
 		if (transBookNoResult.isFail() || transBookNoResult.getData() == null) {
 			throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), transBookNoResult.getMsg());
 		}
 		ElecBookQueryRespDto respDto2  = ConvertUtils.convertData(transBookNoResult.getData(),ElecBookQueryRespDto.class);
-		String cashierName = respDto2.getBookName();
 		//2.调订单中心登记资金操作订单流水表，状态：已下单
-		OrderLogFund orderLogFund = pack(reqContentDto,context,payerName,cashierName);
+		OrderLogFund orderLogFund = pack(reqContentDto,context,respDto,respDto2);
 		R<Boolean> r = woopayOrderFeign.saveWithdraw(orderLogFund);
 		if (r.isFail() || !r.getData()) {
 			log.error("订单服务下单-(账簿划转)失败:{}", r.getMsg());
@@ -125,11 +123,12 @@ public class PlatAcctTransManager{
 		}
 		//4.调账户中心接口，进行账簿金额的划转
 		AmtSplitAcctReqDto amtSplitAcctReqDto = pack(orderLogFund, reqContentDto);
+		log.info("调账户中心接口，进行账簿划转入参:{}",amtSplitAcctReqDto);
 		R<AmtSplitAcctRespDto> rr = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
+		log.info("调账户中心接口，进行账簿划转出参:{}",rr);
 		if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
 			throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
 		}
-
 		//5.更新资金操作订单流水表，状态：已完成。
 		orderLogFund.setAcctStatus("1");
 		orderLogFund.setOrderStatus("4");
@@ -163,7 +162,7 @@ public class PlatAcctTransManager{
 		return user;
 	}
 
-	private OrderLogFund pack(PlatAcctTransReqDto reqContentDto,Map<String, Object> context,String payerName,String cashierName) {
+	private OrderLogFund pack(PlatAcctTransReqDto reqContentDto,Map<String, Object> context,ElecBookQueryRespDto payerElecBook,ElecBookQueryRespDto cashierElecBook) {
 		String orderId = sequence.nextNo();
 		OrderLogFundBuilder builder = OrderLogFundBuilder.init()
 				.orderId(orderId)
@@ -173,12 +172,12 @@ public class PlatAcctTransManager{
 				.blngSrcTp(reqContentDto.getBlngSrcTp())
 				.blngSrcId(reqContentDto.getBlngSrcId())
 				.acctNo(reqContentDto.getAcctNo())
-				.bookType(reqContentDto.getBookType())
+				.bookType(payerElecBook.getBookType())
 				.bookNo(reqContentDto.getBookNo())
 				.payerId(reqContentDto.getBookNo())
-				.payerName(payerName)
+				.payerName(payerElecBook.getBookName())
 				.cashierId(reqContentDto.getTransBookNo())
-				.cashierName(cashierName)
+				.cashierName(cashierElecBook.getBookName())
 				.actionAmt(new BigDecimal(reqContentDto.getAmount()).setScale(2));
 		return builder
 				.operatorSource("1")
