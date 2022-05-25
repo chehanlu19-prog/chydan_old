@@ -133,6 +133,7 @@ public class DepositPlatManager {
 	 * @return
 	 */
 	public CrDepositFunderFlowCommand getCrDepositFunderFlowCommand(DepositDTO dto, CrDepositFunderInfo depositFunderInfo) {
+		log.info("获取出资比例。");
 		CrDepositFunderFlowCommand command = new CrDepositFunderFlowCommand();
 		command.init(depositFunderInfo, dto);
 		// 出资比例
@@ -141,7 +142,8 @@ public class DepositPlatManager {
 		expendInfoQueryDto.setOrganId(dto.getFunderId());
 		expendInfoQueryDto.setParamName(CreditConstants.DEPOSITRULE);
 		R<CoreOrganExpandInfo> r = coreFeign.getOrganExpandParamByName(expendInfoQueryDto, SecurityConstants.FROM_IN);
-		if (r.isSuccess()) {
+		if (r.isSuccess() && r.getData() != null) {
+			log.info("根据资方id:{}获取到的出资信息：{}", expendInfoQueryDto.getOrganId(), JSONUtil.toJsonStr(r.getData().getParamValue()));
 			CrFunderCntFeeRuleDto ruleDto = JSONUtil.toBean(JSONUtil.toJsonStr(r.getData().getParamValue()), CrFunderCntFeeRuleDto.class);
 			rate = ruleDto.getDepositRatio();
 		}
@@ -156,7 +158,7 @@ public class DepositPlatManager {
 	 * @return
 	 */
 	public CrDepositFunderInfo getCrDepositFunderInfo(DepositDTO dto) {
-
+		log.info("获取平台在资方：{}的保证金金额。", dto.getFunderId());
 		if (StringUtils.isEmpty(dto.getFunderName())) {
 			CoreOrganInfo organInfo = queryFunderInfo(dto.getFunderId());
 			dto.setFunderName(organInfo != null ? organInfo.getName() : null);
@@ -205,8 +207,8 @@ public class DepositPlatManager {
 	 * @return
 	 */
 	private void dealType(DepositDTO dto, CrDepositFunderFlowCommand command, PayOrderQueryInfoRespDto orderLogPay) {
+		log.info("计算出资金额。");
 		BigDecimal dealAmt = dto.getAmt();
-
 
 		if (PlatDepositEnum.BORROW_CANCEL.getCode().equals(dto.getChangeType())) {
 			// 如果是借款申请取消，是没有金额的，所以需要获取到资方垫付金额
