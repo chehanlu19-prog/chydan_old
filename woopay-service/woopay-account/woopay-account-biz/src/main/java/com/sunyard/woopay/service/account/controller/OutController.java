@@ -56,7 +56,6 @@ public class OutController {
 	 * @param dto
 	 * @return
 	 */
-	@Inner(value = false)
 	@ApiOperation(value = "平台提现,获取收款方和付款方信息", notes = "平台提现,获取收款方和付款方信息")
 	@PostMapping("/getBookNoAndBankList")
 	public Rresult getPayerWithPayee(@RequestBody PayeeAndPayerReqDto dto) {
