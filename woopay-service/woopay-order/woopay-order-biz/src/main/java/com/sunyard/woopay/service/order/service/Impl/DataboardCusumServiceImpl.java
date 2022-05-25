@@ -111,7 +111,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumCreditSuccNum(calc(new BigDecimal(cusumPo.getCusumCreditSuccNum().toString()),null,null));
 			}
 			//累计交易总金额
-			cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),null,null));
+			if(null != cusumPo.getCusumGmv()){
+				cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),null,null));
+			}
 			//累计签约商户数
 			if(null != cusumPo.getCusumContractorNum()){
 				cusumQueryPo.setCusumContractorNum(calc(new BigDecimal(cusumPo.getCusumContractorNum().toString()),null,null));
@@ -129,7 +131,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setOverdueOrderRate(calc(new BigDecimal(cusumPo.getOverdueOrderRate()),null,null));
 			}
 			//累计服务费收入
-			cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),null,null));
+			if(null != cusumPo.getCusumServiceFee()){
+				cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),null,null));
+			}
 			//平均费率
 			if(StringUtil.isNotEmpty(cusumPo.getFeeAverageRate())){
 				cusumQueryPo.setFeeAverageRate(calc(new BigDecimal(cusumPo.getFeeAverageRate()),null,null));
@@ -143,7 +147,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumTotalCustNum(calc(new BigDecimal(cusumPo.getCusumTotalCustNum().toString()),null,null));
 			}
 			//累计全平台交易总金额
-			cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),null,null));
+			if(null != cusumPo.getCusumTotalGmv()){
+				cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),null,null));
+			}
 		}else if(null == caclCusumPo && null != lweekCusumPo){
 			//累计下单人数
 			if(null != cusumPo.getCusumOrderNum() && null != lweekCusumPo.getCusumOrderNum()){
@@ -158,7 +164,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumCreditSuccNum(calc(new BigDecimal(cusumPo.getCusumCreditSuccNum().toString()),null,new BigDecimal(lweekCusumPo.getCusumCreditSuccNum().toString())));
 			}
 			//累计交易总金额
-			cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),caclCusumPo.getCusumGmv(),null));
+			if(null != cusumPo.getCusumGmv() && null != caclCusumPo.getCusumGmv()){
+				cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),caclCusumPo.getCusumGmv(),null));
+			}
 			//累计签约商户数
 			if(null != cusumPo.getCusumContractorNum() && null != lweekCusumPo.getCusumContractorNum()){
 				cusumQueryPo.setCusumContractorNum(calc(new BigDecimal(cusumPo.getCusumContractorNum().toString()),null,new BigDecimal(lweekCusumPo.getCusumContractorNum().toString())));
@@ -176,7 +184,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setOverdueOrderRate(calc(new BigDecimal(cusumPo.getOverdueOrderRate()),null,new BigDecimal(lweekCusumPo.getOverdueOrderRate())));
 			}
 			//累计服务费收入
-			cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),null,lweekCusumPo.getCusumServiceFee()));
+			if(null != cusumPo.getCusumServiceFee() && null != lweekCusumPo.getCusumServiceFee()){
+				cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),null,lweekCusumPo.getCusumServiceFee()));
+			}
 			//平均费率
 			if(StringUtil.isNotEmpty(cusumPo.getFeeAverageRate()) && StringUtil.isNotEmpty(lweekCusumPo.getFeeAverageRate()) && !"0.00".equals(lweekCusumPo.getFeeAverageRate())){
 				cusumQueryPo.setFeeAverageRate(calc(new BigDecimal(cusumPo.getFeeAverageRate()),null,new BigDecimal(lweekCusumPo.getFeeAverageRate())));
@@ -190,7 +200,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumTotalCustNum(calc(new BigDecimal(cusumPo.getCusumTotalCustNum().toString()),null,new BigDecimal(lweekCusumPo.getCusumTotalCustNum().toString())));
 			}
 			//累计全平台交易总金额
-			cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),null,lweekCusumPo.getCusumTotalGmv()));
+			if(null != cusumPo.getCusumTotalGmv() && null != lweekCusumPo.getCusumTotalGmv()){
+				cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),null,lweekCusumPo.getCusumTotalGmv()));
+			}
 		}else if(null !=caclCusumPo && null == lweekCusumPo){
 			//累计下单人数
 			if(null != cusumPo.getCusumOrderNum() && null != caclCusumPo.getCusumOrderNum()){
@@ -205,7 +217,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumCreditSuccNum(calc(new BigDecimal(cusumPo.getCusumCreditSuccNum().toString()),new BigDecimal(caclCusumPo.getCusumCreditSuccNum().toString()),null));
 			}
 			//累计交易总金额
-			cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),caclCusumPo.getCusumGmv(),null));
+			if(null != cusumPo.getCusumGmv() && null != caclCusumPo.getCusumGmv()){
+				cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),caclCusumPo.getCusumGmv(),null));
+			}
 			//累计签约商户数
 			if(null != cusumPo.getCusumContractorNum() && null != caclCusumPo.getCusumContractorNum()){
 				cusumQueryPo.setCusumContractorNum(calc(new BigDecimal(cusumPo.getCusumContractorNum().toString()),new BigDecimal(caclCusumPo.getCusumContractorNum().toString()),null));
@@ -223,7 +237,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setOverdueOrderRate(calc(new BigDecimal(cusumPo.getOverdueOrderRate()),new BigDecimal(caclCusumPo.getOverdueOrderRate()),null));
 			}
 			//累计服务费收入
-			cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),caclCusumPo.getCusumServiceFee(),null));
+			if(null != cusumPo.getCusumServiceFee() && null != caclCusumPo.getCusumServiceFee()){
+				cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),caclCusumPo.getCusumServiceFee(),null));
+			}
 			//平均费率
 			if(StringUtil.isNotEmpty(cusumPo.getFeeAverageRate()) && StringUtil.isNotEmpty(caclCusumPo.getFeeAverageRate()) && !"0.00".equals(caclCusumPo.getFeeAverageRate())){
 				cusumQueryPo.setFeeAverageRate(calc(new BigDecimal(cusumPo.getFeeAverageRate()),new BigDecimal(caclCusumPo.getFeeAverageRate()),null));
@@ -237,7 +253,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumTotalCustNum(calc(new BigDecimal(cusumPo.getCusumTotalCustNum().toString()),new BigDecimal(caclCusumPo.getCusumTotalCustNum().toString()),null));
 			}
 			//累计全平台交易总金额
-			cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),caclCusumPo.getCusumTotalGmv(),null));
+			if(null != cusumPo.getCusumTotalGmv() && null != caclCusumPo.getCusumTotalGmv()){
+				cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),caclCusumPo.getCusumTotalGmv(),null));
+			}
 		}else{
 			//累计下单人数
 			if(null != cusumPo.getCusumOrderNum() && null != caclCusumPo.getCusumOrderNum() && null != lweekCusumPo.getCusumOrderNum()){
@@ -252,7 +270,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumCreditSuccNum(calc(new BigDecimal(cusumPo.getCusumCreditSuccNum().toString()),new BigDecimal(caclCusumPo.getCusumCreditSuccNum().toString()),new BigDecimal(lweekCusumPo.getCusumCreditSuccNum().toString())));
 			}
 			//累计交易总金额
-			cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),caclCusumPo.getCusumGmv(),lweekCusumPo.getCusumGmv()));
+			if(null != cusumPo.getCusumGmv() && null != caclCusumPo.getCusumGmv() && null != lweekCusumPo.getCusumGmv()){
+				cusumQueryPo.setCusumGmv(calc(cusumPo.getCusumGmv(),caclCusumPo.getCusumGmv(),lweekCusumPo.getCusumGmv()));
+			}
 			//累计签约商户数
 			if(null != cusumPo.getCusumContractorNum() && null != caclCusumPo.getCusumContractorNum() && null != lweekCusumPo.getCusumContractorNum()){
 				cusumQueryPo.setCusumContractorNum(calc(new BigDecimal(cusumPo.getCusumContractorNum().toString()),new BigDecimal(caclCusumPo.getCusumContractorNum().toString()),new BigDecimal(lweekCusumPo.getCusumContractorNum().toString())));
@@ -272,7 +292,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setOverdueOrderRate(calc(new BigDecimal(cusumPo.getOverdueOrderRate()),new BigDecimal(caclCusumPo.getOverdueOrderRate()),new BigDecimal(lweekCusumPo.getOverdueOrderRate())));
 			}
 			//累计服务费收入
-			cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),caclCusumPo.getCusumServiceFee(),lweekCusumPo.getCusumServiceFee()));
+			if(null != cusumPo.getCusumServiceFee() && null !=caclCusumPo.getCusumServiceFee() && null != lweekCusumPo.getCusumServiceFee()){
+				cusumQueryPo.setCusumServiceFee(calc(cusumPo.getCusumServiceFee(),caclCusumPo.getCusumServiceFee(),lweekCusumPo.getCusumServiceFee()));
+			}
 			//平均费率
 			if(StringUtil.isNotEmpty(cusumPo.getFeeAverageRate()) && StringUtil.isNotEmpty(caclCusumPo.getFeeAverageRate()) && !"0.00".equals(caclCusumPo.getFeeAverageRate())
 					&& StringUtil.isNotEmpty(lweekCusumPo.getFeeAverageRate()) && !"0.00".equals(lweekCusumPo.getFeeAverageRate())){
@@ -287,7 +309,9 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 				cusumQueryPo.setCusumTotalCustNum(calc(new BigDecimal(cusumPo.getCusumTotalCustNum().toString()),new BigDecimal(caclCusumPo.getCusumTotalCustNum().toString()),new BigDecimal(lweekCusumPo.getCusumTotalCustNum().toString())));
 			}
 			//累计全平台交易总金额
-			cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),caclCusumPo.getCusumTotalGmv(),lweekCusumPo.getCusumTotalGmv()));
+			if(null != cusumPo.getCusumTotalGmv() && null != caclCusumPo.getCusumTotalGmv() && null != lweekCusumPo.getCusumTotalGmv()){
+				cusumQueryPo.setCusumTotalGmv(calc(cusumPo.getCusumTotalGmv(),caclCusumPo.getCusumTotalGmv(),lweekCusumPo.getCusumTotalGmv()));
+			}
 		}
 		return cusumQueryPo;
 	}
