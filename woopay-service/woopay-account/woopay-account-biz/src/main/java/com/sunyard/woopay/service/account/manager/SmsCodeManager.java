@@ -45,21 +45,20 @@ public class SmsCodeManager {
     private final StringRedisTemplate stringRedisTemplate;
 
     public Rresult phoneSmsCode(WithdrawalSmsReqDto withdrawalSmsReqDto){
-        ApiRespContentDto respDto=new ApiRespContentDto();
         WoopayUser woopayUser= SecurityUtils.getUser();
         if(StringUtils.isEmpty(woopayUser.getPhone())){
             return Rresult.failed("USER_PHONE_FAIL","发送失败！先绑定手机号");
         }
-        if(!withdrawalSmsReqDto.getPhoneNumber().equals(woopayUser.getPhone())){
-            return Rresult.failed("USER_PHONE_ERROR","发送失败，请使用本人绑定的手机号");
-        }
+//        if(!withdrawalSmsReqDto.getPhoneNumber().equals(woopayUser.getPhone())){
+//            return Rresult.failed("USER_PHONE_ERROR","发送失败，请使用本人绑定的手机号");
+//        }
         String type="";
         if("01".equals(withdrawalSmsReqDto.getType())){
             type="提现";
         }else if("02".equals(withdrawalSmsReqDto.getType())){
             type="划转";
         }
-        return sendSmsCode(withdrawalSmsReqDto.getPhoneNumber(),type,withdrawalSmsReqDto.getAmount());
+        return sendSmsCode(woopayUser.getPhone(),type,withdrawalSmsReqDto.getAmount());
     }
 
 
@@ -89,8 +88,6 @@ public class SmsCodeManager {
         map.put("smsCode",code);
         map.put("type",type);
         map.put("amount",amout);
-        log.info("短信验证码发送模版入参{}", JSONUtil.toJsonStr(sendMessageNotifyReqDto));
-
         eventParam.setTemplateParam(map);
         sendMessageNotifyReqDto.setEventParam(eventParam);
         log.info("调消息中心入参,{}",sendMessageNotifyReqDto);

@@ -46,6 +46,7 @@ public class OutController {
 	@ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
 	@PostMapping("/smsCode/send")
 	public Rresult sendCodeSms(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
+		log.info("发送短信验证码接口入参:{}",withdrawalSmsReqDto);
 		return smsSendManager.phoneSmsCode(withdrawalSmsReqDto);
 	}
 
