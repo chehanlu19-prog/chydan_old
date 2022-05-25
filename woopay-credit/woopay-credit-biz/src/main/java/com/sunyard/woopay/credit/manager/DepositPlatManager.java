@@ -1,5 +1,6 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -8,15 +9,18 @@ import com.sunyard.woopay.common.core.constant.enums.OrganTypeEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.util.*;
 import com.sunyard.woopay.credit.dto.command.CrDepositFunderFlowCommand;
+import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
-import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
+import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.event.DepositDTO;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.credit.service.CrFunderCntFeeRuleService;
+import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.OrganExpendInfoQueryDto;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
 import com.sunyard.woopay.service.order.dto.req.PayOrderQueryReqDto;
 import com.sunyard.woopay.service.order.dto.resp.PayOrderQueryInfoRespDto;
@@ -53,6 +57,7 @@ public class DepositPlatManager {
 
 	@Autowired
 	private CrFunderCntFeeRuleService crFunderCntFeeRuleService;
+
 
 	/**
 	 * 增加平台保证金变动信息
@@ -133,11 +138,15 @@ public class DepositPlatManager {
 		CrDepositFunderFlowCommand command = new CrDepositFunderFlowCommand();
 		command.init(depositFunderInfo, dto);
 		// 出资比例
-		CrFunderCntFeeRule one = crFunderCntFeeRuleService.getOne(Wrappers.lambdaQuery(CrFunderCntFeeRule.class)
-				.eq(CrFunderCntFeeRule::getFunderId, dto.getFunderId())
-				.eq(CrFunderCntFeeRule::getDeletedFlag, "0").last(LIMIT));
-		// 如果比例为空，则默认1
-		BigDecimal rate = one == null ? new BigDecimal("1") : one.getDepositRatio();
+		BigDecimal rate = new BigDecimal("1");
+		OrganExpendInfoQueryDto expendInfoQueryDto = new OrganExpendInfoQueryDto();
+		expendInfoQueryDto.setOrganId(dto.getFunderId());
+		expendInfoQueryDto.setParamName(CreditConstants.DEPOSITRULE);
+		R<CoreOrganExpandInfo> r = coreFeign.getOrganExpandParamByName(expendInfoQueryDto, SecurityConstants.FROM_IN);
+		if (r.isSuccess()) {
+			CrFunderCntFeeRuleDto ruleDto = JSONUtil.toBean(JSONUtil.toJsonStr(r.getData().getParamValue()), CrFunderCntFeeRuleDto.class);
+			rate = ruleDto.getDepositRatio();
+		}
 		command.setDepositRatio(rate);
 		return command;
 	}

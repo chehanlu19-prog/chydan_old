@@ -222,4 +222,17 @@ public class CoreOrganExpandInfoController {
 		log.info("开户申请：{}", JSONUtil.toJsonStr(coreOrganExpandInfo));
 		return coreOrganExpandInfoService.openAccountApply(coreOrganExpandInfo);
 	}
+
+	/**
+	 * 根据机构号，类型获取扩展表信息
+	 *
+	 * @param dto
+	 * @return
+	 */
+	@Inner(false)
+	@PostMapping("/getOrganExpandParamByName")
+	public R<CoreOrganExpandInfo> getOrganExpandParamByName(@RequestBody OrganExpendInfoQueryDto dto) {
+		log.info("根据机构id：{}，类型：{}查询扩展表信息");
+		return R.ok(coreOrganExpandInfoService.find(dto.getOrganId(),dto.getParamName()));
+	}
 }
