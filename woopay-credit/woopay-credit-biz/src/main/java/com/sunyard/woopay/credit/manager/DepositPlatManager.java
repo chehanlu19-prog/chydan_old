@@ -77,6 +77,10 @@ public class DepositPlatManager {
 
 		CrDepositFunderFlowCommand command = getCrDepositFunderFlowCommand(dto, depositFunderInfo);
 
+		// 计算金额
+		command.setUsableAmt(command.getUsableAmt().add(command.getChangeUsableAmt()));
+		command.setFrozenAmt(command.getFrozenAmt().add(command.getChangeFrozenAmt()));
+
 		dealData(dto, command);
 
 	}
@@ -85,7 +89,10 @@ public class DepositPlatManager {
 	@Transactional(rollbackFor = Exception.class)
 	public void saveDepositPlatInner(DepositDTO dto) {
 		log.info("平台保证金变动记录入参:{}", JSONObject.toJSONString(dto));
-
+		if (PlatDepositEnum.BORROW.getCode().equals(dto.getChangeType())) {
+			// 如果是借款申请的时候，需要处理是否重复借款申请。
+			borrowCancel(dto);
+		}
 		PayOrderQueryInfoRespDto orderLogPay = null;
 		// 获取到那个资方，从订单中获取
 		if (StringUtils.isNotEmpty(dto.getOrderId())) {
@@ -123,6 +130,46 @@ public class DepositPlatManager {
 
 		dealData(dto, command);
 
+	}
+
+
+	/**
+	 * 根据订单id查询是否有借款申请记录。
+	 * 如果有的话，则需要做一个借款申请取消流程。
+	 *
+	 * @param dto
+	 */
+	public void borrowCancel(DepositDTO dto) {
+		// 查询上一个申请。
+		List<CrDepositFunderFlow> list = depositFunderFlowService.list(Wrappers.lambdaQuery(CrDepositFunderFlow.class)
+				.eq(CrDepositFunderFlow::getOrderId, dto.getOrderId())
+				.eq(CrDepositFunderFlow::getOperator, OrganTypeEnum.PLATFORM.getType())
+				.eq(CrDepositFunderFlow::getNoticeType, PlatDepositEnum.FROZEN.getCode()).last(LIMIT));
+		if (CollectionUtils.isNotEmpty(list)) {
+			list.forEach(item -> {
+				/**
+				 * 	将借款申请冻结的金额解冻。所以可用变更金额和冻结变更金额相反！
+				 */
+				log.info("开始解冻订单：{}的借款申请取消操作，", item.getOrderId());
+				DepositDTO var = new DepositDTO();
+				var.setOrderId(item.getOrderId());
+				var.setFunderId(item.getFunderId());
+				var.setFunderName(item.getFunderName());
+				var.setNoticeType(PlatDepositEnum.UNFREEZE.getCode());
+				/**
+				 * 实时查询出当前总余额
+				 */
+				CrDepositFunderInfo var2 = getCrDepositFunderInfo(var);
+				var.setChangeUsableAmt(item.getChangeFrozenAmt());
+				var.setChangeFrozenAmt(item.getChangeUsableAmt());
+				// 计算出可用余额和冻结余额
+				var.setUsableAmt(var2.getUsableAmt().add(item.getChangeFrozenAmt()));
+				var.setFrozenAmt(var2.getFrozenAmt().add(item.getChangeUsableAmt()));
+
+				saveDepositPlat(var);
+
+			});
+		}
 	}
 
 	/**
