@@ -184,7 +184,7 @@ public class GalleryDataCompare {
 			reGalleryPlatData.setReconStatus("02");//02 对账成功
 			galleryResultDetails.add(reGalleryPlatData);
 			// 批量处理对账结果明细数据
-			if(count == 50){
+			if(count == 500){
 				reGalleryPlatDataService.updateBatchByGalleryId(galleryResultDetails);
 				galleryResultDetails.clear();
 				count = 0;
