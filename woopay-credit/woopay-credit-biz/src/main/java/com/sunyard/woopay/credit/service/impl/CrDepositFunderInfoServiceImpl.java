@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderInfoMapper;
+import com.sunyard.woopay.credit.sendFunder.util.StringUtil;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -59,10 +60,16 @@ public class CrDepositFunderInfoServiceImpl extends ServiceImpl<CrDepositFunderI
 	}
 
 	@Override
-	public CrDepositFunderInfo queryOne(String funderId) {
+	public CrDepositFunderInfo queryOne(String funderId,String funderName) {
 		QueryWrapper<CrDepositFunderInfo> wrapper = new QueryWrapper<>();
-		wrapper.eq("operator", "P")
-				.eq("funder_id", funderId);
+		wrapper.eq("operator", "P");
+		if (StringUtil.isNotEmpty(funderId) ) {
+
+				wrapper.eq("funder_id", funderId);
+		}
+		if (StringUtil.isNotEmpty(funderName)){
+			wrapper.eq("funder_name",funderName);
+		}
 		return baseMapper.selectOne(wrapper);
 	}
 }
