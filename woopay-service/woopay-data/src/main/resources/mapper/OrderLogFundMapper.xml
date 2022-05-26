@@ -93,7 +93,7 @@
 				and blng_src_tp = #{reqDto.blngSrcTp}
 			</if>
 			<if test="reqDto.operatorName!=null and reqDto.operatorName!=''">
-				and operate_name = #{reqDto.operatorName}
+				and operator_name = #{reqDto.operatorName}
 			</if>
 			<if test="reqDto.actionType!=null and reqDto.actionType!=''">
 				and action_type = #{reqDto.actionType}
