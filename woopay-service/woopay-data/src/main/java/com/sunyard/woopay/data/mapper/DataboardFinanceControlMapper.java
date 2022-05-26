@@ -19,11 +19,14 @@ package com.sunyard.woopay.data.mapper;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
+import com.sunyard.woopay.data.dto.resp.EarlyclearRespDto;
 import com.sunyard.woopay.data.dto.resp.order.board.FinanceControlQueryListRespDto;
 import com.sunyard.woopay.data.entity.DataboardFinanceControl;
 import com.sunyard.woopay.data.po.order.board.QueryDataBoardFinancePo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 金融监控看板
@@ -40,7 +43,7 @@ public interface DataboardFinanceControlMapper extends WoopayBaseMapper<Databoar
 
 	String cusumOvdAmt (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
 	String onloanAmt (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
-	String cusumEarlyclearNum (@Param("funderId")String funderId,@Param("merchantId")String merchantId);
+	List<EarlyclearRespDto> cusumEarlyclearNum (@Param("funderId")String funderId, @Param("merchantId")String merchantId);
 	String cusumLoanAmt(@Param("funderId")String funderId,@Param("merchantId")String merchantId);
 	String overdueStatusAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
 
