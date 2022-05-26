@@ -35,7 +35,7 @@ public class FundController {
 	 * @param
 	 * @return
 	 */
-	@Inner(value = false)
+	//@Inner(value = false)
 	@ApiOperation(value = "资金操作记录", notes = "资金操作记录")
 	@PostMapping(value = "/plat/page")
 	public Rresult platFundOperateLog(@RequestBody PlatFundOperateLogReqDto reqDto) {

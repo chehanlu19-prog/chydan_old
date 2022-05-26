@@ -116,6 +116,9 @@ public class PlatWithdrawManager {
         if (!StringUtils.equals(user.getOrganId(), reqContentDto.getBlngSrcId()) || !StringUtils.equals(user.getOrganType(), reqContentDto.getBlngSrcTp())) {
             return Rresult.failed(OrderPayDealError.USER_NO_AUTH.getCode(),OrderPayDealError.USER_NO_AUTH.getMsg());
         }
+        if(!user.getOrganType().equals("P")){
+            return Rresult.failed("FAIL","非平台操作员，无权提现操作！");
+        }
         R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getBlngSrcTp(), reqContentDto.getBlngSrcId()));
         if (r.isFail() || r.getData() == null) {
             log.error("系统异常:",r.getMsg());

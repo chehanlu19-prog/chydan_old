@@ -236,10 +236,16 @@ public class OrderLogFund extends Model<OrderLogFund> {
 
     private String bankAccountType;
 
+	@ApiModelProperty(value = "付款方编号")
 	private String payerId;
 
+	@ApiModelProperty(value = "付款方名称")
 	private String payerName;
+
+	@ApiModelProperty(value = "收款方编号")
 	private String cashierId;
+
+	@ApiModelProperty(value = "收款方名称")
 	private String cashierName;
 
 }

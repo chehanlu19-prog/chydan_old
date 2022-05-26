@@ -108,7 +108,8 @@ public class TradeSplitManager {
             }
             // 分账：支付分账、退款分账、营销分账、营销退款分账
             if(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_PAY.getCode())
-                    || StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT.getCode())){
+                    || StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT.getCode())
+					|| StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.INNER_SPLIT.getCode())){
                 //TODO 营销分账 可用余额改冻结余额
                 if(StringUtils.equals(splitInfo.getTrxScenes(),AcctTrxScenesEnum.SPLIT_MKT.getCode())){
                     // 校验出账电子账簿可用余额是否满足
