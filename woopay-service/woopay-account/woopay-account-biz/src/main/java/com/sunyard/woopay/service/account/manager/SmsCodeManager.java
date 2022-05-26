@@ -80,7 +80,7 @@ public class SmsCodeManager {
         log.info("发送手机短信验证码，手机号:{},验证码:{}",phoneNumber,code);
 
         MessageNotifyRequestDto sendMessageNotifyReqDto = new MessageNotifyRequestDto();
-        sendMessageNotifyReqDto.setEventId("EventId_00019");
+        sendMessageNotifyReqDto.setEventId("EventId_00025");
         EventParam eventParam = new EventParam();
 
         eventParam.setAddress(phoneNumber);
