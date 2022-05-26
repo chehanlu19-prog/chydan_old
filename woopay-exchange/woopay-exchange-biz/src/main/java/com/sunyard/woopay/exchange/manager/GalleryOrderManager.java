@@ -557,7 +557,7 @@ public class GalleryOrderManager {
 		refundCalcuFee.setBlingSrcId(orderLogPay.getMerchantId());
 		refundCalcuFee.setBlingSrcType("01");//01 平台 02 商户 03 资方
 		//TODO 根据使用场景计算费率
-		platCalcuFee.setCategory(orderLogPay.getBizScenes());
+		refundCalcuFee.setCategory(orderLogPay.getBizScenes());
 //		refundCalcuFee.setCategory(reqContentDto.getPayMethId());//00 跳转支付
 		refundCalcuFee.setOrderPayAmt(orderLogPay.getOrderSumAmt().toString());
 		refundCalcuFee.setType("02");//01-平台服务费 02-退款备付金 03-通道手续费 04-提现手续费
