@@ -157,7 +157,7 @@ public class DepositFunderInfoManager {
 			crDepositFunderFlow.setNoticeType(crDepositFunderFlow.getNoticeType());
 			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
 			crDepositFunderFlow.setUpdatedTime(LocalDateTime.now());
-			crDepositFunderFlow.setFunderName(crDepositFunderFlow.getFunderName());
+			crDepositFunderFlow.setFunderName(funderInfo.getFunderName());
 			if (woopayUser != null) {
 				if (woopayUser.getUsername() != null) {
 
