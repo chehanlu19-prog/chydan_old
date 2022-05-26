@@ -217,7 +217,7 @@ public class DepositChangeNotifyManager {
 				if (DepositNotifyEnum.OVERDUE_DEDUCTION.getCode().equals(noticeType)
 						|| DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(noticeType)
 						|| DepositNotifyEnum.RECHARGE.getCode().equals(noticeType)
-						|| DepositNotifyEnum.BUY_OFF_UNFROZEN.getCode().equals(noticeType)) {
+				) {
 
 					//资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性
 					DepositDTO dto = new DepositDTO();
