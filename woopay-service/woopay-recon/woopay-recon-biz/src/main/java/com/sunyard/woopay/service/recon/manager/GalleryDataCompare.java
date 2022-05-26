@@ -70,7 +70,7 @@ public class GalleryDataCompare {
 	 * @param retryNum
 	 * @throws Exception
 	 */
-	public void dataCompare(ReProcessDtlLog reProcessDtlLog,String retryNum)throws Exception {
+	public void dataCompare(ReProcessDtlLog reProcessDtlLog, String retryNum)throws Exception {
 		//更新对账进度明细表 执行状态：执行中
 		boolean upFlag =reProcessDtlLogService.updateGalleryExecing(reProcessDtlLog.getNodeId(),retryNum, ReconProgressEnum.GALLERY_COMP.getCode());
 		if(!upFlag){
@@ -184,9 +184,10 @@ public class GalleryDataCompare {
 			reGalleryPlatData.setReconStatus("02");//02 对账成功
 			galleryResultDetails.add(reGalleryPlatData);
 			// 批量处理对账结果明细数据
-			if(count >= 500){
+			if(count == 500){
 				reGalleryPlatDataService.updateBatchByGalleryId(galleryResultDetails);
 				galleryResultDetails.clear();
+				count = 0;
 			}
 		}
 		if(count > 0){
@@ -236,6 +237,7 @@ public class GalleryDataCompare {
 				reGalleryPlatDataMapper.updateBatchFaildByGalleryId(updateResultDetails);
 				updateResultDetails.clear();
 				galleryResultDetailsEr.clear();
+				count = 0;
 			}
 		}
 		if(count > 0){
@@ -251,7 +253,7 @@ public class GalleryDataCompare {
 		saveBoaDiffListData(galleryOuterDiffList, reProcessDtlLog,"T");
 	}
 
-	private List<ReGalleryRsltDtl> convertGalleryDiffSet(String diffSet,ReProcessDtlLog reProcessDtlLog){
+	private List<ReGalleryRsltDtl> convertGalleryDiffSet(String diffSet, ReProcessDtlLog reProcessDtlLog){
 		// 本地数据差集
 		List<ReGalleryRsltDtl> boaLocalDiffList = new ArrayList<>();
 		Set<String> boaLocalDiffSet = redisUtil.smembers(diffSet);
@@ -320,7 +322,7 @@ public class GalleryDataCompare {
 	 * @param boaLocalDiffList
 	 * @param reProcessDtlLog
 	 */
-	private void saveBoaDiffListData(List<ReGalleryRsltDtl> boaLocalDiffList, ReProcessDtlLog reProcessDtlLog,String type) {
+	private void saveBoaDiffListData(List<ReGalleryRsltDtl> boaLocalDiffList, ReProcessDtlLog reProcessDtlLog, String type) {
 		if(boaLocalDiffList.size() == 0){
 			return;
 		}
@@ -350,6 +352,7 @@ public class GalleryDataCompare {
 					updateResultDetails.clear();
 				}
 				localBoaResultDetails2.clear();
+				count = 0;
 			}
 		}
 		if(count > 0){
@@ -363,7 +366,7 @@ public class GalleryDataCompare {
 		}
 	}
 
-	private ReGalleryRsltDtlError buildBoaResultDetail(ReGalleryRsltDtl obj, ReProcessDtlLog reProcessDtlLog,String type){
+	private ReGalleryRsltDtlError buildBoaResultDetail(ReGalleryRsltDtl obj, ReProcessDtlLog reProcessDtlLog, String type){
 		ReGalleryRsltDtlError resultDetailEr = new ReGalleryRsltDtlError();
 		resultDetailEr.setGalleryDtlErrId(sequence.nextNo());
 		resultDetailEr.setNodeId(reProcessDtlLog.getNodeId());
