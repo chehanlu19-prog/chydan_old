@@ -159,10 +159,10 @@
 				cusum_earlyclear_num = cusum_earlyclear_num + #{dataFinanceControl.cusumEarlyclearNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.ovdOrderNum!=null and dataFinanceControl.ovdOrderNum !=''">
-				ovd_order_num = ovd_order_num + #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
+				ovd_order_num =  #{dataFinanceControl.ovdOrderNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.ovdCustNum!=null and dataFinanceControl.ovdCustNum !=''">
-				ovd_cust_num = ovd_cust_num + #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
+				ovd_cust_num =  #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
 			</if>
 			<if test="dataFinanceControl.ovdRepayOrderNum!=null and dataFinanceControl.ovdRepayOrderNum !=''">
 				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},

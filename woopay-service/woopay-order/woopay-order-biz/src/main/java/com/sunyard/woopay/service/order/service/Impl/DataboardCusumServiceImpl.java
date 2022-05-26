@@ -57,7 +57,6 @@ public class DataboardCusumServiceImpl extends ServiceImpl<DataboardCusumMapper,
 			if(null != yesterdayCusum){
 				yesterdayCusum.setId(null);
 				yesterdayCusum.setCusumDate(LocalDateTime.now());
-//				yesterdayCusum.setTodayOvdOrderNum(0);
 				yesterdayCusum.setCreatedTime(null);
 				yesterdayCusum.setUpdatedTime(null);
 				baseMapper.insert(yesterdayCusum);//复制昨日数据

@@ -32,7 +32,6 @@
                         <result property="cusumContractorNum" column="cusum_contractor_num"/>
                         <result property="cusumOvdOrderNum" column="cusum_ovd_order_num"/>
                         <result property="cusumDefCustNum" column="cusum_def_cust_num"/>
-	  					<!--<result property="todayOvdOrderNum" column="today_ovd_order_num"/>-->
 	  					<result property="cusumOverdueAmt" column="cusum_overdue_amt"/>
                         <result property="cusumServiceFee" column="cusum_service_fee"/>
                         <result property="cusumTotalOrderNum" column="cusum_total_order_num"/>
@@ -67,9 +66,6 @@
 			<if test="databoardCusum.cusumDefCustNum!=null and databoardCusum.cusumDefCustNum !=''">
 				cusum_def_cust_num = #{databoardCusum.cusumDefCustNum,jdbcType=INTEGER},
 			</if>
-			<!--<if test="databoardCusum.todayOvdOrderNum!=null and databoardCusum.todayOvdOrderNum !=''">
-				today_ovd_order_num = #{databoardCusum.todayOvdOrderNum,jdbcType=INTEGER},
-			</if>-->
 			<if test="databoardCusum.cusumServiceFee!=null and databoardCusum.cusumServiceFee !=''">
 				cusum_service_fee = cusum_service_fee + #{databoardCusum.cusumServiceFee,jdbcType=DECIMAL},
 			</if>
