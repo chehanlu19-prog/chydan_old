@@ -118,4 +118,12 @@ public interface CoreFeign {
 	 */
 	@PostMapping(value = "/core/customer/phone/update")
 	R<ApiRespContentDto> customerPhoneUpdate(@RequestBody CustomerPhoneUpdDto customerPhoneUpdDto);
+
+	/**
+	 * 根据机构id，类型 获取扩展表信息
+	 * @param dto
+	 * @return
+	 */
+	@PostMapping(value = "/coreorganexpandinfo/getOrganExpandParamByName")
+	R<CoreOrganExpandInfo> getOrganExpandParamByName(@RequestBody OrganExpendInfoQueryDto dto, @RequestHeader(SecurityConstants.FROM) String from);
 }

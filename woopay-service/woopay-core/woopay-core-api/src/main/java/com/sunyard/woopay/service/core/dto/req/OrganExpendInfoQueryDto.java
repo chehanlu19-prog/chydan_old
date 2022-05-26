@@ -15,19 +15,35 @@
  * Author: woopay
  */
 
-package com.sunyard.woopay.credit.mapper;
+package com.sunyard.woopay.service.core.dto.req;
 
-import com.sunyard.woopay.common.data.datascope.WoopayBaseMapper;
-import com.sunyard.woopay.credit.entity.CrFunderCntFeeRule;
-import org.apache.ibatis.annotations.Mapper;
+import com.sunyard.woopay.common.core.annotation.NotNull;
+import com.sunyard.woopay.common.core.dto.BaseReqContentDto;
+import com.sunyard.woopay.common.core.util.ParamValidateUtils;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 /**
- * 资方计费规则
+ * 扩展信息Dto
  *
  * @author pigx code generator
- * @date 2022-05-19 14:43:45
+ * @date 2022-01-10 14:37:29
  */
-@Mapper
-public interface CrFunderCntFeeRuleMapper extends WoopayBaseMapper<CrFunderCntFeeRule> {
+@Data
+@ApiModel
+public class OrganExpendInfoQueryDto implements BaseReqContentDto {
 
+	@NotNull
+	@ApiModelProperty("机构id")
+	private String organId;
+
+	@NotNull
+	@ApiModelProperty("类型")
+	private String paramName;
+
+	@Override
+	public void validateParam() {
+		ParamValidateUtils.validate(this);
+	}
 }

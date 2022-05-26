@@ -2,8 +2,10 @@ package com.sunyard.woopay.credit.manager;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.constant.enums.InvokeTypeEnum;
 import com.sunyard.woopay.common.core.dto.ApiReqDto;
+import com.sunyard.woopay.common.core.util.DateUtils;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.RespCode;
@@ -24,9 +26,13 @@ import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
 import com.sunyard.woopay.service.core.api.feign.CoreFeign;
 import com.sunyard.woopay.service.core.dto.req.OrganInfoQueryDto;
+import com.sunyard.woopay.service.message.api.feign.MessageNotifyFeign;
+import com.sunyard.woopay.service.message.dto.EventParam;
+import com.sunyard.woopay.service.message.dto.MessageNotifyRequestDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -45,6 +51,12 @@ import java.util.Map;
 @Service
 @Slf4j
 public class DepositChangeNotifyManager {
+
+	@Autowired(required = false)
+	private MessageNotifyFeign messageNotifyFeign;
+
+	@Autowired
+	private Environment env;
 
 	@Autowired
 	@Qualifier("snowflakeSequence")
@@ -142,6 +154,7 @@ public class DepositChangeNotifyManager {
 				break;
 			default:
 				log.error("通知类型:{}不在字典值内", noticeType);
+				break;
 
 		}
 		String judgeRes = judgeByNotifyType(noticeType, map);
@@ -204,7 +217,7 @@ public class DepositChangeNotifyManager {
 				if (DepositNotifyEnum.OVERDUE_DEDUCTION.getCode().equals(noticeType)
 						|| DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(noticeType)
 						|| DepositNotifyEnum.RECHARGE.getCode().equals(noticeType)
-						|| DepositNotifyEnum.BUY_OFF_UNFROZEN.getCode().equals(noticeType)) {
+				) {
 
 					//资方调用，则设置funderId,noticeType,usableAmt,frozenAmt,changeUsableAmt,changeFrozenAmt属性
 					DepositDTO dto = new DepositDTO();
@@ -223,6 +236,10 @@ public class DepositChangeNotifyManager {
 
 					//通知平台记账
 					depositPlatManager.saveDepositPlat(dto);
+				}
+				//充值发送保证金充值邮件
+				if (DepositNotifyEnum.RECHARGE.getCode().equals(noticeType)) {
+					sendEmail(crDepositFunderFlow);
 				}
 				log.info("保证金通知,修改保证金资方统计信息表成功,{}", crDepositFunderFlow);
 				resultRespDto.setResult(TradeStatus.TRADE_STATU_SUCCESS.value());
@@ -323,6 +340,30 @@ public class DepositChangeNotifyManager {
 			log.info("保证金通知,保存crCustomerOperateLog日志失败,{}", crCustomerOperateLog);
 		}
 		return save;
+	}
+
+	public void sendEmail(CrDepositFunderFlow flow) {
+		/**
+		 *         - 邮件模板：
+		 *           - 标题：【保证金通知】充值到账提醒
+		 *           - 收件人：jieyu.shen@chydan.com；xiepeng@chydan.com；warning@chydan.com
+		 *           - 正文：你好，【资方名称】已收到一笔保证金充值，并计入保证金总额，充值金额为【1,000】元，详情请查看：url
+		 */
+		//封装消息参数
+		MessageNotifyRequestDto messageNotifyRequestDto = new MessageNotifyRequestDto();
+		//拿到保证金看板跳转链接地址
+		String url = env.getProperty("depositLess.url");
+		JSONObject requestJson = new JSONObject();
+		EventParam eventParam = new EventParam();
+		eventParam.setTemplateParam(requestJson);
+		requestJson.put("url", url);
+		requestJson.put("funderName", flow.getFunderName());
+		requestJson.put("changeAmt", flow.getChangeUsableAmt());
+		log.info("保证金充值通知邮件参数:{}", requestJson);
+		messageNotifyRequestDto.setEventId("EventId_00020");
+		messageNotifyRequestDto.setEventContent(String.valueOf(requestJson));
+		messageNotifyRequestDto.setEventParam(eventParam);
+		messageNotifyFeign.sendNotify(messageNotifyRequestDto, SecurityConstants.FROM_IN);
 	}
 
 }
