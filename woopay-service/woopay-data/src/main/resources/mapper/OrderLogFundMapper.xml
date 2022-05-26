@@ -84,7 +84,7 @@
     </select>
 
 	<select id="platFundOperateLog" parameterType="com.sunyard.woopay.data.po.PlatFundOperateLogReqDto" resultType="com.sunyard.woopay.data.po.PlatFundOperateLogPo">
-		select * from order_log_fund
+		select * ,concat(DATE_FORMAT(request_date, '%Y-%m-%d'), ' ', LEFT(request_time,2),':', subString(request_time,3,2),':', subString(request_time,5,2)) as operateTime from order_log_fund
 		<where>
 			<if test="reqDto.blngSrcId!=null and reqDto.blngSrcId!=''">
 				and blng_src_id = #{reqDto.blngSrcId}
