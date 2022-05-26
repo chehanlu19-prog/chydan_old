@@ -54,7 +54,7 @@ public interface OrderLogPayMapper extends WoopayBaseMapper<OrderLogPay> {
 
 	OrderLogPay getExceSubject(String refundOriOrderId);
 
-	String sevenMovePin(@Param("startDate")String startDate,@Param("endDate") String endDate);
+	String sevenMovePin(@Param("merchantId")String merchantId,@Param("startDate")String startDate,@Param("endDate") String endDate);
 
 	List<OrderLogPay> ovdRepayOrderNum(@Param("nowDate")String nowDate,@Param("orderId")String orderId);
 }
