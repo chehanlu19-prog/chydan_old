@@ -2,6 +2,7 @@ import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
 import com.sunyard.woopay.service.channel.dto.request.PayApiDto;
 import com.sunyard.woopay.service.channel.dto.request.UserInfoQueryDto;
+import com.sunyard.woopay.service.channel.dto.response.UserAccountQueryResDto;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,16 @@ public class SplitTest {
 		//退款交易流水号
 		log.info("请求参数{}", JSONUtil.toJsonStr(payApiDto));
 		String response = HttpUtil.post("http://localhost:9090/payApi", JSONUtil.toJsonStr(payApiDto));
+		log.info("应答信息:{}", response);
+
+	}
+	@Test
+	public void userAccountQuery() throws Exception {
+		UserAccountQueryResDto payApiDto = new UserAccountQueryResDto();
+		payApiDto.setUserID("533703987589808128");
+		//商户收款户
+		log.info("请求参数{}", JSONUtil.toJsonStr(payApiDto));
+		String response = HttpUtil.post("http://localhost:9090/userAccountQuery", JSONUtil.toJsonStr(payApiDto));
 		log.info("应答信息:{}", response);
 
 	}

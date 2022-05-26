@@ -1,5 +1,6 @@
 package com.sunyard.woopay.common.core.constant.enums;
 
+import com.alibaba.ttl.internal.javassist.runtime.Inner;
 import com.sunyard.woopay.common.core.util.MapUtils;
 
 import java.util.HashMap;
@@ -21,7 +22,8 @@ public enum AcctTrxScenesEnum implements EnumAware {
     REFUND_REPAY("08", "退还款"),
     SPLIT_MKT("09", "营销分账"),
     SPLIT_MKT_REFUND("10", "营销退款分账"),
-    SETTLE("11", "资金结算分账");
+    SETTLE("11", "资金结算分账"),
+    INNER_SPLIT("12", "账簿划转");
 
     private String code;
     private String msg;

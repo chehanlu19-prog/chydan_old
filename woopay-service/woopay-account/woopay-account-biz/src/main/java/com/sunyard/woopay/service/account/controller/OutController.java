@@ -46,6 +46,7 @@ public class OutController {
 	@ApiOperation(value = "发送短信验证码", notes = "发送短信验证码")
 	@PostMapping("/smsCode/send")
 	public Rresult sendCodeSms(@RequestBody WithdrawalSmsReqDto withdrawalSmsReqDto) {
+		log.info("发送短信验证码接口入参:{}",withdrawalSmsReqDto);
 		return smsSendManager.phoneSmsCode(withdrawalSmsReqDto);
 	}
 
@@ -55,7 +56,6 @@ public class OutController {
 	 * @param dto
 	 * @return
 	 */
-	@Inner(value = false)
 	@ApiOperation(value = "平台提现,获取收款方和付款方信息", notes = "平台提现,获取收款方和付款方信息")
 	@PostMapping("/getBookNoAndBankList")
 	public Rresult getPayerWithPayee(@RequestBody PayeeAndPayerReqDto dto) {
