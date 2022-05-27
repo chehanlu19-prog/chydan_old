@@ -254,15 +254,10 @@ public class DataboardManager {
 				if(orderLogPay.getOrderId().equals(orderLogPay.getPrntOrderId())){
 					log.info("该订单为父订单");
 					databoardTrx.setBalpmtOrderNum(1);//尾款订单数
-					//查询该客户是当日还款首次
-					List<OrderLogPay> custFirstRepay = orderLogPayService.custFirstRepay(orderLogPay.getCustomerId(),null,OrderStatusEnum.PAY_SUCCESS.getCode(),BizTypeEnum.REPAY.getCode(),LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),orderLogPay.getPrntOrderId());
-					if(custFirstRepay.isEmpty()){
-						log.info("查询该客户今日首次还款失败");
-						return;
-					}
-					if(custFirstRepay.size() == 1){
-						databoardTrx.setBalpmtCustNum(1);//尾款订单人数
-					}
+					//TODO 查询该客户是当日还款首次
+					Integer custFirstRepay = orderLogPayService.custFirstRepay(writeList,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+					databoardTrx.setBalpmtCustNum(custFirstRepay);//尾款订单人数
+
 					//更新交易看板数据
 					databoardTrx.setTrxDate(LocalDateTime.now());
 					databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));

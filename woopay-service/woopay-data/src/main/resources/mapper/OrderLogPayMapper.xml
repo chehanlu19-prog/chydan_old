@@ -160,4 +160,12 @@
 		and PRNT_ORDER_ID=#{orderId} and TRADING_DATE=#{nowDate}
 	</select>
 
+	<select id="custFirstRepay" resultType="java.lang.Integer">
+		select count(distinct CUSTOMER_ID) from order_log_pay
+		<where>
+			order_id in (select REPAY_ORI_ORDER_ID from order_log_pay where TRADING_DATE=#{nowDate} and biz_type='02' and order_status='3' and order_id!=prnt_order_id)
+			and merchant_id != #{merchantId}
+		</where>
+	</select>
+
 </mapper>
