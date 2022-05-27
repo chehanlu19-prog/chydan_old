@@ -459,27 +459,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 	}
 
 	@Override
-	public List<OrderLogPay> custFirstRepay(String customerId, String merchantId, String orderStatus, String bizType, String nowDate,String orderId) {
-		QueryWrapper custWq = new QueryWrapper();
-		if(StringUtils.isNotEmpty(customerId)){
-			custWq.eq("customer_id",customerId);
-		}
-		if(StringUtils.isNotEmpty(merchantId)){
-			custWq.eq("merchant_id",merchantId);
-		}
-		if(StringUtils.isNotEmpty(orderStatus)){
-			custWq.eq("order_status", orderStatus);
-		}
-		if(StringUtils.isNotEmpty(bizType)){
-			custWq.eq("biz_type",bizType);
-			if(BizTypeEnum.REPAY.getCode().equals(bizType)){
-				custWq.eq("order_id",orderId);
-			}
-		}
-		if(StringUtils.isNotEmpty(nowDate)){
-			custWq.eq("trading_date", nowDate);
-		}
-		return baseMapper.selectList(custWq);
+	public Integer custFirstRepay(String merchantId,String nowDate) {
+    	return baseMapper.custFirstRepay(merchantId,nowDate);
 	}
 
 	@Override
