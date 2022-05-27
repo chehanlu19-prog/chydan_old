@@ -54,7 +54,7 @@ public class CrDepositFunderFlowServiceImpl extends ServiceImpl<CrDepositFunderF
 				"funder_id",
 				"funder_name",
 				"changed_time",
-				" case when operator = 'P' then '系统'  end as operator",
+				" case when operator = 'P' then '系统' when operator = 'F' then '资方' else operator   end as operator",
 				"notice_type",
 				"deposit_ratio",
 				"usable_amt",

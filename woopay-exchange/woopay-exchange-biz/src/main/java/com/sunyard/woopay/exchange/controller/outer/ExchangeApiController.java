@@ -148,11 +148,17 @@ public class ExchangeApiController {
     @Qualifier(value = "releaseMktAcctService")
     private AbstractCommonReqService  releaseMktAcctService;
 
+	@Autowired
+	private PlatAcctTransManager  platAcctTransManager;
+
     @Autowired
     private CustomerPhoneManager customerPhoneManager;
 
     @Autowired
     private PlatWithdrawManager platWithdrawManager;
+
+    @Autowired
+    private NewAcctRechargeManager newAcctRechargeManager;
 
 	/**
 	 * 支付订单预创建
@@ -671,5 +677,24 @@ public class ExchangeApiController {
     public Rresult platWithdrawInner(@RequestBody PlatWithdrawReqDto reqDto) {
         log.info("控制台提现请求参数:{}", JSON.toJSON(reqDto));
         return platWithdrawManager.platWithdraw(reqDto);
+    }
+
+	/**
+	 * 管理控制台_平台账簿划转
+	 * @param reqDto
+	 * @return
+	 */
+	@ApiOperation(value = "管理控制台_平台账簿划转", notes = "管理控制台_平台账簿划转")
+	@PostMapping(value = "/platform/trans")
+	public Rresult platAcctTrans(@RequestBody PlatAcctTransReqDto reqDto) {
+		log.info("平台账簿划转请求参数:{}", JSON.toJSON(reqDto));
+		return platAcctTransManager.platAcctTrans(reqDto);
+	}
+
+    @ApiOperation(value = "管理控制台充值(新)", notes = "管理控制台充值(新)")
+    @PostMapping(value = "/acct/recharge")
+    public Rresult platAcctRecharge(@RequestBody AcctRechargeReqContent reqDto) {
+        log.info("管理控制台充值入参(新):{}", JSON.toJSON(reqDto));
+        return (newAcctRechargeManager.service(reqDto));
     }
 }

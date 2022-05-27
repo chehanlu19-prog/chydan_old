@@ -44,17 +44,37 @@ public class PlatFundOperateLogPo {
 	 * 付款方
 	 */
 	@ApiModelProperty(value="付款方")
-	private String payer;
+	private String payerName;
+
+	/**
+	 * 付款方
+	 */
+	@ApiModelProperty(value="付款方")
+	private String payerId;
+
+	/**
+	 * 付款方
+	 */
+	@ApiModelProperty(value="付款方")
+	private String cashierId;
 
 	/**
 	 * 收款方
 	 */
 	@ApiModelProperty(value="收款方")
-	private String cashier;
+	private String cashierName;
 
 	/**
 	 * 订单状态
 	 */
 	@ApiModelProperty(value="订单状态")
 	private String orderStatus;
+
+	/**
+	 * 操作时间
+	 */
+	@ApiModelProperty(value="操作时间")
+	private String operateTime;
+
+
 }

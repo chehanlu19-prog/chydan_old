@@ -84,10 +84,17 @@
     </select>
 
 	<select id="platFundOperateLog" parameterType="com.sunyard.woopay.data.po.PlatFundOperateLogReqDto" resultType="com.sunyard.woopay.data.po.PlatFundOperateLogPo">
-		select * from order_log_fund
+		select * ,concat(DATE_FORMAT(request_date, '%Y-%m-%d'), ' ', LEFT(request_time,2),':', subString(request_time,3,2),':', subString(request_time,5,2)) as operateTime
+		 from order_log_fund
 		<where>
+			<if test="reqDto.blngSrcId!=null and reqDto.blngSrcId!=''">
+				and blng_src_id = #{reqDto.blngSrcId}
+			</if>
+			<if test="reqDto.blngSrcTp!=null and reqDto.blngSrcTp!=''">
+				and blng_src_tp = #{reqDto.blngSrcTp}
+			</if>
 			<if test="reqDto.operatorName!=null and reqDto.operatorName!=''">
-				and operate_name = #{reqDto.operatorName}
+				and operator_name = #{reqDto.operatorName}
 			</if>
 			<if test="reqDto.actionType!=null and reqDto.actionType!=''">
 				and action_type = #{reqDto.actionType}
@@ -108,7 +115,7 @@
 				and order_status = #{reqDto.orderStatus}
 			</if>
 			<if test="reqDto.startDate!=null and reqDto.endDate!=null">
-				and str_to_date(i.created_time,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
+				and DATE_FORMAT(request_date,'%Y-%m-%d') Between #{reqDto.startDate} and #{reqDto.endDate}
 			</if>
 		</where>
 		order by created_time desc

@@ -86,7 +86,7 @@ public class PayerWithPayeeManager {
 			String bankName = bankAcctBindInfo.getBankName();
 			if (bankAcctBindInfo.getBankAcctNo().length() > 4) {
 
-				bankName += bankAcctBindInfo.getBankAcctNo().substring(bankAcctBindInfo.getBankAcctNo().length() - 4);
+				bankName += "(" + bankAcctBindInfo.getBankAcctNo().substring(bankAcctBindInfo.getBankAcctNo().length() - 4) + ")";
 			}
 			PayeeAndPayeeRespDto payeeAndPayeeRespDto = PayeeAndPayeeRespDto.build(bankAcctBindInfo.getBindLogId(), bankName);
 			payers.add(payeeAndPayeeRespDto);

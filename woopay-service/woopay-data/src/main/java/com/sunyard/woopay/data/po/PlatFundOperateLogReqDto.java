@@ -75,6 +75,18 @@ public class PlatFundOperateLogReqDto {
 	private String galleryId;
 
 	/**
+	 * 机构类型
+	 */
+	@ApiModelProperty(value = "机构类型")
+	private String blngSrcTp;
+
+	/**
+	 * 机构编号
+	 */
+	@ApiModelProperty(value = "机构编号")
+	private String blngSrcId;
+
+	/**
 	 * 开始日期
 	 */
 	@DateTimeFormat(pattern = "yyyy-MM-dd")

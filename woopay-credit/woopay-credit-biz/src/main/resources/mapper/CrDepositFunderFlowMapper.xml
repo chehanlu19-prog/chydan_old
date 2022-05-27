@@ -65,14 +65,18 @@
 		end change_usable_amt,
 		c.order_id,
 		c.repay_plan_list,
-		c.operator,
+		CASE
+		WHEN operator = 'P' THEN '系统'
+		WHEN operator = 'F' THEN'资方'
+		ELSE operator
+		end as operator,
 		c.changed_time,
 		c.remark
 		FROM
 		cr_deposit_funder_flow as c
 		where  1=1
-		  and operator != 'F'
-		  and DELETED_FLAG = '0'
+		and operator != 'F'
+		and DELETED_FLAG = '0'
 			<if test="query.orderId !=null and query.orderId != ''">
 				and c.order_id like concat('%', #{query.orderId}, '%')
 			</if>
