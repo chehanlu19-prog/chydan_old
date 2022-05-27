@@ -94,7 +94,8 @@ public class CrDepositFunderFlowController {
 	@PostMapping("/add")
 	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_add')")
 	public Rresult save(@RequestBody CrDepositFunderFlow crDepositFunderFlow) {
-		return Rresult.ok(depositFunderInfoManager.addDepositFlow(crDepositFunderFlow));
+		log.info("新增保证金资方流水表参数:{}",crDepositFunderFlow);
+		return depositFunderInfoManager.addDepositFlow(crDepositFunderFlow);
 	}
 
 	/**
@@ -121,6 +122,8 @@ public class CrDepositFunderFlowController {
 	@DeleteMapping("/{id}")
 	@PreAuthorize("@pms.hasPermission('credit_depositfunderflow_del')")
 	public Rresult removeById(@PathVariable Long id) {
+
+		log.info("通过id:{}逻辑删除保证金资方流水表",id);
 		return Rresult.ok(depositFunderInfoManager.loginDelete(id));
 	}
 

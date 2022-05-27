@@ -146,7 +146,13 @@
 
 	<select id="sevenMovePin" resultType="java.lang.String">
 		select count(distinct merchant_id) movePinNum from order_log_pay
-		where TRADING_DATE >= #{startDate} and TRADING_DATE &lt;= #{endDate} and biz_type='01'
+	<where>
+		TRADING_DATE >= #{startDate} and TRADING_DATE &lt;= #{endDate} and biz_type='01'
+		<if test="merchantId!=null and merchantId!=''">
+			and merchant_id != #{merchantId}
+		</if>
+	</where>
+
 	</select>
 
 	<select id="ovdRepayOrderNum" resultType="com.sunyard.woopay.data.entity.OrderLogPay">
