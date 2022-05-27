@@ -52,6 +52,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 
     @Value("${order.default.galleryId}")
     private String galleryId;
+	@Value("${contract.whiteList:}")
+	private String writeList;
 
     @Override
     public boolean saveInfo(OrderLogPay orderLogPay) {
@@ -438,6 +440,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		}
 		if(StringUtils.isNotEmpty(merchantId)){
 			custWq.eq("merchant_id",merchantId);
+		}else{
+			custWq.ne("merchant_id",writeList);
 		}
 		if(StringUtils.isNotEmpty(orderStatus)){
 			custWq.eq("order_status", orderStatus);
@@ -451,6 +455,8 @@ public class OrderLogPayServiceImpl extends ServiceImpl<OrderLogPayMapper, Order
 		if(StringUtils.isNotEmpty(nowDate)){
 			custWq.eq("trading_date", nowDate);
 		}
+
+
 		return baseMapper.selectList(custWq);
 	}
 
