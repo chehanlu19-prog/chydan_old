@@ -198,8 +198,9 @@ public class DepositFunderInfoManager {
 			List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll();
 			for (CrDepositFunderInfo info : infos) {
 				if (info.getFunderId().equals(depositFunderFlow.getFunderId())){
-					info.setFrozenAmt(info.getFrozenAmt().add(depositFunderFlow.getChangeFrozenAmt()));
-					info.setUsableAmt(info.getUsableAmt().add(depositFunderFlow.getChangeUsableAmt()));
+					//对于可用金额，冻结金额现在要逆向操作,做减法
+					info.setFrozenAmt(info.getFrozenAmt().subtract(depositFunderFlow.getChangeFrozenAmt()));
+					info.setUsableAmt(info.getUsableAmt().subtract(depositFunderFlow.getChangeUsableAmt()));
 					info.setTotalAmt(info.getUsableAmt().add(info.getFrozenAmt()));
 					info.setUpdatedTime(LocalDateTime.now());
 					boolean b = crDepositFunderInfoService.updateById(info);
