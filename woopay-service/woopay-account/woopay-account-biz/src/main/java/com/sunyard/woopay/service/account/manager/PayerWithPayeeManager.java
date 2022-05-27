@@ -56,6 +56,7 @@ public class PayerWithPayeeManager {
 
 		QueryWrapper<AcctInfoMain> acctInfoMainQueryWrapper = new QueryWrapper<>();
 		acctInfoMainQueryWrapper.eq("BLNG_SRC_ID", dto.getOrganId());
+		acctInfoMainQueryWrapper.eq("DELETED_FLAG","0");
 		if (StringUtils.isNotEmpty(dto.getGalleryId())) {
 			acctInfoMainQueryWrapper.eq("GALLERY_ID", dto.getGalleryId());
 		}
