@@ -157,14 +157,15 @@ public class DepositFunderInfoManager {
 			crDepositFunderFlow.setNoticeType(crDepositFunderFlow.getNoticeType());
 			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
 			crDepositFunderFlow.setUpdatedTime(LocalDateTime.now());
-			//todo
+			crDepositFunderFlow.setFunderName(funderInfo.getFunderName());
 			if (woopayUser != null) {
 				if (woopayUser.getUsername() != null) {
 
 					crDepositFunderFlow.setOperator(woopayUser.getUsername());
 				}
 			}else {
-				crDepositFunderFlow.setOperator("test");
+				//crDepositFunderFlow.setOperator("t");
+				return Rresult.failed(ResultCode.FAIL.getCode(),"无操作人信息,无法添加");
 			}
 
 			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
@@ -178,12 +179,11 @@ public class DepositFunderInfoManager {
 				boolean b = crDepositFunderInfoService.updateById(funderInfo);
 				if (b) {
 					log.info("保证金流水新增成功");
-					//return new ApiRespContentDto(TradeStatus.TRADE_STATU_SUCCESS.value(), "添加成功");
 					return Rresult.ok();
 				}
 			}
+			return Rresult.failed(ResultCode.FAIL.getCode(),"数据库添加失败");
 		}
-		//return new ApiRespContentDto(TradeStatus.TRADE_STATU_FAIL.value(), "添加失败");
 		return Rresult.failed(ResultCode.FAIL.getCode(),"没有查到该资方信息,无法添加");
 
 	}
