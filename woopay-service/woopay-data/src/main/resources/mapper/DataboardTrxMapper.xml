@@ -96,7 +96,7 @@
 	</resultMap>
 
 	<select id="trxQuery" resultMap="TrxQueryMap" parameterType="map">
-			select *,Round(trx_total_amt/pay_order_num ,4) as unitPrice, Round(trx_total_amt/pay_cust_num ,4) as custUnitPrice, Round(new_cust_order_num/pay_order_num,4) as newCustOrderRate
+			select *,IFNULL(Round(trx_total_amt/pay_order_num ,2),'0') as unitPrice, IFNULL(Round(trx_total_amt/pay_cust_num ,2),'0') as custUnitPrice, Round(new_cust_order_num/pay_order_num,4) as newCustOrderRate
 			from databoard_trx
 			<where>
 				1=1
