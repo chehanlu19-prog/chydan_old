@@ -25,10 +25,18 @@ public class PayeeAndPayeeRespDto {
 	@ApiModelProperty(value = "name")
 	private String name;
 
-	public static PayeeAndPayeeRespDto build(String organId, String galleryId){
+	@ApiModelProperty(value = "no")
+	private String no;
+
+	@ApiModelProperty(value = "type")
+	private String type;
+
+	public static PayeeAndPayeeRespDto build(String organId, String galleryId,String no,String type){
 		PayeeAndPayeeRespDto respDto = new PayeeAndPayeeRespDto();
 		respDto.setId(organId);
 		respDto.setName(galleryId);
+		respDto.setNo(no);
+		respDto.setType(type);
 		return  respDto;
 	}
 }
