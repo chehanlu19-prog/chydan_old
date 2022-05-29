@@ -379,9 +379,10 @@ public class PayNotifyManager {
 				orderLogPayService.updateRepaymentPlanUpdateFlag(repaymentPlanUpdateOrders,RepaymentPlanUpdateFlagEnum.FAIL.getCode(),null);
 				log.error("调信贷中心更新借据及还款计划失败,父还款订单编号：【{}】",ordPay.getOrderId());
 			}
+			//TODO 支付成功更新看板数据
+			databoardManager.repayUpdate(reqDto);
 		}
-		//TODO 支付成功更新看板数据
-		databoardManager.repayUpdate(reqDto);
+
 /*		if(!flag){
 			List<OrderLogAdjust> list = orderLogAdjustService.queryByOrderId(ordPay.getOrderId());
 			if (!list.isEmpty()) {
