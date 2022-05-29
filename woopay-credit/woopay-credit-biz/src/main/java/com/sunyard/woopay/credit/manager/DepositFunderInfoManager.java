@@ -1,9 +1,11 @@
 package com.sunyard.woopay.credit.manager;
 
+import cn.hutool.json.JSONUtil;
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.sunyard.woopay.common.core.constant.SecurityConstants;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
@@ -11,14 +13,19 @@ import com.sunyard.woopay.common.core.util.enums.ResultCode;
 import com.sunyard.woopay.common.core.util.enums.TradeStatus;
 import com.sunyard.woopay.common.security.service.WoopayUser;
 import com.sunyard.woopay.common.security.util.SecurityUtils;
+import com.sunyard.woopay.credit.dto.req.CrFunderCntFeeRuleDto;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.dto.resp.DepositDownLoadRespDto;
 import com.sunyard.woopay.credit.dto.resp.DepostTotalRespDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
 import com.sunyard.woopay.credit.entity.CrDepositFunderInfo;
+import com.sunyard.woopay.credit.event.CreditConstants;
 import com.sunyard.woopay.credit.mapper.CrDepositFunderFlowMapper;
 import com.sunyard.woopay.credit.service.CrDepositFunderFlowService;
 import com.sunyard.woopay.credit.service.CrDepositFunderInfoService;
+import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
+import com.sunyard.woopay.service.core.api.feign.CoreFeign;
+import com.sunyard.woopay.service.core.dto.req.OrganExpendInfoQueryDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -54,6 +61,12 @@ public class DepositFunderInfoManager {
 
 	@Autowired
 	private CrDepositFunderFlowMapper depositFunderFlowMapper;
+
+	@Autowired
+	private DepositChangeNotifyManager depositChangeNotifyManager;
+
+	@Autowired(required = false)
+	private CoreFeign coreFeign;
 
 
 	public DepostTotalRespDto queryTotalDeposit() {
@@ -142,9 +155,9 @@ public class DepositFunderInfoManager {
 	public Rresult addDepositFlow(CrDepositFunderFlow crDepositFunderFlow) {
 		//CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId());
 
-		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId(),crDepositFunderFlow.getFunderName());
+		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId(), crDepositFunderFlow.getFunderName());
 
-		log.info("查询资方信息为:{}",funderInfo);
+		log.info("查询资方信息为:{}", funderInfo);
 		WoopayUser woopayUser = SecurityUtils.getUser();
 
 		if (funderInfo != null) {
@@ -158,18 +171,36 @@ public class DepositFunderInfoManager {
 			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
 			crDepositFunderFlow.setUpdatedTime(LocalDateTime.now());
 			crDepositFunderFlow.setFunderName(funderInfo.getFunderName());
+			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
 			if (woopayUser != null) {
 				if (woopayUser.getUsername() != null) {
 
 					crDepositFunderFlow.setOperator(woopayUser.getUsername());
 				}
-			}else {
-				//crDepositFunderFlow.setOperator("t");
-				return Rresult.failed(ResultCode.FAIL.getCode(),"无操作人信息,无法添加");
+			} else {
+				//本地用下面这行
+				crDepositFunderFlow.setOperator("t");
+				//todo 上线用下面这行
+				//return Rresult.failed(ResultCode.FAIL.getCode(),"无操作人信息,无法添加");
 			}
-
-			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
-			log.info("新增保证金流水信息为:{}",crDepositFunderFlow);
+			//出资比例,没有就设置为1 todo
+			BigDecimal rate = new BigDecimal("1");
+			OrganExpendInfoQueryDto dto = new OrganExpendInfoQueryDto();
+			dto.setOrganId(funderInfo.getFunderId());
+			dto.setParamName(CreditConstants.DEPOSITRULE);
+			R<CoreOrganExpandInfo> r = coreFeign.getOrganExpandParamByName(dto, SecurityConstants.FROM_IN);
+			if (r != null) {
+				if (r.isSuccess()) {
+					CoreOrganExpandInfo data = r.getData();
+					if (data != null) {
+						log.info("根据资方id:{}获取到的出资信息：{}", dto.getOrganId(), JSONUtil.toJsonStr(r.getData().getParamValue()));
+						CrFunderCntFeeRuleDto ruleDto = JSONUtil.toBean(JSONUtil.toJsonStr(r.getData().getParamValue()), CrFunderCntFeeRuleDto.class);
+						rate = ruleDto.getDepositRatio();
+					}
+				}
+			}
+			crDepositFunderFlow.setDepositRatio(rate);
+			log.info("新增保证金流水信息为:{}", crDepositFunderFlow);
 			boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 			if (save) {
 				funderInfo.setUsableAmt(usableAmt);
@@ -178,40 +209,42 @@ public class DepositFunderInfoManager {
 				funderInfo.setUpdatedTime(LocalDateTime.now());
 				boolean b = crDepositFunderInfoService.updateById(funderInfo);
 				if (b) {
-					log.info("保证金流水新增成功");
+					log.info("管理端保证金流水新增成功");
+					//如果通知类型为5:充值,发充值到账的邮件
+					depositChangeNotifyManager.sendEmail(crDepositFunderFlow);
 					return Rresult.ok();
 				}
 			}
-			return Rresult.failed(ResultCode.FAIL.getCode(),"数据库添加失败");
+			return Rresult.failed(ResultCode.FAIL.getCode(), "数据库添加失败");
 		}
-		return Rresult.failed(ResultCode.FAIL.getCode(),"没有查到该资方信息,无法添加");
+		return Rresult.failed(ResultCode.FAIL.getCode(), "没有查到该资方信息,无法添加");
 
 	}
 
-	public ApiRespContentDto loginDelete(Long id){
+	public ApiRespContentDto loginDelete(Long id) {
 		QueryWrapper<CrDepositFunderFlow> wrapper = new QueryWrapper<>();
-		wrapper.eq("id",id);
+		wrapper.eq("id", id);
 
 		CrDepositFunderFlow depositFunderFlow = crDepositFunderFlowService.getOne(wrapper);
 		int i = crDepositFunderFlowService.loginDelete(id);
-		if (i > 0){
+		if (i > 0) {
 			List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll();
 			for (CrDepositFunderInfo info : infos) {
-				if (info.getFunderId().equals(depositFunderFlow.getFunderId())){
+				if (info.getFunderId().equals(depositFunderFlow.getFunderId())) {
 					//对于可用金额，冻结金额现在要逆向操作,做减法
 					info.setFrozenAmt(info.getFrozenAmt().subtract(depositFunderFlow.getChangeFrozenAmt()));
 					info.setUsableAmt(info.getUsableAmt().subtract(depositFunderFlow.getChangeUsableAmt()));
 					info.setTotalAmt(info.getUsableAmt().add(info.getFrozenAmt()));
 					info.setUpdatedTime(LocalDateTime.now());
 					boolean b = crDepositFunderInfoService.updateById(info);
-					if (b){
-						return new ApiRespContentDto(ResultCode.SUCCESS.getCode(),"删除成功");
+					if (b) {
+						return new ApiRespContentDto(ResultCode.SUCCESS.getCode(), "删除成功");
 					}
 				}
 			}
 
 		}
-		return new ApiRespContentDto( ResultCode.FAIL.getCode(),"删除失败");
+		return new ApiRespContentDto(ResultCode.FAIL.getCode(), "删除失败");
 	}
 
 }
