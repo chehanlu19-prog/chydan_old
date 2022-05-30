@@ -131,6 +131,10 @@ public class AcctLogApplyServiceImpl extends ServiceImpl<AcctLogApplyMapper, Acc
                 if (StringUtils.isEmpty(applyMsg)) {
                     applyMsg = JSONUtil.parseObj(jsonObject.getStr("data")).getStr("responseMessage");
                 }
+				//增加处理失败，没有响应描述的情况
+				if(StringUtils.isEmpty(applyMsg) && StringUtils.equals(acctLogApply.getApplyStatus(), AcctApplyStatusEnum.FAILED.getCode())){
+					applyMsg = AcctApplyStatusEnum.FAILED.getMsg();
+				}
                 respDto.setApplyMsg(applyMsg);
                 // 通知结果描述
                 JSONObject jsonObject1 = JSONUtil.parseObj(acctLogApply.getGalleryBackOtherData());
