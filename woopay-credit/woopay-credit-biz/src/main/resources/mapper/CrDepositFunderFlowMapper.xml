@@ -95,4 +95,12 @@
 		ORDER BY
 		c.id DESC
 	</select>
+
+    <select id="getOverdue" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+        select r.* from cr_repayment_plan r where r.repay_status = 4 and r.overdue_day >=6
+        and  not exists
+        (select order_id FROM cr_deposit_funder_flow f
+        where f.notice_type = 2 and f.operator= 'P' and f.order_id =r.PAY_ORDER_ID)
+    </select>
+
 </mapper>

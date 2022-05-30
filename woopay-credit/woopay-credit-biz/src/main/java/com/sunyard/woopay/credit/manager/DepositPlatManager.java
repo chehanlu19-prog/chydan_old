@@ -39,7 +39,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
  * @version 1.0
@@ -240,6 +243,8 @@ public class DepositPlatManager {
 			}
 			depositFunderInfo = new CrDepositFunderInfo();
 			BeanUtils.copyProperties(depositPlat, depositFunderInfo);
+			log.info("获取平台在资方：{}保证金总金额：{}，可用余额：{}，冻结余额：{}", depositFunderInfo.getFunderName(),
+					depositFunderInfo.getTotalAmt(), depositFunderInfo.getUsableAmt(), depositFunderInfo.getFrozenAmt());
 		}
 		return depositFunderInfo;
 	}
@@ -348,11 +353,11 @@ public class DepositPlatManager {
 	@Transactional(rollbackFor = Exception.class)
 	public void overdue() {
 		log.info("查询逾期超过6天的订单。");
-		QueryWrapper queryWrapper = new QueryWrapper();
-		queryWrapper.in("repay_status", CreditRepayStatusEnum.OVERDUE.getCode());
-		queryWrapper.ge("overdue_day", 6);
-		List<CrRepaymentPlan> repaymentPlanList = crRepaymentPlanService.list(queryWrapper);
+		List<CrRepaymentPlan> repaymentPlanList = depositFunderFlowService.getOverdue();
 		if (CollectionUtils.isNotEmpty(repaymentPlanList)) {
+			// 对订单过滤一下
+			repaymentPlanList = repaymentPlanList.stream().collect(Collectors.collectingAndThen
+					(Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(CrRepaymentPlan::getPayOrderId))), ArrayList::new));
 			log.info("查询逾期超过6天的订单条数：{}", repaymentPlanList.size());
 			for (CrRepaymentPlan item : repaymentPlanList) {
 				log.info("开始处理订单：{}的保证金逾期记录。", item.getPayOrderId());
@@ -369,11 +374,13 @@ public class DepositPlatManager {
 					DepositDTO dto = new DepositDTO();
 					dto.setOrderId(item.getPayOrderId());
 					dto.setFunderId(item.getFunderId());
+					dto.setRepaymentPlan(orderInfo.stream().map(CrRepaymentPlan::getRepayPlanId).collect(Collectors.toList()));
 					CrDepositFunderInfo depositFunderInfo = getCrDepositFunderInfo(dto);
 					if (depositFunderInfo == null) {
 						log.info("平台保证金信息为空，结束流程。");
 						continue;
 					}
+
 					// 获取出资比例
 					dto.setNoticeType(PlatDepositEnum.OVERTIME.getCode());
 					CrDepositFunderFlowCommand command = getCrDepositFunderFlowCommand(dto, depositFunderInfo);
@@ -385,10 +392,10 @@ public class DepositPlatManager {
 					 * 可用余额： 原可用余额-可用变动金额
 					 * 冻结余额： 原冻结余额-冻结变动金额
 					 */
-					command.setChangeUsableAmt(BigDecimal.ONE.subtract(command.getDepositRatio()).multiply(overdueAmt));
-					command.setChangeFrozenAmt(command.getDepositRatio().multiply(overdueAmt));
-					command.setUsableAmt(command.getUsableAmt().subtract(command.getChangeUsableAmt()));
-					command.setFrozenAmt(command.getFrozenAmt().subtract(command.getChangeFrozenAmt()));
+					command.setChangeUsableAmt(BigDecimal.ZERO.subtract(BigDecimal.ONE.subtract(command.getDepositRatio()).multiply(overdueAmt)));
+					command.setChangeFrozenAmt(BigDecimal.ZERO.subtract(command.getDepositRatio().multiply(overdueAmt)));
+					command.setUsableAmt(command.getUsableAmt().add(command.getChangeUsableAmt()));
+					command.setFrozenAmt(command.getFrozenAmt().add(command.getChangeFrozenAmt()));
 
 					dealData(dto, command);
 				}

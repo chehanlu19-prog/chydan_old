@@ -22,6 +22,9 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.credit.dto.req.DepositPageReqDto;
 import com.sunyard.woopay.credit.entity.CrDepositFunderFlow;
+import com.sunyard.woopay.credit.entity.CrRepaymentPlan;
+
+import java.util.List;
 
 /**
  * 保证金资方流水表
@@ -35,5 +38,8 @@ public interface CrDepositFunderFlowService extends IService<CrDepositFunderFlow
 	Page<CrDepositFunderFlow> queryPageList(Page page, DepositPageReqDto dto);
 
 	int loginDelete(Long id);
+
+
+	List<CrRepaymentPlan> getOverdue();
 
 }
