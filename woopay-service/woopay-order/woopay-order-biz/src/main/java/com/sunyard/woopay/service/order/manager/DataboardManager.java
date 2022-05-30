@@ -394,11 +394,8 @@ public class DataboardManager {
 			databoardTrx.setBalpmtRefundAmt(repayAmt);//尾款退款总金额
 			databoardTrx.setTrxDate(LocalDateTime.now());
 			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-			if(BigDecimal.ZERO.compareTo(repayAmt)==0){
-				financeControl.setReturnTotalAmt(refundAmt.subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
-			}else{
-				financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
-			}
+
+			financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方回款总金额
 			financeControl.setFinanceControlDate(LocalDateTime.now());
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
