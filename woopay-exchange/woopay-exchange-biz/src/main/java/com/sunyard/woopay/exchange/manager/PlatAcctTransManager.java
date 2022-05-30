@@ -127,6 +127,13 @@ public class PlatAcctTransManager{
 		R<AmtSplitAcctRespDto> rr = accountServiceFeign.tradeAcctSplit(amtSplitAcctReqDto, SecurityConstants.FROM_IN);
 		log.info("调账户中心接口，进行账簿划转出参:{}",rr);
 		if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
+			//3.更新资金操作订单流水表状态：账户处理中
+			orderLogFund.setOrderStatus("6");
+			orderLogFund.setOrderStatusDesc("已失败");
+			R<Boolean> upResultFail =woopayOrderFeign.updateWithdraw(orderLogFund);
+			if(upResultFail.isFail() || !upResultFail.getData()){
+				throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg()+ "，调订单中心，更新资金操作记录表失败");
+			}
 			throw new BusinessProcessFailException(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
 		}
 		//5.更新资金操作订单流水表，状态：已完成。
