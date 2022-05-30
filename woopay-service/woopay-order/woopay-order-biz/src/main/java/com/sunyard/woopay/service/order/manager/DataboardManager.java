@@ -403,11 +403,11 @@ public class DataboardManager {
 			databoardTrx.setTrxDate(LocalDateTime.now());
 			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 
-			financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
+			financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方回款总金额
 			financeControl.setFinanceControlDate(LocalDateTime.now());
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
-			databoardMchDetail.setUsableQuota(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//可用余额
+			databoardMchDetail.setUsableQuota(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//可用余额
 			databoardMchDetailService.saveOrUpdate(databoardMchDetail,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),null);
 		}catch (Exception e){
 			log.info("退款成功后更新看板数据异常{}",e);
