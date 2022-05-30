@@ -60,4 +60,6 @@ public interface CrRepaymentPlanMapper extends WoopayBaseMapper<CrRepaymentPlan>
 	String cusumBuybackAmt(@Param("funderId") String funderId,@Param("merchantId") String merchantId);
 
 	List<CrRepaymentPlan> clear(@Param("customerId") String customerId,@Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
+
+	List<CrRepaymentPlan> prePayCust(@Param("customerId") String customerId,@Param("nowDate") String nowDate,@Param("merchantId") String merchantId);
 }

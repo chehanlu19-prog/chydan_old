@@ -3,7 +3,6 @@ package com.sunyard.woopay.credit.manager;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.sunyard.woopay.common.core.constant.enums.CreditRepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.QuotaChangeEnum;
-import com.sunyard.woopay.common.core.constant.enums.RepayStatusEnum;
 import com.sunyard.woopay.common.core.constant.enums.credit.PlatDepositEnum;
 import com.sunyard.woopay.common.core.dto.ApiRespContentDto;
 import com.sunyard.woopay.common.core.dto.ResponseDto;
@@ -482,11 +481,11 @@ public class RepaymentPlanManage {
 			}
 			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()){
 				log.info("该订单为提前还款订单，查询该客户是否为当日首次提前还款");
-				QueryWrapper firstPerpayWq = new QueryWrapper();
-				firstPerpayWq.eq("customer_id",customerId);
-				firstPerpayWq.eq("actual_repay_date",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-				firstPerpayWq.select("DISTINCT pay_order_id","updated_time").orderByAsc("updated_time");
-				List<CrRepaymentPlan> crRepaymentPlans = crRepaymentPlanService.list(firstPerpayWq);
+//				QueryWrapper firstPerpayWq = new QueryWrapper();
+//				firstPerpayWq.eq("customer_id",customerId);
+//				firstPerpayWq.eq("actual_repay_date",LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
+//				firstPerpayWq.select("DISTINCT pay_order_id").orderByAsc("updated_time");
+				List<CrRepaymentPlan> crRepaymentPlans = crRepaymentPlanService.prePayCust(customerId,LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")),whiteList);
 				if(crRepaymentPlans.size() == 1){
 					earlyRepayRespDto.setIsPrepayCust(true);
 				}

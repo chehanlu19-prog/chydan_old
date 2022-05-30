@@ -270,6 +270,22 @@
 		</where>
 	</select>
 
+	<select id="prePayCust" resultType="com.sunyard.woopay.credit.entity.CrRepaymentPlan">
+		select c.* from cr_repayment_plan c,cr_iou_info o
+		<where>
+			c.iou_id = o.iou_id and c.actual_repay_date &lt; c.plan_repay_date
+			<if test="nowDate!=null and !nowDate.equals('')">
+				and c.actual_repay_date = #{nowDate}
+			</if>
+			<if test="merchantId!=null and !merchantId.equals('')">
+				and o.merchant_id  != #{merchantId}
+			</if>
+			<if test="customerId!=null and !customerId.equals('')">
+				and c.customer_id = #{customerId}
+			</if>
+		</where>
+	</select>
+
 </mapper>
 
 

@@ -77,5 +77,7 @@ public interface CrRepaymentPlanService extends IService<CrRepaymentPlan> {
 
 	List<CrRepaymentPlan> clear(String customerId,String nowDate,String merchantId);
 
+	List<CrRepaymentPlan> prePayCust(String customerId,String nowDate,String merchantId);
+
 
 }

@@ -125,6 +125,11 @@ public class CrRepaymentPlanServiceImpl extends ServiceImpl<CrRepaymentPlanMappe
 	}
 
 	@Override
+	public List<CrRepaymentPlan> prePayCust(String customerId,String nowDate,String merchantId) {
+		return baseMapper.prePayCust(customerId,nowDate,merchantId);
+	}
+
+	@Override
 	public CollectionPo cusumOvdOrder(String merchantId) {
 		return baseMapper.cusumOvdOrder(merchantId);
 	}

@@ -304,10 +304,10 @@ public class DataboardManager {
 				}
 			}
 			//该订单是提前还款订单
-			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()){
+			if(null != earlyRepayRespDto.getIsPrepayOrder() && earlyRepayRespDto.getIsPrepayOrder()) {
 				//查询是否在当日首次提前还款源订单
-				List<OrderLogPay> firstRepayOrder = orderLogPayService.firstRepayOrder(repayOriOrderId,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
-				if(!firstRepayOrder.isEmpty() && firstRepayOrder.size()<2){
+				List<OrderLogPay> firstRepayOrder = orderLogPayService.firstRepayOrder(repayOriOrderId, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+				if (!firstRepayOrder.isEmpty() && firstRepayOrder.size() < 2) {
 					financeControlSum.setPrepayOrderNum(1);//提前还款订单数
 				}
 			}
@@ -323,7 +323,7 @@ public class DataboardManager {
 				financeControlSum.setOvdRepayOrderNum(1);//当日逾期还款订单数
 				financeControlSum.setOvdRepayCustNum(1);//当日逾期还款订单人数
 				financeControlSum.setOvdRepayAmt(repayAmt);//当日逾期还款总金额
-				financeControlSum.setOverdueStatusAmt(repayAmt);//处于逾期状态总金额
+//				financeControlSum.setOverdueStatusAmt(repayAmt);//处于逾期状态总金额
 			}
 			if(null != earlyRepayRespDto.getIsPrepayCust() && earlyRepayRespDto.getIsPrepayCust()){
 				financeControlSum.setPrepayCustNum(1);//提前还款订单人数
@@ -362,6 +362,7 @@ public class DataboardManager {
 			}
 
 			BigDecimal repayAmt = BigDecimal.ZERO;//尾款退款总金额
+			BigDecimal refundAmt = BigDecimal.ZERO;//交易退款总金额（用户支付金额）
 			for(OrderLogRefund logRefund:logRefundList){
 				// 增加白名单判断：如果商户命中，则不登记看板
 				boolean whiteListFlag = mchWhiteList(logRefund.getMerchantId());
@@ -370,6 +371,7 @@ public class DataboardManager {
 				}
 				if(logRefund.getRefundId().equals(logRefund.getPrntRefundId())){
 					log.info("该订单为父退款订单");
+					refundAmt = logRefund.getOrderShRefundAmt();
 					databoardTrx.setRefundTotalAmt(logRefund.getOrderSumAmt());//交易退款总金额
 					financeControl.setFunderId(logRefund.getFunderId());//资方编号
 					MchDetailRespDto mchDetailExist = mchDetailExist(logRefund.getMerchantId());
@@ -389,13 +391,13 @@ public class DataboardManager {
 					repayAmt = repayAmt.add(logRefund.getOrderShRefundAmt());
 				}
 			}
-			databoardTrx.setBalpmtRefundAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//尾款退款总金额
+			databoardTrx.setBalpmtRefundAmt(repayAmt);//尾款退款总金额
 			databoardTrx.setTrxDate(LocalDateTime.now());
 			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 			if(BigDecimal.ZERO.compareTo(repayAmt)==0){
-				financeControl.setReturnTotalAmt(databoardTrx.getRefundTotalAmt().subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
+				financeControl.setReturnTotalAmt(refundAmt.subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
 			}else{
-				financeControl.setReturnTotalAmt(databoardTrx.getRefundTotalAmt().subtract(repayAmt));//资方退款总金额
+				financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
 			}
 			financeControl.setFinanceControlDate(LocalDateTime.now());
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
