@@ -213,9 +213,8 @@ public class DepositChangeNotifyManager {
 			crDepositFunderInfo.setTotalAmt(BigDecimal.valueOf(Double.parseDouble(usableAmt) + Double.parseDouble(frozenAmt)));
 			int i = crDepositFunderInfoService.updateByFunderId(crDepositFunderInfo);
 			if (i > 0) {
-				//判断是否需要通知平台记账
-				if (DepositNotifyEnum.OVERDUE_DEDUCTION.getCode().equals(noticeType)
-						|| DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(noticeType)
+				//判断是否需要通知平台记账  3收买撤销抵扣 ，5充值 通知平台记账
+				if ( DepositNotifyEnum.BUY_OFF_DEDUCTION.getCode().equals(noticeType)
 						|| DepositNotifyEnum.RECHARGE.getCode().equals(noticeType)
 				) {
 
