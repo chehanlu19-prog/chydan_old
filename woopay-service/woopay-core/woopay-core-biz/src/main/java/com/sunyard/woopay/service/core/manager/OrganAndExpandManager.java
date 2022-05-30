@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -75,8 +76,8 @@ public class OrganAndExpandManager {
 				CoreOrganExpandInfo expandInfo = coreOrganExpandInfoService.getOne(queryWrapper);
 				Object paramValue1 = expandInfo.getParamValue();
 
-				log.info("查到原扩展信息:{}",paramValue1);
-				Map<String,Object> valueMap = JSON.parseObject(String.valueOf(expandInfo.getParamValue()), Map.class);
+				log.info("查到原扩展信息:{}", paramValue1);
+				Map<String, Object> valueMap = JSON.parseObject(String.valueOf(expandInfo.getParamValue()), Map.class);
 
 				//记录原拓展信息和操作人，原创建时间，现在做更新的时间
 				WoopayUser woopayUser = SecurityUtils.getUser();
@@ -94,12 +95,43 @@ public class OrganAndExpandManager {
 						.eq("ORGAN_ID", coreOrganInfo.getOrganId())
 						.eq("PARAM_NAME", CreditConstants.DEPOSITRULE);//资方计费规则
 
-				Map<String,Object> map = new HashMap<String, Object>();
-				map.put("depositRatio", orgExpandResultDto.getDepositRatio());
-				map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
-				map.put("interestRatio", orgExpandResultDto.getInterestRatio());
-				map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
-				map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+				Map<String, Object> map = new HashMap<String, Object>();
+
+				BigDecimal depositRatio = new BigDecimal(orgExpandResultDto.getDepositRatio());
+				if (depositRatio.doubleValue() >= 0 && depositRatio.doubleValue() <= 1) {
+
+					map.put("depositRatio", orgExpandResultDto.getDepositRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "保证金比例必须大于等于0且小于等于1");
+				}
+				BigDecimal minUsableAmt = new BigDecimal(orgExpandResultDto.getMinUsableAmt());
+				if (minUsableAmt.doubleValue() > 0 && minUsableAmt.doubleValue() <= 99999999999999L) {
+
+					map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "可用金额预警必须大于0且小于等于99999999999999");
+				}
+				BigDecimal interestRatio = new BigDecimal(orgExpandResultDto.getInterestRatio());
+				if (interestRatio.doubleValue() >= 0 && interestRatio.doubleValue() <= 1) {
+
+					map.put("interestRatio", orgExpandResultDto.getInterestRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "息费费率必须大于等于0且小于等于1");
+				}
+				BigDecimal depositPrerevRatio = new BigDecimal(orgExpandResultDto.getDepositPrerevRatio());
+				if (depositPrerevRatio.doubleValue() >= 0 && depositPrerevRatio.doubleValue() <= 1) {
+
+					map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "息费折扣系数必须大于等于0且小于等于1");
+				}
+				BigDecimal depositAdequateRatio = new BigDecimal(orgExpandResultDto.getDepositAdequateRatio());
+				if (depositAdequateRatio.doubleValue() >= 0 && depositAdequateRatio.doubleValue() <= 1) {
+
+					map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+				} else {
+					return Rresult.failed(ResultCode.FAIL.getCode(), "资金充足率必须大于等于0且小于等于1");
+				}
 
 				//记录历史信息
 				map.put("changedLogInfo", changedLogInfo);
@@ -133,13 +165,48 @@ public class OrganAndExpandManager {
 			//记录拓展信息和操作人
 			WoopayUser woopayUser = SecurityUtils.getUser();
 			Map map = new HashMap<String, String>();
-			map.put("depositRatio", orgExpandResultDto.getDepositRatio());
-			map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
-			map.put("interestRatio", orgExpandResultDto.getInterestRatio());
-			map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
-			map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+			BigDecimal depositRatio = new BigDecimal(orgExpandResultDto.getDepositRatio());
+			if (depositRatio.doubleValue() >= 0 && depositRatio.doubleValue() <= 1) {
+
+				map.put("depositRatio", orgExpandResultDto.getDepositRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "保证金比例必须大于等于0且小于等于1");
+			}
+
+			BigDecimal minUsableAmt = new BigDecimal(orgExpandResultDto.getMinUsableAmt());
+			if (minUsableAmt.doubleValue() > 0 && minUsableAmt.doubleValue() <= 99999999999999L) {
+
+				map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "可用金额预警必须大于0且小于等于99999999999999");
+			}
+
+			BigDecimal interestRatio = new BigDecimal(orgExpandResultDto.getInterestRatio());
+			if (interestRatio.doubleValue() >= 0 && interestRatio.doubleValue() <= 1) {
+
+				map.put("interestRatio", orgExpandResultDto.getInterestRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "息费费率必须大于等于0且小于等于1");
+			}
+
+			BigDecimal depositPrerevRatio = new BigDecimal(orgExpandResultDto.getDepositPrerevRatio());
+			if (depositPrerevRatio.doubleValue() >= 0 && depositPrerevRatio.doubleValue() <= 1) {
+
+				map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "息费折扣系数必须大于等于0且小于等于1");
+			}
+
+			BigDecimal depositAdequateRatio = new BigDecimal(orgExpandResultDto.getDepositAdequateRatio());
+			if (depositAdequateRatio.doubleValue() >= 0 && depositAdequateRatio.doubleValue() <= 1) {
+
+				map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+			} else {
+				return Rresult.failed(ResultCode.FAIL.getCode(), "资金充足率必须大于等于0且小于等于1");
+			}
+
 			//添加历史修改记录
-			map.put("changedLogInfo",new ArrayList<Object>());
+			map.put("changedLogInfo", new ArrayList<Object>());
 
 			//上线放开这一行
 			map.put("operator", woopayUser.getUsername());
