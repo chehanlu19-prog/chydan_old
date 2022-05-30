@@ -164,6 +164,21 @@
 			<if test="dataFinanceControl.ovdCustNum!=null and dataFinanceControl.ovdCustNum !=''">
 				ovd_cust_num =  #{dataFinanceControl.ovdCustNum,jdbcType=INTEGER},
 			</if>
+			<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
+				ovd_total_amt =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.ovdTotalAmt!=null and dataFinanceControl.ovdTotalAmt !=''">
+				cusum_overdue_amt =  #{dataFinanceControl.ovdTotalAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.cusumLoanAmt!=null and dataFinanceControl.cusumLoanAmt !=''">
+				cusum_loan_amt =  #{dataFinanceControl.cusumLoanAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.todayBuybackAmt!=null and dataFinanceControl.todayBuybackAmt !=''">
+				today_buyback_amt =  #{dataFinanceControl.todayBuybackAmt,jdbcType=DECIMAL},
+			</if>
+			<if test="dataFinanceControl.cusumBuybackAmt!=null and dataFinanceControl.cusumBuybackAmt !=''">
+				cusum_buyback_amt =  #{dataFinanceControl.cusumBuybackAmt,jdbcType=DECIMAL},
+			</if>
 			<if test="dataFinanceControl.ovdRepayOrderNum!=null and dataFinanceControl.ovdRepayOrderNum !=''">
 				ovd_repay_order_num = ovd_repay_order_num + #{dataFinanceControl.ovdRepayOrderNum,jdbcType=INTEGER},
 			</if>

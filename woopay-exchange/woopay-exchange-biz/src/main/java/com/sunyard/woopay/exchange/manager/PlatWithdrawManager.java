@@ -78,7 +78,7 @@ public class PlatWithdrawManager {
         WoopayUser woopayUser= SecurityUtils.getUser();
         //校验验证码
         //存放验证码的key
-        String redisKey="phone:smsCode:";
+        String redisKey="phone:smsCode:withdraw:";
         String flag=stringRedisTemplate.opsForValue().get(redisKey+woopayUser.getPhone());
         if(StringUtils.isEmpty(flag)){
             log.info("验证码过期！请重新提现");
@@ -87,6 +87,7 @@ public class PlatWithdrawManager {
         if(!flag.equals(platWithdrawReqDto.getSmsCode())){
             return Rresult.failed("FAIL","验证码错误，提现失败！请输入正确验证码");
         }
+        stringRedisTemplate.delete(redisKey+woopayUser.getPhone());
         //校验信息源
         Map<String, Object> context=new HashMap<>();
         Rresult reqResult=bizValidate(platWithdrawReqDto,context);
@@ -121,23 +122,26 @@ public class PlatWithdrawManager {
         }
         R<CoreOrganInfo> r = coreFeign.queryOrgInfoByCondition(OrganInfoQueryDto.build(reqContentDto.getBlngSrcTp(), reqContentDto.getBlngSrcId()));
         if (r.isFail() || r.getData() == null) {
-            log.error("系统异常:",r.getMsg());
+            log.info("调用核心服务查询机构信息异常:",r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
+        log.info("调用核心服务查询机构信息:{}",r.getData());
         context.put("coreOrganInfo", r.getData());
         R<BankAcctBindInfo> rr = accountServiceFeign.queryById(reqContentDto.getBindLogId(), SecurityConstants.FROM_IN);
         if (rr.isFail() || rr.getData() == null) {
-            log.error("系统异常:",r.getMsg());
+            log.info("调用账户中心服务查询绑定银行卡信息异常:",r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), rr.getMsg());
         }
+        log.info("调用账户中心服务查询绑定银行卡信息:{}",rr.getData());
         context.put("bankAcctBindInfo", rr.getData());
         // 所有来源需校验账户余额---当前流程首次判断余额是否足够(高并发时不可靠, 所以在账户中心还有一次控制)
         R<BookQueryRespDto> resp = accountServiceFeign.findElecBook(new BookQueryReqDto(reqContentDto.getBlngSrcId(), reqContentDto.getBookType()), SecurityConstants.FROM_IN);
         if (resp.isFail() || resp.getData() == null) {
-            log.error("系统异常:",r.getMsg());
+            log.info("调用账户中心服务查询电子账簿信息异常:",resp.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), resp.getMsg());
         }
         BookQueryRespDto bookQueryRespDto = resp.getData();
+        log.info("调用账户中心服务查询电子账簿信息{}:",bookQueryRespDto);
         if (!StringUtils.equals(AcctBookStatusEnum.NORMAL.getCode(), bookQueryRespDto.getStatus())) {
             log.info("账户状态异常, 请联系管理员");
             return Rresult.failed("ACCT_BOOK_STATUS_NOT_NORMAL", "账户状态异常, 请联系管理员");
@@ -172,10 +176,11 @@ public class PlatWithdrawManager {
         log.info("组装的提现订单参数:[{}]",orderLogFund);
         R<Boolean> r = woopayOrderFeign.saveWithdraw(orderLogFund);
         if (r.isFail() || !r.getData()) {
-            log.error("订单服务下单-(提现)失败:{}", r.getMsg());
+            log.info("订单服务下单-(提现)失败:{}", r.getMsg());
             return Rresult.failed(SystemError.UNKNOWN_ERROR.getCode(), r.getMsg());
         }
         AmtTradeAcctReqDto amtTradeAcctReqDto = pack(orderLogFund, bookQueryRespDto);
+        log.info("组装的资金记账参数:[{}]",amtTradeAcctReqDto);
         // 下单成功后先去账户中心扣除提现金额
         R<AmtTradeAcctRespDto> rr = accountServiceFeign.tradeAcctRecord(amtTradeAcctReqDto, SecurityConstants.FROM_IN);
         if (rr.isFail() || rr.getData() == null || StringUtils.equals("F", rr.getData().getResult())) {
@@ -187,6 +192,7 @@ public class PlatWithdrawManager {
         // 异步发送中金执行提现
         asynWithdrawService.execute(orderLogFund, bookQueryRespDto);
 //        AcctWithdrawRespDto result = new AcctWithdrawRespDto(orderLogFund.getOutOrderId(), orderLogFund.getOrderId(), orderLogFund.getActionAmt(), orderLogFund.getAcctStatus(), "提现申请已受理");
+
         return Rresult.ok(null,"提现申请已受理");
     }
 

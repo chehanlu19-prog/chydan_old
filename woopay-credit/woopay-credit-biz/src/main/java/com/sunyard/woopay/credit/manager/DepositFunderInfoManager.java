@@ -139,9 +139,12 @@ public class DepositFunderInfoManager {
 	}
 
 
-	public ApiRespContentDto addDepositFlow(CrDepositFunderFlow crDepositFunderFlow) {
-		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId());
+	public Rresult addDepositFlow(CrDepositFunderFlow crDepositFunderFlow) {
+		//CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId());
 
+		CrDepositFunderInfo funderInfo = crDepositFunderInfoService.queryOne(crDepositFunderFlow.getFunderId(),crDepositFunderFlow.getFunderName());
+
+		log.info("查询资方信息为:{}",funderInfo);
 		WoopayUser woopayUser = SecurityUtils.getUser();
 
 		if (funderInfo != null) {
@@ -154,17 +157,19 @@ public class DepositFunderInfoManager {
 			crDepositFunderFlow.setNoticeType(crDepositFunderFlow.getNoticeType());
 			crDepositFunderFlow.setRemark(crDepositFunderFlow.getRemark());
 			crDepositFunderFlow.setUpdatedTime(LocalDateTime.now());
-			//todo
+			crDepositFunderFlow.setFunderName(funderInfo.getFunderName());
 			if (woopayUser != null) {
 				if (woopayUser.getUsername() != null) {
 
 					crDepositFunderFlow.setOperator(woopayUser.getUsername());
 				}
 			}else {
-				crDepositFunderFlow.setOperator("test");
+				//crDepositFunderFlow.setOperator("t");
+				return Rresult.failed(ResultCode.FAIL.getCode(),"无操作人信息,无法添加");
 			}
 
 			crDepositFunderFlow.setChangedTime(LocalDateTime.now());
+			log.info("新增保证金流水信息为:{}",crDepositFunderFlow);
 			boolean save = crDepositFunderFlowService.save(crDepositFunderFlow);
 			if (save) {
 				funderInfo.setUsableAmt(usableAmt);
@@ -173,11 +178,13 @@ public class DepositFunderInfoManager {
 				funderInfo.setUpdatedTime(LocalDateTime.now());
 				boolean b = crDepositFunderInfoService.updateById(funderInfo);
 				if (b) {
-					return new ApiRespContentDto(TradeStatus.TRADE_STATU_SUCCESS.value(), "添加成功");
+					log.info("保证金流水新增成功");
+					return Rresult.ok();
 				}
 			}
+			return Rresult.failed(ResultCode.FAIL.getCode(),"数据库添加失败");
 		}
-		return new ApiRespContentDto(TradeStatus.TRADE_STATU_FAIL.value(), "添加失败");
+		return Rresult.failed(ResultCode.FAIL.getCode(),"没有查到该资方信息,无法添加");
 
 	}
 
@@ -191,8 +198,9 @@ public class DepositFunderInfoManager {
 			List<CrDepositFunderInfo> infos = crDepositFunderInfoService.queryAll();
 			for (CrDepositFunderInfo info : infos) {
 				if (info.getFunderId().equals(depositFunderFlow.getFunderId())){
-					info.setFrozenAmt(info.getFrozenAmt().add(depositFunderFlow.getChangeFrozenAmt()));
-					info.setUsableAmt(info.getUsableAmt().add(depositFunderFlow.getChangeUsableAmt()));
+					//对于可用金额，冻结金额现在要逆向操作,做减法
+					info.setFrozenAmt(info.getFrozenAmt().subtract(depositFunderFlow.getChangeFrozenAmt()));
+					info.setUsableAmt(info.getUsableAmt().subtract(depositFunderFlow.getChangeUsableAmt()));
 					info.setTotalAmt(info.getUsableAmt().add(info.getFrozenAmt()));
 					info.setUpdatedTime(LocalDateTime.now());
 					boolean b = crDepositFunderInfoService.updateById(info);
