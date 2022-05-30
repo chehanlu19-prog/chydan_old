@@ -74,7 +74,7 @@ public class PlatAcctTransManager{
 		WoopayUser woopayUser= SecurityUtils.getUser();
 		//校验验证码
 		//存放验证码的key
-		String redisKey="phone:smsCode:";
+		String redisKey="phone:smsCode:trans";
 		String flag=stringRedisTemplate.opsForValue().get(redisKey+woopayUser.getPhone());
 		if(StringUtils.isEmpty(flag)){
 			log.info("验证码过期！请重新进行账簿划转");
@@ -83,7 +83,7 @@ public class PlatAcctTransManager{
 		if(!flag.equals(reqContentDto.getSmsCode())){
 			throw new BusinessProcessFailException("FAIL", "验证码错误，账簿划转失败！请输入正确验证码");
 		}
-
+		stringRedisTemplate.delete(redisKey+woopayUser.getPhone());
 		// 管理端发起需获取当前用户信息
 		WoopayUser user = getUser();
 		context.put("operatorId",user.getId().toString());
