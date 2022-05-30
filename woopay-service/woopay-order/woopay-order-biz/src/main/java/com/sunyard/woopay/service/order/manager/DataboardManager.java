@@ -371,7 +371,15 @@ public class DataboardManager {
 				}
 				if(logRefund.getRefundId().equals(logRefund.getPrntRefundId())){
 					log.info("该订单为父退款订单");
-					refundAmt = logRefund.getOrderShRefundAmt();
+					//查询源支付订单
+					QueryWrapper payOrderWq = new QueryWrapper();
+					payOrderWq.eq("order_id",logRefund.getRefundOriOrderId());
+					OrderLogPay logPay = orderLogPayService.getOne(payOrderWq);
+					if(null == logPay){
+						log.info("查询查询源支付订单失败");
+						return;
+					}
+					refundAmt = logPay.getOrderSumAmt().subtract(logPay.getOrderSumAjustAmt());//交易金额
 					databoardTrx.setRefundTotalAmt(logRefund.getOrderSumAmt());//交易退款总金额
 					financeControl.setFunderId(logRefund.getFunderId());//资方编号
 					MchDetailRespDto mchDetailExist = mchDetailExist(logRefund.getMerchantId());
@@ -395,7 +403,7 @@ public class DataboardManager {
 			databoardTrx.setTrxDate(LocalDateTime.now());
 			databoardTrxService.saveOrUpdate(databoardTrx,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")));
 
-			financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方回款总金额
+			financeControl.setReturnTotalAmt(refundAmt.subtract(repayAmt).subtract(databoardTrx.getPayRefundAmt()));//资方退款总金额
 			financeControl.setFinanceControlDate(LocalDateTime.now());
 			financeControlService.saveOrUpdate(financeControl,LocalDateTime.now().format(DateTimeFormatter.ofPattern ("yyyyMMdd")),writeList);
 			databoardMchDetail.setMchDetailDate(LocalDateTime.now());
