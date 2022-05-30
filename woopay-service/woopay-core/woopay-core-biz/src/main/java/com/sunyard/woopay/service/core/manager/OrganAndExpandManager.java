@@ -5,10 +5,11 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.sunyard.woopay.common.core.constant.enums.DeletedFlagEnum;
 import com.sunyard.woopay.common.core.util.BeanUtils;
-import com.sunyard.woopay.common.core.util.R;
 import com.sunyard.woopay.common.core.util.Rresult;
 import com.sunyard.woopay.common.core.util.StringUtils;
 import com.sunyard.woopay.common.core.util.enums.ResultCode;
+import com.sunyard.woopay.common.security.service.WoopayUser;
+import com.sunyard.woopay.common.security.util.SecurityUtils;
 import com.sunyard.woopay.common.sequence.sequence.Sequence;
 import com.sunyard.woopay.data.entity.CoreOrganExpandInfo;
 import com.sunyard.woopay.data.entity.CoreOrganInfo;
@@ -23,7 +24,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -57,33 +60,57 @@ public class OrganAndExpandManager {
 		CoreOrganInfo coreOrganInfo = new CoreOrganInfo();
 		BeanUtils.copyProperties(orgExpandResultDto, coreOrganInfo);
 		if (StringUtils.isNotEmpty(coreOrganInfo.getOrganId())) {
+			//更新基本信息
 			Boolean info = coreOrganInfoService.updateById(coreOrganInfo);
 			if (info) {
-				//先将原来的资方计费规则保存到日志表中,todo
+				/**
+				 * 修改计费规则，要记录历史的计费规则
+				 * 就是将原paramValue这个json里面放一个list,这个list里面每次修改就将历史的add进去
+				 */
 
-				//true 是保存流水成功
-				if (true) {
-					//更新资方计费规则
+				//先将原记录查询出来
+				QueryWrapper<CoreOrganExpandInfo> queryWrapper = new QueryWrapper<>();
+				queryWrapper.eq("ORGAN_ID", coreOrganInfo.getOrganId())
+						.eq("PARAM_NAME", CreditConstants.DEPOSITRULE); //查询资方计费规则
+				CoreOrganExpandInfo expandInfo = coreOrganExpandInfoService.getOne(queryWrapper);
+				Object paramValue1 = expandInfo.getParamValue();
 
-					UpdateWrapper<CoreOrganExpandInfo> updateWrapper = new UpdateWrapper<>();
-					updateWrapper.set("UPDATED_TIME", LocalDateTime.now())
-							.eq("ORGAN_ID", coreOrganInfo.getOrganId())
-							.eq("PARAM_NAME", CreditConstants.DEPOSITRULE);//资方计费规则
+				log.info("查到原扩展信息:{}",paramValue1);
+				Map<String,Object> valueMap = JSON.parseObject(String.valueOf(expandInfo.getParamValue()), Map.class);
 
-					Map map = new HashMap<String, String>();
-					map.put("depositRatio", orgExpandResultDto.getDepositRatio());
-					map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
-					map.put("interestRatio", orgExpandResultDto.getInterestRatio());
-					map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
-					map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
-					String paramValue = JSON.toJSONString(map);
-					updateWrapper.set("PARAM_VALUE", paramValue);
-					boolean save = coreOrganExpandInfoService.update(null, updateWrapper);
-					if (save) {
-						log.info("修改资方信息及计费规则完成");
-						return Rresult.ok();
-					}
+				//记录原拓展信息和操作人，原创建时间，现在做更新的时间
+				WoopayUser woopayUser = SecurityUtils.getUser();
+				valueMap.put("updatedTime", LocalDateTime.now());
+				valueMap.put("createdTime", expandInfo.getCreatedTime());
+				//上线放开下面这行
+				valueMap.put("operator", woopayUser.getUsername());
+
+				List<Object> changedLogInfo = (List<Object>) valueMap.get("changedLogInfo");
+
+				changedLogInfo.add(valueMap);
+
+				UpdateWrapper<CoreOrganExpandInfo> updateWrapper = new UpdateWrapper<>();
+				updateWrapper.set("UPDATED_TIME", LocalDateTime.now())
+						.eq("ORGAN_ID", coreOrganInfo.getOrganId())
+						.eq("PARAM_NAME", CreditConstants.DEPOSITRULE);//资方计费规则
+
+				Map<String,Object> map = new HashMap<String, Object>();
+				map.put("depositRatio", orgExpandResultDto.getDepositRatio());
+				map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
+				map.put("interestRatio", orgExpandResultDto.getInterestRatio());
+				map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
+				map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+
+				//记录历史信息
+				map.put("changedLogInfo", changedLogInfo);
+				String paramValue = JSON.toJSONString(map);
+				updateWrapper.set("PARAM_VALUE", paramValue);
+				boolean save = coreOrganExpandInfoService.update(null, updateWrapper);
+				if (save) {
+					log.info("修改资方信息及计费规则完成");
+					return Rresult.ok();
 				}
+
 			}
 		}
 		return Rresult.failed(ResultCode.FAIL.getCode(), ResultCode.FAIL.getMsg());
@@ -95,7 +122,7 @@ public class OrganAndExpandManager {
 		BeanUtils.copyProperties(orgExpandResultDto, coreOrganInfo);
 		Boolean saveInfo = coreOrganInfoService.saveInfo(coreOrganInfo);
 		if (saveInfo) {
-
+			//资方基本信息保存成功
 			QueryWrapper<CoreOrganInfo> coreOrganInfoQueryWrapper = new QueryWrapper<>();
 			coreOrganInfoQueryWrapper.eq("CONTACT_PERSON_PHONE", orgExpandResultDto.getContactPersonPhone())
 					.eq("CONTACT_PERSON", orgExpandResultDto.getContactPerson())
@@ -103,21 +130,29 @@ public class OrganAndExpandManager {
 					.eq("UNIQUE_ID", coreOrganInfo.getUniqueId())
 					.eq("DELETED_FLAG", DeletedFlagEnum.DEFAULT.getCode());
 			CoreOrganInfo coreOrganInfo1 = coreOrganInfoService.getOne(coreOrganInfoQueryWrapper);
+			//记录拓展信息和操作人
+			WoopayUser woopayUser = SecurityUtils.getUser();
 			Map map = new HashMap<String, String>();
 			map.put("depositRatio", orgExpandResultDto.getDepositRatio());
 			map.put("minUsableAmt", orgExpandResultDto.getMinUsableAmt());
 			map.put("interestRatio", orgExpandResultDto.getInterestRatio());
 			map.put("depositPrerevRatio", orgExpandResultDto.getDepositPrerevRatio());
 			map.put("depositAdequateRatio", orgExpandResultDto.getDepositAdequateRatio());
+			//添加历史修改记录
+			map.put("changedLogInfo",new ArrayList<Object>());
+
+			//上线放开这一行
+			map.put("operator", woopayUser.getUsername());
 			String paramValue = JSON.toJSONString(map);
+			//拿到organId
 			CoreOrganExpandInfo coreOrganExpandInfo = new CoreOrganExpandInfo();
 			coreOrganExpandInfo.setOrganId(coreOrganInfo1.getOrganId());
 			coreOrganExpandInfo.setOrganExpandId(sequence.nextNo());
 			//这个新增只适合于资方计费规则
+			//上线放开这一行
 			coreOrganExpandInfo.setParamName(CreditConstants.DEPOSITRULE);
-			//todo上线删除
-			coreOrganExpandInfo.setParamName("tt");
 			coreOrganExpandInfo.setParamValue(paramValue);
+			coreOrganExpandInfo.setDeletedFlag(DeletedFlagEnum.DEFAULT.getCode());
 			coreOrganExpandInfo.setCreatedTime(LocalDateTime.now());
 			coreOrganExpandInfo.setUpdatedTime(LocalDateTime.now());
 			boolean save = coreOrganExpandInfoService.save(coreOrganExpandInfo);
